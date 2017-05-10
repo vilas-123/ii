@@ -1,0 +1,9 @@
+*.classpath
+*raw_data
+*.csv
+*rnn_model*
+*bkp
+*inbound*
+*cron.txt
+*.class
+*.pyc

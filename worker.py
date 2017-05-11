@@ -19,7 +19,7 @@ class Runner(object):
         self.sites_to_search = ["kable","discover"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.ttl = 88000
-        
+
     def run(self, gearman_job, job):
         print "in chat_worker run"
         json_data =  json.loads(job.data)

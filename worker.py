@@ -25,16 +25,18 @@ class Runner(object):
         json_data =  json.loads(job.data)
         print json_data
         socket_ID = json_data["uId"]
+        returnResult = {"returnvalue":[],"sessionId":socket_ID}
         returnvalue = []
         try:
             results = self.searchResults(json_data["query"])
             self.redis_obj.setex(socket_ID, self.ttl, results)
             if results:
                 returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
-            print json.dumps(returnvalue)
+                returnResult["returnvalue"] = returnvalue 
+            print json.dumps(returnResult)
         except:
             print traceback.format_exc()
-        return json.dumps(returnvalue)
+        return json.dumps(returnResult)
     
     def login_cable(self):
         # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",

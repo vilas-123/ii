@@ -63,6 +63,14 @@ socket.on('cli_connected', function(data) { //connected event
 
 });
 
+socket.on('resp_company', function(data) { //connected event
+    console.log(data);
+    companySuggetions(data);
+
+});
+
+
+
 socket.on('ur_id', function(data) { //connected event
     stats = data.stats;
     changeStats(stats);
@@ -75,8 +83,18 @@ function changeStats(stats) {
 
 function companySuggetions(data)
 {
+    html = "";
+    for(row in data){
+        if(data[row]._id &&  data[row].company_name) 
+            html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" >'+data[row].company_name+'</li>'; 
+    }
+    $(".ui-autocomplete").append(html);
+    $(".ui-autocomplete").removeClass('ui-helper-hidden-accessible');
+    $(".ui-li-select").on('click',function(){
+        console.log($(this).attr('data-value'));
+        $(".ui-autocomplete").addClass('ui-helper-hidden-accessible');
+    });
     
-    html = '<li class="ui-li-select"  data-value="test1" >test</li>';
 						
 }
 
@@ -100,7 +118,7 @@ jQuery( document ).ready(function() {
                 var dataTosSend = {'query': chatMsg, 'timestamp': time_stamp };
                 
                 socket.emit('message', dataTosSend);
-                $("#search_bar").val('');
+                //$("#search_bar").val('');
             }
         } else {
             console.log("\n Communication status is offline!!!");

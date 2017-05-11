@@ -152,6 +152,8 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
             var jsonContent = JSON.parse(data);
             console.log("\n data from chat worker = ",jsonContent);
             var socket_id = getSocketID(jsonContent.sessionId);
+            io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
+            
             job.on("end", function(){
                 value = JSON.parse(data);
                 sId = value["sessionId"];

@@ -16,7 +16,7 @@ class Runner(object):
         self.req_obj_kable = self.login_cable()
         self.req_obj_iv = self.login_iv()
         self.req_obj_discover = self.login_discover()
-        self.sites_to_search = ["kable","discover"]
+        self.sites_to_search = ["kable","discover", "iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.ttl = 88000
 
@@ -28,15 +28,24 @@ class Runner(object):
         returnResult = {"returnvalue":[],"sessionId":socket_ID}
         returnvalue = []
         try:
-            results = self.searchResults(json_data["query"])
-            self.redis_obj.setex(socket_ID, self.ttl, results)
-            if results:
-                returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
-                returnResult["returnvalue"] = returnvalue 
+            if "_id" not in json_data:
+                results = self.searchResults(json_data["query"])
+                self.redis_obj.setex(socket_ID, self.ttl, results)
+                if results:
+                    returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
+                    returnResult["returnvalue"] = returnvalue
+            else:
+                self.loadrunner(json_data)
             print json.dumps(returnResult)
+
         except:
             print traceback.format_exc()
         return json.dumps(returnResult)
+    
+    def loadrunner(self, json_data):
+        redis_data = json.loads(redis_obj.get(json_data["uId"]))
+        comp_data = filter(lambda x:x["_id"] == json_data["_id"],redis_data)
+        
     
     def login_cable(self):
         # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",

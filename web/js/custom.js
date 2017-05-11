@@ -7,6 +7,8 @@ $(document).ready(function() {
     var moretext = "show more";
     var lesstext = "show less";
     
+    
+    
 
     $('.more').each(function() {
         var content = $(this).html();

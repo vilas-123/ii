@@ -72,8 +72,21 @@ socket.on('ur_id', function(data) { //connected event
 function changeStats(stats) {
     var status = stats.status;
 }
-jQuery( document ).ready(function() {
 
+function companySuggetions(data)
+{
+    
+    html = '<li class="ui-li-select"  data-value="test1" >test</li>';
+						
+}
+
+jQuery( document ).ready(function() {
+    
+    
+    $(".ui-li-select").on('click',function(){
+        console.log($(this).attr('data-value'));
+    });
+    
     function sendChat() {
         var chatMsg = $("#search_bar").val();
         if (stats.status === true) {

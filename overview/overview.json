@@ -1,0 +1,29 @@
+{
+    "overview" : {
+        "founded" : "",
+        "class": "",
+        "headquarter" : "",
+        "description" : "",
+        "website" : "",
+        "address" : "",
+        "employees" : "",
+        "geographic_presence" : [ ],
+        "industry_type" : ""
+    },
+    "segments" : [ ],
+    "key_financials" : {
+        "revenue" : "",
+        "gross_profit" : "",
+        "net_income" : "",
+        "fiscal_year_end" : "",
+        "operating_income" : ""
+    },
+    "total_ict_spend" : { "total" : "", "external budget" : "", "internal budget": ""},
+    "clients" : [ ],
+    "partners" : [ ],
+    "key_insights" : "",
+    "products" : [ ],
+    "owner" : [ ],
+    "key people" : [ ],
+    "sources" : [ ]
+}

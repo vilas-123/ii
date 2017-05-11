@@ -16,7 +16,7 @@ class Runner(object):
         self.req_obj_kable = self.login_cable()
         self.req_obj_iv = self.login_iv()
         self.req_obj_discover = self.login_discover()
-        self.sites_to_search = ["kable","discover"]
+        self.sites_to_search = ["kable","discover", "iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.ttl = 88000
 

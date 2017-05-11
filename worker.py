@@ -2,20 +2,50 @@ import gearman
 import json
 import requests
 from common.kable import kableCall
+from common.discover import discoverCall
+from common.iv import ivCall
+import traceback
+import redis
+
 class Runner(object):
     def __init__(self):
-        with open("common/config.json") as filename:
+        with open("./web/config.json") as filename:
             self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
-        self.req_obj_cable = self.login_cable()
+        self.req_obj_kable = self.login_cable()
         self.req_obj_iv = self.login_iv()
         self.req_obj_discover = self.login_discover()
-        self.sites_to_search = ["kable","discover","iv"]
+        self.sites_to_search = ["kable","discover", "iv"]
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
+        self.ttl = 88000
 
     def run(self, gearman_job, job):
         print "in chat_worker run"
-        print job.data
+        json_data =  json.loads(job.data)
+        print json_data
+        socket_ID = json_data["uId"]
+        returnResult = {"returnvalue":[],"sessionId":socket_ID}
+        returnvalue = []
+        try:
+            if "_id" not in json_data:
+                results = self.searchResults(json_data["query"])
+                self.redis_obj.setex(socket_ID, self.ttl, results)
+                if results:
+                    returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
+                    returnResult["returnvalue"] = returnvalue
+            else:
+                self.loadrunner(json_data)
+            print json.dumps(returnResult)
+
+        except:
+            print traceback.format_exc()
+        return json.dumps(returnResult)
+    
+    def loadrunner(self, json_data):
+        redis_data = json.loads(redis_obj.get(json_data["uId"]))
+        comp_data = filter(lambda x:x["_id"] == json_data["_id"],redis_data)
+        
     
     def login_cable(self):
         # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -34,7 +64,7 @@ class Runner(object):
         return req_obj        
     
     def login_iv(self):
-        login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Allthebest2017")
+        login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
         req_obj = requests.Session()
         req_obj.post("https://my.insideview.com/iv/login.do", login_data)
         return req_obj
@@ -51,17 +81,38 @@ class Runner(object):
         return req_obj
 
     def searchResults(self, query):
-        stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(globals()["req_obj_"+x],query,x), self.sites_to_search)))
-        stage_2_list = self.siteMerger(stage_1_list)    
+        stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
+        # print stage_1_list
+        temp_list = []
+        for value in stage_1_list:
+            temp_list.extend(stage_1_list[value])
+        print temp_list
+        stage_2_list = self.siteMerger(temp_list)    
         return stage_2_list
-    def searchCaller(req_obj, query, sitename):
+
+    def searchCaller(self, query, sitename):
         if sitename == "kable":
-            list_dictionary = kableCall(req_obj, query)
+            list_dictionary = kableCall(self.req_obj_kable, query)
+            print "\tdone kable"
         elif sitename == "discover":
-            list_dictionary = discoverCall(req_obj, query)
+            list_dictionary = discoverCall(self.req_obj_discover, query)
+            print "\tdone discover"
         elif sitename == "iv":
-            list_dictionary = ivCall(req_obj, query)
+            list_dictionary = ivCall(self.req_obj_iv, query)
+            print "\tdone iv"
         return list_dictionary
+
+    def siteMerger(self, stage_1_list):
+        for dict_index in range(len(stage_1_list)):
+            valz = filter(lambda x:self.dictCompare(x,stage_1_list[dict_index]),stage_1_list[dict_index:])
+            if "id" not in stage_1_list[dict_index]:
+                stage_1_list[dict_index]["id"] = dict_index
+            if valz and "id" in valz and valz["id"] < stage_1_list[dict_index]["id"]:
+                stage_1_list[dict_index]["id"] = valz["id"]
+        return stage_1_list
+
+    def dictCompare(self, dict1 , dict2):
+        return len(set(dict1.items()) & set(dict2.items())) > 2
 
 if __name__ == '__main__':
     run_obj = Runner()

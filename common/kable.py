@@ -7,25 +7,20 @@ from math import ceil
 import traceback
 
 
-data_template = [
-    "P_AddressLine1", 
-    "P_city", 
-    "P_CompanyName", 
-    "P_country", 
-    "P_GeographicCoverage", 
-    "P_Sector", 
-    "P_state", 
-    "P_TotalEmployees", 
-    "P_Strategy",
-    "P_TickerSymbol", 
-    "P_Url",
-]
+data_template = {
+    "P_AddressLine1" : "address", 
+    "P_Url":"company_url",
+    "P_CompanyName": "company_name", 
+    "P_TickerSymbol":"ticker", 
+    "P_CompanyUrlNode":"site_link",
+    "P_city":"city"
+}
 
-def gramMatch(company_name,search_result):
-    
+def gramMatch(company_name,search_result):    
     return True
 
 def kableCall(s, company_name):
+    result = []
     try:
         response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name))
         result_json = json.loads(response.content)
@@ -39,17 +34,20 @@ def kableCall(s, company_name):
                     if gramMatch(company_name, company["ClientProspectorProperties"]["P_CompanyName"]):
                         for key in data_template:
                             if key in company["ClientProspectorProperties"].keys():
-                                filtered_result[key] = company["ClientProspectorProperties"][key]
+                                filtered_result[data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8"))
+                            else:
+                                    filtered_result[data_template[key]] = ""
+                        if "address" in filtered_result.keys() and filtered_result['address']:
+                            for key in ["P_city","P_state","P_country"]:
+                                if key in company["ClientProspectorProperties"].keys():
+                                    filtered_result['address'] = filtered_result['address'] + "," + str(company["ClientProspectorProperties"][key].encode("utf-8"))
                         result.append(filtered_result)                        
             response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1))
             result_json = json.loads(response.content)
-        return result
     except Exception,e:
         print "Error While reaching sources :: ", traceback.print_exc()
+    return result
             
-kableCall("genpact")       
-        
-    
 # 
 # print response
 # print dir(response)

@@ -19,7 +19,6 @@
         "fiscal_year_end" : "",
         "operating_income" : ""
     },
-    "total_ict_spend" : { "total" : "", "external budget" : "", "internal budget": ""},
     "clients" : [ ],
     "partners" : [ ],
     "key_insights" : "",

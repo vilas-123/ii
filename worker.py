@@ -45,6 +45,8 @@ class Runner(object):
     def loadrunner(self, json_data):
         redis_data = json.loads(redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["_id"] == json_data["_id"],redis_data)
+        print json.dumps(comp_data, indent = 4)
+        
         
     
     def login_cable(self):

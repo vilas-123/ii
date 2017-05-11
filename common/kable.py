@@ -19,6 +19,7 @@ def gramMatch(company_name,search_result):
     return True
 
 def kableCall(s, company_name):
+    result = []
     try:
         response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name))
         result_json = json.loads(response.content)
@@ -42,13 +43,10 @@ def kableCall(s, company_name):
                         result.append(filtered_result)                        
             response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1))
             result_json = json.loads(response.content)
-        return result
     except Exception,e:
         print "Error While reaching sources :: ", traceback.print_exc()
+    return result
             
-kableCall("genpact")       
-        
-    
 # 
 # print response
 # print dir(response)

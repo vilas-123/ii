@@ -2,7 +2,10 @@ import gearman
 import json
 import requests
 from common.kable import kableCall
+from common.discover import discoverCall
 from common.iv import ivCall
+import traceback
+import redis
 
 class Runner(object):
     def __init__(self):
@@ -10,14 +13,20 @@ class Runner(object):
             self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
-        self.req_obj_cable = self.login_cable()
+        self.req_obj_kable = self.login_cable()
         self.req_obj_iv = self.login_iv()
         self.req_obj_discover = self.login_discover()
-        self.sites_to_search = ["kable","discover","iv"]
-
+        self.sites_to_search = ["kable","discover"]
+        redis.
     def run(self, gearman_job, job):
         print "in chat_worker run"
-        print job.data
+        json_data =  json.loads(job.data)
+        print json_data
+        try:
+            print "=-=-=-=-=-=--=-=-=-=",self.searchResults(json_data["query"])
+            
+        except:
+            print traceback.format_exc()
         return ""
     
     def login_cable(self):
@@ -54,22 +63,30 @@ class Runner(object):
         return req_obj
 
     def searchResults(self, query):
-        stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(globals()["self.req_obj_"+x],query,x), self.sites_to_search)))
-        stage_2_list = self.siteMerger(stage_1_list)    
+        stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
+        # print stage_1_list
+        temp_list = []
+        for value in stage_1_list:
+            temp_list.extend(stage_1_list[value])
+        print temp_list
+        stage_2_list = self.siteMerger(temp_list)    
         return stage_2_list
 
-    def searchCaller(req_obj, query, sitename):
+    def searchCaller(self, query, sitename):
         if sitename == "kable":
-            list_dictionary = kableCall(req_obj, query)
+            list_dictionary = kableCall(self.req_obj_kable, query)
+            print "done kable"
         elif sitename == "discover":
-            list_dictionary = discoverCall(req_obj, query)
+            list_dictionary = discoverCall(self.req_obj_discover, query)
+            print "done discover"
         elif sitename == "iv":
-            list_dictionary = ivCall(req_obj, query)
+            list_dictionary = ivCall(self.req_obj_iv, query)
+            print "done iv"
         return list_dictionary
 
     def siteMerger(self, stage_1_list):
         for dict_index in range(len(stage_1_list)):
-            valz = filter(lambda x:dictCompare(x,iter),stage_1_list[dict_index:])
+            valz = filter(lambda x:self.dictCompare(x,stage_1_list[dict_index]),stage_1_list[dict_index:])
             if "id" not in stage_1_list[dict_index]:
                 stage_1_list[dict_index]["id"] = dict_index
             if valz and "id" in valz and valz["id"] < stage_1_list[dict_index]["id"]:

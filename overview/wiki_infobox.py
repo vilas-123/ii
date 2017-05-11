@@ -4,7 +4,7 @@ import json
 import sys
 import re
 
-class wikiSummary(object):
+class WikiSummary(object):
     def __init__(self):
         self.mapping_dict = {
                             "area_served" : "geographic_presence",
@@ -14,8 +14,8 @@ class wikiSummary(object):
                         }
 
     def parse_data(self, data, is_key):
-        data = str(data).strip().lower().replace("?", " ")
         data = data.encode('ascii', 'replace')
+        data = str(data).strip().lower().replace("?", " ")
         # data = data.replace('?', ' ')
         data = re.sub('\[\d+|\]', '', data)
         if is_key:
@@ -35,18 +35,12 @@ class wikiSummary(object):
         soup = BeautifulSoup(page.read(), 'lxml')
         table = soup.find('table', class_='infobox vcard')
         result = {}
-        exceptional_row_count = 0
         if table:
             for tr in table.find_all('tr'):
                 if tr.find('th'):
                     result[self.parse_data(tr.find('th').text, True)] = self.parse_data(tr.find('td').text, False)
                     # result[tr.find('th').text] = tr.find('td').text
-                else:
-                    # the first row Logos fall here
-                    exceptional_row_count += 1
-            if exceptional_row_count > 1:
-                # print 'WARNING ExceptionalRow>1: ', table
-                None
+          
         else:
             print "No result found"
 
@@ -54,23 +48,24 @@ class wikiSummary(object):
         return result
 
     def addData(self, overview_dict, data, key):
+        # import pdb
+        # pdb.set_trace()
+        
         if isinstance(overview_dict[key], list) and not overview_dict[key]:
             overview_dict[key].append(data[key])
         elif (isinstance(overview_dict[key], str) or isinstance(overview_dict[key], unicode)) and not overview_dict[key]:
             overview_dict[key] = data[key]
         return overview_dict
     
-    def update_main_json(self, company):
+    def update_main_json(self, company, overview):
         data = self.get_info(company)
         try:
-            overview = json.load(open('overview.json', 'r'))
-
+            
+    
             for key in data.keys():
                 key = str(key)
-               
                 if key == 'total_assets':
                     overview["key_financials"][key] = data[key]
-
                 elif key in overview:
                     overview = self.addData(overview, data, key)
                 else:
@@ -78,8 +73,6 @@ class wikiSummary(object):
                         overview["overview"] = self.addData(overview["overview"], data, key)
                     elif key in overview["key_financials"]:
                         overview["key_financials"] = self.addData(overview["key_financials"], data, key)
-                    elif key in overview["total_ict_spend"]:
-                        overview["total_ict_spend"] = self.addData(overview["total_ict_spend"], data, key)
 
 
         except Exception as e:
@@ -97,6 +90,7 @@ if __name__ == '__main__':
     reload(sys)
     sys.setdefaultencoding('utf-8')
 
-    obj = wikiSummary()
-    final_overview = obj.update_main_json(sys.argv[1])
+    obj = WikiSummary()
+    overview = json.load(open('overview.json', 'r'))
+    final_overview = obj.update_main_json(sys.argv[1], overview)
     print final_overview

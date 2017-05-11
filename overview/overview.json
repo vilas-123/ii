@@ -17,7 +17,8 @@
         "gross_profit" : "",
         "net_income" : "",
         "fiscal_year_end" : "",
-        "operating_income" : ""
+        "operating_income" : "",
+        "total_assets" : ""
     },
     "clients" : [ ],
     "partners" : [ ],

@@ -33,7 +33,7 @@ def kableCall(s, company_name):
                     if gramMatch(company_name, company["ClientProspectorProperties"]["P_CompanyName"]):
                         for key in data_template:
                             if key in company["ClientProspectorProperties"].keys():
-                                filtered_result[key] = company["ClientProspectorProperties"][key]
+                                filtered_result[data_template[key]] = str(company["ClientProspectorProperties"][key])
                             else:
                                     filtered_result[data_template[key]] = ""
                         if "address" in filtered_result.keys() and filtered_result['address']:

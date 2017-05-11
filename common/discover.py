@@ -11,11 +11,11 @@ def searchResult( session,result_dict):
 	for each in result_dict:
 		if each["entityType"] == 'COMPANY':
 			details = {}
-			details["site_link"] = each["_links"]["self"]["href"]
+			details["site_link"] = str(each["_links"]["self"]["href"])
 			company_info = session.get(details["site_link"]).json()
-			details["company_url"] = company_info["websiteUrl"]
-			details["address"] = extractAddress(company_info["location"])
-			details["company_name"] = each["displayName"]
+			details["company_url"] = str(company_info["websiteUrl"])
+			details["address"] = str(extractAddress(company_info["location"]))
+			details["company_name"] = str(each["displayName"])
 			details["ticker"] = ""
 			output.append(details)
 	return output

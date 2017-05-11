@@ -3,11 +3,13 @@ import json
 import pdb
 import sys
 from copy import deepcopy
+from overview.overview_info import OverviewScrapper
+
 
 class SWOTScrapper(object):
     
     def __init__(self):
-        pass
+        self.overview_obj = OverviewScrapper()
 
     def nestedSet(self, dic, keys, value):
         for key in keys[:-1]:
@@ -16,7 +18,7 @@ class SWOTScrapper(object):
 
     def scrapSWOTKable(self, summary_response):
 
-        swot_json = json.load(open("swot_analysis.json", "r"))
+        swot_json = json.load(open("./swot/swot_analysis.json", "r"))
         swot_mapper = { "Strengths" : ["swot", "strengths"], "Weaknesses" : ["swot", "weaknesses"], "Opportunities" : ["swot", "opportunities"], "Threats" : ["swot", "threats"], "SwotOverview" : ["summary"]}
         
         for k, v in swot_mapper.items():
@@ -29,7 +31,10 @@ class SWOTScrapper(object):
     def main(self, final_link, req_obj):
         summary_response = req_obj.get(final_link).json()
         swot_json = self.scrapSWOTKable(deepcopy(summary_response))
-        print swot_json
+        print swot_json, "\n\n\n\n\n"
+        
+        overview_json = self.overview_obj.scrapOverviewKable(deepcopy(summary_response))
+        print overview_json
 
 
 if __name__ == '__main__':
@@ -80,3 +85,4 @@ if __name__ == '__main__':
     summary_link += "?Id="+ node_name
     swot_obj = SWOTScrapper()
     swot_obj.main(summary_link, req_obj)
+    req_obj.close()

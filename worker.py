@@ -86,8 +86,10 @@ class Runner(object):
         temp_list = []
         for value in stage_1_list:
             temp_list.extend(stage_1_list[value])
-        print temp_list
-        stage_2_list = self.siteMerger(temp_list)    
+        print "\t=-=-=-=stage1=-=-=-=", temp_list
+        stage_2_list = self.siteMerger(temp_list)
+        stage_2_list = sorted(stage_2_list, key=lambda x:len(x["site_link"]), reverse=True)
+        print "\t=-=-=-=stage1=-=-=-=", stage_2_list
         return stage_2_list
 
     def searchCaller(self, query, sitename):
@@ -107,12 +109,17 @@ class Runner(object):
             valz = filter(lambda x:self.dictCompare(x,stage_1_list[dict_index]),stage_1_list[dict_index:])
             if "id" not in stage_1_list[dict_index]:
                 stage_1_list[dict_index]["id"] = dict_index
+            if isinstance(stage_1_list[dict_index]["site_link"],str):
+                    stage_1_list[dict_index]["site_link"] = [stage_1_list[dict_index]["site_link"]]
             if valz and "id" in valz and valz["id"] < stage_1_list[dict_index]["id"]:
                 stage_1_list[dict_index]["id"] = valz["id"]
+                if isinstance(stage_1_list[dict_index]["site_link"],str):
+                    stage_1_list[dict_index]["site_link"] = [stage_1_list[dict_index]["site_link"]]
+                stage_1_list[dict_index]["site_link"].append(valz["site_link"])
         return stage_1_list
 
     def dictCompare(self, dict1 , dict2):
-        return len(set(dict1.items()) & set(dict2.items())) > 2
+        return len(set(dict1.items()) & set(dict2.items())) >= 2
 
 if __name__ == '__main__':
     run_obj = Runner()

@@ -17,7 +17,6 @@ class Runner(object):
         self.req_obj_iv = self.login_iv()
         self.req_obj_discover = self.login_discover()
         self.sites_to_search = ["kable","discover"]
-        redis.
     def run(self, gearman_job, job):
         print "in chat_worker run"
         json_data =  json.loads(job.data)

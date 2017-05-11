@@ -36,10 +36,10 @@ def kableCall(s, company_name):
                                 filtered_result[key] = company["ClientProspectorProperties"][key]
                             else:
                                     filtered_result[data_template[key]] = ""
-                        if filtered_result['address']:
+                        if "address" in filtered_result.keys() and filtered_result['address']:
                             for key in ["P_city","P_state","P_country"]:
-                                if key in filtered_result.keys():
-                                    filtered_result['address'] = filtered_result['address'] + filtered_result[key]
+                                if key in company["ClientProspectorProperties"].keys():
+                                    filtered_result['address'] = filtered_result['address'] + "," +company["ClientProspectorProperties"][key]
                         result.append(filtered_result)                        
             response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1))
             result_json = json.loads(response.content)

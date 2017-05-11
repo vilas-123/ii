@@ -121,7 +121,11 @@ class Runner(object):
         return stage_1_list
 
     def dictCompare(self, dict1 , dict2):
-        return len(set(dict1.items()) & set(dict2.items())) >= 2
+
+        cond1 = len(set(dict1.items()) & set(dict2.items())) >= 2
+        cond2 = dict1["company_url"] == dict2["company_url"] and dict1["company_url"]
+        cond3 = dict1["ticker"] == dict2["ticker"] and dict1["ticker"]
+        return  cond1 or cond2 or cond3
 
 if __name__ == '__main__':
     run_obj = Runner()

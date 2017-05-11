@@ -147,7 +147,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         
          dataToSend = JSON.stringify(query_obj);
         
-         var job = gearman_client.submitJob(chat_worker, dataToSend, background = true);
+         var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);
          job.on("data", function(data){
             var jsonContent = JSON.parse(data);
             console.log("\n data from chat worker = ",jsonContent);

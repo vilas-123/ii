@@ -10,13 +10,15 @@
         "geographic_presence" : [ ],
         "industry_type" : ""
     },
+    "founder": [],
     "segments" : [ ],
     "key_financials" : {
         "revenue" : "",
         "gross_profit" : "",
         "net_income" : "",
         "fiscal_year_end" : "",
-        "operating_income" : ""
+        "operating_income" : "",
+        "total_assets" : ""
     },
     "clients" : [ ],
     "partners" : [ ],

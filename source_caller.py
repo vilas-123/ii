@@ -5,12 +5,13 @@ import sys
 from copy import deepcopy
 from overview.overview_info import OverviewScrapper
 from swot.swot_analysis import SWOTScrapper
-
+from overview.wiki_infobox import WikiSummary
 
 class OverviewSWOTCaller():
     def __init__(self):
         self.overview_obj = OverviewScrapper()
         self.swot_obj = SWOTScrapper()
+        self.wiki_object = WikiSummary()
     
     def loginKable(self):
         auth = {
@@ -57,11 +58,15 @@ class OverviewSWOTCaller():
             summary_response = req_obj.get(summary_link).json()
             
             overview_json = self.overview_obj.scrapOverviewKable(summary_response)
+            print "From Kable: ---", json.dumps(overview_json)
             
-            swot_json = self.swot_obj.scrapSWOTKable(summary_response)
+            wiki_req_obj = self.wiki_object.wikiLogin()
+            self.wiki_object.update_main_json(query, overview_json, wiki_req_obj)
+            print "\n\n\nFrom Wiki: ---", json.dumps(overview_json)
+            # swot_json = self.swot_obj.scrapSWOTKable(summary_response)
             
-            print "overview_json:::\n\n",overview_json
-            print "\n\n\n\n\nswot_json:::\n\n",swot_json
+            # print "overview_json:::\n\n",overview_json
+            # print "\n\n\n\n\nswot_json:::\n\n",swot_json
             
 
 if __name__ == '__main__':

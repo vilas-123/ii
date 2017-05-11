@@ -127,6 +127,11 @@ function changeStats(stats) {
     var status = stats.status;
 }
 
+function sendClickData(data){
+    var dataTosSend = {"_id":data};
+    socket.emit("message",dataTosSend);
+}
+
 function companySuggetions(data)
 {
     html = "";
@@ -138,7 +143,10 @@ function companySuggetions(data)
     $(".ui-autocomplete").removeClass('ui-helper-hidden-accessible');
     $(".ui-li-select").on('click',function(){
         console.log($(this).attr('data-value'));
-        $(".ui-autocomplete").addClass('ui-helper-hidden-accessible'); 
+
+        sendClickData($(this).attr('data-value'));
+        $(".ui-autocomplete").addClass('ui-helper-hidden-accessible');
+
     });
     
 						

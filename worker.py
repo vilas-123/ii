@@ -2,6 +2,8 @@ import gearman
 import json
 import requests
 from common.kable import kableCall
+from common.iv import ivCall
+
 class Runner(object):
     def __init__(self):
         with open("common/config.json") as filename:
@@ -34,7 +36,7 @@ class Runner(object):
         return req_obj        
     
     def login_iv(self):
-        login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Allthebest2017")
+        login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
         req_obj = requests.Session()
         req_obj.post("https://my.insideview.com/iv/login.do", login_data)
         return req_obj
@@ -74,17 +76,8 @@ class Runner(object):
         return stage_1_list
 
     def dictCompare(self, dict1 , dict2):
-        returnvalue = false
-        for keys in dict1:
-            if dict1[keys] == dict2[keys] and dict1[keys]:
-                if not counter:
-                    counter = true
-                else:
-                    returnvalue = true
-                    break
-        return returnvalue
+        return len(set(dict1.items()) & set(dict2.items())) > 2
                 
-    
 if __name__ == '__main__':
     run_obj = Runner()
     run_obj.gm_worker.work()

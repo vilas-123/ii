@@ -143,8 +143,11 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         
         var date = new Date();
         var input_timestamp = date.getTime();
-        var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui"};
-        
+        if (data._id !== undefined){
+            var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui"};
+        }else{
+            var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id};
+        }
          dataToSend = JSON.stringify(query_obj);
         
          var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);

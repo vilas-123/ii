@@ -51,9 +51,10 @@ class Runner(object):
         return req_obj
 
     def searchResults(self, query):
-        stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(globals()["req_obj_"+x],query,x), self.sites_to_search)))
+        stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(globals()["self.req_obj_"+x],query,x), self.sites_to_search)))
         stage_2_list = self.siteMerger(stage_1_list)    
         return stage_2_list
+
     def searchCaller(req_obj, query, sitename):
         if sitename == "kable":
             list_dictionary = kableCall(req_obj, query)
@@ -63,6 +64,27 @@ class Runner(object):
             list_dictionary = ivCall(req_obj, query)
         return list_dictionary
 
+    def siteMerger(self, stage_1_list):
+        for dict_index in range(len(stage_1_list)):
+            valz = filter(lambda x:dictCompare(x,iter),stage_1_list[dict_index:])
+            if "id" not in stage_1_list[dict_index]:
+                stage_1_list[dict_index]["id"] = dict_index
+            if valz and "id" in valz and valz["id"] < stage_1_list[dict_index]["id"]:
+                stage_1_list[dict_index]["id"] = valz["id"]
+        return stage_1_list
+
+    def dictCompare(self, dict1 , dict2):
+        returnvalue = false
+        for keys in dict1:
+            if dict1[keys] == dict2[keys] and dict1[keys]:
+                if not counter:
+                    counter = true
+                else:
+                    returnvalue = true
+                    break
+        return returnvalue
+                
+    
 if __name__ == '__main__':
     run_obj = Runner()
     run_obj.gm_worker.work()

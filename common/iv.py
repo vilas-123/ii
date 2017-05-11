@@ -1,26 +1,40 @@
 import requests
 from bs4 import BeautifulSoup as bs
+import json
 
 def ivCall(req_obj, query):
-        debug = 0
-        # data = dict(gs_searchString = sys.argv[1], gsearch="true", methodName="executeSearch",pageNum=1,searchTarget="COMPANY")
-        # response2 = self.session.get("https://my.insideview.com/iv/simplesearch.do", params = data)	
-        response3 = req_obj.get('https://my.insideview.com/iv/simplesearch.do?allCompanies=true&methodName=executeSearch&pageNum=1&searchTarget=COMPANY&gs_searchString=' + sys.argv[1])
-        companies_dict = {}
-        soup =  bs(response3.content,'lxml')
-        to_search = soup.find("div",{"id" : "company_results_table"})
-        for link in to_search.find_all('a',class_= "comp_name_class bluefont company-hover"):
-                if debug:
-                        print "*"*100
-                        print link
-                        print link.get('name').split('_')[1]
-                companies_dict[link.text.strip()] = 'https://my.insideview.com' + link.get('href')
-                response4 = req_obj.get('https://my.insideview.com' + link.get('href'))
-                response5 = req_obj.get('https://my.insideview.com/iv/companyinfo.do?methodToCall=getFinancialDetails&id=' + link.get('name').split('_')[1])
-                with open('file.html', 'w') as fw:
-                        fw.write(response5.content)
-                # raw_input("???")
-        return companies_dict
+	companies_list = []
+	response = req_obj.get('https://my.insideview.com/iv/simplesearch.do?allCompanies=true&methodName=executeSearch&pageNum=1&searchTarget=COMPANY&gs_searchString=' + query)
+	soup =  bs(response.content,'lxml')
+	to_search = soup.find("div",{"id" : "company_results_table"})
+	for link in to_search.find_all('a',class_= "comp_name_class bluefont company-hover"):
+		temp_dict = {}
+		company_name = link.text.strip()
+		company_id = link.get('name').split('_')[1]
+		iv_link = 'https://my.insideview.com' + link.get('href')
+		hoover_response = req_obj.get('https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + company_id)
+		temp_data = json.loads(hoover_response.content)
+		hoover_data = temp_data['data']
+		if "companyUrl"	in hoover_data:
+			temp_dict["company_url"] = str(hoover_data["companyUrl"].encode("utf-8"))
+		if "address" in hoover_data:
+			temp_dict["address"] = str(hoover_data["address"].encode("utf-8"))
+		if "ticker"	in hoover_data:
+			temp_dict["ticker"] = str(hoover_data["ticker"].encode("utf-8"))
+		if "city" in hoover_data:
+			temp_dict["city"] = str(hoover_data["city"].encode("utf-8"))
+		temp_dict["company_name"] = str(company_name.encode("utf-8"))
+		temp_dict["site_link"] = str(iv_link.encode("utf-8"))
+		companies_list.append(temp_dict)
+	return companies_list
 
-if __name__ == '__main__':
+def getOverview(req_obj, company_dict):
+	hoover_response = req_obj.get('https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + company_dict['company_id'])
+	temp_data = json.loads(hoover_response.content)
+	hoover_data = temp_data['data']
+	iv_response = req_obj.get(company_dict['site_link'])
 	pass
+
+def getFinancialData(req_obj, company_dict):
+	iv_response = req_obj.get()
+

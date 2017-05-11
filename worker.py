@@ -30,11 +30,11 @@ class Runner(object):
             results = self.searchResults(json_data["query"])
             self.redis_obj.setex(socket_ID, self.ttl, results)
             if results:
-                returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), id = str(x["id"])  ), results)
+                returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
             print json.dumps(returnvalue)
         except:
             print traceback.format_exc()
-        return returnvalue
+        return json.dumps(returnvalue)
     
     def login_cable(self):
         # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -82,13 +82,13 @@ class Runner(object):
     def searchCaller(self, query, sitename):
         if sitename == "kable":
             list_dictionary = kableCall(self.req_obj_kable, query)
-            print "done kable"
+            print "\tdone kable"
         elif sitename == "discover":
             list_dictionary = discoverCall(self.req_obj_discover, query)
-            print "done discover"
+            print "\tdone discover"
         elif sitename == "iv":
             list_dictionary = ivCall(self.req_obj_iv, query)
-            print "done iv"
+            print "\tdone iv"
         return list_dictionary
 
     def siteMerger(self, stage_1_list):

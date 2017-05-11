@@ -17,17 +17,24 @@ class Runner(object):
         self.req_obj_iv = self.login_iv()
         self.req_obj_discover = self.login_discover()
         self.sites_to_search = ["kable","discover"]
-        redis.
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
+        self.ttl = 88000
+        
     def run(self, gearman_job, job):
         print "in chat_worker run"
         json_data =  json.loads(job.data)
         print json_data
+        socket_ID = json_data["uId"]
+        returnvalue = []
         try:
-            print "=-=-=-=-=-=--=-=-=-=",self.searchResults(json_data["query"])
-            
+            results = self.searchResults(json_data["query"])
+            self.redis_obj.setex(socket_ID, self.ttl, results)
+            if results:
+                returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), id = str(x["id"])  ), results)
+            print json.dumps(returnvalue)
         except:
             print traceback.format_exc()
-        return ""
+        return returnvalue
     
     def login_cable(self):
         # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",

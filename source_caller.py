@@ -59,7 +59,9 @@ class OverviewSWOTCaller():
             
             overview_json = self.overview_obj.scrapOverviewKable(summary_response)
             print "From Kable: ---", json.dumps(overview_json)
-            self.wiki_object.update_main_json(query, overview_json)
+            
+            wiki_req_obj = self.wiki_object.wikiLogin()
+            self.wiki_object.update_main_json(query, overview_json, wiki_req_obj)
             print "\n\n\nFrom Wiki: ---", json.dumps(overview_json)
             # swot_json = self.swot_obj.scrapSWOTKable(summary_response)
             

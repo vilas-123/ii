@@ -13,6 +13,7 @@ data_template = {
     "P_CompanyName": "company_Name", 
     "P_TickerSymbol":"ticker", 
     "P_CompanyUrlNode":"site_link",
+    "P_city":"city"
 }
 
 def gramMatch(company_name,search_result):    

@@ -7,6 +7,10 @@
 <!--CSS-->
 <link rel="stylesheet" type="text/css" href="css/bootstrap.css">
 <link rel="stylesheet" type="text/css" href="css/styel.css">
+<!--<script src = "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.js"></script>-->
+<script src="js/jquery.min.js"></script>
+<script src="./js/socket.js"></script>
+<script src="./js/main.js"></script>
 
 
 </head>
@@ -19,9 +23,9 @@
 		<div class="col-md-12">		
 			<div id="custom-search-input">
                 <div class="input-group col-md-12">
-                    <input type="text" class="form-control input-lg" placeholder="search here.." />
+                    <input type="text" id="search_bar" class="form-control input-lg" placeholder="search here.." />
                     <span class="input-group-btn">
-                        <button class="btn btn-info btn-lg" type="button">
+                        <button class="btn btn-info btn-lg" type="button" id="search_button">
                             <i class="glyphicon glyphicon-search"></i>
                         </button>
                     </span>

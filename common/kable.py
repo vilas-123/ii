@@ -7,22 +7,15 @@ from math import ceil
 import traceback
 
 
-data_template = [
-    "P_AddressLine1", 
-    "P_city", 
-    "P_CompanyName", 
-    "P_country", 
-    "P_GeographicCoverage", 
-    "P_Sector", 
-    "P_state", 
-    "P_TotalEmployees", 
-    "P_Strategy",
-    "P_TickerSymbol", 
-    "P_Url",
-]
+data_template = {
+    "P_AddressLine1" : "address", 
+    "P_Url":"company_url",
+    "P_CompanyName": "company_Name", 
+    "P_TickerSymbol":"ticker", 
+    "P_CompanyUrlNode":"site_link",
+}
 
-def gramMatch(company_name,search_result):
-    
+def gramMatch(company_name,search_result):    
     return True
 
 def kableCall(s, company_name):
@@ -40,6 +33,12 @@ def kableCall(s, company_name):
                         for key in data_template:
                             if key in company["ClientProspectorProperties"].keys():
                                 filtered_result[key] = company["ClientProspectorProperties"][key]
+                            else:
+                                    filtered_result[data_template[key]] = ""
+                        if filtered_result['address']:
+                            for key in ["P_city","P_state","P_country"]:
+                                if key in filtered_result.keys():
+                                    filtered_result['address'] = filtered_result['address'] + filtered_result[key]
                         result.append(filtered_result)                        
             response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1))
             result_json = json.loads(response.content)

@@ -3,5 +3,6 @@
     "gearmanip":"localhost",
     "gearmanport":"4730",
     "serverip":"localhost",
-    "serverport":"7054"
+    "serverport":"8054",
+    "bot_name":"tata"
 }

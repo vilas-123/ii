@@ -8,7 +8,8 @@ class Runner(object):
             self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
-    
+        self.req_obj_cable = self.login_cable()
+
     def run(self, gearman_job, job):
         print "in chat_worker run"
         print job.data
@@ -27,8 +28,9 @@ class Runner(object):
     
         req_obj = requests.Session()
         req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
-        
-        
+        return req_obj        
+    
+    
 if __name__ == '__main__':
     run_obj = Runner()
     run_obj.gm_worker.work()

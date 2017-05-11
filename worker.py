@@ -27,14 +27,22 @@ class Runner(object):
         socket_ID = json_data["uId"]
         returnvalue = []
         try:
-            results = self.searchResults(json_data["query"])
-            self.redis_obj.setex(socket_ID, self.ttl, results)
-            if results:
-                returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
+            if "_id" not in json_data:
+                results = self.searchResults(json_data["query"])
+                self.redis_obj.setex(socket_ID, self.ttl, results)
+                if results:
+                    returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
+            else:
+                self.loadrunner(json_data)
             print json.dumps(returnvalue)
         except:
             print traceback.format_exc()
         return json.dumps(returnvalue)
+    
+    def loadrunner(self, json_data):
+        redis_data = json.loads(redis_obj.get(json_data["uId"]))
+        comp_data = filter(lambda x:x["_id"] == json_data["_id"],redis_data)
+        
     
     def login_cable(self):
         # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",

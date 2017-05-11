@@ -1,7 +1,7 @@
 import requests
 import json 
 	
-def search(session, company_name):
+def discoverCall(session, company_name):
 	result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(company_name))
 	result_dict = json.loads(result.text)["_embedded"]["quickSearchResultList"]
 	return searchResult(session, result_dict)	

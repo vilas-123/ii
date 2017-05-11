@@ -10,6 +10,7 @@
         "geographic_presence" : [ ],
         "industry_type" : ""
     },
+    "founder": [],
     "segments" : [ ],
     "key_financials" : {
         "revenue" : "",
@@ -24,6 +25,6 @@
     "key_insights" : "",
     "products" : [ ],
     "owner" : [ ],
-    "key people" : [ ],
+    "key_people" : [ ],
     "sources" : [ ]
 }

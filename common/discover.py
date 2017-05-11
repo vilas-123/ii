@@ -24,7 +24,7 @@ def searchResult(session,result_dict):
 
 def extractAddress(address):
 	address = ", ".join([address["streetAddress1"],address["city"],address["stateProvinceRegion"],address["countryName"]])
-	return address
+	return address.encode("utf-8")
 
 # # # # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 # # # # 			"Connection":"keep-alive",

@@ -117,9 +117,12 @@ def getFinancialData(req_obj, company_dict):
 	iv_response = req_obj.get()
 	
 def transformURL(url):
-    corrected_url = url
-    if url:
-        regexp = re.compile(r'(?:https?:\/\/)?(?:www\.)(.+)')
-        corrected_url = re.search(regexp,url).group(1).rstrip('/')
-    return corrected_url
+	corrected_url = url
+	try:
+		if url:
+			regexp = re.compile(r'(?:https?:\/\/)?(?:www\.)(.+)')
+			corrected_url = re.search(regexp,url).group(1).rstrip('/')
+	except:
+		print "exception occurred"
+	return corrected_url
 

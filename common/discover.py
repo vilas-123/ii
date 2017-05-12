@@ -3,18 +3,22 @@ import json
 import re
 
 def discoverCall(session, company_name):
-	result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(company_name))
+	company_name = company_name.lower()
+	search_string = str("%2525 ".join(company_name.split())+"%2525").lower()
+	result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string))
 	result_dict = json.loads(result.text)
 	output = []
 	if "_embedded" in result_dict.keys():
 		result_dict = result_dict["_embedded"]["quickSearchResultList"]
-		output = searchResult(session, result_dict)	
+		output = searchResult(session, result_dict, company_name)
 	return output
 
-def searchResult(session,result_dict):
+def searchResult(session,result_dict, company_name):
 	output = []
 	for each in result_dict:
-		if each["entityType"] == 'COMPANY':
+		disp_name = re.sub(r'[^A-Za-z]'," ",each["displayName"])
+		disp_name = " ".join(disp_name.split()).lower()
+		if each["entityType"] == 'COMPANY' and any(map(lambda x: x in company_name, disp_name.split())):
 			details = {}
 			details["site_link"] = str(each["_links"]["self"]["href"])
 			company_info = session.get(details["site_link"]).json()
@@ -37,7 +41,7 @@ def extractAddress(address):
 def transformURL(url):
     corrected_url = url
     if url:
-        regexp = re.compile(r'(?:https?://)?(?:www.)?(\w+\.[\w\./]+)')
+        regexp = re.compile(r'(?:https?://)?(?:www.)?(\w+\.[\w\./?=&#]+)')
         corrected_url = re.search(regexp,url).group(1).rstrip('/')
     return corrected_url
 
@@ -50,7 +54,7 @@ def transformURL(url):
 # session = requests.Session()
 # session.post("https://go.discoverydb.com/eui/api/authentication", params = auth)
 # 
-# company_name = "google"
+# company_name = "tcs"
 # result = discoverCall(session, company_name)
 # print json.dumps(result, indent = 4)
 	

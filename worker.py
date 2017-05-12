@@ -7,14 +7,18 @@ from common.iv import ivCall
 import traceback
 import redis
 from helper.filter import merger, mergeCaller
+import pickle
 
 class Runner(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
-        self.sites_to_search = ["kable", "iv"]
+        self.sites_to_search = ["kable", "iv", "discover"]
         # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.ttl = 88000
@@ -47,6 +51,17 @@ class Runner(object):
     def loadrunner(self, json_data):
         redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["id"] == int(json_data["_id"]),redis_data)
+        
+        req_obj_kable = pickle.dumps(self.req_obj_kable )
+        req_obj_iv = pickle.dumps(self.req_obj_iv)
+        req_obj_discover = pickle.dumps(self.req_obj_discover)
+        data_to_send = {
+                        "company_data" : comp_data,
+                        "req_obj_kable" : req_obj_kable,
+                        "req_obj_iv" : req_obj_iv,
+                        "req_obj_discover" : req_obj_discover
+                        }
+        self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send))
         print json.dumps(comp_data, indent = 4)
         
         
@@ -86,7 +101,6 @@ class Runner(object):
 
     def searchResults(self, query):
         stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
-        stage_1_list["discover"] = []
         print "\t=-=-=-=stage1=-=-=-="
         print stage_1_list
         kable_iv, input_list = merger( mergeCaller(stage_1_list))

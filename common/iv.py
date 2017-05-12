@@ -25,6 +25,8 @@ def ivCall(req_obj, query):
 				temp_dict["ticker"] = str(hoover_data["ticker"].encode("utf-8"))
 			if "city" in hoover_data and hoover_data["city"]:
 				temp_dict["city"] = str(hoover_data["city"].encode("utf-8"))
+			if "country" in hoover_data and hoover_data["country"]:
+				temp_dict["country"] = str(hoover_data["country"].encode("utf-8"))
 			temp_dict["company_name"] = str(company_name.encode("utf-8"))
 			temp_dict["site_link"] = str(iv_link.encode("utf-8"))
 			companies_list.append(temp_dict)

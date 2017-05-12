@@ -44,7 +44,7 @@ def getOverview(req_obj, company_dict):
 		sample_overview = json.load(fr)
 	with open('./overview/location.json', 'r') as fr:
 		temp_location = json.load(fr)
-	if len(company_dict) == 1:
+	if len(company_dict) >= 0:
 		if company_dict[0]['site_link']['iv']:
 			company_id = re.findall(r'\&id\=(\d+)\&',company_dict['site_link'])
 		if company_dict[0]['address']:
@@ -117,9 +117,12 @@ def getFinancialData(req_obj, company_dict):
 	iv_response = req_obj.get()
 	
 def transformURL(url):
-    corrected_url = url
-    if url:
-        regexp = re.compile(r'(?:https?://)?(?:www.)?(\w+\.[\w\./?=&#]+)')
-        corrected_url = re.search(regexp,url).group(1).rstrip('/')
-    return corrected_url
+	corrected_url = url
+	try:
+		if url:
+			regexp = re.compile(r'(?:https?:\/\/)?(?:www\.)(.+)')
+			corrected_url = re.search(regexp,url).group(1).rstrip('/')
+	except:
+		print "exception occurred in url ", url
+	return corrected_url
 

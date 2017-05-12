@@ -18,7 +18,7 @@ class OverviewScrapper(object):
 
         overview_json = json.load(open("./overview/overview.json", "r"))
         overview_mapper = {   "CompanyWebsiteUrl" : [ "overview", "website" ],
-                                "KeyEmployees" : ["key_people"], "Products" : ["products"],
+                                # "KeyEmployees" : ["key_people"], "Products" : ["products"],
                                 "Overview" : ["overview", "description"],
                                 "Revenue" : ["key_financials", "revenue"],
                                 "FiscalYearEnd" : ["key_financials", "fiscal_year_end"],

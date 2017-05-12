@@ -2,92 +2,74 @@ import requests
 import json
 import pdb
 import sys
+import gearman
 from copy import deepcopy
 from overview.overview_info import OverviewScrapper
 from swot.swot_analysis import SWOTScrapper
 from overview.wiki_infobox import WikiSummary
 from common.iv import addData, getOverview
+import pickle
+from socketIO_client import SocketIO
 
+        
 class OverviewSWOTCaller():
     def __init__(self):
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        with open("./web/ui_config.json") as ui_file:
+            self.ui_config = json.load(ui_file)
+        # socketIO = SocketIO("localhost", 8054, transports=['websocket'])
+        # socketIO.emit('authenticate', {'token': 'bot'})
+        # self.socketIO = SocketIO(self.ui_config["serverip"], 8054, transports=['websocket'])
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
+
         self.overview_obj = OverviewScrapper()
         self.swot_obj = SWOTScrapper()
         self.wiki_object = WikiSummary()
-    
-    def loginKable(self):
-        auth = {
-            "pwd":"evs@1234",
-            "rme":"true",
-            "uid":"Smriti.singh@tatacommunications.com"
-            }
-        req_obj = requests.Session()
-        req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth)
-        return req_obj
-    
-    def login_iv(self):
-        login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
-        req_obj = requests.Session()
-        req_obj.post("https://my.insideview.com/iv/login.do", login_data)
-        return req_obj
-    
-    def main(self, query):
-        req_obj = self.loginKable()
-        company_search_link  = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery"
-        summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"
-        
+
+    def getOverviewSWOT(self, gjob, gdata):
+      
+        data_dict =  json.loads(gdata.data)
+        req_obj_iv =  pickle.loads(data_dict["req_obj_iv"])
+        req_obj_kable = pickle.loads(data_dict["req_obj_kable"])
+        company_dict = data_dict["company_data"]
         node_name = ""
+        summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"
         summary_response = {}
-        company_search_param = {
-            "DimensionIdNumber" : "", 
-            "AppliedDimensions" : "", 
-            "SearchTerms" : query,
-            "SearchByExactWord ": False,
-            "ExpandMore" : "",
-            "ReturnContracts" : False,
-            "PageNumber" : "",
-            "RecordsPerPage": "",
-            "SortKeyName": "",
-            "SortDirection": "",
-            "Filters ": "",
-            "CompareFilters ": "",
-            "EqlExpression": "",
-            "ItEventsRequired" : False,
-            "MyprospectorId" : "",
-            "GraphList" : False
-        }
 
-        search_response = req_obj.get(company_search_link, params = company_search_param)
-        intermediate_res = search_response.json()
+        for cdict in company_dict:
+            if "site_link" in cdict and "kable" in cdict["site_link"]:
+                node_name = cdict["site_link"]["kable"]
 
-        if intermediate_res and "ClientProspectors" in intermediate_res and intermediate_res["ClientProspectors"] and len(intermediate_res["ClientProspectors"]) > 0:
-            node_name = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_CompanyUrlNode"])
-            pid = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_Id"])
         if node_name:
             summary_link += "?Id="+ node_name
-            summary_response = req_obj.get(summary_link).json()
+            summary_response = req_obj_kable.get(summary_link).json()
 
         kable_json = self.overview_obj.scrapOverviewKable(summary_response)
         print "From Kable: ---", json.dumps(kable_json)
 
-        iv_json = getOverview(self.login_iv(), {"company_id" : "597302", "site_link": "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=597302&searchString=genpact&searchIndex=0&pageIndex=0"})
-        iv_json = addData(kable_json, iv_json)
-        print "\n\n\nFrom IV: ---", json.dumps(iv_json)
+        # iv_json = getOverview(req_obj_iv, company_dict)
+        # iv_json = addData(kable_json, iv_json)
+        # print "\n\n\nFrom IV: ---", json.dumps(iv_json)
         
         # wiki_json = self.wiki_object.update_main_json(query, iv_json, self.wiki_object.wikiLogin())
-        wiki_json = self.wiki_object.update_main_json(query, kable_json, self.wiki_object.wikiLogin())
+        # wiki_json = self.wiki_object.update_main_json(kable_json, self.wiki_object.wikiLogin())
+        
+        # print "\n\n\nFrom Wiki: ---", json.dumps(wiki_json)
+        
+        swot_json = self.swot_obj.scrapSWOTKable(summary_response)
 
-        print "\n\n\nFrom Wiki: ---", json.dumps(wiki_json)
-        
-        # swot_json = self.swot_obj.scrapSWOTKable(summary_response)
-        
-        # print "overview_json:::\n\n",overview_json
-        # print "\n\n\n\n\nswot_json:::\n\n",json.dumps(swot_json)
-            
+        print "\n\n\n\n\nswot_json:::\n\n",json.dumps(swot_json)
+        # self.socketIO.emit('tata_overview', {'overview_data': kable_json})
+        # self.socketIO.emit('tata_swot', {'swot_data': swot_json})
+        return json.dumps({})
 
 if __name__ == '__main__':
-    query = sys.argv[1]
-    OverviewSWOTCaller().main(query)
-            
+    print "waiting for request:\n"
+    OverviewSWOTCaller().gm_worker.work()
             
             
     

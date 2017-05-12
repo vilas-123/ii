@@ -8,9 +8,9 @@ var gearmanip = config.gearmanip;
 var gearmanport = config.gearmanport;
 var chat_worker = config.chat_worker;
 var bot_name = ui_config.bot_name;
-const path = require('path');
+//const path = require('path');
 var http = require("http");
-send = require('send');
+//send = require('send');
 console.log("Socket server started at: ", serverPort);
 url = require('url');
 _ = require('underscore');
@@ -168,6 +168,16 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
                 console.log(error.message);
              });
         });
+    });
+    
+    socket.on('tata_overview', function(overview_data){
+        console.log("\n\noverview_data", overview_data)
+        
+    });
+    
+    socket.on('tata_swot', function(swot_data){
+        console.log("\n\tata_swot", swot_data)
+        
     });
     // response from chat_worker should come here
         //socket.on('response_to_node', function(data){

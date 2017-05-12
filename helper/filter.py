@@ -68,9 +68,13 @@ def merger(input_list):
     for dicts in range(len(input_list["kable"])):
         for each in range(len(input_list["iv"])):
             if str(input_list["kable"][dicts]["company_url"].encode("utf-8")) == str(input_list["iv"][each]["company_url"].encode("utf-8")) and str(input_list["kable"][dicts]["city"].encode("utf-8")) == str(input_list["iv"][each]["city"].encode("utf-8")):
+                print "*"*20
+                print input_list["iv"][each]
+                print "*"*20
                 if not isinstance(input_list["kable"][dicts]["site_link"], dict):
                     input_list["kable"][dicts]["site_link"] = dict(kable = input_list["kable"][dicts]["site_link"], iv = [input_list["iv"][each]["site_link"]])
                 else:
+                    input_list["kable"][dicts]["company_name"] = input_list["iv"][each]["company_name"]
                     input_list["kable"][dicts]["site_link"]["iv"].append(input_list["iv"][each]["site_link"])
                 kable_iv.append(input_list["kable"][dicts])
     if not kable_iv:

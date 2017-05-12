@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup as bs
 import json
 import re
 from helper.cleaner import Cleaner
+from helper.country_abbr import nameChanger
 
 def ivCall(req_obj, query):
 	cln_obj = Cleaner()
@@ -31,6 +32,7 @@ def ivCall(req_obj, query):
 				temp_dict["city"] = str(hoover_data["city"].encode("utf-8"))
 			if "country" in hoover_data and hoover_data["country"]:
 				temp_dict["country"] = str(hoover_data["country"].encode("utf-8"))
+				temp_dict["stripped_country"] = nameChanger(temp_dict["country"])
 			temp_dict["company_name"] = str(company_name.encode("utf-8"))
 			temp_dict["stripped_name"] = cln_obj.synonymsMatch(str(temp_dict["company_name"]), True)
 			temp_dict["site_link"] = str(iv_link.encode("utf-8"))

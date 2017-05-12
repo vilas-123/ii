@@ -34,7 +34,7 @@ class Runner(object):
                 results = self.searchResults(json_data["query"])
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 if results:
-                    returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
+                    returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
                     returnResult["returnvalue"] = returnvalue
             else:
                 self.loadrunner(json_data)

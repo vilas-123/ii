@@ -7,7 +7,7 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
     border: solid 1px #e4e4e4;
     border-radius: 6px;
     background-color: #fff;
-	margin:50px 0px;
+	margin:30px 0px;
 }
 
 #custom-search-input input{
@@ -45,7 +45,7 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
 .tabSec .nav-tabs > li > a::after { content: ""; background: #3D86C6; height: 2px; position: absolute; width: 100%; left: 0px; bottom: -1px; transition: all 250ms ease 0s; transform: scale(0); }
 .tabSec .nav-tabs > li.active > a::after, .nav-tabs > li:hover > a::after { transform: scale(1); }
 .tab-nav > li > a::after { background: #21527d none repeat scroll 0% 0%; color: #fff; }
-.tabSec .tab-content .tab-pane { padding: 15px 0; }
+.tabSec .tab-content .tab-pane { padding: 0px 0; }
 .tabSec .tab-content{padding:20px}
 .tabSec .accordion-toggle{display: block;text-decoration:none;}
 
@@ -118,8 +118,7 @@ margin-right:8px;
 .swot-sec > .row {margin-bottom:4px;}
 .swot-sec > .row > .col-md-6:first-child{padding-right:2px;}
 .swot-sec > .row > .col-md-6:last-child{padding-left:2px;}
-.swot-sec-inner{width:100%;position:relative;    height: 300px;
-    overflow-y: scroll;}
+.swot-sec-inner{width:100%;position:relative;overflow:hidden;}
 .swot-sec-inner .corner-sec{position:absolute;bottom:-30px;right:-30px;display:none;}
 .swot-sec-inner .corner-sec .corner-sec-inner{
 	font-size: 60px;
@@ -130,6 +129,33 @@ margin-right:8px;
 	border-radius: 130px 0px 0px 0px;
 	text-align: center;
 }
+
+.readmoreSec{text-align:right;}
+
+.read-more{color:#fff;padding:0px 30px;-webkit-transition:300ms ease;-moz-transition:300ms ease;transition:300ms ease;text-align:right;}
+.read-more:hover, .read-more:focus{}
+.read-more i{margin-right:5px;}
+
+.grey-more {color:#b4b4b4;}
+.grey-more:hover, .grey-more:focus{color:#b4b4b4;}
+
+.blue-more {color:#378AD2;}
+.blue-more:hover, .blue-more:focus{color:#378AD2;}
+
+.orange-more {color:#EA7825;}
+.orange-more:hover, .orange-more:focus{color:#EA7825;}
+
+.green-more {color:#A9B424;}
+.green-more:hover, .green-more:focus{color:#A9B424;}
+
+.readmore-limit{height:140px;white-space: nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.swot-sec{position:relative;}
+.swot-sec-overlay{position:absolute;top:0px;left:0px;width:100%;height:100%;z-index:9;/*background:#2C6596;*/background:rgba(0,0,0,0.9);padding:15px;display:none;}
+.swot-sec-overlay .tab-title{margin:0px 0px 10px;}
+.swot-sec-overlay .tab-title h4{color:#fff;padding:0px 0px 8px;border-bottom-color:#3D86C6;}
+.swot-sec-overlay .tab-title i{color:#fff;float:right;cursor:pointer;}
+.swot-sec-overlay .swot-sec-inner{height:300px;}
 
 .ui-autocomplete {
     position: absolute;
@@ -196,13 +222,63 @@ margin-right:8px;
 .carousel-control-sec .carousel-control .icon-prev, .carousel-control-sec .carousel-control .icon-next, .carousel-control-sec .carousel-control .glyphicon-chevron-left, .carousel-control .glyphicon-chevron-right{position:relative;}
 .row-eq-height .item {width:100%;}
 
-/* ICT Section */
-
-.demo-img{text-align:center;}
-.graph-table{margin:50px 0px 0px;}
-.ict-table{text-align:center;}
-.ict-table .table thead tr th{text-align:center;}
 
 .carousel-indicators{
     display: none;
 }
+
+/* ICT Section */
+
+.demo-img{text-align:center;display:none;}
+.graph-table{margin:50px 0px 0px;}
+.ict-table{text-align:center;}
+.ict-table .table-bordered{border-color:#fff;}
+.ict-table .table thead tr th{text-align:center;background:#2C6596;color:#fff;border-color:#fff;padding:6px;font-size:14px;font-weight:500;}
+.ict-table .table tbody tr td{border-color:#fff;padding:6px;font-size:12px;font-weight:400;}
+.table > thead > tr > th.v-align, .table > tbody > tr > th.v-align, .table > tfoot > tr > th.v-align, .table > thead > tr > td.v-align, .table > tbody > tr > td.v-align, .table > tfoot > tr > td.v-align{vertical-align:middle;}
+.ict-table tbody tr:nth-child(odd) {background-color: #D8E7F4;}
+.ict-table tbody tr:nth-child(even) {background-color: #fff;}
+
+.ict-table .table > tbody > tr > td.grey-bg{background:#7F7F7F;color:#fff;}
+.ict-table .table > tbody > tr > td.blue-bg{background:#3D86C6;color:#fff;}
+
+
+/*added for key prople*/
+
+
+/* SVG Styles */
+
+.node {
+  cursor: pointer;
+}
+
+.node circle {
+  fill: #fff;
+  /*stroke: steelblue;*/
+  stroke: rgba(17, 146, 184, 1);
+  stroke-width: 5px;
+}
+
+.node text {
+  font: 12px sans-serif;
+}
+
+.link {
+  fill: none;
+  stroke: #eee;
+  stroke-width: 2px;
+}
+
+
+/* HTML Styles */
+
+body {
+  /*font-size: 1.2em;*/
+}
+
+h2.subtitle {
+  /*font-size: 0.8em;*/
+  padding-left: 10px;
+  color: #666;
+}
+

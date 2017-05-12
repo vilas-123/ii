@@ -66,7 +66,7 @@ def kableCall(s, company_name):
                         filtered_result["stripped_country"] = nameChanger(filtered_result["country"])
                         #add page number
                         filtered_result['result_page'] = result_json["PageNumber"]
-                        filter_result["search_term"] = company_name
+                        filtered_result["search_term"] = company_name
                         result.append(filtered_result)                        
             response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1))
             result_json = json.loads(response.content)

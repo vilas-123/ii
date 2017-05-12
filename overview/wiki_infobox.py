@@ -4,6 +4,8 @@ import json
 import sys
 import re
 import requests
+from search_company_name import check_company_name
+
 # import pdb
 reload(sys)
 sys.setdefaultencoding('utf-8')
@@ -70,54 +72,74 @@ class WikiSummary(object):
 
         return overview_dict
     
+    def getFinalLink(self, query):
+        wikiId = ""
+        link = ""
+        r = """ [
+                {
+                    "companyurl": "", 
+                    "company_name": "Oracle Corporation", 
+                    "wikiId": "22591"
+                }, 
+                {
+                    "companyurl": "http://www.hyperion.com/", 
+                    "company_name": "Oracle Hyperion", 
+                    "wikiId": "1970375"
+                }, 
+                {
+                    "companyurl": "http://www.oracle.com", 
+                    "company_name": "Oracle Financial Services Software", 
+                    "wikiId": "2367846"
+                }
+            ]
+            """
+        resultant = check_company_name(query)
+        if isinstance(resultant, list):
+            if len(resultant) > 0:
+                try:
+                    wikiId = resultant[0]["wikiId"]
+                except Exception as e:
+                    print "Error in link : ", e
+        if wikiId:        
+            link = "http://en.wikipedia.org/?curid="+str(wikiId)
+            
+        return link
+    
     def update_main_json(self, company, overview, req_obj):
 
         try:
-            auth = {
-                    "action": "opensearch",
-                    "format": "json",
-                    "formatversion": 2,
-                    "search": company,
-                    "namespace": 0,
-                    "limit": 10,
-                    "suggest": True
-                }
-        
-            res = req_obj.get("https://en.wikipedia.org/w/api.php", params = auth)
-            if res:
-                res = res.json()
-                if len(res) > 3 and len(res[3])> 0:
-                    final_link = res[3][0]
-                    data = self.get_info(final_link)
-                    # print final_link
-                    print "data: ", data
-                    
-                    for key in data.keys():
-                        key = str(key)
-                        if key == 'total_assets':
-                            overview["key_financials"][key] = data[key]
-                        elif key in overview:
-                            overview = self.addData(overview, data, key)
-                        else:
-                            if key in overview["overview"]:
-                                overview["overview"] = self.addData(overview["overview"], data, key)
-                            elif key in overview["key_financials"]:
-                                overview["key_financials"] = self.addData(overview["key_financials"], data, key)
+            if company:
+                final_link = self.getFinalLink(company)
+                # final_link = "https://en.wikipedia.org/wiki/Oracle_Corporation"
+                data = self.get_info(final_link)
+                # print final_link
+                print "data: ", data
+    
+                for key in data.keys():
+                    key = str(key)
+                    if key == 'total_assets':
+                        overview["key_financials"][key] = data[key]
+                    elif key in overview:
+                        overview = self.addData(overview, data, key)
+                    else:
+                        if key in overview["overview"]:
+                            overview["overview"] = self.addData(overview["overview"], data, key)
+                        elif key in overview["key_financials"]:
+                            overview["key_financials"] = self.addData(overview["key_financials"], data, key)
 
 
                 if overview.has_key("sources"):
                     overview["sources"].append("https://en.wikipedia.org/")
+        
+            country_list = list(set([location["Country"] for location in overview["overview"]["geographic_presence"]]))
             
-                country_list = list(set([location["Country"] for location in overview["overview"]["geographic_presence"]]))
-                
-                # print "countrylist ", country_list
-                string = ""
-                if country_list :
-                    string = "Presence in " + ", ".join(country_list) 
-                elif "area_served" in data:
-                    string = data["area_served"]
+            string = ""
+            if country_list :
+                string = "Presence in " + ", ".join(country_list) 
+            elif "area_served" in data:
+                string = data["area_served"]
 
-                overview["overview"]["geographic_presence"] = string
+            overview["overview"]["geographic_presence"] = string
 
         except Exception as e:
             print e.message

@@ -70,7 +70,7 @@ def merger(input_list):
         # print json.dumps(input_list["kable"][dicts],indent = 4)
         for each in range(len(input_list["iv"])):
             # print "\t",json.dumps(input_list["iv"][each],indent = 4)
-            if "stripped_country" in input_list["kable"][dicts] and "stripped_country" in input_list["iv"][each]:
+            if "stripped_country" in input_list["kable"][dicts] and "stripped_country" in input_list["iv"][each] and "stripped_url" in input_list["kable"][dicts] and "stripped_url" in input_list["iv"][each]:
                 if str(input_list["kable"][dicts]["stripped_url"].encode("utf-8")).lower() == str(input_list["iv"][each]["stripped_url"].encode("utf-8")).lower() and str(input_list["kable"][dicts]["stripped_country"].encode("utf-8")).lower() == str(input_list["iv"][each]["stripped_country"].encode("utf-8")).lower():
                     new_dict = copy.deepcopy(input_list["kable"][dicts])
                     if not isinstance(input_list["kable"][dicts]["site_link"], dict):

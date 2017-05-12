@@ -84,7 +84,9 @@ class Runner(object):
 
     def searchResults(self, query):
         stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
-        # print stage_1_list
+        print "\t=-=-=-=stage1=-=-=-="
+        print stage_1_list
+        print "\t=-=-=-=-=-=-="
         temp_list = []
         for value in stage_1_list:
             temp_list.extend(stage_1_list[value])

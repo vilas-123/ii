@@ -50,9 +50,10 @@ class GetCompany(object):
 		
 		result1 = self.ngramMatch(company_name, temp_dict)
 		result2 = self.fromNgramPackage(mod_company_name, temp_dict)
-		# print "*"*50
-		# print result2
-		# print "*"*50
+		print "*"*50
+		print result1
+		print result2
+		print "*"*50
 		matched_name = self.getCompName(query, result1)
 		if not matched_name:
 			matched_name = self.getCompName(query, result2)	
@@ -72,7 +73,7 @@ class GetCompany(object):
 		for key in suggestion_ngrams:
 			if len(suggestion_ngrams[key].keys()) == len(query_ngrams[company_name].keys()):
 				if query_ngrams[company_name][str(max(max_val))+'_gram'] == suggestion_ngrams[key][str(max(max_val))+'_gram']:
-					return [1,key]
+					return {key:1}
 		score_dict = {}
 		reduced_suggestion = filter(lambda x: len(suggestion_ngrams[x].keys()) >= len(query_ngrams[company_name].keys())  ,suggestion_ngrams.keys())
 		for key in reduced_suggestion:

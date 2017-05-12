@@ -14,42 +14,33 @@ class KeyPeople():
 		self.obj_zauba = KeyPeopleZauba()
 		self.obj_insideview = InsideViewEmployees()
 	
-	def getKeyPeople(self, input_dict):
+	def getKeyPeople(self, input_dict, company_name):
 		discover_session = input_dict["discover"]["session"]
 		discover_url = input_dict["discover"]["company_url"]
 		kable_session = input_dict["kable"]["session"]
 		kable_url = input_dict["kable"]["company_url"]
-		zauba_url = input_dict["zauba"]["company_url"]
 		iv_session = input_dict["insideView"]["session"]
 		iv_url = input_dict["insideView"]["company_url"]
-
 		result = []
 		if discover_url:
-			result = self.obj_discover.start(discover_session, discover_url)
-		if result:
 			print "inside discover"
-			result = discover_result
-			print "From Discover ==>"
-			print json.dumps(result, indent=4)
-		if not result:
+			result = self.obj_discover.start(discover_session, discover_url)
+		if not result and iv_url:
 			print "data not found from discover"
 			result = self.obj_insideview.start(iv_session, iv_url)
-		if not result:
+		if not result and kable_url:
 			print "data not found from insideView"
 			print "inside kable"
 			result = self.obj_kable.extractEmployee(kable_session, kable_url)
-			print "From Kable ==>"
-			print json.dumps(result, indent=4)
 		if not result:
 			print "data not found from kable"
 			print "inside zauba"
-			result = self.obj_zauba.extractInfoZ(zauba_url)
+			result = self.obj_zauba.searchZauba(company_name)
 		else:
 			print "no data found"
 		discover_session.close()
 		iv_session.close()
 		kable_session.close()
-		
 		return result
 		
 	def loginDiscover(self,company_name):
@@ -102,39 +93,16 @@ class KeyPeople():
 		company_id = search_result[0]["id"]
 		company_url = "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=" + company_id
 		return session, company_url
-
-	def serachZauba(self, company_name):
-		search = requests.get("https://www.zaubacorp.com/companysearchresults/"+company_name)
-		response = BeautifulSoup(search.content,"lxml")
-		table = response.table
-		result = ""
-		if table and table.find_all('tr'):
-			result = table.find_all('tr')
-		limit = [10 if len(result) > 10 else len(result)]
-		output = []
-		for i in range(1, len(result)):
-			company = {}
-			company["company_url"] = ""
-			company["ticker"] = ""
-			company["site_link"] = result[i].find('a')['href']
-			company["company_name"] = result[i].find('a').find('h5').string
-			company["address"] = result[i].find_all("td")[2].text
-			output.append(company)
-		if output:
-			return output[0]["site_link"]
-		else:
-			return ""
 	
 if __name__ == '__main__':
 	obj = KeyPeople()
-	company_name = '"Altius Education"'
-	input_dict = {"discover":{},"kable":{}, "zauba":{}, "insideView":{}}
+	company_name = 'light information systems'
+	input_dict = {"discover":{},"kable":{}, "insideView":{}}
 	input_dict["discover"]["session"], input_dict["discover"]["company_url"] = obj.loginDiscover(company_name)
 	input_dict["kable"]["session"], input_dict["kable"]["company_url"] = obj.loginKable(company_name)
-	input_dict["zauba"]["company_url"] = obj.serachZauba(company_name)
 	input_dict["insideView"]["session"], input_dict["insideView"]["company_url"] = obj.loginInsideView(company_name)
 	# print input_dict
-	result = obj.getKeyPeople(input_dict)
+	result = obj.getKeyPeople(input_dict, company_name)
 	print json.dumps(result, indent = 4)
 	
 	

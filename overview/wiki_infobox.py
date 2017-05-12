@@ -113,6 +113,8 @@ class WikiSummary(object):
         #     if overview["overview"].has_key("geographic_presence"):
         #         del overview["overview"]["geographic_presence"]
 
+        if overview.has_key("sources"):
+            overview["sources"].append("https://en.wikipedia.org/")
         return overview
 
     # def create_json(self, file_name, json_data):

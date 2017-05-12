@@ -54,7 +54,7 @@ class OverviewSWOTCaller():
             "MyprospectorId" : "",
             "GraphList" : False
         }
-    
+
         search_response = req_obj.get(company_search_link, params = company_search_param)
         intermediate_res = search_response.json()
     
@@ -63,7 +63,7 @@ class OverviewSWOTCaller():
         if node_name:
             summary_link += "?Id="+ node_name
             summary_response = req_obj.get(summary_link).json()
-            
+
             kable_json = self.overview_obj.scrapOverviewKable(summary_response)
             print "From Kable: ---", json.dumps(kable_json)
             

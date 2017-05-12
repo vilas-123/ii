@@ -8,7 +8,11 @@ $(document).ready(function() {
     var lesstext = "show less";
     
     
-    
+    $(".swot-sec-inner").on('click',function(){
+        console.log($(this)[0].scrollHeight);
+        $(this).css('height',$(this)[0].scrollHeight);
+        console.log('sdkfhsdklfhkl');
+    });
 
     $('.more').each(function() {
         var content = $(this).html();
@@ -40,8 +44,90 @@ $(document).ready(function() {
     //createICTchart('ict_graph');
     //createICTchart('ict_graph1');
     
+    var data = [{"yearly":{"Income After Tax":{"2015":"239817","2014":"192171","2016":"267547"},"Total Revenue":{"2015":"2461044","2014":"2279438","2016":"2570756"},"Income Before Tax":{"2015":"301754","2014":"249590","2016":"329645"},"Cost of Revenue":{"2015":"1493547","2014":"1378088","2016":"1554707"},"Gross Profit":{"2015":"967497","2014":"901350","2016":"1016049"},"Net Income":{"2015":"239817","2014":"192002","2016":"269684"},"Operating Income":{"2015":"334192","2014":"294031","2016":"340777"}},"quarterly":{"Income After Tax":{"Q1'2016":"58276.0","Q3'2016":"68045.0","Q2'2016":"64349.0","Q4'2016":"76877.0"},"Total Revenue":{"Q1'2016":"609703","Q3'2016":"648783","Q2'2016":"630523","Q4'2016":"681747"},"Income Before Tax":{"Q1'2016":"70519","Q3'2016":"85243","Q2'2016":"79744","Q4'2016":"94139"},"Cost of Revenue":{"Q1'2016":"372848","Q3'2016":"392432","Q2'2016":"383755","Q4'2016":"405672"},"Gross Profit":{"Q1'2016":"236855","Q3'2016":"256351","Q2'2016":"246768","Q4'2016":"276075"},"Net Income":{"Q1'2016":"58565","Q3'2016":"68779","Q2'2016":"65231","Q4'2016":"77109"},"Operating Income":{"Q1'2016":"75622","Q3'2016":"87124","Q2'2016":"79940","Q4'2016":"98091"}},"company_name":"Genpact Limited"}];
+   
+    createHtmlForFinancial('Annual Reports', data[0].yearly, 'anual_financial', 'annual');
+    setTimeout(function(){
+        createFinancialData(data[0].yearly, 'annual');
+    },1000)
+    createHtmlForFinancial('Quarterly Reports', data[0].quarterly, 'quarterly_financial', 'quarterly');
+    setTimeout(function(){
+        createFinancialData(data[0].quarterly, 'quarterly');
+    },1000)
+    
+    //fakewaffle.responsiveTabs(['xs', 'sm']);
+    
+    overview();
+    swot();
     
 });
+
+function createFinancialData(yearly, type)
+{
+    var cnt = 0;
+    for(var row in yearly){
+         ydata = [];
+         xdata = [];
+         
+        // only for yearly data
+        
+        
+        //finacialChart(row,);
+        for(var sub_row in yearly[row]){
+            ydata.push(parseInt(yearly[row][sub_row]));
+            xdata.push(sub_row)
+            
+               
+                    
+        }
+        finacialChart(row, ydata, xdata, cnt, type);
+        cnt = cnt + 1
+    }
+}
+function createHtmlForFinancial(title, data, div_id, type)
+{
+    
+    var html = '';
+    var id = 0;
+    var cnt = 0;
+    html = '<h3 class="">'+title+'</h3>';    
+    html += '<div class="row financial-sec-inner">';
+    var keys = Object.keys(data);
+    var last = keys[keys.length-1];
+    console.log(last);
+    for(row in data){
+        
+        
+        if(cnt>=2){
+            html += '</div> <!--/row-->';
+            if(last == row){
+                html += '<div class="row financial-sec-inner-last">';
+            } else {
+                html += '<div class="row financial-sec-inner">'; 
+            }    
+        }
+        
+            html +=	'<div class="col-lg-6 col-md-6 col-sm-6">';
+                html += '<div class="annual-graphSec">';
+                    html += '<h4 class="title">'+row+'</h4>';
+                    html += '<div class="graph-sec" id="'+type+'_'+id+'">';
+                    html += '</div> <!--/graph-sec-->';
+                html += '</div> <!--/annual-graphSec-->';
+            html += '</div> <!--/col-md-6-->';
+        if(cnt>=2){
+            //html += '</div> <!--/row-->';
+            cnt = 0;
+        }    
+        
+        cnt = cnt + 1;
+        id = id +1;
+    }
+    html += '</div> <!--/row-->';
+    $('#'+div_id).html(html);
+    
+    								
+}
+
 
 
 function createICTchart(div_id)
@@ -176,12 +262,63 @@ Highcharts.chart({
 );
 }
 
+
+function finacialChart(row, ydata, xdata, cnt, type){
+    var color = '';
+    if(type == 'annual'){
+        color = '';
+    } else {
+        color = '#48C9B0';
+    }
+    var chart = new Highcharts.Chart({
+    chart: {
+        renderTo: type+'_'+cnt,
+        type: 'column',
+        height: 300,
+        options3d: {
+            enabled: true,
+            alpha: 10,
+            beta: 15,
+            depth: 50,
+            viewDistance: 25
+        }
+    },
+    legend:{
+        enabled: false
+    },
+    title: {
+        text: ''
+    },
+    xAxis: {
+        categories: xdata,
+        
+    },
+    yAxis: {
+        title: 'test'
+    },
+    credits: {
+        enabled: false
+    },
+    subtitle: {
+        text: ''
+    },
+    plotOptions: {
+        column: {
+            depth: 25
+        }
+    },
+    series: [{
+        data: ydata,
+        color: color
+    }]
+});
+}
+
+
+
 Array.prototype.max = function() {
   return Math.max.apply(null, this);
 }; 
 
-// For Responsive Tabs
-  (function($) {
-      fakewaffle.responsiveTabs(['xs', 'sm']);
-  })(jQuery);
+
   

@@ -17,6 +17,7 @@ class Runner(object):
         self.req_obj_iv = self.login_iv()
         self.req_obj_discover = self.login_discover()
         self.sites_to_search = ["kable","discover", "iv"]
+        # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.ttl = 88000
 
@@ -30,7 +31,7 @@ class Runner(object):
         try:
             if "_id" not in json_data:
                 results = self.searchResults(json_data["query"])
-                self.redis_obj.setex(socket_ID, self.ttl, results)
+                self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 if results:
                     returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
                     returnResult["returnvalue"] = returnvalue
@@ -43,8 +44,8 @@ class Runner(object):
         return json.dumps(returnResult)
     
     def loadrunner(self, json_data):
-        redis_data = json.loads(redis_obj.get(json_data["uId"]))
-        comp_data = filter(lambda x:x["_id"] == json_data["_id"],redis_data)
+        redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
+        comp_data = filter(lambda x:x["id"] == int(json_data["_id"]),redis_data)
         print json.dumps(comp_data, indent = 4)
         
         
@@ -84,7 +85,9 @@ class Runner(object):
 
     def searchResults(self, query):
         stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
-        # print stage_1_list
+        print "\t=-=-=-=stage1=-=-=-="
+        print stage_1_list
+        print "\t=-=-=-=-=-=-="
         temp_list = []
         for value in stage_1_list:
             temp_list.extend(stage_1_list[value])

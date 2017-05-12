@@ -21,7 +21,7 @@
 		<div class="col-md-12">		
 			<div id="custom-search-input">
                 <div class="input-group col-md-12">
-                    <input type="text" class="form-control input-lg" placeholder="search here.." id="search_bar" />
+                    <input type="text" class="form-control input-lg" placeholder="search here.."  id="search_bar" />
                     	
 					<span class="input-group-btn">
                         <button class="btn btn-info btn-lg" type="button" id="search_button">
@@ -29,7 +29,8 @@
                         </button>
                     </span>
                 </div>
-				<div class="ui-autocomplete ui-helper-hidden-accessible">		
+				<div class="ui-autocomplete ui-helper-hidden-accessible">
+						
 				</div>
             </div> <!--/custom-search-input-->
 			
@@ -65,7 +66,7 @@
 						<h5 class="keyfact">Key Facts</h5>
 						
 						<div class="table-responsive keyfact-table">
-							<table class="table table-bordered table-hover">
+							<table class="table table-bordered table-hover" id="overview_table">
 								
 								<tbody>
 								  <tr>
@@ -118,7 +119,7 @@
 					<div role="tabpanel" class="tab-pane" id="sec2">
 						
 						<div class="row financial-sec-outer">
-							<div class="col-lg-6 col-md-6 col-sm-12">
+							<div class="col-lg-6 col-md-6 col-sm-12" id="anual_financial">
 								<h3 class="">Annual Reports</h3>							
 									<div class="row financial-sec-inner">
 										<div class="col-lg-6 col-md-6 col-sm-6">
@@ -168,7 +169,7 @@
 									</div> <!--/row-->
 							</div> <!--/col-md-6-->
 							
-							<div class="col-lg-6 col-md-6 col-sm-12">
+							<div class="col-lg-6 col-md-6 col-sm-12" id="quarterly_financial">
 								<h3 class="">Quarterly Reports</h3>							
 									<div class="row financial-sec-inner">
 										<div class="col-lg-6 col-md-6 col-sm-6">
@@ -231,7 +232,7 @@
 						<div class="swot-sec">
 							<div class="row row-eq-height">
 								<div class="col-lg-6 col-md-6 no-right-pad">									
-									<div class="swot-sec-inner grey-bg">
+									<div class="swot-sec-inner grey-bg" id="weaknesses">
 										<ul class="swot-parent">
 											<li>Core Segment : Automotive
 												<ul class="swot-child">
@@ -260,7 +261,7 @@
 									</div> <!--/swot-sec-inner-->									
 								</div> <!--/col-md-6-->
 								<div class="col-lg-6 col-md-6 no-right-pad">									
-									<div class="swot-sec-inner blue-bg">
+									<div class="swot-sec-inner blue-bg" id="strengths">
 										<ul class="swot-parent">
 											<li>Core Segment : Automotive
 												<ul class="swot-child">
@@ -286,7 +287,7 @@
 							</div> <!--/row-->
 							<div class="row row-eq-height">
 								<div class="col-lg-6 col-md-6 no-left-pad">									
-									<div class="swot-sec-inner orange-bg">
+									<div class="swot-sec-inner orange-bg" id="threats">
 										<ul class="swot-parent">
 											<li>Core Segment : Automotive
 												<ul class="swot-child">
@@ -310,7 +311,7 @@
 									</div> <!--/swot-sec-inner-->									
 								</div> <!--/col-md-6-->
 								<div class="col-lg-6 col-md-6 no-left-pad">									
-									<div class="swot-sec-inner green-bg">
+									<div class="swot-sec-inner green-bg" id="opportunities">
 										<ul class="swot-parent">
 											<li>Core Segment : Automotive
 												<ul class="swot-child">
@@ -338,18 +339,198 @@
 						
 					</div> <!--/tab3-->
 					
-					<div role="tabpanel" class="tab-pane" id="sec4"><b>Tab 4</b> Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passage..</div>
+					<div role="tabpanel" class="tab-pane" id="sec4">
+						<div id="myCarousel" class="carousel slide" data-ride="carousel">
+							<!-- Indicators -->
+							<ol class="carousel-indicators">
+							  <li data-target="#myCarousel" data-slide-to="0" class="active"></li>
+							  <li data-target="#myCarousel" data-slide-to="1"></li>
+							  <li data-target="#myCarousel" data-slide-to="2"></li>
+							</ol>
+
+							<!-- Wrapper for slides -->
+							<div class="carousel-inner row-eq-height">
+							    <div class="item active">
+									<div class="slideSec">
+										<div class="slideSec-title">
+											Strong Cloud Focus
+										</div> <!--/slideSec-title-->
+										<div class="slideSec-inner">
+											<p>Oracle is planning to turn its accelrating cloud segment into 'hyper growth' segment.</p>
+											<ul class="swot-parent slideSec-parent">
+											<li><strong>Vertical cloud expansion</strong> is the new favour of <strong>Oracle's acquisition</strong>
+												<ul class="swot-child">
+													<li>The company is one of the largest car manufacturing company.</li>
+													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+												</ul>											
+											</li>
+											<li>Focused R & D Activities
+												<ul class="swot-child">
+													<li>It is a long established fact that a reader will be distracted by the readable</li>
+													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+												</ul>
+											</li>
+											<li>Increased Unit & Sales
+												<ul class="swot-child">
+													<li>It is a long established fact that a reader will be distracted by the readable</li>
+													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+												</ul>
+											</li>
+										</ul>
+										</div> <!--/slideSec-inner-->
+									</div> <!--/slideSec-->
+							    </div> <!--/item-->
+
+							    <div class="item">
+									<div class="slideSec">
+										<div class="slideSec-title">
+											Strong Cloud Focus
+										</div> <!--/slideSec-title-->
+										<div class="slideSec-inner">
+											<p>Oracle is planning to turn its accelrating cloud segment into 'hyper growth' segment.</p>
+											<ul class="swot-parent slideSec-parent">
+											<li><strong>Vertical cloud expansion</strong> is the new favour of <strong>Oracle's acquisition</strong>
+												<ul class="swot-child">
+													<li>The company is one of the largest car manufacturing company.</li>
+													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+												</ul>											
+											</li>
+											<li>Focused R & D Activities
+												<ul class="swot-child">
+													<li>It is a long established fact that a reader will be distracted by the readable</li>
+													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+												</ul>
+											</li>
+											<li>Increased Unit & Sales
+												<ul class="swot-child">
+													<li>It is a long established fact that a reader will be distracted by the readable</li>
+													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+												</ul>
+											</li>
+										</ul>
+										</div> <!--/slideSec-inner-->
+									</div> <!--/slideSec-->
+							    </div> <!--/item-->
+							
+							    <div class="item">
+									<div class="slideSec">
+										<div class="slideSec-title">
+											Strong Cloud Focus
+										</div> <!--/slideSec-title-->
+										<div class="slideSec-inner">
+											<p>Oracle is planning to turn its accelrating cloud segment into 'hyper growth' segment.</p>
+											<ul class="swot-parent slideSec-parent">
+											<li><strong>Vertical cloud expansion</strong> is the new favour of <strong>Oracle's acquisition</strong>
+												<ul class="swot-child">
+													<li>The company is one of the largest car manufacturing company.</li>
+													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+												</ul>											
+											</li>
+											<li>Focused R & D Activities
+												<ul class="swot-child">
+													<li>It is a long established fact that a reader will be distracted by the readable</li>
+													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+												</ul>
+											</li>
+											<li>Increased Unit & Sales
+												<ul class="swot-child">
+													<li>It is a long established fact that a reader will be distracted by the readable</li>
+													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+												</ul>
+											</li>
+										</ul>
+										</div> <!--/slideSec-inner-->
+									</div> <!--/slideSec-->
+							    </div> <!--/item-->
+							  
+							</div> <!--/carousel-inner-->
+
+							<!-- Left and right controls -->
+							<div class="carousel-control-sec">
+								<a class="left carousel-control" href="#myCarousel" data-slide="prev">
+								  <span class="fa fa-arrow-left" title="Previous"></span>
+								  <span class="sr-only">Previous</span>
+								</a>
+								<a class="right carousel-control" href="#myCarousel" data-slide="next">
+								  <span class="fa fa-arrow-right" title="Next"></span>
+								  <span class="sr-only">Next</span>
+								</a>
+								<div class="clearfix"></div>
+							</div> <!--/carousel-control-sec-->
+						</div> <!--/myCarousel-->
+					</div> <!--/tab4-->
+					
 					<div role="tabpanel" class="tab-pane" id="sec5">
+						
 						<div class="row financial-sec-outer">
-							<div class="col-lg-6 col-md-6 col-sm-12" id="ict_graph">
-								
-							</div>
-								
-							<div class="col-lg-6 col-md-6 col-sm-12" id="ict_graph">
-								jhagsdhgadfgdsahj
-							</div>
-						</div>
-					</div>
+							<div class="col-lg-6 col-md-6 col-sm-12 text-center">
+								<img src="images/ict1.png" alt="Graph"/>
+							</div> <!--/col-md-6-->
+							
+							<div class="col-lg-6 col-md-6 col-sm-12 text-center">
+								<img src="images/ict2.png" alt="Graph"/>
+							</div> <!--/col-md-6-->							
+						</div> <!--/row financial-sec-outer-->
+						
+						<div class="graph-table">
+							<div class="demo-img">
+								<img src="images/graph-table.png" alt="Graph"/>
+							</div> <!--/demo-img-->
+							
+							<div class="table-responsive ict-table" style="display:none;">
+								<table class="table table-bordered">
+									<thead>
+									  <tr>
+										<th>US$'000</th>
+										<th>Segments</th>
+										<th>US$'000</th>
+										<th>Sub-Segments</th>
+										<th>US$m</th>
+										<th>Segments</th>
+										<th>US$'000</th>
+										<th>Sub-Segments</th>
+									  </tr>
+									</thead>
+									<tbody>
+									  <tr>
+										<td rowspan="3">4,315</td>
+										<td rowspan="3">Hardware</td>
+										<td>746</td>
+										<td>Clients</td>
+										<td rowspan="2">3,500</td>
+										<td rowspan="2">IT Services</td>
+										<td>649</td>
+										<td>Application Development & Integration</td>
+									  </tr>
+									  
+									  <tr>
+										<td>746</td>
+										<td>Clients</td>										
+										<td>IT Services</td>
+										<td>649</td>
+										<td>Application Development & Integration</td>
+									  </tr>
+									  
+									  <tr>
+										<td>746</td>
+										<td>Clients</td>
+										<td>IT Services</td>
+										<td>649</td>
+										<td>Application Development & Integration</td>
+									  </tr>
+									  
+									  
+									  
+									   
+									  
+									</tbody>
+								</table>
+							</div> <!--/table-responsive-->
+						
+						</div> <!--/graph-table-->
+						
+						
+					</div> <!--/tab5-->
 					
 					<div role="tabpanel" class="tab-pane active" id="sec6">
 					

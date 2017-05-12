@@ -8,6 +8,28 @@ class GetCompany(object):
 		self.cleanobj = Cleaner()
 		self.comp_list = []
 	
+	def getCompName(self, query, result):
+		matched_name = ""
+		if len(query.split()) <= 3:
+			threshold = 0.66
+		else:
+			threshold = 0.75
+		output = []
+		for k,v in result.iteritems():
+			if v >= threshold:
+				output.append([k,v])
+		# print "output :",output
+		if output:
+			output = sorted(output, key = lambda x: x[1])
+			if len(output) > 1:
+				if output[0][1] == output[1][1]:
+					matched_name = ""
+				else:
+					matched_name = output[0][1]
+			else:
+				matched_name = output[0][0]
+		return matched_name
+	
 	def getName(self, company_list, query):
 		company_name = query.lower()
 		temp_list = []
@@ -28,20 +50,14 @@ class GetCompany(object):
 		
 		result1 = self.ngramMatch(company_name, temp_dict)
 		result2 = self.fromNgramPackage(mod_company_name, temp_dict)
-		threshold = 0.6
-		output = []
-		for k,v in result1.iteritems():
-			if v > threshold:
-				output.append((k,v))
-		if output:
-			output = sorted(output, key = lambda x: x[1])
-			if output[0][1] == output[1][1]:
-				
-		# if result1 and result2:
-		# 	if result1[0] > result2[0]:
-		# 		return result1[1]
-		# 	else:
-		# 		return result2[1]
+		# print "*"*50
+		# print result2
+		# print "*"*50
+		matched_name = self.getCompName(query, result1)
+		if not matched_name:
+			matched_name = self.getCompName(query, result2)	
+		return matched_name
+		
 		
 	def ngramMatch(self, company_name, comp_dict):
 		query_ngrams = {}
@@ -115,5 +131,5 @@ class GetCompany(object):
 if __name__ == '__main__':
 	obj = GetCompany()
 	result = obj.getName( [ "MDA Information Systems","Mainline Information Systems","light information system",
-						   "Global Information Systems","Key Information Systems","Zenith Information Systems"] ,'light information systems' )
+						   "Global Information Systems","Key Information Systems","Zenith Information Systems"] ,'light' )
 	print result

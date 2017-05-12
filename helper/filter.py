@@ -85,4 +85,4 @@ if __name__ == '__main__':
     sample = json.loads(str(open("../test.json","r").read()))
     kable_iv, input_list = merger( mergeCaller(sample))
     print json.dumps(kable_iv, indent = 4)
-    # vascodafrog(kable_iv, input_list["discover"])    
+    vascodafrog(kable_iv, input_list["discover"])    

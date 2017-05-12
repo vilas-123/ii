@@ -6,6 +6,7 @@ from common.discover import discoverCall
 from common.iv import ivCall
 import traceback
 import redis
+from helper.filter import merger, mergeCaller
 
 class Runner(object):
     def __init__(self):
@@ -13,7 +14,7 @@ class Runner(object):
             self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
-        self.sites_to_search = ["kable","discover", "iv"]
+        self.sites_to_search = ["kable", "iv"]
         # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.ttl = 88000
@@ -87,6 +88,7 @@ class Runner(object):
         stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
         print "\t=-=-=-=stage1=-=-=-="
         print stage_1_list
+        kable_iv, input_list = merger( mergeCaller(stage_1_list))
         print "\t=-=-=-=-=-=-="
         temp_list = []
         for value in stage_1_list:

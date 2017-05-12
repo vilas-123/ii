@@ -3,7 +3,8 @@ import json
 import pdb
 import sys
 import pprint
-class EmployeeExtractor(object):
+
+class KeyPeopleDiscover(object):
     
     def __init__(self):
         pass
@@ -18,7 +19,7 @@ class EmployeeExtractor(object):
             address = self.extractAddress(address)
             each["person"]["address"] = address
             if person_info["portraitFilename"]:
-                image_url = "https://cdn1.aws.discoverydb.com/".encode('utf-8') + person_info["portraitFilename"]
+                image_url = "https://cdn1.aws.discoverydb.com/" + person_info["portraitFilename"]
             else:
                 image_url = ""
             each["person"]["image_url"] = image_url
@@ -30,10 +31,13 @@ class EmployeeExtractor(object):
                 self.getJson(session, each["reporters"], department)	
     
     def extractAddress(self, address):
-        address = ", ".join([address["streetAddress1"],address["city"],address["stateProvinceRegion"],address["countryName"]])
-        return address
-    
-    def start(self, session, company_name, company_url):
+        if "stateProvinceRegion" in address.keys():
+            address = ", ".join([address["streetAddress1"],address["city"],address["stateProvinceRegion"],address["countryName"]])
+        else:
+            address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
+        return address.encode("utf-8")
+
+    def start(self, session, company_url):
         company_data = session.get(company_url)
         company_data = json.loads(company_data.text)
         company_data = company_data["_links"]
@@ -58,11 +62,8 @@ class EmployeeExtractor(object):
         # with open("key_people.json","w") as f:
         #     json.dump(self.flatten_data,f, indent =4)
         session.close()
-        return self.flatten_data
-    # def addAddress(self, org_chart):
+        return self.flatten_data     
         
-        
-    
 if __name__ == '__main__':
     headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                 "Connection":"keep-alive",
@@ -78,19 +79,16 @@ if __name__ == '__main__':
     session = requests.Session()
     session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, headers = headers)
     
-    company_name = "Inmarsat"
+    company_name = "tata communications"
     company_search_link  = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString=" + company_name
-    # summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"
     search_result = session.get(company_search_link)
     search_result = json.loads(search_result.text)
     search_result = search_result["_embedded"]["quickSearchResultList"][0] #selecting result with best match need to add functionality here, to see if a match actually found
-    
     company_url = search_result["_links"]["self"]["href"]
     print "company_url : ",company_url #"8"
 
     obj = EmployeeExtractor()
-    result = obj.start(session, company_name, company_url)
-    
+    result = obj.start(session, company_url)
     print json.dumps(result, indent = 4)
     
     

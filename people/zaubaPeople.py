@@ -3,14 +3,17 @@ from bs4 import BeautifulSoup
 import requests
 import re
 import json
-class Extractor():
+
+class KeyPeopleZauba():
+    
     def __init__(self):
         self.details = ['company details','share capital & number of employees','listing and annual compliance details','contact details','director details']
-
+    
     def galvanisation(self, a,b):
         if a.text in b:
             returnvalue = a.text,a
             return returnvalue
+        
     def getnextsibling(self, soup_obj):
         if soup_obj.next_sibling:
             return soup_obj.next_sibling.text
@@ -30,11 +33,21 @@ class Extractor():
         return json_obj
     
     def covertToFormat(self, result):
-        pass
-      
+        output = []
+        for each in result:
+            details = {}
+            details["title"] = each["designation"]
+            details["address"] = ""
+            details["image_url"] = ""
+            details["fullName"] = each["director name"]
+            details["id"] = each["din"]
+            output.append(details)
+        return output
+
     def extractInfoZ(self,link):
         description = []
         result = {}
+        print link
         response = requests.get(link)
         soup = BeautifulSoup(response.content,"lxml")
         container = soup.find("div",{"class":"contaier"}).find_next("div")
@@ -90,12 +103,10 @@ class Extractor():
             
         result = self.cleaner(result)
         result = result['director details']
-        # result = self.covertToFormat(result)
-        print json.dumps(result, indent = 2)
-        # with open('new.json', 'w') as fw:
-        #     fw.write(json.dumps(result,indent = 4))
-        # print result
+        result = self.covertToFormat(result)
+        print json.dumps(result,indent=4)
 
 if __name__ == '__main__':
-    scrap_obj = Extractor()
-    scrap_obj.extractInfoZ('https://www.zaubacorp.com/company/ACC-LIMITED/L26940MH1936PLC002515')
+    scrap_obj = KeyPeopleZauba()
+    scrap_obj.extractInfoZ("genpact")
+    # scrap_obj.extractInfoZ('https://www.zaubacorp.com/company/ACC-LIMITED/L26940MH1936PLC002515')

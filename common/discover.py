@@ -1,5 +1,6 @@
 import requests
 import json
+from helper.cleaner import Cleaner
 import re
 
 def discoverCall(session, company_name):
@@ -14,19 +15,23 @@ def discoverCall(session, company_name):
 	return output
 
 def searchResult(session,result_dict, company_name):
+	cln_obj = Cleaner()
 	output = []
 	for each in result_dict:
 		disp_name = re.sub(r'[^A-Za-z]'," ",each["displayName"])
 		disp_name = " ".join(disp_name.split()).lower()
 		if each["entityType"] == 'COMPANY' and any(map(lambda x: x in company_name, disp_name.split())):
 			details = {}
+			details["stripped_url"]= ""
 			details["site_link"] = str(each["_links"]["self"]["href"])
 			company_info = session.get(details["site_link"]).json()
-			details["company_url"] = transformURL(str(company_info["websiteUrl"]))
+			details["company_url"] = str(company_info["websiteUrl"].encode("utf-8"))
+			details["stripped_url"] = transformURL(str(company_info["websiteUrl"]))
 			details["address"] = str(extractAddress(company_info["location"])).lower()
 			details["city"] = str(company_info["location"]["city"]).lower()
 			details["country"] = str(company_info["location"]["countryName"]).lower()
 			details["company_name"] = str(each["displayName"]).lower()
+			details["stripped_name"] = cln_obj.synonymsMatch(str(each["displayName"]), True)
 			details["ticker"] = ""
 			output.append(details)
 	return output

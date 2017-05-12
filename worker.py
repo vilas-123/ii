@@ -6,6 +6,7 @@ from common.discover import discoverCall
 from common.iv import ivCall
 import traceback
 import redis
+from helper.filter import merger, mergeCaller
 
 class Runner(object):
     def __init__(self):
@@ -13,10 +14,8 @@ class Runner(object):
             self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
-        self.req_obj_kable = self.login_cable()
-        self.req_obj_iv = self.login_iv()
-        self.req_obj_discover = self.login_discover()
-        self.sites_to_search = ["kable","discover", "iv"]
+        self.sites_to_search = ["kable", "iv"]
+        # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.ttl = 88000
 
@@ -29,6 +28,9 @@ class Runner(object):
         returnvalue = []
         try:
             if "_id" not in json_data:
+                self.req_obj_kable = self.login_cable()
+                self.req_obj_iv = self.login_iv()
+                self.req_obj_discover = self.login_discover()
                 results = self.searchResults(json_data["query"])
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 if results:
@@ -84,15 +86,23 @@ class Runner(object):
 
     def searchResults(self, query):
         stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
-        # print stage_1_list
-        temp_list = []
-        for value in stage_1_list:
-            temp_list.extend(stage_1_list[value])
-        print "\t=-=-=-=stage1=-=-=-=", temp_list
-        stage_2_list = self.siteMerger(temp_list)
-        stage_2_list = sorted(stage_2_list, key=lambda x:len(x["site_link"]), reverse=True)
-        print "\t=-=-=-=stage1=-=-=-=", stage_2_list
-        return stage_2_list
+        print "\t=-=-=-=stage1=-=-=-="
+        print stage_1_list
+        kable_iv, input_list = merger( mergeCaller(stage_1_list))
+        for each in range(len(kable_iv)):
+            kable_iv[each]["id"] = each
+        # print "\n\n\n"
+        # kable_iv
+        # print "\n\n\n"
+        # print "\t=-=-=-=-=-=-="
+        # temp_list = []
+        # for value in stage_1_list:
+        #     temp_list.extend(stage_1_list[value])
+        # print "\t=-=-=-=stage1=-=-=-=", temp_list
+        # stage_2_list = self.siteMerger(temp_list)
+        # stage_2_list = sorted(stage_2_list, key=lambda x:len(x["site_link"]), reverse=True)
+        # print "\t=-=-=-=stage1=-=-=-=", stage_2_list
+        return kable_iv
 
     def searchCaller(self, query, sitename):
         if sitename == "kable":

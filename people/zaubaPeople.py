@@ -41,7 +41,10 @@ class KeyPeopleZauba():
             details["image_url"] = ""
             details["fullName"] = each["director name"]
             details["id"] = each["din"]
+            details["department"] = ""
+            details["reportsToId"] = None
             output.append(details)
+            
         return output
 
     def extractInfoZ(self,link):

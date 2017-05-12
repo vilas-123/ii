@@ -27,6 +27,8 @@ class KeyPeopleKable():
 					details["image_url"] = ""
 					details["fullName"] = each["FullName"]
 					details["id"] = each["Id"]
+					details["department"] = ""
+					details["reportsToId"] = None
 					result.append(details)
 		return result
 		

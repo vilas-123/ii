@@ -4,8 +4,9 @@ import json
 import sys
 import re
 import requests
-import pdb
-
+# import pdb
+reload(sys)
+sys.setdefaultencoding('utf-8')
 class WikiSummary(object):
 
     def __init__(self):
@@ -47,7 +48,7 @@ class WikiSummary(object):
             if table:
                 for tr in table.find_all('tr'):
                     if tr.find('th'):
-                        if str(tr.find('th').text).lower().strip() in ['key people', 'area served']:
+                        if str(tr.find('th').text).lower().strip() in ['key people']:
                             continue
                         else:
                             result[self.parse_data(tr.find('th').text, True)] = self.parse_data(tr.find('td').text, False)
@@ -89,6 +90,7 @@ class WikiSummary(object):
                     final_link = res[3][0]
                     data = self.get_info(final_link)
                     # print final_link
+                    print "data: ", data
                     
                     for key in data.keys():
                         key = str(key)
@@ -102,6 +104,21 @@ class WikiSummary(object):
                             elif key in overview["key_financials"]:
                                 overview["key_financials"] = self.addData(overview["key_financials"], data, key)
 
+
+                if overview.has_key("sources"):
+                    overview["sources"].append("https://en.wikipedia.org/")
+            
+                country_list = list(set([location["Country"] for location in overview["overview"]["geographic_presence"]]))
+                
+                # print "countrylist ", country_list
+                string = ""
+                if country_list :
+                    string = "Presence in " + ", ".join(country_list) 
+                elif "area_served" in data:
+                    string = data["area_served"]
+
+                overview["overview"]["geographic_presence"] = string
+
         except Exception as e:
             print e.message
 
@@ -113,6 +130,8 @@ class WikiSummary(object):
         #     if overview["overview"].has_key("geographic_presence"):
         #         del overview["overview"]["geographic_presence"]
 
+        
+        
         return overview
 
     # def create_json(self, file_name, json_data):
@@ -128,8 +147,7 @@ class WikiSummary(object):
         return req_obj
 
 if __name__ == '__main__':
-    reload(sys)
-    sys.setdefaultencoding('utf-8')
+    
     obj = WikiSummary()
     overview = json.load(open('overview.json', 'r'))
     req_obj = obj.wikiLogin()

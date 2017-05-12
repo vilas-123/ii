@@ -15,7 +15,8 @@ data_template = {
     "P_TickerSymbol":"ticker", 
     "P_CompanyUrlNode":"site_link",
     "P_city":"city",
-    "P_country":"country"
+    "P_country":"country",
+    "P_Id":"pid"
 }
 
 def gramMatch(company_name,search_result):

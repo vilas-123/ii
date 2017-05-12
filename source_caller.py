@@ -11,6 +11,15 @@ from common.iv import addData, getOverview
 import pickle
 from socketIO_client import SocketIO
 
+socketIO = SocketIO('localhost', 7000, transports=['websocket'])
+# socketIO = SocketIO('localhost', 7000)
+
+class SocketConnection(object):
+    def connect(self):
+        socketIO.emit('authenticate', {'token': 'bot'})
+
+    def disconnect(self):
+        socketIO.disconnect()
         
 class OverviewSWOTCaller():
     def __init__(self):
@@ -20,7 +29,7 @@ class OverviewSWOTCaller():
             self.worker_names = json.load(worker_names)
         with open("./web/ui_config.json") as ui_file:
             self.ui_config = json.load(ui_file)
-        # socketIO = SocketIO("localhost", 8054, transports=['websocket'])
+        # socketIO = SocketIO("localhost", 8054)
         # socketIO.emit('authenticate', {'token': 'bot'})
         # self.socketIO = SocketIO(self.ui_config["serverip"], 8054, transports=['websocket'])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -90,7 +99,12 @@ class OverviewSWOTCaller():
 
 if __name__ == '__main__':
     print "waiting for request:\n"
-    OverviewSWOTCaller().gm_worker.work()
+    # OverviewSWOTCaller().gm_worker.work()
+    try:
+        SocketConnection().connect()
+        OverviewSWOTCaller().gm_worker.work()
+    except:
+        SocketConnection().disconnect()
             
             
     

@@ -36,6 +36,7 @@ class OverviewSWOTCaller():
         summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"
         
         node_name = ""
+        summary_response = {}
         company_search_param = {
             "DimensionIdNumber" : "", 
             "AppliedDimensions" : "", 
@@ -57,26 +58,30 @@ class OverviewSWOTCaller():
 
         search_response = req_obj.get(company_search_link, params = company_search_param)
         intermediate_res = search_response.json()
-    
-        if "ClientProspectors" in intermediate_res and len(intermediate_res["ClientProspectors"]) > 0:
+        
+   
+        if intermediate_res and "ClientProspectors" in intermediate_res and intermediate_res["ClientProspectors"] and len(intermediate_res["ClientProspectors"]) > 0:
             node_name = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_CompanyUrlNode"])
         if node_name:
             summary_link += "?Id="+ node_name
             summary_response = req_obj.get(summary_link).json()
 
-            kable_json = self.overview_obj.scrapOverviewKable(summary_response)
-            print "From Kable: ---", json.dumps(kable_json)
-            
-            iv_json = getOverview(self.login_iv(), {"company_id" : "597302", "site_link": "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=597302&searchString=genpact&searchIndex=0&pageIndex=0"})
-            iv_json = addData(kable_json, iv_json)
-            print "\n\n\nFrom IV: ---", json.dumps(iv_json)
-            
-            wiki_json = self.wiki_object.update_main_json(query, iv_json)
-            print "\n\n\nFrom Wiki: ---", json.dumps(wiki_json)
-            # swot_json = self.swot_obj.scrapSWOTKable(summary_response)
-            
-            # print "overview_json:::\n\n",overview_json
-            # print "\n\n\n\n\nswot_json:::\n\n",json.dumps(swot_json)
+        kable_json = self.overview_obj.scrapOverviewKable(summary_response)
+        print "From Kable: ---", json.dumps(kable_json)
+        
+        iv_json = getOverview(self.login_iv(), {"company_id" : "597302", "site_link": "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=597302&searchString=genpact&searchIndex=0&pageIndex=0"})
+        iv_json = addData(kable_json, iv_json)
+        print "\n\n\nFrom IV: ---", json.dumps(iv_json)
+        
+        # wiki_json = self.wiki_object.update_main_json(query, iv_json, self.wiki_object.wikiLogin())
+        wiki_json = self.wiki_object.update_main_json(query, kable_json, self.wiki_object.wikiLogin())
+
+        print "\n\n\nFrom Wiki: ---", json.dumps(wiki_json)
+        
+        # swot_json = self.swot_obj.scrapSWOTKable(summary_response)
+        
+        # print "overview_json:::\n\n",overview_json
+        # print "\n\n\n\n\nswot_json:::\n\n",json.dumps(swot_json)
             
 
 if __name__ == '__main__':

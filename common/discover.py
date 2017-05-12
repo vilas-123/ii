@@ -1,6 +1,6 @@
 import requests
 import json
-
+from helper.cleaner import Cleaner
 def discoverCall(session, company_name):
 	result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(company_name))
 	result_dict = json.loads(result.text)["_embedded"]["quickSearchResultList"]
@@ -8,16 +8,24 @@ def discoverCall(session, company_name):
 	return output
 
 def searchResult(session,result_dict):
+	cln_obj = Cleaner()
 	output = []
 	for each in result_dict:
 		if each["entityType"] == 'COMPANY':
 			details = {}
+			details["stripped_url"]= ""
 			details["site_link"] = str(each["_links"]["self"]["href"])
 			company_info = session.get(details["site_link"]).json()
 			details["company_url"] = str(company_info["websiteUrl"])
+			if str(company_info["websiteUrl"]):
+				tmp = re.find(r'(?:https?:\/\/)?(?:www.)?(\w+\.[\w\.\/]+)', str(company_info["websiteUrl"].encode("utf-8")))
+				if tmp:
+					details["stripped_url"] = tmp.group(1)
 			details["address"] = str(extractAddress(company_info["location"]))
 			details["city"] = company_info["location"]["city"]
 			details["company_name"] = str(each["displayName"])
+			details["stripped_name"] = cln_obj.synonymsMatch(str(each["displayName"]), True)
+			details["country"] = str(company_info["location"]["countryName"]).lower()
 			details["ticker"] = ""
 			output.append(details)
 	return output

@@ -22,6 +22,7 @@ def gramMatch(company_name,search_result):
 
 def kableCall(s, company_name):
     result = []
+    cln_obj = Cleaner()
     try:
         response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name))
         result_json = json.loads(response.content)
@@ -32,6 +33,7 @@ def kableCall(s, company_name):
             if result_json["ClientProspectors"] :
                 for company in result_json["ClientProspectors"]:
                     filtered_result = {}
+                    filtered_result["stripped_url"] = ""
                     if gramMatch(company_name, company["ClientProspectorProperties"]["P_CompanyName"]):
                         for key in data_template:
                             if key in company["ClientProspectorProperties"].keys():
@@ -42,6 +44,11 @@ def kableCall(s, company_name):
                             for key in ["P_city","P_state","P_country"]:
                                 if key in company["ClientProspectorProperties"].keys():
                                     filtered_result['address'] = filtered_result['address'] + "," + str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
+                        if str(filtered_result["company_url"]):
+                            tmp = re.find(r'(?:https?:\/\/)?(?:www.)?(\w+\.[\w\.\/]+)', str(filtered_result["company_url"].encode("utf-8")))
+                            if tmp:
+                                filtered_result["stripped_url"] = tmp.group(1)
+                        filtered_result["stripped_name"] = cln_obj.synonymsMatch(str(filtered_result["company_name"]), True)
                         result.append(filtered_result)                        
             response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1))
             result_json = json.loads(response.content)

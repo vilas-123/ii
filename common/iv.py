@@ -19,6 +19,9 @@ def ivCall(req_obj, query):
 				hoover_data = temp_data['data']
 			if "companyUrl"	in hoover_data and hoover_data["companyUrl"]:
 				temp_dict["company_url"] = str(hoover_data["companyUrl"].encode("utf-8"))
+				tmp = re.find(r'(?:https?:\/\/)?(?:www.)?(\w+\.[\w\.\/]+)', str(temp_dict["company_url"].encode("utf-8")))
+				if tmp:
+					temp_dict["stripped_url"] = tmp.group(1)
 			if "address" in hoover_data and hoover_data["address"]:
 				temp_dict["address"] = str(hoover_data["address"].encode("utf-8"))
 			if "ticker"	in hoover_data and hoover_data["ticker"]:
@@ -28,6 +31,7 @@ def ivCall(req_obj, query):
 			if "country" in hoover_data and hoover_data["country"]:
 				temp_dict["country"] = str(hoover_data["country"].encode("utf-8"))
 			temp_dict["company_name"] = str(company_name.encode("utf-8"))
+			temp_dict["stripped_name"] = cln_obj.synonymsMatch(str(temp_dict["company_name"]), True)
 			temp_dict["site_link"] = str(iv_link.encode("utf-8"))
 			companies_list.append(temp_dict)
 	return companies_list

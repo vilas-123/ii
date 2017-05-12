@@ -5,6 +5,8 @@ import json
 import time
 from math import ceil
 import traceback
+from cleaner import Cleaner
+import re
 
 
 data_template = {
@@ -17,8 +19,15 @@ data_template = {
     "P_country":"country"
 }
 
-def gramMatch(company_name,search_result):    
-    return True
+def gramMatch(company_name,search_result):
+    return
+
+def transformURL(url):
+    corrected_url = url
+    if url:
+        regexp = re.compile(r'(?:https?://)?(?:www.)?(\w+\.[\w\./=#&]+)')
+        corrected_url = re.search(regexp,url).group(1).rstrip('/')
+    return corrected_url
 
 def kableCall(s, company_name):
     result = []
@@ -38,10 +47,16 @@ def kableCall(s, company_name):
                                 filtered_result[data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
                             else:
                                     filtered_result[data_template[key]] = ""
+                        #transform the URL
+                        filtered_result["company_url"] = transfromURL(filtered_result["company_url"])
+                           
+                        #correct the result
                         if "address" in filtered_result.keys() and filtered_result['address']:
                             for key in ["P_city","P_state","P_country"]:
                                 if key in company["ClientProspectorProperties"].keys():
                                     filtered_result['address'] = filtered_result['address'] + "," + str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
+                        #add page number
+                        filtered_result['result_page'] = result_json["PageNumber"]
                         result.append(filtered_result)                        
             response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1))
             result_json = json.loads(response.content)

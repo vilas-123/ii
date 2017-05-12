@@ -119,7 +119,7 @@ def getFinancialData(req_obj, company_dict):
 def transformURL(url):
     corrected_url = url
     if url:
-        regexp = re.compile(r'(?:https?://)?(?:www.)?(\w+\.[\w\./?=&#]+)')
+        regexp = re.compile(r'(?:https?:\/\/)?(?:www\.)(.+)')
         corrected_url = re.search(regexp,url).group(1).rstrip('/')
     return corrected_url
 

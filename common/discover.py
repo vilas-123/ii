@@ -2,6 +2,7 @@ import requests
 import json
 from helper.cleaner import Cleaner
 import re
+from helper.country_abbr import nameChanger
 
 def discoverCall(session, company_name):
 	company_name = company_name.lower()
@@ -32,6 +33,7 @@ def searchResult(session,result_dict, company_name):
 			details["country"] = str(company_info["location"]["countryName"]).lower()
 			details["company_name"] = str(each["displayName"]).lower()
 			details["stripped_name"] = cln_obj.synonymsMatch(str(each["displayName"]), True)
+			details["stripped_country"] = nameChanger(details["country"])
 			details["ticker"] = ""
 			output.append(details)
 	return output

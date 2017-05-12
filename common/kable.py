@@ -7,6 +7,7 @@ from math import ceil
 import traceback
 import re
 from helper.cleaner import Cleaner
+from helper.country_abbr import nameChanger
 
 data_template = {
     "P_AddressLine1" : "address", 
@@ -15,11 +16,12 @@ data_template = {
     "P_TickerSymbol":"ticker", 
     "P_CompanyUrlNode":"site_link",
     "P_city":"city",
-    "P_country":"country"
+    "P_country":"country",
+    "P_Id":"pid"
 }
 
 def gramMatch(company_name,search_result):
-    return
+    return True
 
 def transformURL(url):
     corrected_url = url
@@ -49,7 +51,7 @@ def kableCall(s, company_name):
                             else:
                                     filtered_result[data_template[key]] = ""
                         #transform the URL
-                        filtered_result["company_url"] = transfromURL(filtered_result["company_url"])
+                        filtered_result["company_url"] = transformURL(filtered_result["company_url"])
                            
                         #correct the result
                         if "address" in filtered_result.keys() and filtered_result['address']:
@@ -57,12 +59,14 @@ def kableCall(s, company_name):
                                 if key in company["ClientProspectorProperties"].keys():
                                     filtered_result['address'] = filtered_result['address'] + "," + str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
                         if str(filtered_result["company_url"]):
-                            tmp = re.find(r'(?:https?:\/\/)?(?:www.)?(\w+\.[\w\.\/]+)', str(filtered_result["company_url"].encode("utf-8")))
+                            tmp = re.search(r'(?:https?:\/\/)?(?:www.)?(\w+\.[\w\.\/]+)', str(filtered_result["company_url"].encode("utf-8")))
                             if tmp:
                                 filtered_result["stripped_url"] = tmp.group(1)
                         filtered_result["stripped_name"] = cln_obj.synonymsMatch(str(filtered_result["company_name"]), True)
+                        filtered_result["stripped_country"] = nameChanger(filtered_result["country"])
                         #add page number
                         filtered_result['result_page'] = result_json["PageNumber"]
+                        filter_result["search_term"] = company_name
                         result.append(filtered_result)                        
             response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1))
             result_json = json.loads(response.content)

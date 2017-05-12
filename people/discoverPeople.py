@@ -3,6 +3,7 @@ import json
 import pdb
 import sys
 import pprint
+import time
 
 class KeyPeopleDiscover(object):
     
@@ -10,6 +11,8 @@ class KeyPeopleDiscover(object):
         pass
     
     def getJson(self, session, org_chart_data, department):
+        if department.endswith('OrgChart'):
+            department = department.replace('OrgChart', '')
         for each in org_chart_data:
             # print each["person"]["fullName"]
             person_link = "https://go.discoverydb.com/eui/api/rest/persons/" + str(each["person"]["id"])
@@ -18,6 +21,7 @@ class KeyPeopleDiscover(object):
             address = person_info["location"]
             address = self.extractAddress(address)
             each["person"]["address"] = address
+            each["person"]["department"] = department
             if person_info["portraitFilename"]:
                 image_url = "https://cdn1.aws.discoverydb.com/" + person_info["portraitFilename"]
             else:
@@ -26,9 +30,14 @@ class KeyPeopleDiscover(object):
             del each["person"]["_links"]
             del each["person"]["portraitFilename"]
             del each["person"]["level"]
-            self.flatten_data[department].append(each['person'])
+            # self.flatten_data[department].append(each['person'])
+            if "reportsToId" not in each['person']:
+                each['person']["reportsToId"] = None
+            self.flatten_data.append(each['person'])
             if each["reporters"]:
                 self.getJson(session, each["reporters"], department)	
+    
+    # def getJsonNew(self, session, org_chart_data, department):
     
     def extractAddress(self, address):
         if "stateProvinceRegion" in address.keys():
@@ -55,14 +64,19 @@ class KeyPeopleDiscover(object):
                     org_chart[k] = dep_chart["employees"]
         with open('temp.json','w') as f:
             json.dump(org_chart, f, indent = 2)
-        self.flatten_data = {}
+        self.flatten_data = []
+        a = time.time()
         for dep,structure in org_chart.iteritems():
-            self.flatten_data[dep] = []
             self.getJson(session, structure, dep)
         # with open("key_people.json","w") as f:
         #     json.dump(self.flatten_data,f, indent =4)
+        # print "time taken : ",time.time()-a
         session.close()
-        return self.flatten_data     
+        if self.flatten_data:
+            output = self.flatten_data
+        else:
+            output = []
+        return output
         
 if __name__ == '__main__':
     headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -87,7 +101,7 @@ if __name__ == '__main__':
     company_url = search_result["_links"]["self"]["href"]
     print "company_url : ",company_url #"8"
 
-    obj = EmployeeExtractor()
+    obj = KeyPeopleDiscover()
     result = obj.start(session, company_url)
     print json.dumps(result, indent = 4)
     

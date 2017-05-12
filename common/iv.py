@@ -1,12 +1,14 @@
 import requests
 from bs4 import BeautifulSoup as bs
 import json
-
+import re
+from helper.cleaner import Cleaner
 def ivCall(req_obj, query):
-	companies_list = []
+	cln_obj = Cleaner()
 	response = req_obj.get('https://my.insideview.com/iv/simplesearch.do?allCompanies=true&methodName=executeSearch&pageNum=1&searchTarget=COMPANY&gs_searchString=' + query)
 	soup =  bs(response.content,'lxml')
 	to_search = soup.find("div",{"id" : "company_results_table"})
+	companies_list = []
 	if to_search:
 		for link in to_search.find_all('a',class_= "comp_name_class bluefont company-hover"):
 			temp_dict = {"company_url":"","address":"","ticker":"","city":""}

@@ -6,7 +6,7 @@ import time
 from math import ceil
 import traceback
 import re
-
+from helper.cleaner import Cleaner
 
 data_template = {
     "P_AddressLine1" : "address", 

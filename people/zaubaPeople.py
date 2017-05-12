@@ -8,7 +8,6 @@ class KeyPeopleZauba():
     
     def __init__(self):
         self.details = ['company details','share capital & number of employees','listing and annual compliance details','contact details','director details']
-        self.zaubaSearch = KeyPeopleZauba()
     
     def galvanisation(self, a,b):
         if a.text in b:
@@ -48,6 +47,7 @@ class KeyPeopleZauba():
     def extractInfoZ(self,link):
         description = []
         result = {}
+        print link
         response = requests.get(link)
         soup = BeautifulSoup(response.content,"lxml")
         container = soup.find("div",{"class":"contaier"}).find_next("div")

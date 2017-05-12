@@ -3,6 +3,7 @@ import requests
 from discoverPeople import KeyPeopleDiscover
 from kablePeople import KeyPeopleKable
 from zaubaPeople import KeyPeopleZauba
+from bs4 import BeautifulSoup
 
 class KeyPeople():
 	
@@ -30,10 +31,12 @@ class KeyPeople():
 			result = self.obj_kable.extractEmployee(kable_session, kable_url)
 			print "From Kable ==>"
 			print json.dumps(result, indent=4)
-		elif self.obj_zauba.extractInfoZ(zauba_url):
+		elif zauba_url and self.obj_zauba.extractInfoZ(zauba_url):
 			print "data not found from discover and kable"
 			print "inside zauba"
 			print self.obj_zauba.extractInfoZ(zauba_url)
+		else:
+			print "no data found"
 	
 	def loginDiscover(self,company_name):
 		auth = {
@@ -68,6 +71,7 @@ class KeyPeople():
 		search = requests.get("https://www.zaubacorp.com/companysearchresults/"+company_name)
 		response = BeautifulSoup(search.content,"lxml")
 		table = response.table
+		result = ""
 		if table and table.find_all('tr'):
 			result = table.find_all('tr')
 		limit = [10 if len(result) > 10 else len(result)]
@@ -80,15 +84,18 @@ class KeyPeople():
 			company["company_name"] = result[i].find('a').find('h5').string
 			company["address"] = result[i].find_all("td")[2].text
 			output.append(company)
-		return output[0]["site_link"]
+		if output:
+			return output[0]["site_link"]
+		else:
+			return ""
 	
 if __name__ == '__main__':
 	obj = KeyPeople()
-	company_name = "shri ram pistons and rings limited"
-	input = {"discover":{},"kable":{}}
+	company_name = "tata communications"
+	input = {"discover":{},"kable":{}, "zauba":{}}
 	input["discover"]["session"], input["discover"]["company_url"] = obj.loginDiscover(company_name)
 	input["kable"]["session"], input["kable"]["company_url"] = obj.loginKable(company_name)
-	input["zauba"]["company_url"] = obj.loginKable(company_name)
-	print json.dumps(input, indent=4)
+	input["zauba"]["company_url"] = obj.serachZauba(company_name)
+	print input
 	obj.getKeyPeople(input)
 	

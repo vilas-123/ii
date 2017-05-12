@@ -3,17 +3,49 @@ from bs4 import BeautifulSoup
 import requests
 import re
 import json
+from name_checker import GetCompany
 
 class KeyPeopleZauba():
     
     def __init__(self):
         self.details = ['company details','share capital & number of employees','listing and annual compliance details','contact details','director details']
+        self.name_checker = GetCompany()
     
+    def serachZauba(self, company_name):
+        search = requests.get("https://www.zaubacorp.com/companysearchresults/"+company_name)
+        response = BeautifulSoup(search.content,"lxml")
+        table = response.table
+        result = ""
+        if table and table.find_all('tr'):
+            result = table.find_all('tr')
+        limit = [10 if len(result) > 10 else len(result)]
+        company_info_list = []
+        for i in range(1, limit[0]):
+            company = {}
+            company["site_link"] = result[i].find('a')['href']
+            company["company_name"] = result[i].find('a').find('h5').string
+            company_info_list.append(company)
+        print json.dumps(company_info_list,indent=4)
+        # print len(company_info_list)
+        company_list = [str(each_company["company_name"]) for each_company in  company_info_list]
+        print "==>", self.name_checker.getName( company_list, company_name)
+
+    def covertToFormat(self, result):
+        output = []
+        for each in result:
+            details = {}
+            details["title"] = each["designation"]
+            details["address"] = ""
+            details["image_url"] = ""
+            details["fullName"] = each["director name"]
+            details["id"] = each["din"]
+            output.append(details)
+        return output
+
     def galvanisation(self, a,b):
         if a.text in b:
             returnvalue = a.text,a
             return returnvalue
-        
     def getnextsibling(self, soup_obj):
         if soup_obj.next_sibling:
             return soup_obj.next_sibling.text
@@ -31,23 +63,10 @@ class KeyPeopleZauba():
                     for keyz in val:
                         val[keyz] = re.sub(r'^-$|login.*|click here.*', '',val[keyz])
         return json_obj
-    
-    def covertToFormat(self, result):
-        output = []
-        for each in result:
-            details = {}
-            details["title"] = each["designation"]
-            details["address"] = ""
-            details["image_url"] = ""
-            details["fullName"] = each["director name"]
-            details["id"] = each["din"]
-            output.append(details)
-        return output
-
+            
     def extractInfoZ(self,link):
         description = []
         result = {}
-        print link
         response = requests.get(link)
         soup = BeautifulSoup(response.content,"lxml")
         container = soup.find("div",{"class":"contaier"}).find_next("div")
@@ -102,11 +121,8 @@ class KeyPeopleZauba():
                         result[head_name].append(row_data)
             
         result = self.cleaner(result)
-        result = result['director details']
-        result = self.covertToFormat(result)
-        print json.dumps(result,indent=4)
+        return result
 
 if __name__ == '__main__':
     scrap_obj = KeyPeopleZauba()
-    scrap_obj.extractInfoZ("genpact")
-    # scrap_obj.extractInfoZ('https://www.zaubacorp.com/company/ACC-LIMITED/L26940MH1936PLC002515')
+    scrap_obj.serachZauba('light information system')

@@ -15,11 +15,12 @@ data_template = {
     "P_TickerSymbol":"ticker", 
     "P_CompanyUrlNode":"site_link",
     "P_city":"city",
-    "P_country":"country"
+    "P_country":"country",
+    "P_Id":"pid"
 }
 
 def gramMatch(company_name,search_result):
-    return
+    return True
 
 def transformURL(url):
     corrected_url = url
@@ -49,7 +50,7 @@ def kableCall(s, company_name):
                             else:
                                     filtered_result[data_template[key]] = ""
                         #transform the URL
-                        filtered_result["company_url"] = transfromURL(filtered_result["company_url"])
+                        filtered_result["company_url"] = transformURL(filtered_result["company_url"])
                            
                         #correct the result
                         if "address" in filtered_result.keys() and filtered_result['address']:
@@ -57,7 +58,7 @@ def kableCall(s, company_name):
                                 if key in company["ClientProspectorProperties"].keys():
                                     filtered_result['address'] = filtered_result['address'] + "," + str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
                         if str(filtered_result["company_url"]):
-                            tmp = re.find(r'(?:https?:\/\/)?(?:www.)?(\w+\.[\w\.\/]+)', str(filtered_result["company_url"].encode("utf-8")))
+                            tmp = re.search(r'(?:https?:\/\/)?(?:www.)?(\w+\.[\w\.\/]+)', str(filtered_result["company_url"].encode("utf-8")))
                             if tmp:
                                 filtered_result["stripped_url"] = tmp.group(1)
                         filtered_result["stripped_name"] = cln_obj.synonymsMatch(str(filtered_result["company_name"]), True)

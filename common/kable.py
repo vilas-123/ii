@@ -5,7 +5,6 @@ import json
 import time
 from math import ceil
 import traceback
-from cleaner import Cleaner
 import re
 
 

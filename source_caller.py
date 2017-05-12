@@ -58,8 +58,7 @@ class OverviewSWOTCaller():
 
         search_response = req_obj.get(company_search_link, params = company_search_param)
         intermediate_res = search_response.json()
-        
-   
+
         if intermediate_res and "ClientProspectors" in intermediate_res and intermediate_res["ClientProspectors"] and len(intermediate_res["ClientProspectors"]) > 0:
             node_name = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_CompanyUrlNode"])
             pid = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_Id"])
@@ -69,7 +68,7 @@ class OverviewSWOTCaller():
 
         kable_json = self.overview_obj.scrapOverviewKable(summary_response)
         print "From Kable: ---", json.dumps(kable_json)
-        
+
         iv_json = getOverview(self.login_iv(), {"company_id" : "597302", "site_link": "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=597302&searchString=genpact&searchIndex=0&pageIndex=0"})
         iv_json = addData(kable_json, iv_json)
         print "\n\n\nFrom IV: ---", json.dumps(iv_json)

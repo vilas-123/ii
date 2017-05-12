@@ -13,9 +13,6 @@ class Runner(object):
             self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
-        self.req_obj_kable = self.login_cable()
-        self.req_obj_iv = self.login_iv()
-        self.req_obj_discover = self.login_discover()
         self.sites_to_search = ["kable","discover", "iv"]
         # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
@@ -30,6 +27,9 @@ class Runner(object):
         returnvalue = []
         try:
             if "_id" not in json_data:
+                self.req_obj_kable = self.login_cable()
+                self.req_obj_iv = self.login_iv()
+                self.req_obj_discover = self.login_discover()
                 results = self.searchResults(json_data["query"])
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 if results:

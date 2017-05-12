@@ -29,25 +29,26 @@ var myId = '';
     
 function heading_processor(key){
        
-       key = "comapny_overview_swot_analysis";
-       console.log("\n key = ",key);
+       
+       
        
        split_list = [];
        split_list = key.split("_");
-       console.log("\n split_list = ",split_list);
+       
        final_key = "";
-       for (var i in split_list){
-           
-          f= split_list[i].charAt(0).toUpperCase() + split_list[i].slice(1);
-          final_key += f + " ";
+       if(split_list){
+            for (var i in split_list){
+                
+               f= split_list[i].charAt(0).toUpperCase() + split_list[i].slice(1);
+               final_key += f + " ";
+            }
        }
-       console.log("\n final key = ",final_key);
        return final_key;
    }
     
     function overview() {
         
-        table_json = {"partners":[],"founder":[],"overview":{"website":"www.genpact.com","description":"Genpact Limited (Genpact) is a provider business process management and services. It offers a broad spectrum of business process, technology and knowledge services. These services include insurance, finance and accounting, collections and customer relations, procurement and supply chain management, analytics and research, IT infrastructure management, business consulting, enterprise risk consulting, transformation, and enterprise application services. Genpact offers these services to a wide range of markets including life sciences, manufacturing, consumer product goods, healthcare, infrastructure, capital markets, high tech, banking and financial services. The company has operations in 25 countries and serves over 700 clients around the world. Genpact is headquartered in Hamilton, Bermuda.","employees":"75,000","headquarter":"","founded":"1997","address":"","industry_type":"","class":"public"},"segments":null,"clients":[],"sources":["https://intelligence.kable.co.uk"],"products":[],"owner":[],"key_financials":{"total_assets":"","revenue":"2,571","operating_income":"","gross_profit":"","fiscal_year_end":"December","net_income":""},"key_insights":""};
+        table_json = {"partners": [], "founder": [], "overview": {"website": "www.genpact.com", "description": "Genpact Limited (Genpact) is a provider business process management and services. It offers a broad spectrum of business process, technology and knowledge services. These services include insurance, finance and accounting, collections and customer relations, procurement and supply chain management, analytics and research, IT infrastructure management, business consulting, enterprise risk consulting, transformation, and enterprise application services. Genpact offers these services to a wide range of markets including life sciences, manufacturing, consumer product goods, healthcare, infrastructure, capital markets, high tech, banking and financial services. The company has operations in 25 countries and serves over 700 clients around the world. Genpact is headquartered in Hamilton, Bermuda.", "employees": "75,000", "headquarter": "", "founded": "1997", "address": "Hamilton, Bermuda", "geographic_presence": "Presence in Mexico, United States of America, Philippines, India, Bermuda, China, Hungary, Spain", "industry_type": "Business Services", "class": "Public"}, "segments": null, "clients": [], "sources": ["https://intelligence.kable.co.uk", "https://my.insideview.com", "https://en.wikipedia.org/"], "products": [], "owner": [], "key_financials": {"total_assets": "", "revenue": "2,571", "operating_income": "", "gross_profit": "", "fiscal_year_end": "December", "net_income": ""}, "key_insights": ""};
         
         table_html = '';
         for(var key in table_json.overview){
@@ -56,14 +57,14 @@ function heading_processor(key){
             //console.log(table_json.overview[key]);
             if (table_json.overview[key] !== ''){
                 if(table_json.overview[key].length < 200) {
-                    table_html += '<tr><td><strong>'+ key +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';
+                    table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';
                     
                 }else if(table_json.overview[key].length >= 200){
-                    table_html += '<tr><td><strong>'+ key +'</strong></td><td class="text-center"><span class="more">'+ table_json.overview[key] +'</span></td></tr>';
+                    table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center"><span class="more">'+ table_json.overview[key] +'</span></td></tr>';
                 }
             }    
         }
-        final_html = '<table><tbody><br>' + table_html + '<br></tbody></table>';
+        final_html = '<table><tbody>' + table_html + '</tbody></table>';
         $("#overview_table").html(final_html);
        
     } // overview end

@@ -160,6 +160,10 @@ function createICTchart(type, data, title)
         main_title = data[i].name;
         continue;
     }
+    if(data[i].name == "Technology(product)vendors(direct)")
+    {
+        data[i].name = "Technology(product) vendors(direct)";
+    }
     // add browser data
     browserData.push({
         name: data[i].name,
@@ -176,8 +180,12 @@ Highcharts.chart({
     chart: {
         renderTo:type,
         type: 'pie',
-        height:300,
-        spacing: [0,0,0,0]
+        height:270,
+        spacing: [0,0,0,0],
+        events: {
+            load: addTitle,
+            redraw: addTitle,
+        },
        
     },
     legend:{
@@ -185,7 +193,14 @@ Highcharts.chart({
     },
     
     title: {
-        text: ''
+        text:'',
+        margin: 0,
+        y: 0,
+        x: 0,
+        align: 'center',
+        verticalAlign: 'middle',
+        
+        
     },
     
     yAxis: {
@@ -223,7 +238,10 @@ Highcharts.chart({
         size: '60%',
         innerSize: '70%',
         dataLabels: {
-            enabled: true,   
+            enabled: true,
+            style: {
+                width: '80px'
+            },
         },
         showInLegend: true
        
@@ -232,27 +250,33 @@ Highcharts.chart({
        
         
     }]
-},
+});
 
- function(chart) { // on complete
-        var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
-        var textY = chart.plotTop  + (chart.plotHeight * 0.5);
-        
-        var html = '<div id="addText" style="position:absolute; left:0px; top:0px;"></div>';
-        var span = '<span id="pieChartInfoText" style="position:absolute; text-align:center; padding-left: 10px;">';
-        span += '<span style="font-size: 15px;text-align:center;">'+total+'%</span><br>';
-        span += '<span style="font-size: 11px; text-align:centre;">'+main_title+'</span>';
-        span += '</span>';
-       
-        $("#addText_"+type).parent().append(span);
-        span = $('#pieChartInfoText');
-        span.css('left', textX + (span.width() * -0.5));
-        span.css('top', textY + (span.height() * 1.3));
-        
-         
+function addTitle() {
+
+    if (this.title) {
+        this.title.destroy();
     }
 
-);
+    var r = this.renderer,
+        x = this.series[0].center[0] + this.plotLeft,
+        y = this.series[0].center[1] + this.plotTop;
+    this.title = r.text('<span style="font-size: 14px;text-align:center;">'+total+'%</span><br><span style="font-size: 11px; text-align:center;">'+main_title+'</span>', 0, 0)
+        .css({
+        color: '#4572A7',
+        fontSize: '16px',
+        padding-left: '5px'
+    }).hide()
+        .add();
+
+    var bbox = this.title.getBBox();
+    this.title.attr({
+        x: x - (bbox.width / 2),
+        y: y,
+        useHtml: true
+    }).show();
+}
+
 }
 
 function orgChart(){

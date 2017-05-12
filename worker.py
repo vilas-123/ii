@@ -89,15 +89,20 @@ class Runner(object):
         print "\t=-=-=-=stage1=-=-=-="
         print stage_1_list
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
-        print "\t=-=-=-=-=-=-="
-        temp_list = []
-        for value in stage_1_list:
-            temp_list.extend(stage_1_list[value])
-        print "\t=-=-=-=stage1=-=-=-=", temp_list
-        stage_2_list = self.siteMerger(temp_list)
-        stage_2_list = sorted(stage_2_list, key=lambda x:len(x["site_link"]), reverse=True)
-        print "\t=-=-=-=stage1=-=-=-=", stage_2_list
-        return stage_2_list
+        for each in range(len(kable_iv)):
+            kable_iv[each]["id"] = each
+        # print "\n\n\n"
+        # kable_iv
+        # print "\n\n\n"
+        # print "\t=-=-=-=-=-=-="
+        # temp_list = []
+        # for value in stage_1_list:
+        #     temp_list.extend(stage_1_list[value])
+        # print "\t=-=-=-=stage1=-=-=-=", temp_list
+        # stage_2_list = self.siteMerger(temp_list)
+        # stage_2_list = sorted(stage_2_list, key=lambda x:len(x["site_link"]), reverse=True)
+        # print "\t=-=-=-=stage1=-=-=-=", stage_2_list
+        return kable_iv
 
     def searchCaller(self, query, sitename):
         if sitename == "kable":

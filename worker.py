@@ -16,7 +16,8 @@ class Runner(object):
         self.req_obj_kable = self.login_cable()
         self.req_obj_iv = self.login_iv()
         self.req_obj_discover = self.login_discover()
-        self.sites_to_search = ["kable","discover"]
+        self.sites_to_search = ["kable","discover", "iv"]
+        # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.ttl = 88000
 
@@ -25,16 +26,29 @@ class Runner(object):
         json_data =  json.loads(job.data)
         print json_data
         socket_ID = json_data["uId"]
+        returnResult = {"returnvalue":[],"sessionId":socket_ID}
         returnvalue = []
         try:
-            results = self.searchResults(json_data["query"])
-            self.redis_obj.setex(socket_ID, self.ttl, results)
-            if results:
-                returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
-            print json.dumps(returnvalue)
+            if "_id" not in json_data:
+                results = self.searchResults(json_data["query"])
+                self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
+                if results:
+                    returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"])  ), results)
+                    returnResult["returnvalue"] = returnvalue
+            else:
+                self.loadrunner(json_data)
+            print json.dumps(returnResult)
+
         except:
             print traceback.format_exc()
-        return json.dumps(returnvalue)
+        return json.dumps(returnResult)
+    
+    def loadrunner(self, json_data):
+        redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
+        comp_data = filter(lambda x:x["id"] == int(json_data["_id"]),redis_data)
+        print json.dumps(comp_data, indent = 4)
+        
+        
     
     def login_cable(self):
         # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -71,12 +85,16 @@ class Runner(object):
 
     def searchResults(self, query):
         stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
-        # print stage_1_list
+        print "\t=-=-=-=stage1=-=-=-="
+        print stage_1_list
+        print "\t=-=-=-=-=-=-="
         temp_list = []
         for value in stage_1_list:
             temp_list.extend(stage_1_list[value])
-        print temp_list
-        stage_2_list = self.siteMerger(temp_list)    
+        print "\t=-=-=-=stage1=-=-=-=", temp_list
+        stage_2_list = self.siteMerger(temp_list)
+        stage_2_list = sorted(stage_2_list, key=lambda x:len(x["site_link"]), reverse=True)
+        print "\t=-=-=-=stage1=-=-=-=", stage_2_list
         return stage_2_list
 
     def searchCaller(self, query, sitename):
@@ -96,12 +114,21 @@ class Runner(object):
             valz = filter(lambda x:self.dictCompare(x,stage_1_list[dict_index]),stage_1_list[dict_index:])
             if "id" not in stage_1_list[dict_index]:
                 stage_1_list[dict_index]["id"] = dict_index
+            if isinstance(stage_1_list[dict_index]["site_link"],str):
+                    stage_1_list[dict_index]["site_link"] = [stage_1_list[dict_index]["site_link"]]
             if valz and "id" in valz and valz["id"] < stage_1_list[dict_index]["id"]:
                 stage_1_list[dict_index]["id"] = valz["id"]
+                if isinstance(stage_1_list[dict_index]["site_link"],str):
+                    stage_1_list[dict_index]["site_link"] = [stage_1_list[dict_index]["site_link"]]
+                stage_1_list[dict_index]["site_link"].append(valz["site_link"])
         return stage_1_list
 
     def dictCompare(self, dict1 , dict2):
-        return len(set(dict1.items()) & set(dict2.items())) > 2
+
+        cond1 = len(set(dict1.items()) & set(dict2.items())) >= 2
+        cond2 = dict1["company_url"] == dict2["company_url"] and dict1["company_url"]
+        cond3 = dict1["ticker"] == dict2["ticker"] and dict1["ticker"]
+        return  cond1 or cond2 or cond3
 
 if __name__ == '__main__':
     run_obj = Runner()

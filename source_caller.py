@@ -11,6 +11,15 @@ from common.iv import addData, getOverview
 import pickle
 from socketIO_client import SocketIO
 
+socketIO = SocketIO('localhost', 7000, transports=['websocket'])
+# socketIO = SocketIO('localhost', 7000)
+
+class SocketConnection(object):
+    def connect(self):
+        socketIO.emit('authenticate', {'token': 'bot'})
+
+    def disconnect(self):
+        socketIO.disconnect()
         
 class OverviewSWOTCaller():
     def __init__(self):
@@ -20,7 +29,7 @@ class OverviewSWOTCaller():
             self.worker_names = json.load(worker_names)
         with open("./web/ui_config.json") as ui_file:
             self.ui_config = json.load(ui_file)
-        # socketIO = SocketIO("localhost", 8054, transports=['websocket'])
+        # socketIO = SocketIO("localhost", 8054)
         # socketIO.emit('authenticate', {'token': 'bot'})
         # self.socketIO = SocketIO(self.ui_config["serverip"], 8054, transports=['websocket'])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -36,13 +45,36 @@ class OverviewSWOTCaller():
         req_obj_iv =  pickle.loads(data_dict["req_obj_iv"])
         req_obj_kable = pickle.loads(data_dict["req_obj_kable"])
         company_dict = data_dict["company_data"]
+        
+        company_dict = """ [
+                                {
+                                    "city":"hamilton",
+                                    "company_url":"genpact.com",
+                                    "country":"bermuda",
+                                    "pid":"476",
+                                    "site_link":{
+                                            "kable":"genpact_limited",
+                                            "iv":"https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=597302&searchString=genpact&searchIndex=0&pageIndex=0"
+                                        },
+                                    "stripped_name":"genpact",
+                                    "stripped_url":"genpact.com",
+                                    "company_name":"genpact limited",
+                                    "address":"canon's court, 22 victoria street,hamilton,bermuda",
+                                    "result_page":1,
+                                    "ticker":"g, g.nyse, g:nyse, nyse.g, nyse:g",
+                                    "id":0
+                                }
+                        ]"""
+        company = ""
         node_name = ""
         summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"
         summary_response = {}
+        
+        if len(company_dict) >= 0:
+            if "company_name" in company_dict[0]: company = company_dict[0]["company_name"]
 
         for cdict in company_dict:
-            if "site_link" in cdict and "kable" in cdict["site_link"]:
-                node_name = cdict["site_link"]["kable"]
+            if "site_link" in cdict and "kable" in cdict["site_link"]:  node_name = cdict["site_link"]["kable"]
 
         if node_name:
             summary_link += "?Id="+ node_name
@@ -51,25 +83,28 @@ class OverviewSWOTCaller():
         kable_json = self.overview_obj.scrapOverviewKable(summary_response)
         print "From Kable: ---", json.dumps(kable_json)
 
-        # iv_json = getOverview(req_obj_iv, company_dict)
-        # iv_json = addData(kable_json, iv_json)
-        # print "\n\n\nFrom IV: ---", json.dumps(iv_json)
+        iv_json = getOverview(req_obj_iv, company_dict)
+        iv_json = addData(kable_json, iv_json)
+        print "\n\n\nFrom IV: ---", json.dumps(iv_json)
         
-        # wiki_json = self.wiki_object.update_main_json(query, iv_json, self.wiki_object.wikiLogin())
-        # wiki_json = self.wiki_object.update_main_json(kable_json, self.wiki_object.wikiLogin())
+        wiki_json = self.wiki_object.update_main_json(company, iv_json, self.wiki_object.wikiLogin())
+        print "\n\n\nFrom Wiki: ---", json.dumps(wiki_json)
         
-        # print "\n\n\nFrom Wiki: ---", json.dumps(wiki_json)
-        
-        swot_json = self.swot_obj.scrapSWOTKable(summary_response)
+        # swot_json = self.swot_obj.scrapSWOTKable(summary_response)
 
-        print "\n\n\n\n\nswot_json:::\n\n",json.dumps(swot_json)
+        # print "\n\n\n\n\nswot_json:::\n\n",json.dumps(swot_json)
         # self.socketIO.emit('tata_overview', {'overview_data': kable_json})
         # self.socketIO.emit('tata_swot', {'swot_data': swot_json})
         return json.dumps({})
 
 if __name__ == '__main__':
     print "waiting for request:\n"
-    OverviewSWOTCaller().gm_worker.work()
+    # OverviewSWOTCaller().gm_worker.work()
+    try:
+        SocketConnection().connect()
+        OverviewSWOTCaller().gm_worker.work()
+    except:
+        SocketConnection().disconnect()
             
             
     

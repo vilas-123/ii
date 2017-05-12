@@ -70,7 +70,7 @@ def merger(input_list):
         # print json.dumps(input_list["kable"][dicts],indent = 4)
         for each in range(len(input_list["iv"])):
             # print "\t",json.dumps(input_list["iv"][each],indent = 4)
-            if "stripped_country" in input_list["kable"][dicts] and "stripped_country" in input_list["iv"][each]:
+            if "stripped_country" in input_list["kable"][dicts] and "stripped_country" in input_list["iv"][each] and "stripped_url" in input_list["kable"][dicts] and "stripped_url" in input_list["iv"][each]:
                 if str(input_list["kable"][dicts]["stripped_url"].encode("utf-8")).lower() == str(input_list["iv"][each]["stripped_url"].encode("utf-8")).lower() and str(input_list["kable"][dicts]["stripped_country"].encode("utf-8")).lower() == str(input_list["iv"][each]["stripped_country"].encode("utf-8")).lower():
                     new_dict = copy.deepcopy(input_list["kable"][dicts])
                     if not isinstance(input_list["kable"][dicts]["site_link"], dict):
@@ -96,7 +96,7 @@ def merger(input_list):
 def vascodafrog(kable_iv, disco_list):
     for each in disco_list:
         for index in range(len(kable_iv)):
-            if "stripped_country" in each and "stripped_country" in kable_iv[index]:
+            if "stripped_country" in each and "stripped_country" in kable_iv[index] and "stripped_url" in each and "stripped_url" in kable_iv[index]:
                 if each["stripped_url"] == kable_iv[index]["stripped_url"] and each["stripped_country"] == kable_iv[index]["stripped_country"]:
                     kable_iv[index]["site_link"]["discover"] = each["site_link"]
     kable_iv = sorted(kable_iv,key = lambda x:len(x["site_link"].keys()), reverse = True)

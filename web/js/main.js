@@ -164,13 +164,28 @@ function companySuggetions(data)
 {
     html = "";
     for(row in data){
-        if(data[row]._id &&  data[row].company_name) 
-            html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" >'+data[row].company_name+'</li>'; 
+        var sub_html = '';
+        if(data[row]._id &&  data[row].company_name){
+            if(data[row].city){
+                sub_html += data[row].city.charAt(0).toUpperCase() + data[row].city.slice(1);
+            }
+            if(data[row].country){
+                sub_html += ',&nbsp;'+data[row].country.charAt(0).toUpperCase() + data[row].country.slice(1);
+            }
+            
+            if(sub_html !== '')
+            {
+                html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" >'+data[row].company_name+'&nbsp;-&nbsp;'+sub_html+'</li>'; 
+            } else{
+                html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" >'+data[row].company_name+'</li>'; 
+            }
+            
+        }
     }
     $(".ui-autocomplete").html(html);
     $(".ui-autocomplete").removeClass('ui-helper-hidden-accessible');
     $(".ui-li-select").on('click',function(){
-        console.log($(this).attr('data-value'));
+        
 
         sendClickData($(this).attr('data-value'));
         $(".ui-autocomplete").addClass('ui-helper-hidden-accessible');

@@ -56,15 +56,23 @@ def merger(input_list):
                         tmp = copy.deepcopy(input_list["kable"][dicts])
                         tmp["site_link"] = dict(kable = input_list["kable"][dicts]["site_link"], iv = input_list["iv"][each]["site_link"])
                         kable_iv.append(tmp)
+    print "removed_kable_index", removed_kable_index
+    print "removed_iv_index", removed_iv_index
+    raw_input("========--------==========")
+    ###################################################################
     for each in range(len(removed_kable_index)):
         input_list["kable"].pop(removed_kable_index[each]-each)
     for each in range(len(removed_iv_index)):
         input_list["iv"].pop(removed_iv_index[each]-each)
-    # for dicts in range(len(input_list["kable"])):
-    #     for each in range(len(input_list["iv"])):
-    #         if input_list["kable"][dicts]["company_url"] == input_list["iv"][each]["company_url"] and input_list["kable"][dicts]["city"] == input_list["iv"][each]["city"]:
-    #             input_list["kable"][dicts]["site_link"] = dict(kable = input_list["kable"][dicts]["site_link"], iv = input_list["iv"][each]["site_link"])
-    #             kable_iv.append(dicts)
+    ####################################################################
+    for dicts in range(len(input_list["kable"])):
+        for each in range(len(input_list["iv"])):
+            if str(input_list["kable"][dicts]["company_url"].encode("utf-8")) == str(input_list["iv"][each]["company_url"].encode("utf-8")) and str(input_list["kable"][dicts]["city"].encode("utf-8")) == str(input_list["iv"][each]["city"].encode("utf-8")):
+                if not isinstance(input_list["kable"][dicts]["site_link"], dict):
+                    input_list["kable"][dicts]["site_link"] = dict(kable = input_list["kable"][dicts]["site_link"], iv = [input_list["iv"][each]["site_link"]])
+                else:
+                    input_list["kable"][dicts]["site_link"]["iv"].append(input_list["iv"][each]["site_link"])
+                kable_iv.append(input_list["kable"][dicts])
     if not kable_iv:
         kable_iv = input_list["kable"]
     return kable_iv

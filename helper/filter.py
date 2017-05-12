@@ -96,7 +96,7 @@ def merger(input_list):
 def vascodafrog(kable_iv, disco_list):
     for each in disco_list:
         for index in range(len(kable_iv)):
-            if "stripped_country" in each and "stripped_country" in kable_iv[index]:
+            if "stripped_country" in each and "stripped_country" in kable_iv[index] and "stripped_url" in each and "stripped_url" in kable_iv[index]:
                 if each["stripped_url"] == kable_iv[index]["stripped_url"] and each["stripped_country"] == kable_iv[index]["stripped_country"]:
                     kable_iv[index]["site_link"]["discover"] = each["site_link"]
     kable_iv = sorted(kable_iv,key = lambda x:len(x["site_link"].keys()), reverse = True)

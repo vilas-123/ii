@@ -123,6 +123,6 @@ def transformURL(url):
 			regexp = re.compile(r'(?:https?:\/\/)?(?:www\.)(.+)')
 			corrected_url = re.search(regexp,url).group(1).rstrip('/')
 	except:
-		print "exception occurred"
+		print "exception occurred in url ", url
 	return corrected_url
 

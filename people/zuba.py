@@ -3,14 +3,19 @@ from bs4 import BeautifulSoup
 import requests
 import re
 import json
+from common.zauba import zaubaSearch
+
 class Extractor():
+    
     def __init__(self):
         self.details = ['company details','share capital & number of employees','listing and annual compliance details','contact details','director details']
-
+        self.zaubaSearch = zaubaSearch()
+    
     def galvanisation(self, a,b):
         if a.text in b:
             returnvalue = a.text,a
             return returnvalue
+        
     def getnextsibling(self, soup_obj):
         if soup_obj.next_sibling:
             return soup_obj.next_sibling.text
@@ -30,9 +35,21 @@ class Extractor():
         return json_obj
     
     def covertToFormat(self, result):
-        pass
-      
-    def extractInfoZ(self,link):
+        output = []
+        for each in result:
+            details = {}
+            details["title"] = each["designation"]
+            details["address"] = ""
+            details["image_url"] = ""
+            details["fullName"] = each["director name"]
+            details["id"] = each["din"]
+            output.append(details)
+        return output
+
+    def extractInfoZ(self,company_name):
+        searchInfo = self.zaubaSearch.searchResult(company_name)
+        print "Company Name: ",searchInfo[0]["company_name"]
+        link = searchInfo[0]["site_link"]
         description = []
         result = {}
         response = requests.get(link)
@@ -90,12 +107,10 @@ class Extractor():
             
         result = self.cleaner(result)
         result = result['director details']
-        # result = self.covertToFormat(result)
-        print json.dumps(result, indent = 2)
-        # with open('new.json', 'w') as fw:
-        #     fw.write(json.dumps(result,indent = 4))
-        # print result
+        result = self.covertToFormat(result)
+        print json.dumps(result,indent=4)
 
 if __name__ == '__main__':
     scrap_obj = Extractor()
-    scrap_obj.extractInfoZ('https://www.zaubacorp.com/company/ACC-LIMITED/L26940MH1936PLC002515')
+    scrap_obj.extractInfoZ("genpact")
+    # scrap_obj.extractInfoZ('https://www.zaubacorp.com/company/ACC-LIMITED/L26940MH1936PLC002515')

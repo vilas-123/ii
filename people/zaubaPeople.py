@@ -11,24 +11,36 @@ class KeyPeopleZauba():
         self.details = ['company details','share capital & number of employees','listing and annual compliance details','contact details','director details']
         self.name_checker = GetCompany()
     
-    def serachZauba(self, company_name):
-        search = requests.get("https://www.zaubacorp.com/companysearchresults/"+company_name)
-        response = BeautifulSoup(search.content,"lxml")
-        table = response.table
-        result = ""
-        if table and table.find_all('tr'):
-            result = table.find_all('tr')
-        limit = [10 if len(result) > 10 else len(result)]
+    def searchZauba(self, company_name):
+        output = []
         company_info_list = []
-        for i in range(1, limit[0]):
+        company_url = ""
+        param = {
+            "search": company_name,
+            "filter": "company"
+        }
+        search = requests.get("https://www.zaubacorp.com/custom-search", data = param)
+        soup = BeautifulSoup(search.content,"lxml")
+        all_div = soup.find_all("div")
+        for each_div in all_div:
             company = {}
-            company["site_link"] = result[i].find('a')['href']
-            company["company_name"] = result[i].find('a').find('h5').string
+            company["site_link"] = "https://www.zaubacorp.com/"+each_div["id"] 
+            company["company_name"] = str(each_div.text).strip()
             company_info_list.append(company)
         print json.dumps(company_info_list,indent=4)
-        # print len(company_info_list)
-        company_list = [str(each_company["company_name"]) for each_company in  company_info_list]
-        print "==>", self.name_checker.getName( company_list, company_name)
+        if company_info_list and len(company_info_list)>1:
+            company_list = [str(each_company["company_name"]) for each_company in  company_info_list]
+            match_name = self.name_checker.getName( company_list, company_name)
+            print "Matched : ", match_name
+            if match_name:
+                for each in company_info_list:
+                    if match_name == each["company_name"]:
+                        company_url = each["site_link"]
+        elif company_info_list:
+            company_url = company_info_list[0]["site_link"]
+        if company_url:
+            output = self.extractInfoZ(company_url)
+        return output
 
     def covertToFormat(self, result):
         output = []
@@ -121,8 +133,10 @@ class KeyPeopleZauba():
                         result[head_name].append(row_data)
             
         result = self.cleaner(result)
+        result = self.covertToFormat(result["director details"])
         return result
 
 if __name__ == '__main__':
     scrap_obj = KeyPeopleZauba()
-    scrap_obj.serachZauba('light information system')
+    res = scrap_obj.searchZauba('light fdsfd')
+    print "Final output: ",json.dumps(res, indent=4)

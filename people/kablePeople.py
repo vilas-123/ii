@@ -6,7 +6,7 @@ class KeyPeopleKable():
 	def __init__(self):
 		pass
 	
-	def extractEmployee(self, session, url ):
+	def extractEmployee(self, session, url):
 		result = []
 		node_name = ""
 		summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"

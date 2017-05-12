@@ -2,18 +2,21 @@ import json
 import requests
 from discoverPeople import KeyPeopleDiscover
 from kablePeople import KeyPeopleKable
+from zaubaPeople import KeyPeopleZauba
 
 class KeyPeople():
 	
 	def __init__(self):
 		self.obj_discover = KeyPeopleDiscover()
 		self.obj_kable = KeyPeopleKable()
+		self.obj_zauba = KeyPeopleZauba()
 	
 	def getKeyPeople(self, input_dict):
 		discover_session = input_dict["discover"]["session"]
 		discover_url = input_dict["discover"]["company_url"]
 		kable_session = input_dict["kable"]["session"]
 		kable_url = input_dict["kable"]["company_url"]
+		zauba_url = input_dict["zauba"]["company_url"]
 		
 		discover_result = self.obj_discover.start(discover_session, discover_url)
 		if discover_result and discover_result["Information TechnologyOrgChart"]:
@@ -27,8 +30,10 @@ class KeyPeople():
 			result = self.obj_kable.extractEmployee(kable_session, kable_url)
 			print "From Kable ==>"
 			print json.dumps(result, indent=4)
-		else:
-			print "no result found"
+		elif self.obj_zauba.extractInfoZ(zauba_url):
+			print "data not found from discover and kable"
+			print "inside zauba"
+			print self.obj_zauba.extractInfoZ(zauba_url)
 	
 	def loginDiscover(self,company_name):
 		auth = {
@@ -58,13 +63,32 @@ class KeyPeople():
 		company_url = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name)
 		print "login kable"
 		return req_obj, company_url
+
+	def serachZauba(self, company_name):
+		search = requests.get("https://www.zaubacorp.com/companysearchresults/"+company_name)
+		response = BeautifulSoup(search.content,"lxml")
+		table = response.table
+		if table and table.find_all('tr'):
+			result = table.find_all('tr')
+		limit = [10 if len(result) > 10 else len(result)]
+		output = []
+		for i in range(1, len(result)):
+			company = {}
+			company["company_url"] = ""
+			company["ticker"] = ""
+			company["site_link"] = result[i].find('a')['href']
+			company["company_name"] = result[i].find('a').find('h5').string
+			company["address"] = result[i].find_all("td")[2].text
+			output.append(company)
+		return output[0]["site_link"]
 	
 if __name__ == '__main__':
 	obj = KeyPeople()
-	company_name = "tata communications"
+	company_name = "shri ram pistons and rings limited"
 	input = {"discover":{},"kable":{}}
 	input["discover"]["session"], input["discover"]["company_url"] = obj.loginDiscover(company_name)
 	input["kable"]["session"], input["kable"]["company_url"] = obj.loginKable(company_name)
-	print input
+	input["zauba"]["company_url"] = obj.loginKable(company_name)
+	print json.dumps(input, indent=4)
 	obj.getKeyPeople(input)
 	

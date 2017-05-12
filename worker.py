@@ -86,6 +86,7 @@ class Runner(object):
 
     def searchResults(self, query):
         stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
+        stage_1_list["discover"] = []
         print "\t=-=-=-=stage1=-=-=-="
         print stage_1_list
         kable_iv, input_list = merger( mergeCaller(stage_1_list))

@@ -44,7 +44,11 @@ def getOverview(req_obj, company_dict):
 		sample_overview = json.load(fr)
 	with open('./overview/location.json', 'r') as fr:
 		temp_location = json.load(fr)
-	company_id = re.findall(r'\&id\=(\d+)\&',company_dict['site_link'])
+	if len(company_dict) == 1:
+		if company_dict[0]['site_link']['iv']:
+			company_id = re.findall(r'\&id\=(\d+)\&',company_dict['site_link'])
+		if company_dict[0]['address']:
+			sample_overview['overview']['address'] = hoover_data['address']
 	if len(company_id) > 0: 
 		company_id = company_id[0]
 		hoover_response = req_obj.get( 'https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + company_id )
@@ -56,7 +60,7 @@ def getOverview(req_obj, company_dict):
 			temp_location['Url'] = hoover_data['companyUrl']
 		if hoover_data['companyType']:
 			sample_overview['overview']['class'] = hoover_data['companyType']
-		if hoover_data['address']:
+		if hoover_data['address'] and not sample_overview['overview']['address']:
 			sample_overview['overview']['address'] = hoover_data['address']
 		if hoover_data['primaryIndustry']:
 			sample_overview['overview']['industry_type'] = hoover_data['primaryIndustry']

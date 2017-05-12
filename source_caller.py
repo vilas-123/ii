@@ -62,6 +62,7 @@ class OverviewSWOTCaller():
    
         if intermediate_res and "ClientProspectors" in intermediate_res and intermediate_res["ClientProspectors"] and len(intermediate_res["ClientProspectors"]) > 0:
             node_name = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_CompanyUrlNode"])
+            pid = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_Id"])
         if node_name:
             summary_link += "?Id="+ node_name
             summary_response = req_obj.get(summary_link).json()

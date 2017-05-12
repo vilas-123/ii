@@ -8,7 +8,11 @@ $(document).ready(function() {
     var lesstext = "show less";
     
     
-    
+    $(".swot-sec-inner").on('click',function(){
+        console.log($(this)[0].scrollHeight);
+        $(this).css('height',$(this)[0].scrollHeight);
+        console.log('sdkfhsdklfhkl');
+    });
 
     $('.more').each(function() {
         var content = $(this).html();
@@ -40,61 +44,73 @@ $(document).ready(function() {
     //createICTchart('ict_graph');
     //createICTchart('ict_graph1');
     
-    var data = [{"yearly":{"Selling general and administrative":{"31/12/2016":"6,48,089","31/12/2014":"5,78,776","31/12/2015":"6,04,792"},"Total other income/expenses net":{"31/12/2016":"12,750","31/12/2014":"-10,251","31/12/2015":"9,629"},"Cost of revenue":{"31/12/2016":"15,54,707","31/12/2014":"13,78,088","31/12/2015":"14,93,547"},"Net income":{"31/12/2016":"2,69,684","31/12/2014":"1,92,002","31/12/2015":"2,39,817"},"Others":{"31/12/2016":"27,183","31/12/2014":"28,543","31/12/2015":"28,513"},"Net income from continuing ops":{"31/12/2016":"2,61,986","31/12/2014":"1,87,207","31/12/2015":"2,29,017"},"Operating income or loss":{"31/12/2016":"3,40,777","31/12/2014":"2,94,031","31/12/2015":"3,34,192"},"Net income applicable to common shares":{"31/12/2016":"2,69,684","31/12/2014":"1,92,002","31/12/2015":"2,39,817"},"Total revenue":{"31/12/2016":"25,70,756","31/12/2014":"22,79,438","31/12/2015":"24,61,044"},"Gross profit":{"31/12/2016":"10,16,049","31/12/2014":"9,01,350","31/12/2015":"9,67,497"},"Income tax expense":{"31/12/2016":"62,098","31/12/2014":"57,419","31/12/2015":"61,937"},},"quarterly":{"Earnings Before Interest and Taxes":{"31/12/2016":"94,139","31/3/2016":"70,519","30/9/2016":"85,243","30/6/2016":"79,744"},"Income before tax":{"31/12/2016":"94,139","31/3/2016":"70,519","30/9/2016":"85,243","30/6/2016":"79,744"},"Selling general and administrative":{"31/12/2016":"1,70,565","31/3/2016":"1,55,088","30/9/2016":"1,62,101","30/6/2016":"1,60,335"},"Total other income/expenses net":{"31/12/2016":"2,422","31/3/2016":"-120","30/9/2016":"5,137","30/6/2016":"5,311"},"Cost of revenue":{"31/12/2016":"4,05,672","31/3/2016":"3,72,848","30/9/2016":"3,92,432","30/6/2016":"3,83,755"},"Net income":{"31/12/2016":"77,109","31/3/2016":"58,565","30/9/2016":"68,779","30/6/2016":"65,231"},"Others":{"31/12/2016":"7,419","31/3/2016":"6,145","30/9/2016":"7,126","30/6/2016":"6,493"},"Net income from continuing ops":{"31/12/2016":"75,747","31/3/2016":"56,420","30/9/2016":"66,662","30/6/2016":"63,157"},"Operating income or loss":{"31/12/2016":"98,091","31/3/2016":"75,622","30/9/2016":"87,124","30/6/2016":"79,940"},"Net income applicable to common shares":{"31/12/2016":"77,109","31/3/2016":"58,565","30/9/2016":"68,779","30/6/2016":"65,231"},"Total revenue":{"31/12/2016":"6,81,747","31/3/2016":"6,09,703","30/9/2016":"6,48,783","30/6/2016":"6,30,523"},"Gross profit":{"31/12/2016":"2,76,075","31/3/2016":"2,36,855","30/9/2016":"2,56,351","30/6/2016":"2,46,768"},"Income tax expense":{"31/12/2016":"17,262","31/3/2016":"12,243","30/9/2016":"17,198","30/6/2016":"15,395"}},"company_name":"Genpact Limited"}];
+    var data = [{"yearly":{"Income After Tax":{"2015":"239817","2014":"192171","2016":"267547"},"Total Revenue":{"2015":"2461044","2014":"2279438","2016":"2570756"},"Income Before Tax":{"2015":"301754","2014":"249590","2016":"329645"},"Cost of Revenue":{"2015":"1493547","2014":"1378088","2016":"1554707"},"Gross Profit":{"2015":"967497","2014":"901350","2016":"1016049"},"Net Income":{"2015":"239817","2014":"192002","2016":"269684"},"Operating Income":{"2015":"334192","2014":"294031","2016":"340777"}},"quarterly":{"Income After Tax":{"Q1'2016":"58276.0","Q3'2016":"68045.0","Q2'2016":"64349.0","Q4'2016":"76877.0"},"Total Revenue":{"Q1'2016":"609703","Q3'2016":"648783","Q2'2016":"630523","Q4'2016":"681747"},"Income Before Tax":{"Q1'2016":"70519","Q3'2016":"85243","Q2'2016":"79744","Q4'2016":"94139"},"Cost of Revenue":{"Q1'2016":"372848","Q3'2016":"392432","Q2'2016":"383755","Q4'2016":"405672"},"Gross Profit":{"Q1'2016":"236855","Q3'2016":"256351","Q2'2016":"246768","Q4'2016":"276075"},"Net Income":{"Q1'2016":"58565","Q3'2016":"68779","Q2'2016":"65231","Q4'2016":"77109"},"Operating Income":{"Q1'2016":"75622","Q3'2016":"87124","Q2'2016":"79940","Q4'2016":"98091"}},"company_name":"Genpact Limited"}];
    
-    createHtmlForFinancial(data[0].yearly);
-    var cnt = 0;
-    for(var row in data[0].yearly){
-         ydata = [];
-         xdata = [];
-         
-        // only for yearly data
-        console.log(data[0].yearly[row])
-        
-        //finacialChart(row,);
-        for(var sub_row in data[0].yearly[row]){
-            ydata.push([sub_row, data[0].yearly[row][sub_row]]);
-            xdata.push(sub_row)
-            console.log(data[0].yearly[row][sub_row]);
-            //var title = sub_row;
-            //if(data[0][row].yearly[sub_row])
-            //    for(var sub_row_prop in data[0][row].yearly[sub_row]){
-            //        ydata.push(data[0][row].yearly[sub_row][sub_row_prop]);
-            //    }    
-            //createHtmlForFinancial();        
-                    
-        }
-        finacialChart(row, ydata, cnt);
-        cnt = cnt + 1
-    }
+    createHtmlForFinancial('Annual Reports', data[0].yearly, 'anual_financial', 'annual');
+    setTimeout(function(){
+        createFinancialData(data[0].yearly, 'annual');
+    },1000)
+    createHtmlForFinancial('Quarterly Reports', data[0].quarterly, 'quarterly_financial', 'quarterly');
+    setTimeout(function(){
+        createFinancialData(data[0].quarterly, 'quarterly');
+    },1000)
     
+    //fakewaffle.responsiveTabs(['xs', 'sm']);
     
     overview();
     swot();
     
 });
 
-function createHtmlForFinancial(data)
+function createFinancialData(yearly, type)
+{
+    var cnt = 0;
+    for(var row in yearly){
+         ydata = [];
+         xdata = [];
+         
+        // only for yearly data
+        
+        
+        //finacialChart(row,);
+        for(var sub_row in yearly[row]){
+            ydata.push(parseInt(yearly[row][sub_row]));
+            xdata.push(sub_row)
+            
+               
+                    
+        }
+        finacialChart(row, ydata, xdata, cnt, type);
+        cnt = cnt + 1
+    }
+}
+function createHtmlForFinancial(title, data, div_id, type)
 {
     
     var html = '';
     var id = 0;
     var cnt = 0;
-    html = '<h3 class="">Anual Reports</h3>';    
-    html += '<div class="row financial-sec-inner">';    
-    
+    html = '<h3 class="">'+title+'</h3>';    
+    html += '<div class="row financial-sec-inner">';
+    var keys = Object.keys(data);
+    var last = keys[keys.length-1];
+    console.log(last);
     for(row in data){
         
         
         if(cnt>=2){
             html += '</div> <!--/row-->';
-            html += '<div class="row financial-sec-inner">';    
+            if(last == row){
+                html += '<div class="row financial-sec-inner-last">';
+            } else {
+                html += '<div class="row financial-sec-inner">'; 
+            }    
         }
         
             html +=	'<div class="col-lg-6 col-md-6 col-sm-6">';
                 html += '<div class="annual-graphSec">';
                     html += '<h4 class="title">'+row+'</h4>';
-                    html += '<div class="graph-sec" id="yearly_'+id+'">';
+                    html += '<div class="graph-sec" id="'+type+'_'+id+'">';
                     html += '</div> <!--/graph-sec-->';
                 html += '</div> <!--/annual-graphSec-->';
             html += '</div> <!--/col-md-6-->';
@@ -107,7 +123,8 @@ function createHtmlForFinancial(data)
         id = id +1;
     }
     html += '</div> <!--/row-->';
-    $('#anual_financial').html(html);
+    $('#'+div_id).html(html);
+    
     								
 }
 
@@ -246,23 +263,41 @@ Highcharts.chart({
 }
 
 
-function finacialChart(row, ydata, cnt){
-    console.log(ydata);
-    
+function finacialChart(row, ydata, xdata, cnt, type){
+    var color = '';
+    if(type == 'annual'){
+        color = '';
+    } else {
+        color = '#48C9B0';
+    }
     var chart = new Highcharts.Chart({
     chart: {
-        renderTo: 'yearly_'+cnt,
+        renderTo: type+'_'+cnt,
         type: 'column',
+        height: 300,
         options3d: {
             enabled: true,
-            alpha: 15,
+            alpha: 10,
             beta: 15,
             depth: 50,
             viewDistance: 25
         }
     },
+    legend:{
+        enabled: false
+    },
     title: {
-        text: row
+        text: ''
+    },
+    xAxis: {
+        categories: xdata,
+        
+    },
+    yAxis: {
+        title: 'test'
+    },
+    credits: {
+        enabled: false
     },
     subtitle: {
         text: ''
@@ -273,7 +308,8 @@ function finacialChart(row, ydata, cnt){
         }
     },
     series: [{
-        data: [['31/12/2016',6,48,089],['31/12/2014',5,78,776]]
+        data: ydata,
+        color: color
     }]
 });
 }
@@ -284,8 +320,5 @@ Array.prototype.max = function() {
   return Math.max.apply(null, this);
 }; 
 
-// For Responsive Tabs
-  (function($) {
-      fakewaffle.responsiveTabs(['xs', 'sm']);
-  })(jQuery);
+
   

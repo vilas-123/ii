@@ -17,6 +17,7 @@ class Runner(object):
         self.req_obj_iv = self.login_iv()
         self.req_obj_discover = self.login_discover()
         self.sites_to_search = ["kable","discover", "iv"]
+        # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.ttl = 88000
 
@@ -84,7 +85,9 @@ class Runner(object):
 
     def searchResults(self, query):
         stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
-        # print stage_1_list
+        print "\t=-=-=-=stage1=-=-=-="
+        print stage_1_list
+        print "\t=-=-=-=-=-=-="
         temp_list = []
         for value in stage_1_list:
             temp_list.extend(stage_1_list[value])

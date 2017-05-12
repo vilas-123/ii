@@ -7,9 +7,9 @@ class Cleaner(object):
 		self.country_list = []
 		
 	def getsynonyms(self):
-		with open('sysnonyms.json', 'r') as words:
+		with open('helper/sysnonyms.json', 'r') as words:
 			self.synonym_list = json.load(words)
-		with open('country_db.json', 'r') as data:
+		with open('helper/country_db.json', 'r') as data:
 			country_names = json.load(data)
 			temp_list = country_names["country"]
 			for i in temp_list.values():
@@ -47,6 +47,8 @@ class Cleaner(object):
 			comp_name = comp_name.strip()
 			# print "leaving syn match", comp_name
 		except:
+			import traceback
+			print traceback.format_exc()
 			print "synonyms func error"
 		return comp_name
 	

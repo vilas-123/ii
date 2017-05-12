@@ -26,20 +26,42 @@ var myId = '';
 
  // swapnilg overview
     
+    
+function heading_processor(key){
+       
+       key = "comapny_overview_swot_analysis";
+       console.log("\n key = ",key);
+       
+       split_list = [];
+       split_list = key.split("_");
+       console.log("\n split_list = ",split_list);
+       final_key = "";
+       for (var i in split_list){
+           
+          f= split_list[i].charAt(0).toUpperCase() + split_list[i].slice(1);
+          final_key += f + " ";
+       }
+       console.log("\n final key = ",final_key);
+       return final_key;
+   }
+    
     function overview() {
         
-        table_json = {"partners": [], "founder": [], "overview": {"website": "www.genpact.com", "description": "Genpact Limited (Genpact) is a provider business process management and services. It offers a broad spectrum of business process, technology and knowledge services. These services include insurance, finance and accounting, collections and customer relations, procurement and supply chain management, analytics and research, IT infrastructure management, business consulting, enterprise risk consulting, transformation, and enterprise application services. Genpact offers these services to a wide range of markets including life sciences, manufacturing, consumer product goods, healthcare, infrastructure, capital markets, high tech, banking and financial services. The company has operations in 25 countries and serves over 700 clients around the world. Genpact is headquartered in Hamilton, Bermuda.", "employees": "75,000", "headquarter": "", "founded": "1997", "address": "", "geographic_presence": [{"TelephoneNumber": "1 441 2952244", "City": "Hamilton", "Company": null, "CompanyName": null, "Url": "www.genpact.com", "Country": "Bermuda", "IsHeadOffice": true, "Sequence": "1", "ZipCode": "HM 12", "FaxNumber": null, "State": null, "AddressLine2": null, "AddressLine3": null, "AddressLine1": "Canon's Court, 22 Victoria Street", "ProductionDetails": null, "IsProductionFacilities": false, "ContentEntityStatus": null, "Id": "67803", "ProductionLinesCapacity": null}, {"TelephoneNumber": null, "City": "Dalian", "Company": null, "CompanyName": null, "Url": null, "Country": "China", "IsHeadOffice": false, "Sequence": "7", "ZipCode": "116023", "FaxNumber": null, "State": null, "AddressLine2": "Software Park Road", "AddressLine3": null, "AddressLine1": "GE Building No. 5", "ProductionDetails": null, "IsProductionFacilities": false, "ContentEntityStatus": null, "Id": "3463", "ProductionLinesCapacity": null}, {"TelephoneNumber": null, "City": "Budapest ", "Company": null, "CompanyName": null, "Url": null, "Country": "Hungary", "IsHeadOffice": false, "Sequence": "4", "ZipCode": null, "FaxNumber": null, "State": null, "AddressLine2": "Duna Plaza", "AddressLine3": "Vaci Ut 178 1138", "AddressLine1": "4th Floor", "ProductionDetails": null, "IsProductionFacilities": false, "ContentEntityStatus": null, "Id": "31612", "ProductionLinesCapacity": null}, {"TelephoneNumber": null, "City": "Bangalore", "Company": null, "CompanyName": null, "Url": null, "Country": "India", "IsHeadOffice": false, "Sequence": "10", "ZipCode": "561 229", "FaxNumber": null, "State": "Karnataka", "AddressLine2": "Electronic City", "AddressLine3": null, "AddressLine1": "Surya Park, Ring Road", "ProductionDetails": null, "IsProductionFacilities": false, "ContentEntityStatus": null, "Id": "73600", "ProductionLinesCapacity": null}, {"TelephoneNumber": null, "City": "Hyderabad", "Company": null, "CompanyName": null, "Url": null, "Country": "India", "IsHeadOffice": false, "Sequence": "9", "ZipCode": null, "FaxNumber": null, "State": "Telangana", "AddressLine2": "Opp NGRI, Habsiguda", "AddressLine3": null, "AddressLine1": "14 - 45, IDA Uppal", "ProductionDetails": null, "IsProductionFacilities": false, "ContentEntityStatus": null, "Id": "75594", "ProductionLinesCapacity": null}, {"TelephoneNumber": null, "City": "Gurgaon ", "Company": null, "CompanyName": null, "Url": null, "Country": "India", "IsHeadOffice": false, "Sequence": "6", "ZipCode": "122002 ", "FaxNumber": null, "State": "Haryana", "AddressLine2": "Sector 53", "AddressLine3": null, "AddressLine1": "DLF City - Phase V", "ProductionDetails": null, "IsProductionFacilities": false, "ContentEntityStatus": null, "Id": "76805", "ProductionLinesCapacity": null}, {"TelephoneNumber": null, "City": "Chihuahua ", "Company": null, "CompanyName": null, "Url": null, "Country": "Mexico", "IsHeadOffice": false, "Sequence": "3", "ZipCode": "CP32000", "FaxNumber": null, "State": null, "AddressLine2": "Cd. Juarez", "AddressLine3": null, "AddressLine1": "251 Avenida Lerdo Norte", "ProductionDetails": null, "IsProductionFacilities": false, "ContentEntityStatus": null, "Id": "59986", "ProductionLinesCapacity": null}, {"TelephoneNumber": null, "City": "Muntinlupa City", "Company": null, "CompanyName": null, "Url": null, "Country": "Philippines", "IsHeadOffice": false, "Sequence": "8", "ZipCode": "1781", "FaxNumber": null, "State": null, "AddressLine2": "Northgate Cyberzone, Filinvest Corporate City", "AddressLine3": "Alabang", "AddressLine1": " Plaza A, Dotcom Drive", "ProductionDetails": null, "IsProductionFacilities": false, "ContentEntityStatus": null, "Id": "15317", "ProductionLinesCapacity": null}, {"TelephoneNumber": null, "City": "Madrid", "Company": null, "CompanyName": null, "Url": null, "Country": "Spain", "IsHeadOffice": false, "Sequence": "5", "ZipCode": "28109", "FaxNumber": null, "State": null, "AddressLine2": "Soto de la Moraleja", "AddressLine3": null, "AddressLine1": "C/ Azalea 1, Miniparc I", "ProductionDetails": null, "IsProductionFacilities": false, "ContentEntityStatus": null, "Id": "41778", "ProductionLinesCapacity": null}, {"TelephoneNumber": null, "City": "New York ", "Company": null, "CompanyName": null, "Url": null, "Country": "United States of America", "IsHeadOffice": false, "Sequence": "2", "ZipCode": "10016 ", "FaxNumber": null, "State": null, "AddressLine2": "Second Floor", "AddressLine3": null, "AddressLine1": "105 Madison Avenue", "ProductionDetails": null, "IsProductionFacilities": false, "ContentEntityStatus": null, "Id": "66735", "ProductionLinesCapacity": null}], "industry_type": "", "class": "public"}, "segments": null, "clients": [], "sources": ["https://intelligence.kable.co.uk"], "products": [], "owner": [], "key_financials": {"total_assets": "", "revenue": "2,571", "operating_income": "", "gross_profit": "", "fiscal_year_end": "December", "net_income": ""}, "key_insights": ""};
+        table_json = {"partners":[],"founder":[],"overview":{"website":"www.genpact.com","description":"Genpact Limited (Genpact) is a provider business process management and services. It offers a broad spectrum of business process, technology and knowledge services. These services include insurance, finance and accounting, collections and customer relations, procurement and supply chain management, analytics and research, IT infrastructure management, business consulting, enterprise risk consulting, transformation, and enterprise application services. Genpact offers these services to a wide range of markets including life sciences, manufacturing, consumer product goods, healthcare, infrastructure, capital markets, high tech, banking and financial services. The company has operations in 25 countries and serves over 700 clients around the world. Genpact is headquartered in Hamilton, Bermuda.","employees":"75,000","headquarter":"","founded":"1997","address":"","industry_type":"","class":"public"},"segments":null,"clients":[],"sources":["https://intelligence.kable.co.uk"],"products":[],"owner":[],"key_financials":{"total_assets":"","revenue":"2,571","operating_income":"","gross_profit":"","fiscal_year_end":"December","net_income":""},"key_insights":""};
         
         table_html = '';
         for(var key in table_json.overview){
+            
             //console.log(key);
             //console.log(table_json.overview[key]);
-            if(table_json.overview[key].length < 200) {
-                table_html += '<tr><td><strong>'+ key +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';
-                
-            }else if(table_json.overview[key].length >= 200){
-                table_html += '<tr><td><strong>'+ key +'</strong></td><td class="text-center"><span class="more">'+ table_json.overview[key] +'</span></td></tr>';
-            }
+            if (table_json.overview[key] !== ''){
+                if(table_json.overview[key].length < 200) {
+                    table_html += '<tr><td><strong>'+ key +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';
+                    
+                }else if(table_json.overview[key].length >= 200){
+                    table_html += '<tr><td><strong>'+ key +'</strong></td><td class="text-center"><span class="more">'+ table_json.overview[key] +'</span></td></tr>';
+                }
+            }    
         }
         final_html = '<table><tbody><br>' + table_html + '<br></tbody></table>';
         $("#overview_table").html(final_html);
@@ -169,6 +191,7 @@ jQuery( document ).ready(function() {
         $('#search_bar').addClass('loading');
         $('#search_bar').prop('disabled',true);
         $('#search_button').hide();
+        $('.ui-autocomplete').addClass('ui-helper-hidden-accessible');
         if (stats.status === true) {
             if (chatMsg.trim() !== '') {
 

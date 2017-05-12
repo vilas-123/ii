@@ -13,12 +13,13 @@ def ivCall(req_obj, query):
 			company_name = link.text.strip()
 			company_id = link.get('name').split('_')[1]
 			iv_link = 'https://my.insideview.com' + link.get('href')
+			
 			hoover_response = req_obj.get('https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + company_id)
 			temp_data = json.loads(hoover_response.content)
 			if "data" in temp_data:
 				hoover_data = temp_data['data']
 			if "companyUrl"	in hoover_data and hoover_data["companyUrl"]:
-				temp_dict["company_url"] = str(hoover_data["companyUrl"].encode("utf-8"))
+				temp_dict["company_url"] = transformURL(str(hoover_data["companyUrl"].encode("utf-8")))
 			if "address" in hoover_data and hoover_data["address"]:
 				temp_dict["address"] = str(hoover_data["address"].encode("utf-8"))
 			if "ticker"	in hoover_data and hoover_data["ticker"]:
@@ -41,4 +42,11 @@ def getOverview(req_obj, company_dict):
 
 def getFinancialData(req_obj, company_dict):
 	iv_response = req_obj.get()
+	
+def transformURL(url):
+    corrected_url = url
+    if url:
+        regexp = re.compile(r'(?:https?://)?(?:www.)?(\w+\.[\w\./?=&#]+)')
+        corrected_url = re.search(regexp,url).group(1).rstrip('/')
+    return corrected_url
 

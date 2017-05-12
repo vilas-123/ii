@@ -62,6 +62,9 @@ class Runner(object):
                         "req_obj_discover" : req_obj_discover
                         }
         self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send))
+        self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send))
+        self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send))
+        self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send))
         print json.dumps(comp_data, indent = 4)
         
         

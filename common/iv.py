@@ -19,9 +19,7 @@ def ivCall(req_obj, query):
 				hoover_data = temp_data['data']
 			if "companyUrl"	in hoover_data and hoover_data["companyUrl"]:
 				temp_dict["company_url"] = str(hoover_data["companyUrl"].encode("utf-8"))
-				tmp = re.find(r'(?:https?:\/\/)?(?:www.)?(\w+\.[\w\.\/]+)', str(temp_dict["company_url"].encode("utf-8")))
-				if tmp:
-					temp_dict["stripped_url"] = tmp.group(1)
+				temp_dict["stripped_url"] = transformURL(str(hoover_data["companyUrl"].encode("utf-8")))
 			if "address" in hoover_data and hoover_data["address"]:
 				temp_dict["address"] = str(hoover_data["address"].encode("utf-8"))
 			if "ticker"	in hoover_data and hoover_data["ticker"]:
@@ -45,4 +43,11 @@ def getOverview(req_obj, company_dict):
 
 def getFinancialData(req_obj, company_dict):
 	iv_response = req_obj.get()
+	
+def transformURL(url):
+    corrected_url = url
+    if url:
+        regexp = re.compile(r'(?:https?://)?(?:www.)?(\w+\.[\w\./?=&#]+)')
+        corrected_url = re.search(regexp,url).group(1).rstrip('/')
+    return corrected_url
 

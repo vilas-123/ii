@@ -3,13 +3,11 @@ from bs4 import BeautifulSoup
 import requests
 import re
 import json
-from common.zauba import zaubaSearch
 
-class Extractor():
+class KeyPeopleZauba():
     
     def __init__(self):
         self.details = ['company details','share capital & number of employees','listing and annual compliance details','contact details','director details']
-        self.zaubaSearch = zaubaSearch()
     
     def galvanisation(self, a,b):
         if a.text in b:
@@ -46,12 +44,10 @@ class Extractor():
             output.append(details)
         return output
 
-    def extractInfoZ(self,company_name):
-        searchInfo = self.zaubaSearch.searchResult(company_name)
-        print "Company Name: ",searchInfo[0]["company_name"]
-        link = searchInfo[0]["site_link"]
+    def extractInfoZ(self,link):
         description = []
         result = {}
+        print link
         response = requests.get(link)
         soup = BeautifulSoup(response.content,"lxml")
         container = soup.find("div",{"class":"contaier"}).find_next("div")
@@ -111,6 +107,6 @@ class Extractor():
         print json.dumps(result,indent=4)
 
 if __name__ == '__main__':
-    scrap_obj = Extractor()
+    scrap_obj = KeyPeopleZauba()
     scrap_obj.extractInfoZ("genpact")
     # scrap_obj.extractInfoZ('https://www.zaubacorp.com/company/ACC-LIMITED/L26940MH1936PLC002515')

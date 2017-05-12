@@ -31,9 +31,12 @@ class KeyPeopleDiscover(object):
                 self.getJson(session, each["reporters"], department)	
     
     def extractAddress(self, address):
-        address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
-        return address
-    
+        if "stateProvinceRegion" in address.keys():
+            address = ", ".join([address["streetAddress1"],address["city"],address["stateProvinceRegion"],address["countryName"]])
+        else:
+            address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
+        return address.encode("utf-8")
+
     def start(self, session, company_url):
         company_data = session.get(company_url)
         company_data = json.loads(company_data.text)

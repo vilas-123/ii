@@ -13,7 +13,6 @@ def ivCall(req_obj, query):
 			company_name = link.text.strip()
 			company_id = link.get('name').split('_')[1]
 			iv_link = 'https://my.insideview.com' + link.get('href')
-			
 			hoover_response = req_obj.get('https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + company_id)
 			temp_data = json.loads(hoover_response.content)
 			if "data" in temp_data:

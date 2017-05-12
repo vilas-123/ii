@@ -1,20 +1,20 @@
 import requests
 import json
 
-class kable():
+class KeyPeopleKable():
 	
 	def __init__(self):
 		pass
 	
-	def getKeyPeople(self, session, url ):
-		print "inside kable"
+	def extractEmployee(self, session, url):
 		result = []
 		node_name = ""
 		summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"
 		search_response = session.get(url)
 		intermediate_res = search_response.json()
-		if "ClientProspectors" in intermediate_res and len(intermediate_res["ClientProspectors"]) > 0:
-			node_name = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_CompanyUrlNode"])
+		if "ClientProspectors" in intermediate_res and intermediate_res["ClientProspectors"] is not None:
+			if len(intermediate_res["ClientProspectors"]) > 0:
+				node_name = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_CompanyUrlNode"])
 		if node_name:
 			summary_link += "?Id="+ node_name
 			summary_response = session.get(summary_link).json()
@@ -43,7 +43,7 @@ if __name__ == '__main__':
 	
 	name = "genpact"
 	url = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(name)
-	result = obj.getKeyPeople(req_obj, url)
+	result = obj.extractEmployee(req_obj, url)
 	print json.dumps(result, indent=4)
 	req_obj.close()
 	

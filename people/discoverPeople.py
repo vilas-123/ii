@@ -3,7 +3,8 @@ import json
 import pdb
 import sys
 import pprint
-class EmployeeExtractor(object):
+
+class KeyPeopleDiscover(object):
     
     def __init__(self):
         pass
@@ -30,11 +31,13 @@ class EmployeeExtractor(object):
                 self.getJson(session, each["reporters"], department)	
     
     def extractAddress(self, address):
-        address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
-        return address
-    
-    def start(self, session, company_name, company_url):
-        print "inside discover"
+        if "stateProvinceRegion" in address.keys():
+            address = ", ".join([address["streetAddress1"],address["city"],address["stateProvinceRegion"],address["countryName"]])
+        else:
+            address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
+        return address.encode("utf-8")
+
+    def start(self, session, company_url):
         company_data = session.get(company_url)
         company_data = json.loads(company_data.text)
         company_data = company_data["_links"]
@@ -85,7 +88,7 @@ if __name__ == '__main__':
     print "company_url : ",company_url #"8"
 
     obj = EmployeeExtractor()
-    result = obj.start(session, company_name, company_url)
+    result = obj.start(session, company_url)
     print json.dumps(result, indent = 4)
     
     

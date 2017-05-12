@@ -59,7 +59,7 @@ def kableCall(s, company_name):
                                 if key in company["ClientProspectorProperties"].keys():
                                     filtered_result['address'] = filtered_result['address'] + "," + str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
                         if str(filtered_result["company_url"]):
-                            tmp = re.search(r'(?:https?:\/\/)?(?:www.)?(\w+\.[\w\.\/]+)', str(filtered_result["company_url"].encode("utf-8")))
+                            tmp = re.search(r'(?:https?:\/\/)?(?:www\.)(.+)', str(filtered_result["company_url"].encode("utf-8")))
                             if tmp:
                                 filtered_result["stripped_url"] = tmp.group(1)
                         filtered_result["stripped_name"] = cln_obj.synonymsMatch(str(filtered_result["company_name"]), True)

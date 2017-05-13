@@ -1,0 +1,29 @@
+from gearman import GearmanClient
+import pickle
+
+class Multitasker():
+    def __init__(self):
+        self.gm_client= GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        with open("web/config.json","r") as configfile:
+            self.config = json.load(configfile)
+    
+    def job_submitter(self, company_name, req):
+        input_data_kable = dict(req_obj_kable =   pickle.dumps(req["req_obj_kable"]), company_name = company_name)
+        input_data_iv = dict(req_obj_kable =   pickle.dumps(req["req_obj_iv"]), company_name = company_name)
+        input_data_discover = dict(req_obj_kable =   pickle.dumps(req["req_obj_discover"]), company_name = company_name)
+        list_of_jobs = [dict(task=str(self.config["kable_login"]), data=json.dumps(input_data_kable)),
+                        dict(task=str(self.config["discover_login"]), data=json.dumps(input_data_iv)),
+                        dict(task=str(self.config["iv_login"]), data=json.dumps(input_data_discover))]
+        self.gm_client.submit_multiple_jobs(list_of_jobs, background=False, wait_until_complete=False)
+        completed_requests = gm_client.wait_until_jobs_completed(submitted_requests, poll_timeout=15.0)
+        for completed_job_request in completed_requests:
+            check_request_status(completed_job_request)
+            print vars(completed_job_request)
+            raw_input("=-=-===-=-=-=-=-")
+            returnvalue = complete_job_request.result
+        return returnvalue
+    
+
+if __name__ == '__main__':
+    m = Multitasker()
+    

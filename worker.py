@@ -36,7 +36,11 @@ class Runner(object):
                 self.req_obj_iv = self.login_iv()
                 self.req_obj_discover = self.login_discover()
                 results = self.searchResults(json_data["query"])
+                results = [res for res in results if "city" in res]
+                    
+                    
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
+                print json.dumps(results, indent = 4)
                 if results:
                     returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
                     returnResult["returnvalue"] = returnvalue
@@ -49,9 +53,11 @@ class Runner(object):
         return json.dumps(returnResult)
     
     def loadrunner(self, json_data):
+        # import pdb
+        # pdb.set_trace()
         redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["id"] == int(json_data["_id"]),redis_data)
-        
+     
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
@@ -61,7 +67,8 @@ class Runner(object):
                         "req_obj_iv" : req_obj_iv,
                         "req_obj_discover" : req_obj_discover
                         }
-        self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background = True)
+        
+        self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)

@@ -76,24 +76,6 @@ class WikiSummary(object):
     def getFinalLink(self, query):
         wikiId = ""
         link = ""
-        r = """ [
-                {
-                    "companyurl": "", 
-                    "company_name": "Oracle Corporation", 
-                    "wikiId": "22591"
-                }, 
-                {
-                    "companyurl": "http://www.hyperion.com/", 
-                    "company_name": "Oracle Hyperion", 
-                    "wikiId": "1970375"
-                }, 
-                {
-                    "companyurl": "http://www.oracle.com", 
-                    "company_name": "Oracle Financial Services Software", 
-                    "wikiId": "2367846"
-                }
-            ]
-            """
         resultant = check_company_name(query)
         if isinstance(resultant, list):
             if len(resultant) > 0:
@@ -144,9 +126,9 @@ class WikiSummary(object):
                 # final_link = "https://en.wikipedia.org/wiki/Oracle_Corporation"
                 data = self.get_info(final_link)
                 # print final_link
-                print "data: ", data
+                # print "data: ", data
 
-            overview = self.wikiMerger(data, overview)
+            # overview = self.wikiMerger(data, overview)
                 
         except Exception as e:
             print e.message

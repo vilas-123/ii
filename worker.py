@@ -6,7 +6,7 @@ import requests
 # from common.iv import ivCall
 import traceback
 import redis
-from helper.filter import merger, mergeCaller
+from helper.filter import merger, mergeCaller, vascodafrog
 from helper.multijob import Multitasker
 import pickle
 
@@ -118,6 +118,7 @@ class Runner(object):
         print "\t=-=-=-=stage1=-=-=-="
         print json.dumps(stage_1_list, indent=4), type(stage_1_list)
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
+        kable_iv = vascodafrog(kable_iv, input_list)
         for each in range(len(kable_iv)):
             kable_iv[each]["id"] = each
         # print "\n\n\n"

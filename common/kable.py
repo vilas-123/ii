@@ -42,6 +42,7 @@ class KableLogin(object):
     
     def kableCall(self, job, gearman_job): 
         data = json.loads(gearman_job.data)
+        print "Data reuest!!!"
         company_name = data["company_name"]
         s = pickle.loads(data["req_obj_kable"])
         result = []

@@ -9,6 +9,8 @@ from swot.swot_analysis import SWOTScrapper
 from overview.wiki_infobox import WikiSummary
 import pickle
 from socketIO_client import SocketIO
+import time
+from worker import Runner
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -31,6 +33,7 @@ class OverviewSWOTCaller():
         self.overview_obj = OverviewScrapper()
         self.swot_obj = SWOTScrapper()
         self.wiki_object = WikiSummary()
+        self.runner_obj =  Runner()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
 
@@ -76,16 +79,21 @@ class OverviewSWOTCaller():
             print "summary_link ", summary_link
             summary_response = req_obj_kable.get(summary_link).json()
         # print "summary_response", summary_response
+        st = time.time()
+        
         over_json = self.overview_obj.scrapOverviewKable(summary_response)
         print "\n\n\n\From Kable: ---", json.dumps(over_json)
+        print "overview taken time from kable ", time.time()-st
 
         iv_json = self.overview_obj.getOverview(req_obj_iv, company_dict)
         # print "\n\n\niv_json", iv_json
+        print "overview taken time from iv ", time.time()-st
         over_json = self.overview_obj.addData(over_json, iv_json)
         print "\n\n\nFrom IV: ---", json.dumps(over_json)
         
-        over_json = self.wiki_object.update_main_json(company, over_json, self.wiki_object.wikiLogin())
+        wiki_json_data, over_json = self.wiki_object.update_main_json(company, over_json, self.wiki_object.wikiLogin())
         print "\n\n\nFrom Wiki: ---", json.dumps(over_json)
+        print "overview taken time from wiki ", time.time()-st
 
         swot_json = self.swot_obj.scrapSWOTKable(summary_response)
 

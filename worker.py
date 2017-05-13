@@ -1,12 +1,12 @@
 import gearman
 import json
 import requests
-from common.kable import kableCall
-from common.discover import discoverCall
-from common.iv import ivCall
+# from common.kable import kableCall
+# from common.discover import discoverCall
+# from common.iv import ivCall
 import traceback
 import redis
-from helper.filter import merger, mergeCaller
+from helper.filter import merger, mergeCaller, vascodafrog
 from helper.multijob import Multitasker
 import pickle
 
@@ -116,8 +116,9 @@ class Runner(object):
                    req_obj_discover = self.req_obj_discover)
         stage_1_list =  self.multitask_obj.job_submitter(query, req)
         print "\t=-=-=-=stage1=-=-=-="
-        print stage_1_list
+        print json.dumps(stage_1_list, indent=4), type(stage_1_list)
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
+        kable_iv = vascodafrog(kable_iv, input_list)
         for each in range(len(kable_iv)):
             kable_iv[each]["id"] = each
         # print "\n\n\n"
@@ -133,17 +134,17 @@ class Runner(object):
         # print "\t=-=-=-=stage1=-=-=-=", stage_2_list
         return kable_iv
 
-    def searchCaller(self, query, sitename):
-        if sitename == "kable":
-            list_dictionary = kableCall(self.req_obj_kable, query)
-            print "\tdone kable"
-        elif sitename == "discover":
-            list_dictionary = discoverCall(self.req_obj_discover, query)
-            print "\tdone discover"
-        elif sitename == "iv":
-            list_dictionary = ivCall(self.req_obj_iv, query)
-            print "\tdone iv"
-        return list_dictionary
+    # def searchCaller(self, query, sitename):
+    #     if sitename == "kable":
+    #         list_dictionary = kableCall(self.req_obj_kable, query)
+    #         print "\tdone kable"
+    #     elif sitename == "discover":
+    #         list_dictionary = discoverCall(self.req_obj_discover, query)
+    #         print "\tdone discover"
+    #     elif sitename == "iv":
+    #         list_dictionary = ivCall(self.req_obj_iv, query)
+    #         print "\tdone iv"
+    #     return list_dictionary
 
     def siteMerger(self, stage_1_list):
         for dict_index in range(len(stage_1_list)):

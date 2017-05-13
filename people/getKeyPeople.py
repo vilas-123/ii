@@ -20,24 +20,21 @@ class KeyPeople(object):
 		with open("../common/worker_name.config") as filename:
 			self.worker_config = json.load(filename)
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-		self.gm_worker.register_task(str(self.worker_config["people"]),self.run)
+		self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
+
+	def getKeyPeople(self, gearman_job, job):
+		print "in getKeyPeople worker run"
+		data_dict = json.loads(job.data)
+		company_dict = data_dict["company_data"]
+		company_name = company_dict[0]["search_term"]
 		
-	def run(self, gearman_job, job):
-		print "in chat_worker run"
-		json_data =  pickle.loads(job.data)
-		company_name = json_data["company_name"]
-		del json_data["company_name"]
-		output = self.getKeyPeople(json_data, company_name)
-		return json.dumps(output)
+		discover_session = pickle.loads(data_dict["req_obj_discover"])
+		iv_session = pickle.loads(data_dict["req_obj_iv"])
+		kable_session = pickle.loads(data_dict["req_obj_kable"])
 		
-	
-	def getKeyPeople(self, input_dict, company_name):
-		discover_session = input_dict["discover"]["session"]
-		discover_url = input_dict["discover"]["company_url"]
-		kable_session = input_dict["kable"]["session"]
-		kable_url = input_dict["kable"]["company_url"]
-		iv_session = input_dict["insideView"]["session"]
-		iv_url = input_dict["insideView"]["company_url"]
+		discover_url = company_dict[0]["site_link"]["discover"]
+		iv_url = company_dict[0]["site_link"]["iv"]
+		kable_url = company_dict[0]["site_link"]["kable"]
 		result = []
 		if discover_url:
 			print "inside discover"
@@ -55,10 +52,10 @@ class KeyPeople(object):
 			result = self.obj_zauba.searchZauba(company_name)
 		else:
 			print "no data found"
-		discover_session.close()
-		iv_session.close()
-		kable_session.close()
-		return result
+		# discover_session.close()
+		# iv_session.close()
+		# kable_session.close()
+		return json.dumps(output)
 		
 	def loginDiscover(self,company_name):
 		auth = {

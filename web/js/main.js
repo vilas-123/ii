@@ -162,7 +162,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
     console.log("ict_data::: ", ict_data.ict_data);
     createICTchart('byFunction', ict_data.ict_data.byFunction, '');
     createICTchart('byChannel', ict_data.ict_data.byChannel, '');
-    createICTtable(ict_data.bySegment);
+    createICTtable(ict_data.ict_data.bySegment);
 });
 
 function finance(data){

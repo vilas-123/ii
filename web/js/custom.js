@@ -125,7 +125,7 @@ function createICTtable(data)
     var table1_html = '';    
     var table2_html = '';
     var other_html = '';
-    
+    console.log(data)
     for(var row in data){
         var rowspan = 0;
         html = '';
@@ -133,27 +133,48 @@ function createICTtable(data)
         if(data[row] instanceof Object){
         
             rowspan = data[row].subSegment.length;
-            html += '<tr>';
-            html += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+data[row].value+'</td>';
-            html += '<td class="v-align blue-bg" rowspan="'+rowspan+'">'+row+'</td>';
-            for(sub_row in data[row].subSegment){
-                console.log("sub_row",data[row].subSegment[sub_row].value);
-                if(cnt > 0){
-                    html += '<tr>'; 
-                }
-                html += '<td class="v-align " >'+data[row].subSegment[sub_row].value+'</td>';
-                html += '<td class="v-align " >'+data[row].subSegment[sub_row].name+'</td>';
+            
+            
+            console.log("row out",row);
+            if(data[row].subSegment.length > 0) {
+                html += '<tr>';
+                html += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+data[row].value+'</td>';
+                html += '<td class="v-align blue-bg" rowspan="'+rowspan+'">'+row+'</td>';
+                for(sub_row in data[row].subSegment){
                 
-                html += '</tr>'; 
-                 
-                cnt = cnt +1; 
+                    console.log("len",data[row].subSegment.length);
+                    console.log("row",row);
+                    
+                        
+                        
+                        if(cnt > 0){
+                            html += '<tr>'; 
+                        }
+                        html += '<td class="v-align " >'+data[row].subSegment[sub_row].value+'</td>';
+                        html += '<td class="v-align " >'+data[row].subSegment[sub_row].name+'</td>';
+                        
+                        html += '</tr>'; 
+                         
+                        cnt = cnt +1;
+                        
+                    }
+                
             }
+            else {
+                    console.log("sdfgdfgdfg",row);
+                    if (row == "Other") {
+                        other_html = '<tr>';
+                        other_html += '<td class="v-align grey-bg" rowspan="3">'+data[row].value+'</td>';
+                        other_html += '<td class="v-align blue-bg" rowspan="3">'+row+'</td>';
+                        other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr>';
+                    }
+                }
             
         } else {
                 other_html = '<tr>';
-                other_html += '<td class="v-align grey-bg" rowspan="3">'+data[row]+'</td>';
+                other_html += '<td class="v-align grey-bg" rowspan="3">'+data[row].value+'</td>';
                 other_html += '<td class="v-align blue-bg" rowspan="3">'+row+'</td>';
-                other_html += '<td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr>';
+                other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr>';
                 
         }
         if(row == 'Consulting' || row == 'Hardware' || row == 'Software'){

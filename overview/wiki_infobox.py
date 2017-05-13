@@ -106,17 +106,9 @@ class WikiSummary(object):
             
         return link
     
-    def update_main_json(self, company, overview, req_obj):
-
-        try:
-            if company:
-                final_link = self.getFinalLink(company)
-                # final_link = "https://en.wikipedia.org/wiki/Oracle_Corporation"
-                data = self.get_info(final_link)
-                # print final_link
-                print "data: ", data
-    
-                for key in data.keys():
+    def wikiMerger(self, data, overview):
+        
+        for key in data.keys():
                     key = str(key)
                     if key == 'total_assets':
                         overview["key_financials"][key] = data[key]
@@ -128,23 +120,36 @@ class WikiSummary(object):
                         elif key in overview["key_financials"]:
                             overview["key_financials"] = self.addData(overview["key_financials"], data, key)
 
-
-                if overview.has_key("sources"):
-                    overview["sources"].append("https://en.wikipedia.org/")
+        if overview.has_key("sources"):
+            overview["sources"].append("https://en.wikipedia.org/")
         
-            country_list = list(set([location["Country"] for location in overview["overview"]["geographic_presence"]]))
+        country_list = list(set([location["Country"] for location in overview["overview"]["geographic_presence"]]))
             
-            string = ""
-            if country_list :
-                string = "Presence in " + ", ".join(country_list) 
-            elif "area_served" in data:
-                string = data["area_served"]
+        string = ""
+        if country_list :
+            string = "Located in " + ", ".join(country_list) 
+        elif "area_served" in data:
+            string = "Located " + str(data["area_served"])
 
-            overview["overview"]["geographic_presence"] = string
+        overview["overview"]["geographic_presence"] = string
 
+        return overview
+    
+    def update_main_json(self, company, overview, req_obj):
+
+        try:
+            data = {}
+            if company:
+                final_link = self.getFinalLink(company)
+                # final_link = "https://en.wikipedia.org/wiki/Oracle_Corporation"
+                data = self.get_info(final_link)
+                # print final_link
+                print "data: ", data
+
+            overview = self.wikiMerger(data, overview)
+                
         except Exception as e:
             print e.message
-
 
         # if overview.has_key("key_people"):
         #     del overview["key_people"]
@@ -153,9 +158,7 @@ class WikiSummary(object):
         #     if overview["overview"].has_key("geographic_presence"):
         #         del overview["overview"]["geographic_presence"]
 
-        
-        
-        return overview
+        return data, overview
 
     # def create_json(self, file_name, json_data):
     #     try:

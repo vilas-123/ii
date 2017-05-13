@@ -1,26 +1,52 @@
 import json
+import gearman
 import requests
+import pickle
 from discoverPeople import KeyPeopleDiscover
 from kablePeople import KeyPeopleKable
 from zaubaPeople import KeyPeopleZauba
 from insideView import InsideViewEmployees
 from bs4 import BeautifulSoup
 
-class KeyPeople():
+class KeyPeople(object):
 	
 	def __init__(self):
 		self.obj_discover = KeyPeopleDiscover()
 		self.obj_kable = KeyPeopleKable()
 		self.obj_zauba = KeyPeopleZauba()
 		self.obj_insideview = InsideViewEmployees()
-	
-	def getKeyPeople(self, input_dict, company_name):
-		discover_session = input_dict["discover"]["session"]
-		discover_url = input_dict["discover"]["company_url"]
-		kable_session = input_dict["kable"]["session"]
-		kable_url = input_dict["kable"]["company_url"]
-		iv_session = input_dict["insideView"]["session"]
-		iv_url = input_dict["insideView"]["company_url"]
+		with open("../web/config.json") as filename:
+			self.config = json.load(filename)
+		with open("../common/worker_name.config") as filename:
+			self.worker_config = json.load(filename)
+		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+		self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
+
+	def getKeyPeople(self, gearman_job, job):
+		discover_url = ""
+		iv_url = ""
+		kable_url = ""
+		print "in getKeyPeople worker run"
+		data_dict = json.loads(job.data)
+		print data_dict
+		import pdb
+		pdb.set_trace()
+		company_dict = data_dict["company_data"]
+		if company_dict and company_dict[0]:
+			company_name = company_dict[0]["search_term"]
+			if "discover" in company_dict[0]["site_link"]:
+				discover_url = company_dict[0]["site_link"]["discover"]
+			if "iv" in company_dict[0]["site_link"]:
+				iv_url = company_dict[0]["site_link"]["iv"]
+			if "kable" in company_dict[0]["site_link"]:
+				kable_url = company_dict[0]["site_link"]["kable"]
+		
+		discover_session = pickle.loads(data_dict["req_obj_discover"])
+		iv_session = pickle.loads(data_dict["req_obj_iv"])
+		kable_session = pickle.loads(data_dict["req_obj_kable"])
+		
+		
+		
 		result = []
 		if discover_url:
 			print "inside discover"
@@ -36,12 +62,10 @@ class KeyPeople():
 			print "data not found from kable"
 			print "inside zauba"
 			result = self.obj_zauba.searchZauba(company_name)
-		else:
-			print "no data found"
-		discover_session.close()
-		iv_session.close()
-		kable_session.close()
-		return result
+		# discover_session.close()
+		# iv_session.close()
+		# kable_session.close()
+		return json.dumps(output)
 		
 	def loginDiscover(self,company_name):
 		auth = {
@@ -96,13 +120,14 @@ class KeyPeople():
 	
 if __name__ == '__main__':
 	obj = KeyPeople()
-	company_name = 'light information systems'
-	input_dict = {"discover":{},"kable":{}, "insideView":{}}
-	input_dict["discover"]["session"], input_dict["discover"]["company_url"] = obj.loginDiscover(company_name)
-	input_dict["kable"]["session"], input_dict["kable"]["company_url"] = obj.loginKable(company_name)
-	input_dict["insideView"]["session"], input_dict["insideView"]["company_url"] = obj.loginInsideView(company_name)
-	# print input_dict
-	result = obj.getKeyPeople(input_dict, company_name)
-	print json.dumps(result, indent = 4)
+	obj.gm_worker.work()
+	# company_name = 'light information systems'
+	# input_dict = {"discover":{},"kable":{}, "insideView":{}}
+	# input_dict["discover"]["session"], input_dict["discover"]["company_url"] = obj.loginDiscover(company_name)
+	# input_dict["kable"]["session"], input_dict["kable"]["company_url"] = obj.loginKable(company_name)
+	# input_dict["insideView"]["session"], input_dict["insideView"]["company_url"] = obj.loginInsideView(company_name)
+	# # print input_dict
+	# result = obj.getKeyPeople(input_dict, company_name)
+	# print json.dumps(result, indent = 4)
 	
 	

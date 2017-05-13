@@ -153,7 +153,7 @@ class PriorityCallandCheck(object):
                            'yahoo': self.finance_details_obj.getYahooFinancials}
         data_to_send = self.getFinancialdata(company_json)
         if data_to_send:
-            socketIO.emit('tata_finance', {'finance': data_to_send })
+            socketIO.emit('tata_finance', {'finance': data_to_send , 'sId': data_dict["socket_id"] })
         print "Socket Emitted"
         return ""
 

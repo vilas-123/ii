@@ -5,18 +5,37 @@ class KeyPeopleKable():
 	
 	def __init__(self):
 		pass
+
+	def extractAddress(self, company_data):
+		address = ""
+		if "City" in company_data:
+			address = ", ".join([company_data["AddressLine1"],company_data["City"],company_data["Country"]])
+		else:
+			address = ", ".join([company_data["AddressLine1"],company_data["Country"]])
+		return address
 	
+	def addRootCompany(self, emp_list, summary_response):
+		final_output = [
+			{
+			  "reportsToId":  None, 
+			  "contact": summary_response["TelephoneNumber"], 
+			  "image_url": "", 
+			  "title": "", 
+			  "department": "", 
+			  "fullName": summary_response["Title"], 
+			  "address": self.extractAddress(summary_response), 
+			  "children": [],
+			  "id": 1, 
+			  "email": ""
+			} ]
+		for each in emp_list:
+			final_output[0]["children"].append(each)
+		return final_output
+
 	def extractEmployee(self, session, url):
 		result = []
 		node_name = ""
 		summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+url
-		# search_response = session.get(url)
-		# intermediate_res = search_response.json()
-		# if "ClientProspectors" in intermediate_res and intermediate_res["ClientProspectors"] is not None:
-		# 	if len(intermediate_res["ClientProspectors"]) > 0:
-		# 		node_name = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_CompanyUrlNode"])
-		# if node_name:
-		# 	summary_link += "?Id="+ node_name
 		summary_response = session.get(summary_link).json()
 		if "KeyEmployees" in summary_response.keys() and summary_response["KeyEmployees"] is not None:
 			keyEmp = summary_response["KeyEmployees"]
@@ -36,23 +55,35 @@ class KeyPeopleKable():
 				details["contact"] = ""
 				details["children"] = []
 				result.append(details)
+		if result:
+			result = self.addRootCompany(result, summary_response)
 		return result
 		
 
 if __name__ == '__main__':
 	obj = KeyPeopleKable()
+	name=""
 	auth = {
 	"pwd":"evs@1234",
 	"rme":"true",
 	"uid":"Smriti.singh@tatacommunications.com"
 	}
+	company_name = "genpact"
 	req_obj = requests.Session()
 	req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth)
-	
-	name = "genpact"
-	url = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(name)
-	result = obj.extractEmployee(req_obj, url)
-	print json.dumps(result, indent=4)
+	url = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name)
+	search_response = req_obj.get(url)
+	intermediate_res = search_response.json()
+	if "ClientProspectors" in intermediate_res and intermediate_res["ClientProspectors"] is not None:
+		if len(intermediate_res["ClientProspectors"]) > 0:
+			node_name = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_CompanyUrlNode"])
+	if node_name:
+		name = node_name
+	if not name:
+		print "compnay not found"
+	else:
+		result = obj.extractEmployee(req_obj, name)
+		print json.dumps(result, indent=4)
 	req_obj.close()
 	
 	

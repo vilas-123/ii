@@ -14,6 +14,8 @@ import time
 import threading
 from time import sleep
 import traceback
+reload(sys)
+sys.setdefaultencoding('utf-8')
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 

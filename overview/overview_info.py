@@ -7,6 +7,8 @@ import re
 from copy import deepcopy
 from bs4 import BeautifulSoup as bs
 import traceback
+reload(sys)
+sys.setdefaultencoding('utf-8')
 
 class OverviewScrapper(object):
     
@@ -14,12 +16,17 @@ class OverviewScrapper(object):
         pass
 
     def nestedSet(self, dic, keys, value):
-        for key in keys[:-1]:
-            dic = dic.setdefault(key, {})
-        if value == None:
-            dic[keys[-1]] = ""
-        else:
-            dic[keys[-1]] = value
+        try:
+            for key in keys[:-1]:
+                dic = dic.setdefault(key, {})
+            if value == None:
+                dic[keys[-1]] = ""
+            else:
+                if keys[-1] == "employees" and str(value) in ["0", 0]:
+                    value = ""
+                dic[keys[-1]] = value
+        except:
+            print traceback.format_exc()
 
     def scrapOverviewKable(self, summary_response):
         # print "\n\tInside scrapOverviewKable"

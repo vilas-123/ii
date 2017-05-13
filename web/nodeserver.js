@@ -173,6 +173,9 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     socket.on('tata_overview', function(overview_data){
         //console.log("\n\noverview_data", overview_data)
         io.emit("tata_overview_to_ui", overview_data);
+
+    });
+ 
     
     });
     

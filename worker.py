@@ -7,6 +7,7 @@ from common.iv import ivCall
 import traceback
 import redis
 from helper.filter import merger, mergeCaller
+from helper.multijob import Multitasker
 import pickle
 
 class Runner(object):
@@ -21,6 +22,7 @@ class Runner(object):
         self.sites_to_search = ["kable", "iv", "discover"]
         # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
+        self.multitask_obj = Multitasker()
         self.ttl = 88000
 
     def run(self, gearman_job, job):
@@ -103,7 +105,10 @@ class Runner(object):
         return req_obj
 
     def searchResults(self, query):
-        stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
+        req = dict(req_obj_kable = self.req_obj_kable,
+                   req_obj_iv = self.req_obj_iv ,
+                   req_obj_discover = self.req_obj_discover)
+        stage_1_list =  self.multitask_obj.job_submitter(query, req)
         print "\t=-=-=-=stage1=-=-=-="
         print stage_1_list
         kable_iv, input_list = merger( mergeCaller(stage_1_list))

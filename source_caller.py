@@ -10,7 +10,9 @@ from overview.wiki_infobox import WikiSummary
 import pickle
 from socketIO_client import SocketIO
 import time
-from worker import Runner
+import threading
+from time import sleep
+import traceback
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -33,73 +35,81 @@ class OverviewSWOTCaller():
         self.overview_obj = OverviewScrapper()
         self.swot_obj = SWOTScrapper()
         self.wiki_object = WikiSummary()
-        self.runner_obj =  Runner()
+        self.summary_dict = {}
+        self.thread_dict = { "kable": {}, "iv" : {}, "wiki" : {}}
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
+        
+    
+    def kableThread(self, req_obj_kable, summary_link):
+        print "\ninside kableThread"
+        summary_response = {}
+        req_obj_kable = pickle.loads(req_obj_kable)
+        
+        if summary_link:
+            summary_response = req_obj_kable.get(summary_link).json()
+        self.summary_dict = summary_response
+        self.thread_dict["kable"] = self.overview_obj.scrapOverviewKable(summary_response)
+
+    def ivThread(self, req_obj_iv, company_dict):
+        print "\ninside ivThread"
+        self.thread_dict["iv"] = self.overview_obj.getOverview(pickle.loads(req_obj_iv), company_dict)
+
+    def wikiThread(self, company, over_json):
+        print "\ninside wikiThread"
+        self.thread_dict["wiki"], over_json = self.wiki_object.update_main_json(company, over_json, self.wiki_object.wikiLogin())
 
     def getOverviewSWOT(self, gjob, gdata):
-        print "called getOverviewSWOT"
-        data_dict =  json.loads(gdata.data)
-        req_obj_iv =  data_dict["req_obj_iv"]
-        req_obj_kable = pickle.loads(data_dict["req_obj_kable"])
-        company_dict = data_dict["company_data"]
-        print "company_dict", company_dict
-        # company_dict = """ [
-        #                         {
-        #                             "city":"hamilton",
-        #                             "company_url":"genpact.com",
-        #                             "country":"bermuda",
-        #                             "pid":"476",
-        #                             "site_link":{
-        #                                     "kable":"genpact_limited",
-        #                                     "iv":"https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=597302&searchString=genpact&searchIndex=0&pageIndex=0"
-        #                                 },
-        #                             "stripped_name":"genpact",
-        #                             "stripped_url":"genpact.com",
-        #                             "company_name":"genpact limited",
-        #                             "address":"canon's court, 22 victoria street,hamilton,bermuda",
-        #                             "result_page":1,
-        #                             "ticker":"g, g.nyse, g:nyse, nyse.g, nyse:g",
-        #                             "id":0
-        #                         }
-        #                 ]"""
-        company = ""
-        node_name = ""
-        summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"
-        summary_response = {}
+        try:
+            self.thread_dict = {}
+            self.summary_dict = {}
+            print "called getOverviewSWOT"
+            data_dict =  json.loads(gdata.data)
+            req_obj_iv =  data_dict["req_obj_iv"]
+            req_obj_kable = data_dict["req_obj_kable"]
+            company_dict = data_dict["company_data"]
 
-        if len(company_dict) >= 0:
-            if "stripped_name" in company_dict[0]: company = company_dict[0]["stripped_name"]
-
-        for cdict in company_dict:
-            if "site_link" in cdict and "kable" in cdict["site_link"]:  node_name = cdict["site_link"]["kable"]
-
-        if node_name:
-            summary_link += "?Id="+ node_name
-            print "summary_link ", summary_link
-            summary_response = req_obj_kable.get(summary_link).json()
-        # print "summary_response", summary_response
-        st = time.time()
-        
-        over_json = self.overview_obj.scrapOverviewKable(summary_response)
-        print "\n\n\n\From Kable: ---", json.dumps(over_json)
-        print "overview taken time from kable ", time.time()-st
-
-        iv_json = self.overview_obj.getOverview(req_obj_iv, company_dict)
-        # print "\n\n\niv_json", iv_json
-        print "overview taken time from iv ", time.time()-st
-        over_json = self.overview_obj.addData(over_json, iv_json)
-        print "\n\n\nFrom IV: ---", json.dumps(over_json)
-        
-        wiki_json_data, over_json = self.wiki_object.update_main_json(company, over_json, self.wiki_object.wikiLogin())
-        print "\n\n\nFrom Wiki: ---", json.dumps(over_json)
-        print "overview taken time from wiki ", time.time()-st
-
-        swot_json = self.swot_obj.scrapSWOTKable(summary_response)
-
-        # print "\n\n\n\n\nswot_json:::\n\n",json.dumps(swot_json)
-        socketIO.emit('tata_overview', {'overview_data': over_json})
-        socketIO.emit('tata_swot', {'swot_data': swot_json})
+            company = ""
+            node_name = ""
+            summary_link = ""
+    
+            if len(company_dict) >= 0:
+                if "stripped_name" in company_dict[0]: company = company_dict[0]["stripped_name"]
+    
+            for cdict in company_dict:
+                if "site_link" in cdict and "kable" in cdict["site_link"]:  node_name = cdict["site_link"]["kable"]
+            
+            if node_name:
+                summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+ str(node_name)
+                print "summary_link ", summary_link
+                # summary_response = req_obj_kable.get(summary_link).json()
+            
+            t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link,))
+            t2 = threading.Thread(target=self.ivThread, args=(pickle.dumps(req_obj_iv), company_dict,))
+            t3 = threading.Thread(target=self.wikiThread, args=(company, {},))
+            t1.daemon = True
+            t2.daemon = True
+            t3.daemon = True
+            t1.start()
+            t2.start()
+            t3.start()
+            t1.join()
+            t2.join()
+            t3.join()
+            
+            if not self.thread_dict["kable"] :  self.thread_dict["kable"] = {}
+            if not self.thread_dict["iv"] :  self.thread_dict["iv"] = {}
+            if not self.thread_dict["wiki"] :  self.thread_dict["wiki"] = {}
+    
+            kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
+            final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
+            
+            socketIO.emit('tata_overview', {'overview_data': final_merged})
+            
+            swot_json = self.swot_obj.scrapSWOTKable(self.summary_dict)
+            socketIO.emit('tata_swot', {'swot_data': swot_json})
+        except:
+            print traceback.format_exc()
         return json.dumps({})
 
 if __name__ == '__main__':

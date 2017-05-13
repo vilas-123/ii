@@ -133,6 +133,7 @@ $(document).ready(function() {
     createStratergy(statergy_data);
 });
 
+<<<<<<< HEAD
 function createStratergy(data){
     html = '';
     for(row in data){
@@ -169,6 +170,7 @@ function createStratergy(data){
     $('#stratergy_div').html(html);
      $(".slideSec-inner").mCustomScrollbar();
 }
+
 
 
 function createICTtable(data)
@@ -403,506 +405,314 @@ Highcharts.chart({
     }]
 });
 
-function addTitle() {
-
-    if (this.title) {
-        this.title.destroy();
+    function addTitle() {
+    
+        if (this.title) {
+            this.title.destroy();
+        }
+    
+        var r = this.renderer,
+            x = this.series[0].center[0] + this.plotLeft,
+            y = this.series[0].center[1] + this.plotTop;
+        this.title = r.text('<span>'+main_title+'<br>'+total+'</span>', 0, 0)
+            .css({
+    
+            color: '#4572A7',
+            fontSize: '12px'
+    
+        }).hide()
+            .add();
+    
+        var bbox = this.title.getBBox();
+        this.title.attr({
+            x: x - (bbox.width / 2) ,
+            y: y,
+            
+        }).show();
     }
 
-    var r = this.renderer,
-        x = this.series[0].center[0] + this.plotLeft,
-        y = this.series[0].center[1] + this.plotTop;
-    this.title = r.text('<span>'+main_title+'<br>'+total+'</span>', 0, 0)
-        .css({
-
-        color: '#4572A7',
-        fontSize: '12px'
-
-    }).hide()
-        .add();
-
-    var bbox = this.title.getBBox();
-    this.title.attr({
-        x: x - (bbox.width / 2) ,
-        y: y,
-        
-    }).show();
 }
 
-}
+function orgChart(treeData){
 
-function orgChart(){
-
-
-var treeData1 = [
-  {
-    "reportsToId": null, 
-    "contact": "", 
-    "image_url": "", 
-    "title": "", 
-    "department": "", 
-    "fullName": "inmarsat", 
-    "address": "", 
-    "children": [
-      {
-        "reportsToId": 1, 
-        "title": "Senior Director, Group IT", 
-        "children": [
-          {
-            "reportsToId": 645589, 
-            "title": "Manager, IT Service Desk", 
-            "children": [
-              {
-                "reportsToId": 645567, 
-                "title": "Team Lead, IT Service Desk", 
-                "children": [], 
-                "email": "pradip.pun@inmarsat.com", 
-                "contact": "", 
-                "address": "99 City Road, London, England, United Kingdom", 
-                "department": "Information Technology", 
-                "image_url": "https://cdn1.aws.discoverydb.com/P/png/b/e/3/5/4/cf80d9.png", 
-                "fullName": "Pradip Pun", 
-                "id": 645591
-              }
-            ], 
-            "email": "heather.capewell@inmarsat.com", 
-            "contact": "", 
-            "address": "99 City Road, London, England, United Kingdom", 
-            "department": "Information Technology", 
-            "image_url": "https://cdn1.aws.discoverydb.com/P/png/3/a/3/2/d/65fe64.png", 
-            "fullName": "Heather Capewell", 
-            "id": 645567
-          }, 
-          {
-            "reportsToId": 645589, 
-            "title": "Manager, Application Management", 
-            "children": [
-              {
-                "reportsToId": 645577, 
-                "title": "Application Systems Analyst", 
-                "children": [], 
-                "email": "chris.wade@inmarsat.com", 
-                "contact": "", 
-                "address": "99 City Road, London, England, United Kingdom", 
-                "department": "Information Technology", 
-                "image_url": "https://cdn1.aws.discoverydb.com/P/png/c/c/4/e/6/49aefd.png", 
-                "fullName": "Chris Wade", 
-                "id": 645571
-              }
-            ], 
-            "email": "nilesh.bhimji@inmarsat.com", 
-            "contact": "+44-2077-281860", 
-            "address": "99 City Road, London, England, United Kingdom", 
-            "department": "Information Technology", 
-            "image_url": "https://cdn1.aws.discoverydb.com/P/png/2/a/6/8/a/1e14b6.png", 
-            "fullName": "Nilesh Bhimji", 
-            "id": 645577
-          }, 
-          {
-            "reportsToId": 645589, 
-            "title": "Head of Business Systems Analysis", 
-            "children": [], 
-            "email": "sue.hunter@inmarsat.com", 
-            "contact": "", 
-            "address": "99 City Road, London, England, United Kingdom", 
-            "department": "Information Technology", 
-            "image_url": "https://cdn1.aws.discoverydb.com/P/png/8/b/c/e/2/d305a1.png", 
-            "fullName": "Sue Hunter", 
-            "id": 645561
-          }
-        ], 
-        "email": "kevin.kavanagh@inmarsat.com", 
-        "contact": "+44-2077-281766", 
-        "address": "99 City Road, London, England, United Kingdom", 
-        "department": "Information Technology", 
-        "image_url": "https://cdn1.aws.discoverydb.com/P/png/d/3/b/5/d/834689.png", 
-        "fullName": "Kevin Kavanagh", 
-        "id": 645589
-      }, 
-      {
-        "reportsToId": 1, 
-        "title": "Program Manager, Technical", 
-        "children": [], 
-        "email": "pavan.bhave@inmarsat.com", 
-        "contact": "", 
-        "address": "99 City Road, London, England, United Kingdom", 
-        "department": "Information Technology", 
-        "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/7/e/a/b/2fd62e.png", 
-        "fullName": "Pavan Bhave", 
-        "id": 645566
-      }, 
-      {
-        "reportsToId": 1, 
-        "title": "Business Intelligence Support & Operations Lead", 
-        "children": [], 
-        "email": "savio.henriques@inmarsat.com", 
-        "contact": "", 
-        "address": "99 City Road, London, England, United Kingdom", 
-        "department": "Information Technology", 
-        "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/6/d/3/d/1d7bf4.png", 
-        "fullName": "Savio Henriques", 
-        "id": 645537
-      }
-    ], 
-    "id": 1, 
-    "email": ""
-  }
-]   ;
-
-
-var treeData = [];
-
-
-
-treeData = [
-  {
-    "reportsToId": null, 
-    "contact": "", 
-    "image_url": "", 
-    "title": "", 
-    "department": "", 
-    "fullName": "inmarsat", 
-    "address": "", 
-    "children": [
-      {
-        "reportsToId": 1, 
-        "title": "Senior Director, Group IT", 
-        "children": [
-          {
-            "reportsToId": 645589, 
-            "title": "Manager, IT Service Desk", 
-            "children": [
-              {
-                "reportsToId": 645567, 
-                "title": "Team Lead, IT Service Desk", 
-                "children": [], 
-                "email": "pradip.pun@inmarsat.com", 
-                "contact": "", 
-                "address": "99 City Road, London, England, United Kingdom", 
-                "department": "Information Technology", 
-                "image_url": "https://cdn1.aws.discoverydb.com/P/png/b/e/3/5/4/cf80d9.png", 
-                "fullName": "Pradip Pun", 
-                "id": 645591
-              }
-            ], 
-            "email": "heather.capewell@inmarsat.com", 
-            "contact": "", 
-            "address": "99 City Road, London, England, United Kingdom", 
-            "department": "Information Technology", 
-            "image_url": "https://cdn1.aws.discoverydb.com/P/png/3/a/3/2/d/65fe64.png", 
-            "fullName": "Heather Capewell", 
-            "id": 645567
-          }, 
-          {
-            "reportsToId": 645589, 
-            "title": "Manager, Application Management", 
-            "children": [
-              {
-                "reportsToId": 645577, 
-                "title": "Application Systems Analyst", 
-                "children": [], 
-                "email": "chris.wade@inmarsat.com", 
-                "contact": "", 
-                "address": "99 City Road, London, England, United Kingdom", 
-                "department": "Information Technology", 
-                "image_url": "https://cdn1.aws.discoverydb.com/P/png/c/c/4/e/6/49aefd.png", 
-                "fullName": "Chris Wade", 
-                "id": 645571
-              }
-            ], 
-            "email": "nilesh.bhimji@inmarsat.com", 
-            "contact": "+44-2077-281860", 
-            "address": "99 City Road, London, England, United Kingdom", 
-            "department": "Information Technology", 
-            "image_url": "https://cdn1.aws.discoverydb.com/P/png/2/a/6/8/a/1e14b6.png", 
-            "fullName": "Nilesh Bhimji", 
-            "id": 645577
-          }, 
-          {
-            "reportsToId": 645589, 
-            "title": "Head of Business Systems Analysis", 
-            "children": [], 
-            "email": "sue.hunter@inmarsat.com", 
-            "contact": "", 
-            "address": "99 City Road, London, England, United Kingdom", 
-            "department": "Information Technology", 
-            "image_url": "https://cdn1.aws.discoverydb.com/P/png/8/b/c/e/2/d305a1.png", 
-            "fullName": "Sue Hunter", 
-            "id": 645561
-          }
-        ], 
-        "email": "kevin.kavanagh@inmarsat.com", 
-        "contact": "+44-2077-281766", 
-        "address": "99 City Road, London, England, United Kingdom", 
-        "department": "Information Technology", 
-        "image_url": "https://cdn1.aws.discoverydb.com/P/png/d/3/b/5/d/834689.png", 
-        "fullName": "Kevin Kavanagh", 
-        "id": 645589
-      }, 
-      {
-        "reportsToId": 1, 
-        "title": "Program Manager, Technical", 
-        "children": [], 
-        "email": "pavan.bhave@inmarsat.com", 
-        "contact": "", 
-        "address": "99 City Road, London, England, United Kingdom", 
-        "department": "Information Technology", 
-        "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/7/e/a/b/2fd62e.png", 
-        "fullName": "Pavan Bhave", 
-        "id": 645566
-      }, 
-      {
-        "reportsToId": 1, 
-        "title": "Business Intelligence Support & Operations Lead", 
-        "children": [], 
-        "email": "savio.henriques@inmarsat.com", 
-        "contact": "", 
-        "address": "99 City Road, London, England, United Kingdom", 
-        "department": "Information Technology", 
-        "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/6/d/3/d/1d7bf4.png", 
-        "fullName": "Savio Henriques", 
-        "id": 645537
-      }
-    ], 
-    "id": 1, 
-    "email": ""
-  }
-];
-
-// *** Set up the SVG
-
-var margin = {
-    top: 0,
-    right: 120,
-    bottom  : 20,
-    left: 150
-  },
-  width = 1200 - margin.right - margin.left,
-  height = 750 - margin.top - margin.bottom;
-
-var i = 0,
-  duration = 750,
-  root;
-
-var tree = d3.layout.tree()
-  .size([height, width]);
-
-var diagonal = d3.svg.diagonal()
-  .projection(function(d) {
-    return [d.y, d.x];
-  });
-
-var svg = d3.select("#key_peple").append("svg")
-  .attr("width", width + margin.right + margin.left)
-  .attr("height", height + margin.top + margin.bottom)
-  .attr("vertical-align","top")
-  .append("g")
-  .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
-var nodesLayer = svg.append('g').attr('id', 'nodes-layer');
-
-root = treeData[0];
-root.x0 = height / 2;
-root.y0 = 0;
-
-//function collapse(d) {
-//    console.log("dddddddddddddddd",d);
-//  if (d.person.children && d.person.children.length > 0) {
-//    d.person._children = d.person.children;
-//    d.person._children.forEach(collapse);
-//    d.person.children = null;
-//  }
-//}
-
-function collapse(d) {
-    console.log("dddddddddddddddd",d);
-  if (d.children && d.children.length > 0) {
-    d._children = d.children;
-    d._children.forEach(collapse);
-    d.children = null;
-  }
-}
-console.log("rooooooooot",root);
-root.children.forEach(collapse);
-update(root);
-
-function update(source) {
-
-  // Compute the new tree layout.
-  var nodes = tree.nodes(root).reverse(),
-    links = tree.links(nodes);
-    console.log("nodes",nodes);
-  // Normalize for fixed-depth.
-  nodes.forEach(function(d) {
-    d.y = d.depth * 200;
-  });
-
-  // Update the nodes…
-  var node = svg.selectAll("g.node")
-    .data(nodes, function(d) {
-      return d.id || (d.id = ++i);
-    });
-
-  // Enter any new nodes at the parent's previous position.
-  var nodeEnter = node.enter().append("g")
-    .attr("class", "node")
-    .attr("transform", function(d) {
-      return "translate(" + source.y0 + "," + source.x0 + ")";
-    })
-    .on("click", click);
-
-  nodeEnter.append("circle")
-    //.attr("r", 1e-6)
-    .attr("r", 40)
-    .style("fill", function(d) {
-      return (d._children) ? "lightsteelblue" : "#fff";
-    })
-    .style("stroke", function(d) {
-      return (d._children) ? "#7B6490" : "#009498"
-    });
-
-  var defs = nodesLayer.append('defs');
-  var clipPath = defs.append('clipPath')
-    .attr('id', 'clip-circle')
-    .append('circle')
-    .attr('r', 40);
-
-  nodeEnter.append("image")
-    .attr("xlink:href", function(d) {
-      return d.image_url;
-    })
-    .attr("x", "-55px")
-    .attr("y", "-50px")
-    .attr("width", "110px")
-    .attr("height", "100px")
-    .attr('clip-path', 'url(#clip-circle)');
-  nodeEnter.append("text")
-    .attr("x", function(d) {
-      return d.children  || d._children ? -55 : 55;
-    })
-    .attr("dy", "-15")
-    .attr("text-anchor", function(d) {
-      return d.children  || d._children ? "end" : "start";
-    })
-    .text(function(d) {
-      return d.fullName;
-    })
-    .style("fill-opacity", 1);
-  nodeEnter.append("text")
-    .attr("x", function(d) {
-      return d.children || d._children ? -55 : 55;
-    })
-    .attr("dy", "0")
-    .attr("text-anchor", function(d) {
-      return d.children || d._children ? "end" : "start";
-    })
-    .text(function(d) {
-      return d.title;
-    })
-    .style("fill-opacity", 1);
-  nodeEnter.append("text")
-    .attr("x", function(d) {
-      return d.children || d._children ? -55 : 55;
-    })
-    .attr("dy", "15")
-    .attr("text-anchor", function(d) {
-      return d.children  || d._children ? "end" : "start";
-    })
-    .text(function(d) {
-      return  d.department ? "(" + d.department + ")" : "";
-    })
-    .style("fill-opacity", 1);
-
-  // Transition nodes to their new position.
-  var nodeUpdate = node.transition()
-    .duration(duration)
-    .attr("transform", function(d) {
-      return "translate(" + d.y + "," + d.x + ")";
-    });
-
-  nodeUpdate.select("circle")
-    //.attr("r", 4.5)
-    .attr("r", 40)
-    .style("fill", function(d) {
-      return d._children ? "lightsteelblue" : "#fff";
-    });
-
-  nodeUpdate.select("text")
-    .style("fill-opacity", 1);
-
-  // Transition exiting nodes to the parent's new position.
-  var nodeExit = node.exit().transition()
-    .duration(duration)
-    .attr("transform", function(d) {
-      return "translate(" + source.y + "," + source.x + ")";
-    })
-    .remove();
-
-  nodeExit.select("circle")
-    //.attr("r", 1e-6);
-    .attr("r", "40");
-
-  nodeExit.select("text")
-    .style("fill-opacity", 1e-6);
-
-  // Update the links…
-  var link = svg.selectAll("path.link")
-    .data(links, function(d) {
-      return d.target.id;
-    });
-
-  // Enter any new links at the parent's previous position.
-  link.enter().insert("path", "g")
-    .attr("class", "link")
-    .attr("d", function(d) {
-      var o = {
-        x: source.x0,
-        y: source.y0
-      };
-      return diagonal({
-        source: o,
-        target: o
+//    treeData = [
+//    {
+//        "reportsToId": null, 
+//        "contact": "", 
+//        "image_url": "https://cdn1.aws.discoverydb.com/F/large/png/d/6/9/7/6/758f79.png", 
+//        "title": "", 
+//        "department": "", 
+//        "fullName": "Oracle Financial Services Software", 
+//        "address": "", 
+//        "children": [
+//            {
+//                "reportsToId": 1, 
+//                "title": "Senior Director, Clinical Warehouse & Analytics", 
+//                "children": [], 
+//                "email": "jonathan.palmer@oracle.com", 
+//                "contact": "", 
+//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
+//                "department": "Information Technology", 
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/4/d/1/e/c/4ee21d.png", 
+//                "fullName": "Jonathan Palmer", 
+//                "id": 2022537
+//            }, 
+//            {
+//                "reportsToId": 1, 
+//                "title": "Senior Director, IT Strategy & Insights (EMEA)", 
+//                "children": [], 
+//                "email": "khaled.x.alsaleh@oracle.com", 
+//                "contact": "", 
+//                "address": "First International Financial Center, G Block, Mumbai, Maharashtra, India", 
+//                "department": "Information Technology", 
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/f/3/c/9/95546a.png", 
+//                "fullName": "Khaled Alsaleh", 
+//                "id": 2021716
+//            }, 
+//            {
+//                "reportsToId": 1, 
+//                "title": "Senior Director, Global Information Technology", 
+//                "children": [], 
+//                "email": "mike.horne@oracle.com", 
+//                "contact": "", 
+//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
+//                "department": "Information Technology", 
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/9/e/7/f/39a955.png", 
+//                "fullName": "Mike Horne", 
+//                "id": 2022511
+//            }
+//        ], 
+//        "id": 1, 
+//        "email": ""
+//    }
+//];
+    
+    // *** Set up the SVG
+    
+    var margin = {
+        top: 0,
+        right: 120,
+        bottom  : 20,
+        left: 150
+      },
+      width = 1200 - margin.right - margin.left,
+      height = 750 - margin.top - margin.bottom;
+    
+    var i = 0,
+      duration = 750,
+      root;
+    
+    var tree = d3.layout.tree()
+      .size([height, width]);
+    
+    var diagonal = d3.svg.diagonal()
+      .projection(function(d) {
+        return [d.y, d.x];
       });
-    });
-
-  // Transition links to their new position.
-  link.transition()
-    .duration(duration)
-    .attr("d", diagonal);
-
-  // Transition exiting nodes to the parent's new position.
-  link.exit().transition()
-    .duration(duration)
-    .attr("d", function(d) {
-      var o = {
-        x: source.x,
-        y: source.y
-      };
-      return diagonal({
-        source: o,
-        target: o
+    
+    var svg = d3.select("#key_peple").append("svg")
+      .attr("width", width + margin.right + margin.left)
+      .attr("height", height + margin.top + margin.bottom)
+      .attr("vertical-align","top")
+      .append("g")
+      .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+    var nodesLayer = svg.append('g').attr('id', 'nodes-layer');
+    
+    root = treeData[0];
+    root.x0 = height / 2;
+    root.y0 = 0;
+    
+ 
+    function collapse(d) {
+        //console.log("dddddddddddddddd",d);
+      if (d.children && d.children.length > 0) {
+        d._children = d.children;
+        d._children.forEach(collapse);
+        d.children = null;
+      }
+    }
+    //console.log("rooooooooot",root);
+    root.children.forEach(collapse);
+    update(root);
+    
+    function update(source) {
+    
+      // Compute the new tree layout.
+      var nodes = tree.nodes(root).reverse(),
+        links = tree.links(nodes);
+        console.log("nodes",nodes);
+      // Normalize for fixed-depth.
+      nodes.forEach(function(d) {
+        d.y = d.depth * 200;
       });
-    })
-    .remove();
-
-  // Stash the old positions for transition.
-  nodes.forEach(function(d) {
-    d.x0 = d.x;
-    d.y0 = d.y;
-  });
-}
-
-// Toggle children on click.
-function click(d) {
-  //root.children.forEach(collapse);
-  if (d.children) {
-    d._children = d.children;
-    d.children = null;
-  } else {
-    d.children = d._children;
-    d._children = null;
-  }
-  update(d);
-}
+    
+      // Update the nodes…
+      var node = svg.selectAll("g.node")
+        .data(nodes, function(d) {
+          return d.id || (d.id = ++i);
+        });
+    
+      // Enter any new nodes at the parent's previous position.
+      var nodeEnter = node.enter().append("g")
+        .attr("class", "node")
+        .attr("transform", function(d) {
+          return "translate(" + source.y0 + "," + source.x0 + ")";
+        })
+        .on("click", click);
+    
+      nodeEnter.append("circle")
+        //.attr("r", 1e-6)
+        .attr("r", 40)
+        .style("fill", function(d) {
+          return (d._children) ? "lightsteelblue" : "#fff";
+        })
+        .style("stroke", function(d) {
+          return (d._children) ? "#7B6490" : "#009498"
+        });
+    
+      var defs = nodesLayer.append('defs');
+      var clipPath = defs.append('clipPath')
+        .attr('id', 'clip-circle')
+        .append('circle')
+        .attr('r', 40);
+    
+      nodeEnter.append("image")
+        .attr("xlink:href", function(d) {
+          return d.image_url;
+        })
+        .attr("x", "-55px")
+        .attr("y", "-50px")
+        .attr("width", "110px")
+        .attr("height", "100px")
+        .attr('clip-path', 'url(#clip-circle)');
+      nodeEnter.append("text")
+        .attr("x", function(d) {
+          return d.children  || d._children ? -55 : 55;
+        })
+        .attr("dy", "-15")
+        .attr("text-anchor", function(d) {
+          return d.children  || d._children ? "end" : "start";
+        })
+        .text(function(d) {
+          return d.fullName;
+        })
+        .style("fill-opacity", 1);
+      nodeEnter.append("text")
+        .attr("x", function(d) {
+          return d.children || d._children ? -55 : 55;
+        })
+        .attr("dy", "0")
+        .attr("text-anchor", function(d) {
+          return d.children || d._children ? "end" : "start";
+        })
+        .text(function(d) {
+          return d.title;
+        })
+        .style("fill-opacity", 1);
+      nodeEnter.append("text")
+        .attr("x", function(d) {
+          return d.children || d._children ? -55 : 55;
+        })
+        .attr("dy", "15")
+        .attr("text-anchor", function(d) {
+          return d.children  || d._children ? "end" : "start";
+        })
+        .text(function(d) {
+          return  d.department ? "(" + d.department + ")" : "";
+        })
+        .style("fill-opacity", 1);
+    
+      // Transition nodes to their new position.
+      var nodeUpdate = node.transition()
+        .duration(duration)
+        .attr("transform", function(d) {
+          return "translate(" + d.y + "," + d.x + ")";
+        });
+    
+      nodeUpdate.select("circle")
+        //.attr("r", 4.5)
+        .attr("r", 40)
+        .style("fill", function(d) {
+          return d._children ? "lightsteelblue" : "#fff";
+        });
+    
+      nodeUpdate.select("text")
+        .style("fill-opacity", 1);
+    
+      // Transition exiting nodes to the parent's new position.
+      var nodeExit = node.exit().transition()
+        .duration(duration)
+        .attr("transform", function(d) {
+          return "translate(" + source.y + "," + source.x + ")";
+        })
+        .remove();
+    
+      nodeExit.select("circle")
+        //.attr("r", 1e-6);
+        .attr("r", "40");
+    
+      nodeExit.select("text")
+        .style("fill-opacity", 1e-6);
+    
+      // Update the links…
+      var link = svg.selectAll("path.link")
+        .data(links, function(d) {
+          return d.target.id;
+        });
+    
+      // Enter any new links at the parent's previous position.
+      link.enter().insert("path", "g")
+        .attr("class", "link")
+        .attr("d", function(d) {
+          var o = {
+            x: source.x0,
+            y: source.y0
+          };
+          return diagonal({
+            source: o,
+            target: o
+          });
+        });
+    
+      // Transition links to their new position.
+      link.transition()
+        .duration(duration)
+        .attr("d", diagonal);
+    
+      // Transition exiting nodes to the parent's new position.
+      link.exit().transition()
+        .duration(duration)
+        .attr("d", function(d) {
+          var o = {
+            x: source.x,
+            y: source.y
+          };
+          return diagonal({
+            source: o,
+            target: o
+          });
+        })
+        .remove();
+    
+      // Stash the old positions for transition.
+      nodes.forEach(function(d) {
+        d.x0 = d.x;
+        d.y0 = d.y;
+      });
+    }
+    
+    // Toggle children on click.
+    function click(d) {
+      //root.children.forEach(collapse);
+      if (d.children) {
+        d._children = d.children;
+        d.children = null;
+      } else {
+        d.children = d._children;
+        d._children = null;
+      }
+      update(d);
+    }
 
 }
 

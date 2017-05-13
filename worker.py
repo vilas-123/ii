@@ -7,6 +7,7 @@ from common.iv import ivCall
 import traceback
 import redis
 from helper.filter import merger, mergeCaller
+from helper.multijob import Multitasker
 import pickle
 
 class Runner(object):
@@ -21,6 +22,7 @@ class Runner(object):
         self.sites_to_search = ["kable", "iv", "discover"]
         # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
+        self.multitask_obj = Multitasker()
         self.ttl = 88000
 
     def run(self, gearman_job, job):
@@ -36,7 +38,11 @@ class Runner(object):
                 self.req_obj_iv = self.login_iv()
                 self.req_obj_discover = self.login_discover()
                 results = self.searchResults(json_data["query"])
+                results = [res for res in results if "city" in res]
+                    
+                    
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
+                print json.dumps(results, indent = 4)
                 if results:
                     returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
                     returnResult["returnvalue"] = returnvalue
@@ -49,9 +55,10 @@ class Runner(object):
         return json.dumps(returnResult)
     
     def loadrunner(self, json_data):
+
         redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["id"] == int(json_data["_id"]),redis_data)
-        
+     
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
@@ -61,7 +68,8 @@ class Runner(object):
                         "req_obj_iv" : req_obj_iv,
                         "req_obj_discover" : req_obj_discover
                         }
-        self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background = True)
+        
+        self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
@@ -103,7 +111,10 @@ class Runner(object):
         return req_obj
 
     def searchResults(self, query):
-        stage_1_list = dict( zip( self.sites_to_search, map(lambda x:self.searchCaller(query,x), self.sites_to_search)))
+        req = dict(req_obj_kable = self.req_obj_kable,
+                   req_obj_iv = self.req_obj_iv ,
+                   req_obj_discover = self.req_obj_discover)
+        stage_1_list =  self.multitask_obj.job_submitter(query, req)
         print "\t=-=-=-=stage1=-=-=-="
         print stage_1_list
         kable_iv, input_list = merger( mergeCaller(stage_1_list))

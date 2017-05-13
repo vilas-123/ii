@@ -116,7 +116,7 @@ class Runner(object):
                    req_obj_discover = self.req_obj_discover)
         stage_1_list =  self.multitask_obj.job_submitter(query, req)
         print "\t=-=-=-=stage1=-=-=-="
-        print stage_1_list
+        print json.dumps(stage_1_list, indent=4), type(stage_1_list)
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
         for each in range(len(kable_iv)):
             kable_iv[each]["id"] = each

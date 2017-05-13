@@ -18,12 +18,13 @@ class IV():
 		output = []
 		try:
 			data = json.loads(job.data)
-			print data + " :: Data from worker to Iinsideview Login"
+			print "Data from worker to Iinsideview Login"
 			request_obj = pickle.loads(data["req_obj_iv"])
 			company_name = data["company_name"]
 			output = self.ivCall(request_obj,company_name)
 		except Exception,e:
-			print "Error in discover :: ", traceback.format_exc()
+			print "Error in Iv :: ", traceback.format_exc()
+		print "Data send!!!!"
 		return json.dumps(output)	
 
 	def ivCall(self, req_obj, query):
@@ -65,12 +66,11 @@ class IV():
 		
 	def transformURL(self, url):
 		corrected_url = url
-		try:
-			if url:
-				regexp = re.compile(r'(?:https?:\/\/)?(?:www\.)(.+)')
-				corrected_url = re.search(regexp,url).group(1).rstrip('/')
-		except:
-			print "exception occurred in url ", url
+		if url:
+			regexp = re.compile(r'(?:https?://)?(?:www\.)?(.+)')
+			match = re.search(regexp,url)
+			if match: 
+				corrected_url = match.group(1).rstrip('/')
 		return corrected_url
 if __name__ == '__main__':
 	obj = IV()

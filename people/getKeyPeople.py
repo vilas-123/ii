@@ -8,7 +8,7 @@ from zaubaPeople import KeyPeopleZauba
 from insideView import InsideViewEmployees
 from bs4 import BeautifulSoup
 
-class KeyPeople():
+class KeyPeople(object):
 	
 	def __init__(self):
 		self.obj_discover = KeyPeopleDiscover()

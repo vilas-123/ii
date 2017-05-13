@@ -58,35 +58,38 @@ class KeyPeopleDiscover(object):
             address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
         return address.encode("utf-8")
 
-    def addRootNode(self):
+    def addRootNode(self, company_name):
+        
         #add company name as root
-            company_root = {
-                "reportsToId": None, 
-                "title": "", 
-                "children": [], 
-                "email": "", 
-                "contact": "", 
-                "address": "", 
-                "department": "", 
-                "image_url": "", 
-                "fullName": company_name, 
-                "id": 1
-            }
-            
-            for i in self.flatten_data:
-                if not i["reportsToId"]:
-                    i["reportsToId"] = company_root["id"]
-            self.flatten_data.append(company_root)
+        company_root = {
+            "reportsToId": None, 
+            "title": "", 
+            "children": [], 
+            "email": "", 
+            "contact": "", 
+            "address": "", 
+            "department": "", 
+            "image_url": "", 
+            "fullName": company_name, 
+            "id": 1
+        }
+        for i in self.flatten_data:
+            if not i["reportsToId"]:
+                i["reportsToId"] = company_root["id"]
+        self.flatten_data.append(company_root)
 
     def start(self, session, company_url):
         company_id = company_url.split('/')
         company_id = company_id[-1]
-        
         address_url = "https://go.discoverydb.com/eui/api/rest/companies/" + company_id + "/employees?departmentId=1"
         address_data = session.get(address_url)
         address_data = json.loads(address_data.text)
-        if '_embedded' in address_data and 'personGridRowDTOList' in address_data["_embedded"]:
+        company_name = ""
+        if '_embedded' in address_data and 'personGridRowDTOList' in address_data["_embedded"] and address_data["_embedded"]['personGridRowDTOList']:
             address_data = address_data["_embedded"]['personGridRowDTOList']
+            company_name = address_data[0]["company"]["name"]
+        else:
+            address_data = []
         # print json.dumps(address_data[0], indent = 4)
         output = []
         if address_data:
@@ -117,19 +120,19 @@ class KeyPeopleDiscover(object):
             # with open("key_people.json","w") as f:
             #     json.dump(self.flatten_data,f, indent =4)
             # print "time taken : ",time.time()-a
-            session.close()
+            # session.close()
             # if self.org_chart:
             #     output = self.org_chart
             # else:
             #     output = []
-            
-            self.addRootNode()
+            self.addRootNode(company_name)
+            print "after huge loop"
             tree = self.tree_obj.start(self.flatten_data)
             if tree:
                 output = tree
             else:
                 output = []
-            # print json.dumps(tree, indent = 4)
+            print json.dumps(tree, indent = 4)
         return output
         
 if __name__ == '__main__':

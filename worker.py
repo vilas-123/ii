@@ -34,6 +34,7 @@ class Runner(object):
         returnvalue = []
         try:
             if "_id" not in json_data:
+                self.req_obj_iv  = []
                 self.req_obj_kable = self.login_cable()
                 # self.req_obj_iv = self.login_iv()
                 self.req_obj_discover = self.login_discover()
@@ -96,6 +97,7 @@ class Runner(object):
         return req_obj        
     
     def login_iv(self):
+        
         login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
         req_obj = requests.Session()
         req_obj.post("https://my.insideview.com/iv/login.do", login_data)
@@ -117,6 +119,7 @@ class Runner(object):
                    req_obj_iv = self.req_obj_iv ,
                    req_obj_discover = self.req_obj_discover)
         stage_1_list =  self.multitask_obj.job_submitter(query, req)
+        stage_1_list["iv"] = []
         print "\t=-=-=-=stage1=-=-=-="
         print json.dumps(stage_1_list, indent=4), type(stage_1_list)
         kable_iv, input_list = merger( mergeCaller(stage_1_list))

@@ -11,7 +11,7 @@ class DiscoverLogin(object):
 	
 	def __init__(self):
 		
-		with open("../web/config.json") as filename:
+		with open("web/config.json") as filename:
 			self.config = json.load(filename)
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["discover_login"]),self.run)
@@ -21,7 +21,7 @@ class DiscoverLogin(object):
 		output = []
 		try:
 			data = json.loads(job.data)
-			print data + " :: Data from worker to Discover Login"
+			print data , " :: Data from worker to Discover Login"
 			request_obj = pickle.loads(data["req_obj_discover"])
 			company_name = data["company_name"]
 			output = self.discoverCall(request_obj,company_name)

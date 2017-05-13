@@ -1,9 +1,9 @@
 import gearman
 import json
 import requests
-from common.kable import kableCall
-from common.discover import discoverCall
-from common.iv import ivCall
+# from common.kable import kableCall
+# from common.discover import discoverCall
+# from common.iv import ivCall
 import traceback
 import redis
 from helper.filter import merger, mergeCaller
@@ -133,17 +133,17 @@ class Runner(object):
         # print "\t=-=-=-=stage1=-=-=-=", stage_2_list
         return kable_iv
 
-    def searchCaller(self, query, sitename):
-        if sitename == "kable":
-            list_dictionary = kableCall(self.req_obj_kable, query)
-            print "\tdone kable"
-        elif sitename == "discover":
-            list_dictionary = discoverCall(self.req_obj_discover, query)
-            print "\tdone discover"
-        elif sitename == "iv":
-            list_dictionary = ivCall(self.req_obj_iv, query)
-            print "\tdone iv"
-        return list_dictionary
+    # def searchCaller(self, query, sitename):
+    #     if sitename == "kable":
+    #         list_dictionary = kableCall(self.req_obj_kable, query)
+    #         print "\tdone kable"
+    #     elif sitename == "discover":
+    #         list_dictionary = discoverCall(self.req_obj_discover, query)
+    #         print "\tdone discover"
+    #     elif sitename == "iv":
+    #         list_dictionary = ivCall(self.req_obj_iv, query)
+    #         print "\tdone iv"
+    #     return list_dictionary
 
     def siteMerger(self, stage_1_list):
         for dict_index in range(len(stage_1_list)):

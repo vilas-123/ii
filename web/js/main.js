@@ -165,6 +165,11 @@ socket.on("tata_ict_to_ui", function(ict_data){
     createICTtable(ict_data.ict_data.bySegment);
 });
 
+socket.on("tata_people_to_ui", function(people_data){
+    console.log("ict_data::: ", people_data);
+    orgChart(people_data.people_data)
+});
+
 function finance(data){
     createHtmlForFinancial('Annual Reports', data.yearly, 'anual_financial', 'annual');
    setTimeout(function(){
@@ -218,7 +223,7 @@ function companySuggetions(data)
     $(".ui-autocomplete").removeClass('ui-helper-hidden-accessible');
     $(".ui-li-select").on('click',function(){
         
-
+        $('#search_bar').val($(this).attr('text'));
         sendClickData($(this).attr('data-value'));
         $(".ui-autocomplete").addClass('ui-helper-hidden-accessible');
 

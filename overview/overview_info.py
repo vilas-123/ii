@@ -15,7 +15,7 @@ class OverviewScrapper(object):
         dic[keys[-1]] = value
 
     def scrapOverviewKable(self, summary_response):
-
+        print "\n\tInside scrapOverviewKable"
         overview_json = json.load(open("./overview/overview.json", "r"))
         overview_mapper = {   "CompanyWebsiteUrl" : [ "overview", "website" ],
                                 # "KeyEmployees" : ["key_people"], "Products" : ["products"],
@@ -31,4 +31,5 @@ class OverviewScrapper(object):
                 self.nestedSet(overview_json, v, summary_response[k])
 
         overview_json["sources"].append("https://intelligence.kable.co.uk")
+        print "\n\tInside scrapOverviewKable::: overview_json", overview_json
         return overview_json

@@ -5,7 +5,6 @@ import re
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 
-
 class IV():
 	def __init__():
 		with open("web/config.json") as filename:
@@ -146,4 +145,3 @@ class IV():
 		except:
 			print "exception occurred in url ", url
 		return corrected_url
-

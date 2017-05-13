@@ -12,7 +12,6 @@ import pickle
 from socketIO_client import SocketIO
 
 socketIO = SocketIO('localhost', 7000, transports=['websocket'])
-# socketIO = SocketIO('localhost', 7000)
 
 class SocketConnection(object):
     def connect(self):

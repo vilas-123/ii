@@ -70,6 +70,7 @@ class OverviewSWOTCaller():
             req_obj_iv =  data_dict["req_obj_iv"]
             req_obj_kable = data_dict["req_obj_kable"]
             company_dict = data_dict["company_data"]
+            socket_id = data_dict["socket_id"]
 
             company = ""
             node_name = ""
@@ -109,12 +110,12 @@ class OverviewSWOTCaller():
             if "overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values())):
                 if "description" in final_merged["overview"]:
                     final_merged["overview"]["summarized_description"] = self.summarize_obj.run(final_merged["overview"]["description"])
-                socketIO.emit('tata_overview', {'overview_data': final_merged})
+                socketIO.emit('tata_overview', {'overview_data': final_merged, "sId" : socket_id})
 
             swot_json = self.swot_obj.scrapSWOTKable(self.summary_dict)
             if not all(len(value)==0  for value in swot_json["swot"].values()):
                 
-                socketIO.emit('tata_swot', {'swot_data': swot_json})
+                socketIO.emit('tata_swot', {'swot_data': swot_json, "sId" : socket_id})
         except:
             print traceback.format_exc()
         return json.dumps({})

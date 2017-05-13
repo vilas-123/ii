@@ -32,6 +32,7 @@ class ContructTree(object):
     def createData(self, parent_level, child_level):
         for each in parent_level:
             children = [child for child in child_level if child["reportsToId"] == each["id"]]
+            children = sorted(children, key = lambda x:len(x["children"]), reverse = True)
             if children:
                 each["children"].extend(children[:self.no_of_children])
                 #remove selected children
@@ -40,12 +41,13 @@ class ContructTree(object):
         
         return parent_level
     
+    # def findLevelOneWithChildren(self, level):
+    
     def start(self, chart):
-        print len(chart)
         level_2, level_2_ids = [],[]
         level_3, level_3_ids = [],[]
         level_4, level_4_ids = [],[]
-        print len(chart)
+
         #level 1
         level_1 = []
         level_1_ids = []
@@ -53,9 +55,8 @@ class ContructTree(object):
             if not each["reportsToId"]:
                 level_1.append(each)
                 level_1_ids.append(each["id"])
-        print len(level_1)
         chart = [emp for emp in chart if emp["id"] not in level_1_ids]
-        print len(chart)
+        
         level_1 = level_1[:self.level_1_no]
         level_1_ids = level_1_ids[:self.level_1_no]
         
@@ -70,8 +71,12 @@ class ContructTree(object):
         if chart:
             #level 4
             level_4, level_4_ids,chart = self.returnLevels(chart, level_3_ids)
-            
         
+        if chart:
+            #level 5
+            level_5, level_5_ids,chart = self.returnLevels(chart, level_4_ids)
+            
+        level_4 = self.createData(level_4, level_5)
         level_3 = self.createData(level_3, level_4)
         level_2 = self.createData(level_2, level_3)
         level_1 = self.createData(level_1, level_2)

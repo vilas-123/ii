@@ -120,6 +120,7 @@ class IctDataTransformation(object):
             print "\n Inside ICT data transformation Main : "
             self.createDict()
             self.processDict()
+            print "done ictDATAtransformation"
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc()
 if __name__ == "__main__":

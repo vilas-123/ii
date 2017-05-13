@@ -47,6 +47,7 @@ class ContructTree(object):
         level_2, level_2_ids = [],[]
         level_3, level_3_ids = [],[]
         level_4, level_4_ids = [],[]
+        level_5, level_5_ids = [],[]
 
         #level 1
         level_1 = []

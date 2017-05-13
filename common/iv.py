@@ -46,15 +46,14 @@ def getOverview(req_obj, company_dict):
 		temp_location = json.load(fr)
 	if len(company_dict) >= 0:
 		if company_dict[0]['site_link']['iv']:
-			company_id = re.findall(r'\&id\=(\d+)\&',company_dict['site_link'])
+			company_id = re.findall(r'\&id\=(\d+)\&', company_dict[0]['site_link']['iv'])
 		if company_dict[0]['address']:
-			sample_overview['overview']['address'] = hoover_data['address']
+			sample_overview['overview']['address'] = company_dict[0]['address']
 	if len(company_id) > 0: 
 		company_id = company_id[0]
 		hoover_response = req_obj.get( 'https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + company_id )
 		temp_data = json.loads(hoover_response.content)
 		hoover_data = temp_data['data']
-		print hoover_data
 		if hoover_data['companyUrl']:
 			sample_overview['overview']['website'] = hoover_data['companyUrl']
 			temp_location['Url'] = hoover_data['companyUrl']
@@ -78,7 +77,7 @@ def getOverview(req_obj, company_dict):
 			temp_location["State"] = hoover_data['state']
 		if hoover_data['companyId']:	
 			temp_location["Id"] = hoover_data['companyId']
-		iv_response = req_obj.get(company_dict['site_link'])
+		iv_response = req_obj.get(company_dict[0]['site_link']['iv'])
 		soup = bs(iv_response.content, 'lxml')
 		add = soup.find("div",{"class" :"column2"})
 		to_search = soup.find("div",{"id" : "showless", "class" :"dataContent"})
@@ -98,6 +97,7 @@ def getOverview(req_obj, company_dict):
 		sample_overview['overview']['geographic_presence'].append(temp_location)
 		sample_overview['sources'].append('https://my.insideview.com')
 	# addData( , sample_overview)
+	# print json.dumps(sample_overview, indent = 4)
 	return sample_overview
 	
 def addData(kable_json, iv_json):
@@ -125,4 +125,3 @@ def transformURL(url):
 	except:
 		print "exception occurred in url ", url
 	return corrected_url
-

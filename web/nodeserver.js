@@ -177,7 +177,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
  
     
-    });
+    
     
     socket.on('tata_swot', function(swot_data){
         //console.log("\n\t tata_swot", swot_data)

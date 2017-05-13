@@ -223,7 +223,7 @@ function companySuggetions(data)
     $(".ui-autocomplete").removeClass('ui-helper-hidden-accessible');
     $(".ui-li-select").on('click',function(){
         
-
+        $('#search_bar').val($(this).attr('text'));
         sendClickData($(this).attr('data-value'));
         $(".ui-autocomplete").addClass('ui-helper-hidden-accessible');
 

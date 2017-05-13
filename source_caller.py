@@ -7,6 +7,7 @@ from copy import deepcopy
 from overview.overview_info import OverviewScrapper
 from swot.swot_analysis import SWOTScrapper
 from overview.wiki_infobox import WikiSummary
+from preprocess.summarization_gensim import Summarize
 import pickle
 from socketIO_client import SocketIO
 import time
@@ -37,6 +38,7 @@ class OverviewSWOTCaller():
         self.wiki_object = WikiSummary()
         self.summary_dict = {}
         self.thread_dict = { "kable": {}, "iv" : {}, "wiki" : {}}
+        self.summarize_obj = Summarize()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
         
@@ -105,10 +107,13 @@ class OverviewSWOTCaller():
             final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
             
             if "overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values())):
+                if "description" in final_merged["overview"]:
+                    final_merged["overview"]["summarized_description"] = self.summarize_obj.run(final_merged["overview"]["description"])
                 socketIO.emit('tata_overview', {'overview_data': final_merged})
 
             swot_json = self.swot_obj.scrapSWOTKable(self.summary_dict)
             if not all(len(value)==0  for value in swot_json["swot"].values()):
+                
                 socketIO.emit('tata_swot', {'swot_data': swot_json})
         except:
             print traceback.format_exc()

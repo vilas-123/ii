@@ -64,7 +64,7 @@ class IctDataTransformation(object):
 
     def valRepresentation(self, val_rep = "0"):
        try:
-           val_rep = round(float(val_rep), 2)
+           val_rep = str(round(float(val_rep), 2))
            int_val = val_rep.split('.')[0]
            dec_val = val_rep.split('.')[1]
            val_rep = format(int(int_val), ",d")

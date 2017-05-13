@@ -42,13 +42,13 @@ class KeyPeople(object):
 		discover_session = pickle.loads(data_dict["req_obj_discover"])
 		iv_session = pickle.loads(data_dict["req_obj_iv"])
 		kable_session = pickle.loads(data_dict["req_obj_kable"])
-		flag = True
+		data_source = ""
 		result = []
 		if discover_url:
 			print "inside discover"
 			result = self.obj_discover.start(discover_session, discover_url)
 			if result:
-				flag = False
+				data_source = "discover"
 		if not result and iv_url:
 			print "data not found from discover"
 			result = self.obj_insideview.start(iv_session, iv_url)
@@ -60,7 +60,7 @@ class KeyPeople(object):
 			print "data not found from kable"
 			print "inside zauba"
 			result = self.obj_zauba.searchZauba(company_name)
-		if flag and result and "children" in result[0]:
+		if data_source != "discover" and result and "children" in result[0]:
 			if len(result[0]["children"]) > 10:
 				result[0]["children"] = result[0]["children"][:10]
 		# discover_session.close()

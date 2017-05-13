@@ -104,10 +104,12 @@ class OverviewSWOTCaller():
             kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
             final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
             
-            socketIO.emit('tata_overview', {'overview_data': final_merged})
-            
+            if "overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values())):
+                socketIO.emit('tata_overview', {'overview_data': final_merged})
+
             swot_json = self.swot_obj.scrapSWOTKable(self.summary_dict)
-            socketIO.emit('tata_swot', {'swot_data': swot_json})
+            if not all(len(value)==0  for value in swot_json["swot"].values()):
+                socketIO.emit('tata_swot', {'swot_data': swot_json})
         except:
             print traceback.format_exc()
         return json.dumps({})

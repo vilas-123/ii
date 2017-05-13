@@ -7,3 +7,5 @@
 *cron.txt
 *.class
 *.pyc
+web/config.json
+web/ui_config.json

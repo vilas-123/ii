@@ -7,7 +7,7 @@ from helper.country_abbr import nameChanger
 
 class IV():
 	def __init__():
-		with open("web/config.json") as filename:
+		with open("../web/config.json") as filename:
 			self.config = json.load(filename)
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["iv_login"]),self.run)

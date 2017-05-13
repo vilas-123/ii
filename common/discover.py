@@ -54,8 +54,8 @@ class DiscoverLogin(object):
 				details["site_link"] = str(each["_links"]["self"]["href"])
 				company_info = session.get(details["site_link"]).json()
 				details["company_url"] = str(company_info["websiteUrl"].encode("utf-8"))
-				details["stripped_url"] = transformURL(str(company_info["websiteUrl"]))
-				details["address"] = str(extractAddress(company_info["location"])).lower()
+				details["stripped_url"] = self.transformURL(str(company_info["websiteUrl"]))
+				details["address"] = str(self.extractAddress(company_info["location"])).lower()
 				details["city"] = str(company_info["location"]["city"]).lower()
 				details["country"] = str(company_info["location"]["countryName"]).lower()
 				details["company_name"] = str(each["displayName"]).lower()
@@ -65,14 +65,14 @@ class DiscoverLogin(object):
 				output.append(details)
 		return output
 	
-	def extractAddress(address):
+	def extractAddress(self,address):
 		if "stateProvinceRegion" in address.keys():
 			address = ", ".join([address["streetAddress1"],address["city"],address["stateProvinceRegion"],address["countryName"]])
 		else:
 			address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
 		return address.encode("utf-8")
 	
-	def transformURL(url):
+	def transformURL(self,url):
 		corrected_url = url
 		try:
 			if url:

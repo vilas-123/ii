@@ -12,7 +12,10 @@ class SWOTScrapper(object):
     def nestedSet(self, dic, keys, value):
         for key in keys[:-1]:
             dic = dic.setdefault(key, {})
-        dic[keys[-1]] = value
+        if value == None:
+            dic[keys[-1]] = []
+        else:
+            dic[keys[-1]] = value
 
     def scrapSWOTKable(self, summary_response):
 

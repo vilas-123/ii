@@ -8,27 +8,6 @@ class InsideViewEmployees(object):
     def __init__(self):
         pass
     
-    def getJson(self, session, org_chart_data, department):
-        for each in org_chart_data:
-            # print each["person"]["fullName"]
-            person_link = "https://go.discoverydb.com/eui/api/rest/persons/" + str(each["person"]["id"])
-            person_info = session.get(person_link)
-            person_info = json.loads(person_info.text)
-            address = person_info["location"]
-            address = self.extractAddress(address)
-            each["person"]["address"] = address
-            if person_info["portraitFilename"]:
-                image_url = "https://cdn1.aws.discoverydb.com/" + person_info["portraitFilename"]
-            else:
-                image_url = ""
-            each["person"]["image_url"] = image_url
-            del each["person"]["_links"]
-            del each["person"]["portraitFilename"]
-            del each["person"]["level"]
-            self.flatten_data[department].append(each['person'])
-            if each["reporters"]:
-                self.getJson(session, each["reporters"], department)	
-    
     def extractAddress(self, address):
         address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
         return address
@@ -38,6 +17,8 @@ class InsideViewEmployees(object):
         output = []
         for emp in employee_list:
             temp = {}
+            temp["address"] = ""
+            temp["email"] =""
             temp["fullName"] = emp["name"]
             temp["title"] = emp["title"]
             temp["id"] = emp["employmentId"]
@@ -46,8 +27,11 @@ class InsideViewEmployees(object):
             temp["image_url"] = "https://my.insideview.com" + emp["imageUrl"]
             if "address" in emp["executiveAddress"]:
                 temp["address"] = emp["executiveAddress"]["address"]
-            else:
-                temp["address"] = ""
+            if "execEmail" in emp:
+                temp["email"] = emp["execEmail"]
+            temp["children"] = []
+            temp["contact"] = ""
+            temp["joined"] = ""
             output.append(temp)
             
         return output
@@ -99,7 +83,7 @@ if __name__ == '__main__':
     session = requests.Session()
     session.post("https://my.insideview.com/iv/login.do", login_data, headers={'Connection':'close'})
     
-    company_name = "religare"
+    company_name = "genpact"
     search_result = iv_obj.searchInsideView(session, company_name)
     # print json.dumps(search_result, indent = 4)
     company_id = search_result[0]["id"]
@@ -111,8 +95,7 @@ if __name__ == '__main__':
     
     
     result = iv_obj.start(session, company_url)
-    print json.dumps(result, indent = 4)
-    session.close()
     # print json.dumps(result, indent = 4)
+    session.close()
     
     

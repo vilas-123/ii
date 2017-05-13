@@ -136,9 +136,9 @@ class WikiSummary(object):
             
             string = ""
             if country_list :
-                string = "Presence in " + ", ".join(country_list) 
+                string = "Located in " + ", ".join(country_list) 
             elif "area_served" in data:
-                string = data["area_served"]
+                string = "Located " + str(data["area_served"])
 
             overview["overview"]["geographic_presence"] = string
 

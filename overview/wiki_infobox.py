@@ -58,6 +58,7 @@ class WikiSummary(object):
                 print "No result found"
         except Exception as e:
             print "Error:get_info", e
+            return result
 
         return result
 

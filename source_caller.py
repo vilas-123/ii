@@ -11,7 +11,8 @@ from common.iv import addData, getOverview
 import pickle
 from socketIO_client import SocketIO
 
-socketIO = SocketIO('localhost', 7000, transports=['websocket'])
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
 
 class SocketConnection(object):
     def connect(self):
@@ -70,7 +71,7 @@ class OverviewSWOTCaller():
         summary_response = {}
         
         if len(company_dict) >= 0:
-            if "company_name" in company_dict[0]: company = company_dict[0]["company_name"]
+            if "stripped_name" in company_dict[0]: company = company_dict[0]["stripped_name"]
 
         for cdict in company_dict:
             if "site_link" in cdict and "kable" in cdict["site_link"]:  node_name = cdict["site_link"]["kable"]
@@ -100,10 +101,11 @@ if __name__ == '__main__':
     print "waiting for request:\n"
     # OverviewSWOTCaller().gm_worker.work()
     try:
-        SocketConnection().connect()
+        # SocketConnection().connect()
         OverviewSWOTCaller().gm_worker.work()
     except:
-        SocketConnection().disconnect()
+        pass
+        # SocketConnection().disconnect()
             
             
     

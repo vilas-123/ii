@@ -46,12 +46,16 @@ class PriorityCallandCheck(object):
                     flag = True
                     break   
             if not flag:
-                source = 'insideView' 
+                source = 'insideView'
+                if not company_json["inside_view_url"]:
+                    source = 'kable'
                 company_financial_info = self.method_invoker[source](company_json)
                 company_financial_info = self.priorityCaller(company_financial_info, source, all_company_json, deepcopy(priority), company_json)
         else:
             # print "no all_company_json"
             source = 'insideView'
+            if not company_json["inside_view_url"]:
+                source = 'kable' 
             company_financial_info = self.method_invoker[source](company_json)
             company_financial_info = self.priorityCaller(company_financial_info, source, all_company_json, deepcopy(priority), company_json)
         return company_financial_info
@@ -62,6 +66,9 @@ class PriorityCallandCheck(object):
         if (not company_financial_info) or flag :
             priority.remove(source)
             for value in priority:
+                print value
+                if value == "insideView" and not company_json["inside_view_url"]:
+                    continue
                 company_financial_info1 = self.method_invoker[value](company_json)
                 flag1, empty_list_yearly1, empty_list_quarterly1 , filled_list_yearly1, filled_list_quarterly1 = self.checkKeysEmpty(company_financial_info1)
                 if company_financial_info1 and not flag1:
@@ -146,11 +153,15 @@ class PriorityCallandCheck(object):
         company_json['ticker'] = company_dict[0]["ticker"].split(",")[0].strip()
         company_json["company_name"] = company_dict[0]["company_name"]
         company_json["pid"] = company_dict[0]["pid"]
-        company_json['inside_view_url'] = company_dict[0]["site_link"]["iv"]
+        if "iv" in company_dict[0]["site_link"] and company_dict[0]["site_link"]["iv"]:
+            company_json['inside_view_url'] = company_dict[0]["site_link"]["iv"]
+        else:
+            company_json['inside_view_url'] = ""
         self.finance_details_obj = FinancialDetails(req_obj_iv_pkl , req_obj_kable_pkl)
         self.method_invoker = {'insideView':self.finance_details_obj.getInsideViewFinancialDetails,
                            'kable':self.finance_details_obj.getKableFinancialDetails,
                            'yahoo': self.finance_details_obj.getYahooFinancials}
+        print "data : ", company_json
         data_to_send = self.getFinancialdata(company_json)
         if data_to_send:
             socketIO.emit('tata_finance', {'finance': data_to_send , 'sId': data_dict["socket_id"] })

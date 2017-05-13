@@ -19,7 +19,7 @@ class Runner(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
-        self.sites_to_search = ["kable", "iv", "discover"]
+        self.sites_to_search = ["kable", "discover"]
         # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.multitask_obj = Multitasker()
@@ -35,7 +35,7 @@ class Runner(object):
         try:
             if "_id" not in json_data:
                 self.req_obj_kable = self.login_cable()
-                self.req_obj_iv = self.login_iv()
+                # self.req_obj_iv = self.login_iv()
                 self.req_obj_discover = self.login_discover()
                 results = self.searchResults(json_data["query"])
                 results = [res for res in results if "city" in res]

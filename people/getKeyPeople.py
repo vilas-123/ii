@@ -79,7 +79,7 @@ class KeyPeople(object):
 			# kable_session.close()
 			print json.dumps(result, indent=4)
 			if result:
-				socketIO.emit('tata_people', {'people_data': result})
+				socketIO.emit('tata_people', {'people_data': result, "sId" : data_dict["socket_id"]})
 		except:
 			print traceback.format_exc()
 		return ""

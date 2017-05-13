@@ -3,5 +3,8 @@
     "gearmanip":"localhost",
     "gearmanport":"4730",
     "serverip":"localhost",
-    "serverport":"7054"
+    "serverport":"7054",
+    "kable_login":"kable_login",
+    "discover_login":"discover_login",
+    "iv_login":"iv_login"
 }

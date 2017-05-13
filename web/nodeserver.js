@@ -171,13 +171,19 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
     
     socket.on('tata_overview', function(overview_data){
-        console.log("\n\noverview_data", overview_data)
-        
+        //console.log("\n\noverview_data", overview_data)
+        io.emit("tata_overview_to_ui", overview_data)
     });
     
+    
+    
     socket.on('tata_swot', function(swot_data){
-        console.log("\n\tata_swot", swot_data)
-        
+        //console.log("\n\t tata_swot", swot_data)
+        io.emit("tata_swot_to_ui", swot_data)
+    });
+    socket.on('tata_finance', function(finance_data){
+        //console.log("\n\t tata_finance", finance_data);
+        io.emit("tata_finance_to_ui", finance_data);
     });
     // response from chat_worker should come here
         //socket.on('response_to_node', function(data){

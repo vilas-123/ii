@@ -3,58 +3,90 @@ import json
 from helper.cleaner import Cleaner
 import re
 from helper.country_abbr import nameChanger
+import gearman
+import pickle
+import traceback
 
-def discoverCall(session, company_name):
-	company_name = company_name.lower()
-	search_string = str("%2525 ".join(company_name.split())+"%2525").lower()
-	result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string))
-	result_dict = json.loads(result.text)
-	output = []
-	if "_embedded" in result_dict.keys():
-		result_dict = result_dict["_embedded"]["quickSearchResultList"]
-		output = searchResult(session, result_dict, company_name)
-	return output
-
-def searchResult(session,result_dict, company_name):
-	cln_obj = Cleaner()
-	output = []
-	for each in result_dict:
-		disp_name = re.sub(r'[^A-Za-z]'," ",each["displayName"])
-		disp_name = " ".join(disp_name.split()).lower()
-		if each["entityType"] == 'COMPANY' and any(map(lambda x: x in company_name, disp_name.split())):
-			details = {}
-			details["stripped_url"]= ""
-			details["site_link"] = str(each["_links"]["self"]["href"])
-			company_info = session.get(details["site_link"]).json()
-			details["company_url"] = str(company_info["websiteUrl"].encode("utf-8"))
-			details["stripped_url"] = transformURL(str(company_info["websiteUrl"]))
-			details["address"] = str(extractAddress(company_info["location"])).lower()
-			details["city"] = str(company_info["location"]["city"]).lower()
-			details["country"] = str(company_info["location"]["countryName"]).lower()
-			details["company_name"] = str(each["displayName"]).lower()
-			details["stripped_name"] = cln_obj.synonymsMatch(str(each["displayName"]), True)
-			details["stripped_country"] = nameChanger(details["country"])
-			details["ticker"] = ""
-			output.append(details)
-	return output
-
-def extractAddress(address):
-	if "stateProvinceRegion" in address.keys():
-		address = ", ".join([address["streetAddress1"],address["city"],address["stateProvinceRegion"],address["countryName"]])
-	else:
-		address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
-	return address.encode("utf-8")
-
-def transformURL(url):
-	corrected_url = url
-	try:
+class DiscoverLogin(object):
+	
+	def __init__(self):
+		
+		with open("web/config.json") as filename:
+			self.config = json.load(filename)
+		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+		self.gm_worker.register_task(str(self.config["discover_login"]),self.run)
+	
+	def run(self, gearman_job, job):
+		"Inside DiscoverLogin"
+		output = []
+		try:
+			data = json.loads(job.data)
+			print "Data from worker to Discover Login"
+			request_obj = pickle.loads(data["req_obj_discover"])
+			company_name = data["company_name"]
+			output = self.discoverCall(request_obj,company_name)
+		except Exception,e:
+			print "Error in discover :: ", traceback.format_exc()
+		print "Data send!!!!"
+		return json.dumps(output)
+		
+		
+	
+	def discoverCall(self,session,company_name):
+		company_name = company_name.lower()
+		search_string = str("%2525 ".join(company_name.split())+"%2525").lower()
+		result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string))
+		result_dict = json.loads(result.text)
+		output = []
+		if "_embedded" in result_dict.keys():
+			result_dict = result_dict["_embedded"]["quickSearchResultList"]
+			output = self.searchResult(session, result_dict, company_name)
+		return output
+	
+	def searchResult(self,session,result_dict, company_name):
+		cln_obj = Cleaner()
+		output = []
+		for each in result_dict:
+			disp_name = re.sub(r'[^A-Za-z]'," ",each["displayName"])
+			disp_name = " ".join(disp_name.split()).lower()
+			if each["entityType"] == 'COMPANY' and any(map(lambda x: x in company_name, disp_name.split())):
+				details = {}
+				details["stripped_url"]= ""
+				details["site_link"] = str(each["_links"]["self"]["href"])
+				company_info = session.get(details["site_link"]).json()
+				details["company_url"] = str(company_info["websiteUrl"].encode("utf-8"))
+				details["stripped_url"] = self.transformURL(str(company_info["websiteUrl"]))
+				details["address"] = str(self.extractAddress(company_info["location"])).lower()
+				details["city"] = str(company_info["location"]["city"]).lower()
+				details["country"] = str(company_info["location"]["countryName"]).lower()
+				details["company_name"] = str(each["displayName"]).lower()
+				details["stripped_name"] = cln_obj.synonymsMatch(str(each["displayName"]), True)
+				details["stripped_country"] = nameChanger(details["country"])
+				details["ticker"] = ""
+				output.append(details)
+		return output
+	
+	def extractAddress(self,address):
+		if "stateProvinceRegion" in address.keys():
+			address = ", ".join([address["streetAddress1"],address["city"],address["stateProvinceRegion"],address["countryName"]])
+		else:
+			address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
+		return address.encode("utf-8")
+	
+	def transformURL(self, url):
+		corrected_url = url
 		if url:
-			regexp = re.compile(r'(?:https?:\/\/)?(?:www\.)(.+)')
-			corrected_url = re.search(regexp,url).group(1).rstrip('/')
-	except:
-		print "Exception occurred"
-	return corrected_url
+			regexp = re.compile(r'(?:https?://)?(?:www\.)?(.+)')
+			match = re.search(regexp,url)
+			if match: 
+				corrected_url = match.group(1).rstrip('/')
+		return corrected_url
 
+if __name__ == '__main__':
+	
+	disco_object = DiscoverLogin()
+	disco_object.gm_worker.work()
+	
 # auth = {
 # 			"username":"neeraj.jain@tatacommunications.com",
 # 			"password":"Tata@123",

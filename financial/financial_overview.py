@@ -2,19 +2,25 @@ import yahoo_finance
 import requests
 import re, time, os, json
 from bs4 import BeautifulSoup
-
+from cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 import selenium.webdriver.support.ui as ui
+import pickle
 
 class FinancialDetails(object):
     
-    def __init__(self):
+    def __init__(self, req_obj_iv , req_obj_kable):
         self.yahoo_path = "./yahoo_finance_data.json"
         self.kable_path = "./kable_finance_data.json"
         self.inside_view_path = "./insideView_finance_data.json"
+        self.req_obj_inside_view = pickle.loads(req_obj_iv)
+        self.req_obj_kable = pickle.loads(req_obj_kable)
+        self.kable_currency = ''
+        self.referencer = cleanDataOfKableInsideYahoo()
         
     def getYahooTableData(self, soup):
+        print "in getYahooTableData"
         table = soup.find_all('table',{'data-reactid':'29'})
         table = BeautifulSoup(str(table), "lxml")
         table_data = [td for td in table.find_all('tr')]
@@ -32,6 +38,7 @@ class FinancialDetails(object):
         return row_dict
 
     def getYahooFinancials(self, company_json):
+        print "in getYahooFinancials"
         company_finance_data = {}
         company_id = company_json['ticker']
         if not company_id:
@@ -42,6 +49,7 @@ class FinancialDetails(object):
         try:
             data = yahoo_finance.yql.urlopen(company_url)
             soup = BeautifulSoup(data.read(), "lxml")
+            company_finance_data['currency'] = soup.find('span',{'data-reactid':'10'}).text.split(".")[-1].split()[-1].strip()
             company_finance_data["yearly"] = self.getYahooTableData(soup)
             try:
                 driver = webdriver.Chrome()
@@ -55,6 +63,8 @@ class FinancialDetails(object):
                 if company_finance_data:
                     company_finance_data["company_name"] = company_name
                     self.dumpJson(company_finance_data, self.yahoo_path)
+                    company_finance_data=self.referencer.yahooFinance(company_finance_data)
+                    # print company_finance_data
             except Exception as e:
                 print "Exception Selenium in getYahooFinance: " , e
         except Exception as e:
@@ -63,6 +73,8 @@ class FinancialDetails(object):
 
     
     def getKableTableData(self, soup , class_id):
+        print "in getKableTableData"
+        check=True
         div = soup.find('div',{'id' :  class_id})
         div = BeautifulSoup(str(div),'lxml')
         table = div.find('table')
@@ -82,33 +94,44 @@ class FinancialDetails(object):
                 if class_id == "FinanceCMRL":
                     row_dict[key_val_list[0]] = dict(zip(headers[1:],key_val_list[1:]))
                 else:
+                    if check:
+                        if class_id == "FinanceSSL":
+                            self.kable_currency = key_val_list[1]
+                            check = False
                     row_dict[key_val_list[0]] = dict(zip(headers[2:],key_val_list[2:]))
         return row_dict
     
-    def getKableFinancialDetails(self, req_obj , pid , company_name):
+    def getKableFinancialDetails(self, company_json):
+        print "in getKableFinancialDetails"
         company_financial_json = {}
-        self.financial_kable_url = "http://intelligence.kable.co.uk/Company/FinancialData/" + pid + "/AECFB"
+        self.financial_kable_url = "http://intelligence.kable.co.uk/Company/FinancialData/" + company_json["pid"] + "/AECFB"
         try:
-            res = req_obj.get(self.financial_kable_url)
+            res = self.req_obj_kable.get(self.financial_kable_url)
             html = res.content
             soup = BeautifulSoup(html,'lxml')
             class_ids = ["FinanceSSL","FinanceDSL","FinanceSISL","FinanceDISL","FinanceCMRL","FinanceARL","FinanceIR"]
-            company_financial_json['company_name'] = company_name
+            company_financial_json['company_name'] = company_json["company_name"]
             for class_id in class_ids:
                 company_financial_json[class_id] = self.getKableTableData(soup,class_id)
+            company_financial_json['currency'] = self.kable_currency
             self.dumpJson(company_financial_json, self.kable_path)
+            company_financial_json=self.referencer.kable(company_financial_json)
+            # print "\n\n\n\n\n\n\nfinancial kable   ",company_financial_json
         except Exception as e:
             print "Exception in getKableFinancialDetails: ", e
         return company_financial_json
     
     
-    def getInsideViewFinancialDetails(self, req_obj, company_json):
+    def getInsideViewFinancialDetails(self, company_json):
+        print "in getInsideViewFinancialDetails"
         company_financial_json = {}
-        company_id = re.findall(r'\&id\=(\d+)\&',company_json['url'])
+        company_id = re.findall(r'\&id\=(\d+)\&',company_json['inside_view_url'])
         insideView_url = "https://my.insideview.com/iv/companyinfo.do?methodToCall=getFinancialDetails&id=" + company_id[0]
         try:
-            response = req_obj.get(insideView_url)
+            response = self.req_obj_inside_view.get(insideView_url)
             soup = BeautifulSoup(response.content,'lxml')
+            company_financial_json['currency'] = (soup.find_all('span',{'class':"float_left"})[1].find("b").text).split()[-1]
+
             dataCol35 = [value.text.strip() for value in soup.find_all('div',{'class':'dataCol35'})]
             dataCol35 = dataCol35[:len(dataCol35)/2]
             dataCol10 = [value.text.strip() for value in soup.find_all('div',{'class':'dataCol10'})]
@@ -134,90 +157,25 @@ class FinancialDetails(object):
             company_financial_json["yearly"] = yearly_dict
             company_financial_json["quarterly"] = quarterly_dict
             self.dumpJson(company_financial_json , self.inside_view_path)
+            company_financial_json=self.referencer.insideview(company_financial_json)
         except Exception,e:
-            print e    
+            print e
         return company_financial_json
 
     def dumpJson(self, company_financial_json , file_path):
+        print "in dumpJson"
         if not os.path.exists(file_path):
             with open(file_path,'w') as file_obj:
                 json.dump([company_financial_json],file_obj,indent = 4)
         else:
             with open(file_path,'r') as file_obj:
                 json_data = json.load(file_obj)
-                json_data.append(company_financial_json, indent = 4)
+                json_data.append(company_financial_json)
             with open(file_path,'w') as file_obj:
                 json.dump(json_data,file_obj)
-    
-    ###############Test########################
-    def loginKable(self):
-        auth = {
-            "pwd":"evs@1234",
-            "rme":"true",
-            "uid":"Smriti.singh@tatacommunications.com"
-            }
-        req_obj = requests.Session()
-        req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth)
-        return req_obj
-    
-    def main(self, query = "Genpact Limited"):
-        req_obj_kable = self.loginKable()
-        company_search_link  = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery"
-        summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"
-        
-        node_name = ""
-        company_search_param = {
-            "DimensionIdNumber" : "", 
-            "AppliedDimensions" : "", 
-            "SearchTerms" : query,
-            "SearchByExactWord ": False,
-            "ExpandMore" : "",
-            "ReturnContracts" : False,
-            "PageNumber" : "",
-            "RecordsPerPage": "",
-            "SortKeyName": "",
-            "SortDirection": "",
-            "Filters ": "",
-            "CompareFilters ": "",
-            "EqlExpression": "",
-            "ItEventsRequired" : False,
-            "MyprospectorId" : "",
-            "GraphList" : False
-        }
-        
-        search_response = req_obj_kable.get(company_search_link, params = company_search_param)
-        intermediate_res = search_response.json()
-        
-        if "ClientProspectors" in intermediate_res and len(intermediate_res["ClientProspectors"]) > 0:
-            node_name = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_CompanyUrlNode"])
-            pid = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_Id"])
-            print "getting kable data for ", query
-            self.getKableFinancialDetails(req_obj_kable , pid , query)
-        
-        # test yahoo
-        company_json = {
-            "ticker" : "G" ,
-            "company_name" : "Genpact Limited"
-        }
-        print "getting yahoo data for ", query
-        self.getYahooFinancials(company_json)
-        
-        #test inside view
-        login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
-        req_obj = requests.Session()
-        res = req_obj.post("https://my.insideview.com/iv/login.do", login_data)
-        company_json = {
-            "ticker" : "G" ,
-            "company_name" : "Genpact Limited",
-            "url" : "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=597302&searchString=apple&searchIndex=0&pageIndex=0"
-        }
-        print "getting inside view data for ", query
-        self.getInsideViewFinancialDetails(req_obj, company_json)
-        req_obj.close()
-       
+
 if __name__ == '__main__':
-    obj = FinancialDetails()
-    obj.main()
+    FinancialDetails()
     
     
    

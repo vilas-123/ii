@@ -118,6 +118,7 @@ $(document).ready(function() {
     
     
     
+
 });
 
 function createICTtable(data)
@@ -354,8 +355,10 @@ function addTitle() {
         y = this.series[0].center[1] + this.plotTop;
     this.title = r.text('<span>'+main_title+'<br>'+total+'</span>', 0, 0)
         .css({
+
         color: '#4572A7',
         fontSize: '12px'
+
     }).hide()
         .add();
 

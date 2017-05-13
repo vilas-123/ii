@@ -54,15 +54,16 @@ class ICTMain(object):
         self.gearman_worker.register_task(str(config_json["ict"]), self.main)
         # self.gearman_worker.register_task("tata_ict", self.main)
 
-    def searchCompanyData(self, intermediate_res = {}, companyName = ""):
-    # def searchCompanyData(self, intermediate_res = {}, company_id = ""):
+    #def searchCompanyData(self, intermediate_res = {}, companyName = ""):
+    def searchCompanyData(self, intermediate_res = {}, companyName = "" , company_id = ""):
         try:
             companyList = intermediate_res['ClientProspectors']
             companyData = {}
             for company in companyList:
-                print companyName, company['ClientProspectorProperties']['P_CompanyName']
-                if company['ClientProspectorProperties']['P_CompanyName'].lower().strip() == companyName :
-                # if company['ClientProspectorProperties']["P_Id"] == company_id :    
+                #print companyName, company['ClientProspectorProperties']['P_CompanyName']
+                print companyName , company_id , company['ClientProspectorProperties']['P_Id']
+                #if company['ClientProspectorProperties']['P_CompanyName'].lower().strip() == companyName :
+                if company['ClientProspectorProperties']["P_Id"] == company_id :    
                     companyData = company['ClientProspectorProperties']
                 if companyData:
                      break
@@ -78,12 +79,12 @@ class ICTMain(object):
 
                 with open('./data/ict_raw_data.json', 'w') as outfile:
                     json.dump(jsonFormat, outfile , indent = 4)
-                print "\n created ict raw data for company : ", companyName
+                print "\n created ict raw data for company : ", companyName , company_id
         except Exception as e:
             print "\n Error in ICT searchCompanyData : ", traceback.format_exc()
 
-    def scrap(self, pageNo = "", companyName = ""):
-    # def scrap(self, pageNo = "", companyName = "", company_id = ""):
+    #def scrap(self, pageNo = "", companyName = ""):
+    def scrap(self, pageNo = "", companyName = "", company_id = ""):
         try:
             intermediate_res = {}
             companyName = companyName.lower()
@@ -93,8 +94,8 @@ class ICTMain(object):
             intermediate_res = search_response.json()
             with open("trial.json", "w") as wj:
                 json.dump(intermediate_res, wj)
-            self.searchCompanyData(intermediate_res, companyName)
-            # self.searchCompanyData(intermediate_res, company_id)
+            #self.searchCompanyData(intermediate_res, companyName)
+            self.searchCompanyData(intermediate_res, companyName ,company_id)
         except Exception as e:
             print "\n Error in ICT scrap : ", traceback.format_exc()
 
@@ -117,14 +118,15 @@ class ICTMain(object):
             print "\n inside main...", json.dumps(json_data, indent = 4)
             page_number = json_data['page_number'].lower().strip()
             company_name = json_data["company_name"].lower().strip()
-            # company_id = json_data["company_id"].lower().strip()
-            self.scrap(page_number, company_name)
-            # self.scrap(page_number, company_name, company_id)
+            company_id = json_data["company_id"].lower().strip()
+            #self.scrap(page_number, company_name)
+            self.scrap(page_number, company_name, company_id)
             if os.path.isfile('./data/ict_raw_data.json'):
                 self.ict_data_transformation.main()
             self.display_data.main()
             with open("./data/dataToVisualize.json", "r") as dj:
                 data_Visualize_dict = json.load(dj)
+            print "Done"
         except Exception as e:
             print "\n Error in ICT main : ", traceback.format_exc()
         return json.dumps({"results" : data_Visualize_dict})

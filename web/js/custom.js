@@ -33,6 +33,7 @@ $(document).ready(function() {
     // mScustomScroll
     $(".swot-sec-overlay .swot-sec-inner").mCustomScrollbar();
    
+   
 
     $('.more').each(function() {
         var content = $(this).html();
@@ -92,12 +93,12 @@ $(document).ready(function() {
         {
                                 "text":"Major Heading Information",
                                "subtext":{
-                                                 "sub_heading":"Sub Header information",
+                                                 "sub_heading":"Sub Header information1",
                                                   "subtext":[
-                                                     {    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
+                                                     {    "heading":"Each point of topic1",
+                                                          "subtext":["point 11","point21"] 
+                                                         },{    "heading":"Each point of topic1",
+                                                          "subtext":["point 11","point21"] 
                                                          }
                                                   ]
                                                  }
@@ -111,33 +112,62 @@ $(document).ready(function() {
                                                           "subtext":["point 1","point2"] 
                                                          },{    "heading":"Each point of topic",
                                                           "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
                                                          }
                                                   ]
                                                  }
         }
         ];
     
-    
+    createStratergy(statergy_data);
 });
 
 function createStratergy(data){
-    html = '<div class="item active">';
-			html += '<div class="slideSec">';
-					html += '<div class="slideSec-title">Strong Cloud Focus</div> <!--/slideSec-title-->';
-					html +=	'<div class="slideSec-inner">';
-					html += '<p>Oracle is planning to turn its accelrating cloud segment into hyper growth</p>';
-					html += '<ul class="swot-parent slideSec-parent">';
-					html += '<li>Vertical cloud expansion is the new favour of Oracle\'s acquisition'
-								html += '<ul class="swot-child">';
-											html += '<li>The company is one of the largest car manufacturin company.</li>
-													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
-												</ul>											
-											</li>
-											
-										</ul>
-										</div> <!--/slideSec-inner-->
-									</div> <!--/slideSec-->
-							    </div> <!--/item-->
+    html = '';
+    for(row in data){
+        if(row == 0){
+            html += '<div class="item active">';    
+        } else{
+            html += '<div class="item">';
+        }
+        
+                html += '<div class="slideSec">';
+                        html += '<div class="slideSec-title">'+data[row].text+'</div> <!--/slideSec-title-->';
+                        html +=	'<div class="slideSec-inner">';
+                        html += '<p>'+data[row].subtext.sub_heading+'</p>';
+                        html += '<ul class="swot-parent slideSec-parent">';
+                    for(sub_row in data[row].subtext.subtext){
+                        
+                            html += '<li>'+data[row].subtext.subtext[sub_row].heading;
+                                    var list = data[row].subtext.subtext[sub_row].subtext
+                                    html += '<ul class="swot-child">';
+                                    for(line in list){
+                                        html += '<li>'+list[line]+'</li>';
+                                    }        
+                                    html +=	'</ul>';
+                                html += '</li>';
+                    }            
+                        html += '</ul>';
+                    
+                        
+                html += '</div> <!--/slideSec-inner-->';
+            html += '</div> <!--/slideSec-->';
+        html += '</div> <!--/item-->';
+    }
+    
+    $('#stratergy_div').html(html);
+     $(".slideSec-inner").mCustomScrollbar();
 }
 
 
@@ -155,19 +185,12 @@ function createICTtable(data)
         
             rowspan = data[row].subSegment.length;
             
-            
-            console.log("row out",row);
             if(data[row].subSegment.length > 0) {
                 html += '<tr>';
                 html += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+data[row].value+'</td>';
                 html += '<td class="v-align blue-bg" rowspan="'+rowspan+'">'+row+'</td>';
                 for(sub_row in data[row].subSegment){
-                
-                    console.log("len",data[row].subSegment.length);
-                    console.log("row",row);
-                    
-                        
-                        
+            
                         if(cnt > 0){
                             html += '<tr>'; 
                         }
@@ -182,7 +205,6 @@ function createICTtable(data)
                 
             }
             else {
-                    console.log("sdfgdfgdfg",row);
                     if (row == "Other") {
                         other_html = '<tr>';
                         other_html += '<td class="v-align grey-bg" rowspan="3">'+data[row].value+'</td>';
@@ -218,10 +240,6 @@ function createFinancialData(yearly, type)
          ydata = [];
          xdata = [];
          
-        // only for yearly data
-        
-        
-        //finacialChart(row,);
         for(var sub_row in yearly[row]){
             ydata.push(parseInt(yearly[row][sub_row]));
             xdata.push(sub_row)

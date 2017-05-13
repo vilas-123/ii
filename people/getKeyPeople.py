@@ -28,10 +28,8 @@ class KeyPeople(object):
 		kable_url = ""
 		print "in getKeyPeople worker run"
 		data_dict = json.loads(job.data)
-		print data_dict
-		import pdb
-		pdb.set_trace()
 		company_dict = data_dict["company_data"]
+		print json.dumps(company_dict,indent=4)
 		if company_dict and company_dict[0]:
 			company_name = company_dict[0]["search_term"]
 			if "discover" in company_dict[0]["site_link"]:
@@ -44,8 +42,6 @@ class KeyPeople(object):
 		discover_session = pickle.loads(data_dict["req_obj_discover"])
 		iv_session = pickle.loads(data_dict["req_obj_iv"])
 		kable_session = pickle.loads(data_dict["req_obj_kable"])
-		
-		
 		
 		result = []
 		if discover_url:
@@ -65,6 +61,7 @@ class KeyPeople(object):
 		# discover_session.close()
 		# iv_session.close()
 		# kable_session.close()
+		print json.dumps(result, indent=4)
 		return json.dumps(output)
 		
 	def loginDiscover(self,company_name):

@@ -11,7 +11,14 @@ $(document).ready(function() {
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){
             e.preventDefault();
-            
+        var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg', 'opportunities':'orange-bg'};    
+        var id = $(this).parent().attr('id');
+        var div_id = id.split('_')[0];
+        
+        $('.swot-sec-overlay').addClass(color[div_id]);
+        $('#overlay_html').html($('#'+div_id).html());
+        div_id = div_id.charAt(0).toUpperCase() + div_id.slice(1);
+        $('#overlay_title').text(div_id);
         $('.swot-sec-overlay').fadeIn();
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.swot-sec-overlay').addClass('animated zoomIn');
@@ -68,15 +75,99 @@ $(document).ready(function() {
         createFinancialData(data[0].quarterly, 'quarterly');
     },1000)
     
-    var ict_data = {"byFunction":[{"y":"10.72","name":"Communications"},{"y":"20.66","name":"Data centre"},{"y":"12.18","name":"Applications"},{"y":"100.0","name":"Total ICT Expenditure"},{"y":"9.62","name":"Management"},{"y":"16.02","name":"Network"},{"y":"15.24","name":"End-user computing"},{"y":"15.55","name":"Service desk"}],"bySegment":{"Consulting":{"subSegment":[{"name":"Systems planning & design consulting","value":"38.78"},{"name":"Disaster recovery & business continuity planning","value":"30.53"},{"name":"Total ICT Expenditure","value":"100.0"},{"name":"Training, education, and other consulting","value":"30.69"},{"name":"Consulting","value":"100.0"}],"value":"11.43"},"Hardware":{"subSegment":[{"name":"Infrastructure as a service","value":"8.71"},{"name":"Hardware","value":"100.0"},{"name":"Security","value":"15.4"},{"name":"Peripherals","value":"8.24"},{"name":"Network & communications","value":"18.43"},{"name":"Desktops/laptops/thin clients","value":"13.8"},{"name":"Servers","value":"14.5"},{"name":"Mobile devices","value":"11.2"},{"name":"Storage","value":"9.71"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"16.01"},"IT services":{"subSegment":[{"name":"Desktop services & user support","value":"13.53"},{"name":"Storage services","value":"14.36"},{"name":"IT services","value":"100.0"},{"name":"Systems integration","value":"13.37"},{"name":"Other","value":"2.45"},{"name":"Hosting & data centre services","value":"18.45"},{"name":"Total ICT Expenditure","value":"100.0"},{"name":"Application services","value":"19.8"},{"name":"Security & privacy services","value":"18.04"}],"value":"15.16"},"Other":"8.91","Communications services":{"subSegment":[{"name":"Broadband","value":"15.64"},{"name":"Other","value":"1.97"},{"name":"","value":"16.17"},{"name":"Mobile data","value":"10.71"},{"name":"Fixed voice","value":"11.32"},{"name":"Conferencing services","value":"12.3"},{"name":"Communications services","value":"100.0"},{"name":"SD-WAN","value":"10.25"},{"name":"Mobile voice","value":"12.35"},{"name":"Managed & hosted IP PBX","value":"9.29"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"13.29"},"Software":{"subSegment":[{"name":"Software infrastructure","value":"16.58"},{"name":"Other","value":"5.15"},{"name":"Software","value":"100.0"},{"name":"IT Management software","value":"19.78"},{"name":"Enterprise applications","value":"19.68"},{"name":"Information management","value":"19.13"},{"name":"Security","value":"19.68"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"14.61"}},"byChannel":[{"y":"12.82","name":"IT services providers/consulting firms"},{"y":"13.37","name":"Local resellers of technology products"},{"y":"13.28","name":"Telcos"},{"y":"20.59","name":"Internal development and maintenance"},{"y":"18.67","name":"Technology(product)vendors(direct)"},{"y":"12.71","name":"Systems integrators"},{"y":"8.57","name":"Specialist outsourcers"},{"y":"100.0","name":"Total ICT Expenditure"}]};
+    var ict_data = {"byFunction":[{"y":"10.72","name":"Communications"},{"y":"20.66","name":"Data centre"},{"y":"12.18","name":"Applications"},{"y":"100.0","name":"Total ICT Expenditure"},{"y":"9.62","name":"Management"},{"y":"16.02","name":"Network"},{"y":"15.24","name":"End-user computing"},{"y":"15.55","name":"Service desk"}],"bySegment":{"Consulting":{"subSegment":[{"name":"Systems planning & design consulting","value":"38.78"},{"name":"Disaster recovery & business continuity planning","value":"30.53"},{"name":"Total ICT Expenditure","value":"100.0"},{"name":"Training, education, and other consulting","value":"30.69"},{"name":"Consulting","value":"100.0"}],"value":"11.43"},"Hardware":{"subSegment":[{"name":"Infrastructure as a service","value":"8.71"},{"name":"Hardware","value":"100.0"},{"name":"Security","value":"15.4"},{"name":"Peripherals","value":"8.24"},{"name":"Network & communications","value":"18.43"},{"name":"Desktops/laptops/thin clients","value":"13.8"},{"name":"Servers","value":"14.5"},{"name":"Mobile devices","value":"11.2"},{"name":"Storage","value":"9.71"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"16.01"},"IT services":{"subSegment":[{"name":"Desktop services & user support","value":"13.53"},{"name":"Storage services","value":"14.36"},{"name":"IT services","value":"100.0"},{"name":"Systems integration","value":"13.37"},{"name":"Other","value":"2.45"},{"name":"Hosting & data centre services","value":"18.45"},{"name":"Total ICT Expenditure","value":"100.0"},{"name":"Application services","value":"19.8"},{"name":"Security & privacy services","value":"18.04"}],"value":"15.16"},"Other":"8.91","Communications services":{"subSegment":[{"name":"Broadband","value":"15.64"},{"name":"Other","value":"1.97"},{"name":"Network","value":"16.17"},{"name":"Mobile data","value":"10.71"},{"name":"Fixed voice","value":"11.32"},{"name":"Conferencing services","value":"12.3"},{"name":"Communications services","value":"100.0"},{"name":"SD-WAN","value":"10.25"},{"name":"Mobile voice","value":"12.35"},{"name":"Managed & hosted IP PBX","value":"9.29"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"13.29"},"Software":{"subSegment":[{"name":"Software infrastructure","value":"16.58"},{"name":"Other","value":"5.15"},{"name":"Software","value":"100.0"},{"name":"IT Management software","value":"19.78"},{"name":"Enterprise applications","value":"19.68"},{"name":"Information management","value":"19.13"},{"name":"Security","value":"19.68"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"14.61"}},"byChannel":[{"y":"12.82","name":"IT services providers/consulting firms"},{"y":"13.37","name":"Local resellers of technology products"},{"y":"13.28","name":"Telcos"},{"y":"20.59","name":"Internal development and maintenance"},{"y":"18.67","name":"Technology(product)vendors(direct)"},{"y":"12.71","name":"Systems integrators"},{"y":"8.57","name":"Specialist outsourcers"},{"y":"100.0","name":"Total ICT Expenditure"}]};
     
     //fakewaffle.responsiveTabs(['xs', 'sm']);
+
     //createICTchart('byFunction', ict_data.byFunction, '');
     //createICTchart('byChannel', ict_data.byChannel, '');
+    //createICTtable(ict_data.bySegment);
     //overview();
     //swot();
-    //orgChart();
+    //setTimeout(function(){
+    //    orgChart();
+    //},5000)
+    
+    var statergy_data = [
+        {
+                                "text":"Major Heading Information",
+                               "subtext":{
+                                                 "sub_heading":"Sub Header information",
+                                                  "subtext":[
+                                                     {    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         }
+                                                  ]
+                                                 }
+        },
+        {
+                                "text":"Major Heading Information",
+                               "subtext":{
+                                                 "sub_heading":"Sub Header information",
+                                                  "subtext":[
+                                                     {    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         }
+                                                  ]
+                                                 }
+        }
+        ];
+    
+    
 });
+
+function createICTtable(data)
+{
+    var table1_html = '';    
+    var table2_html = '';
+    var other_html = '';
+    
+    for(var row in data){
+        var rowspan = 0;
+        html = '';
+		var cnt = 0;
+        if(data[row] instanceof Object){
+        
+            rowspan = data[row].subSegment.length;
+            html += '<tr>';
+            html += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+data[row].value+'</td>';
+            html += '<td class="v-align blue-bg" rowspan="'+rowspan+'">'+row+'</td>';
+            for(sub_row in data[row].subSegment){
+                console.log("sub_row",data[row].subSegment[sub_row].value);
+                if(cnt > 0){
+                    html += '<tr>'; 
+                }
+                html += '<td class="v-align " >'+data[row].subSegment[sub_row].value+'</td>';
+                html += '<td class="v-align " >'+data[row].subSegment[sub_row].name+'</td>';
+                
+                html += '</tr>'; 
+                 
+                cnt = cnt +1; 
+            }
+            
+        } else {
+                other_html = '<tr>';
+                other_html += '<td class="v-align grey-bg" rowspan="3">'+data[row]+'</td>';
+                other_html += '<td class="v-align blue-bg" rowspan="3">'+row+'</td>';
+                other_html += '<td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr>';
+                
+        }
+        if(row == 'Consulting' || row == 'Hardware' || row == 'Software'){
+                table1_html += html; 
+        } else {
+                table2_html += html;
+        }
+    
+    }
+    table2_html += other_html;
+    $('#first_table').html(table1_html);
+    $('#second_table').html(table2_html);
+}
+
 
 function createFinancialData(yearly, type)
 {
@@ -235,8 +326,8 @@ Highcharts.chart({
       
         name: '',
         data: browserData,
-        size: '60%',
-        innerSize: '70%',
+        size: '75%',
+        innerSize: '75%',
         dataLabels: {
             enabled: true,
             style: {
@@ -261,19 +352,20 @@ function addTitle() {
     var r = this.renderer,
         x = this.series[0].center[0] + this.plotLeft,
         y = this.series[0].center[1] + this.plotTop;
-    this.title = r.text('<span style="font-size: 14px;text-align:center;">'+total+'%</span><br><span style="font-size: 11px; text-align:center;">'+main_title+'</span>', 0, 0)
+    this.title = r.text('<span>'+main_title+'<br>'+total+'</span>', 0, 0)
         .css({
-        "color": '#4572A7',
-        "fontSize": '16px',
-        "padding-left": '5px'
+
+        color: '#4572A7',
+        fontSize: '12px'
+
     }).hide()
         .add();
 
     var bbox = this.title.getBBox();
     this.title.attr({
-        x: x - (bbox.width / 2),
+        x: x - (bbox.width / 2) ,
         y: y,
-        useHtml: true
+        
     }).show();
 }
 
@@ -311,7 +403,13 @@ var flatdata = [{
   "photo": "http://images.apple.com/uk/pr/bios/images/1501cue_thumb.jpg",
   "title": "SVP Internet Software and Services",
   "department": "Internet Software and Services"
-}, {
+},{
+  "name": "Eddy Cue",
+  "manager": "Tim Cook",
+  "photo": "http://images.apple.com/uk/pr/bios/images/1501cue_thumb.jpg",
+  "title": "SVP Internet Software and Services",
+  "department": "Internet Software and Services"
+},{
   "name": "Sir Jonathan Ive",
   "manager": "Tim Cook",
   "photo": "http://images.apple.com/uk/pr/bios/images/ive_thumb20110204.jpg",
@@ -343,34 +441,265 @@ var flatdata = [{
   "department": "Software Engineering"
 }, ];
 
-// *** Convert data into parent child relationships
-var dataMap = flatdata.reduce(function(map, node) {
-  map[node.name] = node;
-  return map;
-}, {});
+var treeData1 = [
+  {
+    "reportsToId": null, 
+    "contact": "", 
+    "image_url": "", 
+    "title": "", 
+    "department": "", 
+    "fullName": "inmarsat", 
+    "address": "", 
+    "children": [
+      {
+        "reportsToId": 1, 
+        "title": "Senior Director, Group IT", 
+        "children": [
+          {
+            "reportsToId": 645589, 
+            "title": "Manager, IT Service Desk", 
+            "children": [
+              {
+                "reportsToId": 645567, 
+                "title": "Team Lead, IT Service Desk", 
+                "children": [], 
+                "email": "pradip.pun@inmarsat.com", 
+                "contact": "", 
+                "address": "99 City Road, London, England, United Kingdom", 
+                "department": "Information Technology", 
+                "image_url": "https://cdn1.aws.discoverydb.com/P/png/b/e/3/5/4/cf80d9.png", 
+                "fullName": "Pradip Pun", 
+                "id": 645591
+              }
+            ], 
+            "email": "heather.capewell@inmarsat.com", 
+            "contact": "", 
+            "address": "99 City Road, London, England, United Kingdom", 
+            "department": "Information Technology", 
+            "image_url": "https://cdn1.aws.discoverydb.com/P/png/3/a/3/2/d/65fe64.png", 
+            "fullName": "Heather Capewell", 
+            "id": 645567
+          }, 
+          {
+            "reportsToId": 645589, 
+            "title": "Manager, Application Management", 
+            "children": [
+              {
+                "reportsToId": 645577, 
+                "title": "Application Systems Analyst", 
+                "children": [], 
+                "email": "chris.wade@inmarsat.com", 
+                "contact": "", 
+                "address": "99 City Road, London, England, United Kingdom", 
+                "department": "Information Technology", 
+                "image_url": "https://cdn1.aws.discoverydb.com/P/png/c/c/4/e/6/49aefd.png", 
+                "fullName": "Chris Wade", 
+                "id": 645571
+              }
+            ], 
+            "email": "nilesh.bhimji@inmarsat.com", 
+            "contact": "+44-2077-281860", 
+            "address": "99 City Road, London, England, United Kingdom", 
+            "department": "Information Technology", 
+            "image_url": "https://cdn1.aws.discoverydb.com/P/png/2/a/6/8/a/1e14b6.png", 
+            "fullName": "Nilesh Bhimji", 
+            "id": 645577
+          }, 
+          {
+            "reportsToId": 645589, 
+            "title": "Head of Business Systems Analysis", 
+            "children": [], 
+            "email": "sue.hunter@inmarsat.com", 
+            "contact": "", 
+            "address": "99 City Road, London, England, United Kingdom", 
+            "department": "Information Technology", 
+            "image_url": "https://cdn1.aws.discoverydb.com/P/png/8/b/c/e/2/d305a1.png", 
+            "fullName": "Sue Hunter", 
+            "id": 645561
+          }
+        ], 
+        "email": "kevin.kavanagh@inmarsat.com", 
+        "contact": "+44-2077-281766", 
+        "address": "99 City Road, London, England, United Kingdom", 
+        "department": "Information Technology", 
+        "image_url": "https://cdn1.aws.discoverydb.com/P/png/d/3/b/5/d/834689.png", 
+        "fullName": "Kevin Kavanagh", 
+        "id": 645589
+      }, 
+      {
+        "reportsToId": 1, 
+        "title": "Program Manager, Technical", 
+        "children": [], 
+        "email": "pavan.bhave@inmarsat.com", 
+        "contact": "", 
+        "address": "99 City Road, London, England, United Kingdom", 
+        "department": "Information Technology", 
+        "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/7/e/a/b/2fd62e.png", 
+        "fullName": "Pavan Bhave", 
+        "id": 645566
+      }, 
+      {
+        "reportsToId": 1, 
+        "title": "Business Intelligence Support & Operations Lead", 
+        "children": [], 
+        "email": "savio.henriques@inmarsat.com", 
+        "contact": "", 
+        "address": "99 City Road, London, England, United Kingdom", 
+        "department": "Information Technology", 
+        "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/6/d/3/d/1d7bf4.png", 
+        "fullName": "Savio Henriques", 
+        "id": 645537
+      }
+    ], 
+    "id": 1, 
+    "email": ""
+  }
+]   ;
+
+ //Convert data into parent child relationships
+//var dataMap = treeData1.reduce(function(map, node) {
+//  map[node.reportsToId] = node;
+//  return map;
+//}, {});
+
+//console.log("dattaaa",dataMap);
 
 var treeData = [];
 
-flatdata.forEach(function(node) {
-  var manager = dataMap[node.manager];
-  
-  if (manager) {
-    (manager.children || (manager.children = [])).push(node);
-  } else {
-    console.log(node);
-    treeData.push(node);
+//treeData1.forEach(function(node) {
+//  var manager = dataMap[node.reportsToId];
+//  
+//  if (manager && manager.length > 0) {
+//    (manager.children || (manager.children = [])).push(node);
+//  } else {
+//    treeData.push(node);
+//  }
+//});
+
+treeData = [
+  {
+    "reportsToId": null, 
+    "contact": "", 
+    "image_url": "", 
+    "title": "", 
+    "department": "", 
+    "fullName": "inmarsat", 
+    "address": "", 
+    "children": [
+      {
+        "reportsToId": 1, 
+        "title": "Senior Director, Group IT", 
+        "children": [
+          {
+            "reportsToId": 645589, 
+            "title": "Manager, IT Service Desk", 
+            "children": [
+              {
+                "reportsToId": 645567, 
+                "title": "Team Lead, IT Service Desk", 
+                "children": [], 
+                "email": "pradip.pun@inmarsat.com", 
+                "contact": "", 
+                "address": "99 City Road, London, England, United Kingdom", 
+                "department": "Information Technology", 
+                "image_url": "https://cdn1.aws.discoverydb.com/P/png/b/e/3/5/4/cf80d9.png", 
+                "fullName": "Pradip Pun", 
+                "id": 645591
+              }
+            ], 
+            "email": "heather.capewell@inmarsat.com", 
+            "contact": "", 
+            "address": "99 City Road, London, England, United Kingdom", 
+            "department": "Information Technology", 
+            "image_url": "https://cdn1.aws.discoverydb.com/P/png/3/a/3/2/d/65fe64.png", 
+            "fullName": "Heather Capewell", 
+            "id": 645567
+          }, 
+          {
+            "reportsToId": 645589, 
+            "title": "Manager, Application Management", 
+            "children": [
+              {
+                "reportsToId": 645577, 
+                "title": "Application Systems Analyst", 
+                "children": [], 
+                "email": "chris.wade@inmarsat.com", 
+                "contact": "", 
+                "address": "99 City Road, London, England, United Kingdom", 
+                "department": "Information Technology", 
+                "image_url": "https://cdn1.aws.discoverydb.com/P/png/c/c/4/e/6/49aefd.png", 
+                "fullName": "Chris Wade", 
+                "id": 645571
+              }
+            ], 
+            "email": "nilesh.bhimji@inmarsat.com", 
+            "contact": "+44-2077-281860", 
+            "address": "99 City Road, London, England, United Kingdom", 
+            "department": "Information Technology", 
+            "image_url": "https://cdn1.aws.discoverydb.com/P/png/2/a/6/8/a/1e14b6.png", 
+            "fullName": "Nilesh Bhimji", 
+            "id": 645577
+          }, 
+          {
+            "reportsToId": 645589, 
+            "title": "Head of Business Systems Analysis", 
+            "children": [], 
+            "email": "sue.hunter@inmarsat.com", 
+            "contact": "", 
+            "address": "99 City Road, London, England, United Kingdom", 
+            "department": "Information Technology", 
+            "image_url": "https://cdn1.aws.discoverydb.com/P/png/8/b/c/e/2/d305a1.png", 
+            "fullName": "Sue Hunter", 
+            "id": 645561
+          }
+        ], 
+        "email": "kevin.kavanagh@inmarsat.com", 
+        "contact": "+44-2077-281766", 
+        "address": "99 City Road, London, England, United Kingdom", 
+        "department": "Information Technology", 
+        "image_url": "https://cdn1.aws.discoverydb.com/P/png/d/3/b/5/d/834689.png", 
+        "fullName": "Kevin Kavanagh", 
+        "id": 645589
+      }, 
+      {
+        "reportsToId": 1, 
+        "title": "Program Manager, Technical", 
+        "children": [], 
+        "email": "pavan.bhave@inmarsat.com", 
+        "contact": "", 
+        "address": "99 City Road, London, England, United Kingdom", 
+        "department": "Information Technology", 
+        "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/7/e/a/b/2fd62e.png", 
+        "fullName": "Pavan Bhave", 
+        "id": 645566
+      }, 
+      {
+        "reportsToId": 1, 
+        "title": "Business Intelligence Support & Operations Lead", 
+        "children": [], 
+        "email": "savio.henriques@inmarsat.com", 
+        "contact": "", 
+        "address": "99 City Road, London, England, United Kingdom", 
+        "department": "Information Technology", 
+        "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/6/d/3/d/1d7bf4.png", 
+        "fullName": "Savio Henriques", 
+        "id": 645537
+      }
+    ], 
+    "id": 1, 
+    "email": ""
   }
-});
+];
 
 // *** Set up the SVG
 
 var margin = {
-    top: 20,
+    top: 0,
     right: 120,
-    bottom: 20,
+    bottom  : 20,
     left: 150
   },
-  width = 800 - margin.right - margin.left,
+  width = 1200 - margin.right - margin.left,
   height = 750 - margin.top - margin.bottom;
 
 var i = 0,
@@ -385,9 +714,10 @@ var diagonal = d3.svg.diagonal()
     return [d.y, d.x];
   });
 
-var svg = d3.select("body").append("svg")
+var svg = d3.select("#key_peple").append("svg")
   .attr("width", width + margin.right + margin.left)
   .attr("height", height + margin.top + margin.bottom)
+  .attr("vertical-align","top")
   .append("g")
   .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 var nodesLayer = svg.append('g').attr('id', 'nodes-layer');
@@ -396,14 +726,24 @@ root = treeData[0];
 root.x0 = height / 2;
 root.y0 = 0;
 
+//function collapse(d) {
+//    console.log("dddddddddddddddd",d);
+//  if (d.person.children && d.person.children.length > 0) {
+//    d.person._children = d.person.children;
+//    d.person._children.forEach(collapse);
+//    d.person.children = null;
+//  }
+//}
+
 function collapse(d) {
-  if (d.children) {
+    console.log("dddddddddddddddd",d);
+  if (d.children && d.children.length > 0) {
     d._children = d.children;
     d._children.forEach(collapse);
     d.children = null;
   }
 }
-
+console.log("rooooooooot",root);
 root.children.forEach(collapse);
 update(root);
 
@@ -412,7 +752,7 @@ function update(source) {
   // Compute the new tree layout.
   var nodes = tree.nodes(root).reverse(),
     links = tree.links(nodes);
-
+    console.log("nodes",nodes);
   // Normalize for fixed-depth.
   nodes.forEach(function(d) {
     d.y = d.depth * 200;
@@ -436,10 +776,10 @@ function update(source) {
     //.attr("r", 1e-6)
     .attr("r", 40)
     .style("fill", function(d) {
-      return d._children ? "lightsteelblue" : "#fff";
+      return (d._children) ? "lightsteelblue" : "#fff";
     })
     .style("stroke", function(d) {
-      return d._children ? "#7B6490" : "#009498"
+      return (d._children) ? "#7B6490" : "#009498"
     });
 
   var defs = nodesLayer.append('defs');
@@ -450,7 +790,7 @@ function update(source) {
 
   nodeEnter.append("image")
     .attr("xlink:href", function(d) {
-      return d.photo;
+      return d.image_url;
     })
     .attr("x", "-55px")
     .attr("y", "-50px")
@@ -459,14 +799,14 @@ function update(source) {
     .attr('clip-path', 'url(#clip-circle)');
   nodeEnter.append("text")
     .attr("x", function(d) {
-      return d.children || d._children ? -55 : 55;
+      return d.children  || d._children ? -55 : 55;
     })
     .attr("dy", "-15")
     .attr("text-anchor", function(d) {
-      return d.children || d._children ? "end" : "start";
+      return d.children  || d._children ? "end" : "start";
     })
     .text(function(d) {
-      return d.name;
+      return d.fullName;
     })
     .style("fill-opacity", 1);
   nodeEnter.append("text")
@@ -487,10 +827,10 @@ function update(source) {
     })
     .attr("dy", "15")
     .attr("text-anchor", function(d) {
-      return d.children || d._children ? "end" : "start";
+      return d.children  || d._children ? "end" : "start";
     })
     .text(function(d) {
-      return "(" + d.department + ")";
+      return  d.department ? "(" + d.department + ")" : "";
     })
     .style("fill-opacity", 1);
 

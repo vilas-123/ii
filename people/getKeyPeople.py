@@ -7,7 +7,17 @@ from kablePeople import KeyPeopleKable
 from zaubaPeople import KeyPeopleZauba
 from insideView import InsideViewEmployees
 from bs4 import BeautifulSoup
+from socketIO_client import SocketIO
 
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
+
+class SocketConnection(object):
+    def connect(self):
+        socketIO.emit('authenticate', {'token': 'bot'})
+
+    def disconnect(self):
+        socketIO.disconnect()
 class KeyPeople(object):
 	
 	def __init__(self):
@@ -26,48 +36,53 @@ class KeyPeople(object):
 		discover_url = ""
 		iv_url = ""
 		kable_url = ""
-		print "in getKeyPeople worker run"
-		data_dict = json.loads(job.data)
-		company_dict = data_dict["company_data"]
-		print json.dumps(company_dict,indent=4)
-		if company_dict and company_dict[0]:
-			company_name = company_dict[0]["company_name"]
-			if "discover" in company_dict[0]["site_link"]:
-				discover_url = company_dict[0]["site_link"]["discover"]
-			if "iv" in company_dict[0]["site_link"]:
-				iv_url = company_dict[0]["site_link"]["iv"]
-			if "kable" in company_dict[0]["site_link"]:
-				kable_url = company_dict[0]["site_link"]["kable"]
-		
-		discover_session = pickle.loads(data_dict["req_obj_discover"])
-		iv_session = pickle.loads(data_dict["req_obj_iv"])
-		kable_session = pickle.loads(data_dict["req_obj_kable"])
-		data_source = ""
 		result = []
-		if discover_url:
-			print "inside discover"
-			result = self.obj_discover.start(discover_session, discover_url)
+		try:
+			print "in getKeyPeople worker run"
+			data_dict = json.loads(job.data)
+			company_dict = data_dict["company_data"]
+			print json.dumps(company_dict,indent=4)
+			if company_dict and company_dict[0]:
+				company_name = company_dict[0]["company_name"]
+				if "discover" in company_dict[0]["site_link"]:
+					discover_url = company_dict[0]["site_link"]["discover"]
+				if "iv" in company_dict[0]["site_link"]:
+					iv_url = company_dict[0]["site_link"]["iv"]
+				if "kable" in company_dict[0]["site_link"]:
+					kable_url = company_dict[0]["site_link"]["kable"]
+			
+			discover_session = pickle.loads(data_dict["req_obj_discover"])
+			iv_session = pickle.loads(data_dict["req_obj_iv"])
+			kable_session = pickle.loads(data_dict["req_obj_kable"])
+			data_source = ""
+			if discover_url:
+				print "inside discover"
+				result = self.obj_discover.start(discover_session, discover_url)
+				if result:
+					data_source = "discover"
+			if not result and iv_url:
+				print "data not found from discover"
+				result = self.obj_insideview.start(iv_session, iv_url)
+			if not result and kable_url:
+				print "data not found from insideView"
+				print "inside kable"
+				result = self.obj_kable.extractEmployee(kable_session, kable_url)
+			if not result:
+				print "data not found from kable"
+				print "inside zauba"
+				result = self.obj_zauba.searchZauba(company_name)
+			if data_source != "discover" and result and "children" in result[0]:
+				if len(result[0]["children"]) > 10:
+					result[0]["children"] = result[0]["children"][:10]
+			# discover_session.close()
+			# iv_session.close()
+			# kable_session.close()
+			print json.dumps(result, indent=4)
 			if result:
-				data_source = "discover"
-		if not result and iv_url:
-			print "data not found from discover"
-			result = self.obj_insideview.start(iv_session, iv_url)
-		if not result and kable_url:
-			print "data not found from insideView"
-			print "inside kable"
-			result = self.obj_kable.extractEmployee(kable_session, kable_url)
-		if not result:
-			print "data not found from kable"
-			print "inside zauba"
-			result = self.obj_zauba.searchZauba(company_name)
-		if data_source != "discover" and result and "children" in result[0]:
-			if len(result[0]["children"]) > 10:
-				result[0]["children"] = result[0]["children"][:10]
-		# discover_session.close()
-		# iv_session.close()
-		# kable_session.close()
-		print json.dumps(result, indent=4)
-		return json.dumps(output)
+				socketIO.emit('tata_people', {'people_data': result})
+		except:
+			print traceback.format_exc()
+		return ""
 		
 	def loginDiscover(self,company_name):
 		auth = {
@@ -121,8 +136,12 @@ class KeyPeople(object):
 		return session, company_url
 	
 if __name__ == '__main__':
-	obj = KeyPeople()
-	obj.gm_worker.work()
+	try:
+		SocketConnection().connect()
+		KeyPeople().gm_worker.work()
+	except:
+		SocketConnection().disconnect()
+			
 	# company_name = 'light information systems'
 	# input_dict = {"discover":{},"kable":{}, "insideView":{}}
 	# input_dict["discover"]["session"], input_dict["discover"]["company_url"] = obj.loginDiscover(company_name)

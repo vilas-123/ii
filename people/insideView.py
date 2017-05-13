@@ -12,7 +12,24 @@ class InsideViewEmployees(object):
         address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
         return address
     
-    
+    def addRootCompany(self, emp_list):
+        final_output = [
+            {
+              "reportsToId":  None, 
+              "contact": "", 
+              "image_url": "", 
+              "title": "", 
+              "department": "", 
+              "fullName": "", 
+              "address": "", 
+              "children": [],
+              "id": 1, 
+              "email": ""
+            } ]
+        for each in emp_list:
+            final_output[0]["children"].append(each)
+        return final_output
+
     def processData(self, employee_list):
         output = []
         for emp in employee_list:
@@ -33,7 +50,8 @@ class InsideViewEmployees(object):
             temp["contact"] = ""
             temp["joined"] = ""
             output.append(temp)
-            
+        if output:
+            output = self.addRootCompany(output)
         return output
     
     def fetchData(self, session, company_url):
@@ -95,7 +113,7 @@ if __name__ == '__main__':
     
     
     result = iv_obj.start(session, company_url)
-    # print json.dumps(result, indent = 4)
+    print json.dumps(result, indent = 4)
     session.close()
     
     

@@ -12,6 +12,8 @@ class KeyPeopleDiscover(object):
     
     def __init__(self):
         self.tree_obj = ContructTree()
+        self.default_person_image = "https://cdn1.aws.discoverydb.com/defaults/P.png"
+        self.default_company_image = "https://cdn1.aws.discoverydb.com/defaults/L.png"
         # self.node_obj = Node()
     
     def getJson(self, org_chart_data, department, address_data):
@@ -36,9 +38,12 @@ class KeyPeopleDiscover(object):
             each["person"]["department"] = department
             each["person"]["children"] = []
             if each["person"]["portraitFilename"]:
-                image_url = "https://cdn1.aws.discoverydb.com/" + each["person"]["portraitFilename"]
+                if each["person"]["portraitFilename"].startswith('/'):
+                    image_url = "https://cdn1.aws.discoverydb.com" + each["person"]["portraitFilename"]
+                else:
+                    image_url = "https://cdn1.aws.discoverydb.com/" + each["person"]["portraitFilename"]
             else:
-                image_url = ""
+                image_url = self.default_person_image
             each["person"]["image_url"] = image_url
             del each["person"]["_links"]
             del each["person"]["portraitFilename"]
@@ -58,25 +63,12 @@ class KeyPeopleDiscover(object):
             address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
         return address.encode("utf-8")
 
-    def addRootNode(self, company_name):
-        
-        #add company name as root
-        company_root = {
-            "reportsToId": None, 
-            "title": "", 
-            "children": [], 
-            "email": "", 
-            "contact": "", 
-            "address": "", 
-            "department": "", 
-            "image_url": "", 
-            "fullName": company_name, 
-            "id": 1
-        }
+    def addRootNode(self, company_root):
         for i in self.flatten_data:
             if not i["reportsToId"]:
                 i["reportsToId"] = company_root["id"]
         self.flatten_data.append(company_root)
+
 
     def start(self, session, company_url):
         company_id = company_url.split('/')
@@ -85,9 +77,15 @@ class KeyPeopleDiscover(object):
         address_data = session.get(address_url)
         address_data = json.loads(address_data.text)
         company_name = ""
+        company_image_url = self.default_company_image
         if '_embedded' in address_data and 'personGridRowDTOList' in address_data["_embedded"] and address_data["_embedded"]['personGridRowDTOList']:
             address_data = address_data["_embedded"]['personGridRowDTOList']
             company_name = address_data[0]["company"]["name"]
+            if "iconFileName32" in address_data[0]["company"] and address_data[0]["company"]["iconFileName32"]:
+                if address_data[0]["company"]["iconFileName32"].startswith('/'):
+                    company_image_url = "https://cdn1.aws.discoverydb.com" + address_data[0]["company"]["iconFileName32"]
+                else:
+                    company_image_url = "https://cdn1.aws.discoverydb.com/" + address_data[0]["company"]["iconFileName32"]
         else:
             address_data = []
         # print json.dumps(address_data[0], indent = 4)
@@ -125,14 +123,27 @@ class KeyPeopleDiscover(object):
             #     output = self.org_chart
             # else:
             #     output = []
-            self.addRootNode(company_name)
-            print "after huge loop"
+            #add company name as root
+            company_root = {
+                "reportsToId": None, 
+                "title": "", 
+                "children": [], 
+                "email": "", 
+                "contact": "", 
+                "address": "", 
+                "department": "", 
+                "image_url": company_image_url, 
+                "fullName": company_name, 
+                "id": 1
+            }
+            self.addRootNode(company_root)
+            # print json.dumps(self.flatten_data, indent =4)
             tree = self.tree_obj.start(self.flatten_data)
             if tree:
                 output = tree
             else:
                 output = []
-            print json.dumps(tree, indent = 4)
+            # print json.dumps(tree, indent = 4)
         return output
         
 if __name__ == '__main__':

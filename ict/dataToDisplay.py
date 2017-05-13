@@ -47,9 +47,14 @@ class DisplayData(object):
             readFile = self.readJson(byChannel)
             for key in readFile:
                 dicti = { "name" : "" , "y" : ""}
-                dicti["name"] = readFile[key]["key_representation"]
-                dicti["y"] = readFile[key]["budget_percentage"]
-                channelData.append(dicti)
+                if key == 'P_FITB_P':
+                    dicti["name"] = readFile[key]["key_representation"]
+                    dicti["y"] = readFile[key]["budget_representation"]
+                    channelData.append(dicti)
+                else:
+                    dicti["name"] = readFile[key]["key_representation"]
+                    dicti["y"] = readFile[key]["budget_percentage"]
+                    channelData.append(dicti)
         except Exception as e:
             print "\n Error in getDataByChannel : ", traceback.format_exc()
         return channelData
@@ -61,9 +66,14 @@ class DisplayData(object):
             readFile = self.readJson(byFunction)
             for key in readFile:
                 dicti = { "name" : "" , "y" : ""}
-                dicti["name"] = readFile[key]["key_representation"]
-                dicti["y"] = readFile[key]["budget_percentage"]
-                functionData.append(dicti)
+                if key == 'P_FITB_P':
+                    dicti["name"] = readFile[key]["key_representation"]
+                    dicti["y"] = readFile[key]["budget_representation"]
+                    functionData.append(dicti)
+                else:
+                    dicti["name"] = readFile[key]["key_representation"]
+                    dicti["y"] = readFile[key]["budget_percentage"]
+                    functionData.append(dicti)
         except Exception as e:
             print "\n Error in getDataByFunction : ", traceback.format_exc()
         return functionData
@@ -76,8 +86,8 @@ class DisplayData(object):
             for key in readFile:
                 if readFile[key]['key_representation'] == 'Total ICT Expenditure' or readFile[key]['key_representation'] == 'Internal development and maintenance':
                     pass
-                elif readFile[key]['key_representation'] == 'Other':
-                    detailedSegment['Other'] = readFile[key]['budget_percentage']
+                #elif readFile[key]['key_representation'] == 'Other':
+                #   detailedSegment['Other'] = readFile[key]['budget_percentage']
                 else:
                     segment = readFile[key]['key_representation']
                     detailedSegment[segment] = {}
@@ -112,6 +122,7 @@ class DisplayData(object):
 
     def main(self):
             try:
+                print "inside DataToDisplay"
                 byChannel = "by_channel_processed"
                 byFunction = "by_function_processed"
                 bySegment = "by_segment_processed"

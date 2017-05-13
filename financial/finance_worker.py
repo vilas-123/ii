@@ -1,0 +1,172 @@
+import json, os
+from financial_overview import FinancialDetails
+import gearman
+from socketIO_client import SocketIO
+
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
+class SocketConnection(object):
+    def connect(self):
+        socketIO.emit('authenticate', {'token': 'bot'})
+
+    def disconnect(self):
+        socketIO.disconnect()
+        
+
+class PriorityCallandCheck(object):
+    def __init__(self):
+        with open("../web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("../common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        # company_json = {}
+        self.path = './all_company_info.json'
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
+    
+    def allCompanyJson(self):
+        all_company_json = []
+        if os.path.exists(self.path):
+            with open(self.path,'r') as file_obj:
+                all_company_json = json.load(file_obj)
+        return all_company_json
+
+    def getFinancialdata(self, company_json):
+        print "in getFinancialdata"
+        flag = False
+        priority = ['insideView','kable','yahoo']
+        company_financial_info = {}
+        all_company_json = self.allCompanyJson()
+        if all_company_json:
+            "print found all_company_json"
+            for company_info in all_company_json:
+                if company_info['company_name'] == company_json['company_name']:
+                    company_financial_info = company_info
+                    flag = True
+                    break   
+            if not flag:
+                source = 'insideView' 
+                company_financial_info = self.method_invoker[source](company_json)
+                company_financial_info = self.priorityCaller(company_financial_info, source, all_company_json)
+        else:
+            print "no all_company_json"
+            source = 'insideView'
+            company_financial_info = self.method_invoker[source](company_json)
+            company_financial_info = self.priorityCaller(company_financial_info, source, all_company_json)
+        return company_financial_info
+
+    def priorityCaller(self, company_financial_info, source, all_company_json):
+        flag, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly = self.checkKeysEmpty(company_financial_info)
+        if not company_financial_info or flag :
+            priority.remove(source)
+            for value in priority:
+                company_financial_info1 = self.method_invoker[value](company_json)
+                flag1, empty_list_yearly1, empty_list_quarterly1 , filled_list_yearly1, filled_list_quarterly1 = self.checkKeysEmpty(company_financial_info1)
+                if company_financial_info1 and not flag1:
+                    company_financial_info = company_financial_info1
+                    break
+                else:
+                    empty_list_yearly,empty_list_quarterly,company_financial_info = self.fillEmptyValues(self, empty_list_yearly, empty_list_quarterly, filled_list_yearly1, filled_list_quarterly1, company_financial_info, company_financial_info1)
+        print ">>>>>>>>in priority caller>>>>>>\n",company_financial_info
+        all_company_json.append(company_financial_info)
+        print "appending >>>>>>>\n",all_company_json
+        with open(self.path,'w') as file_obj:
+            json.dump(all_company_json, file_obj, indent = 4)
+        return company_financial_info
+
+    def checkKeysEmpty(self, json_data):
+        print ">>>>>>>>>>in check empty"
+        returnvalue = False
+        empty_list_yearly = []
+        empty_list_quarterly = []
+        filled_list_yearly = []
+        filled_list_quarterly = []
+        if "yearly" in json_data:
+            yearly = json_data['yearly']
+        if "quarterly" in json_data:
+            quarterly = json_data['quarterly']	
+        for key,value in yearly.items():
+            if not value:
+                empty_list_yearly.append(key)
+                returnvalue = True
+            else:
+                filled_list_yearly.append(key)
+        for key,value in quarterly.items():
+            if not value:
+                empty_list_quarterly.append(key)
+                returnvalue = True
+            else:
+                filled_list_quarterly.append(key)
+        print "leaving check empty   >>>>>>>>\n",returnvalue, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly
+        return returnvalue, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly
+        
+    def fillEmptyValues(self, empty_list_yearly, empty_list_quarterly, filled_list_yearly1, filled_list_quarterly1, company_financial_info, company_financial_info1):
+        empty_list_yearly, company_financial_info = self.matchKey(empty_list_yearly, filled_list_yearly1, company_financial_info, company_financial_info1)
+        empty_list_quarterly, company_financial_info = self.matchKey(empty_list_yearly, filled_list_yearly1, company_financial_info, company_financial_info1)
+        return empty_list_yearly, empty_list_quarterly, company_financial_info
+        
+    def matchKey(self, empty_list, filled_list, company_info_before, company_info_after):
+        for key in empty_list:
+            if key in filled_list:
+                company_info_before['yearly'][key] = company_info_after['yearly'][key]
+                empty_list = empty_list.remove(key)
+        return empty_list, company_info_before
+    
+    def run(self, gearman_job, gearman_data):
+        data_dict =  json.loads(gearman_data.data)
+        req_obj_iv_pkl = data_dict["req_obj_iv"]
+        req_obj_kable_pkl = data_dict["req_obj_kable"]
+        company_dict = data_dict["company_data"]
+        # company_dict = [
+        # 				{
+        # 					"city": "minato-ku", 
+        # 					"stripped_country": "JP", 
+        # 					"company_url": "oracle.com/jp",
+        # 					"country": "japan", 
+        # 					"pid": "1624", 
+        # 					"site_link": {
+        # 						"kable": "oracle_corporation_japan", 
+        # 						"iv": "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=814073&searchString=oracle&searchIndex=13&pageIndex=0"
+        # 					}, 
+        # 					"stripped_name": "oracle corporation", 
+        # 					"company_name": "oracle corporation japan", 
+        # 					"address": "2-5-8 kita-aoyama,minato-ku,tokyo,japan", 
+        # 					"result_page": 1, 
+        # 					"search_term": "oracle", 
+        # 					"ticker": "4716, 4716.tyo, 4716:tyo, tyo.4716, tyo:4716", 
+        # 					"id": 0
+        # 				}
+        # 			]
+        company_json = {}
+        company_json['ticker'] = company_dict[0]["ticker"].split(",")[0].strip()
+        company_json["company_name"] = company_dict[0]["company_name"]
+        company_json["pid"] = company_dict[0]["pid"]
+        company_json['inside_view_url'] = company_dict[0]["site_link"]["iv"]
+        self.finance_details_obj = FinancialDetails(req_obj_iv_pkl , req_obj_kable_pkl)
+        self.method_invoker = {'insideView':self.finance_details_obj.getInsideViewFinancialDetails,
+                           'kable':self.finance_details_obj.getKableFinancialDetails,
+                           'yahoo': self.finance_details_obj.getYahooFinancials}
+        print self.getFinancialdata(company_json)
+        # self.socketIO.emit('tata_overview', {'overview_data': kable_json})
+
+if __name__=='__main__':
+    print "waiting for request:\n"
+    try:
+        # SocketConnection().connect()
+        obj = PriorityCallandCheck()
+        obj.gm_worker.work()
+    except Exception as e:
+        print e
+        pass
+        # SocketConnection().disconnect()
+
+	##########
+	# 	obj = PriorityCallandCheck()
+# 	company_json = {
+#             "ticker" : "TCS" ,
+#             "company_name" : "Tata Consultancy Services Limited",
+#             "url" : "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=813152&searchString=apple&searchIndex=0&pageIndex=0",
+# 			"source": "yahoo"
+#         }
+# 	obj.getFinancialdata(company_json)
+		

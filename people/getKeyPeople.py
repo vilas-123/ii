@@ -42,7 +42,7 @@ class KeyPeople(object):
 			data_dict = json.loads(job.data)
 			company_dict = data_dict["company_data"]
 			print json.dumps(company_dict,indent=4)
-			if company_dict and company_dict[0]:
+			if company_dict:
 				company_name = company_dict[0]["company_name"]
 				if "discover" in company_dict[0]["site_link"]:
 					discover_url = company_dict[0]["site_link"]["discover"]
@@ -71,6 +71,7 @@ class KeyPeople(object):
 				print "data not found from kable"
 				print "inside zauba"
 				result = self.obj_zauba.searchZauba(company_name)
+			
 			if data_source != "discover" and result and "children" in result[0]:
 				if len(result[0]["children"]) > 10:
 					result[0]["children"] = result[0]["children"][:10]

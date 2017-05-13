@@ -53,8 +53,7 @@ class Runner(object):
         return json.dumps(returnResult)
     
     def loadrunner(self, json_data):
-        # import pdb
-        # pdb.set_trace()
+
         redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["id"] == int(json_data["_id"]),redis_data)
      

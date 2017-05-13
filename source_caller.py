@@ -7,7 +7,6 @@ from copy import deepcopy
 from overview.overview_info import OverviewScrapper
 from swot.swot_analysis import SWOTScrapper
 from overview.wiki_infobox import WikiSummary
-from common.iv import addData, getOverview
 import pickle
 from socketIO_client import SocketIO
 
@@ -38,7 +37,7 @@ class OverviewSWOTCaller():
     def getOverviewSWOT(self, gjob, gdata):
         print "called getOverviewSWOT"
         data_dict =  json.loads(gdata.data)
-        req_obj_iv =  pickle.loads(data_dict["req_obj_iv"])
+        req_obj_iv =  data_dict["req_obj_iv"]
         req_obj_kable = pickle.loads(data_dict["req_obj_kable"])
         company_dict = data_dict["company_data"]
         print "company_dict", company_dict
@@ -65,7 +64,7 @@ class OverviewSWOTCaller():
         node_name = ""
         summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"
         summary_response = {}
-        print "summary_link1", summary_link
+
         if len(company_dict) >= 0:
             if "stripped_name" in company_dict[0]: company = company_dict[0]["stripped_name"]
 
@@ -74,20 +73,20 @@ class OverviewSWOTCaller():
 
         if node_name:
             summary_link += "?Id="+ node_name
-            print "summary_link2", summary_link
+            print "summary_link ", summary_link
             summary_response = req_obj_kable.get(summary_link).json()
         # print "summary_response", summary_response
         over_json = self.overview_obj.scrapOverviewKable(summary_response)
         print "\n\n\n\From Kable: ---", json.dumps(over_json)
 
-        # iv_json = getOverview(req_obj_iv, company_dict)
+        iv_json = self.overview_obj.getOverview(req_obj_iv, company_dict)
         # print "\n\n\niv_json", iv_json
-        # over_json = addData(over_json, iv_json)
-        # print "\n\n\nFrom IV: ---", json.dumps(over_json)
-        # 
+        over_json = self.overview_obj.addData(over_json, iv_json)
+        print "\n\n\nFrom IV: ---", json.dumps(over_json)
+        
         over_json = self.wiki_object.update_main_json(company, over_json, self.wiki_object.wikiLogin())
         print "\n\n\nFrom Wiki: ---", json.dumps(over_json)
-        
+
         swot_json = self.swot_obj.scrapSWOTKable(summary_response)
 
         # print "\n\n\n\n\nswot_json:::\n\n",json.dumps(swot_json)

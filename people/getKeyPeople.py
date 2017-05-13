@@ -1,5 +1,7 @@
 import json
+import gearman
 import requests
+import pickle
 from discoverPeople import KeyPeopleDiscover
 from kablePeople import KeyPeopleKable
 from zaubaPeople import KeyPeopleZauba
@@ -13,6 +15,21 @@ class KeyPeople():
 		self.obj_kable = KeyPeopleKable()
 		self.obj_zauba = KeyPeopleZauba()
 		self.obj_insideview = InsideViewEmployees()
+		with open("../web/config.json") as filename:
+			self.config = json.load(filename)
+		with open("../common/worker_name.config") as filename:
+			self.worker_config = json.load(filename)
+		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+		self.gm_worker.register_task(str(self.worker_config["people"]),self.run)
+		
+	def run(self, gearman_job, job):
+		print "in chat_worker run"
+		json_data =  pickle.loads(job.data)
+		company_name = json_data["company_name"]
+		del json_data["company_name"]
+		output = self.getKeyPeople(json_data, company_name)
+		return json.dumps(output)
+		
 	
 	def getKeyPeople(self, input_dict, company_name):
 		discover_session = input_dict["discover"]["session"]
@@ -96,13 +113,14 @@ class KeyPeople():
 	
 if __name__ == '__main__':
 	obj = KeyPeople()
-	company_name = 'light information systems'
-	input_dict = {"discover":{},"kable":{}, "insideView":{}}
-	input_dict["discover"]["session"], input_dict["discover"]["company_url"] = obj.loginDiscover(company_name)
-	input_dict["kable"]["session"], input_dict["kable"]["company_url"] = obj.loginKable(company_name)
-	input_dict["insideView"]["session"], input_dict["insideView"]["company_url"] = obj.loginInsideView(company_name)
-	# print input_dict
-	result = obj.getKeyPeople(input_dict, company_name)
-	print json.dumps(result, indent = 4)
+	obj.gm_worker.work()
+	# company_name = 'light information systems'
+	# input_dict = {"discover":{},"kable":{}, "insideView":{}}
+	# input_dict["discover"]["session"], input_dict["discover"]["company_url"] = obj.loginDiscover(company_name)
+	# input_dict["kable"]["session"], input_dict["kable"]["company_url"] = obj.loginKable(company_name)
+	# input_dict["insideView"]["session"], input_dict["insideView"]["company_url"] = obj.loginInsideView(company_name)
+	# # print input_dict
+	# result = obj.getKeyPeople(input_dict, company_name)
+	# print json.dumps(result, indent = 4)
 	
 	

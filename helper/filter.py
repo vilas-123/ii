@@ -102,9 +102,9 @@ def vascodafrog(kable_iv, disco_list):
                     if str(each["stripped_url"]) == str(kable_iv[index]["stripped_url"]) and str(each["stripped_country"]) == str(kable_iv[index]["stripped_country"]):
                         if "discover" not in kable_iv[index]["site_link"]:
                             kable_iv[index]["site_link"]["discover"] = each["site_link"]
-                            discover_company_match = each["site_link"]["company_name"]
+                            discover_company_match = each["company_name"]
                         else:
-                            new_discover_company_match = each["site_link"]["company_name"]
+                            new_discover_company_match = each["company_name"]
                             if replaceSite_Link(new_discover_company_match,discover_company_match, kable_iv[index]["company_name"] ):
                                 kable_iv[index]["site_link"]["discover"] = each["site_link"]
     kable_iv = sorted(kable_iv,key = lambda x:len(x["site_link"].keys()), reverse = True)

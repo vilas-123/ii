@@ -129,7 +129,6 @@ socket.on('reconnect', function() { //reconnect event
 socket.on('cli_connected', function(data) { //connected event
     stats = data.stats;
     changeStats(stats);
-
 });
 
 socket.on('resp_company', function(data) { //connected event
@@ -144,14 +143,39 @@ socket.on('resp_company', function(data) { //connected event
 });
 
 socket.on("tata_overview_to_ui", function(tata_overview){
-    console.log("ui", tata_overview.overview_data);
+    //console.log("ui", tata_overview.overview_data);
     overview(tata_overview.overview_data);
 });
 
 socket.on("tata_swot_to_ui", function(tata_swot){
-    console.log("tata_swot.swot_data::: ", tata_swot.swot_data);
+    //console.log("tata_swot.swot_data::: ", tata_swot.swot_data);
     swot(tata_swot.swot_data);
 });
+
+socket.on("tata_finance_to_ui", function(tata_finance){
+    //console.log("tata_finance.finance_data::: ", tata_finance.finance);
+    finance(tata_finance.finance);
+});
+
+
+socket.on("tata_ict_to_ui", function(ict_data){
+    console.log("ict_data::: ", ict_data.ict_data);
+    createICTchart('byFunction', ict_data.ict_data.byFunction, '');
+    createICTchart('byChannel', ict_data.ict_data.byChannel, '');
+    createICTtable(ict_data.ict_data.bySegment);
+});
+
+function finance(data){
+    createHtmlForFinancial('Annual Reports', data.yearly, 'anual_financial', 'annual');
+   setTimeout(function(){
+       createFinancialData(data.yearly, 'annual');
+   },1000)
+   createHtmlForFinancial('Quarterly Reports', data.quarterly, 'quarterly_financial', 'quarterly');
+   setTimeout(function(){
+       createFinancialData(data.quarterly, 'quarterly');
+   },1000)
+}
+
 
 socket.on('ur_id', function(data) { //connected event
     stats = data.stats;

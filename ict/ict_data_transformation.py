@@ -62,13 +62,17 @@ class IctDataTransformation(object):
             print "\n Error in getPercentage : ", traceback.format_exc()
         return percentage
 
-    def valRepresentation(self, val_rep = "0" ):
-        try:
-            val_rep = round(float(val_rep))
-            val_rep = format(int(val_rep), ",d")
-        except Exception as e:
-            print "\n Error in valRepresentation : ", traceback.format_exc()
-        return val_rep
+    def valRepresentation(self, val_rep = "0"):
+       try:
+           val_rep = round(float(val_rep), 2)
+           int_val = val_rep.split('.')[0]
+           dec_val = val_rep.split('.')[1]
+           val_rep = format(int(int_val), ",d")
+           val_rep = val_rep + "." + dec_val
+           # val_rep = format(float(val_rep), ",f")
+       except Exception as e:
+           print "\n Error in valRepresentation : ", traceback.format_exc()
+       return val_rep
 
     def changeInBudget(self, prev_yr_val, cur_yr_val):
         try:
@@ -120,6 +124,7 @@ class IctDataTransformation(object):
             print "\n Inside ICT data transformation Main : "
             self.createDict()
             self.processDict()
+            print "done ictDATAtransformation"
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc()
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ import requests
 # from common.iv import ivCall
 import traceback
 import redis
-from helper.filter import merger, mergeCaller
+from helper.filter import merger, mergeCaller, vascodafrog
 from helper.multijob import Multitasker
 import pickle
 
@@ -68,7 +68,6 @@ class Runner(object):
                         "req_obj_iv" : req_obj_iv,
                         "req_obj_discover" : req_obj_discover
                         }
-        
         self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
@@ -116,8 +115,9 @@ class Runner(object):
                    req_obj_discover = self.req_obj_discover)
         stage_1_list =  self.multitask_obj.job_submitter(query, req)
         print "\t=-=-=-=stage1=-=-=-="
-        print stage_1_list
+        print json.dumps(stage_1_list, indent=4), type(stage_1_list)
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
+        kable_iv = vascodafrog(kable_iv, input_list)
         for each in range(len(kable_iv)):
             kable_iv[each]["id"] = each
         # print "\n\n\n"

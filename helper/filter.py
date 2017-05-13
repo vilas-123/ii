@@ -94,17 +94,19 @@ def merger(input_list):
     return kable_iv, input_list
 
 def vascodafrog(kable_iv, disco_list):
-    for each in disco_list:
-        for index in range(len(kable_iv)):
-            if "stripped_country" in each and "stripped_country" in kable_iv[index] and "stripped_url" in each and "stripped_url" in kable_iv[index]:
-                if each["stripped_url"] == kable_iv[index]["stripped_url"] and each["stripped_country"] == kable_iv[index]["stripped_country"]:
-                    if "discover" not in kable_iv[index]["site_link"]:
-                        kable_iv[index]["site_link"]["discover"] = each["site_link"]
-                        discover_company_match = each["site_link"]["company_name"]
-                    else:
-                        new_discover_company_match = each["site_link"]["company_name"]
-                        if replaceSite_Link(new_discover_company_match,discover_company_match, kable_iv[index]["company_name"] ):
+    if "discover" in disco_list:
+        disco_list = disco_list["discover"]
+        for each in disco_list:
+            for index in range(len(kable_iv)):
+                if "stripped_country" in each and "stripped_country" in kable_iv[index] and "stripped_url" in each and "stripped_url" in kable_iv[index]:
+                    if str(each["stripped_url"]) == str(kable_iv[index]["stripped_url"]) and str(each["stripped_country"]) == str(kable_iv[index]["stripped_country"]):
+                        if "discover" not in kable_iv[index]["site_link"]:
                             kable_iv[index]["site_link"]["discover"] = each["site_link"]
+                            discover_company_match = each["site_link"]["company_name"]
+                        else:
+                            new_discover_company_match = each["site_link"]["company_name"]
+                            if replaceSite_Link(new_discover_company_match,discover_company_match, kable_iv[index]["company_name"] ):
+                                kable_iv[index]["site_link"]["discover"] = each["site_link"]
     kable_iv = sorted(kable_iv,key = lambda x:len(x["site_link"].keys()), reverse = True)
     return kable_iv
 
@@ -117,9 +119,8 @@ def replaceSite_Link(new_data, old_data, company_data):
     type3 = cln_obj.synonymsMatch(new_data,True)
     return fuzz.ratio(type1, type2) < fuzz.ratio(type1, type3)
     
-  
 if __name__ == '__main__':
-    sample = json.loads(str(open("../test.json","r").read()))
+    sample = json.loads(str(open("test.json","r").read()))
     kable_iv, input_list = merger( mergeCaller(sample))
     result = vascodafrog(kable_iv, input_list["discover"])
     print json.dumps(result, indent = 4)

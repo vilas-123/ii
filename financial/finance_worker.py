@@ -2,6 +2,7 @@ import json, os
 from financial_overview import FinancialDetails
 import gearman
 from socketIO_client import SocketIO
+from copy import deepcopy
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -25,6 +26,7 @@ class PriorityCallandCheck(object):
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
     
     def allCompanyJson(self):
+        print "in allCompanyJson"
         all_company_json = []
         if os.path.exists(self.path):
             with open(self.path,'r') as file_obj:
@@ -38,7 +40,6 @@ class PriorityCallandCheck(object):
         company_financial_info = {}
         all_company_json = self.allCompanyJson()
         if all_company_json:
-            "print found all_company_json"
             for company_info in all_company_json:
                 if company_info['company_name'] == company_json['company_name']:
                     company_financial_info = company_info
@@ -47,17 +48,18 @@ class PriorityCallandCheck(object):
             if not flag:
                 source = 'insideView' 
                 company_financial_info = self.method_invoker[source](company_json)
-                company_financial_info = self.priorityCaller(company_financial_info, source, all_company_json)
+                company_financial_info = self.priorityCaller(company_financial_info, source, all_company_json, deepcopy(priority), company_json)
         else:
-            print "no all_company_json"
+            # print "no all_company_json"
             source = 'insideView'
             company_financial_info = self.method_invoker[source](company_json)
-            company_financial_info = self.priorityCaller(company_financial_info, source, all_company_json)
+            company_financial_info = self.priorityCaller(company_financial_info, source, all_company_json, deepcopy(priority), company_json)
         return company_financial_info
 
-    def priorityCaller(self, company_financial_info, source, all_company_json):
+    def priorityCaller(self, company_financial_info, source, all_company_json, priority, company_json):
+        print "in priorityCaller"
         flag, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly = self.checkKeysEmpty(company_financial_info)
-        if not company_financial_info or flag :
+        if (not company_financial_info) or flag :
             priority.remove(source)
             for value in priority:
                 company_financial_info1 = self.method_invoker[value](company_json)
@@ -66,16 +68,16 @@ class PriorityCallandCheck(object):
                     company_financial_info = company_financial_info1
                     break
                 else:
-                    empty_list_yearly,empty_list_quarterly,company_financial_info = self.fillEmptyValues(self, empty_list_yearly, empty_list_quarterly, filled_list_yearly1, filled_list_quarterly1, company_financial_info, company_financial_info1)
-        print ">>>>>>>>in priority caller>>>>>>\n",company_financial_info
+                    empty_list_yearly,empty_list_quarterly,company_financial_info = self.fillEmptyValues(empty_list_yearly, empty_list_quarterly, filled_list_yearly1, filled_list_quarterly1, company_financial_info, company_financial_info1)
+        # print ">>>>>>>>in priority caller>>>>>>\n",company_financial_info
         all_company_json.append(company_financial_info)
-        print "appending >>>>>>>\n",all_company_json
+        # print "appending >>>>>>>\n",all_company_json
         with open(self.path,'w') as file_obj:
             json.dump(all_company_json, file_obj, indent = 4)
         return company_financial_info
 
     def checkKeysEmpty(self, json_data):
-        print ">>>>>>>>>>in check empty"
+        print "in checkKeysEmpty"
         returnvalue = False
         empty_list_yearly = []
         empty_list_quarterly = []
@@ -97,15 +99,17 @@ class PriorityCallandCheck(object):
                 returnvalue = True
             else:
                 filled_list_quarterly.append(key)
-        print "leaving check empty   >>>>>>>>\n",returnvalue, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly
+        # print "leaving check empty   >>>>>>>>\n",returnvalue, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly
         return returnvalue, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly
         
     def fillEmptyValues(self, empty_list_yearly, empty_list_quarterly, filled_list_yearly1, filled_list_quarterly1, company_financial_info, company_financial_info1):
+        print "in fillEmptyValues"
         empty_list_yearly, company_financial_info = self.matchKey(empty_list_yearly, filled_list_yearly1, company_financial_info, company_financial_info1)
         empty_list_quarterly, company_financial_info = self.matchKey(empty_list_yearly, filled_list_yearly1, company_financial_info, company_financial_info1)
         return empty_list_yearly, empty_list_quarterly, company_financial_info
         
     def matchKey(self, empty_list, filled_list, company_info_before, company_info_after):
+        print "in matchKey"
         for key in empty_list:
             if key in filled_list:
                 company_info_before['yearly'][key] = company_info_after['yearly'][key]
@@ -113,6 +117,7 @@ class PriorityCallandCheck(object):
         return empty_list, company_info_before
     
     def run(self, gearman_job, gearman_data):
+        print "in run"
         data_dict =  json.loads(gearman_data.data)
         req_obj_iv_pkl = data_dict["req_obj_iv"]
         req_obj_kable_pkl = data_dict["req_obj_kable"]
@@ -146,8 +151,11 @@ class PriorityCallandCheck(object):
         self.method_invoker = {'insideView':self.finance_details_obj.getInsideViewFinancialDetails,
                            'kable':self.finance_details_obj.getKableFinancialDetails,
                            'yahoo': self.finance_details_obj.getYahooFinancials}
-        print self.getFinancialdata(company_json)
-        # self.socketIO.emit('tata_overview', {'overview_data': kable_json})
+        data_to_send = self.getFinancialdata(company_json)
+        if data_to_send:
+            socketIO.emit('tata_finance', {'finance': data_to_send })
+        print "Socket Emitted"
+        return ""
 
 if __name__=='__main__':
     print "waiting for request:\n"

@@ -21,12 +21,13 @@ class DiscoverLogin(object):
 		output = []
 		try:
 			data = json.loads(job.data)
-			print data , " :: Data from worker to Discover Login"
+			print "Data from worker to Discover Login"
 			request_obj = pickle.loads(data["req_obj_discover"])
 			company_name = data["company_name"]
 			output = self.discoverCall(request_obj,company_name)
 		except Exception,e:
 			print "Error in discover :: ", traceback.format_exc()
+		print "Data send!!!!"
 		return json.dumps(output)
 		
 		
@@ -72,14 +73,13 @@ class DiscoverLogin(object):
 			address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
 		return address.encode("utf-8")
 	
-	def transformURL(self,url):
+	def transformURL(self, url):
 		corrected_url = url
-		try:
-			if url:
-				regexp = re.compile(r'(?:https?:\/\/)?(?:www\.)(.+)')
-				corrected_url = re.search(regexp,url).group(1).rstrip('/')
-		except:
-			print "Exception occurred"
+		if url:
+			regexp = re.compile(r'(?:https?://)?(?:www\.)?(.+)')
+			match = re.search(regexp,url)
+			if match: 
+				corrected_url = match.group(1).rstrip('/')
 		return corrected_url
 
 if __name__ == '__main__':

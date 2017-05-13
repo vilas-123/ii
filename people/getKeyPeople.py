@@ -8,7 +8,7 @@ from zaubaPeople import KeyPeopleZauba
 from insideView import InsideViewEmployees
 from bs4 import BeautifulSoup
 
-class KeyPeople():
+class KeyPeople(object):
 	
 	def __init__(self):
 		self.obj_discover = KeyPeopleDiscover()
@@ -23,22 +23,32 @@ class KeyPeople():
 		self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
 
 	def getKeyPeople(self, gearman_job, job):
+		discover_url = ""
+		iv_url = ""
+		kable_url = ""
 		print "in getKeyPeople worker run"
 		data_dict = json.loads(job.data)
 		company_dict = data_dict["company_data"]
-		company_name = company_dict[0]["search_term"]
+		print json.dumps(company_dict,indent=4)
+		if company_dict and company_dict[0]:
+			company_name = company_dict[0]["company_name"]
+			if "discover" in company_dict[0]["site_link"]:
+				discover_url = company_dict[0]["site_link"]["discover"]
+			if "iv" in company_dict[0]["site_link"]:
+				iv_url = company_dict[0]["site_link"]["iv"]
+			if "kable" in company_dict[0]["site_link"]:
+				kable_url = company_dict[0]["site_link"]["kable"]
 		
 		discover_session = pickle.loads(data_dict["req_obj_discover"])
 		iv_session = pickle.loads(data_dict["req_obj_iv"])
 		kable_session = pickle.loads(data_dict["req_obj_kable"])
-		
-		discover_url = company_dict[0]["site_link"]["discover"]
-		iv_url = company_dict[0]["site_link"]["iv"]
-		kable_url = company_dict[0]["site_link"]["kable"]
+		data_source = ""
 		result = []
 		if discover_url:
 			print "inside discover"
 			result = self.obj_discover.start(discover_session, discover_url)
+			if result:
+				data_source = "discover"
 		if not result and iv_url:
 			print "data not found from discover"
 			result = self.obj_insideview.start(iv_session, iv_url)
@@ -50,11 +60,13 @@ class KeyPeople():
 			print "data not found from kable"
 			print "inside zauba"
 			result = self.obj_zauba.searchZauba(company_name)
-		else:
-			print "no data found"
+		if data_source != "discover" and result and "children" in result[0]:
+			if len(result[0]["children"]) > 10:
+				result[0]["children"] = result[0]["children"][:10]
 		# discover_session.close()
 		# iv_session.close()
 		# kable_session.close()
+		print json.dumps(result, indent=4)
 		return json.dumps(output)
 		
 	def loginDiscover(self,company_name):

@@ -11,6 +11,9 @@ import pickle
 class FinancialDetails(object):
     
     def __init__(self, req_obj_iv , req_obj_kable):
+        with open("../web/config.json") as filename:  #change this file path
+            self.config = json.load(filename)
+        self.gm_client = GearmanClient([ str(self.config["gearmanip_selenium"]) + ":" + str(self.config["gearmanport_selenium"]) ])
         self.yahoo_path = "./yahoo_finance_data.json"
         self.kable_path = "./kable_finance_data.json"
         self.inside_view_path = "./insideView_finance_data.json"
@@ -20,6 +23,7 @@ class FinancialDetails(object):
         self.referencer = cleanDataOfKableInsideYahoo()
         
     def getYahooTableData(self, soup):
+        print "in getYahooTableData"
         table = soup.find_all('table',{'data-reactid':'29'})
         table = BeautifulSoup(str(table), "lxml")
         table_data = [td for td in table.find_all('tr')]
@@ -37,6 +41,7 @@ class FinancialDetails(object):
         return row_dict
 
     def getYahooFinancials(self, company_json):
+        print "in getYahooFinancials"
         company_finance_data = {}
         company_id = company_json['ticker']
         if not company_id:
@@ -50,19 +55,16 @@ class FinancialDetails(object):
             company_finance_data['currency'] = soup.find('span',{'data-reactid':'10'}).text.split(".")[-1].split()[-1].strip()
             company_finance_data["yearly"] = self.getYahooTableData(soup)
             try:
-                driver = webdriver.Chrome()
-                driver.get(company_url)
-                wait = ui.WebDriverWait(driver,10)
-                wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button'))
-                driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button').click()
-                time.sleep(2)
-                soup = BeautifulSoup(driver.page_source, "lxml")
+                job_request = self.gm_client.submit_job("SELENIUM_YAHOO", company_url)
+                if job_request and job_request.complete:
+                    result = job_request.result
+                soup = BeautifulSoup(result, "lxml")
                 company_finance_data["quarterly"] = self.getYahooTableData(soup)
                 if company_finance_data:
                     company_finance_data["company_name"] = company_name
                     self.dumpJson(company_finance_data, self.yahoo_path)
                     company_finance_data=self.referencer.yahooFinance(company_finance_data)
-                    print company_finance_data
+                    # print company_finance_data
             except Exception as e:
                 print "Exception Selenium in getYahooFinance: " , e
         except Exception as e:
@@ -71,6 +73,7 @@ class FinancialDetails(object):
 
     
     def getKableTableData(self, soup , class_id):
+        print "in getKableTableData"
         check=True
         div = soup.find('div',{'id' :  class_id})
         div = BeautifulSoup(str(div),'lxml')
@@ -99,6 +102,7 @@ class FinancialDetails(object):
         return row_dict
     
     def getKableFinancialDetails(self, company_json):
+        print "in getKableFinancialDetails"
         company_financial_json = {}
         self.financial_kable_url = "http://intelligence.kable.co.uk/Company/FinancialData/" + company_json["pid"] + "/AECFB"
         try:
@@ -119,6 +123,7 @@ class FinancialDetails(object):
     
     
     def getInsideViewFinancialDetails(self, company_json):
+        print "in getInsideViewFinancialDetails"
         company_financial_json = {}
         company_id = re.findall(r'\&id\=(\d+)\&',company_json['inside_view_url'])
         insideView_url = "https://my.insideview.com/iv/companyinfo.do?methodToCall=getFinancialDetails&id=" + company_id[0]
@@ -158,6 +163,7 @@ class FinancialDetails(object):
         return company_financial_json
 
     def dumpJson(self, company_financial_json , file_path):
+        print "in dumpJson"
         if not os.path.exists(file_path):
             with open(file_path,'w') as file_obj:
                 json.dump([company_financial_json],file_obj,indent = 4)
@@ -167,9 +173,7 @@ class FinancialDetails(object):
                 json_data.append(company_financial_json)
             with open(file_path,'w') as file_obj:
                 json.dump(json_data,file_obj)
-    
-    
-       
+
 if __name__ == '__main__':
     FinancialDetails()
     

@@ -7,13 +7,14 @@ from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 import selenium.webdriver.support.ui as ui
 import pickle
+from pyvirtualdisplay import Display
 
 class FinancialDetails(object):
     
     def __init__(self, req_obj_iv , req_obj_kable):
-        with open("../web/config.json") as filename:  #change this file path
+        with open("financial_config.json") as filename:  #change this file path
             self.config = json.load(filename)
-        self.gm_client = GearmanClient([ str(self.config["gearmanip_selenium"]) + ":" + str(self.config["gearmanport_selenium"]) ])
+        # self.gm_client = GearmanClient([ str(self.config["gearmanip_selenium"]) + ":" + str(self.config["gearmanport_selenium"]) ])
         self.yahoo_path = "./yahoo_finance_data.json"
         self.kable_path = "./kable_finance_data.json"
         self.inside_view_path = "./insideView_finance_data.json"
@@ -55,10 +56,24 @@ class FinancialDetails(object):
             company_finance_data['currency'] = soup.find('span',{'data-reactid':'10'}).text.split(".")[-1].split()[-1].strip()
             company_finance_data["yearly"] = self.getYahooTableData(soup)
             try:
-                job_request = self.gm_client.submit_job("SELENIUM_YAHOO", company_url)
-                if job_request and job_request.complete:
-                    result = job_request.result
-                soup = BeautifulSoup(result, "lxml")
+                # job_request = self.gm_client.submit_job("SELENIUM_YAHOO", company_url)
+                # if job_request and job_request.complete:
+                #     result = job_request.result
+                
+                display = Display(visible=0, size=(800, 600))
+                display.start()
+                driver = webdriver.Chrome()
+                driver.get(company_url)
+                wait = ui.WebDriverWait(driver,10)
+                wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button'))
+                driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button').click()
+                time.sleep(2)
+                html = str(driver.page_source)
+                driver.quit()
+                display.stop()
+                
+                soup = BeautifulSoup(html, "lxml")
+                # soup = BeautifulSoup(result, "lxml")
                 company_finance_data["quarterly"] = self.getYahooTableData(soup)
                 if company_finance_data:
                     company_finance_data["company_name"] = company_name

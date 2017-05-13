@@ -137,13 +137,13 @@ class KeyPeopleDiscover(object):
                 "id": 1
             }
             self.addRootNode(company_root)
-            print "after huge loop"
+            # print json.dumps(self.flatten_data, indent =4)
             tree = self.tree_obj.start(self.flatten_data)
             if tree:
                 output = tree
             else:
                 output = []
-            print json.dumps(tree, indent = 4)
+            # print json.dumps(tree, indent = 4)
         return output
         
 if __name__ == '__main__':

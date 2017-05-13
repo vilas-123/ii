@@ -73,9 +73,9 @@ $(document).ready(function() {
     //fakewaffle.responsiveTabs(['xs', 'sm']);
     createICTchart('byFunction', ict_data.byFunction, '');
     createICTchart('byChannel', ict_data.byChannel, '');
-    overview();
-    swot();
-    orgChart();
+    //overview();
+    //swot();
+    //orgChart();
 });
 
 function createFinancialData(yearly, type)
@@ -263,9 +263,9 @@ function addTitle() {
         y = this.series[0].center[1] + this.plotTop;
     this.title = r.text('<span style="font-size: 14px;text-align:center;">'+total+'%</span><br><span style="font-size: 11px; text-align:center;">'+main_title+'</span>', 0, 0)
         .css({
-        color: '#4572A7',
-        fontSize: '16px',
-        padding-left: '5px'
+        "color": '#4572A7',
+        "fontSize": '16px',
+        "padding-left": '5px'
     }).hide()
         .add();
 

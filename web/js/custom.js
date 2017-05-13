@@ -133,7 +133,7 @@ $(document).ready(function() {
     createStratergy(statergy_data);
 });
 
-<<<<<<< HEAD
+
 function createStratergy(data){
     html = '';
     for(row in data){

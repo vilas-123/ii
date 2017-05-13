@@ -22,19 +22,25 @@ class KeyPeopleKable():
 				keyEmp = summary_response["KeyEmployees"]
 				for each in keyEmp:
 					details = {}
+					details["joined"] = ""
+					details["id"] = each["Id"]
+					details["fullName"] = each["FullName"]
 					details["title"] = each["JobTitle"]
+					if each["Joined"] is not None:
+						details["joined"] = each["Joined"]
+					details["reportsToId"] = None
 					details["address"] = ""
 					details["image_url"] = ""
-					details["fullName"] = each["FullName"]
-					details["id"] = each["Id"]
 					details["department"] = ""
-					details["reportsToId"] = None
+					details["email"] = ""
+					details["contact"] = ""
+					details["children"] = []
 					result.append(details)
 		return result
 		
 
 if __name__ == '__main__':
-	obj = kable()
+	obj = KeyPeopleKable()
 	auth = {
 	"pwd":"evs@1234",
 	"rme":"true",

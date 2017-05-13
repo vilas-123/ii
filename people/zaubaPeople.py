@@ -47,10 +47,16 @@ class KeyPeopleZauba():
         for each in result:
             details = {}
             details["title"] = each["designation"]
-            details["address"] = ""
-            details["image_url"] = ""
             details["fullName"] = each["director name"]
             details["id"] = each["din"]
+            details["joined"] = each["appointment date"]
+            details["address"] = ""
+            details["image_url"] = ""
+            details["department"] = ""
+            details["children"] = []
+            details["email"] = ""
+            details["contact"] = ""
+            details["reportsToId"] = None
             output.append(details)
         return output
 
@@ -133,10 +139,11 @@ class KeyPeopleZauba():
                         result[head_name].append(row_data)
             
         result = self.cleaner(result)
+        # print json.dumps(result, indent=4)
         result = self.covertToFormat(result["director details"])
         return result
 
 if __name__ == '__main__':
     scrap_obj = KeyPeopleZauba()
-    res = scrap_obj.searchZauba('light fdsfd')
+    res = scrap_obj.searchZauba('light information')
     print "Final output: ",json.dumps(res, indent=4)

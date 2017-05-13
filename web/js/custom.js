@@ -121,6 +121,27 @@ $(document).ready(function() {
 
 });
 
+function createStratergy(data){
+    html = '<div class="item active">';
+			html += '<div class="slideSec">';
+					html += '<div class="slideSec-title">Strong Cloud Focus</div> <!--/slideSec-title-->';
+					html +=	'<div class="slideSec-inner">';
+					html += '<p>Oracle is planning to turn its accelrating cloud segment into hyper growth</p>';
+					html += '<ul class="swot-parent slideSec-parent">';
+					html += '<li>Vertical cloud expansion is the new favour of Oracle\'s acquisition'
+								html += '<ul class="swot-child">';
+											html += '<li>The company is one of the largest car manufacturin company.</li>
+													<li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+												</ul>											
+											</li>
+											
+										</ul>
+										</div> <!--/slideSec-inner-->
+									</div> <!--/slideSec-->
+							    </div> <!--/item-->
+}
+
+
 function createICTtable(data)
 {
     var table1_html = '';    
@@ -373,74 +394,7 @@ function addTitle() {
 }
 
 function orgChart(){
-   // *** Flat Data Exported from AD -- Replace with Live Data
-var flatdata = [{
-  "name": "Tim Cook",
-  "manager": "null",
-  "photo": "http://images.apple.com/uk/pr/bios/images/cook_thumb.jpg",
-  "title": "CEO",
-  "department": "Apple"
-}, {
-  "name": "Tim Cook12",
-  "manager": "null",
-  "photo": "http://images.apple.com/uk/pr/bios/images/cook_thumb.jpg",
-  "title": "CEOwqq",
-  "department": "Appleqwqwq"
-},{
-  "name": "Craig Federighi",
-  "manager": "Tim Cook12",
-  "photo": "http://images.apple.com/uk/pr/bios/images/federighi_thumb20120727.jpg",
-  "title": "SVP Software Engineering",
-  "department": "Software Engineering"
-}, {
-  "name": "Angela Ahrendts",
-  "manager": "Tim Cook",
-  "photo": "http://images.apple.com/uk/pr/bios/images/ahrendts_thumb.jpg",
-  "title": "SVP Retail and Online Stores",
-  "department": "Retail and Online Stores"
-}, {
-  "name": "Eddy Cue",
-  "manager": "Tim Cook",
-  "photo": "http://images.apple.com/uk/pr/bios/images/1501cue_thumb.jpg",
-  "title": "SVP Internet Software and Services",
-  "department": "Internet Software and Services"
-},{
-  "name": "Eddy Cue",
-  "manager": "Tim Cook",
-  "photo": "http://images.apple.com/uk/pr/bios/images/1501cue_thumb.jpg",
-  "title": "SVP Internet Software and Services",
-  "department": "Internet Software and Services"
-},{
-  "name": "Sir Jonathan Ive",
-  "manager": "Tim Cook",
-  "photo": "http://images.apple.com/uk/pr/bios/images/ive_thumb20110204.jpg",
-  "title": "Chief Design Officer",
-  "department": "Design"
-}, {
-  "name": "",
-  "manager": "Sir Jonathan Ive",
-  "photo": "",
-  "title": "VP Special Design Project ",
-  "department": "Design"
-}, {
-  "name": "",
-  "manager": "Sir Jonathan Ive",
-  "photo": "",
-  "title": "VP iPhone Product Design",
-  "department": "Design"
-}, {
-  "name": "",
-  "manager": "Craig Federighi",
-  "photo": "",
-  "title": "VP Software Technology",
-  "department": "Software Engineering"
-}, {
-  "name": "",
-  "manager": "Craig Federighi",
-  "photo": "",
-  "title": "VP Engineering, Maps and iCloud",
-  "department": "Software Engineering"
-}, ];
+
 
 var treeData1 = [
   {
@@ -557,25 +511,10 @@ var treeData1 = [
   }
 ]   ;
 
- //Convert data into parent child relationships
-//var dataMap = treeData1.reduce(function(map, node) {
-//  map[node.reportsToId] = node;
-//  return map;
-//}, {});
-
-//console.log("dattaaa",dataMap);
 
 var treeData = [];
 
-//treeData1.forEach(function(node) {
-//  var manager = dataMap[node.reportsToId];
-//  
-//  if (manager && manager.length > 0) {
-//    (manager.children || (manager.children = [])).push(node);
-//  } else {
-//    treeData.push(node);
-//  }
-//});
+
 
 treeData = [
   {

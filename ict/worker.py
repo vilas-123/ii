@@ -15,9 +15,9 @@ class ICTMain(object):
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         with open("../common/worker_name.config", "r") as cj:
             config_json = json.load(cj)
-        # self.gearman_worker.register_task(config_json["ict"], self.main)
+
         self.ict_data_transformation = IctDataTransformation()
-        self.gearman_worker.register_task("tata_ict", self.main)
+
         self.display_data = DisplayData()
         self.headers = {
                             "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -51,14 +51,18 @@ class ICTMain(object):
                                         "MyprospectorId" : "",
                                         "GraphList" : False
                                     }
+        self.gearman_worker.register_task(str(config_json["ict"]), self.main)
+        # self.gearman_worker.register_task("tata_ict", self.main)
 
     def searchCompanyData(self, intermediate_res = {}, companyName = ""):
+    # def searchCompanyData(self, intermediate_res = {}, company_id = ""):
         try:
             companyList = intermediate_res['ClientProspectors']
             companyData = {}
             for company in companyList:
                 print companyName, company['ClientProspectorProperties']['P_CompanyName']
                 if company['ClientProspectorProperties']['P_CompanyName'].lower().strip() == companyName :
+                # if company['ClientProspectorProperties']["P_Id"] == company_id :    
                     companyData = company['ClientProspectorProperties']
                 if companyData:
                      break
@@ -79,6 +83,7 @@ class ICTMain(object):
             print "\n Error in ICT searchCompanyData : ", traceback.format_exc()
 
     def scrap(self, pageNo = "", companyName = ""):
+    # def scrap(self, pageNo = "", companyName = "", company_id = ""):
         try:
             intermediate_res = {}
             companyName = companyName.lower()
@@ -89,6 +94,7 @@ class ICTMain(object):
             with open("trial.json", "w") as wj:
                 json.dump(intermediate_res, wj)
             self.searchCompanyData(intermediate_res, companyName)
+            # self.searchCompanyData(intermediate_res, company_id)
         except Exception as e:
             print "\n Error in ICT scrap : ", traceback.format_exc()
 
@@ -104,13 +110,16 @@ class ICTMain(object):
 
     def main(self, job, gearman_job):
         try:
+            print "inside main ..........."
             page_number = ""
             company_name = ""
             json_data = json.loads(gearman_job.data)
             print "\n inside main...", json.dumps(json_data, indent = 4)
             page_number = json_data['page_number'].lower().strip()
             company_name = json_data["company_name"].lower().strip()
+            # company_id = json_data["company_id"].lower().strip()
             self.scrap(page_number, company_name)
+            # self.scrap(page_number, company_name, company_id)
             if os.path.isfile('./data/ict_raw_data.json'):
                 self.ict_data_transformation.main()
             self.display_data.main()
@@ -119,5 +128,6 @@ class ICTMain(object):
         except Exception as e:
             print "\n Error in ICT main : ", traceback.format_exc()
         return json.dumps({"results" : data_Visualize_dict})
+
 if __name__ == "__main__":
     ICTMain().gearman_worker.work()

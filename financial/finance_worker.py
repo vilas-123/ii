@@ -150,18 +150,25 @@ class PriorityCallandCheck(object):
         # 				}
         # 			]
         company_json = {}
-        company_json['ticker'] = company_dict[0]["ticker"].split(",")[0].strip()
-        company_json["company_name"] = company_dict[0]["company_name"]
-        company_json["pid"] = company_dict[0]["pid"]
+        company_json['ticker'] = ""
+        company_json['company_name'] = ""
+        company_json['pid'] = ""
+        if "ticker" in company_dict[0] and company_dict[0]["ticker"]:
+            company_json['ticker'] = company_dict[0]["ticker"].split(",")[0].strip()
+        if "company_name" in company_dict[0] and company_dict[0]["company_name"]:
+            company_json["company_name"] = company_dict[0]["company_name"]
+        if "pid" in company_dict[0] and company_dict[0]["pid"]:
+            company_json["pid"] = company_dict[0]["pid"]
         if "iv" in company_dict[0]["site_link"] and company_dict[0]["site_link"]["iv"]:
             company_json['inside_view_url'] = company_dict[0]["site_link"]["iv"]
         else:
             company_json['inside_view_url'] = ""
+        print "data : ", company_json
         self.finance_details_obj = FinancialDetails(req_obj_iv_pkl , req_obj_kable_pkl)
         self.method_invoker = {'insideView':self.finance_details_obj.getInsideViewFinancialDetails,
                            'kable':self.finance_details_obj.getKableFinancialDetails,
                            'yahoo': self.finance_details_obj.getYahooFinancials}
-        print "data : ", company_json
+        
         data_to_send = self.getFinancialdata(company_json)
         if data_to_send:
             socketIO.emit('tata_finance', {'finance': data_to_send , 'sId': data_dict["socket_id"] })

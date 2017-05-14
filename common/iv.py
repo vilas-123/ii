@@ -19,10 +19,10 @@ class IV():
 		try:
 			data = json.loads(job.data)
 			print "Data from worker to Iinsideview Login"
-			return json.dumps([])
 			request_obj = pickle.loads(data["req_obj_iv"])
-			company_name = data["company_name"]
-			output = self.ivCall(request_obj,company_name)
+			if request_obj:
+				company_name = data["company_name"]
+				output = self.ivCall(request_obj,company_name)
 		except Exception,e:
 			print "Error in Iv :: ", traceback.format_exc()
 		print "Data send!!!!"

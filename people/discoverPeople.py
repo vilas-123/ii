@@ -5,13 +5,13 @@ import sys
 import pprint
 import time
 from copy import deepcopy
-from constructTree import ContructTree
+from constructTree import ConstructTree
 
 
 class KeyPeopleDiscover(object):
     
     def __init__(self):
-        self.tree_obj = ContructTree()
+        self.tree_obj = ConstructTree()
         self.default_person_image = "https://cdn1.aws.discoverydb.com/defaults/P.png"
         self.default_company_image = "https://cdn1.aws.discoverydb.com/defaults/L.png"
         # self.node_obj = Node()
@@ -69,6 +69,37 @@ class KeyPeopleDiscover(object):
                 i["reportsToId"] = company_root["id"]
         self.flatten_data.append(company_root)
 
+    def processTree(self, tree):
+        if tree:
+            tree[0]["table"] = False
+            all_single = self.checkAllSingle(tree)
+            if all_single:
+                no_of_children = 10
+                tree = self.tree_obj.start(self.flatten_data, no_of_children)
+                tree[0]["table"] = True
+            if not tree[0]["table"]:
+                children = tree[0]["children"]
+                
+                increase_data = False
+                for child in children:
+                    if not child["children"]:
+                        increase_data = True
+                if increase_data:
+                    no_of_children = 6
+                    tree = self.tree_obj.start(self.flatten_data, no_of_children)
+        return tree
+    
+    
+    def checkAllSingle(self, tree):
+        all_single = True
+        children = tree[0]["children"]
+        for child in children:
+            if child["children"]:
+                all_single = False
+                break
+        return all_single
+        
+            
 
     def start(self, session, company_url):
         company_id = company_url.split('/')
@@ -138,11 +169,12 @@ class KeyPeopleDiscover(object):
             }
             self.addRootNode(company_root)
             # print json.dumps(self.flatten_data, indent =4)
-            tree = self.tree_obj.start(self.flatten_data)
+            no_of_children = 3
+            tree = self.tree_obj.start(self.flatten_data, no_of_children)
+            tree = self.processTree(tree)
             if tree:
                 output = tree
-            else:
-                output = []
+            
             # print json.dumps(tree, indent = 4)
         return output
         
@@ -161,7 +193,7 @@ if __name__ == '__main__':
     session = requests.Session()
     session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, headers = headers)
     
-    company_name = "oracle"
+    company_name = "Oracle Financial Services Software"#"oracle"
     company_search_link  = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString=" + company_name
     search_result = session.get(company_search_link)
     search_result = json.loads(search_result.text)

@@ -7,6 +7,8 @@ import re
 from copy import deepcopy
 from bs4 import BeautifulSoup as bs
 import traceback
+reload(sys)
+sys.setdefaultencoding('utf-8')
 
 class OverviewScrapper(object):
     
@@ -14,12 +16,20 @@ class OverviewScrapper(object):
         pass
 
     def nestedSet(self, dic, keys, value):
-        for key in keys[:-1]:
-            dic = dic.setdefault(key, {})
-        dic[keys[-1]] = value
+        try:
+            for key in keys[:-1]:
+                dic = dic.setdefault(key, {})
+            if value == None:
+                dic[keys[-1]] = ""
+            else:
+                if keys[-1] == "employees" and str(value) in ["0", 0]:
+                    value = ""
+                dic[keys[-1]] = value
+        except:
+            print traceback.format_exc()
 
     def scrapOverviewKable(self, summary_response):
-        print "\n\tInside scrapOverviewKable"
+        # print "\n\tInside scrapOverviewKable"
         overview_json = json.load(open("./overview/overview.json", "r"))
         try:
             overview_mapper = {   "CompanyWebsiteUrl" : [ "overview", "website" ],
@@ -63,6 +73,7 @@ class OverviewScrapper(object):
                 sample_overview = json.load(fr)
             with open('./overview/location.json', 'r') as fr:
                 temp_location = json.load(fr)
+            company_id = ""
             if len(company_dict) >= 0:
                 if 'site_link' in company_dict[0] and 'iv' in company_dict[0]['site_link'] and company_dict[0]['site_link']['iv']:
                     company_id = re.findall(r'\&id\=(\d+)\&', company_dict[0]['site_link']['iv'])

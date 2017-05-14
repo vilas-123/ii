@@ -156,65 +156,85 @@ function showAlert(msg){
     },3000);
 }
 
-function enableTabs(tab)
+function enableTabs(tab,sec)
 {
     console.log(tab);
     $('#'+tab).removeClass('disabled');
     $('#'+tab+' a').attr('data-toggle','tab');
+    console.log($('#'+tab).siblings(':not(.active)').length);
+    if($('#'+tab).siblings(':not(.active)').length === 5){
+        console.log("first tab",tab);
+        $('#'+tab).addClass('active');
+        $('#'+sec).addClass('active');
+    }    
+    
 }
 
 socket.on("tata_overview_to_ui", function(tata_overview){
     console.log("ui", tata_overview.overview_data);
     overview(tata_overview.overview_data);
-    $('.loader').hide();
-    enableTabs('overview');
-    $('#sec1').addClass('active');
-    $('#overview').addClass('active');
+    setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
+    enableTabs('overview','sec1');
+    //$('#sec1').addClass('active');
+    //$('#overview').addClass('active');
 });
 socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);
-    if(tata_strategy){
+    if(tata_strategy && tata_strategy.strategy_data){
         createStratergy(tata_strategy.strategy_data);
-        $('.loader').hide();
-        enableTabs('strategy');    
+        setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
+        enableTabs('strategy','sec4');    
     }
     
 });
 
 socket.on("tata_swot_to_ui", function(tata_swot){
     //console.log("tata_swot.swot_data::: ", tata_swot.swot_data);
-    if(tata_swot){
+    if(tata_swot && tata_swot.swot_data){
         swot(tata_swot.swot_data);
-        enableTabs('swot');
+        enableTabs('swot','sec3');
+        setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
     }    
 });
 
 socket.on("tata_finance_to_ui", function(tata_finance){
     console.log("tata_finance.finance_data::: ", tata_finance.finance);
-    if(tata_finance){
+    if(tata_finance && tata_finance.finance){
         finance(tata_finance.finance);
-        $('.loader').hide();
-        enableTabs('finance');
+        setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
+        enableTabs('finance','sec2');
     }    
 });
 
 
 socket.on("tata_ict_to_ui", function(ict_data){
-    if(ict_data){
+    if(ict_data && ict_data.ict_data){
         createICTchart('byFunction', ict_data.ict_data.byFunction, '');
         createICTchart('byChannel', ict_data.ict_data.byChannel, '');
         createICTtable(ict_data.ict_data.bySegment);
-        $('.loader').hide();
-        enableTabs('ict');
+        setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
+        enableTabs('ict','sec5');
     }
 });
 
 socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data.people_data);
-    if(people_data){
+    if(people_data && people_data.people_data && people_data.people_data.length > 0){
          orgChart(people_data.people_data);
-        $('.loader').hide();
-        enableTabs('people');
+        setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
+        enableTabs('people','sec6');
     }
     
    
@@ -285,7 +305,10 @@ function companySuggetions(data)
 
 jQuery( document ).ready(function() {
     
-    
+    $('.nav-tabs li').on('click',function(){
+        $(window).resize();
+        console.log("clickedddddddddddddddddd");
+    });
     function sendChat() {
         var chatMsg = $("#search_bar").val();
         $('.alert').fadeOut();

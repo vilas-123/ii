@@ -86,7 +86,7 @@ class KeyPeople(object):
 				print "key people found and send to nodeserver"
 		except:
 			print traceback.format_exc()
-		socketIO.emit('tata_people', {'people_data': result, "sId" : data_dict["socket_id"]})
+		socketIO.emit('tata_people', {'people_data': json.dumps(result), "sId" : data_dict["socket_id"]})
 		return ""
 		
 	# def loginDiscover(self,company_name):

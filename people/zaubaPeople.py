@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from bs4 import BeautifulSoup
 import requests
-import re
+import re, traceback
 import json
 from name_checker import GetCompany
 
@@ -13,34 +13,41 @@ class KeyPeopleZauba():
     
     def searchZauba(self, company_name):
         output = []
-        company_info_list = []
-        company_url = ""
-        param = {
-            "search": company_name,
-            "filter": "company"
-        }
-        search = requests.get("https://www.zaubacorp.com/custom-search", data = param)
-        soup = BeautifulSoup(search.content,"lxml")
-        all_div = soup.find_all("div")
-        for each_div in all_div:
-            company = {}
-            company["site_link"] = "https://www.zaubacorp.com/"+each_div["id"] 
-            company["company_name"] = str(each_div.text).strip()
-            company_info_list.append(company)
-        # print json.dumps(company_info_list,indent=4)
-        if company_info_list and len(company_info_list)>1:
-            company_list = [str(each_company["company_name"]) for each_company in  company_info_list]
-            match_name = self.name_checker.getName( company_list, company_name)
-            print "Matched name in zauba: ", match_name
-            if match_name:
-                for each in company_info_list:
-                    if match_name.strip().lower() == each["company_name"].strip().lower():
-                        company_url = each["site_link"]
-                        break
-        elif company_info_list:
-            company_url = company_info_list[0]["site_link"]
-        if company_url:
-            output = self.extractInfoZ(company_url)
+        try:
+            company_info_list = []
+            company_url = ""
+            param = {
+                "search": company_name,
+                "filter": "company"
+            }
+            print "company name: ", company_name
+            search = requests.get("https://www.zaubacorp.com/custom-search", data = param)
+            soup = BeautifulSoup(search.content,"lxml")
+            search_results = []
+            search_results = soup.find_all("div")
+            if search_results:
+                for each_div in search_results:
+                    company = {}
+                    company["site_link"] = "https://www.zaubacorp.com/"+each_div["id"] 
+                    company["company_name"] = str(each_div.text).strip()
+                    company_info_list.append(company)
+                print json.dumps(company_info_list,indent=4)
+                if company_info_list and len(company_info_list)>1:
+                    company_list = [str(each_company["company_name"]) for each_company in  company_info_list]
+                    match_name = self.name_checker.getName( company_list, company_name)
+                    print "Matched name in zauba: ", match_name
+                    if match_name:
+                        for each in company_info_list:
+                            if match_name.strip().lower() == each["company_name"].strip().lower():
+                                company_url = each["site_link"]
+                                break
+                elif company_info_list:
+                    company_url = company_info_list[0]["site_link"]
+                if company_url:
+                    output = self.extractInfoZ(company_url)
+        except:
+            print traceback.format_exc()
+        print "Output From Zauba ===>\n", output
         return output
 
     def covertToFormat(self, result):

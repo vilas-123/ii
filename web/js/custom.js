@@ -148,8 +148,8 @@ $(document).ready(function() {
         }
         ];
     
-     createStratergy(statergy_data);
-     enableTabs('strategy','sec4');
+     //createStratergy(statergy_data);
+     //enableTabs('strategy','sec4');
 });
 
 
@@ -228,17 +228,17 @@ function createICTtable(data)
             else {
                     if (row == "Other") {
                         other_html = '<tr>';
-                        other_html += '<td class="v-align grey-bg" rowspan="3">'+data[row].value+'</td>';
-                        other_html += '<td class="v-align blue-bg" rowspan="3">'+row+'</td>';
-                        other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr>';
+                        other_html += '<td class="v-align grey-bg" rowspan="">'+data[row].value+'</td>';
+                        other_html += '<td class="v-align blue-bg" rowspan="">'+row+'</td>';
+                        other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr>';
                     }
                 }
             
         } else {
                 other_html = '<tr>';
-                other_html += '<td class="v-align grey-bg" rowspan="3">'+data[row].value+'</td>';
-                other_html += '<td class="v-align blue-bg" rowspan="3">'+row+'</td>';
-                other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr>';
+                other_html += '<td class="v-align grey-bg" rowspan="">'+data[row].value+'</td>';
+                other_html += '<td class="v-align blue-bg" rowspan="">'+row+'</td>';
+                other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr>';
                 
         }
         if(row == 'Consulting' || row == 'Hardware' || row == 'Software'){
@@ -336,6 +336,12 @@ function createICTchart(type, data, title)
     {
         data[i].name = "Technology(product) vendors(direct)";
     }
+    var gtitle = ''
+    if(type == 'byFunction'){
+        gtitle = "Expenditure By Function";
+    } else {
+        gtitle = "Expenditure By Channel";
+    }
     // add browser data
     browserData.push({
         name: data[i].name,
@@ -352,7 +358,7 @@ Highcharts.chart({
     chart: {
         renderTo:type,
         type: 'pie',
-        height:270,
+        height:300,
         spacing: [0,0,0,0],
       
        
@@ -363,12 +369,7 @@ Highcharts.chart({
     },
     
     title: {
-        text:'',
-        margin: 0,
-        y: 0,
-        x: 0,
-        align: 'center',
-        verticalAlign: 'middle',
+        text:gtitle,
         
         
     },
@@ -558,7 +559,6 @@ function orgChart(treeData){
       // Compute the new tree layout.
       var nodes = tree.nodes(root).reverse(),
         links = tree.links(nodes);
-        console.log("nodes",nodes);
       // Normalize for fixed-depth.
       nodes.forEach(function(d) {
         d.y = d.depth * 200;

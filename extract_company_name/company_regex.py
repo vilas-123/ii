@@ -5,11 +5,17 @@ class CompanyExtractor(object):
     def __init__(self):
         report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis"
         self.debug = 0
-        report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot|spendings?|expenditures?|plans?|planning"
-        money = "income|earnings?|revenue"
+        
+        money = "income|earnings?|revenue|expenditures?|spendings?|expenditures?"
+        performance = "performing|performance|doing"
+        report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot|plans?|planning" + "|" + money
         
         self.patterns =[
             r'(?:what|how) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
+            r'(?:what|how) ?(?:much|big|huge|) ?(?:is|was|are) ?(?:the|) ?(?:' + money + ') ?(?:of) ?([a-zA-z\s]+) ?(?:in|this|coming|past|previous|last)',
+            r'(?:what|how) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:performing|performance|doing)',
+            r'(?:what|how) ?(?:the|) ?([a-zA-z\s]+) ?(?:is|are) ?(?:performing|performance|doing)',
+            r'(?:what|how) ?(?:is|are) ?(?:the|) ?(?:performing|performance|doing) ?(?:for|on|about|of) ?([a-zA-z\s]+)',
             
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:swot analysis reports?)',
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
@@ -25,7 +31,9 @@ class CompanyExtractor(object):
             r'(?:do) ?(?:you) ?(?:have) ?(?:information|details|info) ?(?:for|on|about|of) ?(?:' + report_unigrams + '|) ?(?:of|for|on|) ?([a-zA-z\s]+)',
             
             r'(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ([a-zA-z\s]+)',
-            r'(?: ' + report_bigrams + ') ?(?:for|on|about|of) ?([a-zA-z\s]+)',            
+            r'(?: ' + report_bigrams + ') ?(?:for|on|about|of) ?([a-zA-z\s]+)',
+            
+            r'([a-zA-z\s]+) ?(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_bigrams + ')',
             r'([a-zA-z\s]+) ?(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ')',
             r'([a-zA-z\s]+) ?(?:' + report_bigrams + ')'
         ]
@@ -61,6 +69,9 @@ if __name__ == '__main__':
     queries = [
                 "show me details information on inmarsat",
                 "how much was the revenue of fis global this year",
+                "how is state bank of india doing",
+                "how is the performance of state bank of india",
+                "how state bank of india is performing",
                 
                 "what are the inmarsat global spendings for year 2016",
                 "show the tata aig results",
@@ -83,6 +94,7 @@ if __name__ == '__main__':
                 "Give me detailed information for Mircosoft",
                 "give the microsoft analysis report for this year",
                 
+                "Can you provide me information on Oracle systems",
                 "Can you show me information for Oracle systems",
                 "Can you show me information for Oracle",
                 

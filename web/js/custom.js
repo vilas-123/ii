@@ -214,7 +214,7 @@ function createFinancialData(yearly, type)
         cnt = cnt + 1
     }
 }
-function createHtmlForFinancial(title, data, div_id, type)
+function createHtmlForFinancial(title, data, div_id, type, div_class)
 {
     
     var html = '';
@@ -253,6 +253,8 @@ function createHtmlForFinancial(title, data, div_id, type)
         id = id +1;
     }
     html += '</div> <!--/row-->';
+    $('#'+div_id).removeClass("col-lg-6 col-md-6 col-sm-12");
+    $('#'+div_id).addClass(div_class);
     $('#'+div_id).html(html);
     
     								

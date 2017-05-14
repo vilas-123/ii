@@ -251,14 +251,29 @@ socket.on("tata_people_to_ui", function(people_data){
 });
 
 function finance(data){
-    createHtmlForFinancial('Annual Reports', data.yearly, 'anual_financial', 'annual');
-   setTimeout(function(){
-       createFinancialData(data.yearly, 'annual');
-   },1000)
-   createHtmlForFinancial('Quarterly Reports', data.quarterly, 'quarterly_financial', 'quarterly');
-   setTimeout(function(){
-       createFinancialData(data.quarterly, 'quarterly');
-   },1000)
+    var div_class = '';
+    if(data.yearly){
+        if(data.quarterly){
+            div_class = "col-lg-6 col-md-6 col-sm-6"; 
+        } else {
+            div_class = "col-lg-12 col-md-12 col-sm-12"; 
+        }
+        createHtmlForFinancial('Annual Reports', data.yearly, 'anual_financial', 'annual', div_class);
+       setTimeout(function(){
+           createFinancialData(data.yearly, 'annual');
+       },1000)
+    }
+   if(data.quarterly){
+         if(data.yearly){
+            div_class = "col-lg-6 col-md-6 col-sm-6"; 
+        } else {
+            div_class = "col-lg-12 col-md-12 col-sm-12"; 
+        }
+        createHtmlForFinancial('Quarterly Reports', data.quarterly, 'quarterly_financial', 'quarterly', div_class);
+        setTimeout(function(){
+         createFinancialData(data.quarterly, 'quarterly');
+        },1000)
+   }    
 }
 
 

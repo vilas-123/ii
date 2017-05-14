@@ -151,7 +151,7 @@ class QuestionIdentifier(object):
 
     def removeStopwords(self, attr = ""):
         try:
-            for word in self.stop_words_list:
+            for word in self.stopwords_list:
                 if attr.startswith(word + " "):
                     attr = " ".join(attr.split()[1:])
                     break
@@ -161,7 +161,6 @@ class QuestionIdentifier(object):
 
     def main(self, sentence = ""):
         try:
-            # print "\n sentence : ", sentence
             print "\n inside question identifier  Main : "
             self.question_dict = {"isquestion" : False, "question_word" : "", "question_type" : "" , "answer_type" : "", "focus_word" : [], "sentence" : sentence}
             self.startsWithAndIn(sentence)
@@ -170,6 +169,7 @@ class QuestionIdentifier(object):
             if self.question_dict["isquestion"]:
                 self.questionTypeFinder()
                 self.getQuestionFocusWord()
+            self.question_dict["focus_word"] = map(lambda x : self.removeStopwords(x), self.question_dict["focus_word"])
             print json.dumps(self.question_dict, indent = 4)
         except Exception as e:
             print "\n Error in main : ", e

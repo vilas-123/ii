@@ -4,6 +4,7 @@ import re,json
 class CompanyExtractor(object):
     def __init__(self):
         report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis"
+        self.debug = 0
         report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot|spendings?|expenditures?|plans?|planning"
         
         self.patterns =[
@@ -39,9 +40,10 @@ class CompanyExtractor(object):
         query = self.cleanQuery(query)
         match = ""
         for pattern in self.patterns:
-            print "="*50
-            print pattern
-            print "="*50
+            if self.debug:
+                print "="*50
+                print pattern
+                print "="*50
             match = re.search(pattern, query)
             if match:
                 

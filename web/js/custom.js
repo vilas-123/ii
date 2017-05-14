@@ -27,7 +27,6 @@ $(document).ready(function() {
         var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg', 'opportunities':'orange-bg'};    
         var id = $(this).parent().attr('id');
         var div_id = id.split('_')[0];
-        console.log(div_id);
         $('.swot-sec-overlay').addClass(color[div_id]);
         for(cl in color){
             if(cl != div_id){
@@ -108,48 +107,49 @@ $(document).ready(function() {
     //    orgChart();
     //},5000)
     
-    //var statergy_data = [
-    //    {
-    //                            "text":"Major Heading Information",
-    //                           "subtext":{
-    //                                             "sub_heading":"Sub Header information1",
-    //                                              "subtext":[
-    //                                                 {    "heading":"Each point of topic1",
-    //                                                      "subtext":["point 11","point21"] 
-    //                                                     },{    "heading":"Each point of topic1",
-    //                                                      "subtext":["point 11","point21"] 
-    //                                                     }
-    //                                              ]
-    //                                             }
-    //    },
-    //    {
-    //                            "text":"Major Heading Information",
-    //                           "subtext":{
-    //                                             "sub_heading":"Sub Header information",
-    //                                              "subtext":[
-    //                                                 {    "heading":"Each point of topic",
-    //                                                      "subtext":["point 1","point2"] 
-    //                                                     },{    "heading":"Each point of topic",
-    //                                                      "subtext":["point 1","point2"] 
-    //                                                     },{    "heading":"Each point of topic",
-    //                                                      "subtext":["point 1","point2"] 
-    //                                                     },{    "heading":"Each point of topic",
-    //                                                      "subtext":["point 1","point2"] 
-    //                                                     },{    "heading":"Each point of topic",
-    //                                                      "subtext":["point 1","point2"] 
-    //                                                     },{    "heading":"Each point of topic",
-    //                                                      "subtext":["point 1","point2"] 
-    //                                                     },{    "heading":"Each point of topic",
-    //                                                      "subtext":["point 1","point2"] 
-    //                                                     },{    "heading":"Each point of topic",
-    //                                                      "subtext":["point 1","point2"] 
-    //                                                     }
-    //                                              ]
-    //                                             }
-    //    }
-    //    ];
+    var statergy_data = [
+        {
+                                "text":"Major Heading Information",
+                               "subtext":{
+                                                 "sub_heading":"Sub Header information1",
+                                                  "subtext":[
+                                                     {    "heading":"Each point of topic1",
+                                                          "subtext":["point 11","point21"] 
+                                                         },{    "heading":"Each point of topic1",
+                                                          "subtext":["point 11","point21"] 
+                                                         }
+                                                  ]
+                                                 }
+        },
+        {
+                                "text":"Major Heading Information",
+                               "subtext":{
+                                                 "sub_heading":"Sub Header information",
+                                                  "subtext":[
+                                                     {    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         },{    "heading":"Each point of topic",
+                                                          "subtext":["point 1","point2"] 
+                                                         }
+                                                  ]
+                                                 }
+        }
+        ];
     
-    
+     createStratergy(statergy_data);
+     enableTabs('strategy','sec4');
 });
 
 

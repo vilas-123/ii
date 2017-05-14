@@ -56,8 +56,16 @@ function heading_processor(key){
                     else{
                         table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';    
                     }
-                }else if(key != "summarized_description"){    
-                    table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';
+                }else if(key != "summarized_description"){
+                    
+                    if(key == 'website')
+                    {
+                        var link = '<a href="http://'+table_json.overview[key]+'" >'+table_json.overview[key]+'</a>';
+                        table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ link +'</td></tr>';    
+                    } else {
+                        table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';                        
+                    }
+                    
                 }
             }    
         }
@@ -305,6 +313,7 @@ function companySuggetions(data)
 
 jQuery( document ).ready(function() {
     
+    $("#search_bar").val("");
     $('.nav-tabs li').on('click',function(){
         $(window).resize();
         console.log("clickedddddddddddddddddd");

@@ -17,7 +17,7 @@ class InsideViewEmployees(object):
             {
               "reportsToId":  None, 
               "contact": "", 
-              "image_url": "", 
+              "image_url": "images/company1.jpg", 
               "title": "", 
               "department": "", 
               "fullName": "", 
@@ -36,12 +36,14 @@ class InsideViewEmployees(object):
             temp = {}
             temp["address"] = ""
             temp["email"] =""
+            temp["image_url"] = "images/icon-person1.png"
             temp["fullName"] = emp["name"]
             temp["title"] = emp["title"]
             temp["id"] = emp["employmentId"]
             temp["department"] = "Information Technology"
             temp["reportsToId"] = None
-            temp["image_url"] = "https://my.insideview.com" + emp["imageUrl"]
+            if "imageUrl" in emp:
+                temp["image_url"] = "https://my.insideview.com" + emp["imageUrl"]
             if "address" in emp["executiveAddress"]:
                 temp["address"] = emp["executiveAddress"]["address"]
             if "execEmail" in emp:

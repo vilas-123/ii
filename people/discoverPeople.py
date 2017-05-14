@@ -12,8 +12,8 @@ class KeyPeopleDiscover(object):
     
     def __init__(self):
         self.tree_obj = ConstructTree()
-        self.default_person_image = "https://cdn1.aws.discoverydb.com/defaults/P.png"
-        self.default_company_image = "https://cdn1.aws.discoverydb.com/defaults/L.png"
+        self.default_person_image = "images/icon-person1.png"
+        self.default_company_image = "images/company1.jpg"
         # self.node_obj = Node()
     
     def getJson(self, org_chart_data, department, address_data):
@@ -112,11 +112,11 @@ class KeyPeopleDiscover(object):
         if '_embedded' in address_data and 'personGridRowDTOList' in address_data["_embedded"] and address_data["_embedded"]['personGridRowDTOList']:
             address_data = address_data["_embedded"]['personGridRowDTOList']
             company_name = address_data[0]["company"]["name"]
-            if "iconFileName32" in address_data[0]["company"] and address_data[0]["company"]["iconFileName32"]:
-                if address_data[0]["company"]["iconFileName32"].startswith('/'):
-                    company_image_url = "https://cdn1.aws.discoverydb.com" + address_data[0]["company"]["iconFileName32"]
-                else:
-                    company_image_url = "https://cdn1.aws.discoverydb.com/" + address_data[0]["company"]["iconFileName32"]
+            # if "iconFileName32" in address_data[0]["company"] and address_data[0]["company"]["iconFileName32"]:
+            #     if address_data[0]["company"]["iconFileName32"].startswith('/'):
+            #         company_image_url = "https://cdn1.aws.discoverydb.com" + address_data[0]["company"]["iconFileName32"]
+            #     else:
+            #         company_image_url = "https://cdn1.aws.discoverydb.com/" + address_data[0]["company"]["iconFileName32"]
         else:
             address_data = []
         # print json.dumps(address_data[0], indent = 4)

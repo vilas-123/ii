@@ -144,7 +144,7 @@ $(document).ready(function() {
     //    }
     //    ];
     
-    createStratergy(statergy_data);
+    
 });
 
 
@@ -425,7 +425,7 @@ Highcharts.chart({
         span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
         span += '</span>';
         $('.highcharts-legend').remove();
-        $("#addText_"+type).append(span);
+        $("#addText_"+type).html(span);
         span = $('#pieChartInfoText_'+type);
         if(type == "byFunction"){
             span.css('left', textX + (span.width() * -0.2));
@@ -582,7 +582,7 @@ function orgChart(treeData){
       var clipPath = defs.append('clipPath')
         .attr('id', 'clip-circle')
         .append('circle')
-        .attr('r', 40);
+        .attr('r', 30);
     
       nodeEnter.append("image")
         .attr("xlink:href", function(d) {

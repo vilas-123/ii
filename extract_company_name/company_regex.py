@@ -3,7 +3,7 @@ import re,json
 
 class CompanyExtractor(object):
     def __init__(self):
-        report_bigrams = "analysis reports?|swot analysis|swot reports?"
+        report_bigrams = "analysis reports?|swot analysis|swot reports?||data analysis"
         report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot"
         
         self.patterns =[
@@ -50,11 +50,13 @@ class CompanyExtractor(object):
                 if match:
                     # print pattern
                     break
-            
+        if not match:
+            match = ""
         return match
     
 if __name__ == '__main__':
     queries = [
+                "show the tata aig results",
                 "show me information for exl",
                 "what are the inmarsat india strategies this year",
                 

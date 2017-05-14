@@ -27,15 +27,16 @@ class KeyPeopleZauba():
             company["site_link"] = "https://www.zaubacorp.com/"+each_div["id"] 
             company["company_name"] = str(each_div.text).strip()
             company_info_list.append(company)
-        print json.dumps(company_info_list,indent=4)
+        # print json.dumps(company_info_list,indent=4)
         if company_info_list and len(company_info_list)>1:
             company_list = [str(each_company["company_name"]) for each_company in  company_info_list]
             match_name = self.name_checker.getName( company_list, company_name)
-            print "Matched : ", match_name
+            print "Matched name in zauba: ", match_name
             if match_name:
                 for each in company_info_list:
-                    if match_name == each["company_name"]:
+                    if match_name.strip().lower() == each["company_name"].strip().lower():
                         company_url = each["site_link"]
+                        break
         elif company_info_list:
             company_url = company_info_list[0]["site_link"]
         if company_url:
@@ -43,8 +44,9 @@ class KeyPeopleZauba():
         return output
 
     def covertToFormat(self, result):
+        emp_details = result["director details"]
         output = []
-        for each in result:
+        for each in emp_details:
             details = {}
             details["title"] = each["designation"]
             details["fullName"] = each["director name"]
@@ -58,7 +60,31 @@ class KeyPeopleZauba():
             details["contact"] = ""
             details["reportsToId"] = None
             output.append(details)
+        if output:
+            output = self.addRootCompany(output,result)
         return output
+
+    def addRootCompany(self, emp_list, result):
+        final_output = [
+            {
+              "reportsToId":  None, 
+              "contact": "", 
+              "image_url": "", 
+              "title": "", 
+              "department": "", 
+              "fullName": "", 
+              "address": "", 
+              "children": [],
+              "id": 1, 
+              "email": ""
+            } ]
+        if "company details" in result and result["company details"]["company name"]:
+            final_output[0]["fullName"] = str(result["company details"]["company name"]).title()
+        if "contact details" in result and result["contact details"]["address"]:
+            final_output[0]["address"] = str(result["contact details"]["address"]).title()
+        for each in emp_list:
+            final_output[0]["children"].append(each)
+        return final_output
 
     def galvanisation(self, a,b):
         if a.text in b:
@@ -140,7 +166,8 @@ class KeyPeopleZauba():
             
         result = self.cleaner(result)
         # print json.dumps(result, indent=4)
-        result = self.covertToFormat(result["director details"])
+        result = self.covertToFormat(result)
+        # print json.dumps(result, indent=4)
         return result
 
 if __name__ == '__main__':

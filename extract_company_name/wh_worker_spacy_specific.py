@@ -51,31 +51,61 @@ class WhSpecificWorker(object):
             rights = False
             lefts = False
             for child in word.lefts:
-                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN"]:
+                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN", "NNP"]:
                     lefts = True
                     tval = ""
+                    lval = child.text
+                    # prep_val = ""
+                    # prep_val = self.getPrep(child)
+                    # if prep_val:
+                    #     prep_val = re.sub("\s+", " ", prep_val.strip())
+                    #     tval = prep_val
+                    # else:
+                    # tcs-------s
                     tval = self.getCompound(child)
-                    if tval:
+                    # print "\n op word : ", tval
+                    # print "\n ip word : ", child.text
+                    # print "\n parent word : ", word.text
+                    # raw_input('--------------')
+                    if tval and tval != child.text:
                         lval += " " + tval
                     else:
-                        lval += " " + child.text
-
+                        if lval != child.text:
+                            lval += " " + child.text
+                    #tcs-------e
             for child in word.rights:
-                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN"]:
+                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN", "NNP"]:
                     rights = True
                     tval = ""
+                    rval = child.text
+                    # prep_val = ""
+                    # prep_val = self.getPrep(child)
+                    # if prep_val:
+                    #     prep_val = re.sub("\s+", " ", prep_val.strip())
+                    #     tval = prep_val
+                    # else:
+                    # print "\n op word : ", tval
+                    # print "\n ip word : ", child.text
+                    # print "\n parent word : ", word.text
+                    # raw_input('--------------')
+                    #tcs-------s
                     tval = self.getCompound(child)
-                    if tval:
+
+                    if tval and tval != child.text:
                         rval = tval + " " + rval
                     else:
-                        rval = child.text + " " + rval
-
+                        if rval != child.text:
+                            rval = child.text + " " + rval
+                    #tcs-------e
             if lefts and rights:
-                val = lval + " " + word.text + " " + rval
+                # val = lval + " " + word.text + " " + rval #tcs
+                val = lval + " " + rval
             if lefts and not rights:
-                val = lval + " " + word.text
+                # val = lval + " " + word.text #tcs
+                val = lval
             if rights and not lefts:
-                val = word.text + " " + rval
+                # val = word.text + " " + rval
+                val = rval #tcs
             val = re.sub("\s+", " ", val.strip().lower())
         except Exception as e:
             print "\n Error in get Pobj : ", e
@@ -92,30 +122,36 @@ class WhSpecificWorker(object):
             prep_pobj_val = ""
 
             for child in word.lefts:
-                if child.dep_ == "prep" and child.tag_ in ["IN"]:
+                if child.dep_ == "prep" and child.tag_ in ["IN"] : #and child.text not in ["in", "between", "from"]
                     lefts = True
                     prep_pobj_val = self.getPobj(child)
                     lval += " " + prep_pobj_val
 
             for child in word.rights:
-                if child.dep_ == "prep" and child.tag_ in ["IN"]:
+                if child.dep_ == "prep" and child.tag_ in ["IN"] : #and child.text not in ["in", "between", "from"]
                     rights = True
                     prep_pobj_val = self.getPobj(child)
                     rval = " " + prep_pobj_val
 
             if lefts and rights:
-                val = lval + " " + word.text + " " + rval
+                val = lval + " " + rval
+                # val = lval + " " + word.text + " " + rval
             if lefts and not rights:
-                val = lval + " " + word.text
+                val = lval
+                # val = lval + " " + word.text
             if rights and not lefts:
-                val = word.text + " " + rval
+                val = rval
+                # val = word.text + " " + rval
             val = re.sub("\s+", " ", val.strip().lower())
         except Exception as e:
             print "\n Error in get prep pobj : ", e
             print traceback.format_exc()
-        return val
+        print "\n get prep results : ", val
+        print "\n input word : ", word.text
+        return val #tcs
+        # return prep_pobj_val
 
-    def getCompound(self, word):
+    def getCompound2(self, word):
         try:
             rval = ""
             lval = ""
@@ -123,45 +159,129 @@ class WhSpecificWorker(object):
             rights = False
             lefts = False
             prep_val = ""
-            if word.text in self.allowed_noun_for_prep:
-                prep_val = self.getPrep(word)
-                print "inside compound : ", word.text, prep_val
-
-                if prep_val and prep_val != word.text:
-                # prep_val = verb_child.text + " " + prep_val
-                    val = prep_val
+            # if word.text in self.allowed_noun_for_prep:
+            # prep_val = self.getPrep(word)
+            # print "inside compound : ", word.text, prep_val
+            # #-----
+            # if prep_val and prep_val != word.text:
+            # # prep_val = verb_child.text + " " + prep_val
+            #     val = prep_val
 
             if not val:
-
                 for child in word.lefts:
-                    if child.dep_ == "compound" and child.tag_ in ["NNS", "NN"]:
+                    if child.dep_ == "compound" and child.tag_ in ["NNS", "NN", "NNP"]:
                         lefts = True
                         lval += " " + child.text
                             # asked_attr_list.append(child.text)
                     if child.dep_ == "compound" and child.pos == ADJ:
+                        lefts = True
                         lval += " " + child.text
-                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS"]:
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                        lefts = True
                         lval += " " + child.text
                 for child in word.rights:
-                    if child.dep_ == "compound" and child.tag_ in ["NNS", "NN"]:
+                    if child.dep_ == "compound" and child.tag_ in ["NNS", "NN", "NNP"]:
                         rights = True
+                        lval += " " + child.text
                         print "inside compound : ", word.text
+                        rval = child.text + " " + rval #tcs
+                        # rval = child.text
+                    if child.dep_ == "compound" and child.pos_ in ["ADJ"]:
+                        rights = True
                         rval = child.text + " " + rval
-                    if child.dep_ == "compound" and child.pos == ADJ:
-                        rval = child.text + " " + rval
-                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS"]:
-                        rval = child.text + " " + rval
+                        # rval = child.text #tcs
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                        rights = True
+                        rval = child.text + " " + rval #tcs
+                        # rval = child.text
                 if lefts and rights:
-                    val = lval + " " + word.text + " " + rval
+                    # val = lval + " " + rval
+                    val = lval + " " + word.text + " " + rval #tcs
                 if lefts and not rights:
-                    val = lval + " " + word.text
+                    # val = lval
+                    val = lval + " " + word.text #tcs
                 if rights and not lefts:
-                    val = word.text + " " + rval
+                    # val = rval
+                    val = word.text + " " + rval #tcs
+            val = re.sub("\s+", " ", val.strip().lower())
+        except Exception as e:
+            print "\n Error in get Compound 2 : ", e
+            print traceback.format_exc()
+        print "\n get compound 2 results : ", val
+        return val
+
+
+    def getCompound(self, word):
+        try:
+            print "\n inside compound :"
+            rval = ""
+            lval = ""
+            val = ""
+            rights = False
+            lefts = False
+            prep_val = ""
+            # if word.text in self.allowed_noun_for_prep:
+            # prep_val = self.getPrep(word)
+            # print "inside compound : ", word.text, prep_val
+            # #-----
+            # if prep_val and prep_val != word.text:
+            # # prep_val = verb_child.text + " " + prep_val
+            #     val = prep_val
+
+            if not val:
+                for child in word.lefts:
+                    if child.dep_ == "compound" and child.tag_ in ["NNS", "NN", "NNP"]:
+                        lefts = True
+                        tlval = ""
+                        tlval = self.getCompound2(child)
+                        if tlval and child.text != tlval:
+                            lval += " " + tlval
+                        else:
+                            lval += " " + child.text
+                            # asked_attr_list.append(child.text)
+                    if child.dep_ == "compound" and child.pos == ADJ:
+                        lefts = True
+                        lval += " " + child.text
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                        lefts = True
+                        lval += " " + child.text
+                for child in word.rights:
+                    if child.dep_ == "compound" and child.tag_ in ["NNS", "NN", "NNP" ]:
+                        trval = ""
+                        rights = True
+                        trval = self.getCompound2(child)
+                        if trval and trval != child.text:
+                            rval += " " + trval
+                        else:
+                            rval += " " + child.text
+                        print "inside compound : ", word.text
+                        rval = child.text + " " + rval #tcs
+                        # rval = child.text
+                    if child.dep_ == "compound" and child.pos_ in ["ADJ"]:
+                        rights = True
+                        rval = child.text + " " + rval
+                        # rval = child.text #tcs
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                        rights = True
+                        rval = child.text + " " + rval #tcs
+                        # rval = child.text
+
+                if lefts and rights:
+                    val = lval + " " + rval
+                    # val = lval + " " + word.text + " " + rval #tcs
+                if lefts and not rights:
+                    val = lval
+                    # val = lval + " " + word.text #tcs
+                if rights and not lefts:
+                    val = rval
+                    # val = word.text + " " + rval #tcs
             val = re.sub("\s+", " ", val.strip().lower())
         except Exception as e:
             print "\n Error in get Compound : ", e
             print traceback.format_exc()
+        print "\n get compound results : ", val
         return val
+
 
     def getAmod(self, word):
         try:
@@ -211,7 +331,7 @@ class WhSpecificWorker(object):
                 print "\n inside Nsubj : ", word.text
                 # if not asked_attr_list:
                     # asked_attr_list.append(" ".join([child.text for child in word.subtree]))
-
+                asked_attr_list.append(self.getPrep(word))
                 if not asked_attr_list:
                     conj_nn = self.getConjForNoun(word)
                     if conj_nn:

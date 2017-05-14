@@ -105,7 +105,7 @@ class OverviewSWOTCaller():
             if not self.thread_dict["kable"] :  self.thread_dict["kable"] = {}
             if not self.thread_dict["iv"] :  self.thread_dict["iv"] = {}
             if not self.thread_dict["wiki"] :  self.thread_dict["wiki"] = {}
-            print json.dumps(self.thread_dict, indent = 4)
+            # print json.dumps(self.thread_dict, indent = 4)
             kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
             final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
             

@@ -59,9 +59,9 @@ class OverviewSWOTCaller():
         # print "\ninside ivThread"
         self.thread_dict["iv"] = self.overview_obj.getOverview(pickle.loads(req_obj_iv), company_dict)
 
-    def wikiThread(self, company, over_json):
+    def wikiThread(self, company, comp_url, over_json):
         # print "\ninside wikiThread"
-        self.thread_dict["wiki"], over_json = self.wiki_object.update_main_json(company, over_json, self.wiki_object.wikiLogin())
+        self.thread_dict["wiki"], over_json = self.wiki_object.update_main_json(company, comp_url, over_json, self.wiki_object.wikiLogin())
 
     def getOverviewSWOT(self, gjob, gdata):
         try:
@@ -75,11 +75,13 @@ class OverviewSWOTCaller():
             socket_id = data_dict["socket_id"]
 
             company = ""
+            comp_url = ""
             node_name = ""
             summary_link = ""
     
             if len(company_dict) >= 0:
-                if "stripped_name" in company_dict[0]: company = company_dict[0]["stripped_name"]
+                if "search_term" in company_dict[0]: company = company_dict[0]["search_term"]
+                if "stripped_url" in company_dict[0]: comp_url = company_dict[0]["stripped_url"]
     
             for cdict in company_dict:
                 if "site_link" in cdict and "kable" in cdict["site_link"]:  node_name = cdict["site_link"]["kable"]
@@ -91,7 +93,7 @@ class OverviewSWOTCaller():
             
             t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link,))
             t2 = threading.Thread(target=self.ivThread, args=(pickle.dumps(req_obj_iv), company_dict,))
-            t3 = threading.Thread(target=self.wikiThread, args=(company, {},))
+            t3 = threading.Thread(target=self.wikiThread, args=(company, comp_url, {},))
             t1.daemon = True
             t2.daemon = True
             t3.daemon = True
@@ -105,7 +107,7 @@ class OverviewSWOTCaller():
             if not self.thread_dict["kable"] :  self.thread_dict["kable"] = {}
             if not self.thread_dict["iv"] :  self.thread_dict["iv"] = {}
             if not self.thread_dict["wiki"] :  self.thread_dict["wiki"] = {}
-            # print json.dumps(self.thread_dict, indent = 4)
+            print json.dumps(self.thread_dict, indent = 4)
             kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
             final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
             

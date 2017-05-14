@@ -102,7 +102,7 @@ class IctDataTransformation(object):
                 for key in self.ict_dict[f1]:
                     if float(dicti[key]["budget_numerical"]) <= 0.004:
                        dicti[key]["budget_representation"] = dicti[key]["budget_numerical"]
-                   else:
+                    else:
                        dicti[key]["budget_representation"] = self.valRepresentation(dicti[key]["budget_numerical"])
                     if f1 in self.preprocess_dict and key == self.preprocess_dict[f1]["total"]:
                          total = "0"

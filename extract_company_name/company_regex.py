@@ -4,10 +4,10 @@ import re,json
 class CompanyExtractor(object):
     def __init__(self):
         report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis"
-        report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot"
+        report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot|spendings?|expenditures?|plans?|planning"
         
         self.patterns =[
-            r'(?:what) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:strategy|strategies|plans?|planning)',
+            r'(?:what) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
             
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:swot analysis reports?)',
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
@@ -56,6 +56,7 @@ class CompanyExtractor(object):
     
 if __name__ == '__main__':
     queries = [
+                "what are the inmarsat global spendings for year 2016",
                 "show the tata aig results",
                 "show me information for exl",
                 "what are the inmarsat india strategies this year",

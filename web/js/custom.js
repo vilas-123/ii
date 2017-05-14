@@ -7,6 +7,19 @@ $(document).ready(function() {
     var moretext = "show more";
     var lesstext = "show less";
     
+    //avoid disabled tabs
+    $('.disabled a').on('click',function(e){
+        e.preventDefault();
+    });
+    $('[data-toggle="popover"]').popover({
+        placement : 'top',
+        trigger : 'hover'
+    });
+    //overview();
+    //orgChart();
+    //swot();
+    //enableTabs('people');
+    
     // SWOT
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){
@@ -22,6 +35,7 @@ $(document).ready(function() {
         $('.swot-sec-overlay').fadeIn();
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.swot-sec-overlay').addClass('animated zoomIn');
+         $(".swot-sec-overlay .swot-sec-inner").mCustomScrollbar();
         });
         
         $('.swot-sec-overlay .tab-title i').click(function(){
@@ -31,7 +45,7 @@ $(document).ready(function() {
         });
 
     // mScustomScroll
-    $(".swot-sec-overlay .swot-sec-inner").mCustomScrollbar();
+    
    
    
 
@@ -80,8 +94,8 @@ $(document).ready(function() {
     
     //fakewaffle.responsiveTabs(['xs', 'sm']);
 
-    //createICTchart('byFunction', ict_data.byFunction, '');
-    //createICTchart('byChannel', ict_data.byChannel, '');
+    createICTchart('byFunction', ict_data.byFunction, '');
+    createICTchart('byChannel', ict_data.byChannel, '');
     //createICTtable(ict_data.bySegment);
     //overview();
     //swot();
@@ -251,7 +265,7 @@ function createFinancialData(yearly, type)
         }
         finacialChart(row, ydata, xdata, cnt, type);
         cnt = cnt + 1
-    }
+    }enableTabs('people');
 }
 function createHtmlForFinancial(title, data, div_id, type)
 {
@@ -301,7 +315,7 @@ function createHtmlForFinancial(title, data, div_id, type)
 
 function createICTchart(type, data, title)
 {
-    console.log('sdsadasd');
+   
     var colors = Highcharts.getOptions().colors;
     var browserData = [];
     var dataLen = data.length;
@@ -335,10 +349,7 @@ Highcharts.chart({
         type: 'pie',
         height:270,
         spacing: [0,0,0,0],
-        events: {
-            load: addTitle,
-            redraw: addTitle,
-        },
+      
        
     },
     legend:{
@@ -403,89 +414,86 @@ Highcharts.chart({
        
         
     }]
-});
-
-    function addTitle() {
-    
-        if (this.title) {
-            this.title.destroy();
+},function(chart) { // on complete
+        var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
+        var textY = chart.plotTop  + (chart.plotHeight * 0.5);
+     
+        
+        
+        var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
+        span += '<span style="font-size: 18px;text-align:center;">'+total+'</span><br>';
+        span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
+        span += '</span>';
+        $('.highcharts-legend').remove();
+        $("#addText_"+type).append(span);
+        span = $('#pieChartInfoText_'+type);
+        if(type == "byFunction"){
+            span.css('left', textX + (span.width() * -0.2));
+            span.css('top', textY + (span.height() * 0.5));
+        } else{
+            span.css('left', (textX + (span.width() ))*2.44);
+            span.css('top', textY + (span.height() * 0.5));
         }
-    
-        var r = this.renderer,
-            x = this.series[0].center[0] + this.plotLeft,
-            y = this.series[0].center[1] + this.plotTop;
-        this.title = r.text('<span>'+main_title+'<br>'+total+'</span>', 0, 0)
-            .css({
-    
-            color: '#4572A7',
-            fontSize: '12px'
-    
-        }).hide()
-            .add();
-    
-        var bbox = this.title.getBBox();
-        this.title.attr({
-            x: x - (bbox.width / 2) ,
-            y: y,
+        
             
-        }).show();
-    }
+        
+    });
 
 }
 
 function orgChart(treeData){
 
-//    treeData = [
-//    {
-//        "reportsToId": null, 
-//        "contact": "", 
-//        "image_url": "https://cdn1.aws.discoverydb.com/F/large/png/d/6/9/7/6/758f79.png", 
-//        "title": "", 
-//        "department": "", 
-//        "fullName": "Oracle Financial Services Software", 
-//        "address": "", 
-//        "children": [
-//            {
-//                "reportsToId": 1, 
-//                "title": "Senior Director, Clinical Warehouse & Analytics", 
-//                "children": [], 
-//                "email": "jonathan.palmer@oracle.com", 
-//                "contact": "", 
-//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
-//                "department": "Information Technology", 
-//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/4/d/1/e/c/4ee21d.png", 
-//                "fullName": "Jonathan Palmer", 
-//                "id": 2022537
-//            }, 
-//            {
-//                "reportsToId": 1, 
-//                "title": "Senior Director, IT Strategy & Insights (EMEA)", 
-//                "children": [], 
-//                "email": "khaled.x.alsaleh@oracle.com", 
-//                "contact": "", 
-//                "address": "First International Financial Center, G Block, Mumbai, Maharashtra, India", 
-//                "department": "Information Technology", 
-//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/f/3/c/9/95546a.png", 
-//                "fullName": "Khaled Alsaleh", 
-//                "id": 2021716
-//            }, 
-//            {
-//                "reportsToId": 1, 
-//                "title": "Senior Director, Global Information Technology", 
-//                "children": [], 
-//                "email": "mike.horne@oracle.com", 
-//                "contact": "", 
-//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
-//                "department": "Information Technology", 
-//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/9/e/7/f/39a955.png", 
-//                "fullName": "Mike Horne", 
-//                "id": 2022511
-//            }
-//        ], 
-//        "id": 1, 
-//        "email": ""
-//    }
-//];
+    treeData = [
+    {
+        "reportsToId": null, 
+        "contact": "", 
+        "image_url": "images/company1.jpg", 
+        "title": "", 
+        "department": "", 
+        "fullName": "Oracle Financial Services Software", 
+        "address": "", 
+        "children": [
+            {
+                "reportsToId": 1, 
+                "title": "Senior Director, Clinical Warehouse & Analytics", 
+                "children": [], 
+                "email": "jonathan.palmer@oracle.com", 
+                "contact": "", 
+                "address": "399 Thornall Street, Edison, New Jersey, United States", 
+                "department": "Information Technology", 
+                "image_url": "images/icon-person1.png", 
+                "fullName": "Jonathan Palmer", 
+                "id": 2022537
+            }, 
+            {
+                "reportsToId": 1, 
+                "title": "Senior Director, IT Strategy & Insights (EMEA)", 
+                "children": [], 
+                "email": "khaled.x.alsaleh@oracle.com", 
+                "contact": "", 
+                "address": "First International Financial Center, G Block, Mumbai, Maharashtra, India", 
+                "department": "Information Technology", 
+                "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/f/3/c/9/95546a.png", 
+                "fullName": "Khaled Alsaleh", 
+                "id": 2021716
+            }, 
+            {
+                "reportsToId": 1, 
+                "title": "Senior Director, Global Information Technology", 
+                "children": [], 
+                "email": "mike.horne@oracle.com", 
+                "contact": "", 
+                "address": "399 Thornall Street, Edison, New Jersey, United States", 
+                "department": "Information Technology", 
+                "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/9/e/7/f/39a955.png", 
+                "fullName": "Mike Horne", 
+                "id": 2022511
+            }
+        ], 
+        "id": 1, 
+        "email": ""
+    }
+];
     
     // *** Set up the SVG
     
@@ -583,7 +591,7 @@ function orgChart(treeData){
         .attr("x", "-55px")
         .attr("y", "-50px")
         .attr("width", "110px")
-        .attr("height", "100px")
+        .attr("height", "90px")
         .attr('clip-path', 'url(#clip-circle)');
       nodeEnter.append("text")
         .attr("x", function(d) {

@@ -18,7 +18,7 @@ class Summarize(object):
     def run(self, paragraph):
         paragraph = paragraph.replace("\n", " ")
         summary_points = self.summary(paragraph)
-        return summary_points
+        return " ".join(summary_points)
 
 if __name__ == '__main__':
     

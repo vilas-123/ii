@@ -50,6 +50,7 @@ function heading_processor(key){
             if (table_json.overview[key] !== ''){
                 if(key == "description"){
                     if(table_json.overview['summarized_description'] !== ''){
+                
                         table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center" data-toggle="popover" title="'+heading_processor(key.toString())+'" data-content="'+table_json.overview[key]+'" >'+ table_json.overview['summarized_description'] +'</td></tr>';
                     }
                     else{
@@ -149,7 +150,7 @@ function enableTabs(tab)
 }
 
 socket.on("tata_overview_to_ui", function(tata_overview){
-    //console.log("ui", tata_overview.overview_data);
+    console.log("ui", tata_overview.overview_data);
     overview(tata_overview.overview_data);
     $('.loader').hide();
     enableTabs('overview');

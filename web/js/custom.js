@@ -525,6 +525,14 @@ function orgChart(treeData){
       .append("g")
       .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
     var nodesLayer = svg.append('g').attr('id', 'nodes-layer');
+    $('svg circle').tipsy({ 
+        gravity: 'w', 
+        html: true, 
+        title: function() {
+          //var d = this.__data__, c = colors(d.i);
+          return 'Hi there! My color is '; 
+        }
+      });
     
     root = treeData[0];
     root.x0 = height / 2;
@@ -639,7 +647,7 @@ function orgChart(treeData){
     
       nodeUpdate.select("circle")
         //.attr("r", 4.5)
-        .attr("r", 40)
+        .attr("r", 30)
         .style("fill", function(d) {
           return d._children ? "lightsteelblue" : "#fff";
         });
@@ -657,7 +665,7 @@ function orgChart(treeData){
     
       nodeExit.select("circle")
         //.attr("r", 1e-6);
-        .attr("r", "40");
+        .attr("r", "30");
     
       nodeExit.select("text")
         .style("fill-opacity", 1e-6);

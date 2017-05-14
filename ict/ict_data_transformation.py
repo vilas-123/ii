@@ -100,9 +100,9 @@ class IctDataTransformation(object):
             for f1 in file_list:
                 dicti = self.readJson("./data/" + company_id + f1 + ".json")
                 for key in self.ict_dict[f1]:
-                    if float(dicti[key]["budget_numerical"]) <= 0.004:
+                    if float(dicti[key]["budget_numerical"]) <= 0.005:
                        dicti[key]["budget_representation"] = dicti[key]["budget_numerical"]
-                   else:
+                    else:
                        dicti[key]["budget_representation"] = self.valRepresentation(dicti[key]["budget_numerical"])
                     if f1 in self.preprocess_dict and key == self.preprocess_dict[f1]["total"]:
                          total = "0"

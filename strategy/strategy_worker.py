@@ -30,6 +30,8 @@ class OverviewStrategyCaller():
             self.ui_config = json.load(ui_file)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task(str(self.worker_names["strategy"]), self.getStrategyMain)
+        with open("pid.json") as pidfile:
+            self.json_dict = json.load(pidfile)
         
     def getStrategyMain(self, gearman_job, gearman_data):
         data_Visualize_dict = []
@@ -45,9 +47,11 @@ class OverviewStrategyCaller():
                 if company_dict and company_dict[0]:
                     company_id = str(company_dict[0]['pid']).lower().strip()
                 try:
-                    print "../data/" + company_id +".json"
-                    with open("../data/" + company_id +".json", "r") as dj:
-                        data_Visualize_dict = json.load(dj)
+                    key_found = filter(lambda key: company_id in self.json_dict[key], self.json_dict.keys())
+                    if key_found:
+                        print "../data/" + str(key_found[0]) +".json"
+                        with open("../data/" + str(key_found[0]) +".json", "r") as dj:
+                            data_Visualize_dict = json.load(dj)
                 except Exception , e:
                     print "File not found for strategy",e 
                 print data_Visualize_dict

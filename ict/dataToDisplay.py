@@ -91,7 +91,7 @@ class DisplayData(object):
                 else:
                     segment = readFile[key]['key_representation']
                     detailedSegment[segment] = {}
-                    detailedSegment[segment]["value"] = readFile[key]['budget_percentage']
+                    detailedSegment[segment]["value"] = readFile[key]['budget_representation']
                     detailedSegment[segment]["subSegment"] = []
 
             for key in detailedSegment.keys():
@@ -113,7 +113,7 @@ class DisplayData(object):
             for subkey in FileObj:
                 subSegDict = { "name" : "" , "value" : ""}
                 subSegDict['name'] = FileObj[subkey]['key_representation']
-                subSegDict['value'] = FileObj[subkey]['budget_percentage']
+                subSegDict['value'] = FileObj[subkey]['budget_representation']
                 detailedSegmentLocal[key]["subSegment"].append(subSegDict)
         except Exception as e:
             print "\n Error in getSubDict : ", traceback.format_exc()

@@ -22,13 +22,17 @@ class GeneratePattern():
         return key
     
     def startProcess(self, data):
-        self.data = data
-        to_select_key = [ 'yearly', 'quarterly' ]
         merged_dict = {}
-        for select_key in to_select_key:
-            final_dict = self.generate_template(select_key)
-        if final_dict and len(final_dict.keys()) > 0:
-            merged_dict = self.mergeDict(final_dict)
+        try:
+            self.data = data
+            to_select_key = [ 'yearly', 'quarterly' ]
+            for select_key in to_select_key:
+                final_dict = self.generate_template(select_key)
+            if final_dict and len(final_dict.keys()) > 0:
+                merged_dict = self.mergeDict(final_dict)
+        except Exception,e :
+            print "Exception Occurred", e
+            print traceback.format_exec()
         return merged_dict
         
     def generate_template(self, select_key):

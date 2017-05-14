@@ -24,16 +24,18 @@ class FindMatchGrams(object):
     
     def getMatchedList(self, string, query_grams):
         gram_list = self.getGrams(string, 1, len(string.split()))
-        value = ""
-        for gram in gram_list:
-            if gram in query_grams:
-                value = gram
-                break
-
-        return value
+        try:
+            # print gram_list, query_grams
+            return list(set(gram_list) & set(query_grams))[0]
+        except:
+            return ""
+        # for gram in gram_list:
+        #     if gram in query_grams:
+        #         value = gram
+        #         break
     
     def matchedVal(self, abbreviation_dict, sentence):
- 
+         
         query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
         rcvd_value = ""
 
@@ -52,7 +54,7 @@ if __name__ == '__main__':
     obj = FindMatchGrams()
     abbreviation_dict = {
                             "Luce" : "Lucentwe Technologiewerwer ",
-                            "L&t" : "Lucent Technologies ",
+                            "L&td" : "Lucent Technologies ",
                             "Level 3 Communications" : "Level 3 Communications"
                         }
     sentence = "i want to know about full form of l&t Larsen & Toubro Lucent Technologies"

@@ -49,7 +49,13 @@ function heading_processor(key){
         for(var key in table_json.overview){
             if (table_json.overview[key] !== ''){
                 if(key == "description"){
-                    table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center" data-toggle="popover" title="'+heading_processor(key.toString())+'" data-content="'+table_json.overview[key]+'" >'+ table_json.overview.summarized_description +'</td></tr>';
+                    if(table_json.overview['summarized_description'] !== ''){
+                
+                        table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center" data-toggle="popover" title="'+heading_processor(key.toString())+'" data-content="'+table_json.overview[key]+'" >'+ table_json.overview['summarized_description'] +'</td></tr>';
+                    }
+                    else{
+                        table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';    
+                    }
                 }else if(key != "summarized_description"){    
                     table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';
                 }
@@ -144,40 +150,58 @@ function enableTabs(tab)
 }
 
 socket.on("tata_overview_to_ui", function(tata_overview){
-    //console.log("ui", tata_overview.overview_data);
+    console.log("ui", tata_overview.overview_data);
     overview(tata_overview.overview_data);
     $('.loader').hide();
     enableTabs('overview');
+    $('#sec1').addClass('active');
+});
+socket.on("tata_strategy_to_ui", function(tata_strategy){
+    console.log("ui-----------strategy", tata_strategy);
+    if(tata_strategy){
+        createStratergy(tata_strategy.strategy_data);
+        $('.loader').hide();
+        enableTabs('strategy');    
+    }
+    
 });
 
 socket.on("tata_swot_to_ui", function(tata_swot){
     //console.log("tata_swot.swot_data::: ", tata_swot.swot_data);
-    swot(tata_swot.swot_data);
-    enableTabs('swot');
+    if(tata_swot){
+        swot(tata_swot.swot_data);
+        enableTabs('swot');
+    }    
 });
 
 socket.on("tata_finance_to_ui", function(tata_finance){
     //console.log("tata_finance.finance_data::: ", tata_finance.finance);
-    finance(tata_finance.finance);
-    $('.loader').hide();
-    enableTabs('finance');
+    if(tata_finance){
+        finance(tata_finance.finance);
+        $('.loader').hide();
+        enableTabs('finance');
+    }    
 });
 
 
 socket.on("tata_ict_to_ui", function(ict_data){
-    console.log("ict_data::: ", ict_data.ict_data);
-    createICTchart('byFunction', ict_data.ict_data.byFunction, '');
-    createICTchart('byChannel', ict_data.ict_data.byChannel, '');
-    createICTtable(ict_data.ict_data.bySegment);
-    $('.loader').hide();
-    enableTabs('ict');
+    if(ict_data){
+        createICTchart('byFunction', ict_data.ict_data.byFunction, '');
+        createICTchart('byChannel', ict_data.ict_data.byChannel, '');
+        createICTtable(ict_data.ict_data.bySegment);
+        $('.loader').hide();
+        enableTabs('ict');
+    }
 });
 
 socket.on("tata_people_to_ui", function(people_data){
-    console.log("ict_data::: ", people_data);
-    orgChart(people_data.people_data);
-    $('.loader').hide();
-    enableTabs('people');
+    if(people_data){
+         orgChart(people_data.people_data);
+        $('.loader').hide();
+        enableTabs('people');
+    }
+    
+   
     
 });
 
@@ -233,8 +257,7 @@ function companySuggetions(data)
     $(".ui-autocomplete").html(html);
     $(".ui-autocomplete").removeClass('ui-helper-hidden-accessible');
     $(".ui-li-select").on('click',function(){
-        
-        $('#search_bar').val($(this).attr('text'));
+        $('#search_bar').val($(this).text());
         sendClickData($(this).attr('data-value'));
         $('.loader').show();
         $(".ui-autocomplete").addClass('ui-helper-hidden-accessible');
@@ -247,19 +270,15 @@ function companySuggetions(data)
 jQuery( document ).ready(function() {
     
     
-    $(".ui-li-select").on('click',function(){
-        console.log($(this).attr('data-value'));
-    });
-    
     function sendChat() {
         var chatMsg = $("#search_bar").val();
-        $('#search_bar').addClass('loading');
-        $('#search_bar').prop('disabled',true);
-        $('#search_button').hide();
-        $('.ui-autocomplete').addClass('ui-helper-hidden-accessible');
+        $('.alert').fadeOut();
         if (stats.status === true) {
             if (chatMsg.trim() !== '') {
-                
+                $('#search_bar').addClass('loading');
+                $('#search_bar').prop('disabled',true);
+                $('#search_button').hide();
+                $('.ui-autocomplete').addClass('ui-helper-hidden-accessible');
                 var date = new Date();
                 var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
                 date = new Date(timestamp);
@@ -270,6 +289,12 @@ jQuery( document ).ready(function() {
                 socket.emit('message', dataTosSend);
                 //$("#search_bar").val('');
             }
+            else{
+                $('.alert').fadeIn("slow");
+                setTimeout(function(){
+                    $('.alert').fadeOut();   
+                },3000);
+            }
         } else {
             console.log("\n Communication status is offline!!!");
             //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
@@ -278,8 +303,10 @@ jQuery( document ).ready(function() {
 
 
     $('#search_bar').keypress(function(event) {
+    
         var keycode = event.keyCode || event.which;
         if(keycode == '13') {
+            
             sendChat();
             
         }

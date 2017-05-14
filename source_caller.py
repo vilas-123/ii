@@ -111,7 +111,7 @@ class OverviewSWOTCaller():
             
             if "overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values())):
                 if "description" in final_merged["overview"] and final_merged["overview"]["description"]:
-                    final_merged["overview"]["description"] = final_merged["overview"]["description"].replace('"', '\"')
+                    final_merged["overview"]["description"] = final_merged["overview"]["description"].replace('"', '&quot;')
                     final_merged["overview"]["summarized_description"] = self.summarize_obj.run(final_merged["overview"]["description"])
                 socketIO.emit('tata_overview', {'overview_data': final_merged, "sId" : socket_id})
 

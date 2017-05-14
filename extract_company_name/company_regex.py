@@ -1,0 +1,144 @@
+import re,json
+
+
+class CompanyExtractor(object):
+    def __init__(self):
+        report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis"
+        self.debug = 0
+        report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot|spendings?|expenditures?|plans?|planning"
+        
+        self.patterns =[
+            r'(?:what) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
+            
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:swot analysis reports?)',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
+            
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ?([a-zA-z\s]+)',
+            
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me) ?(?:details?) ?(?:of|about|for) ?([a-zA-z\s]+)',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?(?:analysis reports?|swot analysis) ?(?:for|on|about|of) ?([a-zA-z\s]+)',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me) ?(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ([a-zA-z\s]+)',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
+            r'(?:do) ?(?:you) ?(?:have) ?(?:information|details|info) ?(?:for|on|about|of) ?(?:' + report_unigrams + '|) ?(?:of|for|on|) ?([a-zA-z\s]+)',
+            
+            r'(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ([a-zA-z\s]+)',
+            r'(?: ' + report_bigrams + ') ?(?:for|on|about|of) ?([a-zA-z\s]+)',            
+            r'([a-zA-z\s]+) ?(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ')',
+            r'([a-zA-z\s]+) ?(?:' + report_bigrams + ')'
+        ]
+    
+    def cleanQuery(self, query):
+        query = re.sub(r'&', ' and ', query)
+        query = re.sub(r'[^a-zA-Z ]', '', query)
+        query = re.sub(r'\s+', ' ', query)
+        query = query.lower()
+        return query
+    
+    def run(self, query):
+        query = self.cleanQuery(query)
+        match = ""
+        for pattern in self.patterns:
+            if self.debug:
+                print "="*50
+                print pattern
+                print "="*50
+            match = re.search(pattern, query)
+            if match:
+                
+                match = match.group(1)
+                match = match.strip() #coz sometimes it may match a space
+                if match:
+                    # print pattern
+                    break
+        if not match:
+            match = ""
+        return match
+    
+if __name__ == '__main__':
+    queries = [
+                "what are the inmarsat global spendings for year 2016",
+                "show the tata aig results",
+                "show me information for exl",
+                "what are the inmarsat india strategies this year",
+                
+                "show the exl light systems results",
+                "Show me detailed information for Oracle systems",
+                "show microsoft light systems analysis report",
+                "show the exl light systems results",
+                "Show me detailed information for Oracle",
+                "Show me detailed analysis report for Oracle",
+                "show microsoft analysis report",
+                
+                "Give me details of exl light systems",
+                "Give me details of Mircosoft light systems",
+                "Give me detailed information for Mircosoft light systems",
+                "Give me details of exl light systems",
+                "Give me details of Mircosoft",
+                "Give me detailed information for Mircosoft",
+                "give the microsoft analysis report for this year",
+                
+                "Can you show me information for Oracle systems",
+                "Can you show me information for Oracle",
+                
+                "do you have information of genpact global",
+                "do you have information on strategies of genpact global"
+                "------",
+                "show the exl light systems swot analysis",
+                "Show me detailed swot analysis for Oracle systems",
+                "show microsoft light systems swot analysis",
+                "show the exl light systems swot analysis",
+                "Show me swot analysis for Oracle",
+                "show microsoft analysis swot analysis",
+                
+                "Give me swot analysis of exl light systems",
+                "Give me swot analysis of Mircosoft light systems",
+                "Give me detailed swot analysis for Mircosoft light systems",
+                "Give me swot analysis of exl light systems",
+                "Give me swot analysis of Mircosoft",
+                "Give me exhaustive swot analysis for Mircosoft",
+                "give the microsoft swot analysis report for this year",
+                
+                "show the exl light systems swot",
+                "Show me detailed swot for Oracle systems",
+                "show microsoft light systems swot",
+                "show the exl light systems swot",
+                "Show me swot for Oracle",
+                "show microsoft analysis swot",
+                
+                "Give me swot of exl light systems",
+                "Give me swot of Mircosoft light systems",
+                "Give me detailed swot for Mircosoft light systems",
+                "Give me swot of exl light systems",
+                "Give me swot of Mircosoft",
+                "Give me exhaustive swot for Mircosoft",
+                "give the microsoft swot report for this year",
+                
+                "Can you show me information for Oracle systems",
+                "Can you show me information for Oracle",
+                
+                "do you have information of genpact global",
+                "do you have information on strategies of genpact global",
+                
+                "swot analysis for micosoft",
+                "swot analysis of microsoft",
+                "------",
+                "microsoft light systems analysis report",
+                "analysis report of inmarsat india",
+                "microsoft analysis report",
+                
+                "i want to see results for microsoft",
+                "results for microsoft",
+                
+                
+            ]
+    obj = CompanyExtractor()
+    query_no = 0
+    for query in queries:
+        query_no += 1
+        print "query : ",query_no,". ",query
+        result = obj.run(query)
+        print "company name : ",result
+        raw_input("---")
+

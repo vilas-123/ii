@@ -19,7 +19,7 @@ class QuestionIdentifier(object):
             "has ","was ","were ","have ","had ","do ","does ","did ","shall ","should ","won't ","might ","must ",
             "whome "] # "can ", "could ", "will ", "would "
 
-        self.q_phrase_list =  ["i just want to know ", "tell me ", "i would like to know ", "i want to know ", "can you ", "can you tell me ", "can you share ", "can this ",
+        self.q_phrase_list =  ["i just want to know ", "i want ", "tell me ", "i would like to know ", "i want to know ", "can you ", "can you tell me ", "can you share ", "can this ",
         "could you ", "could you tell me ", "could you share ", "could this ", "would you ", "would you tell me ", "would you share ", "would this ",
         "will you ", "will you tell me ", "will you share ", "will this ", "can ", "could ", "would ", "will ", "show me ", "give me " , "i want details ", "do ", "did ", "did ", "can ", "show ", "give ", "display "]
 
@@ -66,6 +66,7 @@ class QuestionIdentifier(object):
         self.blacklist_attr.extend(tmp)
         self.stemmer = PorterStemmer()
         self.blacklist_attr = map(lambda x : self.stemmer.stem(x), self.blacklist_attr)
+
 
     def getBigrams(self, tmp_sentence):
         try:
@@ -197,8 +198,14 @@ class QuestionIdentifier(object):
             if self.question_dict["isquestion"]:
                 self.questionTypeFinder()
                 self.getQuestionFocusWord()
+            else:
+                data = json.dumps(self.question_dict)
+                completed_job_request = self.gm_client.submit_job("tell_worker", data)
+                data = json.loads(completed_job_request.result)
+                self.question_dict["focus_word"] = data["focus_word"]
             self.question_dict["focus_word"] = map(lambda x : self.removeStopwords(x), self.question_dict["focus_word"])
             self.question_dict["focus_word"] = map(lambda x : self.removeBlacklistElements(x), self.question_dict["focus_word"])
+
             print json.dumps(self.question_dict, indent = 4)
         except Exception as e:
             print "\n Error in main : ", e

@@ -49,6 +49,10 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
 .tabSec .tab-content{padding:20px}
 .tabSec .accordion-toggle{display: block;text-decoration:none;}
 
+.tabSec .nav-tabs > li.disabled > a:hover {    color: #777 !important;
+    text-decoration: none !important;
+    cursor: not-allowed !important;
+    background-color: transparent !important}
 .tab-title{border-bottom:1px solid #eee;margin:0px 0px 25px;}
 .tab-title h4{margin:0px 0px -1px; padding:0px 0px 5px;border-bottom:1px solid #ccc;float:left;font-size: 16px;}
 
@@ -100,7 +104,7 @@ margin-right:8px;
 	}
 
 .swot-child{margin:8px 0px 0px;}
-.swot-child li{margin:0px 0px 5px;font-weight:400;}
+.swot-child li{margin:0px 0px 5px;font-weight:400;text-overflow: ellipsis;}
 
 
 .row-eq-height {
@@ -266,7 +270,7 @@ margin-right:8px;
 .link {
   fill: none;
   stroke: #eee;
-  stroke-width: 2px;
+  stroke-width: 4px;
 }
 
 
@@ -281,4 +285,26 @@ h2.subtitle {
   padding-left: 10px;
   color: #666;
 }
+
+
+
+/*for loader image*/
+
+.loader {
+	position: fixed;
+    left: 0px;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    background: url(../images/45.gif) 50% 50% no-repeat rgb(249,249,249);
+    opacity: 0.5;
+    display: none;
+}
+
+.popover {
+  max-width: 600px;
+  width: auto;
+}
+
 

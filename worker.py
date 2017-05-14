@@ -6,6 +6,7 @@ import requests
 # from common.iv import ivCall
 import traceback
 import redis
+import re
 from helper.filter import merger, mergeCaller, vascodafrog
 from helper.multijob import Multitasker
 import pickle
@@ -34,8 +35,11 @@ class Runner(object):
         returnvalue = []
         try:
             if "_id" not in json_data:
+                self.req_obj_iv  = []
                 self.req_obj_kable = self.login_cable()
-                self.req_obj_iv = self.login_iv()
+                ## IV BYPASS
+                # self.req_obj_iv = self.login_iv()
+                self.req_obj_iv = ""
                 self.req_obj_discover = self.login_discover()
                 results = self.searchResults(json_data["query"])
                 results = [res for res in results if "city" in res]
@@ -55,7 +59,9 @@ class Runner(object):
         return json.dumps(returnResult)
     
     def loadrunner(self, json_data):
-
+        print "*****"*10
+        print json_data
+        print "*****===="*10
         redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["id"] == int(json_data["_id"]),redis_data)
      
@@ -66,7 +72,8 @@ class Runner(object):
                         "company_data" : comp_data,
                         "req_obj_kable" : req_obj_kable,
                         "req_obj_iv" : req_obj_iv,
-                        "req_obj_discover" : req_obj_discover
+                        "req_obj_discover" : req_obj_discover,
+                        "socket_id" : json_data["uId"]
                         }
         self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
@@ -93,6 +100,7 @@ class Runner(object):
         return req_obj        
     
     def login_iv(self):
+        
         login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
         req_obj = requests.Session()
         req_obj.post("https://my.insideview.com/iv/login.do", login_data)
@@ -110,6 +118,7 @@ class Runner(object):
         return req_obj
 
     def searchResults(self, query):
+        query = re.sub('[^A-Za-z0-9 ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,
                    req_obj_iv = self.req_obj_iv ,
                    req_obj_discover = self.req_obj_discover)

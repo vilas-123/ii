@@ -14,6 +14,8 @@ import time
 import threading
 from time import sleep
 import traceback
+reload(sys)
+sys.setdefaultencoding('utf-8')
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -44,7 +46,7 @@ class OverviewSWOTCaller():
         
     
     def kableThread(self, req_obj_kable, summary_link):
-        print "\ninside kableThread"
+        # print "\ninside kableThread"
         summary_response = {}
         req_obj_kable = pickle.loads(req_obj_kable)
         
@@ -54,11 +56,11 @@ class OverviewSWOTCaller():
         self.thread_dict["kable"] = self.overview_obj.scrapOverviewKable(summary_response)
 
     def ivThread(self, req_obj_iv, company_dict):
-        print "\ninside ivThread"
+        # print "\ninside ivThread"
         self.thread_dict["iv"] = self.overview_obj.getOverview(pickle.loads(req_obj_iv), company_dict)
 
     def wikiThread(self, company, over_json):
-        print "\ninside wikiThread"
+        # print "\ninside wikiThread"
         self.thread_dict["wiki"], over_json = self.wiki_object.update_main_json(company, over_json, self.wiki_object.wikiLogin())
 
     def getOverviewSWOT(self, gjob, gdata):
@@ -70,6 +72,7 @@ class OverviewSWOTCaller():
             req_obj_iv =  data_dict["req_obj_iv"]
             req_obj_kable = data_dict["req_obj_kable"]
             company_dict = data_dict["company_data"]
+            socket_id = data_dict["socket_id"]
 
             company = ""
             node_name = ""
@@ -102,19 +105,19 @@ class OverviewSWOTCaller():
             if not self.thread_dict["kable"] :  self.thread_dict["kable"] = {}
             if not self.thread_dict["iv"] :  self.thread_dict["iv"] = {}
             if not self.thread_dict["wiki"] :  self.thread_dict["wiki"] = {}
-    
+            # print json.dumps(self.thread_dict, indent = 4)
             kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
             final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
             
             if "overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values())):
-                if "description" in final_merged["overview"]:
+                if "description" in final_merged["overview"] and final_merged["overview"]["description"]:
                     final_merged["overview"]["summarized_description"] = self.summarize_obj.run(final_merged["overview"]["description"])
-                socketIO.emit('tata_overview', {'overview_data': final_merged})
+                socketIO.emit('tata_overview', {'overview_data': final_merged, "sId" : socket_id})
 
             swot_json = self.swot_obj.scrapSWOTKable(self.summary_dict)
             if not all(len(value)==0  for value in swot_json["swot"].values()):
-                
-                socketIO.emit('tata_swot', {'swot_data': swot_json})
+                print "Swot emit called"
+                socketIO.emit('tata_swot', {'swot_data': swot_json, "sId" : socket_id})
         except:
             print traceback.format_exc()
         return json.dumps({})

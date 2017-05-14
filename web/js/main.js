@@ -148,6 +148,7 @@ socket.on("tata_overview_to_ui", function(tata_overview){
     overview(tata_overview.overview_data);
     $('.loader').hide();
     enableTabs('overview');
+    $('#sec1').addClass('active');
 });
 
 socket.on("tata_swot_to_ui", function(tata_swot){
@@ -233,8 +234,7 @@ function companySuggetions(data)
     $(".ui-autocomplete").html(html);
     $(".ui-autocomplete").removeClass('ui-helper-hidden-accessible');
     $(".ui-li-select").on('click',function(){
-        
-        $('#search_bar').val($(this).attr('text'));
+        $('#search_bar').val($(this).text());
         sendClickData($(this).attr('data-value'));
         $('.loader').show();
         $(".ui-autocomplete").addClass('ui-helper-hidden-accessible');
@@ -247,19 +247,15 @@ function companySuggetions(data)
 jQuery( document ).ready(function() {
     
     
-    $(".ui-li-select").on('click',function(){
-        console.log($(this).attr('data-value'));
-    });
-    
     function sendChat() {
         var chatMsg = $("#search_bar").val();
-        $('#search_bar').addClass('loading');
-        $('#search_bar').prop('disabled',true);
-        $('#search_button').hide();
-        $('.ui-autocomplete').addClass('ui-helper-hidden-accessible');
+        $('.alert').fadeOut();
         if (stats.status === true) {
             if (chatMsg.trim() !== '') {
-                
+                $('#search_bar').addClass('loading');
+                $('#search_bar').prop('disabled',true);
+                $('#search_button').hide();
+                $('.ui-autocomplete').addClass('ui-helper-hidden-accessible');
                 var date = new Date();
                 var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
                 date = new Date(timestamp);
@@ -270,6 +266,12 @@ jQuery( document ).ready(function() {
                 socket.emit('message', dataTosSend);
                 //$("#search_bar").val('');
             }
+            else{
+                $('.alert').fadeIn("slow");
+                setTimeout(function(){
+                    $('.alert').fadeOut();   
+                },3000);
+            }
         } else {
             console.log("\n Communication status is offline!!!");
             //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
@@ -278,8 +280,10 @@ jQuery( document ).ready(function() {
 
 
     $('#search_bar').keypress(function(event) {
+    
         var keycode = event.keyCode || event.which;
         if(keycode == '13') {
+            
             sendChat();
             
         }

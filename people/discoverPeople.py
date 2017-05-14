@@ -12,8 +12,8 @@ class KeyPeopleDiscover(object):
     
     def __init__(self):
         self.tree_obj = ConstructTree()
-        self.default_person_image = "https://cdn1.aws.discoverydb.com/defaults/P.png"
-        self.default_company_image = "https://cdn1.aws.discoverydb.com/defaults/L.png"
+        self.default_person_image = "images/icon-person1.png"
+        self.default_company_image = "images/company1.jpg"
         # self.node_obj = Node()
     
     def getJson(self, org_chart_data, department, address_data):

@@ -195,6 +195,7 @@ class PriorityCallandCheck(object):
                     del data_to_send["yearly"][key]
             if not filled_list:
                 data_to_send["yearly"] = {}
+                flag_flush1 = True
         else:
             flag_flush1 = True
         if "quarterly" in data_to_send and data_to_send["quarterly"] :
@@ -205,6 +206,7 @@ class PriorityCallandCheck(object):
                     del data_to_send["quarterly"][key]
             if not filled_list:
                 data_to_send["quarterly"] = {}
+                flag_flush2 = True
         else:
             flag_flush2 = True
             

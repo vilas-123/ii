@@ -22,7 +22,7 @@ class CompanyExtractor(object):
         report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis|company overview|financial overview|financial report|ict spendings?|ict expenditures?"
         show = "give|fetch|provide|supply|show|display"
         implement = "decided|implemented"
-        about = "of|about|for|on"
+        about = "of|about|for|on|regarding"
         detailed = "detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive"
         # x = money.split('|') + performance.split('|') + report_unigrams.split('|') + show.split('|')
         # print x
@@ -55,7 +55,7 @@ class CompanyExtractor(object):
             r'([a-zA-z\s]+) ?(?:' + detailed + '|) ?(?:' + report_bigrams + ')',
             r'([a-zA-z\s]+) ?(?:' + detailed + '|) ?(?:' + report_unigrams + ')',
             r'([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
-            r'(' + report_unigrams + ') ?(?:' + about + ') ?([a-zA-z\s]+)'
+            r'(?:' + report_unigrams + ') ?(?:' + about + '|) ?([a-zA-z\s]+)'
         ]
     
     def cleanQuery(self, query):
@@ -110,6 +110,9 @@ class CompanyExtractor(object):
     
 if __name__ == '__main__':
     queries = [
+                "details regarding flipkart",
+                # "details in regard with flipkart",
+                "detailed financial analysis of flipkart",
                 "details of flipkart",
                 "prepare financial report for volkswagon",
                 "annual report of capita",

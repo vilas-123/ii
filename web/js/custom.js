@@ -265,7 +265,7 @@ function createFinancialData(yearly, type)
         }
         finacialChart(row, ydata, xdata, cnt, type);
         cnt = cnt + 1
-    }enableTabs('people');
+    }
 }
 function createHtmlForFinancial(title, data, div_id, type)
 {
@@ -525,14 +525,7 @@ function orgChart(treeData){
       .append("g")
       .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
     var nodesLayer = svg.append('g').attr('id', 'nodes-layer');
-    $('svg circle').tipsy({ 
-        gravity: 'w', 
-        html: true, 
-        title: function() {
-          //var d = this.__data__, c = colors(d.i);
-          return 'Hi there! My color is '; 
-        }
-      });
+    
     
     root = treeData[0];
     root.x0 = height / 2;
@@ -729,6 +722,7 @@ function orgChart(treeData){
       }
       update(d);
     }
+   
 
 }
 

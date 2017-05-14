@@ -190,6 +190,8 @@ class PriorityCallandCheck(object):
             for key,value in data_to_send["yearly"].items():
                 if value:
                    filled_list.append(key)
+                else:
+                    del data_to_send["yearly"][key]
             if not filled_list:
                 data_to_send["yearly"] = {}
         else:
@@ -198,6 +200,8 @@ class PriorityCallandCheck(object):
             for key,value in data_to_send["quarterly"].items():
                 if value:
                    filled_list.append(key)
+                else:
+                    del data_to_send["quarterly"][key]
             if not filled_list:
                 data_to_send["quarterly"] = {}
         else:

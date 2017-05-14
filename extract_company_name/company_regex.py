@@ -18,7 +18,7 @@ class CompanyExtractor(object):
         
         money = "income|earnings?|revenue|expenditures?|spendings?|expenditures?"
         performance = "performing|performance|doing"
-        report_unigrams = "details?|analysis|reports?|results?|information|info|strategy|strategies|swot|plans?|planning|overview" + "|" + money
+        report_unigrams = "details?|analysis|reports?|results?|information|info|strategy|strategies|swot|plans?|planning|overview|strengths?|weakness|threats?" + "|" + money
         report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis|company overview|financial overview|financial report|ict spendings?|ict expenditures?"
         show = "give|fetch|provide|supply|show|display"
         implement = "decided|implemented"
@@ -110,6 +110,7 @@ class CompanyExtractor(object):
     
 if __name__ == '__main__':
     queries = [
+                "what are the strengths of postman",
                 "details regarding flipkart",
                 # "details in regard with flipkart",
                 "detailed financial analysis of flipkart",

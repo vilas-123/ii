@@ -140,7 +140,7 @@ class WikiSummary(object):
                 overview["overview"][overview_k] = str(overview_val).strip().title()
 
         return overview
-    
+
     def update_main_json(self, company, comp_url, overview, req_obj):
 
         try:

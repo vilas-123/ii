@@ -76,7 +76,7 @@ class TellSpecificWorker(object):
             rights = False
             lefts = False
             for child in word.lefts:
-                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN", "NNP"]:
+                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN", "NNP", "JJ", "JJS"]:
                     lefts = True
                     tval = ""
                     lval = child.text
@@ -99,7 +99,7 @@ class TellSpecificWorker(object):
                             lval += " " + child.text
                     #tcs-------e
             for child in word.rights:
-                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN", "NNP"]:
+                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN", "NNP", "JJ", "JJS"]:
                     rights = True
                     tval = ""
                     rval = child.text
@@ -239,7 +239,7 @@ class TellSpecificWorker(object):
                     if child.dep_ == "compound" and child.pos == ADJ:
                         lefts = True
                         lval += " " + child.text
-                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS", "NNP"]:
                         lefts = True
                         lval += " " + child.text
                 for child in word.rights:
@@ -253,7 +253,7 @@ class TellSpecificWorker(object):
                         rights = True
                         rval = child.text + " " + rval
                         # rval = child.text #tcs
-                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS", "NNP"]:
                         rights = True
                         rval = child.text + " " + rval #tcs
                         # rval = child.text
@@ -304,7 +304,7 @@ class TellSpecificWorker(object):
                     if child.dep_ == "compound" and child.pos == ADJ:
                         lefts = True
                         lval += " " + child.text
-                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS", "NNP"]:
                         lefts = True
                         lval += " " + child.text
                 for child in word.rights:
@@ -323,7 +323,7 @@ class TellSpecificWorker(object):
                         rights = True
                         rval = child.text + " " + rval
                         # rval = child.text #tcs
-                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS", "NNP"]:
                         rights = True
                         rval = child.text + " " + rval #tcs
                         # rval = child.text
@@ -351,7 +351,7 @@ class TellSpecificWorker(object):
             val = ""
             rights = False
             lefts = False
-            possible_tags = ["JJ", "JJS"]
+            possible_tags = ["JJ", "JJS", "NN", "NNP", "NNS"]
             for child in word.lefts:
                 if child.dep_ == "amod" and child.tag_ in possible_tags:
                     lefts = True
@@ -600,9 +600,21 @@ class TellSpecificWorker(object):
             print traceback.format_exc()
         return asked_attr_list
 
+    def removeBlacklistElements(self, asked_attr_list):
+        try:
+            tmp_asked_attr_list = []
+            for word in asked_attr_list:
+                if self.stemmer.stem(word) not in self.blacklist_attr:
+                    tmp_asked_attr_list.append(word)
+            asked_attr_list = tmp_asked_attr_list
+        except Exception as e:
+            print "\n Error in removeBlacklistElements : ", e
+        return asked_attr_list
+
     def checkTellRules(self, doc):
         try :
             # tmp_asked_attr_list = []
+            val = ""
             asked_attr_list = []
             if not asked_attr_list:
                 for word in doc:
@@ -610,6 +622,7 @@ class TellSpecificWorker(object):
                         print "verb VB dobj : ", word.text
                         asked_attr_list = self.checkVerb(word, "dobj")
                         if asked_attr_list:
+                            asked_attr_list = self.removeBlacklistElements(asked_attr_list)
                             break
 
             if not asked_attr_list:
@@ -618,6 +631,7 @@ class TellSpecificWorker(object):
                         print "verb VB prep : ", word.text
                         asked_attr_list = self.checkVerb(word, "prep")
                         if asked_attr_list:
+                            asked_attr_list = self.removeBlacklistElements(asked_attr_list)
                             break
 
             if not asked_attr_list:
@@ -626,6 +640,7 @@ class TellSpecificWorker(object):
                         print "verb VB ccomp : ", word.text
                         asked_attr_list = self.checkVerb(word, "ccomp")
                         if asked_attr_list:
+                            asked_attr_list = self.removeBlacklistElements(asked_attr_list)
                             break
 
             if not asked_attr_list:
@@ -634,6 +649,18 @@ class TellSpecificWorker(object):
                         print "\n noun : ", word.text
                         asked_attr_list = self.checkNoun(word, "compoundnn")
                         if asked_attr_list:
+                            asked_attr_list = self.removeBlacklistElements(asked_attr_list)
+                            break
+
+            if not asked_attr_list:
+                for word in reversed(doc):
+                    if word.tag_ in ["IN"] and word.dep_ == "prep":
+                        print "\n prep : ", word.text
+                        val = self.getPobj(word)
+                        if val:
+                            asked_attr_list.append(val)
+                        if asked_attr_list:
+                            asked_attr_list = self.removeBlacklistElements(asked_attr_list)
                             break
 
             # if not asked_attr_list:   #yn
@@ -666,21 +693,55 @@ class TellSpecificWorker(object):
             print "\n Error in removeStopwords : ", traceback.format_exc()
         return sentence
 
+    def checkVerbExist(self, doc):
+        try:
+            flag = False
+            for word in doc:
+
+                if word.text not in ["swot"] and word.pos == VERB:
+                    flag = True
+                    break
+        except Exception as e:
+            print "\n Error in checkVerbExist : ", traceback.format_exc()
+        return flag
+
+    def noVerbHandler(self, doc):
+        try:
+            val = ""
+            for word in doc:
+                if word.tag_ in ["IN"] and word.dep_ == "prep":
+                    val = self.getPobj(word)
+        except Exception as e:
+            print "\n Error in noVerbHandler : ", traceback.format_exc()
+        return val
+
     def main(self, job, gearman_job):
         try:
+            val = ""
+            verb_flag = True
             asked_attr_list = []
+            tmp_asked_attr_list = []
             json_data = json.loads(gearman_job.data)
             query = json_data['sentence'].lower().strip()
             print query
             doc = self.nlp(query)
-            asked_attr_list = self.checkTellRules(doc)
+            if json_data["isquestion"]:
+                print "\n call check tell Rules"
+                asked_attr_list = self.checkTellRules(doc)
+            else:
+                print "\n call checkVerbExist"
+                verb_flag = self.checkVerbExist(doc)
+                if not verb_flag:
+                    print "\n call noVerbHandler"
+                    val = self.noVerbHandler(doc)
+                    if val:
+                        asked_attr_list.append(val)
             asked_attr_list = map(lambda x : re.sub("\s+", " ", x.strip().lower()), asked_attr_list)
             # asked_attr_list = map(lambda x : self.removeStopwords(x), asked_attr_list)
-            tmp_asked_attr_list = []
-            for word in asked_attr_list:
-                if self.stemmer.stem(word) not in self.blacklist_attr:
-                    tmp_asked_attr_list.append(word)
-            asked_attr_list = tmp_asked_attr_list
+            # for word in asked_attr_list:
+            #     if self.stemmer.stem(word) not in self.blacklist_attr:
+            #         tmp_asked_attr_list.append(word)
+            asked_attr_list = self.removeBlacklistElements(asked_attr_list)
             print asked_attr_list
             print "*"*50
         except Exception as e:

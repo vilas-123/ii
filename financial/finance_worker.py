@@ -3,6 +3,7 @@ from financial_overview import FinancialDetails
 import gearman
 from socketIO_client import SocketIO
 from copy import deepcopy
+from fin import GeneratePattern
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -21,6 +22,7 @@ class PriorityCallandCheck(object):
         with open("../common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         # company_json = {}
+        self.generate_pattern_obj = GeneratePattern()
         self.path = './all_company_info.json'
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
@@ -204,8 +206,9 @@ class PriorityCallandCheck(object):
         if (flag_flush1 and flag_flush2):
             data_to_send = {}
         if data_to_send:
+            data_to_send = self.generate_pattern_obj.startProcess(data_to_send)
             socketIO.emit('tata_finance', {'finance': data_to_send , 'sId': data_dict["socket_id"] })
-        print "Socket Emitted"
+            print "Socket Emitted"
         return ""
 
 if __name__=='__main__':

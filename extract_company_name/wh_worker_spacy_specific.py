@@ -39,7 +39,7 @@ class WhSpecificWorker(object):
         try:
             val = ""
             for child in word.children:
-                if child.dep_ == "conj" and child.tag_ in ["NNS", "NN"]:
+                if child.dep_ == "conj" and child.tag_ in ["NNS", "NN", "NNP"]:
                     val = child
         except Exception as e:
             print "\n Error in getConjForNoun : ", e
@@ -66,7 +66,7 @@ class WhSpecificWorker(object):
             rights = False
             lefts = False
             for child in word.lefts:
-                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN", "NNP"]:
+                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN", "NNP", "JJ", "JJS"]:
                     lefts = True
                     tval = ""
                     lval = child.text
@@ -89,7 +89,7 @@ class WhSpecificWorker(object):
                             lval += " " + child.text
                     #tcs-------e
             for child in word.rights:
-                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN", "NNP"]:
+                if child.dep_ == "pobj" and child.tag_ in ["NNS", "NN", "NNP", "JJ", "JJS"]:
                     rights = True
                     tval = ""
                     rval = child.text
@@ -191,7 +191,7 @@ class WhSpecificWorker(object):
                     if child.dep_ == "compound" and child.pos == ADJ:
                         lefts = True
                         lval += " " + child.text
-                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS", "NNP"]:
                         lefts = True
                         lval += " " + child.text
                 for child in word.rights:
@@ -205,7 +205,7 @@ class WhSpecificWorker(object):
                         rights = True
                         rval = child.text + " " + rval
                         # rval = child.text #tcs
-                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS", "NNP"]:
                         rights = True
                         rval = child.text + " " + rval #tcs
                         # rval = child.text
@@ -257,7 +257,7 @@ class WhSpecificWorker(object):
                     if child.dep_ == "compound" and child.pos == ADJ:
                         lefts = True
                         lval += " " + child.text
-                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS", "NNP"]:
                         lefts = True
                         lval += " " + child.text
                 for child in word.rights:
@@ -276,7 +276,7 @@ class WhSpecificWorker(object):
                         rights = True
                         rval = child.text + " " + rval
                         # rval = child.text #tcs
-                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS"]:
+                    if child.dep_ == "amod" and child.tag_ in ["JJ", "JJS", "NN", "NNS", "NNP"]:
                         rights = True
                         rval = child.text + " " + rval #tcs
                         # rval = child.text
@@ -341,7 +341,7 @@ class WhSpecificWorker(object):
     def checkNsubj(self, word):
         try:
             asked_attr_list = []
-            possible_tags = ["NNS", "NN"]
+            possible_tags = ["NNS", "NN", "NNP"]
             tmp = ""
             if word.dep_ == "nsubj" and word.tag_ in possible_tags:
                 print "\n inside Nsubj : ", word.text
@@ -405,7 +405,7 @@ class WhSpecificWorker(object):
     def checkPobj(self, word):
         try:
             asked_attr_list = []
-            if word.dep_ == "pobj" and word.tag_ in ["NN", "NNS"]: #and adp_child.text not in self.blacklist_attr:
+            if word.dep_ == "pobj" and word.tag_ in ["NN", "NNS", "JJ", "JJS", "NNP"]: #and adp_child.text not in self.blacklist_attr:
                 print "\n inside pobj : "
                 conj_nn = self.getConjForNoun(word)
                 if conj_nn:
@@ -428,7 +428,7 @@ class WhSpecificWorker(object):
         try:
             asked_attr_list = []
             tmp = ""
-            if word.dep_ == "dobj" and word.tag_ in ["NNS", "NN"]:
+            if word.dep_ == "dobj" and word.tag_ in ["NNS", "NN", "NNP"]:
                 # or word.dep == oprd
                 print "\n inside dobj : ", word.text
                 tmp = self.getPrep(word)
@@ -480,7 +480,7 @@ class WhSpecificWorker(object):
     def checkAttr(self, word):
         try:
             asked_attr_list = []
-            possible_tags = ["NNS", "NN"]
+            possible_tags = ["NNS", "NN", "NNP"]
             tmp = ""
             if word.dep_ == "attr" and word.tag_ in possible_tags and self.stemmer.stem(word.text) not in self.blacklist_attr:
 
@@ -774,7 +774,7 @@ class WhSpecificWorker(object):
 
             if not asked_attr_list or tmp_asked_attr_list:
                 for word in doc:
-                    if word.tag_ in ["NN","NNS"] and not asked_attr_list:
+                    if word.tag_ in ["NN","NNS", "NNP"] and not asked_attr_list:
                         print "\n Check rules Noun : ", word.text
                         nn_relation_priority_que = ["dobjnn", "detnn", "depnn", "advmodnn"]
                         for relation in nn_relation_priority_que:
@@ -819,6 +819,7 @@ class WhSpecificWorker(object):
             query = json_data['sentence'].lower().strip()
             print query
             doc = self.nlp(query)
+            # doc = json_data['sentence']
             asked_attr_list = self.checkWhRules(doc)
             asked_attr_list = map(lambda x : re.sub("\s+", " ", x.strip().lower()), asked_attr_list)
             tmp_asked_attr_list = []

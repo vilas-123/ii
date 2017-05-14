@@ -5,7 +5,7 @@ class CompanyExtractor(object):
     def __init__(self):
         report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis"
         report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot"
-        
+        self.debug = 0
         self.patterns =[
             r'(?:what) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:strategy|strategies|plans?|planning)',
             
@@ -39,9 +39,10 @@ class CompanyExtractor(object):
         query = self.cleanQuery(query)
         match = ""
         for pattern in self.patterns:
-            print "="*50
-            print pattern
-            print "="*50
+            if self.debug:
+                print "="*50
+                print pattern
+                print "="*50
             match = re.search(pattern, query)
             if match:
                 

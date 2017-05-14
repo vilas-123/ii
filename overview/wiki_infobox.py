@@ -100,7 +100,7 @@ class WikiSummary(object):
     
     def wikiMerger(self, data, overview):
 
-        if "website" in data and overview["overview"]["website"] and data["website"] and overview["overview"]["website"] in data["website"] : 
+        if "website" in data and overview["overview"]["website"] and data["website"] and overview["overview"]["website"].replace("www.", "").replace("http://", "") in data["website"] : 
             for key in data.keys():
                         key = str(key)
                         if key == 'total_assets':

@@ -132,7 +132,7 @@ socket.on('cli_connected', function(data) { //connected event
 });
 
 socket.on('resp_company', function(data) { //connected event
-    console.log(data);
+    console.log(data,"for mssssggg");
     if(data && data.length > 0){
         companySuggetions(data);
         

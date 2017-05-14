@@ -119,6 +119,7 @@ class Runner(object):
         return req_obj
 
     def searchResults(self, query):
+        data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,
                    req_obj_iv = self.req_obj_iv ,
@@ -130,6 +131,9 @@ class Runner(object):
         kable_iv = vascodafrog(kable_iv, input_list)
         for each in range(len(kable_iv)):
             kable_iv[each]["id"] = each
+            for keys in default_template:
+                if keys not in kable_iv[each]:
+                    kable_iv[each][keys] = ""
         # print "\n\n\n"
         # kable_iv
         # print "\n\n\n"

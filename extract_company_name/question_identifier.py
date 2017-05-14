@@ -146,9 +146,9 @@ class QuestionIdentifier(object):
                 if self.question_dict["question_word"] in self.q_phrase_list:
                     print "\n call tell me : "
                     completed_job_request = self.gm_client.submit_job("tell_worker", data)
-                elif self.question_dict["answer_type"] == "yes_no":
-                    print "\n call yes_no : "
-                    completed_job_request = self.gm_client.submit_job("yn_worker", data)
+                # elif self.question_dict["answer_type"] == "yes_no":
+                #     print "\n call yes_no : "
+                #     completed_job_request = self.gm_client.submit_job("yn_worker", data)
                 else:
                     print "\n call wh : "
                     completed_job_request = self.gm_client.submit_job("wh_worker", data)

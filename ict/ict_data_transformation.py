@@ -62,13 +62,17 @@ class IctDataTransformation(object):
             print "\n Error in getPercentage : ", traceback.format_exc()
         return percentage
 
-    def valRepresentation(self, val_rep = "0" ):
-        try:
-            val_rep = round(float(val_rep))
-            val_rep = format(int(val_rep), ",d")
-        except Exception as e:
-            print "\n Error in valRepresentation : ", traceback.format_exc()
-        return val_rep
+    def valRepresentation(self, val_rep = "0"):
+       try:
+           val_rep = str(round(float(val_rep), 2))
+           int_val = val_rep.split('.')[0]
+           dec_val = val_rep.split('.')[1]
+           val_rep = format(int(int_val), ",d")
+           val_rep = val_rep + "." + dec_val
+           # val_rep = format(float(val_rep), ",f")
+       except Exception as e:
+           print "\n Error in valRepresentation : ", traceback.format_exc()
+       return val_rep
 
     def changeInBudget(self, prev_yr_val, cur_yr_val):
         try:
@@ -78,23 +82,23 @@ class IctDataTransformation(object):
             print "\n Error in changeInBudget : ", traceback.format_exc()
         return diff_val
 
-    def createDict(self):
+    def createDict(self , company_id = "" ):
         try:
-            raw_ict_dict = self.readJson("./data/ict_raw_data.json")
+            raw_ict_dict = self.readJson("./data/"+ company_id +"ict_raw_data.json")
             for key in self.ict_dict:
                 dicti = {}
                 for val in self.ict_dict[key]:
                     if val in raw_ict_dict and val not in dicti:
                         dicti[val] = raw_ict_dict[val]
-                        self.writeJson("./data/" + key + ".json", dicti)
+                        self.writeJson("./data/" + company_id  + key + ".json", dicti)
         except Exception as e:
             print "\n Error in preprocessData : ", traceback.format_exc()
 
-    def processDict(self):
+    def processDict(self , company_id = "" ):
         try:
             file_list = self.ict_dict.keys()
             for f1 in file_list:
-                dicti = self.readJson("./data/" + f1 + ".json")
+                dicti = self.readJson("./data/" + company_id + f1 + ".json")
                 for key in self.ict_dict[f1]:
                     dicti[key]["budget_representation"] = self.valRepresentation(dicti[key]["budget_numerical"])
 
@@ -111,16 +115,16 @@ class IctDataTransformation(object):
                         dicti[key]["change_in_budget_representation"] = self.valRepresentation(dicti[key]["change_in_budget_numerical"])
                         dicti[key]["change_in_percentage"] = str(round(float(100.00) - float(self.getPercentage(total, dicti[key]["budget_numerical"])), 2))
                         # dicti[key]["budget_percentage"] = self.getPercentage(total, dicti[key]["budget_numerical"])
-                self.writeJson("./data/"+f1+"_processed.json", dicti)
+                self.writeJson("./data/"+ company_id + f1 +"_processed.json", dicti)
         except Exception as e:
             print "\n Error in processDict : ", traceback.format_exc()
 
-    def main(self):
+    def main(self, company_id ):
         try:
-            print "\n Inside ICT data transformation Main : "
-            self.createDict()
-            self.processDict()
-            print "done ictDATAtransformation"
+            #print "\n Inside ICT data transformation Main : "
+            self.createDict( company_id )
+            self.processDict( company_id )
+            #print "done ictDATAtransformation"
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc()
 if __name__ == "__main__":

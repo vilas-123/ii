@@ -1,0 +1,75 @@
+import requests
+import json
+import pdb
+import sys
+import gearman
+# from copy import deepcopy
+import pickle
+from socketIO_client import SocketIO
+import time
+from time import sleep
+import traceback
+
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+# socketIO = SocketIO('localhost', 8054)
+
+class SocketConnection(object):
+    def connect(self):
+        socketIO.emit('authenticate', {'token': 'bot'})
+
+    def disconnect(self):
+        socketIO.disconnect()
+        
+class OverviewStrategyCaller():
+    def __init__(self):
+        with open("../web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("../common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        with open("../web/ui_config.json") as ui_file:
+            self.ui_config = json.load(ui_file)
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
+        self.gm_worker.register_task(str(self.worker_names["strategy"]), self.getStrategyMain)
+        with open("pid.json") as pidfile:
+            self.json_dict = json.load(pidfile)
+        
+    def getStrategyMain(self, gearman_job, gearman_data):
+        data_Visualize_dict = []
+        try:
+            print "inside main ..........."
+            page_number = ""
+            company_name = ""
+            json_data = json.loads(gearman_data.data)
+            # self.login()
+            print "\n inside main...", json.dumps(json_data, indent = 4)
+            if "company_data" in json_data:
+                company_dict = json_data["company_data"]
+                if company_dict and company_dict[0]:
+                    company_id = str(company_dict[0]['pid']).lower().strip()
+                try:
+                    key_found = filter(lambda key: company_id in self.json_dict[key], self.json_dict.keys())
+                    if key_found:
+                        print "../data/" + str(key_found[0]) +".json"
+                        with open("../data/" + str(key_found[0]) +".json", "r") as dj:
+                            data_Visualize_dict = json.load(dj)
+                except Exception , e:
+                    print "File not found for strategy",e 
+                print data_Visualize_dict
+                if data_Visualize_dict:
+                    socketIO.emit('tata_strategy', {'strategy_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
+        except Exception as e:
+            print "\n Error in Strategy main : ", traceback.format_exc()
+        print "Response send"
+        return json.dumps(data_Visualize_dict)
+        
+        
+if __name__ == '__main__':
+    print "waiting for request:\n"
+    # try:
+        # SocketConnection().connect()
+    OverviewStrategyCaller().gm_worker.work()
+    # except:
+        # pass
+        # SocketConnection().disconnect()
+            
+

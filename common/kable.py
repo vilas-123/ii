@@ -42,7 +42,7 @@ class KableLogin(object):
     
     def kableCall(self, job, gearman_job): 
         data = json.loads(gearman_job.data)
-        print "Data reuest!!!"
+        print "Data request!!!"
         company_name = data["company_name"]
         s = pickle.loads(data["req_obj_kable"])
         result = []
@@ -53,6 +53,8 @@ class KableLogin(object):
             company_count = result_json["TotalProspectorCount"]
             number_of_calls = int(ceil(company_count/records_per_page))
             for i in range(1,number_of_calls + 1):
+                if i > 3:
+                    break
                 if result_json["ClientProspectors"] :
                     for company in result_json["ClientProspectors"]:
                         filtered_result = {}
@@ -77,7 +79,7 @@ class KableLogin(object):
                             #add page number
                             filtered_result['result_page'] = result_json["PageNumber"]
                             filtered_result["search_term"] = company_name
-                            result.append(filtered_result)                        
+                            result.append(filtered_result)
                 response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1))
                 result_json = json.loads(response.content)
             # print result

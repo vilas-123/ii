@@ -5,6 +5,7 @@ import sys
 import re
 import requests
 from search_company_name import check_company_name
+import traceback
 
 # import pdb
 reload(sys)
@@ -35,6 +36,7 @@ class WikiSummary(object):
         return data
 
     def get_info(self, site):
+        
         # company = "oracle corporation"
         # company = re.sub("\s+", "_", company)
         # print company
@@ -50,16 +52,17 @@ class WikiSummary(object):
             if table:
                 for tr in table.find_all('tr'):
                     if tr.find('th'):
-                        if str(tr.find('th').text).lower().strip() in ['key people']:
-                            continue
-                        else:
-                            result[self.parse_data(tr.find('th').text, True)] = self.parse_data(tr.find('td').text, False)
+                        if str(tr.find('th').text).lower().strip() not in ['key people']:
+                            try:
+                                result[self.parse_data(tr.find('th').text, True)] = self.parse_data(tr.find('td').text, False)
+                            except:
+                                print traceback.form()
             else:
                 print "No result found"
         except Exception as e:
             print "Error:get_info", e
             return result
-
+        # print json.dumps(result, indent =4)
         return result
 
     def addData(self, overview_dict, data, key):
@@ -73,32 +76,21 @@ class WikiSummary(object):
 
         return overview_dict
     
-    def getFinalLink(self, query):
+    def getFinalLink(self, query, comp_url):
         wikiId = ""
         link = ""
-        r = """ [
-                {
-                    "companyurl": "", 
-                    "company_name": "Oracle Corporation", 
-                    "wikiId": "22591"
-                }, 
-                {
-                    "companyurl": "http://www.hyperion.com/", 
-                    "company_name": "Oracle Hyperion", 
-                    "wikiId": "1970375"
-                }, 
-                {
-                    "companyurl": "http://www.oracle.com", 
-                    "company_name": "Oracle Financial Services Software", 
-                    "wikiId": "2367846"
-                }
-            ]
-            """
+        # print "comp_url: ", comp_url
         resultant = check_company_name(query)
         if isinstance(resultant, list):
             if len(resultant) > 0:
                 try:
-                    wikiId = resultant[0]["wikiId"]
+                    if comp_url:
+                        for res in resultant:
+                            if comp_url in res["companyurl"]:
+                                wikiId =   res["wikiId"]
+                    if not wikiId:
+                        wikiId = resultant[0]["wikiId"]
+                    # print "wikiId :: ", wikiId 
                 except Exception as e:
                     print "Error in link : ", e
         if wikiId:        
@@ -107,23 +99,25 @@ class WikiSummary(object):
         return link
     
     def wikiMerger(self, data, overview):
-        
-        for key in data.keys():
-                    key = str(key)
-                    if key == 'total_assets':
-                        overview["key_financials"][key] = data[key]
-                    elif key in overview:
-                        overview = self.addData(overview, data, key)
-                    else:
-                        if key in overview["overview"]:
-                            overview["overview"] = self.addData(overview["overview"], data, key)
-                        elif key in overview["key_financials"]:
-                            overview["key_financials"] = self.addData(overview["key_financials"], data, key)
+        k_comp_url = overview["overview"]["website"].replace("www.", "").replace("http://", "").strip()
+
+        if "website" in data and overview["overview"]["website"] and data["website"] and (k_comp_url in data["website"] or data["website"].strip() in overview["overview"]["website"]): 
+            for key in data.keys():
+                        key = str(key)
+                        if key == 'total_assets':
+                            overview["key_financials"][key] = data[key]
+                        elif key in overview:
+                            overview = self.addData(overview, data, key)
+                        else:
+                            if key in overview["overview"]:
+                                overview["overview"] = self.addData(overview["overview"], data, key)
+                            elif key in overview["key_financials"]:
+                                overview["key_financials"] = self.addData(overview["key_financials"], data, key)
 
         if overview.has_key("sources"):
             overview["sources"].append("https://en.wikipedia.org/")
         
-        country_list = list(set([location["Country"] for location in overview["overview"]["geographic_presence"]]))
+        country_list = sorted(list(set([location["Country"] for location in overview["overview"]["geographic_presence"]])))
             
         string = ""
         if country_list :
@@ -132,21 +126,24 @@ class WikiSummary(object):
             string = "Located " + str(data["area_served"])
 
         overview["overview"]["geographic_presence"] = string
+        for overview_k, overview_val in overview["overview"].iteritems():
+            if isinstance(overview_val, str) or isinstance(overview_val, unicode) and overview_k in ["headquarter", "address"]:
+                overview["overview"][overview_k] = str(overview_val).strip().title()
 
         return overview
     
-    def update_main_json(self, company, overview, req_obj):
+    def update_main_json(self, company, comp_url, overview, req_obj):
 
         try:
             data = {}
             if company:
-                final_link = self.getFinalLink(company)
+                final_link = self.getFinalLink(company, comp_url)
                 # final_link = "https://en.wikipedia.org/wiki/Oracle_Corporation"
                 data = self.get_info(final_link)
                 # print final_link
-                print "data: ", data
+                # print "data: ", data
 
-            overview = self.wikiMerger(data, overview)
+            # overview = self.wikiMerger(data, overview)
                 
         except Exception as e:
             print e.message
@@ -175,7 +172,8 @@ class WikiSummary(object):
 if __name__ == '__main__':
     
     obj = WikiSummary()
-    overview = json.load(open('overview.json', 'r'))
-    req_obj = obj.wikiLogin()
-    final_overview = obj.update_main_json(sys.argv[1], overview, req_obj)
-    print final_overview
+    obj.get_info("https://en.wikipedia.org/?curid=7529378")
+    # overview = json.load(open('overview.json', 'r'))
+    # req_obj = obj.wikiLogin()
+    # final_overview = obj.update_main_json(sys.argv[1], overview, req_obj)
+    # print final_overview

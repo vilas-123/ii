@@ -2,7 +2,7 @@ import json
 
 
 
-class ContructTree(object):
+class ConstructTree(object):
     def __init__(self):
         # with open("people.json") as f:
         #     org_chart = json.load(f)
@@ -15,7 +15,7 @@ class ContructTree(object):
         #     i["children"] = []
         # print json.dumps(org_chart,indent = 4)
         
-        self.no_of_children = 3
+        
         self.level_1_no = 3
         # self.start(new_org_chart)
         
@@ -29,13 +29,15 @@ class ContructTree(object):
         chart = [emp for emp in chart if emp["id"] not in level_ids]
         return level, level_ids, chart 
     
-    def createData(self, parent_level, child_level):
+    def createData(self, parent_level, child_level, no_of_children):
         for each in parent_level:
             children = [child for child in child_level if child["reportsToId"] == each["id"]]
             children = sorted(children, key = lambda x:len(x["children"]), reverse = True)
             if children:
-                each["children"].extend(children[:self.no_of_children])
-                #remove selected children
+                each["children"] = [] #don't remove this line, memory persistance issue
+                each["children"].extend(children[:no_of_children])
+
+                #remove selected children for next iteration
                 for child in children:
                     child_level = [i for i in child_level if i["id"] != child["id"]]
         
@@ -43,10 +45,11 @@ class ContructTree(object):
     
     # def findLevelOneWithChildren(self, level):
     
-    def start(self, chart):
+    def start(self, chart, no_of_children):
         level_2, level_2_ids = [],[]
         level_3, level_3_ids = [],[]
         level_4, level_4_ids = [],[]
+        level_5, level_5_ids = [],[]
 
         #level 1
         level_1 = []
@@ -63,26 +66,25 @@ class ContructTree(object):
         if chart:
             #level 2
             level_2, level_2_ids,chart = self.returnLevels(chart, level_1_ids)
-        
+            
         if chart:
             #level 3
             level_3, level_3_ids,chart = self.returnLevels(chart, level_2_ids)
-        
         if chart:
             #level 4
             level_4, level_4_ids,chart = self.returnLevels(chart, level_3_ids)
-        
         if chart:
             #level 5
             level_5, level_5_ids,chart = self.returnLevels(chart, level_4_ids)
-            
-        level_4 = self.createData(level_4, level_5)
-        level_3 = self.createData(level_3, level_4)
-        level_2 = self.createData(level_2, level_3)
-        level_1 = self.createData(level_1, level_2)
+
+
+        level_4 = self.createData(level_4, level_5, no_of_children)
+        level_3 = self.createData(level_3, level_4, no_of_children)
+        level_2 = self.createData(level_2, level_3, no_of_children)
+        level_1 = self.createData(level_1, level_2, no_of_children)
         
         return level_1
         
 if __name__ == '__main__':
-    obj = ContructTree()
+    obj = ConstructTree()
     

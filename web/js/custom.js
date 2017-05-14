@@ -7,14 +7,40 @@ $(document).ready(function() {
     var moretext = "show more";
     var lesstext = "show less";
     
+    //avoid disabled tabs
+    $('.disabled a').on('click',function(e){
+        e.preventDefault();
+    });
+    $('[data-toggle="popover"]').popover({
+        placement : 'top',
+        trigger : 'hover'
+    });
+    //overview();
+    //orgChart();
+    //swot();
+    //enableTabs('people');
+    
     // SWOT
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){
             e.preventDefault();
-            
+        var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg', 'opportunities':'orange-bg'};    
+        var id = $(this).parent().attr('id');
+        var div_id = id.split('_')[0];
+        console.log(div_id);
+        $('.swot-sec-overlay').addClass(color[div_id]);
+        for(cl in color){
+            if(cl != div_id){
+               $('.swot-sec-overlay').removeClass(color[cl]); 
+            }
+        }
+        $('#overlay_html').html($('#'+div_id).html());
+        div_id = div_id.charAt(0).toUpperCase() + div_id.slice(1);
+        $('#overlay_title').text(div_id);
         $('.swot-sec-overlay').fadeIn();
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.swot-sec-overlay').addClass('animated zoomIn');
+        $(".swot-sec-overlay .swot-sec-inner").mCustomScrollbar();
         });
         
         $('.swot-sec-overlay .tab-title i').click(function(){
@@ -24,7 +50,8 @@ $(document).ready(function() {
         });
 
     // mScustomScroll
-    $(".swot-sec-overlay .swot-sec-inner").mCustomScrollbar();
+    
+   
    
 
     $('.more').each(function() {
@@ -57,26 +84,175 @@ $(document).ready(function() {
     //createICTchart('ict_graph');
     //createICTchart('ict_graph1');
     
-    var data = [{"yearly":{"Income After Tax":{"2015":"239817","2014":"192171","2016":"267547"},"Total Revenue":{"2015":"2461044","2014":"2279438","2016":"2570756"},"Income Before Tax":{"2015":"301754","2014":"249590","2016":"329645"},"Cost of Revenue":{"2015":"1493547","2014":"1378088","2016":"1554707"},"Gross Profit":{"2015":"967497","2014":"901350","2016":"1016049"},"Net Income":{"2015":"239817","2014":"192002","2016":"269684"},"Operating Income":{"2015":"334192","2014":"294031","2016":"340777"}},"quarterly":{"Income After Tax":{"Q1'2016":"58276.0","Q3'2016":"68045.0","Q2'2016":"64349.0","Q4'2016":"76877.0"},"Total Revenue":{"Q1'2016":"609703","Q3'2016":"648783","Q2'2016":"630523","Q4'2016":"681747"},"Income Before Tax":{"Q1'2016":"70519","Q3'2016":"85243","Q2'2016":"79744","Q4'2016":"94139"},"Cost of Revenue":{"Q1'2016":"372848","Q3'2016":"392432","Q2'2016":"383755","Q4'2016":"405672"},"Gross Profit":{"Q1'2016":"236855","Q3'2016":"256351","Q2'2016":"246768","Q4'2016":"276075"},"Net Income":{"Q1'2016":"58565","Q3'2016":"68779","Q2'2016":"65231","Q4'2016":"77109"},"Operating Income":{"Q1'2016":"75622","Q3'2016":"87124","Q2'2016":"79940","Q4'2016":"98091"}},"company_name":"Genpact Limited"}];
+    //var data = [{"yearly":{"Income After Tax":{"2015":"239817","2014":"192171","2016":"267547"},"Total Revenue":{"2015":"2461044","2014":"2279438","2016":"2570756"},"Income Before Tax":{"2015":"301754","2014":"249590","2016":"329645"},"Cost of Revenue":{"2015":"1493547","2014":"1378088","2016":"1554707"},"Gross Profit":{"2015":"967497","2014":"901350","2016":"1016049"},"Net Income":{"2015":"239817","2014":"192002","2016":"269684"},"Operating Income":{"2015":"334192","2014":"294031","2016":"340777"}},"quarterly":{"Income After Tax":{"Q1'2016":"58276.0","Q3'2016":"68045.0","Q2'2016":"64349.0","Q4'2016":"76877.0"},"Total Revenue":{"Q1'2016":"609703","Q3'2016":"648783","Q2'2016":"630523","Q4'2016":"681747"},"Income Before Tax":{"Q1'2016":"70519","Q3'2016":"85243","Q2'2016":"79744","Q4'2016":"94139"},"Cost of Revenue":{"Q1'2016":"372848","Q3'2016":"392432","Q2'2016":"383755","Q4'2016":"405672"},"Gross Profit":{"Q1'2016":"236855","Q3'2016":"256351","Q2'2016":"246768","Q4'2016":"276075"},"Net Income":{"Q1'2016":"58565","Q3'2016":"68779","Q2'2016":"65231","Q4'2016":"77109"},"Operating Income":{"Q1'2016":"75622","Q3'2016":"87124","Q2'2016":"79940","Q4'2016":"98091"}},"company_name":"Genpact Limited"}];
    
-    createHtmlForFinancial('Annual Reports', data[0].yearly, 'anual_financial', 'annual');
-    setTimeout(function(){
-        createFinancialData(data[0].yearly, 'annual');
-    },1000)
-    createHtmlForFinancial('Quarterly Reports', data[0].quarterly, 'quarterly_financial', 'quarterly');
-    setTimeout(function(){
-        createFinancialData(data[0].quarterly, 'quarterly');
-    },1000)
+    //createHtmlForFinancial('Annual Reports', data[0].yearly, 'anual_financial', 'annual');
+    //setTimeout(function(){
+    //    createFinancialData(data[0].yearly, 'annual');
+    //},1000)
+    //createHtmlForFinancial('Quarterly Reports', data[0].quarterly, 'quarterly_financial', 'quarterly');
+    //setTimeout(function(){
+    //    createFinancialData(data[0].quarterly, 'quarterly');
+    //},1000)
     
-    var ict_data = {"byFunction":[{"y":"10.72","name":"Communications"},{"y":"20.66","name":"Data centre"},{"y":"12.18","name":"Applications"},{"y":"100.0","name":"Total ICT Expenditure"},{"y":"9.62","name":"Management"},{"y":"16.02","name":"Network"},{"y":"15.24","name":"End-user computing"},{"y":"15.55","name":"Service desk"}],"bySegment":{"Consulting":{"subSegment":[{"name":"Systems planning & design consulting","value":"38.78"},{"name":"Disaster recovery & business continuity planning","value":"30.53"},{"name":"Total ICT Expenditure","value":"100.0"},{"name":"Training, education, and other consulting","value":"30.69"},{"name":"Consulting","value":"100.0"}],"value":"11.43"},"Hardware":{"subSegment":[{"name":"Infrastructure as a service","value":"8.71"},{"name":"Hardware","value":"100.0"},{"name":"Security","value":"15.4"},{"name":"Peripherals","value":"8.24"},{"name":"Network & communications","value":"18.43"},{"name":"Desktops/laptops/thin clients","value":"13.8"},{"name":"Servers","value":"14.5"},{"name":"Mobile devices","value":"11.2"},{"name":"Storage","value":"9.71"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"16.01"},"IT services":{"subSegment":[{"name":"Desktop services & user support","value":"13.53"},{"name":"Storage services","value":"14.36"},{"name":"IT services","value":"100.0"},{"name":"Systems integration","value":"13.37"},{"name":"Other","value":"2.45"},{"name":"Hosting & data centre services","value":"18.45"},{"name":"Total ICT Expenditure","value":"100.0"},{"name":"Application services","value":"19.8"},{"name":"Security & privacy services","value":"18.04"}],"value":"15.16"},"Other":"8.91","Communications services":{"subSegment":[{"name":"Broadband","value":"15.64"},{"name":"Other","value":"1.97"},{"name":"","value":"16.17"},{"name":"Mobile data","value":"10.71"},{"name":"Fixed voice","value":"11.32"},{"name":"Conferencing services","value":"12.3"},{"name":"Communications services","value":"100.0"},{"name":"SD-WAN","value":"10.25"},{"name":"Mobile voice","value":"12.35"},{"name":"Managed & hosted IP PBX","value":"9.29"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"13.29"},"Software":{"subSegment":[{"name":"Software infrastructure","value":"16.58"},{"name":"Other","value":"5.15"},{"name":"Software","value":"100.0"},{"name":"IT Management software","value":"19.78"},{"name":"Enterprise applications","value":"19.68"},{"name":"Information management","value":"19.13"},{"name":"Security","value":"19.68"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"14.61"}},"byChannel":[{"y":"12.82","name":"IT services providers/consulting firms"},{"y":"13.37","name":"Local resellers of technology products"},{"y":"13.28","name":"Telcos"},{"y":"20.59","name":"Internal development and maintenance"},{"y":"18.67","name":"Technology(product)vendors(direct)"},{"y":"12.71","name":"Systems integrators"},{"y":"8.57","name":"Specialist outsourcers"},{"y":"100.0","name":"Total ICT Expenditure"}]};
-    
-    //fakewaffle.responsiveTabs(['xs', 'sm']);
-    createICTchart('byFunction', ict_data.byFunction, '');
-    createICTchart('byChannel', ict_data.byChannel, '');
+    //var ict_data = {"byFunction":[{"y":"10.72","name":"Communications"},{"y":"20.66","name":"Data centre"},{"y":"12.18","name":"Applications"},{"y":"100.0","name":"Total ICT Expenditure"},{"y":"9.62","name":"Management"},{"y":"16.02","name":"Network"},{"y":"15.24","name":"End-user computing"},{"y":"15.55","name":"Service desk"}],"bySegment":{"Consulting":{"subSegment":[{"name":"Systems planning & design consulting","value":"38.78"},{"name":"Disaster recovery & business continuity planning","value":"30.53"},{"name":"Total ICT Expenditure","value":"100.0"},{"name":"Training, education, and other consulting","value":"30.69"},{"name":"Consulting","value":"100.0"}],"value":"11.43"},"Hardware":{"subSegment":[{"name":"Infrastructure as a service","value":"8.71"},{"name":"Hardware","value":"100.0"},{"name":"Security","value":"15.4"},{"name":"Peripherals","value":"8.24"},{"name":"Network & communications","value":"18.43"},{"name":"Desktops/laptops/thin clients","value":"13.8"},{"name":"Servers","value":"14.5"},{"name":"Mobile devices","value":"11.2"},{"name":"Storage","value":"9.71"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"16.01"},"IT services":{"subSegment":[{"name":"Desktop services & user support","value":"13.53"},{"name":"Storage services","value":"14.36"},{"name":"IT services","value":"100.0"},{"name":"Systems integration","value":"13.37"},{"name":"Other","value":"2.45"},{"name":"Hosting & data centre services","value":"18.45"},{"name":"Total ICT Expenditure","value":"100.0"},{"name":"Application services","value":"19.8"},{"name":"Security & privacy services","value":"18.04"}],"value":"15.16"},"Other":"8.91","Communications services":{"subSegment":[{"name":"Broadband","value":"15.64"},{"name":"Other","value":"1.97"},{"name":"Network","value":"16.17"},{"name":"Mobile data","value":"10.71"},{"name":"Fixed voice","value":"11.32"},{"name":"Conferencing services","value":"12.3"},{"name":"Communications services","value":"100.0"},{"name":"SD-WAN","value":"10.25"},{"name":"Mobile voice","value":"12.35"},{"name":"Managed & hosted IP PBX","value":"9.29"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"13.29"},"Software":{"subSegment":[{"name":"Software infrastructure","value":"16.58"},{"name":"Other","value":"5.15"},{"name":"Software","value":"100.0"},{"name":"IT Management software","value":"19.78"},{"name":"Enterprise applications","value":"19.68"},{"name":"Information management","value":"19.13"},{"name":"Security","value":"19.68"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"14.61"}},"byChannel":[{"y":"12.82","name":"IT services providers/consulting firms"},{"y":"13.37","name":"Local resellers of technology products"},{"y":"13.28","name":"Telcos"},{"y":"20.59","name":"Internal development and maintenance"},{"y":"18.67","name":"Technology(product)vendors(direct)"},{"y":"12.71","name":"Systems integrators"},{"y":"8.57","name":"Specialist outsourcers"},{"y":"100.0","name":"Total ICT Expenditure"}]};
+    //
+    ////fakewaffle.responsiveTabs(['xs', 'sm']);
+    //
+    //createICTchart('byFunction', ict_data.byFunction, '');
+    //createICTchart('byChannel', ict_data.byChannel, '');
+    //createICTtable(ict_data.bySegment);
     //overview();
     //swot();
-    //orgChart();
+    //setTimeout(function(){
+    //    orgChart();
+    //},5000)
+    
+    //var statergy_data = [
+    //    {
+    //                            "text":"Major Heading Information",
+    //                           "subtext":{
+    //                                             "sub_heading":"Sub Header information1",
+    //                                              "subtext":[
+    //                                                 {    "heading":"Each point of topic1",
+    //                                                      "subtext":["point 11","point21"] 
+    //                                                     },{    "heading":"Each point of topic1",
+    //                                                      "subtext":["point 11","point21"] 
+    //                                                     }
+    //                                              ]
+    //                                             }
+    //    },
+    //    {
+    //                            "text":"Major Heading Information",
+    //                           "subtext":{
+    //                                             "sub_heading":"Sub Header information",
+    //                                              "subtext":[
+    //                                                 {    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     }
+    //                                              ]
+    //                                             }
+    //    }
+    //    ];
+    
+    
 });
+
+
+function createStratergy(data){
+    html = '';
+    for(row in data){
+        if(row == 0){
+            html += '<div class="item active">';    
+        } else{
+            html += '<div class="item">';
+        }
+        
+                html += '<div class="slideSec">';
+                        html += '<div class="slideSec-title">'+data[row].text+'</div> <!--/slideSec-title-->';
+                        html +=	'<div class="slideSec-inner">';
+                        html += '<p>'+data[row].subtext.sub_heading+'</p>';
+                        html += '<ul class="swot-parent slideSec-parent">';
+                    for(sub_row in data[row].subtext.subtext){
+                        
+                            html += '<li>'+data[row].subtext.subtext[sub_row].heading;
+                                    var list = data[row].subtext.subtext[sub_row].subtext
+                                    html += '<ul class="swot-child">';
+                                    for(line in list){
+                                        html += '<li>'+list[line]+'</li>';
+                                    }        
+                                    html +=	'</ul>';
+                                html += '</li>';
+                    }            
+                        html += '</ul>';
+                    
+                        
+                html += '</div> <!--/slideSec-inner-->';
+            html += '</div> <!--/slideSec-->';
+        html += '</div> <!--/item-->';
+    }
+    
+    $('#stratergy_div').html(html);
+     $(".slideSec-inner").mCustomScrollbar();
+}
+
+
+
+function createICTtable(data)
+{
+    var table1_html = '';    
+    var table2_html = '';
+    var other_html = '';
+    console.log(data)
+    for(var row in data){
+        var rowspan = 0;
+        html = '';
+		var cnt = 0;
+        if(data[row] instanceof Object){
+        
+            rowspan = data[row].subSegment.length;
+            
+            if(data[row].subSegment.length > 0) {
+                html += '<tr>';
+                html += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+data[row].value+'</td>';
+                html += '<td class="v-align blue-bg" rowspan="'+rowspan+'">'+row+'</td>';
+                for(sub_row in data[row].subSegment){
+            
+                        if(cnt > 0){
+                            html += '<tr>'; 
+                        }
+                        html += '<td class="v-align " >'+data[row].subSegment[sub_row].value+'</td>';
+                        html += '<td class="v-align " >'+data[row].subSegment[sub_row].name+'</td>';
+                        
+                        html += '</tr>'; 
+                         
+                        cnt = cnt +1;
+                        
+                    }
+                
+            }
+            else {
+                    if (row == "Other") {
+                        other_html = '<tr>';
+                        other_html += '<td class="v-align grey-bg" rowspan="3">'+data[row].value+'</td>';
+                        other_html += '<td class="v-align blue-bg" rowspan="3">'+row+'</td>';
+                        other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr>';
+                    }
+                }
+            
+        } else {
+                other_html = '<tr>';
+                other_html += '<td class="v-align grey-bg" rowspan="3">'+data[row].value+'</td>';
+                other_html += '<td class="v-align blue-bg" rowspan="3">'+row+'</td>';
+                other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr><tr><td>&nbsp;-</td><td>&nbsp;-</td></tr>';
+                
+        }
+        if(row == 'Consulting' || row == 'Hardware' || row == 'Software'){
+                table1_html += html; 
+        } else {
+                table2_html += html;
+        }
+    
+    }
+    table2_html += other_html;
+    $('#first_table').html(table1_html);
+    $('#second_table').html(table2_html);
+}
+
 
 function createFinancialData(yearly, type)
 {
@@ -85,10 +261,6 @@ function createFinancialData(yearly, type)
          ydata = [];
          xdata = [];
          
-        // only for yearly data
-        
-        
-        //finacialChart(row,);
         for(var sub_row in yearly[row]){
             ydata.push(parseInt(yearly[row][sub_row]));
             xdata.push(sub_row)
@@ -148,7 +320,7 @@ function createHtmlForFinancial(title, data, div_id, type)
 
 function createICTchart(type, data, title)
 {
-    console.log('sdsadasd');
+   
     var colors = Highcharts.getOptions().colors;
     var browserData = [];
     var dataLen = data.length;
@@ -182,12 +354,10 @@ Highcharts.chart({
         type: 'pie',
         height:270,
         spacing: [0,0,0,0],
-        events: {
-            load: addTitle,
-            redraw: addTitle,
-        },
+      
        
     },
+    
     legend:{
         enabled:false
     },
@@ -226,8 +396,11 @@ Highcharts.chart({
          }
     },
     tooltip: {
-        valueSuffix: '%'
-    },
+    formatter: function() {
+        return '</b><b>' + this.y + '%</b>';
+    
+    }
+},
      credits: {
         enabled: false
     },
@@ -235,8 +408,8 @@ Highcharts.chart({
       
         name: '',
         data: browserData,
-        size: '60%',
-        innerSize: '70%',
+        size: '75%',
+        innerSize: '75%',
         dataLabels: {
             enabled: true,
             style: {
@@ -250,341 +423,315 @@ Highcharts.chart({
        
         
     }]
-});
+},function(chart) { // on complete
+        var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
+        var textY = chart.plotTop  + (chart.plotHeight * 0.5);
+     
+        
+        
+        var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
+        span += '<span style="font-size: 18px;text-align:center;">'+total+'</span><br>';
+        span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
+        span += '</span>';
+        $('.highcharts-legend').remove();
+        $("#addText_"+type).html(span);
+        span = $('#pieChartInfoText_'+type);
+        if(type == "byFunction"){
+            span.css('left', textX + (span.width() * -0.2));
+            span.css('top', textY + (span.height() * 0.5));
+        } else{
+            span.css('left', (textX + (span.width() ))*2.44);
+            span.css('top', textY + (span.height() * 0.5));
+        }
+        
+            
+        
+    });
 
-function addTitle() {
+}
 
-    if (this.title) {
-        this.title.destroy();
+function orgChart(treeData){
+
+//    treeData = [
+//    {
+//        "reportsToId": null, 
+//        "contact": "", 
+//        "image_url": "images/company1.jpg", 
+//        "title": "", 
+//        "department": "", 
+//        "fullName": "Oracle Financial Services Software", 
+//        "address": "", 
+//        "children": [
+//            {
+//                "reportsToId": 1, 
+//                "title": "Senior Director, Clinical Warehouse & Analytics", 
+//                "children": [], 
+//                "email": "jonathan.palmer@oracle.com", 
+//                "contact": "", 
+//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
+//                "department": "Information Technology", 
+//                "image_url": "images/icon-person1.png", 
+//                "fullName": "Jonathan Palmer", 
+//                "id": 2022537
+//            }, 
+//            {
+//                "reportsToId": 1, 
+//                "title": "Senior Director, IT Strategy & Insights (EMEA)", 
+//                "children": [], 
+//                "email": "khaled.x.alsaleh@oracle.com", 
+//                "contact": "", 
+//                "address": "First International Financial Center, G Block, Mumbai, Maharashtra, India", 
+//                "department": "Information Technology", 
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/f/3/c/9/95546a.png", 
+//                "fullName": "Khaled Alsaleh", 
+//                "id": 2021716
+//            }, 
+//            {
+//                "reportsToId": 1, 
+//                "title": "Senior Director, Global Information Technology", 
+//                "children": [], 
+//                "email": "mike.horne@oracle.com", 
+//                "contact": "", 
+//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
+//                "department": "Information Technology", 
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/9/e/7/f/39a955.png", 
+//                "fullName": "Mike Horne", 
+//                "id": 2022511
+//            }
+//        ], 
+//        "id": 1, 
+//        "email": ""
+//    }
+//];
+    
+    // *** Set up the SVG
+    
+    var margin = {
+        top: 50,
+        right: 120,
+        bottom  : 20,
+        left: 150
+      },
+      width = 1300 - margin.right - margin.left,
+      height = 1000 - margin.top - margin.bottom;
+    
+    var i = 0,
+      duration = 750,
+      root;
+    
+    var tree = d3.layout.tree()
+      .size([height, width]);
+    
+    var diagonal = d3.svg.diagonal()
+      .projection(function(d) {
+        return [d.y, d.x];
+      });
+    $("#key_peple").html("");
+    var svg = d3.select("#key_peple").append("svg")
+      .attr("width", width + margin.right + margin.left)
+      .attr("height", height + margin.top + margin.bottom)
+      .attr("vertical-align","top")
+      .append("g")
+      .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+    var nodesLayer = svg.append('g').attr('id', 'nodes-layer');
+    
+    
+    root = treeData[0];
+    root.x0 = height / 2;
+    root.y0 = 0;
+    
+ 
+    function collapse(d) {
+        //console.log("dddddddddddddddd",d);
+      if (d.children && d.children.length > 0) {
+        d._children = d.children;
+        d._children.forEach(collapse);
+        d.children = null;
+      }
     }
-
-    var r = this.renderer,
-        x = this.series[0].center[0] + this.plotLeft,
-        y = this.series[0].center[1] + this.plotTop;
-    this.title = r.text('<span style="font-size: 14px;text-align:center;">'+total+'%</span><br><span style="font-size: 11px; text-align:center;">'+main_title+'</span>', 0, 0)
-        .css({
-        "color": '#4572A7',
-        "fontSize": '16px',
-        "padding-left": '5px'
-    }).hide()
-        .add();
-
-    var bbox = this.title.getBBox();
-    this.title.attr({
-        x: x - (bbox.width / 2),
-        y: y,
-        useHtml: true
-    }).show();
-}
-
-}
-
-function orgChart(){
-   // *** Flat Data Exported from AD -- Replace with Live Data
-var flatdata = [{
-  "name": "Tim Cook",
-  "manager": "null",
-  "photo": "http://images.apple.com/uk/pr/bios/images/cook_thumb.jpg",
-  "title": "CEO",
-  "department": "Apple"
-}, {
-  "name": "Tim Cook12",
-  "manager": "null",
-  "photo": "http://images.apple.com/uk/pr/bios/images/cook_thumb.jpg",
-  "title": "CEOwqq",
-  "department": "Appleqwqwq"
-},{
-  "name": "Craig Federighi",
-  "manager": "Tim Cook12",
-  "photo": "http://images.apple.com/uk/pr/bios/images/federighi_thumb20120727.jpg",
-  "title": "SVP Software Engineering",
-  "department": "Software Engineering"
-}, {
-  "name": "Angela Ahrendts",
-  "manager": "Tim Cook",
-  "photo": "http://images.apple.com/uk/pr/bios/images/ahrendts_thumb.jpg",
-  "title": "SVP Retail and Online Stores",
-  "department": "Retail and Online Stores"
-}, {
-  "name": "Eddy Cue",
-  "manager": "Tim Cook",
-  "photo": "http://images.apple.com/uk/pr/bios/images/1501cue_thumb.jpg",
-  "title": "SVP Internet Software and Services",
-  "department": "Internet Software and Services"
-}, {
-  "name": "Sir Jonathan Ive",
-  "manager": "Tim Cook",
-  "photo": "http://images.apple.com/uk/pr/bios/images/ive_thumb20110204.jpg",
-  "title": "Chief Design Officer",
-  "department": "Design"
-}, {
-  "name": "",
-  "manager": "Sir Jonathan Ive",
-  "photo": "",
-  "title": "VP Special Design Project ",
-  "department": "Design"
-}, {
-  "name": "",
-  "manager": "Sir Jonathan Ive",
-  "photo": "",
-  "title": "VP iPhone Product Design",
-  "department": "Design"
-}, {
-  "name": "",
-  "manager": "Craig Federighi",
-  "photo": "",
-  "title": "VP Software Technology",
-  "department": "Software Engineering"
-}, {
-  "name": "",
-  "manager": "Craig Federighi",
-  "photo": "",
-  "title": "VP Engineering, Maps and iCloud",
-  "department": "Software Engineering"
-}, ];
-
-// *** Convert data into parent child relationships
-var dataMap = flatdata.reduce(function(map, node) {
-  map[node.name] = node;
-  return map;
-}, {});
-
-var treeData = [];
-
-flatdata.forEach(function(node) {
-  var manager = dataMap[node.manager];
-  
-  if (manager) {
-    (manager.children || (manager.children = [])).push(node);
-  } else {
-    console.log(node);
-    treeData.push(node);
-  }
-});
-
-// *** Set up the SVG
-
-var margin = {
-    top: 20,
-    right: 120,
-    bottom: 20,
-    left: 150
-  },
-  width = 800 - margin.right - margin.left,
-  height = 750 - margin.top - margin.bottom;
-
-var i = 0,
-  duration = 750,
-  root;
-
-var tree = d3.layout.tree()
-  .size([height, width]);
-
-var diagonal = d3.svg.diagonal()
-  .projection(function(d) {
-    return [d.y, d.x];
-  });
-
-var svg = d3.select("body").append("svg")
-  .attr("width", width + margin.right + margin.left)
-  .attr("height", height + margin.top + margin.bottom)
-  .append("g")
-  .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
-var nodesLayer = svg.append('g').attr('id', 'nodes-layer');
-
-root = treeData[0];
-root.x0 = height / 2;
-root.y0 = 0;
-
-function collapse(d) {
-  if (d.children) {
-    d._children = d.children;
-    d._children.forEach(collapse);
-    d.children = null;
-  }
-}
-
-root.children.forEach(collapse);
-update(root);
-
-function update(source) {
-
-  // Compute the new tree layout.
-  var nodes = tree.nodes(root).reverse(),
-    links = tree.links(nodes);
-
-  // Normalize for fixed-depth.
-  nodes.forEach(function(d) {
-    d.y = d.depth * 200;
-  });
-
-  // Update the nodes…
-  var node = svg.selectAll("g.node")
-    .data(nodes, function(d) {
-      return d.id || (d.id = ++i);
-    });
-
-  // Enter any new nodes at the parent's previous position.
-  var nodeEnter = node.enter().append("g")
-    .attr("class", "node")
-    .attr("transform", function(d) {
-      return "translate(" + source.y0 + "," + source.x0 + ")";
-    })
-    .on("click", click);
-
-  nodeEnter.append("circle")
-    //.attr("r", 1e-6)
-    .attr("r", 40)
-    .style("fill", function(d) {
-      return d._children ? "lightsteelblue" : "#fff";
-    })
-    .style("stroke", function(d) {
-      return d._children ? "#7B6490" : "#009498"
-    });
-
-  var defs = nodesLayer.append('defs');
-  var clipPath = defs.append('clipPath')
-    .attr('id', 'clip-circle')
-    .append('circle')
-    .attr('r', 40);
-
-  nodeEnter.append("image")
-    .attr("xlink:href", function(d) {
-      return d.photo;
-    })
-    .attr("x", "-55px")
-    .attr("y", "-50px")
-    .attr("width", "110px")
-    .attr("height", "100px")
-    .attr('clip-path', 'url(#clip-circle)');
-  nodeEnter.append("text")
-    .attr("x", function(d) {
-      return d.children || d._children ? -55 : 55;
-    })
-    .attr("dy", "-15")
-    .attr("text-anchor", function(d) {
-      return d.children || d._children ? "end" : "start";
-    })
-    .text(function(d) {
-      return d.name;
-    })
-    .style("fill-opacity", 1);
-  nodeEnter.append("text")
-    .attr("x", function(d) {
-      return d.children || d._children ? -55 : 55;
-    })
-    .attr("dy", "0")
-    .attr("text-anchor", function(d) {
-      return d.children || d._children ? "end" : "start";
-    })
-    .text(function(d) {
-      return d.title;
-    })
-    .style("fill-opacity", 1);
-  nodeEnter.append("text")
-    .attr("x", function(d) {
-      return d.children || d._children ? -55 : 55;
-    })
-    .attr("dy", "15")
-    .attr("text-anchor", function(d) {
-      return d.children || d._children ? "end" : "start";
-    })
-    .text(function(d) {
-      return "(" + d.department + ")";
-    })
-    .style("fill-opacity", 1);
-
-  // Transition nodes to their new position.
-  var nodeUpdate = node.transition()
-    .duration(duration)
-    .attr("transform", function(d) {
-      return "translate(" + d.y + "," + d.x + ")";
-    });
-
-  nodeUpdate.select("circle")
-    //.attr("r", 4.5)
-    .attr("r", 40)
-    .style("fill", function(d) {
-      return d._children ? "lightsteelblue" : "#fff";
-    });
-
-  nodeUpdate.select("text")
-    .style("fill-opacity", 1);
-
-  // Transition exiting nodes to the parent's new position.
-  var nodeExit = node.exit().transition()
-    .duration(duration)
-    .attr("transform", function(d) {
-      return "translate(" + source.y + "," + source.x + ")";
-    })
-    .remove();
-
-  nodeExit.select("circle")
-    //.attr("r", 1e-6);
-    .attr("r", "40");
-
-  nodeExit.select("text")
-    .style("fill-opacity", 1e-6);
-
-  // Update the links…
-  var link = svg.selectAll("path.link")
-    .data(links, function(d) {
-      return d.target.id;
-    });
-
-  // Enter any new links at the parent's previous position.
-  link.enter().insert("path", "g")
-    .attr("class", "link")
-    .attr("d", function(d) {
-      var o = {
-        x: source.x0,
-        y: source.y0
-      };
-      return diagonal({
-        source: o,
-        target: o
+    //console.log("rooooooooot",root);
+    root.children.forEach(collapse);
+    update(root);
+    
+    function update(source) {
+    
+      // Compute the new tree layout.
+      var nodes = tree.nodes(root).reverse(),
+        links = tree.links(nodes);
+        console.log("nodes",nodes);
+      // Normalize for fixed-depth.
+      nodes.forEach(function(d) {
+        d.y = d.depth * 200;
       });
-    });
-
-  // Transition links to their new position.
-  link.transition()
-    .duration(duration)
-    .attr("d", diagonal);
-
-  // Transition exiting nodes to the parent's new position.
-  link.exit().transition()
-    .duration(duration)
-    .attr("d", function(d) {
-      var o = {
-        x: source.x,
-        y: source.y
-      };
-      return diagonal({
-        source: o,
-        target: o
+    
+      // Update the nodes…
+      var node = svg.selectAll("g.node")
+        .data(nodes, function(d) {
+          return d.id || (d.id = ++i);
+        });
+    
+      // Enter any new nodes at the parent's previous position.
+      var nodeEnter = node.enter().append("g")
+        .attr("class", "node")
+        .attr("transform", function(d) {
+          return "translate(" + source.y0 + "," + source.x0 + ")";
+        })
+        .on("click", click);
+    
+      nodeEnter.append("circle")
+        //.attr("r", 1e-6)
+        .attr("r", 40)
+        .style("fill", function(d) {
+          return (d._children) ? "lightsteelblue" : "#fff";
+        })
+        .style("stroke", function(d) {
+          return (d._children) ? "#7B6490" : "#009498"
+        });
+    
+      var defs = nodesLayer.append('defs');
+      var clipPath = defs.append('clipPath')
+        .attr('id', 'clip-circle')
+        .append('circle')
+        .attr('r', 30);
+    
+      nodeEnter.append("image")
+        .attr("xlink:href", function(d) {
+          return d.image_url;
+        })
+        .attr("x", "-55px")
+        .attr("y", "-50px")
+        .attr("width", "110px")
+        .attr("height", "90px")
+        .attr('clip-path', 'url(#clip-circle)');
+      nodeEnter.append("text")
+        .attr("x", function(d) {
+          return d.children  || d._children ? -55 : 55;
+        })
+        .attr("dy", "-15")
+        .attr("text-anchor", function(d) {
+          return d.children  || d._children ? "end" : "start";
+        })
+        .text(function(d) {
+          return d.fullName;
+        })
+        .style("fill-opacity", 1);
+      nodeEnter.append("text")
+        .attr("x", function(d) {
+          return d.children || d._children ? -55 : 55;
+        })
+        .attr("dy", "0")
+        .attr("text-anchor", function(d) {
+          return d.children || d._children ? "end" : "start";
+        })
+        .text(function(d) {
+          return d.title;
+        })
+        .style("fill-opacity", 1);
+      nodeEnter.append("text")
+        .attr("x", function(d) {
+          return d.children || d._children ? -55 : 55;
+        })
+        .attr("dy", "15")
+        .attr("text-anchor", function(d) {
+          return d.children  || d._children ? "end" : "start";
+        })
+        .text(function(d) {
+          return  d.department ? "(" + d.department + ")" : "";
+        })
+        .style("fill-opacity", 1);
+    
+      // Transition nodes to their new position.
+      var nodeUpdate = node.transition()
+        .duration(duration)
+        .attr("transform", function(d) {
+          return "translate(" + d.y + "," + d.x + ")";
+        });
+    
+      nodeUpdate.select("circle")
+        //.attr("r", 4.5)
+        .attr("r", 30)
+        .style("fill", function(d) {
+          return d._children ? "lightsteelblue" : "#fff";
+        });
+    
+      nodeUpdate.select("text")
+        .style("fill-opacity", 1);
+    
+      // Transition exiting nodes to the parent's new position.
+      var nodeExit = node.exit().transition()
+        .duration(duration)
+        .attr("transform", function(d) {
+          return "translate(" + source.y + "," + source.x + ")";
+        })
+        .remove();
+    
+      nodeExit.select("circle")
+        //.attr("r", 1e-6);
+        .attr("r", "30");
+    
+      nodeExit.select("text")
+        .style("fill-opacity", 1e-6);
+    
+      // Update the links…
+      var link = svg.selectAll("path.link")
+        .data(links, function(d) {
+          return d.target.id;
+        });
+    
+      // Enter any new links at the parent's previous position.
+      link.enter().insert("path", "g")
+        .attr("class", "link")
+        .attr("d", function(d) {
+          var o = {
+            x: source.x0,
+            y: source.y0
+          };
+          return diagonal({
+            source: o,
+            target: o
+          });
+        });
+    
+      // Transition links to their new position.
+      link.transition()
+        .duration(duration)
+        .attr("d", diagonal);
+    
+      // Transition exiting nodes to the parent's new position.
+      link.exit().transition()
+        .duration(duration)
+        .attr("d", function(d) {
+          var o = {
+            x: source.x,
+            y: source.y
+          };
+          return diagonal({
+            source: o,
+            target: o
+          });
+        })
+        .remove();
+    
+      // Stash the old positions for transition.
+      nodes.forEach(function(d) {
+        d.x0 = d.x;
+        d.y0 = d.y;
       });
-    })
-    .remove();
-
-  // Stash the old positions for transition.
-  nodes.forEach(function(d) {
-    d.x0 = d.x;
-    d.y0 = d.y;
-  });
-}
-
-// Toggle children on click.
-function click(d) {
-  //root.children.forEach(collapse);
-  if (d.children) {
-    d._children = d.children;
-    d.children = null;
-  } else {
-    d.children = d._children;
-    d._children = null;
-  }
-  update(d);
-}
+    }
+    
+    // Toggle children on click.
+    function click(d) {
+      //root.children.forEach(collapse);
+      if (d.children) {
+        d._children = d.children;
+        d.children = null;
+      } else {
+        d.children = d._children;
+        d._children = null;
+      }
+      update(d);
+    }
+   
 
 }
 
@@ -611,6 +758,12 @@ function finacialChart(row, ydata, xdata, cnt, type){
             viewDistance: 25
         }
     },
+    tooltip: {
+    formatter: function() {
+        return '<b>' + this.x + '</b><br><b>' + this.y + ' million US$</b>';
+    
+    }
+},
     legend:{
         enabled: false
     },

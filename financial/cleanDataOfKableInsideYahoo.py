@@ -47,6 +47,14 @@ class cleanDataOfKableInsideYahoo(object):
             "Gross Profit" :"Gross Profit",
             "Operating Income" :"Operating Income"              
         }
+    
+    def unpredictiveQuarter(self,quarterMonth):
+        print "unpredictiveQuarter"
+        unpredictiveQuarterPattern=[["1","2","4","01","02","04","Q1"],["5","7","05","07","Q2"],["8","10","08","Q3"],["11","Q4"]]
+        for list in unpredictiveQuarterPattern:
+            if quarterMonth in list:
+                return list[-1]
+
         
     def valueModifier(self,value,check="justforValue"):
         # print value
@@ -59,15 +67,25 @@ class cleanDataOfKableInsideYahoo(object):
         if check =="insideviewYearly":
             value=re.findall(r'(\d{4})',value)[0]
         if check =="insideviewQuarterly":
-            value=re.findall(r'(\d{4})-(\d{2})',value)
-            value =self.quarters[value[0][1]]+'\''+value[0][0]
+            #print value
+            value=re.findall(r'(\d{4})-(\d{1,2})',value)
+            #print value
+            if value[0][1] in self.quarters:
+                value =self.quarters[value[0][1]]+'\''+value[0][0]
+            else:
+                value = self.unpredictiveQuarter(str(value[0][1]))+'\''+value[0][0]
         if check =="yahooQuarterly":
             value=re.findall(r'(\d{1,2})-(\d{4})',value)
-            value =self.quarters[value[0][0]]+'\''+value[0][1]
+            if value[0][0] in self.quarters:
+                value =self.quarters[value[0][0]]+'\''+value[0][1]
+            else:
+                value = self.unpredictiveQuarter(str(value[0][0]))+'\''+value[0][1]            
         if check =="kableQuarterly":            
-            value=re.findall(r'([a-zA-Z]{1,3})-(\d{4})',value)            
-            value =self.quarters[value[0][0]]+'\''+value[0][1]
-        # print value
+            value=re.findall(r'([a-zA-Z]{1,3})-(\d{4})',value)
+            if value[0][0] in self.quarters:
+                value =self.quarters[value[0][0]]+'\''+value[0][1]
+            else:
+                value = self.unpredictiveQuarter(str(value[0][0]))+'\''+value[0][1]
         return value       
     
     def initializer(self,data):
@@ -144,8 +162,7 @@ class cleanDataOfKableInsideYahoo(object):
                 self.cleanedData["quarterly"]["Income After Tax"].update({newInnerKey:(str(float(self.valueModifier(data["quarterly"]["Income before tax"][innerKey]))-float(self.valueModifier(data["quarterly"]["Income tax expense"][innerKey]))))})
         except Exception as e:
             print e
-        # print self.cleanedData
-        # raw_input("---")
+    
         return self.cleanedData
     
     def insideview(self,data):        
@@ -171,36 +188,36 @@ class cleanDataOfKableInsideYahoo(object):
         
         return self.cleanedData
     
-    # def openFile(self):
-    #     path = '.'
-    #     result={}
-    #     function_dict = {
-    #         "insideView_finance_data.json" : self.insideview,
-    #         "kable_finance_data.json" : self.kable,
-    #         "yahoo_finance_data.json" : self.yahooFinance
-    #     }
-    #     # for filename in os.listdir(path):
-    #     #     if not "json" in filename:
-    #     #         continue
-    #     #     print "*"*15,filename,"*"*15
-    #     #     self.cleanedData={}
-    #     with open("yahoo_finance_data.json",'r') as file:                
-    #         data = json.load(file)
-    #         if str("yahoo_finance_data.json") in function_dict:
-    #             print json.dumps(function_dict[str("yahoo_finance_data.json")](data[0]),indent=4)
-    #             
-    #         # if "yahoo" in str(filename).lower():
-    #         #     print "*"*15,"Yahoo","*"*15
-    #         #     print json.dumps(self.yahooFinance(data),indent=4)
-    #         #     continue
-    #         # if "kable" in str(filename).lower():
-    #         #     print "*"*15,"Kable","*"*15
-    #         #     print json.dumps(self.kable(data),indent=4)
-    #         #     continue
-    #         # if "insideview" in str(filename).lower():
-    #         #     print "*"*15,"Insideview","*"*10
-    #         #     print json.dumps(self.insideview(data),indent=4)
-    #         
-    
-if __name__ == "__main__":
-    cleanDataOfKableInsideYahoo().openFile()
+#     def openFile(self):
+#         path = '.'
+#         result={}
+#         function_dict = {
+#             "insideView_finance_data.json" : self.insideview,
+#             "kable_finance_data.json" : self.kable,
+#             "yahoo_finance_data.json" : self.yahooFinance
+#         }
+#         for filename in os.listdir(path):
+#             if not "json" in filename:
+#                 continue
+#             print "*"*15,filename,"*"*15
+#             self.cleanedData={}
+#             with open(filename,'r') as file:                
+#                 data = json.load(file)
+#                 if str(filename) in function_dict:
+#                     print json.dumps(function_dict[str(filename)](data[0]),indent=4)
+#                     
+#                 # if "yahoo" in str(filename).lower():
+#                 #     print "*"*15,"Yahoo","*"*15
+#                 #     print json.dumps(self.yahooFinance(data),indent=4)
+#                 #     continue
+#                 # if "kable" in str(filename).lower():
+#                 #     print "*"*15,"Kable","*"*15
+#                 #     print json.dumps(self.kable(data),indent=4)
+#                 #     continue
+#                 # if "insideview" in str(filename).lower():
+#                 #     print "*"*15,"Insideview","*"*10
+#                 #     print json.dumps(self.insideview(data),indent=4)
+#                 
+#     
+# if __name__ == "__main__":
+#     cleanDataOfKableInsideYahoo().openFile()

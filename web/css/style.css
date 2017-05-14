@@ -49,6 +49,10 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
 .tabSec .tab-content{padding:20px}
 .tabSec .accordion-toggle{display: block;text-decoration:none;}
 
+.tabSec .nav-tabs > li.disabled > a:hover {    color: #777 !important;
+    text-decoration: none !important;
+    cursor: not-allowed !important;
+    background-color: transparent !important}
 .tab-title{border-bottom:1px solid #eee;margin:0px 0px 25px;}
 .tab-title h4{margin:0px 0px -1px; padding:0px 0px 5px;border-bottom:1px solid #ccc;float:left;font-size: 16px;}
 
@@ -100,7 +104,7 @@ margin-right:8px;
 	}
 
 .swot-child{margin:8px 0px 0px;}
-.swot-child li{margin:0px 0px 5px;font-weight:400;}
+.swot-child li{margin:0px 0px 5px;font-weight:400;text-overflow: ellipsis;}
 
 
 .row-eq-height {
@@ -130,7 +134,7 @@ margin-right:8px;
 	text-align: center;
 }
 
-.readmoreSec{text-align:right;}
+.readmoreSec{text-align:right;cursor: pointer;}
 
 .read-more{color:#fff;padding:0px 30px;-webkit-transition:300ms ease;-moz-transition:300ms ease;transition:300ms ease;text-align:right;}
 .read-more:hover, .read-more:focus{}
@@ -151,7 +155,7 @@ margin-right:8px;
 .readmore-limit{height:140px;white-space: nowrap;overflow:hidden;text-overflow:ellipsis;}
 
 .swot-sec{position:relative;}
-.swot-sec-overlay{position:absolute;top:0px;left:0px;width:100%;height:100%;z-index:9;/*background:#2C6596;*/background:rgba(0,0,0,0.9);padding:15px;display:none;}
+.swot-sec-overlay{position:absolute;top:0px;left:0px;width:100%;height:100%;z-index:9;/*background:#2C6596;background:rgba(0,0,0,0.9);*/padding:15px;display:none;}
 .swot-sec-overlay .tab-title{margin:0px 0px 10px;}
 .swot-sec-overlay .tab-title h4{color:#fff;padding:0px 0px 8px;border-bottom-color:#3D86C6;}
 .swot-sec-overlay .tab-title i{color:#fff;float:right;cursor:pointer;}
@@ -232,7 +236,7 @@ margin-right:8px;
 .demo-img{text-align:center;display:none;}
 .graph-table{margin:50px 0px 0px;}
 .ict-table{text-align:center;}
-.ict-table .table-bordered{border-color:#fff;}
+.ict-table .table-bordered{border-color:#fff;float: left;width: 50%;}
 .ict-table .table thead tr th{text-align:center;background:#2C6596;color:#fff;border-color:#fff;padding:6px;font-size:14px;font-weight:500;}
 .ict-table .table tbody tr td{border-color:#fff;padding:6px;font-size:12px;font-weight:400;}
 .table > thead > tr > th.v-align, .table > tbody > tr > th.v-align, .table > tfoot > tr > th.v-align, .table > thead > tr > td.v-align, .table > tbody > tr > td.v-align, .table > tfoot > tr > td.v-align{vertical-align:middle;}
@@ -266,7 +270,7 @@ margin-right:8px;
 .link {
   fill: none;
   stroke: #eee;
-  stroke-width: 2px;
+  stroke-width: 4px;
 }
 
 
@@ -281,4 +285,26 @@ h2.subtitle {
   padding-left: 10px;
   color: #666;
 }
+
+
+
+/*for loader image*/
+
+.loader {
+	position: fixed;
+    left: 0px;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    background: url(../images/45.gif) 50% 50% no-repeat rgb(249,249,249);
+    opacity: 0.5;
+    display: none;
+}
+
+.popover {
+  max-width: 600px;
+  width: auto;
+}
+
 

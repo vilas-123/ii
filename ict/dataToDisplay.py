@@ -25,7 +25,12 @@ class DisplayData(object):
         except Exception as e:
             print "\n Error in writeJson : ", traceback.format_exc()
 
-
+    def arrangeKeys( self , dictToArrange = {} ):
+        try:
+            pass
+        except Exception as e:
+            print "\n Error in writeJson : ", traceback.format_exc()
+    
     def generateFinalData(self ,  company_id , channel , function , segment ):
         try:
             dataToVisualise = { "byChannel" : [] ,
@@ -109,12 +114,22 @@ class DisplayData(object):
     def getSubDict(self, FileObj , detailedSegment = {} , key = ""):
         try:
             detailedSegmentLocal = detailedSegment
-            subDict = {}
+            lastSubDict = { "name" : "" , "value" : ""}
+            totalDict = { "name" : "" , "value" : ""}
             for subkey in FileObj:
                 subSegDict = { "name" : "" , "value" : ""}
-                subSegDict['name'] = FileObj[subkey]['key_representation']
-                subSegDict['value'] = FileObj[subkey]['budget_representation']
-                detailedSegmentLocal[key]["subSegment"].append(subSegDict)
+                if FileObj[subkey]['key_representation'] == key:
+                    lastSubDict['name'] = FileObj[subkey]['key_representation']
+                    lastSubDict['value'] = FileObj[subkey]['budget_representation']
+                elif FileObj[subkey]['key_representation'] == 'Total ICT Expenditure':
+                    totalDict['name'] = FileObj[subkey]['key_representation']
+                    totalDict['value'] = FileObj[subkey]['budget_representation']
+                else:
+                    subSegDict['name'] = FileObj[subkey]['key_representation']
+                    subSegDict['value'] = FileObj[subkey]['budget_representation']
+                    detailedSegmentLocal[key]["subSegment"].append(subSegDict)
+            detailedSegmentLocal[key]["subSegment"].append(lastSubDict)
+            detailedSegmentLocal[key]["subSegment"].append(totalDict)
         except Exception as e:
             print "\n Error in getSubDict : ", traceback.format_exc()
         return detailedSegmentLocal

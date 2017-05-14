@@ -322,6 +322,7 @@ function companySuggetions(data)
         $('#search_bar').attr('data-com_id',$(this).attr('data-value'));
         sendClickData($(this).attr('data-value'));
         clearData();
+        
         $('.loader').show();
         $(".ui-autocomplete").addClass('ui-helper-hidden-accessible');
 
@@ -347,8 +348,8 @@ function clearData(){
     $('#key_peple').html('');
     $('#second_table').html('');
     $('#stratergy_div').html('<div class="item active"></div> <!--/slideSec-->');
-    
-    
+    $(".ui-autocomplete").html('');
+    $('#search_bar').attr('data-com_id',"");
     $('#sec1').removeClass('active');
     $('#sec2').removeClass('active');
     $('#sec3').removeClass('active');

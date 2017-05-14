@@ -133,14 +133,28 @@ socket.on('cli_connected', function(data) { //connected event
 
 socket.on('resp_company', function(data) { //connected event
     console.log(data);
-    if(data){
+    if(data && data.length > 0){
         companySuggetions(data);
-        $('#search_bar').removeClass('loading');
-        $('#search_bar').prop('disabled',false);
-        $('#search_button').show();
-    }    
+        
+    }
+    else{
+        console.log("we are here ======================");
+        showAlert("<strong>Warning!</strong>&nbsp;No company name matched with your query, Please try again.");
+    }
+    $('#search_bar').removeClass('loading');
+    $('#search_bar').prop('disabled',false);
+    $('#search_button').show();
 
 });
+
+function showAlert(msg){
+    
+    $('#msg').html(msg);
+    $('.alert').fadeIn("slow");
+    setTimeout(function(){
+        $('.alert').fadeOut();   
+    },3000);
+}
 
 function enableTabs(tab)
 {
@@ -155,6 +169,7 @@ socket.on("tata_overview_to_ui", function(tata_overview){
     $('.loader').hide();
     enableTabs('overview');
     $('#sec1').addClass('active');
+    $('#overview').addClass('active');
 });
 socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);
@@ -175,7 +190,7 @@ socket.on("tata_swot_to_ui", function(tata_swot){
 });
 
 socket.on("tata_finance_to_ui", function(tata_finance){
-    //console.log("tata_finance.finance_data::: ", tata_finance.finance);
+    console.log("tata_finance.finance_data::: ", tata_finance.finance);
     if(tata_finance){
         finance(tata_finance.finance);
         $('.loader').hide();
@@ -195,6 +210,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
 });
 
 socket.on("tata_people_to_ui", function(people_data){
+    console.log("people.data::: ", people_data.people_data);
     if(people_data){
          orgChart(people_data.people_data);
         $('.loader').hide();
@@ -290,10 +306,8 @@ jQuery( document ).ready(function() {
                 //$("#search_bar").val('');
             }
             else{
-                $('.alert').fadeIn("slow");
-                setTimeout(function(){
-                    $('.alert').fadeOut();   
-                },3000);
+                showAlert("<strong>Warning!</strong> Please Enter Search String.");
+               
             }
         } else {
             console.log("\n Communication status is offline!!!");

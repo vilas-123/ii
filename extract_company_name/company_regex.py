@@ -9,8 +9,6 @@ class CompanyExtractor(object):
         money = "income|earnings?|revenue|expenditures?|spendings?|expenditures?"
         performance = "performing|performance|doing"
         report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot|plans?|planning" + "|" + money
-        verbs = "is|was|are"
-        determiners = ""
         
         self.patterns =[
             r'(?:what|how) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',

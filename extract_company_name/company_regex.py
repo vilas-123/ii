@@ -4,20 +4,21 @@ import re,json
 class CompanyExtractor(object):
     def __init__(self):
         report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis"
-        self.debug = 0
+        self.debug = 1
         report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot|spendings?|expenditures?|plans?|planning"
+        money = "income|earnings?|revenue"
         
         self.patterns =[
-            r'(?:what) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
+            r'(?:what|how) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
             
-            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:swot analysis reports?)',
-            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:swot analysis reports?)',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
             
-            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ?([a-zA-z\s]+)',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ?([a-zA-z\s]+)',
             
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me) ?(?:details?) ?(?:of|about|for) ?([a-zA-z\s]+)',
-            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?(?:analysis reports?|swot analysis) ?(?:for|on|about|of) ?([a-zA-z\s]+)',
-            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?(?:analysis reports?|swot analysis) ?(?:for|on|about|of) ?([a-zA-z\s]+)',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me) ?(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ([a-zA-z\s]+)',
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
@@ -49,7 +50,7 @@ class CompanyExtractor(object):
                 
                 match = match.group(1)
                 match = match.strip() #coz sometimes it may match a space
-                if match:
+                if match and len(match) > 1:
                     # print pattern
                     break
         if not match:
@@ -58,6 +59,9 @@ class CompanyExtractor(object):
     
 if __name__ == '__main__':
     queries = [
+                "show me details information on inmarsat",
+                "how much was the revenue of fis global this year",
+                
                 "what are the inmarsat global spendings for year 2016",
                 "show the tata aig results",
                 "show me information for exl",

@@ -45,11 +45,18 @@ class OverviewScrapper(object):
                 if k in summary_response:
                     self.nestedSet(overview_json, v, summary_response[k])
     
+            address_keys = ["AddressLine1", "AddressLine2", "City", "Country", "ZipCode"]
+            address_list = []
+            for a_key in address_keys:
+                if a_key in summary_response and summary_response[a_key]:
+                    address_list.append(summary_response[a_key])
+
+            overview_json["overview"]["address"] = ", ".join(address_list)
             overview_json["sources"].append("https://intelligence.kable.co.uk")
         except:
             print traceback.format_exc()
         return overview_json
-    
+
     def getOverview(self, req_obj, company_dict):
         try:
             iv_mapper = {

@@ -40,9 +40,9 @@ class KeyPeople(object):
 		iv_session = ""
 		kable_session = ""
 		result = []
+		print "in getKeyPeople worker run"
+		data_dict = json.loads(job.data)
 		try:
-			print "in getKeyPeople worker run"
-			data_dict = json.loads(job.data)
 			company_dict = data_dict["company_data"]
 			print json.dumps(company_dict,indent=4)
 			if company_dict:
@@ -84,9 +84,9 @@ class KeyPeople(object):
 			if result:
 				# print json.dumps(result, indent = 4)
 				print "key people found and send to nodeserver"
-				socketIO.emit('tata_people', {'people_data': result, "sId" : data_dict["socket_id"]})
 		except:
 			print traceback.format_exc()
+		socketIO.emit('tata_people', {'people_data': result, "sId" : data_dict["socket_id"]})
 		return ""
 		
 	# def loginDiscover(self,company_name):

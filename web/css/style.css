@@ -90,10 +90,10 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
 
 /* SWOT Analysis */
 
-.grey-bg{background:#717171;}
-.blue-bg{background:#2C6596;}
-.orange-bg{background:#BA5912;}
-.green-bg{background:#848D1C;}
+.grey-bg{background:#777;}
+.blue-bg{background:#3d86c6;}
+.orange-bg{background:rgba(138, 109, 59, 0.85);}
+.green-bg{background:rgba(132, 141, 28, 0.67);}
 .swot-sec-inner{padding:10px;color:#fff;}
 .swot-parent{margin:0px;padding:0px;list-style-type:none;}
 .swot-parent li{margin:0px 0px 10px;font-weight:500;}
@@ -140,17 +140,17 @@ margin-right:8px;
 .read-more:hover, .read-more:focus{}
 .read-more i{margin-right:5px;}
 
-.grey-more {color:#b4b4b4;}
+.grey-more {color:#f5f5f5;}
 .grey-more:hover, .grey-more:focus{color:#b4b4b4;}
 
-.blue-more {color:#378AD2;}
+.blue-more {color:#f5f5f5;}
 .blue-more:hover, .blue-more:focus{color:#378AD2;}
 
-.orange-more {color:#EA7825;}
+.orange-more {color:#f5f5f5;}
 .orange-more:hover, .orange-more:focus{color:#EA7825;}
 
-.green-more {color:#A9B424;}
-.green-more:hover, .green-more:focus{color:#A9B424;}
+.green-more {color:#f5f5f5;}
+.green-more:hover, .green-more:focus{color:#f5f5f5;}
 
 .readmore-limit{height:140px;white-space: nowrap;overflow:hidden;text-overflow:ellipsis;}
 
@@ -189,7 +189,7 @@ margin-right:8px;
     background-color: #DDD;
 }
 .ui-helper-hidden-accessible {
-  display: none;
+  display: none !important;
 }
 
 
@@ -210,9 +210,9 @@ margin-right:8px;
 .slideSec .slideSec-title{background:#3D86C6;color:#fff;padding:8px 15px;font-size: 16px;font-weight: 500;text-shadow: 1px 1px 0px rgba(0,0,0,0.2);letter-spacing: 1px;}
 .slideSec-inner{background:#efefef;padding:25px 15px 15px;height:335px;}
 .slideSec-inner p{color:#3D86C6;margin:0px 0px 25px;}
-.slideSec-parent > li{color:#868686;font-weight:400;}
+.slideSec-parent > li{/*color:#868686*/font-weight:400;}
 .slideSec-parent > li > strong{font-weight:500;}
-.slideSec-parent > li > ul > li{color: #999;font-weight: 300;}
+.slideSec-parent > li > ul > li{/*color: #999;*/font-weight: 300;}
 .btn{-webkit-transition:300ms ease;-moz-transition:300ms ease;transition:300ms ease;}
 
 /* Carousel */

@@ -45,7 +45,7 @@ class OverviewScrapper(object):
                 if k in summary_response:
                     self.nestedSet(overview_json, v, summary_response[k])
     
-            address_keys = ["AddressLine1", "AddressLine2", "City", "Country", "ZipCode"]
+            address_keys = ["AddressLine1", "AddressLine2", "AddressLine3", "City", "Country", "ZipCode"]
             address_list = []
             for a_key in address_keys:
                 if a_key in summary_response and summary_response[a_key]:

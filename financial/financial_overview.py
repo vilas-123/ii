@@ -29,65 +29,72 @@ class FinancialDetails(object):
         
     def getYahooTableData(self, soup):
         print "in getYahooTableData"
-        table = soup.find_all('table',{'data-reactid':'29'})
-        table = BeautifulSoup(str(table), "lxml")
-        table_data = [td for td in table.find_all('tr')]
-        headers = []
-        count = 1
-        row_dict = {}
-        for doc in table_data:
-            doc_soup = BeautifulSoup(str(doc) , "lxml")
-            key_val_list = [td.text for td in doc_soup.find_all("td")]
-            if count == 1:
-                headers = key_val_list[1:]
-            elif len(key_val_list) == len(headers)+1:
-                row_dict[key_val_list[0]] = dict(zip(headers,key_val_list[1:]))
-            count += 1
+        try:
+            table = soup.find_all('table',{'data-reactid':'29'})
+            table = BeautifulSoup(str(table), "lxml")
+            table_data = [td for td in table.find_all('tr')]
+            headers = []
+            count = 1
+            row_dict = {}
+            for doc in table_data:
+                doc_soup = BeautifulSoup(str(doc) , "lxml")
+                key_val_list = [td.text for td in doc_soup.find_all("td")]
+                if count == 1:
+                    headers = key_val_list[1:]
+                elif len(key_val_list) == len(headers)+1:
+                    row_dict[key_val_list[0]] = dict(zip(headers,key_val_list[1:]))
+                count += 1
+        except Exception as e:
+            row_dict = {}
+            print "ERROR in getYahooTableData", e
         return row_dict
 
     def getYahooFinancials(self, company_json):
         print "in getYahooFinancials"
+        flag = False
         company_finance_data = {}
         company_id = company_json['ticker']
         if not company_id:
             #search in file
-            pass
-        company_name = company_json["company_name"]
-        company_url = "https://in.finance.yahoo.com/quote/" + company_id + "/financials?p=" + company_id
-        try:
-            data = yahoo_finance.yql.urlopen(company_url)
-            soup = BeautifulSoup(data.read(), "lxml")
-            company_finance_data['currency'] = soup.find('span',{'data-reactid':'10'}).text.split(".")[-1].split()[-1].strip()
-            company_finance_data["yearly"] = self.getYahooTableData(soup)
+            flag = True
+        if not flag:
+            company_name = company_json["company_name"]
+            company_url = "https://in.finance.yahoo.com/quote/" + company_id + "/financials?p=" + company_id
             try:
-                # job_request = self.gm_client.submit_job("SELENIUM_YAHOO", company_url)
-                # if job_request and job_request.complete:
-                #     result = job_request.result
-                
-                display = Display(visible=0, size=(800, 600))
-                display.start()
-                driver = webdriver.Chrome()
-                driver.get(company_url)
-                wait = ui.WebDriverWait(driver,10)
-                wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button'))
-                driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button').click()
-                time.sleep(2)
-                html = str(driver.page_source)
-                driver.quit()
-                display.stop()
-                
-                soup = BeautifulSoup(html, "lxml")
-                # soup = BeautifulSoup(result, "lxml")
-                company_finance_data["quarterly"] = self.getYahooTableData(soup)
-                if company_finance_data:
-                    company_finance_data["company_name"] = company_name
-                    self.dumpJson(company_finance_data, self.yahoo_path)
-                    company_finance_data=self.referencer.yahooFinance(company_finance_data)
-                    # print company_finance_data
+                data = yahoo_finance.yql.urlopen(company_url)
+                soup = BeautifulSoup(data.read(), "lxml")
+                company_finance_data['currency'] = soup.find('span',{'data-reactid':'10'}).text.split(".")[-1].split()[-1].strip()
+                company_finance_data["yearly"] = self.getYahooTableData(soup)
+                if company_finance_data["yearly"]:
+                    try:
+                        # job_request = self.gm_client.submit_job("SELENIUM_YAHOO", company_url)
+                        # if job_request and job_request.complete:
+                        #     result = job_request.result
+                        
+                        display = Display(visible=0, size=(800, 600))
+                        display.start()
+                        driver = webdriver.Chrome()
+                        driver.get(company_url)
+                        wait = ui.WebDriverWait(driver,10)
+                        wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button'))
+                        driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button').click()
+                        time.sleep(2)
+                        html = str(driver.page_source)
+                        driver.quit()
+                        display.stop()
+                        
+                        soup = BeautifulSoup(html, "lxml")
+                        # soup = BeautifulSoup(result, "lxml")
+                        company_finance_data["quarterly"] = self.getYahooTableData(soup)
+                        if company_finance_data:
+                            company_finance_data["company_name"] = company_name
+                            self.dumpJson(company_finance_data, self.yahoo_path)
+                            company_finance_data=self.referencer.yahooFinance(company_finance_data)
+                            # print company_finance_data
+                    except Exception as e:
+                        print "Exception Selenium in getYahooFinance: " , e
             except Exception as e:
-                print "Exception Selenium in getYahooFinance: " , e
-        except Exception as e:
-            print "No financial data in Yahoo" , e
+                print "No financial data in Yahoo" , e
         return company_finance_data
 
     
@@ -123,19 +130,25 @@ class FinancialDetails(object):
     def getKableFinancialDetails(self, company_json):
         print "in getKableFinancialDetails"
         company_financial_json = {}
-        self.financial_kable_url = "http://intelligence.kable.co.uk/Company/FinancialData/" + company_json["pid"] + "/AECFB"
         try:
-            res = self.req_obj_kable.get(self.financial_kable_url)
-            html = res.content
-            soup = BeautifulSoup(html,'lxml')
-            class_ids = ["FinanceSSL","FinanceDSL","FinanceSISL","FinanceDISL","FinanceCMRL","FinanceARL","FinanceIR"]
-            company_financial_json['company_name'] = company_json["company_name"]
-            for class_id in class_ids:
-                company_financial_json[class_id] = self.getKableTableData(soup,class_id)
-            company_financial_json['currency'] = self.kable_currency
-            self.dumpJson(company_financial_json, self.kable_path)
-            company_financial_json=self.referencer.kable(company_financial_json)
-            # print "\n\n\n\n\n\n\nfinancial kable   ",company_financial_json
+            url_finance = 'http://intelligence.kable.co.uk/Company/Summary/' + company_json['kable_url'] + '#Finance'
+            summary_url_resp = self.req_obj_kable.get(url_finance)
+            html = summary_url_resp.content
+            url_id = re.findall(r'/Company/FinancialData/\d*/(\w*)',html)[-1]
+            self.financial_kable_url = "http://intelligence.kable.co.uk/Company/FinancialData/" + company_json["pid"] + "/" + url_id
+            try:
+                res = self.req_obj_kable.get(self.financial_kable_url)
+                html = res.content
+                soup = BeautifulSoup(html,'lxml')
+                class_ids = ["FinanceSSL","FinanceDSL","FinanceSISL","FinanceDISL","FinanceCMRL","FinanceARL","FinanceIR"]
+                company_financial_json['company_name'] = company_json["company_name"]
+                for class_id in class_ids:
+                    company_financial_json[class_id] = self.getKableTableData(soup,class_id)
+                company_financial_json['currency'] = self.kable_currency
+                self.dumpJson(company_financial_json, self.kable_path)
+                company_financial_json=self.referencer.kable(company_financial_json)
+            except Exception as e:
+                print "Exception in getKableFinancialDetails: ", e
         except Exception as e:
             print "Exception in getKableFinancialDetails: ", e
         return company_financial_json

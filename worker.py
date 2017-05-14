@@ -6,6 +6,7 @@ import requests
 # from common.iv import ivCall
 import traceback
 import redis
+import re
 from helper.filter import merger, mergeCaller, vascodafrog
 from helper.multijob import Multitasker
 import pickle
@@ -19,8 +20,7 @@ class Runner(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
-        ## IV BYPASS add iv in list below
-        self.sites_to_search = ["kable", "discover"]
+        self.sites_to_search = ["kable", "iv", "discover"]
         # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.multitask_obj = Multitasker()
@@ -39,6 +39,7 @@ class Runner(object):
                 self.req_obj_kable = self.login_cable()
                 ## IV BYPASS
                 # self.req_obj_iv = self.login_iv()
+                self.req_obj_iv = ""
                 self.req_obj_discover = self.login_discover()
                 results = self.searchResults(json_data["query"])
                 results = [res for res in results if "city" in res]
@@ -122,8 +123,6 @@ class Runner(object):
                    req_obj_iv = self.req_obj_iv ,
                    req_obj_discover = self.req_obj_discover)
         stage_1_list =  self.multitask_obj.job_submitter(query, req)
-        ## IV BYPASS
-        stage_1_list["iv"] = []
         print "\t=-=-=-=stage1=-=-=-="
         print json.dumps(stage_1_list, indent=4), type(stage_1_list)
         kable_iv, input_list = merger( mergeCaller(stage_1_list))

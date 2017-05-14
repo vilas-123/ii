@@ -43,6 +43,7 @@
 
 
 <!--Start Tab Section-->
+<div class="loader"></div>
 <div class="container">
 	<div class="row">
 		<div class="col-md-12">		
@@ -50,16 +51,16 @@
 			<!-- Nav tabs -->
 			<div class="tabSec">
 				<ul class="nav nav-tabs responsive" role="tablist">
-					<li role="presentation" class="active"><a href="#sec1" aria-controls="home" role="tab" data-toggle="tab">Company Overview</a></li>
-					<li role="presentation"><a href="#sec2" aria-controls="profile" role="tab" data-toggle="tab">Financial Overview</a></li>
-					<li role="presentation"><a href="#sec3" aria-controls="messages" role="tab" data-toggle="tab">SWOT</a></li>
-					<li role="presentation"><a href="#sec4" aria-controls="settings" role="tab" data-toggle="tab">Strategy</a></li>
-					<li role="presentation"><a href="#sec5" aria-controls="settings" role="tab" data-toggle="tab">ICT</a></li>
-					<li role="presentation"><a href="#sec6" aria-controls="settings" role="tab" data-toggle="tab">Key People</a></li>
+					<li role="presentation" class="disabled" id="overview" ><a href="#sec1" aria-controls="home" role="tab"  >Company Overview</a></li>
+					<li role="presentation" class="disabled" id="finacial" ><a href="#sec2" aria-controls="profile" role="tab"  >Financial Overview</a></li>
+					<li role="presentation" class="disabled" id="swot" ><a href="#sec3" aria-controls="messages" role="tab"  >SWOT</a></li>
+					<li role="presentation" class="disabled" id="strategy" ><a href="#sec4" aria-controls="settings" role="tab"  >Strategy</a></li>
+					<li role="presentation" class="disabled" id="ict"><a href="#sec5" aria-controls="settings" role="tab"  >ICT</a></li>
+					<li role="presentation" class="disabled" id="people" ><a href="#sec6" aria-controls="settings" role="tab"  >Key People</a></li>
 				</ul>
 				<!-- Tab panes -->
 				<div class="tab-content responsive">
-					<div role="tabpanel" class="tab-pane active" id="sec1">
+					<div role="tabpanel" class="tab-pane " id="sec1">
 						<div class="tab-title">
 							<h4>Company Overview</h4>
 							<div class="clearfix"></div>
@@ -587,6 +588,7 @@
 							<div class="col-lg-6 col-md-6 col-sm-12 text-center" id="byFunction">
 								
 							</div> <!--/col-md-6-->
+								
 							<div id="addText_byFunction" style="position:absolute; left:0px; top:0px;"></div>
 							<div class="col-lg-6 col-md-6 col-sm-12 text-center" id="byChannel">
 								
@@ -854,7 +856,7 @@
 						
 					</div> <!--/tab5-->
 					
-					<div role="tabpanel" class="tab-pane active" id="sec6">
+					<div role="tabpanel" class="tab-pane" id="sec6">
 						<div id="key_peple"></div>
 					</div> <!--/tab6-->
 				

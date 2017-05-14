@@ -36,6 +36,9 @@ class KeyPeople(object):
 		discover_url = ""
 		iv_url = ""
 		kable_url = ""
+		discover_session = ""
+		iv_session = ""
+		kable_session = ""
 		result = []
 		try:
 			print "in getKeyPeople worker run"
@@ -50,20 +53,23 @@ class KeyPeople(object):
 					iv_url = company_dict[0]["site_link"]["iv"]
 				if "kable" in company_dict[0]["site_link"]:
 					kable_url = company_dict[0]["site_link"]["kable"]
-			
-			discover_session = pickle.loads(data_dict["req_obj_discover"])
-			iv_session = pickle.loads(data_dict["req_obj_iv"])
-			kable_session = pickle.loads(data_dict["req_obj_kable"])
+			if "req_obj_discover" in data_dict:
+				discover_session = pickle.loads(data_dict["req_obj_discover"])
+			if "req_obj_iv" in data_dict:
+				iv_session = pickle.loads(data_dict["req_obj_iv"])
+			if "req_obj_kable" in data_dict:
+				kable_session = pickle.loads(data_dict["req_obj_kable"])
 			data_source = ""
-			if discover_url:
+			
+			if discover_url and discover_session:
 				print "inside discover"
 				result = self.obj_discover.start(discover_session, discover_url)
 				if result:
 					data_source = "discover"
-			if not result and iv_url:
+			if not result and iv_url and iv_session:
 				print "data not found from discover"
 				result = self.obj_insideview.start(iv_session, iv_url)
-			if not result and kable_url:
+			if not result and kable_url and kable_session:
 				print "data not found from insideView"
 				print "inside kable"
 				result = self.obj_kable.extractEmployee(kable_session, kable_url)
@@ -75,66 +81,62 @@ class KeyPeople(object):
 			if data_source != "discover" and result and "children" in result[0]:
 				if len(result[0]["children"]) > 10:
 					result[0]["children"] = result[0]["children"][:10]
-			# discover_session.close()
-			# iv_session.close()
-			# kable_session.close()
-			print json.dumps(result, indent=4)
 			if result:
 				socketIO.emit('tata_people', {'people_data': result, "sId" : data_dict["socket_id"]})
 		except:
 			print traceback.format_exc()
 		return ""
 		
-	def loginDiscover(self,company_name):
-		auth = {
-					"username":"neeraj.jain@tatacommunications.com",
-					"password":"Tata@123",
-					"_spring_security_remember_me":"true",
-					"submit":"Login"
-				}
-		session = requests.Session()
-		session.post("https://go.discoverydb.com/eui/api/authentication", params = auth)
-		company_search_link  = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString=" + company_name
-		search_result = session.get(company_search_link)
-		search_result = json.loads(search_result.text)
-		if "_embedded" in search_result:
-			search_result = search_result["_embedded"]["quickSearchResultList"][0] #selecting result with best match need to add functionality here, to see if a match actually found
-			company_url = search_result["_links"]["self"]["href"]
-		else:
-			search_result = {}
-			company_url = ""
-		
-		print "login discover"
-		return session, company_url
-
-	def loginKable(self, company_name):
-		auth = {
-		"pwd":"evs@1234",
-		"rme":"true",
-		"uid":"Smriti.singh@tatacommunications.com"
-		}
-		req_obj = requests.Session()
-		req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth)
-		company_url = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name)
-		print "login kable"
-		return req_obj, company_url
-
-	def searchInsideView(self, session, company_name):
-		url = "https://my.insideview.com/iv/autoCompleteCompany.do?callFunction=globalAutoComplete&searchString=" + company_name
-		result = session.get(url)
-		result = json.loads(result.text)
-		if result:
-			result = [item for item in result if item["type"] == "company"]
-		return result
-
-	def loginInsideView(self, company_name):
-		login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
-		session = requests.Session()
-		session.post("https://my.insideview.com/iv/login.do", login_data, headers={'Connection':'close'})
-		search_result = self.obj_insideview.searchInsideView(session, company_name)
-		company_id = search_result[0]["id"]
-		company_url = "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=" + company_id
-		return session, company_url
+	# def loginDiscover(self,company_name):
+	# 	auth = {
+	# 				"username":"neeraj.jain@tatacommunications.com",
+	# 				"password":"Tata@123",
+	# 				"_spring_security_remember_me":"true",
+	# 				"submit":"Login"
+	# 			}
+	# 	session = requests.Session()
+	# 	session.post("https://go.discoverydb.com/eui/api/authentication", params = auth)
+	# 	company_search_link  = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString=" + company_name
+	# 	search_result = session.get(company_search_link)
+	# 	search_result = json.loads(search_result.text)
+	# 	if "_embedded" in search_result:
+	# 		search_result = search_result["_embedded"]["quickSearchResultList"][0] #selecting result with best match need to add functionality here, to see if a match actually found
+	# 		company_url = search_result["_links"]["self"]["href"]
+	# 	else:
+	# 		search_result = {}
+	# 		company_url = ""
+	# 	
+	# 	print "login discover"
+	# 	return session, company_url
+	# 
+	# def loginKable(self, company_name):
+	# 	auth = {
+	# 	"pwd":"evs@1234",
+	# 	"rme":"true",
+	# 	"uid":"Smriti.singh@tatacommunications.com"
+	# 	}
+	# 	req_obj = requests.Session()
+	# 	req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth)
+	# 	company_url = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name)
+	# 	print "login kable"
+	# 	return req_obj, company_url
+	# 
+	# def searchInsideView(self, session, company_name):
+	# 	url = "https://my.insideview.com/iv/autoCompleteCompany.do?callFunction=globalAutoComplete&searchString=" + company_name
+	# 	result = session.get(url)
+	# 	result = json.loads(result.text)
+	# 	if result:
+	# 		result = [item for item in result if item["type"] == "company"]
+	# 	return result
+	# 
+	# def loginInsideView(self, company_name):
+	# 	login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
+	# 	session = requests.Session()
+	# 	session.post("https://my.insideview.com/iv/login.do", login_data, headers={'Connection':'close'})
+	# 	search_result = self.obj_insideview.searchInsideView(session, company_name)
+	# 	company_id = search_result[0]["id"]
+	# 	company_url = "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=" + company_id
+	# 	return session, company_url
 	
 if __name__ == '__main__':
 	try:

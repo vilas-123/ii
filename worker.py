@@ -119,7 +119,7 @@ class Runner(object):
         return req_obj
 
     def searchResults(self, query):
-        query = re.sub('[^A-Za-z0-9 ]',"",query)
+        query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,
                    req_obj_iv = self.req_obj_iv ,
                    req_obj_discover = self.req_obj_discover)

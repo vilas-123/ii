@@ -5,6 +5,8 @@ from spacy.symbols import *
 import re
 import traceback
 from nltk.corpus import stopwords
+from nltk.stem.porter import *
+
 
 class TellSpecificWorker(object):
 
@@ -16,11 +18,26 @@ class TellSpecificWorker(object):
         self.call_check_relation = {"dobj" : self.checkDobj, "prep" : self.checkPrep, "ccomp" : self.checkCcomp,
         "compoundnn" : self.checkComoundForNoun}
         # "ccompvbz" : self.checkCcompVbz}#"advclvb" : self.checkAdvclVb #yn
-        self.blacklist_attr = []
+        self.blacklist_attr = ["know", "verify", "suggest"]
+        tmp = [ "reports", "analysis", "information", "results", "strategy", "year", "data", "analytic", "analyse", "details"]
+        self.blacklist_attr.extend(tmp)
         self.allowed_verb = []
-        self.allowed_noun_for_prep = ["details", "detail", "detailed", "something", "specification", "specifications"]
+        self.allowed_noun_for_prep = ["details", "detail", "detailed", "something", "specification", "specifications", "types", "type", "kind", "terms", "term", "tenure", "tenures", "kinds"]
         self.stop_words_list = list(set(stopwords.words('english')))
         self.stop_words_list.extend(["details", "of"])
+        self.allowed_verb = ["verify", "suggest"]
+        self.time_list = ["year", "date"]
+        self.blacklist_attr.extend(self.time_list)
+        self.country_list = []
+        with open("../helper/country_db.json", "r") as cj:
+            country_dict = json.load(cj)
+        country_dict = country_dict["country"]
+        for key in country_dict:
+            self.country_list.append(key.lower())
+            self.country_list.extend(map(lambda x : x.lower().strip(), country_dict[key]))
+        self.stemmer = PorterStemmer()
+        self.blacklist_attr = map(lambda x : self.stemmer.stem(x), self.blacklist_attr)
+        # self.time_list = map(lambda x : self.stemmer.stem(x), self.time_list)
         # self.stop_words_list = ["of"]
 
     def getConjForNoun(self, word):
@@ -407,27 +424,30 @@ class TellSpecificWorker(object):
                         conj_nn = self.getConjForNoun(verb_child)
                         if conj_nn:
                             comp_nn = self.getCompound(conj_nn)
-                            if comp_nn and comp_nn not in self.blacklist_attr:
+                            if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                                 asked_attr_list.append(comp_nn)
-                            elif conj_nn.text not in self.blacklist_attr:
+                            elif self.stemmer.stem(conj_nn.text) not in self.blacklist_attr:
                                 asked_attr_list.append(conj_nn.text)
                         comp_nn = self.getCompound(verb_child)
-                        if comp_nn and comp_nn not in self.blacklist_attr:
+                        if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                             asked_attr_list.append(comp_nn)
-                        elif verb_child.text not in self.blacklist_attr:
+                        elif self.stemmer.stem(verb_child.text) not in self.blacklist_attr:
                             val = self.getAmod(verb_child)
                             if val and val != verb_child.text:
                                 print "\n inside prep pcomp noun amod : "+val
-                                asked_attr_list.append(val)
+                                if self.stemmer.stem(val) not in self.blacklist_attr:
+                                    asked_attr_list.append(val)
                             if verb_child.text.lower() not in val.lower():
                                 prep_val = ""
+
                                 prep_val = self.getPrep(verb_child)
-                                if prep_val:
+                                if prep_val and self.stemmer.stem(prep_val) not in self.blacklist_attr and prep_val not in self.country_list :
                                     prep_val = re.sub("\s+", " ", prep_val.strip())
-                                    if prep_val.strip().lower() not in asked_attr_list:
+                                    if self.stemmer.stem(prep_val.strip().lower()) not in asked_attr_list:
                                         asked_attr_list.append(prep_val)
                                 else:
-                                    asked_attr_list.append(verb_child.text)
+                                    if self.stemmer.stem(verb_child.text) not in asked_attr_list:
+                                        asked_attr_list.append(verb_child.text)
                                 # asked_attr_list.append(verb_child.text)
         except Exception as e:
             print "Error in check prep adp : ", e
@@ -481,39 +501,41 @@ class TellSpecificWorker(object):
             # tval = re.sub("\s+", " ", tval.strip())
             # if tval:
             #     asked_attr_list.append(tval)
+                # print "???????????? : ", word.text,
                 if not asked_attr_list:
                     conj_nn = self.getConjForNoun(word)
                     if conj_nn:
                         comp_nn = self.getCompound(conj_nn)
-                        if comp_nn and comp_nn not in self.blacklist_attr:
+                        if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                             print "\n inside conj compound"
                             asked_attr_list.append(comp_nn)
                             # break
-                        elif conj_nn.text not in self.blacklist_attr:
+                        elif self.stemmer.stem(conj_nn.text) not in self.blacklist_attr:
                             print "\n inside conj"
                             asked_attr_list.append(conj_nn.text)
                             # break
                     print "1"*5,asked_attr_list
                     comp_nn = self.getCompound(word)
 
-                    if comp_nn and comp_nn not in self.blacklist_attr:
+                    if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                         print "\n inside compound"
                         asked_attr_list.append(comp_nn)
                     print "2"*5,asked_attr_list
                         # break
                     # if word.text not in self.blacklist_attr and word.text in self.allowed_noun_for_prep:
-                    if word.text not in self.blacklist_attr:
-                        print "\n inside dobj noun : "
-                        prep_val = ""
-                        prep_val = self.getPrep(word)
-                        if prep_val:
-                            print "\n inside dobj prep"
-                            prep_val = re.sub("\s+", " ", prep_val.strip())
-                            if prep_val.strip().lower() not in asked_attr_list:
-                                asked_attr_list.append(prep_val)
-                    #------
+            #major        # if self.stemmer.stem(word.text) not in self.blacklist_attr:
+                    print "\n inside dobj noun : "
+                    prep_val = ""
+                    prep_val = self.getPrep(word)
+                    if prep_val:
+                        print "\n inside dobj prep"
+                        prep_val = re.sub("\s+", " ", prep_val.strip())
+                        if self.stemmer.stem(prep_val.strip().lower()) not in asked_attr_list:
+                            asked_attr_list.append(prep_val)
+                #------
+
                     print "3"*5,asked_attr_list
-                    if not asked_attr_list and word.text not in self.blacklist_attr:
+                    if not asked_attr_list and self.stemmer.stem(word.text) not in self.blacklist_attr:
                         asked_attr_list.extend(self.getAcl(word))
                     print "4"*5,asked_attr_list
                     # duplicate_flag = True
@@ -563,14 +585,14 @@ class TellSpecificWorker(object):
                     conj_nn = self.getConjForNoun(word)
                     if conj_nn:
                         comp_nn = self.getCompound(conj_nn)
-                        if comp_nn and comp_nn not in self.blacklist_attr:
+                        if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                             asked_attr_list.append(comp_nn)
-                        elif conj_nn.text not in self.blacklist_attr:
+                        elif self.stemmer.stem(conj_nn.text) not in self.blacklist_attr:
                             asked_attr_list.append(conj_nn.text)
                     comp_nn = self.getCompound(word)
-                    if comp_nn and comp_nn not in self.blacklist_attr:
+                    if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                         asked_attr_list.append(comp_nn)
-                    if word.text not in self.blacklist_attr:
+                    if self.stemmer.stem(word.text) not in self.blacklist_attr:
                         asked_attr_list.append(word.text)
                     break
         except Exception as e:
@@ -654,6 +676,11 @@ class TellSpecificWorker(object):
             asked_attr_list = self.checkTellRules(doc)
             asked_attr_list = map(lambda x : re.sub("\s+", " ", x.strip().lower()), asked_attr_list)
             # asked_attr_list = map(lambda x : self.removeStopwords(x), asked_attr_list)
+            tmp_asked_attr_list = []
+            for word in asked_attr_list:
+                if self.stemmer.stem(word) not in self.blacklist_attr:
+                    tmp_asked_attr_list.append(word)
+            asked_attr_list = tmp_asked_attr_list
             print asked_attr_list
             print "*"*50
         except Exception as e:

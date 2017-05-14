@@ -4,7 +4,7 @@ import re,json
 class CompanyExtractor(object):
     def __init__(self):
         report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis"
-        self.debug = 1
+        self.debug = 0
         report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot|spendings?|expenditures?|plans?|planning"
         money = "income|earnings?|revenue"
         

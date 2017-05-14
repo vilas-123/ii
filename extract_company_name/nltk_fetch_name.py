@@ -73,11 +73,13 @@ class Organisation(object):
                         if any(i[0].lower() not in x for x in exclude_nouns):
                             if self.debug: print i
                             neworgname.append(i[0].strip())
-            if self.debug: print "neworgname[0]", neworgname[0]
-            for word in self.adj:
-                if word == neworgname[0].lower():
-                    del neworgname[0]
-            org = " ".join(neworgname).lower()
+            
+            if neworgname:
+                if self.debug: print "neworgname[0]", neworgname[0]
+                for word in self.adj:
+                    if word == neworgname[0].lower():
+                        del neworgname[0]
+                org = " ".join(neworgname).lower()
             if self.debug:print "extracted----->", org
             if query:
                 return org

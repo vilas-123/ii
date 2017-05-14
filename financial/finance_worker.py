@@ -31,10 +31,12 @@ class PriorityCallandCheck(object):
         if os.path.exists(self.path):
             with open(self.path,'r') as file_obj:
                 all_company_json = json.load(file_obj)
+        # print "leaving allCompany "
         return all_company_json
 
     def getFinancialdata(self, company_json):
         print "in getFinancialdata"
+        # print ">>>>>> ", company_json
         flag = False
         priority = ['insideView','kable','yahoo']
         company_financial_info = {}
@@ -52,7 +54,6 @@ class PriorityCallandCheck(object):
                 company_financial_info = self.method_invoker[source](company_json)
                 company_financial_info = self.priorityCaller(company_financial_info, source, all_company_json, deepcopy(priority), company_json)
         else:
-            # print "no all_company_json"
             source = 'insideView'
             if not company_json["inside_view_url"]:
                 source = 'kable' 
@@ -66,21 +67,20 @@ class PriorityCallandCheck(object):
         if (not company_financial_info) or flag :
             priority.remove(source)
             for value in priority:
-                print value
-                if value == "insideView" and not company_json["inside_view_url"]:
+                if (value == "insideView" and not company_json["inside_view_url"]) or (value == "kable" and not company_json["kable_url"]):
                     continue
                 company_financial_info1 = self.method_invoker[value](company_json)
                 flag1, empty_list_yearly1, empty_list_quarterly1 , filled_list_yearly1, filled_list_quarterly1 = self.checkKeysEmpty(company_financial_info1)
-                if company_financial_info1 and not flag1:
+                if company_financial_info1 and not flag1 and (empty_list_yearly1 or empty_list_quarterly1):
                     company_financial_info = company_financial_info1
                     break
                 else:
                     empty_list_yearly,empty_list_quarterly,company_financial_info = self.fillEmptyValues(empty_list_yearly, empty_list_quarterly, filled_list_yearly1, filled_list_quarterly1, company_financial_info, company_financial_info1)
-        # print ">>>>>>>>in priority caller>>>>>>\n",company_financial_info
-        all_company_json.append(company_financial_info)
-        # print "appending >>>>>>>\n",all_company_json
-        with open(self.path,'w') as file_obj:
-            json.dump(all_company_json, file_obj, indent = 4)
+        if company_financial_info:
+            print  "appending >>>"
+            all_company_json.append(company_financial_info)
+            with open(self.path,'w') as file_obj:
+                json.dump(all_company_json, file_obj, indent = 4)
         return company_financial_info
 
     def checkKeysEmpty(self, json_data):
@@ -90,37 +90,45 @@ class PriorityCallandCheck(object):
         empty_list_quarterly = []
         filled_list_yearly = []
         filled_list_quarterly = []
-        if "yearly" in json_data:
-            yearly = json_data['yearly']
-        if "quarterly" in json_data:
-            quarterly = json_data['quarterly']	
-        for key,value in yearly.items():
-            if not value:
-                empty_list_yearly.append(key)
-                returnvalue = True
-            else:
-                filled_list_yearly.append(key)
-        for key,value in quarterly.items():
-            if not value:
-                empty_list_quarterly.append(key)
-                returnvalue = True
-            else:
-                filled_list_quarterly.append(key)
-        # print "leaving check empty   >>>>>>>>\n",returnvalue, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly
+        if json_data:
+            if "yearly" in json_data and json_data["yearly"] :
+                yearly = json_data['yearly']
+                for key,value in yearly.items():
+                    if not value:
+                        empty_list_yearly.append(key)
+                        returnvalue = True
+                    else:
+                        filled_list_yearly.append(key)
+            if "quarterly" in json_data:
+                print "quarterly"
+                quarterly = json_data['quarterly']
+                for key,value in quarterly.items():
+                    if not value:
+                        empty_list_quarterly.append(key)
+                        returnvalue = True
+                    else:
+                        filled_list_quarterly.append(key) 
         return returnvalue, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly
         
     def fillEmptyValues(self, empty_list_yearly, empty_list_quarterly, filled_list_yearly1, filled_list_quarterly1, company_financial_info, company_financial_info1):
         print "in fillEmptyValues"
-        empty_list_yearly, company_financial_info = self.matchKey(empty_list_yearly, filled_list_yearly1, company_financial_info, company_financial_info1,type = 'yearly')
-        empty_list_quarterly, company_financial_info = self.matchKey(empty_list_quarterly, filled_list_quarterly1, company_financial_info, company_financial_info1, type = 'quarterly')
+        try:
+            empty_list_yearly, company_financial_info = self.matchKey(empty_list_yearly, filled_list_yearly1, company_financial_info, company_financial_info1,type1 = 'yearly')
+            empty_list_quarterly, company_financial_info = self.matchKey(empty_list_quarterly, filled_list_quarterly1, company_financial_info, company_financial_info1, type1 = 'quarterly')
+        except Exception, e:
+            print "Exception in fillEmptyValues >> ", e
         return empty_list_yearly, empty_list_quarterly, company_financial_info
         
-    def matchKey(self, empty_list, filled_list, company_info_before, company_info_after,type = 'yearly'):
+    def matchKey(self, empty_list, filled_list, company_info_before, company_info_after,type1 = 'yearly'):
         print "in matchKey"
-        for key in empty_list:
-            if key in filled_list:
-                company_info_before[type][key] = company_info_after[type][key]
-                empty_list = empty_list.remove(key)
+        try:
+            for key in empty_list:
+                if key in filled_list:
+                    if type1 in company_info_before and type1 in company_info_after:
+                        company_info_before[type1][key] = company_info_after[type1][key]
+                        empty_list = empty_list.remove(key)
+        except Exception as e:
+            print "Exception in matchKey >> ", e
         return empty_list, company_info_before
     
     def run(self, gearman_job, gearman_data):
@@ -163,13 +171,38 @@ class PriorityCallandCheck(object):
             company_json['inside_view_url'] = company_dict[0]["site_link"]["iv"]
         else:
             company_json['inside_view_url'] = ""
-        print "data : ", company_json
+        if "kable" in company_dict[0]["site_link"] and company_dict[0]["site_link"]["kable"]:
+            company_json['kable_url'] = company_dict[0]["site_link"]["kable"]
+        else:
+            company_json['kable_url'] = ""
         self.finance_details_obj = FinancialDetails(req_obj_iv_pkl , req_obj_kable_pkl)
         self.method_invoker = {'insideView':self.finance_details_obj.getInsideViewFinancialDetails,
                            'kable':self.finance_details_obj.getKableFinancialDetails,
                            'yahoo': self.finance_details_obj.getYahooFinancials}
         
         data_to_send = self.getFinancialdata(company_json)
+        filled_list = []
+        flag_flush1 = False
+        flag_flush2 = False
+        if "yearly" in data_to_send and data_to_send["yearly"] :
+            for key,value in data_to_send["yearly"].items():
+                if value:
+                   filled_list.append(key)
+            if not filled_list:
+                data_to_send["yearly"] = {}
+        else:
+            flag_flush1 = True
+        if "quarterly" in data_to_send and data_to_send["quarterly"] :
+            for key,value in data_to_send["quarterly"].items():
+                if value:
+                   filled_list.append(key)
+            if not filled_list:
+                data_to_send["quarterly"] = {}
+        else:
+            flag_flush2 = True
+            
+        if (flag_flush1 and flag_flush2):
+            data_to_send = {}
         if data_to_send:
             socketIO.emit('tata_finance', {'finance': data_to_send , 'sId': data_dict["socket_id"] })
         print "Socket Emitted"

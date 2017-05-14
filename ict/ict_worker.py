@@ -22,7 +22,7 @@ class SocketConnection(object):
 class ICTMain(object):
 
     def __init__(self):
-        print "\n Inside ICT Main Worker....."
+        print "\nInside ICT Main Worker....."
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         with open("../common/worker_name.config", "r") as cj:
             config_json = json.load(cj)
@@ -61,18 +61,19 @@ class ICTMain(object):
                         "rme":"true",
                         "uid":"Smriti.singh@tatacommunications.com"
                     }
-        self.req_obj = requests.Session()
-        self.req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = self.auth, headers = self.headers)
+        #self.req_obj = requests.Session()
+        #self.req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = self.auth, headers = self.headers)
         
     def searchCompanyData(self, intermediate_res = {}, companyName = "" , company_id = ""):
         try:
+            if company_id[-1] == '/':
+                IdtoSearch = company_id[:-1]
             companyList = intermediate_res['ClientProspectors']
             companyData = {}
             for company in companyList:
-                #print companyName, company['ClientProspectorProperties']['P_CompanyName']
-                print companyName , company_id , company['ClientProspectorProperties']['P_Id']
+                #print companyName , IdtoSearch , company['ClientProspectorProperties']['P_Id']
                 #if company['ClientProspectorProperties']['P_CompanyName'].lower().strip() == companyName :
-                if company['ClientProspectorProperties']["P_Id"] == company_id :    
+                if company['ClientProspectorProperties']["P_Id"] == IdtoSearch :    
                     companyData = company['ClientProspectorProperties']
                 if companyData:
                      break
@@ -86,9 +87,9 @@ class ICTMain(object):
                 for key in keysInFormat:
                     jsonFormat[key]['budget_numerical'] = companyData[key]
 
-                with open('./data/ict_raw_data.json', 'w') as outfile:
+                with open('./data/' + company_id + 'ict_raw_data.json', 'w') as outfile:
                     json.dump(jsonFormat, outfile , indent = 4)
-                print "\n created ict raw data for company : ", companyName , company_id
+                print "\n created ict raw data for company : ", companyName , IdtoSearch
         except Exception as e:
             print "\n Error in ICT searchCompanyData : ", traceback.format_exc()
 
@@ -108,7 +109,7 @@ class ICTMain(object):
         except Exception as e:
             print "\n Error in ICT scrap : ", traceback.format_exc()
 
-    def scrap2(self, pageNo, companyName, req_obj):
+    def scrap2(self, pageNo = "", companyName = "", company_id = ""):
         try:
             companyName = companyName.lower()
             self.company_search_param["SearchTerms"] = companyName
@@ -121,30 +122,34 @@ class ICTMain(object):
     def main(self, job, gearman_job):
         data_Visualize_dict = {}
         try:
-            print "inside main ..........."
             page_number = ""
             company_name = ""
             json_data = json.loads(gearman_job.data)
             # self.login()
             
             # {"results" : data_Visualize_dict}
-            print "\n inside main...", json.dumps(json_data, indent = 4)
+            #print "\n data inside main...", json.dumps(json_data, indent = 4)
             if "company_data" in json_data:
                 company_dict = json_data["company_data"]
                 if company_dict and company_dict[0]:
                     page_number = str(company_dict[0]['result_page']).lower().strip()
                     company_name = str(company_dict[0]['search_term']).lower().strip()
                     company_id = str(company_dict[0]['pid']).lower().strip()
+                if company_id:
+                    company_id += '/'
+                if not os.path.exists('./data/'+ company_id ):
+                    os.makedirs('./data/'+ company_id)
                 #self.scrap(page_number, company_name)
-                self.req_obj = pickle.loads(json_data["req_obj_kable"])
-                self.scrap(page_number, company_name, company_id)
-                if os.path.isfile('./data/ict_raw_data.json'):
-                    self.ict_data_transformation.main()
-                self.display_data.main()
-                with open("./data/dataToVisualize.json", "r") as dj:
+                    self.req_obj = pickle.loads(json_data["req_obj_kable"])
+                    self.scrap(page_number, company_name, company_id)
+                
+                if os.path.isfile('./data/' + company_id + 'ict_raw_data.json'):
+                    self.ict_data_transformation.main(company_id)
+                self.display_data.main( company_id )
+                with open("./data/"+  company_id  +"dataToVisualize.json", "r") as dj:
                     data_Visualize_dict = json.load(dj)
                 
-                print data_Visualize_dict
+                #print data_Visualize_dict
                 if data_Visualize_dict:
                     socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
         except Exception as e:

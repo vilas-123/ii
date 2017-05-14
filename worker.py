@@ -133,7 +133,7 @@ class Runner(object):
         kable_iv = vascodafrog(kable_iv, input_list)
         for each in range(len(kable_iv)):
             kable_iv[each]["id"] = each
-            for keys in default_template:
+            for keys in data_template:
                 if keys not in kable_iv[each]:
                     kable_iv[each][keys] = ""
         # print "\n\n\n"

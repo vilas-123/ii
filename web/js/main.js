@@ -228,9 +228,10 @@ socket.on("tata_ict_to_ui", function(ict_data){
 });
 
 socket.on("tata_people_to_ui", function(people_data){
-    console.log("people.data::: ", people_data.people_data);
-    if(people_data && people_data.people_data && people_data.people_data.length > 0){
-         orgChart(people_data.people_data);
+    ui_people_data = JSON.parse(people_data.people_data)
+    console.log("people.data::: ", ui_people_data);
+    if(people_data && ui_people_data && ui_people_data.length > 0){
+         orgChart(ui_people_data);
         setTimeout(function(){
         $('.loader').hide();   
     },1000);

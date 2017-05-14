@@ -82,6 +82,8 @@ class KeyPeople(object):
 				if len(result[0]["children"]) > 10:
 					result[0]["children"] = result[0]["children"][:10]
 			if result:
+				# print json.dumps(result, indent = 4)
+				print "key people found and send to nodeserver"
 				socketIO.emit('tata_people', {'people_data': result, "sId" : data_dict["socket_id"]})
 		except:
 			print traceback.format_exc()

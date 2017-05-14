@@ -105,7 +105,7 @@ class WikiSummary(object):
         if overview.has_key("sources"):
             overview["sources"].append("https://en.wikipedia.org/")
         
-        country_list = list(set([location["Country"] for location in overview["overview"]["geographic_presence"]]))
+        country_list = sorted(list(set([location["Country"] for location in overview["overview"]["geographic_presence"]])))
             
         string = ""
         if country_list :

@@ -112,7 +112,7 @@ class PriorityCallandCheck(object):
     def fillEmptyValues(self, empty_list_yearly, empty_list_quarterly, filled_list_yearly1, filled_list_quarterly1, company_financial_info, company_financial_info1):
         print "in fillEmptyValues"
         empty_list_yearly, company_financial_info = self.matchKey(empty_list_yearly, filled_list_yearly1, company_financial_info, company_financial_info1)
-        empty_list_quarterly, company_financial_info = self.matchKey(empty_list_yearly, filled_list_yearly1, company_financial_info, company_financial_info1)
+        empty_list_quarterly, company_financial_info = self.matchKey(empty_list_quarterly, filled_list_quarterly1, company_financial_info, company_financial_info1)
         return empty_list_yearly, empty_list_quarterly, company_financial_info
         
     def matchKey(self, empty_list, filled_list, company_info_before, company_info_after):

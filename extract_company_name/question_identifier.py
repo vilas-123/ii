@@ -8,6 +8,7 @@ import gearman
 import random
 import nltk
 from nltk.corpus import stopwords
+from nltk.stem.porter import *
 
 class QuestionIdentifier(object):
 
@@ -20,7 +21,7 @@ class QuestionIdentifier(object):
 
         self.q_phrase_list =  ["i just want to know ", "tell me ", "i would like to know ", "i want to know ", "can you ", "can you tell me ", "can you share ", "can this ",
         "could you ", "could you tell me ", "could you share ", "could this ", "would you ", "would you tell me ", "would you share ", "would this ",
-        "will you ", "will you tell me ", "will you share ", "will this ", "can ", "could ", "would ", "will ", "show me ", "give me " , "i want details ", "do ", "did ", "did ", "can "]
+        "will you ", "will you tell me ", "will you share ", "will this ", "can ", "could ", "would ", "will ", "show me ", "give me " , "i want details ", "do ", "did ", "did ", "can ", "show ", "give ", "display "]
 
         self.q_phrase_word_list = ["who ", "whether ", "whom ", "whose ", "how ", "when ", "what ", "where ", "why ", "which ", "can ", "could ", "do ", "does ", "did ", "shall ", "should ", "whome "]
 
@@ -57,6 +58,14 @@ class QuestionIdentifier(object):
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
         self.stopwords_list = stopwords.words('english')
         self.stopwords_list.remove("the")
+
+        self.blacklist_attr = ["know", "verify", "suggest"]
+        tmp = [ "reports", "analysis", "information", "results", "strategy", "year", "data", "analytic", "analyse", "details"]
+        self.time_list = ["year", "date"]
+        self.blacklist_attr.extend(self.time_list)
+        self.blacklist_attr.extend(tmp)
+        self.stemmer = PorterStemmer()
+        self.blacklist_attr = map(lambda x : self.stemmer.stem(x), self.blacklist_attr)
 
     def getBigrams(self, tmp_sentence):
         try:
@@ -159,17 +168,37 @@ class QuestionIdentifier(object):
             print "\n Error in removeStopwords : ", traceback.format_exc()
         return attr
 
+    def removeBlacklistElements(self, phrase = ""):
+        try:
+            new_phrase = ""
+            new_phrase_list = []
+            new_phrase_list = map(lambda x : self.stemmer.stem(x), phrase.split())
+            if len(new_phrase_list) > 0:
+                if new_phrase_list[0] in self.blacklist_attr:
+                    phrase = " ".join(phrase.split()[1:])
+                    new_phrase_list = new_phrase_list[1:]
+                if len(new_phrase_list) > 0:
+                    if new_phrase_list[-1] in self.blacklist_attr:
+                        phrase = " ".join(phrase.split()[:-1])
+            phrase = phrase.lower().strip()
+        except Exception as e:
+            print "\n Error in removeStopwords : ", traceback.format_exc()
+        return phrase
+
     def main(self, sentence = ""):
         try:
+            sentence = sentence.lower().strip()
+            sentence = re.sub("\s+", " ", sentence)
             print "\n inside question identifier  Main : "
             self.question_dict = {"isquestion" : False, "question_word" : "", "question_type" : "" , "answer_type" : "", "focus_word" : [], "sentence" : sentence}
             self.startsWithAndIn(sentence)
             print "\n inside question identifier startsWithAndIn : "
-            print "\n >>>>>>", self.question_dict["isquestion"]
+            print "\n isquestion : ", self.question_dict["isquestion"]
             if self.question_dict["isquestion"]:
                 self.questionTypeFinder()
                 self.getQuestionFocusWord()
             self.question_dict["focus_word"] = map(lambda x : self.removeStopwords(x), self.question_dict["focus_word"])
+            self.question_dict["focus_word"] = map(lambda x : self.removeBlacklistElements(x), self.question_dict["focus_word"])
             print json.dumps(self.question_dict, indent = 4)
         except Exception as e:
             print "\n Error in main : ", e

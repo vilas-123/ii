@@ -99,8 +99,9 @@ class WikiSummary(object):
         return link
     
     def wikiMerger(self, data, overview):
+        k_comp_url = overview["overview"]["website"].replace("www.", "").replace("http://", "").strip()
 
-        if "website" in data and overview["overview"]["website"] and data["website"] and overview["overview"]["website"].replace("www.", "").replace("http://", "") in data["website"] : 
+        if "website" in data and overview["overview"]["website"] and data["website"] and (k_comp_url in data["website"] or data["website"].strip() in overview["overview"]["website"]): 
             for key in data.keys():
                         key = str(key)
                         if key == 'total_assets':

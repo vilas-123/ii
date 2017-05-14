@@ -11,10 +11,12 @@ class Multitasker():
     def job_submitter(self, company_name, req):
         returnvalue = {}
         input_data_kable = dict(req_obj_kable =   pickle.dumps(req["req_obj_kable"]), company_name = company_name)
+        ## IV BYPASS
         # input_data_iv = dict(req_obj_iv =   pickle.dumps(req["req_obj_iv"]), company_name = company_name)
         input_data_discover = dict(req_obj_discover =   pickle.dumps(req["req_obj_discover"]), company_name = company_name)
         list_of_jobs = [dict(task=str(self.config["kable_login"]), data=json.dumps(input_data_kable)),
                         dict(task=str(self.config["discover_login"]), data=json.dumps(input_data_discover))]
+        ## IV BYPASS
                         # dict(task=str(self.config["iv_login"]), data=json.dumps(input_data_iv))]
     
         # list_of_jobs = [dict(task=str(self.config["iv_login"]), data=json.dumps(input_data_iv))]

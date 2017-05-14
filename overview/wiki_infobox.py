@@ -62,7 +62,7 @@ class WikiSummary(object):
         except Exception as e:
             print "Error:get_info", e
             return result
-        print json.dumps(result, indent =4)
+        # print json.dumps(result, indent =4)
         return result
 
     def addData(self, overview_dict, data, key):
@@ -79,7 +79,7 @@ class WikiSummary(object):
     def getFinalLink(self, query, comp_url):
         wikiId = ""
         link = ""
-        print "comp_url: ", comp_url
+        # print "comp_url: ", comp_url
         resultant = check_company_name(query)
         if isinstance(resultant, list):
             if len(resultant) > 0:
@@ -90,7 +90,7 @@ class WikiSummary(object):
                                 wikiId =   res["wikiId"]
                     if not wikiId:
                         wikiId = resultant[0]["wikiId"]
-                    print "wikiId :: ", wikiId 
+                    # print "wikiId :: ", wikiId 
                 except Exception as e:
                     print "Error in link : ", e
         if wikiId:        

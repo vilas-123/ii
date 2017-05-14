@@ -1,5 +1,6 @@
 import requests
 import json
+import traceback
 
 class KeyPeopleKable():
 	
@@ -8,10 +9,11 @@ class KeyPeopleKable():
 
 	def extractAddress(self, company_data):
 		address = ""
-		if "City" in company_data:
-			address = ", ".join([company_data["AddressLine1"],company_data["City"],company_data["Country"]])
-		else:
+		keys = ["AddressLine1","Country"]
+		if all(map(lambda x: x in address and address[x], keys)):
 			address = ", ".join([company_data["AddressLine1"],company_data["Country"]])
+			if "City" in company_data and company_data["City"]:
+				address = ", ".join([company_data["AddressLine1"],company_data["City"],company_data["Country"]])
 		return address
 	
 	def addRootCompany(self, emp_list, summary_response):
@@ -34,31 +36,33 @@ class KeyPeopleKable():
 
 	def extractEmployee(self, session, url):
 		result = []
-		node_name = ""
-		summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+url
-		summary_response = session.get(summary_link).json()
-		if "KeyEmployees" in summary_response.keys() and summary_response["KeyEmployees"] is not None:
-			keyEmp = summary_response["KeyEmployees"]
-			for each in keyEmp:
-				details = {}
-				details["joined"] = ""
-				details["id"] = each["Id"]
-				details["fullName"] = each["FullName"]
-				details["title"] = each["JobTitle"]
-				if each["Joined"] is not None:
-					details["joined"] = each["Joined"]
-				details["reportsToId"] = None
-				details["address"] = ""
-				details["image_url"] = "images/icon-person1.png"
-				details["department"] = ""
-				details["email"] = ""
-				details["contact"] = ""
-				details["children"] = []
-				result.append(details)
-		if result:
-			result = self.addRootCompany(result, summary_response)
+		try:
+			node_name = ""
+			summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+url
+			summary_response = session.get(summary_link).json()
+			if "KeyEmployees" in summary_response.keys() and summary_response["KeyEmployees"]:
+				keyEmp = summary_response["KeyEmployees"]
+				for each in keyEmp:
+					details = {}
+					details["joined"] = ""
+					details["id"] = each["Id"]
+					details["fullName"] = each["FullName"]
+					details["title"] = each["JobTitle"]
+					if each["Joined"] is not None:
+						details["joined"] = each["Joined"]
+					details["reportsToId"] = None
+					details["address"] = ""
+					details["image_url"] = "images/icon-person1.png"
+					details["department"] = ""
+					details["email"] = ""
+					details["contact"] = ""
+					details["children"] = []
+					result.append(details)
+			if result:
+				result = self.addRootCompany(result, summary_response)
+		except:	
+			print traceback.format_exc()
 		return result
-		
 
 if __name__ == '__main__':
 	obj = KeyPeopleKable()

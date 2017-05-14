@@ -27,7 +27,7 @@ class GeneratePattern():
         merged_dict = {}
         for select_key in to_select_key:
             final_dict = self.generate_template(select_key)
-        if final_dict and len(final_dict.keys()) == 2:
+        if final_dict and len(final_dict.keys()) > 0:
             merged_dict = self.mergeDict(final_dict)
         return merged_dict
         
@@ -66,14 +66,16 @@ class GeneratePattern():
                     min_year = str([ int(max_year) - 1 if (int(max_year) and int(max_year) - 1) else random.choice(min_year_list)][0])
                     if max_year and min_year:
                         val = Decimal(self.data[self.selected_key][key][max_year]) - Decimal(self.data[self.selected_key][key][min_year])
-                    if val > 0:
+                    if val and val > 0:
                         template = template.replace('[diff]', 'increased')
-                    elif val < 0:
+                    elif val and val < 0:
                         if '[diff]' in template:
                             template = template.replace('[diff]', 'decreased')
                             template = template.replace('-', '')
-                    elif val == 0:
+                    elif val and val == 0:
                         template = str(template_key) + " is same for [this_year] and [previous_year]"
+                    elif not val:
+                        template  = ""
                     template = template.replace('[' + key + ']', str(val))
                     template = template.replace('[this_year]', str(max_year))
                     template = template.replace('[previous_year]', str(min_year))

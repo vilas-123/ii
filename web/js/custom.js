@@ -27,7 +27,7 @@ $(document).ready(function() {
         var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg', 'opportunities':'orange-bg'};    
         var id = $(this).parent().attr('id');
         var div_id = id.split('_')[0];
-        
+        console.log(div_id);
         $('.swot-sec-overlay').addClass(color[div_id]);
         $('#overlay_html').html($('#'+div_id).html());
         div_id = div_id.charAt(0).toUpperCase() + div_id.slice(1);
@@ -103,48 +103,48 @@ $(document).ready(function() {
     //    orgChart();
     //},5000)
     
-    var statergy_data = [
-        {
-                                "text":"Major Heading Information",
-                               "subtext":{
-                                                 "sub_heading":"Sub Header information1",
-                                                  "subtext":[
-                                                     {    "heading":"Each point of topic1",
-                                                          "subtext":["point 11","point21"] 
-                                                         },{    "heading":"Each point of topic1",
-                                                          "subtext":["point 11","point21"] 
-                                                         }
-                                                  ]
-                                                 }
-        },
-        {
-                                "text":"Major Heading Information",
-                               "subtext":{
-                                                 "sub_heading":"Sub Header information",
-                                                  "subtext":[
-                                                     {    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         }
-                                                  ]
-                                                 }
-        }
-        ];
+    //var statergy_data = [
+    //    {
+    //                            "text":"Major Heading Information",
+    //                           "subtext":{
+    //                                             "sub_heading":"Sub Header information1",
+    //                                              "subtext":[
+    //                                                 {    "heading":"Each point of topic1",
+    //                                                      "subtext":["point 11","point21"] 
+    //                                                     },{    "heading":"Each point of topic1",
+    //                                                      "subtext":["point 11","point21"] 
+    //                                                     }
+    //                                              ]
+    //                                             }
+    //    },
+    //    {
+    //                            "text":"Major Heading Information",
+    //                           "subtext":{
+    //                                             "sub_heading":"Sub Header information",
+    //                                              "subtext":[
+    //                                                 {    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     },{    "heading":"Each point of topic",
+    //                                                      "subtext":["point 1","point2"] 
+    //                                                     }
+    //                                              ]
+    //                                             }
+    //    }
+    //    ];
     
-    createStratergy(statergy_data);
+    
 });
 
 
@@ -425,7 +425,7 @@ Highcharts.chart({
         span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
         span += '</span>';
         $('.highcharts-legend').remove();
-        $("#addText_"+type).append(span);
+        $("#addText_"+type).html(span);
         span = $('#pieChartInfoText_'+type);
         if(type == "byFunction"){
             span.css('left', textX + (span.width() * -0.2));
@@ -443,68 +443,68 @@ Highcharts.chart({
 
 function orgChart(treeData){
 
-    treeData = [
-    {
-        "reportsToId": null, 
-        "contact": "", 
-        "image_url": "images/company1.jpg", 
-        "title": "", 
-        "department": "", 
-        "fullName": "Oracle Financial Services Software", 
-        "address": "", 
-        "children": [
-            {
-                "reportsToId": 1, 
-                "title": "Senior Director, Clinical Warehouse & Analytics", 
-                "children": [], 
-                "email": "jonathan.palmer@oracle.com", 
-                "contact": "", 
-                "address": "399 Thornall Street, Edison, New Jersey, United States", 
-                "department": "Information Technology", 
-                "image_url": "images/icon-person1.png", 
-                "fullName": "Jonathan Palmer", 
-                "id": 2022537
-            }, 
-            {
-                "reportsToId": 1, 
-                "title": "Senior Director, IT Strategy & Insights (EMEA)", 
-                "children": [], 
-                "email": "khaled.x.alsaleh@oracle.com", 
-                "contact": "", 
-                "address": "First International Financial Center, G Block, Mumbai, Maharashtra, India", 
-                "department": "Information Technology", 
-                "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/f/3/c/9/95546a.png", 
-                "fullName": "Khaled Alsaleh", 
-                "id": 2021716
-            }, 
-            {
-                "reportsToId": 1, 
-                "title": "Senior Director, Global Information Technology", 
-                "children": [], 
-                "email": "mike.horne@oracle.com", 
-                "contact": "", 
-                "address": "399 Thornall Street, Edison, New Jersey, United States", 
-                "department": "Information Technology", 
-                "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/9/e/7/f/39a955.png", 
-                "fullName": "Mike Horne", 
-                "id": 2022511
-            }
-        ], 
-        "id": 1, 
-        "email": ""
-    }
-];
+//    treeData = [
+//    {
+//        "reportsToId": null, 
+//        "contact": "", 
+//        "image_url": "images/company1.jpg", 
+//        "title": "", 
+//        "department": "", 
+//        "fullName": "Oracle Financial Services Software", 
+//        "address": "", 
+//        "children": [
+//            {
+//                "reportsToId": 1, 
+//                "title": "Senior Director, Clinical Warehouse & Analytics", 
+//                "children": [], 
+//                "email": "jonathan.palmer@oracle.com", 
+//                "contact": "", 
+//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
+//                "department": "Information Technology", 
+//                "image_url": "images/icon-person1.png", 
+//                "fullName": "Jonathan Palmer", 
+//                "id": 2022537
+//            }, 
+//            {
+//                "reportsToId": 1, 
+//                "title": "Senior Director, IT Strategy & Insights (EMEA)", 
+//                "children": [], 
+//                "email": "khaled.x.alsaleh@oracle.com", 
+//                "contact": "", 
+//                "address": "First International Financial Center, G Block, Mumbai, Maharashtra, India", 
+//                "department": "Information Technology", 
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/f/3/c/9/95546a.png", 
+//                "fullName": "Khaled Alsaleh", 
+//                "id": 2021716
+//            }, 
+//            {
+//                "reportsToId": 1, 
+//                "title": "Senior Director, Global Information Technology", 
+//                "children": [], 
+//                "email": "mike.horne@oracle.com", 
+//                "contact": "", 
+//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
+//                "department": "Information Technology", 
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/9/e/7/f/39a955.png", 
+//                "fullName": "Mike Horne", 
+//                "id": 2022511
+//            }
+//        ], 
+//        "id": 1, 
+//        "email": ""
+//    }
+//];
     
     // *** Set up the SVG
     
     var margin = {
-        top: 0,
+        top: 50,
         right: 120,
         bottom  : 20,
         left: 150
       },
-      width = 1200 - margin.right - margin.left,
-      height = 750 - margin.top - margin.bottom;
+      width = 1300 - margin.right - margin.left,
+      height = 1000 - margin.top - margin.bottom;
     
     var i = 0,
       duration = 750,
@@ -517,7 +517,7 @@ function orgChart(treeData){
       .projection(function(d) {
         return [d.y, d.x];
       });
-    
+    $("#key_peple").html("");
     var svg = d3.select("#key_peple").append("svg")
       .attr("width", width + margin.right + margin.left)
       .attr("height", height + margin.top + margin.bottom)
@@ -525,6 +525,14 @@ function orgChart(treeData){
       .append("g")
       .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
     var nodesLayer = svg.append('g').attr('id', 'nodes-layer');
+    $('svg circle').tipsy({ 
+        gravity: 'w', 
+        html: true, 
+        title: function() {
+          //var d = this.__data__, c = colors(d.i);
+          return 'Hi there! My color is '; 
+        }
+      });
     
     root = treeData[0];
     root.x0 = height / 2;
@@ -582,7 +590,7 @@ function orgChart(treeData){
       var clipPath = defs.append('clipPath')
         .attr('id', 'clip-circle')
         .append('circle')
-        .attr('r', 40);
+        .attr('r', 30);
     
       nodeEnter.append("image")
         .attr("xlink:href", function(d) {
@@ -639,7 +647,7 @@ function orgChart(treeData){
     
       nodeUpdate.select("circle")
         //.attr("r", 4.5)
-        .attr("r", 40)
+        .attr("r", 30)
         .style("fill", function(d) {
           return d._children ? "lightsteelblue" : "#fff";
         });
@@ -657,7 +665,7 @@ function orgChart(treeData){
     
       nodeExit.select("circle")
         //.attr("r", 1e-6);
-        .attr("r", "40");
+        .attr("r", "30");
     
       nodeExit.select("text")
         .style("fill-opacity", 1e-6);

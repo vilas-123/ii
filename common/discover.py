@@ -6,6 +6,9 @@ from helper.country_abbr import nameChanger
 import gearman
 import pickle
 import traceback
+import sys
+reload(sys)
+sys.setdefaultencoding('utf-8')
 
 class DiscoverLogin(object):
 	

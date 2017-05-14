@@ -18,8 +18,12 @@ class FinancialDetails(object):
         self.yahoo_path = "./yahoo_finance_data.json"
         self.kable_path = "./kable_finance_data.json"
         self.inside_view_path = "./insideView_finance_data.json"
-        self.req_obj_inside_view = pickle.loads(req_obj_iv)
-        self.req_obj_kable = pickle.loads(req_obj_kable)
+        self.req_obj_inside_view = ""
+        self.req_obj_kable = ""
+        if req_obj_iv:
+            self.req_obj_inside_view = pickle.loads(req_obj_iv)
+        if req_obj_kable:
+            self.req_obj_kable = pickle.loads(req_obj_kable)
         self.kable_currency = ''
         self.referencer = cleanDataOfKableInsideYahoo()
         

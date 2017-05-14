@@ -10,7 +10,7 @@ import re
 from helper.filter import merger, mergeCaller, vascodafrog
 from helper.multijob import Multitasker
 import pickle
-from extract_company_name.getCompanyName import CompanyName
+from getCompanyName import CompanyName
 class Runner(object):
     def __init__(self):
         with open("./web/config.json") as filename:

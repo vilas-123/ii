@@ -4,6 +4,7 @@ import spacy
 from spacy.symbols import *
 import re
 import traceback
+from nltk.stem.porter import *
 
 class WhSpecificWorker(object):
 
@@ -16,9 +17,23 @@ class WhSpecificWorker(object):
         "xcomp" : self.checkXcomp, "dobj" : self.checkDobj, "detnn" : self.checkDetForNoun,
         "depnn" : self.checkDepForNoun, "dobjnn" : self.checkDobjForNoun, "pobj" : self.checkPobj,
         "ccomp" : self.checkCcomp, "advmodadv" : self.checkAdvmodAdv, "advmodnn" : self.checkAdvmodForNoun}
-        self.blacklist_attr = ["know"]
+        self.blacklist_attr = ["know", "verify", "suggest"]
+        tmp = [ "reports", "analysis", "information", "results", "strategy", "year", "data", "analytic", "analyse", "details"]
+        self.blacklist_attr.extend(tmp)
         self.allowed_verb = ["verify", "suggest"]
-        self.allowed_noun_for_prep = ["types", "type", "kind", "terms", "term", "tenure", "tenures"]
+        self.allowed_noun_for_prep = ["types", "type", "kind", "terms", "term", "tenure", "tenures", "kinds"]
+        self.time_list = ["year", "date"]
+        self.blacklist_attr.extend(self.time_list)
+        self.country_list = []
+        with open("../helper/country_db.json", "r") as cj:
+            country_dict = json.load(cj)
+        country_dict = country_dict["country"]
+        for key in country_dict:
+            self.country_list.append(key.lower())
+            self.country_list.extend(map(lambda x : x.lower().strip(), country_dict[key]))
+        self.stemmer = PorterStemmer()
+        self.blacklist_attr = map(lambda x : self.stemmer.stem(x), self.blacklist_attr)
+        # self.time_list = map(lambda x : self.stemmer.stem(x), self.time_list)
 
     def getConjForNoun(self, word):
         try:
@@ -327,41 +342,47 @@ class WhSpecificWorker(object):
         try:
             asked_attr_list = []
             possible_tags = ["NNS", "NN"]
-            if word.dep_ == "nsubj" and word.tag_ in possible_tags and word.text not in self.blacklist_attr:
+            tmp = ""
+            if word.dep_ == "nsubj" and word.tag_ in possible_tags:
                 print "\n inside Nsubj : ", word.text
                 # if not asked_attr_list:
                     # asked_attr_list.append(" ".join([child.text for child in word.subtree]))
-                asked_attr_list.append(self.getPrep(word))
+                tmp = self.getPrep(word)
+                if tmp and self.stemmer.stem(tmp) not in self.blacklist_attr and tmp not in self.country_list:
+                    asked_attr_list.append(tmp)
+
                 if not asked_attr_list:
                     conj_nn = self.getConjForNoun(word)
                     if conj_nn:
                         print "\n conj_nn ???????", conj_nn
                         comp_nn = self.getCompound(conj_nn)
-                        if comp_nn and comp_nn not in self.blacklist_attr:
+                        if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                             print "\n comp_nn ???????", comp_nn
                             asked_attr_list.append(comp_nn)
-                        elif conj_nn.text not in self.blacklist_attr:
+                        elif self.stemmer.stem(conj_nn.text) not in self.blacklist_attr:
                             print "\n conj_nn.text ???????", conj_nn.text
                             asked_attr_list.append(conj_nn.text)
                     comp_nn = self.getCompound(word)
-                    if comp_nn and comp_nn not in self.blacklist_attr:
+                    if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                         print "\n ??????? comp_nn ", comp_nn
                         asked_attr_list.append(comp_nn)
                     else:
-                        asked_attr_list.append(word.text)
+                        if self.stemmer.stem(word.text) not in self.blacklist_attr:
+                            asked_attr_list.append(word.text)
 
                 if not asked_attr_list:
                     print "\n call getprep for : ", word.text
-                    if word.text in self.allowed_noun_for_prep:
-                        val = self.getPrep(word)
-                        if val and val != word.text:
-                            print "\n inside Nsubj prep : "+val
-                            asked_attr_list.append(val)
+                    # if word.text in self.allowed_noun_for_prep:
+                    val = self.getPrep(word)
+                    if val and val != word.text and self.stemmer.stem(val) not in self.blacklist_attr and val not in self.country_list:
+                        print "\n inside Nsubj prep : "+val
+                        asked_attr_list.append(val)
+                            # asked_attr_list.append(val)
 
                 if not asked_attr_list:
                     print "\n call getAmod for : ", word.text
                     val = self.getAmod(word)
-                    if val and val != word.text:
+                    if val and val != word.text and self.stemmer.stem(val) not in self.blacklist_attr and val not in self.country_list:
                         print "\n inside Nsubj amod : "+val
                         asked_attr_list.append(val)
 
@@ -373,7 +394,7 @@ class WhSpecificWorker(object):
                 #         print "\n inside Nsubj compound : "+val
                 #         asked_attr_list.append(val)
 
-                if not asked_attr_list:
+                if not asked_attr_list and self.stemmer.stem(word.text) not in self.blacklist_attr:
                     print "\n word.text : ", word.text
                     asked_attr_list.append(word.text)
         except Exception as e:
@@ -389,14 +410,14 @@ class WhSpecificWorker(object):
                 conj_nn = self.getConjForNoun(word)
                 if conj_nn:
                     comp_nn = self.getCompound(conj_nn)
-                    if comp_nn and comp_nn not in self.blacklist_attr:
+                    if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                         asked_attr_list.append(comp_nn)
-                    elif conj_nn.text not in self.blacklist_attr:
+                    elif self.stemmer.stem(conj_nn.text) not in self.blacklist_attr:
                         asked_attr_list.append(conj_nn.text)
                 comp_nn = self.getCompound(word)
-                if comp_nn and comp_nn not in self.blacklist_attr:
+                if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                     asked_attr_list.append(comp_nn)
-                elif word.text not in self.blacklist_attr:
+                elif self.stemmer.stem(word.text) not in self.blacklist_attr:
                     asked_attr_list.append(word.text)
         except Exception as e:
             print "\n Error in check pobj noun : ", e
@@ -406,47 +427,50 @@ class WhSpecificWorker(object):
     def checkDobj(self, word):
         try:
             asked_attr_list = []
+            tmp = ""
             if word.dep_ == "dobj" and word.tag_ in ["NNS", "NN"]:
                 # or word.dep == oprd
                 print "\n inside dobj : ", word.text
-                for verb_child in word.children:
-                    if verb_child.dep_ == "amod" and verb_child.pos == VERB and verb_child.text not in self.blacklist_attr:
-                        asked_attr_list.append(verb_child.text)
-                        print "\n inside amod :"
-                        break
+                tmp = self.getPrep(word)
+                if tmp and self.stemmer.stem(tmp) not in self.blacklist_attr and tmp not in self.country_list:
+                    asked_attr_list.append(tmp)
+
+                # for verb_child in word.children:
+                #     if verb_child.dep_ == "amod" and verb_child.pos == VERB and verb_child.text not in self.blacklist_attr:
+                #         asked_attr_list.append(verb_child.text)
+                #         print "\n inside amod :"
+                #         break
 
                 if not asked_attr_list:
                     conj_nn = self.getConjForNoun(word)
                     if conj_nn:
                         comp_nn = self.getCompound(conj_nn)
-                        if comp_nn and comp_nn not in self.blacklist_attr:
+                        if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                             print "\n inside conj compound"
                             asked_attr_list.append(comp_nn)
                             # break
-                        elif conj_nn.text not in self.blacklist_attr:
+                        elif self.stemmer.stem(conj_nn.text) not in self.blacklist_attr:
                             print "\n inside conj"
                             asked_attr_list.append(conj_nn.text)
                             # break
                     comp_nn = self.getCompound(word)
-                    if comp_nn and comp_nn not in self.blacklist_attr:
+                    if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                         print "\n inside compound"
                         asked_attr_list.append(comp_nn)
                         # break
-                    elif word.text not in self.blacklist_attr and word.text in self.allowed_noun_for_prep:
+                    # elif word.text not in self.blacklist_attr and word.text in self.allowed_noun_for_prep:
+            #-------->    # elif self.stemmer.stem(word.text) not in self.blacklist_attr:
+                if not asked_attr_list:
                         print "\n inside verb_child"
                         prep_val = ""
                         prep_val = self.getPrep(word)
-                        if prep_val:
+                        if prep_val and self.stemmer.stem(prep_val) not in self.blacklist_attr and prep_val not in self.country_list:
                             # prep_val = verb_child.text + " " + prep_val
                             prep_val = re.sub("\s+", " ", prep_val.strip())
                             asked_attr_list.append(prep_val)
-                    elif not asked_attr_list and word.text not in self.blacklist_attr:
-                        asked_attr_list.append(word.text)
-                        # print verb_child.text
-                        # print verb_child.pos_
-                        # print verb_child.dep_
-                        # print "\n -------",verb_child.text
-                        # asked_attr_list.append(verb_child.text)
+                        elif not asked_attr_list and self.stemmer.stem(word.text) not in self.blacklist_attr:
+                            asked_attr_list.append(word.text)
+
         except Exception as e:
             print "\n Error in check dobj noun : ", e
             print traceback.format_exc()
@@ -457,27 +481,34 @@ class WhSpecificWorker(object):
         try:
             asked_attr_list = []
             possible_tags = ["NNS", "NN"]
-            if word.dep_ == "attr" and word.tag_ in possible_tags and word.text not in self.blacklist_attr:
+            tmp = ""
+            if word.dep_ == "attr" and word.tag_ in possible_tags and self.stemmer.stem(word.text) not in self.blacklist_attr:
+
                 print "\n inside attr : ", word.text
-                conj_nn = self.getConjForNoun(word)
-                if conj_nn:
-                    comp_nn = self.getCompound(conj_nn)
-                    if comp_nn and comp_nn not in self.blacklist_attr:
-                        print "\n inside conj compound"
+                tmp = self.getPrep(word)
+                if tmp and self.stemmer.stem(tmp) not in self.blacklist_attr and tmp not in self.country_list:
+                    asked_attr_list.append(tmp)
+
+                if not asked_attr_list:
+                    conj_nn = self.getConjForNoun(word)
+                    if conj_nn:
+                        comp_nn = self.getCompound(conj_nn)
+                        if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
+                            print "\n inside conj compound"
+                            asked_attr_list.append(comp_nn)
+                        elif self.stemmer.stem(conj_nn.text) not in self.blacklist_attr:
+                            print "\n inside conj"
+                            asked_attr_list.append(conj_nn.text)
+                    comp_nn = self.getCompound(word)
+                    if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
+                        print "\n inside compound"
                         asked_attr_list.append(comp_nn)
-                    elif conj_nn.text not in self.blacklist_attr:
-                        print "\n inside conj"
-                        asked_attr_list.append(conj_nn.text)
-                comp_nn = self.getCompound(word)
-                if comp_nn and comp_nn not in self.blacklist_attr:
-                    print "\n inside compound"
-                    asked_attr_list.append(comp_nn)
-                if not asked_attr_list and word.text not in self.blacklist_attr:
-                    val = self.getAmod(word)
-                    if val:
-                        asked_attr_list.append(val)
-                    if word.text.lower() not in val.lower():
-                        asked_attr_list.append(word.text)
+                    if not asked_attr_list and self.stemmer.stem(word.text) not in self.blacklist_attr:
+                        val = self.getAmod(word)
+                        if val and self.stemmer.stem(val) not in self.blacklist_attr:
+                            asked_attr_list.append(val)
+                        if word.text.lower() not in val.lower() and self.stemmer.stem(word.text) not in self.blacklist_attr:
+                            asked_attr_list.append(word.text)
         except Exception as e:
             print "\n Error in checkAttr : ", e
             print traceback.format_exc()
@@ -520,7 +551,7 @@ class WhSpecificWorker(object):
     def checkCcomp(self, word):
         try:
             asked_attr_list = []
-            if word.dep_ == "ccomp" and word.tag_ in ["VBN"] and word.text not in self.blacklist_attr:
+            if word.dep_ == "ccomp" and word.tag_ in ["VBN"] and self.stemmer.stem(word.text) not in self.blacklist_attr:
                 print "\n inside ccomp : ", word.text
                 asked_attr_list.append(word.text)
         except Exception as e:
@@ -532,7 +563,7 @@ class WhSpecificWorker(object):
     def checkXcomp(self, word):
         try:
             asked_attr_list = []
-            if word.dep_ == "xcomp" and word.tag_ in ["VB"] and word.text not in self.blacklist_attr:
+            if word.dep_ == "xcomp" and word.tag_ in ["VB"] and self.stemmer.stem(word.text) not in self.blacklist_attr:
                 print "\n inside xcomp : ", word.text
                 asked_attr_list.append(word.text)
         except Exception as e:
@@ -589,14 +620,14 @@ class WhSpecificWorker(object):
                     conj_nn = self.getConjForNoun(word)
                     if conj_nn:
                         comp_nn = self.getCompound(conj_nn)
-                        if comp_nn and comp_nn not in self.blacklist_attr:
+                        if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                             asked_attr_list.append(comp_nn)
-                        elif conj_nn.text not in self.blacklist_attr:
+                        elif self.stemmer.stem(conj_nn.text) not in self.blacklist_attr:
                             asked_attr_list.append(conj_nn.text)
                     comp_nn = self.getCompound(word)
-                    if comp_nn and comp_nn not in self.blacklist_attr:
+                    if comp_nn and self.stemmer.stem(comp_nn) not in self.blacklist_attr:
                         asked_attr_list.append(comp_nn)
-                    if word.text not in self.blacklist_attr:
+                    if self.stemmer.stem(word.text) not in self.blacklist_attr:
                         asked_attr_list.append(word.text)
                     break
         except Exception as e:
@@ -619,7 +650,7 @@ class WhSpecificWorker(object):
         try:
             asked_attr_list = []
             for child in word.lefts:
-                if child.dep_ in ["nsubj","dobj"] and child.tag_ in ["WP"] and word.text in self.allowed_verb and child.text in ["who", "what"]:
+                if child.dep_ in ["nsubj","dobj"] and child.tag_ in ["WP"] and word.text in self.allowed_verb and child.text in ["who", "what"] and self.stemmer.stem(word.text) not in self.blacklist_attr:
                     asked_attr_list.append(word.text)
         except Exception as e:
             print "\n Error in checkVerbNoun : ", e
@@ -633,12 +664,21 @@ class WhSpecificWorker(object):
             print "\n inside checkAdv for relation : ", relation
             for child in word.children:
                 check_flag = self.call_check_relation[relation](child)
-                if check_flag:
+                if check_flag and self.stemmer.stem(word.text) not in self.blacklist_attr:
                     asked_attr_list.append(word.text)
         except Exception as e:
             print "\n Error in checkAdv : ", e
             print traceback.format_exc()
         return asked_attr_list
+
+    # def checkBlacklist(self, word = ""):
+    #     try:
+    #         if self.stemmer.stem(word) not in self.blacklist_attr:
+    #             return word
+    #     except Exception as e:
+    #         print "\n Error in checkBlacklist : ", e
+    #         print traceback.format_exc()
+    #     return ""
 
     def checkWhRules(self, doc):
         try :
@@ -650,6 +690,7 @@ class WhSpecificWorker(object):
             tmp_asked_attr_list = []
             # flag = False
             asked_attr_list = []
+            kl = []
             # if not asked_attr_list:
             for word in doc:
                 if word.tag_ in ["VB"] and not asked_attr_list:
@@ -669,7 +710,11 @@ class WhSpecificWorker(object):
                         print "\n Check rules RB : ", word.text
                         rb_relation_priority_que = ["advmodadv"]
                         for relation in rb_relation_priority_que:
-                            asked_attr_list.extend(self.checkAdv(word, relation))
+                            kl = self.checkAdv(word, relation)
+                            for w in kl:
+                                if w and self.stemmer.stem(w) not in self.blacklist_attr:
+                                    asked_attr_list.append(w)
+                            # asked_attr_list.extend(self.checkVerb(word, relation))
                             if asked_attr_list:
                                 break
                         if asked_attr_list:
@@ -681,7 +726,10 @@ class WhSpecificWorker(object):
                         print "Root verb VBP : ", word.text
                         vbp_relation_priority_que = ["nsubj", "dobj", "attr"]
                         for relation in vbp_relation_priority_que:
-                            asked_attr_list = self.checkVerb(word, relation)
+                            kl = self.checkVerb(word, relation)
+                            for w in kl:
+                                if w and self.stemmer.stem(w) not in self.blacklist_attr:
+                                    asked_attr_list.append(w)
                             if asked_attr_list:
                                 break
                         if asked_attr_list:
@@ -691,7 +739,11 @@ class WhSpecificWorker(object):
                         print "Root verb VB : ", word.text
                         vb_relation_priority_que = ["dobj", "nsubj", "attr", "xcomp"] #
                         for relation in vb_relation_priority_que:
-                            asked_attr_list.extend(self.checkVerb(word, relation))
+                            kl = self.checkVerb(word, relation)
+                            for w in kl:
+                                if w and self.stemmer.stem(w) not in self.blacklist_attr:
+                                    asked_attr_list.append(w)
+                            # asked_attr_list.extend(self.checkVerb(word, relation))
                             if asked_attr_list:
                                 break
 
@@ -699,7 +751,11 @@ class WhSpecificWorker(object):
                         print "Root verb VBZ : ", word.text
                         vbz_relation_priority_que = ["nsubj", "dobj", "attr", "xcomp","ccomp"]
                         for relation in vbz_relation_priority_que:
-                            asked_attr_list.extend(self.checkVerb(word, relation))
+                            kl = self.checkVerb(word, relation)
+                            for w in kl:
+                                if w and self.stemmer.stem(w) not in self.blacklist_attr:
+                                    asked_attr_list.append(w)
+                            # asked_attr_list.extend(self.checkVerb(word, relation))
                             if asked_attr_list:
                                 break
 
@@ -707,7 +763,11 @@ class WhSpecificWorker(object):
                         print "Root verb VBN : ", word.text
                         vbn_relation_priority_que = ["nsubj", "ccomp"]
                         for relation in vbn_relation_priority_que:
-                            asked_attr_list.extend(self.checkVerb(word, relation))
+                            kl = self.checkVerb(word, relation)
+                            for w in kl:
+                                if w and self.stemmer.stem(w) not in self.blacklist_attr:
+                                    asked_attr_list.append(w)
+                            # asked_attr_list.extend(self.checkVerb(word, relation))
                             if asked_attr_list:
                                 break
 
@@ -718,7 +778,11 @@ class WhSpecificWorker(object):
                         print "\n Check rules Noun : ", word.text
                         nn_relation_priority_que = ["dobjnn", "detnn", "depnn", "advmodnn"]
                         for relation in nn_relation_priority_que:
-                            asked_attr_list.extend(self.checkNoun(word, relation))
+                            kl = self.checkNoun(word, relation)
+                            for w in kl:
+                                if w and self.stemmer.stem(w) not in self.blacklist_attr:
+                                    asked_attr_list.append(w)
+                            # asked_attr_list.extend(self.checkNoun(word, relation))
                             if asked_attr_list:
                                 break
                         if asked_attr_list:
@@ -731,14 +795,18 @@ class WhSpecificWorker(object):
                         print "Root preposition IN : ", word.text
                         in_relation_priority_que = ["pobj"]
                         for relation in in_relation_priority_que:
-                            asked_attr_list.extend(self.checkAdp(word, relation))
+                            kl = self.checkAdp(word, relation)
+                            for w in kl:
+                                if w and self.stemmer.stem(w) not in self.blacklist_attr:
+                                    asked_attr_list.append(w)
+                            # asked_attr_list.extend(self.checkAdp(word, relation))
                             if asked_attr_list:
                                 break
                         if asked_attr_list:
                             break
 
-            if tmp_asked_attr_list:
-                asked_attr_list.extend(tmp_asked_attr_list)
+            # if tmp_asked_attr_list:
+            #     asked_attr_list.extend(tmp_asked_attr_list)
         except Exception as e:
             print "\n Error in checkWhRules : ", e
             print traceback.format_exc()
@@ -753,6 +821,11 @@ class WhSpecificWorker(object):
             doc = self.nlp(query)
             asked_attr_list = self.checkWhRules(doc)
             asked_attr_list = map(lambda x : re.sub("\s+", " ", x.strip().lower()), asked_attr_list)
+            tmp_asked_attr_list = []
+            for word in asked_attr_list:
+                if self.stemmer.stem(word) not in self.blacklist_attr:
+                    tmp_asked_attr_list.append(word)
+            asked_attr_list = tmp_asked_attr_list
             print asked_attr_list
             print "*"*50
         except Exception as e:

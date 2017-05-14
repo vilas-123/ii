@@ -256,19 +256,26 @@ function createICTtable(data)
 
 function createFinancialData(yearly, type)
 {
+   
+           
+    
     var cnt = 0;
     for(var row in yearly){
-         ydata = [];
-         xdata = [];
-         
-        for(var sub_row in yearly[row]){
-            ydata.push(parseInt(yearly[row][sub_row]));
-            xdata.push(sub_row)
-            
+         var ydata = [];
+         var xdata = [];
+         var text = ''
+        for (var sub_row in yearly[row]){
+           for (var key in yearly[row][sub_row]){
+               if (key !== "text"){
+                   ydata.push(parseInt(yearly[row][sub_row][key]));
+                   xdata.push(key);    
+               }else{
+                   text = yearly[row][sub_row][key];
+               }
                
-                    
-        }
-        finacialChart(row, ydata, xdata, cnt, type);
+           }
+        } 
+        finacialChart(row, ydata, xdata, cnt, type, text);
         cnt = cnt + 1
     }
 }
@@ -738,7 +745,7 @@ function orgChart(treeData){
 
 
 
-function finacialChart(row, ydata, xdata, cnt, type){
+function finacialChart(row, ydata, xdata, cnt, type, text){
     var color = '';
     if(type == 'annual'){
         color = '';
@@ -768,7 +775,12 @@ function finacialChart(row, ydata, xdata, cnt, type){
         enabled: false
     },
     title: {
-        text: ''
+        text: text,
+         style: {
+           
+            fontWeight: 'bold',
+            fontSize:"10px"
+        }
     },
     xAxis: {
         categories: xdata,

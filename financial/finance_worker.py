@@ -124,11 +124,12 @@ class PriorityCallandCheck(object):
     def matchKey(self, empty_list, filled_list, company_info_before, company_info_after,type1 = 'yearly'):
         print "in matchKey"
         try:
-            for key in empty_list:
-                if key in filled_list:
-                    if type1 in company_info_before and type1 in company_info_after:
-                        company_info_before[type1][key] = company_info_after[type1][key]
-                        empty_list = empty_list.remove(key)
+            if empty_list:
+                for key in empty_list:
+                    if key in filled_list:
+                        if type1 in company_info_before and type1 in company_info_after:
+                            company_info_before[type1][key] = company_info_after[type1][key]
+                            empty_list = empty_list.remove(key)
         except Exception as e:
             print "Exception in matchKey >> ", e
         return empty_list, company_info_before
@@ -213,6 +214,8 @@ class PriorityCallandCheck(object):
             data_to_send = self.generate_pattern_obj.startProcess(data_to_send)
             socketIO.emit('tata_finance', {'finance': data_to_send , 'sId': data_dict["socket_id"] })
             print "Socket Emitted"
+        else:
+            print "no data found!!"
         return ""
 
 if __name__=='__main__':

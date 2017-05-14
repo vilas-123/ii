@@ -140,17 +140,17 @@ margin-right:8px;
 .read-more:hover, .read-more:focus{}
 .read-more i{margin-right:5px;}
 
-.grey-more {color:#b4b4b4;}
+.grey-more {color:#f5f5f5;}
 .grey-more:hover, .grey-more:focus{color:#b4b4b4;}
 
-.blue-more {color:#378AD2;}
+.blue-more {color:#f5f5f5;}
 .blue-more:hover, .blue-more:focus{color:#378AD2;}
 
-.orange-more {color:#EA7825;}
+.orange-more {color:#f5f5f5;}
 .orange-more:hover, .orange-more:focus{color:#EA7825;}
 
-.green-more {color:#A9B424;}
-.green-more:hover, .green-more:focus{color:#A9B424;}
+.green-more {color:#f5f5f5;}
+.green-more:hover, .green-more:focus{color:#f5f5f5;}
 
 .readmore-limit{height:140px;white-space: nowrap;overflow:hidden;text-overflow:ellipsis;}
 

@@ -124,11 +124,12 @@ class PriorityCallandCheck(object):
     def matchKey(self, empty_list, filled_list, company_info_before, company_info_after,type1 = 'yearly'):
         print "in matchKey"
         try:
-            for key in empty_list:
-                if key in filled_list:
-                    if type1 in company_info_before and type1 in company_info_after:
-                        company_info_before[type1][key] = company_info_after[type1][key]
-                        empty_list = empty_list.remove(key)
+            if empty_list:
+                for key in empty_list:
+                    if key in filled_list:
+                        if type1 in company_info_before and type1 in company_info_after:
+                            company_info_before[type1][key] = company_info_after[type1][key]
+                            empty_list = empty_list.remove(key)
         except Exception as e:
             print "Exception in matchKey >> ", e
         return empty_list, company_info_before
@@ -190,16 +191,22 @@ class PriorityCallandCheck(object):
             for key,value in data_to_send["yearly"].items():
                 if value:
                    filled_list.append(key)
+                else:
+                    del data_to_send["yearly"][key]
             if not filled_list:
                 data_to_send["yearly"] = {}
+                flag_flush1 = True
         else:
             flag_flush1 = True
         if "quarterly" in data_to_send and data_to_send["quarterly"] :
             for key,value in data_to_send["quarterly"].items():
                 if value:
                    filled_list.append(key)
+                else:
+                    del data_to_send["quarterly"][key]
             if not filled_list:
                 data_to_send["quarterly"] = {}
+                flag_flush2 = True
         else:
             flag_flush2 = True
             
@@ -209,6 +216,8 @@ class PriorityCallandCheck(object):
             data_to_send = self.generate_pattern_obj.startProcess(data_to_send)
             socketIO.emit('tata_finance', {'finance': data_to_send , 'sId': data_dict["socket_id"] })
             print "Socket Emitted"
+        else:
+            print "no data found!!"
         return ""
 
 if __name__=='__main__':

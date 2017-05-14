@@ -80,73 +80,8 @@ $(document).ready(function() {
         $(this).prev().toggle();
         return false;
     });
-    //createICTchart('ict_graph');
-    //createICTchart('ict_graph1');
     
-    //var data = [{"yearly":{"Income After Tax":{"2015":"239817","2014":"192171","2016":"267547"},"Total Revenue":{"2015":"2461044","2014":"2279438","2016":"2570756"},"Income Before Tax":{"2015":"301754","2014":"249590","2016":"329645"},"Cost of Revenue":{"2015":"1493547","2014":"1378088","2016":"1554707"},"Gross Profit":{"2015":"967497","2014":"901350","2016":"1016049"},"Net Income":{"2015":"239817","2014":"192002","2016":"269684"},"Operating Income":{"2015":"334192","2014":"294031","2016":"340777"}},"quarterly":{"Income After Tax":{"Q1'2016":"58276.0","Q3'2016":"68045.0","Q2'2016":"64349.0","Q4'2016":"76877.0"},"Total Revenue":{"Q1'2016":"609703","Q3'2016":"648783","Q2'2016":"630523","Q4'2016":"681747"},"Income Before Tax":{"Q1'2016":"70519","Q3'2016":"85243","Q2'2016":"79744","Q4'2016":"94139"},"Cost of Revenue":{"Q1'2016":"372848","Q3'2016":"392432","Q2'2016":"383755","Q4'2016":"405672"},"Gross Profit":{"Q1'2016":"236855","Q3'2016":"256351","Q2'2016":"246768","Q4'2016":"276075"},"Net Income":{"Q1'2016":"58565","Q3'2016":"68779","Q2'2016":"65231","Q4'2016":"77109"},"Operating Income":{"Q1'2016":"75622","Q3'2016":"87124","Q2'2016":"79940","Q4'2016":"98091"}},"company_name":"Genpact Limited"}];
-   
-    //createHtmlForFinancial('Annual Reports', data[0].yearly, 'anual_financial', 'annual');
-    //setTimeout(function(){
-    //    createFinancialData(data[0].yearly, 'annual');
-    //},1000)
-    //createHtmlForFinancial('Quarterly Reports', data[0].quarterly, 'quarterly_financial', 'quarterly');
-    //setTimeout(function(){
-    //    createFinancialData(data[0].quarterly, 'quarterly');
-    //},1000)
     
-    //var ict_data = {"byFunction":[{"y":"10.72","name":"Communications"},{"y":"20.66","name":"Data centre"},{"y":"12.18","name":"Applications"},{"y":"100.0","name":"Total ICT Expenditure"},{"y":"9.62","name":"Management"},{"y":"16.02","name":"Network"},{"y":"15.24","name":"End-user computing"},{"y":"15.55","name":"Service desk"}],"bySegment":{"Consulting":{"subSegment":[{"name":"Systems planning & design consulting","value":"38.78"},{"name":"Disaster recovery & business continuity planning","value":"30.53"},{"name":"Total ICT Expenditure","value":"100.0"},{"name":"Training, education, and other consulting","value":"30.69"},{"name":"Consulting","value":"100.0"}],"value":"11.43"},"Hardware":{"subSegment":[{"name":"Infrastructure as a service","value":"8.71"},{"name":"Hardware","value":"100.0"},{"name":"Security","value":"15.4"},{"name":"Peripherals","value":"8.24"},{"name":"Network & communications","value":"18.43"},{"name":"Desktops/laptops/thin clients","value":"13.8"},{"name":"Servers","value":"14.5"},{"name":"Mobile devices","value":"11.2"},{"name":"Storage","value":"9.71"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"16.01"},"IT services":{"subSegment":[{"name":"Desktop services & user support","value":"13.53"},{"name":"Storage services","value":"14.36"},{"name":"IT services","value":"100.0"},{"name":"Systems integration","value":"13.37"},{"name":"Other","value":"2.45"},{"name":"Hosting & data centre services","value":"18.45"},{"name":"Total ICT Expenditure","value":"100.0"},{"name":"Application services","value":"19.8"},{"name":"Security & privacy services","value":"18.04"}],"value":"15.16"},"Other":"8.91","Communications services":{"subSegment":[{"name":"Broadband","value":"15.64"},{"name":"Other","value":"1.97"},{"name":"Network","value":"16.17"},{"name":"Mobile data","value":"10.71"},{"name":"Fixed voice","value":"11.32"},{"name":"Conferencing services","value":"12.3"},{"name":"Communications services","value":"100.0"},{"name":"SD-WAN","value":"10.25"},{"name":"Mobile voice","value":"12.35"},{"name":"Managed & hosted IP PBX","value":"9.29"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"13.29"},"Software":{"subSegment":[{"name":"Software infrastructure","value":"16.58"},{"name":"Other","value":"5.15"},{"name":"Software","value":"100.0"},{"name":"IT Management software","value":"19.78"},{"name":"Enterprise applications","value":"19.68"},{"name":"Information management","value":"19.13"},{"name":"Security","value":"19.68"},{"name":"Total ICT Expenditure","value":"100.0"}],"value":"14.61"}},"byChannel":[{"y":"12.82","name":"IT services providers/consulting firms"},{"y":"13.37","name":"Local resellers of technology products"},{"y":"13.28","name":"Telcos"},{"y":"20.59","name":"Internal development and maintenance"},{"y":"18.67","name":"Technology(product)vendors(direct)"},{"y":"12.71","name":"Systems integrators"},{"y":"8.57","name":"Specialist outsourcers"},{"y":"100.0","name":"Total ICT Expenditure"}]};
-    //
-    ////fakewaffle.responsiveTabs(['xs', 'sm']);
-    //
-    //createICTchart('byFunction', ict_data.byFunction, '');
-    //createICTchart('byChannel', ict_data.byChannel, '');
-    //createICTtable(ict_data.bySegment);
-    //overview();
-    //swot();
-    //setTimeout(function(){
-    //    orgChart();
-    //},5000)
-    
-    var statergy_data = [
-        {
-                                "text":"Major Heading Information",
-                               "subtext":{
-                                                 "sub_heading":"Sub Header information1",
-                                                  "subtext":[
-                                                     {    "heading":"Each point of topic1",
-                                                          "subtext":["point 11","point21"] 
-                                                         },{    "heading":"Each point of topic1",
-                                                          "subtext":["point 11","point21"] 
-                                                         }
-                                                  ]
-                                                 }
-        },
-        {
-                                "text":"Major Heading Information",
-                               "subtext":{
-                                                 "sub_heading":"Sub Header information",
-                                                  "subtext":[
-                                                     {    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         },{    "heading":"Each point of topic",
-                                                          "subtext":["point 1","point2"] 
-                                                         }
-                                                  ]
-                                                 }
-        }
-        ];
     
      //createStratergy(statergy_data);
      //enableTabs('strategy','sec4');
@@ -256,23 +191,30 @@ function createICTtable(data)
 
 function createFinancialData(yearly, type)
 {
+   
+           
+    
     var cnt = 0;
     for(var row in yearly){
-         ydata = [];
-         xdata = [];
-         
-        for(var sub_row in yearly[row]){
-            ydata.push(parseInt(yearly[row][sub_row]));
-            xdata.push(sub_row)
-            
+         var ydata = [];
+         var xdata = [];
+         var text = ''
+        for (var sub_row in yearly[row]){
+           for (var key in yearly[row][sub_row]){
+               if (key !== "text"){
+                   ydata.push(parseInt(yearly[row][sub_row][key]));
+                   xdata.push(key);    
+               }else{
+                   text = yearly[row][sub_row][key];
+               }
                
-                    
-        }
-        finacialChart(row, ydata, xdata, cnt, type);
+           }
+        } 
+        finacialChart(row, ydata, xdata, cnt, type, text);
         cnt = cnt + 1
     }
 }
-function createHtmlForFinancial(title, data, div_id, type)
+function createHtmlForFinancial(title, data, div_id, type, div_class)
 {
     
     var html = '';
@@ -311,6 +253,8 @@ function createHtmlForFinancial(title, data, div_id, type)
         id = id +1;
     }
     html += '</div> <!--/row-->';
+    $('#'+div_id).removeClass("col-lg-6 col-md-6 col-sm-12");
+    $('#'+div_id).addClass(div_class);
     $('#'+div_id).html(html);
     
     								
@@ -738,7 +682,7 @@ function orgChart(treeData){
 
 
 
-function finacialChart(row, ydata, xdata, cnt, type){
+function finacialChart(row, ydata, xdata, cnt, type, text){
     var color = '';
     if(type == 'annual'){
         color = '';
@@ -768,7 +712,12 @@ function finacialChart(row, ydata, xdata, cnt, type){
         enabled: false
     },
     title: {
-        text: ''
+        text: text,
+         style: {
+           
+            fontWeight: 'bold',
+            fontSize:"10px"
+        }
     },
     xAxis: {
         categories: xdata,

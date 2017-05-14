@@ -20,7 +20,6 @@ class KableLogin(object):
             "P_CompanyUrlNode":"site_link",
             "P_city":"city",
             "P_country":"country",
-            "PageNumber":"PageNumber",
             "P_Id":"pid"
         }
         self.cln_obj = Cleaner()

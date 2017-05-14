@@ -74,47 +74,48 @@ class OverviewScrapper(object):
             with open('./overview/location.json', 'r') as fr:
                 temp_location = json.load(fr)
             company_id = ""
-            if len(company_dict) >= 0:
-                if 'site_link' in company_dict[0] and 'iv' in company_dict[0]['site_link'] and company_dict[0]['site_link']['iv']:
-                    company_id = re.findall(r'\&id\=(\d+)\&', company_dict[0]['site_link']['iv'])
-                if 'address' in company_dict[0] and company_dict[0]['address']:
-                    sample_overview['overview']['address'] = company_dict[0]['address']
-            if len(company_id) > 0: 
-                company_id = company_id[0]
-                hoover_response = req_obj.get( 'https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + str(company_id ))
-               
-                temp_data = json.loads(hoover_response.content)
-                hoover_data = temp_data['data']
-                
-                for iv_k, iv_v in iv_mapper.iteritems():
-                    self.nestedSet(sample_overview, iv_v, hoover_data[iv_k])
-             
-                if hoover_data['address'] and not sample_overview['overview']['address']:
-                    sample_overview['overview']['address'] = hoover_data['address']
-             
-                for loc_k, loc_v in temp_location_mapper.iteritems():
-                    temp_location[loc_v] = hoover_data[loc_k]
+            if req_obj:
+                if len(company_dict) >= 0:
+                    if 'site_link' in company_dict[0] and 'iv' in company_dict[0]['site_link'] and company_dict[0]['site_link']['iv']:
+                        company_id = re.findall(r'\&id\=(\d+)\&', company_dict[0]['site_link']['iv'])
+                    if 'address' in company_dict[0] and company_dict[0]['address']:
+                        sample_overview['overview']['address'] = company_dict[0]['address']
+                if len(company_id) > 0: 
+                    company_id = company_id[0]
+                    hoover_response = req_obj.get( 'https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + str(company_id ))
+                   
+                    temp_data = json.loads(hoover_response.content)
+                    hoover_data = temp_data['data']
                     
-                iv_response = req_obj.get(company_dict[0]['site_link']['iv'])
-                soup = bs(iv_response.content, 'lxml')
-                add = soup.find("div",{"class" :"column2"})
-                to_search = soup.find("div",{"id" : "showless", "class" :"dataContent"})
-                if to_search:
-                    sample_overview['overview']['description'] = to_search.text.strip().replace('|less', '')
-                fiscl_search = soup.find("div",{"class" : "revenue-content"})
-                if fiscl_search:
-                    temp_data = fiscl_search.text
-                    temp_data = fiscl_search.text.split(":")
-                    if len(temp_data) > 1:
-                        temp_data = re.sub(r'\\n|\\t|\\r|\s+', '', temp_data[-1])
-                        sample_overview['key_financials']['fiscal_year_end'] = temp_data
-                phone_search = soup.find("div",{"class" :"dataLabel dataLabelRight"})
-                if phone_search and phone_search.text == 'Phone':
-                    phone_no = soup.find("div",{"class" :"dataLabel dataLabelRight"}).next_sibling.text
-                    temp_location["TelephoneNumber"] = phone_no
-                sample_overview['overview']['geographic_presence'].append(temp_location)
-                sample_overview['sources'].append('https://my.insideview.com')
-            # print json.dumps(sample_overview, indent = 4)
+                    for iv_k, iv_v in iv_mapper.iteritems():
+                        self.nestedSet(sample_overview, iv_v, hoover_data[iv_k])
+                 
+                    if hoover_data['address'] and not sample_overview['overview']['address']:
+                        sample_overview['overview']['address'] = hoover_data['address']
+                 
+                    for loc_k, loc_v in temp_location_mapper.iteritems():
+                        temp_location[loc_v] = hoover_data[loc_k]
+                        
+                    iv_response = req_obj.get(company_dict[0]['site_link']['iv'])
+                    soup = bs(iv_response.content, 'lxml')
+                    add = soup.find("div",{"class" :"column2"})
+                    to_search = soup.find("div",{"id" : "showless", "class" :"dataContent"})
+                    if to_search:
+                        sample_overview['overview']['description'] = to_search.text.strip().replace('|less', '')
+                    fiscl_search = soup.find("div",{"class" : "revenue-content"})
+                    if fiscl_search:
+                        temp_data = fiscl_search.text
+                        temp_data = fiscl_search.text.split(":")
+                        if len(temp_data) > 1:
+                            temp_data = re.sub(r'\\n|\\t|\\r|\s+', '', temp_data[-1])
+                            sample_overview['key_financials']['fiscal_year_end'] = temp_data
+                    phone_search = soup.find("div",{"class" :"dataLabel dataLabelRight"})
+                    if phone_search and phone_search.text == 'Phone':
+                        phone_no = soup.find("div",{"class" :"dataLabel dataLabelRight"}).next_sibling.text
+                        temp_location["TelephoneNumber"] = phone_no
+                    sample_overview['overview']['geographic_presence'].append(temp_location)
+                    sample_overview['sources'].append('https://my.insideview.com')
+                # print json.dumps(sample_overview, indent = 4)
         except Exception as e:
                 print "Error caused in IV", e
                 print traceback.format_exc()

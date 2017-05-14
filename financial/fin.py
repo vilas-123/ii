@@ -35,8 +35,6 @@ class GeneratePattern():
         self.selected_key = select_key
         to_send_template = {}
         for template_key in self.template[self.selected_key]:
-            print "_" * 50
-            print template_key
             index = int(random.random() * len(self.template[self.selected_key][template_key]))
             template = self.template[self.selected_key][template_key][index]
             tag_match = re.findall(r'\[(.*?)\]',template)
@@ -45,7 +43,6 @@ class GeneratePattern():
             self.key_list = [x for x in tag_match if x in self.data[self.selected_key]]
 
             if self.selected_key == 'yearly':
-                print "in yearly"
                 to_send_template[template_key] = self.yearlyTemplateMaker(template, template_key)
             if self.selected_key == 'quarterly':
                 to_send_template[template_key] =self.quarterly(template, template_key)
@@ -55,7 +52,6 @@ class GeneratePattern():
     def yearlyTemplateMaker(self, template, template_key):
         to_send_template = {}
         for key in self.key_list:
-            print template
             if not self.data[self.selected_key][key].keys():
                 template = ""
             elif key in self.data[self.selected_key].keys() and len(self.data[self.selected_key][key].keys()) >= 2:
@@ -88,9 +84,6 @@ class GeneratePattern():
                     template = template.replace('[' + key + ']', str(self.data[self.selected_key][key][max_year]))
                     template = template.replace('[this_year]', str(max_year))
             template = template.replace('[currency]', str(self.data['currency']))
-            print template
-            print "_" * 50
-            raw_input('??')
         return template
             
     def quarterly(self, template, template_key):
@@ -120,15 +113,11 @@ class GeneratePattern():
             elif key in self.data[self.selected_key].keys() and len(self.data[self.selected_key][key].keys()) == 1:
                 template = self.template[self.selected_key][template_key][0]
                 quarters = self.sortQuarter(self.data[self.selected_key][key].keys())
-                print self.quarter_list , len(self.quarter_list), quarters
                 if self.quarter_list and quarters:
                     template = template.replace('[' + key + ']', str(self.data[self.selected_key][key][quarters[-1]]))
                     template = template.replace('[this_quarter]', str(quarters[-1]))
             template = template.replace('[currency]', str(self.data['currency']))
             # template = template.replace('-', '')
-            print template
-            raw_input('??')
-            print "_" * 50
         return template
             
     def mergeDict(self, to_send_template):
@@ -148,11 +137,9 @@ class GeneratePattern():
             if key in self.data:
                 for i in self.data[key]:
                     self.data[key][i].append({ 'text' : to_send_template[key][i] })        
-        print json.dumps(self.data, indent = 4)      
         return self.data
             
     def sortQuarter(self, data):
-        print data
         temp = [int(i.split("'")[1]+i.split("'")[0][1]) for i in data]
         temp.sort()
         output = ["Q"+str(i)[-1]+"'"+str(i)[:4] for i in temp]

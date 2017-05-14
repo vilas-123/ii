@@ -205,14 +205,14 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
     
     socket.on('tata_people', function(people_data){
-        console.log("\n\t tata_people", people_data);
+        //console.log("\n\t tata_people", people_data);
         socket_id = people_data.sId
         delete people_data.sId
         io.to(socket_id).emit("tata_people_to_ui", people_data);
     });
     
     socket.on('tata_strategy', function(strategy_data){
-        console.log("\n\t tata_people", strategy_data);
+        //console.log("\n\t tata_people", strategy_data);
         socket_id = strategy_data.sId
         delete strategy_data.sId
         io.to(socket_id).emit("tata_strategy_to_ui", strategy_data);

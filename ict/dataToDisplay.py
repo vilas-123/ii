@@ -114,22 +114,15 @@ class DisplayData(object):
     def getSubDict(self, FileObj , detailedSegment = {} , key = ""):
         try:
             detailedSegmentLocal = detailedSegment
-            lastSubDict = { "name" : "" , "value" : ""}
-            totalDict = { "name" : "" , "value" : ""}
+            subDict = {}
             for subkey in FileObj:
-                subSegDict = { "name" : "" , "value" : ""}
-                if FileObj[subkey]['key_representation'] == key:
-                    lastSubDict['name'] = FileObj[subkey]['key_representation']
-                    lastSubDict['value'] = FileObj[subkey]['budget_representation']
-                elif FileObj[subkey]['key_representation'] == 'Total ICT Expenditure':
-                    totalDict['name'] = FileObj[subkey]['key_representation']
-                    totalDict['value'] = FileObj[subkey]['budget_representation']
+                if FileObj[subkey]['key_representation'] == key or FileObj[subkey]['key_representation'] == 'Total ICT Expenditure':
+                    pass
                 else:
+                    subSegDict = { "name" : "" , "value" : ""}
                     subSegDict['name'] = FileObj[subkey]['key_representation']
                     subSegDict['value'] = FileObj[subkey]['budget_representation']
                     detailedSegmentLocal[key]["subSegment"].append(subSegDict)
-            detailedSegmentLocal[key]["subSegment"].append(lastSubDict)
-            detailedSegmentLocal[key]["subSegment"].append(totalDict)
         except Exception as e:
             print "\n Error in getSubDict : ", traceback.format_exc()
         return detailedSegmentLocal

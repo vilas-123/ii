@@ -114,6 +114,9 @@ class WikiSummary(object):
             string = "Located " + str(data["area_served"])
 
         overview["overview"]["geographic_presence"] = string
+        for overview_k, overview_val in overview["overview"].iteritems():
+            if isinstance(overview_val, str) or isinstance(overview_val, unicode) and overview_k in ["headquarter", "address"]:
+                overview["overview"][overview_k] = str(overview_val).strip().title()
 
         return overview
     

@@ -6,13 +6,19 @@ import sys
 from extract_company_name.question_identifier import QuestionIdentifier
 from helper.cleaner import Cleaner
 from extract_company_name.search_company_name import check_company_name
+from extract_company_name.find_match_grams import FindMatchGrams
+
 class CompanyName(object):
     def __init__(self):
         self.debug = 0
         self.org_nltk_obj = Organisation()
         self.org_regex_obj = CompanyExtractor()
         self.org_spacy_obj = QuestionIdentifier()
+        self.obj_abbr = FindMatchGrams()
         self.cleaner_obj = Cleaner()
+        self.abbreviation_dict= {}
+        with open("extract_company_name/abbrev.json") as abbr_file:
+            self.abbreviation_dict = json.load(abbr_file)
 
     def checkSparql(self,org):
         sparql_check = []
@@ -26,31 +32,50 @@ class CompanyName(object):
     def getName(self, query):
         org = ""
         org_name = {}
+        org_name_count = {}
         if query:
-            res = self.org_nltk_obj.findOrg(query)
-            if res:
-                org_name["org_nlk"]  = res
-                print "Org using NLTK", org_name["org_nlk"]
-            res = self.org_regex_obj.run(query)
-            if res:
-                org_name["org_regex"]  = res
-                print "Org using REGEX", res
-            # res = self.org_spacy_obj.main(query)
-            # if res and res["focus_word"]:
-            #     org_name["org_spacy"]  = res["focus_word"][0]
-            #     print "Org using SPACY", org_name["org_nlk"]
-        if org_name:
-            results = Counter(org_name)
-            if results:
-                key = max(results, key=results.get)
-                if key:
-                    org = org_name[key]
-        if org:
-            org = self.cleaner_obj.synonymsMatch(org, True)
-            isCompanyName = self.checkSparql(org)
-            if self.debug: print "isCompanyName - ", isCompanyName
-            if not isCompanyName:
-                org = ""
+            org = self.obj_abbr.matchedVal(self.abbreviation_dict, query)
+            if not org:
+                res = self.org_nltk_obj.findOrg(query)
+                if res:
+                    org_name["org_nlk"]  = res
+                    if res not in org_name_count:
+                        org_name_count[res] = 1
+                    else:
+                        org_name_count[res] += 1
+                    print "Org using NLTK", org_name["org_nlk"]
+                res = self.org_regex_obj.run(query)
+                if res:
+                    org_name["org_regex"]  = res
+                    if res not in org_name_count:
+                        org_name_count[res] = 1
+                    else:
+                        org_name_count[res] += 1
+                    print "Org using REGEX", res
+                res = self.org_spacy_obj.main(query)
+                if res and res["focus_word"]:
+                    org_name["org_spacy"]  = res["focus_word"][0]
+                    if res["focus_word"][0] not in org_name_count:
+                        org_name_count[res["focus_word"][0]] = 1
+                    else:
+                        org_name_count[res["focus_word"][0]] += 1
+                    print "Org using SPACY", org_name["org_spacy"]
+                if org_name:
+                    results = Counter(org_name_count)
+                    if results:
+                        print results
+                        org = max(results, key=results.get)
+                        if "org_spacy" in org_name and org_name_count[org_name["org_spacy"]] == org_name_count[org]:
+                            org = org_name["org_spacy"]
+                print "before sparql - ", org
+                if org:
+                    org = self.cleaner_obj.synonymsMatch(org, True)
+                    isCompanyName = self.checkSparql(org)
+                    if self.debug: print "isCompanyName - ", isCompanyName
+                    if not isCompanyName:
+                        org = ""
+            
+
         print "ORG - ", org
         return org
     

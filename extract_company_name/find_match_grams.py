@@ -2,6 +2,7 @@ import json
 from nltk.corpus import stopwords
 from collections import Counter
 import many_stop_words
+import time
 
 class FindMatchGrams(object):
     def __init__(self):
@@ -22,32 +23,27 @@ class FindMatchGrams(object):
                     
         return list(set(sorted(filter_gram_list, key=lambda x: len(x.split()), reverse=True)))
     
-    def getMatchedList(self, string, query_grams):
-        gram_list = self.getGrams(string, 1, len(string.split()))
-        try:
-            # print gram_list, query_grams
-            return list(set(gram_list) & set(query_grams))[0]
-        except:
-            return ""
-        # for gram in gram_list:
-        #     if gram in query_grams:
-        #         value = gram
-        #         break
+    # def getMatchedList(self, string, query_grams):
+    #     # gram_list = self.getGrams(string, 1, len(string.split()))
+    #     try:
+    #         # print gram_list, query_grams
+    #         return string 
+    #     # for gram in gram_list:
+    #     #     if gram in query_grams:
+    #     #         value = gram
+    #     #         break
     
     def matchedVal(self, abbreviation_dict, sentence):
-         
-        query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
-        rcvd_value = ""
-
-        for abvr_k, abvr_v in abbreviation_dict.iteritems():
-            rcvd_value = self.getMatchedList(abvr_k, query_key_grams)
-
-            if not rcvd_value:
-                query_value_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.values(), key=len).split()))
-                rcvd_value = self.getMatchedList(abvr_v, query_value_grams)
-                if rcvd_value: break
-            else: break
-
+        query_key_grams = sentence.split()
+        rcvd_value = list(set(query_key_grams) & set(abbreviation_dict.keys()))
+        if not rcvd_value:
+            query_value_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.values(), key=len).split()))
+            rcvd_value = list(set(query_value_grams) & set(abbreviation_dict.values()))
+        if rcvd_value:
+            rcvd_value = rcvd_value[0]
+        else:
+            rcvd_value = ""
+        # query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
         return rcvd_value
 
 if __name__ == '__main__':

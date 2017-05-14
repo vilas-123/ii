@@ -3,20 +3,22 @@ import re,json
 
 class CompanyExtractor(object):
     def __init__(self):
-        report_bigrams = "analysis reports?|swot analysis|swot reports?"
-        report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot"
+        report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis"
+        self.debug = 1
+        report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot|spendings?|expenditures?|plans?|planning"
+        money = "income|earnings?|revenue"
         
         self.patterns =[
-            r'(?:what) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:strategy|strategies|plans?|planning)',
+            r'(?:what|how) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
             
-            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:swot analysis reports?)',
-            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:swot analysis reports?)',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
             
-            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ?([a-zA-z\s]+)',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ?([a-zA-z\s]+)',
             
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me) ?(?:details?) ?(?:of|about|for) ?([a-zA-z\s]+)',
-            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?(?:analysis reports?|swot analysis) ?(?:for|on|about|of) ?([a-zA-z\s]+)',
-            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?(?:analysis reports?|swot analysis) ?(?:for|on|about|of) ?([a-zA-z\s]+)',
+            r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me) ?(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ([a-zA-z\s]+)',
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
             r'(?:give|fetch|provide|supply|show) ?(?:me the|the|me|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
@@ -39,22 +41,29 @@ class CompanyExtractor(object):
         query = self.cleanQuery(query)
         match = ""
         for pattern in self.patterns:
-            # print "="*50
-            # print pattern
-            # print "="*50
+            if self.debug:
+                print "="*50
+                print pattern
+                print "="*50
             match = re.search(pattern, query)
             if match:
                 
                 match = match.group(1)
                 match = match.strip() #coz sometimes it may match a space
-                if match:
+                if match and len(match) > 1:
                     # print pattern
                     break
-            
+        if not match:
+            match = ""
         return match
     
 if __name__ == '__main__':
     queries = [
+                "show me details information on inmarsat",
+                "how much was the revenue of fis global this year",
+                
+                "what are the inmarsat global spendings for year 2016",
+                "show the tata aig results",
                 "show me information for exl",
                 "what are the inmarsat india strategies this year",
                 

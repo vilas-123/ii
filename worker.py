@@ -32,7 +32,7 @@ class Runner(object):
         json_data =  json.loads(job.data)
         print json_data
         socket_ID = json_data["uId"]
-        returnResult = {"returnvalue":[],"sessionId":socket_ID}
+        returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req" : False}
         returnvalue = []
         try:
             if "_id" not in json_data:
@@ -54,6 +54,7 @@ class Runner(object):
                     returnResult["returnvalue"] = returnvalue
             else:
                 self.loadrunner(json_data)
+                returnResult["select_req"] = True
             print json.dumps(returnResult)
 
         except:

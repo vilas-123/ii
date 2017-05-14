@@ -149,16 +149,19 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
             var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id};
         }
          dataToSend = JSON.stringify(query_obj);
-        backgrnd_val = false
-        if (!query_obj.query){
-            backgrnd_val = true
-        }
-         var job = gearman_client.submitJob(chat_worker, dataToSend, background = backgrnd_val);
+        //backgrnd_val = false
+        //if (!query_obj.query){
+        //    console.log("backgrnd_val = true");
+        //    backgrnd_val = true
+        //}
+         var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);
          job.on("data", function(data){
             var jsonContent = JSON.parse(data);
             console.log("\n data from chat worker = ",jsonContent);
             var socket_id = getSocketID(jsonContent.sessionId);
-            io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
+            if (!jsonContent.select_req) {
+                io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
+            }
             
             job.on("end", function(){
                 value = JSON.parse(data);

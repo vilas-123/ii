@@ -10,13 +10,14 @@ import re
 from helper.filter import merger, mergeCaller, vascodafrog
 from helper.multijob import Multitasker
 import pickle
-
+from extract_company_name.getCompanyName import CompanyName
 class Runner(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
+        self.com_name = CompanyName()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
@@ -41,10 +42,11 @@ class Runner(object):
                 # self.req_obj_iv = self.login_iv()
                 self.req_obj_iv = ""
                 self.req_obj_discover = self.login_discover()
-                results = self.searchResults(json_data["query"])
+                company_name = self.com_name.getName(json_data["query"])
+                if not company_name:
+                    company_name = json_data["query"]
+                results = self.searchResults(company_name)
                 results = [res for res in results if "city" in res]
-                    
-                    
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 print json.dumps(results, indent = 4)
                 if results:

@@ -7,6 +7,7 @@ from copy import deepcopy
 import gearman
 import random
 import nltk
+from nltk.corpus import stopwords
 
 class QuestionIdentifier(object):
 
@@ -19,7 +20,7 @@ class QuestionIdentifier(object):
 
         self.q_phrase_list =  ["i just want to know ", "tell me ", "i would like to know ", "i want to know ", "can you ", "can you tell me ", "can you share ", "can this ",
         "could you ", "could you tell me ", "could you share ", "could this ", "would you ", "would you tell me ", "would you share ", "would this ",
-        "will you ", "will you tell me ", "will you share ", "will this ", "can ", "could ", "would ", "will ", "show me ", "give me " , "i want details "]
+        "will you ", "will you tell me ", "will you share ", "will this ", "can ", "could ", "would ", "will ", "show me ", "give me " , "i want details ", "do ", "did ", "did ", "can "]
 
         self.q_phrase_word_list = ["who ", "whether ", "whom ", "whose ", "how ", "when ", "what ", "where ", "why ", "which ", "can ", "could ", "do ", "does ", "did ", "shall ", "should ", "whome "]
 
@@ -46,7 +47,7 @@ class QuestionIdentifier(object):
         "reason" : ["why ", "how come ", "why can ", "why will ", "why would ", "why won ", "why is ",
                 "why was ", "why should ", "why could ", "why can ", "why has ", "why had ", "why do ", "why shall ",
                 "why did "],
-        "yes_no" : ["is ","are ","can ","will ","would ","could ","has ","have ","had ","do ","did ","does ","shall ",
+        "yes_no" : ["is ","are ","will ","would ","could ","has ","have ","had ","do ","did ","does ","shall ",
                 "should ","won't ","might ","must ", "can you ", "can you tell me ", "can you share ", "can this ",
                 "could you ", "could you tell me ", "could you share ", "could this ", "would you ", "would you tell me ", "would you share ", "would this ",
                 "will you ", "will you tell me ", "will you share ", "will this ", "could ", "would ", "will "]}
@@ -54,7 +55,9 @@ class QuestionIdentifier(object):
         self.how_phrase_list = ["how can ", "how will ", "how would ", "how is ", "how was ", "how should ", "how could ", "how can ", "how has ", "how had ", "how do ", "how shall ",
         "how did ", "how many ", "how much ", "how long ", "how come "]
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
-        
+        self.stopwords_list = stopwords.words('english')
+        self.stopwords_list.remove("the")
+
     def getBigrams(self, tmp_sentence):
         try:
             bigram_list = []
@@ -146,10 +149,18 @@ class QuestionIdentifier(object):
             print "\n Error in question type finder : ", e
             print traceback.format_exc()
 
+    def removeStopwords(self, attr = ""):
+        try:
+            for word in self.stopwords_list:
+                if attr.startswith(word + " "):
+                    attr = " ".join(attr.split()[1:])
+                    break
+        except Exception as e:
+            print "\n Error in removeStopwords : ", traceback.format_exc()
+        return attr
 
     def main(self, sentence = ""):
         try:
-            # print "\n sentence : ", sentence
             print "\n inside question identifier  Main : "
             self.question_dict = {"isquestion" : False, "question_word" : "", "question_type" : "" , "answer_type" : "", "focus_word" : [], "sentence" : sentence}
             self.startsWithAndIn(sentence)
@@ -158,6 +169,7 @@ class QuestionIdentifier(object):
             if self.question_dict["isquestion"]:
                 self.questionTypeFinder()
                 self.getQuestionFocusWord()
+            self.question_dict["focus_word"] = map(lambda x : self.removeStopwords(x), self.question_dict["focus_word"])
             print json.dumps(self.question_dict, indent = 4)
         except Exception as e:
             print "\n Error in main : ", e

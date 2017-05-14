@@ -19,7 +19,7 @@ class KeyPeopleKable():
 			{
 			  "reportsToId":  None, 
 			  "contact": summary_response["TelephoneNumber"], 
-			  "image_url": "", 
+			  "image_url": "images/company1.jpg", 
 			  "title": "", 
 			  "department": "", 
 			  "fullName": summary_response["Title"], 
@@ -49,7 +49,7 @@ class KeyPeopleKable():
 					details["joined"] = each["Joined"]
 				details["reportsToId"] = None
 				details["address"] = ""
-				details["image_url"] = ""
+				details["image_url"] = "images/icon-person1.png"
 				details["department"] = ""
 				details["email"] = ""
 				details["contact"] = ""

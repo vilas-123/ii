@@ -53,7 +53,7 @@ class KeyPeopleZauba():
             details["id"] = each["din"]
             details["joined"] = each["appointment date"]
             details["address"] = ""
-            details["image_url"] = ""
+            details["image_url"] = "images/icon-person1.png"
             details["department"] = ""
             details["children"] = []
             details["email"] = ""
@@ -69,7 +69,7 @@ class KeyPeopleZauba():
             {
               "reportsToId":  None, 
               "contact": "", 
-              "image_url": "", 
+              "image_url": "images/company1.jpg", 
               "title": "", 
               "department": "", 
               "fullName": "", 

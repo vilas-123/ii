@@ -25,7 +25,12 @@ class DisplayData(object):
         except Exception as e:
             print "\n Error in writeJson : ", traceback.format_exc()
 
-
+    def arrangeKeys( self , dictToArrange = {} ):
+        try:
+            pass
+        except Exception as e:
+            print "\n Error in writeJson : ", traceback.format_exc()
+    
     def generateFinalData(self ,  company_id , channel , function , segment ):
         try:
             dataToVisualise = { "byChannel" : [] ,
@@ -111,10 +116,13 @@ class DisplayData(object):
             detailedSegmentLocal = detailedSegment
             subDict = {}
             for subkey in FileObj:
-                subSegDict = { "name" : "" , "value" : ""}
-                subSegDict['name'] = FileObj[subkey]['key_representation']
-                subSegDict['value'] = FileObj[subkey]['budget_representation']
-                detailedSegmentLocal[key]["subSegment"].append(subSegDict)
+                if FileObj[subkey]['key_representation'] == key or FileObj[subkey]['key_representation'] == 'Total ICT Expenditure':
+                    pass
+                else:
+                    subSegDict = { "name" : "" , "value" : ""}
+                    subSegDict['name'] = FileObj[subkey]['key_representation']
+                    subSegDict['value'] = FileObj[subkey]['budget_representation']
+                    detailedSegmentLocal[key]["subSegment"].append(subSegDict)
         except Exception as e:
             print "\n Error in getSubDict : ", traceback.format_exc()
         return detailedSegmentLocal

@@ -3,13 +3,18 @@ import json
 import re
 import sys
 import pprint
+import traceback
+
 class InsideViewEmployees(object):
     
     def __init__(self):
         pass
     
     def extractAddress(self, address):
-        address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
+        address = ""
+        keys = ["streetAddress1", "city", "countryName"]
+        if all(map(lambda x: x in address and address[x], keys)):
+            address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
         return address
     
     def addRootCompany(self, emp_list):
@@ -74,20 +79,23 @@ class InsideViewEmployees(object):
         return employee_data
     
     def start(self, session, company_url):
-        print "company_url :",company_url
-        company_id = re.search(r'\&id\=(\d+)',company_url)
-        # print company_id
-        company_id = company_id.group(1)
-        company_url = "https://my.insideview.com/iv/getCurrentCompanyPeopleInfo.iv?filter=%7B%22clevel%22%3Atrue%2C%22it%22%3Atrue%2C%22personalFirstDegree%22%3Atrue%2C%22personalSecondDegree%22%3Atrue%2C%22personalTeam%22%3Atrue%2C%22coWorkers%22%3Atrue%2C%22prevCoWorkers%22%3Atrue%2C%22previousTeamCoWorker%22%3Atrue%2C%22refAccounts%22%3Atrue%2C%22education%22%3Atrue%2C%22sort%22%3A2%2C%22unConnected%22%3Atrue%2C%22seniorExec%22%3Atrue%2C%22vp%22%3Atrue%7D&start=0&end=4&ppcStart=0&esStart=0&targetCompanyId=" + company_id
-        print "inside insideView"
-        employee_data = self.fetchData(session, company_url)
-        if not employee_data:
-            #with only IT filter no other filter on employee position
-            company_url = "https://my.insideview.com/iv/getCurrentCompanyPeopleInfo.iv?filter=%7B%22it%22%3Atrue%2C%22personalFirstDegree%22%3Atrue%2C%22personalSecondDegree%22%3Atrue%2C%22personalTeam%22%3Atrue%2C%22coWorkers%22%3Atrue%2C%22prevCoWorkers%22%3Atrue%2C%22previousTeamCoWorker%22%3Atrue%2C%22refAccounts%22%3Atrue%2C%22education%22%3Atrue%2C%22sort%22%3A2%2C%22unConnected%22%3Atrue%2C%22clevel%22%3Atrue%2C%22seniorExec%22%3Atrue%2C%22vp%22%3Atrue%2C%22director%22%3Atrue%2C%22manager%22%3Atrue%2C%22other%22%3Atrue%2C%22board%22%3Atrue%7D&start=0&end=4&ppcStart=0&esStart=0&targetCompanyId=" + company_id
+        employee_data = []
+        try:
+            print "company_url :",company_url
+            company_id = re.search(r'\&id\=(\d+)',company_url)
+            # print company_id
+            company_id = company_id.group(1)
+            company_url = "https://my.insideview.com/iv/getCurrentCompanyPeopleInfo.iv?filter=%7B%22clevel%22%3Atrue%2C%22it%22%3Atrue%2C%22personalFirstDegree%22%3Atrue%2C%22personalSecondDegree%22%3Atrue%2C%22personalTeam%22%3Atrue%2C%22coWorkers%22%3Atrue%2C%22prevCoWorkers%22%3Atrue%2C%22previousTeamCoWorker%22%3Atrue%2C%22refAccounts%22%3Atrue%2C%22education%22%3Atrue%2C%22sort%22%3A2%2C%22unConnected%22%3Atrue%2C%22seniorExec%22%3Atrue%2C%22vp%22%3Atrue%7D&start=0&end=4&ppcStart=0&esStart=0&targetCompanyId=" + company_id
+            print "inside insideView"
             employee_data = self.fetchData(session, company_url)
+            if not employee_data:
+                #with only IT filter no other filter on employee position
+                company_url = "https://my.insideview.com/iv/getCurrentCompanyPeopleInfo.iv?filter=%7B%22it%22%3Atrue%2C%22personalFirstDegree%22%3Atrue%2C%22personalSecondDegree%22%3Atrue%2C%22personalTeam%22%3Atrue%2C%22coWorkers%22%3Atrue%2C%22prevCoWorkers%22%3Atrue%2C%22previousTeamCoWorker%22%3Atrue%2C%22refAccounts%22%3Atrue%2C%22education%22%3Atrue%2C%22sort%22%3A2%2C%22unConnected%22%3Atrue%2C%22clevel%22%3Atrue%2C%22seniorExec%22%3Atrue%2C%22vp%22%3Atrue%2C%22director%22%3Atrue%2C%22manager%22%3Atrue%2C%22other%22%3Atrue%2C%22board%22%3Atrue%7D&start=0&end=4&ppcStart=0&esStart=0&targetCompanyId=" + company_id
+                employee_data = self.fetchData(session, company_url)
+        except:
+            print traceback.format_exc()
         return employee_data
-        
-    
+
     def searchInsideView(self, session, company_name):
         url = "https://my.insideview.com/iv/autoCompleteCompany.do?callFunction=globalAutoComplete&searchString=" + company_name
         result = session.get(url)

@@ -118,20 +118,29 @@ class WikiSummary(object):
             overview["sources"].append("https://en.wikipedia.org/")
         
         country_list = sorted(list(set([location["Country"] for location in overview["overview"]["geographic_presence"]])))
-            
+        
+        address_keys = ["City", "Country"]
+        address_list = []
         string = ""
-        if country_list :
-            string = "Located in " + ", ".join(country_list) 
-        elif "area_served" in data:
-            string = "Located " + str(data["area_served"])
+
+        for loc in overview["overview"]["geographic_presence"]:
+            if "IsHeadOffice" in loc and loc["IsHeadOffice"]:
+                for a_key in address_keys:
+                    if a_key in loc and loc[a_key]: address_list.append(loc[a_key])
+                break
+
+        if address_list: overview["overview"]["headquarter"] = ", ".join(address_list)
+        if country_list : string = "Located in " + ", ".join(country_list) 
+        elif "area_served" in data: string = "Located " + str(data["area_served"])
 
         overview["overview"]["geographic_presence"] = string
+
         for overview_k, overview_val in overview["overview"].iteritems():
             if isinstance(overview_val, str) or isinstance(overview_val, unicode) and overview_k in ["headquarter", "address"]:
                 overview["overview"][overview_k] = str(overview_val).strip().title()
 
         return overview
-    
+
     def update_main_json(self, company, comp_url, overview, req_obj):
 
         try:

@@ -13,14 +13,17 @@ class CompanyExtractor(object):
         remove_words.extend(self.stopwords)
         self.stopwords_with_space = [i + ' ' for i in remove_words]
         
-        report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis|company overview|financial overview|ict spendings?|ict expenditures?"
+        
         self.debug = 0
         
         money = "income|earnings?|revenue|expenditures?|spendings?|expenditures?"
         performance = "performing|performance|doing"
-        report_unigrams = "analysis|reports?|results?|information|info|strategy|strategies|swot|plans?|planning|overview" + "|" + money
+        report_unigrams = "details?|analysis|reports?|results?|information|info|strategy|strategies|swot|plans?|planning|overview" + "|" + money
+        report_bigrams = "analysis reports?|swot analysis|swot reports?|data analysis|company overview|financial overview|financial report|ict spendings?|ict expenditures?"
         show = "give|fetch|provide|supply|show|display"
         implement = "decided|implemented"
+        about = "of|about|for|on|regarding"
+        detailed = "detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive"
         # x = money.split('|') + performance.split('|') + report_unigrams.split('|') + show.split('|')
         # print x
         # raw_input("---")
@@ -31,27 +34,28 @@ class CompanyExtractor(object):
             r'(?:what|how) ?(?:much|big|huge|) ?(?:is|was|are) ?(?:the|) ?(?:' + money + ') ?(?:of) ?([a-zA-z\s]+) ?(?:in|this|coming|past|previous|last)',
             r'(?:what|how) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:performing|performance|doing)',
             r'(?:what|how) ?(?:the|) ?([a-zA-z\s]+) ?(?:is|are) ?(?:performing|performance|doing)',
-            r'(?:what|how) ?(?:is|are) ?(?:the|) ?(?:performing|performance|doing) ?(?:for|on|about|of) ?([a-zA-z\s]+)',
+            r'(?:what|how) ?(?:is|are) ?(?:the|) ?(?:performing|performance|doing) ?(?:' + about + ') ?([a-zA-z\s]+) ?',
             
-            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:swot analysis reports?)',
-            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
+            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?([a-zA-z\s]+) ?(?:swot analysis reports?)',
+            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
             
-            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ?([a-zA-z\s]+)',
+            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?(?:' + report_unigrams + ') ?(?:' + about + ') ?([a-zA-z\s]+)',
             
-            r'(?:' + show + ') ?(?:me the|the|me) ?(?:details?) ?(?:of|about|for) ?([a-zA-z\s]+)',
-            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?(?:analysis reports?|swot analysis) ?(?:for|on|about|of) ?([a-zA-z\s]+)',
-            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:detaile?d?|details?|complete|full|comprehensive|thorough|exhaustive|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
-            r'(?:' + show + ') ?(?:me the|the|me) ?(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ([a-zA-z\s]+)',
+            r'(?:' + show + ') ?(?:me the|the|me) ?(?:details?) ?(?:' + about + ') ?([a-zA-z\s]+)',
+            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?(?:analysis reports?|swot analysis) ?(?:' + about + ') ?([a-zA-z\s]+)',
+            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
+            r'(?:' + show + ') ?(?:me the|the|me) ?(?:' + detailed + '|) ?(?:' + report_unigrams + ') ?(?:' + about + ') ([a-zA-z\s]+)',
             r'(?:' + show + ') ?(?:me the|the|me|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
             r'(?:' + show + ') ?(?:me the|the|me|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
-            r'(?:do) ?(?:you) ?(?:have) ?(?:information|details|info) ?(?:for|on|about|of) ?(?:' + report_unigrams + '|) ?(?:of|for|on|) ?([a-zA-z\s]+)',
+            r'(?:do) ?(?:you) ?(?:have) ?(?:information|details|info) ?(?:' + about + ') ?(?:' + report_unigrams + '|) ?(?:' + about + '|) ?([a-zA-z\s]+)',
             
-            r'(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ') ?(?:for|on|about|of) ([a-zA-z\s]+)',
-            r'(?: ' + report_bigrams + ') ?(?:for|on|about|of) ?([a-zA-z\s]+)',
+            r'(?:' + detailed + '|) ?(?:' + report_unigrams + ') ?(?:' + about + ') ([a-zA-z\s]+)',
+            r'(?: ' + report_bigrams + ') ?(?:' + about + ') ?([a-zA-z\s]+)',
             
-            r'([a-zA-z\s]+) ?(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_bigrams + ')',
-            r'([a-zA-z\s]+) ?(?:detailed|complete|full|comprehensive|thorough|exhaustive|) ?(?:' + report_unigrams + ')',
-            r'([a-zA-z\s]+) ?(?:' + report_bigrams + ')'
+            r'([a-zA-z\s]+) ?(?:' + detailed + '|) ?(?:' + report_bigrams + ')',
+            r'([a-zA-z\s]+) ?(?:' + detailed + '|) ?(?:' + report_unigrams + ')',
+            r'([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
+            r'(?:' + report_unigrams + ') ?(?:' + about + '|) ?([a-zA-z\s]+)'
         ]
     
     def cleanQuery(self, query):
@@ -62,13 +66,22 @@ class CompanyExtractor(object):
         return query
     
     def checkMatch(self, match):
-        flag = False
+        flag = True
         match = match.strip()
         match = match + ' '
         if match.startswith(tuple(self.stopwords_with_space)):
             print "---",match
-            flag = True
+            flag = False
         return flag
+    
+    def postProcessing(self, match):
+        output = match
+        match = match.strip()
+        match = match.split()
+        if match and match[-1] in self.stopwords:
+            output = " ".join(match[:-1])
+        return output
+        
     
     def run(self, query):
         query = self.cleanQuery(query)
@@ -85,17 +98,26 @@ class CompanyExtractor(object):
                 match = match.strip() #coz sometimes it may match a space
                 if match and len(match) > 1:
                     # print pattern
-                    dont_send = self.checkMatch(match)
-                    if not dont_send:
+                    send_flag = self.checkMatch(match)
+                    if send_flag:
+                        match = self.postProcessing(match)
                         break
         
         
-        if not match or dont_send:
+        if not match or not send_flag:
             match = ""
         return match
     
 if __name__ == '__main__':
     queries = [
+                "details regarding flipkart",
+                # "details in regard with flipkart",
+                "detailed financial analysis of flipkart",
+                "details of flipkart",
+                "prepare financial report for volkswagon",
+                "annual report of capita",
+                "how is the performance of exl india in 2017",
+                "overview of tata motors",
                 "how the strategy is decided in tata motors",
                 "would you please show the exl light systems swot analysis",
                 "what are the ict spendings of batata corporation",

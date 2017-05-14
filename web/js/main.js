@@ -51,13 +51,21 @@ function heading_processor(key){
                 if(key == "description"){
                     if(table_json.overview['summarized_description'] !== ''){
                 
-                        table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center" data-toggle="popover" title="'+heading_processor(key.toString())+'" data-content="'+table_json.overview[key]+'" >'+ table_json.overview['summarized_description'] +'</td></tr>';
+                        table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center" style="cursor: pointer;" data-toggle="popover" title="'+heading_processor(key.toString())+'" data-content="'+table_json.overview[key]+'" >'+ table_json.overview['summarized_description'] +'</td></tr>';
                     }
                     else{
                         table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';    
                     }
-                }else if(key != "summarized_description"){    
-                    table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';
+                }else if(key != "summarized_description"){
+                    
+                    if(key == 'website')
+                    {
+                        var link = '<a href="http://'+table_json.overview[key]+'" >'+table_json.overview[key]+'</a>';
+                        table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ link +'</td></tr>';    
+                    } else {
+                        table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] +'</td></tr>';                        
+                    }
+                    
                 }
             }    
         }
@@ -138,12 +146,13 @@ socket.on('resp_company', function(data) { //connected event
         
     }
     else{
-        console.log("we are here ======================");
         showAlert("<strong>Warning!</strong>&nbsp;No company name matched with your query, Please try again.");
+        clearData();
     }
     $('#search_bar').removeClass('loading');
     $('#search_bar').prop('disabled',false);
     $('#search_button').show();
+    $('#search_bar').attr('data-com_id',"");
 
 });
 
@@ -156,65 +165,84 @@ function showAlert(msg){
     },3000);
 }
 
-function enableTabs(tab)
+function enableTabs(tab,sec)
 {
-    console.log(tab);
     $('#'+tab).removeClass('disabled');
     $('#'+tab+' a').attr('data-toggle','tab');
+    if($('#'+tab).siblings(':not(.active)').length === 5){
+        console.log("first tab",tab);
+        $('#'+tab).addClass('active');
+        $('#'+sec).addClass('active');
+    }    
+    
 }
 
 socket.on("tata_overview_to_ui", function(tata_overview){
     console.log("ui", tata_overview.overview_data);
     overview(tata_overview.overview_data);
-    $('.loader').hide();
-    enableTabs('overview');
-    $('#sec1').addClass('active');
-    $('#overview').addClass('active');
+    setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
+    enableTabs('overview','sec1');
+    //$('#sec1').addClass('active');
+    //$('#overview').addClass('active');
 });
 socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);
-    if(tata_strategy){
+    if(tata_strategy && tata_strategy.strategy_data){
         createStratergy(tata_strategy.strategy_data);
-        $('.loader').hide();
-        enableTabs('strategy');    
+        setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
+        enableTabs('strategy','sec4');    
     }
     
 });
 
 socket.on("tata_swot_to_ui", function(tata_swot){
     //console.log("tata_swot.swot_data::: ", tata_swot.swot_data);
-    if(tata_swot){
+    if(tata_swot && tata_swot.swot_data){
         swot(tata_swot.swot_data);
-        enableTabs('swot');
+        enableTabs('swot','sec3');
+        setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
     }    
 });
 
 socket.on("tata_finance_to_ui", function(tata_finance){
     console.log("tata_finance.finance_data::: ", tata_finance.finance);
-    if(tata_finance){
+    if(tata_finance && tata_finance.finance){
         finance(tata_finance.finance);
-        $('.loader').hide();
-        enableTabs('finance');
+        setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
+        enableTabs('finance','sec2');
     }    
 });
 
 
 socket.on("tata_ict_to_ui", function(ict_data){
-    if(ict_data){
+    if(ict_data && ict_data.ict_data){
         createICTchart('byFunction', ict_data.ict_data.byFunction, '');
         createICTchart('byChannel', ict_data.ict_data.byChannel, '');
         createICTtable(ict_data.ict_data.bySegment);
-        $('.loader').hide();
-        enableTabs('ict');
+        setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
+        enableTabs('ict','sec5');
     }
 });
 
 socket.on("tata_people_to_ui", function(people_data){
-    console.log("people.data::: ", people_data.people_data);
-    if(people_data){
-         orgChart(people_data.people_data);
-        $('.loader').hide();
-        enableTabs('people');
+    ui_people_data = JSON.parse(people_data.people_data)
+    console.log("people.data::: ", ui_people_data);
+    if(people_data && ui_people_data && ui_people_data.length > 0){
+         orgChart(ui_people_data);
+        setTimeout(function(){
+        $('.loader').hide();   
+    },1000);
+        enableTabs('people','sec6');
     }
     
    
@@ -255,10 +283,10 @@ function companySuggetions(data)
         var sub_html = '';
         if(data[row]._id &&  data[row].company_name){
             if(data[row].city){
-                sub_html += data[row].city.charAt(0).toUpperCase() + data[row].city.slice(1);
+                sub_html += data[row].city.charAt(0).toUpperCase() + data[row].city.slice(1) +' ,';
             }
             if(data[row].country){
-                sub_html += ',&nbsp;'+data[row].country.charAt(0).toUpperCase() + data[row].country.slice(1);
+                sub_html += '&nbsp;'+data[row].country.charAt(0).toUpperCase() + data[row].country.slice(1);
             }
             
             if(sub_html !== '')
@@ -271,10 +299,13 @@ function companySuggetions(data)
         }
     }
     $(".ui-autocomplete").html(html);
+    $(".ui-autocomplete").show();
     $(".ui-autocomplete").removeClass('ui-helper-hidden-accessible');
     $(".ui-li-select").on('click',function(){
         $('#search_bar').val($(this).text());
+        $('#search_bar').attr('data-com_id',$(this).attr('data-value'));
         sendClickData($(this).attr('data-value'));
+        clearData();
         $('.loader').show();
         $(".ui-autocomplete").addClass('ui-helper-hidden-accessible');
 
@@ -283,13 +314,72 @@ function companySuggetions(data)
 						
 }
 
+
+function clearData(){
+    $('#overview_table').html('');
+    $('#anual_financial').html('');
+    $('#quarterly_financial').html('');
+    $('#overlay_html').html('');
+    $('#strengths').html('');
+    $('#weaknesses').html('');
+    $('#opportunities').html('');
+    $('#threats').html('');
+    $('#byFunction').html('');
+    $('#byChannel').html('');
+    $('#first_table').html('');
+    $('#second_table').html('');   
+    $('#key_peple').html('');
+    $('#second_table').html('');
+    $('#stratergy_div').html('<div class="item active"></div> <!--/slideSec-->');
+    
+    
+    $('#sec1').removeClass('active');
+    $('#sec2').removeClass('active');
+    $('#sec3').removeClass('active');
+    $('#sec4').removeClass('active');
+    $('#sec5').removeClass('active');
+    
+    var ar = ["overview","finance","swot", "strategy", "ict", "people"];
+    for(var row in ar){
+        $('#'+ar[row]).addClass('disabled');
+        $('#'+ar[row]).removeClass('active');
+        $('#'+ar[row]+' a').removeAttr('data-toggle');
+    }
+    
+}
+
 jQuery( document ).ready(function() {
     
     
+    $(document).mouseup(function(e) 
+    {
+        var container = $(".ui-autocomplete");
+        console.log("innnnn",e.target);
+        // if the target of the click isn't the container nor a descendant of the container
+        if (!container.is(e.target) && container.has(e.target).length === 0) 
+        {
+            console.log('sadadsa');
+            container.hide();
+        } else {
+             //$(".ui-autocomplete").show();
+        }
+    });
+    
+    $("#search_bar").val("");
+    
+    $('.nav-tabs li').on('click',function(){
+        $(window).resize();
+    });
     function sendChat() {
         var chatMsg = $("#search_bar").val();
         $('.alert').fadeOut();
         if (stats.status === true) {
+            
+            if($("#search_bar").attr('data-com_id') != ""){
+                $( ".ui-li-select" ).trigger( "click" );
+                return;
+            }
+            
             if (chatMsg.trim() !== '') {
                 $('#search_bar').addClass('loading');
                 $('#search_bar').prop('disabled',true);
@@ -323,9 +413,16 @@ jQuery( document ).ready(function() {
             
             sendChat();
             
+        } else {
+            if($(this).val() == "")
+            {
+                $('#search_bar').attr('data-com_id',"");
+                
+            }
         }
     });
     $('#search_button').click(function() {
+        
         sendChat();
     });
 

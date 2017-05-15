@@ -57,7 +57,7 @@ class KeyPeopleZauba():
             details = {}
             details["title"] = each["designation"]
             details["fullName"] = each["director name"].title()
-            details["id"] = each["din"]
+            # details["id"] = each["din"]
             details["joined"] = each["appointment date"]
             details["address"] = ""
             details["image_url"] = "images/icon-person1.png"
@@ -82,7 +82,7 @@ class KeyPeopleZauba():
               "fullName": "", 
               "address": "", 
               "children": [],
-              "id": 1, 
+              # "id": 1, 
               "email": ""
             } ]
         if "company details" in result and result["company details"]["company name"]:

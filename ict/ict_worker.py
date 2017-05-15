@@ -141,6 +141,7 @@ class ICTMain(object):
                     os.makedirs('./data/'+ company_id)
                 #self.scrap(page_number, company_name)
                     self.req_obj = pickle.loads(json_data["req_obj_kable"])
+                    
                     self.scrap(page_number, company_name, company_id)
                 
                 if os.path.isfile('./data/' + company_id + 'ict_raw_data.json'):
@@ -148,13 +149,19 @@ class ICTMain(object):
                 self.display_data.main( company_id )
                 with open("./data/"+  company_id  +"dataToVisualize.json", "r") as dj:
                     data_Visualize_dict = json.load(dj)
-                
+                   
+                if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) or ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) or ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
+                    data_Visualize_dict = {}
+                    print "no data found"
                 #print data_Visualize_dict
                 if data_Visualize_dict:
+                    print "Response sent"
                     socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
         except Exception as e:
             print "\n Error in ICT main : ", traceback.format_exc()
-        print "Response send"
+            data_Visualize_dict = {}
+            print "ERROR !!! data not sent"
+        
         return json.dumps(data_Visualize_dict)
 
 if __name__ == "__main__":

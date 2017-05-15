@@ -28,7 +28,7 @@ class InsideViewEmployees(object):
               "fullName": "", 
               "address": "", 
               "children": [],
-              "id": 1, 
+              # "id": 1, 
               "email": ""
             } ]
         for each in emp_list:
@@ -44,7 +44,7 @@ class InsideViewEmployees(object):
             temp["image_url"] = "images/icon-person1.png"
             temp["fullName"] = emp["name"]
             temp["title"] = emp["title"]
-            temp["id"] = emp["employmentId"]
+            # temp["id"] = emp["employmentId"]
             temp["department"] = "Information Technology"
             temp["reportsToId"] = None
             if "imageUrl" in emp:

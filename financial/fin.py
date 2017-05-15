@@ -75,12 +75,13 @@ class GeneratePattern():
                     elif val and val < 0:
                         if '[diff]' in template:
                             template = template.replace('[diff]', 'decreased')
-                            template = template.replace('-', '')
+                            # template = template.replace('-', '')
                     elif val and val == 0:
                         template = str(template_key) + " is same for [this_year] and [previous_year]"
                     elif not val:
                         template  = ""
                     template = template.replace('[' + key + ']', str(val))
+                    template = template.replace('-', '')
                     template = template.replace('[this_year]', str(max_year))
                     template = template.replace('[previous_year]', str(min_year))
             elif key in self.data[self.selected_key].keys() and len(self.data[self.selected_key][key].keys()) == 1:
@@ -109,7 +110,7 @@ class GeneratePattern():
                     elif val < 0:
                         if '[diff]' in template:
                             template = template.replace('[diff]', 'decreased')
-                            template = template.replace('-', '')
+                            # template = template.replace('-', '')
                     elif val == 0:
                         template = str(template_key) + " is same for [this_quarter] and [previous_quarter]"
                     template = template.replace('[' + key + ']', str(val))
@@ -123,7 +124,7 @@ class GeneratePattern():
                     template = template.replace('[' + key + ']', str(self.data[self.selected_key][key][quarters[-1]]))
                     template = template.replace('[this_quarter]', str(quarters[-1]))
             template = template.replace('[currency]', str(self.data['currency']))
-            # template = template.replace('-', '')
+            template = template.replace('-', '')
         return template
             
     def mergeDict(self, to_send_template):

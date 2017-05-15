@@ -15,10 +15,18 @@ $(document).ready(function() {
         placement : 'top',
         trigger : 'hover'
     });
+    
+    // for dotdotdot in tab section
+    
+      $('.readmore-limit').dotdotdot({
+            watch: 'window'
+     
+    });
+    
     //overview();
     //orgChart();
     //swot();
-    //enableTabs('people');
+    //enableTabs('people','sec6');
     
     // SWOT
         $('.swot-sec-overlay').removeClass('animated zoomOut');
@@ -158,7 +166,6 @@ function createICTtable(data)
                         cnt = cnt +1;
                         
                     }
-                
             }
             else {
                     if (row == "Other") {
@@ -191,9 +198,6 @@ function createICTtable(data)
 
 function createFinancialData(yearly, type)
 {
-   
-           
-    
     var cnt = 0;
     for(var row in yearly){
          var ydata = [];
@@ -224,10 +228,7 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
     html += '<div class="row financial-sec-inner">';
     var keys = Object.keys(data);
     var last = keys[keys.length-1];
-    console.log(last);
     for(row in data){
-        
-        
         if(cnt>=2){
             html += '</div> <!--/row-->';
             if(last == row){
@@ -236,19 +237,17 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
                 html += '<div class="row financial-sec-inner">'; 
             }    
         }
-        
-            html +=	'<div class="col-lg-6 col-md-6 col-sm-6">';
-                html += '<div class="annual-graphSec">';
-                    html += '<h4 class="title">'+row+'</h4>';
-                    html += '<div class="graph-sec" id="'+type+'_'+id+'">';
-                    html += '</div> <!--/graph-sec-->';
-                html += '</div> <!--/annual-graphSec-->';
-            html += '</div> <!--/col-md-6-->';
+        html +=	'<div class="col-lg-6 col-md-6 col-sm-6">';
+            html += '<div class="annual-graphSec">';
+                html += '<h4 class="title">'+row+'</h4>';
+                html += '<div class="graph-sec" id="'+type+'_'+id+'">';
+                html += '</div> <!--/graph-sec-->';
+            html += '</div> <!--/annual-graphSec-->';
+        html += '</div> <!--/col-md-6-->';
         if(cnt>=2){
             //html += '</div> <!--/row-->';
             cnt = 0;
         }    
-        
         cnt = cnt + 1;
         id = id +1;
     }
@@ -448,7 +447,7 @@ function orgChart(treeData){
 //        "email": ""
 //    }
 //];
-    
+
     // *** Set up the SVG
     
     var margin = {
@@ -494,7 +493,7 @@ function orgChart(treeData){
         d.children = null;
       }
     }
-    //console.log("rooooooooot",root);
+    console.log("rooooooooot",root);
     root.children.forEach(collapse);
     update(root);
     

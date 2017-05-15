@@ -229,20 +229,18 @@ socket.on("tata_ict_to_ui", function(ict_data){
         
         if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
         {
-            //createICTchart('byFunction', ict_data.ict_data.byFunction, '');
-            $('#byFunction').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
+            createICTchart('byFunction', ict_data.ict_data.byFunction, '');
+            
         } else{
             $('#byFunction').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
         }
         if(ict_data.ict_data.byChannel && !$.isEmptyObject(ict_data.ict_data.byChannel)){
-            //createICTchart('byChannel', ict_data.ict_data.byChannel, '');
-            $('#byChannel').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
+            createICTchart('byChannel', ict_data.ict_data.byChannel, '');
         } else{
              $('#byChannel').html('<p class="bg-danger">No Data Found.</p>');
         }
         if(ict_data.ict_data.bySegment && !$.isEmptyObject(ict_data.ict_data.bySegment)){
-            //createICTtable(ict_data.ict_data.bySegment);
-            $('#data_msg').html('<p class="bg-danger">No Data Found.</p>');
+            createICTtable(ict_data.ict_data.bySegment);
         } else {
             $('#data_msg').html('<p class="bg-danger">No Data Found.</p>');
         }    

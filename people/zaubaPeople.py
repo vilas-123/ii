@@ -56,7 +56,7 @@ class KeyPeopleZauba():
         for each in emp_details:
             details = {}
             details["title"] = each["designation"]
-            details["fullName"] = each["director name"]
+            details["fullName"] = each["director name"].title()
             # details["id"] = each["din"]
             details["joined"] = each["appointment date"]
             details["address"] = ""

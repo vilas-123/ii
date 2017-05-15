@@ -1,3 +1,4 @@
+/tata$ redis-server
 /tata/web$ nodejs http_server.js
 /tata/web$ nodejs nodeserver.js
 /tata$ python -m worker

@@ -48,7 +48,7 @@ class ICTMain(object):
         self.ict_data_transformation = IctDataTransformation()
         self.display_data = DisplayData()
         self.gearman_worker.register_task(str(config_json["ict"]), self.main)
-    
+
     def login(self):
         self.headers = {
                             "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -63,7 +63,7 @@ class ICTMain(object):
                     }
         #self.req_obj = requests.Session()
         #self.req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = self.auth, headers = self.headers)
-        
+
     def searchCompanyData(self, intermediate_res = {}, companyName = "" , company_id = ""):
         try:
             if company_id[-1] == '/':
@@ -73,7 +73,7 @@ class ICTMain(object):
             for company in companyList:
                 #print companyName , IdtoSearch , company['ClientProspectorProperties']['P_Id']
                 #if company['ClientProspectorProperties']['P_CompanyName'].lower().strip() == companyName :
-                if company['ClientProspectorProperties']["P_Id"] == IdtoSearch :    
+                if company['ClientProspectorProperties']["P_Id"] == IdtoSearch :
                     companyData = company['ClientProspectorProperties']
                 if companyData:
                      break
@@ -126,7 +126,7 @@ class ICTMain(object):
             company_name = ""
             json_data = json.loads(gearman_job.data)
             # self.login()
-            
+
             # {"results" : data_Visualize_dict}
             #print "\n data inside main...", json.dumps(json_data, indent = 4)
             if "company_data" in json_data:
@@ -141,16 +141,16 @@ class ICTMain(object):
                     os.makedirs('./data/'+ company_id)
                 #self.scrap(page_number, company_name)
                     self.req_obj = pickle.loads(json_data["req_obj_kable"])
-                    
+
                     self.scrap(page_number, company_name, company_id)
-                
+
                 if os.path.isfile('./data/' + company_id + 'ict_raw_data.json'):
                     self.ict_data_transformation.main(company_id)
                 self.display_data.main( company_id )
                 with open("./data/"+  company_id  +"dataToVisualize.json", "r") as dj:
                     data_Visualize_dict = json.load(dj)
-                   
-                if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) or ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) or ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
+
+                if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) and ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) and ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
                     data_Visualize_dict = {}
                     print "no data found"
                 #print data_Visualize_dict
@@ -161,7 +161,7 @@ class ICTMain(object):
             print "\n Error in ICT main : ", traceback.format_exc()
             data_Visualize_dict = {}
             print "ERROR !!! data not sent"
-        
+
         return json.dumps(data_Visualize_dict)
 
 if __name__ == "__main__":

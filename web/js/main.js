@@ -98,6 +98,8 @@ function heading_processor(key){
             for2_html += '<ul class="swot-parent">' + for1_html + '</ul>';
             $("#" + key).html(for2_html);
         }
+        
+        
        
     }
 
@@ -223,10 +225,27 @@ socket.on("tata_finance_to_ui", function(tata_finance){
 
 
 socket.on("tata_ict_to_ui", function(ict_data){
-    if(ict_data && ict_data.ict_data){
-        createICTchart('byFunction', ict_data.ict_data.byFunction, '');
-        createICTchart('byChannel', ict_data.ict_data.byChannel, '');
-        createICTtable(ict_data.ict_data.bySegment);
+    if(ict_data && ict_data.ict_data && !$.isEmptyObject(ict_data.ict_data)){
+        
+        if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
+        {
+            //createICTchart('byFunction', ict_data.ict_data.byFunction, '');
+            $('#byFunction').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
+        } else{
+            $('#byFunction').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
+        }
+        if(ict_data.ict_data.byChannel && !$.isEmptyObject(ict_data.ict_data.byChannel)){
+            //createICTchart('byChannel', ict_data.ict_data.byChannel, '');
+            $('#byChannel').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
+        } else{
+             $('#byChannel').html('<p class="bg-danger">No Data Found.</p>');
+        }
+        if(ict_data.ict_data.bySegment && !$.isEmptyObject(ict_data.ict_data.bySegment)){
+            //createICTtable(ict_data.ict_data.bySegment);
+            $('#data_msg').html('<p class="bg-danger">No Data Found.</p>');
+        } else {
+            $('#data_msg').html('<p class="bg-danger">No Data Found.</p>');
+        }    
         setTimeout(function(){
         $('.loader').hide();   
     },1000);
@@ -237,7 +256,6 @@ socket.on("tata_ict_to_ui", function(ict_data){
 socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data);
     ui_people_data = JSON.parse(people_data.people_data)
-    
     if(people_data && ui_people_data && ui_people_data.length > 0){
          orgChart(ui_people_data);
         setTimeout(function(){
@@ -245,15 +263,12 @@ socket.on("tata_people_to_ui", function(people_data){
     },1000);
         enableTabs('people','sec6');
     }
-    
-   
-    
 });
 
 function finance(data){
     var div_class = '';
-    if(data.yearly){
-        if(data.quarterly){
+    if(data.yearly && !$.isEmptyObject(data.yearly)){
+        if(data.quarterly && !$.isEmptyObject(data.quarterly)){
             div_class = "col-lg-6 col-md-6 col-sm-6"; 
         } else {
             div_class = "col-lg-12 col-md-12 col-sm-12"; 
@@ -261,10 +276,10 @@ function finance(data){
         createHtmlForFinancial('Annual Reports', data.yearly, 'anual_financial', 'annual', div_class);
        setTimeout(function(){
            createFinancialData(data.yearly, 'annual');
-       },1000)
+       },1000);
     }
-   if(data.quarterly){
-         if(data.yearly){
+   if(data.quarterly && !$.isEmptyObject(data.quarterly)){
+         if(data.yearly && !$.isEmptyObject(data.yearly)){
             div_class = "col-lg-6 col-md-6 col-sm-6"; 
         } else {
             div_class = "col-lg-12 col-md-12 col-sm-12"; 
@@ -272,7 +287,7 @@ function finance(data){
         createHtmlForFinancial('Quarterly Reports', data.quarterly, 'quarterly_financial', 'quarterly', div_class);
         setTimeout(function(){
          createFinancialData(data.quarterly, 'quarterly');
-        },1000)
+        },1000);
    }    
 }
 
@@ -349,7 +364,6 @@ function clearData(){
     $('#second_table').html('');
     $('#stratergy_div').html('<div class="item active"></div> <!--/slideSec-->');
     $(".ui-autocomplete").html('');
-    $('#search_bar').attr('data-com_id',"");
     $('#sec1').removeClass('active');
     $('#sec2').removeClass('active');
     $('#sec3').removeClass('active');
@@ -393,7 +407,10 @@ jQuery( document ).ready(function() {
         if (stats.status === true) {
             
             if($("#search_bar").attr('data-com_id') != ""){
-                $( ".ui-li-select" ).trigger( "click" );
+                if($('#search_bar').attr('data-com_id') !='')
+                {
+                    sendClickData($('#search_bar').attr('data-com_id'));
+                }    
                 return;
             }
             
@@ -431,11 +448,10 @@ jQuery( document ).ready(function() {
             sendChat();
             
         } else {
-            if($(this).val() == "")
-            {
-                $('#search_bar').attr('data-com_id',"");
+           
+            $('#search_bar').attr('data-com_id',"");
                 
-            }
+            
         }
     });
     $('#search_button').click(function() {

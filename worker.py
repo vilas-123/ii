@@ -11,6 +11,8 @@ from helper.filter import merger, mergeCaller, vascodafrog
 from helper.multijob import Multitasker
 import pickle
 from getCompanyName import CompanyName
+import os
+
 class Runner(object):
     def __init__(self):
         with open("./web/config.json") as filename:
@@ -27,11 +29,30 @@ class Runner(object):
         self.multitask_obj = Multitasker()
         self.ttl = 88000
 
+    def logMaker(self, json_data):
+        try:
+            path = "query_log.json"
+            if "query" in json_data and "uId" in json_data and json_data["query"] and json_data["uId"]:
+                log_data = {"socket_id":json_data["uId"],"query":json_data["query"]}
+                if os.path.exists(path):
+                    with open(path,"r") as fr:
+                        query_log = json.load(fr)
+                        query_log.append(log_data)
+                    with open(path, "w") as fw:
+                        json.dump(query_log, fw, indent = 4)
+                else:
+                    with open(path, "w") as fw:
+                        json.dump([log_data], fw, indent = 4)
+        except Exception, e:
+            print "Exception Occurred in Log", e
+        print "Log dumped"
+
     def run(self, gearman_job, job):
         print "in chat_worker run"
         json_data =  json.loads(job.data)
         print json_data
         socket_ID = json_data["uId"]
+        self.logMaker(json_data)
         returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req" : False}
         returnvalue = []
         try:

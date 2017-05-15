@@ -34,7 +34,7 @@ class FindMatchGrams(object):
     #     #         break
     
     def matchedVal(self, abbreviation_dict, sentence):
-        query_key_grams = sentence.split()
+        query_key_grams = sentence.lower().split()
         rcvd_value = list(set(query_key_grams) & set(abbreviation_dict.keys()))
         if not rcvd_value:
             query_value_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.values(), key=len).split()))

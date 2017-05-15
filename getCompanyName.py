@@ -74,8 +74,6 @@ class CompanyName(object):
                     if self.debug: print "isCompanyName - ", isCompanyName
                     if not isCompanyName:
                         org = ""
-            
-
         print "ORG - ", org
         return org
     

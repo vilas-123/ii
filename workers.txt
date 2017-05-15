@@ -1,0 +1,15 @@
+/tata/web$ nodejs http_server.js
+/tata/web$ nodejs nodeserver.js
+/tata$ python -m worker
+/tata/extract_company_name$ python tell_worker_spacy_specific.py
+/tata/extract_company_name$ python wh_worker_spacy_specific.py
+
+/tata$ python -m common/kable
+/tata$ python -m common/discover
+/tata$ python -m common/iv
+
+/tata$ python -m source_caller
+/tata/ict$ python ict_worker.py
+/tata/financial$ python finance_worker.py
+/tata/people$ python getKeyPeople.py
+/tata/strategy$ python strategy_worker.py

@@ -154,6 +154,12 @@ class ICTMain(object):
                     socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
         except Exception as e:
             print "\n Error in ICT main : ", traceback.format_exc()
+            data_Visualize_dict = {}
+            print "no data found"
+            
+        if "byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"] and "byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"] and "bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]:
+            data_Visualize_dict = {}
+            print "no data found"
         print "Response send"
         return json.dumps(data_Visualize_dict)
 

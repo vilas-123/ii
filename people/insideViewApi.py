@@ -23,7 +23,7 @@ class InsideViewApi(object):
               "fullName": company_name, 
               "address": "", 
               "children": [],
-              "id": 1, 
+              # "id": 1, 
               "email": ""
             } ]
         
@@ -43,7 +43,7 @@ class InsideViewApi(object):
             temp["title"] = ""
             if "titles" in emp:
                 temp["title"] = emp["titles"][0]
-            temp["id"] = None
+            # temp["id"] = None
             temp["department"] = "Information Technology"
             temp["reportsToId"] = None
             if "imageUrl" in emp:

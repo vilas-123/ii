@@ -27,7 +27,7 @@ class KeyPeopleKable():
 			  "fullName": summary_response["Title"], 
 			  "address": self.extractAddress(summary_response), 
 			  "children": [],
-			  "id": 1, 
+			  # "id": 1, 
 			  "email": ""
 			} ]
 		for each in emp_list:
@@ -45,7 +45,7 @@ class KeyPeopleKable():
 				for each in keyEmp:
 					details = {}
 					details["joined"] = ""
-					details["id"] = each["Id"]
+					# details["id"] = each["Id"]
 					details["fullName"] = each["FullName"]
 					details["title"] = each["JobTitle"]
 					if each["Joined"] is not None:

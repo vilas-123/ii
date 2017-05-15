@@ -48,6 +48,20 @@ class FinancialDetails(object):
             row_dict = {}
             print "ERROR in getYahooTableData", e
         return row_dict
+    
+    def yahooCurrencyFormat(self,soup):
+        currency=""
+        format1=""
+        #print soup
+        currency = str(soup.find('span',{'data-reactid':'10'}).text).split(".")[-1].split()[-1].strip()
+        for span in soup.findAll('span'):
+            #print span.text
+            if "all numbers" in (span.text).lower():
+                format1= str(span.text).split()[-1].strip().upper()
+                break
+        if not format1:
+            format1="THOUSANDS"
+        return str(currency).upper(),format1
 
     def getYahooFinancials(self, company_json):
         print "in getYahooFinancials"
@@ -63,7 +77,8 @@ class FinancialDetails(object):
             try:
                 data = yahoo_finance.yql.urlopen(company_url)
                 soup = BeautifulSoup(data.read(), "lxml")
-                company_finance_data['currency'] = soup.find('span',{'data-reactid':'10'}).text.split(".")[-1].split()[-1].strip()
+                #company_finance_data['currency'] = soup.find('span',{'data-reactid':'10'}).text.split(".")[-1].split()[-1].strip()
+                company_finance_data['currency'],company_finance_data['format'] = self.yahooCurrencyFormat(soup)
                 company_finance_data["yearly"] = self.getYahooTableData(soup)
                 if company_finance_data["yearly"]:
                     try:
@@ -145,6 +160,7 @@ class FinancialDetails(object):
                 for class_id in class_ids:
                     company_financial_json[class_id] = self.getKableTableData(soup,class_id)
                 company_financial_json['currency'] = self.kable_currency
+                company_financial_json['format'] = "MILLION"
                 self.dumpJson(company_financial_json, self.kable_path)
                 company_financial_json=self.referencer.kable(company_financial_json)
             except Exception as e:
@@ -153,7 +169,20 @@ class FinancialDetails(object):
             print "Exception in getKableFinancialDetails: ", e
         return company_financial_json
     
-    
+    def insideviewCurrencyFormat(self,soup):
+        currency=""
+        format1=""
+        for span in soup.findAll('span'):
+            if "all numbers in" in (span.text).lower():
+                format1= str(span.find("b").text).split()[0].strip().upper()
+                currency= str(span.find("b").text).split()[-1].strip().upper()
+                break
+        #currency = (soup.find_all('span',{'class':"float_left"})[1].find("b"))#.content)#.split()[-1]
+        #format = (soup.find_all('span',{'class':"float_left"})[1].find("b"))#.text).split()[1]
+        if not format1:
+            format1="MILLIONS"
+        print str(currency).upper(),format1
+        
     def getInsideViewFinancialDetails(self, company_json):
         print "in getInsideViewFinancialDetails"
         company_financial_json = {}
@@ -162,7 +191,8 @@ class FinancialDetails(object):
         try:
             response = self.req_obj_inside_view.get(insideView_url)
             soup = BeautifulSoup(response.content,'lxml')
-            company_financial_json['currency'] = (soup.find_all('span',{'class':"float_left"})[1].find("b").text).split()[-1]
+            # company_financial_json['currency'] = (soup.find_all('span',{'class':"float_left"})[1].find("b").text).split()[-1]
+            company_financial_json['currency'] ,company_financial_json['format']= self.insideviewCurrencyFormat(soup)
 
             dataCol35 = [value.text.strip() for value in soup.find_all('div',{'class':'dataCol35'})]
             dataCol35 = dataCol35[:len(dataCol35)/2]

@@ -4,6 +4,7 @@ import gearman
 from socketIO_client import SocketIO
 from copy import deepcopy
 from fin import GeneratePattern
+from cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -23,6 +24,7 @@ class PriorityCallandCheck(object):
             self.worker_names = json.load(worker_names)
         # company_json = {}
         self.generate_pattern_obj = GeneratePattern()
+        self.clean_data_obj = cleanDataOfKableInsideYahoo()
         self.path = './all_company_info.json'
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
@@ -128,7 +130,9 @@ class PriorityCallandCheck(object):
                 for key in empty_list:
                     if key in filled_list:
                         if type1 in company_info_before and type1 in company_info_after:
-                            company_info_before[type1][key] = company_info_after[type1][key]
+                            # company_info_before[type1][key] = company_info_after[type1][key]
+                            for innerKey in key:
+                                 company_info_before[type1][key][innerKey] = self.clean_data_obj.geometryOnCurrency(company_info_after[type1][key][innerKey],company_info_after['currency'],company_info_after['format'],company_info_before['currency'],company_info_before['format'] )
                             empty_list = empty_list.remove(key)
         except Exception as e:
             print "Exception in matchKey >> ", e

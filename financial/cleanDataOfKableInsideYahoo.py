@@ -6,16 +6,24 @@ class cleanDataOfKableInsideYahoo(object):
         
         self.quarters={
             "03":"Q1",
-            "06":"Q2",
-            "09":"Q3",
             "3":"Q1",
+            "06":"Q2",
             "6":"Q2",
+            "09":"Q3",
             "9":"Q3",
             "12":"Q4",
-            "Jun":"Q2",
-            "Dec":"Q4",
+            "Jan":"Q1",
+            "Feb":"Q1",
             "Mar":"Q1",
-            "Sep":"Q3"
+            "Apr":"Q1",
+            "May":"Q2",
+            "Jun":"Q2",
+            "Jul":"Q2",
+            "Aug":"Q3",
+            "Sep":"Q3",
+            "Oct":"Q3",
+            "Nov":"Q4",
+            "Dec":"Q4",
         }
        
         self.yahooKeyFormat={
@@ -51,9 +59,9 @@ class cleanDataOfKableInsideYahoo(object):
     def unpredictiveQuarter(self,quarterMonth):
         print "unpredictiveQuarter"
         unpredictiveQuarterPattern=[["1","2","4","01","02","04","Q1"],["5","7","05","07","Q2"],["8","10","08","Q3"],["11","Q4"]]
-        for list in unpredictiveQuarterPattern:
-            if quarterMonth in list:
-                return list[-1]
+        for list1 in unpredictiveQuarterPattern:
+            if quarterMonth in list1:
+                return list1[-1]
 
         
     def valueModifier(self,value,check="justforValue"):
@@ -95,6 +103,7 @@ class cleanDataOfKableInsideYahoo(object):
             self.cleanedData["yearly"]={}
             self.cleanedData["quarterly"]={}
             self.cleanedData["currency"]=data["currency"]
+            self.cleanedData["format"]=data["format"]
         except Exception as e:
                 print e
     

@@ -6,6 +6,7 @@ import gearman
 import pickle
 import time
 import traceback
+import re
 from copy import deepcopy
 from socketIO_client import SocketIO
 from time import sleep
@@ -23,6 +24,7 @@ class GeographicPresence(object):
         with open('./geographic/continent_company_syn.json') as f:
             self.master = json.load(f)
         self.iv_api = InsideViewApi()
+        self.country_list_iv = []
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic"]), self.getGeographicLocations )
 
@@ -30,23 +32,65 @@ class GeographicPresence(object):
     def getGeographicLocations(self, gjob, gdata):
         print "kable json"
         try:
+            self.country_list_iv = []
+            iv_json = {}
             data_dict =  json.loads(gdata.data)
             kable_json = data_dict["summary_response"]
             socket_id = data_dict["socket_id"]
+            company_dict = data_dict["company_dict"]
             
-            # iv_json = self.iv_api.getFamilyTree(724468)
-            kable_countries = []
-            iv_countries = []
-            final_country_list = ['India', 'China', 'Australia', 'Russia', 'Italy', 'Germany', 'US', 'Brazil', 'New Zealand']
+            self.getCompanyInfoIV(company_dict)
+            kable_countries = self.extractCountrykable(kable_json)
+            final_country_list = kable_countries + self.country_list_iv
+            
+            # final_country_list = ['India', 'China', 'Australia', 'Russia', 'Italy', 'Germany', 'US', 'Brazil', 'New Zealand']
             geographic_presence = self.arrangeCountry(final_country_list)
-            # print geographic_presence , socket_id
+            print "geographic_presence:: ", geographic_presence
             socketIO.emit('tata_geographic_presence', {'geographic_presence_data': geographic_presence, "sId" : socket_id})
         except:
-            print traceback.format_exc()
+            print "Exception in getGeographicLocations ", traceback.format_exc()
         return json.dumps({})
-    
-    def arrangeCountry(self, country_list):
 
+    def getCompanyInfoIV(self, company_dict):
+        try:
+            company_id = ""
+            if len(company_dict) >= 0:
+                if 'site_link' in company_dict[0] and 'iv' in company_dict[0]['site_link'] and company_dict[0]['site_link']['iv']:
+                    company_id = re.findall(r'\&id\=(\d+)\&', company_dict[0]['site_link']['iv'])
+
+                #comment when company id is recieved from chat worker
+                if not company_id:
+                    if "stripped_name" in company_dict[0] and company_dict[0]["stripped_name"]:
+                        company_name = company_dict[0]["stripped_name"]
+                        search_result, resp_json_target = self.iv_api.getDetails(company_name)
+                        if "companies" in search_result:
+                            for each_comp in search_result["companies"]:
+
+                                if re.sub('[^a-zA-Z]+', ' ', each_comp["name"].lower()) == re.sub('[^a-zA-Z]+', ' ', company_name.lower()):
+                                    company_id = each_comp["companyId"]
+                                    break
+
+            print "company id: ", company_id     
+            if company_id:
+                iv_json = self.iv_api.getFamilyTree(str(company_id))
+                self.getCountryIV(iv_json)
+        except:
+            print "Exception in getCompanyInfoIV ", traceback.format_exc()
+
+        
+    def extractCountrykable(self, kable_json):
+        key_mapper = { "Locations" : "Country", "Subsidiaries" : "Country"}
+        results = []
+        try:
+            for key, inside_key in key_mapper.items():
+                    if key in kable_json and kable_json[key]:
+                            results.extend( [addr_dict[inside_key] for addr_dict in kable_json[key] if inside_key in addr_dict ])
+        except Exception as e:
+            print "Exception in extractCountrykable", traceback.format_exc, e
+
+        return sorted(list(set(results)))
+
+    def arrangeCountry(self, country_list):
         arrange = {}
         for each in country_list:
             for continent, country_dicts in self.master.iteritems():
@@ -56,6 +100,16 @@ class GeographicPresence(object):
                         elif not each in arrange[continent]: arrange[continent].append(country)
 
         return arrange
+    
+    def getCountryIV(self, iv_dict):
+        try:
+            if "familyTreeCompany" in iv_dict and "country" in iv_dict["familyTreeCompany"]:
+                self.country_list_iv.append(iv_dict["familyTreeCompany"]["country"])
+            if "children" in iv_dict:
+                for comp_dict in iv_dict["children"]:
+                    self.getCountryIV(comp_dict)
+        except Exception as e:
+            print  "Exception in getCountryIV",e
 
 if __name__ == '__main__':
     print "waiting for request:\n"

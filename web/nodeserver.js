@@ -157,7 +157,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
          var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);
          job.on("data", function(data){
             var jsonContent = JSON.parse(data);
-            console.log("\n data from chat worker = ",jsonContent);
+            //console.log("\n data from chat worker = ",jsonContent);
             var socket_id = getSocketID(jsonContent.sessionId);
             if (!jsonContent.select_req) {
                 io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)

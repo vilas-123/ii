@@ -33,8 +33,8 @@ class OverviewSWOTCaller():
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-        with open("./web/ui_config.json") as ui_file:
-            self.ui_config = json.load(ui_file)
+        # with open("./web/ui_config.json") as ui_file:
+        #     self.ui_config = json.load(ui_file)
         self.overview_obj = OverviewScrapper()
         self.swot_obj = SWOTScrapper()
         self.wiki_object = WikiSummary()
@@ -42,6 +42,7 @@ class OverviewSWOTCaller():
         self.thread_dict = { "kable": {}, "iv" : {}, "wiki" : {}}
         self.summarize_obj = Summarize()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
         
     
@@ -53,6 +54,7 @@ class OverviewSWOTCaller():
         if summary_link:
             summary_response = req_obj_kable.get(summary_link).json()
         self.summary_dict = summary_response
+        self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(summary_response), background= True)
         self.thread_dict["kable"] = self.overview_obj.scrapOverviewKable(summary_response)
 
     def ivThread(self, req_obj_iv, company_dict):

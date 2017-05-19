@@ -1,0 +1,100 @@
+import requests
+import json
+
+class InsideViewApi(object):
+	def __init__(self):
+		# self.access_token = "lkYkrcGKHq6A9TcFe8fOfBSCuTnmrSDG+It3JBesR1E3ssCd0us7wgXEEu4zGDxTAkRE1UUZMzqmyDFtP2LzaRKaJczYpwq5r9L33fUpvqYAfAIWMaPAUV0Jp2O2WVyqxNsX/jxJjk/Qu5KzlZ8R/ZJZZ4t4mD9QtgDwqL/hpnQ=.eyJmZWF0dXJlcyI6IntcIk9yaWdpblwiOlwiY2hyb21lLWV4dGVuc2lvbjovL2ZoYmpnYmlmbGluamJkZ2dlaGNkZGNibmNkZGRvbW9wXCIsXCJpcEFkZHJlc3NcIjpcIjE3Mi4xOS4yLjM0XCJ9IiwiY2xpZW50SWQiOiJmYWxhN2VvNGZtMGxmNWdjNGcycSIsImdyYW50VHlwZSI6ImNyZWQiLCJ0dGwiOiIxMjA5NjAwIiwiaWF0IjoiMTQ5NDcwNTEyNyIsImp0aSI6Ijc0NjAyMTI3LWY1NTEtNGM2ZS05ZTM1LTllOTZjNzFjOGU2OCJ9"
+		self.headers = headers = {
+			'accessToken' : 'lkYkrcGKHq6A9TcFe8fOfBSCuTnmrSDG+It3JBesR1E3ssCd0us7wgXEEu4zGDxTAkRE1UUZMzqmyDFtP2LzaRKaJczYpwq5r9L33fUpvqYAfAIWMaPAUV0Jp2O2WVyqxNsX/jxJjk/Qu5KzlZ8R/ZJZZ4t4mD9QtgDwqL/hpnQ=.eyJmZWF0dXJlcyI6IntcIk9yaWdpblwiOlwiY2hyb21lLWV4dGVuc2lvbjovL2ZoYmpnYmlmbGluamJkZ2dlaGNkZGNibmNkZGRvbW9wXCIsXCJpcEFkZHJlc3NcIjpcIjE3Mi4xOS4yLjM0XCJ9IiwiY2xpZW50SWQiOiJmYWxhN2VvNGZtMGxmNWdjNGcycSIsImdyYW50VHlwZSI6ImNyZWQiLCJ0dGwiOiIxMjA5NjAwIiwiaWF0IjoiMTQ5NDcwNTEyNyIsImp0aSI6Ijc0NjAyMTI3LWY1NTEtNGM2ZS05ZTM1LTllOTZjNzFjOGU2OCJ9',
+			'Accept' : 'application/json',
+			'Content-Type' : 'application/x-www-form-urlencoded'
+		}
+
+	def getDetails(self, company_name):
+		params = {
+			'name' : company_name,
+			'resultsPerPage' : 10
+				}
+		params_target = {
+			'companyName' : company_name
+		}
+		response = requests.get('https://api.insideview.com/api/v1/companies', headers = self.headers, params = params)
+		resp_json = response.json()
+		if resp_json:
+			total_results = resp_json['totalResults']
+		print json.dumps(resp_json, indent = 4)
+		# raw_input('?/')
+		response_target = requests.post('https://api.insideview.com/api/v1/target/companies/', headers = self.headers, params = params_target)
+		resp_json = response_target.json()
+		print json.dumps(resp_json, indent = 4)
+		# raw_input('?/')
+		
+	def getDetails_byid(self, company_id):
+		response = requests.get('https://api.insideview.com/api/v1/company/' + str(company_id), headers = self.headers)
+		resp_json = response.json()
+		print json.dumps(resp_json, indent = 4)
+		# raw_input('?/')
+	
+	def getDetails_byid_Target(self, target_company_id):
+		response = requests.get('https://api.insideview.com/api/v1/target/companies/' + str(target_company_id), headers = self.headers)
+		print response.url
+		resp_json = response.json()
+		print json.dumps(resp_json, indent = 4)
+
+	def getFamilyTree(self, company_id):
+		response = requests.get('https://api.insideview.com/api/v1/company/' + str(company_id) + '/familyTree', headers = self.headers)
+		resp_json = response.json()
+		# raw_input('?/')
+		print json.dumps(resp_json, indent = 4)
+	
+	def getKeyPeople(self, company_id):
+		response = requests.get('https://api.insideview.com/api/v1/target/company/' + str(company_id) + '/contacts', headers = self.headers)
+		resp_json = response.json()
+		# raw_input('?/')
+		print json.dumps(resp_json, indent = 4)
+		
+	def getPeopleDetails(self, contact_id):
+		response = requests.get('https://api.insideview.com/api/v1/target/contact/' + str(contact_id) , headers = self.headers)
+		resp_json = response.json()
+		print json.dumps(resp_json, indent = 4)
+	
+	def getPeopleDetails_pid(self, people_id):
+		response = requests.get('https://api.insideview.com/api/v1/people/' + str(people_id) , headers = self.headers)
+		resp_json = response.json()
+		# raw_input('?/')
+		print json.dumps(resp_json, indent = 4)
+	
+	def getPeopleDetails_cid(self, contact_id):
+		response = requests.get('https://api.insideview.com/api/v1/contact/' + str(contact_id) , headers = self.headers)
+		resp_json = response.json()
+		# raw_input('?/')
+		print json.dumps(resp_json, indent = 4)
+	
+	def getCompetitors(self, target_company_id):
+		response = requests.get('https://api.insideview.com/api/v1/target/companies/' + str(target_company_id) + '/competitors', headers = self.headers)
+		resp_json = response.json()
+		# raw_input('?/')
+		print json.dumps(resp_json, indent = 4)
+
+	def getNews(self, target_company_id):
+		response = requests.get('https://api.insideview.com/api/v1/target/companies/' + str(target_company_id) + '/insights/news', headers = self.headers)
+		resp_json = response.json()
+		# raw_input('?/')
+		print json.dumps(resp_json, indent = 4)
+	
+	def getArticles(self, article_id):
+		response = requests.get('https://api.insideview.com/api/v1/target/companies/insights/news/?articleIds=' + str(article_id), headers = self.headers)
+		resp_json = response.json()
+		# raw_input('?/')
+		print json.dumps(resp_json, indent = 4)
+		
+if __name__ == '__main__':
+	obj = InsideViewApi()
+	# obj.getDetails('oracle Corporation')
+	# obj.getDetails_byid(814073)
+	obj.getFamilyTree(724468)
+	# obj.getDetails_byid_Target('Zn1UXPEPaVnux-1ZvWfC8LAQBcYENXbse-cP7cnEV-F522Ojy41BtHZ9fupBDDsL')
+	# obj.getKeyPeople(724468)
+	# obj.getPeopleDetails('e2qh6WCOppsTRZmEEL5iWFByjx08nxJD7m2x2qpfxoGR0bqMhxMZDhg09dkssIGX')
+	# obj.getPeopleDetails_pid('8wMx4Y34ftxMHPbzpJWXLPmc7_C3NeZineQL7FpXEVvHL29pK3tIWrs4PbCOgiPx')
+	# obj.getCompetitors('Zn1UXPEPaVnux-1ZvWfC8LAQBcYENXbse-cP7cnEV-F522Ojy41BtHZ9fupBDDsL')

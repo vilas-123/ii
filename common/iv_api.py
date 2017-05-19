@@ -45,7 +45,8 @@ class InsideViewApi(object):
 		response = requests.get('https://api.insideview.com/api/v1/company/' + str(company_id) + '/familyTree', headers = self.headers)
 		resp_json = response.json()
 		# raw_input('?/')
-		print json.dumps(resp_json, indent = 4)
+		# print json.dumps(resp_json, indent = 4)
+		return json.dumps(resp_json, indent = 4)
 	
 	def getKeyPeople(self, company_id):
 		response = requests.get('https://api.insideview.com/api/v1/target/company/' + str(company_id) + '/contacts', headers = self.headers)

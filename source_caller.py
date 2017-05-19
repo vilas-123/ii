@@ -46,7 +46,7 @@ class OverviewSWOTCaller():
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
         
     
-    def kableThread(self, req_obj_kable, summary_link):
+    def kableThread(self, req_obj_kable, summary_link, socket_id):
         # print "\ninside kableThread"
         summary_response = {}
         req_obj_kable = pickle.loads(req_obj_kable)
@@ -54,7 +54,7 @@ class OverviewSWOTCaller():
         if summary_link:
             summary_response = req_obj_kable.get(summary_link).json()
         self.summary_dict = summary_response
-        self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(summary_response), background= True)
+        self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps({ "summary_response" : summary_response, "socket_id" : socket_id}), background= True)
         self.thread_dict["kable"] = self.overview_obj.scrapOverviewKable(summary_response)
 
     def ivThread(self, req_obj_iv, company_dict):
@@ -93,7 +93,7 @@ class OverviewSWOTCaller():
                 print "summary_link ", summary_link
                 # summary_response = req_obj_kable.get(summary_link).json()
             
-            t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link,))
+            t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link, socket_id,))
             t2 = threading.Thread(target=self.ivThread, args=(pickle.dumps(req_obj_iv), company_dict,))
             t3 = threading.Thread(target=self.wikiThread, args=(company, comp_url, {},))
             t1.daemon = True
@@ -109,7 +109,7 @@ class OverviewSWOTCaller():
             if not self.thread_dict["kable"] :  self.thread_dict["kable"] = {}
             if not self.thread_dict["iv"] :  self.thread_dict["iv"] = {}
             if not self.thread_dict["wiki"] :  self.thread_dict["wiki"] = {}
-            print json.dumps(self.thread_dict, indent = 4)
+            # print json.dumps(self.thread_dict, indent = 4)
             kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
             final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
             

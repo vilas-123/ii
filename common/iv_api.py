@@ -84,7 +84,7 @@ class InsideViewApi(object):
 		print json.dumps(resp_json, indent = 4)
 	
 	def getArticles(self, article_id):
-		response = requests.get('https://api.insideview.com/api/v1/target/companies/insights/news/?articleIds=' + str(article_id), headers = self.headers)
+		response = requests.post('https://api.insideview.com/api/v1/target/companies/insights/news/?articleIds=' + str(article_id), headers = self.headers)
 		resp_json = response.json()
 		# raw_input('?/')
 		print json.dumps(resp_json, indent = 4)

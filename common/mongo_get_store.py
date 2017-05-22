@@ -18,9 +18,9 @@ class MongoGetStore(object):
             source_collection = self.source_db[str(collection_name)]
             records = source_collection.find({"company_name": company_name})
             for record  in records:
-                print "Data found! "
+                print "Data retreived for! ", collection_name , "from mongo."
                 del record["_id"]
-                result = json.dumps(record["company_data"])
+                result = record["company_data"]
                 break
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
@@ -35,11 +35,11 @@ class MongoGetStore(object):
             if not source_collection.find({"company_name": company_name}).count():
                 source_collection.insert_one({ "company_name" : company_name, "company_data" : resp_obj["company_data"] })
                 print resp_obj["company_name"], ":==>> data inserted in mongo!"
-            else: print "data is already avaliable."
+            else: print "Data is already avaliable for: ", collection_name
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
-    
-    
+
+
 if __name__ == '__main__':
     obj = MongoGetStore()
     comp_data = { 'Europe': 

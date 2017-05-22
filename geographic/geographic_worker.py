@@ -11,6 +11,7 @@ from copy import deepcopy
 from socketIO_client import SocketIO
 from time import sleep
 from common.iv_api import InsideViewApi
+from common.mongo_get_store import MongoGetStore
 reload(sys)
 sys.setdefaultencoding('utf-8')
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -24,29 +25,41 @@ class GeographicPresence(object):
         with open('./geographic/continent_company_syn.json') as f:
             self.master = json.load(f)
         self.iv_api = InsideViewApi()
+        self.mongo_obj = MongoGetStore()
         self.country_list_iv = []
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic"]), self.getGeographicLocations )
 
 
     def getGeographicLocations(self, gjob, gdata):
-        print "kable json"
         try:
             self.country_list_iv = []
             iv_json = {}
+            geo_db = False
+            mongo_compnay_name = ""
             data_dict =  json.loads(gdata.data)
             kable_json = data_dict["summary_response"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             
-            self.getCompanyInfoIV(company_dict)
-            kable_countries = self.extractCountrykable(kable_json)
-            final_country_list = kable_countries + self.country_list_iv
-            
-            # final_country_list = ['India', 'China', 'Australia', 'Russia', 'Italy', 'Germany', 'US', 'Brazil', 'New Zealand']
-            geographic_presence = self.arrangeCountry(final_country_list)
-            print "geographic_presence:: ", geographic_presence
-            socketIO.emit('tata_geographic_presence', {'geographic_presence_data': geographic_presence, "sId" : socket_id})
+            geographic_presence = data_dict["mongo_result"][self.config["geographic_collection"]]
+            if not geographic_presence:
+                print "\n\t\t Functions called for geographical data from sources."
+                self.getCompanyInfoIV(company_dict)
+                kable_countries = self.extractCountrykable(kable_json)
+                final_country_list = kable_countries + self.country_list_iv
+                geographic_presence = self.arrangeCountry(final_country_list)
+            else:
+                print "\n\t\t Data retreived from mongo."
+                geo_db = True
+                
+            if len(company_dict) >= 0:
+                if "stripped_name" in company_dict[0]: mongo_compnay_name = company_dict[0]["stripped_name"]
+                
+            if any(len(val)>0 for k, val in geographic_presence.iteritems()):
+                socketIO.emit('tata_geographic_presence', {'geographic_presence_data': geographic_presence, "sId" : socket_id})
+                if not geo_db:
+                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["geographic_collection"], "company_name" : mongo_compnay_name, "company_data" : geographic_presence})
         except:
             print "Exception in getGeographicLocations ", traceback.format_exc()
         return json.dumps({})

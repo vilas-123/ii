@@ -5,7 +5,7 @@ import sys
 import pprint
 import time
 from copy import deepcopy
-from constructTree import ConstructTree
+from people.constructTree import ConstructTree
 import traceback
 
 class KeyPeopleDiscover(object):

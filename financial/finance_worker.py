@@ -1,10 +1,12 @@
 import json, os
-from financial_overview import FinancialDetails
+from financial.financial_overview import FinancialDetails
 import gearman
+import traceback
 from socketIO_client import SocketIO
 from copy import deepcopy
-from fin import GeneratePattern
-from cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
+from financial.fin import GeneratePattern
+from financial.cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
+from common.mongo_get_store import MongoGetStore
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -18,14 +20,15 @@ class SocketConnection(object):
 
 class PriorityCallandCheck(object):
     def __init__(self):
-        with open("../web/config.json") as filename:
+        with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("../common/worker_name.config") as worker_names:
+        with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         # company_json = {}
         self.generate_pattern_obj = GeneratePattern()
         self.clean_data_obj = cleanDataOfKableInsideYahoo()
-        self.path = './all_company_info.json'
+        self.mongo_obj = MongoGetStore()
+        self.path = './financial/all_company_info.json'
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
     
@@ -140,10 +143,15 @@ class PriorityCallandCheck(object):
     
     def run(self, gearman_job, gearman_data):
         print "in run"
+
         data_dict =  json.loads(gearman_data.data)
         req_obj_iv_pkl = data_dict["req_obj_iv"]
         req_obj_kable_pkl = data_dict["req_obj_kable"]
         company_dict = data_dict["company_data"]
+
+        mongo_company_name = ""
+        if len(company_dict) >= 0:
+                if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
         # company_dict = [
         # 				{
         # 					"city": "minato-ku", 
@@ -164,58 +172,65 @@ class PriorityCallandCheck(object):
         # 					"id": 0
         # 				}
         # 			]
-        company_json = {}
-        company_json['ticker'] = ""
-        company_json['company_name'] = ""
-        company_json['pid'] = ""
-        if "ticker" in company_dict[0] and company_dict[0]["ticker"]:
-            company_json['ticker'] = company_dict[0]["ticker"].split(",")[0].strip()
-        if "company_name" in company_dict[0] and company_dict[0]["company_name"]:
-            company_json["company_name"] = company_dict[0]["company_name"]
-        if "pid" in company_dict[0] and company_dict[0]["pid"]:
-            company_json["pid"] = company_dict[0]["pid"]
-        if "iv" in company_dict[0]["site_link"] and company_dict[0]["site_link"]["iv"]:
-            company_json['inside_view_url'] = company_dict[0]["site_link"]["iv"]
-        else:
-            company_json['inside_view_url'] = ""
-        if "kable" in company_dict[0]["site_link"] and company_dict[0]["site_link"]["kable"]:
-            company_json['kable_url'] = company_dict[0]["site_link"]["kable"]
-        else:
-            company_json['kable_url'] = ""
-        self.finance_details_obj = FinancialDetails(req_obj_iv_pkl , req_obj_kable_pkl)
-        self.method_invoker = {'insideView':self.finance_details_obj.getInsideViewFinancialDetails,
-                           'kable':self.finance_details_obj.getKableFinancialDetails,
-                           'yahoo': self.finance_details_obj.getYahooFinancials}
-        
-        data_to_send = self.getFinancialdata(company_json)
-        filled_list = []
-        flag_flush1 = False
-        flag_flush2 = False
-        if "yearly" in data_to_send and data_to_send["yearly"] :
-            for key,value in data_to_send["yearly"].items():
-                if value:
-                   filled_list.append(key)
-                else:
-                    del data_to_send["yearly"][key]
-            if not filled_list:
-                data_to_send["yearly"] = {}
-                flag_flush1 = True
-        else:
-            flag_flush1 = True
-        if "quarterly" in data_to_send and data_to_send["quarterly"] :
-            for key,value in data_to_send["quarterly"].items():
-                if value:
-                   filled_list.append(key)
-                else:
-                    del data_to_send["quarterly"][key]
-            if not filled_list:
-                data_to_send["quarterly"] = {}
-                flag_flush2 = True
-        else:
-            flag_flush2 = True
+    
+        data_to_send = self.mongo_obj.getCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name})
+        if not data_to_send:
+            company_json = {}
+            company_json['ticker'] = ""
+            company_json['company_name'] = ""
+            company_json['pid'] = ""
+            if "ticker" in company_dict[0] and company_dict[0]["ticker"]:
+                company_json['ticker'] = company_dict[0]["ticker"].split(",")[0].strip()
+            if "company_name" in company_dict[0] and company_dict[0]["company_name"]:
+                company_json["company_name"] = company_dict[0]["company_name"]
+            if "pid" in company_dict[0] and company_dict[0]["pid"]:
+                company_json["pid"] = company_dict[0]["pid"]
+            if "iv" in company_dict[0]["site_link"] and company_dict[0]["site_link"]["iv"]:
+                company_json['inside_view_url'] = company_dict[0]["site_link"]["iv"]
+            else:
+                company_json['inside_view_url'] = ""
+            if "kable" in company_dict[0]["site_link"] and company_dict[0]["site_link"]["kable"]:
+                company_json['kable_url'] = company_dict[0]["site_link"]["kable"]
+            else:
+                company_json['kable_url'] = ""
+            self.finance_details_obj = FinancialDetails(req_obj_iv_pkl , req_obj_kable_pkl)
+            self.method_invoker = {'insideView':self.finance_details_obj.getInsideViewFinancialDetails,
+                               'kable':self.finance_details_obj.getKableFinancialDetails,
+                               'yahoo': self.finance_details_obj.getYahooFinancials}
             
-        if (flag_flush1 and flag_flush2):
-            data_to_send = {}
+            data_to_send = self.getFinancialdata(company_json)
+            if data_to_send:
+                self.mongo_obj.storeCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name, "company_data" : data_to_send})
+            
+            filled_list = []
+            flag_flush1 = False
+            flag_flush2 = False
+            if "yearly" in data_to_send and data_to_send["yearly"] :
+                for key,value in data_to_send["yearly"].items():
+                    if value:
+                       filled_list.append(key)
+                    else:
+                        del data_to_send["yearly"][key]
+                if not filled_list:
+                    data_to_send["yearly"] = {}
+                    flag_flush1 = True
+            else:
+                flag_flush1 = True
+            if "quarterly" in data_to_send and data_to_send["quarterly"] :
+                for key,value in data_to_send["quarterly"].items():
+                    if value:
+                       filled_list.append(key)
+                    else:
+                        del data_to_send["quarterly"][key]
+                if not filled_list:
+                    data_to_send["quarterly"] = {}
+                    flag_flush2 = True
+            else:
+                flag_flush2 = True
+                
+            if (flag_flush1 and flag_flush2):
+                data_to_send = {}
+                
         if data_to_send:
             data_to_send = self.generate_pattern_obj.startProcess(data_to_send)
             socketIO.emit('tata_finance', {'finance': data_to_send , 'sId': data_dict["socket_id"] })

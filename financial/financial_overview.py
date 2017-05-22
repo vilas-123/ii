@@ -12,12 +12,12 @@ from pyvirtualdisplay import Display
 class FinancialDetails(object):
     
     def __init__(self, req_obj_iv , req_obj_kable):
-        with open("financial_config.json") as filename:  #change this file path
+        with open("./financial/financial_config.json") as filename:  #change this file path
             self.config = json.load(filename)
         # self.gm_client = GearmanClient([ str(self.config["gearmanip_selenium"]) + ":" + str(self.config["gearmanport_selenium"]) ])
-        self.yahoo_path = "./yahoo_finance_data.json"
-        self.kable_path = "./kable_finance_data.json"
-        self.inside_view_path = "./insideView_finance_data.json"
+        self.yahoo_path = "./financial/yahoo_finance_data.json"
+        self.kable_path = "./financial/kable_finance_data.json"
+        self.inside_view_path = "./financial/insideView_finance_data.json"
         self.req_obj_inside_view = ""
         self.req_obj_kable = ""
         if req_obj_iv:

@@ -8,7 +8,7 @@ class GeneratePattern():
     def __init__(self):
         # with open("main.json","r") as main:
             # self.data = json.load(main)
-        with open("template.json","r") as main:
+        with open("./financial/template.json","r") as main:
             self.template = json.load(main)
         self.data = {}
         self.selected_key = ""
@@ -32,7 +32,7 @@ class GeneratePattern():
                 merged_dict = self.mergeDict(final_dict)
         except Exception,e :
             print "Exception Occurred", e
-            print traceback.format_exec()
+            print traceback.format_exc()
         return merged_dict
         
     def generate_template(self, select_key):

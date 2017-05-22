@@ -3,7 +3,7 @@ from bs4 import BeautifulSoup
 import requests
 import re, traceback
 import json
-from name_checker import GetCompany
+from people.name_checker import GetCompany
 
 class KeyPeopleZauba():
     

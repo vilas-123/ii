@@ -35,8 +35,8 @@ class RecentDevelopment(object):
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             
-            import pdb
-            pdb.set_trace()
+            # import pdb
+            # pdb.set_trace()
             recent_development_kable = self.extractRecentDevelopmentKable(kable_json)
             recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
             recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
@@ -63,8 +63,8 @@ class RecentDevelopment(object):
         iv_json = {}
         news_data = {}
         id = ""
-        import pdb
-        pdb.set_trace()
+        # import pdb
+        # pdb.set_trace()
         if len(company_dict) > 0:
             if "stripped_name" in company_dict[0] and company_dict[0]["stripped_name"]:
                 company_name = company_dict[0]["stripped_name"]

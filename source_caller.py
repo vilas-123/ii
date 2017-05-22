@@ -33,8 +33,8 @@ class OverviewSWOTCaller():
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-        with open("./web/ui_config.json") as ui_file:
-            self.ui_config = json.load(ui_file)
+        # with open("./web/ui_config.json") as ui_file:
+        #     self.ui_config = json.load(ui_file)
         self.overview_obj = OverviewScrapper()
         self.swot_obj = SWOTScrapper()
         self.wiki_object = WikiSummary()
@@ -42,17 +42,22 @@ class OverviewSWOTCaller():
         self.thread_dict = { "kable": {}, "iv" : {}, "wiki" : {}}
         self.summarize_obj = Summarize()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
         
     
-    def kableThread(self, req_obj_kable, summary_link):
+    def kableThread(self, req_obj_kable, summary_link, socket_id, company_dict):
         # print "\ninside kableThread"
         summary_response = {}
         req_obj_kable = pickle.loads(req_obj_kable)
-        
+
         if summary_link:
             summary_response = req_obj_kable.get(summary_link).json()
         self.summary_dict = summary_response
+        print json.dumps(summary_response, indent = 4)
+        data_to_send = { "summary_response" : summary_response, "socket_id" : socket_id, "company_dict" : company_dict}
+        self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background= True)
+        self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background= True)
         self.thread_dict["kable"] = self.overview_obj.scrapOverviewKable(summary_response)
 
     def ivThread(self, req_obj_iv, company_dict):
@@ -91,7 +96,7 @@ class OverviewSWOTCaller():
                 print "summary_link ", summary_link
                 # summary_response = req_obj_kable.get(summary_link).json()
             
-            t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link,))
+            t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link, socket_id, company_dict, ))
             t2 = threading.Thread(target=self.ivThread, args=(pickle.dumps(req_obj_iv), company_dict,))
             t3 = threading.Thread(target=self.wikiThread, args=(company, comp_url, {},))
             t1.daemon = True
@@ -107,7 +112,7 @@ class OverviewSWOTCaller():
             if not self.thread_dict["kable"] :  self.thread_dict["kable"] = {}
             if not self.thread_dict["iv"] :  self.thread_dict["iv"] = {}
             if not self.thread_dict["wiki"] :  self.thread_dict["wiki"] = {}
-            print json.dumps(self.thread_dict, indent = 4)
+            # print json.dumps(self.thread_dict, indent = 4)
             kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
             final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
             

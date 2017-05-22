@@ -1,0 +1,70 @@
+from pymongo import MongoClient
+import traceback
+import json
+
+class MongoGetStore(object):
+    
+    def __init__(self):
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        self.client = MongoClient()
+        self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
+    
+    def getCompanyData(self, req_obj):
+        result = {}
+        company_name = req_obj["company_name"]
+        collection_name = req_obj["collection_name"]
+        try:        
+            source_collection = self.source_db[str(collection_name)]
+            records = source_collection.find({"company_name": company_name})
+            for record  in records:
+                print "Data found! "
+                del record["_id"]
+                result = json.dumps(record["company_data"])
+                break
+        except:
+            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+        return result
+
+    def storeCompanyData(self, resp_obj):
+        company_name = resp_obj["company_name"]
+        collection_name = resp_obj["collection_name"]
+     
+        source_collection = self.source_db[str(collection_name)]
+        try:
+            if not source_collection.find({"company_name": company_name}).count():
+                source_collection.insert_one({ "company_name" : company_name, "company_data" : resp_obj["company_data"] })
+                print resp_obj["company_name"], ":==>> data inserted in mongo!"
+            else: print "data is already avaliable."
+        except:
+            print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
+    
+    
+if __name__ == '__main__':
+    obj = MongoGetStore()
+    comp_data = { 'Europe': 
+                            [ 'Bosnia and Herzegovina',
+                              'Czech Republic',
+                              'Finland',
+                              'France',
+                              'Germany',
+                              'Hungary',
+                              'Ireland',
+                              'Latvia',
+                              'Luxembourg',
+                              'Malta',
+                              'Norway',
+                              'Poland',
+                              'Slovenia' ],
+                           'North America': [ 'Mexico' ],
+                           'South America': [ 'Argentina' ],
+                           'Australia Oceania': [ 'Australia' ],
+                    'Asia' :
+                        [ 'China', 'India', 'Japan', 'Singapore', 'Taiwan' ]
+                }
+    resp_data = { "collection_name" : "geographics", "company_name" : "oracle", "company_data" : comp_data}
+    obj.storeCompanyData(resp_data)
+    raw_input("==")
+    req_obj = { "collection_name" : "geographics", "company_name" : "oracle"}
+    print obj.getCompanyData(req_obj)
+

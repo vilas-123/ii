@@ -6,7 +6,7 @@ $(document).ready(function() {
     var ellipsestext = "...";
     var moretext = "show more";
     var lesstext = "show less";
-    
+
     //avoid disabled tabs
     $('.disabled a').on('click',function(e){
         e.preventDefault();
@@ -15,30 +15,30 @@ $(document).ready(function() {
         placement : 'top',
         trigger : 'hover'
     });
-    
+
     // for dotdotdot in tab section
-    
+
       $('.readmore-limit').dotdotdot({
             watch: 'window'
-     
+
     });
-    
+
     //overview();
     //orgChart();
     //swot();
     //enableTabs('people','sec6');
-    
+
     // SWOT
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){
             e.preventDefault();
-        var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg', 'opportunities':'orange-bg'};    
+        var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg', 'opportunities':'orange-bg'};
         var id = $(this).parent().attr('id');
         var div_id = id.split('_')[0];
         $('.swot-sec-overlay').addClass(color[div_id]);
         for(cl in color){
             if(cl != div_id){
-               $('.swot-sec-overlay').removeClass(color[cl]); 
+               $('.swot-sec-overlay').removeClass(color[cl]);
             }
         }
         $('#overlay_html').html($('#'+div_id).html());
@@ -49,7 +49,7 @@ $(document).ready(function() {
         $('.swot-sec-overlay').addClass('animated zoomIn');
         $(".swot-sec-overlay .swot-sec-inner").mCustomScrollbar();
         });
-        
+
         $('.swot-sec-overlay .tab-title i').click(function(){
         $('.swot-sec-overlay').fadeOut();
         $('.swot-sec-overlay').removeClass('animated zoomIn');
@@ -57,25 +57,25 @@ $(document).ready(function() {
         });
 
     // mScustomScroll
-    
-   
-   
+
+
+
 
     $('.more').each(function() {
         var content = $(this).html();
- 
+
         if(content.length > showChar) {
- 
+
             var c = content.substr(0, showChar);
             var h = content.substr(showChar, content.length - showChar);
- 
+
             var html = c + '<span class="moreellipses">' + ellipsestext+ '&nbsp;</span><span class="morecontent"><span>' + h + '</span>&nbsp;&nbsp;<a href="" class="morelink">' + moretext + '</a></span>';
- 
+
             $(this).html(html);
         }
- 
+
     });
- 
+
     $(".morelink").click(function(){
         if($(this).hasClass("less")) {
             $(this).removeClass("less");
@@ -88,9 +88,9 @@ $(document).ready(function() {
         $(this).prev().toggle();
         return false;
     });
-    
-    
-    
+
+
+
      //createStratergy(statergy_data);
      //enableTabs('strategy','sec4');
 });
@@ -100,35 +100,35 @@ function createStratergy(data){
     html = '';
     for(row in data){
         if(row == 0){
-            html += '<div class="item active">';    
+            html += '<div class="item active">';
         } else{
             html += '<div class="item">';
         }
-        
+
                 html += '<div class="slideSec">';
                         html += '<div class="slideSec-title">'+data[row].text+'</div> <!--/slideSec-title-->';
                         html +=	'<div class="slideSec-inner">';
                         html += '<p>'+data[row].subtext.sub_heading+'</p>';
                         html += '<ul class="swot-parent slideSec-parent">';
                     for(sub_row in data[row].subtext.subtext){
-                        
+
                             html += '<li>'+data[row].subtext.subtext[sub_row].heading;
                                     var list = data[row].subtext.subtext[sub_row].subtext
                                     html += '<ul class="swot-child">';
                                     for(line in list){
                                         html += '<li>'+list[line]+'</li>';
-                                    }        
+                                    }
                                     html +=	'</ul>';
                                 html += '</li>';
-                    }            
+                    }
                         html += '</ul>';
-                    
-                        
+
+
                 html += '</div> <!--/slideSec-inner-->';
             html += '</div> <!--/slideSec-->';
         html += '</div> <!--/item-->';
     }
-    
+
     $('#stratergy_div').html(html);
      $(".slideSec-inner").mCustomScrollbar();
 }
@@ -137,7 +137,7 @@ function createStratergy(data){
 
 function createICTtable(data)
 {
-    var table1_html = '';    
+    var table1_html = '';
     var table2_html = '';
     var other_html = '';
     console.log(data)
@@ -146,25 +146,25 @@ function createICTtable(data)
         html = '';
 		var cnt = 0;
         if(data[row] instanceof Object){
-        
+
             rowspan = data[row].subSegment.length;
-            
+
             if(data[row].subSegment.length > 0) {
                 html += '<tr>';
                 html += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+data[row].value+'</td>';
                 html += '<td class="v-align blue-bg" rowspan="'+rowspan+'">'+row+'</td>';
                 for(sub_row in data[row].subSegment){
-            
+
                         if(cnt > 0){
-                            html += '<tr>'; 
+                            html += '<tr>';
                         }
                         html += '<td class="v-align " >'+data[row].subSegment[sub_row].value+'</td>';
                         html += '<td class="v-align " >'+data[row].subSegment[sub_row].name+'</td>';
-                        
-                        html += '</tr>'; 
-                         
+
+                        html += '</tr>';
+
                         cnt = cnt +1;
-                        
+
                     }
             }
             else {
@@ -175,20 +175,20 @@ function createICTtable(data)
                         other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr>';
                     }
                 }
-            
+
         } else {
                 other_html = '<tr>';
                 other_html += '<td class="v-align grey-bg" rowspan="">'+data[row].value+'</td>';
                 other_html += '<td class="v-align blue-bg" rowspan="">'+row+'</td>';
                 other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr>';
-                
+
         }
         if(row == 'Consulting' || row == 'Hardware' || row == 'Software'){
-                table1_html += html; 
+                table1_html += html;
         } else {
                 table2_html += html;
         }
-    
+
     }
     table2_html += other_html;
     $('#first_table').html(table1_html);
@@ -207,24 +207,24 @@ function createFinancialData(yearly, type)
            for (var key in yearly[row][sub_row]){
                if (key !== "text"){
                    ydata.push(parseInt(yearly[row][sub_row][key]));
-                   xdata.push(key);    
+                   xdata.push(key);
                }else{
                    text = yearly[row][sub_row][key];
                }
-               
+
            }
-        } 
+        }
         finacialChart(row, ydata, xdata, cnt, type, text);
         cnt = cnt + 1
     }
 }
 function createHtmlForFinancial(title, data, div_id, type, div_class)
 {
-    
+
     var html = '';
     var id = 0;
     var cnt = 0;
-    html = '<h3 class="">'+title+'</h3>';    
+    html = '<h3 class="">'+title+'</h3>';
     html += '<div class="row financial-sec-inner">';
     var keys = Object.keys(data);
     var last = keys[keys.length-1];
@@ -234,8 +234,8 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
             if(last == row){
                 html += '<div class="row financial-sec-inner-last">';
             } else {
-                html += '<div class="row financial-sec-inner">'; 
-            }    
+                html += '<div class="row financial-sec-inner">';
+            }
         }
         html +=	'<div class="col-lg-6 col-md-6 col-sm-6">';
             html += '<div class="annual-graphSec">';
@@ -247,7 +247,7 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
         if(cnt>=2){
             //html += '</div> <!--/row-->';
             cnt = 0;
-        }    
+        }
         cnt = cnt + 1;
         id = id +1;
     }
@@ -255,15 +255,15 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
     $('#'+div_id).removeClass("col-lg-6 col-md-6 col-sm-12");
     $('#'+div_id).addClass(div_class);
     $('#'+div_id).html(html);
-    
-    								
+
+
 }
 
 
 
 function createICTchart(type, data, title)
 {
-   
+
     var colors = Highcharts.getOptions().colors;
     var browserData = [];
     var dataLen = data.length;
@@ -296,27 +296,27 @@ function createICTchart(type, data, title)
 
 // Create the chart
 Highcharts.chart({
-    
-    
+
+
     chart: {
         renderTo:type,
         type: 'pie',
         height:300,
         spacing: [0,0,0,0],
-      
-       
+
+
     },
-    
+
     legend:{
         enabled:false
     },
-    
+
     title: {
         text:gtitle,
-        
-        
+
+
     },
-    
+
     yAxis: {
         title: {
             text: ''
@@ -342,14 +342,14 @@ Highcharts.chart({
     tooltip: {
     formatter: function() {
         return '</b><b>' + this.y + '%</b>';
-    
+
     }
 },
      credits: {
         enabled: false
     },
     series: [{
-      
+
         name: '',
         data: browserData,
         size: '75%',
@@ -361,18 +361,18 @@ Highcharts.chart({
             },
         },
         showInLegend: true
-       
-        
-          
-       
-        
+
+
+
+
+
     }]
 },function(chart) { // on complete
         var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
         var textY = chart.plotTop  + (chart.plotHeight * 0.5);
-     
-        
-        
+
+
+
         var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
         span += '<span style="font-size: 18px;text-align:center;">'+total+'</span><br>';
         span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
@@ -387,9 +387,9 @@ Highcharts.chart({
             span.css('left', (textX + (span.width() ))*2.44);
             span.css('top', textY + (span.height() * 0.5));
         }
-        
-            
-        
+
+
+
     });
 
 }
@@ -398,58 +398,58 @@ function orgChart(treeData){
 
 //    treeData = [
 //    {
-//        "reportsToId": null, 
-//        "contact": "", 
-//        "image_url": "images/company1.jpg", 
-//        "title": "", 
-//        "department": "", 
-//        "fullName": "Oracle Financial Services Software", 
-//        "address": "", 
+//        "reportsToId": null,
+//        "contact": "",
+//        "image_url": "images/company1.jpg",
+//        "title": "",
+//        "department": "",
+//        "fullName": "Oracle Financial Services Software",
+//        "address": "",
 //        "children": [
 //            {
-//                "reportsToId": 1, 
-//                "title": "Senior Director, Clinical Warehouse & Analytics", 
-//                "children": [], 
-//                "email": "jonathan.palmer@oracle.com", 
-//                "contact": "", 
-//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
-//                "department": "Information Technology", 
-//                "image_url": "images/icon-person1.png", 
-//                "fullName": "Jonathan Palmer", 
+//                "reportsToId": 1,
+//                "title": "Senior Director, Clinical Warehouse & Analytics",
+//                "children": [],
+//                "email": "jonathan.palmer@oracle.com",
+//                "contact": "",
+//                "address": "399 Thornall Street, Edison, New Jersey, United States",
+//                "department": "Information Technology",
+//                "image_url": "images/icon-person1.png",
+//                "fullName": "Jonathan Palmer",
 //                "id": 2022537
-//            }, 
+//            },
 //            {
-//                "reportsToId": 1, 
-//                "title": "Senior Director, IT Strategy & Insights (EMEA)", 
-//                "children": [], 
-//                "email": "khaled.x.alsaleh@oracle.com", 
-//                "contact": "", 
-//                "address": "First International Financial Center, G Block, Mumbai, Maharashtra, India", 
-//                "department": "Information Technology", 
-//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/f/3/c/9/95546a.png", 
-//                "fullName": "Khaled Alsaleh", 
+//                "reportsToId": 1,
+//                "title": "Senior Director, IT Strategy & Insights (EMEA)",
+//                "children": [],
+//                "email": "khaled.x.alsaleh@oracle.com",
+//                "contact": "",
+//                "address": "First International Financial Center, G Block, Mumbai, Maharashtra, India",
+//                "department": "Information Technology",
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/f/3/c/9/95546a.png",
+//                "fullName": "Khaled Alsaleh",
 //                "id": 2021716
-//            }, 
+//            },
 //            {
-//                "reportsToId": 1, 
-//                "title": "Senior Director, Global Information Technology", 
-//                "children": [], 
-//                "email": "mike.horne@oracle.com", 
-//                "contact": "", 
-//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
-//                "department": "Information Technology", 
-//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/9/e/7/f/39a955.png", 
-//                "fullName": "Mike Horne", 
+//                "reportsToId": 1,
+//                "title": "Senior Director, Global Information Technology",
+//                "children": [],
+//                "email": "mike.horne@oracle.com",
+//                "contact": "",
+//                "address": "399 Thornall Street, Edison, New Jersey, United States",
+//                "department": "Information Technology",
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/9/e/7/f/39a955.png",
+//                "fullName": "Mike Horne",
 //                "id": 2022511
 //            }
-//        ], 
-//        "id": 1, 
+//        ],
+//        "id": 1,
 //        "email": ""
 //    }
 //];
 
     // *** Set up the SVG
-    
+
     var margin = {
         top: 50,
         right: 120,
@@ -458,14 +458,14 @@ function orgChart(treeData){
       },
       width = 1300 - margin.right - margin.left,
       height = 1000 - margin.top - margin.bottom;
-    
+
     var i = 0,
       duration = 750,
       root;
-    
+
     var tree = d3.layout.tree()
       .size([height, width]);
-    
+
     var diagonal = d3.svg.diagonal()
       .projection(function(d) {
         return [d.y, d.x];
@@ -478,13 +478,13 @@ function orgChart(treeData){
       .append("g")
       .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
     var nodesLayer = svg.append('g').attr('id', 'nodes-layer');
-    
-    
+
+
     root = treeData[0];
     root.x0 = height / 2;
     root.y0 = 0;
-    
- 
+
+
     function collapse(d) {
         //console.log("dddddddddddddddd",d);
       if (d.children && d.children.length > 0) {
@@ -496,9 +496,9 @@ function orgChart(treeData){
     console.log("rooooooooot",root);
     root.children.forEach(collapse);
     update(root);
-    
+
     function update(source) {
-    
+
       // Compute the new tree layout.
       var nodes = tree.nodes(root).reverse(),
         links = tree.links(nodes);
@@ -506,13 +506,13 @@ function orgChart(treeData){
       nodes.forEach(function(d) {
         d.y = d.depth * 200;
       });
-    
+
       // Update the nodes…
       var node = svg.selectAll("g.node")
         .data(nodes, function(d) {
           return d.id || (d.id = ++i);
         });
-    
+
       // Enter any new nodes at the parent's previous position.
       var nodeEnter = node.enter().append("g")
         .attr("class", "node")
@@ -520,7 +520,7 @@ function orgChart(treeData){
           return "translate(" + source.y0 + "," + source.x0 + ")";
         })
         .on("click", click);
-    
+
       nodeEnter.append("circle")
         //.attr("r", 1e-6)
         .attr("r", 40)
@@ -530,13 +530,13 @@ function orgChart(treeData){
         .style("stroke", function(d) {
           return (d._children) ? "#7B6490" : "#009498"
         });
-    
+
       var defs = nodesLayer.append('defs');
       var clipPath = defs.append('clipPath')
         .attr('id', 'clip-circle')
         .append('circle')
         .attr('r', 30);
-    
+
       nodeEnter.append("image")
         .attr("xlink:href", function(d) {
           return d.image_url;
@@ -582,24 +582,24 @@ function orgChart(treeData){
           return  d.department ? "(" + d.department + ")" : "";
         })
         .style("fill-opacity", 1);
-    
+
       // Transition nodes to their new position.
       var nodeUpdate = node.transition()
         .duration(duration)
         .attr("transform", function(d) {
           return "translate(" + d.y + "," + d.x + ")";
         });
-    
+
       nodeUpdate.select("circle")
         //.attr("r", 4.5)
         .attr("r", 30)
         .style("fill", function(d) {
           return d._children ? "lightsteelblue" : "#fff";
         });
-    
+
       nodeUpdate.select("text")
         .style("fill-opacity", 1);
-    
+
       // Transition exiting nodes to the parent's new position.
       var nodeExit = node.exit().transition()
         .duration(duration)
@@ -607,20 +607,20 @@ function orgChart(treeData){
           return "translate(" + source.y + "," + source.x + ")";
         })
         .remove();
-    
+
       nodeExit.select("circle")
         //.attr("r", 1e-6);
         .attr("r", "30");
-    
+
       nodeExit.select("text")
         .style("fill-opacity", 1e-6);
-    
+
       // Update the links…
       var link = svg.selectAll("path.link")
         .data(links, function(d) {
           return d.target.id;
         });
-    
+
       // Enter any new links at the parent's previous position.
       link.enter().insert("path", "g")
         .attr("class", "link")
@@ -634,12 +634,12 @@ function orgChart(treeData){
             target: o
           });
         });
-    
+
       // Transition links to their new position.
       link.transition()
         .duration(duration)
         .attr("d", diagonal);
-    
+
       // Transition exiting nodes to the parent's new position.
       link.exit().transition()
         .duration(duration)
@@ -654,14 +654,14 @@ function orgChart(treeData){
           });
         })
         .remove();
-    
+
       // Stash the old positions for transition.
       nodes.forEach(function(d) {
         d.x0 = d.x;
         d.y0 = d.y;
       });
     }
-    
+
     // Toggle children on click.
     function click(d) {
       //root.children.forEach(collapse);
@@ -674,7 +674,7 @@ function orgChart(treeData){
       }
       update(d);
     }
-   
+
 
 }
 
@@ -704,7 +704,7 @@ function finacialChart(row, ydata, xdata, cnt, type, text){
     tooltip: {
     formatter: function() {
         return '<b>' + this.x + '</b><br><b>' + this.y + ' million US$</b>';
-    
+
     }
 },
     legend:{
@@ -713,14 +713,14 @@ function finacialChart(row, ydata, xdata, cnt, type, text){
     title: {
         text: text,
          style: {
-           
+
             fontWeight: 'bold',
             fontSize:"10px"
         }
     },
     xAxis: {
         categories: xdata,
-        
+
     },
     yAxis: {
         title: 'test'
@@ -742,10 +742,3 @@ function finacialChart(row, ydata, xdata, cnt, type, text){
     }]
 });
 }
-
-
-
- 
-
-
-  

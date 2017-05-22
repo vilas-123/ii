@@ -157,7 +157,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
          var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);
          job.on("data", function(data){
             var jsonContent = JSON.parse(data);
-            console.log("\n data from chat worker = ",jsonContent);
+            //console.log("\n data from chat worker = ",jsonContent);
             var socket_id = getSocketID(jsonContent.sessionId);
             if (!jsonContent.select_req) {
                 io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
@@ -217,6 +217,23 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         delete strategy_data.sId
         io.to(socket_id).emit("tata_strategy_to_ui", strategy_data);
     });
+    
+    socket.on('tata_geographic_presence', function(geographic_data){
+        console.log("\n\t geographic_data", geographic_data);
+        socket_id = geographic_data.sId
+        delete geographic_data.sId
+        io.to(socket_id).emit("tata_geographic_presence_to_ui", geographic_data);
+    });
+    
+    socket.on('tata_recent_development', function(recent_development_data){
+        console.log("\n\t tata_recent_development", recent_development_data);
+        socket_id = recent_development_data.sId
+        delete recent_development_data.sId
+        io.to(socket_id).emit("tata_recent_development_data_to_ui", recent_development_data);
+    });
+    
+    
+     
     // response from chat_worker should come here
         //socket.on('response_to_node', function(data){
         //    console.log("\n data in response_to_node => ",data);

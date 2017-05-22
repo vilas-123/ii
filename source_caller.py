@@ -54,7 +54,10 @@ class OverviewSWOTCaller():
         if summary_link:
             summary_response = req_obj_kable.get(summary_link).json()
         self.summary_dict = summary_response
-        self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps({ "summary_response" : summary_response, "socket_id" : socket_id, "company_dict" : company_dict}), background= True)
+        print json.dumps(summary_response, indent = 4)
+        data_to_send = { "summary_response" : summary_response, "socket_id" : socket_id, "company_dict" : company_dict}
+        self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background= True)
+        self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background= True)
         self.thread_dict["kable"] = self.overview_obj.scrapOverviewKable(summary_response)
 
     def ivThread(self, req_obj_iv, company_dict):

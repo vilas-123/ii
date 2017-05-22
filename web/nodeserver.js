@@ -224,6 +224,15 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         delete geographic_data.sId
         io.to(socket_id).emit("tata_geographic_presence_to_ui", geographic_data);
     });
+    
+    socket.on('tata_recent_development', function(recent_development_data){
+        console.log("\n\t tata_recent_development", recent_development_data);
+        socket_id = recent_development_data.sId
+        delete recent_development_data.sId
+        io.to(socket_id).emit("tata_recent_development_data_to_ui", recent_development_data);
+    });
+    
+    
      
     // response from chat_worker should come here
         //socket.on('response_to_node', function(data){

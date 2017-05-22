@@ -26,7 +26,7 @@ class InsideViewApi(object):
 		
 		response_target = requests.post('https://api.insideview.com/api/v1/target/companies/', headers = self.headers, params = params_target)
 		resp_json_target = response_target.json()
-		# print json.dumps(resp_json, indent = 4)
+		print json.dumps(resp_json_target, indent = 4)
 		
 		return resp_json, resp_json_target
 		
@@ -47,7 +47,7 @@ class InsideViewApi(object):
 		resp_json = response.json()
 		# raw_input('?/')
 		# print json.dumps(resp_json, indent = 4)
-		return json.dumps(resp_json, indent = 4)
+		return resp_json
 	
 	def getKeyPeople(self, company_id):
 		response = requests.get('https://api.insideview.com/api/v1/target/company/' + str(company_id) + '/contacts', headers = self.headers)
@@ -83,6 +83,7 @@ class InsideViewApi(object):
 		resp_json = response.json()
 		# raw_input('?/')
 		print json.dumps(resp_json, indent = 4)
+		return resp_json
 	
 	def getArticles(self, article_id):
 		response = requests.post('https://api.insideview.com/api/v1/target/companies/insights/news/?articleIds=' + str(article_id), headers = self.headers)
@@ -94,7 +95,7 @@ class InsideViewApi(object):
 		
 if __name__ == '__main__':
 	obj = InsideViewApi()
-	obj.getDetails('samsung america, inc.')
+	# obj.getDetails('oracle corporation')
 	# obj.getDetails_byid(814073)
 	# obj.getFamilyTree(724468)
 	# obj.getDetails_byid_Target('Zn1UXPEPaVnux-1ZvWfC8LAQBcYENXbse-cP7cnEV-F522Ojy41BtHZ9fupBDDsL')
@@ -102,3 +103,4 @@ if __name__ == '__main__':
 	# obj.getPeopleDetails('e2qh6WCOppsTRZmEEL5iWFByjx08nxJD7m2x2qpfxoGR0bqMhxMZDhg09dkssIGX')
 	# obj.getPeopleDetails_pid('8wMx4Y34ftxMHPbzpJWXLPmc7_C3NeZineQL7FpXEVvHL29pK3tIWrs4PbCOgiPx')
 	# obj.getCompetitors('Zn1UXPEPaVnux-1ZvWfC8LAQBcYENXbse-cP7cnEV-F522Ojy41BtHZ9fupBDDsL')
+	obj.getNews("Zn1UXPEPaVnux-1ZvWfC8NojNBDv-5D828Rd4fakdsBUX5tjdq66SrZr3wEPwfnH")

@@ -1,0 +1,122 @@
+import requests
+import json
+import pdb
+import sys
+import gearman
+import pickle
+import time
+import traceback
+import re
+from copy import deepcopy
+from socketIO_client import SocketIO
+from common.iv_api import InsideViewApi
+from time import sleep
+reload(sys)
+sys.setdefaultencoding('utf-8')
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
+class RecentDevelopment(object):
+    def __init__(self):
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        self.iv_api_obj  = InsideViewApi()
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.worker_names["recent_development"]), self.getRecentDevelopment )
+
+
+    def getRecentDevelopment(self, gjob, gdata):
+        
+        try:
+            data_dict =  json.loads(gdata.data)
+            print "insee"
+            kable_json = data_dict["summary_response"]
+            socket_id = data_dict["socket_id"]
+            company_dict = data_dict["company_dict"]
+            
+            import pdb
+            pdb.set_trace()
+            recent_development_kable = self.extractRecentDevelopmentKable(kable_json)
+            recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
+            recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
+            print "recent_development_data: ",recent_development
+            
+            socketIO.emit('tata_recent_development', {'recent_development_data': recent_development, "sId" : socket_id})
+        except:
+            print traceback.format_exc()
+        return json.dumps({})
+    
+
+    def addData(self, recent_development_data, year, desc):
+        if year not in recent_development_data:
+            recent_development_data[year] = [desc]
+        elif year in recent_development_data:
+            recent_development_data[year].append(desc)
+        
+        return recent_development_data
+
+
+    def extractRecentDevelopmentIV(self, company_dict):
+        comp_json = { "city" : "Redmond", "name" : "Microsoft Corporation", "country" : "United States", "state" : "WA", "id" : "Zn1UXPEPaVnux-1ZvWfC8NojNBDv-5D828Rd4fakdsBUX5tjdq66SrZr3wEPwfnH", "companyType" : "Public" }
+        company_name = ""
+        iv_json = {}
+        news_data = {}
+        id = ""
+        import pdb
+        pdb.set_trace()
+        if len(company_dict) > 0:
+            if "stripped_name" in company_dict[0] and company_dict[0]["stripped_name"]:
+                company_name = company_dict[0]["stripped_name"]
+                
+        if re.sub('[^a-zA-Z]+', ' ', comp_json["name"].lower()) == re.sub('[^a-zA-Z]+', ' ', company_name.lower()):
+            id = comp_json["id"]
+            
+        if id:
+            news_data = self.iv_api_obj.getNews(id)
+            if "companyNews" in news_data:
+                for news_dict in news_data["companyNews"]:
+                    year = ""
+                    try:
+                        year = re.search('(\d{4})', news_dict["publicationDate"].split('T')[0]).group()
+                        iv_json = self.addData(iv_json, year, news_dict["title"])
+                    except:
+                        pass
+        return iv_json
+
+    def extractRecentDevelopmentKable(self, kable_json):
+        recent_development_data = {}
+        try:
+            if "History" in kable_json:
+                for news in kable_json["History"]:
+                    if "Year" in news and news["Year"]:
+                        recent_development_data = self.addData(recent_development_data, news["Year"], news["Description"])                   
+        except:
+            print "Exception in extractRecentDevelopment: ", traceback.format_exc()
+
+        return recent_development_data
+    
+    def dataMerger(self, kable_data, iv_data):
+        final_dict = {}
+        try:
+            for key in set().union(kable_data, iv_data):
+                if key in kable_data: final_dict.setdefault(key, []).extend(kable_data[key])
+                if key in iv_data: final_dict.setdefault(key, []).extend(iv_data[key])
+                
+            for year in final_dict:
+                final_dict[year] = list(set(final_dict[year]))
+            
+        except:
+            print traceback.format_exc()
+        return final_dict
+    
+    
+   
+if __name__ == '__main__':
+    print "waiting for request:\n"
+    robj = RecentDevelopment()
+    robj.gm_worker.work()
+    
+    
+            
+    

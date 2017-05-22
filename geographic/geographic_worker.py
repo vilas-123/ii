@@ -109,7 +109,8 @@ class GeographicPresence(object):
                 for comp_dict in iv_dict["children"]:
                     self.getCountryIV(comp_dict)
         except Exception as e:
-            print  "Exception in getCountryIV",e
+            print  "Exception in getCountryIV",e, type(iv_dict), iv_dict
+            print traceback.format_exc()
 
 if __name__ == '__main__':
     print "waiting for request:\n"

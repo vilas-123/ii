@@ -16,7 +16,7 @@ url = require('url');
 _ = require('underscore');
 var Gearman = require("node-gearman");
 var gearman_client = new Gearman(gearmanip, gearmanport);
-var fb_socket_id = ""
+var sfb_socket_id = ""
 //stats variable
 
 var stats = {status: false, nlpbot: 0, bot: 0};
@@ -46,6 +46,18 @@ var updateStats = function(username, connect_count, socket_id) {
             var index_AL = iIds.allId.indexOf(socket_id);
             iIds.allId.splice(index_AL, 1);
         }
+    } else if(username == "tata_comm") {
+        if (connect_count == 1) {
+            stats.bot = stats.bot + 1;
+            iIds.botId.push(socket_id);
+            iIds.allId.push(socket_id);
+        } else {
+            stats.bot = stats.bot - 1;
+            var index_SSFB = iIds.botId.indexOf(socket_id);
+            iIds.botId.splice(index_SSFB, 1);
+            var index_ASFB = iIds.allId.indexOf(socket_id);
+            iIds.allId.splice(index_ASFB, 1);
+        }
     } 
     if (stats.nlpbot >= 0) {
         stats.status = true;
@@ -63,7 +75,7 @@ var checkAuthToken = function(token, callback){
     if (token == bot_name) {
         authenticate_this = true;
     }
-    if (token == "bot" || token == "light") {
+    if (token == "bot" || token == "light" || token == "sfb") {
         authenticate_this = true;
     }
     return callback(null, authenticate_this);
@@ -174,6 +186,14 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
                 console.log(error.message);
              });
         });
+    });
+    
+    socket.on("sfb_message", function(sfb_data){
+        sfb_data = JSON.parse(sfb_data);
+        //console.log("data on message = ",sfb_data);
+        data_to_send = '{"session_id" : '+ JSON.stringify(sfb_data.session_id) +', "chat_text" : "' + sfb_data.chat_text + ' from node" }';
+        //sfb_bot_response
+        io.to(socket.id).emit("sfb_bot_response" , data_to_send);
     });
     
     socket.on('tata_overview', function(overview_data){

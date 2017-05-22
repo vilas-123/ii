@@ -20,7 +20,7 @@ class MongoGetStore(object):
             for record  in records:
                 print "Data found! "
                 del record["_id"]
-                result = json.dumps(record)
+                result = json.dumps(record["company_data"])
                 break
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
@@ -62,9 +62,9 @@ if __name__ == '__main__':
                     'Asia' :
                         [ 'China', 'India', 'Japan', 'Singapore', 'Taiwan' ]
                 }
-    resp_data = { "collection_name" : "geographic", "company_name" : "oracle", "company_data" : comp_data}
+    resp_data = { "collection_name" : "geographics", "company_name" : "oracle", "company_data" : comp_data}
     obj.storeCompanyData(resp_data)
     raw_input("==")
-    req_obj = { "collection_name" : "geographic", "company_name" : "oracle"}
+    req_obj = { "collection_name" : "geographics", "company_name" : "oracle"}
     print obj.getCompanyData(req_obj)
 

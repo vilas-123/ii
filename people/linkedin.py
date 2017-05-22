@@ -15,9 +15,6 @@ import codecs
 class Linkedin(object):
 
 	def __init__(self):
-		pass
-
-	def __init__(self):
 		self.session = requests.session()
 		self.driver = webdriver.Chrome()
 		self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
@@ -28,38 +25,28 @@ class Linkedin(object):
 			"experiance":[]
 		}
 	
-	def login(self):        
+	def login(self,link):        
 		print "in login"
-		# auth = {
-		# 	'session_key' : 'shashankdeshpande18@gmail.com',
-		# 	'session_password':'testing'
-		# }
-		# post_response = self.session.post('https://www.linkedin.com/uas/login-submit', data=auth)
-		# print post_response
 		HOMEPAGE_URL = 'https://www.linkedin.com'
 		LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
-		
+		print "getting content"
 		html = self.session.get(HOMEPAGE_URL).content
 		soup = BeautifulSoup(html,'lxml')
 		csrf = soup.find(id="loginCsrfParam-login")['value']
-		
+		print "got content"
 		login_information = {
 			'session_key':'shashankdeshpande18@gmail.com',
 			'session_password':'testing',
 			'loginCsrfParam': csrf,
 		}
 		print "sending request"
-		res = self.session.post(LOGIN_URL, data=login_information)
-		cookies = res.cookies.get_dict()
-		print cookies
-		self.cookies = {
-			'name': cookies.keys()[0],
-			'value': cookies.values()[0],
-			'domain': 'www.linkedin.com'
-		}
-		print self.cookies
-		print type(self.cookies)
-
+		res = self.session.post(LOGIN_URL, data=login_information, headers={'Connection':'close'})
+		print "logged in successfully!"
+		self.driver.get(link)
+		for c in self.session.cookies:
+			self.driver.add_cookie({'name': c.name, 'value': c.value, 'path': c.path, 'expiry': c.expires})
+		print "added cookies"
+		
 	def check_exists_by_xpath(xpath):
 		try:
 			self.driver.find_element_by_xpath(xpath)
@@ -68,19 +55,8 @@ class Linkedin(object):
 		return True
 		
 	def getInfo(self,link):
-		# self.login()
-		login_link = "https://www.linkedin.com"
-		person_link = link
-		# try:
-		# 	driver.add_cookie(self.cookies)
-		# except Exception, e:
-		# 	print "error", e
-		self.driver.get(login_link)
-		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
-		self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
-		self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
-		self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
-		self.driver.get(person_link)
+		self.login(link)
+		self.driver.get(link)
 		WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
 		right_section = self.driver.find_element_by_xpath('//*[@id="profile-wrapper"]/div[2]/div[2]/section[1]')
 		right_elements =  right_section.find_elements_by_xpath(".//*")
@@ -89,32 +65,16 @@ class Linkedin(object):
 				print "clicking"
 				each.click()
 				break
-		# WebDriverWait(driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-wrapper"]/div[2]/div[1]')))
-		# main = driver.find_element_by_xpath('//*[@id="profile-wrapper"]/div[2]/div[1]')
-		# main_elements =  main.find_elements_by_xpath(".//*")
-		# for each in main_elements:
-		# 	if each.tag_name == "section":
-		# 		num = each.get_attribute("id")
-		# 		print type(num), num
-		# 		try:
-		# 			driver.find_element_by_xpath('//*[@id="{}"]/div[3]/div[4]/button/span[1]'.format(str(num))).click()
-		# 		except Exception,e:
-		# 			print "Error in main window: ", e
-		# 
-		# time.sleep(20)
 		self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
 		time.sleep(4)
 		# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
 		html = self.driver.page_source
 		print type(html)
 		html = html.encode("utf-8")
-		# with open("selenium.html", "w") as f:
-		# 	f.write(html)
 		self.htmlParser(html)
-		time.sleep(2000)
+		return self.user_info
 		
 	def htmlParser(self, html):
-		# html = open("selenium.html","r")
 		soup = BeautifulSoup(html,'lxml')
 		profile = soup.find("section",{"class":"pv-profile-section artdeco-container-card pv-top-card-section ember-view"})
 		contact = soup.find("div",{"class":"pv-profile-section__section-info section-info"})
@@ -130,9 +90,8 @@ class Linkedin(object):
 			print "in experience"
 			self.getExp(experiance)
 		if education:
-			print "education"
+			print "in education"
 			self.getEducation(education)
-		print json.dumps(self.user_info,indent=4)
 	
 	def getProfile(self, profile):
 		person = {
@@ -164,10 +123,10 @@ class Linkedin(object):
 			contact_info['linkedin'] = linkedin_info.text.strip()
 		if website:
 			website_info = website.find("ul",{"class":"pv-contact-info__list"}).find_all("li")
-			contact_info['website'] = [each.text.strip() for each in website_info]
+			contact_info['website'] = [each.find("a")["href"].strip() for each in website_info]
 		if twitter:
 			twitter_info = twitter.find("ul",{"class":"pv-contact-info__list"}).find_all("li")
-			contact_info['twitter'] = [each.text.strip() for each in twitter_info]
+			contact_info['twitter'] = [each.find("a")["href"].strip() for each in twitter_info]
 		self.user_info["contact"] = contact_info
 	
 	def getExp(self, experiance):
@@ -212,5 +171,6 @@ class Linkedin(object):
 if __name__ == '__main__':
 	obj = Linkedin()
 	link = "http://www.linkedin.com/in/dieterzetsche"
-	obj.getInfo(link)
+	res = obj.getInfo(link)
+	print json.dumps(res, indent=4)
 	

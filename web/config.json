@@ -8,5 +8,6 @@
     "discover_login":"discover_login",
     "iv_login":"iv_login",
     "gearmanip_selenium":"localhost",
-    "gearmanport_selenium":"4730"
+    "gearmanport_selenium":"4730",
+    "mongo_data_dump_db" : "tata_company_data"
 }

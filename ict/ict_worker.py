@@ -170,7 +170,12 @@ class ICTMain(object):
         
             if data_Visualize_dict:
                 print "Response sent"
-                socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
+                if json_data["channel"] in ["SFB"]:
+                    return json.dumps(data_Visualize_dict)
+                else:
+                    socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
+            else:
+                return json.dumps(data_Visualize_dict)
         except Exception as e:
             print "\n Error in ICT main : ", traceback.format_exc()
             data_Visualize_dict = {}

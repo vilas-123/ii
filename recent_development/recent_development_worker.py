@@ -36,7 +36,7 @@ class RecentDevelopment(object):
             kable_json = data_dict["summary_response"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
-            mongo_compnay_name = ""
+            mongo_company_name = ""
             recent_development = data_dict["mongo_result"][self.config["recent_development_collection"]]
 
             if not recent_development:
@@ -49,13 +49,13 @@ class RecentDevelopment(object):
                 recent_db = True
 
             if len(company_dict) >= 0:
-                if "stripped_name" in company_dict[0]: mongo_compnay_name = company_dict[0]["stripped_name"]
+                if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
                 
                 
             if any(len(val)>0  for k, val in recent_development.iteritems()):
                 socketIO.emit('tata_recent_development', {'recent_development_data': recent_development, "sId" : socket_id})
                 if not recent_db:
-                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"], "company_name" : mongo_compnay_name, "company_data" : recent_development})
+                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"], "company_name" : mongo_company_name, "company_data" : recent_development})
                     
         except:
             print traceback.format_exc()

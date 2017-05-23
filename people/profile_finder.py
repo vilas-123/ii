@@ -1,6 +1,7 @@
 import time
 import json,gearman
 import traceback
+import pickle
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -39,27 +40,33 @@ class ProfileFinder(object):
         data_dict = json.loads(job.data)
         data_to_send = ""
         try:
-            if not self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"]):
+            db_data = self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"])
+            person_in_db = db_data["count"]
+            
+            if not person_in_db:
+                print "data not found in db searching on linkedIn ..."
                 a = time.time()
                 link = data_dict["linkedIn_handle"]
+                link = "https://www.linkedin.com/in/" + link
                 profile = self.linkedin_obj.getInfo(link, self.driver)
-                profile = profile["profile"]
                 print json.dumps(profile, indent=4)
-                data_insert = {
-                    "name" : profile["name"],
-                    "company" : profile["company"],
-                    "info" : profile
-                }
                 
                 print "time taken :",time.time() - a
                 
-                self.mongo_obj.insert(data_insert)
-                data_to_send = {"data_inserted" : True}
+                self.mongo_obj.insert(profile)
+                data_to_send = profile
+                
             else:
-                data_to_send = {"data_inserted" : False}
+                print "data found in DB !!!"
+                data_to_send = db_data["profile"]    
+
         except Exception as e:
             print "ERROR : ",traceback.format_exc()
-        return json.dumps(data_to_send)
+        
+        print "data to send",data_to_send
+        if "_id" in data_to_send:
+            del data_to_send["_id"]
+        return pickle.dumps(data_to_send)
         
         
 if __name__ == '__main__':

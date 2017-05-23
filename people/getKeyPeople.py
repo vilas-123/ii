@@ -2,12 +2,13 @@ import json
 import gearman
 import requests
 import pickle
-from discoverPeople import KeyPeopleDiscover
-from kablePeople import KeyPeopleKable
-from zaubaPeople import KeyPeopleZauba
-from insideView import InsideViewEmployees
-from insideViewApi import InsideViewApi
+from people.discoverPeople import KeyPeopleDiscover
+from people.kablePeople import KeyPeopleKable
+from people.zaubaPeople import KeyPeopleZauba
+from people.insideView import InsideViewEmployees
+from people.insideViewApi import InsideViewApi
 from bs4 import BeautifulSoup
+from common.mongo_get_store import MongoGetStore
 from socketIO_client import SocketIO
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -27,10 +28,11 @@ class KeyPeople(object):
         self.obj_zauba = KeyPeopleZauba()
         self.obj_insideview = InsideViewEmployees()
         self.obj_iv_api = InsideViewApi()
-        with open("../web/config.json") as filename:
+        with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("../common/worker_name.config") as filename:
+        with open("./common/worker_name.config") as filename:
             self.worker_config = json.load(filename)
+        self.mongo_obj = MongoGetStore()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
 
@@ -46,52 +48,62 @@ class KeyPeople(object):
         data_dict = json.loads(job.data)
         try:
             company_dict = data_dict["company_data"]
-            print json.dumps(company_dict,indent=4)
-            if company_dict:
-                company_name = company_dict[0]["company_name"]
-                if "discover" in company_dict[0]["site_link"]:
-                    discover_url = company_dict[0]["site_link"]["discover"]
-                if "iv" in company_dict[0]["site_link"]:
-                    iv_url = company_dict[0]["site_link"]["iv"]
-                if "kable" in company_dict[0]["site_link"]:
-                    kable_url = company_dict[0]["site_link"]["kable"]
-            if "req_obj_discover" in data_dict:
-                discover_session = pickle.loads(data_dict["req_obj_discover"])
-            # if "req_obj_iv" in data_dict:
-            #     iv_session = pickle.loads(data_dict["req_obj_iv"])
-            if "req_obj_kable" in data_dict:
-                kable_session = pickle.loads(data_dict["req_obj_kable"])
-            data_source = ""
-            
-            if discover_url and discover_session:
-                print "inside discover"
-                result = self.obj_discover.start(discover_session, discover_url)
-                if result:
-                    data_source = "discover"
-            if not result:      # and iv_url and iv_session:
-                print "data not found from discover"
-                print "inside insideView"
-                # result = self.obj_insideview.start(iv_session, iv_url)
-                result = self.obj_iv_api.run(company_name)
-            if not result and kable_url and kable_session:
-                print "data not found from insideView"
-                print "inside kable"
-                result = self.obj_kable.extractEmployee(kable_session, kable_url)
+            mongo_company_name = ""
+            if len(company_dict) >= 0:
+                if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
+                
+            result = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name})
+            # print json.dumps(company_dict,indent=4)
             if not result:
-                print "data not found from kable"
-                print "inside zauba"
-                result = self.obj_zauba.searchZauba(company_name)
-            
-            if data_source != "discover" and result and "children" in result[0]:
-                if len(result[0]["children"]) > 10:
-                    result[0]["children"] = result[0]["children"][:10]
-            if result:
-                print json.dumps(result, indent = 4)
-                print "key people found and send to nodeserver"
+                if company_dict:
+                    company_name = company_dict[0]["company_name"]
+                    if "discover" in company_dict[0]["site_link"]:
+                        discover_url = company_dict[0]["site_link"]["discover"]
+                    if "iv" in company_dict[0]["site_link"]:
+                        iv_url = company_dict[0]["site_link"]["iv"]
+                    if "kable" in company_dict[0]["site_link"]:
+                        kable_url = company_dict[0]["site_link"]["kable"]
+                if "req_obj_discover" in data_dict:
+                    discover_session = pickle.loads(data_dict["req_obj_discover"])
+                # if "req_obj_iv" in data_dict:
+                #     iv_session = pickle.loads(data_dict["req_obj_iv"])
+                if "req_obj_kable" in data_dict:
+                    kable_session = pickle.loads(data_dict["req_obj_kable"])
+                data_source = ""
+                
+                if discover_url and discover_session:
+                    print "inside discover"
+                    result = self.obj_discover.start(discover_session, discover_url)
+                    if result:
+                        data_source = "discover"
+                if not result:      # and iv_url and iv_session:
+                    print "data not found from discover"
+                    print "inside insideView"
+                    # result = self.obj_insideview.start(iv_session, iv_url)
+                    result = self.obj_iv_api.run(company_name)
+                if not result and kable_url and kable_session:
+                    print "data not found from insideView"
+                    print "inside kable"
+                    result = self.obj_kable.extractEmployee(kable_session, kable_url)
+                if not result:
+                    print "data not found from kable"
+                    print "inside zauba"
+                    result = self.obj_zauba.searchZauba(company_name)
+                
+                if data_source != "discover" and result and "children" in result[0]:
+                    if len(result[0]["children"]) > 10:
+                        result[0]["children"] = result[0]["children"][:10]
+                if result:
+                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
+                    # print json.dumps(result, indent = 4)
+                    print "key people found and send to nodeserver"
         except:
             print traceback.format_exc()
-        socketIO.emit('tata_people', {'people_data': json.dumps(result), "sId" : data_dict["socket_id"]})
-        return ""
+        if data_dict["channel"] in ["SFB"]:
+            return json.dumps(result)
+        else:
+            socketIO.emit('tata_people', {'people_data': json.dumps(result), "sId" : data_dict["socket_id"]})
+        return json.dumps(result)
 		
 	# def loginDiscover(self,company_name):
 	# 	auth = {

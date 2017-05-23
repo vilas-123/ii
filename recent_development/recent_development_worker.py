@@ -10,6 +10,7 @@ import re
 from copy import deepcopy
 from socketIO_client import SocketIO
 from common.iv_api import InsideViewApi
+from common.mongo_get_store import MongoGetStore
 from time import sleep
 reload(sys)
 sys.setdefaultencoding('utf-8')
@@ -22,6 +23,7 @@ class RecentDevelopment(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.iv_api_obj  = InsideViewApi()
+        self.mongo_obj = MongoGetStore()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development"]), self.getRecentDevelopment )
 
@@ -30,22 +32,40 @@ class RecentDevelopment(object):
         
         try:
             data_dict =  json.loads(gdata.data)
-            print "insee"
+            recent_db = False
+            original_data_dict = data_dict["data_dict"]
             kable_json = data_dict["summary_response"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
-            
-            # import pdb
-            # pdb.set_trace()
-            recent_development_kable = self.extractRecentDevelopmentKable(kable_json)
-            recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
-            recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
-            print "recent_development_data: ",recent_development
-            
-            socketIO.emit('tata_recent_development', {'recent_development_data': recent_development, "sId" : socket_id})
+            mongo_company_name = ""
+            recent_development = data_dict["mongo_result"][self.config["recent_development_collection"]]
+
+            if not recent_development:
+                print "\n\t\t Functions called for recent development data from sources."
+                recent_development_kable = self.extractRecentDevelopmentKable(kable_json)
+                recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
+                recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
+            else:
+                print "\n\t\t Data retreived from mongo."
+                recent_db = True
+
+            if len(company_dict) >= 0:
+                if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
+                
+                
+            if any(len(val)>0  for k, val in recent_development.iteritems()):
+                if original_data_dict["channel"] in ["SFB"]:
+                    return json.dumps(recent_development)
+                else:
+                    socketIO.emit('tata_recent_development', {'recent_development_data': recent_development, "sId" : socket_id})
+                if not recent_db:
+                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"], "company_name" : mongo_company_name, "company_data" : recent_development})
+            else:
+                return json.dumps(recent_development)
+                    
         except:
             print traceback.format_exc()
-        return json.dumps({})
+        return json.dumps(recent_development)
     
 
     def addData(self, recent_development_data, year, desc):

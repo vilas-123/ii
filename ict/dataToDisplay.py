@@ -11,7 +11,7 @@ class DisplayData(object):
     def readJson(self,  company_id ,filename = ""):
         try:
             dicti = {}
-            with open("./data/" + company_id + filename + ".json", "r") as rj:
+            with open("./ict/data/" + company_id + filename + ".json", "r") as rj:
                 dicti = json.load(rj)
         except Exception as e:
             print "\n Error in readJson : ", traceback.format_exc()
@@ -20,7 +20,7 @@ class DisplayData(object):
 
     def writeJson(self, company_id , filename = "", dicti = {}):
         try:
-            with open('./data/' +  company_id  + filename+".json", "w") as wj:
+            with open('./ict/data/' +  company_id  + filename+".json", "w") as wj:
                 json.dump(dicti, wj, indent = 4)
         except Exception as e:
             print "\n Error in writeJson : ", traceback.format_exc()

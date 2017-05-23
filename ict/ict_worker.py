@@ -4,10 +4,11 @@ import sys
 import pprint
 import gearman
 import traceback
-from ict_data_transformation import IctDataTransformation
+from ict.ict_data_transformation import IctDataTransformation
+from common.mongo_get_store import MongoGetStore
 import os
 import pickle
-from dataToDisplay import DisplayData
+from ict.dataToDisplay import DisplayData
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -24,8 +25,11 @@ class ICTMain(object):
     def __init__(self):
         print "\nInside ICT Main Worker....."
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
-        with open("../common/worker_name.config", "r") as cj:
+        with open("./common/worker_name.config", "r") as cj:
             config_json = json.load(cj)
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        self.mongo_obj = MongoGetStore()
         self.company_search_link  = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery"
         self.company_search_param = {
                                         "DimensionIdNumber" : "",
@@ -80,14 +84,14 @@ class ICTMain(object):
             if not companyData:
                 print "\n No Data Found for company : ", companyData
             if companyData:
-                with open('ict_flat.json','r') as json_data:
+                with open('./ict/ict_flat.json','r') as json_data:
                     jsonFormat = json.load(json_data)
                 keysInFormat = jsonFormat.keys()
 
                 for key in keysInFormat:
                     jsonFormat[key]['budget_numerical'] = companyData[key]
 
-                with open('./data/' + company_id + 'ict_raw_data.json', 'w') as outfile:
+                with open('./ict/data/' + company_id + 'ict_raw_data.json', 'w') as outfile:
                     json.dump(jsonFormat, outfile , indent = 4)
                 print "\n created ict raw data for company : ", companyName , IdtoSearch
         except Exception as e:
@@ -124,39 +128,54 @@ class ICTMain(object):
         try:
             page_number = ""
             company_name = ""
+            data_Visualize_dict = {}
             json_data = json.loads(gearman_job.data)
             # self.login()
 
             # {"results" : data_Visualize_dict}
             #print "\n data inside main...", json.dumps(json_data, indent = 4)
-            if "company_data" in json_data:
-                company_dict = json_data["company_data"]
-                if company_dict and company_dict[0]:
-                    page_number = str(company_dict[0]['result_page']).lower().strip()
-                    company_name = str(company_dict[0]['search_term']).lower().strip()
-                    company_id = str(company_dict[0]['pid']).lower().strip()
-                if company_id:
-                    company_id += '/'
-                if not os.path.exists('./data/'+ company_id ):
-                    os.makedirs('./data/'+ company_id)
-                #self.scrap(page_number, company_name)
-                    self.req_obj = pickle.loads(json_data["req_obj_kable"])
-
-                    self.scrap(page_number, company_name, company_id)
-
-                if os.path.isfile('./data/' + company_id + 'ict_raw_data.json'):
-                    self.ict_data_transformation.main(company_id)
-                self.display_data.main( company_id )
-                with open("./data/"+  company_id  +"dataToVisualize.json", "r") as dj:
-                    data_Visualize_dict = json.load(dj)
-
-                if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) and ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) and ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
-                    data_Visualize_dict = {}
-                    print "no data found"
-                #print data_Visualize_dict
-                if data_Visualize_dict:
-                    print "Response sent"
+            mongo_company_name = ""
+            if len(json_data["company_data"]) >= 0:
+                if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
+                
+            data_Visualize_dict = self.mongo_obj.getCompanyData( {"collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name})
+            if not data_Visualize_dict:
+                if "company_data" in json_data:
+                    company_dict = json_data["company_data"]
+                    if company_dict and company_dict[0]:
+                        page_number = str(company_dict[0]['result_page']).lower().strip()
+                        company_name = str(company_dict[0]['search_term']).lower().strip()
+                        company_id = str(company_dict[0]['pid']).lower().strip()
+                    if company_id:
+                        company_id += '/'
+                    if not os.path.exists('./ict/data/'+ company_id ):
+                        os.makedirs('./ict/data/'+ company_id)
+                    #self.scrap(page_number, company_name)
+                        self.req_obj = pickle.loads(json_data["req_obj_kable"])
+    
+                        self.scrap(page_number, company_name, company_id)
+    
+                    if os.path.isfile('./ict/data/' + company_id + 'ict_raw_data.json'):
+                        self.ict_data_transformation.main(company_id)
+                    self.display_data.main( company_id )
+                    with open("./ict/data/"+  company_id  +"dataToVisualize.json", "r") as dj:
+                        data_Visualize_dict = json.load(dj)
+    
+                    if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) and ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) and ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
+                        data_Visualize_dict = {}
+                        print "no data found"
+                    #print data_Visualize_dict
+                    if data_Visualize_dict:
+                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict})
+        
+            if data_Visualize_dict:
+                print "Response sent"
+                if json_data["channel"] in ["SFB"]:
+                    return json.dumps(data_Visualize_dict)
+                else:
                     socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
+            else:
+                return json.dumps(data_Visualize_dict)
         except Exception as e:
             print "\n Error in ICT main : ", traceback.format_exc()
             data_Visualize_dict = {}

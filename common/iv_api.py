@@ -22,25 +22,25 @@ class InsideViewApi(object):
 		resp_json = response.json()
 		if resp_json:
 			total_results = resp_json['totalResults']
-		print json.dumps(resp_json, indent = 4)
+		# print json.dumps(resp_json, indent = 4)
 		
 		response_target = requests.post('https://api.insideview.com/api/v1/target/companies/', headers = self.headers, params = params_target)
 		resp_json_target = response_target.json()
-		print json.dumps(resp_json_target, indent = 4)
+		# print json.dumps(resp_json_target, indent = 4)
 		
 		return resp_json, resp_json_target
 		
 	def getDetails_byid(self, company_id):
 		response = requests.get('https://api.insideview.com/api/v1/company/' + str(company_id), headers = self.headers)
 		resp_json = response.json()
-		print json.dumps(resp_json, indent = 4)
+		# print json.dumps(resp_json, indent = 4)
 		# raw_input('?/')
 	
 	def getDetails_byid_Target(self, target_company_id):
 		response = requests.get('https://api.insideview.com/api/v1/target/companies/' + str(target_company_id), headers = self.headers)
-		print response.url
+		# print response.url
 		resp_json = response.json()
-		print json.dumps(resp_json, indent = 4)
+		# print json.dumps(resp_json, indent = 4)
 
 	def getFamilyTree(self, company_id):
 		response = requests.get('https://api.insideview.com/api/v1/company/' + str(company_id) + '/familyTree', headers = self.headers)
@@ -53,43 +53,43 @@ class InsideViewApi(object):
 		response = requests.get('https://api.insideview.com/api/v1/target/company/' + str(company_id) + '/contacts', headers = self.headers)
 		resp_json = response.json()
 		# raw_input('?/')
-		print json.dumps(resp_json, indent = 4)
+		# print json.dumps(resp_json, indent = 4)
 		
 	def getPeopleDetails(self, contact_id):
 		response = requests.get('https://api.insideview.com/api/v1/target/contact/' + str(contact_id) , headers = self.headers)
 		resp_json = response.json()
-		print json.dumps(resp_json, indent = 4)
+		# print json.dumps(resp_json, indent = 4)
 	
 	def getPeopleDetails_pid(self, people_id):
 		response = requests.get('https://api.insideview.com/api/v1/people/' + str(people_id) , headers = self.headers)
 		resp_json = response.json()
 		# raw_input('?/')
-		print json.dumps(resp_json, indent = 4)
+		# print json.dumps(resp_json, indent = 4)
 	
 	def getPeopleDetails_cid(self, contact_id):
 		response = requests.get('https://api.insideview.com/api/v1/contact/' + str(contact_id) , headers = self.headers)
 		resp_json = response.json()
 		# raw_input('?/')
-		print json.dumps(resp_json, indent = 4)
+		# print json.dumps(resp_json, indent = 4)
 	
 	def getCompetitors(self, target_company_id):
 		response = requests.get('https://api.insideview.com/api/v1/target/companies/' + str(target_company_id) + '/competitors', headers = self.headers)
 		resp_json = response.json()
 		# raw_input('?/')
-		print json.dumps(resp_json, indent = 4)
+		# print json.dumps(resp_json, indent = 4)
 
 	def getNews(self, target_company_id):
 		response = requests.get('https://api.insideview.com/api/v1/target/companies/' + str(target_company_id) + '/insights/news', headers = self.headers)
 		resp_json = response.json()
-		# raw_input('?/')
-		print json.dumps(resp_json, indent = 4)
+		# # raw_input('?/')
+		# print json.dumps(resp_json, indent = 4)
 		return resp_json
 	
 	def getArticles(self, article_id):
 		response = requests.post('https://api.insideview.com/api/v1/target/companies/insights/news/?articleIds=' + str(article_id), headers = self.headers)
 		resp_json = response.json()
 		# raw_input('?/')
-		print json.dumps(resp_json, indent = 4)
+		# print json.dumps(resp_json, indent = 4)
 		
 
 		

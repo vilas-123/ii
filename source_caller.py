@@ -48,7 +48,7 @@ class OverviewSWOTCaller():
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
         
     
-    def kableThread(self, req_obj_kable, summary_link, socket_id, company_dict, mongo_result):
+    def kableThread(self, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, data_dict):
         summary_response = {}
         if not mongo_result[self.config["geographic_collection"]] or not mongo_result[self.config["recent_development_collection"]] or not self.config["overview_collection"]:
             req_obj_kable = pickle.loads(req_obj_kable)
@@ -57,7 +57,7 @@ class OverviewSWOTCaller():
                 summary_response = req_obj_kable.get(summary_link).json()
             self.summary_dict = summary_response
 
-        data_to_send = { "summary_response" : summary_response, "socket_id" : socket_id, "company_dict" : company_dict, "mongo_result" : mongo_result}
+        data_to_send = { "summary_response" : summary_response, "socket_id" : socket_id, "company_dict" : company_dict, "mongo_result" : mongo_result, "data_dict": data_dict}
         self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background= True)
 
@@ -106,7 +106,7 @@ class OverviewSWOTCaller():
 
             if not mongo_result[self.config["overview_collection"]]:
                 print "\n\t\tThreads called for extractiion overview data from sources."
-                t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link, socket_id, company_dict, mongo_result, ))
+                t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link, socket_id, company_dict, mongo_result, data_dict, ))
                 t2 = threading.Thread(target=self.ivThread, args=(pickle.dumps(req_obj_iv), company_dict,))
                 t3 = threading.Thread(target=self.wikiThread, args=(company, comp_url, {},))
                 t1.daemon = True
@@ -128,24 +128,33 @@ class OverviewSWOTCaller():
             else:
                 final_merged = mongo_result[self.config["overview_collection"]]
                 over_db = True
-                self.kableThread(req_obj_kable, summary_link, socket_id, company_dict, mongo_result)
+                self.kableThread(req_obj_kable, summary_link, socket_id, company_dict, mongo_result, data_dict)
 
             if "overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values())):
                 if "description" in final_merged["overview"] and final_merged["overview"]["description"]:
                     final_merged["overview"]["description"] = final_merged["overview"]["description"].replace('"', '&quot;')
                     final_merged["overview"]["summarized_description"] = self.summarize_obj.run(final_merged["overview"]["description"])
-                socketIO.emit('tata_overview', {'overview_data': final_merged, "sId" : socket_id})
+                    
+                if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
+                    return json.dumps(final_merged)
+                elif data_dict["channel"] not in ["SFB"]:
+                    socketIO.emit('tata_overview', {'overview_data': final_merged, "sId" : socket_id})
+
                 if not over_db:
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_compnay_name, "company_data" : final_merged})
+            elif data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
+                return json.dumps(final_merged)
 
-            self.sendSWOT(mongo_result, socket_id, mongo_compnay_name)
+            swot_json = self.sendSWOT(mongo_result, socket_id, mongo_compnay_name, data_dict)
+            if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot"]:
+                return json.dumps(swot_json)
 
         except:
             print traceback.format_exc()
         return json.dumps({})
     
     
-    def sendSWOT(self, mongo_result, socket_id, mongo_compnay_name):
+    def sendSWOT(self, mongo_result, socket_id, mongo_compnay_name, data_dict):
         swot_json = {}
         swot_db = False
         if not mongo_result[self.config["swot_collection"]]:
@@ -156,10 +165,11 @@ class OverviewSWOTCaller():
             swot_json = mongo_result[self.config["swot_collection"]]
 
         if not all(len(value)==0 for value in swot_json["swot"].values()):
-            
-            socketIO.emit('tata_swot', {'swot_data': swot_json, "sId" : socket_id})
+            if data_dict["channel"] not in ["SFB"]:
+                socketIO.emit('tata_swot', {'swot_data': swot_json, "sId" : socket_id})
             if not swot_db:
                 self.mongo_obj.storeCompanyData({ "collection_name" : self.config["swot_collection"], "company_name" : mongo_compnay_name, "company_data" : swot_json})
+        return swot_json
 
         
     def getDataFromMongo(self, company_name):

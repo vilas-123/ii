@@ -33,6 +33,7 @@ class RecentDevelopment(object):
         try:
             data_dict =  json.loads(gdata.data)
             recent_db = False
+            original_data_dict = data_dict["data_dict"]
             kable_json = data_dict["summary_response"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
@@ -53,13 +54,18 @@ class RecentDevelopment(object):
                 
                 
             if any(len(val)>0  for k, val in recent_development.iteritems()):
-                socketIO.emit('tata_recent_development', {'recent_development_data': recent_development, "sId" : socket_id})
+                if original_data_dict["channel"] in ["SFB"]:
+                    return json.dumps(recent_development)
+                else:
+                    socketIO.emit('tata_recent_development', {'recent_development_data': recent_development, "sId" : socket_id})
                 if not recent_db:
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"], "company_name" : mongo_company_name, "company_data" : recent_development})
+            else:
+                return json.dumps(recent_development)
                     
         except:
             print traceback.format_exc()
-        return json.dumps({})
+        return json.dumps(recent_development)
     
 
     def addData(self, recent_development_data, year, desc):

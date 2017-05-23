@@ -38,6 +38,7 @@ class GeographicPresence(object):
             geo_db = False
             mongo_company_name = ""
             data_dict =  json.loads(gdata.data)
+            original_data_dict = data_dict["data_dict"]
             kable_json = data_dict["summary_response"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
@@ -57,12 +58,18 @@ class GeographicPresence(object):
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
                 
             if any(len(val)>0 for k, val in geographic_presence.iteritems()):
-                socketIO.emit('tata_geographic_presence', {'geographic_presence_data': geographic_presence, "sId" : socket_id})
+                if original_data_dict["channel"] in ["SFB"]:
+                    return json.dumps(geographic_presence)
+                else:
+                    socketIO.emit('tata_geographic_presence', {'geographic_presence_data': geographic_presence, "sId" : socket_id})
                 if not geo_db:
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["geographic_collection"], "company_name" : mongo_company_name, "company_data" : geographic_presence})
+            else:
+                return json.dumps(geographic_presence)
         except:
             print "Exception in getGeographicLocations ", traceback.format_exc()
-        return json.dumps({})
+        return json.dumps(geographic_presence)
+        
 
     def getCompanyInfoIV(self, company_dict):
         try:

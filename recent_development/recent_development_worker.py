@@ -83,15 +83,14 @@ class RecentDevelopment(object):
         iv_json = {}
         news_data = {}
         id = ""
-        # import pdb
-        # pdb.set_trace()
+
         if len(company_dict) > 0:
             if "stripped_name" in company_dict[0] and company_dict[0]["stripped_name"]:
                 company_name = company_dict[0]["stripped_name"]
                 
         if re.sub('[^a-zA-Z]+', ' ', comp_json["name"].lower()) == re.sub('[^a-zA-Z]+', ' ', company_name.lower()):
             id = comp_json["id"]
-            
+
         if id:
             news_data = self.iv_api_obj.getNews(id)
             if "companyNews" in news_data:
@@ -124,10 +123,17 @@ class RecentDevelopment(object):
                 if key in iv_data: final_dict.setdefault(key, []).extend(iv_data[key])
                 
             for year in final_dict:
-                final_dict[year] = list(set(final_dict[year]))
-            
+                history_list = list(set(final_dict[year]))
+                history_list.sort()
+                final_dict[year] = history_list
+
         except:
             print traceback.format_exc()
+
+        if len(final_dict.keys()) > 3:
+            for years in sorted(final_dict.keys(), reverse = True)[3:]:
+                del final_dict[years]
+                
         return final_dict
     
     

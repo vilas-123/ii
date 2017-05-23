@@ -1,6 +1,6 @@
 import json
 import time
-import pymongo
+import pymongo, traceback
 from bson.json_util import dumps
 from bson.objectid import ObjectId
 
@@ -14,8 +14,8 @@ class DBQuery(object):
     def insert(self, data):
         try:
             self.mongo_db[self.collection].insert(data)
-        except Exception as e:
-            print e
+        except Exception:
+            print traceback.format_exc()
             
     def checkDuplicate(self, data):
         cur_id = data["_id"]["$oid"]
@@ -35,11 +35,29 @@ class DBQuery(object):
         return False
     
     def checkPersonExistsByLinkedIn(self, linkedIn_handle):
-        duplicate_flag = self.mongo_db[self.collection].find({"info.contact.linkedin" : linkedIn_handle}).count()
-        print "---", duplicate_flag
-        if duplicate_flag:
-            return True
-        return False
+        profile = {}
+        count = 0
+        try:
+            print linkedIn_handle
+            cursor = self.mongo_db[self.collection].find({"info.contact.linkedin" : linkedIn_handle})
+            count = cursor.count()
+            print count
+            if count > 1:
+                print "duplicate data in DB"
+                for i in cursor:
+                    profile = i
+                    break
+            elif count == 1:
+                for i in cursor:
+                    profile = i
+                    break
+        except Exception:
+            print traceback.format_exc()
+        output = {
+            "profile" : profile,
+            "count" : count
+        }
+        return output
     
     def delete(self, doc_id):
         self.mongo_db[self.collection].delete_one({"_id" : ObjectId(doc_id)})

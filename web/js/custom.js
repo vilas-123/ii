@@ -191,8 +191,46 @@ function createICTtable(data)
 
     }
     table2_html += other_html;
+    console.log(table1_html)
     $('#first_table').html(table1_html);
     $('#second_table').html(table2_html);
+}
+
+
+function createRecentDevelopmentTable(data){
+
+    var html_div = '';
+    var keys = Object.keys(data)
+    keys.sort().reverse()
+
+    for(var ind in keys){
+        var rowspan = 0;
+        var year = keys[ind] 
+        
+		var cnt = 0;
+        
+        if(data[year] instanceof Object){
+           
+            //if(data[row].subSegment.length > 0) {
+            rowspan = data[year].length
+            
+            html_div += '<tr>';
+            html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+year+'</td>';
+            rowspan += 1
+            for ( var i =  data[year].length -1 ; i >= 0; i--){
+                
+                if(cnt > 0){
+                    html_div += '<tr>';
+                }
+                html_div += '<td class="v-align " >'+data[year][i]+'</td>';
+                html_div += "</tr>"
+                cnt = cnt +1;
+            }
+        }
+    }
+    //console.log(html_div);
+    $('#development_table').html(html_div);
+    
 }
 
 

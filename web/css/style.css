@@ -247,6 +247,18 @@ margin-right:8px;
 .ict-table .table > tbody > tr > td.blue-bg{background:#3D86C6;color:#fff;}
 
 
+.development-table{text-align:center;}
+.development-table .table-bordered{border-color:#fff;float: left;width: 90%;}
+.development-table .table thead tr th{text-align:center;background:#2C6596;color:#fff;border-color:#fff;padding:6px;font-size:14px;font-weight:500;}
+.development-table .table tbody tr td{border-color:#fff;padding:6px;font-size:12px;font-weight:400;}
+.table > thead > tr > th.v-align, .table > tbody > tr > th.v-align, .table > tfoot > tr > th.v-align, .table > thead > tr > td.v-align, .table > tbody > tr > td.v-align, .table > tfoot > tr > td.v-align{vertical-align:middle;}
+.development-table tbody tr:nth-child(odd) {background-color: #D8E7F4;}
+.development-table tbody tr:nth-child(even) {background-color: #fff;}
+
+.development-table .table > tbody > tr > td.grey-bg{background:#7F7F7F;color:#fff;}
+.development-table .table > tbody > tr > td.blue-bg{background:#3D86C6;color:#fff;}
+
+
 /*added for key prople*/
 
 

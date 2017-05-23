@@ -9,6 +9,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import NoSuchElementException
+from selenium.common.exceptions import TimeoutException
+import selenium.common.exceptions as selenium_exception
 import time
 import codecs
 
@@ -37,6 +39,8 @@ class Linkedin(object):
 		login_information = {
 			'session_key':'shashankdeshpande18@gmail.com',
 			'session_password':'testing',
+			# 'session_key':'rahul@lightinfosys.com',
+			# 'session_password':'UWLIGHT123',
 			'loginCsrfParam': csrf,
 		}
 		print "sending request"
@@ -47,24 +51,62 @@ class Linkedin(object):
 			self.driver.add_cookie({'name': c.name, 'value': c.value, 'path': c.path, 'expiry': c.expires})
 		print "added cookies"
 		
-	def check_exists_by_xpath(xpath):
+	def check_exists_by_xpath(self, xpath):
 		try:
 			self.driver.find_element_by_xpath(xpath)
 		except NoSuchElementException:
 			return False
 		return True
-		
+	
+	def clickSeeMore(self, class_name):
+		try:
+			WebDriverWait(self.driver, 50).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+			contact_info = self.driver.find_elements_by_class_name(class_name)
+			
+			if class_name == "pv-top-card-section__rich-content":
+				contact_info_button = contact_info[0].find_elements_by_tag_name("button")
+				for each in contact_info_button:
+					try:
+						each.click()
+					except selenium_exception.ElementNotVisibleException:
+						print "button is invisible"
+			else:
+				contact_info_button = contact_info[0].find_element_by_tag_name("button")
+				contact_info_button.click()
+				
+		except (selenium_exception.ElementNotVisibleException, TimeoutException, selenium_exception.WebDriverException) as e:
+			print "Exception Occured : ",e
+
 	def getInfo(self,link):
-		self.login(link)
+		self.driver.get("https://www.linkedin.com/")
+		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
+		self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
+		self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
+		self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
 		self.driver.get(link)
+		
+		# self.login(link)
+		# self.driver.get(link)
 		WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
-		right_section = self.driver.find_element_by_xpath('//*[@id="profile-wrapper"]/div[2]/div[2]/section[1]')
-		right_elements =  right_section.find_elements_by_xpath(".//*")
-		for each in right_elements:
-			if each.tag_name == "button":
-				print "clicking"
-				each.click()
-				break
+		# right_section = self.driver.find_element_by_xpath('//*[@id="profile-wrapper"]/div[2]/div[2]/section[1]')
+		# right_elements =  right_section.find_elements_by_xpath(".//*")
+		# for each in right_elements:
+		# 	if each.tag_name == "button":
+		# 		print "clicking"
+		# 		each.click()
+		# 		break
+		
+		self.clickSeeMore('pv-contact-info')
+
+		self.clickSeeMore("experience-section")
+		
+		self.clickSeeMore("education-section")
+		
+		# see more at profile details
+		print "exec summary expand ..."
+		self.clickSeeMore("pv-top-card-section__rich-content")
+		
+		
 		self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
 		time.sleep(4)
 		# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
@@ -72,11 +114,13 @@ class Linkedin(object):
 		print type(html)
 		html = html.encode("utf-8")
 		self.htmlParser(html)
+		self.driver.quit()
 		return self.user_info
+		
 		
 	def htmlParser(self, html):
 		soup = BeautifulSoup(html,'lxml')
-		profile = soup.find("section",{"class":"pv-profile-section artdeco-container-card pv-top-card-section ember-view"})
+		profile = soup.find("div",{"class":"pv-top-card-section__body"})
 		contact = soup.find("div",{"class":"pv-profile-section__section-info section-info"})
 		experiance = soup.find("section",{"class":"pv-profile-section experience-section ember-view"})
 		education = soup.find("section",{"class":"pv-profile-section education-section ember-view"})
@@ -94,6 +138,9 @@ class Linkedin(object):
 			self.getEducation(education)
 	
 	def getProfile(self, profile):
+		import pdb
+		pdb.set_trace()
+		
 		person = {
 			"influencer":0,
 			"company": "",
@@ -108,6 +155,11 @@ class Linkedin(object):
 		if profile_exp and len(profile_exp)>1:
 			person['company'] = profile_exp[0].text.strip()
 			person['education'] = profile_exp[1].text.strip()
+		
+		exec_summary = profile.find("div", {"class" : "pv-top-card-section__rich-content"}).find("p")
+		person["exec_summary"] = exec_summary.text
+		
+		
 		self.user_info["profile"] = person
 	
 	def getContact(self, contact):
@@ -170,7 +222,11 @@ class Linkedin(object):
 
 if __name__ == '__main__':
 	obj = Linkedin()
-	link = "http://www.linkedin.com/in/dieterzetsche"
+	# link = "http://www.linkedin.com/in/dieterzetsche"
+	# link = "https://www.linkedin.com/in/shashank-deshpande"
+	link = "https://www.linkedin.com/in/marksunday/"
+	a = time.time()
 	res = obj.getInfo(link)
+	print "time taken :",time.time() - a
 	print json.dumps(res, indent=4)
 	

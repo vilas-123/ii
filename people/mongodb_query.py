@@ -1,0 +1,76 @@
+import json
+import time
+import pymongo
+from bson.json_util import dumps
+from bson.objectid import ObjectId
+
+class DBQuery(object):
+    def __init__(self, ):
+        self.debug = 1
+        self.mongo_client = pymongo.MongoClient("localhost", 27017)
+        self.mongo_db = self.mongo_client["tata_comm"]
+        self.collection = "tata_people_profile"
+        
+    def insert(self, data):
+        try:
+            self.mongo_db[self.collection].insert(data)
+        except Exception as e:
+            print e
+            
+    def checkDuplicate(self, data):
+        cur_id = data["_id"]["$oid"]
+        flag_duplicate_doc = self.mongo_db[self.collection].find({"_id" : ObjectId(cur_id)}).count()
+        if flag_duplicate_doc:
+            return True
+        return False
+    
+    def checkPersonExistsByName(self, name, company):
+        duplicate_flag = self.mongo_db[self.collection].find({
+            "name" : {'$regex': name,"$options":'i'},
+            "company" : {'$regex': company,"$options":'i'}
+                }).count()
+        print "---", duplicate_flag
+        if duplicate_flag:
+            return True
+        return False
+    
+    def checkPersonExistsByLinkedIn(self, linkedIn_handle):
+        duplicate_flag = self.mongo_db[self.collection].find({"info.contact.linkedin" : linkedIn_handle}).count()
+        print "---", duplicate_flag
+        if duplicate_flag:
+            return True
+        return False
+    
+    def delete(self, doc_id):
+        self.mongo_db[self.collection].delete_one({"_id" : ObjectId(doc_id)})
+    
+    def update(self, data):
+        cur_id = data["_id"]["$oid"]
+        
+        self.mongo_db[self.collection].update({"_id" : ObjectId(cur_id)}, {'$set':{"last_attempt_time" : data["last_attempt_time"],
+                    "attempts" : data["attempts"]}}, upsert = False)
+    
+    def emptyCollectionCheck(self):
+        cursor = self.mongo_db[self.collection].find().count()
+        if cursor:
+            return True
+        return False
+    
+    def fetchData(self):
+        cursor = self.mongo_db[self.collection].find()
+        return cursor
+    
+if __name__ == '__main__':
+    db_obj = DBQuery()
+    # data = {"data" : {},
+    #         "last_try_time" : time.time(),
+    #         "sent_response" : "200 ok",
+    #         "retry_count" : 0,
+    #         } 
+    data = {"entered_time" : time.time(), "notified" : 0}
+    data["chat_text"] = raw_input("enter text")
+    collection = raw_input("enter collection name")
+    db_obj.insertChat(data)
+    db_obj.deleteChat()
+    condition = {"notified" : 0}
+    db_obj.updateChat(condition)

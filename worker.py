@@ -73,6 +73,12 @@ class Runner(object):
                 if results:
                     returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
                     returnResult["returnvalue"] = returnvalue
+                    req_obj_kable = pickle.dumps(self.req_obj_kable )
+                    req_obj_iv = pickle.dumps(self.req_obj_iv)
+                    req_obj_discover = pickle.dumps(self.req_obj_discover)
+                    returnResult["req_objects"] = dict(kable = req_obj_kable,
+                                                       discover = req_obj_discover,
+                                                       iv = req_obj_iv)
             else:
                 self.loadrunner(json_data)
                 returnResult["select_req"] = True

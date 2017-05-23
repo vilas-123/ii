@@ -234,14 +234,14 @@ class PriorityCallandCheck(object):
         if data_to_send:
             data_to_send = self.generate_pattern_obj.startProcess(data_to_send)
             if data_dict["channel"] in ["SFB"]:
-                    return json.dumps(data_Visualize_dict)
+                    return json.dumps(data_to_send)
             else:
                 socketIO.emit('tata_finance', {'finance': data_to_send , 'sId': data_dict["socket_id"] })
-            print "Socket Emitted"
+                print "Socket Emitted"
         else:
-            return json.dumps(data_Visualize_dict)
+            return json.dumps(data_to_send)
             print "no data found!!"
-        return json.dumps(data_Visualize_dict)
+        return json.dumps(data_to_send)
 
 if __name__=='__main__':
     print "waiting for request:\n"

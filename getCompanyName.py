@@ -20,22 +20,22 @@ class CompanyName(object):
         with open("extract_company_name/abbrev.json") as abbr_file:
             self.abbreviation_dict = json.load(abbr_file)
 
-    def checkSparql(self,org):
+    def checkSparql(self,org, search_type = "Company"):
         sparql_check = []
         for name in org.split():
-            sparql_check.extend(check_company_name(name))
+            sparql_check.extend(check_company_name(name,search_type = search_type))
             if sparql_check:
                 if self.debug: print sparql_check
                 return True
         return False
     
-    def getName(self, query):
+    def getName(self, query, search_type = "Company"):
         org = ""
         org_name = {}
         org_name_count = {}
         if query:
             org = self.obj_abbr.matchedVal(self.abbreviation_dict, query)
-            if not org:
+            if not org or search_type == "Person":
                 res = self.org_nltk_obj.findOrg(query)
                 if res:
                     org_name["org_nlk"]  = res
@@ -63,14 +63,15 @@ class CompanyName(object):
                 if org_name:
                     results = Counter(org_name_count)
                     if results:
-                        print results
+                        print dict(results)
                         org = max(results, key=results.get)
+                        print org
                         if "org_spacy" in org_name and org_name_count[org_name["org_spacy"]] == org_name_count[org]:
                             org = org_name["org_spacy"]
                 print "before sparql - ", org
                 if org:
                     org = self.cleaner_obj.synonymsMatch(org, True)
-                    isCompanyName = self.checkSparql(org)
+                    isCompanyName = self.checkSparql(org, search_type)
                     if self.debug: print "isCompanyName - ", isCompanyName
                     if not isCompanyName:
                         org = ""
@@ -80,4 +81,4 @@ class CompanyName(object):
 
 if __name__ == '__main__':
     obj = CompanyName()
-    print obj.getName(sys.argv[1])
+    print obj.getName(sys.argv[1], "Person")

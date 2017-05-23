@@ -8,24 +8,21 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.keys import Keys
 from selenium.common.exceptions import NoSuchElementException
 from selenium.common.exceptions import TimeoutException
 import selenium.common.exceptions as selenium_exception
 import time
 import codecs
+from twitter import Twitter
 
 class Linkedin(object):
 
 	def __init__(self):
-		self.session = requests.session()
-		self.driver = webdriver.Chrome()
-		self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
-		self.user_info = {
-			"profile":{},
-			"contact":{},
-			"education":[],
-			"experiance":[]
-		}
+		# self.session = requests.session()
+		# self.driver = webdriver.Chrome()
+		# self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
+		self.obj_twitter = Twitter()
 	
 	def login(self,link):        
 		print "in login"
@@ -51,100 +48,114 @@ class Linkedin(object):
 			self.driver.add_cookie({'name': c.name, 'value': c.value, 'path': c.path, 'expiry': c.expires})
 		print "added cookies"
 		
-	def check_exists_by_xpath(self, xpath):
+	def check_exists_by_class_name(self, classname):
 		try:
-			self.driver.find_element_by_xpath(xpath)
+			self.driver.find_elements_by_class_name(classname)
 		except NoSuchElementException:
 			return False
 		return True
 	
 	def clickSeeMore(self, class_name):
+		print "expanding.. ", class_name
 		try:
-			WebDriverWait(self.driver, 50).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
-			contact_info = self.driver.find_elements_by_class_name(class_name)
-			
+			# WebDriverWait(self.driver, 5).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+			section = self.driver.find_element_by_class_name(class_name)
 			if class_name == "pv-top-card-section__rich-content":
-				contact_info_button = contact_info[0].find_elements_by_tag_name("button")
-				for each in contact_info_button:
+				section_button = section.find_elements_by_tag_name("button")
+				for each in section_button:
 					try:
 						each.click()
 					except selenium_exception.ElementNotVisibleException:
 						print "button is invisible"
 			else:
-				contact_info_button = contact_info[0].find_element_by_tag_name("button")
-				contact_info_button.click()
+				section_button = section.find_element_by_tag_name("button")
+				section_button.click()
 				
 		except (selenium_exception.ElementNotVisibleException, TimeoutException, selenium_exception.WebDriverException) as e:
 			print "Exception Occured : ",e
 
-	def getInfo(self,link):
-		self.driver.get("https://www.linkedin.com/")
-		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
-		self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
-		self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
-		self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+	def getInfo(self,link, driver):
+		self.driver = driver
+		output = {}
+		# self.driver.maximize_window()
+		# self.driver.get("https://www.linkedin.com/")
+		# WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
+		# self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
+		# self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
+		# self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
 		self.driver.get(link)
-		
+		user_info = {
+			"profile":{},
+			"contact":{},
+			"education":[],
+			"experience":[],
+			"skills" : [],
+			"twitter": {}
+		}
 		# self.login(link)
 		# self.driver.get(link)
 		WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
-		# right_section = self.driver.find_element_by_xpath('//*[@id="profile-wrapper"]/div[2]/div[2]/section[1]')
-		# right_elements =  right_section.find_elements_by_xpath(".//*")
-		# for each in right_elements:
-		# 	if each.tag_name == "button":
-		# 		print "clicking"
-		# 		each.click()
-		# 		break
-		
-		self.clickSeeMore('pv-contact-info')
 
-		self.clickSeeMore("experience-section")
-		
-		self.clickSeeMore("education-section")
-		
-		# see more at profile details
-		print "exec summary expand ..."
+		self.clickSeeMore('pv-contact-info')
 		self.clickSeeMore("pv-top-card-section__rich-content")
 		
-		
-		self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+		# self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+		self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
+		self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
+		self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
+		self.driver.find_element_by_xpath('//body').send_keys(Keys.CONTROL+Keys.END)
 		time.sleep(4)
+		
+		self.clickSeeMore("experience-section")
+		self.clickSeeMore("education-section")
+		self.clickSeeMore("pv-featured-skills-section")
+
 		# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
 		html = self.driver.page_source
-		print type(html)
 		html = html.encode("utf-8")
-		self.htmlParser(html)
-		self.driver.quit()
-		return self.user_info
+		user_info = self.htmlParser(html, user_info)
+		# self.driver.quit()
+		# print json.dumps(user_info, indent=4)
+		if user_info["contact"] and "twitter" in user_info["contact"] and user_info["contact"]["twitter"]:
+			twitter_link = user_info["contact"]["twitter"][0]
+			user_info['twitter'] = self.obj_twitter.get_all_tweets(twitter_link)
+		if user_info['profile']:
+			output['name'] = user_info['profile']['name']
+			output['company'] = user_info['profile']['company']
+			output['info'] = user_info
+		print "++++++++++",json.dumps(output,indent=4)
+		return output
 		
-		
-	def htmlParser(self, html):
+	def htmlParser(self, html, user_info):
 		soup = BeautifulSoup(html,'lxml')
 		profile = soup.find("div",{"class":"pv-top-card-section__body"})
 		contact = soup.find("div",{"class":"pv-profile-section__section-info section-info"})
-		experiance = soup.find("section",{"class":"pv-profile-section experience-section ember-view"})
+		experience = soup.find("section",{"class":"pv-profile-section experience-section ember-view"})
 		education = soup.find("section",{"class":"pv-profile-section education-section ember-view"})
+		skills = soup.find("section",{"class":"pv-profile-section artdeco-container-card pv-featured-skills-section ember-view"})
 		if profile:
 			print "in profile"
-			self.getProfile(profile)
+			user_info = self.getProfile(profile, user_info)
 		if contact:
 			print "in contact"
-			self.getContact(contact)
-		if experiance:
+			user_info = self.getContact(contact, user_info)
+		if experience:
 			print "in experience"
-			self.getExp(experiance)
+			user_info = self.getExp(experience, user_info)
 		if education:
 			print "in education"
-			self.getEducation(education)
+			user_info = self.getEducation(education, user_info)
+		if skills:
+			print "in skills"
+			user_info = self.getSkills(skills, user_info)
+		return user_info
 	
-	def getProfile(self, profile):
-		import pdb
-		pdb.set_trace()
-		
+	def getProfile(self, profile, user_info):
 		person = {
 			"influencer":0,
 			"company": "",
-			"education":""
+			"education":"",
+			"exec_summary":""
 		}
 		person['name'] = profile.find("h1").text.strip()
 		person['position'] = profile.find("h2").text.strip()
@@ -156,34 +167,42 @@ class Linkedin(object):
 			person['company'] = profile_exp[0].text.strip()
 			person['education'] = profile_exp[1].text.strip()
 		
-		exec_summary = profile.find("div", {"class" : "pv-top-card-section__rich-content"}).find("p")
-		person["exec_summary"] = exec_summary.text
-		
-		
-		self.user_info["profile"] = person
+		summary_div = profile.find("div", {"class" : "pv-top-card-section__rich-content"})
+		if summary_div and summary_div.find("p"):
+			exec_summary = summary_div.find("p")
+			person["exec_summary"] = exec_summary.text.strip()
+		user_info["profile"] = person
+		return user_info
 	
-	def getContact(self, contact):
-		contact_info = {}
+	def getContact(self, contact, user_info):
+		contact_info = {
+			'linkedin' : "",
+			'website' :[],
+			'twitter' : [],
+			'email' : ""
+		}
 		linkedin = contact.find("section",{"class":"pv-contact-info__contact-type ci-vanity-url"})
 		website = contact.find("section",{"class":"pv-contact-info__contact-type ci-websites"})
 		twitter = contact.find("section",{"class":"pv-contact-info__contact-type ci-twitter"})
-		contact_info['linkedin'] = ""
-		contact_info['website'] = []
-		contact_info['twitter'] = []
+		email = contact.find("section",{"class":"pv-contact-info__contact-type ci-email"})
 		if linkedin:
 			linkedin_info = linkedin.find("div",{"class":"pv-contact-info__ci-container"})
-			contact_info['linkedin'] = linkedin_info.text.strip()
+			contact_info['linkedin'] = linkedin_info.text.strip().rstrip('/').split('/')[-1]
 		if website:
 			website_info = website.find("ul",{"class":"pv-contact-info__list"}).find_all("li")
 			contact_info['website'] = [each.find("a")["href"].strip() for each in website_info]
 		if twitter:
 			twitter_info = twitter.find("ul",{"class":"pv-contact-info__list"}).find_all("li")
 			contact_info['twitter'] = [each.find("a")["href"].strip() for each in twitter_info]
-		self.user_info["contact"] = contact_info
+		if email:
+			email_info = email.find("div",{"class":"pv-contact-info__ci-container"})
+			contact_info['email'] = email_info.text.strip()
+		user_info["contact"] = contact_info
+		return user_info
 	
-	def getExp(self, experiance):
+	def getExp(self, experience, user_info):
 		exp_info = []
-		exp_area = experiance.find("ul")
+		exp_area = experience.find("ul")
 		exp_list = exp_area.find_all("li")
 		for each in exp_list:
 			exp = {}
@@ -193,9 +212,10 @@ class Linkedin(object):
 			exp['year'] = exp_summary.find_all("h4")[1].find_all("span")[1].text.strip()
 			exp['period'] = exp_summary.find_all("h4")[2].find_all("span")[1].text.strip()
 			exp_info.append(exp)
-		self.user_info["experiance"] = exp_info
+		user_info["experience"] = exp_info
+		return user_info
 
-	def getEducation(self, education):
+	def getEducation(self, education, user_info):
 		edu_info = []
 		edu_area = education.find("ul")
 		edu_list = edu_area.find_all("li")
@@ -218,7 +238,23 @@ class Linkedin(object):
 			if children and children[1]:
 				edu["year"] = children[1].find_all("span")[1].text.strip()
 			edu_info.append(edu)
-		self.user_info["education"] = edu_info
+		user_info["education"] = edu_info
+		return user_info
+
+	def getSkills(self, skills, user_info):
+		skill_info = []
+		skill_area = skills.find("ul")
+		skill_list = skill_area.find_all("div",{"id":"pv-skill-entity-name-tooltip"})
+		if skill_list:
+			skill_info = [each.text.strip() for each in skill_list]
+		expanded_skills = skills.find("div",{"id":"featured-skills-expanded"})
+		if expanded_skills:
+			expanded_skills_list = expanded_skills.find_all("div",{"id":"pv-skill-entity-name-tooltip"})
+			skill_info.extend([each.text.strip() for each in expanded_skills_list])
+		if len(skill_info)>10:
+			skill_info = skill_info[:10]
+		user_info["skills"] = skill_info
+		return user_info
 
 if __name__ == '__main__':
 	obj = Linkedin()

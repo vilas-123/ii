@@ -7,6 +7,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+from crunchbase import CrunchBase
 from linkedin import Linkedin
 from mongodb_query import DBQuery
 
@@ -14,6 +15,7 @@ class ProfileFinder(object):
     def __init__(self):
         self.linkedin_obj = Linkedin()
         self.mongo_obj = DBQuery()
+        self.cb_obj = CrunchBase()
         
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -35,31 +37,49 @@ class ProfileFinder(object):
         self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
         self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
 
+    def getData(self, data_dict):
+        db_data = self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"])
+        person_in_db = db_data["count"]
+        
+        if not person_in_db:
+            print "data not found in db searching on linkedIn ..."
+            a = time.time()
+            link = data_dict["linkedIn_handle"]
+            if not link.startswith("http"):
+                link = "https://www.linkedin.com/in/" + link
+            profile = self.linkedin_obj.getInfo(link, self.driver)
+            print json.dumps(profile, indent=4)
+            
+            print "time taken :",time.time() - a
+            
+            self.mongo_obj.insert(profile)
+            data_to_send = profile
+            
+        else:
+            print "data found in DB !!!"
+            data_to_send = db_data["profile"]    
+        return data_to_send
+
     def getPerson(self, gearman_job, job):
         print "inside getPerson... "
         data_dict = json.loads(job.data)
         data_to_send = ""
+        print json.dumps(data_dict,indent=4)
         try:
-            db_data = self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"])
-            person_in_db = db_data["count"]
-            
-            if not person_in_db:
-                print "data not found in db searching on linkedIn ..."
-                a = time.time()
-                link = data_dict["linkedIn_handle"]
-                link = "https://www.linkedin.com/in/" + link
-                profile = self.linkedin_obj.getInfo(link, self.driver)
-                print json.dumps(profile, indent=4)
-                
-                print "time taken :",time.time() - a
-                
-                self.mongo_obj.insert(profile)
-                data_to_send = profile
-                
+            if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
+                data_to_send = self.getData(data_dict)
             else:
-                print "data found in DB !!!"
-                data_to_send = db_data["profile"]    
-
+                if "name" in data_dict and data_dict["name"]:
+                    name = data_dict["name"]
+                    company = ""
+                    if "company" in data_dict and data_dict["company"]:
+                        company = data_dict["company"]
+                    linkedin_data = self.cb_obj.getInfo(name, company)
+                    print json.dumps(linkedin_data,indent=4)
+                    link = linkedin_data["linkedin"]
+                    print "link",link
+                    data_to_send = self.getData({"linkedIn_handle" : link})
+            
         except Exception as e:
             print "ERROR : ",traceback.format_exc()
         

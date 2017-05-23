@@ -224,6 +224,7 @@ socket.on("tata_finance_to_ui", function(tata_finance){
 });
 
 
+
 socket.on("tata_ict_to_ui", function(ict_data){
     if(ict_data && ict_data.ict_data && !$.isEmptyObject(ict_data.ict_data)){
 
@@ -261,6 +262,13 @@ socket.on("tata_people_to_ui", function(people_data){
     },1000);
         enableTabs('people','sec6');
     }
+});
+
+
+socket.on("tata_recent_development_data_to_ui", function(recent_dev){
+    console.log("tata_recent_development_data_to_ui .data::: ", recent_dev);
+    enableTabs('development','sec7');
+    createRecentDevelopmentTable(recent_dev.recent_development_data);
 });
 
 function finance(data){
@@ -363,6 +371,7 @@ function clearData(){
     $('#second_table').html('');
     $('#key_peple').html('');
     $('#second_table').html('');
+    $('#development_table').html('');
     $('#stratergy_div').html('<div class="item active"></div> <!--/slideSec-->');
     $(".ui-autocomplete").html('');
     $('#sec1').removeClass('active');
@@ -370,6 +379,7 @@ function clearData(){
     $('#sec3').removeClass('active');
     $('#sec4').removeClass('active');
     $('#sec5').removeClass('active');
+    $('#sec7').removeClass('active');
 
     var ar = ["overview","finance","swot", "strategy", "ict", "people"];
     for(var row in ar){

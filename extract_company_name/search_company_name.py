@@ -2,14 +2,14 @@ import sys
 import json
 from SPARQLWrapper import SPARQLWrapper, JSON
 
-def check_company_name(name, debug=False):                    
+def check_company_name(name, debug=False, search_type = "Company"):                    
     sparql = SPARQLWrapper("http://dbpedia.org/sparql")
     sparql.setReturnFormat(JSON)
     query = """prefix dbpedia-owl: <http://dbpedia.org/ontology/>
                                           
     select distinct ?y as ?companyname, ?url as ?companyurl, ?wikiId
     where {                                
-      ?company a dbpedia-owl:Company.                                             
+      ?company a dbpedia-owl:"""+search_type+""".                                             
       OPTIONAL { ?company dbp:homepage ?url. }
       OPTIONAL { ?company dbo:wikiPageID ?wikiId. }
       ?company rdfs:label ?y.

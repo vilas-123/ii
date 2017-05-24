@@ -24,12 +24,39 @@ class DBQuery(object):
             return True
         return False
     
-    def checkPersonExistsByName(self, name, company):
-        duplicate_flag = self.mongo_db[self.collection].find({
-            "name" : {'$regex': name,"$options":'i'},
-            "company" : {'$regex': company,"$options":'i'}
-                }).count()
-        print "---", duplicate_flag
+    def checkPersonExistsByName(self, data_dict):
+        profile = {}
+        count = 0
+        try:
+            if "name" in data_dict and data_dict["name"] and "company" in data_dict and data_dict["company"]:
+                name = data_dict["name"]
+                company = data_dict["company"]
+                cursor = self.mongo_db[self.collection].find({
+                                                                "name" : {'$regex': name,"$options":'i'},
+                                                                "company" : {'$regex': company,"$options":'i'}
+                                                            })
+                count = cursor.count()
+                print "search by name count :",count
+                if count > 1:
+                    print "*"*30
+                    print "duplicate data in DB"
+                    print "*"*30
+                    for i in cursor:
+                        profile = i
+                        break
+                elif count == 1:
+                    for i in cursor:
+                        profile = i
+                        break
+        except Exception:
+            print traceback.format_exc()
+        output = {
+            "profile" : profile,
+            "count" : count
+        }
+        return output
+        
+        
         if duplicate_flag:
             return True
         return False
@@ -41,9 +68,11 @@ class DBQuery(object):
             print linkedIn_handle
             cursor = self.mongo_db[self.collection].find({"info.contact.linkedin" : linkedIn_handle})
             count = cursor.count()
-            print count
+            print "search by linkedin handle count :",count
             if count > 1:
+                print "*"*30
                 print "duplicate data in DB"
+                print "*"*30
                 for i in cursor:
                     profile = i
                     break

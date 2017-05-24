@@ -7,9 +7,9 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-from crunchbase import CrunchBase
-from linkedin import Linkedin
-from mongodb_query import DBQuery
+from people.crunchbase import CrunchBase
+from people.linkedin import Linkedin
+from people.mongodb_query import DBQuery
 
 class ProfileFinder(object):
     def __init__(self):

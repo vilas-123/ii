@@ -26,6 +26,7 @@ class ClientRelation(object):
                              "mobile_new","cdn", "voice_serv_esa_gr", "o_m", "mobile_core",
                              "broadcasting_solution", "media_mgmt", "cam"
                              ]
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["client_relation"]), self.getClientRelationData )
 
@@ -68,6 +69,18 @@ class ClientRelation(object):
                             company_account[key] = str(company_account[key]) + " USD"
                         client_relation_dict[key] = company_account[key]
             
+            data_for_ppt = {
+                        "data" : client_relation_dict,
+                        "ppt_name" : data_dict["timestamp"],
+                        "tab_label" : "client_relation",
+                        "channel" : data_dict["channel"],
+                        "socket_id" : data_dict["socket_id"],
+                        "req_obj_kable" : data_dict["req_obj_kable"],
+                        "req_obj_iv" : data_dict["req_obj_iv"],
+                        "req_obj_discover" : data_dict["req_obj_discover"]
+                        }
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            print "client_relation_dict",client_relation_dict
             if any( val  for k, val in client_relation_dict.iteritems()):
                 if data_dict["channel"] in ["SFB"]:
                     return json.dumps(client_relation_dict)

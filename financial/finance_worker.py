@@ -29,6 +29,7 @@ class PriorityCallandCheck(object):
         self.clean_data_obj = cleanDataOfKableInsideYahoo()
         self.mongo_obj = MongoGetStore()
         self.path = './financial/all_company_info.json'
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
     
@@ -233,6 +234,21 @@ class PriorityCallandCheck(object):
                 
         if data_to_send:
             data_to_send = self.generate_pattern_obj.startProcess(data_to_send)
+            
+        data_for_ppt = {
+                        "data" : data_to_send,
+                        "ppt_name" : data_dict["timestamp"],
+                        "tab_label" : "finance",
+                        "channel" : data_dict["channel"],
+                        "socket_id" : data_dict["socket_id"],
+                        "req_obj_kable" : data_dict["req_obj_kable"],
+                        "req_obj_iv" : data_dict["req_obj_iv"],
+                        "req_obj_discover" : data_dict["req_obj_discover"]
+                        }
+        self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+        
+        if data_to_send:
+            # data_to_send = self.generate_pattern_obj.startProcess(data_to_send)
             if data_dict["channel"] in ["SFB"]:
                     return json.dumps(data_to_send)
             else:

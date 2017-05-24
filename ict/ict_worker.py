@@ -26,7 +26,7 @@ class ICTMain(object):
         print "\nInside ICT Main Worker....."
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         with open("./common/worker_name.config", "r") as cj:
-            config_json = json.load(cj)
+            self.worker_names = json.load(cj)
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         self.mongo_obj = MongoGetStore()
@@ -51,7 +51,8 @@ class ICTMain(object):
                                     }
         self.ict_data_transformation = IctDataTransformation()
         self.display_data = DisplayData()
-        self.gearman_worker.register_task(str(config_json["ict"]), self.main)
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gearman_worker.register_task(str(self.worker_names["ict"]), self.main)
 
     def login(self):
         self.headers = {
@@ -130,6 +131,7 @@ class ICTMain(object):
             company_name = ""
             data_Visualize_dict = {}
             json_data = json.loads(gearman_job.data)
+            
             # self.login()
 
             # {"results" : data_Visualize_dict}
@@ -168,6 +170,18 @@ class ICTMain(object):
                     if data_Visualize_dict:
                         self.mongo_obj.storeCompanyData({ "collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict})
         
+            data_for_ppt = {
+                        "data" : data_Visualize_dict,
+                        "ppt_name" : json_data["timestamp"],
+                        "tab_label" : "ict",
+                        "channel" : json_data["channel"],
+                        "socket_id" : json_data["socket_id"],
+                        "req_obj_kable" : json_data["req_obj_kable"],
+                        "req_obj_iv" : json_data["req_obj_iv"],
+                        "req_obj_discover" : json_data["req_obj_discover"]
+                        }
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            
             if data_Visualize_dict:
                 print "Response sent"
                 if json_data["channel"] in ["SFB"]:

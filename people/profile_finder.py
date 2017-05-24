@@ -38,9 +38,16 @@ class ProfileFinder(object):
         self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
 
     def getData(self, data_dict):
-        db_data = self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"])
-        print db_data
-        person_in_db = db_data["count"]
+        person_in_db = 0
+        if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
+            db_data = self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"])
+            
+            print db_data
+            person_in_db = db_data["count"]
+        if not person_in_db:
+            db_data = self.mongo_obj.checkPersonExistsByName(data_dict)
+            person_in_db = db_data["count"]
+            
         profile = {}
         if not person_in_db:
             print "data not found in db searching on linkedIn ..."
@@ -64,12 +71,11 @@ class ProfileFinder(object):
     def getPerson(self, gearman_job, job):
         print "inside getPerson... "
         data_dict = json.loads(job.data)
-        data_to_send = ""
+        data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:
-            if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
-                data_to_send = self.getData(data_dict)
-            else:
+            data_to_send = self.getData(data_dict)
+            if not data_to_send:
                 if "name" in data_dict and data_dict["name"]:
                     name = data_dict["name"]
                     company = ""

@@ -9,6 +9,7 @@ import redis
 import re
 from helper.filter import merger, mergeCaller, vascodafrog
 from helper.multijob import Multitasker
+from common.mongo_get_store import MongoGetStore
 import pickle
 from getCompanyName import CompanyName
 import os
@@ -20,6 +21,7 @@ class Runner(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.com_name = CompanyName()
+        self.mongo_obj = MongoGetStore()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
@@ -66,7 +68,12 @@ class Runner(object):
                 company_name = self.com_name.getName(json_data["query"])
                 if not company_name:
                     company_name = json_data["query"]
-                results = self.searchResults(company_name)
+                results = self.mongo_obj.getCompanyList(company_name)
+
+                if not results:
+                    results = self.searchResults(company_name)
+                    self.mongo_obj.storeCompanyList(company_name, results)
+
                 results = [res for res in results if "city" in res]
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 print json.dumps(results, indent = 4)
@@ -111,6 +118,7 @@ class Runner(object):
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
+        self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
         print json.dumps(comp_data, indent = 4)
         
         

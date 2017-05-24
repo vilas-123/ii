@@ -74,7 +74,7 @@ class Linkedin(object):
 		except (selenium_exception.ElementNotVisibleException, TimeoutException, selenium_exception.WebDriverException) as e:
 			print "Exception Occured : ",e
 
-	def getInfo(self,link, driver):
+	def getInfo(self,link, driver, name, company):
 		self.driver = driver
 		output = {}
 		# self.driver.maximize_window()
@@ -120,10 +120,12 @@ class Linkedin(object):
 			twitter_link = user_info["contact"]["twitter"][0]
 			user_info['twitter'] = self.obj_twitter.get_all_tweets(twitter_link)
 		if self.resultExists(user_info):
-			output['name'] = user_info['profile']['name']
-			output['company'] = user_info['profile']['company']
+			output['name'] = name
+			if company:
+				output['company'] = company
+			else:
+				output['company'] = user_info["contact"]["company"]
 			output['info'] = user_info
-		print "++++++++++",json.dumps(output,indent=4)
 		return output
 		
 	def htmlParser(self, html, user_info):

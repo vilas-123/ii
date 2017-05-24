@@ -13,6 +13,7 @@ from socketIO_client import SocketIO
 from time import sleep
 from common.iv_api import InsideViewApi
 from common.mongo_get_store import MongoGetStore
+from helper.country_abbr import nameChanger
 reload(sys)
 sys.setdefaultencoding('utf-8')
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -57,6 +58,18 @@ class GeographicPresence(object):
                 excel_countries = self.extractCountryExcel(mongo_company_name)
                 final_country_list = kable_countries + self.country_list_iv + excel_countries
                 geographic_presence = self.arrangeCountry(final_country_list)
+                
+                new_geo_dct = {}
+                # dct = {u'Europe': [u'Italy', u'Germany', u'Montenegro'], u'South America': [u'Brazil'], u'Australia Oceania': [u'Australia', u'New Zealand'], u'Other': [u'ME', u'SE Asia'], u'Asia': [u'India', u'China']}
+                print geographic_presence
+                for continent, cont_list in geographic_presence.items():
+                    if isinstance(cont_list, list):
+                        country_code = []
+                        for country_name in cont_list:
+                            country_code.append(nameChanger(country_name))
+                        new_geo_dct[continent] = country_code
+                geographic_presence = new_geo_dct
+                print geographic_presence
             else:
                 print "\n\t\t Data retreived from mongo."
                 geo_db = True
@@ -77,9 +90,26 @@ class GeographicPresence(object):
 
     def extractCountryExcel(self, mongo_company_name):
         excel_countries = []
-        if mongo_company_name in self.companies_dict:
-            company_dict = self.companies_dict[mongo_company_name]
-
+        country_mapper = {
+                        "presence_in_us" : "USA",
+                        "presence_in_uk" : "UK",
+                        "presence_in_china" : "China",
+                        "presence_in_france" : "France",
+                        "presence_in_africa" : "Africa",
+                        "presence_in_se_asia" : "SE Asia",
+                        "presence_in_germany" : "Germany",
+                        "presence_in_me" : "ME",
+                        "presence_in_india" : "India"
+        }
+        try:
+            if mongo_company_name in self.companies_dict:
+                company_dict = self.companies_dict[mongo_company_name]
+                for presence, name in country_mapper.iteritems():
+                    if presence in company_dict and company_dict[presence] in ["Yes"]:
+                        excel_countries.append(name)
+        except:
+            print traceback.format_exc()
+        print excel_countries
         return excel_countries
         
     def getCompanyInfoIV(self, company_dict):
@@ -126,7 +156,7 @@ class GeographicPresence(object):
         for each in country_list:
             for continent, country_dicts in self.master.iteritems():
                 for country, country_variations in country_dicts.iteritems():
-                    if each in country_variations:
+                    if each.lower() in [varr.lower() for varr in country_variations]:
                         if not arrange.has_key(continent):  arrange[continent] = [country]
                         elif not each in arrange[continent]: arrange[continent].append(country)
 

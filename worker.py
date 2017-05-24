@@ -64,6 +64,9 @@ class Runner(object):
                 self.req_obj_iv = ""
                 self.req_obj_discover = self.login_discover()
                 company_name = self.com_name.getName(json_data["query"])
+                print "*"*10
+                print "name identified is ", company_name
+                print "*"*10
                 if not company_name:
                     company_name = json_data["query"]
                 results = self.searchResults(company_name)

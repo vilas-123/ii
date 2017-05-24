@@ -25,8 +25,8 @@ $(document).ready(function() {
     //overview();
     //orgChart();
     //swot();
-    geograph();
-    enableTabs('geographical_presence','sec8');
+    client_relation();
+    enableTabs('client_relations','sec9');
     
 
     // SWOT

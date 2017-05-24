@@ -39,7 +39,8 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
             
-    def storeComapnyList(self, company_name, company_list):
+    def storeCompanyList(self, company_name, company_list):
+        print "company_list",company_list, company_name
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
             if not collection.find({"company_name": company_name}).count():
@@ -48,7 +49,7 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in storeComapnyList: ", traceback.format_exc()
     
-    def getComapnyList(self, company_name):
+    def getCompanyList(self, company_name):
         search_list = []
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:

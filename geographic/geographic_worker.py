@@ -77,9 +77,26 @@ class GeographicPresence(object):
 
     def extractCountryExcel(self, mongo_company_name):
         excel_countries = []
-        if mongo_company_name in self.companies_dict:
-            company_dict = self.companies_dict[mongo_company_name]
-
+        country_mapper = {
+                        "presence_in_us" : "USA",
+                        "presence_in_uk" : "UK",
+                        "presence_in_china" : "China",
+                        "presence_in_france" : "France",
+                        "presence_in_africa" : "Africa",
+                        "presence_in_se_asia" : "SE Asia",
+                        "presence_in_germany" : "Germany",
+                        "presence_in_me" : "ME",
+                        "presence_in_india" : "India"
+        }
+        try:
+            if mongo_company_name in self.companies_dict:
+                company_dict = self.companies_dict[mongo_company_name]
+                for presence, name in country_mapper.iteritems():
+                    if presence in company_dict and company_dict[presence] in ["Yes"]:
+                        excel_countries.append(name)
+        except:
+            print traceback.format_exc()
+        print excel_countries
         return excel_countries
         
     def getCompanyInfoIV(self, company_dict):

@@ -68,11 +68,11 @@ class Runner(object):
                 company_name = self.com_name.getName(json_data["query"])
                 if not company_name:
                     company_name = json_data["query"]
-                results = self.mongo_obj.getComapnyList(company_name)
+                results = self.mongo_obj.getCompanyList(company_name)
 
                 if not results:
                     results = self.searchResults(company_name)
-                    self.mongo_obj.storeComapnyList(company_name, results)
+                    self.mongo_obj.storeCompanyList(company_name, results)
 
                 results = [res for res in results if "city" in res]
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))

@@ -7,6 +7,7 @@ import pickle
 import time
 import traceback
 import re
+import os
 from copy import deepcopy
 from socketIO_client import SocketIO
 from time import sleep
@@ -27,6 +28,7 @@ class GeographicPresence(object):
         self.iv_api = InsideViewApi()
         self.mongo_obj = MongoGetStore()
         self.country_list_iv = []
+        self.companies_dict = self.getCompaniesJSON()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic"]), self.getGeographicLocations )
 
@@ -43,19 +45,21 @@ class GeographicPresence(object):
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             
+            if len(company_dict) >= 0:
+                if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
+                
             geographic_presence = data_dict["mongo_result"][self.config["geographic_collection"]]
+            
             if not geographic_presence:
                 print "\n\t\t Functions called for geographical data from sources."
                 self.getCompanyInfoIV(company_dict)
                 kable_countries = self.extractCountrykable(kable_json)
-                final_country_list = kable_countries + self.country_list_iv
+                excel_countries = self.extractCountryExcel(mongo_company_name)
+                final_country_list = kable_countries + self.country_list_iv + excel_countries
                 geographic_presence = self.arrangeCountry(final_country_list)
             else:
                 print "\n\t\t Data retreived from mongo."
                 geo_db = True
-                
-            if len(company_dict) >= 0:
-                if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
                 
             if any(len(val)>0 for k, val in geographic_presence.iteritems()):
                 if original_data_dict["channel"] in ["SFB"]:
@@ -71,6 +75,13 @@ class GeographicPresence(object):
         return json.dumps(geographic_presence)
         
 
+    def extractCountryExcel(self, mongo_company_name):
+        excel_countries = []
+        if mongo_company_name in self.companies_dict:
+            company_dict = self.companies_dict[mongo_company_name]
+
+        return excel_countries
+        
     def getCompanyInfoIV(self, company_dict):
         try:
             company_id = ""
@@ -131,6 +142,22 @@ class GeographicPresence(object):
         except Exception as e:
             print  "Exception in getCountryIV",e, type(iv_dict), iv_dict
             print traceback.format_exc()
+            
+    def getCompaniesJSON(self):
+        companies_list_data = []
+        companies_dict = {}
+        try:
+            if "companies_list.json" in os.listdir("./"):
+                with open("companies_list.json", "r") as comp:
+                    companies_list_data = json.load(comp)
+           
+            for company in companies_list_data:
+                companies_dict[company["account_name"]] = company
+        except:
+            print "Exception in getCompaniesJSON: ", traceback.format_exc()
+        # print companies_dict
+
+        return companies_dict
 
 if __name__ == '__main__':
     print "waiting for request:\n"

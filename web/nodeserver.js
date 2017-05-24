@@ -252,6 +252,13 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         io.to(socket_id).emit("tata_recent_development_data_to_ui", recent_development_data);
     });
     
+    socket.on('tata_client_relation_socket', function(client_relation_data){
+        console.log("\n\t client_relation_data", client_relation_data);
+        socket_id = client_relation_data.sId
+        delete client_relation_data.sId
+        io.to(socket_id).emit("tata_client_relation_socket_to_ui", client_relation_data);
+    });
+    
     
      
     // response from chat_worker should come here

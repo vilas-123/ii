@@ -19,6 +19,7 @@
 
 <!--Start Search Section-->
 <div class="container">
+	<div id="png-container"></div>
 	<div class="row">
 		<div class="col-md-12">		
 			<div id="custom-search-input">
@@ -63,6 +64,8 @@
 					<li role="presentation" class="disabled" id="ict"><a href="#sec5" aria-controls="settings" role="tab"  >ICT</a></li>
 					<li role="presentation" class="disabled" id="people" ><a href="#sec6" aria-controls="settings" role="tab"  >Key People</a></li>
 					<li role="presentation" class="disabled" id="development" ><a href="#sec7" aria-controls="settings" role="tab"  >Recent Development</a></li>
+					<li role="presentation" class="disabled" id="geographical_presence" ><a href="#sec8" aria-controls="settings" role="tab"  >Geographical Presence</a></li>
+					<li role="presentation" class="disabled" id="client_relations" ><a href="#sec9" aria-controls="settings" role="tab"  >Client Relations</a></li>
 				</ul>
 				<!-- Tab panes -->
 				<div class="tab-content responsive">
@@ -235,7 +238,7 @@
 							<h4>Expenditure By Segment</h4>
 							
 							<div class="table-responsive ict-table">
-								<table class="table table-bordered" >
+								<table class="table table-bordered" id="ex_table">
 									<thead>
 									  <tr>
 										<th>US$M</th>
@@ -303,6 +306,12 @@
 					<div role="tabpanel" class="tab-pane" id="sec6">
 						<div id="key_peple"></div>
 					</div> <!--/tab6-->
+					<div role="tabpanel" class="tab-pane" id="sec8">
+						<div id="geographical_presence_graph"></div>
+					</div> <!--/tab8-->
+					<div role="tabpanel" class="tab-pane" id="sec9">
+						<div id="client_relation_div"></div>
+					</div> <!--/tab9-->
 				
 				</div> <!--/tab-content-->				
 			</div> <!--/tabSec-->
@@ -324,9 +333,15 @@
 <script src="js/bootstrap.js"></script>
 <script src="js/socket.js"></script>
 <script src="//d3js.org/d3.v3.min.js"></script>
+
 <script type="text/javascript" src="node_modules/highcharts/highcharts.js"></script>
 <script type="text/javascript" src="node_modules/highcharts/highcharts-3d.js"></script>
+ <script type="text/javascript" src="node_modules/highcharts/modules/map.js"></script>
+    <script src="node_modules/highcharts/modules/data.js"></script>  
+    <script src="https://code.highcharts.com/mapdata/custom/world.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.3.4/jspdf.min.js"></script>
 <script src="js/mCustomScrollbar.min.js"></script>
+<script src="js/jspdf.plugin.autotable.js"></script>
 <script src="js/dotdotdot.js"></script>
 <script src="js/custom.js"></script>
 <script src="js/main.js"></script>

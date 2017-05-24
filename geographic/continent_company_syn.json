@@ -1,9 +1,13 @@
 {
-    "ME" :{
-	"ME": [
-	    "ME",
-	    "Middle East"
-	   ]
+    "Other" : {
+        "ME" : [
+            "ME",
+            "Middle East"
+        ],
+        "SE Asia" : [
+            "SE Asia",
+            "South East Asia"
+        ]
     },
     "Europe": {
         "Turkey": [
@@ -580,9 +584,6 @@
         ]
     }, 
     "Asia": {
-	"SE Asia": [
-		"SE Asia"	
-	],
         "Turkey": [
             "TR", 
             "TUR", 

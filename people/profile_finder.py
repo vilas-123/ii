@@ -37,6 +37,21 @@ class ProfileFinder(object):
         self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
         self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
 
+    def hitLinkedin(self, data_dict):
+        
+        profile = {}
+        link = data_dict["linkedIn_handle"]
+        name = data_dict["name"]
+        company = data_dict["company"]
+        if link and name:
+            if not link.startswith("http"):
+                link = "https://www.linkedin.com/in/" + link
+            
+            print "searching on linkedIn ..."
+            profile = self.linkedin_obj.getInfo(link, self.driver, name, company)
+            print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
+        return profile
+
     def getData(self, data_dict):
         person_in_db = 0
         if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
@@ -50,17 +65,10 @@ class ProfileFinder(object):
             
         profile = {}
         if not person_in_db:
-            print "data not found in db searching on linkedIn ..."
-            a = time.time()
-            link = data_dict["linkedIn_handle"]
-            if link and not link.startswith("http"):
-                link = "https://www.linkedin.com/in/" + link
-                profile = self.linkedin_obj.getInfo(link, self.driver)
-                print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
-            
-            print "time taken :",time.time() - a
-            
-            # self.mongo_obj.insert(profile)
+            profile = self.hitLinkedin(data_dict)
+            print profile
+            if profile:
+                self.mongo_obj.insert(profile)
             data_to_send = profile
             
         else:
@@ -81,19 +89,25 @@ class ProfileFinder(object):
                     company = ""
                     if "company" in data_dict and data_dict["company"]:
                         company = data_dict["company"]
-                    linkedin_data = self.getlinkedin_obj.crunchbase(name, company)
+                    linkedin_data = self.getlinkedin_obj.searchPerson(name, company)
                     print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                     link = linkedin_data["linkedin"]
                     print "link:",link
-                    data_to_send = self.getData({"linkedIn_handle" : link})
-            
+                    data_to_send = self.hitLinkedin({
+                        "name" : name,
+                        "company" : company,
+                        "linkedIn_handle" : link
+                        })
+                    if data_to_send:
+                        self.mongo_obj.insert(data_to_send)
+            if "_id" in data_to_send:
+                del data_to_send["_id"]
         except Exception as e:
             print "ERROR : ",traceback.format_exc()
+        print "*"*50
+        print "data to send",json.dumps(data_to_send, indent =4)
         
-        print "data to send",data_to_send
-        if "_id" in data_to_send:
-            del data_to_send["_id"]
-        return pickle.dumps(data_to_send)
+        return json.dumps(data_to_send)
         
         
 if __name__ == '__main__':

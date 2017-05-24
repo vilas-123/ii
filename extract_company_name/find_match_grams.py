@@ -43,9 +43,9 @@ class FindMatchGrams(object):
             rcvd_value = rcvd_value[0]
         else:
             rcvd_value = ""
-        # query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
-        # if rcvd_value in abbreviation_dict:
-        #     rcvd_value = abbreviation_dict[rcvd_value]
+        query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
+        if rcvd_value in abbreviation_dict:
+            rcvd_value = abbreviation_dict[rcvd_value]
         return rcvd_value
 
 if __name__ == '__main__':

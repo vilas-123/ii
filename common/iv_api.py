@@ -20,8 +20,8 @@ class InsideViewApi(object):
 		}
 		response = requests.get('https://api.insideview.com/api/v1/companies', headers = self.headers, params = params)
 		resp_json = response.json()
-		if resp_json:
-			total_results = resp_json['totalResults']
+		# if resp_json:
+		# 	total_results = resp_json['totalResults']
 		# print json.dumps(resp_json, indent = 4)
 		
 		response_target = requests.post('https://api.insideview.com/api/v1/target/companies/', headers = self.headers, params = params_target)

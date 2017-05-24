@@ -1,0 +1,194 @@
+from selenium import webdriver
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import NoSuchElementException
+import json, time, re
+import requests
+from bs4 import BeautifulSoup
+
+class Bloomberg(object):
+	
+	def __init__(self):
+		self.url = "https://www.bloomberg.com/asia"
+		# self.driver = webdriver.Chrome()
+	
+	def start(self, name,company):
+		user_info = {
+			"profile":{},
+			"corporate_info":{},
+			"education":[],
+			"experience":[],
+			"membership":[]
+		}
+		output = {}
+		query = name
+		# self.driver.maximize_window()
+		self.driver.get(self.url)
+		if self.check_exists_by_id("closeChromeTout"):
+			self.driver.find_element_by_id('closeChromeTout').click()
+		search = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/span')
+		search.click()
+		searchbox = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/form/input')
+		searchbox.send_keys(name[:-1])
+		time.sleep(1)
+		searchbox.send_keys(Keys.SPACE)
+		# suggestion = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section')
+		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')))		
+		if self.check_exists_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]'):
+			people_section = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')
+			if people_section.find_element_by_tag_name("ul"):
+				person_list = people_section.find_elements_by_tag_name("li")
+				for each in person_list:
+					# if each.text.strip().lower().strip() == name.lower().strip():
+					link = each.find_element_by_tag_name("a").get_attribute("href")
+					user_info = self.get_info(link, user_info)
+		self.driver.quit()
+		if self.resultExists(user_info):
+			output['name'] = name
+			output['company'] = company
+			output['info'] = user_info
+		return output
+	
+	def get_info(self, link, user_info):
+		res = requests.get(link)
+		html = res.content
+		soup = BeautifulSoup(html, 'lxml')
+		profile = soup.find("div",{"class":"header"})
+		experience = soup.find("div",{"class":"markets_module bio_career"})
+		education = soup.find("div",{"class":"markets_module personal_info"})
+		corporate_info = soup.find("div",{"class":"markets_module corporate_info"})
+		membership = soup.find("div",{"class":"markets_module bio_membership"})
+		if profile:
+			print "in profile"
+			user_info = self.getProfile(profile, user_info)
+		if experience:
+			print "in experience"
+			user_info = self.getExp(experience, user_info)
+		if education:
+			print "in education"
+			user_info = self.getEducation(education, user_info)
+		if corporate_info:
+			print "in corporate info"
+			user_info = self.getCorpInfo(corporate_info, user_info)
+		if membership:
+			print "in membership"
+			user_info = self.getMembership(membership, user_info)
+		return user_info
+				
+	def getProfile(self, profile, user_info):
+		user_info["profile"]["name"] = ""
+		user_info["profile"]["position"] = ""
+		user_info["profile"]["company"] = ""
+		if profile.find("h1") and profile.find("h1").text.strip():
+			user_info["profile"]["name"] =  profile.find("h1").text.strip()
+		if profile.find("h2") and profile.find("h2").text.strip():	
+			user_info["profile"]["position"] = profile.find("h2").text.strip()
+		if profile.find("a") and profile.find("a").text.strip():	
+			user_info["profile"]["company"] = profile.find("a").text.strip()
+		return user_info
+
+	def getExp(self, experience, user_info):
+		exp_info = experience.find_all("li")
+		for each in exp_info:
+			exp = {}
+			exp["position"] = each.find("span").text.strip()
+			each.find("span").decompose()
+			exp["company"] = ",".join(each.find("span").text.strip().split(",")[:-1])
+			exp["period"] = each.find("span").text.strip().split(",")[-1]
+			user_info["experience"].append(exp)
+		return user_info
+
+	def getEducation(self, education, user_info):
+		edu_info = education.find_all("li")
+		for each in edu_info:
+			edu = {}
+			edu["institute"] = each.find("span").text.strip()
+			each.find("span").decompose()
+			edu["degree"] = ",".join(each.find("span").text.strip().split(",")[:-1])
+			edu["year"] = each.find("span").text.strip().split(",")[-1]
+			user_info["education"].append(edu)
+		return user_info
+
+	def getCorpInfo(self, corporate_info, user_info):
+		address = corporate_info.find("div",{"class":"address"})
+		phone = corporate_info.find("div",{"class":"phone"})
+		fax = corporate_info.find("div",{"class":"fax"})
+		website = corporate_info.find("div",{"class":"website"})
+		if address:
+			user_info["corporate_info"]["address"] = " ".join([each.text.strip() for each in address.find_all("div")])
+		if phone and phone.find("a"):
+			user_info["corporate_info"]["phone"] = phone.find("a").text.strip()
+		if fax and fax.find("a"):
+			user_info["corporate_info"]["fax"] = fax.find("a").text.strip()
+		if website and website.find("a"):
+			user_info["corporate_info"]["website"] = website.find("a")["href"]
+		return user_info
+
+	def getMembership(self, membership, user_info):
+		membership_info = membership.find_all("li")
+		for each in membership_info:
+			member = {}
+			member["company"] = each.find("span").text.strip()
+			each.find("span").decompose()
+			member["position"] = ",".join(each.find("span").text.strip().split(",")[:-1])
+			member["period"] = each.find("span").text.strip().split(",")[-1]
+			user_info["membership"].append(member)
+		return user_info
+	
+	def check_exists_by_tag_name(self, tag_name):
+		try:
+			self.driver.find_element_by_tag_name(tag_name)
+		except NoSuchElementException:
+			return False
+		return True
+	
+	def check_exists_by_xpath(self, xpath):
+		try:
+			self.driver.find_element_by_xpath(xpath)
+		except NoSuchElementException:
+			return False
+		return True
+
+	def check_exists_by_id(self, id):
+		try:
+			self.driver.find_element_by_id(id)
+		except NoSuchElementException:
+			return False
+		return True
+	
+	def resultExists(self, result):
+		flag = False
+		for topic in result:
+			if isinstance(result[topic], dict):
+				for each in result[topic]:
+					if result[topic][each]:
+						flag = True
+						break
+				break
+			else:
+				if result[topic]:
+					flag = True
+					break
+		return flag
+
+if __name__ == '__main__':
+	obj = Bloomberg()
+	name = "dieter zetsche"
+	company = "daimler"
+	# res = obj.start(name,company)
+	user_info = {
+		"profile":{},
+		"corporate_info":{},
+		"education":[],
+		"experience":[],
+		"membership":[]
+	}
+	
+	a = {'profile': {'position': '21', 'company': '000', 'name': ''}, 'corporate_info': {'phone': '', 'fax': '', 'address': ''}, 'education': [], 'membership': ["212"], 'experience': []}
+
+	link = "https://www.bloomberg.com/profiles/people/1869760"
+	# res = obj.get_info(link, user_info)
+	obj.resultExists(user_info)
+	# print json.dumps(res, indent=4)

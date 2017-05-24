@@ -6,23 +6,19 @@ class ArrangeCountryByContinent(object):
         with open('continent_company_syn.json') as f:
             self.master = json.load(f)
 
-    def arrangeCountry(self, country_set):
-
+    def arrangeCountry(self, country_list):
         arrange = {}
-        for each in country_set:
-            for continent in self.master:
-                for country in master[continent]:
-                    if each in country:
-                        if not arrange.has_key(continent):
-                            arrange[continent] = []
-
-                        if not each in arrange[continent]:
-                            arrange[continent].append(each)
+        for each in country_list:
+            for continent, country_dicts in self.master.iteritems():
+                for country, country_variations in country_dicts.iteritems():
+                    if each.lower() in [varr.lower() for varr in country_variations]:
+                        if not arrange.has_key(continent):  arrange[continent] = [country]
+                        elif not each in arrange[continent]: arrange[continent].append(country)
 
         return arrange
 
-if __name__ == '__main__':
-    country_set = ('India', 'China', 'Australia', 'Russia', 'Italy', 'Germany', 'US', 'Brazil', 'New Zealand')
-    obj = ArrangeCountryByContinent()
-    arr = obj.arrangeCountry(country_set)
-    print(arr)
+# if __name__ == '__main__':
+#     country_set = ['IN', 'CN', 'AU', 'RUSSIA', 'IT', 'DE', 'US', 'BR', 'NZ', 'ME', 'SE ASIA']
+#     obj = ArrangeCountryByContinent()
+#     arr = obj.arrangeCountry(country_set)
+#     print(arr)

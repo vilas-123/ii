@@ -38,7 +38,30 @@ class MongoGetStore(object):
             else: print "Data is already avaliable for: ", collection_name
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
-
+            
+    def storeCompanyList(self, company_name, company_list):
+        print "company_list",company_list, company_name
+        collection = self.source_db[str(self.config["company_search_list_collection"])]
+        try:
+            if not collection.find({"company_name": company_name}).count():
+                collection.insert_one({ "company_name" : company_name, "company_data_list" : company_list })
+            else: print "Search Data is already avaliable for: ", company_name
+        except:
+            print "\t\t Exception in storeComapnyList: ", traceback.format_exc()
+    
+    def getCompanyList(self, company_name):
+        search_list = []
+        collection = self.source_db[str(self.config["company_search_list_collection"])]
+        try:
+            records = collection.find({"company_name": company_name})
+            for record in records:
+                search_list = record["company_data_list"]
+                break
+            print "Data retreived for ", collection , "from mongo."
+        except:
+            print "\t\t Exception in getComapnyList: ", traceback.format_exc()
+        
+        return search_list
 
 if __name__ == '__main__':
     obj = MongoGetStore()

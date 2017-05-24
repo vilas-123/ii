@@ -17,5 +17,6 @@
     "people_collection" : "tata_people_collection",
     "finance_collection" : "tata_finance_collection",
     "ict_collection" : "tata_ict_collection",
-    "strategy_collection" : "tata_strategy_collection"
+    "strategy_collection" : "tata_strategy_collection",
+    "company_search_list_collection" : "tata_company_search"
 }

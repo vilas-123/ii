@@ -9,7 +9,7 @@ from extract_company_name.search_company_name import check_company_name
 from extract_company_name.find_match_grams import FindMatchGrams
 
 class CompanyName(object):
-    def __init__(self):
+    def __init__(self, path=""):
         self.debug = 0
         self.org_nltk_obj = Organisation()
         self.org_regex_obj = CompanyExtractor()
@@ -17,7 +17,7 @@ class CompanyName(object):
         self.obj_abbr = FindMatchGrams()
         self.cleaner_obj = Cleaner()
         self.abbreviation_dict= {}
-        with open("extract_company_name/abbrev.json") as abbr_file:
+        with open(path+"extract_company_name/tata_n_abbr_comp.json") as abbr_file:
             self.abbreviation_dict = json.load(abbr_file)
 
     def checkSparql(self,org, search_type = "Company"):

@@ -29,8 +29,8 @@ class DBQuery(object):
         count = 0
         try:
             if "name" in data_dict and data_dict["name"] and "company" in data_dict and data_dict["company"]:
-                name = data_dict["name"]
-                company = data_dict["company"]
+                name = data_dict["name"].decode('utf-8')
+                company = data_dict["company"].decode('utf-8')
                 cursor = self.mongo_db[self.collection].find({
                                                                 "name" : {'$regex': name,"$options":'i'},
                                                                 "company" : {'$regex': company,"$options":'i'}

@@ -1,0 +1,93 @@
+import json
+import pdb
+import sys
+import gearman
+import time
+import traceback
+import re
+import os
+from copy import deepcopy
+from socketIO_client import SocketIO
+reload(sys)
+sys.setdefaultencoding('utf-8')
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
+class ClientRelation(object):
+    def __init__(self):
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        self.companies_dict = self.getCompaniesJSON()
+        self.get_key_list = ["annual_revenue_converted", "vpn", "ucc_sip_t", "ethernet", "ill",
+                             "ipl_lease", "colo_ind", "idc_hosting", "colo_intl", "international_ip",
+                             "vs_ipt", "uni_conf", "npl_lease", "mss", "ghcc",
+                             "iru", "video_connect", "inmarsat", "izo_private", "saas",
+                             "mobile_new","cdn", "voice_serv_esa_gr", "o_m", "mobile_core",
+                             "broadcasting_solution", "media_mgmt", "cam"
+                             ]
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.worker_names["client_relation"]), self.getClientRelationData )
+
+
+    def getCompaniesJSON(self):
+        companies_list_data = []
+        companies_dict = {}
+        try:
+            if "companies_list.json" in os.listdir("./"):
+                with open("companies_list.json", "r") as comp:
+                    companies_list_data = json.load(comp)
+           
+            for company in companies_list_data:
+                companies_dict[company["account_name"]] = company
+        except:
+            print "Exception in getCompaniesJSON: ", traceback.format_exc()
+        # print companies_dict
+
+        return companies_dict
+
+
+    def getClientRelationData(self, gjob, gdata):
+        try:
+            
+            data_dict =  json.loads(gdata.data)
+            socket_id = data_dict["socket_id"]
+            company_dict = data_dict["company_data"]
+            company_name = ""
+            client_relation_dict = {}
+        
+            if len(company_dict) >= 0:
+                if "stripped_name" in company_dict[0]: company_name  = company_dict[0]["stripped_name"]
+                
+            if company_name in self.companies_dict:
+                company_account = deepcopy(self.companies_dict[company_name])
+                
+                for key in self.get_key_list:
+                    if key in company_account and company_account[key] not in ["", "-"]:
+                        if key in ["annual_revenue_converted"]:
+                            company_account[key] = str(company_account[key]) + " USD"
+                        client_relation_dict[key] = company_account[key]
+            
+            if any( val  for k, val in client_relation_dict.iteritems()):
+                if data_dict["channel"] in ["SFB"]:
+                    return json.dumps(client_relation_dict)
+                else:
+                    socketIO.emit('tata_client_relation_socket', {'client_relation_data': client_relation_dict, "sId" : socket_id})                
+            else:
+                return json.dumps(client_relation_dict)
+                
+        except:
+            print "Error in getClientRelationData ", traceback.format_exc()
+                
+        print json.dumps(client_relation_dict, indent = 3)
+        return json.dumps(client_relation_dict)
+   
+if __name__ == '__main__':
+    print "waiting for request:\n"
+    cobj = ClientRelation()
+    cobj.getCompaniesJSON()
+    cobj.gm_worker.work()
+    
+    
+            
+    

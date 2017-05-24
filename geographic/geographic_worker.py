@@ -13,6 +13,7 @@ from socketIO_client import SocketIO
 from time import sleep
 from common.iv_api import InsideViewApi
 from common.mongo_get_store import MongoGetStore
+from helper.country_abbr import nameChanger
 reload(sys)
 sys.setdefaultencoding('utf-8')
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -55,8 +56,23 @@ class GeographicPresence(object):
                 self.getCompanyInfoIV(company_dict)
                 kable_countries = self.extractCountrykable(kable_json)
                 excel_countries = self.extractCountryExcel(mongo_company_name)
+                # print "excel_countries", excel_countries
+                # print "kable_countries", kable_countries
+                # print "self.country_list_iv", self.country_list_iv
                 final_country_list = kable_countries + self.country_list_iv + excel_countries
                 geographic_presence = self.arrangeCountry(final_country_list)
+                
+                new_geo_dct = {}
+                # dct = {u'Europe': [u'Italy', u'Germany', u'Montenegro'], u'South America': [u'Brazil'], u'Australia Oceania': [u'Australia', u'New Zealand'], u'Other': [u'ME', u'SE Asia'], u'Asia': [u'India', u'China']}
+                print geographic_presence
+                for continent, cont_list in geographic_presence.items():
+                    if isinstance(cont_list, list):
+                        country_code = []
+                        for country_name in cont_list:
+                            country_code.append(nameChanger(country_name))
+                        new_geo_dct[continent] = country_code
+                geographic_presence = new_geo_dct
+                print geographic_presence
             else:
                 print "\n\t\t Data retreived from mongo."
                 geo_db = True
@@ -132,18 +148,19 @@ class GeographicPresence(object):
         try:
             for key, inside_key in key_mapper.items():
                     if key in kable_json and kable_json[key]:
-                            results.extend( [addr_dict[inside_key] for addr_dict in kable_json[key] if inside_key in addr_dict ])
+                            results.extend( [addr_dict[inside_key] for addr_dict in kable_json[key] if inside_key in addr_dict and addr_dict[inside_key] ])
         except Exception as e:
             print "Exception in extractCountrykable", traceback.format_exc, e
 
         return sorted(list(set(results)))
 
     def arrangeCountry(self, country_list):
+        # print "country_list",country_list
         arrange = {}
         for each in country_list:
             for continent, country_dicts in self.master.iteritems():
                 for country, country_variations in country_dicts.iteritems():
-                    if each in country_variations:
+                    if each.lower() in [varr.lower() for varr in country_variations if varr]:
                         if not arrange.has_key(continent):  arrange[continent] = [country]
                         elif not each in arrange[continent]: arrange[continent].append(country)
 

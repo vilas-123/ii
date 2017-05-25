@@ -21,16 +21,13 @@ class Twitter(object):
 			auth.set_access_token(self.access_token, self.access_token_secret)
 			api = tweepy.API(auth)
 			tweets = api.user_timeline(screen_name,count=5)
-			tweets_list = [{"id":tweet.id_str, "time":str(tweet.created_at),"tweet":tweet.text.encode("utf-8")} for tweet in tweets]
+			tweets_list = [{"time":str(tweet.created_at),"tweet":tweet.text.encode("utf-8")} for tweet in tweets]
 			user = api.get_user(screen_name)
 			user_info = {
-				"description" : user.description,
 				"followers_count": user.followers_count,
 				"friends_count": user.friends_count,
-				"id": user.id_str,
 				"location": user.location,
-				"name": user.name,
-				"url": user.url,
+				"twitter_name": user.name,
 				"tweets":tweets_list
 			}
 		return user_info

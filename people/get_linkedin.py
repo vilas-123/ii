@@ -216,11 +216,9 @@ class GetHandles(object):
 						link = link[4:]
 					output["linkedin"] = link
 				name = res_info.find("span",{"class":"name actor-name"}).text
-			home_button = self.driver.find_element_by_xpath('//*[@id="feed-nav-item"]/a')
-			home_button.click()
 		except Exception:
 			print traceback.format_exc()
-			
+		self.driver.get("https://www.linkedin.com/")	
 		return output
 
 	def searchPerson(self, name, driver, company="", ):

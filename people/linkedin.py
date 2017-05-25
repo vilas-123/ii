@@ -14,7 +14,7 @@ from selenium.common.exceptions import TimeoutException
 import selenium.common.exceptions as selenium_exception
 import time
 import codecs
-from twitter import Twitter
+
 
 class Linkedin(object):
 
@@ -22,7 +22,7 @@ class Linkedin(object):
 		# self.session = requests.session()
 		# self.driver = webdriver.Chrome()
 		# self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
-		self.obj_twitter = Twitter()
+		pass
 	
 	def login(self,link):        
 		print "in login"
@@ -74,7 +74,7 @@ class Linkedin(object):
 		except (selenium_exception.ElementNotVisibleException, TimeoutException, selenium_exception.WebDriverException) as e:
 			print "Exception Occured : ",e
 
-	def getInfo(self,link, driver, name, company):
+	def getInfo(self,link, driver, name, company, default_output):
 		self.driver = driver
 		output = {}
 		# self.driver.maximize_window()
@@ -84,14 +84,7 @@ class Linkedin(object):
 		# self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
 		# self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
 		self.driver.get(link)
-		user_info = {
-			"profile":{},
-			"contact":{},
-			"education":[],
-			"experience":[],
-			"skills" : [],
-			"twitter": {}
-		}
+		user_info = default_output
 		# self.login(link)
 		# self.driver.get(link)
 		WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
@@ -116,9 +109,8 @@ class Linkedin(object):
 		user_info = self.htmlParser(html, user_info)
 		# self.driver.quit()
 		# print json.dumps(user_info, indent=4)
-		if user_info["contact"] and "twitter" in user_info["contact"] and user_info["contact"]["twitter"]:
-			twitter_link = user_info["contact"]["twitter"][0]
-			user_info['twitter'] = self.obj_twitter.get_all_tweets(twitter_link)
+		if user_info["experience"]:
+			user_info["membership"] = self.getMembership(user_info["experience"])
 		if self.resultExists(user_info):
 			output['name'] = name
 			if company:
@@ -135,6 +127,7 @@ class Linkedin(object):
 		experience = soup.find("section",{"class":"pv-profile-section experience-section ember-view"})
 		education = soup.find("section",{"class":"pv-profile-section education-section ember-view"})
 		skills = soup.find("section",{"class":"pv-profile-section artdeco-container-card pv-featured-skills-section ember-view"})
+		image = soup.find("div",{"class":"pv-top-card-section__header"})
 		if profile:
 			print "in profile"
 			user_info = self.getProfile(profile, user_info)
@@ -150,15 +143,14 @@ class Linkedin(object):
 		if skills:
 			print "in skills"
 			user_info = self.getSkills(skills, user_info)
+		if image:
+			img_details =image.find("img")
+			if img_details and img_details["src"].startswith("http"):
+				user_info["profile"]["img_url"] = img_details["src"]
 		return user_info
 	
 	def getProfile(self, profile, user_info):
-		person = {
-			"influencer":0,
-			"company": "",
-			"education":"",
-			"exec_summary":""
-		}
+		person = user_info["profile"]
 		person['name'] = profile.find("h1").text.strip()
 		person['position'] = profile.find("h2").text.strip()
 		influence = profile.find("div",{"class":"pv-member-badge pv-member-badge--influencer ember-view"})
@@ -167,7 +159,6 @@ class Linkedin(object):
 		profile_exp = profile.find("div",{"class":"pv-top-card-section__experience truncate"}).find_all("h3")
 		if profile_exp and len(profile_exp)>1:
 			person['company'] = profile_exp[0].text.strip()
-			person['education'] = profile_exp[1].text.strip()
 		
 		summary_div = profile.find("div", {"class" : "pv-top-card-section__rich-content"})
 		if summary_div and summary_div.find("p"):
@@ -177,12 +168,7 @@ class Linkedin(object):
 		return user_info
 	
 	def getContact(self, contact, user_info):
-		contact_info = {
-			'linkedin' : "",
-			'website' :[],
-			'twitter' : [],
-			'email' : ""
-		}
+		contact_info = user_info["contact"]
 		linkedin = contact.find("section",{"class":"pv-contact-info__contact-type ci-vanity-url"})
 		website = contact.find("section",{"class":"pv-contact-info__contact-type ci-websites"})
 		twitter = contact.find("section",{"class":"pv-contact-info__contact-type ci-twitter"})
@@ -207,13 +193,23 @@ class Linkedin(object):
 		exp_area = experience.find("ul")
 		exp_list = exp_area.find_all("li")
 		for each in exp_list:
-			exp = {}
+			exp = {
+				"position":"",
+				"company":"",
+				"year":"",
+				"period":""
+			}
 			exp_summary = each.find("div",{"class":"pv-entity__summary-info"})
-			exp['position'] = exp_summary.find("h3").text.strip()
-			exp['company'] = exp_summary.find_all("h4")[0].find_all("span")[1].text.strip()
-			exp['year'] = exp_summary.find_all("h4")[1].find_all("span")[1].text.strip()
-			exp['period'] = exp_summary.find_all("h4")[2].find_all("span")[1].text.strip()
-			exp_info.append(exp)
+			if exp_summary:
+				if exp_summary.find("h3"):
+					exp['position'] = exp_summary.find("h3").text.strip()
+				if exp_summary.find_all("h4"):
+					exp['company'] = exp_summary.find_all("h4")[0].find_all("span")[1].text.strip()
+				if exp_summary.find_all("h4") and len(exp_summary.find_all("h4"))>1:
+					exp['year'] = exp_summary.find_all("h4")[1].find_all("span")[1].text.strip()
+				if exp_summary.find_all("h4") and len(exp_summary.find_all("h4"))>2:
+					exp['period'] = exp_summary.find_all("h4")[2].find_all("span")[1].text.strip()
+				exp_info.append(exp)
 		user_info["experience"] = exp_info
 		return user_info
 
@@ -237,7 +233,7 @@ class Linkedin(object):
 			elif p_tags and p_tags[1]:
 				edu["specialization"] = degree_info.find_all("p")[1].find_all("span")[1].text.strip()
 			children = [i for i in list(degree_info.parent.children) if isinstance(i, Tag) ]
-			if children and children[1]:
+			if children and len(children)>1:
 				edu["year"] = children[1].find_all("span")[1].text.strip()
 			edu_info.append(edu)
 		user_info["education"] = edu_info
@@ -257,6 +253,13 @@ class Linkedin(object):
 			skill_info = skill_info[:10]
 		user_info["skills"] = skill_info
 		return user_info
+
+	def getMembership(self, exp_list):
+		membership_data = []
+		for each in exp_list:
+			if "member of the board" in each["position"].lower():
+				membership_data.append(each)
+		return membership_data
 
 	def resultExists(self, result):
 		flag = False

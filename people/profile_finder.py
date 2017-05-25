@@ -2,6 +2,7 @@ import time
 import json,gearman
 import traceback
 import pickle
+import os
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -42,7 +43,8 @@ class ProfileFinder(object):
                 "twitter_details": {},
                 "membership":[],
                 "news":[],
-                "company_overview": {}
+                "company_overview": {},
+                "existing_customer": False
             }
 
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -122,9 +124,12 @@ class ProfileFinder(object):
                 "company_name" : company_name,
                 "collection_name" : self.config["overview_collection"]
             }
-            output = self.overview_obj.getCompanyData(req_obj)
-            if "overview" in output and output["overview"]:
-                output = output["overview"]
+            company_data = self.overview_obj.getCompanyData(req_obj)
+            if "overview" in company_data and company_data["overview"]:
+                output = company_data["overview"]
+            if "key_financials" in company_data and company_data["key_financials"]:
+                if "revenue" in company_data["key_financials"] and company_data["key_financials"]["revenue"]:
+                    output["revenue"] = company_data["key_financials"]["revenue"]
         except Exception:
             print traceback.format_exc()
         return output

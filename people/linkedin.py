@@ -193,13 +193,22 @@ class Linkedin(object):
 		exp_area = experience.find("ul")
 		exp_list = exp_area.find_all("li")
 		for each in exp_list:
-			exp = {}
+			exp = {
+				"position":"",
+				"company":"",
+				"year":"",
+				"period":""
+			}
 			exp_summary = each.find("div",{"class":"pv-entity__summary-info"})
 			if exp_summary:
-				exp['position'] = exp_summary.find("h3").text.strip()
-				exp['company'] = exp_summary.find_all("h4")[0].find_all("span")[1].text.strip()
-				exp['year'] = exp_summary.find_all("h4")[1].find_all("span")[1].text.strip()
-				exp['period'] = exp_summary.find_all("h4")[2].find_all("span")[1].text.strip()
+				if exp_summary.find("h3"):
+					exp['position'] = exp_summary.find("h3").text.strip()
+				if exp_summary.find_all("h4"):
+					exp['company'] = exp_summary.find_all("h4")[0].find_all("span")[1].text.strip()
+				if exp_summary.find_all("h4") and len(exp_summary.find_all("h4"))>1:
+					exp['year'] = exp_summary.find_all("h4")[1].find_all("span")[1].text.strip()
+				if exp_summary.find_all("h4") and len(exp_summary.find_all("h4"))>2:
+					exp['period'] = exp_summary.find_all("h4")[2].find_all("span")[1].text.strip()
 				exp_info.append(exp)
 		user_info["experience"] = exp_info
 		return user_info

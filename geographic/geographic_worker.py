@@ -42,7 +42,7 @@ class GeographicPresence(object):
             geo_db = False
             mongo_company_name = ""
             data_dict =  json.loads(gdata.data)
-            original_data_dict = data_dict["data_dict"]
+            channel = data_dict["channel"]
             kable_json = data_dict["summary_response"]
             req_obj_dict = data_dict["req_obj_dict"]
             socket_id = data_dict["socket_id"]
@@ -92,7 +92,7 @@ class GeographicPresence(object):
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
             if any(len(val)>0 for k, val in geographic_presence.iteritems()):
-                if original_data_dict["channel"] in ["SFB"]:
+                if channel in ["SFB"]:
                     return json.dumps(geographic_presence)
                 else:
                     socketIO.emit('tata_geographic_presence', {'geographic_presence_data': geographic_presence, "sId" : socket_id})
@@ -141,6 +141,7 @@ class GeographicPresence(object):
                     if "stripped_name" in company_dict[0] and company_dict[0]["stripped_name"]:
                         company_name = company_dict[0]["stripped_name"]
                         search_result, resp_json_target = self.iv_api.getDetails(company_name)
+                        print search_result, resp_json_target
                         if "companies" in search_result:
                             for each_comp in search_result["companies"]:
 

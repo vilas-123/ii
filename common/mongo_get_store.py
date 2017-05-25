@@ -62,7 +62,25 @@ class MongoGetStore(object):
             print "\t\t Exception in getComapnyList: ", traceback.format_exc()
         
         return search_list
-
+    
+    # company_crawled_list
+    # 
+    # def getIDCrawledData(self, company_name):
+    # 
+    #     cid = ""
+    #     collection = self.source_db[str(self.config["company_crawled_list"])]
+    #     try:
+    #         records = collection.find({"name": str(company_name) })
+    #         for record in records:
+    #             if str(company_name) == str(record["name"]):
+    #                 cid = record["id"]
+    #                 break
+    #         print "Id retreived for ", company_name , "from mongo.", cid
+    #     except:
+    #         print "\t\t Exception in getCrawledData: ", traceback.format_exc()
+    # 
+    #     return str(cid)
+    
 if __name__ == '__main__':
     obj = MongoGetStore()
     comp_data = { 'Europe': 

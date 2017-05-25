@@ -66,6 +66,9 @@ class Runner(object):
                 self.req_obj_iv = ""
                 self.req_obj_discover = self.login_discover()
                 company_name = self.com_name.getName(json_data["query"])
+                print "*"*10
+                print "name identified is ", company_name
+                print "*"*10
                 if not company_name:
                     company_name = json_data["query"]
                 results = self.mongo_obj.getCompanyList(company_name)
@@ -111,7 +114,8 @@ class Runner(object):
                         "req_obj_iv" : req_obj_iv,
                         "req_obj_discover" : req_obj_discover,
                         "socket_id" : json_data["uId"],
-                        "channel":json_data["channel"]
+                        "channel":json_data["channel"],
+                        "timestamp" : json_data["timestamp"]
                         }
         self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)

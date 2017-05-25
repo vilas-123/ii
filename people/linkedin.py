@@ -74,7 +74,7 @@ class Linkedin(object):
 		except (selenium_exception.ElementNotVisibleException, TimeoutException, selenium_exception.WebDriverException) as e:
 			print "Exception Occured : ",e
 
-	def getInfo(self,link, driver):
+	def getInfo(self,link, driver, name, company):
 		self.driver = driver
 		output = {}
 		# self.driver.maximize_window()
@@ -119,11 +119,13 @@ class Linkedin(object):
 		if user_info["contact"] and "twitter" in user_info["contact"] and user_info["contact"]["twitter"]:
 			twitter_link = user_info["contact"]["twitter"][0]
 			user_info['twitter'] = self.obj_twitter.get_all_tweets(twitter_link)
-		if user_info['profile']:
-			output['name'] = user_info['profile']['name']
-			output['company'] = user_info['profile']['company']
+		if self.resultExists(user_info):
+			output['name'] = name
+			if company:
+				output['company'] = company
+			else:
+				output['company'] = user_info["profile"]["company"]
 			output['info'] = user_info
-		print "++++++++++",json.dumps(output,indent=4)
 		return output
 		
 	def htmlParser(self, html, user_info):
@@ -255,6 +257,21 @@ class Linkedin(object):
 			skill_info = skill_info[:10]
 		user_info["skills"] = skill_info
 		return user_info
+
+	def resultExists(self, result):
+		flag = False
+		for topic in result:
+			if isinstance(result[topic], dict):
+				for each in result[topic]:
+					if result[topic][each]:
+						flag = True
+						break
+				break
+			else:
+				if result[topic]:
+					flag = True
+					break
+		return flag
 
 if __name__ == '__main__':
 	obj = Linkedin()

@@ -2,8 +2,13 @@ import json
 import traceback
 import requests
 from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.keys import Keys
 import time
 import re
+from bs4 import BeautifulSoup
 
 class GetHandles(object):
 	
@@ -31,17 +36,33 @@ class GetHandles(object):
 			"twitter": "", 
 			"linkedin": "",
 		}
-		name = name.lower().strip()
-		company = company.lower().strip()
-		self.loginDiscover()
-		query = name + " " + company
-		search_string = str("%2525 ".join(query.split())+"%2525").lower()
-		result = self.session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string))
-		result_dict = json.loads(result.text)
-		if "_embedded" in result_dict.keys():
-			result_dict = result_dict["_embedded"]["quickSearchResultList"]
-			output = self.discover(result_dict, name, company, output)
+		try:
+			name = name.lower().strip()
+			company = company.lower().strip()
+			self.loginDiscover()
+			query = name + " " + company
+			search_string = str("%2525 ".join(query.split())+"%2525").lower()
+			result = self.session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string))
+			result_dict = json.loads(result.text)
+			if "_embedded" in result_dict.keys():
+				result_dict = result_dict["_embedded"]["quickSearchResultList"]
+				output = self.discover(result_dict, name, company, output)
+		except Exception:
+			print "ERROR in Discover search ...\n",traceback.format_exc()
+		self.session.close()
 		return output
+
+	def companyMatch(self, discover_company, company):
+		flag = False
+		company_list = company.split()
+		company_list = [i.strip().lower() for i in company_list]
+		
+		db_company_list = discover_company.split()
+		db_company_list = [i.strip().lower() for i in db_company_list]
+		
+		if company_list[0] in db_company_list or db_company_list[0] in company_list:
+			flag = True
+		return flag
 
 	def discover(self, result_dict, name, company, output):
 		for each in result_dict:
@@ -50,36 +71,66 @@ class GetHandles(object):
 				split_name = disp_name.split(" - ")
 				db_name = split_name[0].lower().strip()
 				db_company = ""
+				
+				company_flag = False
 				if len(split_name)>0:
 					db_company = split_name[1].lower().strip()
-				if db_company and company == db_company and db_name == name:
-					person_link = each["_links"]["self"]["href"]
-					res = self.session.get(person_link)
-					res = res.json()
-					if "linkedInUrl" in res and res["linkedInUrl"] and  not res["linkedInUrl"].startswith("Locked Content"):
-						output["linkedin"] = res["linkedInUrl"]
-					if "twitterHandle" in res and res["twitterHandle"] and  not res["twitterHandle"].startswith("Locked Content"):
-						output["twitter"] = res["twitterHandle"]
+					company_flag = self.companyMatch(db_company, company)
+				if company:
+					if db_company and company_flag and db_name == name:
+						person_link = each["_links"]["self"]["href"]
+						res = self.session.get(person_link)
+						res = res.json()
+						if "linkedInUrl" in res and res["linkedInUrl"] and  not res["linkedInUrl"].startswith("Locked Content"):
+							output["linkedin"] = res["linkedInUrl"]
+						if "twitterHandle" in res and res["twitterHandle"] and  not res["twitterHandle"].startswith("Locked Content"):
+							output["twitter"] = res["twitterHandle"]
+						break
+				else:
+					if db_name == name:
+						person_link = each["_links"]["self"]["href"]
+						res = self.session.get(person_link)
+						res = res.json()
+						if "linkedInUrl" in res and res["linkedInUrl"] and  not res["linkedInUrl"].startswith("Locked Content"):
+							output["linkedin"] = res["linkedInUrl"]
+						if "twitterHandle" in res and res["twitterHandle"] and  not res["twitterHandle"].startswith("Locked Content"):
+							output["twitter"] = res["twitterHandle"]
+						break
 		return output
 		
 	def crunchbase(self, name, company=""):
 		print "inside crunchbase"
 		company = company.lower().strip()
 		link = "https://api.crunchbase.com/v/3/odm-people?name={}&user_key=01dd73bcbbdfb9ae76af99f0e0a7a677".format(name)
-		res = requests.get(link)
-		data = res.json()["data"]["items"]
 		output = {
-			"name": name.title(),
-			"company": company.title(),
-			"twitter": "", 
-			"linkedin": "",
-		}
-		if data:
-			for each in data:
-				if each["type"] == "Person" and each["properties"] and each["properties"]["organization_name"]:
-					company_db_name = each["properties"]["organization_name"].lower().strip()
-					if company:
-						if company_db_name == company:
+				"name": name.title(),
+				"company": company.title(),
+				"twitter": "", 
+				"linkedin": "",
+			}
+		try:
+			res = requests.get(link)
+			data = res.json()["data"]["items"]
+			if data:
+				for each in data:
+					if each["type"] == "Person" and each["properties"] and each["properties"]["organization_name"]:
+						company_db_name = each["properties"]["organization_name"].lower().strip()
+						if company:
+							if company_db_name == company:
+								if each["properties"]["twitter_url"]:
+									output["twitter"] = each["properties"]["twitter_url"]
+								if each["properties"]["linkedin_url"]:
+									linkedin_url = each["properties"]["linkedin_url"]
+									print "found linkedin_url :",linkedin_url
+									# match = re.findall(r'linkedin.com\/in\/([^\/]*)\/?', linkedin_url, re.I)
+									# if match:
+									output["linkedin"] = linkedin_url
+								permalink = each["properties"]["permalink"]
+								# user["news"] = self.getNews(permalink)
+								break
+						else:
+							print "in else"
+							output["company"] = each["properties"]["organization_name"]
 							if each["properties"]["twitter_url"]:
 								output["twitter"] = each["properties"]["twitter_url"]
 							if each["properties"]["linkedin_url"]:
@@ -88,22 +139,110 @@ class GetHandles(object):
 								match = re.findall(r'linkedin.com\/in\/([^\/]*)\/?', linkedin_url, re.I)
 								if match:
 									output["linkedin"] = match[0]
-							permalink = each["properties"]["permalink"]
-							# user["news"] = self.getNews(permalink)
 							break
-					else:
-						print "in else"
-						output["company"] = each["properties"]["organization_name"]
-						if each["properties"]["twitter_url"]:
-							output["twitter"] = each["properties"]["twitter_url"]
-						if each["properties"]["linkedin_url"]:
-							linkedin_url = each["properties"]["linkedin_url"]
-							print linkedin_url
-							match = re.findall(r'linkedin.com\/in\/([^\/]*)\/?', linkedin_url, re.I)
-							if match:
-								output["linkedin"] = match[0]
-						break
+		except Exception:
+			print "ERROR in CrunchBase API call ...\n",traceback.format_exc()
+		print json.dumps(output, indent = 4)
 		return output
+	
+	def login(self,link):        
+		print "in login"
+		HOMEPAGE_URL = 'https://www.linkedin.com'
+		LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
+		print "getting content"
+		html = self.session.get(HOMEPAGE_URL).content
+		soup = BeautifulSoup(html,'lxml')
+		csrf = soup.find(id="loginCsrfParam-login")['value']
+		print "got content"
+		login_information = {
+			'session_key':'shashankdeshpande18@gmail.com',
+			'session_password':'testing',
+			# 'session_key':'rahul@lightinfosys.com',
+			# 'session_password':'UWLIGHT123',
+			'loginCsrfParam': csrf,
+		}
+		print "sending request"
+		res = self.session.post(LOGIN_URL, data=login_information, headers={'Connection':'close'})
+		print "logged in successfully!"
+		self.driver.get(HOMEPAGE_URL)
+		for c in self.session.cookies:
+			self.driver.add_cookie({'name': c.name, 'value': c.value, 'path': c.path, 'expiry': c.expires})
+		print "added cookies"
+		response = self.driver.get(link)
+
+	def linkedinSearch(self, name, company):
+		output = {
+				"name": name.title(),
+				"company": company.title(),
+				"twitter": "", 
+				"linkedin": "",
+			}
+		try:
+			search_phrase = name + ' ' + company
+			search_phrase = search_phrase.strip()
+			
+			class_name = "nav-search-bar"
+			
+			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+			div_tag = self.driver.find_element_by_class_name(class_name)
+			search_box = div_tag.find_element_by_tag_name("input")
+			search_box.send_keys(search_phrase)
+			time.sleep(2)
+			search_box.send_keys(Keys.ENTER)
+			# print ">>>>>>>>>"
+			# WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, "nav-search-controls")))
+			# print ">>>>>>>>>"
+			# search_icon = div_tag.find_element_by_class_name("nav-search-controls")
+			# search_button = search_icon.find_elements_by_tag_name("button")
+			# search_button.click()
+			
+			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, "search-results-container")))
+			# search_result = self.driver.find_element_by_class_name("search-result__info")
+			search_result = self.driver.page_source
+			search_result = search_result.encode("utf-8")
+			# abc = self.driver.find_element_by_class_name(class_name)
+			print "*"*50
+			# print search_result.get_attribute('innerHTML')
+			# print abc.get_attribute('innerHTML')
+			print type(search_result)
+			# search_result = str(search_result)
+			soup = BeautifulSoup(search_result,'lxml')
+			results = soup.find("ul", {"class":"results-list"})
+			if results:
+				res_info = results.find("div", {"class":"search-result__info"})
+				link = res_info.find("a")["href"]
+				if link:
+					if link.startswith('/in/'):
+						link = link[4:]
+					output["linkedin"] = link
+				name = res_info.find("span",{"class":"name actor-name"}).text
+				print "=="*10
+				print name, link
+				print "=="*10
+			print "*"*50
+			home_button = self.driver.find_element_by_xpath('//*[@id="feed-nav-item"]/a')
+			home_button.click()
+		except Exception:
+			print traceback.format_exc()
+			
+		return output
+
+	def searchPerson(self, name, driver, company="", ):
+		self.driver = driver
+		print "searching in crunchbase ..."
+		result = {}
+		result = self.crunchbase(name, company)
+		if ("linkedin" not in result) or (not result["linkedin"]):
+			print "searching in discoverOrg ..."
+			result = self.discoverSearch(name, company)
+		if ("linkedin" not in result) or (not result["linkedin"]):
+			print "searching in LinkedIn ..."
+			result = self.linkedinSearch(name, company)
+		# if not result["linkedin"]:
+		# 	result = {}
+		return result
+			
+		
 
 	def getNews(self, permalink):
 		news_url = "https://www.crunchbase.com/person/{}/feed.json?page=1&limit=25".format(permalink)

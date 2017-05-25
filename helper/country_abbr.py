@@ -18,6 +18,14 @@ def nameChanger(country_name):
 	return returnvalue.upper()
 		
 							
-if __name__ == '__main__':
-	abbr = nameChanger(sys.argv[1])
-	print abbr
+# if __name__ == '__main__':
+# 	new_dct = {}
+# 	dct = {u'Europe': [u'Italy', u'Germany', u'Montenegro'], u'South America': [u'Brazil'], u'Australia Oceania': [u'Australia', u'New Zealand'], u'Other': [u'ME', u'SE Asia'], u'Asia': [u'India', u'China']}
+# 	print dct
+# 	for c, con in dct.items():
+# 		if isinstance(con, list):
+# 			count_code = []
+# 			for coun in con:
+# 				count_code.append(nameChanger(coun))
+# 			new_dct[c] = count_code
+# 	print new_dct

@@ -6,6 +6,12 @@ var fs = require("fs");
 var config = JSON.parse(fs.readFileSync('../web/config.json', 'utf8'));
 var serverIp = config.serverip;
 var serverPort = config.serverport;
+//var proxy = require('html2canvas-proxy');
+//var express = require('express');
+
+//var app = express();
+//app.use('/', proxy());
+
 
 //App core
 var app = http.createServer(function(req, res) {

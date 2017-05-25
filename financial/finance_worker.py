@@ -203,34 +203,35 @@ class PriorityCallandCheck(object):
             if data_to_send:
                 self.mongo_obj.storeCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name, "company_data" : data_to_send})
             
-            filled_list = []
-            flag_flush1 = False
-            flag_flush2 = False
-            if "yearly" in data_to_send and data_to_send["yearly"] :
-                for key,value in data_to_send["yearly"].items():
-                    if value:
-                       filled_list.append(key)
-                    else:
-                        del data_to_send["yearly"][key]
-                if not filled_list:
-                    data_to_send["yearly"] = {}
-                    flag_flush1 = True
-            else:
+        filled_list = []
+        flag_flush1 = False
+        flag_flush2 = False
+        
+        if "yearly" in data_to_send and data_to_send["yearly"] :
+            for key,value in data_to_send["yearly"].items():
+                if value:
+                   filled_list.append(key)
+                else:
+                    del data_to_send["yearly"][key]
+            if not filled_list:
+                data_to_send["yearly"] = {}
                 flag_flush1 = True
-            if "quarterly" in data_to_send and data_to_send["quarterly"] :
-                for key,value in data_to_send["quarterly"].items():
-                    if value:
-                       filled_list.append(key)
-                    else:
-                        del data_to_send["quarterly"][key]
-                if not filled_list:
-                    data_to_send["quarterly"] = {}
-                    flag_flush2 = True
-            else:
+        else:
+            flag_flush1 = True
+        if "quarterly" in data_to_send and data_to_send["quarterly"] :
+            for key,value in data_to_send["quarterly"].items():
+                if value:
+                   filled_list.append(key)
+                else:
+                    del data_to_send["quarterly"][key]
+            if not filled_list:
+                data_to_send["quarterly"] = {}
                 flag_flush2 = True
-                
-            if (flag_flush1 and flag_flush2):
-                data_to_send = {}
+        else:
+            flag_flush2 = True
+            
+        if (flag_flush1 and flag_flush2):
+            data_to_send = {}
                 
         if data_to_send:
             data_to_send = self.generate_pattern_obj.startProcess(data_to_send)

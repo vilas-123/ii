@@ -2,6 +2,7 @@ import time
 import json,gearman
 import traceback
 import pickle
+import os
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -26,7 +27,7 @@ class ProfileFinder(object):
         self.bloomberg_obj = Bloomberg()
         self.news_obj = News()
         self.obj_twitter = Twitter()
-        
+        self.companies_dict = self.getCompaniesJSON()
         
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -42,7 +43,8 @@ class ProfileFinder(object):
                 "twitter_details": {},
                 "membership":[],
                 "news":[],
-                "company_overview": {}
+                "company_overview": {},
+                "existing_customer": False
             }
 
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -50,6 +52,22 @@ class ProfileFinder(object):
         print "wait logging in LinkedIn"
         self.seleniumLogin()
         print "Now ready ..."
+    
+    def getCompaniesJSON(self):
+        companies_list_data = []
+        companies_dict = {}
+        try:
+            if "companies_list.json" in os.listdir("./"):
+                with open("companies_list.json", "r") as comp:
+                    companies_list_data = json.load(comp)
+           
+            for company in companies_list_data:
+                companies_dict[company["account_name"]] = company
+        except:
+            print "Exception in getCompaniesJSON: ", traceback.format_exc()
+        # print companies_dict
+
+        return companies_dict
     
     def seleniumLogin(self):
         display = Display(visible=0, size=(1366, 768))
@@ -106,13 +124,24 @@ class ProfileFinder(object):
                 "company_name" : company_name,
                 "collection_name" : self.config["overview_collection"]
             }
-            output = self.overview_obj.getCompanyData(req_obj)
-            if "overview" in output and output["overview"]:
-                output = output["overview"]
+            company_data = self.overview_obj.getCompanyData(req_obj)
+            if "overview" in company_data and company_data["overview"]:
+                output = company_data["overview"]
+            if "key_financials" in company_data and company_data["key_financials"]:
+                if "revenue" in company_data["key_financials"] and company_data["key_financials"]["revenue"]:
+                    output["revenue"] = company_data["key_financials"]["revenue"]
         except Exception:
             print traceback.format_exc()
         return output
             
+    def checkTataClient(self, company):
+        
+        existing_customer = False,
+        
+        if company in self.companies_dict:
+            # company_dict = self.companies_dict[company]
+            existing_customer = True
+        return existing_customer
     
     def getPerson(self, gearman_job, job):
         print "inside getPerson... "
@@ -158,9 +187,12 @@ class ProfileFinder(object):
             data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
             if company.strip():
                 data_to_send["info"]["company_overview"] = self.getCompanyOverview(company)
+                data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
             self.mongo_obj.insert(data_to_send)
             if "_id" in data_to_send:
                 del data_to_send["_id"]
+            
+                
         except Exception as e:
             print "ERROR : ",traceback.format_exc()
         print "*"*50

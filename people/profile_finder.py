@@ -33,8 +33,12 @@ class ProfileFinder(object):
         self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
         self.driver.get("https://www.linkedin.com/")
         WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
-        self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
-        self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
+        # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
+        # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
+        
+        self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("rahul@lightinfosys.com")
+        self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("UWLIGHT123")
+        
         self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
 
     def hitLinkedin(self, data_dict):
@@ -106,7 +110,7 @@ class ProfileFinder(object):
             print "ERROR : ",traceback.format_exc()
         print "*"*50
         print "data to send",json.dumps(data_to_send, indent =4)
-        
+        self.driver.get("https://www.linkedin.com/")
         return json.dumps(data_to_send)
         
         

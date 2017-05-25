@@ -124,7 +124,7 @@ class Linkedin(object):
 			if company:
 				output['company'] = company
 			else:
-				output['company'] = user_info["contact"]["company"]
+				output['company'] = user_info["profile"]["company"]
 			output['info'] = user_info
 		return output
 		

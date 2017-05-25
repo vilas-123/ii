@@ -11,7 +11,8 @@ import os
 import ast
 import collections
 from gearman import GearmanWorker
-
+import redis
+from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class SocketConnection(object):
@@ -23,8 +24,7 @@ class SocketConnection(object):
 
 class Ppt(object):
     def __init__(self):
-        if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
-        self.prs = Presentation('default.pptx') #opens existing ppt    
+         #opens existing ppt    
         self.title_list=['Company Overview','Financial Overview','SWOT Analysis','Strategy','ICT','Key People']
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("tata_ppt",self.powerpuffpoint)
@@ -54,6 +54,8 @@ class Ppt(object):
         channel = json_data["channel"]
         socket = json_data["socketid"]
         redis_keys = self.redis_obj.keys(pattern = ppt_name)
+        if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
+        self.prs = Presentation('default.pptx')
         if ppt_name not in redis_keys:
             self.redis_obj.setex(session_id, self.ttl, json.dumps([tab_label]))
         else:
@@ -64,7 +66,9 @@ class Ppt(object):
             self.genrate_ppt(data, tab_label, ppt_name)
         if len(exist_data) == self.max_tabs:
             if channel == "ui":
-                socketIO.emit("tata_ppt",dict(path = self.path, socketid = socket))
+                print "reache !!!!!!!!!!!"
+                # socketIO.emit("tata_ppt",dict(path = self.path, socketid = socket))
+            
             
     def title_style(self,text_frame,title) :              
         p = text_frame.add_paragraph()
@@ -195,7 +199,6 @@ class Ppt(object):
         
         
     def financial_overview(self, findata, ppt_name):
-        
         findata = ast.literal_eval(findata)
         #print type(findata)
         for k in findata["yearly"]:
@@ -612,7 +615,7 @@ class Ppt(object):
           self.addNode(childName)   
          
     def addNode(self,node):
-        print "-------------", node  
+        # print "-------------", node  
         if self.nodeCounter ==self.pageLimit:
             self.nodeCounter=0
             self.addslide()            
@@ -636,21 +639,21 @@ class Ppt(object):
         body_shape = self.shapes.placeholders[1]
         self.tf = body_shape.text_frame   
            
-    def printer(self,ppt_name):      
-        self.prs.save(ppt_name+'.pptx')    
+    def printer(self,ppt_name):
+        self.prs.save(ppt_name+'.pptx')
                            
     def genrate_ppt(self, data_json,tab_lable,ppt_name):
         tab_lable = "../web/docs/" + tab_lable
         if not os.path.exists(tab_lable) : os.makedirs(tab_lable)
         if os.path.isfile(tab_lable+'/'+ppt_name+'.pptx') : os.remove(tab_lable+'/'+ppt_name+'.pptx')
         
-        if tab_lable == 'overview' : self.company_overview(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'financial' : self.financial_overview(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'swot' : self.swot_analysis(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'ict' : self.ict(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'key_people' : self.key_people(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'recent_devlopment' : self.recentDev(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'strategy' : self.strategy(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('overview') : self.company_overview(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('financial') : self.financial_overview(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('swot') : self.swot_analysis(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('ict') : self.ict(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('key_people') : self.key_people(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('recent_devlopment') : self.recentDev(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('strategy') : self.strategy(data_json,tab_lable+'/'+ppt_name)
     
     
     def all_ppt(self,data_json,tab_lable,ppt_name):
@@ -695,7 +698,7 @@ if __name__ == '__main__':
         strategy_data = json.load(json_data)    
         #print(strategy_data)
        
-    ppt_name='new2'    
+    ppt_name='new'    
     Ppt().genrate_ppt(overview_json,'overview',ppt_name)    
     Ppt().genrate_ppt(financial_json,'financial',ppt_name)
     Ppt().genrate_ppt(swot_json,'swot',ppt_name)
@@ -703,7 +706,6 @@ if __name__ == '__main__':
     Ppt().genrate_ppt(strategy_data,'strategy',ppt_name)
     Ppt().genrate_ppt(redevdata,'recent_devlopment',ppt_name)
     Ppt().genrate_ppt(keydata,'key_people',ppt_name)
-    
     p = Ppt()  
     p.all_ppt(overview_json,'overview',ppt_name)    
     p.all_ppt(financial_json,'financial',ppt_name)

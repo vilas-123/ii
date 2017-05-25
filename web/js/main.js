@@ -334,6 +334,15 @@ socket.on("tata_geographic_presence_to_ui", function(geograph_data){
     }
 });
 
+socket.on("tata_download_link_to_ui", function(link){
+    console.log("tata_download_link_to_ui .data::: ", link);
+     if(link){
+        createDownloadLink(link);
+    }
+});
+
+
+
 function finance(data){
     var div_class = '';
     if(data.yearly && !$.isEmptyObject(data.yearly)){

@@ -11,7 +11,9 @@ import os
 import ast
 import collections
 from gearman import GearmanWorker
-
+import redis
+import traceback
+from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class SocketConnection(object):
@@ -23,14 +25,13 @@ class SocketConnection(object):
 
 class Ppt(object):
     def __init__(self):
-        if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
-        self.prs = Presentation('default.pptx') #opens existing ppt    
+         #opens existing ppt    
         self.title_list=['Company Overview','Financial Overview','SWOT Analysis','Strategy','ICT','Key People']
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("tata_ppt",self.powerpuffpoint)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.max_tabs = 9
-        self.path = ""
+        self.path = "docs/"
         
         self.font_name = 'Calibri'          
         self.legend_font_size  = Pt(11)
@@ -40,31 +41,46 @@ class Ppt(object):
         
         self.data={}#self.openFile()[0]
         self.pos={}
-        self.bullet_slide_layout = self.prs.slide_layouts[1]
         self.left = 0      
         self.nodeCounter=0      
         self.companyName=""      
-        self.pageLimit=7  
+        self.pageLimit=7
+        self.ttl = 800000
      
     def powerpuffpoint(self, job, gm_job):
-        json_data = json.loads(gm_job.data)
-        data = json_data["data"]
-        ppt_name= json_data["ppt_name"]
-        tab_label = json_data["tab_label"]
-        channel = json_data["channel"]
-        socket = json_data["socketid"]
-        redis_keys = self.redis_obj.keys(pattern = ppt_name)
-        if ppt_name not in redis_keys:
-            self.redis_obj.setex(session_id, self.ttl, json.dumps([tab_label]))
-        else:
-            exist_data = json.loads(self.redis_obj.get(ppt_name))
-            exist_data = exist_data + [tab_label]
-            self.redis_obj.setex(session_id, self.ttl, json.dumps(exist_data))
-        if data:
-            self.genrate_ppt(data, tab_label, ppt_name)
-        if len(exist_data) == self.max_tabs:
-            if channel == "ui":
-                socketIO.emit("tata_ppt",dict(path = self.path, socketid = socket))
+        try:
+            
+            json_data = json.loads(gm_job.data)
+            # print json_data
+            data = json.dumps(json_data["data"])
+            ppt_name= str(json_data["ppt_name"])
+            tab_label = str(json_data["tab_label"])
+            channel = json_data["channel"]
+            socket = json_data["socket_id"]
+            exist_data = []
+            redis_keys = self.redis_obj.keys(pattern = ppt_name)
+            if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
+            
+            self.prs = Presentation('default.pptx')
+            self.bullet_slide_layout = self.prs.slide_layouts[1]
+            if ppt_name not in redis_keys:
+                self.redis_obj.setex(ppt_name, self.ttl, json.dumps([tab_label]))
+            else:
+                exist_data = json.loads(self.redis_obj.get(ppt_name))
+                exist_data = exist_data + [tab_label]
+                self.redis_obj.setex(ppt_name, self.ttl, json.dumps(exist_data))
+            if data:
+                self.genrate_ppt(data, tab_label, ppt_name)
+                self.prs = Presentation('default.pptx')
+                self.bullet_slide_layout = self.prs.slide_layouts[1]
+                self.all_ppt(data, tab_label, ppt_name)
+            if len(exist_data) == self.max_tabs:
+                if channel == "ui":
+                    print "reache !!!!!!!!!!!"
+                    socketIO.emit("tata_ppt",dict(path = self.path + str(ppt_name) + ".pptx", sId = socket))
+        except:
+            print traceback.format_exc()
+        return ""    
             
     def title_style(self,text_frame,title) :              
         p = text_frame.add_paragraph()
@@ -195,7 +211,6 @@ class Ppt(object):
         
         
     def financial_overview(self, findata, ppt_name):
-        
         findata = ast.literal_eval(findata)
         #print type(findata)
         for k in findata["yearly"]:
@@ -332,7 +347,7 @@ class Ppt(object):
                         
         self.prs.save(ppt_name +'.pptx')     
     
-    def swot_analysis(self,swot_json,ppt_name):
+    def swot_analysis(self,swot_json, ppt_name):
         swot_data = json.loads(swot_json)   #print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
         data = {k: v for k, v in swot_data['swot'].items() if v}
         
@@ -612,7 +627,7 @@ class Ppt(object):
           self.addNode(childName)   
          
     def addNode(self,node):
-        print "-------------", node  
+        # print "-------------", node  
         if self.nodeCounter ==self.pageLimit:
             self.nodeCounter=0
             self.addslide()            
@@ -636,82 +651,94 @@ class Ppt(object):
         body_shape = self.shapes.placeholders[1]
         self.tf = body_shape.text_frame   
            
-    def printer(self,ppt_name):      
-        self.prs.save(ppt_name+'.pptx')    
+    def printer(self,ppt_name):
+        self.prs.save(ppt_name+'.pptx')
                            
     def genrate_ppt(self, data_json,tab_lable,ppt_name):
         tab_lable = "../web/docs/" + tab_lable
+        print tab_lable
         if not os.path.exists(tab_lable) : os.makedirs(tab_lable)
         if os.path.isfile(tab_lable+'/'+ppt_name+'.pptx') : os.remove(tab_lable+'/'+ppt_name+'.pptx')
         
-        if tab_lable == 'overview' : self.company_overview(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'financial' : self.financial_overview(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'swot' : self.swot_analysis(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'ict' : self.ict(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'key_people' : self.key_people(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'recent_devlopment' : self.recentDev(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable == 'strategy' : self.strategy(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('overview') : self.company_overview(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('financial') : self.financial_overview(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('swot') : self.swot_analysis(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('ict') : self.ict(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('key_people') : self.key_people(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('recent_devlopment') : self.recentDev(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('strategy') : self.strategy(data_json,tab_lable+'/'+ppt_name)
     
     
     def all_ppt(self,data_json,tab_lable,ppt_name):
         folder = "../web/docs/" + "All"
+        print folder
         if not os.path.exists(folder) : os.makedirs(folder)
         if os.path.isfile(folder+'/'+ppt_name+'.pptx') : os.remove(folder+'/'+ppt_name+'.pptx')
         
-        if tab_lable == 'overview' : self.company_overview(data_json,folder+'/'+ppt_name)
-        if tab_lable == 'financial' : self.financial_overview(data_json,folder+'/'+ppt_name)
-        if tab_lable == 'swot' : self.swot_analysis(data_json,folder+'/'+ppt_name)
-        if tab_lable == 'ict' : self.ict(data_json,folder+'/'+ppt_name)
-        if tab_lable == 'key_people' : self.key_people(data_json,folder+'/'+ppt_name)
-        if tab_lable == 'recent_devlopment' : self.recentDev(data_json,folder+'/'+ppt_name)
-        if tab_lable == 'strategy' : self.strategy(data_json,folder+'/'+ppt_name)
+        if tab_lable.endswith('overview') : self.company_overview(data_json,folder+'/'+ppt_name)
+        if tab_lable.endswith('financial') : self.financial_overview(data_json,folder+'/'+ppt_name)
+        if tab_lable.endswith('swot') : self.swot_analysis(data_json,folder+'/'+ppt_name)
+        if tab_lable.endswith('ict') : self.ict(data_json,folder+'/'+ppt_name)
+        if tab_lable.endswith('key_people') : self.key_people(data_json,folder+'/'+ppt_name)
+        if tab_lable.endswith('recent_devlopment') : self.recentDev(data_json,folder+'/'+ppt_name)
+        if tab_lable.endswith('strategy') : self.strategy(data_json,folder+'/'+ppt_name)
         
 if __name__ == '__main__':
+    try:
+        Ppt().gm_worker.work()
+    except Exception as e:
+        print traceback.format_exc()
+        print "\n Error in main !!!! ",e,"\n"
+    
+    
+    
+    
+    
+    
     #r=json.dumps(data, ensure_ascii=False) #converts dict to json array
-    with open('overview.json') as json_data:
-       overview_data = json.load(json_data)
-    overview_json = json.dumps(overview_data)
-    
-    with open('swot.json') as json_data:
-       swot_data = json.load(json_data)
-    swot_json = json.dumps(swot_data)
-    
-    with open('financial.json') as json_data:
-        financial_data = json.load(json_data)
-    financial_json = json.dumps(financial_data)
-    
-    with open('ict.json') as json_data:
-        ict_data = json.load(json_data)
-    ict_json = json.dumps(ict_data)
-    
-    with open("redev.json") as redev_data:
-        redevdata = json.load(redev_data)
-        #print type(redevdata)
-
-    with open("sample_key_people.json","r") as file:
-        keydata = json.load(file)
-        
-    with open('IMB.json') as json_data:
-        strategy_data = json.load(json_data)    
-        #print(strategy_data)
-       
-    ppt_name='new2'    
-    Ppt().genrate_ppt(overview_json,'overview',ppt_name)    
-    Ppt().genrate_ppt(financial_json,'financial',ppt_name)
-    Ppt().genrate_ppt(swot_json,'swot',ppt_name)
-    Ppt().genrate_ppt(ict_json,'ict',ppt_name)
-    Ppt().genrate_ppt(strategy_data,'strategy',ppt_name)
-    Ppt().genrate_ppt(redevdata,'recent_devlopment',ppt_name)
-    Ppt().genrate_ppt(keydata,'key_people',ppt_name)
-    
-    p = Ppt()  
-    p.all_ppt(overview_json,'overview',ppt_name)    
-    p.all_ppt(financial_json,'financial',ppt_name)
-    p.all_ppt(swot_json,'swot',ppt_name)
-    p.all_ppt(ict_json,'ict',ppt_name)
-    p.all_ppt(strategy_data,'strategy',ppt_name)
-    p.all_ppt(redevdata,'recent_devlopment',ppt_name)
-    p.all_ppt(keydata,'key_people',ppt_name)
+    # with open('overview.json') as json_data:
+    #    overview_data = json.load(json_data)
+    # overview_json = json.dumps(overview_data)
+    # 
+    # with open('swot.json') as json_data:
+    #    swot_data = json.load(json_data)
+    # swot_json = json.dumps(swot_data)
+    # 
+    # with open('financial.json') as json_data:
+    #     financial_data = json.load(json_data)
+    # financial_json = json.dumps(financial_data)
+    # 
+    # with open('ict.json') as json_data:
+    #     ict_data = json.load(json_data)
+    # ict_json = json.dumps(ict_data)
+    # 
+    # with open("redev.json") as redev_data:
+    #     redevdata = json.load(redev_data)
+    #     #print type(redevdata)
+    # 
+    # with open("sample_key_people.json","r") as file:
+    #     keydata = json.load(file)
+    #     
+    # with open('IMB.json') as json_data:
+    #     strategy_data = json.load(json_data)    
+    #     #print(strategy_data)
+    #    
+    # ppt_name='new'    
+    # Ppt().genrate_ppt(overview_json,'overview',ppt_name)    
+    # Ppt().genrate_ppt(financial_json,'financial',ppt_name)
+    # Ppt().genrate_ppt(swot_json,'swot',ppt_name)
+    # Ppt().genrate_ppt(ict_json,'ict',ppt_name)
+    # Ppt().genrate_ppt(strategy_data,'strategy',ppt_name)
+    # Ppt().genrate_ppt(redevdata,'recent_devlopment',ppt_name)
+    # Ppt().genrate_ppt(keydata,'key_people',ppt_name)
+    # p = Ppt()  
+    # p.all_ppt(overview_json,'overview',ppt_name)    
+    # p.all_ppt(financial_json,'financial',ppt_name)
+    # p.all_ppt(swot_json,'swot',ppt_name)
+    # p.all_ppt(ict_json,'ict',ppt_name)
+    # p.all_ppt(strategy_data,'strategy',ppt_name)
+    # p.all_ppt(redevdata,'recent_devlopment',ppt_name)
+    # p.all_ppt(keydata,'key_people',ppt_name)
 
 
 

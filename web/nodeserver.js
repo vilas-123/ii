@@ -258,7 +258,11 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         delete client_relation_data.sId
         io.to(socket_id).emit("tata_client_relation_socket_to_ui", client_relation_data);
     });
-    
+    socket.on('tata_ppt', function(data){
+        console.log("\n\t path", data.path);
+        socket_id = data.sId;
+        io.to(socket_id).emit("tata_download_link_to_ui", data.path);
+    });
     
      
     // response from chat_worker should come here

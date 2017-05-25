@@ -89,7 +89,7 @@ class ProfileFinder(object):
                     company = ""
                     if "company" in data_dict and data_dict["company"]:
                         company = data_dict["company"]
-                    linkedin_data = self.getlinkedin_obj.searchPerson(name, company)
+                    linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company)
                     print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                     link = linkedin_data["linkedin"]
                     print "link:",link

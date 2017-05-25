@@ -140,7 +140,8 @@ class GetHandles(object):
 		print json.dumps(output, indent = 4)
 		return output
 
-	def searchPerson(self, name, company=""):
+	def searchPerson(self, name, driver, company="", ):
+		self.driver = driver
 		print "searching in crunchbase ..."
 		result = self.crunchbase(name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):

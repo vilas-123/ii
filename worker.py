@@ -80,7 +80,10 @@ class Runner(object):
                 print json.dumps(results, indent = 4)
                 if results:
                     returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
-                    returnResult["returnvalue"] = returnvalue
+                    if str(json_data["channel"]) == "Calendar":
+                        returnResult["returnvalue"] = results
+                    else:
+                        returnResult["returnvalue"] = returnvalue
                 req_obj_kable = pickle.dumps(self.req_obj_kable )
                 req_obj_iv = pickle.dumps(self.req_obj_iv)
                 req_obj_discover = pickle.dumps(self.req_obj_discover)

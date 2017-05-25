@@ -31,7 +31,7 @@ class Ppt(object):
         self.gm_worker.register_task("tata_ppt",self.powerpuffpoint)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.max_tabs = 9
-        self.path = ""
+        self.path = "docs/"
         
         self.font_name = 'Calibri'          
         self.legend_font_size  = Pt(11)
@@ -77,7 +77,7 @@ class Ppt(object):
             if len(exist_data) == self.max_tabs:
                 if channel == "ui":
                     print "reache !!!!!!!!!!!"
-                    socketIO.emit("tata_ppt",dict(path = self.path, socketid = socket))
+                    socketIO.emit("tata_ppt",dict(path = self.path + str(ppt_name) + ".pptx", sId = socket))
         except:
             print traceback.format_exc()
         return ""    

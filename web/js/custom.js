@@ -872,7 +872,7 @@ function geograph(data){
 }
 
 function createDownloadLink(link){
-    link  = "images/bar-graph.png";
+    //link  = "images/bar-graph.png";
     var btn = $('.dwnld-btn'); 
     btn.show();
     btn.prop('href',link);

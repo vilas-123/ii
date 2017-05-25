@@ -32,13 +32,13 @@ $(document).ready(function() {
     //client_relation();
     //geograph();
     //enableTabs('geographical_presence','sec8');
-    
+    createDownloadLink();
 
     // SWOT
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){
             e.preventDefault();
-        var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg', 'opportunities':'orange-bg'};
+        var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg-full', 'opportunities':'orange-bg-full'};
         var id = $(this).parent().attr('id');
         var div_id = id.split('_')[0];
         $('.swot-sec-overlay').addClass(color[div_id]);
@@ -869,4 +869,12 @@ function geograph(data){
             }
         }]
     });
+}
+
+function createDownloadLink(link){
+    link  = "images/bar-graph.png";
+    var btn = $('.dwnld-btn'); 
+    btn.show();
+    btn.prop('href',link);
+    
 }

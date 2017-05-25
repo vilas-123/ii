@@ -10,12 +10,18 @@ from selenium.webdriver.support import expected_conditions as EC
 from people.get_linkedin import GetHandles
 from people.linkedin import Linkedin
 from people.mongodb_query import DBQuery
+from people.bloomberg import Bloomberg
+from people.news import News
+
+from pyvirtualdisplay import Display
 
 class ProfileFinder(object):
     def __init__(self):
         self.linkedin_obj = Linkedin()
         self.mongo_obj = DBQuery()
         self.getlinkedin_obj = GetHandles()
+        self.bloomberg_obj = Bloomberg()
+        self.news_obj = News()
         
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -29,6 +35,8 @@ class ProfileFinder(object):
         print "Now ready ..."
     
     def seleniumLogin(self):
+        display = Display(visible=0, size=(1366, 768))
+        display.start()
         self.driver = webdriver.Chrome()
         self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
         self.driver.get("https://www.linkedin.com/")
@@ -53,29 +61,20 @@ class ProfileFinder(object):
             
             print "searching on linkedIn ..."
             profile = self.linkedin_obj.getInfo(link, self.driver, name, company)
-            print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
+            # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         return profile
 
     def getData(self, data_dict):
         person_in_db = 0
         if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
             db_data = self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"])
-            
-            print db_data
+            # print db_data
             person_in_db = db_data["count"]
         if not person_in_db:
             db_data = self.mongo_obj.checkPersonExistsByName(data_dict)
             person_in_db = db_data["count"]
-            
-        profile = {}
-        if not person_in_db:
-            profile = self.hitLinkedin(data_dict)
-            print profile
-            if profile:
-                self.mongo_obj.insert(profile)
-            data_to_send = profile
-            
-        else:
+        data_to_send = {}
+        if person_in_db:
             print "data found in DB !!!"
             data_to_send = db_data["profile"]    
         return data_to_send
@@ -83,27 +82,37 @@ class ProfileFinder(object):
     def getPerson(self, gearman_job, job):
         print "inside getPerson... "
         data_dict = json.loads(job.data)
+        name, company = "", ""
+        if "name" in data_dict and data_dict["name"]:
+            name = data_dict["name"]
+        
+        if "company" in data_dict and data_dict["company"]:
+            company = data_dict["company"]
         data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:
             data_to_send = self.getData(data_dict)
             if not data_to_send:
-                if "name" in data_dict and data_dict["name"]:
-                    name = data_dict["name"]
-                    company = ""
-                    if "company" in data_dict and data_dict["company"]:
-                        company = data_dict["company"]
+                print "Data not found in DB"
+                if data_dict["linkedIn_handle"]:
+                    data_to_send = self.hitLinkedin(data_dict)
+                elif name:
                     linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company)
                     print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                     link = linkedin_data["linkedin"]
-                    print "link:",link
+                    # print "link:",link
                     data_to_send = self.hitLinkedin({
                         "name" : name,
                         "company" : company,
                         "linkedIn_handle" : link
                         })
-                    if data_to_send:
-                        self.mongo_obj.insert(data_to_send)
+                    if not data_to_send:
+                        data_to_send = self.bloomberg_obj.start(name,company, self.driver)
+            if data_to_send:
+                print "DATA FOUND"
+                # print "NEWS==>", self.news_obj.main(name, company, self.driver)
+                data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
+                self.mongo_obj.insert(data_to_send)
             if "_id" in data_to_send:
                 del data_to_send["_id"]
         except Exception as e:

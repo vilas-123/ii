@@ -14,7 +14,8 @@ class News():
 	def __init__(self):
 		self.cleaner_obj = Cleaner()
 
-	def main(self, name, company):
+	def main(self, name, company, driver):
+		self.driver = driver
 		output = []
 		output = self.start(name, company)
 		if not output:
@@ -27,18 +28,21 @@ class News():
 		query = name + " " + company
 		url = "http://intelligentonlinetools.com/cgi-bin/g/faroo_news.cgi"
 		output = []
+		main_window = self.driver.current_window_handle
+		self.driver.execute_script('''window.open("{}","_blank");'''.format(url))
+		print "after new tab: ",self.driver.window_handles
+		self.driver.switch_to_window(self.driver.window_handles[1])	
 		try:
-			driver = webdriver.Chrome()
-			driver.get(url)
-			WebDriverWait(driver, 5).until(EC.presence_of_element_located((By.XPATH,'/html/body/form/input[1]')))
-			driver.find_element_by_xpath('/html/body/form/input[1]').send_keys(query)
-			driver.find_element_by_xpath('/html/body/form/input[2]').click()
+			WebDriverWait(self.driver, 5).until(EC.presence_of_element_located((By.XPATH,'/html/body/form/input[1]')))
+			self.driver.find_element_by_xpath('/html/body/form/input[1]').send_keys(query)
+			self.driver.find_element_by_xpath('/html/body/form/input[2]').click()
 			time.sleep(2)
-			html = driver.page_source
-			driver.quit()
+			html = self.driver.page_source
 			output = self.processHTML(html)
 		except Exception, e:
 			print "Error: ", traceback.format_exc()
+		self.driver.close()
+		self.driver.switch_to_window(main_window)
 		return output
 	
 	def processHTML(self, html):

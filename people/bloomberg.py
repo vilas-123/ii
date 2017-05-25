@@ -15,14 +15,8 @@ class Bloomberg(object):
 		self.url = "https://www.bloomberg.com/asia"
 		# self.driver = webdriver.Chrome()
 	
-	def start(self, name,company, driver):
-		user_info = {
-			"profile":{},
-			"corporate_info":{},
-			"education":[],
-			"experience":[],
-			"membership":[]
-		}
+	def start(self, name,company, driver, sample_output):
+		user_info = sample_output
 		output = {}
 		query = name
 		self.driver = driver
@@ -69,7 +63,7 @@ class Bloomberg(object):
 		profile = soup.find("div",{"class":"header"})
 		experience = soup.find("div",{"class":"markets_module bio_career"})
 		education = soup.find("div",{"class":"markets_module personal_info"})
-		corporate_info = soup.find("div",{"class":"markets_module corporate_info"})
+		# corporate_info = soup.find("div",{"class":"markets_module corporate_info"})
 		membership = soup.find("div",{"class":"markets_module bio_membership"})
 		if profile:
 			print "in profile"
@@ -80,30 +74,30 @@ class Bloomberg(object):
 		if education:
 			print "in education"
 			user_info = self.getEducation(education, user_info)
-		if corporate_info:
-			print "in corporate info"
-			user_info = self.getCorpInfo(corporate_info, user_info)
+		# if corporate_info:
+		# 	print "in corporate info"
+		# 	user_info = self.getCorpInfo(corporate_info, user_info)
 		if membership:
 			print "in membership"
 			user_info = self.getMembership(membership, user_info)
 		return user_info
 				
 	def getProfile(self, profile, user_info):
-		user_info["profile"]["name"] = ""
-		user_info["profile"]["position"] = ""
-		user_info["profile"]["company"] = ""
+		person = user_info["profile"]
 		if profile.find("h1") and profile.find("h1").text.strip():
-			user_info["profile"]["name"] =  profile.find("h1").text.strip()
+			person["name"] =  profile.find("h1").text.strip()
 		if profile.find("h2") and profile.find("h2").text.strip():	
-			user_info["profile"]["position"] = profile.find("h2").text.strip()
+			person["position"] = profile.find("h2").text.strip()
 		if profile.find("a") and profile.find("a").text.strip():	
-			user_info["profile"]["company"] = profile.find("a").text.strip()
+			person["company"] = profile.find("a").text.strip()
+		user_info["profile"] = person
 		return user_info
 
 	def getExp(self, experience, user_info):
 		exp_info = experience.find_all("li")
 		for each in exp_info:
 			exp = {}
+			exp["year"] = ""
 			exp["position"] = each.find("span").text.strip()
 			each.find("span").decompose()
 			exp["company"] = ",".join(each.find("span").text.strip().split(",")[:-1])
@@ -115,6 +109,7 @@ class Bloomberg(object):
 		edu_info = education.find_all("li")
 		for each in edu_info:
 			edu = {}
+			edu["specialization"] = ""
 			edu["institute"] = each.find("span").text.strip()
 			each.find("span").decompose()
 			edu["degree"] = ",".join(each.find("span").text.strip().split(",")[:-1])
@@ -122,25 +117,26 @@ class Bloomberg(object):
 			user_info["education"].append(edu)
 		return user_info
 
-	def getCorpInfo(self, corporate_info, user_info):
-		address = corporate_info.find("div",{"class":"address"})
-		phone = corporate_info.find("div",{"class":"phone"})
-		fax = corporate_info.find("div",{"class":"fax"})
-		website = corporate_info.find("div",{"class":"website"})
-		if address:
-			user_info["corporate_info"]["address"] = " ".join([each.text.strip() for each in address.find_all("div")])
-		if phone and phone.find("a"):
-			user_info["corporate_info"]["phone"] = phone.find("a").text.strip()
-		if fax and fax.find("a"):
-			user_info["corporate_info"]["fax"] = fax.find("a").text.strip()
-		if website and website.find("a"):
-			user_info["corporate_info"]["website"] = website.find("a")["href"]
-		return user_info
+	# def getCorpInfo(self, corporate_info, user_info):
+	# 	address = corporate_info.find("div",{"class":"address"})
+	# 	phone = corporate_info.find("div",{"class":"phone"})
+	# 	fax = corporate_info.find("div",{"class":"fax"})
+	# 	website = corporate_info.find("div",{"class":"website"})
+	# 	if address:
+	# 		user_info["corporate_info"]["address"] = " ".join([each.text.strip() for each in address.find_all("div")])
+	# 	if phone and phone.find("a"):
+	# 		user_info["corporate_info"]["phone"] = phone.find("a").text.strip()
+	# 	if fax and fax.find("a"):
+	# 		user_info["corporate_info"]["fax"] = fax.find("a").text.strip()
+	# 	if website and website.find("a"):
+	# 		user_info["corporate_info"]["website"] = website.find("a")["href"]
+	# 	return user_info
 
 	def getMembership(self, membership, user_info):
 		membership_info = membership.find_all("li")
 		for each in membership_info:
 			member = {}
+			member["year"] = ""
 			member["company"] = each.find("span").text.strip()
 			each.find("span").decompose()
 			member["position"] = ",".join(each.find("span").text.strip().split(",")[:-1])
@@ -197,8 +193,6 @@ if __name__ == '__main__':
 		"membership":[]
 	}
 	
-	a = {'profile': {'position': '21', 'company': '000', 'name': ''}, 'corporate_info': {'phone': '', 'fax': '', 'address': ''}, 'education': [], 'membership': ["212"], 'experience': []}
-
 	link = "https://www.bloomberg.com/profiles/people/1869760"
 	# res = obj.get_info(link, user_info)
 	obj.resultExists(user_info)

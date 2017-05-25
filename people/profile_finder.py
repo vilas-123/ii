@@ -12,21 +12,38 @@ from people.linkedin import Linkedin
 from people.mongodb_query import DBQuery
 from people.bloomberg import Bloomberg
 from people.news import News
+from people.twitter import Twitter
+from common.mongo_get_store import MongoGetStore
 
 from pyvirtualdisplay import Display
 
 class ProfileFinder(object):
     def __init__(self):
+        self.overview_obj = MongoGetStore()
         self.linkedin_obj = Linkedin()
         self.mongo_obj = DBQuery()
         self.getlinkedin_obj = GetHandles()
         self.bloomberg_obj = Bloomberg()
         self.news_obj = News()
+        self.obj_twitter = Twitter()
+        
         
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as filename:
             self.worker_config = json.load(filename)
+
+        self.default_output = {
+                "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
+                "contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+                "education":[],
+                "experience":[],
+                "skills" : [],
+                "twitter_details": {},
+                "membership":[],
+                "news":[],
+                "company_overview": {}
+            }
 
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person"]), self.getPerson)
@@ -56,11 +73,14 @@ class ProfileFinder(object):
         name = data_dict["name"]
         company = data_dict["company"]
         if link and name:
+            if link.startswith("www"):
+                link = "https://" + link
+            
             if not link.startswith("http"):
                 link = "https://www.linkedin.com/in/" + link
             
             print "searching on linkedIn ..."
-            profile = self.linkedin_obj.getInfo(link, self.driver, name, company)
+            profile = self.linkedin_obj.getInfo(link, self.driver, name, company, self.default_output)
             # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         return profile
 
@@ -78,7 +98,22 @@ class ProfileFinder(object):
             print "data found in DB !!!"
             data_to_send = db_data["profile"]    
         return data_to_send
-
+    
+    def getCompanyOverview(self, company_name):
+        output = {}
+        try:
+            req_obj = {
+                "company_name" : company_name,
+                "collection_name" : self.config["overview_collection"]
+            }
+            output = self.overview_obj.getCompanyData(req_obj)
+            if "overview" in output and output["overview"]:
+                output = output["overview"]
+        except Exception:
+            print traceback.format_exc()
+        return output
+            
+    
     def getPerson(self, gearman_job, job):
         print "inside getPerson... "
         data_dict = json.loads(job.data)
@@ -107,12 +142,23 @@ class ProfileFinder(object):
                         "linkedIn_handle" : link
                         })
                     if not data_to_send:
-                        data_to_send = self.bloomberg_obj.start(name,company, self.driver)
-            if data_to_send:
-                print "DATA FOUND"
-                # print "NEWS==>", self.news_obj.main(name, company, self.driver)
-                data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
-                self.mongo_obj.insert(data_to_send)
+                        data_to_send = self.bloomberg_obj.start(name,company, self.driver, self.default_output)
+            # if data_to_send:
+            # print "DATA FOUND"
+            if "info" not in data_to_send:
+                data_to_send["info"] = self.default_output
+            if "name" not in data_to_send:
+                data_to_send["name"] = name
+            if "company" not in data_to_send:
+                data_to_send["company"] = company
+
+            if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
+                twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]
+                data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
+            data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
+            if company.strip():
+                data_to_send["info"]["company_overview"] = self.getCompanyOverview(company)
+            self.mongo_obj.insert(data_to_send)
             if "_id" in data_to_send:
                 del data_to_send["_id"]
         except Exception as e:

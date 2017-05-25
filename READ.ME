@@ -1,0 +1,99 @@
+1) HTTP Server
+    cd tata/http_server/
+    node http_server.js
+
+2) Node Server
+    cd tata/web/
+    node nodeserver.js
+
+3) Chat Worker
+    cd tata/
+    python -m worker
+    
+4) Recent Development Worker
+    cd tata/
+    python -m recent_development/recent_development_worker
+
+5) Key People Worker
+    cd tata/
+    python -m people/getKeyPeople
+
+6) Source Caller Worker(overview and swot)
+    cd tata/
+    python source_caller.py
+    
+7) Geographic Worker
+    cd tata/
+    python -m geographic/geographic_worker
+    
+8) Client Relation Worker
+    cd tata/
+    python -m client_relation/client_relation_worker
+    
+9) Finance Worker
+    cd tata/
+    python -m financial/finance_worker
+
+10) ICT Worker
+    cd tata/
+    python -m ict/ict_worker
+    
+11) Strategy Worker
+    cd tata/
+    python -m strategy/strategy_worker
+    
+12) Discover Login
+    cd tata/
+    python  -m common/discover
+    
+13) IV login
+    cd tata/
+    python -m common/iv
+    
+14) Kable Login
+    cd tata/
+    python -m common/kable
+
+15) Wh Worker Spacy
+    cd tata/extract_company_name/
+    python wh_worker_spacy_specific.py
+    
+16) Tell Worker Spacy
+    cd tata/extract_company_name/
+    python tell_worker_spacy_specific.py
+    
+    
+-----------------------------------------------------------------------------------------
+Get Feature:
+A) Overview:
+    founded
+    headquarter
+    description
+    address
+    website
+    
+B) Finance:
+    yearly & quarterly
+        Income After Tax
+        Total Revenue
+        Income Before Tax
+        Cost of Revenue
+        Gross Profit
+
+-----------------------------------------------------------------------------------------
+Note:
+
+i)  for company list json
+    cd tata/
+    python -m common/excel_to_json
+    
+ii) Indexing mongo
+    db.tata_company_search.ensureIndex({"company_name":1})
+    db.tata_finance_collection.ensureIndex({"company_name":1})
+    db.tata_geographic_collection.ensureIndex({"company_name":1})
+    db.tata_ict_collection.ensureIndex({"company_name":1})
+    db.tata_overview_collection.ensureIndex({"company_name":1})
+    db.tata_people_collection.ensureIndex({"company_name":1})
+    db.tata_recent_development_collection.ensureIndex({"company_name":1})
+    db.tata_swot_collection.ensureIndex({"company_name":1})
+

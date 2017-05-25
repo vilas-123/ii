@@ -19,7 +19,11 @@ $(document).ready(function() {
 
     
     $('.readmore-limit').dotdotdot({
-        watch: 'window'
+    });
+    
+    $('#swot').on('click',function(){
+         setTimeout( function(){$('.readmore-limit').dotdotdot({
+    })},20);
     });
     
     //overview();

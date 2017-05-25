@@ -125,6 +125,11 @@ function heading_processor(key){
             for2_html += '<ul class="swot-parent">' + for1_html + '</ul>';
             $("#" + key).html(for2_html);
         }
+         $('.readmore-limit').dotdotdot({
+    });
+        
+    
+    
 
 
 
@@ -554,7 +559,6 @@ jQuery( document ).ready(function() {
         // if the target of the click isn't the container nor a descendant of the container
         if (!container.is(e.target) && container.has(e.target).length === 0)
         {
-            console.log('sadadsa');
             container.hide();
         } else {
              //$(".ui-autocomplete").show();

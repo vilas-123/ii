@@ -33,6 +33,7 @@ class KeyPeople(object):
         with open("./common/worker_name.config") as filename:
             self.worker_config = json.load(filename)
         self.mongo_obj = MongoGetStore()
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
 
@@ -96,7 +97,23 @@ class KeyPeople(object):
                 if result:
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
                     # print json.dumps(result, indent = 4)
+                    
                     print "key people found and send to nodeserver"
+        except:
+            print traceback.format_exc()
+       
+        try:
+            data_for_ppt = {
+                            "data" : result,
+                            "ppt_name" : data_dict["timestamp"],
+                            "tab_label" : "key_people",
+                            "channel" : data_dict["channel"],
+                            "socket_id" : data_dict["socket_id"],
+                            "req_obj_kable" : data_dict["req_obj_kable"],
+                            "req_obj_iv" : data_dict["req_obj_iv"],
+                            "req_obj_discover" : data_dict["req_obj_discover"]
+                            }
+            self.gm_client.submit_job(str(self.worker_config["tata_ppt"]), json.dumps(data_for_ppt), background= True)
         except:
             print traceback.format_exc()
         if data_dict["channel"] in ["SFB"]:

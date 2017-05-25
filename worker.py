@@ -114,7 +114,8 @@ class Runner(object):
                         "req_obj_iv" : req_obj_iv,
                         "req_obj_discover" : req_obj_discover,
                         "socket_id" : json_data["uId"],
-                        "channel":json_data["channel"]
+                        "channel":json_data["channel"],
+                        "timestamp" : json_data["timestamp"]
                         }
         self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)

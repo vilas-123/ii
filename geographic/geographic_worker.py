@@ -30,6 +30,7 @@ class GeographicPresence(object):
         self.mongo_obj = MongoGetStore()
         self.country_list_iv = []
         self.companies_dict = self.getCompaniesJSON()
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic"]), self.getGeographicLocations )
 
@@ -43,6 +44,7 @@ class GeographicPresence(object):
             data_dict =  json.loads(gdata.data)
             original_data_dict = data_dict["data_dict"]
             kable_json = data_dict["summary_response"]
+            req_obj_dict = data_dict["req_obj_dict"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             
@@ -77,6 +79,18 @@ class GeographicPresence(object):
                 print "\n\t\t Data retreived from mongo."
                 geo_db = True
                 
+            data_for_ppt = {
+                "data" : geographic_presence,
+                "ppt_name" : req_obj_dict["timestamp"],
+                "tab_label" : "geographic",
+                "channel" : req_obj_dict["channel"],
+                "socket_id" : data_dict["socket_id"],
+                "req_obj_kable" : req_obj_dict["req_obj_kable"],
+                "req_obj_iv" : req_obj_dict["req_obj_iv"],
+                "req_obj_discover" : req_obj_dict["req_obj_discover"]
+                }
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            
             if any(len(val)>0 for k, val in geographic_presence.iteritems()):
                 if original_data_dict["channel"] in ["SFB"]:
                     return json.dumps(geographic_presence)

@@ -26,7 +26,7 @@ class ProfileFinder(object):
         self.bloomberg_obj = Bloomberg()
         self.news_obj = News()
         self.obj_twitter = Twitter()
-        
+        self.companies_dict = self.getCompaniesJSON()
         
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -50,6 +50,22 @@ class ProfileFinder(object):
         print "wait logging in LinkedIn"
         self.seleniumLogin()
         print "Now ready ..."
+    
+    def getCompaniesJSON(self):
+        companies_list_data = []
+        companies_dict = {}
+        try:
+            if "companies_list.json" in os.listdir("./"):
+                with open("companies_list.json", "r") as comp:
+                    companies_list_data = json.load(comp)
+           
+            for company in companies_list_data:
+                companies_dict[company["account_name"]] = company
+        except:
+            print "Exception in getCompaniesJSON: ", traceback.format_exc()
+        # print companies_dict
+
+        return companies_dict
     
     def seleniumLogin(self):
         display = Display(visible=0, size=(1366, 768))
@@ -113,6 +129,14 @@ class ProfileFinder(object):
             print traceback.format_exc()
         return output
             
+    def checkTataClient(self, company):
+        
+        existing_customer = False,
+        
+        if company in self.companies_dict:
+            # company_dict = self.companies_dict[company]
+            existing_customer = True
+        return existing_customer
     
     def getPerson(self, gearman_job, job):
         print "inside getPerson... "
@@ -158,9 +182,12 @@ class ProfileFinder(object):
             data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
             if company.strip():
                 data_to_send["info"]["company_overview"] = self.getCompanyOverview(company)
+                data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
             self.mongo_obj.insert(data_to_send)
             if "_id" in data_to_send:
                 del data_to_send["_id"]
+            
+                
         except Exception as e:
             print "ERROR : ",traceback.format_exc()
         print "*"*50

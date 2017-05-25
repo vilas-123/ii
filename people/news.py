@@ -38,7 +38,6 @@ class News():
 			self.driver.find_element_by_xpath('/html/body/form/input[2]').click()
 			time.sleep(2)
 			html = self.driver.page_source
-			self.driver.quit()
 			output = self.processHTML(html)
 		except Exception, e:
 			print "Error: ", traceback.format_exc()

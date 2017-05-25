@@ -10,6 +10,7 @@ import time
 from time import sleep
 import traceback
 from common.mongo_get_store import MongoGetStore
+from strategy.ScrapEdgar import ScrapEdgar
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 # socketIO = SocketIO('localhost', 8054)
@@ -30,9 +31,12 @@ class OverviewStrategyCaller():
         with open("./web/ui_config.json") as ui_file:
             self.ui_config = json.load(ui_file)
         self.mongo_obj = MongoGetStore()
+
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.scrapedgar = ScrapEdgar()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task(str(self.worker_names["strategy"]), self.getStrategyMain)
+        
         with open("./strategy/pid.json") as pidfile:
             self.json_dict = json.load(pidfile)
         
@@ -50,19 +54,22 @@ class OverviewStrategyCaller():
             # self.login()
             data_Visualize_dict = self.mongo_obj.getCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name})
             # print "\n inside main...", json.dumps(json_data, indent = 4)
+            
             if not data_Visualize_dict:
                 if "company_data" in json_data:
                     company_dict = json_data["company_data"]
-                    if company_dict and company_dict[0]:
-                        company_id = str(company_dict[0]['pid']).lower().strip()
-                    try:
-                        key_found = filter(lambda key: company_id in self.json_dict[key], self.json_dict.keys())
-                        if key_found:
-                            print "./data/" + str(key_found[0]) +".json"
-                            with open("./data/" + str(key_found[0]) +".json", "r") as dj:
-                                data_Visualize_dict = json.load(dj)
-                    except Exception , e:
-                        print "File not found for strategy",e
+                    # if company_dict and company_dict[0]:
+                    #     company_id = str(company_dict[0]['pid']).lower().strip()
+                    company_name = str(company_dict[0]['company_name']).strip()
+                    data_Visualize_dict = self.scrapedgar.extract_tags(company_name)
+                    # try:
+                    #     key_found = filter(lambda key: company_id in self.json_dict[key], self.json_dict.keys())
+                    #     if key_found:
+                    #         print "./data/" + str(key_found[0]) +".json"
+                    #         with open("./data/" + str(key_found[0]) +".json", "r") as dj:
+                    #             data_Visualize_dict = json.load(dj)
+                    # except Exception , e:
+                    #     print "File not found for strategy",e
                     if data_Visualize_dict:
                         self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict})
                     print data_Visualize_dict

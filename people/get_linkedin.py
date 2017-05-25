@@ -216,10 +216,6 @@ class GetHandles(object):
 						link = link[4:]
 					output["linkedin"] = link
 				name = res_info.find("span",{"class":"name actor-name"}).text
-				print "=="*10
-				print name, link
-				print "=="*10
-			print "*"*50
 			home_button = self.driver.find_element_by_xpath('//*[@id="feed-nav-item"]/a')
 			home_button.click()
 		except Exception:

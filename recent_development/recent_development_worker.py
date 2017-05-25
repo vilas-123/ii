@@ -24,6 +24,7 @@ class RecentDevelopment(object):
             self.worker_names = json.load(worker_names)
         self.iv_api_obj  = InsideViewApi()
         self.mongo_obj = MongoGetStore()
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development"]), self.getRecentDevelopment )
 
@@ -37,6 +38,7 @@ class RecentDevelopment(object):
             kable_json = data_dict["summary_response"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
+            req_obj_dict = data_dict["req_obj_dict"]
             mongo_company_name = ""
             recent_development = data_dict["mongo_result"][self.config["recent_development_collection"]]
 
@@ -53,6 +55,18 @@ class RecentDevelopment(object):
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
                 
                 
+            data_for_ppt = {
+                "data" : recent_development,
+                "ppt_name" : req_obj_dict["timestamp"],
+                "tab_label" : "recent_development",
+                "channel" : req_obj_dict["channel"],
+                "socket_id" : data_dict["socket_id"],
+                "req_obj_kable" : req_obj_dict["req_obj_kable"],
+                "req_obj_iv" : req_obj_dict["req_obj_iv"],
+                "req_obj_discover" : req_obj_dict["req_obj_discover"]
+                }
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+
             if any(len(val)>0  for k, val in recent_development.iteritems()):
                 if original_data_dict["channel"] in ["SFB"]:
                     return json.dumps(recent_development)
@@ -106,7 +120,7 @@ class RecentDevelopment(object):
     def extractRecentDevelopmentKable(self, kable_json):
         recent_development_data = {}
         try:
-            if "History" in kable_json:
+            if "History" in kable_json and kable_json["History"]:
                 for news in kable_json["History"]:
                     if "Year" in news and news["Year"]:
                         recent_development_data = self.addData(recent_development_data, news["Year"], news["Description"])                   

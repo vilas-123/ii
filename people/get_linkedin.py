@@ -2,8 +2,13 @@ import json
 import traceback
 import requests
 from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.keys import Keys
 import time
 import re
+from bs4 import BeautifulSoup
 
 class GetHandles(object):
 	
@@ -139,16 +144,102 @@ class GetHandles(object):
 			print "ERROR in CrunchBase API call ...\n",traceback.format_exc()
 		print json.dumps(output, indent = 4)
 		return output
+	
+	def login(self,link):        
+		print "in login"
+		HOMEPAGE_URL = 'https://www.linkedin.com'
+		LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
+		print "getting content"
+		html = self.session.get(HOMEPAGE_URL).content
+		soup = BeautifulSoup(html,'lxml')
+		csrf = soup.find(id="loginCsrfParam-login")['value']
+		print "got content"
+		login_information = {
+			'session_key':'shashankdeshpande18@gmail.com',
+			'session_password':'testing',
+			# 'session_key':'rahul@lightinfosys.com',
+			# 'session_password':'UWLIGHT123',
+			'loginCsrfParam': csrf,
+		}
+		print "sending request"
+		res = self.session.post(LOGIN_URL, data=login_information, headers={'Connection':'close'})
+		print "logged in successfully!"
+		self.driver.get(HOMEPAGE_URL)
+		for c in self.session.cookies:
+			self.driver.add_cookie({'name': c.name, 'value': c.value, 'path': c.path, 'expiry': c.expires})
+		print "added cookies"
+		response = self.driver.get(link)
 
-	def searchPerson(self, name, company=""):
+	def linkedinSearch(self, name, company):
+		output = {
+				"name": name.title(),
+				"company": company.title(),
+				"twitter": "", 
+				"linkedin": "",
+			}
+		try:
+			search_phrase = name + ' ' + company
+			search_phrase = search_phrase.strip()
+			
+			class_name = "nav-search-bar"
+			
+			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+			div_tag = self.driver.find_element_by_class_name(class_name)
+			search_box = div_tag.find_element_by_tag_name("input")
+			search_box.send_keys(search_phrase)
+			time.sleep(2)
+			search_box.send_keys(Keys.ENTER)
+			# print ">>>>>>>>>"
+			# WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, "nav-search-controls")))
+			# print ">>>>>>>>>"
+			# search_icon = div_tag.find_element_by_class_name("nav-search-controls")
+			# search_button = search_icon.find_elements_by_tag_name("button")
+			# search_button.click()
+			
+			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, "search-results-container")))
+			# search_result = self.driver.find_element_by_class_name("search-result__info")
+			search_result = self.driver.page_source
+			search_result = search_result.encode("utf-8")
+			# abc = self.driver.find_element_by_class_name(class_name)
+			print "*"*50
+			# print search_result.get_attribute('innerHTML')
+			# print abc.get_attribute('innerHTML')
+			print type(search_result)
+			# search_result = str(search_result)
+			soup = BeautifulSoup(search_result,'lxml')
+			results = soup.find("ul", {"class":"results-list"})
+			if results:
+				res_info = results.find("div", {"class":"search-result__info"})
+				link = res_info.find("a")["href"]
+				if link:
+					if link.startswith('/in/'):
+						link = link[4:]
+					output["linkedin"] = link
+				name = res_info.find("span",{"class":"name actor-name"}).text
+				print "=="*10
+				print name, link
+				print "=="*10
+			print "*"*50
+			home_button = self.driver.find_element_by_xpath('//*[@id="feed-nav-item"]/a')
+			home_button.click()
+		except Exception:
+			print traceback.format_exc()
+			
+		return output
+
+	def searchPerson(self, name, driver, company="", ):
+		self.driver = driver
 		print "searching in crunchbase ..."
+		result = {}
 		result = self.crunchbase(name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):
 			print "searching in discoverOrg ..."
 			result = self.discoverSearch(name, company)
-		
-		if not result["linkedin"]:
-			result = {}
+		if ("linkedin" not in result) or (not result["linkedin"]):
+			print "searching in LinkedIn ..."
+			result = self.linkedinSearch(name, company)
+		# if not result["linkedin"]:
+		# 	result = {}
 		return result
 			
 		

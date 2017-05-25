@@ -30,6 +30,7 @@ class OverviewStrategyCaller():
         with open("./web/ui_config.json") as ui_file:
             self.ui_config = json.load(ui_file)
         self.mongo_obj = MongoGetStore()
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task(str(self.worker_names["strategy"]), self.getStrategyMain)
         with open("./strategy/pid.json") as pidfile:
@@ -42,7 +43,6 @@ class OverviewStrategyCaller():
             page_number = ""
             company_name = ""
             json_data = json.loads(gearman_data.data)
-            
             mongo_company_name = ""
             if len(json_data["company_data"]) >= 0:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
@@ -66,6 +66,19 @@ class OverviewStrategyCaller():
                     if data_Visualize_dict:
                         self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict})
                     print data_Visualize_dict
+                    
+            data_for_ppt = {
+                        "data" : data_Visualize_dict,
+                        "ppt_name" : json_data["timestamp"],
+                        "tab_label" : "strategy",
+                        "channel" : json_data["channel"],
+                        "socket_id" : json_data["socket_id"],
+                        "req_obj_kable" : json_data["req_obj_kable"],
+                        "req_obj_iv" : json_data["req_obj_iv"],
+                        "req_obj_discover" : json_data["req_obj_discover"]
+                        }
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            
             if data_Visualize_dict:
                 if json_data["channel"] in ["SFB"]:
                     return json.dumps(data_Visualize_dict)

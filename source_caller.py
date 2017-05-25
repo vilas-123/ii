@@ -48,7 +48,7 @@ class OverviewSWOTCaller():
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
         
     
-    def kableThread(self, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, data_dict, req_obj_dict):
+    def kableThread(self, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict):
         summary_response = {}
         if not mongo_result[self.config["geographic_collection"]] or not mongo_result[self.config["recent_development_collection"]] or not self.config["overview_collection"]:
             req_obj_kable = pickle.loads(req_obj_kable)
@@ -57,7 +57,7 @@ class OverviewSWOTCaller():
                 summary_response = req_obj_kable.get(summary_link).json()
             self.summary_dict = summary_response
 
-        data_to_send = { "summary_response" : summary_response, "socket_id" : socket_id, "company_dict" : company_dict, "mongo_result" : mongo_result, "data_dict": data_dict, "req_obj_dict" : req_obj_dict}
+        data_to_send = { "summary_response" : summary_response, "socket_id" : socket_id, "company_dict" : company_dict, "mongo_result" : mongo_result, "channel": channel, "req_obj_dict" : req_obj_dict}
         self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background= True)
 
@@ -115,7 +115,7 @@ class OverviewSWOTCaller():
 
             if not mongo_result[self.config["overview_collection"]]:
                 print "\n\t\tThreads called for extractiion overview data from sources."
-                t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link, socket_id, company_dict, mongo_result, data_dict, req_obj_dict, ))
+                t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict, ))
                 t2 = threading.Thread(target=self.ivThread, args=(pickle.dumps(req_obj_iv), company_dict,))
                 t3 = threading.Thread(target=self.wikiThread, args=(company, comp_url, {},))
                 t1.daemon = True
@@ -137,7 +137,7 @@ class OverviewSWOTCaller():
             else:
                 final_merged = mongo_result[self.config["overview_collection"]]
                 over_db = True
-                self.kableThread(req_obj_kable, summary_link, socket_id, company_dict, mongo_result, data_dict, req_obj_dict)
+                self.kableThread(req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict)
             empty_data = True
             if "overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values())):
                 empty_data = False

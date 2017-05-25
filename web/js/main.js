@@ -125,6 +125,11 @@ function heading_processor(key){
             for2_html += '<ul class="swot-parent">' + for1_html + '</ul>';
             $("#" + key).html(for2_html);
         }
+         $('.readmore-limit').dotdotdot({
+    });
+        
+    
+    
 
 
 
@@ -328,6 +333,15 @@ socket.on("tata_geographic_presence_to_ui", function(geograph_data){
        enableTabs('geographical_presence','sec8');
     }
 });
+
+socket.on("tata_download_link_to_ui", function(link){
+    console.log("tata_download_link_to_ui .data::: ", link);
+     if(link){
+        createDownloadLink(link);
+    }
+});
+
+
 
 function finance(data){
     var div_class = '';
@@ -554,7 +568,6 @@ jQuery( document ).ready(function() {
         // if the target of the click isn't the container nor a descendant of the container
         if (!container.is(e.target) && container.has(e.target).length === 0)
         {
-            console.log('sadadsa');
             container.hide();
         } else {
              //$(".ui-autocomplete").show();

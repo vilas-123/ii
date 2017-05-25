@@ -11,6 +11,8 @@ from copy import deepcopy
 from socketIO_client import SocketIO
 from common.iv_api import InsideViewApi
 from common.mongo_get_store import MongoGetStore
+from helper.cleaner import Cleaner
+from helper.country_abbr import nameChanger
 from time import sleep
 reload(sys)
 sys.setdefaultencoding('utf-8')
@@ -24,6 +26,7 @@ class RecentDevelopment(object):
             self.worker_names = json.load(worker_names)
         self.iv_api_obj  = InsideViewApi()
         self.mongo_obj = MongoGetStore()
+        self.cleaner_obj = Cleaner()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development"]), self.getRecentDevelopment )
@@ -34,7 +37,7 @@ class RecentDevelopment(object):
         try:
             data_dict =  json.loads(gdata.data)
             recent_db = False
-            original_data_dict = data_dict["data_dict"]
+            channel = data_dict["channel"]
             kable_json = data_dict["summary_response"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
@@ -45,7 +48,8 @@ class RecentDevelopment(object):
             if not recent_development:
                 print "\n\t\t Functions called for recent development data from sources."
                 recent_development_kable = self.extractRecentDevelopmentKable(kable_json)
-                recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
+                recent_development_iv = {}
+                # recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
                 recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
             else:
                 print "\n\t\t Data retreived from mongo."
@@ -68,7 +72,7 @@ class RecentDevelopment(object):
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
             if any(len(val)>0  for k, val in recent_development.iteritems()):
-                if original_data_dict["channel"] in ["SFB"]:
+                if channel in ["SFB"]:
                     return json.dumps(recent_development)
                 else:
                     socketIO.emit('tata_recent_development', {'recent_development_data': recent_development, "sId" : socket_id})
@@ -90,23 +94,47 @@ class RecentDevelopment(object):
         
         return recent_development_data
 
+    def getCID(self, company_name, company_dict):
+        try:
+            cid = ""
+            city = company_dict.get("city", "")
+            stripped_country = company_dict.get("stripped_country", "")
+    
+            resp_json, resp_json_target = self.iv_api_obj.getDetails(company_name)
+            companies = resp_json_target.get("companies", [])
+            for company_res in companies:
+                city_res = str(company_res.get("city", "")).lower()
+                stripped_country_res = nameChanger(str(company_res.get("country", "")))
+                company_name_res = self.cleaner_obj.synonymsMatch(str(company_res.get("name", "")), True)
+                print city_res, stripped_country_res, company_name_res
+                if city.strip() == city_res.strip() and stripped_country.strip() == stripped_country_res.strip() and company_name.strip() == company_name_res.strip():
+                    cid = company_res.get("id", "")
+                    break
+            print "cid", cid
+        except:
+            print traceback.format_exc()
+        return cid
+
 
     def extractRecentDevelopmentIV(self, company_dict):
-        comp_json = { "city" : "Redmond", "name" : "Microsoft Corporation", "country" : "United States", "state" : "WA", "id" : "Zn1UXPEPaVnux-1ZvWfC8NojNBDv-5D828Rd4fakdsBUX5tjdq66SrZr3wEPwfnH", "companyType" : "Public" }
+
         company_name = ""
         iv_json = {}
         news_data = {}
-        id = ""
+        company_dict_new = {}
+        cid = ""
 
         if len(company_dict) > 0:
             if "stripped_name" in company_dict[0] and company_dict[0]["stripped_name"]:
                 company_name = company_dict[0]["stripped_name"]
-                
-        if re.sub('[^a-zA-Z]+', ' ', comp_json["name"].lower()) == re.sub('[^a-zA-Z]+', ' ', company_name.lower()):
-            id = comp_json["id"]
+                company_dict_new = company_dict[0]
 
-        if id:
-            news_data = self.iv_api_obj.getNews(id)
+        if company_name:
+            cid = self.getCID(company_name, company_dict_new)
+
+        if cid:
+            news_data = self.iv_api_obj.getNews(cid)
+            print "news_data\n\n\n", news_data
             if "companyNews" in news_data:
                 for news_dict in news_data["companyNews"]:
                     year = ""
@@ -135,7 +163,7 @@ class RecentDevelopment(object):
             for key in set().union(kable_data, iv_data):
                 if key in kable_data: final_dict.setdefault(key, []).extend(kable_data[key])
                 if key in iv_data: final_dict.setdefault(key, []).extend(iv_data[key])
-                
+
             for year in final_dict:
                 history_list = list(set(final_dict[year]))
                 history_list.sort()

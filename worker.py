@@ -72,23 +72,24 @@ class Runner(object):
                 if not company_name:
                     company_name = json_data["query"]
                 results = self.mongo_obj.getCompanyList(company_name)
-
                 if not results:
                     results = self.searchResults(company_name)
                     self.mongo_obj.storeCompanyList(company_name, results)
-
                 results = [res for res in results if "city" in res]
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 print json.dumps(results, indent = 4)
                 if results:
                     returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
-                    returnResult["returnvalue"] = returnvalue
-                    req_obj_kable = pickle.dumps(self.req_obj_kable )
-                    req_obj_iv = pickle.dumps(self.req_obj_iv)
-                    req_obj_discover = pickle.dumps(self.req_obj_discover)
-                    returnResult["req_objects"] = dict(kable = req_obj_kable,
-                                                       discover = req_obj_discover,
-                                                       iv = req_obj_iv)
+                    if str(json_data["channel"]) == "Calendar":
+                        returnResult["returnvalue"] = results
+                    else:
+                        returnResult["returnvalue"] = returnvalue
+                req_obj_kable = pickle.dumps(self.req_obj_kable )
+                req_obj_iv = pickle.dumps(self.req_obj_iv)
+                req_obj_discover = pickle.dumps(self.req_obj_discover)
+                returnResult["req_objects"] = dict(kable = req_obj_kable,
+                                                   discover = req_obj_discover,
+                                                   iv = req_obj_iv)
             else:
                 self.loadrunner(json_data)
                 returnResult["select_req"] = True

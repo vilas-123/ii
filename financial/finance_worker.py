@@ -144,7 +144,7 @@ class PriorityCallandCheck(object):
     
     def run(self, gearman_job, gearman_data):
         print "in run"
-
+        data_to_send = {}
         data_dict =  json.loads(gearman_data.data)
         req_obj_iv_pkl = data_dict["req_obj_iv"]
         req_obj_kable_pkl = data_dict["req_obj_kable"]

@@ -93,7 +93,9 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
 .grey-bg{background:#777;}
 .blue-bg{background:#3d86c6;}
 .orange-bg{background:rgba(138, 109, 59, 0.85);}
-.green-bg{background:rgba(132, 141, 28, 0.67);}
+.green-bg{background:rgba(154, 160, 75, 0.9);}
+.orange-bg-full{background: rgb(138, 109, 59);}
+.green-bg-full{background: rgba(154, 160, 75, 0.98); }
 .swot-sec-inner{padding:10px;color:#fff;}
 .swot-parent{margin:0px;padding:0px;list-style-type:none;}
 .swot-parent li{margin:0px 0px 10px;font-weight:500;}
@@ -282,7 +284,7 @@ margin-right:8px;
 .link {
   fill: none;
   stroke: #eee;
-  stroke-width: 1px;
+  stroke-width: 3px;
 }
 
 
@@ -317,6 +319,14 @@ h2.subtitle {
 .popover {
   max-width: 600px;
   width: auto;
+}
+.dwnld-btn{
+    display: none;
+    position: fixed;
+    right: 3%;
+    bottom: 8%;
+    border-radius: 10px;
+
 }
 
 

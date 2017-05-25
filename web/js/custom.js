@@ -19,14 +19,19 @@ $(document).ready(function() {
 
     
     $('.readmore-limit').dotdotdot({
-        watch: 'window'
+    });
+    
+    $('#swot').on('click',function(){
+         setTimeout( function(){$('.readmore-limit').dotdotdot({
+    })},20);
     });
     
     //overview();
     //orgChart();
     //swot();
-    client_relation();
-    enableTabs('client_relations','sec9');
+    //client_relation();
+    //geograph();
+    //enableTabs('geographical_presence','sec8');
     
 
     // SWOT
@@ -204,6 +209,8 @@ function createRecentDevelopmentTable(data){
     var html_div = '';
     var keys = Object.keys(data)
     keys.sort().reverse()
+    
+    console.log("in recent",data);
 
     for(var ind in keys){
         var rowspan = 0;
@@ -548,7 +555,7 @@ function orgChart(treeData){
         links = tree.links(nodes);
       // Normalize for fixed-depth.
       nodes.forEach(function(d) {
-        d.y = d.depth * 100;
+        d.y = d.depth * 200;
       });
 
       // Update the nodes…
@@ -593,7 +600,7 @@ function orgChart(treeData){
         .attr('clip-path', 'url(#clip-circle)');
       nodeEnter.append("text")
         .attr("x", function(d) {
-          return d.children  || d._children ? -25 : 55;
+          return d.children  || d._children ? -35 : 55;
         })
         .attr("dy", "-15")
         .attr("text-anchor", function(d) {
@@ -605,7 +612,7 @@ function orgChart(treeData){
         .style("fill-opacity", 1);
       nodeEnter.append("text")
         .attr("x", function(d) {
-          return d.children || d._children ? -25 : 55;
+          return d.children || d._children ? -35 : 55;
         })
         .attr("dy", "0")
         .attr("text-anchor", function(d) {
@@ -617,7 +624,7 @@ function orgChart(treeData){
         .style("fill-opacity", 1);
       nodeEnter.append("text")
         .attr("x", function(d) {
-          return d.children || d._children ? -25 : 55;
+          return d.children || d._children ? -35 : 55;
         })
         .attr("dy", "15")
         .attr("text-anchor", function(d) {
@@ -793,11 +800,31 @@ function finacialChart(row, ydata, xdata, cnt, type, text){
 });
 }
 
-function geograph(){
+function createGeographData(data){
     
-    var data = [{code: "AF", z: 30},
-                {code: "IN", z: 30},
-                ];
+    
+    //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
+    var graph = []
+    for(key in data){
+       var graph_data = {};
+        if(key != "Other"){
+             
+            for(sub_key in data[key]){
+             
+                graph.push({'code':data[key][sub_key],'z':30});
+            }
+            
+        }
+    }
+   geograph(graph);
+
+}
+
+function geograph(data){
+    console.log("datta",data);
+    //var data = [{code: "AF", z: 30},
+    //            {code: "IN", z: 30},
+    //            ];
 
     Highcharts.mapChart('geographical_presence_graph', {
         chart: {

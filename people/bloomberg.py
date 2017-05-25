@@ -7,6 +7,7 @@ from selenium.common.exceptions import NoSuchElementException
 import json, time, re
 import requests
 from bs4 import BeautifulSoup
+import traceback
 
 class Bloomberg(object):
 	
@@ -14,7 +15,7 @@ class Bloomberg(object):
 		self.url = "https://www.bloomberg.com/asia"
 		# self.driver = webdriver.Chrome()
 	
-	def start(self, name,company):
+	def start(self, name,company, driver):
 		user_info = {
 			"profile":{},
 			"corporate_info":{},
@@ -24,31 +25,41 @@ class Bloomberg(object):
 		}
 		output = {}
 		query = name
+		self.driver = driver
+		main_window = self.driver.current_window_handle
+		self.driver.execute_script('''window.open("{}","_blank");'''.format(self.url))
+		print "after new tab: ",self.driver.window_handles
+		self.driver.switch_to_window(self.driver.window_handles[1])		
 		# self.driver.maximize_window()
-		self.driver.get(self.url)
-		if self.check_exists_by_id("closeChromeTout"):
-			self.driver.find_element_by_id('closeChromeTout').click()
-		search = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/span')
-		search.click()
-		searchbox = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/form/input')
-		searchbox.send_keys(name[:-1])
-		time.sleep(1)
-		searchbox.send_keys(Keys.SPACE)
-		# suggestion = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section')
-		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')))		
-		if self.check_exists_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]'):
-			people_section = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')
-			if people_section.find_element_by_tag_name("ul"):
-				person_list = people_section.find_elements_by_tag_name("li")
-				for each in person_list:
-					# if each.text.strip().lower().strip() == name.lower().strip():
-					link = each.find_element_by_tag_name("a").get_attribute("href")
-					user_info = self.get_info(link, user_info)
-		self.driver.quit()
-		if self.resultExists(user_info):
-			output['name'] = name
-			output['company'] = company
-			output['info'] = user_info
+		# self.driver.get(self.url)
+		try:
+			if self.check_exists_by_id("closeChromeTout"):
+				self.driver.find_element_by_id('closeChromeTout').click()
+			search = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/span')
+			search.click()
+			searchbox = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/form/input')
+			searchbox.send_keys(name[:-1])
+			time.sleep(1)
+			searchbox.send_keys(Keys.SPACE)
+			# suggestion = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section')
+			WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')))		
+			if self.check_exists_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]'):
+				people_section = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')
+				if people_section.find_element_by_tag_name("ul"):
+					person_list = people_section.find_elements_by_tag_name("li")
+					for each in person_list:
+						# if each.text.strip().lower().strip() == name.lower().strip():
+						link = each.find_element_by_tag_name("a").get_attribute("href")
+						user_info = self.get_info(link, user_info)
+			
+			if self.resultExists(user_info):
+				output['name'] = name
+				output['company'] = company
+				output['info'] = user_info
+		except Exception:
+			print "ERROR in bloomberg: \n", traceback.format_exc()
+		self.driver.close()
+		self.driver.switch_to_window(main_window)
 		return output
 	
 	def get_info(self, link, user_info):

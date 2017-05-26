@@ -36,6 +36,7 @@ class GeographicalMap():
     
     def generateMap(self , dict_of_countries, img_path):
         # dict_of_countries = json.loads(dict_of_countries)
+        print dict_of_countries
         countries = self.plotMap()
         list_company_countries = self.getCountry(dict_of_countries)
         colour_list = self.getColour(list_company_countries)
@@ -44,6 +45,8 @@ class GeographicalMap():
                 self.ax.add_geometries(country.geometry, ccrs.PlateCarree(),
                                   facecolor = self.colour_hex["colours_code"][index],
                                   label = country.attributes['adm0_a3'])
+                self.ax.text(country.geometry.centroid.bounds[0] - 5,  country.geometry.centroid.bounds[1] ,country.attributes['iso_a3'] , transform=ccrs.Geodetic(),fontsize = 4,
+                bbox=dict(facecolor='white', alpha=0.2, boxstyle='round'))
             else:
                 self.ax.add_geometries(country.geometry, ccrs.PlateCarree(),
                                   facecolor = '#ffffff',
@@ -51,7 +54,7 @@ class GeographicalMap():
         data = np.arange(3000).reshape((300,10))
         plt.imshow(data)
         plt.tight_layout()
-        plt.savefig(img_path, bbox_inches='tight')
+        plt.savefig(str(img_path), bbox_inches='tight',pad_inches = 0,dpi = 300, transparent = True)
         # plt.show()
     
 if __name__ == '__main__':

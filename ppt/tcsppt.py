@@ -263,7 +263,8 @@ class Ppt(object):
         #table.cell(0, 0).text_frame.auto_size=True
         #table.cell(0, 0).text_frame.word_wrap=True
   
-        # table.cell(0, 0).text ='Key Facts'
+        table.cell(0, 0).text ='Service Label'
+        table.cell(0, 1).text ='Value (m$)'
         i=1
         for k,v in data.items():
             #table.cell(i,0).fill.background()
@@ -276,7 +277,7 @@ class Ppt(object):
                 paragraph.font.color.rgb = RGBColor(12, 34, 56)
                 paragraph.alignment = PP_ALIGN.JUSTIFY
             table.cell(i, 0).text = k.title().replace("_", " ")
-            table.cell(i, 1).text = value
+            table.cell(i, 1).text = str(value)
             i += 1
         
         self.prs.save(ppt_name+'.pptx')

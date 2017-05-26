@@ -34,10 +34,10 @@ class Ppt(object):
         self.path = "docs/All/"
         
         self.font_name = 'Calibri'          
-        self.legend_font_size  = Pt(11)
-        self.lable_font_size  = Pt(11)        
-        self.table_header_font_size  = Pt(12)
-        self.table_text_font_size  = Pt(12)
+        self.legend_font_size  = Pt(8)
+        self.lable_font_size  = Pt(8)        
+        self.table_header_font_size  = Pt(10)
+        self.table_text_font_size  = Pt(8)
         
         self.data={}#self.openFile()[0]
         self.pos={}
@@ -87,11 +87,13 @@ class Ppt(object):
             
     def title_style(self,text_frame,title) :              
         p = text_frame.paragraphs[0]
+        text_frame.margin_bottom = Inches(0.05)
+        text_frame.margin_top = Inches(0.05)
         run = p.add_run()
         run.text = title.lstrip()
         font = run.font
         font.name = self.font_name
-        font.size = Pt(40)
+        font.size = Pt(22)
         font.bold = True 
         font.italic  = False
         font.underline = False
@@ -107,26 +109,29 @@ class Ppt(object):
         run.text = title.lstrip()
         font = run.font
         font.name = self.font_name
-        font.size = Pt(25)
+        font.size = Pt(18)
         font.bold = False 
         font.italic  = False
         font.underline = False
 
     def text_style(self,text_frame,title) :              
+        
+        p = text_frame.add_paragraph(height = Inches(12))
+        run = p.add_run()
+        run.text = title.lstrip()
+        font = run.font
+        font.name = self.font_name
+        font.size = Pt(8)
+        
+    def bullet_style1(self,text_frame,title) :              
         p = text_frame.add_paragraph()
+        text_frame.margin_bottom = Inches(0.05)
+        text_frame.margin_top = Inches(0.05)
         run = p.add_run()
         run.text = title.lstrip()
         font = run.font
         font.name = self.font_name
         font.size = Pt(12)
-        
-    def bullet_style1(self,text_frame,title) :              
-        p = text_frame.add_paragraph()
-        run = p.add_run()
-        run.text = title.lstrip()
-        font = run.font
-        font.name = self.font_name
-        font.size = Pt(20)
         font.bold = True 
         font.italic  = False
         font.underline = False
@@ -138,7 +143,7 @@ class Ppt(object):
         run.text = title.lstrip()
         font = run.font
         font.name = self.font_name
-        font.size = Pt(14)
+        font.size = Pt(10)
         font.bold = False 
         font.italic  = False
         font.underline = False
@@ -150,7 +155,7 @@ class Ppt(object):
         run.text = title.lstrip()
         font = run.font
         font.name = self.font_name
-        font.size = Pt(12)
+        font.size = Pt(8)
         font.bold = False 
         font.italic  = False
         font.underline = False
@@ -399,26 +404,36 @@ class Ppt(object):
         data = {k: v for k, v in swot_data['swot'].items() if v}
         
         for k,v in data.items():
-            slides, shapes = self.slide_shapes(1)
-            #shapes.title.text = self.title_list[2]
-            text_frame = shapes.title.text_frame
-            self.title_style(text_frame,self.title_list[2])
             
-            body_shape = shapes.placeholders[1]
-            tf = body_shape.text_frame
-            
-            # tf.margin_bottom = Inches(0.08)
-            # tf.margin_left = 0
-            # tf.word_wrap = False
-            
-            self.bullet_style1(tf, k.title().replace("_", " ") )
             #tf.text = k.title().replace("_", " ")   
             if type(v) is list:
+                cnt = 0;
                 for element in v:
-                     if type(element) is dict:                       
+                     if type(element) is dict:
+                        if cnt == 2 or cnt == 0 :
+                            if cnt == 2:
+                                cnt = 0;
+                            slides, shapes = self.slide_shapes(1)
+                            #shapes.title.text = self.title_list[2]
+                            text_frame = shapes.title.text_frame
+                            self.title_style(text_frame,self.title_list[2])
+                            
+                            body_shape = shapes.placeholders[1]
+                            # import pdb
+                            # pdb.set_trace()
+                            tf = body_shape.text_frame
+                            
+                            # tf.margin_bottom = Inches(0.08)
+                            # tf.margin_left = 0
+                            # tf.word_wrap = False
+                            
+                            self.bullet_style1(tf, k.title().replace("_", " ") )
                         self.bullet_style2(tf,element.get('Title'))
+                        self.bullet_style3(tf,element.get('Description'))
+                        cnt = cnt + 1;
                         
             #prs = Presentation('default.pptx')
+            
             self.prs.save(ppt_name+'.pptx')
             
     def chunks(self,l, n):

@@ -44,7 +44,7 @@ class Ppt(object):
         self.left = 0      
         self.nodeCounter=0      
         self.companyName=""      
-        self.pageLimit=7
+        self.pageLimit=6
         self.ttl = 800000
      
     def powerpuffpoint(self, job, gm_job):
@@ -660,6 +660,8 @@ class Ppt(object):
                     self.prs.save(ppt_name+'.pptx')
                     
     def key_people(self,key_data,ppt_name):
+        self.pos = {}
+        self.nodeCounter=0
         key_data = json.loads(key_data)
         if type(key_data) is list:
             data=key_data[0]
@@ -676,10 +678,9 @@ class Ppt(object):
                 self.nodeAdder("{0}{1}{2}{3}".format(child["fullName"],"\n  (",child["title"],")"),child["children"])
            
     def nodeCreator(self,parentName,childName):      
-        if parentName not in self.pos:
-          # self.companyName=parentName         
+        if parentName not in self.pos:                 
           self.pos[parentName]={"left":self.left}
-          self.addslide(parentName)
+          self.addslide()
           #self.tf.text=parentName
           self.subtitle_style(self.tf,parentName)
         if childName not in self.pos:
@@ -691,25 +692,28 @@ class Ppt(object):
         # print "-------------", node  
         if self.nodeCounter ==self.pageLimit:
             self.nodeCounter=0
-            self.addslide(parentName)            
+            self.addslide()            
             #print "-+----+-----+---", node , "New Slide"
         left=self.pos[node]["left"] 
         self.p = self.tf.add_paragraph()
         self.p.text = node
         self.p.level = left
-        self.p.font.size = Pt(22-left*2)
+        self.p.font.size = Pt(19-left)
         self.p.font.name = self.font_name
         #print left
         listColor=[MSO_THEME_COLOR.ACCENT_6,MSO_THEME_COLOR.ACCENT_2,MSO_THEME_COLOR.ACCENT_1,MSO_THEME_COLOR.ACCENT_4,MSO_THEME_COLOR.ACCENT_6,MSO_THEME_COLOR.ACCENT_5]
-        self.p.font.color.theme_color = listColor[left]
+        if left > 5:
+            self.p.font.color.theme_color = listColor[left-6]
+        else:
+            self.p.font.color.theme_color = listColor[left]
         self.nodeCounter+=1
         
-    def addslide(self, parentName):        
+    def addslide(self):        
         self.slide = self.prs.slides.add_slide(self.bullet_slide_layout)
         self.shapes = self.slide.shapes
         #self.shapes.title.text = "{0}{1}".format(parentName,' Key People List')
         text_frame = self.shapes.title.text_frame
-        self.title_style(text_frame,"{0}{1}".format(parentName,' Key People List'))
+        self.title_style(text_frame,"{0}".format('Key People'))
         # self.shapes.title.size=Pt(20)
         # self.shapes.title.theme_color = MSO_THEME_COLOR.ACCENT_2
         body_shape = self.shapes.placeholders[1]

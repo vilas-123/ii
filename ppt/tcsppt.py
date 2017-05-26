@@ -33,7 +33,7 @@ class SocketConnection(object):
 class Ppt(object):
     def __init__(self):
          #opens existing ppt    
-        self.title_list=['Company Overview','Financial Overview','SWOT Analysis','Strategy','ICT','Key People', "Client Relation", "Recent Development"]
+        self.title_list=['Company Overview','Financial Overview','SWOT Analysis','Strategy','ICT','Key People', "Client Relation", "Recent Development", "Geographical Presence"]
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("tata_ppt",self.powerpuffpoint)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
@@ -132,6 +132,7 @@ class Ppt(object):
         font = run.font
         font.name = self.font_name
         font.size = Pt(8)
+        p.alignment = PP_ALIGN.JUSTIFY
         
     def bullet_style1(self,text_frame,title) :              
         p = text_frame.add_paragraph()
@@ -145,6 +146,7 @@ class Ppt(object):
         font.bold = True 
         font.italic  = False
         font.underline = False
+        p.alignment = PP_ALIGN.JUSTIFY
         p.level = 1
         
     def bullet_style2(self,text_frame,title) :              
@@ -157,6 +159,7 @@ class Ppt(object):
         font.bold = False 
         font.italic  = False
         font.underline = False
+        p.alignment = PP_ALIGN.JUSTIFY
         p.level = 2
      
     def bullet_style3(self,text_frame,title) :              
@@ -169,6 +172,7 @@ class Ppt(object):
         font.bold = False 
         font.italic  = False
         font.underline = False
+        p.alignment = PP_ALIGN.JUSTIFY
         p.level = 3
         
     def slide_shapes(self,layout):
@@ -210,6 +214,11 @@ class Ppt(object):
         #table.cell(0, 0).text_frame.word_wrap=True
   
         table.cell(0, 0).text ='Key Facts'
+        cell = table.rows[0].cells[0]
+        paragraph = cell.text_frame.paragraphs[0]
+        paragraph.font.size = self.table_text_font_size
+        paragraph.alignment = PP_ALIGN.JUSTIFY
+        
         i=1
         for k,v in data.items():
             #table.cell(i,0).fill.background()
@@ -219,8 +228,9 @@ class Ppt(object):
                 cell = table.rows[i].cells[j]
                 paragraph = cell.text_frame.paragraphs[0]
                 paragraph.font.size = self.table_text_font_size
-                paragraph.font.color.rgb = RGBColor(12, 34, 56)
-            
+                paragraph.font.color.rgb = RGBColor(12, 34, 56)            
+                paragraph.alignment = PP_ALIGN.JUSTIFY
+                
             table.cell(i, 0).text = k.title().replace("_", " ")
             table.cell(i, 1).text = value
             i += 1
@@ -264,7 +274,7 @@ class Ppt(object):
                 paragraph = cell.text_frame.paragraphs[0]
                 paragraph.font.size = self.table_text_font_size
                 paragraph.font.color.rgb = RGBColor(12, 34, 56)
-            
+                paragraph.alignment = PP_ALIGN.JUSTIFY
             table.cell(i, 0).text = k.title().replace("_", " ")
             table.cell(i, 1).text = value
             i += 1
@@ -447,7 +457,6 @@ class Ppt(object):
                         cnt = cnt + 1;
                         
             #prs = Presentation('default.pptx')
-            
             self.prs.save(ppt_name+'.pptx')
             
     def chunks(self,l, n):
@@ -565,7 +574,7 @@ class Ppt(object):
                             paragraph = cell.text_frame.paragraphs[0]
                             paragraph.font.size = self.table_text_font_size
                             paragraph.font.color.rgb = RGBColor(12, 34, 56)
-                           
+                            paragraph.alignment = PP_ALIGN.JUSTIFY
                             if lst_element[i-1][1] != lst_element[i][1] and (j==0 or j==1):
                                 table.cell(i, j).text = item[j]
                             elif j==2 or j==3: table.cell(i, j).text = item[j]                            
@@ -602,6 +611,7 @@ class Ppt(object):
                 paragraph = cell.text_frame.paragraphs[0]
                 paragraph.font.size = self.table_text_font_size
                 paragraph.font.color.rgb = RGBColor(12, 34, 56)
+                paragraph.alignment = PP_ALIGN.JUSTIFY
                 i +=1    
 
         self.prs.save(ppt_name+'.pptx')
@@ -742,7 +752,7 @@ class Ppt(object):
         slides, shapes = self.slide_shapes(1)        
         #shapes.title.text = self.title_list[0] 
         text_frame = shapes.title.text_frame
-        self.title_style(text_frame,self.title_list[7])
+        self.title_style(text_frame,self.title_list[8])
         left = Inches(0)
         top = Inches(1.5)
         height = Inches(4)
@@ -780,7 +790,8 @@ class Ppt(object):
         if tab_lable.endswith('strategy') : self.strategy(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,folder+'/'+ppt_name)       
         if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
-        
+
+
 if __name__ == '__main__':
     try:
         Ppt().gm_worker.work()

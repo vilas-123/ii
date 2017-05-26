@@ -10,6 +10,13 @@ import json
 import os
 import ast
 import collections
+import matplotlib.pyplot as plt
+import cartopy
+import cartopy.io.shapereader as shpreader
+import cartopy.crs as ccrs
+import random
+import numpy as np
+from geo import GeographicalMap
 from gearman import GearmanWorker
 import redis
 import traceback
@@ -46,7 +53,10 @@ class Ppt(object):
         self.companyName=""      
         self.pageLimit=6
         self.ttl = 800000
-     
+        
+        self.geo_obj = GeographicalMap()
+        self.ax = plt.axes(projection=ccrs.PlateCarree())
+        
     def powerpuffpoint(self, job, gm_job):
         try:
             
@@ -721,7 +731,20 @@ class Ppt(object):
            
     def printer(self,ppt_name):
         self.prs.save(ppt_name+'.pptx')
-                           
+        
+    def geographyMap(self,dict_of_countries,ppt_name):
+        img_path = ppt_name + '.jpeg'
+        self.geo_obj.generateMap(dict_of_countries, img_path)
+        slides, shapes = self.slide_shapes(1)        
+        #shapes.title.text = self.title_list[0] 
+        text_frame = shapes.title.text_frame
+        self.title_style(text_frame,self.title_list[7])
+        left = Inches(0)
+        top = Inches(1.5)
+        height = Inches(4)
+        pic = slides.shapes.add_picture(img_path, left, top, height=height)
+        self.prs.save(ppt_name+'.pptx')
+        
     def genrate_ppt(self, data_json,tab_lable,ppt_name):
         tab_lable = "../web/docs/" + tab_lable
         print tab_lable
@@ -736,7 +759,7 @@ class Ppt(object):
         if tab_lable.endswith('recent_development') : self.recentDev(data_json,tab_lable+'/'+ppt_name)
         if tab_lable.endswith('strategy') : self.strategy(data_json,tab_lable+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,tab_lable+'/'+ppt_name)
-    
+        if tab_lable.endswith('geographic') : self.geographyMap(data_json,tab_lable+'/'+ppt_name)
     
     def all_ppt(self,data_json,tab_lable,ppt_name):
         folder = "../web/docs/" + "All"
@@ -751,7 +774,8 @@ class Ppt(object):
         if tab_lable.endswith('key_people') : self.key_people(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('recent_development') : self.recentDev(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('strategy') : self.strategy(data_json,folder+'/'+ppt_name)
-        if tab_lable.endswith('client_relation') : self.client_relation(data_json,folder+'/'+ppt_name)
+        if tab_lable.endswith('client_relation') : self.client_relation(data_json,folder+'/'+ppt_name)       
+        if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
         
 if __name__ == '__main__':
     try:

@@ -315,6 +315,7 @@ class Ppt(object):
             
             
             category_axis = chart.category_axis
+            category_axis.axis_title.text_frame.text = "Year"
             category_axis.tick_labels.font.bold = True
             category_axis.tick_labels.font.size = Pt(12)
             #category_axis.has_major_gridlines = True
@@ -322,6 +323,7 @@ class Ppt(object):
             
             
             value_axis = chart.value_axis
+            value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
             value_axis.has_minor_gridlines = True
             value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
             
@@ -384,12 +386,14 @@ class Ppt(object):
                     data_labels.position = XL_LABEL_POSITION.INSIDE_END
                     
                     category_axis = chart.chart.category_axis
+                    category_axis.axis_title.text_frame.text = "Year"
                     category_axis.has_major_gridlines = True
                     category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
                     category_axis.tick_labels.font.bold = True
                     category_axis.tick_labels.font.size = Pt(12)
                     
                     value_axis = chart.chart.value_axis
+                    value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
                     value_axis.has_minor_gridlines = True
                     value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
                     

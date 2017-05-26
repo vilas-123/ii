@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from bs4 import BeautifulSoup as bs, NavigableString, Tag
+from bs4 import BeautifulSoup as bs, NavigableString, Tag, Comment
 import requests
 from unidecode import unidecode
 import traceback
@@ -8,10 +8,13 @@ import string
 from gensim.summarization import summarize
 from nltk.stem.porter import *
 from nltk.tokenize import sent_tokenize
+import nltk
 # from nltk.stem import WordNetLemmatizer
+from helper.cleaner import Cleaner
 import json
-from fuzzywuzzy import process
-
+from fuzzywuzzy import process, fuzz
+import csv
+import many_stop_words
 
 class ScrapEdgar(object):
     
@@ -29,22 +32,7 @@ class ScrapEdgar(object):
         self.management_headings = ['overview', 'highlight', 'futur', 'strategi']
         self.comp_names = json.load(open('strategy/10-k-name.json'))
         self.form_10k = json.load(open('strategy/10-k.json'))
-        # url_10k =  self.extract_10k_url(url_prefix,url)
-        # self.business_headings = ['strategi']
-        # self.management_headings = ['strategi']
-    # def extract_10k_url(self,url):    
-    #     output = ""
-    #     try:
-    #         resp = requests.get(url)
-    #         soup = bs(resp.content,"lxml")
-    #         rows = soup.find("table", {"class":"tableFile"}).find_all("tr")
-    #         output = rows[1].find("a")["href"]
-    #     except Exception as e:
-    #         print "Problem while fetching data from sec.gov"
-    #         traceback.print_exc()
-    #     if output:
-    #         output =  self.url_prefix + output
-    #     return output                
+        self.cleaner_obj = Cleaner()             
     
     def word_check(self, text, word_dict):
         output = ""
@@ -97,7 +85,7 @@ class ScrapEdgar(object):
         
         except Exception as e:
             print "Error in Split list"
-            print traceback.print_exc()
+            # print traceback.print_exc()
         
         return res
     
@@ -120,7 +108,6 @@ class ScrapEdgar(object):
         return soup
     
     def clearHeading(self,headings_subheadings_ending_data, selected_list):
-        # wordnet_lemmatizer = WordNetLemmatizer()
         stemmer = PorterStemmer()
         new_heading_list = []
         for index, tag in enumerate(headings_subheadings_ending_data):
@@ -128,8 +115,9 @@ class ScrapEdgar(object):
             text = unidecode(text).translate(None, string.punctuation).lower().strip().split()
             text =  list(map(lambda x : stemmer.stem(x), text))
             match = len(set(text) & set(selected_list))
-            if match:
-                    new_heading_list.append([headings_subheadings_ending_data[index],headings_subheadings_ending_data[index+1]])
+            # print new_heading_list
+            if match and index < len(headings_subheadings_ending_data)-1:
+                new_heading_list.append([headings_subheadings_ending_data[index],headings_subheadings_ending_data[index+1]])
                     
         return new_heading_list
     
@@ -137,6 +125,7 @@ class ScrapEdgar(object):
        if "business" in headings_subheadings_ending.keys():
            new_business_headings = self.clearHeading(headings_subheadings_ending["business"],self.business_headings)
            headings_subheadings_ending["business"] = new_business_headings
+           # print new_business_headings
        if "managements discussion and analysis of financial condition and results of operations" in headings_subheadings_ending.keys():
            new_management_headings = self.clearHeading(headings_subheadings_ending["managements discussion and analysis of financial condition and results of operations"],self.management_headings)
            headings_subheadings_ending["managements discussion and analysis of financial condition and results of operations"] = new_management_headings
@@ -146,6 +135,22 @@ class ScrapEdgar(object):
         output = ""
         regexp = re.compile()
         return output
+    
+    def check_text(self, text):
+        final_text = ""
+        text = re.sub(r"\s{2,}"," ",text)
+        temp_text = text.translate(None, string.punctuation)
+        regexp = re.compile(r"page|pageno|table of contents", re.I)
+        search = re.search(regexp, temp_text)
+        if not search:
+            regexp = re.compile(r"item\s?(?:\d{1,2}?)[a-c]?\.?", re.I)
+            text = re.sub(regexp, "",text).strip()
+            if text: 
+                sent_tokens = sent_tokenize(text)
+                tokens = nltk.word_tokenize(sent_tokens[0])
+                if len(tokens)>4:
+                    final_text = text       
+        return final_text
     
     def extract_info(self,tag1, tag2):
         out_text = [" "]
@@ -169,21 +174,30 @@ class ScrapEdgar(object):
         except Exception as e:
             print e , "Error while fetching next element" , tag1, tag2
         heading = unidecode(tag1.text).replace('\n', " ")
+        heading = re.sub(r"\s{2,}"," ",heading)
+        heading = re.sub(r"\.$","",heading)
+        # print heading
         text = ""
+        sent_tokens = sent_tokenize(" ".join(out_text))
         try:
-            text =  summarize(" ".join(out_text).replace('\n', " "), ratio=0.5 , split = False)
-            # text =  summarize(out_text.replace('\n', " "), ratio=0.5 , split = False)
+            if  out_text:
+                if len(sent_tokens)>1:
+                    text =  summarize(" ".join(out_text).replace('\n', " "), ratio=0.7 , split = False)
+                # text =  summarize(out_text.replace('\n', " "), ratio=0.5 , split = False)
+                else:
+                    temp_text = " ".join(out_text)
 
         except Exception as e:
             print  "error in extract_info", e
-            # print traceback.print_exc()
+            # traceback.print_exc()
+        text = self.check_text(text)
         if text:
             # text = text.lstrip(heading)
             regexp = re.compile(r'^'+heading+'\b')
             text = re.sub(regexp,"",text)
             sent_tokens = sent_tokenize(heading)
             if len(sent_tokens) < 2:
-                output = {"heading":heading, "text" : text}          
+                output = {"heading":heading.title(), "text" : text}          
         return output
     
     def remove_nested_bold(self,tag_list):
@@ -195,27 +209,67 @@ class ScrapEdgar(object):
         return output
     
     def extract_tags(self, input_name):      
+        input_name = unidecode(input_name.lower())
+        regexp = re.compile(r'^[a|an|the]\b',re.I)
+        input_name_without_det = re.sub(regexp,"",input_name)
+        print "input",input_name
         output = {"business":[], "risk factors": [], "managements discussion and analysis of financial condition and results of operations" : []}
-        company_name = process.extract(input_name.lower(), self.comp_names[input_name[0].lower()], limit=1)
-        print company_name
+        # company_name = process.extract(input_name.lower(), self.comp_names[input_name[0].lower()], limit=1)
+        company_name = list(map(lambda x : (x,fuzz.ratio(input_name,x)), self.comp_names[input_name[0].lower()]))
+        company_name = sorted(company_name, key = lambda x: x[1], reverse = True)[0]
+        print company_name, "direct match"
+        company_name_without_det = list(map(lambda x : (x,fuzz.ratio(input_name_without_det,x)), self.comp_names[input_name_without_det[0].lower()]))
+        company_name_without_det = sorted(company_name_without_det, key = lambda x: x[1], reverse = True)[0]
         url = ""
-        if company_name[0][1] >= 90:
-            url = self.form_10k[company_name[0][0]]
-        print url
-        fetch_url = ""
+        # if company_name[0][1] >= 90:
+        #     url = self.form_10k[company_name[0][0]]
+        if company_name[1] >= 90:
+            url = self.form_10k[company_name[0]]
+        elif company_name_without_det[1] >= 90:
+            url = self.form_10k[company_name_without_det[0]]
+        else:
+            flag = True
+            country_flag = False
+            input_name_clean = self.cleaner_obj.synonymsMatch(input_name,flag, country_flag)
+            comp_names = self.comp_names[input_name[0]]
+            comp_names_clean =  list(map(lambda x : self.cleaner_obj.synonymsMatch(x,flag, country_flag), comp_names))
+            # company_name = process.extract(input_name_clean, comp_names_clean, limit=5)
+            company_name = list(map(lambda x : (x,fuzz.ratio(input_name_clean,x)), comp_names_clean))
+            # print company_name
+            company_name = sorted(company_name, key = lambda x: x[1], reverse = True)[:5]
+            print company_name
+            # print "clean company_name", company_name
+            print company_name
+            if company_name[0][1] >= 90:
+                company_name = filter(lambda x: x[1] == company_name[0][1],company_name)
+                print "clean input" , input_name_clean, "clean company_name", company_name
+                company_name_index = [comp_names_clean.index(x) for x in comp_names_clean if x in [data[0] for data in company_name]]
+                not_clean_comp = [comp_names[i] for i in company_name_index]
+                print not_clean_comp
+                if len(not_clean_comp)>1:
+                    company_name = process.extractOne(input_name, not_clean_comp)
+                    url = self.form_10k[company_name[0]]
+                else:
+                    
+                    url = self.form_10k[not_clean_comp[0]]
+
         try:
+            print url
             resp = requests.get(url)
             soup = bs(resp.content,"lxml")
             rows = soup.find("table", {"class":"tableFile"}).find_all("tr")
-            fetch_url = rows[1].find("a")["href"]
+            url = rows[1].find("a")["href"]
         except Exception as e:
             print "Problem while fetching data from sec.gov"
-        if fetch_url:
-            fetch_url =  self.url_prefix + fetch_url
+        if url:
+            url =  self.url_prefix + url
         try:
-            resp = requests.get(fetch_url)
+            resp = requests.get(url)
             soup = bs(resp.content,"lxml")
             soup = self.modfiy_soup(soup)
+            comments=soup.find_all(string=lambda text:isinstance(text,Comment))
+            for c in comments:
+                c.extract()
             all_bold_tags =  soup.find_all(style = re.compile(r"font-weight:bold;",re.I))
             # extend the list for bold and strong tags
             if not all_bold_tags:
@@ -227,6 +281,7 @@ class ScrapEdgar(object):
             # print headings_subheadings_ending.keys()
             for heading in headings_subheadings_ending:
                  headings_subheadings_ending[heading] = self.remove_nested_bold(headings_subheadings_ending[heading])
+
             headings_subheadings_ending = self.getHeadings(headings_subheadings_ending)
             # print headings_subheadings_ending.keys()
             for heading in headings_subheadings_ending:
@@ -236,12 +291,15 @@ class ScrapEdgar(object):
                     # headings_subheadings_ending['risk factors'] = self.remove_nested_bold(headings_subheadings_ending["risk factors"])
                     sub_head = [ data.text for data in headings_subheadings_ending['risk factors'] if unidecode(data.text).strip()[-1] == "."]
                     output["risk factors"] = list(map(lambda  x: unidecode(x).replace('\n', " "), sub_head))
+                    output["risk factors"] = list(map(lambda  x: self.check_text(x), output["risk factors"]))
+                    output["risk factors"] = [data for data in output["risk factors"] if data]
                 else:
                     list_of_things = list(map(lambda x: self.extract_info(x[0],x[1]), headings_subheadings_ending[heading]))
                     #=-=-=-=-=-=-=-=-=-=-=-=-=-=- DONE SOMETHING
                     output[heading] = [data for  data in list_of_things if data]
         except Exception as e:
             print "Error in extract_tags",e
+            # traceback.print_exc()
         output =  self.format_changer(output)
         return output
     
@@ -287,11 +345,11 @@ class ScrapEdgar(object):
             index = 3
         data_template = [
             {
-                "text":key,
+                "text":key.title(),
                 "subtext": self.create_sub_text(key, list_of_data_dict[:2])
             },
             {
-                "text":key + " continued",
+                "text":key.title() + " Continued",
                 "subtext": self.create_sub_text(key, list_of_data_dict[2:index])
             }
         ]  
@@ -306,13 +364,14 @@ class ScrapEdgar(object):
             new_key_seq.extend(list(set_diff))
         for key in key_seq:
             if not output_dict[key]:
-                data = {
-                    "text":key,
-                    "subtext":{}
-                }
-                diff_format_output.append(data)
-                if len(diff_format_output) == 2 :
-                    break
+                continue
+                # data = {
+                #     "text":key.title(),
+                #     "subtext":{}
+                # }
+                # diff_format_output.append(data)
+                # if len(diff_format_output) == 2 :
+                #     break
             else:
                 list_of_data_dict = output_dict[key]
                 number_of_points  =len(list_of_data_dict)
@@ -324,18 +383,20 @@ class ScrapEdgar(object):
                     else:
                         sub_text = self.create_sub_text(key,output_dict[key])
                         data = {
-                            "text":key,
+                            "text":key.title(),
                             "subtext": sub_text
                         }
-                        diff_format_output.append(data)
+                        if sub_text:
+                            diff_format_output.append(data)
                         break
                 else:
                     sub_text = self.create_sub_text(key,output_dict[key])
                     data = {
-                        "text":key,
+                        "text":key.title(),
                         "subtext": sub_text
                         }
-                    diff_format_output.append(data)
+                    if sub_text:
+                        diff_format_output.append(data)
                     if len(diff_format_output) == 2 :
                         break
                     
@@ -345,34 +406,50 @@ class ScrapEdgar(object):
 
 if __name__ == "__main__":
     obj = ScrapEdgar()
-    # output = obj.extract_tags("csc holdings")
-    # print json.dumps(output,indent = 4)
-    data_10k = json.load(open("strategy/10-k.json",'r'))
-    comp = ""
-    URL = ""
+    f = open('Rev_File_Sample.csv', 'rb')
+    reader = csv.reader(f)
+    headers = reader.next()
     result = []
-    try:
-        for index,company in enumerate(data_10k):
-            if index == 10:
-                break
-            # url = obj.extract_10k_url(data_10k[company])
-            # URL =url
-            comp = company
-            # if url[-3:] != "htm":
-            #     print "10k form not an HTML for :: ", comp
-            #     continue
-            info = obj.extract_tags(company)
-            print "10k form not an HTML for :: =-=--=--=-=-=-=-=-=- ", company
-            print json.dumps(info, indent = 4)
-            # if not info:
-            #     print "10k could not be processed for(Empty dictionary)  :: ", comp
-            #     continue
-            result.append(info)
-            # print json.dumps(result, indent = 4)
-    except Exception as e:
-        print "Exception in main ::" ,e ,comp 
-        print traceback.print_exc()
-    
+    for index,row in enumerate(reader):
+        if index == 100:
+            break
+        try:
+            output = obj.extract_tags("ALLY FINANCIAL INC.")
+            print "=-=--=-=--=-=-=--=\n",json.dumps(output,indent = 4)
+            result.append(output)
+        except Exception as e:
+            print e
+        break
     with open("result.json","w") as res:
         print "Number of results got :: ", len(result)
         res.write(json.dumps(result, indent = 4))
+        
+    # data_10k = json.load(open("strategy/10-k.json",'r'))
+    # comp = ""
+    # URL = ""
+    # result = []
+    # try:
+    #     for index,company in enumerate(data_10k):
+    #         if index == 100:
+    #             break
+    #         # url = obj.extract_10k_url(data_10k[company])
+    #         # URL =url
+    #         comp = company
+    #         # if url[-3:] != "htm":
+    #         #     print "10k form not an HTML for :: ", comp
+    #         #     continue
+    #         info = obj.extract_tags(company)
+    #         print "10k form not an HTML for :: =-=--=--=-=-=-=-=-=- ", company
+    #         print json.dumps(info, indent = 4)
+    #         # if not info:
+    #         #     print "10k could not be processed for(Empty dictionary)  :: ", comp
+    #         #     continue
+    #         result.append(info)
+    #         # print json.dumps(result, indent = 4)
+    # except Exception as e:
+    #     print "Exception in main ::" ,e ,comp 
+    #     print traceback.print_exc()
+    # 
+    # with open("result.json","w") as res:
+    #     print "Number of results got :: ", len(result)
+    #     res.write(json.dumps(result, indent = 4))

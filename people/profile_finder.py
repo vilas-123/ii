@@ -48,18 +48,7 @@ class ProfileFinder(object):
         with open("./common/worker_name.config") as filename:
             self.worker_config = json.load(filename)
 
-        self.default_output = {
-                "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-                "contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
-                "education":[],
-                "experience":[],
-                "skills" : [],
-                "twitter_details": {},
-                "membership":[],
-                "news":[],
-                "company_overview": {},
-                "existing_customer": False
-            }
+        
 
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person"]), self.getPerson)
@@ -98,8 +87,7 @@ class ProfileFinder(object):
         
         self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
 
-    def hitLinkedin(self, data_dict):
-        
+    def hitLinkedin(self, data_dict, default_output):
         profile = {}
         link = data_dict["linkedIn_handle"]
         name = data_dict["name"]
@@ -110,9 +98,8 @@ class ProfileFinder(object):
             
             if not link.startswith("http"):
                 link = "https://www.linkedin.com/in/" + link
-            
             print "searching on linkedIn ..."
-            profile = self.linkedin_obj.getInfo(link, self.driver, name, company, self.default_output)
+            profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
             # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         return profile
 
@@ -159,6 +146,18 @@ class ProfileFinder(object):
         return existing_customer
     
     def getPerson(self, gearman_job, job):
+        default_output = {
+                "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
+                "contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+                "education":[],
+                "experience":[],
+                "skills" : [],
+                "twitter_details": {},
+                "membership":[],
+                "news":[],
+                "company_overview": {},
+                "existing_customer": False
+            }
         print "inside getPerson... "
         data_dict = json.loads(job.data)
         name, company = "", ""
@@ -170,13 +169,12 @@ class ProfileFinder(object):
         data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:
-            print 
             data_to_send = self.getData(data_dict)
             if not data_to_send:
                 print "Data not found in DB"
                 if data_dict["linkedIn_handle"]:
                     print "linked handle present in request data, hitting LinkedIn ..."
-                    data_to_send = self.hitLinkedin(data_dict)
+                    data_to_send = self.hitLinkedin(data_dict, default_output)
                 elif name:
                     print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
                     linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company)
@@ -188,13 +186,13 @@ class ProfileFinder(object):
                             "name" : name,
                             "company" : company,
                             "linkedIn_handle" : link
-                            })
+                            }, default_output)
                     # if not data_to_send:
-                    #     data_to_send = self.bloomberg_obj.start(name,company, self.driver, self.default_output)
+                    #     data_to_send = self.bloomberg_obj.start(name,company, self.driver, default_output)
             # if data_to_send:
             # print "DATA FOUND"
             if "info" not in data_to_send:
-                data_to_send["info"] = self.default_output
+                data_to_send["info"] = default_output
             if "name" not in data_to_send:
                 data_to_send["name"] = name
             if "company" not in data_to_send:

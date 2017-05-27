@@ -21,7 +21,7 @@ class CompanyName(object):
         self.abbreviation_dict= {}
         with open(path + "web/config.json") as filename:
             self.config = json.load(filename)
-        self.mongo_obj = MongoGetStore(path)
+        self.mongo_obj = MongoGetStore()
         with open(path+"extract_company_name/tata_n_abbr_comp.json") as abbr_file:
             self.abbreviation_dict = json.load(abbr_file)
 

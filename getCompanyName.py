@@ -7,7 +7,6 @@ from extract_company_name.question_identifier import QuestionIdentifier
 from helper.cleaner import Cleaner
 from extract_company_name.search_company_name import check_company_name
 from extract_company_name.find_match_grams import FindMatchGrams
-from common.mongo_get_store import MongoGetStore
 
 class CompanyName(object):
     def __init__(self, path=""):
@@ -18,9 +17,6 @@ class CompanyName(object):
         self.obj_abbr = FindMatchGrams()
         self.cleaner_obj = Cleaner()
         self.abbreviation_dict= {}
-        with open("./web/config.json") as filename:
-            self.config = json.load(filename)
-        self.mongo_obj = MongoGetStore()
         with open(path+"extract_company_name/tata_n_abbr_comp.json") as abbr_file:
             self.abbreviation_dict = json.load(abbr_file)
 
@@ -39,9 +35,6 @@ class CompanyName(object):
         org_name_count = {}
         if query:
             if search_type == "Company":org = self.obj_abbr.matchedVal(self.abbreviation_dict, query)
-            elif search_type == "Person" :
-                people_abbreviation_dict = self.mongo_obj.getPeopleData({ "collection_name" : self.config["people_collection"]})
-                org = self.obj_abbr.matchedVal(people_abbreviation_dict, query)
             if not org:
                 res = self.org_nltk_obj.findOrg(query)
                 if res:

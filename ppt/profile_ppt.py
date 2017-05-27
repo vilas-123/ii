@@ -65,7 +65,7 @@ class PersonProfile(object):
         pic = slide.shapes.add_picture(img_path, left, top, height=height, width=width)
     
     def addName(self, slide):
-        tf = self.addTextBox(slide, [Mm(30),Mm(-6),Inches(2),Inches(2)])
+        tf = self.addTextBox(slide, [Mm(34),Mm(-6),Inches(2),Inches(2)])
         tf.word_wrap = False
         p = tf.add_paragraph()
         name = self.profile_data["name"].split()
@@ -77,7 +77,7 @@ class PersonProfile(object):
         p.font.size = Pt(18)
 
     def addDesignation(self, slide):
-        tf = self.addTextBox(slide, [Mm(26),Mm(2),Mm(70),Mm(51)])
+        tf = self.addTextBox(slide, [Mm(30),Mm(2),Mm(70),Mm(51)])
         self.addParaText(tf, self.profile_data["info"]["profile"]["position"],size = 12)
     
     def takeFiveSentence(self, para):
@@ -87,10 +87,10 @@ class PersonProfile(object):
         returnvalue = ''
         if len(para_list) > 5:
             for i in para_list:
-                if len(i) > 5:
+                if len(i) > 5 and threshold != 0:
                     final_list.append(i)
                     threshold = threshold - 1
-                else :
+                elif threshold != 0:
                     if final_list:
                         final_list[-1] = final_list[-1] + " " + i
                     else:

@@ -33,7 +33,7 @@ class SocketConnection(object):
 class Ppt(object):
     def __init__(self):
          #opens existing ppt    
-        self.title_list=['Company Overview','Financial Overview','SWOT Analysis','Strategy','ICT','Key People', "Client Relation", "Recent Development"]
+        self.title_list=['Company Overview','Financial Overview','SWOT Analysis','Strategy','ICT','Key People', "Client Relation", "Recent Development", "Geographical Presence"]
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("tata_ppt",self.powerpuffpoint)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
@@ -132,6 +132,7 @@ class Ppt(object):
         font = run.font
         font.name = self.font_name
         font.size = Pt(8)
+        p.alignment = PP_ALIGN.JUSTIFY
         
     def bullet_style1(self,text_frame,title) :              
         p = text_frame.add_paragraph()
@@ -145,6 +146,7 @@ class Ppt(object):
         font.bold = True 
         font.italic  = False
         font.underline = False
+        p.alignment = PP_ALIGN.JUSTIFY
         p.level = 1
         
     def bullet_style2(self,text_frame,title) :              
@@ -157,6 +159,7 @@ class Ppt(object):
         font.bold = False 
         font.italic  = False
         font.underline = False
+        p.alignment = PP_ALIGN.JUSTIFY
         p.level = 2
      
     def bullet_style3(self,text_frame,title) :              
@@ -169,6 +172,7 @@ class Ppt(object):
         font.bold = False 
         font.italic  = False
         font.underline = False
+        p.alignment = PP_ALIGN.JUSTIFY
         p.level = 3
         
     def slide_shapes(self,layout):
@@ -210,6 +214,11 @@ class Ppt(object):
         #table.cell(0, 0).text_frame.word_wrap=True
   
         table.cell(0, 0).text ='Key Facts'
+        cell = table.rows[0].cells[0]
+        paragraph = cell.text_frame.paragraphs[0]
+        paragraph.font.size = self.table_text_font_size
+        paragraph.alignment = PP_ALIGN.JUSTIFY
+        
         i=1
         for k,v in data.items():
             #table.cell(i,0).fill.background()
@@ -219,8 +228,9 @@ class Ppt(object):
                 cell = table.rows[i].cells[j]
                 paragraph = cell.text_frame.paragraphs[0]
                 paragraph.font.size = self.table_text_font_size
-                paragraph.font.color.rgb = RGBColor(12, 34, 56)
-            
+                paragraph.font.color.rgb = RGBColor(12, 34, 56)            
+                paragraph.alignment = PP_ALIGN.JUSTIFY
+                
             table.cell(i, 0).text = k.title().replace("_", " ")
             table.cell(i, 1).text = value
             i += 1
@@ -253,7 +263,8 @@ class Ppt(object):
         #table.cell(0, 0).text_frame.auto_size=True
         #table.cell(0, 0).text_frame.word_wrap=True
   
-        # table.cell(0, 0).text ='Key Facts'
+        table.cell(0, 0).text ='Service Label'
+        table.cell(0, 1).text ='Value (m$)'
         i=1
         for k,v in data.items():
             #table.cell(i,0).fill.background()
@@ -264,9 +275,9 @@ class Ppt(object):
                 paragraph = cell.text_frame.paragraphs[0]
                 paragraph.font.size = self.table_text_font_size
                 paragraph.font.color.rgb = RGBColor(12, 34, 56)
-            
+                paragraph.alignment = PP_ALIGN.JUSTIFY
             table.cell(i, 0).text = k.title().replace("_", " ")
-            table.cell(i, 1).text = value
+            table.cell(i, 1).text = str(value)
             i += 1
         
         self.prs.save(ppt_name+'.pptx')
@@ -447,7 +458,6 @@ class Ppt(object):
                         cnt = cnt + 1;
                         
             #prs = Presentation('default.pptx')
-            
             self.prs.save(ppt_name+'.pptx')
             
     def chunks(self,l, n):
@@ -565,7 +575,7 @@ class Ppt(object):
                             paragraph = cell.text_frame.paragraphs[0]
                             paragraph.font.size = self.table_text_font_size
                             paragraph.font.color.rgb = RGBColor(12, 34, 56)
-                           
+                            paragraph.alignment = PP_ALIGN.JUSTIFY
                             if lst_element[i-1][1] != lst_element[i][1] and (j==0 or j==1):
                                 table.cell(i, j).text = item[j]
                             elif j==2 or j==3: table.cell(i, j).text = item[j]                            
@@ -602,77 +612,117 @@ class Ppt(object):
                 paragraph = cell.text_frame.paragraphs[0]
                 paragraph.font.size = self.table_text_font_size
                 paragraph.font.color.rgb = RGBColor(12, 34, 56)
+                paragraph.alignment = PP_ALIGN.JUSTIFY
                 i +=1    
 
         self.prs.save(ppt_name+'.pptx')
     
-    def strategy(self,stretegy_data,ppt_name):
-        stretegy_data = json.loads(stretegy_data)
-        for eachStretegy in stretegy_data:
-            slides, shapes = self.slide_shapes(1)
-            shapes.title.text = self.title_list[3]
-            body_shape = shapes.placeholders[1]
-            tf = body_shape.text_frame
+    def __fillBackgroundColor__(self, body_shape):
+        body_shape.fill.solid()
+        body_shape.fill.fore_color.rgb = RGBColor(0x3F, 0x2c, 0x36)
+        body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+        body_shape.fill.fore_color.brightness = 0.85
+    
+    def strategy(self, strategy_data, ppt_name):
+        strategy_data = json.loads(strategy_data)
+        slides, shapes = self.slide_shapes(1)
+        text_frame = shapes.title.text_frame
+        self.title_style(text_frame, self.title_list[3])
+        body_shape = shapes.placeholders[1]
+        self.__fillBackgroundColor__(body_shape)
 
-            tf.margin_bottom = Inches(0.08)
-            tf.margin_left = 0
-            tf.word_wrap = False
+        tf = body_shape.text_frame
 
-            text = eachStretegy["text"]
-            # send text to print
-            #print "+++", text
-            tf.text = text
+        tf.margin_bottom = Inches(0.08)
+        tf.margin_left = 0
+        tf.word_wrap = False
 
-            subtext1 = eachStretegy["sub_text"]
-            if subtext1:
-                subHeading = subtext1["sub_heading"]
-                if subHeading:
-                    #print "---", subHeading
-                    p = tf.add_paragraph()
-                    p.text = subHeading
-                    p.level = 1
-                    p.font.size = Pt(18)
-                    # send subheading to print
+        lengthDict = self.doStrategy(strategy_data, tf)
+        self.doStrategy(strategy_data, tf, True, lengthDict)
 
-                subtext2 = subtext1["sub_text"]
-                if subtext2:
-                    if isinstance(subtext2, list):
-                        for each in subtext2:
-                            text2 = each["text"]
-                            #print "***", text2
-                            # send text2 to print
-                            p = tf.add_paragraph()
-                            p.text = text2
-                            p.level = 2
-                            p.font.size = Pt(15)
-                            subtext3 = each["sub_text"]
-                            #print "%%%", subtext3
-                            # send subtext3 to print
-                            for line in subtext3:
-                                p = tf.add_paragraph()
-                                p.text = line
-                                p.level = 3
-                                p.font.size = Pt(12)
-                    else:
-                        if isinstance(subtext2, dict):
-                            text2 = subtext2["text"]
-                           #print "***", text2
-                            p = tf.add_paragraph()
-                            p.text = text2
-                            p.level = 2
-                            p.font.size = Pt(15)
-                            # send text2 to print
-                            subtext3 = subtext2["sub_text"]
-                            #print "%%%", subtext3
-                            # send subtext3 to print
-                            for line in subtext3:
-                                p = tf.add_paragraph()
-                                p.text = line
-                                p.level = 3
-                                p.font.size = Pt(12)
-                                
-                    self.prs.save(ppt_name+'.pptx')
+        self.prs.save(ppt_name+'.pptx')
+
+    def doStrategy(self, strategy_data, tf, doPrint=False, lengthDict=0):
+        k = 0
+        for eachStretegy in strategy_data:
+            if "text" in eachStretegy:
+                text = eachStretegy["text"]
+                # send text to print
+                if doPrint:
+                    # print "+++", text
+                    tf.text = text.title()
+                    tf.paragraphs[0].font.size = Pt(14)
                     
+
+            if "subtext" in eachStretegy:
+                subtext1 = eachStretegy["subtext"]
+                if subtext1:
+                    if "sub_heading" in subtext1:
+                        subHeading = subtext1["sub_heading"]
+                        if subHeading:
+                            if doPrint:
+                                p = tf.add_paragraph()
+                                p.text = subHeading
+                                p.level = 1
+                                p.font.size = Pt(12)
+                    if "subtext" in subtext1:
+                        subtext2 = subtext1["subtext"]
+                        if subtext2:
+                            if isinstance(subtext2, list):
+                                for each in subtext2:
+                                    if "heading" in each:
+                                        text2 = each["heading"]
+                                        # send text2 to print
+                                        if doPrint:
+                                            # print "***", text2
+                                            p = tf.add_paragraph()
+                                            p.text = text2
+                                            p.level = 2
+                                            p.font.size = Pt(10)
+                                            p.font.bold = True
+                                            p = tf.add_paragraph() # Add the new Line
+                                            p.font.size = Pt(10)
+                                    if "subtext" in each:
+                                        subtext3 = each["subtext"]
+                                        # send subtext3 to print
+
+                                        if doPrint:
+                                            # print "%%%", subtext3
+                                            self.__printTextinSlide__(tf, subtext3)
+
+                                            if self.takeNewSlide(k, lengthDict):
+                                                ##############################
+                                                # print "______________ADD NEW SLIDE----------------"
+                                                slides, shapes = self.slide_shapes(1)
+                                                # shapes.title.text = self.title_list[3]
+                                                text_frame = shapes.title.text_frame
+                                                self.title_style(text_frame, self.title_list[3])
+                                                body_shape = shapes.placeholders[1]
+                                                tf = body_shape.text_frame
+
+                                                tf.margin_bottom = Inches(0.08)
+                                                tf.margin_left = 0
+                                                tf.word_wrap = False
+
+                                                self.__fillBackgroundColor__(body_shape)
+                                                ##############################
+                                        k = k + 1
+        return k
+
+    def takeNewSlide(self, k, lengthDict):
+        if k == lengthDict - 1:
+            return False
+        else:
+            return True
+
+    def __printTextinSlide__(self, tf, txtList):
+        for line in txtList:
+            p = tf.add_paragraph()
+            p.text = line
+            p.level = 3
+            p.font.size = Pt(12)
+            # p = tf.add_paragraph() # Add the new Line
+            # p.font.size = Pt(12)
     def key_people(self,key_data,ppt_name):
         self.pos = {}
         self.nodeCounter=0
@@ -742,7 +792,7 @@ class Ppt(object):
         slides, shapes = self.slide_shapes(1)        
         #shapes.title.text = self.title_list[0] 
         text_frame = shapes.title.text_frame
-        self.title_style(text_frame,self.title_list[7])
+        self.title_style(text_frame,self.title_list[8])
         left = Inches(0)
         top = Inches(1.5)
         height = Inches(4)
@@ -780,7 +830,8 @@ class Ppt(object):
         if tab_lable.endswith('strategy') : self.strategy(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,folder+'/'+ppt_name)       
         if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
-        
+
+
 if __name__ == '__main__':
     try:
         Ppt().gm_worker.work()

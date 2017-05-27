@@ -289,7 +289,7 @@ class ScrapEdgar(object):
             # print headings_subheadings_ending.keys()
             for heading in headings_subheadings_ending:
                 if heading == "risk factors":
-                    sub_head = [ data.text for data in headings_subheadings_ending['risk factors'] if unidecode(data.text).strip()[-1] == "."]
+                    sub_head = [ data.text for data in headings_subheadings_ending['risk factors'] if unidecode(data.text).strip()[-1] == "." and not data.text.strip().split()[-1].istitle()]
                     output["risk factors"] = list(map(lambda  x: unidecode(x).replace('\n', " "), sub_head))
                     output["risk factors"] = list(map(lambda  x: self.check_text(x), output["risk factors"]))
                     output["risk factors"] = [data for data in output["risk factors"] if data]

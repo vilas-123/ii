@@ -15,6 +15,7 @@ class PersonProfile(object):
         self.font = 'Calibri'    
     
     def run(self, data):
+        print "\n\ngenerating powerpoint ...\n\n"
         self.profile_data = data
         blank_slide_layout = self.prs.slide_layouts[6]
         
@@ -43,6 +44,7 @@ class PersonProfile(object):
         self.addNews(slide4)
         
         self.saveFile()
+        print "\n\npowerpoint created ... \n\n"
         
     def saveFile(self):
         cwd = os.getcwd()
@@ -57,7 +59,7 @@ class PersonProfile(object):
         self.prs.save(file_path)
     
     def addImage(self, slide):
-        img_path = 'image.jpg'
+        img_path = 'ppt/image.jpg'
         left = Mm(4)
         top = Mm(4)
         height = Mm(25)
@@ -187,7 +189,7 @@ class PersonProfile(object):
         line.width = Pt(2.0)
         
     def addBackgroundRectangle(self, slide):
-        img_path = "royal_blue.png"
+        img_path = "ppt/royal_blue.png"
         left = Mm(1)
         top = Mm(1)
         width = Mm(252)

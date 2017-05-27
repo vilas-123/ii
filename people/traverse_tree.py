@@ -22,11 +22,8 @@ class TraverseTree(object):
             data = data[0]
         self.flat_data = []
         employee_list = []
-        # print json.dumps(data, indent = 4)
-        # raw_input("---")
         if "children" in data and data["children"]:
             employee_list = data["children"]
-            print employee_list
             self.flatten(employee_list)
         return self.flat_data        
 if __name__ == '__main__':

@@ -29,6 +29,7 @@ class Bloomberg(object):
 		try:
 			if self.check_exists_by_id("closeChromeTout"):
 				self.driver.find_element_by_id('closeChromeTout').click()
+			WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/span')))
 			search = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/span')
 			search.click()
 			searchbox = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/form/input')

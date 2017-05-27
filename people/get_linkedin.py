@@ -183,20 +183,29 @@ class GetHandles(object):
 		company = [i.strip().lower() for i in company]
 		
 		for res in res_list:
-			
-			l_name = res_info.find("span",{"class":"name actor-name"}).text
-			l_name = l_name.split()
-			l_name = [i.strip().lower() for i in l_name]
+			l_name = ""
+			l_name = res.find("span",{"class":"name actor-name"})
+			if l_name:
+				l_name = l_name.text
+				l_name = l_name.split()
+				l_name = [i.strip().lower() for i in l_name]
 			
 			if name and name[0] in l_name:
 				name_flag = True
+			l_company = ""
+			l_company = res.find("p",{"class":"subline-level-1"})
+			if l_company:
+				l_company = l_company.text
+				l_company = l_company.split()
 			
-			l_company = res_info.find("span",{"class":"subline-level-1"}).text
-			l_company = l_company.split()
-			l_company_2 = res_info.find("span",{"class":"search-result__snippets"}).text
-			l_company_2 = l_company_2.split()
-			l_company += l_company_2
-			l_company = [i.strip().lower() for i in l_company]
+			l_company_2 = ""
+			l_company_2 = res.find("p",{"class":"search-result__snippets"})
+			if l_company_2:
+				l_company_2 = l_company_2.text
+				l_company_2 = l_company_2.split()
+				l_company += l_company_2
+			if l_company:
+				l_company = [i.strip().lower() for i in l_company]
 			if company and company[0] in l_company:
 				company_flag = True
 			
@@ -206,6 +215,7 @@ class GetHandles(object):
 				if link:
 					if link.startswith('/in/'):
 						link = link[4:]
+						break
 		return link
 
 	def linkedinSearch(self, name, company):
@@ -250,7 +260,6 @@ class GetHandles(object):
 				res_info = results.findAll("div", {"class":"search-result__info"})
 				if res_info:
 					output["linkedin"] = self.matchPerson(res_info, name, company)
-					
 		except Exception:
 			print traceback.format_exc()
 		self.driver.get("https://www.linkedin.com/")	

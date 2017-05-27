@@ -21,6 +21,7 @@ from gearman import GearmanWorker
 import redis
 import traceback
 from socketIO_client import SocketIO
+import pickle
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class SocketConnection(object):
@@ -88,12 +89,22 @@ class Ppt(object):
                 self.bullet_slide_layout = self.prs.slide_layouts[1]
                 self.all_ppt(json.dumps(data), tab_label, ppt_name)
             if len(exist_data) == self.max_tabs:
+                               
                 if channel == "ui":
                     print "reache !!!!!!!!!!!"
                     socketIO.emit("tata_ppt",dict(path = self.path + str(ppt_name) + ".pptx", sId = socket))
+                if "req_obj_kable" in json_data:
+                    pickle.loads(json_data["req_obj_kable"]).close()
+                if "req_obj_discover" in json_data:
+                    pickle.loads(json_data["req_obj_discover"]).close()
+                if "req_obj_iv" in json_data:
+                    req_obj_iv = pickle.loads(json_data["req_obj_iv"])
+                    if req_obj_iv:
+                        req_obj_iv.close()
+                        
         except:
             print traceback.format_exc()
-        return ""    
+        return ""
             
     def title_style(self,text_frame,title) :              
         p = text_frame.paragraphs[0]

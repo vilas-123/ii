@@ -16,6 +16,7 @@ from people.bloomberg import Bloomberg
 from people.news import News
 from people.twitter import Twitter
 from common.mongo_get_store import MongoGetStore
+from ppt.profile_ppt import PersonProfile
 
 from pyvirtualdisplay import Display
 
@@ -28,8 +29,11 @@ class SocketConnection(object):
     def disconnect(self):
         socketIO.disconnect()
 
+
+
 class ProfileFinder(object):
     def __init__(self):
+        self.ppt_obj = PersonProfile()
         self.overview_obj = MongoGetStore()
         self.linkedin_obj = Linkedin()
         self.mongo_obj = DBQuery()
@@ -115,6 +119,7 @@ class ProfileFinder(object):
     def getData(self, data_dict):
         person_in_db = 0
         if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
+            print "linkedIn handle present in req data"
             db_data = self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"])
             # print db_data
             person_in_db = db_data["count"]
@@ -165,6 +170,7 @@ class ProfileFinder(object):
         data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:
+            print 
             data_to_send = self.getData(data_dict)
             if not data_to_send:
                 print "Data not found in DB"
@@ -215,16 +221,23 @@ class ProfileFinder(object):
                 
         except Exception as e:
             print "ERROR : ",traceback.format_exc()
+        if not ("info" in data_to_send and data_to_send["info"] and "profile" in data_to_send["info"] and data_to_send["info"]["profile"] and "name" in data_to_send["info"]["profile"] and data_to_send["info"]["profile"]["name"]):
+            data_to_send = {}
         print "*"*50
         print "data to send",json.dumps(data_to_send, indent =4)
-        self.driver.get("https://www.linkedin.com/")
-        with open('profiles/' + name + '_' +company + '.json', 'w') as f:
-            json.dump(data_to_send, f, indent = 2)
-        time.sleep(2)
+        
+        if data_to_send:
+            self.ppt_obj.run(data_to_send)
+            with open('profiles/' + name + '_' +company + '.json', 'w') as f:
+                json.dump(data_to_send, f, indent = 2)
+        
         
         if "channel" in data_dict and data_dict["channel"] == "ui_p":
             socketIO.emit('tata_profile', {'profile_data': json.dumps(data_to_send), "sId" : data_dict["socket_id"]})
-            
+        
+        
+        self.driver.get("https://www.linkedin.com/")
+        time.sleep(2)
         return json.dumps(data_to_send)
         
         

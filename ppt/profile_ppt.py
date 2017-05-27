@@ -1,3 +1,4 @@
+import os
 import json
 from pptx import Presentation
 from pptx.util import Inches, Pt, Mm
@@ -8,16 +9,13 @@ from pptx.enum.text import PP_ALIGN
 
 
 class PersonProfile(object):
-    def __init__(self):
-        with open('dieter_zetsche_sample.json') as f:
-            self.profile_data = json.load(f)
-        
+    def __init__(self):       
         self.prs = Presentation()
     
         self.font = 'Calibri'    
-        self.run()
     
-    def run(self):
+    def run(self, data):
+        self.profile_data = data
         blank_slide_layout = self.prs.slide_layouts[6]
         
         slide1 = self.prs.slides.add_slide(blank_slide_layout)
@@ -44,8 +42,20 @@ class PersonProfile(object):
         self.addTweets(slide4)
         self.addNews(slide4)
         
-        self.prs.save('profile.pptx')
+        self.saveFile()
         
+    def saveFile(self):
+        cwd = os.getcwd()
+        if cwd.split('/')[-1] == 'tata':
+            directory = "ppt/profile_ppts/" + self.profile_data["info"]["profile"]["company"]
+        if cwd.split('/')[-1] == 'ppt':
+            directory = "profile_ppts/" + self.profile_data["info"]["profile"]["company"]
+        if not os.path.exists(directory):
+            os.makedirs(directory)
+
+        file_path = directory + '/' + self.profile_data["info"]["profile"]["name"] + '.pptx'
+        self.prs.save(file_path)
+    
     def addImage(self, slide):
         img_path = 'image.jpg'
         left = Mm(4)
@@ -55,7 +65,7 @@ class PersonProfile(object):
         pic = slide.shapes.add_picture(img_path, left, top, height=height, width=width)
     
     def addName(self, slide):
-        tf = self.addTextBox(slide, [Mm(30),Mm(-6),Inches(2),Inches(2)])
+        tf = self.addTextBox(slide, [Mm(34),Mm(-6),Inches(2),Inches(2)])
         tf.word_wrap = False
         p = tf.add_paragraph()
         name = self.profile_data["name"].split()
@@ -67,7 +77,7 @@ class PersonProfile(object):
         p.font.size = Pt(18)
 
     def addDesignation(self, slide):
-        tf = self.addTextBox(slide, [Mm(26),Mm(2),Mm(70),Mm(51)])
+        tf = self.addTextBox(slide, [Mm(30),Mm(2),Mm(70),Mm(51)])
         self.addParaText(tf, self.profile_data["info"]["profile"]["position"],size = 12)
     
     def takeFiveSentence(self, para):
@@ -77,10 +87,10 @@ class PersonProfile(object):
         returnvalue = ''
         if len(para_list) > 5:
             for i in para_list:
-                if len(i) > 5:
+                if len(i) > 5 and threshold != 0:
                     final_list.append(i)
                     threshold = threshold - 1
-                else :
+                elif threshold != 0:
                     if final_list:
                         final_list[-1] = final_list[-1] + " " + i
                     else:
@@ -311,5 +321,8 @@ class PersonProfile(object):
         
 
 if __name__ == '__main__':
+    with open('dieter_zetsche_sample.json') as f:
+        profile_data = json.load(f)
     obj = PersonProfile()
+    obj.run(profile_data)
     

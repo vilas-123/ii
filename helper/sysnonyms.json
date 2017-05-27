@@ -4,10 +4,11 @@
 	"limited" : [ "ltd", "limited", "limi", "l", "limite", "lim" ],
 	"group" : [ "group", "gp", "groups" ],
 	"comapny" : [ "company", "companies", "cmpny"],
-	"cooperation" : [ "coop", "cooperation", "cooperations", "corp"],
+	"cooperation" : [ "coop", "cooperation", "cooperations", "corp", "corporation", "co"],
 	"brothers" : [ "bros", "brothers"],
 	"and" : [ "&", "and"],
 	"company" : ["comp", "compan", "cmpny", "companies", "compa"],
 	"plc" : ["plc"],
-	"llc" : ["llc"]
+	"llc" : ["llc"],
+	"incorporate": ["inc", "incorporated"]
 }

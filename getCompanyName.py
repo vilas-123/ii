@@ -11,6 +11,7 @@ from common.mongo_get_store import MongoGetStore
 
 class CompanyName(object):
     def __init__(self, path=""):
+        path = path.replace("getCompanyName.py","")
         self.debug = 0
         self.org_nltk_obj = Organisation()
         self.org_regex_obj = CompanyExtractor()
@@ -18,9 +19,9 @@ class CompanyName(object):
         self.obj_abbr = FindMatchGrams()
         self.cleaner_obj = Cleaner()
         self.abbreviation_dict= {}
-        with open("./web/config.json") as filename:
+        with open(path + "web/config.json") as filename:
             self.config = json.load(filename)
-        self.mongo_obj = MongoGetStore()
+        self.mongo_obj = MongoGetStore(path)
         with open(path+"extract_company_name/tata_n_abbr_comp.json") as abbr_file:
             self.abbreviation_dict = json.load(abbr_file)
 

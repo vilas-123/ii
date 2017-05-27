@@ -3,6 +3,7 @@ import gearman
 import requests
 import pickle
 import traceback
+import re
 from people.traverse_tree import TraverseTree
 from people.discoverPeople import KeyPeopleDiscover
 from people.kablePeople import KeyPeopleKable
@@ -54,11 +55,13 @@ class KeyPeople(object):
             self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
     
     def makePeopleList(self, data):
-        temp = data["children"]
+        temp = data[0]["children"]
         people_list = []
         for doc in temp:
             if "fullName" in doc and doc["fullName"] and doc["fullName"] not in people_list:
-                people_list.append(doc["fullName"])
+                name = re.sub('[^A-Za-z0-9 -]', '', doc["fullName"])
+                name = re.sub(' +',' ', name).strip()
+                people_list.append(name)
         return people_list
 
     def getKeyPeople(self, gearman_job, job):

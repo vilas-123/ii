@@ -170,7 +170,7 @@ class GetHandles(object):
 		print "added cookies"
 		response = self.driver.get(link)
 
-	def matchPerson(res_list, name , company):
+	def matchPerson(self, res_list, name , company):
 		res_list = res_list[:3]
 		name_flag = False
 		company_flag = False

@@ -2,7 +2,7 @@
     "chat_worker":"tata_chat_worker",
     "gearmanip":"localhost",
     "gearmanport":"4730",
-    "serverip":"locahost",
+    "serverip":"localhost",
     "serverport":"7054",
     "kable_login":"kable_login",
     "discover_login":"discover_login",
@@ -19,5 +19,6 @@
     "ict_collection" : "tata_ict_collection",
     "strategy_collection" : "tata_strategy_collection",
     "company_search_list_collection" : "tata_company_search",
-    "company_crawled_list" : "tata_company_crawled_list"
+    "company_crawled_list" : "tata_company_crawled_list",
+    "people_name_collection" : "tata_people_name_collection"
 }

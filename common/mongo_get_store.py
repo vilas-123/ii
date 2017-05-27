@@ -38,6 +38,15 @@ class MongoGetStore(object):
             else: print "Data is already avaliable for: ", collection_name
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
+    
+    def storePeopleData(self, resp_obj):
+        source_collection = self.source_db[str(req_obj["collection_name"])]
+        try:
+            for people_name in req_obj["people_list"]:
+                if not source_collection.find({"people_name": people_name}).count():
+                    source_collection.insert_one({ "people_name" : people_name})
+        except:
+            print "\t\t Exception in storePeopleData: ", traceback.format_exc()
             
     def storeCompanyList(self, company_name, company_list):
         print "company_list",company_list, company_name

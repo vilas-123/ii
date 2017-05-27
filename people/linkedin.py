@@ -173,15 +173,20 @@ class Linkedin(object):
 		website = contact.find("section",{"class":"pv-contact-info__contact-type ci-websites"})
 		twitter = contact.find("section",{"class":"pv-contact-info__contact-type ci-twitter"})
 		email = contact.find("section",{"class":"pv-contact-info__contact-type ci-email"})
+		
+		contact_info['linkedin'] =  ""
 		if linkedin:
 			linkedin_info = linkedin.find("div",{"class":"pv-contact-info__ci-container"})
 			contact_info['linkedin'] = linkedin_info.text.strip().rstrip('/').split('/')[-1]
+		contact_info['website'] = []
 		if website:
 			website_info = website.find("ul",{"class":"pv-contact-info__list"}).find_all("li")
 			contact_info['website'] = [each.find("a")["href"].strip() for each in website_info]
+		contact_info['twitter'] = []
 		if twitter:
 			twitter_info = twitter.find("ul",{"class":"pv-contact-info__list"}).find_all("li")
 			contact_info['twitter'] = [each.find("a")["href"].strip() for each in twitter_info]
+		contact_info['email'] = ""
 		if email:
 			email_info = email.find("div",{"class":"pv-contact-info__ci-container"})
 			contact_info['email'] = email_info.text.strip()

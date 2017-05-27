@@ -13,7 +13,15 @@ class DBQuery(object):
         
     def insert(self, data):
         try:
-            self.mongo_db[self.collection].insert(data)
+            if "info" in data and data["info"] and "profile" in data["info"] and data["info"]["profile"] and "name" in data["info"]["profile"] and data["info"]["profile"]["name"]:
+                count = self.checkPersonExistsByName(data)
+                count = count["count"]
+                if not count:
+                    self.mongo_db[self.collection].insert(data)
+                else:
+                    print "data not inserted"
+            else:
+                print "data not inserted !!!"
         except Exception:
             print traceback.format_exc()
             
@@ -27,6 +35,8 @@ class DBQuery(object):
     def checkPersonExistsByName(self, data_dict):
         profile = {}
         count = 0
+        name = ""
+        company = ""
         try:
             if "name" in data_dict and data_dict["name"] and "company" in data_dict and data_dict["company"]:
                 name = data_dict["name"].decode('utf-8')

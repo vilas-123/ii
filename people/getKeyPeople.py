@@ -2,6 +2,8 @@ import json
 import gearman
 import requests
 import pickle
+import traceback
+from people.traverse_tree import TraverseTree
 from people.discoverPeople import KeyPeopleDiscover
 from people.kablePeople import KeyPeopleKable
 from people.zaubaPeople import KeyPeopleZauba
@@ -23,6 +25,7 @@ class SocketConnection(object):
 class KeyPeople(object):
 	
     def __init__(self):
+        self.traverse_tree_obj = TraverseTree()
         self.obj_discover = KeyPeopleDiscover()
         self.obj_kable = KeyPeopleKable()
         self.obj_zauba = KeyPeopleZauba()
@@ -51,7 +54,9 @@ class KeyPeople(object):
             company_dict = data_dict["company_data"]
             mongo_company_name = ""
             if len(company_dict) >= 0:
-                if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
+                if "stripped_name" in company_dict[0]:
+                    mongo_company_name = company_dict[0]["stripped_name"]
+                    company_name = mongo_company_name
                 
             result = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name})
             # print json.dumps(company_dict,indent=4)
@@ -97,11 +102,23 @@ class KeyPeople(object):
                 if result:
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
                     # print json.dumps(result, indent = 4)
+            if result:        
+                # ---- generate profile start ---
+                data_for_profile = self.traverse_tree_obj.run(result)
+                print data_for_profile
+                for emp in data_for_profile:
+                    print "request for ",emp["name"],"\n"
+                    emp["company"] = company_name
+                    emp["linkedIn_handle"] = ""
+                    emp["channel"] = data_dict["channel"]
+                    emp["socket_id"] = data_dict["socket_id"]
+                    self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
+                # ---- generate profile end ---
                     
                     print "key people found and send to nodeserver"
         except:
             print traceback.format_exc()
-       
+        
         try:
             data_for_ppt = {
                             "data" : result,
@@ -113,15 +130,18 @@ class KeyPeople(object):
                             "req_obj_iv" : data_dict["req_obj_iv"],
                             "req_obj_discover" : data_dict["req_obj_discover"]
                             }
+
             self.gm_client.submit_job(str(self.worker_config["tata_ppt"]), json.dumps(data_for_ppt), background= True)
         except:
             print traceback.format_exc()
+        # print json.dumps(result, indent = 2)
         if data_dict["channel"] in ["SFB"]:
             return json.dumps(result)
         else:
             socketIO.emit('tata_people', {'people_data': json.dumps(result), "sId" : data_dict["socket_id"]})
+        
         return json.dumps(result)
-		
+
 	# def loginDiscover(self,company_name):
 	# 	auth = {
 	# 				"username":"neeraj.jain@tatacommunications.com",
@@ -174,11 +194,12 @@ class KeyPeople(object):
 	# 	return session, company_url
 	
 if __name__ == '__main__':
-	try:
-		SocketConnection().connect()
-		KeyPeople().gm_worker.work()
-	except:
-		SocketConnection().disconnect()
+    try:
+        SocketConnection().connect()
+        KeyPeople().gm_worker.work()
+    except:
+        print traceback.format_exc()
+        SocketConnection().disconnect()
 			
 	# company_name = 'light information systems'
 	# input_dict = {"discover":{},"kable":{}, "insideView":{}}

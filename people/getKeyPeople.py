@@ -45,17 +45,21 @@ class KeyPeople(object):
         # pdb.set_trace()
         data_for_profile = self.traverse_tree_obj.run(result)
         print json.dumps(data_for_profile,indent=4)
-        c= 0
         for emp in data_for_profile:
-            c += 1
-            if c<4:
-                continue
             emp["company"] = company_name
             emp["linkedIn_handle"] = ""
             emp["channel"] = data_dict["channel"]
             emp["socket_id"] = data_dict["socket_id"]
             print "request for ",json.dumps(emp, indent = 4),"\n" 
             self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
+    
+    def makePeopleList(self, data):
+        temp = data["children"]
+        people_list = []
+        for doc in temp:
+            if "fullName" in doc and doc["fullName"] and doc["fullName"] not in people_list:
+                people_list.append(doc["fullName"])
+        return people_list
 
     def getKeyPeople(self, gearman_job, job):
         discover_url = ""
@@ -118,6 +122,8 @@ class KeyPeople(object):
                         result[0]["children"] = result[0]["children"][:10]
                 if result:
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
+                    people_list = self.makePeopleList(result)
+                    self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
                     # print json.dumps(result, indent = 4)
             if result:        
                 # ---- generate profile start ---

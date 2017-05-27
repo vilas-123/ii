@@ -40,6 +40,23 @@ class KeyPeople(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
 
+    def genrateProfile(self, data_dict, result, company_name):
+        # import pdb
+        # pdb.set_trace()
+        data_for_profile = self.traverse_tree_obj.run(result)
+        print json.dumps(data_for_profile,indent=4)
+        c= 0
+        for emp in data_for_profile:
+            c += 1
+            if c<4:
+                continue
+            emp["company"] = company_name
+            emp["linkedIn_handle"] = ""
+            emp["channel"] = data_dict["channel"]
+            emp["socket_id"] = data_dict["socket_id"]
+            print "request for ",json.dumps(emp, indent = 4),"\n" 
+            self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
+
     def getKeyPeople(self, gearman_job, job):
         discover_url = ""
         iv_url = ""
@@ -104,19 +121,11 @@ class KeyPeople(object):
                     # print json.dumps(result, indent = 4)
             if result:        
                 # ---- generate profile start ---
-                data_for_profile = self.traverse_tree_obj.run(result)
-                print data_for_profile
-                for emp in data_for_profile:
-                    print "request for ",emp["name"],"\n"
-                    emp["company"] = company_name
-                    emp["linkedIn_handle"] = ""
-                    emp["channel"] = data_dict["channel"]
-                    emp["socket_id"] = data_dict["socket_id"]
-                    self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
+                self.genrateProfile(data_dict, result, company_name)
                 # ---- generate profile end ---
                     
-                    print "key people found and send to nodeserver"
-        except:
+                    
+        except Exception:
             print traceback.format_exc()
         
         try:
@@ -132,12 +141,13 @@ class KeyPeople(object):
                             }
 
             self.gm_client.submit_job(str(self.worker_config["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-        except:
+        except Exception:
             print traceback.format_exc()
         # print json.dumps(result, indent = 2)
         if data_dict["channel"] in ["SFB"]:
             return json.dumps(result)
         else:
+            print "key people found and sent to nodeserver"
             socketIO.emit('tata_people', {'people_data': json.dumps(result), "sId" : data_dict["socket_id"]})
         
         return json.dumps(result)

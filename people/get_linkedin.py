@@ -60,7 +60,7 @@ class GetHandles(object):
 		db_company_list = discover_company.split()
 		db_company_list = [i.strip().lower() for i in db_company_list]
 		
-		if company_list[0] in db_company_list or db_company_list[0] in company_list:
+		if company_list and company_list[0] in db_company_list or db_company_list[0] in company_list:
 			flag = True
 		return flag
 

@@ -10,13 +10,16 @@ from pptx.enum.text import PP_ALIGN
 
 class PersonProfile(object):
     def __init__(self):       
-        self.prs = Presentation()
+        
     
         self.font = 'Calibri'    
     
     def run(self, data):
+        self.prs = Presentation()
         print "\n\ngenerating powerpoint ...\n\n"
+        print data["name"] 
         self.profile_data = data
+        print self.profile_data["name"] 
         blank_slide_layout = self.prs.slide_layouts[6]
         
         slide1 = self.prs.slides.add_slide(blank_slide_layout)
@@ -51,7 +54,7 @@ class PersonProfile(object):
         if cwd.split('/')[-1] == 'tata':
             directory = "ppt/profile_ppts/" + self.profile_data["info"]["profile"]["company"]
         if cwd.split('/')[-1] == 'ppt':
-            directory = "profile_ppts/" + self.profile_data["info"]["profile"]["company"]
+            directory = "profile_ppts/" + self.profile_data["company"]
         if not os.path.exists(directory):
             os.makedirs(directory)
 

@@ -105,6 +105,7 @@ class FinancialDetails(object):
                             company_finance_data["company_name"] = company_name
                             self.dumpJson(company_finance_data, self.yahoo_path)
                             company_finance_data=self.referencer.yahooFinance(company_finance_data)
+                            company_finance_data['source'] = 'yahoo'
                             # print company_finance_data
                     except Exception as e:
                         print "Exception Selenium in getYahooFinance: " , e
@@ -163,6 +164,7 @@ class FinancialDetails(object):
                 company_financial_json['format'] = "MILLION"
                 self.dumpJson(company_financial_json, self.kable_path)
                 company_financial_json=self.referencer.kable(company_financial_json)
+                company_financial_json['source'] = 'kable'
             except Exception as e:
                 print "Exception in getKableFinancialDetails: ", e
         except Exception as e:
@@ -220,6 +222,7 @@ class FinancialDetails(object):
             company_financial_json["quarterly"] = quarterly_dict
             self.dumpJson(company_financial_json , self.inside_view_path)
             company_financial_json=self.referencer.insideview(company_financial_json)
+            company_financial_json['source'] = 'insideview'
         except Exception,e:
             print e
         return company_financial_json

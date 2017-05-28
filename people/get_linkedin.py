@@ -60,7 +60,7 @@ class GetHandles(object):
 		db_company_list = discover_company.split()
 		db_company_list = [i.strip().lower() for i in db_company_list]
 		
-		if company_list[0] in db_company_list or db_company_list[0] in company_list:
+		if company_list and company_list[0] in db_company_list or db_company_list[0] in company_list:
 			flag = True
 		return flag
 
@@ -170,6 +170,62 @@ class GetHandles(object):
 		print "added cookies"
 		response = self.driver.get(link)
 
+	def matchPerson(self, res_list, name , company):
+		res_list = res_list[:3]
+		name_flag = False
+		company_flag = False
+		link = ""
+		
+		name =name.split()
+		name = [i.strip().lower() for i in name]
+		name = [i for i in name if i]
+		
+		company = company.split()
+		company = [i.strip().lower() for i in company]
+		
+		for res in res_list:
+			l_name = ""
+			l_name = res.find("span",{"class":"name actor-name"})
+			if l_name:
+				l_name = l_name.text
+				l_name = l_name.split()
+				l_name = [i.strip().lower() for i in l_name]
+			else:
+				l_name = ""	
+			
+			print "name----", name
+			print "l name----", l_name
+			if len(name) == 1 and name[0] in l_name:
+				name_flag = True
+			
+			elif len(name) >= 2 and name[0] in l_name and name[1] in l_name:
+				name_flag = True
+			l_company = ""
+			l_company = res.find("p",{"class":"subline-level-1"})
+			if l_company:
+				l_company = l_company.text
+				l_company = l_company.split()
+			
+			l_company_2 = ""
+			l_company_2 = res.find("p",{"class":"search-result__snippets"})
+			if l_company_2:
+				l_company_2 = l_company_2.text
+				l_company_2 = l_company_2.split()
+				l_company += l_company_2
+			if l_company:
+				l_company = [i.strip().lower() for i in l_company]
+			if company and company[0] in l_company:
+				company_flag = True
+			
+			print "l_company",l_company
+			if name_flag and company_flag:
+				link = res.find("a")["href"]
+				if link:
+					if link.startswith('/in/'):
+						link = link[4:]
+						break
+		return link
+
 	def linkedinSearch(self, name, company):
 		output = {
 				"name": name.title(),
@@ -209,13 +265,9 @@ class GetHandles(object):
 			soup = BeautifulSoup(search_result,'lxml')
 			results = soup.find("ul", {"class":"results-list"})
 			if results:
-				res_info = results.find("div", {"class":"search-result__info"})
-				link = res_info.find("a")["href"]
-				if link:
-					if link.startswith('/in/'):
-						link = link[4:]
-					output["linkedin"] = link
-				name = res_info.find("span",{"class":"name actor-name"}).text
+				res_info = results.findAll("div", {"class":"search-result__info"})
+				if res_info:
+					output["linkedin"] = self.matchPerson(res_info, name, company)
 		except Exception:
 			print traceback.format_exc()
 		self.driver.get("https://www.linkedin.com/")	

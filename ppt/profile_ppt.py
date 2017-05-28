@@ -56,7 +56,7 @@ class PersonProfile(object):
     def saveFile(self,prs):
         cwd = os.getcwd()
         if cwd.split('/')[-1] == 'tata':
-            directory = "ppt/profile_ppts/" + self.profile_data["info"]["profile"]["company"]
+            directory = "web/profile_ppts/" + self.profile_data["info"]["profile"]["company"]
         if cwd.split('/')[-1] == 'ppt':
             directory = "profile_ppts/" + self.profile_data["company"]
         if not os.path.exists(directory):

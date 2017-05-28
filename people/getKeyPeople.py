@@ -44,16 +44,16 @@ class KeyPeople(object):
     def genrateProfile(self, data_dict, result, company_name, company_overview):
         # import pdb
         # pdb.set_trace()
-        comp_strip_name = company_name
-        if "company_data" in data_dict and data_dict["company_data"] and "stripped_name" in data_dict["company_data"][0] and data_dict["company_data"][0]["stripped_name"]:
-                comp_strip_name = data_dict["company_data"][0]["stripped_name"]
+        # comp_strip_name = company_name
+        # if "company_data" in data_dict and data_dict["company_data"] and "stripped_name" in data_dict["company_data"][0] and data_dict["company_data"][0]["stripped_name"]:
+        #         comp_strip_name = data_dict["company_data"][0]["stripped_name"]
         data_for_profile = self.traverse_tree_obj.run(result)
         print json.dumps(data_for_profile,indent=4)
         # data_for_profile = data_for_profile[-3:]
         for emp in data_for_profile:
             emp["company"] = company_name
-            emp["comp_strip_name"] = comp_strip_name
-            emp["company_overview"] = company_overview
+            # emp["comp_strip_name"] = comp_strip_name
+            # emp["company_overview"] = company_overview
             emp["linkedIn_handle"] = ""
             emp["channel"] = data_dict["channel"]
             emp["socket_id"] = data_dict["socket_id"]

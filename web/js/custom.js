@@ -263,7 +263,21 @@ function createRecentDevelopmentTable(data){
                 if(cnt > 0){
                     html_div += '<tr>';
                 }
-                html_div += '<td class="v-align " >'+data[year][i]+'</td>';
+                var str = '';
+                if(data[year][i].indexOf("Source") !== -1){
+                    
+                    var link = data[year][i].split('Source');
+                    if(link[1].indexOf("kable") !== -1){
+                         str = link[0]+'&nbsp;Source:[kable]';
+                    } else {
+                         str = link[0]+'&nbsp;Source: <a href="'+link[1]+'">'+link[1]+'</a>';    
+                    }
+                     
+                } else{
+                    str = data[year][i];
+                }
+                
+                html_div += '<td class="v-align " >'+str+'</td>';
                 html_div += "</tr>";
                 cnt = cnt +1;
             }

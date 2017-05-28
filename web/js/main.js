@@ -3,6 +3,7 @@ var serverPort = '';
 var username = '';
 var bot_id_name = "";
 
+var comapny_name  = '';
 
 $.ajax({
     type: 'GET',
@@ -43,7 +44,7 @@ function heading_processor(key){
     function overview(table_json) {
 
         
-        table_json = {"partners":[],"founder":[],"overview":{"summarized_description":"this is a test description this is a test description this is a test description this is a test description this is a test description","website":"www.genpact.com","description":"Genpact Limited (Genpact) is a provider business process management and services. It offers a broad spectrum of business process, technology and knowledge services. These services include insurance, finance and accounting, collections and customer relations, procurement and supply chain management, analytics and research, IT infrastructure management, business consulting, enterprise risk consulting, transformation, and enterprise application services. Genpact offers these services to a wide range of markets including life sciences, manufacturing, consumer product goods, healthcare, infrastructure, capital markets, high tech, banking and financial services. The company has operations in 25 countries and serves over 700 clients around the world. Genpact is headquartered in Hamilton, Bermuda.","employees":"75,000","headquarter":"","founded":"1997","address":"Hamilton, Bermuda","geographic_presence":"Presence in Mexico, United States of America, Philippines, India, Bermuda, China, Hungary, Spain","industry_type":"Business Services","class":"Public"},"segments":null,"clients":[],"sources":["https://intelligence.kable.co.uk","https://my.insideview.com","https://en.wikipedia.org/"],"products":[],"owner":[],"key_financials":{"total_assets":"","revenue":"2,571","operating_income":"","gross_profit":"","fiscal_year_end":"December","net_income":""},"key_insights":""};
+        //table_json = {"partners":[],"founder":[],"overview":{"summarized_description":"this is a test description this is a test description this is a test description this is a test description this is a test description","website":"www.genpact.com","description":"Genpact Limited (Genpact) is a provider business process management and services. It offers a broad spectrum of business process, technology and knowledge services. These services include insurance, finance and accounting, collections and customer relations, procurement and supply chain management, analytics and research, IT infrastructure management, business consulting, enterprise risk consulting, transformation, and enterprise application services. Genpact offers these services to a wide range of markets including life sciences, manufacturing, consumer product goods, healthcare, infrastructure, capital markets, high tech, banking and financial services. The company has operations in 25 countries and serves over 700 clients around the world. Genpact is headquartered in Hamilton, Bermuda.","employees":"75,000","headquarter":"","founded":"1997","address":"Hamilton, Bermuda","geographic_presence":"Presence in Mexico, United States of America, Philippines, India, Bermuda, China, Hungary, Spain","industry_type":"Business Services","class":"Public"},"segments":null,"clients":[],"sources":["https://intelligence.kable.co.uk","https://my.insideview.com","https://en.wikipedia.org/"],"products":[],"owner":[],"key_financials":{"total_assets":"","revenue":"2,571","operating_income":"","gross_profit":"","fiscal_year_end":"December","net_income":""},"key_insights":""};
         
 
         table_html = '';
@@ -280,10 +281,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
         if(ict_data.ict_data.bySegment && !$.isEmptyObject(ict_data.ict_data.bySegment)){
             createICTtable(ict_data.ict_data.bySegment);
         } else {
-<<<<<<< Updated upstream
 
-=======
->>>>>>> Stashed changes
             $('#data_msg').html('<p classpdf bg-danger">No Data Found.</p>');
         }    
 
@@ -422,6 +420,7 @@ function companySuggetions(data)
         $('#search_bar').val($(this).text());
         $('#search_bar').attr('data-com_id',$(this).attr('data-value'));
         sendClickData($(this).attr('data-value'));
+        
         clearData();
 
         $('.loader').show();
@@ -465,7 +464,7 @@ function clearData(){
     $('#sec7').removeClass('active');
     $('#sec8').removeClass('active');
     $('#sec9').removeClass('active');
-
+    
     var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations"];
     for(var row in ar){
         $('#'+ar[row]).addClass('disabled');
@@ -492,10 +491,6 @@ function getBase64FromImageUrl(url) {
 
         var url= dataURL.replace(/^data:image\/(png|jpg);base64,/, "");
     };
-<<<<<<< Updated upstream
-=======
-    console.log(url);
->>>>>>> Stashed changes
     return url;
 }
 
@@ -512,69 +507,6 @@ function exportToPdf(){
       'background': '#fff',
        'margin':5,
     },function(){pdfDoc.save('sample.pdf');});
-<<<<<<< Updated upstream
-=======
-    
-     //html2canvas($("#sec1")[0], {
-     //       allowTaint: true,
-     //       onrendered: function(canvas) {
-     //           var ctx = canvas.getContext('2d');
-     //           var imgData = canvas.toDataURL("image/png", 1.0);
-     //           var htmlH = $("#sec1").height() + 100;
-     //           var width = canvas.width;
-     //           var height = canvas.clientHeight;
-     //           
-     //           pdfDoc.addImage(imgData, 'PNG', 20, 20, (530), (height));
-     //       }
-     //   });
-    //html2canvas($("#sec6")[0], {
-    //    allowTaint: true,
-    //       onrendered: function(canvas) {
-    //    var svgString = new XMLSerializer().serializeToString(document.querySelector('svg'));
-    //
-    //    var ctx = canvas.getContext("2d");
-    //    var DOMURL = self.URL || self.webkitURL || self;
-    //    var img = new Image();
-    //    var svg = new Blob([svgString], {type: "image/svg+xml;charset=utf-8"});
-    //    var url = DOMURL.createObjectURL(svg);
-    //    img.onload = function() {
-    //        ctx.drawImage(img, 0, 0);
-    //        var png = canvas.toDataURL("image/png");
-    //        document.querySelector('#png-container').innerHTML = '<img src="'+png+'"/>';
-    //        DOMURL.revokeObjectURL(png);
-    //    };
-    //    img.src = url;
-    //       }
-    //});      
-    // 
-    // console.log($("#sec6")[0]);
-    // setTimeout(function(){
-    //     html2canvas($("#sec6")[0], {
-    //        allowTaint: false,
-    //        onrendered: function(canvas) {
-    //            var ctx = canvas.getContext('2d');
-    //            var imgData = canvas.toDataURL("image/png", 1.0);
-    //           
-    //            var htmlH = $("#sec6").height() + 100;
-    //            var width = canvas.width;
-    //            var height = canvas.clientHeight;
-    //            
-    //            pdfDoc.addImage(imgData, 'PNG', 20, 20, (530), (height));
-    //        }
-    //    });
-    //},3000);
-    // 
-    //
-    //  
-    //setTimeout(function(){ pdfDoc.save('sample.pdf');  },5000);  
-    //
-     
-    
-   
-}
-
-jQuery( document ).ready(function() {
->>>>>>> Stashed changes
     
      //html2canvas($("#sec1")[0], {
      //       allowTaint: true,
@@ -707,15 +639,10 @@ jQuery( document ).ready(function() {
         }
     });
     $('#search_button').click(function() {
-<<<<<<< Updated upstream
 
         //exportToPdf();
         sendChat();
 
-=======
-        exportToPdf();
-        //sendChat();
->>>>>>> Stashed changes
     });
 
 });

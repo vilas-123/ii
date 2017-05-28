@@ -437,8 +437,8 @@ class Ppt(object):
         swot_data = json.loads(swot_json)   #print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
         data = {k: v for k, v in swot_data['swot'].items() if v}
         
-        for k,v in data.items():
-            
+        for k in ["strengths", "weaknesses","opportunities","threats"]:
+            v = data[k]
             #tf.text = k.title().replace("_", " ")   
             if type(v) is list:
                 cnt = 0;

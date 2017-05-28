@@ -93,20 +93,19 @@ class Ppt(object):
                 
             if len(exist_data) == self.max_tabs:
                                
-                if channel == "ui":
-                    print "reache !!!!!!!!!!!"
-                    # path = "../web/docs/All/" + str(ppt_name) + ".pptx"
-                    # prs = Presentation(path)
-                    if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
-                        self.prs = Presentation('default.pptx')
-                        # self.prs = Presentation("../web/docs/All/" + ppt_name + ".pptx")
+                print "reache !!!!!!!!!!!"
+                # path = "../web/docs/All/" + str(ppt_name) + ".pptx"
+                # prs = Presentation(path)
+                if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
+                    self.prs = Presentation('default.pptx')
+                    # self.prs = Presentation("../web/docs/All/" + ppt_name + ".pptx")
 
-                    self.bullet_slide_layout = self.prs.slide_layouts[1]
-                    for tab in self.redis_tab_label:
-                        r_key = str(ppt_name)+"_"+tab
-                        if self.redis_obj.exists(r_key):
-                            self.all_ppt(self.redis_obj.get(r_key), tab, ppt_name)
-                    
+                self.bullet_slide_layout = self.prs.slide_layouts[1]
+                for tab in self.redis_tab_label:
+                    r_key = str(ppt_name)+"_"+tab
+                    if self.redis_obj.exists(r_key):
+                        self.all_ppt(self.redis_obj.get(r_key), tab, ppt_name)
+                if channel == "ui":    
                     socketIO.emit("tata_ppt",dict(path = self.path + str(ppt_name) + ".pptx", sId = socket))
                 if "req_obj_kable" in json_data:
                     pickle.loads(json_data["req_obj_kable"]).close()

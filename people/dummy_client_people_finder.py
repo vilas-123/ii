@@ -1,4 +1,5 @@
 import json,gearman
+import pickle
 
 class DummyPerson(object):
     def __init__(self):
@@ -13,13 +14,25 @@ class DummyPerson(object):
         
     def run(self):
         data_to_send = json.dumps({
-            # "linkedIn_handle" : "https://www.linkedin.com/in/marksunday/"
-            "linkedIn_handle" : "https://www.linkedin.com/in/sachinbansal/"
+            "name" : "mark sunday",
+            "company" : "oracle",
+            "linkedIn_handle" : ""
+            # "linkedIn_handle" : "sachinbansal"
             })
-        result = self.gm_client.submit_job(str(self.worker_config['person']), data_to_send)
-        print result.result
-        result = json.loads(result.result)
-        print result
+        res = self.gm_client.submit_job(str(self.worker_config['person']), data_to_send)
+        if res and res.complete:
+            print "inside -----------------------"
+            res = json.loads(res.result)
+            print json.dumps(res, indent = 4)
+            print "-----"
+            # res = json.dumps(res, ensure_ascii=False).encode('utf8')
+            
+            print "-----"
+            with open('profile.json', 'w') as f:
+                json.dump(res, f, indent = 2)
+        # print res.result
+        # resul = json.loads(res.result)
+        # print resul
         
         
 if __name__ == '__main__':

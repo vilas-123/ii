@@ -36,16 +36,18 @@ class FindMatchGrams(object):
     def matchedVal(self, abbreviation_dict, sentence):
         query_key_grams = sentence.lower().split()
         rcvd_value = list(set(query_key_grams) & set(abbreviation_dict.keys()))
+        # print "KEYS Match :", rcvd_value
         if not rcvd_value:
-            query_value_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.values(), key=len).split()))
+            query_value_grams = self.getGrams(sentence, 2, len(max(abbreviation_dict.values(), key=len).split()))
             rcvd_value = list(set(query_value_grams) & set(abbreviation_dict.values()))
         if rcvd_value:
             rcvd_value = rcvd_value[0]
         else:
             rcvd_value = ""
-        query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
+        # query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
         if rcvd_value in abbreviation_dict:
             rcvd_value = abbreviation_dict[rcvd_value]
+        # print "Match File ", rcvd_value
         return rcvd_value
 
 if __name__ == '__main__':

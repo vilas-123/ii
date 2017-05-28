@@ -82,4 +82,4 @@ class CompanyName(object):
 
 if __name__ == '__main__':
     obj = CompanyName()
-    print obj.getName(sys.argv[1], "Person")
+    print obj.getName(sys.argv[1], "Company")

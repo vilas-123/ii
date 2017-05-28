@@ -3,6 +3,7 @@ import gearman
 import requests
 import pickle
 import traceback
+import re
 from people.traverse_tree import TraverseTree
 from people.discoverPeople import KeyPeopleDiscover
 from people.kablePeople import KeyPeopleKable
@@ -40,13 +41,19 @@ class KeyPeople(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
 
-    def genrateProfile(self, data_dict, result, company_name):
+    def genrateProfile(self, data_dict, result, company_name, company_overview):
         # import pdb
         # pdb.set_trace()
+        comp_strip_name = company_name
+        if "company_data" in data_dict and data_dict["company_data"] and "stripped_name" in data_dict["company_data"][0] and data_dict["company_data"][0]["stripped_name"]:
+                comp_strip_name = data_dict["company_data"][0]["stripped_name"]
         data_for_profile = self.traverse_tree_obj.run(result)
         print json.dumps(data_for_profile,indent=4)
+        # data_for_profile = data_for_profile[-3:]
         for emp in data_for_profile:
             emp["company"] = company_name
+            emp["comp_strip_name"] = comp_strip_name
+            emp["company_overview"] = company_overview
             emp["linkedIn_handle"] = ""
             emp["channel"] = data_dict["channel"]
             emp["socket_id"] = data_dict["socket_id"]
@@ -54,11 +61,13 @@ class KeyPeople(object):
             self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
     
     def makePeopleList(self, data):
-        temp = data["children"]
+        temp = data[0]["children"]
         people_list = []
         for doc in temp:
             if "fullName" in doc and doc["fullName"] and doc["fullName"] not in people_list:
-                people_list.append(doc["fullName"])
+                name = re.sub('[^A-Za-z0-9 -]', '', doc["fullName"])
+                name = re.sub(' +',' ', name).strip()
+                people_list.append(name)
         return people_list
 
     def getKeyPeople(self, gearman_job, job):
@@ -71,19 +80,24 @@ class KeyPeople(object):
         result = []
         print "in getKeyPeople worker run"
         data_dict = json.loads(job.data)
+        # print json.dumps(data_dict, indent = 4)
         try:
             company_dict = data_dict["company_data"]
+            
+            company_name = ""
+            if company_dict and "company_name" in company_dict[0] and company_dict[0]["company_name"]:
+                company_name = company_dict[0]["company_name"]
+            
             mongo_company_name = ""
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]:
                     mongo_company_name = company_dict[0]["stripped_name"]
-                    company_name = mongo_company_name
                 
             result = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name})
+            company_overview = self.mongo_obj.getCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_company_name})
             # print json.dumps(company_dict,indent=4)
             if not result:
                 if company_dict:
-                    company_name = company_dict[0]["company_name"]
                     if "discover" in company_dict[0]["site_link"]:
                         discover_url = company_dict[0]["site_link"]["discover"]
                     if "iv" in company_dict[0]["site_link"]:
@@ -127,7 +141,9 @@ class KeyPeople(object):
                     # print json.dumps(result, indent = 4)
             if result:        
                 # ---- generate profile start ---
-                self.genrateProfile(data_dict, result, company_name)
+                if not company_overview:
+                    company_overview = {}
+                self.genrateProfile(data_dict, result, company_name, company_overview)
                 # ---- generate profile end ---
                     
                     

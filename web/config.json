@@ -2,7 +2,7 @@
     "chat_worker":"tata_chat_worker",
     "gearmanip":"localhost",
     "gearmanport":"4730",
-    "serverip":"localhost",
+    "serverip":"52.187.40.235",
     "serverport":"7054",
     "kable_login":"kable_login",
     "discover_login":"discover_login",

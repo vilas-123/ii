@@ -198,7 +198,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         var date = new Date();
         var input_timestamp = date.getTime();
        
-        var query_obj = {'name':data.name, 'company': data.company, 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui_p"};
+        var query_obj = {'name':data.name, 'linkedIn_handle':"", 'company': data.company, 'timestamp':input_timestamp, "socket_id": socket.id, "channel": "ui_p"};
         
          dataToSend = JSON.stringify(query_obj);
    

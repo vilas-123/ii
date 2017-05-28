@@ -12,12 +12,12 @@ import os
 import ast
 import collections
 import matplotlib.pyplot as plt
-import cartopy
-import cartopy.io.shapereader as shpreader
-import cartopy.crs as ccrs
+# import cartopy
+# import cartopy.io.shapereader as shpreader
+# import cartopy.crs as ccrs
 import random
 import numpy as np
-from geo import GeographicalMap
+# from geo import GeographicalMap
 from gearman import GearmanWorker
 import redis
 import traceback
@@ -51,7 +51,7 @@ class Ppt(object):
         self.table_header_font_size  = Pt(10)
         self.table_text_font_size  = Pt(12)
         self.min_rows=4
-        self.max_rows=10
+        self.max_rows=8
         
         self.data={}#self.openFile()[0]
         self.pos={}
@@ -61,11 +61,9 @@ class Ppt(object):
         self.pageLimit=6
         self.ttl = 800000
         self.ttl_all = 900
-        
-        self.geo_obj = GeographicalMap()
-        self.ax = plt.axes(projection=ccrs.PlateCarree())
+        # self.geo_obj = GeographicalMap()
+        # self.ax = plt.axes(projection=ccrs.PlateCarree())
         self.redis_tab_label = ["overview", "finance", "swot", "strategy", "ict",  "key_people", "recent_development", "geographic", "client_relation"  ]
-        
         
     def powerpuffpoint(self, job, gm_job):
         try:
@@ -170,7 +168,7 @@ class Ppt(object):
         run.text = title.lstrip()
         font = run.font
         font.name = self.font_name
-        font.size = Pt(12)
+        font.size = Pt(14)
         font.bold = True 
         font.italic  = False
         font.underline = False
@@ -183,7 +181,7 @@ class Ppt(object):
         run.text = title.lstrip()
         font = run.font
         font.name = self.font_name
-        font.size = Pt(10)
+        font.size = Pt(12)
         font.bold = False 
         font.italic  = False
         font.underline = False
@@ -196,7 +194,7 @@ class Ppt(object):
         run.text = title.lstrip()
         font = run.font
         font.name = self.font_name
-        font.size = Pt(8)
+        font.size = Pt(10)
         font.bold = False 
         font.italic  = False
         font.underline = False
@@ -217,7 +215,7 @@ class Ppt(object):
         self.prs.save('hello.pptx')
     
     def company_overview(self,overview_json,ppt_name):
-        #parsed = json.loads(overview_json);print json.dumps(parsed, indent=4, sort_keys=True)
+        # parsed = json.loads(overview_json);print json.dumps(parsed, indent=4, sort_keys=True)
         overview_data = json.loads(overview_json)   #print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
         data = {k: v for k, v in overview_data['overview'].items() if v}
         
@@ -227,15 +225,16 @@ class Ppt(object):
         self.title_style(text_frame,self.title_list[0])
 
         cols = 2
-        rows = len(data.keys())+1
-        left = Inches(0.5)
-        top = Inches(1.5)
-        width = Inches(7.0)
+        #rows = len(data.keys())+1
+        rows = len(data.keys())
+        left = Inches(1.5)
+        top = Inches(2)
+        width = Inches(10.0)
         height = Inches(0.5)       
         table = shapes.add_table(rows, cols, left, top, width, height).table
         
         # set column widths
-        table.columns[0].width = Inches(2.0)
+        table.columns[0].width = Inches(3.0)
         table.columns[1].width = Inches(7.0)
        
         #table.cell(0, 0).text_frame.auto_size=True
@@ -250,18 +249,19 @@ class Ppt(object):
         i=1
         for k,v in data.items():
             #table.cell(i,0).fill.background()
-            if type(v) is list  : value = ", ".join(v)
-            else: value= v    
-            for j in [0,1]:
-                cell = table.rows[i].cells[j]
-                paragraph = cell.text_frame.paragraphs[0]
-                paragraph.font.size = self.table_text_font_size
-                paragraph.font.color.rgb = RGBColor(12, 34, 56)            
-                paragraph.alignment = PP_ALIGN.JUSTIFY
-                
-            table.cell(i, 0).text = k.title().replace("_", " ")
-            table.cell(i, 1).text = value
-            i += 1
+            if k != 'summarized_description':
+                if type(v) is list  : value = ", ".join(v)
+                else: value= v    
+                for j in [0,1]:
+                    cell = table.rows[i].cells[j]
+                    paragraph = cell.text_frame.paragraphs[0]
+                    paragraph.font.size = self.table_text_font_size
+                    paragraph.font.color.rgb = RGBColor(0x3F, 0x2c, 0x36)            
+                    paragraph.alignment = PP_ALIGN.JUSTIFY
+                    
+                table.cell(i, 0).text = k.title().replace("_", " ")
+                table.cell(i, 1).text = value
+                i += 1
         
         self.prs.save(ppt_name+'.pptx')
     
@@ -278,14 +278,14 @@ class Ppt(object):
 
         cols = 2
         rows = len(data.keys())+1
-        left = Inches(0.5)
+        left = Inches(1.5)
         top = Inches(1.5)
-        width = Inches(7.0)
+        width = Inches(10.0)
         height = Inches(0.5)       
         table = shapes.add_table(rows, cols, left, top, width, height).table
         
         # set column widths
-        table.columns[0].width = Inches(2.0)
+        table.columns[0].width = Inches(3.0)
         table.columns[1].width = Inches(7.0)
        
         #table.cell(0, 0).text_frame.auto_size=True
@@ -340,7 +340,7 @@ class Ppt(object):
             chart_data.add_series('Series 1', val_tuple)
             
             # add chart to slide --------------------
-            x, y, cx, cy = Inches(2), Inches(2.5), Inches(6), Inches(4.5)
+            x, y, cx, cy = Inches(2), Inches(2.5), Inches(10), Inches(4.5)
             
             chart = slides.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data).chart
             
@@ -398,7 +398,7 @@ class Ppt(object):
            
             
             # add chart to slide --------------------
-            x, y, cx, cy = Inches(2), Inches(2.5), Inches(6), Inches(4.5)
+            x, y, cx, cy = Inches(2), Inches(2.5), Inches(10), Inches(4.5)
             chart=slides.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data)
             plot = chart.chart.plots[0]
             plot.has_data_labels = True
@@ -411,14 +411,14 @@ class Ppt(object):
             
             category_axis = chart.chart.category_axis
             category_axis.axis_title.text_frame.text = "Quarterly"
-            #category_axis.has_major_gridlines = True
+            category_axis.has_major_gridlines = True
             category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
             category_axis.tick_labels.font.bold = True
             category_axis.tick_labels.font.size = Pt(12)
             
             value_axis = chart.chart.value_axis
             value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
-            value_axis.has_minor_gridlines = True
+            #value_axis.has_minor_gridlines = True
             value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
             
             tick_labels = value_axis.tick_labels
@@ -426,13 +426,19 @@ class Ppt(object):
             tick_labels.font.size = Pt(12)
                         
         self.prs.save(ppt_name +'.pptx')     
-    
+ 
+    def __fillBackgroundColor1__(self, body_shape):
+        body_shape.fill.solid()
+        body_shape.fill.fore_color.rgb = RGBColor(0x3F, 0x2c, 0x36)
+        body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+        body_shape.fill.fore_color.brightness = 0.85
+        
     def swot_analysis(self,swot_json, ppt_name):
         swot_data = json.loads(swot_json)   #print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
         data = {k: v for k, v in swot_data['swot'].items() if v}
         
-        for k,v in data.items():
-            
+        for k in ["strengths", "weaknesses","opportunities","threats"]:
+            v = data[k]
             #tf.text = k.title().replace("_", " ")   
             if type(v) is list:
                 cnt = 0;
@@ -447,7 +453,10 @@ class Ppt(object):
                             self.title_style(text_frame,self.title_list[2])
                             
                             body_shape = shapes.placeholders[1]
-                            self.__fillBackgroundColor__(body_shape)
+                            # body_shape.fill.solid()
+                            # body_shape.fill.fore_color.rgb = RGBColor(0xff, 0x99, 0xcc)
+                            # body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+                            # body_shape.fill.fore_color.brightness = 0.85
                             # import pdb
                             # pdb.set_trace()
                             tf = body_shape.text_frame
@@ -501,7 +510,7 @@ class Ppt(object):
                 chart_data = ChartData()
                 chart_data.categories = name
                 chart_data.add_series('Series 1', tuple(y))       
-                x, y, cx, cy = Inches(1), Inches(2.5), Inches(8.5), Inches(4)
+                x, y, cx, cy = Inches(1), Inches(2.5), Inches(10), Inches(4)
                 chart = shapes.add_chart(XL_CHART_TYPE.PIE, x, y, cx, cy, chart_data).chart
                 #chart = shapes.add_chart(XL_CHART_TYPE.DOUGHNUT_EXPLODED, x, y, cx, cy, chart_data).chart
                 
@@ -519,7 +528,7 @@ class Ppt(object):
                 #chart.chart_title.text_frame.text = str(total_ict[0]) +' Total ICT Expenditure'              
                 
                 chart.has_legend = True
-                chart.legend.position = XL_LEGEND_POSITION.LEFT               
+                chart.legend.position = XL_LEGEND_POSITION.RIGHT               
                 chart.legend.include_in_layout = False
                 
                 chart.plots[0].has_data_labels = True               
@@ -554,9 +563,9 @@ class Ppt(object):
                 #print len(myList)                                                   
                 rows =  12  
                 cols = 4
-                left = Inches(0.5)
+                left = Inches(1.5)
                 top = Inches(2.5)
-                width = Inches(7.0)
+                width = Inches(10.0)
                 height = Inches(0.5)
                 #print len(list(self.chunks(myList, rows)))
                 
@@ -578,7 +587,7 @@ class Ppt(object):
                     table.columns[0].width = Inches(1.0)
                     table.columns[1].width = Inches(2.5)
                     table.columns[2].width = Inches(1.0)
-                    table.columns[3].width = Inches(4.5)
+                    table.columns[3].width = Inches(5.5)
    
                     i=0
                     for item in lst_element :
@@ -614,12 +623,12 @@ class Ppt(object):
                  
                 rows = len (val)+1
                 cols = 1                         
-                left = Inches(0.5)
-                top = Inches(1.5)
-                width = Inches(7.0)
+                left = Inches(1.5)
+                top = Inches(2)
+                width = Inches(10.0)
                 height = Inches(0.5)            
                 table = slides.shapes.add_table(rows, cols, left, top, width, height).table            
-                table.columns[0].width = Inches(9) 
+                table.columns[0].width = Inches(10) 
                 table.cell(0, 0).text = k
                 
                 i=1           
@@ -810,8 +819,12 @@ class Ppt(object):
         #shapes.title.text = self.title_list[0] 
         text_frame = shapes.title.text_frame
         self.title_style(text_frame,self.title_list[8])
-        left = Inches(0)
-        top = Inches(1.5)
+        # left = Inches(0)
+        # top = Inches(1.5)
+        # height = Inches(4)
+                        
+        left = Inches(1.5)
+        top = Inches(2.5)
         height = Inches(4)
         pic = slides.shapes.add_picture(img_path, left, top, height=height)
         self.prs.save(ppt_name+'.pptx')
@@ -916,7 +929,7 @@ class Ppt(object):
         if tab_lable.endswith('recent_development') : self.recentDev(data_json,tab_lable+'/'+ppt_name)
         if tab_lable.endswith('strategy') : self.strategy(data_json,tab_lable+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable.endswith('geographic') : self.geographyMap(data_json,tab_lable+'/'+ppt_name)
+        # if tab_lable.endswith('geographic') : self.geographyMap(data_json,tab_lable+'/'+ppt_name)
     
     def all_ppt(self,data_json,tab_lable,ppt_name):
         folder = "../web/docs/" + "All"
@@ -932,7 +945,7 @@ class Ppt(object):
         if tab_lable.endswith('recent_development') : self.recentDev(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('strategy') : self.strategy(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,folder+'/'+ppt_name)       
-        if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
+        # if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
 
 
 if __name__ == '__main__':

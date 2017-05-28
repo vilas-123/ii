@@ -67,5 +67,5 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
     z-index: 9999;
     background: url(../../images/45.gif) 50% 50% no-repeat rgb(249,249,249);
     opacity: 1;
-    display: none;
+    /*display: none;*/
 }

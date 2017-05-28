@@ -251,7 +251,7 @@ class ProfileFinder(object):
         
         
         if "channel" in data_dict and data_dict["channel"] == "ui_p":
-            socketIO.emit('tata_profile', {'profile_data': json.dumps(data_to_send), "sId" : data_dict["socket_id"]})
+            socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
         
         
         self.driver.get("https://www.linkedin.com/")

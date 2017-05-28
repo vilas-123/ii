@@ -527,8 +527,8 @@ function orgChart(treeData){
 //        "email": ""
 //    }
 //];
-
-
+    var company_name = $('#search_bar').attr('data-com_name');
+    var url = "/people?company="+company_name;
     // *** Set up the SVG
 
     var margin = {
@@ -641,7 +641,10 @@ function orgChart(treeData){
         .text(function(d) {
           return d.fullName;
         })
-        .style("fill-opacity", 1);
+        .style("fill-opacity", 1)
+        .style("cursor", "pointer")
+        .style("fill", "blue")
+        .on("click", function(d) { window.open(url+"&name="+d.fullName)});
       nodeEnter.append("text")
         .attr("x", function(d) {
           return d.children || d._children ? -35 : 55;

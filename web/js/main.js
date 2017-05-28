@@ -205,8 +205,13 @@ function enableTabs(tab,sec)
     $('#'+tab+' a').attr('data-toggle','tab');
     if($('#'+tab).siblings(':not(.active)').length === 8){
         console.log("first tab",tab);
+        
         $('#'+tab).addClass('active');
         $('#'+sec).addClass('active');
+        if(tab == 'swot'){
+            $('.readmore-limit').dotdotdot({
+            });
+        }
     }
 
 }

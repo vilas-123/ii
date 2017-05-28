@@ -6,7 +6,7 @@ $(document).ready(function() {
     var ellipsestext = "...";
     var moretext = "show more";
     var lesstext = "show less";
-
+    var flag = false;
     //avoid disabled tabs
     $('.disabled a').on('click',function(e){
         e.preventDefault();
@@ -18,12 +18,15 @@ $(document).ready(function() {
 
 
     
-    $('.readmore-limit').dotdotdot({
-    });
+    //$('.readmore-limit').dotdotdot({
+    //});
     
     $('#swot').on('click',function(){
-         setTimeout( function(){$('.readmore-limit').dotdotdot({
-    })},20);
+        $('.readmore-limit').each(function(){
+                 $(this).trigger("destroy.dot");
+            });
+         setTimeout( function(){ console.log('tttttttt'); $('.readmore-limit').dotdotdot({
+    })},10);
     });
     
     //overview();
@@ -32,12 +35,14 @@ $(document).ready(function() {
     //client_relation();
     //geograph();
     //enableTabs('geographical_presence','sec8');
-    createDownloadLink();
+    //createDownloadLink();
 
     // SWOT
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){
             e.preventDefault();
+
+           
         var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg-full', 'opportunities':'orange-bg-full'};
         var id = $(this).parent().attr('id');
         var div_id = id.split('_')[0];
@@ -47,16 +52,43 @@ $(document).ready(function() {
                $('.swot-sec-overlay').removeClass(color[cl]);
             }
         }
-        $('#overlay_html').html($('#'+div_id).html());
+        
+       $('.swot-sec-overlay').fadeIn();
+       $('.swot-sec-overlay').removeClass('animated zoomOut');
+        $('.swot-sec-overlay').addClass('animated zoomIn');
+         $('.readmore-limit').each(function(){
+                 $(this).trigger("destroy.dot");
+            });
+          
+        if(!flag){
+                 $("#overlay_html").niceScroll();
+        flag = true;          
+        } else {
+            $("#overlay_html").niceScroll().resize();
+
+        }
+        
+        
+        
+            $('.readmore-limit').each(function(){
+                 $(this).trigger("destroy.dot");
+            });
+        var d= $('#'+div_id).html();
+        $('#overlay_html').html(d);
+        
         div_id = div_id.charAt(0).toUpperCase() + div_id.slice(1);
         $('#overlay_title').text(div_id);
-        $('.swot-sec-overlay').fadeIn();
-        $('.swot-sec-overlay').removeClass('animated zoomOut');
-        $('.swot-sec-overlay').addClass('animated zoomIn');
-        $(".swot-sec-overlay .swot-sec-inner").mCustomScrollbar();
+        
+        
+       
         });
 
         $('.swot-sec-overlay .tab-title i').click(function(){
+             $('.readmore-limit').each(function(){
+                 $(this).trigger("destroy.dot");
+            });
+            $('.readmore-limit').dotdotdot({
+        });
         $('.swot-sec-overlay').fadeOut();
         $('.swot-sec-overlay').removeClass('animated zoomIn');
         $('.swot-sec-overlay').addClass('animated zoomOut');
@@ -136,7 +168,6 @@ function createStratergy(data){
     }
 
     $('#stratergy_div').html(html);
-     $(".slideSec-inner").mCustomScrollbar();
 }
 
 

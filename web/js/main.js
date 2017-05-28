@@ -95,6 +95,7 @@ function heading_processor(key){
 
         for(var key in table_json){
             if (table_json[key] !== ''){
+                
                table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json[key] +'</td></tr>';
             }
             
@@ -406,9 +407,9 @@ function companySuggetions(data)
 
             if(sub_html !== '')
             {
-                html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" >'+data[row].company_name+'&nbsp;-&nbsp;'+sub_html+'</li>';
+                html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" data-name="'+data[row].company_name+'" >'+data[row].company_name+'&nbsp;-&nbsp;'+sub_html+'</li>';
             } else{
-                html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" >'+data[row].company_name+'</li>';
+                html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" data-name="'+data[row].company_name+'" >'+data[row].company_name+'</li>';
             }
 
         }
@@ -419,6 +420,7 @@ function companySuggetions(data)
     $(".ui-li-select").on('click',function(){
         $('#search_bar').val($(this).text());
         $('#search_bar').attr('data-com_id',$(this).attr('data-value'));
+        $('#search_bar').attr('data-com_name',$(this).attr('data-name'));
         sendClickData($(this).attr('data-value'));
         
         clearData();
@@ -628,14 +630,10 @@ jQuery( document ).ready(function() {
 
         var keycode = event.keyCode || event.which;
         if(keycode == '13') {
-
             sendChat();
-
         } else {
-
             $('#search_bar').attr('data-com_id',"");
-
-
+            $('#search_bar').attr('data-com_name',"");
         }
     });
     $('#search_button').click(function() {

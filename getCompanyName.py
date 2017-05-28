@@ -10,6 +10,7 @@ from extract_company_name.find_match_grams import FindMatchGrams
 
 class CompanyName(object):
     def __init__(self, path=""):
+        path = path.replace("getCompanyName.py","")
         self.debug = 0
         self.org_nltk_obj = Organisation()
         self.org_regex_obj = CompanyExtractor()
@@ -81,4 +82,4 @@ class CompanyName(object):
 
 if __name__ == '__main__':
     obj = CompanyName()
-    print obj.getName(sys.argv[1], "Person")
+    print obj.getName(sys.argv[1], "Company")

@@ -95,6 +95,7 @@ function heading_processor(key){
 
         for(var key in table_json){
             if (table_json[key] !== ''){
+                
                table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json[key] +'</td></tr>';
             }
             

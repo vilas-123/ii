@@ -14,14 +14,16 @@ class DBQuery(object):
     def insert(self, data):
         try:
             if "info" in data and data["info"] and "profile" in data["info"] and data["info"]["profile"] and "name" in data["info"]["profile"] and data["info"]["profile"]["name"]:
-                count = self.checkPersonExistsByName(data)
+                name = data["name"]
+                company = data["company"]
+                count = self.checkPersonExistsByName(name, company)
                 count = count["count"]
                 if not count:
                     self.mongo_db[self.collection].insert(data)
                 else:
-                    print "data not inserted"
+                    print "data not inserted due to duplicate data"
             else:
-                print "data not inserted !!!"
+                print "data not inserted due to inconsistency!!!"
         except Exception:
             print traceback.format_exc()
             
@@ -32,15 +34,11 @@ class DBQuery(object):
             return True
         return False
     
-    def checkPersonExistsByName(self, data_dict):
+    def checkPersonExistsByName(self, name, company):
         profile = {}
         count = 0
-        name = ""
-        company = ""
         try:
-            if "name" in data_dict and data_dict["name"] and "company" in data_dict and data_dict["company"]:
-                name = data_dict["name"].decode('utf-8')
-                company = data_dict["company"].decode('utf-8')
+            if name and company:
                 cursor = self.mongo_db[self.collection].find({
                                                                 "name" : {'$regex': name,"$options":'i'},
                                                                 "company" : {'$regex': company,"$options":'i'}

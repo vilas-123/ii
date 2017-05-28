@@ -15,7 +15,8 @@ var serverPort = config.serverport;
 
 //App core
 var app = http.createServer(function(req, res) {
-
+    
+    console.log("jhadjhdjhs");
     //Http Error Handler
     function error(err) {
         res.statusCode = err.status || 500;
@@ -43,9 +44,11 @@ var app = http.createServer(function(req, res) {
     }
 
 	//Http Return Pipe
-	send(req, url.parse(req.url).pathname, {root: setRoot(), index: setIndex()})
+	send(req, url.parse(req.url).pathname, {root: setRoot(), index: setIndex(),extensions:['html', 'htm']})
 	    .on('error', error)
 	    .on('directory', redirect)
 	    .pipe(res);    
 
 }).listen(serverPort);
+
+

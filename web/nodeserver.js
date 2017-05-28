@@ -1,6 +1,7 @@
 var fs = require("fs");
 var config = JSON.parse(fs.readFileSync('./config.json', 'utf8'));
 var ui_config = JSON.parse(fs.readFileSync('./ui_config.json', 'utf8'));
+var worker_config = JSON.parse(fs.readFileSync('../common/worker_name.config', 'utf8'));
 //var redis_config = JSON.parse(fs.readFileSync('../db/redis_config.json', 'utf8'));
 var serverIp = ui_config.serverip;
 var serverPort = ui_config.serverport;
@@ -8,6 +9,7 @@ var gearmanip = config.gearmanip;
 var gearmanport = config.gearmanport;
 var chat_worker = config.chat_worker;
 var bot_name = ui_config.bot_name;
+var profile_worker = worker_config.person;
 //const path = require('path');
 var http = require("http");
 //send = require('send');
@@ -188,6 +190,26 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         });
     });
     
+    //get profile Event
+    socket.on('get_profile', function(data){
+        console.log("data on profile = ",data);
+        var dataToSend = '';
+        
+        var date = new Date();
+        var input_timestamp = date.getTime();
+       
+        var query_obj = {'name':data.name, 'company': data.company, 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui_p"};
+        
+         dataToSend = JSON.stringify(query_obj);
+   
+         var job = gearman_client.submitJob(profile_worker, dataToSend, background = true);
+             job.on("error", function(error){
+                console.log(error.message);
+             });
+        
+    });
+    
+    
     socket.on("sfb_message", function(sfb_data){
         sfb_data = JSON.parse(sfb_data);
         //console.log("data on message = ",sfb_data);
@@ -262,6 +284,12 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         console.log("\n\t path", data.path);
         socket_id = data.sId;
         io.to(socket_id).emit("tata_download_link_to_ui", data.path);
+    });
+    socket.on('tata_profile', function(data){
+        console.log("\n\t profile", data);
+        socket_id = data.sId;
+        delete data.sId;
+        io.to(socket_id).emit("tata_profile_socket_to_ui", data);
     });
     
      

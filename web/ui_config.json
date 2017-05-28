@@ -2,7 +2,7 @@
     "chat_worker":"tata_chat_worker",
     "gearmanip":"localhost",
     "gearmanport":"4730",
-    "serverip":"52.187.40.235",
+    "serverip":"localhost",
     "serverport":"8054",
     "bot_name":"tata"
 }

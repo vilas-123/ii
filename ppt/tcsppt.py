@@ -11,12 +11,12 @@ import os
 import ast
 import collections
 import matplotlib.pyplot as plt
-import cartopy
-import cartopy.io.shapereader as shpreader
-import cartopy.crs as ccrs
+# import cartopy
+# import cartopy.io.shapereader as shpreader
+# import cartopy.crs as ccrs
 import random
 import numpy as np
-from geo import GeographicalMap
+# from geo import GeographicalMap
 from gearman import GearmanWorker
 import redis
 import traceback
@@ -55,8 +55,8 @@ class Ppt(object):
         self.pageLimit=6
         self.ttl = 800000
         
-        self.geo_obj = GeographicalMap()
-        self.ax = plt.axes(projection=ccrs.PlateCarree())
+        # self.geo_obj = GeographicalMap()
+        # self.ax = plt.axes(projection=ccrs.PlateCarree())
         
     def powerpuffpoint(self, job, gm_job):
         try:
@@ -742,8 +742,8 @@ class Ppt(object):
             data=key_data[0]
         elif type(key_data) is dict:
             data=key_data
-        parentName=data["fullName"]        
-        self.nodeAdder(parentName,data["children"])      
+        parentName=data["fullName"]
+        self.nodeAdder(parentName,data["children"])
         self.prs.save(ppt_name+'.pptx')
        
     def nodeAdder(self,parentName="",children=[]):        
@@ -824,7 +824,7 @@ class Ppt(object):
         if tab_lable.endswith('recent_development') : self.recentDev(data_json,tab_lable+'/'+ppt_name)
         if tab_lable.endswith('strategy') : self.strategy(data_json,tab_lable+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,tab_lable+'/'+ppt_name)
-        if tab_lable.endswith('geographic') : self.geographyMap(data_json,tab_lable+'/'+ppt_name)
+        # if tab_lable.endswith('geographic') : self.geographyMap(data_json,tab_lable+'/'+ppt_name)
     
     def all_ppt(self,data_json,tab_lable,ppt_name):
         folder = "../web/docs/" + "All"
@@ -840,7 +840,7 @@ class Ppt(object):
         if tab_lable.endswith('recent_development') : self.recentDev(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('strategy') : self.strategy(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,folder+'/'+ppt_name)       
-        if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
+        # if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
 
 
 if __name__ == '__main__':

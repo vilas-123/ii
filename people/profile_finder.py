@@ -98,7 +98,7 @@ class ProfileFinder(object):
             
             if not link.startswith("http"):
                 link = "https://www.linkedin.com/in/" + link
-            print "searching on linkedIn ..."
+            print "found linkedIn handle going on linkedIn ..."
             profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
             # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         return profile
@@ -119,14 +119,9 @@ class ProfileFinder(object):
             data_to_send = db_data["profile"]    
         return data_to_send
     
-    def getCompanyOverview(self, company_name):
+    def addCompanyOverview(self, company_data):
         output = {}
         try:
-            req_obj = {
-                "company_name" : company_name,
-                "collection_name" : self.config["overview_collection"]
-            }
-            company_data = self.overview_obj.getCompanyData(req_obj)
             if "overview" in company_data and company_data["overview"]:
                 output = company_data["overview"]
             if "key_financials" in company_data and company_data["key_financials"]:
@@ -160,12 +155,16 @@ class ProfileFinder(object):
             }
         print "inside getPerson... "
         data_dict = json.loads(job.data)
+        company_overview =  {}
+        if "company_overview" in data_dict and data_dict["company_overview"]:
+            company_overview = data_dict["company_overview"]
         name, company = "", ""
         if "name" in data_dict and data_dict["name"]:
             name = data_dict["name"]
         
         if "company" in data_dict and data_dict["company"]:
             company = data_dict["company"]
+            comp_strip_name = data_dict["comp_strip_name"]
         data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:
@@ -177,7 +176,7 @@ class ProfileFinder(object):
                     data_to_send = self.hitLinkedin(data_dict, default_output)
                 elif name:
                     print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
-                    linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company)
+                    linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company, comp_strip_name)
                     print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                     link = linkedin_data["linkedin"]
                     # print "link:",link
@@ -209,8 +208,9 @@ class ProfileFinder(object):
             #--------------add tweets end----------------
             print "twitter_link----------",twitter_link
             data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
+            if company_overview:
+                data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
             if company.strip():
-                data_to_send["info"]["company_overview"] = self.getCompanyOverview(company)
                 data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
             self.mongo_obj.insert(data_to_send)
             if "_id" in data_to_send:

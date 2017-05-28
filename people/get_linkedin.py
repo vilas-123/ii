@@ -1,4 +1,5 @@
 import json
+import random
 import traceback
 import requests
 from selenium import webdriver
@@ -170,7 +171,9 @@ class GetHandles(object):
 		print "added cookies"
 		response = self.driver.get(link)
 
-	def matchPerson(self, res_list, name , company):
+	def matchPerson(self, res_list, name , comp_strip_name):
+		
+		company = comp_strip_name
 		res_list = res_list[:3]
 		name_flag = False
 		company_flag = False
@@ -193,8 +196,6 @@ class GetHandles(object):
 			else:
 				l_name = ""	
 			
-			print "name----", name
-			print "l name----", l_name
 			if len(name) == 1 and name[0] in l_name:
 				name_flag = True
 			
@@ -211,11 +212,14 @@ class GetHandles(object):
 			if l_company_2:
 				l_company_2 = l_company_2.text
 				l_company_2 = l_company_2.split()
+				l_company_2 = [i.strip().lower() for i in l_company_2]
+				# if not ("past" in l_company_2 or "past:" in l_company_2):
 				l_company += l_company_2
 			if l_company:
 				l_company = [i.strip().lower() for i in l_company]
-			if company and company[0] in l_company:
-				company_flag = True
+			if company:
+				if set(company) < set(l_company):
+					company_flag = True
 			
 			print "l_company",l_company
 			if name_flag and company_flag:
@@ -226,7 +230,31 @@ class GetHandles(object):
 						break
 		return link
 
-	def linkedinSearch(self, name, company):
+	def hitLinkedInSearch(self, search_phrase):
+		results = ""
+		try:
+			class_name = "nav-search-bar"
+				
+			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+			div_tag = self.driver.find_element_by_class_name(class_name)
+			
+			search_box = div_tag.find_element_by_tag_name("input")
+			search_box.send_keys(search_phrase)
+			time.sleep(2)
+			search_box.send_keys(Keys.ENTER)
+			
+			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, "search-results-container")))
+			search_result = self.driver.page_source
+			search_result = search_result.encode("utf-8")
+			soup = BeautifulSoup(search_result,'lxml')
+			results = soup.find("ul", {"class":"results-list"})
+		except Exception:
+			print traceback.format_exc()
+		return results
+
+	def linkedinSearch(self, name, company, comp_strip_name):
+		print "-------",company
+		print "-------",comp_strip_name
 		output = {
 				"name": name.title(),
 				"company": company.title(),
@@ -236,44 +264,29 @@ class GetHandles(object):
 		try:
 			search_phrase = name + ' ' + company
 			search_phrase = search_phrase.strip()
-			
-			class_name = "nav-search-bar"
-			
-			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
-			div_tag = self.driver.find_element_by_class_name(class_name)
-			search_box = div_tag.find_element_by_tag_name("input")
-			search_box.send_keys(search_phrase)
-			time.sleep(2)
-			search_box.send_keys(Keys.ENTER)
-			# print ">>>>>>>>>"
-			# WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, "nav-search-controls")))
-			# print ">>>>>>>>>"
-			# search_icon = div_tag.find_element_by_class_name("nav-search-controls")
-			# search_button = search_icon.find_elements_by_tag_name("button")
-			# search_button.click()
-			
-			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, "search-results-container")))
-			# search_result = self.driver.find_element_by_class_name("search-result__info")
-			search_result = self.driver.page_source
-			search_result = search_result.encode("utf-8")
-			# abc = self.driver.find_element_by_class_name(class_name)
-			print "*"*50
-			# print search_result.get_attribute('innerHTML')
-			# print abc.get_attribute('innerHTML')
-			print type(search_result)
-			# search_result = str(search_result)
-			soup = BeautifulSoup(search_result,'lxml')
-			results = soup.find("ul", {"class":"results-list"})
+			print " LinkedIn search phrase >>>>",search_phrase
+			results = self.hitLinkedInSearch(search_phrase)
+			print "result :",results
+			if not results:
+				self.driver.get("https://www.linkedin.com/")
+				search_phrase = name + ' ' + comp_strip_name
+				print " LinkedIn search phrase 2 >>>>",search_phrase
+				wait_time = random.uniform(1.1,3.1)
+				print "wait time : ",wait_time
+				time.sleep(wait_time)
+				results = self.hitLinkedInSearch(search_phrase)
+				print "result :",results
 			if results:
+				print "found search results on linkedIn for ",search_phrase
 				res_info = results.findAll("div", {"class":"search-result__info"})
 				if res_info:
-					output["linkedin"] = self.matchPerson(res_info, name, company)
+					output["linkedin"] = self.matchPerson(res_info, name, comp_strip_name)
 		except Exception:
 			print traceback.format_exc()
 		self.driver.get("https://www.linkedin.com/")	
 		return output
 
-	def searchPerson(self, name, driver, company="", ):
+	def searchPerson(self, name, driver, company, comp_strip_name):
 		self.driver = driver
 		print "searching in crunchbase ..."
 		result = {}
@@ -283,7 +296,7 @@ class GetHandles(object):
 			result = self.discoverSearch(name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):
 			print "searching in LinkedIn ..."
-			result = self.linkedinSearch(name, company)
+			result = self.linkedinSearch(name, company, comp_strip_name)
 		# if not result["linkedin"]:
 		# 	result = {}
 		return result

@@ -8,7 +8,7 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-
+from helper.cleaner import Cleaner
 from people.get_linkedin import GetHandles
 from people.linkedin import Linkedin
 from people.mongodb_query import DBQuery
@@ -33,6 +33,7 @@ class SocketConnection(object):
 
 class ProfileFinder(object):
     def __init__(self):
+        self.cln_obj = Cleaner()
         self.ppt_obj = PersonProfile()
         self.overview_obj = MongoGetStore()
         self.linkedin_obj = Linkedin()
@@ -130,7 +131,21 @@ class ProfileFinder(object):
         except Exception:
             print traceback.format_exc()
         return output
-            
+    
+    def getCompanyOverview(self, comp_strip_name):
+        print "\n\nhitting Mongo for company OverView ... \n\n"
+        company_overview = {}
+        try:
+            company_overview = self.overview_obj.getCompanyData({
+                "collection_name" : self.config["overview_collection"],
+                "company_name" : comp_strip_name
+                })
+            if not company_overview:
+                company_overview = {}
+        except Exception:
+            print traceback.format_exc()
+        return company_overview
+    
     def checkTataClient(self, company):
         
         existing_customer = False,
@@ -155,16 +170,21 @@ class ProfileFinder(object):
             }
         print "inside getPerson... "
         data_dict = json.loads(job.data)
+        
+        if "company" in data_dict and data_dict["company"]:
+            company = data_dict["company"]
+            comp_strip_name = self.cln_obj.synonymsMatch(company, True)
+        
         company_overview =  {}
         if "company_overview" in data_dict and data_dict["company_overview"]:
             company_overview = data_dict["company_overview"]
+        else:
+            company_overview = self.getCompanyOverview(comp_strip_name)
         name, company = "", ""
         if "name" in data_dict and data_dict["name"]:
             name = data_dict["name"]
         
-        if "company" in data_dict and data_dict["company"]:
-            company = data_dict["company"]
-            comp_strip_name = data_dict["comp_strip_name"]
+        
         data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:

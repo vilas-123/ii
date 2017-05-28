@@ -43,7 +43,7 @@ class Ppt(object):
         self.path = "docs/All/"
         
         self.dic_slide_id = {}
-        self.sorted_list = ["Company Overview","Financial Overview:Yearly","Financial Overview:Quarterly","SWOT Analysis","Strategy","ICT\nExpenditure By Channel","ICT\nExpenditure By Function","ICT\nExpenditure By Segment","Key People","Recent Development\nYearly Developments","Geography"]
+        self.sorted_list = ["Company Overview","Financial Overview:Yearly","Financial Overview:Quarterly","SWOT Analysis","Strategy","ICT\nExpenditure By Channel","ICT\nExpenditure By Function","ICT\nExpenditure By Segment","Key People","Recent Development\nYearly Developments","Geographical Presence"]
         
         self.font_name = 'Calibri'          
         self.legend_font_size  = Pt(8)
@@ -60,9 +60,11 @@ class Ppt(object):
         self.companyName=""      
         self.pageLimit=6
         self.ttl = 800000
+        self.ttl_all = 900
         
         self.geo_obj = GeographicalMap()
         self.ax = plt.axes(projection=ccrs.PlateCarree())
+        self.redis_tab_label = ["overview", "finance", "swot", "strategy", "ict",  "key_people", "recent_development", "geographic", "client_relation"  ]
         
         
     def powerpuffpoint(self, job, gm_job):
@@ -89,16 +91,24 @@ class Ppt(object):
                 self.redis_obj.setex(ppt_name, self.ttl, json.dumps(exist_data))
             if data:
                 self.genrate_ppt(json.dumps(data), tab_label, ppt_name)
-                if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
-                    self.prs = Presentation('default.pptx')
-                else:
-                    self.prs = Presentation("../web/docs/All/" + ppt_name + ".pptx")
-                self.bullet_slide_layout = self.prs.slide_layouts[1]
-                self.all_ppt(json.dumps(data), tab_label, ppt_name)
+                self.redis_obj.setex(ppt_name+"_"+tab_label, self.ttl_all, json.dumps(data))
+                
             if len(exist_data) == self.max_tabs:
                                
                 if channel == "ui":
                     print "reache !!!!!!!!!!!"
+                    # path = "../web/docs/All/" + str(ppt_name) + ".pptx"
+                    # prs = Presentation(path)
+                    if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
+                        self.prs = Presentation('default.pptx')
+                        # self.prs = Presentation("../web/docs/All/" + ppt_name + ".pptx")
+
+                    self.bullet_slide_layout = self.prs.slide_layouts[1]
+                    for tab in self.redis_tab_label:
+                        r_key = str(ppt_name)+"_"+tab
+                        if self.redis_obj.exists(r_key):
+                            self.all_ppt(self.redis_obj.get(r_key), tab, ppt_name)
+                    
                     socketIO.emit("tata_ppt",dict(path = self.path + str(ppt_name) + ".pptx", sId = socket))
                 if "req_obj_kable" in json_data:
                     pickle.loads(json_data["req_obj_kable"]).close()
@@ -311,7 +321,7 @@ class Ppt(object):
             cat_list = findata["yearly"][k]
             #first txbox
             title_tf = shapes.title.text_frame
-            self.title_style(title_tf,self.title_list[1])
+            self.title_style(title_tf,self.title_list[1]+":Yearly")
             # left  # top  width = height = Inches(2)                       
             sub_tf = shapes.title.text_frame
             self.subtitle_style(sub_tf,k)
@@ -369,7 +379,7 @@ class Ppt(object):
             cat_list = findata["quarterly"][k]
             #first txbox
             title_tf = shapes.title.text_frame
-            self.title_style(title_tf,self.title_list[1])
+            self.title_style(title_tf,self.title_list[1]+":Quarterly")
             # left  # top  width = height = Inches(2)                       
             sub_tf = shapes.title.text_frame
             self.subtitle_style(sub_tf,k)
@@ -437,6 +447,7 @@ class Ppt(object):
                             self.title_style(text_frame,self.title_list[2])
                             
                             body_shape = shapes.placeholders[1]
+                            self.__fillBackgroundColor__(body_shape)
                             # import pdb
                             # pdb.set_trace()
                             tf = body_shape.text_frame
@@ -737,15 +748,15 @@ class Ppt(object):
             data=key_data[0]
         elif type(key_data) is dict:
             data=key_data
-        parentName=data["fullName"]        
+        parentName=data["fullName"].encode("utf-8")        
         self.nodeAdder(parentName,data["children"])      
         self.prs.save(ppt_name+'.pptx')
        
     def nodeAdder(self,parentName="",children=[]):        
         for child in children:
-            self.nodeCreator(parentName,"{0}{1}{2}{3}".format(child["fullName"],"\n  (",child["title"],")"))
+            self.nodeCreator(parentName,"{0}{1}{2}{3}".format(child["fullName"].encode("utf-8"),"\n  (",child["title"].encode("utf-8"),")"))
             if child["children"]:
-                self.nodeAdder("{0}{1}{2}{3}".format(child["fullName"],"\n  (",child["title"],")"),child["children"])
+                self.nodeAdder("{0}{1}{2}{3}".format(child["fullName"].encode("utf-8"),"\n  (",child["title"].encode("utf-8"),")"),child["children"])
            
     def nodeCreator(self,parentName,childName):      
         if parentName not in self.pos:                 
@@ -821,8 +832,8 @@ class Ppt(object):
                             self.dic_slide_id[heading].append([slide.slide_id,prs.slides.index(slide)])
                         break
         min_value = sorted(self.dic_slide_id.values())[0][0]
-        for heading in self.sorted_list:
-                print str(self.dic_slide_id[heading]) + " " + heading + "\n"
+        # for heading in self.sorted_list:
+        #         print str(self.dic_slide_id[heading]) + " " + heading + "\n"
         
         self.move_slide( prs , slideIdList , path)
             
@@ -834,35 +845,62 @@ class Ppt(object):
         xmlSlideIdList = []
         xml_slides = prs.slides._sldIdLst
         slides = list(xml_slides)
+
+        sld_all=[]
+        for slide in slides:
+            xmlSlideIdList.append(slide.id)               
+        
         for slide in slides:
             xmlSlideIdList.append(slide.id)
             
         # sorting xml of slides
         for sec in self.sorted_list[::-1]:
-            sectionList  = slideDict[sec]
+            sectionList1 = []
+            for key,val in slideDict.items():
+                # print key
+                if sec in key:
+                    sectionList1.append(slideDict[key])
+            print(sectionList1)
             sectionIds = []
-            for sectionSlide in sectionList:
-                sectionIds.append(sectionSlide[1])
-            for sectionIndex in sectionIds:
+            for secList in sectionList1:
+                for sectionSlide in secList:
+                    sectionIds.append(sectionSlide[1])           
+            print sec
+            print sectionIds
+            sld_all.append(sectionIds)
+
+            # for sectionIndex in sectionIds[::-1]:
+            # #for sectionIndex in sectionIds:    
+            #     #print sectionIndex
+            #     xml_slides.remove(slides[sectionIndex])
+            #     xml_slides.insert(slideNo , slides[sectionIndex])
+            #     slideNo =+ 1
+        
+        slideNo1=1
+        for si in sld_all[::-1]:
+            for sectionIndex in si:
+            #for sectionIndex in sectionIds:    
+                #print sectionIndex
                 xml_slides.remove(slides[sectionIndex])
-                xml_slides.insert(slideNo , slides[sectionIndex])
-                slideNo =+ 1
+                xml_slides.insert(slideNo1 , slides[sectionIndex])
+                print(sectionIndex,slideNo1)
+                slideNo1 += 1
                 
         prs.save(path)
         
-        # reading new xml order of slides
-        prs = Presentation(path)
-        finalxmlSlideIdList = []
-        xml_slides = prs.slides._sldIdLst
-        slides = list(xml_slides)
-        for slide in slides:
-            finalxmlSlideIdList.append(slide.id)
-        print(len(finalxmlSlideIdList))
-        
-        # moving top slide to bottom
-        xml_slides.remove(slides[0])
-        xml_slides.insert(len(finalxmlSlideIdList) , slides[0])
-        prs.save(path)
+        # # reading new xml order of slides
+        # prs = Presentation(path)
+        # finalxmlSlideIdList = []
+        # xml_slides = prs.slides._sldIdLst
+        # slides = list(xml_slides)
+        # for slide in slides:
+        #     finalxmlSlideIdList.append(slide.id)
+        # #print(len(finalxmlSlideIdList))
+        # 
+        # # moving top slide to bottom
+        # xml_slides.remove(slides[0])
+        # xml_slides.insert(len(finalxmlSlideIdList) , slides[0])
+        # prs.save(path)
         
     def genrate_ppt(self, data_json,tab_lable,ppt_name):
         tab_lable = "../web/docs/" + tab_lable

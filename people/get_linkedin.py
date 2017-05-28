@@ -178,6 +178,7 @@ class GetHandles(object):
 		
 		name =name.split()
 		name = [i.strip().lower() for i in name]
+		name = [i for i in name if i]
 		
 		company = company.split()
 		company = [i.strip().lower() for i in company]
@@ -189,8 +190,15 @@ class GetHandles(object):
 				l_name = l_name.text
 				l_name = l_name.split()
 				l_name = [i.strip().lower() for i in l_name]
+			else:
+				l_name = ""	
 			
-			if name and name[0] in l_name:
+			print "name----", name
+			print "l name----", l_name
+			if len(name) == 1 and name[0] in l_name:
+				name_flag = True
+			
+			elif len(name) >= 2 and name[0] in l_name and name[1] in l_name:
 				name_flag = True
 			l_company = ""
 			l_company = res.find("p",{"class":"subline-level-1"})

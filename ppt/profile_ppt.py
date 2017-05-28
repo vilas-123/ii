@@ -10,16 +10,19 @@ from pptx.enum.text import PP_ALIGN
 
 class PersonProfile(object):
     def __init__(self):       
-        self.prs = Presentation()
-    
         self.font = 'Calibri'    
     
     def run(self, data):
         print "\n\ngenerating powerpoint ...\n\n"
+        prs = Presentation()
         self.profile_data = data
-        blank_slide_layout = self.prs.slide_layouts[6]
-        
-        slide1 = self.prs.slides.add_slide(blank_slide_layout)
+        print "*"*50
+        print "data for slide1 >>>> ",self.profile_data
+        print "*"*50
+        # try:
+        blank_slide_layout = prs.slide_layouts[6]
+        print "in slide1"
+        slide1 = prs.slides.add_slide(blank_slide_layout)
         self.addBackgroundRectangle(slide1)
         self.addImage(slide1)
         self.addName(slide1)
@@ -29,34 +32,41 @@ class PersonProfile(object):
         self.addExecSummary(slide1)
         self.addCompanyOverview(slide1)
         
-        slide2 = self.prs.slides.add_slide(blank_slide_layout)
+        slide2 = prs.slides.add_slide(blank_slide_layout)
         self.addBackgroundRectangle(slide2)
         self.addEducationTable(slide2)
         self.addExperienceTable(slide2)
         
-        slide3 = self.prs.slides.add_slide(blank_slide_layout)
-        self.addBackgroundRectangle(slide3)
-        self.addSkillsandMembership(slide3)
+        if self.profile_data['info']['news'] and 'tweets' in self.profile_data['info']['twitter'] :
+            slide3 = prs.slides.add_slide(blank_slide_layout)
+            self.addBackgroundRectangle(slide3)
+            self.addNews(slide3)
+            self.addTweets(slide3)
         
-        slide4 = self.prs.slides.add_slide(blank_slide_layout)
-        self.addBackgroundRectangle(slide4)
-        self.addTweets(slide4)
-        self.addNews(slide4)
-        
-        self.saveFile()
+        if 'membership' in self.profile_data['info'] and self.profile_data['info']['membership']:
+            slide4 = prs.slides.add_slide(blank_slide_layout)
+            self.addBackgroundRectangle(slide4)
+            self.addSkillsandMembership(slide4)
+        self.saveFile(prs)
         print "\n\npowerpoint created ... \n\n"
+        # except Exception, e:
+            # print "Exception in ppt : ", e
         
-    def saveFile(self):
+        
+    def saveFile(self,prs):
         cwd = os.getcwd()
+        print "cwd --- ",cwd
         if cwd.split('/')[-1] == 'tata':
             directory = "ppt/profile_ppts/" + self.profile_data["info"]["profile"]["company"]
         if cwd.split('/')[-1] == 'ppt':
             directory = "profile_ppts/" + self.profile_data["info"]["profile"]["company"]
         if not os.path.exists(directory):
+            print "dir --- ", directory
             os.makedirs(directory)
-
+        
         file_path = directory + '/' + self.profile_data["info"]["profile"]["name"] + '.pptx'
-        self.prs.save(file_path)
+        print "filepath -- ", file_path
+        prs.save(file_path)
     
     def addImage(self, slide):
         img_path = 'ppt/image.jpg'
@@ -283,7 +293,7 @@ class PersonProfile(object):
             
     def addNews(self, slide):
         if 'news' in self.profile_data['info'] and self.profile_data['info']['news']:
-            tf = self.addTextBox(slide, [Mm(3),Mm(90),Mm(245),Inches(2)])
+            tf = self.addTextBox(slide, [Mm(3),Mm(-2),Mm(245),Inches(2)])
             news_heading = "Latest News\n"
             self.addParaText(tf, news_heading, size=14,bold=True)
             num_of_news = len(self.profile_data['info']['news'])
@@ -303,7 +313,7 @@ class PersonProfile(object):
         if 'twitter' in self.profile_data['info'] and self.profile_data['info']['twitter']:
             twitter = self.profile_data['info']['twitter']
             if 'tweets' in twitter and twitter['tweets'] :
-                tf = self.addTextBox(slide, [Mm(3),Mm(-2),Mm(245), Inches(2)])
+                tf = self.addTextBox(slide, [Mm(3),Mm(90),Mm(245), Inches(2)])
                 tweet_heading = "Recent Tweets\n"
                 self.addParaText(tf, tweet_heading, size=14,bold=True)
                 num_of_tweets = len(self.profile_data['info']['twitter']['tweets'])

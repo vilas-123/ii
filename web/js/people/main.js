@@ -47,170 +47,170 @@ function heading_processor(key){
    
     
 function CreateProfileHtml(data){
-    data  = {
-"info": {
-        "profile": {
-            "name": "Dieter Zetsche", 
-            "company": "Daimler AG", 
-            "exec_summary": "We are hiring leaders in Technology, Product, Supply Chain & other areas. If you want to know more about working at Flipkart then visit: http://www.flipkartcareers.com/To apply for a position: http://www.flipkartcareers.com/contact-2/open-positions/", 
-            "influencer": 0, 
-            "position": "Chairman of the Board of Management of Daimler AG / Head of Mercedes-Benz Cars", 
-            "img_url": "https://media.licdn.com/mpr/mpr/shrinknp_400_400/AAEAAQAAAAAAAAzlAAAAJDJjZWQyYTU4LWU3ZWEtNDZiOC05NTA1LTUyZjZjZmFhNzkxNA.jpg"
-        }, 
-        "membership": [
-            {
-                "position": "Member of the Board of Management, Mercedes Car Group", 
-                "company": "DaimlerChrysler AG", 
-                "period": "1 yr", 
-                "year": "2005 \u2013 2006"
-            }, 
-            {
-                "position": "Member of the Board of Management, CEO and President", 
-                "company": "Chrysler Group", 
-                "period": "5 yrs", 
-                "year": "2000 \u2013 2005"
-            }, 
-            {
-                "position": "Member of the Board of Management, Commercial Vehicle Division", 
-                "company": "DaimlerChrysler AG", 
-                "period": "1 yr 1 mo", 
-                "year": "Dec 1998 \u2013 Dec 1999"
-            }, 
-            {
-                "position": "Member of the Board of Management, Sales Division", 
-                "company": "Mercedes-Benz AG", 
-                "period": "3 yrs 6 mos", 
-                "year": "Jul 1995 \u2013 Dec 1998"
-            }
-        ], 
-        "contact": {
-            "website": [
-                "http://d.ai/Provider", 
-                "http://daimler.com/", 
-                "http://mercedes-benz.com/"
-            ], 
-            "linkedin_id": "", 
-            "twitter": [
-                "https://twitter.com/Daimler"
-            ], 
-            "twitter_id": [], 
-            "linkedin": "dieterzetsche", 
-            "email": ""
-        }, 
-        "twitter_details": {
-            "tweets": [
-                {
-                    "tweet": "Dinge, die das Leben versch\u00f6nern? Wellness, Vans, hei\u00dfe Sounds und Surfen #Mercedes https://t.co/SgHgbc8eYJ https://t.co/QLasaylzCm", 
-                    "time": "2017-05-24 14:18:41"
-                }, 
-                {
-                    "tweet": "Ein Hochgef\u00fchl wie nach dem ersten Kuss? Und das auf 'nem Daimler-Business-Event? Wie es dazu kam.\ud83d\udc47\ud83c\udffc#StepIntoChange\u2026 https://t.co/qFUZxwasKH", 
-                    "time": "2017-05-24 09:39:02"
-                }, 
-                {
-                    "tweet": "Kanzlerin Merkel: Ich bin dankbar, dass Daimler so viel in die #emobility investiert. #Accumotive #CASE #EQ https://t.co/k93Nt38dq7", 
-                    "time": "2017-05-22 14:18:52"
-                }, 
-                {
-                    "tweet": "Merkel: die Automobilindustrie ist wichtiger sowie innovativer Arbeitgeber und hat eine strategische Funktion f\u00fcr D\u2026 https://t.co/NRNRJwkbfh", 
-                    "time": "2017-05-22 13:05:11"
-                }, 
-                {
-                    "tweet": "Kanzlerin Angela #Merkel: Eigene Erfahrung ist Weisheit. Und Daimler-Tochter #Accumotive hat einiges davon seit 200\u2026 https://t.co/LBZJkrFJR0", 
-                    "time": "2017-05-22 12:57:13"
-                }
-            ], 
-            "followers_count": 27014, 
-            "location": "Stuttgart, Germany", 
-            "friends_count": 6131, 
-            "twitter_name": "Daimler AG"
-        }, 
-        "existing_customer": true, 
-        "company_overview": {
-                 "overview" : {
-                    "founded" : "",
-                    "class": "",
-                    "headquarter" : "Pune jhdzbasd",
-                    "description" : "test mjhfsdjahf jshf sdjfhsdhf sdhfjsadhf sjhfsdjahfjksda sd sdgfjsdgf sdafgiasgfjf sadgfashfs",
-                    "website" : "",
-                    "address" : "",
-                    "employees" : "20000",
-                    "geographic_presence" : [ ],
-                    "industry_type" : ""
-                },
-                "key_financials" : {
-                "revenue" : "2332432",
-                "gross_profit" : "",
-                "net_income" : "",
-                "fiscal_year_end" : "",
-                "operating_income" : "",
-                "total_assets" : ""
-            },
-            }, 
-        "skills": [], 
-        "news": [
-            {
-                "publish_date": "", 
-                "link": "http://www.autoblog.com/2016/02/17/daimler-mercedes-dieter-zetsche-ceo-2019-official/", 
-                "heading": "Daimler retains Dieter Zetsche as CEO through 2019"
-            }, 
-            {
-                "publish_date": "", 
-                "link": "http://www.autoblog.com/2009/11/15/daimler-ceo-dieter-zetsche-dishes-out-advice-for-chrysler/", 
-                "heading": "Daimler CEO Dieter Zetsche dishes out advice for Chrysler"
-            }
-        ], 
-        "education": [
-            {
-                "institute": "University of Karlsruhe", 
-                "specialization": "", 
-                "degree": "Engineer", 
-                "year": "1971 \u2013 1976"
-            }, 
-            {
-                "institute": "University of Paderborn", 
-                "specialization": "", 
-                "degree": "Doctorate in engineering", 
-                "year": "1982"
-            }
-        ], 
-        "experience": [
-            {
-                "position": "Chairman of the Board of Management of Daimler AG / Head of Mercedes-Benz Cars", 
-                "company": "Daimler AG", 
-                "period": "11 yrs 5 mos",
-                "year": "Jan 2006 \u2013 Present"
-            }, 
-            {
-                "position": "Member of the Board of Management, Mercedes Car Group", 
-                "company": "DaimlerChrysler AG", 
-                "period": "1 yr", 
-                "year": "2005 \u2013 2006"
-            }, 
-            {
-                "position": "Member of the Board of Management, CEO and President", 
-                "company": "Chrysler Group", 
-                "period": "5 yrs", 
-                "year": "2000 \u2013 2005"
-            }, 
-            {
-                "position": "Member of the Board of Management, Commercial Vehicle Division", 
-                "company": "DaimlerChrysler AG", 
-                "period": "1 yr 1 mo", 
-                "year": "Dec 1998 \u2013 Dec 1999"
-            }, 
-            {
-                "position": "Member of the Board of Management, Sales Division", 
-                "company": "Mercedes-Benz AG", 
-                "period": "3 yrs 6 mos", 
-                "year": "Jul 1995 \u2013 Dec 1998"
-            }
-        ]
-    }, 
-    "company": "daimler", 
-    "name": "dieter zetsche"
-};
-    console.log(checkObject(data));
+//    data  = {
+//"info": {
+//        "profile": {
+//            "name": "Dieter Zetsche", 
+//            "company": "Daimler AG", 
+//            "exec_summary": "We are hiring leaders in Technology, Product, Supply Chain & other areas. If you want to know more about working at Flipkart then visit: http://www.flipkartcareers.com/To apply for a position: http://www.flipkartcareers.com/contact-2/open-positions/", 
+//            "influencer": 0, 
+//            "position": "Chairman of the Board of Management of Daimler AG / Head of Mercedes-Benz Cars", 
+//            "img_url": "https://media.licdn.com/mpr/mpr/shrinknp_400_400/AAEAAQAAAAAAAAzlAAAAJDJjZWQyYTU4LWU3ZWEtNDZiOC05NTA1LTUyZjZjZmFhNzkxNA.jpg"
+//        }, 
+//        "membership": [
+//            {
+//                "position": "Member of the Board of Management, Mercedes Car Group", 
+//                "company": "DaimlerChrysler AG", 
+//                "period": "1 yr", 
+//                "year": "2005 \u2013 2006"
+//            }, 
+//            {
+//                "position": "Member of the Board of Management, CEO and President", 
+//                "company": "Chrysler Group", 
+//                "period": "5 yrs", 
+//                "year": "2000 \u2013 2005"
+//            }, 
+//            {
+//                "position": "Member of the Board of Management, Commercial Vehicle Division", 
+//                "company": "DaimlerChrysler AG", 
+//                "period": "1 yr 1 mo", 
+//                "year": "Dec 1998 \u2013 Dec 1999"
+//            }, 
+//            {
+//                "position": "Member of the Board of Management, Sales Division", 
+//                "company": "Mercedes-Benz AG", 
+//                "period": "3 yrs 6 mos", 
+//                "year": "Jul 1995 \u2013 Dec 1998"
+//            }
+//        ], 
+//        "contact": {
+//            "website": [
+//                "http://d.ai/Provider", 
+//                "http://daimler.com/", 
+//                "http://mercedes-benz.com/"
+//            ], 
+//            "linkedin_id": "", 
+//            "twitter": [
+//                "https://twitter.com/Daimler"
+//            ], 
+//            "twitter_id": [], 
+//            "linkedin": "dieterzetsche", 
+//            "email": ""
+//        }, 
+//        "twitter_details": {
+//            "tweets": [
+//                {
+//                    "tweet": "Dinge, die das Leben versch\u00f6nern? Wellness, Vans, hei\u00dfe Sounds und Surfen #Mercedes https://t.co/SgHgbc8eYJ https://t.co/QLasaylzCm", 
+//                    "time": "2017-05-24 14:18:41"
+//                }, 
+//                {
+//                    "tweet": "Ein Hochgef\u00fchl wie nach dem ersten Kuss? Und das auf 'nem Daimler-Business-Event? Wie es dazu kam.\ud83d\udc47\ud83c\udffc#StepIntoChange\u2026 https://t.co/qFUZxwasKH", 
+//                    "time": "2017-05-24 09:39:02"
+//                }, 
+//                {
+//                    "tweet": "Kanzlerin Merkel: Ich bin dankbar, dass Daimler so viel in die #emobility investiert. #Accumotive #CASE #EQ https://t.co/k93Nt38dq7", 
+//                    "time": "2017-05-22 14:18:52"
+//                }, 
+//                {
+//                    "tweet": "Merkel: die Automobilindustrie ist wichtiger sowie innovativer Arbeitgeber und hat eine strategische Funktion f\u00fcr D\u2026 https://t.co/NRNRJwkbfh", 
+//                    "time": "2017-05-22 13:05:11"
+//                }, 
+//                {
+//                    "tweet": "Kanzlerin Angela #Merkel: Eigene Erfahrung ist Weisheit. Und Daimler-Tochter #Accumotive hat einiges davon seit 200\u2026 https://t.co/LBZJkrFJR0", 
+//                    "time": "2017-05-22 12:57:13"
+//                }
+//            ], 
+//            "followers_count": 27014, 
+//            "location": "Stuttgart, Germany", 
+//            "friends_count": 6131, 
+//            "twitter_name": "Daimler AG"
+//        }, 
+//        "existing_customer": true, 
+//        "company_overview": {
+//                 "overview" : {
+//                    "founded" : "",
+//                    "class": "",
+//                    "headquarter" : "Pune jhdzbasd",
+//                    "description" : "test mjhfsdjahf jshf sdjfhsdhf sdhfjsadhf sjhfsdjahfjksda sd sdgfjsdgf sdafgiasgfjf sadgfashfs",
+//                    "website" : "",
+//                    "address" : "",
+//                    "employees" : "20000",
+//                    "geographic_presence" : [ ],
+//                    "industry_type" : ""
+//                },
+//                "key_financials" : {
+//                "revenue" : "2332432",
+//                "gross_profit" : "",
+//                "net_income" : "",
+//                "fiscal_year_end" : "",
+//                "operating_income" : "",
+//                "total_assets" : ""
+//            },
+//            }, 
+//        "skills": [], 
+//        "news": [
+//            {
+//                "publish_date": "", 
+//                "link": "http://www.autoblog.com/2016/02/17/daimler-mercedes-dieter-zetsche-ceo-2019-official/", 
+//                "heading": "Daimler retains Dieter Zetsche as CEO through 2019"
+//            }, 
+//            {
+//                "publish_date": "", 
+//                "link": "http://www.autoblog.com/2009/11/15/daimler-ceo-dieter-zetsche-dishes-out-advice-for-chrysler/", 
+//                "heading": "Daimler CEO Dieter Zetsche dishes out advice for Chrysler"
+//            }
+//        ], 
+//        "education": [
+//            {
+//                "institute": "University of Karlsruhe", 
+//                "specialization": "", 
+//                "degree": "Engineer", 
+//                "year": "1971 \u2013 1976"
+//            }, 
+//            {
+//                "institute": "University of Paderborn", 
+//                "specialization": "", 
+//                "degree": "Doctorate in engineering", 
+//                "year": "1982"
+//            }
+//        ], 
+//        "experience": [
+//            {
+//                "position": "Chairman of the Board of Management of Daimler AG / Head of Mercedes-Benz Cars", 
+//                "company": "Daimler AG", 
+//                "period": "11 yrs 5 mos",
+//                "year": "Jan 2006 \u2013 Present"
+//            }, 
+//            {
+//                "position": "Member of the Board of Management, Mercedes Car Group", 
+//                "company": "DaimlerChrysler AG", 
+//                "period": "1 yr", 
+//                "year": "2005 \u2013 2006"
+//            }, 
+//            {
+//                "position": "Member of the Board of Management, CEO and President", 
+//                "company": "Chrysler Group", 
+//                "period": "5 yrs", 
+//                "year": "2000 \u2013 2005"
+//            }, 
+//            {
+//                "position": "Member of the Board of Management, Commercial Vehicle Division", 
+//                "company": "DaimlerChrysler AG", 
+//                "period": "1 yr 1 mo", 
+//                "year": "Dec 1998 \u2013 Dec 1999"
+//            }, 
+//            {
+//                "position": "Member of the Board of Management, Sales Division", 
+//                "company": "Mercedes-Benz AG", 
+//                "period": "3 yrs 6 mos", 
+//                "year": "Jul 1995 \u2013 Dec 1998"
+//            }
+//        ]
+//    }, 
+//    "company": "daimler", 
+//    "name": "dieter zetsche"
+//};
+
     if(checkObject(data) && checkObject(data.info)){
         console.log('asdasdsad');
         if(checkObject(data.info.profile))
@@ -670,7 +670,12 @@ socket.on('connect', function(){
 });
 
 
+function showAlert(msg){
 
+    $('#msg').html(msg);
+    $('.alert').fadeIn("slow");
+   
+}
 socket.on('disc_count', function(data) { //connected event
     stats = data.stats;
     changeStats(stats);
@@ -685,20 +690,16 @@ socket.on('cli_connected', function(data) { //connected event
     changeStats(stats);  
 });
 
-socket.on('resp_company', function(data) { //connected event
+socket.on('tata_profile_socket_to_ui', function(data) { //connected event
     console.log(data,"for mssssggg");
-    if(data && data.length > 0){
-        companySuggetions(data);
-
+    if(checkObject(data)){
+        CreateProfileHtml(data);
     }
     else{
-        showAlert("<strong>Warning!</strong>&nbsp;No company name matched with your query, Please try again.");
-        clearData();
+        showAlert("<strong>Warning!</strong>&nbsp;No Data Found.");
+        
     }
-    $('#search_bar').removeClass('loading');
-    $('#search_bar').prop('disabled',false);
-    $('#search_button').show();
-    $('#search_bar').attr('data-com_id',"");
+
 
 });
 
@@ -714,6 +715,14 @@ socket.on('ur_id', function(data) { //connected event
     changeStats(stats);
     myId = data.conId;
     console.log(getParameterByName('name',window.location));
+    var name = getParameterByName('name',window.location);
+    var company = getParameterByName('company',window.location);
+    if(name && company){
+        var dataTosSend = {'name': name, 'company':company 'timestamp': time_stamp };
+        socket.emit('get_profile', dataTosSend);    
+    } else {
+        showAlert("<strong>Warning!</strong>&nbsp;No Data Found.");
+    }
     
 });
 

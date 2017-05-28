@@ -49,6 +49,8 @@ class KeyPeople(object):
         #         comp_strip_name = data_dict["company_data"][0]["stripped_name"]
         data_for_profile = self.traverse_tree_obj.run(result)
         print json.dumps(data_for_profile,indent=4)
+        people_list = self.makePeopleList(data_for_profile)
+        self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
         # data_for_profile = data_for_profile[-3:]
         for emp in data_for_profile:
             emp["company"] = company_name
@@ -61,11 +63,11 @@ class KeyPeople(object):
             self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
     
     def makePeopleList(self, data):
-        temp = data[0]["children"]
+        temp = data
         people_list = []
         for doc in temp:
-            if "fullName" in doc and doc["fullName"] and doc["fullName"] not in people_list:
-                name = re.sub('[^A-Za-z0-9 -]', '', doc["fullName"])
+            if "name" in doc and doc["name"] and doc["name"] not in people_list:
+                name = re.sub('[^A-Za-z0-9 -]', '', doc["name"])
                 name = re.sub(' +',' ', name).strip()
                 people_list.append(name)
         return people_list
@@ -136,8 +138,8 @@ class KeyPeople(object):
                         result[0]["children"] = result[0]["children"][:10]
                 if result:
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
-                    people_list = self.makePeopleList(result)
-                    self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
+                    # people_list = self.makePeopleList(result)
+                    # self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
                     # print json.dumps(result, indent = 4)
             if result:        
                 # ---- generate profile start ---

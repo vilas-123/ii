@@ -7,6 +7,8 @@ from extract_company_name.question_identifier import QuestionIdentifier
 from helper.cleaner import Cleaner
 from extract_company_name.search_company_name import check_company_name
 from extract_company_name.find_match_grams import FindMatchGrams
+from nltk.stem.porter import *
+
 
 class CompanyName(object):
     def __init__(self, path=""):
@@ -20,6 +22,9 @@ class CompanyName(object):
         self.abbreviation_dict= {}
         with open(path+"extract_company_name/tata_n_abbr_comp.json") as abbr_file:
             self.abbreviation_dict = json.load(abbr_file)
+        self.stemmer = PorterStemmer()
+        self.blacklist = ["strategi", "competit", "research", "develop", "market", "distribut", "futur",
+            "enhanc", "highlight", "risk", "blueprint", "scheme", "plan" , "retail", "circul"]
 
     def checkSparql(self,org, search_type = "Company"):
         sparql_check = []
@@ -29,7 +34,7 @@ class CompanyName(object):
                 if self.debug: print sparql_check
                 return True
         return False
-    
+
     def getName(self, query, search_type = "Company"):
         org = ""
         org_name = {}
@@ -53,6 +58,7 @@ class CompanyName(object):
                     else:
                         org_name_count[res] += 1
                     print "Org using REGEX", res
+
                 res = self.org_spacy_obj.main(query)
                 if res and res["focus_word"]:
                     org_name["org_spacy"]  = res["focus_word"][0]
@@ -74,11 +80,13 @@ class CompanyName(object):
                     org = self.cleaner_obj.synonymsMatch(org, True)
                     isCompanyName = self.checkSparql(org, search_type)
                     if self.debug: print "isCompanyName - ", isCompanyName
-                    if not isCompanyName:
+                    print org, self.stemmer.stem(org)
+                    # print '\(\s*' + query.lower().strip() + '\s*\)'
+                    if not isCompanyName or self.stemmer.stem(org) in self.blacklist:
                         org = ""
         print "ORG - ", org
         return org
-    
+
 
 if __name__ == '__main__':
     obj = CompanyName()

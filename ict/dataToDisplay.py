@@ -30,16 +30,18 @@ class DisplayData(object):
             pass
         except Exception as e:
             print "\n Error in writeJson : ", traceback.format_exc()
-    
+
     def generateFinalData(self ,  company_id , channel , function , segment ):
         try:
             dataToVisualise = { "byChannel" : [] ,
                                 "byFunction" : [] ,
-                                "bySegment" : {}
-                            }
+                                "bySegment" : {},
+                                "source" : ""
+                              }
             dataToVisualise['byChannel'] = channel
             dataToVisualise['byFunction'] = function
             dataToVisualise['bySegment'] = segment
+            dataToVisualise['source'] = "Kable"
             self.writeJson( company_id ,'dataToVisualize',dataToVisualise)
         except Exception as e:
             print "\n Error in generateFinalData : ", traceback.format_exc()

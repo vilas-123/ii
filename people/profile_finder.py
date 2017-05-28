@@ -8,7 +8,7 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-
+from helper.cleaner import Cleaner
 from people.get_linkedin import GetHandles
 from people.linkedin import Linkedin
 from people.mongodb_query import DBQuery
@@ -33,6 +33,7 @@ class SocketConnection(object):
 
 class ProfileFinder(object):
     def __init__(self):
+        self.cln_obj = Cleaner()
         self.ppt_obj = PersonProfile()
         self.overview_obj = MongoGetStore()
         self.linkedin_obj = Linkedin()
@@ -98,7 +99,7 @@ class ProfileFinder(object):
             
             if not link.startswith("http"):
                 link = "https://www.linkedin.com/in/" + link
-            print "searching on linkedIn ..."
+            print "found linkedIn handle going on linkedIn ..."
             profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
             # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         return profile
@@ -119,14 +120,9 @@ class ProfileFinder(object):
             data_to_send = db_data["profile"]    
         return data_to_send
     
-    def getCompanyOverview(self, company_name):
+    def addCompanyOverview(self, company_data):
         output = {}
         try:
-            req_obj = {
-                "company_name" : company_name,
-                "collection_name" : self.config["overview_collection"]
-            }
-            company_data = self.overview_obj.getCompanyData(req_obj)
             if "overview" in company_data and company_data["overview"]:
                 output = company_data["overview"]
             if "key_financials" in company_data and company_data["key_financials"]:
@@ -135,7 +131,21 @@ class ProfileFinder(object):
         except Exception:
             print traceback.format_exc()
         return output
-            
+    
+    def getCompanyOverview(self, comp_strip_name):
+        print "\n\nhitting Mongo for company OverView ... \n\n"
+        company_overview = {}
+        try:
+            company_overview = self.overview_obj.getCompanyData({
+                "collection_name" : self.config["overview_collection"],
+                "company_name" : comp_strip_name
+                })
+            if not company_overview:
+                company_overview = {}
+        except Exception:
+            print traceback.format_exc()
+        return company_overview
+    
     def checkTataClient(self, company):
         
         existing_customer = False,
@@ -160,12 +170,21 @@ class ProfileFinder(object):
             }
         print "inside getPerson... "
         data_dict = json.loads(job.data)
+        
+        if "company" in data_dict and data_dict["company"]:
+            company = data_dict["company"]
+            comp_strip_name = self.cln_obj.synonymsMatch(company, True)
+        
+        company_overview =  {}
+        if "company_overview" in data_dict and data_dict["company_overview"]:
+            company_overview = data_dict["company_overview"]
+        else:
+            company_overview = self.getCompanyOverview(comp_strip_name)
         name, company = "", ""
         if "name" in data_dict and data_dict["name"]:
             name = data_dict["name"]
         
-        if "company" in data_dict and data_dict["company"]:
-            company = data_dict["company"]
+        
         data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:
@@ -177,7 +196,7 @@ class ProfileFinder(object):
                     data_to_send = self.hitLinkedin(data_dict, default_output)
                 elif name:
                     print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
-                    linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company)
+                    linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company, comp_strip_name)
                     print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                     link = linkedin_data["linkedin"]
                     # print "link:",link
@@ -209,8 +228,9 @@ class ProfileFinder(object):
             #--------------add tweets end----------------
             print "twitter_link----------",twitter_link
             data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
+            if company_overview:
+                data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
             if company.strip():
-                data_to_send["info"]["company_overview"] = self.getCompanyOverview(company)
                 data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
             self.mongo_obj.insert(data_to_send)
             if "_id" in data_to_send:

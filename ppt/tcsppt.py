@@ -6,6 +6,7 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches,Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_THEME_COLOR
+import math
 import json
 import os
 import ast
@@ -41,11 +42,16 @@ class Ppt(object):
         self.max_tabs = 9
         self.path = "docs/All/"
         
+        self.dic_slide_id = {}
+        self.sorted_list = ["Company Overview","Financial Overview:Yearly","Financial Overview:Quarterly","SWOT Analysis","Strategy","ICT\nExpenditure By Channel","ICT\nExpenditure By Function","ICT\nExpenditure By Segment","Key People","Recent Development\nYearly Developments","Geographical Presence"]
+        
         self.font_name = 'Calibri'          
         self.legend_font_size  = Pt(8)
         self.lable_font_size  = Pt(8)        
         self.table_header_font_size  = Pt(10)
-        self.table_text_font_size  = Pt(8)
+        self.table_text_font_size  = Pt(12)
+        self.min_rows=4
+        self.max_rows=10
         
         self.data={}#self.openFile()[0]
         self.pos={}
@@ -54,9 +60,10 @@ class Ppt(object):
         self.companyName=""      
         self.pageLimit=6
         self.ttl = 800000
-        
+        self.ttl_all = 900
         # self.geo_obj = GeographicalMap()
         # self.ax = plt.axes(projection=ccrs.PlateCarree())
+        self.redis_tab_label = ["overview", "finance", "swot", "strategy", "ict",  "key_people", "recent_development", "geographic", "client_relation"  ]
         
     def powerpuffpoint(self, job, gm_job):
         try:
@@ -82,16 +89,24 @@ class Ppt(object):
                 self.redis_obj.setex(ppt_name, self.ttl, json.dumps(exist_data))
             if data:
                 self.genrate_ppt(json.dumps(data), tab_label, ppt_name)
-                if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
-                    self.prs = Presentation('default.pptx')
-                else:
-                    self.prs = Presentation("../web/docs/All/" + ppt_name + ".pptx")
-                self.bullet_slide_layout = self.prs.slide_layouts[1]
-                self.all_ppt(json.dumps(data), tab_label, ppt_name)
+                self.redis_obj.setex(ppt_name+"_"+tab_label, self.ttl_all, json.dumps(data))
+                
             if len(exist_data) == self.max_tabs:
                                
                 if channel == "ui":
                     print "reache !!!!!!!!!!!"
+                    # path = "../web/docs/All/" + str(ppt_name) + ".pptx"
+                    # prs = Presentation(path)
+                    if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
+                        self.prs = Presentation('default.pptx')
+                        # self.prs = Presentation("../web/docs/All/" + ppt_name + ".pptx")
+
+                    self.bullet_slide_layout = self.prs.slide_layouts[1]
+                    for tab in self.redis_tab_label:
+                        r_key = str(ppt_name)+"_"+tab
+                        if self.redis_obj.exists(r_key):
+                            self.all_ppt(self.redis_obj.get(r_key), tab, ppt_name)
+                    
                     socketIO.emit("tata_ppt",dict(path = self.path + str(ppt_name) + ".pptx", sId = socket))
                 if "req_obj_kable" in json_data:
                     pickle.loads(json_data["req_obj_kable"]).close()
@@ -137,12 +152,12 @@ class Ppt(object):
 
     def text_style(self,text_frame,title) :              
         
-        p = text_frame.add_paragraph(height = Inches(12))
+        p = text_frame.add_paragraph()
         run = p.add_run()
         run.text = title.lstrip()
         font = run.font
         font.name = self.font_name
-        font.size = Pt(8)
+        font.size = Pt(12)
         p.alignment = PP_ALIGN.JUSTIFY
         
     def bullet_style1(self,text_frame,title) :              
@@ -298,30 +313,21 @@ class Ppt(object):
         findata = json.loads(findata)
         for k in findata["yearly"]:
            
-            slide = self.prs.slides.add_slide(self.prs.slide_layouts[5])
+            slides, shapes = self.slide_shapes(1)
+            # slide = self.prs.slides.add_slide(self.prs.slide_layouts[5])
+            
             cat_list = findata["yearly"][k]
             #first txbox
-                                                         # left  # top  width = height = Inches(2)                       
-            title_txBox = slide.shapes.add_textbox(Inches(4), Inches(0.2), Inches(2), Inches(2))
-            title_tf = title_txBox.text_frame
-            p = title_tf.add_paragraph()
-            run = p.add_run()
-            run.text = "Financial Overview:Yearly"
-            font = run.font
-            font.size = Pt(24)
-            font.bold = True 
-            #second txbox
-            title_txBox = slide.shapes.add_textbox(Inches(4), Inches(0.8), Inches(2), Inches(2))
-            title_tf = title_txBox.text_frame
-            title_p = title_tf.add_paragraph()
-            title_p.text = k
-            title_p.font.size = Pt(20) 
-            #sub_txbox                                       # left  # top  width = height = Inches(2)
-            sub_txBox = slide.shapes.add_textbox(Inches(3), Inches(2), Inches(4), Inches(2))
-            sub_tf = sub_txBox.text_frame
-            sub_tf.text = [val for v in cat_list for key,val in v.iteritems()][-1]
-            sub_p = sub_tf.add_paragraph()
-            sub_p.font.size = Pt(10)
+            title_tf = shapes.title.text_frame
+            self.title_style(title_tf,self.title_list[1]+":Yearly")
+            # left  # top  width = height = Inches(2)                       
+            sub_tf = shapes.title.text_frame
+            self.subtitle_style(sub_tf,k)
+            # title_txBox = slide.shapes.add_textbox(Inches(4), Inches(0.2), Inches(2), Inches(2))
+            # title_tf = title_txBox.text_frame
+            self.text_style(sub_tf,[val for v in cat_list for key,val in v.iteritems()][-1])
+ 
+            # sub_p.font.size = Pt(10)
                
             val_tuple = tuple([val for v in cat_list for val in v.values()][:-1])
             key_list = [j for i in cat_list for j in i][:-1]
@@ -334,7 +340,7 @@ class Ppt(object):
             # add chart to slide --------------------
             x, y, cx, cy = Inches(2), Inches(2.5), Inches(6), Inches(4.5)
             
-            chart = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data).chart
+            chart = slides.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data).chart
             
             plot = chart.plots[0]
             plot.has_data_labels = True
@@ -363,75 +369,59 @@ class Ppt(object):
             tick_labels.font.bold = True
             tick_labels.font.size = Pt(12)
 #---------------------------------quarterly
-        if 'quarterly' in findata and findata['quarterly']:
-            for k in findata['quarterly']:
-                    slide = self.prs.slides.add_slide(self.prs.slide_layouts[5])
-                    cat_list = findata['quarterly'][k]
-                    #first txbox
-                                                             # left  # top  width = height = Inches(2)                       
-                    title_txBox = slide.shapes.add_textbox(Inches(4), Inches(0.2), Inches(2), Inches(2))
-                    title_tf = title_txBox.text_frame
-                    p = title_tf.add_paragraph()
-                    run = p.add_run()
-                    run.text = "Financial Overview:Quarterly"
-                    font = run.font
-                    font.size = Pt(24)
-                    font.bold = True
-                    #second txbox
-                    title_txBox = slide.shapes.add_textbox(Inches(4), Inches(0.8), Inches(2), Inches(2))
-                    title_tf = title_txBox.text_frame
-              
-                    title_p = title_tf.add_paragraph()
-                    #title_p.font.bold =True
-                    title_p.text = k
-                    title_p.font.size = Pt(20) 
-                    #font.bold = True
-                    #subtitle txbox
-                    sub_txBox = slide.shapes.add_textbox(Inches(3), Inches(2), Inches(4), Inches(2))
-                    sub_tf = sub_txBox.text_frame
-                    sub_tf.text = [val for v in cat_list for key,val in v.iteritems()][-1]
-                    sub_p = sub_tf.add_paragraph()
-                    sub_p.font.size = Pt(10)
-                    # input for chart:
-                    val_tuple = tuple([val for v in cat_list for val in v.values()][:-1])
-                    key_list = [j for i in cat_list for j in i][:-1]
-                    
-                    # define chart data ---------------------
-                    chart_data = ChartData()
-                   
-                    chart_data.categories = key_list
-                    
-                    chart_data.add_series('Series 1', val_tuple)
-                    #format for chart
-                   
-                    
-                    # add chart to slide --------------------
-                    x, y, cx, cy = Inches(2), Inches(2.5), Inches(6), Inches(4.5)
-                    chart=slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data)
-                    plot = chart.chart.plots[0]
-                    plot.has_data_labels = True
-        
-                    data_labels = plot.data_labels
-                    #data_labels.font.bold = True            
-                    data_labels.font.size = Pt(10)
-                    data_labels.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-                    data_labels.position = XL_LABEL_POSITION.INSIDE_END
-                    
-                    category_axis = chart.chart.category_axis
-                    category_axis.axis_title.text_frame.text = "Year"
-                    category_axis.has_major_gridlines = True
-                    category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
-                    category_axis.tick_labels.font.bold = True
-                    category_axis.tick_labels.font.size = Pt(12)
-                    
-                    value_axis = chart.chart.value_axis
-                    value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
-                    value_axis.has_minor_gridlines = True
-                    value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
-                    
-                    tick_labels = value_axis.tick_labels
-                    tick_labels.font.bold = True
-                    tick_labels.font.size = Pt(12)
+        #if 'quarterly' in findata and findata['quarterly']:
+        for k in findata['quarterly']:
+            slides, shapes = self.slide_shapes(1)
+            # slide = self.prs.slides.add_slide(self.prs.slide_layouts[5])
+            
+            cat_list = findata["quarterly"][k]
+            #first txbox
+            title_tf = shapes.title.text_frame
+            self.title_style(title_tf,self.title_list[1]+":Quarterly")
+            # left  # top  width = height = Inches(2)                       
+            sub_tf = shapes.title.text_frame
+            self.subtitle_style(sub_tf,k)
+            
+            self.text_style(sub_tf,[val for v in cat_list for key,val in v.iteritems()][-1])
+            # input for chart:
+            val_tuple = tuple([val for v in cat_list for val in v.values()][:-1])
+            key_list = [j for i in cat_list for j in i][:-1]
+            # define chart data ---------------------
+            chart_data = ChartData()
+           
+            chart_data.categories = key_list
+            
+            chart_data.add_series('Series 1', val_tuple)
+            #format for chart
+           
+            
+            # add chart to slide --------------------
+            x, y, cx, cy = Inches(2), Inches(2.5), Inches(6), Inches(4.5)
+            chart=slides.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data)
+            plot = chart.chart.plots[0]
+            plot.has_data_labels = True
+
+            data_labels = plot.data_labels
+            #data_labels.font.bold = True            
+            data_labels.font.size = Pt(10)
+            data_labels.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+            data_labels.position = XL_LABEL_POSITION.INSIDE_END
+            
+            category_axis = chart.chart.category_axis
+            category_axis.axis_title.text_frame.text = "Quarterly"
+            #category_axis.has_major_gridlines = True
+            category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+            category_axis.tick_labels.font.bold = True
+            category_axis.tick_labels.font.size = Pt(12)
+            
+            value_axis = chart.chart.value_axis
+            value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
+            value_axis.has_minor_gridlines = True
+            value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+            
+            tick_labels = value_axis.tick_labels
+            tick_labels.font.bold = True
+            tick_labels.font.size = Pt(12)
                         
         self.prs.save(ppt_name +'.pptx')     
     
@@ -455,6 +445,7 @@ class Ppt(object):
                             self.title_style(text_frame,self.title_list[2])
                             
                             body_shape = shapes.placeholders[1]
+                            self.__fillBackgroundColor__(body_shape)
                             # import pdb
                             # pdb.set_trace()
                             tf = body_shape.text_frame
@@ -477,6 +468,13 @@ class Ppt(object):
             # Create an index range for l of n items:
             yield l[i:i+n]
 
+    def chunks_by_rows(self, l):
+        chunks=list(self.chunks(l,self.max_rows))
+        if len(chunks)>1 and len(chunks[-1]) < self.min_rows:
+            chunks[-2] = chunks[-2] + chunks[-1]
+            chunks.pop()
+        return  chunks 
+        
     def ict(self,ict_json,ppt_name):
         
         ict_data = json.loads(ict_json)
@@ -560,7 +558,8 @@ class Ppt(object):
                 height = Inches(0.5)
                 #print len(list(self.chunks(myList, rows)))
                 
-                for lst_element in list(self.chunks(myList, rows)):
+                #for lst_element in list(self.chunks(myList, rows)):
+                for lst_element in list(self.chunks_by_rows(myList)):
                    
                     lst_element.insert(0, ['US$M','Segments','US$M','Sub-Segments'])
                     slides, shapes=self.slide_shapes(1)
@@ -593,40 +592,45 @@ class Ppt(object):
                         i += 1                        
                     self.prs.save(ppt_name+'.pptx')
             
+   
     def recentDev(self,redevdata,ppt_name):
         redevdata = json.loads(redevdata)
         # print redevdata
         # import pdb
         # pdb.set_trace()
+        max_rows= 10
+        min_rows = 4
         dev_data = collections.OrderedDict(sorted(redevdata.items()))
         for k,v in dev_data.items():
-            slides, shapes = self.slide_shapes(1)
-            text_frame = shapes.title.text_frame
-            self.title_style(text_frame,self.title_list[7])            
-            self.subtitle_style(text_frame,"Yearly Developments")
-           
-            cols = 1
-            rows = 11           
-            left = Inches(0.5)
-            top = Inches(1.5)
-            width = Inches(7.0)
-            height = Inches(0.5)            
-            table = slides.shapes.add_table(rows, cols, left, top, width, height).table            
-            table.columns[0].width = Inches(9) 
-            table.cell(0, 0).text = k
-            # table.cell(0, 1).text = 'Bar'
             
-            i=1           
-            for value in v[:rows-1]:               
-                table.cell(i, 0).text = value
-                cell = table.rows[i].cells[0]
-                paragraph = cell.text_frame.paragraphs[0]
-                paragraph.font.size = self.table_text_font_size
-                paragraph.font.color.rgb = RGBColor(12, 34, 56)
-                paragraph.alignment = PP_ALIGN.JUSTIFY
-                i +=1    
-
-        self.prs.save(ppt_name+'.pptx')
+            chunk_list = self.chunks_by_rows(v)                
+            for val in chunk_list:                                
+                slides, shapes = self.slide_shapes(1)
+                text_frame = shapes.title.text_frame
+                self.title_style(text_frame,self.title_list[7])            
+                self.subtitle_style(text_frame,"Yearly Developments")
+                 
+                rows = len (val)+1
+                cols = 1                         
+                left = Inches(0.5)
+                top = Inches(1.5)
+                width = Inches(7.0)
+                height = Inches(0.5)            
+                table = slides.shapes.add_table(rows, cols, left, top, width, height).table            
+                table.columns[0].width = Inches(9) 
+                table.cell(0, 0).text = k
+                
+                i=1           
+                for value in val:      
+                    table.cell(i, 0).text = value
+                    cell = table.rows[i].cells[0]
+                    paragraph = cell.text_frame.paragraphs[0]
+                    paragraph.font.size = self.table_text_font_size
+                    paragraph.font.color.rgb = RGBColor(12, 34, 56)
+                    paragraph.alignment = PP_ALIGN.JUSTIFY
+                    i +=1    
+    
+            self.prs.save(ppt_name+'.pptx')
     
     def __fillBackgroundColor__(self, body_shape):
         body_shape.fill.solid()
@@ -742,15 +746,15 @@ class Ppt(object):
             data=key_data[0]
         elif type(key_data) is dict:
             data=key_data
-        parentName=data["fullName"]
-        self.nodeAdder(parentName,data["children"])
+        parentName=data["fullName"].encode("utf-8")        
+        self.nodeAdder(parentName,data["children"])      
         self.prs.save(ppt_name+'.pptx')
        
     def nodeAdder(self,parentName="",children=[]):        
         for child in children:
-            self.nodeCreator(parentName,"{0}{1}{2}{3}".format(child["fullName"],"\n  (",child["title"],")"))
+            self.nodeCreator(parentName,"{0}{1}{2}{3}".format(child["fullName"].encode("utf-8"),"\n  (",child["title"].encode("utf-8"),")"))
             if child["children"]:
-                self.nodeAdder("{0}{1}{2}{3}".format(child["fullName"],"\n  (",child["title"],")"),child["children"])
+                self.nodeAdder("{0}{1}{2}{3}".format(child["fullName"].encode("utf-8"),"\n  (",child["title"].encode("utf-8"),")"),child["children"])
            
     def nodeCreator(self,parentName,childName):      
         if parentName not in self.pos:                 
@@ -809,6 +813,92 @@ class Ppt(object):
         height = Inches(4)
         pic = slides.shapes.add_picture(img_path, left, top, height=height)
         self.prs.save(ppt_name+'.pptx')
+        
+    def getText(self, prs , path):
+        # making dict for each slide describing its Id and position in slide
+        slideIdList = []
+        length = len(prs.slides)
+        for index,slide in enumerate(prs.slides):
+            slideIdList.append(slide.slide_id)
+            for shape in slide.shapes:
+                if shape.has_text_frame:
+                    heading = str(shape.text.strip())
+                    if heading:
+                        if heading not in self.dic_slide_id.keys():
+                            self.dic_slide_id[heading] =  [[slide.slide_id,prs.slides.index(slide)]]
+                        else:
+                            self.dic_slide_id[heading].append([slide.slide_id,prs.slides.index(slide)])
+                        break
+        min_value = sorted(self.dic_slide_id.values())[0][0]
+        # for heading in self.sorted_list:
+        #         print str(self.dic_slide_id[heading]) + " " + heading + "\n"
+        
+        self.move_slide( prs , slideIdList , path)
+            
+    def move_slide(self , prs, slideIdList , path):
+        
+        # reading xml and xmlIndex of slides from presentation
+        slideNo = 0
+        slideDict = self.dic_slide_id
+        xmlSlideIdList = []
+        xml_slides = prs.slides._sldIdLst
+        slides = list(xml_slides)
+
+        sld_all=[]
+        for slide in slides:
+            xmlSlideIdList.append(slide.id)               
+        
+        for slide in slides:
+            xmlSlideIdList.append(slide.id)
+            
+        # sorting xml of slides
+        for sec in self.sorted_list[::-1]:
+            sectionList1 = []
+            for key,val in slideDict.items():
+                # print key
+                if sec in key:
+                    sectionList1.append(slideDict[key])
+            print(sectionList1)
+            sectionIds = []
+            for secList in sectionList1:
+                for sectionSlide in secList:
+                    sectionIds.append(sectionSlide[1])           
+            print sec
+            print sectionIds
+            sld_all.append(sectionIds)
+
+            # for sectionIndex in sectionIds[::-1]:
+            # #for sectionIndex in sectionIds:    
+            #     #print sectionIndex
+            #     xml_slides.remove(slides[sectionIndex])
+            #     xml_slides.insert(slideNo , slides[sectionIndex])
+            #     slideNo =+ 1
+        
+        slideNo1=1
+        for si in sld_all[::-1]:
+            for sectionIndex in si:
+            #for sectionIndex in sectionIds:    
+                #print sectionIndex
+                xml_slides.remove(slides[sectionIndex])
+                xml_slides.insert(slideNo1 , slides[sectionIndex])
+                print(sectionIndex,slideNo1)
+                slideNo1 += 1
+                
+        prs.save(path)
+        
+        # # reading new xml order of slides
+        # prs = Presentation(path)
+        # finalxmlSlideIdList = []
+        # xml_slides = prs.slides._sldIdLst
+        # slides = list(xml_slides)
+        # for slide in slides:
+        #     finalxmlSlideIdList.append(slide.id)
+        # #print(len(finalxmlSlideIdList))
+        # 
+        # # moving top slide to bottom
+        # xml_slides.remove(slides[0])
+        # xml_slides.insert(len(finalxmlSlideIdList) , slides[0])
+        # prs.save(path)
         
     def genrate_ppt(self, data_json,tab_lable,ppt_name):
         tab_lable = "../web/docs/" + tab_lable

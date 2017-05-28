@@ -3,6 +3,7 @@ var serverPort = '';
 var username = '';
 var bot_id_name = "";
 
+var comapny_name  = '';
 
 $.ajax({
     type: 'GET',
@@ -205,8 +206,13 @@ function enableTabs(tab,sec)
     $('#'+tab+' a').attr('data-toggle','tab');
     if($('#'+tab).siblings(':not(.active)').length === 8){
         console.log("first tab",tab);
+        
         $('#'+tab).addClass('active');
         $('#'+sec).addClass('active');
+        if(tab == 'swot'){
+            $('.readmore-limit').dotdotdot({
+            });
+        }
     }
 
 }
@@ -414,6 +420,7 @@ function companySuggetions(data)
         $('#search_bar').val($(this).text());
         $('#search_bar').attr('data-com_id',$(this).attr('data-value'));
         sendClickData($(this).attr('data-value'));
+        
         clearData();
 
         $('.loader').show();
@@ -457,7 +464,7 @@ function clearData(){
     $('#sec7').removeClass('active');
     $('#sec8').removeClass('active');
     $('#sec9').removeClass('active');
-
+    
     var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations"];
     for(var row in ar){
         $('#'+ar[row]).addClass('disabled');

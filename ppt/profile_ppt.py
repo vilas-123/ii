@@ -16,9 +16,9 @@ class PersonProfile(object):
         print "\n\ngenerating powerpoint ...\n\n"
         prs = Presentation()
         self.profile_data = data
-        print "*"*50
-        print "data for slide1 >>>> ",self.profile_data
-        print "*"*50
+        # print "*"*50
+        # print "data for slide1 >>>> ",self.profile_data
+        # print "*"*50
         # try:
         blank_slide_layout = prs.slide_layouts[6]
         print "in slide1"
@@ -55,17 +55,14 @@ class PersonProfile(object):
         
     def saveFile(self,prs):
         cwd = os.getcwd()
-        print "cwd --- ",cwd
         if cwd.split('/')[-1] == 'tata':
             directory = "ppt/profile_ppts/" + self.profile_data["info"]["profile"]["company"]
         if cwd.split('/')[-1] == 'ppt':
             directory = "profile_ppts/" + self.profile_data["company"]
         if not os.path.exists(directory):
-            print "dir --- ", directory
             os.makedirs(directory)
         
         file_path = directory + '/' + self.profile_data["info"]["profile"]["name"] + '.pptx'
-        print "filepath -- ", file_path
         prs.save(file_path)
     
     def addImage(self, slide):

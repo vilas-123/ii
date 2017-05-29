@@ -843,9 +843,9 @@ class Ppt(object):
        
     def nodeAdder(self,parentName="",children=[]):        
         for child in children:
-            self.nodeCreator(parentName,"{0}{1}{2}{1}{3}".format(child["fullName"],",,",child["title"],child["image_url"]))
+            self.nodeCreator(parentName,"{0}{1}{2}{1}{3}".format(child["fullName"].encode("utf-8"),",,",child["title"].encode("utf-8"),child["image_url"].encode("utf-8")))
             if child["children"]:
-                self.nodeAdder("{0}{1}{2}{1}{3}".format(child["fullName"],",,",child["title"],child["image_url"]),child["children"])
+                self.nodeAdder("{0}{1}{2}{1}{3}".format(child["fullName"].encode("utf-8"),",,",child["title"].encode("utf-8"),child["image_url"].encode("utf-8")),child["children"])
            
     def nodeCreator(self,parentName,childName):      
         if parentName not in self.pos:
@@ -866,7 +866,7 @@ class Ppt(object):
         page=0
         check =True
         nodeCounter=1
-        left = Inches(0.7)
+        left = Inches(2.3)
         top = Inches(2)
         width=Inches(1.5)
         height=Inches(1.2) 
@@ -875,7 +875,7 @@ class Ppt(object):
                 if not nodeCounter%3:                    
                     if not nodeCounter%6:
                         if page<self.pageLimit:
-                            left = Inches(0.7)
+                            left = Inches(2.3)
                             top = Inches(2)
                             self.addslide()
                             self.addNode(nodeinfo,left,top,width,height)
@@ -884,7 +884,7 @@ class Ppt(object):
                         else:
                             self.printer(ppt_name)
                     else:                        
-                        left = Inches(0.7)
+                        left = Inches(2.3)
                         top = top +Inches(2.5)
                         self.addNode(nodeinfo,left,top,width,height)
                         nodeCounter+=1                      
@@ -926,7 +926,7 @@ class Ppt(object):
                 print "ERROR in Image Download"
             
         nodetext="{0}".format(name)
-        textBox=self.shapes.add_textbox(left, top+Inches(1.3),  Inches(1.5), 0)
+        textBox=self.shapes.add_textbox(left, top+Inches(1.3),  Inches(1.7), 0)
         self.nodeFormatting(textBox,nodetext,color=1)
         
         if len(designation)>5:

@@ -1,0 +1,270 @@
+import time
+import json,gearman
+import traceback
+import pickle
+import os
+from socketIO_client import SocketIO
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from helper.cleaner import Cleaner
+from people.get_linkedin import GetHandles
+from people.linkedin import Linkedin
+from people.mongodb_query import DBQuery
+from people.bloomberg import Bloomberg
+from people.news import News
+from people.twitter import Twitter
+from common.mongo_get_store import MongoGetStore
+from ppt.profile_ppt import PersonProfile
+
+from pyvirtualdisplay import Display
+
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
+class SocketConnection(object):
+    def connect(self):
+        socketIO.emit('authenticate', {'token': 'bot'})
+
+    def disconnect(self):
+        socketIO.disconnect()
+
+
+
+class ProfileFinder(object):
+    def __init__(self):
+        self.cln_obj = Cleaner()
+        self.ppt_obj = PersonProfile()
+        self.overview_obj = MongoGetStore()
+        self.linkedin_obj = Linkedin()
+        self.mongo_obj = DBQuery()
+        self.getlinkedin_obj = GetHandles()
+        self.bloomberg_obj = Bloomberg()
+        self.news_obj = News()
+        self.obj_twitter = Twitter()
+        self.companies_dict = self.getCompaniesJSON()
+        
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as filename:
+            self.worker_config = json.load(filename)
+
+        
+
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
+        print "wait logging in LinkedIn"
+        self.seleniumLogin()
+        print "Now ready ..."
+    
+    def getCompaniesJSON(self):
+        companies_list_data = []
+        companies_dict = {}
+        try:
+            if "companies_list.json" in os.listdir("./"):
+                with open("companies_list.json", "r") as comp:
+                    companies_list_data = json.load(comp)
+           
+            for company in companies_list_data:
+                companies_dict[company["account_name"]] = company
+        except:
+            print "Exception in getCompaniesJSON: ", traceback.format_exc()
+        # print companies_dict
+
+        return companies_dict
+    
+    def seleniumLogin(self):
+        display = Display(visible=0, size=(1366, 768))
+        display.start()
+        self.driver = webdriver.Chrome()
+        self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
+        self.driver.get("https://www.linkedin.com/")
+        WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
+        # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
+        # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
+        
+        self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("rahul@lightinfosys.com")
+        self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("UWLIGHT123")
+        
+        self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+
+    def hitLinkedin(self,name, company, data_dict, default_output):
+        profile = {}
+        link = data_dict["linkedIn_handle"]
+        
+        if link and name:
+            if link.startswith("www"):
+                link = "https://" + link
+            
+            if not link.startswith("http"):
+                link = "https://www.linkedin.com/in/" + link
+            print "found linkedIn handle going on linkedIn ..."
+            self.driver.get("https://www.linkedin.com/")
+            profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
+            # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
+        return profile
+
+    def getData(self, data_dict, name, company):
+        person_in_db = 0
+        if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
+            print "linkedIn handle present in req data"
+            db_data = self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"])
+            # print db_data
+            person_in_db = db_data["count"]
+        if not person_in_db:
+            db_data = self.mongo_obj.checkPersonExistsByName(name, company)
+            person_in_db = db_data["count"]
+        data_to_send = {}
+        if person_in_db:
+            print "data found in DB !!!"
+            data_to_send = db_data["profile"]    
+        return data_to_send
+    
+    def addCompanyOverview(self, company_data):
+        output = {}
+        try:
+            if "overview" in company_data and company_data["overview"]:
+                output = company_data["overview"]
+            if "key_financials" in company_data and company_data["key_financials"]:
+                if "revenue" in company_data["key_financials"] and company_data["key_financials"]["revenue"]:
+                    output["revenue"] = company_data["key_financials"]["revenue"]
+        except Exception:
+            print traceback.format_exc()
+        return output
+    
+    def getCompanyOverview(self, comp_strip_name):
+        print "\n\nhitting Mongo for company OverView ... \n\n"
+        company_overview = {}
+        try:
+            company_overview = self.overview_obj.getCompanyData({
+                "collection_name" : self.config["overview_collection"],
+                "company_name" : comp_strip_name
+                })
+            if not company_overview:
+                company_overview = {}
+        except Exception:
+            print traceback.format_exc()
+        return company_overview
+    
+    def checkTataClient(self, company):
+        
+        existing_customer = False,
+        
+        if company in self.companies_dict:
+            # company_dict = self.companies_dict[company]
+            existing_customer = True
+        return existing_customer
+    
+    def getPerson(self, gearman_job, job):
+        default_output = {
+                "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
+                "contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+                "education":[],
+                "experience":[],
+                "skills" : [],
+                "twitter_details": {},
+                "membership":[],
+                "news":[],
+                "company_overview": {},
+                "existing_customer": False
+            }
+        print "inside getPerson... "
+        data_dict = json.loads(job.data)
+        company = ""
+        if "company" in data_dict and data_dict["company"]:
+            company = data_dict["company"]
+            comp_strip_name = self.cln_obj.synonymsMatch(company, True)
+        
+        company_overview =  {}
+        if "company_overview" in data_dict and data_dict["company_overview"]:
+            company_overview = data_dict["company_overview"]
+        else:
+            company_overview = self.getCompanyOverview(comp_strip_name)
+        name = ""
+        if "name" in data_dict and data_dict["name"]:
+            name = data_dict["name"]
+        
+        
+        data_to_send = {}
+        print json.dumps(data_dict,indent=4)
+        try:
+            if name and company:
+                data_to_send = self.getData(data_dict, name, company)
+                if not data_to_send:
+                    print "Data not found in DB"
+                    if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
+                        print "linked handle present in request data, hitting LinkedIn ..."
+                        data_to_send = self.hitLinkedin(name, company, data_dict, default_output)
+                    elif name:
+                        print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
+                        linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company, comp_strip_name)
+                        print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
+                        link = linkedin_data["linkedin"]
+                        # print "link:",link
+                        if link.strip():
+                            data_to_send = self.hitLinkedin(name, company, {
+                                "name" : name,
+                                "company" : company,
+                                "linkedIn_handle" : link
+                                }, default_output)
+                        # if not data_to_send:
+                        #     data_to_send = self.bloomberg_obj.start(name,company, self.driver, default_output)
+                # if data_to_send:
+                # print "DATA FOUND"
+                if "info" not in data_to_send:
+                    data_to_send["info"] = default_output
+                if "name" not in data_to_send:
+                    data_to_send["name"] = name
+                if "company" not in data_to_send:
+                    data_to_send["company"] = company
+    
+                #--------------add tweets start----------------
+                twitter_link = ""
+                if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
+                    twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]           
+                    data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
+                elif data_to_send["info"]["contact"] and "twitter" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter"]:
+                    twitter_link = data_to_send["info"]["contact"]["twitter"][0]           
+                    data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
+                #--------------add tweets end----------------
+                print "twitter_link----------",twitter_link
+                if "news" not in data_to_send["info"]:
+                    data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
+                if company_overview:
+                    data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
+                if company.strip():
+                    data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
+                self.mongo_obj.insert(data_to_send)
+                if "_id" in data_to_send:
+                    del data_to_send["_id"]
+            
+                
+        except Exception as e:
+            print "ERROR : ",traceback.format_exc()
+        if not ("info" in data_to_send and data_to_send["info"] and "profile" in data_to_send["info"] and data_to_send["info"]["profile"] and "name" in data_to_send["info"]["profile"] and data_to_send["info"]["profile"]["name"]):
+            data_to_send = {}
+        print "*"*50
+        print "data to send",json.dumps(data_to_send, indent =4)
+
+        try:
+            if data_to_send:
+                self.ppt_obj.run(data_to_send)
+        except Exception, e:
+            print traceback.format_exc()
+        #     with open('profiles/' + name + '_' +company + '.json', 'w') as f:
+        #         json.dump(data_to_send, f, indent = 2)
+        if "channel" in data_dict and data_dict["channel"] == "ui_p":
+            socketIO.emit('tata_profile', {'profile_data': json.dumps(data_to_send), "sId" : data_dict["socket_id"]})
+        
+        
+        time.sleep(2)
+        return json.dumps(data_to_send)
+        
+        
+if __name__ == '__main__':
+    try:
+        SocketConnection().connect()
+        ProfileFinder().gm_worker.work()
+    except:
+        print traceback.format_exc()
+        SocketConnection().disconnect()

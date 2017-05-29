@@ -13,6 +13,7 @@ from common.iv_api import InsideViewApi
 from common.mongo_get_store import MongoGetStore
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
+from recent_development.extract_source import GetSource
 from time import sleep
 reload(sys)
 sys.setdefaultencoding('utf-8')
@@ -27,6 +28,7 @@ class RecentDevelopment(object):
         self.iv_api_obj  = InsideViewApi()
         self.mongo_obj = MongoGetStore()
         self.cleaner_obj = Cleaner()
+        self.extract_source_obj = GetSource()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development"]), self.getRecentDevelopment )
@@ -44,6 +46,8 @@ class RecentDevelopment(object):
             req_obj_dict = data_dict["req_obj_dict"]
             mongo_company_name = ""
             recent_development = data_dict["mongo_result"][self.config["recent_development_collection"]]
+            if len(company_dict) >= 0:
+                if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
 
             if not recent_development:
                 print "\n\t\t Functions called for recent development data from sources."
@@ -51,14 +55,11 @@ class RecentDevelopment(object):
                 recent_development_iv = {}
                 # recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
                 recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
+                recent_development = self.extract_source_obj.getSource(recent_development, mongo_company_name)
             else:
                 print "\n\t\t Data retreived from mongo."
                 recent_db = True
 
-            if len(company_dict) >= 0:
-                if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
-                
-                
             data_for_ppt = {
                 "data" : recent_development,
                 "ppt_name" : req_obj_dict["timestamp"],
@@ -172,8 +173,8 @@ class RecentDevelopment(object):
         except:
             print traceback.format_exc()
 
-        if len(final_dict.keys()) > 3:
-            for years in sorted(final_dict.keys(), reverse = True)[3:]:
+        if len(final_dict.keys()) > 1:
+            for years in sorted(final_dict.keys(), reverse = True)[1:]:
                 del final_dict[years]
                 
         return final_dict

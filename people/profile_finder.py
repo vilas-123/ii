@@ -74,7 +74,7 @@ class ProfileFinder(object):
         return companies_dict
     
     def seleniumLogin(self):
-        display = Display(visible=1, size=(1366, 768))
+        display = Display(visible=0, size=(1366, 768))
         display.start()
         self.driver = webdriver.Chrome()
         self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
@@ -155,6 +155,7 @@ class ProfileFinder(object):
         return existing_customer
     
     def getPerson(self, gearman_job, job):
+        # return json.dumps({})
         default_output = {
                 "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
                 "contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
@@ -163,7 +164,6 @@ class ProfileFinder(object):
                 "skills" : [],
                 "twitter_details": {},
                 "membership":[],
-                "news":[],
                 "company_overview": {},
                 "existing_customer": False
             }
@@ -227,7 +227,8 @@ class ProfileFinder(object):
                     data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
                 #--------------add tweets end----------------
                 print "twitter_link----------",twitter_link
-                data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
+                if "news" not in data_to_send["info"]:
+                    data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
                 if company_overview:
                     data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
                 if company.strip():
@@ -244,14 +245,17 @@ class ProfileFinder(object):
         print "*"*50
         print "data to send",json.dumps(data_to_send, indent =4)
         
-        # if data_to_send:
-        #     self.ppt_obj.run(data_to_send)
+        try:
+            if data_to_send:
+                self.ppt_obj.run(data_to_send)
+        except Exception, e:
+            print traceback.format_exc()
         #     with open('profiles/' + name + '_' +company + '.json', 'w') as f:
         #         json.dump(data_to_send, f, indent = 2)
         
         
         if "channel" in data_dict and data_dict["channel"] == "ui_p":
-            socketIO.emit('tata_profile', {'profile_data': json.dumps(data_to_send), "sId" : data_dict["socket_id"]})
+            socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
         
         
         self.driver.get("https://www.linkedin.com/")

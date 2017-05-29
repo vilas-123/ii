@@ -210,7 +210,8 @@ function CreateProfileHtml(data){
 //    "company": "daimler", 
 //    "name": "dieter zetsche"
 //};
-
+//data = {"info": {"profile": {"name": "Alex Jarvis", "company": "Inmarsat", "exec_summary": "", "influencer": 0, "position": "Cyber Security Analyst at Inmarsat", "img_url": "https://media.licdn.com/mpr/mpr/shrinknp_400_400/AAEAAQAAAAAAAALHAAAAJGI4M2E4NGIyLWQ2YjctNDc5Ny04MzRlLTNhOWQ1NWU5Y2QxYg.jpg"}, "membership": [], "contact": {"website": [], "linkedin_id": "", "twitter": [], "twitter_id": [], "linkedin": "aajarvis92", "email": ""}, "twitter_details": {}, "existing_customer": false, "company_overview": {"website": "www.inmarsat.com", "founded": "1979; 38 Years Ago (1979)", "description": "Inmarsat plc (Inmarsat) is a provider of mobile satellite communications services.  The company designs, launches and operates satellite-based networks. Inmarsat offers voice and broadband data services that support safety communications and traditional office applications such as email, Internet, secure VPN access, and videoconferencing. The company operates a fleet of 12 geostationary satellites that assist in providing a range of global mobile satellite communications services. Inmarsat offers its solutions to maritime, enterprises, aviation and government sectors. The company offers its solutions through network of independent distribution partners and service providers. It has operations in North America, Europe, Asia and Oceania, Middle East and Africa and Latin America. Inmarsat is headquartered in London, the UK.", "revenue": "1,274", "employees": "1,687", "headquarter": "London, United Kingdom", "summarized_description": "Inmarsat plc (Inmarsat) is a provider of mobile satellite communications services. The company designs, launches and operates satellite-based networks. The company operates a fleet of 12 geostationary satellites that assist in providing a range of global mobile satellite communications services. The company offers its solutions through network of independent distribution partners and service providers.", "address": "99 City Road, London, United Kingdom, Ec1Y 1Ax", "geographic_presence": "Located in Singapore, United Arab Emirates, United Kingdom, United States of America", "industry_type": "", "class": "Public Company"}, "skills": ["QRadar", "ePolicy Orchestrator", "Agile Project Management", "Project Management", "Microsoft Office", "Computer Hardware", "Windows", "Windows 7", "System Administration", "Teamwork"], "news": [{"publish_date": "1959-09-24T00:00:00Z", "link": "https://query.nytimes.com/gst/abstract.html?res=9E06E2DC133CE63BBC4C51DFBF668382649EDE", "heading": "'HOMER'S FOLLIES' DUE THIS SEASON; Musical Spoof of Trojan Wars Planned -- Odets Play to Be Revived"}, {"publish_date": "2006-12-07T00:00:00Z", "link": "https://www.nytimes.com/2006/12/07/arts/music/07sann.html", "heading": "A British Pop Star Returns, Spleen and Sense of Mischief Intact"}, {"publish_date": "2007-10-21T00:00:00Z", "link": "https://www.nytimes.com/2007/10/21/style/tmagazine/21originals-t.html", "heading": "Jarvis Cocker and Camille Bidault-Waddington | Musician and Stylist"}, {"publish_date": "1923-04-10T00:00:00Z", "link": "https://query.nytimes.com/gst/abstract.html?res=9D01E5D61630E333A25753C1A9629C946295D6CF", "heading": "EX-ARMY OFFICER ATTACKS DR. IRVINE; ' God Help Us,' Says Major Jarvis After Pacifist Plea Before Women Voters."}, {"publish_date": "1915-03-24T00:00:00Z", "link": "https://query.nytimes.com/gst/abstract.html?res=9F05E7D81238E633A25757C2A9659C946496D6CF", "heading": "DR. ALEX. C. MACKENZIE DEAD; President of Elmira College Greatly Aided Growth of Institution."}, {"publish_date": "1988-09-01T00:00:00Z", "link": "https://www.nytimes.com/1988/09/01/sports/rookie-and-veteran-help-jets.html", "heading": "Rookie and Veteran Help Jets"}, {"publish_date": "1862-09-25T00:03:58Z", "link": "https://www.nytimes.com/1862/09/25/news/new-york-state-politics-republican-state-convention-syracuse-judge-johnson.html", "heading": "NEW-YORK STATE POLITICS; The Republican State Convention at Syracuse. Judge Johnson, of Albany, Temporary, and Hon. Henry J. Raymond, of New-York, Permanent Chairman. Gen. Wadsworth Nominated for Governor on the First Ballot. Lyman Tremaine Nominated for Lieutenant-Governor. A Review of Gov. Seymour's Address by Hon. Lyman Tremaine. SPEECH OF HON. HENRY J. RAYMOND."}, {"publish_date": "1987-01-27T00:00:00Z", "link": "https://www.nytimes.com/1987/01/27/science/withheld-shuttle-data-a-debate-over-privacy.html", "heading": "WITHHELD SHUTTLE DATA: A DEBATE OVER PRIVACY"}, {"publish_date": "2014-03-10T17:23:42Z", "link": "https://tmagazine.blogs.nytimes.com/2014/03/10/seeing-double-the-sleeker-side-of-floral-prints/", "heading": "The Sleeker Side of Floral Prints"}, {"publish_date": "2008-02-25T00:00:00Z", "link": "https://www.nytimes.com/2008/02/25/business/media/25drill.html", "heading": "Poles Apart on Online-Video Habits"}], "education": [{"institute": "University of Portsmouth", "specialization": "", "degree": "Forensic Computing", "year": "2011 \u2013 2015"}, {"institute": "Beverley Grammar School", "specialization": "", "degree": "", "year": "2004 \u2013 2009"}], "experience": [{"position": "Cyber Security Analyst", "company": "Inmarsat", "period": "1 yr 10 mos", "year": "Aug 2015 \u2013 Present"}, {"position": "IT Help Advisor", "company": "University of Portsmouth", "period": "11 mos", "year": "Aug 2014 \u2013 Jun 2015"}, {"position": "IT Support Technician", "company": "King Edward VI School", "period": "1 yr 4 mos", "year": "Jun 2013 \u2013 Sep 2014"}, {"position": "Referee", "company": "Goals Soccer Centres", "period": "3 yrs 3 mos", "year": "Apr 2011 \u2013 Jun 2014"}, {"position": "Bartender", "company": "The Cornerhouse", "period": "3 yrs", "year": "May 2011 \u2013 Apr 2014"}]}, "company": "Inmarsat", "name": "Alex Jarvis"};
+console.log("jsdhfjksdhfjsdhf",data);
     if(checkObject(data) && checkObject(data.info)){
         console.log('asdasdsad');
         if(checkObject(data.info.profile))
@@ -366,7 +367,7 @@ function createExperianceChart(tasks, category){
 		   	    },
 
 		   	    title: {
-		   	        text: ''
+		   	        text: 'Experience'
 		   	    },
 
 		   	    xAxis: {
@@ -455,23 +456,36 @@ function createExistingCustomerHtml(exists){
 
 
 function createOverviewHtml(overview,company){
-    $('#overview_div').show();
-    if(checkObject(overview.overview)){
+    $('#overview_main').show();
+    if(checkObject(overview)){
+        
         if(company)
             $('#overview_title').html('<span>'+company+'&nbsp;Overview<span>');
-        if(overview.overview.description){
-            $('#overview_desc').html(overview.overview.description);       
+        if(overview.description){
+            $('#overview_desc').html(overview.description);       
+        } else {
+            $('#overview_desc').html("N.A");
         }
-        if(overview.overview.employees){
-            $('#overview_employee').text(overview.overview.employees);       
+        if(overview.employees){
+           var html = '<img src="images/dia3.png"/>';
+				html += '<h3 >'+overview.employees+'</h3>';
+				html += '<h4>Employees</h4>';
+            $('#overview_employee').html(html);       
         }
-        if(overview.overview.headquarter){
-            $('#overview_head').text(overview.overview.headquarter);       
+        if(overview.headquarter){
+            
+            var html = '<img src="images/dia1.png"/>';
+					html += '<h3>'+overview.headquarter+'</h3>';
+					html += '<h4>Headquarter</h4>';
+            $('#overview_head').html(html);       
         }
-        if(checkObject(overview.key_financials)){
-            if(overview.key_financials.revenue){
-                $('#overview_revenue').text(overview.key_financials.revenue);    
-            }
+        if(checkObject(overview.revenue)){
+            
+                var html = '<img src="images/dia2.png"/>';
+						html += '<h3>'+overview.key_financials.revenue+'</h3>';
+						html += '<h4>Revenue</h4>';
+                $('#overview_revenue').html(html);    
+            
             
         }
             
@@ -501,24 +515,27 @@ function profileSection(info){
             html += createSectionTwitterDetails(info, div_class);
             cnt++;
         }
-    if(cnt == 2){
-        html+= '</div><div class="row row-eq-height">'; 
-    }
+        if(cnt == 2){
+            html+= '</div><div class="row row-eq-height">'; 
+        }
         if(checkObject(info.education)){
             console.log("cnnt",cnt);
-            if((cnt==1 || cnt==0) || !checkObject(info.skills)){
+            if((cnt==2 || cnt==0) && !checkObject(info.skills)){
                 div_class = 'col-lg-12 col-md-12 col-sm-12';
             }
             html += createSectionEducationDetails(info.education, div_class);
             cnt++;
         }
+        if(cnt == 2){
+            html+= '</div><div class="row row-eq-height">'; 
+        }
         if(checkObject(info.skills)){
             var div_class = 'col-lg-6 col-md-6 col-sm-6';
-            if(cnt==0){
+            if(cnt==0 || cnt==2){
                 div_class = 'col-lg-12 col-md-12 col-sm-12';
             }
             html += createSectionSkillsDetails(info.skills, div_class);
-            cn++;
+            cnt++;
         }
     html += '</div>';
     $('#sec_div').html(html);
@@ -535,7 +552,7 @@ function createSectionMembership(membership,div_class){
 				html += '<div class="eventSec-block-inner">';
     html += '<ul>';            
     for(var member in membership){
-        html += '<li><i class="fa fa-caret-right"></i>'+membership[member].position+', at&nbsp;'+membership[member].position+ ' '+ membership[member].year+'</li>';		
+        html += '<li><i class="fa fa-caret-right"></i>'+membership[member].position+', at&nbsp;'+membership[member].position+ ' '+ membershiCreateProfileHtmlp[member].year+'</li>';		
     }
     html += '</ul>';
     html += '</div> <!--/eventSec-block-inner-->';
@@ -557,7 +574,13 @@ function createSectionEducationDetails(education,div_class){
 				html += '<div class="eventSec-block-inner">';
     html += '<ul>';            
     for(var edu in education){
-        html += '<li><i class="fa fa-caret-right"></i>'+education[edu].degree+',&nbsp;'+education[edu].institute+ ' '+ education[edu].year+'</li>';		
+        var str = '';
+        if(education[edu].degree){
+            str = education[edu].degree+',&nbsp;'+education[edu].institute;
+        } else {
+            str = education[edu].institute;
+        }
+        html += '<li><i class="fa fa-caret-right"></i>'+str+ ' '+ education[edu].year+'</li>';		
     }
     html += '</ul>';
     html += '</div> <!--/eventSec-block-inner-->';
@@ -628,8 +651,8 @@ function profileInfoHtml(profile){
     console.log(html);
     if(profile.exec_summary)
         $('#summary_div').html(profile.exec_summary);
-    if(profile.image_url)
-        $('#profile_image').prop('src',profile.image_url);
+    if(profile.img_url || profile.image_url)
+        $('#profile_image').prop('src',profile.image_url ? profile.image_url :profile.img_url);
     $('.directorInfo').html(html);
 }
 
@@ -691,12 +714,24 @@ socket.on('cli_connected', function(data) { //connected event
 });
 
 socket.on('tata_profile_socket_to_ui', function(data) { //connected event
-    console.log(data,"for mssssggg");
+    console.log(data.profile_data,"for mssssggg");
     if(checkObject(data)){
-        CreateProfileHtml(data);
+      
+        if(checkObject(data.profile_data)) {
+            console.log('jhfjhsafj');
+            CreateProfileHtml(data.profile_data);
+              $('.loader').hide();
+        $('#main_div').show();
+        $('#msg').hide();
+        }
+        else{
+             $('.loader').hide();
+            showAlert("<strong>No Data Found.</strong>");
+        }
     }
     else{
-        showAlert("<strong>Warning!</strong>&nbsp;No Data Found.");
+        $('.loader').hide();
+        showAlert("<strong>No Data Found.</strong>");
         
     }
 
@@ -718,10 +753,16 @@ socket.on('ur_id', function(data) { //connected event
     var name = getParameterByName('name',window.location);
     var company = getParameterByName('company',window.location);
     if(name && company){
-        var dataTosSend = {'name': name, 'company':company 'timestamp': time_stamp };
+          var date = new Date();
+                var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+                date = new Date(timestamp);
+         var time_stamp = date.getTime();
+                time_stamp = time_stamp /1000;
+        var dataTosSend = {'name': name, 'company':company, 'timestamp': time_stamp };
         socket.emit('get_profile', dataTosSend);    
     } else {
-        showAlert("<strong>Warning!</strong>&nbsp;No Data Found.");
+        $('.loader').hide();
+        showAlert("<strong>No Data Found.</strong>");
     }
     
 });
@@ -834,7 +875,7 @@ function exportToPdf(){
 
 jQuery( document ).ready(function() {
 
-CreateProfileHtml();
+//CreateProfileHtml();
     
 
 });

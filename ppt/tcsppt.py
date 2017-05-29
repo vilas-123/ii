@@ -11,13 +11,15 @@ import json
 import os
 import ast
 import collections
+import matplotlib
+matplotlib.use('Agg') 
 import matplotlib.pyplot as plt
-# import cartopy
-# import cartopy.io.shapereader as shpreader
-# import cartopy.crs as ccrs
+import cartopy
+import cartopy.io.shapereader as shpreader
+import cartopy.crs as ccrs
 import random
 import numpy as np
-# from geo import GeographicalMap
+from geo import GeographicalMap
 from gearman import GearmanWorker
 import redis
 import traceback
@@ -61,9 +63,9 @@ class Ppt(object):
         self.pageLimit=6
         self.ttl = 800000
         self.ttl_all = 900
-        # self.geo_obj = GeographicalMap()
-        # self.ax = plt.axes(projection=ccrs.PlateCarree())
-        self.redis_tab_label = ["overview", "finance", "swot", "strategy", "ict",  "key_people", "recent_development", "geographic", "client_relation"  ]
+        self.geo_obj = GeographicalMap()
+        self.ax = plt.axes(projection=ccrs.PlateCarree())
+        self.redis_tab_label = ["company_name", "overview", "finance", "swot", "strategy", "ict",  "key_people", "recent_development", "geographic", "client_relation"  ]
         
     def powerpuffpoint(self, job, gm_job):
         try:
@@ -78,7 +80,7 @@ class Ppt(object):
             exist_data = []
             redis_keys = self.redis_obj.keys(pattern = ppt_name)
             if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
-            
+            print tab_label
             self.prs = Presentation('default.pptx')
             self.bullet_slide_layout = self.prs.slide_layouts[1]
             if ppt_name not in redis_keys:
@@ -93,20 +95,20 @@ class Ppt(object):
                 
             if len(exist_data) == self.max_tabs:
                                
-                if channel == "ui":
-                    print "reache !!!!!!!!!!!"
-                    # path = "../web/docs/All/" + str(ppt_name) + ".pptx"
-                    # prs = Presentation(path)
-                    if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
-                        self.prs = Presentation('default.pptx')
-                        # self.prs = Presentation("../web/docs/All/" + ppt_name + ".pptx")
+                print "reache !!!!!!!!!!!"
 
-                    self.bullet_slide_layout = self.prs.slide_layouts[1]
-                    for tab in self.redis_tab_label:
-                        r_key = str(ppt_name)+"_"+tab
-                        if self.redis_obj.exists(r_key):
-                            self.all_ppt(self.redis_obj.get(r_key), tab, ppt_name)
-                    
+                # path = "../web/docs/All/" + str(ppt_name) + ".pptx"
+                # prs = Presentation(path)
+                if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
+                    self.prs = Presentation('default.pptx')
+                    # self.prs = Presentation("../web/docs/All/" + ppt_name + ".pptx")
+
+                self.bullet_slide_layout = self.prs.slide_layouts[1]
+                for tab in self.redis_tab_label:
+                    r_key = str(ppt_name)+"_"+tab
+                    if self.redis_obj.exists(r_key):
+                        self.all_ppt(self.redis_obj.get(r_key), tab, ppt_name)
+                if channel == "ui":    
                     socketIO.emit("tata_ppt",dict(path = self.path + str(ppt_name) + ".pptx", sId = socket))
                 if "req_obj_kable" in json_data:
                     pickle.loads(json_data["req_obj_kable"]).close()
@@ -207,12 +209,17 @@ class Ppt(object):
         shapes = slide.shapes
         return slide , shapes
     
-    def topic(self,data,ppt_name):
+
+    def topic(self, company_json, ppt_name):
+        print "*"*100
+        data = json.loads(company_json)
+        print "Topic called::'", data
         slides, shapes=self.slide_shapes(0)  
         shapes.title.text = data["company_name"]
         #subtitle = slides.placeholders[1]    
         #subtitle.text = "python-pptx was here!"
         self.prs.save(ppt_name+'.pptx')
+
     
     def company_overview(self,overview_json,ppt_name):
         # parsed = json.loads(overview_json);print json.dumps(parsed, indent=4, sort_keys=True)
@@ -366,7 +373,8 @@ class Ppt(object):
             
             
             value_axis = chart.value_axis
-            value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
+            if "format" in findata and "currency" in findata:
+                value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
             value_axis.has_minor_gridlines = True
             value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
             
@@ -420,7 +428,8 @@ class Ppt(object):
             category_axis.tick_labels.font.size = Pt(12)
             
             value_axis = chart.chart.value_axis
-            value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
+            if "format" in findata and "currency" in findata:
+                value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
             #value_axis.has_minor_gridlines = True
             value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
             
@@ -990,14 +999,15 @@ class Ppt(object):
         if tab_lable.endswith('recent_development') : self.recentDev(data_json,tab_lable+'/'+ppt_name)
         if tab_lable.endswith('strategy') : self.strategy(data_json,tab_lable+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,tab_lable+'/'+ppt_name)
-        # if tab_lable.endswith('geographic') : self.geographyMap(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('geographic') : self.geographyMap(data_json,tab_lable+'/'+ppt_name)
     
     def all_ppt(self,data_json,tab_lable,ppt_name):
+     
         folder = "../web/docs/" + "All"
-        print folder
+        print folder, tab_lable
         if not os.path.exists(folder) : os.makedirs(folder)
         # if os.path.isfile(folder+'/'+ppt_name+'.pptx') : os.remove(folder+'/'+ppt_name+'.pptx')
-        
+        if tab_lable.endswith('company_name') : self.topic(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('overview') : self.company_overview(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('finance') : self.financial_overview(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('swot') : self.swot_analysis(data_json,folder+'/'+ppt_name)
@@ -1006,7 +1016,7 @@ class Ppt(object):
         if tab_lable.endswith('recent_development') : self.recentDev(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('strategy') : self.strategy(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,folder+'/'+ppt_name)       
-        # if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
+        if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
 
 
 if __name__ == '__main__':

@@ -1,72 +1,56 @@
 import os
 import json
+import traceback
 from pptx import Presentation
 from pptx.util import Inches, Pt, Mm
 from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
 from pptx.dml.color import ColorFormat, RGBColor
 from pptx.enum.text import PP_ALIGN
+import urllib
 
 
 
 class PersonProfile(object):
     def __init__(self):       
         self.font = 'Calibri'    
+        self.opener_obj = urllib.URLopener()
+        self.default_image = 'web/images/icon-person1.png'
     
-    def run(self, data):
-        print "\n\ngenerating powerpoint ...\n\n"
-        prs = Presentation()
-        self.profile_data = data
-        # print "*"*50
-        # print "data for slide1 >>>> ",self.profile_data
-        # print "*"*50
-        # try:
-        blank_slide_layout = prs.slide_layouts[6]
-        print "in slide1"
-        slide1 = prs.slides.add_slide(blank_slide_layout)
-        self.addBackgroundRectangle(slide1)
-        self.addImage(slide1)
-        self.addName(slide1)
-        self.addContactDetails(slide1)
-        self.addDesignation(slide1)
-        self.addLine(slide1, 1,1,1,1)
-        self.addExecSummary(slide1)
-        self.addCompanyOverview(slide1)
-        
-        slide2 = prs.slides.add_slide(blank_slide_layout)
-        self.addBackgroundRectangle(slide2)
-        self.addEducationTable(slide2)
-        self.addExperienceTable(slide2)
-        
-        if self.profile_data['info']['news'] and 'tweets' in self.profile_data['info']['twitter'] :
-            slide3 = prs.slides.add_slide(blank_slide_layout)
-            self.addBackgroundRectangle(slide3)
-            self.addNews(slide3)
-            self.addTweets(slide3)
-        
-        if 'membership' in self.profile_data['info'] and self.profile_data['info']['membership']:
-            slide4 = prs.slides.add_slide(blank_slide_layout)
-            self.addBackgroundRectangle(slide4)
-            self.addSkillsandMembership(slide4)
-        self.saveFile(prs)
-        print "\n\npowerpoint created ... \n\n"
-        # except Exception, e:
-            # print "Exception in ppt : ", e
-        
-        
-    def saveFile(self,prs):
+    def downloadImage(self, url):
+        image_path = self.default_image
+        try:
+            if url:
+                download_path = url.split(".")[-1]
+                download_path = self.image_directory + '/' + self.profile_data["info"]["profile"]["name"] + '.' + download_path
+                self.opener_obj.retrieve(url, download_path)
+                image_path = download_path
+        except Exception:
+            print "ERROR in Image Download : \n",traceback.format_exc()
+        return image_path
+    
+    def createFolders(self):
         cwd = os.getcwd()
         if cwd.split('/')[-1] == 'tata':
-            directory = "ppt/profile_ppts/" + self.profile_data["info"]["profile"]["company"]
+            self.directory = "web/docs/profile_ppts/" + self.profile_data["info"]["profile"]["company"]
         if cwd.split('/')[-1] == 'ppt':
-            directory = "profile_ppts/" + self.profile_data["company"]
-        if not os.path.exists(directory):
-            os.makedirs(directory)
+            self.directory = "profile_ppts/" + self.profile_data["company"]
+        if not os.path.exists(self.directory):
+            os.makedirs(self.directory)
+        self.image_directory = self.directory + '/images'
+        if not os.path.exists(self.image_directory):
+            os.makedirs(self.image_directory)
+     
         
-        file_path = directory + '/' + self.profile_data["info"]["profile"]["name"] + '.pptx'
+    def saveFile(self,prs):        
+        file_path = self.directory + '/' + self.profile_data["info"]["profile"]["name"] + '.pptx'
         prs.save(file_path)
     
     def addImage(self, slide):
-        img_path = 'ppt/image.jpg'
+        img_path = self.default_image
+        url = ""
+        if "profile" in self.profile_data['info'] and self.profile_data['info']["profile"] and "img_url" in self.profile_data['info']["profile"] and self.profile_data['info']["profile"]["img_url"]:
+            url = self.profile_data['info']["profile"]["img_url"]
+            img_path = self.downloadImage(url)
         left = Mm(4)
         top = Mm(4)
         height = Mm(25)
@@ -327,7 +311,48 @@ class PersonProfile(object):
                     p.font.color.rgb = RGBColor(255, 255, 255)
                     p.font.size = Pt(10)
                     p.alignment = PP_ALIGN.RIGHT
+    
+    def run(self, data):
+        print "\n\ngenerating powerpoint ...\n\n"
         
+        prs = Presentation()
+        self.profile_data = data
+        self.createFolders()
+        # print "*"*50
+        # print "data for slide1 >>>> ",self.profile_data
+        # print "*"*50
+        # try:
+        blank_slide_layout = prs.slide_layouts[6]
+        print "in slide1"
+        slide1 = prs.slides.add_slide(blank_slide_layout)
+        self.addBackgroundRectangle(slide1)
+        self.addImage(slide1)
+        self.addName(slide1)
+        self.addContactDetails(slide1)
+        self.addDesignation(slide1)
+        self.addLine(slide1, 1,1,1,1)
+        self.addExecSummary(slide1)
+        self.addCompanyOverview(slide1)
+        
+        slide2 = prs.slides.add_slide(blank_slide_layout)
+        self.addBackgroundRectangle(slide2)
+        self.addEducationTable(slide2)
+        self.addExperienceTable(slide2)
+        
+        if self.profile_data['info']['news'] and 'tweets' in self.profile_data['info']['twitter'] :
+            slide3 = prs.slides.add_slide(blank_slide_layout)
+            self.addBackgroundRectangle(slide3)
+            self.addNews(slide3)
+            self.addTweets(slide3)
+        
+        if 'membership' in self.profile_data['info'] and self.profile_data['info']['membership']:
+            slide4 = prs.slides.add_slide(blank_slide_layout)
+            self.addBackgroundRectangle(slide4)
+            self.addSkillsandMembership(slide4)
+        self.saveFile(prs)
+        print "\n\npowerpoint created ... \n\n"
+        # except Exception, e:
+            # print "Exception in ppt : ", e
 
 if __name__ == '__main__':
     with open('dieter_zetsche_sample.json') as f:

@@ -10,14 +10,18 @@ import math
 import json
 import os
 import ast
+import glob
+import urllib
 import collections
+import matplotlib
+matplotlib.use('Agg') 
 import matplotlib.pyplot as plt
-# import cartopy
-# import cartopy.io.shapereader as shpreader
-# import cartopy.crs as ccrs
+import cartopy
+import cartopy.io.shapereader as shpreader
+import cartopy.crs as ccrs
 import random
 import numpy as np
-# from geo import GeographicalMap
+from geo import GeographicalMap
 from gearman import GearmanWorker
 import redis
 import traceback
@@ -54,16 +58,19 @@ class Ppt(object):
         self.max_rows=8
         
         self.data={}#self.openFile()[0]
-        self.pos={}
-        self.left = 0      
-        self.nodeCounter=0      
-        self.companyName=""      
-        self.pageLimit=6
         self.ttl = 800000
         self.ttl_all = 900
-        # self.geo_obj = GeographicalMap()
-        # self.ax = plt.axes(projection=ccrs.PlateCarree())
-        self.redis_tab_label = ["overview", "finance", "swot", "strategy", "ict",  "key_people", "recent_development", "geographic", "client_relation"  ]
+        self.geo_obj = GeographicalMap()
+        self.ax = plt.axes(projection=ccrs.PlateCarree())
+        self.redis_tab_label = ["company_name", "overview", "finance", "swot", "strategy", "ict",  "key_people", "recent_development", "geographic", "client_relation"  ]
+        
+        self.pos = {}
+        self.left = 0      
+        self.levels = {}
+        self.level = 0
+        self.availableImages = []
+        self.pageLimit = 3
+        self.image_ppl_path = "../web/docs/people_image/"
         
     def powerpuffpoint(self, job, gm_job):
         try:
@@ -78,7 +85,7 @@ class Ppt(object):
             exist_data = []
             redis_keys = self.redis_obj.keys(pattern = ppt_name)
             if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
-            
+            print tab_label
             self.prs = Presentation('default.pptx')
             self.bullet_slide_layout = self.prs.slide_layouts[1]
             if ppt_name not in redis_keys:
@@ -94,6 +101,7 @@ class Ppt(object):
             if len(exist_data) == self.max_tabs:
                                
                 print "reache !!!!!!!!!!!"
+
                 # path = "../web/docs/All/" + str(ppt_name) + ".pptx"
                 # prs = Presentation(path)
                 if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
@@ -206,63 +214,71 @@ class Ppt(object):
         shapes = slide.shapes
         return slide , shapes
     
-    def topic(self):
+
+    def topic(self, company_json, ppt_name):
+        print "*"*100
+        data = json.loads(company_json)
+        print "Topic called::'", data
         slides, shapes=self.slide_shapes(0)  
-        shapes.title.text = "Hello, World!"
-        subtitle = slides.placeholders[1]    
-        subtitle.text = "python-pptx was here!"
-        self.prs.save('hello.pptx')
+        shapes.title.text = data["company_name"].title()
+        #subtitle = slides.placeholders[1]    
+        #subtitle.text = "python-pptx was here!"
+        self.prs.save(ppt_name+'.pptx')
+
     
     def company_overview(self,overview_json,ppt_name):
         # parsed = json.loads(overview_json);print json.dumps(parsed, indent=4, sort_keys=True)
         overview_data = json.loads(overview_json)   #print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
         data = {k: v for k, v in overview_data['overview'].items() if v}
+        ft1=['website','founded','employees','headquarter','address','geographic_presence','class']
+        ft2=['summarized_description','description']
         
-        slides, shapes = self.slide_shapes(1)
-        #shapes.title.text = self.title_list[0] 
-        text_frame = shapes.title.text_frame
-        self.title_style(text_frame,self.title_list[0])
-
-        cols = 2
-        #rows = len(data.keys())+1
-        rows = len(data.keys())
-        left = Inches(1.5)
-        top = Inches(2)
-        width = Inches(10.0)
-        height = Inches(0.5)       
-        table = shapes.add_table(rows, cols, left, top, width, height).table
-        
-        # set column widths
-        table.columns[0].width = Inches(3.0)
-        table.columns[1].width = Inches(7.0)
-       
-        #table.cell(0, 0).text_frame.auto_size=True
-        #table.cell(0, 0).text_frame.word_wrap=True
-  
-        table.cell(0, 0).text ='Key Facts'
-        cell = table.rows[0].cells[0]
-        paragraph = cell.text_frame.paragraphs[0]
-        paragraph.font.size = self.table_text_font_size
-        paragraph.alignment = PP_ALIGN.JUSTIFY
-        
-        i=1
-        for k,v in data.items():
-            #table.cell(i,0).fill.background()
-            if k != 'summarized_description':
-                if type(v) is list  : value = ", ".join(v)
-                else: value= v    
-                for j in [0,1]:
-                    cell = table.rows[i].cells[j]
-                    paragraph = cell.text_frame.paragraphs[0]
-                    paragraph.font.size = self.table_text_font_size
-                    paragraph.font.color.rgb = RGBColor(0x3F, 0x2c, 0x36)            
-                    paragraph.alignment = PP_ALIGN.JUSTIFY
-                    
-                table.cell(i, 0).text = k.title().replace("_", " ")
-                table.cell(i, 1).text = value
-                i += 1
-        
-        self.prs.save(ppt_name+'.pptx')
+        for d in[ft1,ft2]:
+            slides, shapes = self.slide_shapes(1)
+            #shapes.title.text = self.title_list[0] 
+            text_frame = shapes.title.text_frame
+            self.title_style(text_frame,self.title_list[0])
+    
+            cols = 2
+            #rows = len(data.keys())+1
+            rows = len(d)+1
+            left = Inches(1.5)
+            top = Inches(2)
+            width = Inches(10.0)
+            height = Inches(0.5)       
+            table = shapes.add_table(rows, cols, left, top, width, height).table
+            
+            # set column widths
+            table.columns[0].width = Inches(3.0)
+            table.columns[1].width = Inches(7.0)
+           
+            #table.cell(0, 0).text_frame.auto_size=True
+            #table.cell(0, 0).text_frame.word_wrap=True
+      
+            table.cell(0, 0).text ='Key Facts'
+            cell = table.rows[0].cells[0]
+            paragraph = cell.text_frame.paragraphs[0]
+            paragraph.font.size = self.table_text_font_size
+            paragraph.alignment = PP_ALIGN.JUSTIFY
+                
+            i=1
+            for k,v in data.items():
+                if k in d:
+                    #table.cell(i,0).fill.background()          
+                    if type(v) is list  : value = ", ".join(v)
+                    else: value= v    
+                    for j in [0,1]:
+                        cell = table.rows[i].cells[j]
+                        paragraph = cell.text_frame.paragraphs[0]
+                        paragraph.font.size = self.table_text_font_size
+                        paragraph.font.color.rgb = RGBColor(0x3F, 0x2c, 0x36)            
+                        paragraph.alignment = PP_ALIGN.JUSTIFY
+                        
+                    table.cell(i, 0).text = k.title().replace("_", " ")
+                    table.cell(i, 1).text = value
+                    i += 1
+            
+            self.prs.save(ppt_name+'.pptx')
     
     
     def client_relation(self,overview_json,ppt_name):
@@ -362,7 +378,8 @@ class Ppt(object):
             
             
             value_axis = chart.value_axis
-            value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
+            if "format" in findata and "currency" in findata:
+                value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
             value_axis.has_minor_gridlines = True
             value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
             
@@ -416,7 +433,8 @@ class Ppt(object):
             category_axis.tick_labels.font.size = Pt(12)
             
             value_axis = chart.chart.value_axis
-            value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
+            if "format" in findata and "currency" in findata:
+                value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
             #value_axis.has_minor_gridlines = True
             value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
             
@@ -435,41 +453,99 @@ class Ppt(object):
     def swot_analysis(self,swot_json, ppt_name):
         swot_data = json.loads(swot_json)   #print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
         data = {k: v for k, v in swot_data['swot'].items() if v}
-        
+        wordlimit_perslide=2000
         for k in ["strengths", "weaknesses","opportunities","threats"]:
             v = data[k]
             #tf.text = k.title().replace("_", " ")   
+            # if type(v) is list:
+            #     cnt = 0;
+            #     for element in v:
+            #         count = 0
+            #         if type(element) is dict:
+            #             if cnt == 2 or cnt == 0 :
+            #                 if cnt == 2:
+            #                     cnt = 0;
+            #                 slides, shapes = self.slide_shapes(1)
+            #                 #shapes.title.text = self.title_list[2]
+            #                 text_frame = shapes.title.text_frame
+            #                 self.title_style(text_frame,self.title_list[2])
+            #                 
+            #                 body_shape = shapes.placeholders[1]
+            #                 # body_shape.fill.solid()
+            #                 # body_shape.fill.fore_color.rgb = RGBColor(0xff, 0x99, 0xcc)
+            #                 # body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+            #                 # body_shape.fill.fore_color.brightness = 0.85
+            #                 # import pdb
+            #                 # pdb.set_trace()
+            #                 tf = body_shape.text_frame
+            #                 
+            #                 # tf.margin_bottom = Inches(0.08)
+            #                 # tf.margin_left = 0
+            #                 # tf.word_wrap = False
+            #                 
+            #                 self.bullet_style1(tf, k.title().replace("_", " ") )
+            #             self.bullet_style2(tf,element.get('Title'))
+            #             self.bullet_style3(tf,element.get('Description'))
+            #             cnt = cnt + 1;
+            ns=1
+            part2=""
+            count=0
+            i=0
             if type(v) is list:
-                cnt = 0;
                 for element in v:
-                     if type(element) is dict:
-                        if cnt == 2 or cnt == 0 :
-                            if cnt == 2:
-                                cnt = 0;
-                            slides, shapes = self.slide_shapes(1)
-                            #shapes.title.text = self.title_list[2]
-                            text_frame = shapes.title.text_frame
-                            self.title_style(text_frame,self.title_list[2])
-                            
-                            body_shape = shapes.placeholders[1]
-                            # body_shape.fill.solid()
-                            # body_shape.fill.fore_color.rgb = RGBColor(0xff, 0x99, 0xcc)
-                            # body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
-                            # body_shape.fill.fore_color.brightness = 0.85
-                            # import pdb
-                            # pdb.set_trace()
-                            tf = body_shape.text_frame
-                            
-                            # tf.margin_bottom = Inches(0.08)
-                            # tf.margin_left = 0
-                            # tf.word_wrap = False
-                            
-                            self.bullet_style1(tf, k.title().replace("_", " ") )
+                    i +=1
+                    if ns==1:                        
+                        slides, shapes = self.slide_shapes(1)
+                        #shapes.title.text = self.title_list[2]
+                        text_frame = shapes.title.text_frame
+                        self.title_style(text_frame,self.title_list[2])                
+                        body_shape = shapes.placeholders[1]
+                        tf = body_shape.text_frame
+                        self.bullet_style1(tf, k.title().replace("_", " ") )
+                        ns=0
+                                          
+                    #print len(element.get('Title')) + len(element.get('Description'))
+                    if part2 !="":
+                        count=count+len(part2)
+                        self.bullet_style3(tf,part2)
+                        part2=""
+                        
+                    count=count +len(element.get('Title'))+len(element.get('Description'))
+                    
+                    if count < wordlimit_perslide:                         
                         self.bullet_style2(tf,element.get('Title'))
                         self.bullet_style3(tf,element.get('Description'))
-                        cnt = cnt + 1;
+                    else :
+                        #print(count - wordlimit_perslide)
+                        part1= element.get('Description')[:-(count - wordlimit_perslide)]
+                        part2= element.get('Description')[-(count - wordlimit_perslide):]
+                        part2_list = part2.split()
+                        part1_list = part1.split()               
+                        if len(part1_list) !=0 :
+                            insert = part1_list[-1]+ part2_list[0]
+                            part1_list[-1] = ""
+                        else :
+                            insert = part2_list[0]
+                            
+                        part2_list[0] = insert
+                        part1 = ' '.join(part1_list)
+                        part2 =' '.join(part2_list)
                         
-            #prs = Presentation('default.pptx')
+                        self.bullet_style2(tf,element.get('Title'))
+                        self.bullet_style3(tf,part1)                    
+                        ns=1    
+                        count=0
+            
+                    if part2 !="" and i==len(v):
+                        slides, shapes = self.slide_shapes(1)
+                        #shapes.title.text = self.title_list[2]
+                        text_frame = shapes.title.text_frame
+                        self.title_style(text_frame,self.title_list[2])                
+                        body_shape = shapes.placeholders[1]
+                        tf = body_shape.text_frame
+                        self.bullet_style1(tf, k.title().replace("_", " ") )
+                        self.bullet_style3(tf,part2)
+                
             self.prs.save(ppt_name+'.pptx')
             
     def chunks(self,l, n):
@@ -748,67 +824,160 @@ class Ppt(object):
             p.font.size = Pt(12)
             # p = tf.add_paragraph() # Add the new Line
             # p.font.size = Pt(12)
+
     def key_people(self,key_data,ppt_name):
-        self.pos = {}
-        self.nodeCounter=0
+        self.pos={}
+        self.levels={}
+        self.availableImages=[]
         key_data = json.loads(key_data)
         if type(key_data) is list:
             data=key_data[0]
         elif type(key_data) is dict:
             data=key_data
         parentName=data["fullName"].encode("utf-8")        
-        self.nodeAdder(parentName,data["children"])      
-        self.prs.save(ppt_name+'.pptx')
+        self.availableImages=glob.glob(self.image_ppl_path+ '*.png')
+        self.availableImages.extend(glob.glob(self.image_ppl_path+ '*.jpg'))
+        self.nodeAdder(parentName, data["children"])
+        self.nodePosition(ppt_name)
+        self.printer(ppt_name)
        
     def nodeAdder(self,parentName="",children=[]):        
         for child in children:
-            self.nodeCreator(parentName,"{0}{1}{2}{3}".format(child["fullName"].encode("utf-8"),"\n  (",child["title"].encode("utf-8"),")"))
+            self.nodeCreator(parentName,"{0}{1}{2}{1}{3}".format(child["fullName"],",,",child["title"],child["image_url"]))
             if child["children"]:
-                self.nodeAdder("{0}{1}{2}{3}".format(child["fullName"].encode("utf-8"),"\n  (",child["title"].encode("utf-8"),")"),child["children"])
+                self.nodeAdder("{0}{1}{2}{1}{3}".format(child["fullName"],",,",child["title"],child["image_url"]),child["children"])
            
     def nodeCreator(self,parentName,childName):      
-        if parentName not in self.pos:                 
-          self.pos[parentName]={"left":self.left}
-          self.addslide()
-          #self.tf.text=parentName
-          self.subtitle_style(self.tf,parentName)
+        if parentName not in self.pos:
+          self.companyName=parentName         
+          self.pos[parentName]={"level":self.level}          
         if childName not in self.pos:
-          left=(self.pos[parentName]["left"]+ 1 )                
-          self.pos[childName]={"left":left}         
-          self.addNode(childName, parentName)   
+          level=(self.pos[parentName]["level"]+ 1 )                
+          self.pos[childName]={"level":level}   
+          self.setLevels(childName)   
          
-    def addNode(self,node, parentName):
-        # print "-------------", node  
-        if self.nodeCounter ==self.pageLimit:
-            self.nodeCounter=0
-            self.addslide()            
-            #print "-+----+-----+---", node , "New Slide"
-        left=self.pos[node]["left"] 
-        self.p = self.tf.add_paragraph()
-        self.p.text = node
-        self.p.level = left
-        self.p.font.size = Pt(19-left)
-        self.p.font.name = self.font_name
-        #print left
-        listColor=[MSO_THEME_COLOR.ACCENT_6,MSO_THEME_COLOR.ACCENT_2,MSO_THEME_COLOR.ACCENT_1,MSO_THEME_COLOR.ACCENT_4,MSO_THEME_COLOR.ACCENT_6,MSO_THEME_COLOR.ACCENT_5]
-        if left > 5:
-            self.p.font.color.theme_color = listColor[left-6]
+    def setLevels(self,childName):       
+        if self.pos[childName]["level"] not in self.levels:
+            self.levels[self.pos[childName]["level"]] = [childName]
         else:
-            self.p.font.color.theme_color = listColor[left]
-        self.nodeCounter+=1
+            self.levels[self.pos[childName]["level"]].append(childName)
+            
+    def nodePosition(self, ppt_name):
+        page=0
+        check =True
+        nodeCounter=1
+        left = Inches(0.7)
+        top = Inches(2)
+        width=Inches(1.5)
+        height=Inches(1.2) 
+        for levels in self.levels:        
+            for nodeinfo in self.levels[levels]:
+                if not nodeCounter%3:                    
+                    if not nodeCounter%6:
+                        if page<self.pageLimit:
+                            left = Inches(0.7)
+                            top = Inches(2)
+                            self.addslide()
+                            self.addNode(nodeinfo,left,top,width,height)
+                            nodeCounter=1
+                            page+=1
+                        else:
+                            self.printer(ppt_name)
+                    else:                        
+                        left = Inches(0.7)
+                        top = top +Inches(2.5)
+                        self.addNode(nodeinfo,left,top,width,height)
+                        nodeCounter+=1                      
+                        
+                else:
+                    if check:             
+                        self.addslide()
+                        page+=1
+                        self.addNode(nodeinfo,left,top,width,height)
+                        check=False                        
+                    else:                        
+                        left=left+Inches(3)
+                        self.addNode(nodeinfo,left,top,width,height)
+                        nodeCounter+=1
+                        
+                        
+    def addNode(self, nodeinfo,left,top,width,height):
+        image=True
+        name,designation,url=nodeinfo.split(",,")[0].strip(),nodeinfo.split(",,")[1].strip(),nodeinfo.split(",,")[-1].strip()
+        for imagePaths in self.availableImages:
+            imageName = imagePaths.split("/")[-1].split(".")[0]
+            if imageName == name:
+                #print "***********************************",name
+                image=False
+                pic=self.slide.shapes.add_picture(imagePaths, left, top,width, height)
+                break
+        if image:
+            #print "++++++++++++++++++++++++++++++++++++++++++++++++++++",name
+            try:
+               if url:
+                    if "png" == url.split(".")[-1]:
+                        urllib.urlretrieve(url, self.image_ppl_path + name + ".png")
+                        pic=self.slide.shapes.add_picture(self.image_ppl_path + name +".png", left, top,width, height)
+                    else:
+                        urllib.urlretrieve(url, self.image_ppl_path+name+".jpg")
+                        pic=self.slide.shapes.add_picture(self.image_ppl_path+name+".jpg", left, top,width, height)
+            except Exception:
+                pic=self.slide.shapes.add_picture(self.image_ppl_path + "default.jpg", left, top,width, height)
+                print "ERROR in Image Download"
+            
+        nodetext="{0}".format(name)
+        textBox=self.shapes.add_textbox(left, top+Inches(1.3),  Inches(1.5), 0)
+        self.nodeFormatting(textBox,nodetext,color=1)
         
-    def addslide(self):        
-        self.slide = self.prs.slides.add_slide(self.bullet_slide_layout)
+        if len(designation)>5:
+            if "," in designation:
+                designation=designation.split(",")[0].strip()+"\n"+designation.split(",")[1].strip()
+            else:
+                designation=designation.split()
+                count=1
+                position=""
+                for word in designation:
+                    if count <3:
+                        position= position+" "+word.strip()
+                        count+=1
+                    else:
+                        position=position+"\n"+word.strip()
+                        count =1
+                designation=position    
+        
+        nodetext="{0}".format(designation)
+        textBox=self.shapes.add_textbox(left-Inches(0.7), top+Inches(1.5), Inches(3), 0)
+        self.nodeFormatting(textBox,nodetext,color=0)
+
+        #print nodetext
+        
+    def nodeFormatting(self,textBox,data,color):         
+        text_frame = textBox.text_frame        
+        p = text_frame.paragraphs[0]
+        run = p.add_run()
+        font = run.font
+        font.name = 'Times New Roman'        
+        if color==1:
+            font.size = Pt(10)
+            font.bold = True
+            font.italic = None
+            font.color.theme_color = MSO_THEME_COLOR.ACCENT_2
+        else:
+            font.size = Pt(9)
+            font.bold = True            
+            font.italic = None
+            font.color.theme_color = MSO_THEME_COLOR.ACCENT_4
+        run.text = data.strip()
+        
+    def addslide(self):
+        self.blank_slide_layout = self.prs.slide_layouts[5]
+        self.slide = self.prs.slides.add_slide(self.blank_slide_layout)
         self.shapes = self.slide.shapes
-        #self.shapes.title.text = "{0}{1}".format(parentName,' Key People List')
-        text_frame = self.shapes.title.text_frame
-        self.title_style(text_frame,"{0}".format('Key People'))
-        # self.shapes.title.size=Pt(20)
-        # self.shapes.title.theme_color = MSO_THEME_COLOR.ACCENT_2
-        body_shape = self.shapes.placeholders[1]
-        self.tf = body_shape.text_frame   
+        self.shapes.title.text = "{0}".format('Key People')
+        self.shapes.title.size=Pt(15)
+        self.shapes.title.theme_color = MSO_THEME_COLOR.ACCENT_2  
            
-    def printer(self,ppt_name):
+    def printer(self,ppt_name):      
         self.prs.save(ppt_name+'.pptx')
         
     def geographyMap(self,dict_of_countries,ppt_name):
@@ -872,13 +1041,13 @@ class Ppt(object):
                 # print key
                 if sec in key:
                     sectionList1.append(slideDict[key])
-            print(sectionList1)
+            # print(sectionList1)
             sectionIds = []
             for secList in sectionList1:
                 for sectionSlide in secList:
                     sectionIds.append(sectionSlide[1])           
-            print sec
-            print sectionIds
+            # print sec
+            # print sectionIds
             sld_all.append(sectionIds)
 
             # for sectionIndex in sectionIds[::-1]:
@@ -895,7 +1064,7 @@ class Ppt(object):
                 #print sectionIndex
                 xml_slides.remove(slides[sectionIndex])
                 xml_slides.insert(slideNo1 , slides[sectionIndex])
-                print(sectionIndex,slideNo1)
+                # print(sectionIndex,slideNo1)
                 slideNo1 += 1
                 
         prs.save(path)
@@ -928,14 +1097,15 @@ class Ppt(object):
         if tab_lable.endswith('recent_development') : self.recentDev(data_json,tab_lable+'/'+ppt_name)
         if tab_lable.endswith('strategy') : self.strategy(data_json,tab_lable+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,tab_lable+'/'+ppt_name)
-        # if tab_lable.endswith('geographic') : self.geographyMap(data_json,tab_lable+'/'+ppt_name)
+        if tab_lable.endswith('geographic') : self.geographyMap(data_json,tab_lable+'/'+ppt_name)
     
     def all_ppt(self,data_json,tab_lable,ppt_name):
+     
         folder = "../web/docs/" + "All"
-        print folder
+        print folder, tab_lable
         if not os.path.exists(folder) : os.makedirs(folder)
         # if os.path.isfile(folder+'/'+ppt_name+'.pptx') : os.remove(folder+'/'+ppt_name+'.pptx')
-        
+        if tab_lable.endswith('company_name') : self.topic(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('overview') : self.company_overview(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('finance') : self.financial_overview(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('swot') : self.swot_analysis(data_json,folder+'/'+ppt_name)
@@ -944,7 +1114,7 @@ class Ppt(object):
         if tab_lable.endswith('recent_development') : self.recentDev(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('strategy') : self.strategy(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('client_relation') : self.client_relation(data_json,folder+'/'+ppt_name)       
-        # if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
+        if tab_lable.endswith('geographic') : self.geographyMap(data_json,folder+'/'+ppt_name)
 
 
 if __name__ == '__main__':

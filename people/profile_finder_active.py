@@ -74,7 +74,7 @@ class ProfileFinder(object):
         return companies_dict
     
     def seleniumLogin(self):
-        display = Display(visible=1, size=(1366, 768))
+        display = Display(visible=0, size=(1366, 768))
         display.start()
         self.driver = webdriver.Chrome()
         self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
@@ -99,6 +99,7 @@ class ProfileFinder(object):
             if not link.startswith("http"):
                 link = "https://www.linkedin.com/in/" + link
             print "found linkedIn handle going on linkedIn ..."
+            self.driver.get("https://www.linkedin.com/")
             profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
             # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         return profile
@@ -191,7 +192,7 @@ class ProfileFinder(object):
                 data_to_send = self.getData(data_dict, name, company)
                 if not data_to_send:
                     print "Data not found in DB"
-                    if data_dict["linkedIn_handle"]:
+                    if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
                         print "linked handle present in request data, hitting LinkedIn ..."
                         data_to_send = self.hitLinkedin(name, company, data_dict, default_output)
                     elif name:
@@ -227,7 +228,8 @@ class ProfileFinder(object):
                     data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
                 #--------------add tweets end----------------
                 print "twitter_link----------",twitter_link
-                data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
+                if "news" not in data_to_send["info"]:
+                    data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
                 if company_overview:
                     data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
                 if company.strip():
@@ -243,18 +245,18 @@ class ProfileFinder(object):
             data_to_send = {}
         print "*"*50
         print "data to send",json.dumps(data_to_send, indent =4)
-        
-        if data_to_send:
-            self.ppt_obj.run(data_to_send)
+
+        try:
+            if data_to_send:
+                self.ppt_obj.run(data_to_send)
+        except Exception, e:
+            print traceback.format_exc()
         #     with open('profiles/' + name + '_' +company + '.json', 'w') as f:
         #         json.dump(data_to_send, f, indent = 2)
-        
-        
         if "channel" in data_dict and data_dict["channel"] == "ui_p":
             socketIO.emit('tata_profile', {'profile_data': json.dumps(data_to_send), "sId" : data_dict["socket_id"]})
         
         
-        self.driver.get("https://www.linkedin.com/")
         time.sleep(2)
         return json.dumps(data_to_send)
         

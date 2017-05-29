@@ -1,6 +1,7 @@
 import json
 from gearman import GearmanClient, GearmanWorker
 from pymongo import MongoClient
+from helper.cleaner import Cleaner
 import traceback
 import json
 from socketIO_client import SocketIO
@@ -19,6 +20,7 @@ class GetMongoData(object):
     
     def __init__(self):
         self.client = MongoClient()
+        self.cln_obj = Cleaner()
         self.generate_pattern_obj = GeneratePattern()
         self.source_db = self.client["tata_company_data"]
         self.gm_worker = GearmanWorker(["localhost:4730"])
@@ -80,15 +82,27 @@ class GetMongoData(object):
             data_to_send = self.generate_pattern_obj.startProcess(data_to_send)
         return data_to_send
     
-    def run(self, company_name , socket_id):
+    def run(self, job , jobData):
+        print "in job-----"
+        req_data =  json.loads(jobData.data);
+        company_name = req_data["company"]
+        company_name = self.cln_obj.synonymsMatch(company_name, True)
+        socket_id = req_data["socket_id"]
+        flag = True
         for collection_name in self.collection_dict:
             data = self.getAllData(str(company_name), collection_name)
             if collection_name == "tata_finance_collection" and data:
                 data = self.makeFinanceData(data)
+            if collection_name == "tata_people_collection" and data:
+                data = json.dumps(data)    
             if data:
+                flag = False
                 socketIO.emit(self.collection_dict[collection_name]["event"], {self.collection_dict[collection_name]["key"]: data, "sId" : socket_id})
-
+        
+        if flag:
+            socketIO.emit("data_not_found", {"notfound":"notfound", "sId" : socket_id})
+                
         return "done"
     
 if __name__ == '__main__':
-    GetMongoData.gm_worker.work()
+    GetMongoData().gm_worker.work()

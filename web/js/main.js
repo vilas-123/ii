@@ -116,22 +116,22 @@ function heading_processor(key){
 
         swot_html = '';
         for1_html = '';
+        var org_data = {};
         for(var key in swot_json.swot){
-            for2_html = '';
-            for1_html = '';
-            if(key.indexOf("summarize") !== -1){
+           
+            
+            if(key.indexOf("summarize") === -1){
+                org_data[key] = swot_json.swot[key];
                 continue;
             }
-            for(var values in swot_json.swot[key]){
-                
-                if(swot_json.swot[key][values].Title && swot_json.swot[key][values].Description){
-                    for1_html += '<li>'+ swot_json.swot[key][values].Title +'<ul class="swot-child"><li>'+ swot_json.swot[key][values].Description +'</li></ul></li>';
-                }
-            }
-            for2_html += '<ul class="swot-parent">' + for1_html + '</ul>';
-            $("#" + key).html(for2_html);
+            for1_html = swotHtml(swot_json.swot[key]);
+            var div_key = key.split("_")[0];
+            $("#" + div_key).html(for1_html);
         }
-         $('.readmore-limit').dotdotdot({
+        
+        localStorage.setItem('swot',JSON.stringify(org_data));
+        
+    $('.readmore-limit').dotdotdot({
     });
         
     
@@ -140,6 +140,18 @@ function heading_processor(key){
 
 
     }
+function swotHtml(swot){
+    var for2_html = '';
+    var for1_html = '';
+    for(var values in swot){        
+        if(swot[values].Title && swot[values].Description){
+            for1_html += '<li>'+ swot[values].Title +'<ul class="swot-child"><li>'+ swot[values].Description +'</li></ul></li>';
+        }
+    }
+    for2_html += '<ul class="swot-parent">' + for1_html + '</ul>';
+    
+    return for2_html;
+}
 
 
 function getParameterByName(name, url) {
@@ -196,6 +208,13 @@ socket.on('resp_company', function(data) { //connected event
 
 });
 
+
+socket.on('tata_not_found_to_ui', function(data) { //connected event
+     $('.loader').hide();
+     clearData();
+    showAlert("<strong>No Data Found.<strong>");
+});
+
 function showAlert(msg){
 
     $('#msg').html(msg);
@@ -245,7 +264,7 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
 });
 
 socket.on("tata_swot_to_ui", function(tata_swot){
-    //console.log("tata_swot.swot_data::: ", tata_swot.swot_data);
+    console.log("tata_swot.swot_data::: ", tata_swot.swot_data);
     if(tata_swot && tata_swot.swot_data){
         swot(tata_swot.swot_data);
         enableTabs('swot','sec3');
@@ -385,6 +404,22 @@ socket.on('ur_id', function(data) { //connected event
     stats = data.stats;
     changeStats(stats);
     myId = data.conId;
+    var company = getParameterByName('company',window.location);
+    if(company){
+        $('.loader').show();
+        console.log(company);
+          var date = new Date();
+                var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+                date = new Date(timestamp);
+         var time_stamp = date.getTime();
+                time_stamp = time_stamp /1000;
+        var dataTosSend = {'company':company, 'timestamp': time_stamp };
+        $('#search_bar').val(company);
+        socket.emit('get_company', dataTosSend);    
+    } else {
+        //$('.loader').hide();
+        //showAlert("<strong>No Data Found.</strong>");
+    }
 });
 
 function changeStats(stats) {
@@ -425,10 +460,11 @@ function companySuggetions(data)
         $('#search_bar').val($(this).text());
         $('#search_bar').attr('data-com_id',$(this).attr('data-value'));
         $('#search_bar').attr('data-com_name',$(this).attr('data-name'));
-        sendClickData($(this).attr('data-value'));
         
+        sendClickData($(this).attr('data-value'));
+        insertParam("company",$(this).attr('data-name'));
         clearData();
-
+    
         $('.loader').show();
         $(".ui-autocomplete").addClass('ui-helper-hidden-accessible');
 
@@ -436,6 +472,19 @@ function companySuggetions(data)
 
 
 }
+function insertParam(key, value)
+{
+    key = encodeURI(key); value = encodeURI(value);
+
+    kvp = key + '=' + value;
+    var url = window.location;
+    console.log(url);
+    url = url.href.split('?')[0];
+     console.log("kvp",kvp);
+   
+    history.pushState("", "", url+'?'+kvp);
+}
+
 
 
 function clearData(){
@@ -586,7 +635,7 @@ jQuery( document ).ready(function() {
              //$(".ui-autocomplete").show();
         }
     });
-
+console.log('mfhsdjkafhsdjhjksdfgj');
     $("#search_bar").val("");
 
     $('.nav-tabs li').on('click',function(){
@@ -630,7 +679,7 @@ jQuery( document ).ready(function() {
     }
 
 
-    $('#search_bar').keypress(function(event) {
+    $('#search_bar').on('keypress',function(event) {
 
         var keycode = event.keyCode || event.which;
         if(keycode == '13') {

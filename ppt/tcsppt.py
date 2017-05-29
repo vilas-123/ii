@@ -10,6 +10,8 @@ import math
 import json
 import os
 import ast
+import glob
+import urllib
 import collections
 import matplotlib
 matplotlib.use('Agg') 
@@ -56,16 +58,19 @@ class Ppt(object):
         self.max_rows=8
         
         self.data={}#self.openFile()[0]
-        self.pos={}
-        self.left = 0      
-        self.nodeCounter=0      
-        self.companyName=""      
-        self.pageLimit=6
         self.ttl = 800000
         self.ttl_all = 900
         self.geo_obj = GeographicalMap()
         self.ax = plt.axes(projection=ccrs.PlateCarree())
         self.redis_tab_label = ["company_name", "overview", "finance", "swot", "strategy", "ict",  "key_people", "recent_development", "geographic", "client_relation"  ]
+        
+        self.pos = {}
+        self.left = 0      
+        self.levels = {}
+        self.level = 0
+        self.availableImages = []
+        self.pageLimit = 3
+        self.image_ppl_path = "../web/docs/people_image/"
         
     def powerpuffpoint(self, job, gm_job):
         try:
@@ -215,7 +220,7 @@ class Ppt(object):
         data = json.loads(company_json)
         print "Topic called::'", data
         slides, shapes=self.slide_shapes(0)  
-        shapes.title.text = data["company_name"]
+        shapes.title.text = data["company_name"].title()
         #subtitle = slides.placeholders[1]    
         #subtitle.text = "python-pptx was here!"
         self.prs.save(ppt_name+'.pptx')
@@ -819,67 +824,160 @@ class Ppt(object):
             p.font.size = Pt(12)
             # p = tf.add_paragraph() # Add the new Line
             # p.font.size = Pt(12)
+
     def key_people(self,key_data,ppt_name):
-        self.pos = {}
-        self.nodeCounter=0
+        self.pos={}
+        self.levels={}
+        self.availableImages=[]
         key_data = json.loads(key_data)
         if type(key_data) is list:
             data=key_data[0]
         elif type(key_data) is dict:
             data=key_data
         parentName=data["fullName"].encode("utf-8")        
-        self.nodeAdder(parentName,data["children"])      
-        self.prs.save(ppt_name+'.pptx')
+        self.availableImages=glob.glob(self.image_ppl_path+ '*.png')
+        self.availableImages.extend(glob.glob(self.image_ppl_path+ '*.jpg'))
+        self.nodeAdder(parentName, data["children"])
+        self.nodePosition(ppt_name)
+        self.printer(ppt_name)
        
     def nodeAdder(self,parentName="",children=[]):        
         for child in children:
-            self.nodeCreator(parentName,"{0}{1}{2}{3}".format(child["fullName"].encode("utf-8"),"\n  (",child["title"].encode("utf-8"),")"))
+            self.nodeCreator(parentName,"{0}{1}{2}{1}{3}".format(child["fullName"],",,",child["title"],child["image_url"]))
             if child["children"]:
-                self.nodeAdder("{0}{1}{2}{3}".format(child["fullName"].encode("utf-8"),"\n  (",child["title"].encode("utf-8"),")"),child["children"])
+                self.nodeAdder("{0}{1}{2}{1}{3}".format(child["fullName"],",,",child["title"],child["image_url"]),child["children"])
            
     def nodeCreator(self,parentName,childName):      
-        if parentName not in self.pos:                 
-          self.pos[parentName]={"left":self.left}
-          self.addslide()
-          #self.tf.text=parentName
-          self.subtitle_style(self.tf,parentName)
+        if parentName not in self.pos:
+          self.companyName=parentName         
+          self.pos[parentName]={"level":self.level}          
         if childName not in self.pos:
-          left=(self.pos[parentName]["left"]+ 1 )                
-          self.pos[childName]={"left":left}         
-          self.addNode(childName, parentName)   
+          level=(self.pos[parentName]["level"]+ 1 )                
+          self.pos[childName]={"level":level}   
+          self.setLevels(childName)   
          
-    def addNode(self,node, parentName):
-        # print "-------------", node  
-        if self.nodeCounter ==self.pageLimit:
-            self.nodeCounter=0
-            self.addslide()            
-            #print "-+----+-----+---", node , "New Slide"
-        left=self.pos[node]["left"] 
-        self.p = self.tf.add_paragraph()
-        self.p.text = node
-        self.p.level = left
-        self.p.font.size = Pt(19-left)
-        self.p.font.name = self.font_name
-        #print left
-        listColor=[MSO_THEME_COLOR.ACCENT_6,MSO_THEME_COLOR.ACCENT_2,MSO_THEME_COLOR.ACCENT_1,MSO_THEME_COLOR.ACCENT_4,MSO_THEME_COLOR.ACCENT_6,MSO_THEME_COLOR.ACCENT_5]
-        if left > 5:
-            self.p.font.color.theme_color = listColor[left-6]
+    def setLevels(self,childName):       
+        if self.pos[childName]["level"] not in self.levels:
+            self.levels[self.pos[childName]["level"]] = [childName]
         else:
-            self.p.font.color.theme_color = listColor[left]
-        self.nodeCounter+=1
+            self.levels[self.pos[childName]["level"]].append(childName)
+            
+    def nodePosition(self, ppt_name):
+        page=0
+        check =True
+        nodeCounter=1
+        left = Inches(0.7)
+        top = Inches(2)
+        width=Inches(1.5)
+        height=Inches(1.2) 
+        for levels in self.levels:        
+            for nodeinfo in self.levels[levels]:
+                if not nodeCounter%3:                    
+                    if not nodeCounter%6:
+                        if page<self.pageLimit:
+                            left = Inches(0.7)
+                            top = Inches(2)
+                            self.addslide()
+                            self.addNode(nodeinfo,left,top,width,height)
+                            nodeCounter=1
+                            page+=1
+                        else:
+                            self.printer(ppt_name)
+                    else:                        
+                        left = Inches(0.7)
+                        top = top +Inches(2.5)
+                        self.addNode(nodeinfo,left,top,width,height)
+                        nodeCounter+=1                      
+                        
+                else:
+                    if check:             
+                        self.addslide()
+                        page+=1
+                        self.addNode(nodeinfo,left,top,width,height)
+                        check=False                        
+                    else:                        
+                        left=left+Inches(3)
+                        self.addNode(nodeinfo,left,top,width,height)
+                        nodeCounter+=1
+                        
+                        
+    def addNode(self, nodeinfo,left,top,width,height):
+        image=True
+        name,designation,url=nodeinfo.split(",,")[0].strip(),nodeinfo.split(",,")[1].strip(),nodeinfo.split(",,")[-1].strip()
+        for imagePaths in self.availableImages:
+            imageName = imagePaths.split("/")[-1].split(".")[0]
+            if imageName == name:
+                #print "***********************************",name
+                image=False
+                pic=self.slide.shapes.add_picture(imagePaths, left, top,width, height)
+                break
+        if image:
+            #print "++++++++++++++++++++++++++++++++++++++++++++++++++++",name
+            try:
+               if url:
+                    if "png" == url.split(".")[-1]:
+                        urllib.urlretrieve(url, self.image_ppl_path + name + ".png")
+                        pic=self.slide.shapes.add_picture(self.image_ppl_path + name +".png", left, top,width, height)
+                    else:
+                        urllib.urlretrieve(url, self.image_ppl_path+name+".jpg")
+                        pic=self.slide.shapes.add_picture(self.image_ppl_path+name+".jpg", left, top,width, height)
+            except Exception:
+                pic=self.slide.shapes.add_picture(self.image_ppl_path + "default.jpg", left, top,width, height)
+                print "ERROR in Image Download"
+            
+        nodetext="{0}".format(name)
+        textBox=self.shapes.add_textbox(left, top+Inches(1.3),  Inches(1.5), 0)
+        self.nodeFormatting(textBox,nodetext,color=1)
         
-    def addslide(self):        
-        self.slide = self.prs.slides.add_slide(self.bullet_slide_layout)
+        if len(designation)>5:
+            if "," in designation:
+                designation=designation.split(",")[0].strip()+"\n"+designation.split(",")[1].strip()
+            else:
+                designation=designation.split()
+                count=1
+                position=""
+                for word in designation:
+                    if count <3:
+                        position= position+" "+word.strip()
+                        count+=1
+                    else:
+                        position=position+"\n"+word.strip()
+                        count =1
+                designation=position    
+        
+        nodetext="{0}".format(designation)
+        textBox=self.shapes.add_textbox(left-Inches(0.7), top+Inches(1.5), Inches(3), 0)
+        self.nodeFormatting(textBox,nodetext,color=0)
+
+        #print nodetext
+        
+    def nodeFormatting(self,textBox,data,color):         
+        text_frame = textBox.text_frame        
+        p = text_frame.paragraphs[0]
+        run = p.add_run()
+        font = run.font
+        font.name = 'Times New Roman'        
+        if color==1:
+            font.size = Pt(10)
+            font.bold = True
+            font.italic = None
+            font.color.theme_color = MSO_THEME_COLOR.ACCENT_2
+        else:
+            font.size = Pt(9)
+            font.bold = True            
+            font.italic = None
+            font.color.theme_color = MSO_THEME_COLOR.ACCENT_4
+        run.text = data.strip()
+        
+    def addslide(self):
+        self.blank_slide_layout = self.prs.slide_layouts[5]
+        self.slide = self.prs.slides.add_slide(self.blank_slide_layout)
         self.shapes = self.slide.shapes
-        #self.shapes.title.text = "{0}{1}".format(parentName,' Key People List')
-        text_frame = self.shapes.title.text_frame
-        self.title_style(text_frame,"{0}".format('Key People'))
-        # self.shapes.title.size=Pt(20)
-        # self.shapes.title.theme_color = MSO_THEME_COLOR.ACCENT_2
-        body_shape = self.shapes.placeholders[1]
-        self.tf = body_shape.text_frame   
+        self.shapes.title.text = "{0}".format('Key People')
+        self.shapes.title.size=Pt(15)
+        self.shapes.title.theme_color = MSO_THEME_COLOR.ACCENT_2  
            
-    def printer(self,ppt_name):
+    def printer(self,ppt_name):      
         self.prs.save(ppt_name+'.pptx')
         
     def geographyMap(self,dict_of_countries,ppt_name):
@@ -943,13 +1041,13 @@ class Ppt(object):
                 # print key
                 if sec in key:
                     sectionList1.append(slideDict[key])
-            print(sectionList1)
+            # print(sectionList1)
             sectionIds = []
             for secList in sectionList1:
                 for sectionSlide in secList:
                     sectionIds.append(sectionSlide[1])           
-            print sec
-            print sectionIds
+            # print sec
+            # print sectionIds
             sld_all.append(sectionIds)
 
             # for sectionIndex in sectionIds[::-1]:
@@ -966,7 +1064,7 @@ class Ppt(object):
                 #print sectionIndex
                 xml_slides.remove(slides[sectionIndex])
                 xml_slides.insert(slideNo1 , slides[sectionIndex])
-                print(sectionIndex,slideNo1)
+                # print(sectionIndex,slideNo1)
                 slideNo1 += 1
                 
         prs.save(path)

@@ -70,7 +70,7 @@ class Ppt(object):
         self.level = 0
         self.availableImages = []
         self.pageLimit = 3
-        self.image_ppl_path = "../web/docs/people_image/"
+        self.image_ppl_path = "../web/"
         
     def powerpuffpoint(self, job, gm_job):
         try:

@@ -124,8 +124,8 @@ class Ppt(object):
                     if req_obj_iv:
                         req_obj_iv.close()
                         
-        except:
-            print traceback.format_exc()
+        except Exception as e:
+            print e, traceback.format_exc()
         return ""
             
     def title_style(self,text_frame,title) :              

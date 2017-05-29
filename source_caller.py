@@ -195,6 +195,7 @@ class OverviewSWOTCaller():
     
     
     def getSummerizedSwot(self, swot_json):
+     
         try:
             if "swot" in swot_json and swot_json["swot"]:
                 for swot_k, swot_val_list in swot_json["swot"].items():
@@ -203,7 +204,13 @@ class OverviewSWOTCaller():
                         for val_dict in swot_val_list:
                             if "Description" in val_dict and val_dict["Description"]:
                                 new_val_dict = deepcopy(val_dict)
-                                new_val_dict["Description"] = self.summarize_obj.run(val_dict["Description"])
+                                ratio = 0.5
+                                
+                                if len(val_dict["Description"].split(".")) > 2:
+                                    ratio = 0.2
+                                    
+                                new_val_dict["Description"] = self.summarize_obj.run(val_dict["Description"], ratio)
+    
                                 new_val_list.append(new_val_dict)
                         swot_json["swot"][swot_k+"_summarized"]  = new_val_list
         except:

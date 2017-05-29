@@ -207,63 +207,66 @@ class Ppt(object):
         shapes = slide.shapes
         return slide , shapes
     
-    def topic(self):
+    def topic(self,data,ppt_name):
         slides, shapes=self.slide_shapes(0)  
-        shapes.title.text = "Hello, World!"
-        subtitle = slides.placeholders[1]    
-        subtitle.text = "python-pptx was here!"
-        self.prs.save('hello.pptx')
+        shapes.title.text = data["company_name"]
+        #subtitle = slides.placeholders[1]    
+        #subtitle.text = "python-pptx was here!"
+        self.prs.save(ppt_name+'.pptx')
     
     def company_overview(self,overview_json,ppt_name):
         # parsed = json.loads(overview_json);print json.dumps(parsed, indent=4, sort_keys=True)
         overview_data = json.loads(overview_json)   #print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
         data = {k: v for k, v in overview_data['overview'].items() if v}
+        ft1=['website','founded','employees','headquarter','address','geographic_presence','class']
+        ft2=['summarized_description','description']
         
-        slides, shapes = self.slide_shapes(1)
-        #shapes.title.text = self.title_list[0] 
-        text_frame = shapes.title.text_frame
-        self.title_style(text_frame,self.title_list[0])
-
-        cols = 2
-        #rows = len(data.keys())+1
-        rows = len(data.keys())
-        left = Inches(1.5)
-        top = Inches(2)
-        width = Inches(10.0)
-        height = Inches(0.5)       
-        table = shapes.add_table(rows, cols, left, top, width, height).table
-        
-        # set column widths
-        table.columns[0].width = Inches(3.0)
-        table.columns[1].width = Inches(7.0)
-       
-        #table.cell(0, 0).text_frame.auto_size=True
-        #table.cell(0, 0).text_frame.word_wrap=True
-  
-        table.cell(0, 0).text ='Key Facts'
-        cell = table.rows[0].cells[0]
-        paragraph = cell.text_frame.paragraphs[0]
-        paragraph.font.size = self.table_text_font_size
-        paragraph.alignment = PP_ALIGN.JUSTIFY
-        
-        i=1
-        for k,v in data.items():
-            #table.cell(i,0).fill.background()
-            if k != 'summarized_description':
-                if type(v) is list  : value = ", ".join(v)
-                else: value= v    
-                for j in [0,1]:
-                    cell = table.rows[i].cells[j]
-                    paragraph = cell.text_frame.paragraphs[0]
-                    paragraph.font.size = self.table_text_font_size
-                    paragraph.font.color.rgb = RGBColor(0x3F, 0x2c, 0x36)            
-                    paragraph.alignment = PP_ALIGN.JUSTIFY
-                    
-                table.cell(i, 0).text = k.title().replace("_", " ")
-                table.cell(i, 1).text = value
-                i += 1
-        
-        self.prs.save(ppt_name+'.pptx')
+        for d in[ft1,ft2]:
+            slides, shapes = self.slide_shapes(1)
+            #shapes.title.text = self.title_list[0] 
+            text_frame = shapes.title.text_frame
+            self.title_style(text_frame,self.title_list[0])
+    
+            cols = 2
+            #rows = len(data.keys())+1
+            rows = len(d)+1
+            left = Inches(1.5)
+            top = Inches(2)
+            width = Inches(10.0)
+            height = Inches(0.5)       
+            table = shapes.add_table(rows, cols, left, top, width, height).table
+            
+            # set column widths
+            table.columns[0].width = Inches(3.0)
+            table.columns[1].width = Inches(7.0)
+           
+            #table.cell(0, 0).text_frame.auto_size=True
+            #table.cell(0, 0).text_frame.word_wrap=True
+      
+            table.cell(0, 0).text ='Key Facts'
+            cell = table.rows[0].cells[0]
+            paragraph = cell.text_frame.paragraphs[0]
+            paragraph.font.size = self.table_text_font_size
+            paragraph.alignment = PP_ALIGN.JUSTIFY
+                
+            i=1
+            for k,v in data.items():
+                if k in d:
+                    #table.cell(i,0).fill.background()          
+                    if type(v) is list  : value = ", ".join(v)
+                    else: value= v    
+                    for j in [0,1]:
+                        cell = table.rows[i].cells[j]
+                        paragraph = cell.text_frame.paragraphs[0]
+                        paragraph.font.size = self.table_text_font_size
+                        paragraph.font.color.rgb = RGBColor(0x3F, 0x2c, 0x36)            
+                        paragraph.alignment = PP_ALIGN.JUSTIFY
+                        
+                    table.cell(i, 0).text = k.title().replace("_", " ")
+                    table.cell(i, 1).text = value
+                    i += 1
+            
+            self.prs.save(ppt_name+'.pptx')
     
     
     def client_relation(self,overview_json,ppt_name):
@@ -436,41 +439,99 @@ class Ppt(object):
     def swot_analysis(self,swot_json, ppt_name):
         swot_data = json.loads(swot_json)   #print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
         data = {k: v for k, v in swot_data['swot'].items() if v}
-        
+        wordlimit_perslide=2000
         for k in ["strengths", "weaknesses","opportunities","threats"]:
             v = data[k]
             #tf.text = k.title().replace("_", " ")   
+            # if type(v) is list:
+            #     cnt = 0;
+            #     for element in v:
+            #         count = 0
+            #         if type(element) is dict:
+            #             if cnt == 2 or cnt == 0 :
+            #                 if cnt == 2:
+            #                     cnt = 0;
+            #                 slides, shapes = self.slide_shapes(1)
+            #                 #shapes.title.text = self.title_list[2]
+            #                 text_frame = shapes.title.text_frame
+            #                 self.title_style(text_frame,self.title_list[2])
+            #                 
+            #                 body_shape = shapes.placeholders[1]
+            #                 # body_shape.fill.solid()
+            #                 # body_shape.fill.fore_color.rgb = RGBColor(0xff, 0x99, 0xcc)
+            #                 # body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+            #                 # body_shape.fill.fore_color.brightness = 0.85
+            #                 # import pdb
+            #                 # pdb.set_trace()
+            #                 tf = body_shape.text_frame
+            #                 
+            #                 # tf.margin_bottom = Inches(0.08)
+            #                 # tf.margin_left = 0
+            #                 # tf.word_wrap = False
+            #                 
+            #                 self.bullet_style1(tf, k.title().replace("_", " ") )
+            #             self.bullet_style2(tf,element.get('Title'))
+            #             self.bullet_style3(tf,element.get('Description'))
+            #             cnt = cnt + 1;
+            ns=1
+            part2=""
+            count=0
+            i=0
             if type(v) is list:
-                cnt = 0;
                 for element in v:
-                     if type(element) is dict:
-                        if cnt == 2 or cnt == 0 :
-                            if cnt == 2:
-                                cnt = 0;
-                            slides, shapes = self.slide_shapes(1)
-                            #shapes.title.text = self.title_list[2]
-                            text_frame = shapes.title.text_frame
-                            self.title_style(text_frame,self.title_list[2])
-                            
-                            body_shape = shapes.placeholders[1]
-                            # body_shape.fill.solid()
-                            # body_shape.fill.fore_color.rgb = RGBColor(0xff, 0x99, 0xcc)
-                            # body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
-                            # body_shape.fill.fore_color.brightness = 0.85
-                            # import pdb
-                            # pdb.set_trace()
-                            tf = body_shape.text_frame
-                            
-                            # tf.margin_bottom = Inches(0.08)
-                            # tf.margin_left = 0
-                            # tf.word_wrap = False
-                            
-                            self.bullet_style1(tf, k.title().replace("_", " ") )
+                    i +=1
+                    if ns==1:                        
+                        slides, shapes = self.slide_shapes(1)
+                        #shapes.title.text = self.title_list[2]
+                        text_frame = shapes.title.text_frame
+                        self.title_style(text_frame,self.title_list[2])                
+                        body_shape = shapes.placeholders[1]
+                        tf = body_shape.text_frame
+                        self.bullet_style1(tf, k.title().replace("_", " ") )
+                        ns=0
+                                          
+                    #print len(element.get('Title')) + len(element.get('Description'))
+                    if part2 !="":
+                        count=count+len(part2)
+                        self.bullet_style3(tf,part2)
+                        part2=""
+                        
+                    count=count +len(element.get('Title'))+len(element.get('Description'))
+                    
+                    if count < wordlimit_perslide:                         
                         self.bullet_style2(tf,element.get('Title'))
                         self.bullet_style3(tf,element.get('Description'))
-                        cnt = cnt + 1;
+                    else :
+                        #print(count - wordlimit_perslide)
+                        part1= element.get('Description')[:-(count - wordlimit_perslide)]
+                        part2= element.get('Description')[-(count - wordlimit_perslide):]
+                        part2_list = part2.split()
+                        part1_list = part1.split()               
+                        if len(part1_list) !=0 :
+                            insert = part1_list[-1]+ part2_list[0]
+                            part1_list[-1] = ""
+                        else :
+                            insert = part2_list[0]
+                            
+                        part2_list[0] = insert
+                        part1 = ' '.join(part1_list)
+                        part2 =' '.join(part2_list)
                         
-            #prs = Presentation('default.pptx')
+                        self.bullet_style2(tf,element.get('Title'))
+                        self.bullet_style3(tf,part1)                    
+                        ns=1    
+                        count=0
+            
+                    if part2 !="" and i==len(v):
+                        slides, shapes = self.slide_shapes(1)
+                        #shapes.title.text = self.title_list[2]
+                        text_frame = shapes.title.text_frame
+                        self.title_style(text_frame,self.title_list[2])                
+                        body_shape = shapes.placeholders[1]
+                        tf = body_shape.text_frame
+                        self.bullet_style1(tf, k.title().replace("_", " ") )
+                        self.bullet_style3(tf,part2)
+                
             self.prs.save(ppt_name+'.pptx')
             
     def chunks(self,l, n):

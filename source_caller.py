@@ -2,6 +2,7 @@ import requests
 import json
 import pdb
 import sys
+import redis
 import gearman
 from copy import deepcopy
 from overview.overview_info import OverviewScrapper
@@ -43,6 +44,8 @@ class OverviewSWOTCaller():
         self.summary_dict = {}
         self.thread_dict = { "kable": {}, "iv" : {}, "wiki" : {}}
         self.summarize_obj = Summarize()
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
+        self.ttl_company_name = 900
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
@@ -74,6 +77,9 @@ class OverviewSWOTCaller():
         # print "\ninside wikiThread"
         self.thread_dict["wiki"], over_json = self.wiki_object.update_main_json(company, comp_url, over_json, self.wiki_object.wikiLogin())
 
+    def storeCompanyRedis(self, timestamp, company_name):
+        rkey = str(timestamp) + "_company_name"
+        self.redis_obj.setex(rkey, self.ttl_company_name, json.dumps({"company_name":company_name}))
 
     def getOverviewSWOT(self, gjob, gdata):
         try:
@@ -98,13 +104,16 @@ class OverviewSWOTCaller():
             comp_url = ""
             node_name = ""
             summary_link = ""
+            orginal_com_name = ""
             over_db = False
             
             if len(company_dict) >= 0:
+                if "company_name" in company_dict[0]: orginal_com_name = company_dict[0]["company_name"]
                 if "search_term" in company_dict[0]: company = company_dict[0]["search_term"]
                 if "stripped_name" in company_dict[0]: mongo_compnay_name = company_dict[0]["stripped_name"]
                 if "stripped_url" in company_dict[0]: comp_url = company_dict[0]["stripped_url"]
                      
+            self.storeCompanyRedis(deepcopy(data_dict["timestamp"]), orginal_com_name)
             for cdict in company_dict:
                 if "site_link" in cdict and "kable" in cdict["site_link"]:  node_name = cdict["site_link"]["kable"]
             

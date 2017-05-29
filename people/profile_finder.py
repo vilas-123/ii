@@ -155,6 +155,7 @@ class ProfileFinder(object):
         return existing_customer
     
     def getPerson(self, gearman_job, job):
+        # return json.dumps({})
         default_output = {
                 "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
                 "contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},

@@ -455,97 +455,98 @@ class Ppt(object):
         data = {k: v for k, v in swot_data['swot'].items() if v}
         wordlimit_perslide=2000
         for k in ["strengths", "weaknesses","opportunities","threats"]:
-            v = data[k]
-            #tf.text = k.title().replace("_", " ")   
-            # if type(v) is list:
-            #     cnt = 0;
-            #     for element in v:
-            #         count = 0
-            #         if type(element) is dict:
-            #             if cnt == 2 or cnt == 0 :
-            #                 if cnt == 2:
-            #                     cnt = 0;
-            #                 slides, shapes = self.slide_shapes(1)
-            #                 #shapes.title.text = self.title_list[2]
-            #                 text_frame = shapes.title.text_frame
-            #                 self.title_style(text_frame,self.title_list[2])
-            #                 
-            #                 body_shape = shapes.placeholders[1]
-            #                 # body_shape.fill.solid()
-            #                 # body_shape.fill.fore_color.rgb = RGBColor(0xff, 0x99, 0xcc)
-            #                 # body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
-            #                 # body_shape.fill.fore_color.brightness = 0.85
-            #                 # import pdb
-            #                 # pdb.set_trace()
-            #                 tf = body_shape.text_frame
-            #                 
-            #                 # tf.margin_bottom = Inches(0.08)
-            #                 # tf.margin_left = 0
-            #                 # tf.word_wrap = False
-            #                 
-            #                 self.bullet_style1(tf, k.title().replace("_", " ") )
-            #             self.bullet_style2(tf,element.get('Title'))
-            #             self.bullet_style3(tf,element.get('Description'))
-            #             cnt = cnt + 1;
-            ns=1
-            part2=""
-            count=0
-            i=0
-            if type(v) is list:
-                for element in v:
-                    i +=1
-                    if ns==1:                        
-                        slides, shapes = self.slide_shapes(1)
-                        #shapes.title.text = self.title_list[2]
-                        text_frame = shapes.title.text_frame
-                        self.title_style(text_frame,self.title_list[2])                
-                        body_shape = shapes.placeholders[1]
-                        tf = body_shape.text_frame
-                        self.bullet_style1(tf, k.title().replace("_", " ") )
-                        ns=0
-                                          
-                    #print len(element.get('Title')) + len(element.get('Description'))
-                    if part2 !="":
-                        count=count+len(part2)
-                        self.bullet_style3(tf,part2)
-                        part2=""
-                        
-                    count=count +len(element.get('Title'))+len(element.get('Description'))
-                    
-                    if count < wordlimit_perslide:                         
-                        self.bullet_style2(tf,element.get('Title'))
-                        self.bullet_style3(tf,element.get('Description'))
-                    else :
-                        #print(count - wordlimit_perslide)
-                        part1= element.get('Description')[:-(count - wordlimit_perslide)]
-                        part2= element.get('Description')[-(count - wordlimit_perslide):]
-                        part2_list = part2.split()
-                        part1_list = part1.split()               
-                        if len(part1_list) !=0 :
-                            insert = part1_list[-1]+ part2_list[0]
-                            part1_list[-1] = ""
-                        else :
-                            insert = part2_list[0]
+            if k in data:
+                v = data[k]
+                #tf.text = k.title().replace("_", " ")   
+                # if type(v) is list:
+                #     cnt = 0;
+                #     for element in v:
+                #         count = 0
+                #         if type(element) is dict:
+                #             if cnt == 2 or cnt == 0 :
+                #                 if cnt == 2:
+                #                     cnt = 0;
+                #                 slides, shapes = self.slide_shapes(1)
+                #                 #shapes.title.text = self.title_list[2]
+                #                 text_frame = shapes.title.text_frame
+                #                 self.title_style(text_frame,self.title_list[2])
+                #                 
+                #                 body_shape = shapes.placeholders[1]
+                #                 # body_shape.fill.solid()
+                #                 # body_shape.fill.fore_color.rgb = RGBColor(0xff, 0x99, 0xcc)
+                #                 # body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+                #                 # body_shape.fill.fore_color.brightness = 0.85
+                #                 # import pdb
+                #                 # pdb.set_trace()
+                #                 tf = body_shape.text_frame
+                #                 
+                #                 # tf.margin_bottom = Inches(0.08)
+                #                 # tf.margin_left = 0
+                #                 # tf.word_wrap = False
+                #                 
+                #                 self.bullet_style1(tf, k.title().replace("_", " ") )
+                #             self.bullet_style2(tf,element.get('Title'))
+                #             self.bullet_style3(tf,element.get('Description'))
+                #             cnt = cnt + 1;
+                ns=1
+                part2=""
+                count=0
+                i=0
+                if type(v) is list:
+                    for element in v:
+                        i +=1
+                        if ns==1:                        
+                            slides, shapes = self.slide_shapes(1)
+                            #shapes.title.text = self.title_list[2]
+                            text_frame = shapes.title.text_frame
+                            self.title_style(text_frame,self.title_list[2])                
+                            body_shape = shapes.placeholders[1]
+                            tf = body_shape.text_frame
+                            self.bullet_style1(tf, k.title().replace("_", " ") )
+                            ns=0
+                                              
+                        #print len(element.get('Title')) + len(element.get('Description'))
+                        if part2 !="":
+                            count=count+len(part2)
+                            self.bullet_style3(tf,part2)
+                            part2=""
                             
-                        part2_list[0] = insert
-                        part1 = ' '.join(part1_list)
-                        part2 =' '.join(part2_list)
+                        count=count +len(element.get('Title'))+len(element.get('Description'))
                         
-                        self.bullet_style2(tf,element.get('Title'))
-                        self.bullet_style3(tf,part1)                    
-                        ns=1    
-                        count=0
-            
-                    if part2 !="" and i==len(v):
-                        slides, shapes = self.slide_shapes(1)
-                        #shapes.title.text = self.title_list[2]
-                        text_frame = shapes.title.text_frame
-                        self.title_style(text_frame,self.title_list[2])                
-                        body_shape = shapes.placeholders[1]
-                        tf = body_shape.text_frame
-                        self.bullet_style1(tf, k.title().replace("_", " ") )
-                        self.bullet_style3(tf,part2)
+                        if count < wordlimit_perslide:                         
+                            self.bullet_style2(tf,element.get('Title'))
+                            self.bullet_style3(tf,element.get('Description'))
+                        else :
+                            #print(count - wordlimit_perslide)
+                            part1= element.get('Description')[:-(count - wordlimit_perslide)]
+                            part2= element.get('Description')[-(count - wordlimit_perslide):]
+                            part2_list = part2.split()
+                            part1_list = part1.split()               
+                            if len(part1_list) !=0 :
+                                insert = part1_list[-1]+ part2_list[0]
+                                part1_list[-1] = ""
+                            else :
+                                insert = part2_list[0]
+                                
+                            part2_list[0] = insert
+                            part1 = ' '.join(part1_list)
+                            part2 =' '.join(part2_list)
+                            
+                            self.bullet_style2(tf,element.get('Title'))
+                            self.bullet_style3(tf,part1)                    
+                            ns=1    
+                            count=0
                 
+                        if part2 !="" and i==len(v):
+                            slides, shapes = self.slide_shapes(1)
+                            #shapes.title.text = self.title_list[2]
+                            text_frame = shapes.title.text_frame
+                            self.title_style(text_frame,self.title_list[2])                
+                            body_shape = shapes.placeholders[1]
+                            tf = body_shape.text_frame
+                            self.bullet_style1(tf, k.title().replace("_", " ") )
+                            self.bullet_style3(tf,part2)
+                    
             self.prs.save(ppt_name+'.pptx')
             
     def chunks(self,l, n):

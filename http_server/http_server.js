@@ -16,7 +16,7 @@ var serverPort = config.serverport;
 //App core
 var app = http.createServer(function(req, res) {
     
-    console.log("jhadjhdjhs");
+    
     //Http Error Handler
     function error(err) {
         res.statusCode = err.status || 500;

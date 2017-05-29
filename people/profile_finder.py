@@ -244,8 +244,11 @@ class ProfileFinder(object):
         print "*"*50
         print "data to send",json.dumps(data_to_send, indent =4)
         
-        # if data_to_send:
-        #     self.ppt_obj.run(data_to_send)
+        try:
+            if data_to_send:
+                self.ppt_obj.run(data_to_send)
+        except Exception, e:
+            print traceback.format_exc()
         #     with open('profiles/' + name + '_' +company + '.json', 'w') as f:
         #         json.dump(data_to_send, f, indent = 2)
         

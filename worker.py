@@ -65,7 +65,10 @@ class Runner(object):
                 # self.req_obj_iv = self.login_iv()
                 self.req_obj_iv = ""
                 self.req_obj_discover = self.login_discover()
-                company_name = self.com_name.getName(json_data["query"])
+                if str(json_data["channel"]).lower() == "ui":
+                    company_name = self.com_name.getName(json_data["query"])
+                else:
+                    company_name = json_data["query"]
                 print "*"*10
                 print "name identified is ", company_name
                 print "*"*10
@@ -105,7 +108,6 @@ class Runner(object):
         print "*****===="*10
         redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["id"] == int(json_data["_id"]),redis_data)
-     
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)

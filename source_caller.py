@@ -139,13 +139,17 @@ class OverviewSWOTCaller():
                 over_db = True
                 self.kableThread(req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict)
             empty_data = True
-            if "overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values())):
+            if ("overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values()))) or ("founder" in final_merged and final_merged["founder"]):
                 empty_data = False
                 if "description" in final_merged["overview"] and final_merged["overview"]["description"]:
                     final_merged["overview"]["description"] = final_merged["overview"]["description"].replace('"', '&quot;')
                     final_merged["overview"]["summarized_description"] = self.summarize_obj.run(final_merged["overview"]["description"])
-                    
-                    
+                if "founder" in final_merged and final_merged["founder"]:
+                    if "overview" not in final_merged:
+                        final_merged["overview"] = {}
+                    final_merged["overview"]["founder"] = ", ".join(final_merged["founder"])
+                    del final_merged["founder"]
+        
             overviewToPpt = deepcopy(final_merged)
             if empty_data:
                 overviewToPpt = {}

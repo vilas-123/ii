@@ -65,7 +65,7 @@ class Ppt(object):
         self.ttl_all = 900
         self.geo_obj = GeographicalMap()
         self.ax = plt.axes(projection=ccrs.PlateCarree())
-        self.redis_tab_label = ["overview", "finance", "swot", "strategy", "ict",  "key_people", "recent_development", "geographic", "client_relation"  ]
+        self.redis_tab_label = ["company_name", "overview", "finance", "swot", "strategy", "ict",  "key_people", "recent_development", "geographic", "client_relation"  ]
         
     def powerpuffpoint(self, job, gm_job):
         try:
@@ -80,7 +80,7 @@ class Ppt(object):
             exist_data = []
             redis_keys = self.redis_obj.keys(pattern = ppt_name)
             if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
-            
+            print tab_label
             self.prs = Presentation('default.pptx')
             self.bullet_slide_layout = self.prs.slide_layouts[1]
             if ppt_name not in redis_keys:
@@ -96,6 +96,7 @@ class Ppt(object):
             if len(exist_data) == self.max_tabs:
                                
                 print "reache !!!!!!!!!!!"
+
                 # path = "../web/docs/All/" + str(ppt_name) + ".pptx"
                 # prs = Presentation(path)
                 if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
@@ -208,12 +209,14 @@ class Ppt(object):
         shapes = slide.shapes
         return slide , shapes
     
-    def topic(self):
-        slides, shapes=self.slide_shapes(0)  
-        shapes.title.text = "Hello, World!"
-        subtitle = slides.placeholders[1]    
-        subtitle.text = "python-pptx was here!"
-        self.prs.save('hello.pptx')
+    def topic(self, company_json, ppt_name):
+        print "*"*100
+        print "Topic called::'", json.loads(company_json)
+        # slides, shapes=self.slide_shapes(0)  
+        # shapes.title.text = "Hello, World!"
+        # subtitle = slides.placeholders[1]    
+        # subtitle.text = "python-pptx was here!"
+        # self.prs.save('hello.pptx')
     
     def company_overview(self,overview_json,ppt_name):
         # parsed = json.loads(overview_json);print json.dumps(parsed, indent=4, sort_keys=True)
@@ -364,7 +367,8 @@ class Ppt(object):
             
             
             value_axis = chart.value_axis
-            value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
+            if "format" in findata and "currency" in findata:
+                value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
             value_axis.has_minor_gridlines = True
             value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
             
@@ -418,7 +422,8 @@ class Ppt(object):
             category_axis.tick_labels.font.size = Pt(12)
             
             value_axis = chart.chart.value_axis
-            value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
+            if "format" in findata and "currency" in findata:
+                value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
             #value_axis.has_minor_gridlines = True
             value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
             
@@ -933,11 +938,12 @@ class Ppt(object):
         if tab_lable.endswith('geographic') : self.geographyMap(data_json,tab_lable+'/'+ppt_name)
     
     def all_ppt(self,data_json,tab_lable,ppt_name):
+     
         folder = "../web/docs/" + "All"
         print folder
         if not os.path.exists(folder) : os.makedirs(folder)
         # if os.path.isfile(folder+'/'+ppt_name+'.pptx') : os.remove(folder+'/'+ppt_name+'.pptx')
-        
+        if tab_lable.endswith('company_name') : self.topic(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('overview') : self.company_overview(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('finance') : self.financial_overview(data_json,folder+'/'+ppt_name)
         if tab_lable.endswith('swot') : self.swot_analysis(data_json,folder+'/'+ppt_name)

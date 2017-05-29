@@ -42,47 +42,55 @@ $(document).ready(function() {
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){
             e.preventDefault();
-
+             var id = $(this).parent().attr('id');
+            var div_id = id.split('_')[0];
+        var swot_data = localStorage.getItem('swot');
+        if(swot_data){
+            swot_data = JSON.parse(swot_data);
+            if(swot_data[div_id]) {
+                var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg-full', 'opportunities':'orange-bg-full'};
+               
+                $('.swot-sec-overlay').addClass(color[div_id]);
+                for(var cl in color){
+                    if(cl != div_id){
+                       $('.swot-sec-overlay').removeClass(color[cl]);
+                    }
+                }
+                
+               $('.swot-sec-overlay').fadeIn();
+               $('.swot-sec-overlay').removeClass('animated zoomOut');
+                $('.swot-sec-overlay').addClass('animated zoomIn');
+                 $('.readmore-limit').each(function(){
+                         $(this).trigger("destroy.dot");
+                    });
+                  
+                if(!flag){
+                         $("#overlay_html").niceScroll();
+                flag = true;          
+                } else {
+                    $("#overlay_html").niceScroll().resize();
+        
+                }
+                
+                
+                
+                    //$('.readmore-limit').each(function(){
+                    //     $(this).trigger("destroy.dot");
+                    //});
+                
+                var html = swotHtml(swot_data[div_id]);
+                $('#overlay_html').html(html);
+                
+                div_id = div_id.charAt(0).toUpperCase() + div_id.slice(1);
+                $('#overlay_title').text(div_id);
+            }    
+        
+        }
            
-        var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg-full', 'opportunities':'orange-bg-full'};
-        var id = $(this).parent().attr('id');
-        var div_id = id.split('_')[0];
-        $('.swot-sec-overlay').addClass(color[div_id]);
-        for(var cl in color){
-            if(cl != div_id){
-               $('.swot-sec-overlay').removeClass(color[cl]);
-            }
-        }
-        
-       $('.swot-sec-overlay').fadeIn();
-       $('.swot-sec-overlay').removeClass('animated zoomOut');
-        $('.swot-sec-overlay').addClass('animated zoomIn');
-         $('.readmore-limit').each(function(){
-                 $(this).trigger("destroy.dot");
-            });
-          
-        if(!flag){
-                 $("#overlay_html").niceScroll();
-        flag = true;          
-        } else {
-            $("#overlay_html").niceScroll().resize();
-
-        }
-        
-        
-        
-            $('.readmore-limit').each(function(){
-                 $(this).trigger("destroy.dot");
-            });
-        var d= $('#'+div_id).html();
-        $('#overlay_html').html(d);
-        
-        div_id = div_id.charAt(0).toUpperCase() + div_id.slice(1);
-        $('#overlay_title').text(div_id);
         
         
        
-        });
+    });
 
         $('.swot-sec-overlay .tab-title i').click(function(){
              $('.readmore-limit').each(function(){
@@ -221,7 +229,6 @@ function createICTtable(data)
                 other_html += '<td class="v-align grey-bg" rowspan="">'+data[row].value+'</td>';
                 other_html += '<td class="v-align blue-bg" rowspan="">'+row+'</td>';
                 other_html += '<td>&nbsp;-</td><td>&nbsp;-</td></tr>';
-
         }
         if(row == 'Consulting' || row == 'Hardware' || row == 'Software'){
                 table1_html += html;
@@ -266,11 +273,11 @@ function createRecentDevelopmentTable(data){
                 var str = '';
                 if(data[year][i].indexOf("Source") !== -1){
                     
-                    var link = data[year][i].split('Source');
+                    var link = data[year][i].split('Source :');
                     if(link[1].indexOf("kable") !== -1){
                          str = link[0]+'&nbsp;Source:[kable]';
                     } else {
-                         str = link[0]+'&nbsp;Source: <a href="'+link[1]+'">'+link[1]+'</a>';    
+                         str = link[0]+'&nbsp;Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';    
                     }
                      
                 } else{

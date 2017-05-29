@@ -70,7 +70,7 @@ class Ppt(object):
         self.level = 0
         self.availableImages = []
         self.pageLimit = 3
-        self.image_ppl_path = "../web/docs/people_image/"
+        self.image_ppl_path = "../web/"
         
     def powerpuffpoint(self, job, gm_job):
         try:
@@ -124,8 +124,8 @@ class Ppt(object):
                     if req_obj_iv:
                         req_obj_iv.close()
                         
-        except:
-            print traceback.format_exc()
+        except Exception as e:
+            print e, traceback.format_exc()
         return ""
             
     def title_style(self,text_frame,title) :              

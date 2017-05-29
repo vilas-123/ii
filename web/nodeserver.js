@@ -9,7 +9,7 @@ var gearmanip = config.gearmanip;
 var gearmanport = config.gearmanport;
 var chat_worker = config.chat_worker;
 var bot_name = ui_config.bot_name;
-var profile_worker = worker_config.person;
+var profile_worker = worker_config.person_2;
 //const path = require('path');
 var http = require("http");
 //send = require('send');
@@ -210,6 +210,26 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
     
     
+    //get profile Event
+    socket.on('get_company', function(data){
+        console.log("data on company = ",data);
+        var dataToSend = '';
+        
+        var date = new Date();
+        var input_timestamp = date.getTime();
+       
+        var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui_p"};
+        
+         dataToSend = JSON.stringify(query_obj);
+   
+         var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
+             job.on("error", function(error){
+                console.log(error.message);
+             });
+        
+    });
+    
+    
     socket.on("sfb_message", function(sfb_data){
         sfb_data = JSON.parse(sfb_data);
         //console.log("data on message = ",sfb_data);
@@ -223,6 +243,14 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         socket_id = overview_data.sId
         delete overview_data.sId
         io.to(socket_id).emit("tata_overview_to_ui", overview_data);
+
+    });
+    
+     socket.on('data_not_found', function(data){
+        console.log("\n\noverview_data", data)
+        socket_id = data.sId
+        delete data.sId
+        io.to(socket_id).emit("tata_not_found_to_ui", data);
 
     });
  

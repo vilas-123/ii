@@ -164,7 +164,6 @@ class ProfileFinder(object):
                 "skills" : [],
                 "twitter_details": {},
                 "membership":[],
-                "news":[],
                 "company_overview": {},
                 "existing_customer": False
             }
@@ -228,7 +227,8 @@ class ProfileFinder(object):
                     data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
                 #--------------add tweets end----------------
                 print "twitter_link----------",twitter_link
-                data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
+                if "news" not in data_to_send["info"]:
+                    data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
                 if company_overview:
                     data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
                 if company.strip():
@@ -245,8 +245,11 @@ class ProfileFinder(object):
         print "*"*50
         print "data to send",json.dumps(data_to_send, indent =4)
         
-        # if data_to_send:
-        #     self.ppt_obj.run(data_to_send)
+        try:
+            if data_to_send:
+                self.ppt_obj.run(data_to_send)
+        except Exception, e:
+            print traceback.format_exc()
         #     with open('profiles/' + name + '_' +company + '.json', 'w') as f:
         #         json.dump(data_to_send, f, indent = 2)
         

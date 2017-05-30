@@ -90,6 +90,7 @@ class Linkedin(object):
 		# self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
 		# self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
 		# self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+		print "Opening... ", link
 		self.driver.get(link)
 		user_info = default_output
 		# self.login(link)
@@ -169,6 +170,10 @@ class Linkedin(object):
 		
 		summary_div = profile.find("div", {"class" : "pv-top-card-section__rich-content"})
 		if summary_div and summary_div.find("p"):
+			buttons = summary_div.find("p").find_all("button")
+			if buttons:
+				for each in buttons:
+					each.decompose()
 			exec_summary = summary_div.find("p")
 			exec_summary = exec_summary.text.strip()
 			# print "SUMMARY ==>", exec_summary
@@ -284,7 +289,7 @@ class Linkedin(object):
 				abbr = ""
 			else:
 				abbr = each
-		print summary_list
+		# print summary_list
 		for each in summary_list:
 			if len(output_summary.split())>72:
 				break

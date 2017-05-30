@@ -155,7 +155,6 @@ class ProfileFinder(object):
         return existing_customer
     
     def getPerson(self, gearman_job, job):
-        # return json.dumps({})
         default_output = {
                 "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
                 "contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
@@ -191,7 +190,7 @@ class ProfileFinder(object):
                 data_to_send = self.getData(data_dict, name, company)
                 if not data_to_send:
                     print "Data not found in DB"
-                    if data_dict["linkedIn_handle"]:
+                    if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
                         print "linked handle present in request data, hitting LinkedIn ..."
                         data_to_send = self.hitLinkedin(name, company, data_dict, default_output)
                     elif name:

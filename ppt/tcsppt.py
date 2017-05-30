@@ -214,9 +214,14 @@ class Ppt(object):
         shapes = slide.shapes
         return slide , shapes
     
+    def delete_slide(self,i):   
+        rId = self.prs.slides._sldIdLst[i].rId
+        self.prs.part.drop_rel(rId)
+        del self.prs.slides._sldIdLst[i]
 
     def topic(self, company_json, ppt_name):
         print "*"*100
+        self.delete_slide(0)
         data = json.loads(company_json)
         print "Topic called::'", data
         slides, shapes=self.slide_shapes(0)  

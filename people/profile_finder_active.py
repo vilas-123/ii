@@ -254,7 +254,7 @@ class ProfileFinder(object):
         #     with open('profiles/' + name + '_' +company + '.json', 'w') as f:
         #         json.dump(data_to_send, f, indent = 2)
         if "channel" in data_dict and data_dict["channel"] == "ui_p":
-            socketIO.emit('tata_profile', {'profile_data': json.dumps(data_to_send), "sId" : data_dict["socket_id"]})
+            socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
         
         
         time.sleep(2)

@@ -291,23 +291,23 @@ class PersonProfile(object):
                 p.level = 1
 
     def addTweets(self, slide):
-        if 'twitter' in self.profile_data['info'] and self.profile_data['info']['twitter']:
-            twitter = self.profile_data['info']['twitter']
+        if 'twitter_details' in self.profile_data['info'] and self.profile_data['info']['twitter_details']:
+            twitter = self.profile_data['info']['twitter_details']
             if 'tweets' in twitter and twitter['tweets'] :
                 tf = self.addTextBox(slide, [Mm(3),Mm(90),Mm(245), Inches(2)])
                 tweet_heading = "Recent Tweets\n"
                 self.addParaText(tf, tweet_heading, size=14,bold=True)
-                num_of_tweets = len(self.profile_data['info']['twitter']['tweets'])
+                num_of_tweets = len(self.profile_data['info']['twitter_details']['tweets'])
                 if num_of_tweets > 5:
                     num_of_tweets = 5
                 for i in range(num_of_tweets):
                     p = tf.add_paragraph()
-                    p.text = "-- " + self.profile_data['info']['twitter']['tweets'][i]['tweet']
+                    p.text = "-- " + self.profile_data['info']['twitter_details']['tweets'][i]['tweet']
                     p.font.color.rgb = RGBColor(255, 255, 255)
                     p.font.size = Pt(12)
                     p.level = 1
                     p = tf.add_paragraph()
-                    p.text = self.profile_data['info']['twitter']['tweets'][i]['time'].split()[0]
+                    p.text = self.profile_data['info']['twitter_details']['tweets'][i]['time'].split()[0]
                     p.font.color.rgb = RGBColor(255, 255, 255)
                     p.font.size = Pt(10)
                     p.alignment = PP_ALIGN.RIGHT
@@ -339,7 +339,7 @@ class PersonProfile(object):
         self.addEducationTable(slide2)
         self.addExperienceTable(slide2)
         
-        if self.profile_data['info']['news'] and 'tweets' in self.profile_data['info']['twitter'] :
+        if self.profile_data['info']['news'] and 'tweets' in self.profile_data['info']['twitter_details'] :
             slide3 = prs.slides.add_slide(blank_slide_layout)
             self.addBackgroundRectangle(slide3)
             self.addNews(slide3)

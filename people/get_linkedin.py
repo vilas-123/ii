@@ -172,7 +172,6 @@ class GetHandles(object):
 		response = self.driver.get(link)
 
 	def matchPerson(self, res_list, name , comp_strip_name):
-		
 		company = comp_strip_name
 		res_list = res_list[:3]
 		name_flag = False
@@ -213,8 +212,8 @@ class GetHandles(object):
 				l_company_2 = l_company_2.text
 				l_company_2 = l_company_2.split()
 				l_company_2 = [i.strip().lower() for i in l_company_2]
-				# if not ("past" in l_company_2 or "past:" in l_company_2):
-				l_company += l_company_2
+				if not ("past" in l_company_2 or "past:" in l_company_2):
+					l_company += l_company_2
 			if l_company:
 				l_company = [i.strip().lower() for i in l_company]
 			if company:

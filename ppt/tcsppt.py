@@ -885,7 +885,7 @@ class Ppt(object):
         nodeCounter=1
         left = Inches(2.3)
         top = Inches(2)
-        width=Inches(1.5)
+        width=Inches(1.3)
         height=Inches(1.2) 
         for levels in self.levels:        
             for nodeinfo in self.levels[levels]:
@@ -943,28 +943,74 @@ class Ppt(object):
                 print "ERROR in Image Download"
             
         nodetext="{0}".format(name)
-        textBox=self.shapes.add_textbox(left, top+Inches(1.3),  Inches(1.7), 0)
+        textBox=self.shapes.add_textbox(left, top+Inches(1.3),  Inches(1.3), 0)
         self.nodeFormatting(textBox,nodetext,color=1)
-        
-        if len(designation)>5:
-            if "," in designation:
-                designation=designation.split(",")[0].strip()+"\n"+designation.split(",")[1].strip()
-            else:
-                designation=designation.split()
+        # print len(designation.split())
+        # if len(designation.split())>5:
+        if "," in designation:
+            designation,domain=designation.split(",")[0].strip(),designation.split(",")[1].strip()
+            nodetext="{0}".format(designation)
+            textBox=self.shapes.add_textbox(left-Inches(0.9), top+Inches(1.5), Inches(3), 0)#left-Inches(0.9)
+            self.nodeFormatting(textBox,nodetext,color=0)
+            if len(domain.split())>5:
+                domain=domain.split()
                 count=1
                 position=""
-                for word in designation:
-                    if count <3:
+                check=False
+                shifter=0
+                for word in domain:
+                    if count <4:
                         position= position+" "+word.strip()
                         count+=1
+                        check=True
                     else:
-                        position=position+"\n"+word.strip()
+                        check=False
+                        nodetext="{0}".format(position.strip())
+                        textBox=self.shapes.add_textbox(left-Inches(1.35), top+Inches(1.6+(0.1*shifter)), Inches(4), 0)#left-Inches(0.9)
+                        self.nodeFormatting(textBox,nodetext,color=0)
+                        position=word.strip()
                         count =1
-                designation=position    
+                        shifter+=1
+                if check:
+                    nodetext="{0}".format(position.strip())
+                    textBox=self.shapes.add_textbox(left-Inches(1.35), top+Inches(1.6+(0.1*shifter)), Inches(4), 0)
+                    self.nodeFormatting(textBox,nodetext,color=0)
+                
+            else:
+                nodetext="{0}".format(domain.strip())
+                textBox=self.shapes.add_textbox(left-Inches(1.35), top+Inches(1.6), Inches(4), 0)#left-Inches(0.9)
+                self.nodeFormatting(textBox,nodetext,color=0)
+            
+            
+        else:
+            designation=designation.split()
+            count=1
+            position=""
+            check=False
+            shifter=0
+            for word in designation:
+                if count <4:
+                    position= position+" "+word.strip()
+                    count+=1
+                    check=True
+                else:
+                    check=False
+                    nodetext="{0}".format(position.strip())
+                    textBox=self.shapes.add_textbox(left-Inches(0.9), top+Inches(1.5+(0.1*shifter)), Inches(3), 0)
+                    self.nodeFormatting(textBox,nodetext,color=0)
+                    position=word.strip()
+                    count =1
+                    shifter+=1
+            if check:
+                nodetext="{0}".format(position.strip())
+                textBox=self.shapes.add_textbox(left-Inches(0.9), top+Inches(1.5+(0.1*shifter)), Inches(3), 0)
+                self.nodeFormatting(textBox,nodetext,color=0)
         
-        nodetext="{0}".format(designation)
-        textBox=self.shapes.add_textbox(left-Inches(0.7), top+Inches(1.5), Inches(3), 0)
-        self.nodeFormatting(textBox,nodetext,color=0)
+                
+        # else:
+        #     nodetext="{0}".format(designation.strip())
+        #     textBox=self.shapes.add_textbox(left-Inches(0.9), top+Inches(1.5), Inches(3), 0)
+        #     self.nodeFormatting(textBox,nodetext,color=0)
 
         #print nodetext
         

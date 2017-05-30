@@ -14,6 +14,7 @@ from selenium.common.exceptions import TimeoutException
 import selenium.common.exceptions as selenium_exception
 import time
 import codecs
+import re
 
 
 class Linkedin(object):
@@ -54,35 +55,42 @@ class Linkedin(object):
 		except NoSuchElementException:
 			return False
 		return True
-	
+			
 	def clickSeeMore(self, class_name):
 		print "expanding.. ", class_name
 		try:
-			# WebDriverWait(self.driver, 5).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
 			section = self.driver.find_element_by_class_name(class_name)
 			if class_name == "pv-top-card-section__rich-content":
 				section_button = section.find_elements_by_tag_name("button")
+				# # abc = section_button.find_element_by_tag_name("span")
+				# print "2"
+				# # abc.click()
+				# section_button.send_keys(Keys.ENTER)
+				# print "3"
 				for each in section_button:
 					try:
-						each.click()
+						each.send_keys(Keys.ENTER)
 					except selenium_exception.ElementNotVisibleException:
 						print "button is invisible"
 			else:
 				section_button = section.find_element_by_tag_name("button")
 				section_button.click()
-				
+			
 		except (selenium_exception.ElementNotVisibleException, TimeoutException, selenium_exception.WebDriverException) as e:
 			print "Exception Occured : ",e
 
 	def getInfo(self,link, driver, name, company, default_output):
 		self.driver = driver
 		output = {}
+		#-----------login for testing------------
 		# self.driver.maximize_window()
 		# self.driver.get("https://www.linkedin.com/")
 		# WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
 		# self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
 		# self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
 		# self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+		print "Opening... ", link
 		self.driver.get(link)
 		user_info = default_output
 		# self.login(link)
@@ -162,8 +170,15 @@ class Linkedin(object):
 		
 		summary_div = profile.find("div", {"class" : "pv-top-card-section__rich-content"})
 		if summary_div and summary_div.find("p"):
+			buttons = summary_div.find("p").find_all("button")
+			if buttons:
+				for each in buttons:
+					each.decompose()
 			exec_summary = summary_div.find("p")
-			person["exec_summary"] = exec_summary.text.strip()
+			exec_summary = exec_summary.text.strip()
+			# print "SUMMARY ==>", exec_summary
+			if exec_summary:
+				person["exec_summary"] = self.createSummary(exec_summary)
 		user_info["profile"] = person
 		return user_info
 	
@@ -173,20 +188,15 @@ class Linkedin(object):
 		website = contact.find("section",{"class":"pv-contact-info__contact-type ci-websites"})
 		twitter = contact.find("section",{"class":"pv-contact-info__contact-type ci-twitter"})
 		email = contact.find("section",{"class":"pv-contact-info__contact-type ci-email"})
-		
-		contact_info['linkedin'] =  ""
 		if linkedin:
 			linkedin_info = linkedin.find("div",{"class":"pv-contact-info__ci-container"})
 			contact_info['linkedin'] = linkedin_info.text.strip().rstrip('/').split('/')[-1]
-		contact_info['website'] = []
 		if website:
 			website_info = website.find("ul",{"class":"pv-contact-info__list"}).find_all("li")
 			contact_info['website'] = [each.find("a")["href"].strip() for each in website_info]
-		contact_info['twitter'] = []
 		if twitter:
 			twitter_info = twitter.find("ul",{"class":"pv-contact-info__list"}).find_all("li")
-			contact_info['twitter'] = [each.find("a")["href"].strip() for each in twitter_info]
-		contact_info['email'] = ""
+			contact_info['twitter_id'] = [each.find("a")["href"].strip() for each in twitter_info]
 		if email:
 			email_info = email.find("div",{"class":"pv-contact-info__ci-container"})
 			contact_info['email'] = email_info.text.strip()
@@ -266,6 +276,27 @@ class Linkedin(object):
 				membership_data.append(each)
 		return membership_data
 
+	def createSummary(self, summary):
+		output_summary = ""
+		summary_list_temp = summary.split(".")
+		summary_list_temp = [i + "." for i in summary_list_temp]
+		summary_list = []
+		abbr = ""
+		for each in summary_list_temp:
+			each = abbr + " " + each
+			if len(each) > 5:
+				summary_list.append(each)
+				abbr = ""
+			else:
+				abbr = each
+		# print summary_list
+		for each in summary_list:
+			if len(output_summary.split())>72:
+				break
+			output_summary = output_summary + " " + each
+			output_summary = re.sub(r"\s+", " ", output_summary)
+		return output_summary
+
 	def resultExists(self, result):
 		flag = False
 		for topic in result:
@@ -285,7 +316,7 @@ if __name__ == '__main__':
 	obj = Linkedin()
 	# link = "http://www.linkedin.com/in/dieterzetsche"
 	# link = "https://www.linkedin.com/in/shashank-deshpande"
-	link = "https://www.linkedin.com/in/marksunday/"
+	link = "https://www.linkedin.com/in/prateek-rustagi-90aa6060/"
 	a = time.time()
 	res = obj.getInfo(link)
 	print "time taken :",time.time() - a

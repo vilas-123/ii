@@ -131,8 +131,10 @@ function heading_processor(key){
         
         localStorage.setItem('swot',JSON.stringify(org_data));
         
-    $('.readmore-limit').dotdotdot({
-    });
+    //$('.readmore-limit').dotdotdot({
+    //});
+    
+    $(".readmore-limit").niceScroll();
         
     
     
@@ -415,6 +417,7 @@ socket.on('ur_id', function(data) { //connected event
                 time_stamp = time_stamp /1000;
         var dataTosSend = {'company':company, 'timestamp': time_stamp };
         $('#search_bar').val(company);
+        $('#search_bar').attr('data-com_name',company);
         socket.emit('get_company', dataTosSend);    
     } else {
         //$('.loader').hide();
@@ -511,6 +514,7 @@ function clearData(){
     $("#development_table").html('');
     $("#geographical_presence_graph").html('');
     $("#client_table").html('');
+    $(".dwnld-btn").hide();
     $('#sec1').removeClass('active');
     $('#sec2').removeClass('active');
     $('#sec3').removeClass('active');
@@ -635,7 +639,7 @@ jQuery( document ).ready(function() {
              //$(".ui-autocomplete").show();
         }
     });
-console.log('mfhsdjkafhsdjhjksdfgj');
+
     $("#search_bar").val("");
 
     $('.nav-tabs li').on('click',function(){
@@ -644,6 +648,7 @@ console.log('mfhsdjkafhsdjhjksdfgj');
     function sendChat() {
         var chatMsg = $("#search_bar").val();
         $('.alert').fadeOut();
+        $('.dwnld-btn').hide();
         if (stats.status === true) {
 
             if($("#search_bar").attr('data-com_id') != ""){

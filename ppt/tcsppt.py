@@ -224,8 +224,17 @@ class Ppt(object):
         self.delete_slide(0)
         data = json.loads(company_json)
         print "Topic called::'", data
-        slides, shapes=self.slide_shapes(0)  
-        shapes.title.text = data["company_name"].title()
+        slides, shapes=self.slide_shapes(0)
+        text_frame = shapes.title.text_frame
+        p = text_frame.paragraphs[0]
+        run = p.add_run()
+        run.text = data["company_name"].title()
+        font = run.font
+        font.name = self.font_name
+        font.size = Pt(50)
+        font.bold = True
+        p.alignment = PP_ALIGN.CENTER
+        #shapes.title.text = data["company_name"].title()
         #subtitle = slides.placeholders[1]    
         #subtitle.text = "python-pptx was here!"
         self.prs.save(ppt_name+'.pptx')

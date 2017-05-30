@@ -38,6 +38,7 @@ class GeographicalMap():
         return colour_hex_value
     
     def generateMap(self , dict_of_countries, img_path):
+        plt.gcf().clear()
         # dict_of_countries = json.loads(dict_of_countries)
         ax = plt.axes(projection=ccrs.PlateCarree())
         print dict_of_countries

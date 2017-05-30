@@ -229,10 +229,12 @@ class Ppt(object):
         p = text_frame.paragraphs[0]
         run = p.add_run()
         run.text = data["company_name"].title()
+        run.font.color.rgb = RGBColor(204, 82, 0)
         font = run.font
         font.name = self.font_name
         font.size = Pt(50)
-        font.bold = True
+        # font.bold = False
+        font.italic = True
         p.alignment = PP_ALIGN.CENTER
         #shapes.title.text = data["company_name"].title()
         #subtitle = slides.placeholders[1]    

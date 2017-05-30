@@ -99,7 +99,6 @@ class ProfileFinder(object):
             if not link.startswith("http"):
                 link = "https://www.linkedin.com/in/" + link
             print "found linkedIn handle going on linkedIn ..."
-            self.driver.get("https://www.linkedin.com/")
             profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
             # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         return profile
@@ -164,7 +163,6 @@ class ProfileFinder(object):
                 "skills" : [],
                 "twitter_details": {},
                 "membership":[],
-                "news":[],
                 "company_overview": {},
                 "existing_customer": False
             }

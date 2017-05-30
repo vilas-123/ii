@@ -23,11 +23,11 @@ $(document).ready(function() {
     //});
     
     $('#swot').on('click',function(){
-        $('.readmore-limit').each(function(){
-                 $(this).trigger("destroy.dot");
-            });
-         setTimeout( function(){ console.log('tttttttt'); $('.readmore-limit').dotdotdot({
-    })},10);
+        //$('.readmore-limit').each(function(){
+        //         $(this).trigger("destroy.dot");
+        //    });
+    //     setTimeout( function(){ console.log('tttttttt'); $('.readmore-limit').dotdotdot({
+    //})},10);
     });
     
     //overview();
@@ -93,11 +93,11 @@ $(document).ready(function() {
     });
 
         $('.swot-sec-overlay .tab-title i').click(function(){
-             $('.readmore-limit').each(function(){
-                 $(this).trigger("destroy.dot");
-            });
-            $('.readmore-limit').dotdotdot({
-        });
+            // $('.readmore-limit').each(function(){
+            //     $(this).trigger("destroy.dot");
+            //});
+        //    $('.readmore-limit').dotdotdot({
+        //});
         $('.swot-sec-overlay').fadeOut();
         $('.swot-sec-overlay').removeClass('animated zoomIn');
         $('.swot-sec-overlay').addClass('animated zoomOut');

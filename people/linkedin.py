@@ -240,6 +240,9 @@ class Linkedin(object):
 				"year":""
 			}
 			children = []
+			degree_dates = each.find("p",{"class":"pv-entity__dates"})
+			if degree_dates:
+				edu["year"] = degree_dates.find_all("span")[1].text.strip()
 			degree_info = each.find("div",{"class":"pv-entity__degree-info"})
 			p_tags = degree_info.find_all("p")
 			edu["institute"] = degree_info.find("h3").text.strip()
@@ -247,9 +250,9 @@ class Linkedin(object):
 				edu["degree"] = degree_info.find_all("p")[0].find_all("span")[1].text.strip()
 			elif p_tags and p_tags[1]:
 				edu["specialization"] = degree_info.find_all("p")[1].find_all("span")[1].text.strip()
-			children = [i for i in list(degree_info.parent.children) if isinstance(i, Tag) ]
-			if children and len(children)>1:
-				edu["year"] = children[1].find_all("span")[1].text.strip()
+			# children = [i for i in list(degree_info.parent.children) if isinstance(i, Tag) ]
+			# if children and len(children)>1:
+			# 	edu["year"] = children[1].find_all("span")[1].text.strip()
 			edu_info.append(edu)
 		user_info["education"] = edu_info
 		return user_info

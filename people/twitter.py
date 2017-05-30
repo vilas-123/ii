@@ -1,6 +1,7 @@
 import tweepy
 import json
 import re
+from unidecode import unidecode
 
 class Twitter(object):
 	
@@ -21,7 +22,7 @@ class Twitter(object):
 			auth.set_access_token(self.access_token, self.access_token_secret)
 			api = tweepy.API(auth)
 			tweets = api.user_timeline(screen_name,count=5)
-			tweets_list = [{"time":str(tweet.created_at),"tweet":tweet.text.encode("utf-8")} for tweet in tweets]
+			tweets_list = [{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in tweets]
 			user = api.get_user(screen_name)
 			user_info = {
 				"followers_count": user.followers_count,

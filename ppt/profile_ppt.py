@@ -30,8 +30,9 @@ class PersonProfile(object):
     
     def createFolders(self):
         cwd = os.getcwd()
+        print "Directory: ", cwd
         if cwd.split('/')[-1] == 'tata':
-            self.directory = "web/docs/profile_ppts/" + self.profile_data["info"]["profile"]["company"]
+            self.directory = "web/docs/profile_ppts/" + self.profile_data["company"]
         if cwd.split('/')[-1] == 'ppt':
             self.directory = "profile_ppts/" + self.profile_data["company"]
         if not os.path.exists(self.directory):
@@ -290,11 +291,11 @@ class PersonProfile(object):
                 p.font.size = Pt(12)
                 p.level = 1
 
-    def addTweets(self, slide):
+    def addTweets(self, slide, height_value = 90):
         if 'twitter_details' in self.profile_data['info'] and self.profile_data['info']['twitter_details']:
             twitter = self.profile_data['info']['twitter_details']
             if 'tweets' in twitter and twitter['tweets'] :
-                tf = self.addTextBox(slide, [Mm(3),Mm(90),Mm(245), Inches(2)])
+                tf = self.addTextBox(slide, [Mm(3),Mm(height_value),Mm(245), Inches(2)])
                 tweet_heading = "Recent Tweets\n"
                 self.addParaText(tf, tweet_heading, size=14,bold=True)
                 num_of_tweets = len(self.profile_data['info']['twitter_details']['tweets'])
@@ -338,12 +339,25 @@ class PersonProfile(object):
         self.addBackgroundRectangle(slide2)
         self.addEducationTable(slide2)
         self.addExperienceTable(slide2)
+        news_found = False
+        tweets_found = False
         
-        if self.profile_data['info']['news'] and 'tweets' in self.profile_data['info']['twitter_details'] :
+        if "news" in self.profile_data['info'] and self.profile_data['info']['news']:
+            news_found = True
+        if 'tweets' in self.profile_data['info']['twitter_details'] :
+            tweets_found = True
+
+        if news_found or tweets_found:
             slide3 = prs.slides.add_slide(blank_slide_layout)
             self.addBackgroundRectangle(slide3)
+        if news_found and tweets_found:
             self.addNews(slide3)
             self.addTweets(slide3)
+        else:
+            if news_found:
+                self.addNews(slide3)
+            elif tweets_found:
+                self.addTweets(slide3, -2)
         
         if 'membership' in self.profile_data['info'] and self.profile_data['info']['membership']:
             slide4 = prs.slides.add_slide(blank_slide_layout)
@@ -352,10 +366,10 @@ class PersonProfile(object):
         self.saveFile(prs)
         print "\n\npowerpoint created ... \n\n"
         # except Exception, e:
-            # print "Exception in ppt : ", e
+        #     print "Exception in ppt : ", e
 
 if __name__ == '__main__':
-    with open('dieter_zetsche_sample.json') as f:
+    with open('ppt.json') as f:
         profile_data = json.load(f)
     obj = PersonProfile()
     obj.run(profile_data)

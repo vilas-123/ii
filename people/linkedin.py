@@ -126,6 +126,7 @@ class Linkedin(object):
 			else:
 				output['company'] = user_info["profile"]["company"]
 			output['info'] = user_info
+		self.driver.get("https://www.linkedin.com/")
 		return output
 		
 	def htmlParser(self, html, user_info):

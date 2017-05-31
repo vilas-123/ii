@@ -59,7 +59,7 @@ class Linkedin(object):
 	def clickSeeMore(self, class_name):
 		print "expanding.. ", class_name
 		try:
-			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+			WebDriverWait(self.driver, 5).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
 			section = self.driver.find_element_by_class_name(class_name)
 			if class_name == "pv-top-card-section__rich-content":
 				section_button = section.find_elements_by_tag_name("button")

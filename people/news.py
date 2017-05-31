@@ -13,14 +13,15 @@ class News():
 	
 	def __init__(self):
 		self.cleaner_obj = Cleaner()
+		# self.driver = webdriver.Chrome()
 
 	def main(self, name, company, driver):
 		self.driver = driver
 		output = []
 		output = self.start(name, company)
-		if not output:
-			print "not found from first source"
-			output = self.fromSecondSource( name , company )
+		# if not output:
+		# 	print "not found from first source"
+		# 	output = self.fromSecondSource( name , company )
 		return output
 
 	def start(self, name, company):
@@ -30,22 +31,24 @@ class News():
 		output = []
 		main_window = self.driver.current_window_handle
 		self.driver.execute_script('''window.open("{}","_blank");'''.format(url))
-		print "after new tab: ",self.driver.window_handles
-		self.driver.switch_to_window(self.driver.window_handles[1])	
 		try:
+			self.driver.set_page_load_timeout(10)
+			print "loading news section.."
+			print "after new tab: ",self.driver.window_handles
+			self.driver.switch_to_window(self.driver.window_handles[1])
 			WebDriverWait(self.driver, 5).until(EC.presence_of_element_located((By.XPATH,'/html/body/form/input[1]')))
 			self.driver.find_element_by_xpath('/html/body/form/input[1]').send_keys(query)
 			self.driver.find_element_by_xpath('/html/body/form/input[2]').click()
 			time.sleep(2)
 			html = self.driver.page_source
-			output = self.processHTML(html)
+			output = self.processHTML(html, name, company)
 		except Exception, e:
 			print "Error: ", traceback.format_exc()
 		self.driver.close()
 		self.driver.switch_to_window(main_window)
 		return output
 	
-	def processHTML(self, html):
+	def processHTML(self, html, name, company):
 		soup = BeautifulSoup(html,"lxml")
 		table = soup.find("table")
 		news_list = []
@@ -61,18 +64,20 @@ class News():
 				news["link"] = each.find("a")["href"]
 				each.find("a").decompose()
 				news["heading"] = each.text
-				news_list.append(news)
+				if company.lower().strip() in news["heading"].lower().strip() and name.lower().strip() in news["heading"].lower().strip():
+					news_list.append(news)
 		return news_list
 
 
 	def fromSecondSource(self , name , company):
+		company = self.cleaner_obj.synonymsMatch(company, True)
 		output = []
 		try:
 			reqUrl = self.createNtQuery( name , company )
 			# print "\n" + reqUrl + "\n"
 			response = requests.get( reqUrl )
 			newsDict = json.loads(response.content)
-			output = self.formatNews( newsDict )
+			output = self.formatNews( newsDict, name , company )
 		except Exception as e:
 			print "Error: ", traceback.format_exc()
 		return output
@@ -95,7 +100,7 @@ class News():
 		return requestUrl
 
 
-	def formatNews(self , newsDict ):
+	def formatNews(self , newsDict, name , company ):
 		newsList = []
 		if 'docs' in newsDict["response"]:
 			for doc in newsDict["response"]["docs"]:
@@ -106,18 +111,21 @@ class News():
 						}
 				if doc["web_url"]:
 					news["link"] =  doc["web_url"]
-				if doc["headline"]["main"]:
-					news["heading"] =  doc["headline"]["main"]
 				if doc["pub_date"]:
 					news["publish_date"] = doc["pub_date"]
-				newsList.append(news)
+				if doc["headline"]["main"]:
+					news["heading"] =  doc["headline"]["main"]
+				if company.lower().strip() in news["heading"].lower().strip() and name.lower().strip() in news["heading"].lower().strip():
+					newsList.append(news)
 		return newsList
 
 if __name__ == '__main__':
 	obj = News()
 	# name = raw_input("Name: ")
 	# company = raw_input("Company: ")
-	name = "Rajesh Gopinathan"
-	company = "tcs"
-	res = obj.main(name, company)
+	name = "steve jobs"
+	company = "apple inc"
+	driver = ""
+	res = obj.main(name, company,driver)
 	print json.dumps(res, indent=4)
+	# obj.driver.quit()

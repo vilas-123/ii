@@ -8,6 +8,9 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from sshtunnel import SSHTunnelForwarder
+from urllib2 import urlopen
+
 from helper.cleaner import Cleaner
 from people.get_linkedin import GetHandles
 from people.linkedin import Linkedin
@@ -33,6 +36,8 @@ class SocketConnection(object):
 
 class ProfileFinder(object):
     def __init__(self):
+        self.aws_server_ip = "52.35.148.13"
+        self.server_flag = self.serverMongoCheck()
         self.cln_obj = Cleaner()
         self.ppt_obj = PersonProfile()
         self.overview_obj = MongoGetStore()
@@ -56,6 +61,13 @@ class ProfileFinder(object):
         print "wait logging in LinkedIn"
         self.seleniumLogin()
         print "Now ready ..."
+    
+    def serverMongoCheck(self):
+        server_db = False
+        curr_ip = urlopen('http://ip.42.pl/raw').read()
+        if curr_ip == self.aws_server_ip:
+            server_db = True
+        return server_db
     
     def getCompaniesJSON(self):
         companies_list_data = []
@@ -135,10 +147,17 @@ class ProfileFinder(object):
         print "\n\nhitting Mongo for company OverView ... \n\n"
         company_overview = {}
         try:
-            company_overview = self.overview_obj.getCompanyData({
-                "collection_name" : self.config["overview_collection"],
-                "company_name" : comp_strip_name
-                })
+            if self.server_flag:
+                
+                company_overview = self.overview_obj.getCompanyDataServer({
+                    "collection_name" : self.config["overview_collection"],
+                    "company_name" : comp_strip_name
+                    })
+            else:
+                company_overview = self.overview_obj.getCompanyData({
+                    "collection_name" : self.config["overview_collection"],
+                    "company_name" : comp_strip_name
+                    })
             if not company_overview:
                 company_overview = {}
         except Exception:
@@ -176,7 +195,9 @@ class ProfileFinder(object):
         company_overview =  {}
         if "company_overview" in data_dict and data_dict["company_overview"]:
             company_overview = data_dict["company_overview"]
+            print "company over already present"
         else:
+            print "company over not present"
             company_overview = self.getCompanyOverview(comp_strip_name)
         name = ""
         if "name" in data_dict and data_dict["name"]:
@@ -255,6 +276,7 @@ class ProfileFinder(object):
             socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
         
         
+        self.driver.get("https://www.linkedin.com/")
         time.sleep(2)
         return json.dumps(data_to_send)
         

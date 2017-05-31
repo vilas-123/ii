@@ -59,7 +59,7 @@ class Linkedin(object):
 	def clickSeeMore(self, class_name):
 		print "expanding.. ", class_name
 		try:
-			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+			WebDriverWait(self.driver, 5).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
 			section = self.driver.find_element_by_class_name(class_name)
 			if class_name == "pv-top-card-section__rich-content":
 				section_button = section.find_elements_by_tag_name("button")
@@ -126,6 +126,7 @@ class Linkedin(object):
 			else:
 				output['company'] = user_info["profile"]["company"]
 			output['info'] = user_info
+		self.driver.get("https://www.linkedin.com/")
 		return output
 		
 	def htmlParser(self, html, user_info):
@@ -240,6 +241,9 @@ class Linkedin(object):
 				"year":""
 			}
 			children = []
+			degree_dates = each.find("p",{"class":"pv-entity__dates"})
+			if degree_dates:
+				edu["year"] = degree_dates.find_all("span")[1].text.strip()
 			degree_info = each.find("div",{"class":"pv-entity__degree-info"})
 			p_tags = degree_info.find_all("p")
 			edu["institute"] = degree_info.find("h3").text.strip()
@@ -247,9 +251,9 @@ class Linkedin(object):
 				edu["degree"] = degree_info.find_all("p")[0].find_all("span")[1].text.strip()
 			elif p_tags and p_tags[1]:
 				edu["specialization"] = degree_info.find_all("p")[1].find_all("span")[1].text.strip()
-			children = [i for i in list(degree_info.parent.children) if isinstance(i, Tag) ]
-			if children and len(children)>1:
-				edu["year"] = children[1].find_all("span")[1].text.strip()
+			# children = [i for i in list(degree_info.parent.children) if isinstance(i, Tag) ]
+			# if children and len(children)>1:
+			# 	edu["year"] = children[1].find_all("span")[1].text.strip()
 			edu_info.append(edu)
 		user_info["education"] = edu_info
 		return user_info
@@ -289,12 +293,13 @@ class Linkedin(object):
 				abbr = ""
 			else:
 				abbr = each
-		# print summary_list
 		for each in summary_list:
-			if len(output_summary.split())>72:
+			check_output = output_summary + " " + each
+			if len(check_output.split())>72:
 				break
 			output_summary = output_summary + " " + each
 			output_summary = re.sub(r"\s+", " ", output_summary)
+			output_summary = output_summary.strip()
 		return output_summary
 
 	def resultExists(self, result):
@@ -316,9 +321,23 @@ if __name__ == '__main__':
 	obj = Linkedin()
 	# link = "http://www.linkedin.com/in/dieterzetsche"
 	# link = "https://www.linkedin.com/in/shashank-deshpande"
-	link = "https://www.linkedin.com/in/prateek-rustagi-90aa6060/"
+	link = "https://www.linkedin.com/in/kartik-jaggi-101bba/"
 	a = time.time()
-	res = obj.getInfo(link)
+	default_output = {
+			"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
+			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+			"education":[],
+			"experience":[],
+			"skills" : [],
+			"twitter_details": {},
+			"membership":[],
+			"company_overview": {},
+			"existing_customer": False
+		}
+	name = "kartik jaggi"
+	company = "apple"
+	driver = ""
+	res = obj.getInfo(link,name,company,driver,default_output)
 	print "time taken :",time.time() - a
 	print json.dumps(res, indent=4)
 	

@@ -371,7 +371,8 @@ function createExperianceChart(tasks, category){
 		   	    },
 
 		   	    xAxis: {
-		   	        type: 'datetime'
+		   	        type: 'datetime',
+                    lineColor: '#76797b'
 		   	    },
 
 		   	    yAxis: {
@@ -379,6 +380,8 @@ function createExperianceChart(tasks, category){
 		            categories: category.reverse(),
 		   	        tickInterval: 1,            
 		   	        tickPixelInterval: 1,
+                     gridLineWidth: 1,
+                     gridLineColor:"#76797b",
 		   	        labels: {
                         enabled:false,
 		   	            style: {
@@ -875,7 +878,7 @@ function exportToPdf(){
 
 jQuery( document ).ready(function() {
 
-//CreateProfileHtml();
+CreateProfileHtml();
     
 
 });

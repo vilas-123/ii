@@ -229,10 +229,12 @@ class Ppt(object):
         p = text_frame.paragraphs[0]
         run = p.add_run()
         run.text = data["company_name"].title()
+        run.font.color.rgb = RGBColor(204, 82, 0)
         font = run.font
         font.name = self.font_name
         font.size = Pt(50)
-        font.bold = True
+        # font.bold = False
+        font.italic = True
         p.alignment = PP_ALIGN.CENTER
         #shapes.title.text = data["company_name"].title()
         #subtitle = slides.placeholders[1]    
@@ -468,7 +470,7 @@ class Ppt(object):
         swot_data = json.loads(swot_json)   #print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
         data = {k: v for k, v in swot_data['swot'].items() if v}
         wordlimit_perslide=2000
-        for k in ["strengths", "weaknesses","opportunities","threats"]:
+        for k in ["strengths_summarized", "weaknesses_summarized","opportunities_summarized","threats_summarized"]:
             if k in data:
                 v = data[k]
                 #tf.text = k.title().replace("_", " ")   

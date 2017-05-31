@@ -265,7 +265,7 @@ class GetHandles(object):
 			search_phrase = search_phrase.strip()
 			print " LinkedIn search phrase >>>>",search_phrase
 			results = self.hitLinkedInSearch(search_phrase)
-			print "result :",results
+			# print "result :",results
 			if not results:
 				self.driver.get("https://www.linkedin.com/")
 				search_phrase = name + ' ' + comp_strip_name
@@ -274,7 +274,7 @@ class GetHandles(object):
 				print "wait time : ",wait_time
 				time.sleep(wait_time)
 				results = self.hitLinkedInSearch(search_phrase)
-				print "result :",results
+				# print "result :",results
 			if results:
 				print "found search results on linkedIn for ",search_phrase
 				res_info = results.findAll("div", {"class":"search-result__info"})

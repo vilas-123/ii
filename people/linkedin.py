@@ -293,12 +293,13 @@ class Linkedin(object):
 				abbr = ""
 			else:
 				abbr = each
-		# print summary_list
 		for each in summary_list:
-			if len(output_summary.split())>72:
+			check_output = output_summary + " " + each
+			if len(check_output.split())>72:
 				break
 			output_summary = output_summary + " " + each
 			output_summary = re.sub(r"\s+", " ", output_summary)
+			output_summary = output_summary.strip()
 		return output_summary
 
 	def resultExists(self, result):
@@ -320,9 +321,23 @@ if __name__ == '__main__':
 	obj = Linkedin()
 	# link = "http://www.linkedin.com/in/dieterzetsche"
 	# link = "https://www.linkedin.com/in/shashank-deshpande"
-	link = "https://www.linkedin.com/in/prateek-rustagi-90aa6060/"
+	link = "https://www.linkedin.com/in/kartik-jaggi-101bba/"
 	a = time.time()
-	res = obj.getInfo(link)
+	default_output = {
+			"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
+			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+			"education":[],
+			"experience":[],
+			"skills" : [],
+			"twitter_details": {},
+			"membership":[],
+			"company_overview": {},
+			"existing_customer": False
+		}
+	name = "kartik jaggi"
+	company = "apple"
+	driver = ""
+	res = obj.getInfo(link,name,company,driver,default_output)
 	print "time taken :",time.time() - a
 	print json.dumps(res, indent=4)
 	

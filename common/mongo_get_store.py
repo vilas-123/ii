@@ -1,6 +1,9 @@
+import pymongo
 from pymongo import MongoClient
 import traceback
 import json
+from sshtunnel import SSHTunnelForwarder
+
 
 class MongoGetStore(object):
     
@@ -39,6 +42,43 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
     
+    def getCompanyDataServer(self, req_obj):
+        # ------ server's mongo -----
+        MONGO_HOST = "52.187.40.235"
+        MONGO_DB = self.config["mongo_data_dump_db"]
+        MONGO_USER = "azureuser"
+        MONGO_PASS = "lightapp@2015#"
+        
+        server = SSHTunnelForwarder(
+            MONGO_HOST,
+            ssh_username=MONGO_USER,
+            ssh_password=MONGO_PASS,
+            remote_bind_address=('127.0.0.1', 27017)
+        )
+        # ------ server's mongo -----
+        
+        result = {}
+        company_name = req_obj["company_name"]
+        collection_name = req_obj["collection_name"]
+        print "starting remote server overview..."
+        server.start()
+        print "started remote server overview..."
+        try:
+            client = pymongo.MongoClient('127.0.0.1', server.local_bind_port) # server.local_bind_port is assigned local port
+            source_db = client[MONGO_DB]
+            source_collection = source_db[str(collection_name)]
+            records = source_collection.find({"company_name": company_name})
+            for record  in records:
+                print "Data retreived for! ", collection_name , "from mongo."
+                del record["_id"]
+                result = record["company_data"]
+                break
+        except:
+            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+        print "stopping remote server overview..."
+        server.stop()
+        print "stopp remote server overview..."
+        return result
     
     def getPeopleData(self, req_obj):
         result = {}

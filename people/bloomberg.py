@@ -21,12 +21,15 @@ class Bloomberg(object):
 		query = name
 		self.driver = driver
 		main_window = self.driver.current_window_handle
-		self.driver.execute_script('''window.open("{}","_blank");'''.format(self.url))
-		print "after new tab: ",self.driver.window_handles
-		self.driver.switch_to_window(self.driver.window_handles[1])		
+		
 		# self.driver.maximize_window()
 		# self.driver.get(self.url)
 		try:
+			self.driver.execute_script('''window.open("{}","_blank");'''.format(self.url))
+			self.driver.set_page_load_timeout(15)
+			print "loading bloomberg.."
+			print "after new tab: ",self.driver.window_handles
+			self.driver.switch_to_window(self.driver.window_handles[1])
 			if self.check_exists_by_id("closeChromeTout"):
 				self.driver.find_element_by_id('closeChromeTout').click()
 			WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/span')))

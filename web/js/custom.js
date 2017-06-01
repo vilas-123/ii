@@ -550,13 +550,14 @@ function orgChart(treeData){
 //];
     var company_name = $('#search_bar').attr('data-com_name');
     var url = "/people?company="+company_name;
+    
     // *** Set up the SVG
 
     var margin = {
         top: 50,
         right: 120,
         bottom  : 20,
-        left: 150
+        left: 50
       },
       width = 1400 - margin.right - margin.left,
       height = 1200 - margin.top - margin.bottom;
@@ -566,7 +567,8 @@ function orgChart(treeData){
       root;
 
     var tree = d3.layout.tree()
-      .size([height, width]);
+    .separation(function(a, b) { return ((a.parent == root) && (b.parent == root)) ? 5 : 5; })
+      .size([width, height]);
 
     var diagonal = d3.svg.diagonal()
       .projection(function(d) {
@@ -602,7 +604,7 @@ function orgChart(treeData){
     }
     //console.log("rooooooooot",root);
     root.children.forEach(collapse);
-    update(root);
+    update(root); 
 
     function update(source) {
 
@@ -628,12 +630,12 @@ function orgChart(treeData){
           return "translate(" + source.x0 + "," + source.y0 + ")";
         })
         .on("click", click).on("mouseover", function(d) {
-            if(d.id != 1){
+            if(d.depth){
             var html = ''+d.title;
             if(d.department){
                 html+= '</br>('+d.department+')';
             }
-            
+           
             div.transition()		
                 .duration(100)		
                 .style("opacity", 0.9);		
@@ -650,7 +652,7 @@ function orgChart(treeData){
 
       nodeEnter.append("circle")
         //.attr("r", 1e-6)
-        .attr("r", 40)
+        .attr("r", 30)
         .style("fill", function(d) {
           return (d._children) ? "lightsteelblue" : "#fff";
         })
@@ -662,16 +664,17 @@ function orgChart(treeData){
       var clipPath = defs.append('clipPath')
         .attr('id', 'clip-circle')
         .append('circle')
-        .attr('r', 30);
+        .attr('r', 27);
 
       nodeEnter.append("image")
         .attr("xlink:href", function(d) {
           return getBase64FromImageUrl(d.image_url);
         })
-        .attr("x", "-55px")
-        .attr("y", "-50px")
-        .attr("width", "110px")
-        .attr("height", "90px")
+        .attr("x", "-35px")
+        .attr("y", "-30px")
+        .attr("width", "70px")
+        .attr("height", "60px")
+        //.style("border-radius""50%")
         .attr('clip-path', 'url(#clip-circle)');
       nodeEnter.append("text")
         .attr("y", function(d) {

@@ -558,8 +558,8 @@ function orgChart(treeData){
         bottom  : 20,
         left: 150
       },
-      width = 1300 - margin.right - margin.left,
-      height = 1000 - margin.top - margin.bottom;
+      width = 1400 - margin.right - margin.left,
+      height = 1200 - margin.top - margin.bottom;
 
     var i = 0,
       duration = 750,
@@ -570,7 +570,7 @@ function orgChart(treeData){
 
     var diagonal = d3.svg.diagonal()
       .projection(function(d) {
-        return [d.y, d.x];
+        return [d.x, d.y];
       });
     $("#key_peple").html("");
     var svg = d3.select("#key_peple").append("svg")
@@ -585,8 +585,11 @@ function orgChart(treeData){
     root = treeData[0];
 
     root.x0 = 0;
-    root.y0 = width / 2;
-    
+    root.y0 = 0;
+    // Define the div for the tooltip
+    var div = d3.select("body").append("div")	
+    .attr("class", "tooltip")				
+    .style("opacity", 0);
  
 
     function collapse(d) {
@@ -597,7 +600,7 @@ function orgChart(treeData){
         d.children = null;
       }
     }
-    console.log("rooooooooot",root);
+    //console.log("rooooooooot",root);
     root.children.forEach(collapse);
     update(root);
 
@@ -608,7 +611,7 @@ function orgChart(treeData){
         links = tree.links(nodes);
       // Normalize for fixed-depth.
       nodes.forEach(function(d) {
-        d.y = d.depth * 200;
+        d.y = d.depth * 150;
       });
 
       // Update the nodes…
@@ -622,9 +625,28 @@ function orgChart(treeData){
         .attr("cursor", "pointer")
         .attr("class", "node")
         .attr("transform", function(d) {
-          return "translate(" + source.y0 + "," + source.x0 + ")";
+          return "translate(" + source.x0 + "," + source.y0 + ")";
         })
-        .on("click", click);
+        .on("click", click).on("mouseover", function(d) {
+            if(d.id != 1){
+            var html = ''+d.title;
+            if(d.department){
+                html+= '</br>('+d.department+')';
+            }
+            
+            div.transition()		
+                .duration(100)		
+                .style("opacity", 0.9);		
+            div	.html( html)	
+                .style("left", (d3.event.pageX) + "px")		
+                .style("top", (d3.event.pageY - 28) + "px")
+                .style("padding", 10+ "px");
+        }})					
+        .on("mouseout", function(d) {		
+            div.transition()		
+                .duration(500)		
+                .style("opacity", 0);	
+        });
 
       nodeEnter.append("circle")
         //.attr("r", 1e-6)
@@ -652,12 +674,14 @@ function orgChart(treeData){
         .attr("height", "90px")
         .attr('clip-path', 'url(#clip-circle)');
       nodeEnter.append("text")
-        .attr("x", function(d) {
-          return d.children  || d._children ? -35 : 55;
+        .attr("y", function(d) {
+          return d.children  || d._children ? 55 : 55;
         })
-        .attr("dy", "-15")
+        .attr("dy", function(d){
+            return d.children  || d._children ? -5 : 0;
+        })
         .attr("text-anchor", function(d) {
-          return d.children  || d._children ? "end" : "start";
+          return d.children  || d._children ? "middle" : "middle";
         })
         .text(function(d) {
           return d.fullName;
@@ -666,38 +690,38 @@ function orgChart(treeData){
         .style("cursor", "pointer")
         .style("fill", "blue")
         .on("click", function(d) { window.open(url+"&name="+d.fullName)});
-      nodeEnter.append("text")
-        .attr("x", function(d) {
-          return d.children || d._children ? -35 : 55;
-        })
-        .attr("dy", "0")
-        .attr("text-anchor", function(d) {
-          return d.children || d._children ? "end" : "start";
-        })
-        .text(function(d) {
-          return d.title;
-        })
-        .style("fill-opacity", 1);
-      nodeEnter.append("text")
-        .attr("x", function(d) {
-          return d.children || d._children ? -35 : 55;
-        })
-        .attr("dy", "15")
-        .attr("text-anchor", function(d) {
-          return d.children  || d._children ? "end" : "start";
-        })
-        .text(function(d) {
-          return  d.department ? "(" + d.department + ")" : "";
-        })
-
-        .style("fill-opacity", 1);
+      //nodeEnter.append("text")
+      //  .attr("x", function(d) {
+      //    return d.children || d._children ? -35 : 55;
+      //  })
+      //  .attr("dy", "0")
+      //  .attr("text-anchor", function(d) {
+      //    return d.children || d._children ? "end" : "start";
+      //  })
+      //  .text(function(d) {
+      //    return d.title;
+      //  })
+      //  .style("fill-opacity", 1);
+      //nodeEnter.append("text")
+      //  .attr("x", function(d) {
+      //    return d.children || d._children ? -35 : 55;
+      //  })
+      //  .attr("dy", "15")
+      //  .attr("text-anchor", function(d) {
+      //    return d.children  || d._children ? "end" : "start";
+      //  })
+      //  .text(function(d) {
+      //    return  d.department ? "(" + d.department + ")" : "";
+      //  })
+      //
+      //  .style("fill-opacity", 1);
     
 
       // Transition nodes to their new position.
       var nodeUpdate = node.transition()
         .duration(duration)
         .attr("transform", function(d) {
-          return "translate(" + d.y + "," + d.x + ")";
+          return "translate(" + d.x + "," + d.y + ")";
         });
 
       nodeUpdate.select("circle")
@@ -707,14 +731,14 @@ function orgChart(treeData){
           return d._children ? "lightsteelblue" : "#fff";
         });
 
-      nodeUpdate.select("text")
-        .style("fill-opacity", 1);
+      //nodeUpdate.select("text")
+      //  .style("fill-opacity", 1);
 
       // Transition exiting nodes to the parent's new position.
       var nodeExit = node.exit().transition()
         .duration(duration)
         .attr("transform", function(d) {
-          return "translate(" + source.y + "," + source.x + ")";
+          return "translate(" + source.x + "," + source.y + ")";
         })
         .remove();
 

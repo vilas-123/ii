@@ -57,7 +57,7 @@ class ProfileFinder(object):
 
         
 
-        self.gm_worker = gearman.GearmanWorker(["52.35.148.13" + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = gearman.GearmanWorker([str(self.config['person_linkedin_ip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
         print "wait logging in LinkedIn"
         self.seleniumLogin()
@@ -285,7 +285,7 @@ class ProfileFinder(object):
                 socketIO.disconnect()
                 del socketIO
             else:
-                socketIO2 = SocketIO('52.187.40.235', 8054, transports=['websocket'])
+                socketIO2 = SocketIO(str(self.config['serverip']), 8054, transports=['websocket'])
                 socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO2.disconnect()
                 del socketIO2

@@ -22,8 +22,7 @@ from common.mongo_get_store import MongoGetStore
 from ppt.profile_ppt import PersonProfile
 
 from pyvirtualdisplay import Display
-
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+import socket
 
 class SocketConnection(object):
     def connect(self):
@@ -275,7 +274,21 @@ class ProfileFinder(object):
         
         
         if "channel" in data_dict and data_dict["channel"] == "ui_p":
-            socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
+            ip = ""
+            try:
+                ip = socket.gethostbyname(socket.gethostname())
+            except:
+                print "socketError"
+            if ip == "10.0.1.4":
+                socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+                socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
+                socketIO.disconnect()
+                del socketIO
+            else:
+                socketIO2 = SocketIO(str(self.config['serverip']), 8054, transports=['websocket'])
+                socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
+                socketIO2.disconnect()
+                del socketIO2
         
         
         self.driver.get("https://www.linkedin.com/")
@@ -285,8 +298,8 @@ class ProfileFinder(object):
         
 if __name__ == '__main__':
     try:
-        SocketConnection().connect()
+        # SocketConnection().connect()
         ProfileFinder().gm_worker.work()
     except:
         print traceback.format_exc()
-        SocketConnection().disconnect()
+        # SocketConnection().disconnect()

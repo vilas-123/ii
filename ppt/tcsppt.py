@@ -2,7 +2,7 @@ from pptx import Presentation
 from pptx.chart.data import ChartData
 from pptx.enum.chart import XL_CHART_TYPE,XL_LABEL_POSITION,XL_LEGEND_POSITION,XL_TICK_MARK
 from pptx.enum.text import PP_ALIGN
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE,PP_PLACEHOLDER
 from pptx.util import Inches,Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_THEME_COLOR
@@ -72,6 +72,7 @@ class Ppt(object):
         self.availableImages = []
         self.pageLimit = 3
         self.image_ppl_path = "../web/people_images/"
+        self.logo_path = "../ppt/logo.png"
         
     def powerpuffpoint(self, job, gm_job):
         try:
@@ -213,6 +214,23 @@ class Ppt(object):
         slide_layout = self.prs.slide_layouts[layout]
         slide = self.prs.slides.add_slide(slide_layout)
         shapes = slide.shapes
+        slide.shapes.add_picture(self.logo_path, Inches(11), Inches(0.3), Inches(2))
+        if layout!=0:
+            txBox = slide.shapes.add_textbox(Inches(1), Inches(7), Inches(10.5), Inches(2))
+            tf = txBox.text_frame
+            #tf.text = "This is text inside a textbox"
+            #print dir(tf)
+            tf.auto_size=True
+            tf.fit_text=True
+            tf.word_wrap=True
+            p = tf.paragraphs[0]
+            run = p.add_run()
+            run.text = "Analyst POV : " 
+            font = run.font
+            font.name = self.font_name
+            font.size = self.table_header_font_size
+            font.bold = False
+        #print dir(slide.notes_slide._placeholders)
         return slide , shapes
     
     def delete_slide(self,i):   
@@ -255,7 +273,7 @@ class Ppt(object):
             #shapes.title.text = self.title_list[0] 
             text_frame = shapes.title.text_frame
             self.title_style(text_frame,self.title_list[0])
-    
+            
             cols = 2
             #rows = len(data.keys())+1
             rows = len(d)+1
@@ -1183,7 +1201,23 @@ class Ppt(object):
         self.shapes = self.slide.shapes
         self.shapes.title.text = "{0}".format('Key People')
         self.shapes.title.size=Pt(15)
-        self.shapes.title.theme_color = MSO_THEME_COLOR.ACCENT_2  
+        self.shapes.title.theme_color = MSO_THEME_COLOR.ACCENT_2
+        self.slide.shapes.add_picture(self.logo_path, Inches(11), Inches(0.3), Inches(2))
+ 
+        txBox = self.slide.shapes.add_textbox(Inches(1), Inches(7), Inches(10.5), Inches(2))
+        tf = txBox.text_frame
+        #tf.text = "This is text inside a textbox"
+        #print dir(tf)
+        tf.auto_size=True
+        tf.fit_text=True
+        tf.word_wrap=True
+        p = tf.paragraphs[0]
+        run = p.add_run()
+        run.text = "Analyst POV : " 
+        font = run.font
+        font.name = self.font_name
+        font.size = self.table_header_font_size
+        font.bold = False
            
     def printer(self,ppt_name):      
         self.prs.save(ppt_name+'.pptx')

@@ -22,8 +22,9 @@ from common.mongo_get_store import MongoGetStore
 from ppt.profile_ppt import PersonProfile
 
 from pyvirtualdisplay import Display
+import socket
 
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
 
 class SocketConnection(object):
     def connect(self):
@@ -56,7 +57,7 @@ class ProfileFinder(object):
 
         
 
-        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = gearman.GearmanWorker([str(self.config['person_linkedin_ip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
         print "wait logging in LinkedIn"
         self.seleniumLogin()
@@ -273,7 +274,21 @@ class ProfileFinder(object):
         #     with open('profiles/' + name + '_' +company + '.json', 'w') as f:
         #         json.dump(data_to_send, f, indent = 2)
         if "channel" in data_dict and data_dict["channel"] == "ui_p":
-            socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
+            ip = ""
+            try:
+                ip = socket.gethostbyname(socket.gethostname())
+            except:
+                print "socketError"
+            if ip == "10.0.1.4":
+                socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+                socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
+                socketIO.disconnect()
+                del socketIO
+            else:
+                socketIO2 = SocketIO(str(self.config['serverip']), 8054, transports=['websocket'])
+                socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
+                socketIO2.disconnect()
+                del socketIO2
         
         
         self.driver.get("https://www.linkedin.com/")
@@ -283,8 +298,8 @@ class ProfileFinder(object):
         
 if __name__ == '__main__':
     try:
-        SocketConnection().connect()
+        # SocketConnection().connect()
         ProfileFinder().gm_worker.work()
     except:
         print traceback.format_exc()
-        SocketConnection().disconnect()
+        # SocketConnection().disconnect()

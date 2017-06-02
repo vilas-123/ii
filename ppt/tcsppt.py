@@ -28,8 +28,8 @@ import redis
 import traceback
 from socketIO_client import SocketIO
 import pickle
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
-
+# socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+# socketIO2 = SocketIO('localhost', 8077, transports=['websocket'])
 class SocketConnection(object):
     def connect(self):
         socketIO.emit('authenticate', {'token': 'bot'})
@@ -46,7 +46,8 @@ class Ppt(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.max_tabs = 9
         self.path = "docs/All/"
-        
+        with open("../web/ui_config.json") as config:
+            self.config = json.load(config)
         self.dic_slide_id = {}
         self.sorted_list = ["Company Overview","Financial Overview:Yearly","Financial Overview:Quarterly","SWOT Analysis","Strategy","ICT\nExpenditure By Channel","ICT\nExpenditure By Function","ICT\nExpenditure By Segment","Key People","Recent Development\nYearly Developments","Geographical Presence"]
         
@@ -84,6 +85,13 @@ class Ppt(object):
             tab_label = str(json_data["tab_label"])
             channel = json_data["channel"]
             socket = json_data["socket_id"]
+            response = dict(
+                response_text = "Please get the Report here : http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"]) + "/docs/All/" + ppt_name.replace(".", "") + ".pptx",
+                socket_id = socket,
+                channel = channel,
+                return_flag = "0",
+                data_present_flag = False
+            )
             exist_data = []
             redis_keys = self.redis_obj.keys(pattern = ppt_name)
             if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
@@ -115,8 +123,17 @@ class Ppt(object):
                     r_key = str(ppt_name)+"_"+tab
                     if self.redis_obj.exists(r_key):
                         self.all_ppt(self.redis_obj.get(r_key), tab, ppt_name)
-                if channel == "ui":    
+                if channel == "ui": # emit ppt to the location - tata   
+                    socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                     socketIO.emit("tata_ppt",dict(path = self.path + str(ppt_name) + ".pptx", sId = socket))
+                    socketIO.disconnect()
+                    del socketIO
+                else:# emit ppt to the location - tatabot
+                    print "emitting", response
+                    socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+                    socketIO.emit("ppt_created",json.dumps(response))
+                    socketIO.disconnect()
+                    del socketIO
                 if "req_obj_kable" in json_data:
                     pickle.loads(json_data["req_obj_kable"]).close()
                 if "req_obj_discover" in json_data:
@@ -125,7 +142,7 @@ class Ppt(object):
                     req_obj_iv = pickle.loads(json_data["req_obj_iv"])
                     if req_obj_iv:
                         req_obj_iv.close()
-                        
+                
         except Exception as e:
             print e, traceback.format_exc()
         return ""

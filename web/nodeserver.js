@@ -3,6 +3,7 @@ var config = JSON.parse(fs.readFileSync('./config.json', 'utf8'));
 var ui_config = JSON.parse(fs.readFileSync('./ui_config.json', 'utf8'));
 var worker_config = JSON.parse(fs.readFileSync('../common/worker_name.config', 'utf8'));
 //var redis_config = JSON.parse(fs.readFileSync('../db/redis_config.json', 'utf8'));
+var person_linkedin_ip = config.person_linkedin_ip
 var serverIp = ui_config.serverip;
 var serverPort = ui_config.serverport;
 var gearmanip = config.gearmanip;
@@ -201,8 +202,8 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         var query_obj = {'name':data.name, 'linkedIn_handle':"", 'company': data.company, 'timestamp':input_timestamp, "socket_id": socket.id, "channel": "ui_p"};
         
          dataToSend = JSON.stringify(query_obj);
-   
-         var job = gearman_client.submitJob(profile_worker, dataToSend, background = true);
+         client = new Gearman(person_linkedin_ip, gearmanport);
+         var job = client.submitJob(profile_worker, dataToSend, background = true);
              job.on("error", function(error){
                 console.log(error.message);
              });
@@ -223,6 +224,25 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
          dataToSend = JSON.stringify(query_obj);
    
          var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
+             job.on("error", function(error){
+                console.log(error.message);
+             });
+        
+    });
+    
+    //get profile Event
+    socket.on('get_feedback', function(data){
+        console.log("data on company = ",data);
+        var dataToSend = '';
+        
+        var date = new Date();
+        var input_timestamp = date.getTime();
+       
+        var query_obj = {'data':data,"socket_id": socket.id, "channel": "ui"};
+        
+         dataToSend = JSON.stringify(query_obj);
+   
+         var job = gearman_client.submitJob('push_feedback', dataToSend, background = true);
              job.on("error", function(error){
                 console.log(error.message);
              });

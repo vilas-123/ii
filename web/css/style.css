@@ -345,4 +345,10 @@ div.tooltip {
     pointer-events: none;			
 }
 
+.like-btn{
+    float: right;
+}
+.like-btn a{
+    padding-left: 5px;
+}
 

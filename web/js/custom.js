@@ -16,20 +16,66 @@ $(document).ready(function() {
         placement : 'top',
         trigger : 'hover'
     });
-
-
     
-    //$('.readmore-limit').dotdotdot({
-    //});
     
-    $('#swot').on('click',function(){
-        //$('.readmore-limit').each(function(){
-        //         $(this).trigger("destroy.dot");
-        //    });
-    //     setTimeout( function(){ console.log('tttttttt'); $('.readmore-limit').dotdotdot({
-    //})},10);
+ /************* for feedback like dislike*/
+    $('.like-btn a').on('click',function(e){
+        e.preventDefault();
+        $('#feedback_text').val('');
+        var like_class = $(this).prop('class');
+        if(like_class == 'up-btn'){
+            $('#feedback_text').attr('data-choice',1);
+        } else {
+            $('#feedback_text').attr('data-choice',0);
+        }
+        var sec = $(this).attr('data-value');
+        $('#feedback_text').attr('data-sec',sec);
+        $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
+        $('#feedback_modal').modal({backdrop: 'static',
+    keyboard: false},'show');
     });
     
+    $('#feedback_submit').on('click',function(){
+        
+        var feedback_val = $('#feedback_text').val();
+        if(feedback_val && feedback_val.length > 0){
+            $('#helpBlock2').hide();
+            $('.form-group').removeClass('has-error');
+            var company =  $('#search_bar').attr('data-com_name');
+            var sec =  $('#feedback_text').attr('data-sec');
+            var data = {}
+            if(company && sec){
+                var choice = $('#feedback_text').attr('data-choice');
+                data["company_name"] = company;
+                var saved_data =  localStorage.getItem('company_overview');
+                if(saved_data){
+                    saved_data = JSON.parse(saved_data);
+                    data[sec] = {"collection_name":sec,"like":choice,"value_bot":saved_data,"value_analyst":feedback_val,"source_link":""};    
+                    socket.emit('get_feedback',data);
+                    $('.alert-success').fadeIn("slow");
+                    $(this).prop("disabled",true);
+                    setTimeout(function(){
+                        $('.alert-success').fadeOut();
+                        $('#feedback_submit').prop("disabled",false);
+                        $('#feedback_modal').modal('hide');
+                        
+                    },3000);
+                     
+                }
+               
+            }
+          
+        } else {
+            console.log("jksgafagfsdg");
+            $('#helpBlock2').show();
+            $('.form-group').addClass('has-error');
+        }
+    });
+    
+    /********** End code for feedback*/    
+    
+    
+        
     //overview();
     //orgChart();
     //swot();
@@ -57,10 +103,10 @@ $(document).ready(function() {
                     }
                 }
                 
-               $('.swot-sec-overlay').fadeIn();
-               $('.swot-sec-overlay').removeClass('animated zoomOut');
+                $('.swot-sec-overlay').fadeIn();
+                $('.swot-sec-overlay').removeClass('animated zoomOut');
                 $('.swot-sec-overlay').addClass('animated zoomIn');
-                 $('.readmore-limit').each(function(){
+                $('.readmore-limit').each(function(){
                          $(this).trigger("destroy.dot");
                     });
                   
@@ -71,12 +117,9 @@ $(document).ready(function() {
                     $("#overlay_html").niceScroll().resize();
         
                 }
-                
-                
-                
-                    //$('.readmore-limit').each(function(){
-                    //     $(this).trigger("destroy.dot");
-                    //});
+                //$('.readmore-limit').each(function(){
+                //     $(this).trigger("destroy.dot");
+                //});
                 
                 var html = swotHtml(swot_data[div_id]);
                 $('#overlay_html').html(html);
@@ -86,10 +129,6 @@ $(document).ready(function() {
             }    
         
         }
-           
-        
-        
-       
     });
 
         $('.swot-sec-overlay .tab-title i').click(function(){

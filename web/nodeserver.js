@@ -242,10 +242,10 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         
          dataToSend = JSON.stringify(query_obj);
    
-         //var job = gearman_client.submitJob('', dataToSend, background = true);
-         //    job.on("error", function(error){
-         //       console.log(error.message);
-         //    });
+         var job = gearman_client.submitJob('push_feedback', dataToSend, background = true);
+             job.on("error", function(error){
+                console.log(error.message);
+             });
         
     });
     

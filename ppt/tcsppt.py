@@ -21,14 +21,15 @@ import cartopy.io.shapereader as shpreader
 import cartopy.crs as ccrs
 import random
 import numpy as np
+import pandas as pd
 from geo import GeographicalMap
 from gearman import GearmanWorker
 import redis
 import traceback
 from socketIO_client import SocketIO
 import pickle
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
-
+# socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+# socketIO2 = SocketIO('localhost', 8077, transports=['websocket'])
 class SocketConnection(object):
     def connect(self):
         socketIO.emit('authenticate', {'token': 'bot'})
@@ -45,7 +46,8 @@ class Ppt(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.max_tabs = 9
         self.path = "docs/All/"
-        
+        with open("../web/ui_config.json") as config:
+            self.config = json.load(config)
         self.dic_slide_id = {}
         self.sorted_list = ["Company Overview","Financial Overview:Yearly","Financial Overview:Quarterly","SWOT Analysis","Strategy","ICT\nExpenditure By Channel","ICT\nExpenditure By Function","ICT\nExpenditure By Segment","Key People","Recent Development\nYearly Developments","Geographical Presence"]
         
@@ -82,6 +84,13 @@ class Ppt(object):
             tab_label = str(json_data["tab_label"])
             channel = json_data["channel"]
             socket = json_data["socket_id"]
+            response = dict(
+                response_text = "Please get the Report here : http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"]) + "/docs/All/" + ppt_name.replace(".", "") + ".pptx",
+                socket_id = socket,
+                channel = channel,
+                return_flag = "0",
+                data_present_flag = False
+            )
             exist_data = []
             redis_keys = self.redis_obj.keys(pattern = ppt_name)
             if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
@@ -113,8 +122,17 @@ class Ppt(object):
                     r_key = str(ppt_name)+"_"+tab
                     if self.redis_obj.exists(r_key):
                         self.all_ppt(self.redis_obj.get(r_key), tab, ppt_name)
-                if channel == "ui":    
+                if channel == "ui": # emit ppt to the location - tata   
+                    socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                     socketIO.emit("tata_ppt",dict(path = self.path + str(ppt_name) + ".pptx", sId = socket))
+                    socketIO.disconnect()
+                    del socketIO
+                else:# emit ppt to the location - tatabot
+                    print "emitting", response
+                    socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+                    socketIO.emit("ppt_created",json.dumps(response))
+                    socketIO.disconnect()
+                    del socketIO
                 if "req_obj_kable" in json_data:
                     pickle.loads(json_data["req_obj_kable"]).close()
                 if "req_obj_discover" in json_data:
@@ -123,7 +141,7 @@ class Ppt(object):
                     req_obj_iv = pickle.loads(json_data["req_obj_iv"])
                     if req_obj_iv:
                         req_obj_iv.close()
-                        
+                
         except Exception as e:
             print e, traceback.format_exc()
         return ""
@@ -344,121 +362,265 @@ class Ppt(object):
         
     def financial_overview(self, findata, ppt_name):
         findata = json.loads(findata)
-        for k in findata["yearly"]:
-           
-            slides, shapes = self.slide_shapes(1)
-            # slide = self.prs.slides.add_slide(self.prs.slide_layouts[5])
+            #print d_data
+        slides, shapes=self.slide_shapes(1)
+        text_frame = shapes.title.text_frame
+        self.title_style(text_frame,self.title_list[1])
+        z=0
+        for d_data in [findata['yearly'],findata['quarterly']]:
+            cat= d_data.keys()
             
-            cat_list = findata["yearly"][k]
-            #first txbox
-            title_tf = shapes.title.text_frame
-            self.title_style(title_tf,self.title_list[1]+":Yearly")
-            # left  # top  width = height = Inches(2)                       
-            sub_tf = shapes.title.text_frame
-            self.subtitle_style(sub_tf,k)
-            # title_txBox = slide.shapes.add_textbox(Inches(4), Inches(0.2), Inches(2), Inches(2))
-            # title_tf = title_txBox.text_frame
-            self.text_style(sub_tf,[val for v in cat_list for key,val in v.iteritems()][-1])
- 
-            # sub_p.font.size = Pt(10)
-               
-            val_tuple = tuple([val for v in cat_list for val in v.values()][:-1])
-            key_list = [j for i in cat_list for j in i][:-1]
+            result=[]        
+            for c in cat:          
+                for d in d_data[c]:
+                    for k,v in d.items():                    
+                        result.append([c,k,v])
             
-            # define chart data ---------------------
-            chart_data = ChartData()
-            chart_data.categories = key_list
-            chart_data.add_series('Series 1', val_tuple)
+            df = pd.DataFrame(result)          
+            n_df = df.loc[df[1] != "text"]
             
-            # add chart to slide --------------------
-            x, y, cx, cy = Inches(2), Inches(2.5), Inches(10), Inches(4.5)
+            chart_data = ChartData()       
+            chart_data.categories = set(n_df[1])
+            for i in set(n_df[0]):
+                # print df.loc[df[1] == i][2];print ""
+                chart_data.add_series(i, n_df.loc[n_df[0] == i][2])
             
-            chart = slides.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data).chart
+            if z==0:
+                x, y, cx, cy = Inches(1), Inches(2.5), Inches(5), Inches(4)
+                c_til="Yearly"
+            else:
+                x, y, cx, cy = Inches(7), Inches(2.5), Inches(5), Inches(4)
+                c_til="Quarterly"
+            z+=1
+            chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_MARKERS_STACKED, x, y, cx, cy, chart_data).chart
+            #chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_STACKED, x, y, cx, cy, chart_data).chart
+            
+            chart.has_title = True
+            chart.chart_title.has_text_frame= True
+            tf=chart.chart_title.text_frame
+            p = tf.add_paragraph()
+            run = p.add_run()
+            run.text = c_til
+            font = run.font
+            font.name = self.font_name
+            font.size = self.lable_font_size
+            font.bold = False
+            
+            category_axis = chart.category_axis
+            #category_axis.has_major_gridlines = True
+            category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+            category_axis.tick_labels.font.italic = True
+            category_axis.tick_labels.font.size = Pt(10)
+            category_axis.tick_labels.font.bold = True
+            
+            value_axis = chart.value_axis
+            #value_axis.maximum_scale =100000.0
+            value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+            value_axis.has_minor_gridlines = True
+            
+            tick_labels = value_axis.tick_labels
+            #tick_labels.number_format = '0"%"'
+            tick_labels.font.bold = True
+            tick_labels.font.size = Pt(10)
+            tick_labels.font.italic = True
+            
+            chart.has_legend = True
+            chart.legend.include_in_layout = False
+            chart.series[0].smooth = False
+            chart.legend.position = XL_LEGEND_POSITION.RIGHT
+            chart.legend.font.size = self.legend_font_size
             
             plot = chart.plots[0]
             plot.has_data_labels = True
-
             data_labels = plot.data_labels
-            #data_labels.font.bold = True            
-            data_labels.font.size = Pt(10)
-            data_labels.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-            data_labels.position = XL_LABEL_POSITION.INSIDE_END
             
+            data_labels.font.size = Pt(6)
+            #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
+            data_labels.position = XL_LABEL_POSITION.INSIDE_END        
             
-            category_axis = chart.category_axis
-            category_axis.axis_title.text_frame.text = "Year"
-            category_axis.tick_labels.font.bold = True
-            category_axis.tick_labels.font.size = Pt(12)
-            #category_axis.has_major_gridlines = True
-            #category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
-            
-            
-            value_axis = chart.value_axis
-            if "format" in findata and "currency" in findata:
-                value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
-            value_axis.has_minor_gridlines = True
-            value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
-            
-            tick_labels = value_axis.tick_labels
-            tick_labels.font.bold = True
-            tick_labels.font.size = Pt(12)
-#---------------------------------quarterly
-        #if 'quarterly' in findata and findata['quarterly']:
-        for k in findata['quarterly']:
-            slides, shapes = self.slide_shapes(1)
-            # slide = self.prs.slides.add_slide(self.prs.slide_layouts[5])
-            
-            cat_list = findata["quarterly"][k]
-            #first txbox
-            title_tf = shapes.title.text_frame
-            self.title_style(title_tf,self.title_list[1]+":Quarterly")
-            # left  # top  width = height = Inches(2)                       
-            sub_tf = shapes.title.text_frame
-            self.subtitle_style(sub_tf,k)
-            
-            self.text_style(sub_tf,[val for v in cat_list for key,val in v.iteritems()][-1])
-            # input for chart:
-            val_tuple = tuple([val for v in cat_list for val in v.values()][:-1])
-            key_list = [j for i in cat_list for j in i][:-1]
-            # define chart data ---------------------
-            chart_data = ChartData()
-           
-            chart_data.categories = key_list
-            
-            chart_data.add_series('Series 1', val_tuple)
-            #format for chart
-           
-            
-            # add chart to slide --------------------
-            x, y, cx, cy = Inches(2), Inches(2.5), Inches(10), Inches(4.5)
-            chart=slides.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data)
-            plot = chart.chart.plots[0]
-            plot.has_data_labels = True
-
-            data_labels = plot.data_labels
-            #data_labels.font.bold = True            
-            data_labels.font.size = Pt(10)
-            data_labels.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-            data_labels.position = XL_LABEL_POSITION.INSIDE_END
-            
-            category_axis = chart.chart.category_axis
-            category_axis.axis_title.text_frame.text = "Quarterly"
-            category_axis.has_major_gridlines = True
-            category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
-            category_axis.tick_labels.font.bold = True
-            category_axis.tick_labels.font.size = Pt(12)
-            
-            value_axis = chart.chart.value_axis
-            if "format" in findata and "currency" in findata:
-                value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
-            #value_axis.has_minor_gridlines = True
-            value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
-            
-            tick_labels = value_axis.tick_labels
-            tick_labels.font.bold = True
-            tick_labels.font.size = Pt(12)
-                        
-        self.prs.save(ppt_name +'.pptx')     
+        self.prs.save(ppt_name +'.pptx')
+     
+# ************************************* in 2 slides        
+        # z=0
+        # for d_data in [findata['yearly'],findata['quarterly']]:
+        #     #print d_data
+        #     slides, shapes=self.slide_shapes(1)
+        #     text_frame = shapes.title.text_frame
+        #     if z==0 : tt = ":Yearly"
+        #     else : tt = ":Quarterly"
+        #     self.title_style(text_frame,self.title_list[1]+tt)
+        #     
+        #     z+=1
+        #     cat= d_data.keys()
+        # 
+        #     result=[]        
+        #     for c in cat:          
+        #         for d in d_data[c]:
+        #             for k,v in d.items():                    
+        #                 result.append([c,k,v])
+        # 
+        #     df = pd.DataFrame(result)          
+        #     n_df = df.loc[df[1] != "text"]
+        #     
+        #     chart_data = ChartData()       
+        #     chart_data.categories = set(n_df[1])
+        #     for i in set(n_df[0]):
+        #         # print df.loc[df[1] == i][2];print ""
+        #         chart_data.add_series(i, n_df.loc[n_df[0] == i][2])
+        #     
+        #     x, y, cx, cy = Inches(1), Inches(2.5), Inches(10), Inches(4)
+        #     chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_MARKERS_STACKED, x, y, cx, cy, chart_data).chart
+        #     #chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_STACKED, x, y, cx, cy, chart_data).chart
+        #     category_axis = chart.category_axis
+        #     #category_axis.has_major_gridlines = True
+        #     category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+        #     category_axis.tick_labels.font.italic = True
+        #     category_axis.tick_labels.font.size = Pt(10)
+        #     category_axis.tick_labels.font.bold = True
+        #     
+        #     value_axis = chart.value_axis
+        #     #value_axis.maximum_scale =100000.0
+        #     value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+        #     value_axis.has_minor_gridlines = True
+        #     
+        #     tick_labels = value_axis.tick_labels
+        #     #tick_labels.number_format = '0"%"'
+        #     tick_labels.font.bold = True
+        #     tick_labels.font.size = Pt(10)
+        #     tick_labels.font.italic = True
+        #     
+        #     chart.has_legend = True
+        #     chart.legend.include_in_layout = False
+        #     chart.series[0].smooth = False
+        #     chart.legend.position = XL_LEGEND_POSITION.RIGHT
+        #     chart.legend.font.size = self.legend_font_size
+        #     
+        #     plot = chart.plots[0]
+        #     plot.has_data_labels = True
+        #     data_labels = plot.data_labels
+        #     
+        #     data_labels.font.size = Pt(6)
+        #     #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
+        #     data_labels.position = XL_LABEL_POSITION.INSIDE_END        
+        #     
+        #     self.prs.save(ppt_name +'.pptx')  
+        
+# *********************************  bar graph      
+#         for k in findata["yearly"]:
+#            
+#             slides, shapes = self.slide_shapes(1)
+#             # slide = self.prs.slides.add_slide(self.prs.slide_layouts[5])
+#             
+#             cat_list = findata["yearly"][k]
+#             #first txbox
+#             title_tf = shapes.title.text_frame
+#             self.title_style(title_tf,self.title_list[1]+":Yearly")
+#             # left  # top  width = height = Inches(2)                       
+#             sub_tf = shapes.title.text_frame
+#             self.subtitle_style(sub_tf,k)
+#             # title_txBox = slide.shapes.add_textbox(Inches(4), Inches(0.2), Inches(2), Inches(2))
+#             # title_tf = title_txBox.text_frame
+#             self.text_style(sub_tf,[val for v in cat_list for key,val in v.iteritems()][-1])
+#  
+#             # sub_p.font.size = Pt(10)
+#                
+#             val_tuple = tuple([val for v in cat_list for val in v.values()][:-1])
+#             key_list = [j for i in cat_list for j in i][:-1]
+#             
+#             # define chart data ---------------------
+#             chart_data = ChartData()
+#             chart_data.categories = key_list
+#             chart_data.add_series('Series 1', val_tuple)
+#             
+#             # add chart to slide --------------------
+#             x, y, cx, cy = Inches(2), Inches(2.5), Inches(10), Inches(4.5)
+#             
+#             chart = slides.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data).chart
+#             
+#             plot = chart.plots[0]
+#             plot.has_data_labels = True
+# 
+#             data_labels = plot.data_labels
+#             #data_labels.font.bold = True            
+#             data_labels.font.size = Pt(10)
+#             data_labels.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+#             data_labels.position = XL_LABEL_POSITION.INSIDE_END
+#             
+#             
+#             category_axis = chart.category_axis
+#             category_axis.axis_title.text_frame.text = "Year"
+#             category_axis.tick_labels.font.bold = True
+#             category_axis.tick_labels.font.size = Pt(12)
+#             #category_axis.has_major_gridlines = True
+#             #category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+#             
+#             
+#             value_axis = chart.value_axis
+#             if "format" in findata and "currency" in findata:
+#                 value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
+#             value_axis.has_minor_gridlines = True
+#             value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+#             
+#             tick_labels = value_axis.tick_labels
+#             tick_labels.font.bold = True
+#             tick_labels.font.size = Pt(12)
+# #---------------------------------quarterly
+#         #if 'quarterly' in findata and findata['quarterly']:
+#         for k in findata['quarterly']:
+#             slides, shapes = self.slide_shapes(1)
+#             # slide = self.prs.slides.add_slide(self.prs.slide_layouts[5])
+#             
+#             cat_list = findata["quarterly"][k]
+#             #first txbox
+#             title_tf = shapes.title.text_frame
+#             self.title_style(title_tf,self.title_list[1]+":Quarterly")
+#             # left  # top  width = height = Inches(2)                       
+#             sub_tf = shapes.title.text_frame
+#             self.subtitle_style(sub_tf,k)
+#             
+#             self.text_style(sub_tf,[val for v in cat_list for key,val in v.iteritems()][-1])
+#             # input for chart:
+#             val_tuple = tuple([val for v in cat_list for val in v.values()][:-1])
+#             key_list = [j for i in cat_list for j in i][:-1]
+#             # define chart data ---------------------
+#             chart_data = ChartData()
+#            
+#             chart_data.categories = key_list
+#             
+#             chart_data.add_series('Series 1', val_tuple)
+#             #format for chart
+#            
+#             
+#             # add chart to slide --------------------
+#             x, y, cx, cy = Inches(2), Inches(2.5), Inches(10), Inches(4.5)
+#             chart=slides.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data)
+#             plot = chart.chart.plots[0]
+#             plot.has_data_labels = True
+# 
+#             data_labels = plot.data_labels
+#             #data_labels.font.bold = True            
+#             data_labels.font.size = Pt(10)
+#             data_labels.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+#             data_labels.position = XL_LABEL_POSITION.INSIDE_END
+#             
+#             category_axis = chart.chart.category_axis
+#             category_axis.axis_title.text_frame.text = "Quarterly"
+#             category_axis.has_major_gridlines = True
+#             category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+#             category_axis.tick_labels.font.bold = True
+#             category_axis.tick_labels.font.size = Pt(12)
+#             
+#             value_axis = chart.chart.value_axis
+#             if "format" in findata and "currency" in findata:
+#                 value_axis.axis_title.text_frame.text = findata["currency"]+" "+ (findata["format"]).title()
+#             #value_axis.has_minor_gridlines = True
+#             value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+#             
+#             tick_labels = value_axis.tick_labels
+#             tick_labels.font.bold = True
+#              tick_labels.font.size = Pt(12)
+#                         
+#         self.prs.save(ppt_name +'.pptx')     
  
     def __fillBackgroundColor1__(self, body_shape):
         body_shape.fill.solid()

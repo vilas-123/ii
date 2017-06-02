@@ -52,6 +52,37 @@
 <div class="loader"></div>
 <div class="container">
 	
+	<!-- /modal- for get feed back -->
+	<div class="modal fade" id="feedback_modal" tabindex="-1" role="dialog">
+		<div class="modal-dialog" role="document">
+		  <div class="modal-content">
+			<div class="modal-header">
+			  <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+			  <h4 class="modal-title">Modal title</h4>
+			</div>
+			<div class="modal-body">
+				<form class="form-horizontal">
+					<div class="form-group">
+						<label for="inputEmail3" class="col-sm-2 control-label">Feedback</label>
+						<div class="col-sm-10">
+							<textarea class="form-control" id="feedback_text" aria-describedby="helpBlock2" data-sec="" required data-choice="" rows="5"></textarea>
+							 <span id="helpBlock2" style="display: none;" class="help-block">Feedback value is required.</span>
+						</div>
+					</div>
+					<div class="alert alert-success alert-dismissible" role="alert" style="display: none;">
+						<span id="msg_modal">Feedback sent successfully.</span>
+					</div>
+				</form>	
+			</div>
+			<div class="modal-footer">
+			  <!--<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>-->
+			  <button type="button" class="btn btn-primary" id="feedback_submit">Save changes</button>
+			</div>
+		  </div><!-- /.modal-content -->
+		</div><!-- /.modal-dialog -->
+	</div><!-- /.modal -->
+	
+	
 	<div class="row">
 		<a href="" download  class=" btn btn-info dwnld-btn"><span class="glyphicon glyphicon-floppy-save"></span></a>
 		<div class="col-md-12">		
@@ -74,7 +105,12 @@
 					<div role="tabpanel" class="tab-pane " id="sec1">
 						<div class="tab-title">
 							<h4>Company Overview</h4>
+							<div class="like-btn">
+								<a href="" class="up-btn" data-value="company_overview"><i class="fa fa-thumbs-up fa-lg" title="close"></i></a>
+								<a href="" class="down-btn" data-value="company_overview"><i class="fa fa-thumbs-down fa-lg" title="close"></i></a>
+							</div>
 							<div class="clearfix"></div>
+							
 						</div> <!--/tab-title-->
 						
 						<h5 class="keyfact">Key Facts</h5>

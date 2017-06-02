@@ -229,6 +229,25 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         
     });
     
+    //get profile Event
+    socket.on('get_feedback', function(data){
+        console.log("data on company = ",data);
+        var dataToSend = '';
+        
+        var date = new Date();
+        var input_timestamp = date.getTime();
+       
+        var query_obj = {'data':data,"socket_id": socket.id, "channel": "ui"};
+        
+         dataToSend = JSON.stringify(query_obj);
+   
+         //var job = gearman_client.submitJob('', dataToSend, background = true);
+         //    job.on("error", function(error){
+         //       console.log(error.message);
+         //    });
+        
+    });
+    
     
     socket.on("sfb_message", function(sfb_data){
         sfb_data = JSON.parse(sfb_data);

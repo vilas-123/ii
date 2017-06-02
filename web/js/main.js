@@ -245,11 +245,15 @@ function enableTabs(tab,sec)
 
 socket.on("tata_overview_to_ui", function(tata_overview){
     console.log("ui", tata_overview.overview_data);
-    overview(tata_overview.overview_data);
-    setTimeout(function(){
-        $('.loader').hide();
-    },1000);
-    enableTabs('overview','sec1');
+    if(tata_overview && tata_overview.overview_data)
+    {
+        localStorage.setItem('company_overview',JSON.stringify(tata_overview.overview_data));
+        overview(tata_overview.overview_data);
+        setTimeout(function(){
+            $('.loader').hide();
+        },1000);
+        enableTabs('overview','sec1');
+    }
     //$('#sec1').addClass('active');
     //$('#overview').addClass('active');
 });

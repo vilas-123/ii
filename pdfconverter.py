@@ -6,4 +6,4 @@ def pptx_to_pdf(input_file):
    # os.system('libreoffice --headless --convert-to pdf *.ppt')
   
 if __name__ == '__main__':
-   pptx_to_pdf("web/docs/All/1495783048665.pptx")
+   pptx_to_pdf("../web/docs/All/1495783048665.pptx")

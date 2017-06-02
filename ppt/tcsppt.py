@@ -46,7 +46,8 @@ class Ppt(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.max_tabs = 9
         self.path = "docs/All/"
-        
+        with open("../ui/config.json") as config:
+            self.config = config
         self.dic_slide_id = {}
         self.sorted_list = ["Company Overview","Financial Overview:Yearly","Financial Overview:Quarterly","SWOT Analysis","Strategy","ICT\nExpenditure By Channel","ICT\nExpenditure By Function","ICT\nExpenditure By Segment","Key People","Recent Development\nYearly Developments","Geographical Presence"]
         
@@ -83,6 +84,13 @@ class Ppt(object):
             tab_label = str(json_data["tab_label"])
             channel = json_data["channel"]
             socket = json_data["socket_id"]
+            response = dict(
+                response_text = "Please get the Report here : http://" + str(self.config["serverIp"]) + ":" + str(self.config["serverPort"]) + "/docs/All/" + ppt_name.replace(".", "") + ".pptx",
+                sessionId = socket,
+                channel = channel,
+                return_flag = "0",
+                data_present_flag = False
+            )
             exist_data = []
             redis_keys = self.redis_obj.keys(pattern = ppt_name)
             if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
@@ -127,6 +135,7 @@ class Ppt(object):
                         
         except Exception as e:
             print e, traceback.format_exc()
+        socketIO.emit("ppt_created",json.dumps(response))
         return ""
             
     def title_style(self,text_frame,title) :              

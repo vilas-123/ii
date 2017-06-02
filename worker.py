@@ -191,6 +191,9 @@ class Runner(object):
         # stage_2_list = self.siteMerger(temp_list)
         # stage_2_list = sorted(stage_2_list, key=lambda x:len(x["site_link"]), reverse=True)
         # print "\t=-=-=-=stage1=-=-=-=", stage_2_list
+        tmp_1 = filter(lambda each:each["stripped_name"].startswith(each["search_term"].split()[0]),kable_iv)
+        tmp_2 = filter(lambda each:not each["stripped_name"].startswith(each["search_term"].split()[0]),kable_iv)
+        kable_iv = tmp_1 + tmp_2
         return kable_iv
 
     # def searchCaller(self, query, sitename):

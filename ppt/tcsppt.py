@@ -28,6 +28,7 @@ import redis
 import traceback
 from socketIO_client import SocketIO
 import pickle
+import re
 # socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 # socketIO2 = SocketIO('localhost', 8077, transports=['websocket'])
 class SocketConnection(object):
@@ -75,13 +76,23 @@ class Ppt(object):
         self.image_ppl_path = "../web/people_images/"
         self.logo_path = "../ppt/logo.png"
         
+        
+    def pptNameCreator(self, data):
+        if isinstance(data, list):
+            pptName = data[0]["company_name"]
+        else:
+            pptName = data["company_name"]
+        pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
+        pptName = re.sub(r'\s',r'',pptName)
+        return pptName
+
+        
     def powerpuffpoint(self, job, gm_job):
         try:
-            
             json_data = json.loads(gm_job.data)
             # print json_data
             data = json_data["data"]
-            ppt_name= str(json_data["ppt_name"])
+            ppt_name =  self.pptNameCreator(data)                     #str(json_data["ppt_name"])
             tab_label = str(json_data["tab_label"])
             channel = json_data["channel"]
             socket = json_data["socket_id"]

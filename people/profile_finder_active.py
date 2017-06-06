@@ -59,6 +59,8 @@ class ProfileFinder(object):
 
         self.gm_worker = gearman.GearmanWorker([str(self.config['person_linkedin_ip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
+        self.gm_worker.register_task(str(self.worker_config["person_3"]), self.linkedin_obj.getKeyPoepleInfo)
+        
         print "wait logging in LinkedIn"
         self.seleniumLogin()
         print "Now ready ..."

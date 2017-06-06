@@ -120,7 +120,7 @@ class Linkedin(object):
 			output['info'] = user_info
 		self.driver.get("https://www.linkedin.com/")
 		self.driver.close()
-		return output     
+		return json.dumps(output)
 
 
 

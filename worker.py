@@ -157,7 +157,7 @@ class Runner(object):
         req_obj = requests.Session()
         auth = {
         "username":"neeraj.jain@tatacommunications.com",
-        "password":"Tata@123",
+        "password":"Insights@123",
         "_spring_security_remember_me":True,
         "submit":"Login"
         }

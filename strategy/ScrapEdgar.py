@@ -18,14 +18,21 @@ import many_stop_words
 class ScrapEdgar(object):
     
     def __init__(self):
+        # self.headings_to_explore = {
+        #     "business":["description of business"],
+        #     "risk factors": [] ,
+        #     "unresolved staff comments": ["unresolved sec staff comments"],
+        #     "properties" : [],
+        #     "managements discussion and analysis of financial condition and results of operations":[],
+        #     "quantitative and qualitative disclosures about market risk":[]
+        #     }
         self.headings_to_explore = {
             "business":["description of business"],
             "risk factors": [] ,
             "unresolved staff comments": ["unresolved sec staff comments"],
-            "properties" : [],
-            "managements discussion and analysis of financial condition and results of operations":[],
-            "quantitative and qualitative disclosures about market risk":[]
+            "properties" : []
             }
+        
         self.url_prefix = "https://www.sec.gov"
         # overview ommited
         self.business_headings = ['strategi', 'competit', 'research', 'develop', 'market', 'distribut', 'futur', 'enhanc']
@@ -216,8 +223,9 @@ class ScrapEdgar(object):
         input_name = unidecode(input_name.lower())
         regexp = re.compile(r'^[a|an|the]\b',re.I)
         input_name_without_det = re.sub(regexp,"",input_name)
-        # print "input",input_name
-        output = {"business":[], "risk factors": [], "managements discussion and analysis of financial condition and results of operations" : []}
+        # # print "input",input_name
+        # output = {"business":[], "risk factors": [], "managements discussion and analysis of financial condition and results of operations" : []}
+        output = {"business":[], "risk factors": []}
         # company_name = process.extract(input_name.lower(), self.comp_names[input_name[0].lower()], limit=1)
         company_name = list(map(lambda x : (x,fuzz.ratio(input_name,x)), self.comp_names[input_name[0].lower()]))
         company_name = sorted(company_name, key = lambda x: x[1], reverse = True)[0]
@@ -361,7 +369,7 @@ class ScrapEdgar(object):
     def format_changer(self, output_dict):
         diff_format_output = []
         # print output_dict
-        key_seq = ["business", "managements discussion and analysis of financial condition and results of operations", "risk factors" ]
+        key_seq = ["business", "risk factors" ]
         new_key_seq = [key for key in key_seq if output_dict[key]]
         set_diff = set(key_seq) - set(new_key_seq)
         if set_diff:
@@ -410,7 +418,7 @@ if __name__ == "__main__":
     headers = reader.next()
     result = []
     reader = ["alphabet", "twitter", "Facebook", "bank of america corporation", "iternational business machines", "microsoft corporation","oracle corporation", "yahoo", "wal mart stores", "boeing co","general motors company"]
-    # reader = ["Alibaba Group Holding Limited"]
+    # reader = ["exxon mobil"]
     for index,row in enumerate(reader):
         if index == 100:
             break

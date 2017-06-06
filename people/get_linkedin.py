@@ -23,7 +23,7 @@ class GetHandles(object):
 	def loginDiscover(self):
 		auth = {
 					"username":"neeraj.jain@tatacommunications.com",
-					"password":"Tata@123",
+					"password":"Insights@123",
 					"_spring_security_remember_me":"true",
 					"submit":"Login"
 				}

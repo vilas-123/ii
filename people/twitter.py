@@ -3,6 +3,7 @@ from tweepy.error import TweepError
 import json
 import re
 from unidecode import unidecode
+from datetime import datetime
 
 class Twitter(object):
 	
@@ -23,22 +24,43 @@ class Twitter(object):
 				auth = tweepy.OAuthHandler(self.consumer_key, self.consumer_secret)
 				auth.set_access_token(self.access_token, self.access_token_secret)
 				api = tweepy.API(auth)
-				tweets = api.user_timeline(screen_name,count=5)
-				tweets_list = [{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in tweets]
 				user = api.get_user(screen_name)
+
+				alltweets = []
+				print "Getting tweets of ", screen_name
+				new_tweets = api.user_timeline(screen_name = screen_name,count=100)
+				alltweets.extend(new_tweets)
+				if alltweets:
+					oldest = alltweets[-1].id - 1
+					tweets_list = [{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in alltweets if re.search(r'(#[^\s]+)', unidecode(tweet.text)) and not unidecode(tweet.text).startswith("RT")]
+					while len(tweets_list) <= 10:
+						print "Hashtag not found, getting more tweets.."
+						check_id = alltweets[-1].id - 1
+						new_tweets = api.user_timeline(screen_name = screen_name,count=100,max_id=oldest)
+						# alltweets.extend(new_tweets)
+						if new_tweets:
+							oldest = new_tweets[-1].id - 1
+							tweets_list.extend([{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in new_tweets if re.search(r'(#[^\s]+)', unidecode(tweet.text)) and not unidecode(tweet.text).startswith("RT")])
+							if check_id == oldest:
+								break
+						else:
+							break
+				tweets_list = tweets_list[:10]
+
 				user_info = {
-					"followers_count": user.followers_count,
-					"friends_count": user.friends_count,
-					"location": user.location,
-					"twitter_name": user.name,
+					"followers_count": str(user.followers_count),
+					"friends_count": str(user.friends_count),
+					"location": str(unidecode(user.location)),
+					"twitter_name": str(unidecode(user.name)),
 					"tweets":tweets_list
 				}
 			except TweepError:
 				print "User has protected tweets"
-		# print "TWEETS===>", json.dumps(user_info, indent=4)
 		return user_info
 
 if __name__ == '__main__':
 	obj = Twitter()
-	res = obj.get_all_tweets("https://twitter.com/vinay_bagare")
+	a = datetime.now()
+	res = obj.get_all_tweets("https://twitter.com/sachin_rt")
 	print json.dumps(res, indent=4)
+	print "Time taken: ",datetime.now()-a

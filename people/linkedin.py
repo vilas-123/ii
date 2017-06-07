@@ -1,7 +1,7 @@
 import json
 import traceback
 import requests
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, Tag, NavigableString
 import time
 import urllib
 from selenium import webdriver
@@ -15,6 +15,7 @@ import selenium.common.exceptions as selenium_exception
 import time
 import codecs
 import re
+import traceback
 
 
 class Linkedin(object):
@@ -75,7 +76,7 @@ class Linkedin(object):
 						print "button is invisible"
 			else:
 				section_button = section.find_element_by_tag_name("button")
-				section_button.click()
+				section_button.send_keys(Keys.ENTER)
 			
 		except (selenium_exception.ElementNotVisibleException, TimeoutException, selenium_exception.WebDriverException) as e:
 			print "Exception Occured : ",e
@@ -106,7 +107,8 @@ class Linkedin(object):
 		self.clickSeeMore("experience-section")
 		self.clickSeeMore("education-section")
 		self.clickSeeMore("pv-featured-skills-section")
-
+		if self.check_exists_by_class_name("pv-accomplishments-section"):
+			user_info = self.getAccomplishments(user_info)
 		# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
 		html = self.driver.page_source
 		html = html.encode("utf-8")
@@ -114,7 +116,7 @@ class Linkedin(object):
 		# self.driver.quit()
 		# print json.dumps(user_info, indent=4)
 		if user_info["experience"]:
-			user_info["membership"] = self.getMembership(user_info["experience"])
+			user_info["membership"].extend(self.getMembership(user_info["experience"]))
 		if self.resultExists(user_info):
 			output['name'] = name
 			output['info'] = user_info
@@ -128,12 +130,12 @@ class Linkedin(object):
 		self.driver = driver
 		output = {}
 		#-----------login for testing------------
-		# self.driver.maximize_window()
 		# self.driver.get("https://www.linkedin.com/")
 		# WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
 		# self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
 		# self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
 		# self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+		#-----------login ends -------------------
 		print "Opening... ", link
 		self.driver.get(link)
 		user_info = default_output
@@ -154,7 +156,8 @@ class Linkedin(object):
 		self.clickSeeMore("experience-section")
 		self.clickSeeMore("education-section")
 		self.clickSeeMore("pv-featured-skills-section")
-
+		if self.check_exists_by_class_name("pv-accomplishments-section"):
+			user_info = self.getAccomplishments(user_info)
 		# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
 		html = self.driver.page_source
 		html = html.encode("utf-8")
@@ -162,7 +165,7 @@ class Linkedin(object):
 		# self.driver.quit()
 		# print json.dumps(user_info, indent=4)
 		if user_info["experience"]:
-			user_info["membership"] = self.getMembership(user_info["experience"])
+			user_info["membership"].extend(self.getMembership(user_info["experience"]))
 		if self.resultExists(user_info):
 			output['name'] = name
 			if company:
@@ -183,6 +186,7 @@ class Linkedin(object):
 		experience = soup.find("section",{"class":"pv-profile-section experience-section ember-view"})
 		education = soup.find("section",{"class":"pv-profile-section education-section ember-view"})
 		skills = soup.find("section",{"class":"pv-profile-section artdeco-container-card pv-featured-skills-section ember-view"})
+		# publications = soup.find("section",{"class":"publications"})
 		image = soup.find("div",{"class":"pv-top-card-section__header"})
 		if profile:
 			print "in profile"
@@ -199,6 +203,9 @@ class Linkedin(object):
 		if skills:
 			print "in skills"
 			user_info = self.getSkills(skills, user_info)
+		# if publications:
+		# 	print "in publications"
+		# 	user_info = self.getPublications(publications, user_info)
 		if image:
 			img_details =image.find("img")
 			if img_details and img_details["src"].startswith("http"):
@@ -326,6 +333,109 @@ class Linkedin(object):
 			if "member of the board" in each["position"].lower():
 				membership_data.append(each)
 		return membership_data
+	
+	def getMemberOrg(self, org_html, user_info):
+		org_info = []
+		organizations = BeautifulSoup(org_html, 'lxml')
+		org_area = organizations.find("ul", {"class":"pv-accomplishments-block__list"})
+		org_list = org_area.find_all("li")
+		for each in org_list:
+			org = {
+				"position":"",
+				"company":"",
+				"year":"",
+				"period":""
+			}
+			title_name = each.find("h4")
+			pos = each.find("span",{"class":"pv-accomplishment-entity__position"})
+			date_info = each.find("span",{"class":"pv-accomplishment-entity__date"})
+			org_descr = each.find("p",{"class":"pv-accomplishment-entity__description"})
+			if title_name:
+				org["company"] = " ".join([element.strip() for element in title_name if isinstance(element, NavigableString)]).strip()
+			if date_info:
+				org["year"] = " ".join([element.strip() for element in date_info if isinstance(element, NavigableString)]).strip()
+			if pos:
+				org["position"] = " ".join([element.strip() for element in pos if isinstance(element, NavigableString)]).strip()
+			org_info.append(org)
+		user_info["membership"] = org_info
+		return user_info
+	
+
+	def getAccomplishments(self, user_info):
+		print "inside Accomplishments"
+		try:
+			req_fields = ["organizations", "publications", "honors"]
+			section = self.driver.find_element_by_class_name("pv-accomplishments-section")
+			for field in req_fields:
+				try:
+					print "getting..", field
+					field_area = section.find_element_by_class_name(field)
+					section_button = field_area.find_element_by_tag_name("button")
+					section_button.send_keys(Keys.ENTER)
+					field_html = field_area.get_attribute('innerHTML')
+					if field == "organizations":
+						user_info = self.getMemberOrg(field_html, user_info)
+					if field == "publications":
+						user_info = self.getPublications(field_html, user_info)
+					if field == "honors":
+						user_info = self.getHonors(field_html, user_info)
+				except:
+					print field, " not exist"
+		except Exception as e:
+			print "Error in getAccomplishments: ", e
+		return user_info
+	
+	def getPublications(self, pub_html, user_info):
+		pub_info = []
+		publications = BeautifulSoup(pub_html, 'lxml')
+		pub_area = publications.find("ul", {"class":"pv-accomplishments-block__list"})
+		pub_list = pub_area.find_all("li")
+		for each in pub_list:
+			pub = {
+				"title":"",
+				"date":"",
+				"publisher":"",
+				"link":""
+			}
+			title_name = each.find("h4")
+			date_info = each.find("span",{"class":"pv-accomplishment-entity__date"})
+			pub_name = each.find("span",{"class":"pv-accomplishment-entity__publisher"})
+			links = each.find_all("a")
+			if title_name:
+				pub["title"] = " ".join([element.strip() for element in title_name if isinstance(element, NavigableString)]).strip()
+			if date_info:
+				pub["date"] = " ".join([element.strip() for element in date_info if isinstance(element, NavigableString)]).strip()
+			if pub_name:
+				pub["publisher"] = " ".join([element.strip() for element in pub_name if isinstance(element, NavigableString)]).strip()
+			if links:
+				pub["link"] = links[-1]["href"]
+			pub_info.append(pub)
+		user_info["publications"] = pub_info
+		return user_info
+
+	def getHonors(self, honors_html, user_info):
+		honors_info = []
+		honors = BeautifulSoup(honors_html, 'lxml')
+		honors_area = honors.find("ul", {"class":"pv-accomplishments-block__list"})
+		honors_list = honors_area.find_all("li")
+		for each in honors_list:
+			awards = {
+				"title":"",
+				"date":"",
+				"description":""
+			}
+			title_name = each.find("h4")
+			date_info = each.find("span",{"class":"pv-accomplishment-entity__date"})
+			honor_descr = each.find("p",{"class":"pv-accomplishment-entity__description"})
+			if title_name:
+				awards["title"] = " ".join([element.strip() for element in title_name if isinstance(element, NavigableString)]).strip()
+			if date_info:
+				awards["date"] = " ".join([element.strip() for element in date_info if isinstance(element, NavigableString)]).strip()
+			if honor_descr:
+				awards["description"] = " ".join([element.strip() for element in honor_descr if isinstance(element, NavigableString)]).strip()
+			honors_info.append(awards)
+		user_info["honors"] = honors_info
+		return user_info
 
 	def createSummary(self, summary):
 		output_summary = ""
@@ -367,8 +477,8 @@ class Linkedin(object):
 if __name__ == '__main__':
 	obj = Linkedin()
 	# link = "http://www.linkedin.com/in/dieterzetsche"
-	# link = "https://www.linkedin.com/in/shashank-deshpande"
-	link = "https://www.linkedin.com/in/kartik-jaggi-101bba/"
+	link = "https://www.linkedin.com/in/sachinbansal/"
+	# link = "https://www.linkedin.com/in/marksunday/"
 	a = time.time()
 	default_output = {
 			"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
@@ -378,13 +488,17 @@ if __name__ == '__main__':
 			"skills" : [],
 			"twitter_details": {},
 			"membership":[],
+			"publications": [],
+			"honors":[],
 			"company_overview": {},
 			"existing_customer": False
 		}
-	name = "kartik jaggi"
-	company = "apple"
+	name = "mark sunday"
+	company = "oracle"
 	driver = ""
-	res = obj.getInfo(link,name,company,driver,default_output)
+	html = ""
+	res = obj.getInfo(link,driver,name,company,default_output)
+	# res = obj.htmlParser(html, default_output)
 	print "time taken :",time.time() - a
 	print json.dumps(res, indent=4)
 	

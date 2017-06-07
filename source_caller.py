@@ -164,7 +164,7 @@ class OverviewSWOTCaller():
                 overviewToPpt = {}
             data_for_ppt = {
                         "data" : overviewToPpt,
-                        "ppt_name" : data_dict["company_data"][0]["company_name"].strip(),
+                        "ppt_name" : data_dict["timestamp"],
                         "tab_label" : "overview",
                         "channel" : data_dict["channel"],
                         "socket_id" : data_dict["socket_id"],
@@ -232,7 +232,7 @@ class OverviewSWOTCaller():
 
         data_for_ppt = {
                 "data" : swot_json,
-                "ppt_name" : data_dict["company_data"][0]["company_name"].strip(),
+                "ppt_name" : data_dict["timestamp"],
                 "tab_label" : "swot",
                 "channel" : req_obj_dict["channel"],
                 "socket_id" : socket_id,

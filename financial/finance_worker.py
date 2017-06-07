@@ -238,7 +238,7 @@ class PriorityCallandCheck(object):
             
         data_for_ppt = {
                         "data" : data_to_send,
-                        "ppt_name" : data_dict["company_data"][0]["company_name"].strip(),
+                        "ppt_name" : data_dict["timestamp"],
                         "tab_label" : "finance",
                         "channel" : data_dict["channel"],
                         "socket_id" : data_dict["socket_id"],

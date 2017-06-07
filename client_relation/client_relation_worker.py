@@ -71,7 +71,7 @@ class ClientRelation(object):
             
             data_for_ppt = {
                         "data" : client_relation_dict,
-                        "ppt_name" : data_dict["company_data"][0]["company_name"].strip(),
+                        "ppt_name" : data_dict["timestamp"],
                         "tab_label" : "client_relation",
                         "channel" : data_dict["channel"],
                         "socket_id" : data_dict["socket_id"],

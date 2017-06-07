@@ -62,7 +62,7 @@ class RecentDevelopment(object):
 
             data_for_ppt = {
                 "data" : recent_development,
-                "ppt_name" : data_dict["company_data"][0]["company_name"].strip(),
+                "ppt_name" : data_dict["timestamp"],
                 "tab_label" : "recent_development",
                 "channel" : req_obj_dict["channel"],
                 "socket_id" : data_dict["socket_id"],

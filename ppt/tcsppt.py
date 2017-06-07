@@ -93,7 +93,8 @@ class Ppt(object):
             json_data = json.loads(gm_job.data)
             # print json_data
             data = json_data["data"]
-            ppt_name =  self.pptNameCreator(json_data)                     #str(json_data["ppt_name"])
+            ppt_name = json_data["ppt_name"]
+            # ppt_name =  self.pptNameCreator(json_data)                     #str(json_data["ppt_name"])
             tab_label = str(json_data["tab_label"])
             channel = json_data["channel"]
             socket = json_data["socket_id"]

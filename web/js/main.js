@@ -257,7 +257,7 @@ function enableTabs(tab,sec)
 }
 
 socket.on("tata_overview_to_ui", function(tata_overview){
-    console.log("ui", tata_overview.overview_data);
+    console.log(" overview ui", tata_overview.overview_data);
     if(tata_overview && tata_overview.overview_data)
     {
         localStorage.setItem('company_overview',JSON.stringify(tata_overview.overview_data));
@@ -312,7 +312,12 @@ socket.on("tata_finance_to_ui", function(tata_finance){
 
 
 socket.on("tata_ict_to_ui", function(ict_data){
+    console.log("tata_ICT.: ", ict_data);
+    
     if(ict_data && ict_data.ict_data && !$.isEmptyObject(ict_data.ict_data)){
+        if(ict_data.ict_data.source){
+            setSource('sec5',ict_data.ict_data.source);
+        }
         localStorage.setItem('ict',JSON.stringify(ict_data.ict_data));
 
         if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
@@ -345,6 +350,9 @@ socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data);
     ui_people_data = JSON.parse(people_data.people_data)
     if(people_data && ui_people_data && ui_people_data.length > 0){
+        if(people_data.people_data.source){
+            setSource('sec6',ict_data.ict_data.source);
+        }
         localStorage.setItem('key_people',JSON.stringify(ui_people_data));
          orgChart(ui_people_data);
         setTimeout(function(){

@@ -181,6 +181,8 @@ class ProfileFinder(object):
                 "skills" : [],
                 "twitter_details": {},
                 "membership":[],
+                "publications": [],
+                "honors":[],
                 "company_overview": {},
                 "existing_customer": False
             }

@@ -2,30 +2,87 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from datetime import timedelta
+from bs4 import BeautifulSoup
+from helper.cleaner import Cleaner
 import json
 import time
-from bs4 import BeautifulSoup
 import traceback
-from helper.cleaner import Cleaner
 import requests
+import re
+import datefinder
+import datetime
+from pprint import pprint
 
 class News():
 	
 	def __init__(self):
 		self.cleaner_obj = Cleaner()
 		# self.driver = webdriver.Chrome()
+		self.to_check_date = datetime.datetime.strftime(datetime.datetime.now() - timedelta(days = 365), "%Y-%m-%d")
 
 	def main(self, name, company, driver):
+		print "inside News"
 		self.driver = driver
 		output = []
-		output = self.start(name, company)
+		company = self.cleaner_obj.synonymsMatch(company, True)
+		name = re.sub(r'[^a-z]', ' ', name.lower())
+		name = " ".join([each for each in name.lower().strip().split() if len(each)>1])
+		print "Name: ",name,"\tCompany: ", company
+		guardian_news = self.sortByDate(self.callGuardian(name))
+		yahoo_news = self.sortByDate(self.callYahoo(name,company))
+		ft_news = self.sortByDate(self.callFT(name, company))
+		news_dict = { "guardian_news" : guardian_news,
+					  "yahoo_news" : yahoo_news,
+					  "ft_news" : ft_news
+					}
+		output = self.quaterFilteration(news_dict)[:5]
+		# if not output:
+		# 	print "inside Faroo"
+			# output = self.farooNews(name, company)
+
 		# if not output:
 		# 	print "not found from first source"
 		# 	output = self.fromSecondSource( name , company )
 		return output
 
-	def start(self, name, company):
-		company = self.cleaner_obj.synonymsMatch(company, True)
+	def quaterFilteration(self, news_data):
+		key_list = ["guardian_news","yahoo_news","ft_news"]
+		result_list = []
+		if not news_data.values():
+			print "Sorry, no info available...!!!"
+		else:
+			for quarter in range(1,5):
+				quarter_date = self.findDate(datetime.datetime.strftime(datetime.datetime.now() - timedelta(days = 90*quarter), "%Y-%m-%d"))
+				for key in key_list:
+					if key in news_data and news_data[key]:
+						result_list = [each for each in news_data[key] if int(each['sort_date']) >= int(quarter_date)]
+					if result_list:
+						break
+				if result_list:
+					break
+		# print json.dumps(result_list, indent = 4)
+		return result_list
+
+	def sortByDate(self, output):
+		for each in output:
+			date = re.sub(r'\b\d{1,2}:\d{1,2}\s(?:AM|PM)','',each["publish_date"])
+			each["sort_date"] = self.findDate(date)
+		output = sorted(output, key=lambda x: x["sort_date"], reverse=True)
+		return output
+
+	def authenticate(self, name, company, heading, decription):
+		to_check = heading.lower().strip() + " " + decription.lower().strip()
+		to_check = re.sub(r"'s\b", ' ', to_check)
+		user_list = name.lower().strip().split()
+		company_list = company.lower().strip().split()
+		user_list.extend(company_list)
+		# print user_list, "\n", to_check
+		# raw_input('??')
+		flag = all(map(lambda x: x in to_check, user_list))
+		return flag
+
+	def farooNews(self, name, company):
 		query = name + " " + company
 		url = "http://intelligentonlinetools.com/cgi-bin/g/faroo_news.cgi"
 		output = []
@@ -47,7 +104,7 @@ class News():
 		self.driver.close()
 		self.driver.switch_to_window(main_window)
 		return output
-	
+
 	def processHTML(self, html, name, company):
 		soup = BeautifulSoup(html,"lxml")
 		table = soup.find("table")
@@ -68,7 +125,6 @@ class News():
 					news_list.append(news)
 		return news_list
 
-
 	def fromSecondSource(self , name , company):
 		company = self.cleaner_obj.synonymsMatch(company, True)
 		output = []
@@ -81,7 +137,6 @@ class News():
 		except Exception as e:
 			print "Error: ", traceback.format_exc()
 		return output
-
 
 	def createNtQuery(self , name , company):
 		requestUrl = ""
@@ -98,7 +153,6 @@ class News():
 		query = query[:len(query)-1]
 		requestUrl = url + api_key + query
 		return requestUrl
-
 
 	def formatNews(self , newsDict, name , company ):
 		newsList = []
@@ -119,13 +173,149 @@ class News():
 					newsList.append(news)
 		return newsList
 
+	def callGuardian(self, person_name, company_name=""):
+		to_send = []
+		try:
+			guardian_resp = requests.get('https://content.guardianapis.com/search?q="{0}"&from-date={1}&page-size=50&api-key=45c351d4-086f-4b48-bba3-816b5a407260'.format(person_name, self.to_check_date))
+			if guardian_resp.content:
+				news = json.loads(guardian_resp.content)
+				# print json.dumps(news, indent = 4)
+			if 'response' in news and 'results' in news['response'] and news['response']['results']:
+				for news_val in news['response']['results']:
+					source_dict = {}
+					if 'webTitle' in news_val:
+						source_dict['heading'] = news_val['webTitle']
+					if 'webUrl' in news_val:
+						source_dict['link'] = news_val['webUrl']
+					if 'webPublicationDate' in news_val:
+						source_dict['publish_date'] = news_val['webPublicationDate']
+					if source_dict:
+						source_dict['description'] = ""
+					if self.authenticate(person_name, company_name,source_dict['heading'],source_dict['description']):
+						to_send.append(source_dict)
+			# print json.dumps(to_send, indent = 4)
+		except Exception:
+			print "error in callGuardian:", traceback.format_exc()
+		return to_send
+
+	def callFT(self, person_name, company_name=""):
+		to_send = []
+		try:
+			params = { 'apiKey' : 'pja48yvdk64nxu6584428sj3'}
+			headers = { 'Content-Type' : 'application/json' }
+			queryString = person_name + ' of ' + company_name
+			body = {
+					"queryString" :  queryString + " AND lastPublishDateTime:>" + self.to_check_date + "T00:00:00Z",
+					"resultContext" : {
+					 "aspects" :[  "title","lifecycle","location","summary","editorial" ]
+					}
+					}
+			FT_response = requests.post('http://api.ft.com/content/search/v1' ,json = body ,params = params ,headers = headers )
+			if FT_response.content:
+				news = json.loads(FT_response.content)
+			if 'results' in news and news['results'] and 'results' in news['results'][0]:
+				# print json.dumps(news['results'][0]['results'], indent = 4)
+				for news_val in news['results'][0]['results']:
+					source_dict = {
+						"description":""
+					}
+					if 'location' in news_val and news_val['location'] and 'uri' in news_val['location']:
+						source_dict['link'] = news_val['location']['uri']
+					if 'summary' in news_val and news_val['summary'] and 'excerpt' in news_val['summary']:
+						source_dict['description'] = news_val['summary']['excerpt']
+					if 'title' in news_val and news_val['title'] and 'title' in news_val['title']:
+						source_dict['heading'] = news_val['title']['title']
+					if 'lifecycle' in news_val and news_val['lifecycle'] and 'lastPublishDateTime' in news_val['lifecycle']:
+						source_dict['publish_date'] = news_val['lifecycle']['lastPublishDateTime']
+					if source_dict and self.authenticate(person_name, company_name,source_dict['heading'],source_dict['description']):
+						to_send.append(source_dict)
+		except Exception:
+				print "error in callFT:", traceback.format_exc()
+		# print json.dumps(to_send, indent = 4)
+		return to_send
+
+	def callYahoo(self, person_name, company_name):
+		to_send = []
+		try:
+			url = "https://in.news.search.yahoo.com/search?p=%s"
+			to_search = person_name + ' ' + company_name
+			resp = requests.get(url % to_search)
+			soup = BeautifulSoup(resp.content, 'lxml')
+			to_extract = soup.find_all('div', {'class': 'compTitle'})
+			for vals in to_extract:
+				source_dict = {}
+				if vals.find('h3', {'class': 'title'}) and vals.find('h3', {'class': 'title'}).find('a')['href']:
+					source_dict['heading'] = vals.text
+					source_dict['link'] = vals.find('h3', {'class': 'title'}).find('a')['href'] 
+					if vals.find('div').find_all('span'):
+						source_dict['publish_date'] = vals.find('div').find_all('span')[-1].text
+					if vals.next_sibling:
+						source_dict['description'] = vals.next_sibling.text
+				if source_dict and self.authenticate(person_name, company_name,source_dict['heading'],source_dict['description']) and "publish_date" in source_dict and source_dict["publish_date"] :
+					date = re.sub(r'\b\d{1,2}:\d{1,2}\s(?:AM|PM)','',source_dict["publish_date"])
+					if int(self.findDate(date))>int(self.findDate(self.to_check_date)):
+						to_send.append(source_dict)
+		except Exception:
+			print "error in callYahoo:", traceback.format_exc()
+		# print json.dumps(to_send, indent = 4)
+		return to_send	
+
+	def findDate(self, query):
+		query = query.split("T")[0]
+		# print in findDate
+		contains_numbers = re.search(r'\d', query)
+		returnvalue = ""
+		day = ""
+		month = ""
+		year = ""
+		try:
+			if contains_numbers:
+				if ":" in query:
+					query = query.replace(":","/")
+				date_pattern = re.search(r'\b([0-9]{1,2})[\/|.|-|\s]([0-9]{1,2})[\/|.|-|\s]([0-9]{1,4})\b', query)
+				if date_pattern:
+					date_tuple = date_pattern.groups()
+					day_number = int(date_tuple[0])
+					year_number = date_tuple[2]
+					if len(year_number)!=3:
+						if day_number < 13:
+							match = datefinder.find_dates(query)
+							for i in match:
+								month = i.day
+								day = i.month
+								year = i.year
+						else:
+							match = datefinder.find_dates(query)
+							for i in match:
+								day = i.day
+								month = i.month
+								year = i.year
+				else:
+					match = datefinder.find_dates(query)
+					for i in match:
+						day = i.day
+						month = i.month
+						year = i.year
+				str_day, str_month, str_year = str(day), str(month), str(year)
+				if len(str_day) == 1:
+					str_day = "0" + str_day
+				if len(str_month) == 1:
+					str_month = "0" + str_month
+				if day < 32 and month < 13:
+					returnvalue = str_year + str_month + str_day
+		except Exception as e:
+			print "Error"
+		return returnvalue
+
 if __name__ == '__main__':
 	obj = News()
-	# name = raw_input("Name: ")
-	# company = raw_input("Company: ")
-	name = "steve jobs"
-	company = "apple inc"
-	driver = ""
-	res = obj.main(name, company,driver)
-	print json.dumps(res, indent=4)
-	# obj.driver.quit()
+	while True:
+		print "---"*20
+		name = raw_input("Name: ")
+		company = raw_input("Company: ")
+		# name = "tim cook"
+		# company = "apple"
+		driver = ""
+		res = obj.main(name, company,driver)
+		print json.dumps(res, indent=4)
+		print len(res)

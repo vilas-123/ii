@@ -41,6 +41,14 @@ function heading_processor(key){
        return final_key;
    }
 
+function setSource(sec, source){
+    if(source){
+        $('#'+sec+' .source').show();
+        $('#'+sec+' .source span').text(source);    
+    }
+    
+}   
+
     function overview(table_json) {
 
         
@@ -48,7 +56,9 @@ function heading_processor(key){
         
 
         table_html = '';
-
+        if(table_json.sources){
+            setSource('sec1',table_json.sources[0]);
+        }
         for(var key in table_json.overview){
             if (table_json.overview[key] !== ''){
                 if(key == "description"){
@@ -117,6 +127,9 @@ function heading_processor(key){
         swot_html = '';
         for1_html = '';
         var org_data = {};
+        if(swot_json.sources){
+            setSource('sec3',swot_json.sources[0]);
+        }
         for(var key in swot_json.swot){
            
             
@@ -259,6 +272,9 @@ socket.on("tata_overview_to_ui", function(tata_overview){
 });
 socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);
+    if(tata_strategy.tata_strategy){
+        setSource('sec4',table_json.sources[0]);
+    }
     if(tata_strategy && tata_strategy.strategy_data){
         createStratergy(tata_strategy.strategy_data);
         localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));
@@ -388,6 +404,9 @@ socket.on("tata_download_link_to_ui", function(link){
 
 function finance(data){
     var div_class = '';
+    if(data.source){
+        setSource('sec2',data.source);
+    }
     if(data.yearly && !$.isEmptyObject(data.yearly)){
         if(data.quarterly && !$.isEmptyObject(data.quarterly)){
             div_class = "col-lg-6 col-md-6 col-sm-6";

@@ -20,6 +20,7 @@ $(document).ready(function() {
         $(".slideSec-inner").niceScroll().resize();
     });
     
+    
  /************* for feedback like dislike*/
     $(document).on('click','.like-btn a',function(e){
         e.preventDefault();

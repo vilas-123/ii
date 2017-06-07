@@ -232,7 +232,7 @@ class OverviewSWOTCaller():
 
         data_for_ppt = {
                 "data" : swot_json,
-                "ppt_name" : req_obj_dict["timestamp"],
+                "ppt_name" : data_dict["timestamp"],
                 "tab_label" : "swot",
                 "channel" : req_obj_dict["channel"],
                 "socket_id" : socket_id,

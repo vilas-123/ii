@@ -351,4 +351,6 @@ div.tooltip {
 .like-btn a{
     padding-left: 5px;
 }
-
+.tab-pane:not(.active) {
+      display: none;
+  }

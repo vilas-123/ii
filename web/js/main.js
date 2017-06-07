@@ -232,13 +232,13 @@ function enableTabs(tab,sec)
     $('#'+tab+' a').attr('data-toggle','tab');
     if($('#'+tab).siblings(':not(.active)').length === 8){
         console.log("first tab",tab);
-        
-        $('#'+tab).addClass('active');
-        $('#'+sec).addClass('active');
-        if(tab == 'swot'){
-            $('.readmore-limit').dotdotdot({
-            });
-        }
+        $('#'+tab+' a').click();
+        //$('#'+tab).addClass('active');
+        //$('#'+sec).addClass('active');
+        //if(tab == 'swot'){
+        //    $('.readmore-limit').dotdotdot({
+        //    });
+        //}
     }
 
 }
@@ -261,6 +261,7 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);
     if(tata_strategy && tata_strategy.strategy_data){
         createStratergy(tata_strategy.strategy_data);
+        localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));
         setTimeout(function(){
         $('.loader').hide();
     },1000);
@@ -284,6 +285,7 @@ socket.on("tata_finance_to_ui", function(tata_finance){
     console.log("tata_finance.finance_data::: ", tata_finance.finance);
     if(tata_finance && tata_finance.finance){
         finance(tata_finance.finance);
+        localStorage.setItem('financial_overview',JSON.stringify(tata_finance.finance));
         setTimeout(function(){
         $('.loader').hide();
     },1000);
@@ -295,6 +297,7 @@ socket.on("tata_finance_to_ui", function(tata_finance){
 
 socket.on("tata_ict_to_ui", function(ict_data){
     if(ict_data && ict_data.ict_data && !$.isEmptyObject(ict_data.ict_data)){
+        localStorage.setItem('ict',JSON.stringify(ict_data.ict_data));
 
         if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
         {
@@ -326,6 +329,7 @@ socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data);
     ui_people_data = JSON.parse(people_data.people_data)
     if(people_data && ui_people_data && ui_people_data.length > 0){
+        localStorage.setItem('key_people',JSON.stringify(ui_people_data));
          orgChart(ui_people_data);
         setTimeout(function(){
         $('.loader').hide();
@@ -339,6 +343,7 @@ socket.on("tata_recent_development_data_to_ui", function(recent_dev){
     console.log("tata_recent_development_data_to_ui .data::: ", recent_dev.recent_development_data);
     if(recent_dev && recent_dev.recent_development_data && !$.isEmptyObject(recent_dev.recent_development_data)){
         createRecentDevelopmentTable(recent_dev.recent_development_data);
+        localStorage.setItem('recent_development',JSON.stringify(recent_dev.recent_development_data));
         setTimeout(function(){
         $('.loader').hide();
     },1000);
@@ -352,6 +357,7 @@ socket.on("tata_client_relation_socket_to_ui", function(client_relation){
     console.log("tata_client_relation_socket_to_ui .data::: ", client_relation);
      if(client_relation && client_relation.client_relation_data && !$.isEmptyObject(client_relation.client_relation_data)){
         createClientRelation(client_relation.client_relation_data);
+        localStorage.setItem('client_relations',JSON.stringify(client_relation.client_relation_data));
         setTimeout(function(){
         $('.loader').hide();
     },1000);
@@ -363,6 +369,7 @@ socket.on("tata_geographic_presence_to_ui", function(geograph_data){
     console.log("tata_geographic_presence_to_ui .data::: ", geograph_data.geographic_presence_data);
      if(geograph_data && geograph_data.geographic_presence_data && !$.isEmptyObject(geograph_data.geographic_presence_data)){
         createGeographData(geograph_data.geographic_presence_data);
+        localStorage.setItem('geographical_presence',JSON.stringify(geograph_data.geographic_presence_data));
         setTimeout(function(){
         $('.loader').hide();
     },1000);
@@ -629,6 +636,9 @@ function exportToPdf(){
    
 }
 
+window.onresize = function(){ /*console.log("resizeddd!!!!!!");*/};
+
+
 jQuery( document ).ready(function() {
 
 
@@ -647,7 +657,8 @@ jQuery( document ).ready(function() {
     $("#search_bar").val("");
 
     $('.nav-tabs li').on('click',function(){
-        $(window).resize();
+        //$(".tab-pane").each(function () { $(this).highcharts().reflow()})
+        $(window).trigger('resize');
     });
     function sendChat() {
         var chatMsg = $("#search_bar").val();

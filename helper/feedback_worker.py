@@ -30,9 +30,11 @@ class FeedBackCollection(object):
     def mongoDump(self, collection_name, data):
         source_collection = self.source_db[str(collection_name)]
         try:
-            if not source_collection.find({"company_name": data["company_name"]}).count():
-                source_collection.insert_one(data)
-            else: print "Data is already avaliable for: ", collection_name
+            # if not source_collection.find({"company_name": data["company_name"]}).count():
+            source_collection.insert_one(data)
+            print "data dumped :  ", data
+            print "collection_name :  ", collection_name
+            # else: print "Data is already avaliable for: ", collection_name
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
     
@@ -47,7 +49,7 @@ class FeedBackCollection(object):
             "tata_swot_collection" : ["swot_opportunities", "swot_strengths", "swot_threats", "swot_weaknesses"],                              
             "tata_ict_collection" : ["ict"],
             "tata_people_collection" : ["key_people"],
-            "tata_strategy_collection" : ["strategy_Risk Factors", "strategy_Business", ],
+            "tata_strategy_collection" : ["strategy_Risk_Factors", "strategy_Business", ],
             "tata_geographic_collection" : ["geographical_presence"],
             "tata_recent_development_collection" : "recent_development_2017"}
         dump_doc = { "company_name" : ""}

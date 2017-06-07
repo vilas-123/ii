@@ -555,7 +555,7 @@ function createSectionMembership(membership,div_class){
 				html += '<div class="eventSec-block-inner">';
     html += '<ul>';            
     for(var member in membership){
-        html += '<li><i class="fa fa-caret-right"></i>'+membership[member].position+', at&nbsp;'+membership[member].position+ ' '+ membershiCreateProfileHtmlp[member].year+'</li>';		
+        html += '<li><i class="fa fa-caret-right"></i>'+membership[member].position+', at&nbsp;'+membership[member].position+ ' '+ membership[member].year+'</li>';		
     }
     html += '</ul>';
     html += '</div> <!--/eventSec-block-inner-->';
@@ -878,7 +878,7 @@ function exportToPdf(){
 
 jQuery( document ).ready(function() {
 
-CreateProfileHtml();
+//CreateProfileHtml();
     
 
 });

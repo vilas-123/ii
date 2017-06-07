@@ -16,10 +16,12 @@ $(document).ready(function() {
         placement : 'top',
         trigger : 'hover'
     });
-    
+    $(document).on('slid.bs.carousel', function(){
+        $(".slideSec-inner").niceScroll().resize();
+    });
     
  /************* for feedback like dislike*/
-    $('.like-btn a').on('click',function(e){
+    $(document).on('click','.like-btn a',function(e){
         e.preventDefault();
         $('#feedback_text').val('');
         var like_class = $(this).prop('class');
@@ -27,6 +29,9 @@ $(document).ready(function() {
             $('#feedback_text').attr('data-choice',1);
         } else {
             $('#feedback_text').attr('data-choice',0);
+        }
+        if($(this).attr('data-line')){
+            $('#feedback_text').attr('data-line',$(this).attr('data-line'));
         }
         var sec = $(this).attr('data-value');
         $('#feedback_text').attr('data-sec',sec);
@@ -43,14 +48,19 @@ $(document).ready(function() {
             $('.form-group').removeClass('has-error');
             var company =  $('#search_bar').attr('data-com_name');
             var sec =  $('#feedback_text').attr('data-sec');
-            var data = {}
+            var line = $('#feedback_text').attr('data-line');
+            var data = {};
             if(company && sec){
                 var choice = $('#feedback_text').attr('data-choice');
                 data["company_name"] = company;
-                var saved_data =  localStorage.getItem('company_overview');
+                var saved_data =  getStorageData(sec);
                 if(saved_data){
                     saved_data = JSON.parse(saved_data);
-                    data[sec] = {"collection_name":sec,"like":choice,"value_bot":saved_data,"value_analyst":feedback_val,"source_link":""};    
+                    var sec_con = sec.trim().replace(' ','_');
+                    data[sec_con] = {"collection_name":sec,"like":choice,"value_bot":saved_data,"value_analyst":feedback_val,"source_link":""};    
+                    if(line){
+                        data[sec]["value_bot"] = line;
+                    }
                     socket.emit('get_feedback',data);
                     $('.alert-success').fadeIn("slow");
                     $(this).prop("disabled",true);
@@ -111,7 +121,7 @@ $(document).ready(function() {
                     });
                   
                 if(!flag){
-                         $("#overlay_html").niceScroll();
+                    $("#overlay_html").niceScroll();
                 flag = true;          
                 } else {
                     $("#overlay_html").niceScroll().resize();
@@ -181,6 +191,51 @@ $(document).ready(function() {
      //enableTabs('strategy','sec4');
 });
 
+function getStorageData(key){
+    var data;
+    if(key.indexOf("swot") !== -1){
+        //key = 'swot';
+        var sub_key = key.split('_');
+        var sub_data = localStorage.getItem(sub_key[0]);
+    
+        if(sub_data){
+            sub_data = JSON.parse(sub_data);
+            if(sub_data) {  
+                data = JSON.stringify(sub_data[sub_key[1]]);    
+            }    
+        }
+        
+    }
+    if(key.indexOf("strategy") !== -1){
+        
+        var sub_key = key.split('_')[1];
+        key = 'strategy';
+        var sub_data = localStorage.getItem(key);
+        if(sub_data){
+            sub_data = JSON.parse(sub_data);
+            
+            if(sub_data){
+                for(var row in sub_data){
+                    if(sub_data[row].text == sub_key){
+                        data = JSON.stringify(sub_data[row]);
+                        break;
+                    }
+                }
+            }
+        }
+        
+    }
+    
+    if(key.indexOf("development") !== -1){
+        key = 'recent_development';
+    }
+    if(!data){
+        data = localStorage.getItem(key);
+    }
+    console.log("all data--------",data);
+   return data;
+}
+
 
 function createStratergy(data){
     html = '';
@@ -192,7 +247,9 @@ function createStratergy(data){
         }
 
                 html += '<div class="slideSec">';
-                        html += '<div class="slideSec-title">'+data[row].text+'</div> <!--/slideSec-title-->';
+                        html += '<div class="slideSec-title">'+data[row].text;
+                        html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy_'+data[row].text+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy_'+data[row].text+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                        html += '</div> <!--/slideSec-title-->';
                         html +=	'<div class="slideSec-inner">';
                         html += '<p>'+data[row].subtext.sub_heading+'</p>';
                         html += '<ul class="swot-parent slideSec-parent">';
@@ -214,8 +271,9 @@ function createStratergy(data){
             html += '</div> <!--/slideSec-->';
         html += '</div> <!--/item-->';
     }
-
+     
     $('#stratergy_div').html(html);
+    
 }
 
 
@@ -322,8 +380,8 @@ function createRecentDevelopmentTable(data){
                 } else{
                     str = data[year][i];
                 }
-                
-                html_div += '<td class="v-align " >'+str+'</td>';
+                var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development_'+year+'" data-line="'+data[year][i]+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development_'+year+'" data-line="'+data[year][i]+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                html_div += '<td class="v-align " >'+str+str1+'</td>';
                 html_div += "</tr>";
                 cnt = cnt +1;
             }
@@ -520,11 +578,11 @@ Highcharts.chart({
         $("#addText_"+type).html(span);
         span = $('#pieChartInfoText_'+type);
         if(type == "byFunction"){
-            span.css('left', textX + (span.width() * -0.2));
-            span.css('top', textY + (span.height() * 0.5));
+            span.css('left', textX + (span.width() * -0.15));
+            span.css('top', textY + (span.height() * 1.2));
         } else{
             span.css('left', (textX + (span.width() ))*2.44);
-            span.css('top', textY + (span.height() * 0.5));
+            span.css('top', textY + (span.height() * 1.2));
         }
 
 

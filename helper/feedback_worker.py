@@ -29,18 +29,34 @@ class FeedBackCollection(object):
     
     def mongoDump(self, collection_name, data):
         source_collection = self.source_db[str(collection_name)]
+        uncheck_keys = [ 'company_name', '_id']
         try:
-            # if not source_collection.find({"company_name": data["company_name"]}).count():
-            source_collection.insert_one(data)
-            print "data dumped :  ", data
-            print "collection_name :  ", collection_name
-            # else: print "Data is already avaliable for: ", collection_name
+            if not source_collection.find({"company_name": data["company_name"]}).count():
+                print "1st time company.....!!"
+                print data.keys()
+                keys = list(set(data.keys()) - set(uncheck_keys))
+                print keys
+                for key in keys:
+                    print data[key]
+                    print type(data[key]), isinstance(data[key], list)
+                    if data[key] and not isinstance(data[key], list):
+                        data[key] = [data[key]]
+                source_collection.insert_one(data)
+                print "data dumped :  ", data
+                print "collection_name :  ", collection_name
+                # else: print "Data is already avaliable for: ", collection_name
+            elif source_collection.find({"company_name": data["company_name"]}).count():
+                keys = list(set(data.keys()) - set(uncheck_keys))
+                print "existing company"
+                for key in keys:
+                    if key in source_collection.find_one({"company_name": data["company_name"]}).keys():
+                        print "appending in same key"
+                        source_collection.update({"company_name": data["company_name"]},{ "$push": { key: data[key] }})
+                    else:
+                        print "adding new key"
+                        source_collection.update({"company_name": data["company_name"]},{ "$set": { key: [data[key]] }})
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
-    
-    def mongoUpdateDump(self, data , collection_name):
-        pass
-    
     
     def run(self, gearman_job, gearman_data):
         collection_name_dict = {

@@ -352,5 +352,10 @@ div.tooltip {
     padding-left: 5px;
 }
 .tab-pane:not(.active) {
-      display: none;
-  }
+    display: none;
+}
+.source{
+    margin-left: 0;
+    margin-right: 0;
+    display: none;
+}

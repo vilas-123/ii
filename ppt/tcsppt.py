@@ -78,10 +78,11 @@ class Ppt(object):
         
         
     def pptNameCreator(self, data):
-        if isinstance(data, list):
-            pptName = data[0]["company_name"]
-        else:
-            pptName = data["company_name"]
+        # if isinstance(data, list):
+        #     pptName = data[0]["company_name"]
+        # else:
+        #     pptName = data["company_name"]
+        pptName = str(data['ppt_name'])
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
         pptName = re.sub(r'\s',r'',pptName)
         return pptName
@@ -92,7 +93,7 @@ class Ppt(object):
             json_data = json.loads(gm_job.data)
             # print json_data
             data = json_data["data"]
-            ppt_name =  self.pptNameCreator(data)                     #str(json_data["ppt_name"])
+            ppt_name =  self.pptNameCreator(json_data)                     #str(json_data["ppt_name"])
             tab_label = str(json_data["tab_label"])
             channel = json_data["channel"]
             socket = json_data["socket_id"]

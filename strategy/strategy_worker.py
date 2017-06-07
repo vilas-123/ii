@@ -76,7 +76,7 @@ class OverviewStrategyCaller():
                     
             data_for_ppt = {
                         "data" : data_Visualize_dict,
-                        "ppt_name" : json_dict["timestamp"],
+                        "ppt_name" : json_data["timestamp"],
                         "tab_label" : "strategy",
                         "channel" : json_data["channel"],
                         "socket_id" : json_data["socket_id"],

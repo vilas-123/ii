@@ -99,7 +99,7 @@ class Ppt(object):
             channel = json_data["channel"]
             socket = json_data["socket_id"]
             response = dict(
-                response_text = "Please get the Report here : http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"]) + "/docs/All/" + ppt_name.replace(".", "") + ".pptx",
+                response_text = "Please get the Report here : http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"]) + "/docs/All/" + str(ppt_name).replace(".", "") + ".pptx",
                 socket_id = socket,
                 channel = channel,
                 return_flag = "0",

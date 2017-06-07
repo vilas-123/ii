@@ -81,7 +81,7 @@ class GeographicPresence(object):
                 
             data_for_ppt = {
                 "data" : geographic_presence,
-                "ppt_name" : data_dict["timestamp"],
+                "ppt_name" : req_obj_dict["timestamp"],
                 "tab_label" : "geographic",
                 "channel" : req_obj_dict["channel"],
                 "socket_id" : data_dict["socket_id"],

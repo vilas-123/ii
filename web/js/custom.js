@@ -57,7 +57,7 @@ $(document).ready(function() {
                 if(saved_data){
                     saved_data = JSON.parse(saved_data);
                     var sec_con = sec.trim().replace(' ','_');
-                    data[sec_con] = {"collection_name":sec,"like":choice,"value_bot":saved_data,"value_analyst":feedback_val,"source_link":""};    
+                    data[sec_con] = {"collection_name":sec_con,"like":choice,"value_bot":saved_data,"value_analyst":feedback_val,"source_link":""};    
                     if(line){
                         data[sec]["value_bot"] = line;
                     }

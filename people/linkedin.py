@@ -279,7 +279,8 @@ class Linkedin(object):
 					exp['year'] = exp_summary.find_all("h4")[1].find_all("span")[1].text.strip()
 				if exp_summary.find_all("h4") and len(exp_summary.find_all("h4"))>2:
 					exp['period'] = exp_summary.find_all("h4")[2].find_all("span")[1].text.strip()
-				exp_info.append(exp)
+				if exp['year']:  #as of now, we can't display exp without year. Ex. genpact india - amit chandra
+					exp_info.append(exp)
 		user_info["experience"] = exp_info
 		return user_info
 
@@ -356,7 +357,8 @@ class Linkedin(object):
 				org["year"] = " ".join([element.strip() for element in date_info if isinstance(element, NavigableString)]).strip()
 			if pos:
 				org["position"] = " ".join([element.strip() for element in pos if isinstance(element, NavigableString)]).strip()
-			org_info.append(org)
+			if org["company"]: #atleast this field should present
+				org_info.append(org)
 		user_info["membership"] = org_info
 		return user_info
 	
@@ -409,7 +411,8 @@ class Linkedin(object):
 				pub["publisher"] = " ".join([element.strip() for element in pub_name if isinstance(element, NavigableString)]).strip()
 			if links:
 				pub["link"] = links[-1]["href"]
-			pub_info.append(pub)
+			if pub["title"]: #atleast this field should present
+				pub_info.append(pub)
 		user_info["publications"] = pub_info
 		return user_info
 
@@ -433,7 +436,8 @@ class Linkedin(object):
 				awards["date"] = " ".join([element.strip() for element in date_info if isinstance(element, NavigableString)]).strip()
 			if honor_descr:
 				awards["description"] = " ".join([element.strip() for element in honor_descr if isinstance(element, NavigableString)]).strip()
-			honors_info.append(awards)
+			if awards["title"]: #atleast this field should present
+				honors_info.append(awards)
 		user_info["honors"] = honors_info
 		return user_info
 

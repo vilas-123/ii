@@ -26,10 +26,9 @@ class Twitter(object):
 				api = tweepy.API(auth)
 				user = api.get_user(screen_name)
 
-				alltweets = []
+				tweets_list = []
 				print "Getting tweets of ", screen_name
-				new_tweets = api.user_timeline(screen_name = screen_name,count=100)
-				alltweets.extend(new_tweets)
+				alltweets = api.user_timeline(screen_name = screen_name,count=100)
 				if alltweets:
 					oldest = alltweets[-1].id - 1
 					tweets_list = [{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in alltweets if re.search(r'(#[^\s]+)', unidecode(tweet.text)) and not unidecode(tweet.text).startswith("RT")]
@@ -37,7 +36,7 @@ class Twitter(object):
 						print "Hashtag not found, getting more tweets.."
 						check_id = alltweets[-1].id - 1
 						new_tweets = api.user_timeline(screen_name = screen_name,count=100,max_id=oldest)
-						# alltweets.extend(new_tweets)
+						alltweets.extend(new_tweets)
 						if new_tweets:
 							oldest = new_tweets[-1].id - 1
 							tweets_list.extend([{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in new_tweets if re.search(r'(#[^\s]+)', unidecode(tweet.text)) and not unidecode(tweet.text).startswith("RT")])
@@ -46,14 +45,14 @@ class Twitter(object):
 						else:
 							break
 				tweets_list = tweets_list[:10]
-
-				user_info = {
-					"followers_count": str(user.followers_count),
-					"friends_count": str(user.friends_count),
-					"location": str(unidecode(user.location)),
-					"twitter_name": str(unidecode(user.name)),
-					"tweets":tweets_list
-				}
+				if tweets_list:
+					user_info = {
+						"followers_count": str(user.followers_count),
+						"friends_count": str(user.friends_count),
+						"location": str(unidecode(user.location)),
+						"twitter_name": str(unidecode(user.name)),
+						"tweets":tweets_list
+					}
 			except TweepError:
 				print "User has protected tweets"
 		return user_info

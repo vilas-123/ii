@@ -337,7 +337,7 @@ class ScrapEdgar(object):
             print "Error in extract_tags",e
             traceback.print_exc()
         output =  self.format_changer(output)
-        return output
+        return output,url
     
     def create_sub_text(self,key, list_of_data_dict):
         len_of_list = len(list_of_data_dict)

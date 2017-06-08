@@ -6,6 +6,7 @@ import pickle
 import re
 from copy import deepcopy
 from bs4 import BeautifulSoup as bs
+from common.get_proxy import GetProxyClass
 import traceback
 reload(sys)
 sys.setdefaultencoding('utf-8')
@@ -13,7 +14,7 @@ sys.setdefaultencoding('utf-8')
 class OverviewScrapper(object):
     
     def __init__(self ):
-        pass
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def nestedSet(self, dic, keys, value):
         try:
@@ -64,7 +65,7 @@ class OverviewScrapper(object):
                         "companyType" : ["overview", "class"],
                         # "address" : ["overview", "address"],
                         "primaryIndustry" : ["overview", "industry_type"],
-                        "noOfEmployees" : ["overview", "employees"],
+                        "f" : ["overview", "employees"],
                         "revenue" : ["key_financials", "revenue"]
                     
                         }
@@ -89,7 +90,7 @@ class OverviewScrapper(object):
                         sample_overview['overview']['address'] = company_dict[0]['address']
                 if len(company_id) > 0: 
                     company_id = company_id[0]
-                    hoover_response = req_obj.get( 'https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + str(company_id ))
+                    hoover_response = req_obj.get( 'https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + str(company_id ), proxies = self.proxy_dict)
                    
                     temp_data = json.loads(hoover_response.content)
                     hoover_data = temp_data['data']
@@ -103,7 +104,7 @@ class OverviewScrapper(object):
                     for loc_k, loc_v in temp_location_mapper.iteritems():
                         temp_location[loc_v] = hoover_data[loc_k]
                         
-                    iv_response = req_obj.get(company_dict[0]['site_link']['iv'])
+                    iv_response = req_obj.get(company_dict[0]['site_link']['iv'], proxies = self.proxy_dict)
                     soup = bs(iv_response.content, 'lxml')
                     add = soup.find("div",{"class" :"column2"})
                     to_search = soup.find("div",{"id" : "showless", "class" :"dataContent"})

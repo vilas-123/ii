@@ -3,6 +3,7 @@ import json
 from helper.cleaner import Cleaner
 import re
 from helper.country_abbr import nameChanger
+from common.get_proxy import GetProxyClass
 import gearman
 import pickle
 import traceback
@@ -16,6 +17,8 @@ class DiscoverLogin(object):
 		
 		with open("web/config.json") as filename:
 			self.config = json.load(filename)
+		
+		self.proxy_dict = GetProxyClass().getProxy()
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["discover_login"]),self.run)
 	
@@ -38,7 +41,7 @@ class DiscoverLogin(object):
 	def discoverCall(self,session,company_name):
 		company_name = company_name.lower()
 		search_string = str("%2525 ".join(company_name.split())+"%2525").lower()
-		result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string))
+		result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string), proxies = self.proxy_dict)
 		result_dict = json.loads(result.text)
 		output = []
 		if "_embedded" in result_dict.keys():
@@ -56,7 +59,7 @@ class DiscoverLogin(object):
 				details = {}
 				details["stripped_url"]= ""
 				details["site_link"] = str(each["_links"]["self"]["href"])
-				company_info = session.get(details["site_link"]).json()
+				company_info = session.get(details["site_link"], proxies = self.proxy_dict).json()
 				details["company_url"] = str(company_info["websiteUrl"].encode("utf-8"))
 				details["stripped_url"] = self.transformURL(str(company_info["websiteUrl"]))
 				details["address"] = str(self.extractAddress(company_info["location"])).lower()

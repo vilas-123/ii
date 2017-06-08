@@ -44,7 +44,9 @@ function heading_processor(key){
 function setSource(sec, source){
     if(source){
         $('#'+sec+' .source').show();
-        $('#'+sec+' .source span').text(source);    
+        var a_tag = $('#'+sec+' .source .source-span');
+        a_tag.attr("href",source);
+        a_tag.text(source);
     }
     
 }   
@@ -347,10 +349,10 @@ socket.on("tata_ict_to_ui", function(ict_data){
 socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data);
     ui_people_data = JSON.parse(people_data.people_data)
+    if(people_data && people_data.source){
+        setSource('sec6',people_data.source);
+    }
     if(people_data && ui_people_data && ui_people_data.length > 0){
-        if(people_data.people_data.source){
-            setSource('sec6',ict_data.ict_data.source);
-        }
         localStorage.setItem('key_people',JSON.stringify(ui_people_data));
          orgChart(ui_people_data);
         setTimeout(function(){

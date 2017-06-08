@@ -26,7 +26,7 @@ class PriorityCallandCheck(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         # company_json = {}
-        self.proxy_dict = GetProxyClass.getProxy()
+        self.proxy_dict = GetProxyClass().getProxy()
         self.generate_pattern_obj = GeneratePattern()
         self.clean_data_obj = cleanDataOfKableInsideYahoo()
         self.mongo_obj = MongoGetStore()

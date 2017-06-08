@@ -6,14 +6,11 @@ from pptx.util import Inches, Pt, Mm
 from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
 from pptx.dml.color import ColorFormat, RGBColor
 from pptx.enum.text import PP_ALIGN
-import urllib
-
-
 
 class PersonProfile(object):
     def __init__(self):       
         self.font = 'Calibri'    
-        self.opener_obj = urllib.URLopener()
+        
         self.default_image = 'web/images/icon-person1.png'
     
     def downloadImage(self, url):
@@ -22,7 +19,9 @@ class PersonProfile(object):
             if url:
                 download_path = url.split(".")[-1]
                 download_path = self.image_directory + '/' + self.profile_data["info"]["profile"]["name"] + '.' + download_path
-                self.opener_obj.retrieve(url, download_path)
+                
+                with open(download_path, 'wb') as imageFile:
+                    imageFile.write(requests.get(url).content)
                 image_path = download_path
         except Exception:
             print "ERROR in Image Download : \n",traceback.format_exc()

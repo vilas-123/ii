@@ -1,4 +1,3 @@
-import requests
 import json
 import pdb
 import sys

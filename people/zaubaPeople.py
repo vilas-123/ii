@@ -4,12 +4,14 @@ import requests
 import re, traceback
 import json
 from people.name_checker import GetCompany
+from common.get_proxy import GetProxyClass
 
 class KeyPeopleZauba():
     
     def __init__(self):
         self.details = ['company details','share capital & number of employees','listing and annual compliance details','contact details','director details']
         self.name_checker = GetCompany()
+        self.proxy_dict = GetProxyClass().getProxy()
     
     def searchZauba(self, company_name):
         output = []
@@ -21,7 +23,7 @@ class KeyPeopleZauba():
                 "filter": "company"
             }
             print "company name: ", company_name
-            search = requests.get("https://www.zaubacorp.com/custom-search", data = param)
+            search = requests.get("https://www.zaubacorp.com/custom-search", data = param, proxies = self.proxy_dict)
             soup = BeautifulSoup(search.content,"lxml")
             search_results = []
             search_results = soup.find_all("div")
@@ -118,7 +120,7 @@ class KeyPeopleZauba():
     def extractInfoZ(self,link):
         description = []
         result = {}
-        response = requests.get(link)
+        response = requests.get(link , proxies = self.proxy_dict)
         soup = BeautifulSoup(response.content,"lxml")
         container = soup.find("div",{"class":"contaier"}).find_next("div")
         #getting the description first

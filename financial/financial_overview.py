@@ -1,5 +1,4 @@
 import yahoo_finance
-import requests
 import re, time, os, json
 from bs4 import BeautifulSoup
 from cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
@@ -8,11 +7,12 @@ from selenium.webdriver.common.keys import Keys
 import selenium.webdriver.support.ui as ui
 import pickle
 from pyvirtualdisplay import Display
+from common.get_proxy import GetProxyClass
 
 class FinancialDetails(object):
     
     def __init__(self, req_obj_iv , req_obj_kable, proxy_dict):
-        self.proxy_dict = proxy_dict
+        self.proxy_dict = GetProxyClass().getProxy()
         with open("./financial/financial_config.json") as filename:  #change this file path
             self.config = json.load(filename)
         # self.gm_client = GearmanClient([ str(self.config["gearmanip_selenium"]) + ":" + str(self.config["gearmanport_selenium"]) ])
@@ -149,12 +149,12 @@ class FinancialDetails(object):
         company_financial_json = {}
         try:
             url_finance = 'http://intelligence.kable.co.uk/Company/Summary/' + company_json['kable_url'] + '#Finance'
-            summary_url_resp = self.req_obj_kable.get(url_finance, self.proxy_dict)
+            summary_url_resp = self.req_obj_kable.get(url_finance, proxies = self.proxy_dict)
             html = summary_url_resp.content
             url_id = re.findall(r'/Company/FinancialData/\d*/(\w*)',html)[-1]
             self.financial_kable_url = "http://intelligence.kable.co.uk/Company/FinancialData/" + company_json["pid"] + "/" + url_id
             try:
-                res = self.req_obj_kable.get(self.financial_kable_url, self.proxy_dict)
+                res = self.req_obj_kable.get(self.financial_kable_url, proxies = self.proxy_dict)
                 html = res.content
                 soup = BeautifulSoup(html,'lxml')
                 class_ids = ["FinanceSSL","FinanceDSL","FinanceSISL","FinanceDISL","FinanceCMRL","FinanceARL","FinanceIR"]
@@ -192,7 +192,7 @@ class FinancialDetails(object):
         company_id = re.findall(r'\&id\=(\d+)\&',company_json['inside_view_url'])
         insideView_url = "https://my.insideview.com/iv/companyinfo.do?methodToCall=getFinancialDetails&id=" + company_id[0]
         try:
-            response = self.req_obj_inside_view.get(insideView_url, self.proxy_dict)
+            response = self.req_obj_inside_view.get(insideView_url, proxies = self.proxy_dict)
             soup = BeautifulSoup(response.content,'lxml')
             # company_financial_json['currency'] = (soup.find_all('span',{'class':"float_left"})[1].find("b").text).split()[-1]
             company_financial_json['currency'] ,company_financial_json['format']= self.insideviewCurrencyFormat(soup)

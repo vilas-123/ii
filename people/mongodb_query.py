@@ -1,10 +1,11 @@
 import json
 import time
+import requests
 import pymongo, traceback
 from bson.json_util import dumps
 from bson.objectid import ObjectId
 from sshtunnel import SSHTunnelForwarder
-from urllib2 import urlopen
+from common.get_proxy import GetProxyClass
 
 class DBQuery(object):
     def __init__(self):
@@ -15,7 +16,7 @@ class DBQuery(object):
         self.MONGO_DB = "tata_comm"
         MONGO_USER = "azureuser"
         MONGO_PASS = "lightapp@2015#"
-        
+        self.proxy_dict = GetProxyClass().getProxy()
         self.server = SSHTunnelForwarder(
             MONGO_HOST,
             ssh_username=MONGO_USER,

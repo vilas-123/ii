@@ -9,7 +9,6 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from sshtunnel import SSHTunnelForwarder
-from urllib2 import urlopen
 
 from helper.cleaner import Cleaner
 from people.get_linkedin import GetHandles

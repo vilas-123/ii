@@ -9,8 +9,6 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from sshtunnel import SSHTunnelForwarder
-from urllib2 import urlopen
-
 from helper.cleaner import Cleaner
 from people.get_linkedin import GetHandles
 from people.linkedin import Linkedin
@@ -20,7 +18,7 @@ from people.news import News
 from people.twitter import Twitter
 from common.mongo_get_store import MongoGetStore
 from ppt.profile_ppt import PersonProfile
-
+from common.get_proxy import GetProxyClass
 from pyvirtualdisplay import Display
 import socket
 
@@ -43,7 +41,7 @@ class ProfileFinder(object):
             self.worker_config = json.load(filename)
         
         self.aws_server_ip = self.config["person_linkedin_ip"]
-        
+        self.proxy_dict = GetProxyClass().getProxy()
         self.server_flag = self.serverMongoCheck()
         self.cln_obj = Cleaner()
         self.ppt_obj = PersonProfile()

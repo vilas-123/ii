@@ -29,7 +29,7 @@ class KableLogin(object):
             self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["kable_login"]),self.kableCall)
-        self.proxy_dict = GetProxyClass().getProxy()
+        
 
     def gramMatch(self, company_name,search_result):
         return True

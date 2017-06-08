@@ -195,7 +195,7 @@ if __name__ == '__main__':
                 "submit":"Login"
             }
     session = requests.Session()
-    session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, headers = headers)
+    session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, headers = headers, proxies = self.proxy_dict)
     
     company_name = "Oracle Financial Services Software"#"oracle"
     company_search_link  = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString=" + company_name

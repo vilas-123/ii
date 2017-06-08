@@ -31,7 +31,7 @@ class Linkedin(object):
 		HOMEPAGE_URL = 'https://www.linkedin.com'
 		LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
 		print "getting content"
-		html = self.session.get(HOMEPAGE_URL).content
+		html = self.session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
 		soup = BeautifulSoup(html,'lxml')
 		csrf = soup.find(id="loginCsrfParam-login")['value']
 		print "got content"

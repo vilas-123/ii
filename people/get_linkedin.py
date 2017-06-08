@@ -148,30 +148,30 @@ class GetHandles(object):
 		print json.dumps(output, indent = 4)
 		return output
 	
-	def login(self,link):        
-		print "in login"
-		HOMEPAGE_URL = 'https://www.linkedin.com'
-		LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
-		print "getting content"
-		html = self.session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
-		soup = BeautifulSoup(html,'lxml')
-		csrf = soup.find(id="loginCsrfParam-login")['value']
-		print "got content"
-		login_information = {
-			'session_key':'shashankdeshpande18@gmail.com',
-			'session_password':'testing',
-			# 'session_key':'rahul@lightinfosys.com',
-			# 'session_password':'UWLIGHT123',
-			'loginCsrfParam': csrf,
-		}
-		print "sending request"
-		res = self.session.post(LOGIN_URL, data=login_information, headers={'Connection':'close'}, proxies = self.proxy_dict)
-		print "logged in successfully!"
-		self.driver.get(HOMEPAGE_URL, proxies = self.proxy_dict)
-		for c in self.session.cookies:
-			self.driver.add_cookie({'name': c.name, 'value': c.value, 'path': c.path, 'expiry': c.expires})
-		print "added cookies"
-		response = self.driver.get(link, proxies = self.proxy_dict)
+	# def login(self,link):        
+	# 	print "in login"
+	# 	HOMEPAGE_URL = 'https://www.linkedin.com'
+	# 	LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
+	# 	print "getting content"
+	# 	html = self.session.get(HOMEPAGE_URL).content
+	# 	soup = BeautifulSoup(html,'lxml')
+	# 	csrf = soup.find(id="loginCsrfParam-login")['value']
+	# 	print "got content"
+	# 	login_information = {
+	# 		'session_key':'shashankdeshpande18@gmail.com',
+	# 		'session_password':'testing',
+	# 		# 'session_key':'rahul@lightinfosys.com',
+	# 		# 'session_password':'UWLIGHT123',
+	# 		'loginCsrfParam': csrf,
+	# 	}
+	# 	print "sending request"
+	# 	res = self.session.post(LOGIN_URL, data=login_information, headers={'Connection':'close'})
+	# 	print "logged in successfully!"
+	# 	self.driver.get(HOMEPAGE_URL)
+	# 	for c in self.session.cookies:
+	# 		self.driver.add_cookie({'name': c.name, 'value': c.value, 'path': c.path, 'expiry': c.expires})
+	# 	print "added cookies"
+	# 	response = self.driver.get(link)
 
 	def matchPerson(self, res_list, name , comp_strip_name):
 		company = comp_strip_name
@@ -269,7 +269,7 @@ class GetHandles(object):
 			results = self.hitLinkedInSearch(search_phrase)
 			# print "result :",results
 			if not results:
-				self.driver.get("https://www.linkedin.com/", proxies = self.proxy_dict)
+				self.driver.get("https://www.linkedin.com/")
 				search_phrase = name + ' ' + comp_strip_name
 				print " LinkedIn search phrase 2 >>>>",search_phrase
 				wait_time = random.uniform(1.1,3.1)
@@ -284,7 +284,7 @@ class GetHandles(object):
 					output["linkedin"] = self.matchPerson(res_info, name, comp_strip_name)
 		except Exception:
 			print traceback.format_exc()
-		self.driver.get("https://www.linkedin.com/", proxies = self.proxy_dict)	
+		self.driver.get("https://www.linkedin.com/")	
 		return output
 
 	def searchPerson(self, name, driver, company, comp_strip_name):

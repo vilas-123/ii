@@ -44,7 +44,7 @@ class MongoGetStore(object):
     
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----
-        MONGO_HOST = "52.187.40.235"
+        MONGO_HOST = self.config["rhel_server_ip"]
         MONGO_DB = self.config["mongo_data_dump_db"]
         MONGO_USER = "azureuser"
         MONGO_PASS = "lightapp@2015#"

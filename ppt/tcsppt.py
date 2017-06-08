@@ -954,6 +954,7 @@ class Ppt(object):
     
     def strategy(self, strategy_data, ppt_name):
         strategy_data = json.loads(strategy_data)
+        strategy_data = strategy_data['data']
         slides, shapes = self.slide_shapes(1)
         text_frame = shapes.title.text_frame
         self.title_style(text_frame, self.title_list[3])

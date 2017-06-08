@@ -2,7 +2,7 @@ import time
 import json,gearman
 import traceback
 import pickle
-import os
+import os, requests
 from socketIO_client import SocketIO
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -37,8 +37,13 @@ class SocketConnection(object):
 
 class ProfileFinder(object):
     def __init__(self):
-        self.aws_server_ip = "52.35.148.13"
-        self.proxy_dict = GetProxyClass().getProxy()
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as filename:
+            self.worker_config = json.load(filename)
+        
+        self.aws_server_ip = self.config["aws_server_ip"]
+        
         self.server_flag = self.serverMongoCheck()
         self.cln_obj = Cleaner()
         self.ppt_obj = PersonProfile()
@@ -51,10 +56,7 @@ class ProfileFinder(object):
         self.obj_twitter = Twitter()
         self.companies_dict = self.getCompaniesJSON()
         
-        with open("./web/config.json") as filename:
-            self.config = json.load(filename)
-        with open("./common/worker_name.config") as filename:
-            self.worker_config = json.load(filename)
+        
 
         
 
@@ -68,7 +70,8 @@ class ProfileFinder(object):
     
     def serverMongoCheck(self):
         server_db = False
-        curr_ip = urlopen('http://ip.42.pl/raw').read()
+        curr_ip = requests.get('http://ip.42.pl/raw', proxies = self.proxy_dict)
+        curr_ip = curr_ip.text
         if curr_ip == self.aws_server_ip:
             server_db = True
         return server_db
@@ -94,7 +97,7 @@ class ProfileFinder(object):
         display.start()
         self.driver = webdriver.Chrome()
         self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
-        self.driver.get("https://www.linkedin.com/", proxies = self.proxy_dict)
+        self.driver.get("https://www.linkedin.com/")
         WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
         # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
         # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
@@ -296,7 +299,7 @@ class ProfileFinder(object):
                 del socketIO2
         
         
-        self.driver.get("https://www.linkedin.com/", proxies = self.proxy_dict)
+        self.driver.get("https://www.linkedin.com/")
         time.sleep(2)
         return json.dumps(data_to_send)
         

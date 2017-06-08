@@ -11,7 +11,6 @@ import json
 import os
 import ast
 import glob
-import urllib
 import collections
 import matplotlib
 matplotlib.use('Agg') 
@@ -25,6 +24,7 @@ import pandas as pd
 from geo import GeographicalMap
 from gearman import GearmanWorker
 import redis
+import requests
 import traceback
 from socketIO_client import SocketIO
 import pickle
@@ -1127,7 +1127,10 @@ class Ppt(object):
                         left=left+Inches(3)
                         self.addNode(nodeinfo,left,top,width,height)
                         nodeCounter+=1
-                        
+                      
+    def downloadImage(self, name,url):    
+        with open(self.image_ppl_path+name, 'wb') as imageFile:
+                imageFile.write(requests.get(url).content)  
                         
     def addNode(self, nodeinfo,left,top,width,height):
         image=True
@@ -1144,10 +1147,12 @@ class Ppt(object):
             try:
                if url:
                     if "png" == url.split(".")[-1]:
-                        urllib.urlretrieve(url, self.image_ppl_path + name + ".png")
+                        # urllib.urlretrieve(url, self.image_ppl_path + name + ".png")
+                        self.downloadImage(name+".png", url)
                         pic=self.slide.shapes.add_picture(self.image_ppl_path + name +".png", left, top,width, height)
                     else:
-                        urllib.urlretrieve(url, self.image_ppl_path+name+".jpg")
+                        # urllib.urlretrieve(url, self.image_ppl_path+name+".jpg")
+                        self.downloadImage(name+".jpg", url)
                         pic=self.slide.shapes.add_picture(self.image_ppl_path+name+".jpg", left, top,width, height)
             except Exception:
                 pic=self.slide.shapes.add_picture(self.image_ppl_path + "default.jpg", left, top,width, height)

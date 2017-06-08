@@ -62,7 +62,7 @@ class OverviewStrategyCaller():
                     #     company_id = str(company_dict[0]['pid']).lower().strip()
                     company_name = str(company_dict[0]['company_name']).strip()
                     
-                    data_Visualize_dict,source_url = self.scrapedgar.extract_tags(company_name)
+                    data_Visualize_dict = self.scrapedgar.extract_tags(company_name)
                     # try:
                     #     key_found = filter(lambda key: company_id in self.json_dict[key], self.json_dict.keys())
                     #     if key_found:
@@ -72,7 +72,7 @@ class OverviewStrategyCaller():
                     # except Exception , e:
                     #     print "File not found for strategy",e
                     if data_Visualize_dict:
-                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict,"source":source_url})
+                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict})
                     print data_Visualize_dict
                     
             data_for_ppt = {

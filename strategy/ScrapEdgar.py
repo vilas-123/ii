@@ -32,8 +32,7 @@ class ScrapEdgar(object):
         self.comp_names = json.load(open('strategy/10-k-name.json'))
         self.form_10k = json.load(open('strategy/10-k.json'))
         self.cleaner_obj = Cleaner()
-        self.proxy = GetProxyClass()
-        self.get_proxy = self.proxy.getProxy()
+        self.proxy_dict = GetProxyClass().getProxy()
     
     def word_check(self, text, word_dict):
         output = ""
@@ -279,7 +278,7 @@ class ScrapEdgar(object):
 
         try:
             print url
-            resp = requests.get(url,self.get_proxy)
+            resp = requests.get(url,proxies = self.proxy_dict)
             soup = bs(resp.content,"lxml")
             rows = soup.find("table", {"class":"tableFile"}).find_all("tr")
             url = rows[1].find("a")["href"]
@@ -288,7 +287,7 @@ class ScrapEdgar(object):
         if url:
             url =  self.url_prefix + url
         try:
-            resp = requests.get(url,self.get_proxy)
+            resp = requests.get(url,proxies = self.proxy_dict)
             soup = bs(resp.content,"lxml")
             soup = self.modfiy_soup(soup)
             comments=soup.find_all(string=lambda text:isinstance(text,Comment))

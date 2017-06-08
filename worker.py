@@ -10,6 +10,7 @@ import re
 from helper.filter import merger, mergeCaller, vascodafrog
 from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
+from common.get_proxy import GetProxyClass
 import pickle
 from getCompanyName import CompanyName
 import os
@@ -22,6 +23,7 @@ class Runner(object):
             self.worker_names = json.load(worker_names)
         self.com_name = CompanyName()
         self.mongo_obj = MongoGetStore()
+        self.proxy_dict = GetProxyClass().getProxy()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
@@ -143,14 +145,14 @@ class Runner(object):
             }
         req_obj = requests.Session()
         # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
-        req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth)
+        req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
         return req_obj        
     
     def login_iv(self):
         
         login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
         req_obj = requests.Session()
-        req_obj.post("https://my.insideview.com/iv/login.do", login_data)
+        req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
         return req_obj
     
     def login_discover(self):
@@ -161,7 +163,7 @@ class Runner(object):
         "_spring_security_remember_me":True,
         "submit":"Login"
         }
-        req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth)
+        req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
         return req_obj
 
     def searchResults(self, query):

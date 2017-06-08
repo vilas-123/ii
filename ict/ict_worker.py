@@ -11,7 +11,7 @@ import pickle
 from ict.dataToDisplay import DisplayData
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
-
+from common.get_proxy import GetProxyClass
 
 class SocketConnection(object):
     def connect(self):
@@ -53,6 +53,7 @@ class ICTMain(object):
         self.display_data = DisplayData()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gearman_worker.register_task(str(self.worker_names["ict"]), self.main)
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def login(self):
         self.headers = {
@@ -105,7 +106,7 @@ class ICTMain(object):
             companyName = companyName.lower()
             self.company_search_param["SearchTerms"] = companyName
             self.company_search_param["PageNumber"] = pageNo
-            search_response = self.req_obj.get(self.company_search_link, params = self.company_search_param)
+            search_response = self.req_obj.get(self.company_search_link, params = self.company_search_param, proxies = self.proxy_dict)
             intermediate_res = search_response.json()
             with open("trial.json", "w") as wj:
                 json.dump(intermediate_res, wj)
@@ -119,7 +120,7 @@ class ICTMain(object):
             companyName = companyName.lower()
             self.company_search_param["SearchTerms"] = companyName
             self.company_search_param["PageNumber"] = pageNo
-            search_response = req_obj.get(self.company_search_link, params = self.company_search_param)
+            search_response = req_obj.get(self.company_search_link, params = self.company_search_param, proxies = self.proxy_dict)
             self.searchCompanyData(search_response, companyName)
         except Exception as e:
             print "\n Error in ICT scrap2 : ", traceback.format_exc()
@@ -131,7 +132,7 @@ class ICTMain(object):
             company_name = ""
             data_Visualize_dict = {}
             json_data = json.loads(gearman_job.data)
-            
+
             # self.login()
 
             # {"results" : data_Visualize_dict}
@@ -139,7 +140,7 @@ class ICTMain(object):
             mongo_company_name = ""
             if len(json_data["company_data"]) >= 0:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
-                
+
             data_Visualize_dict = self.mongo_obj.getCompanyData( {"collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name})
             if not data_Visualize_dict:
                 if "company_data" in json_data:
@@ -154,22 +155,22 @@ class ICTMain(object):
                         os.makedirs('./ict/data/'+ company_id)
                     #self.scrap(page_number, company_name)
                         self.req_obj = pickle.loads(json_data["req_obj_kable"])
-    
+
                         self.scrap(page_number, company_name, company_id)
-    
+
                     if os.path.isfile('./ict/data/' + company_id + 'ict_raw_data.json'):
                         self.ict_data_transformation.main(company_id)
                     self.display_data.main( company_id )
                     with open("./ict/data/"+  company_id  +"dataToVisualize.json", "r") as dj:
                         data_Visualize_dict = json.load(dj)
-    
+
                     if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) and ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) and ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
                         data_Visualize_dict = {}
                         print "no data found"
                     #print data_Visualize_dict
                     if data_Visualize_dict:
                         self.mongo_obj.storeCompanyData({ "collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict})
-        
+
             data_for_ppt = {
                         "data" : data_Visualize_dict,
                         "ppt_name" : json_data["timestamp"],
@@ -181,7 +182,7 @@ class ICTMain(object):
                         "req_obj_discover" : json_data["req_obj_discover"]
                         }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-            
+
             if data_Visualize_dict:
                 print "Response sent"
                 if json_data["channel"] in ["SFB"]:

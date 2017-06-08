@@ -24,12 +24,12 @@ class KableLogin(object):
             "P_Id":"pid"
         }
         self.cln_obj = Cleaner()
+        self.proxy_dict = GetProxyClass().getProxy()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["kable_login"]),self.kableCall)
-        self.proxy = GetProxyClass()
-        self.get_proxy = self.proxy.getProxy()
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def gramMatch(self, company_name,search_result):
         return True
@@ -50,7 +50,8 @@ class KableLogin(object):
         s = pickle.loads(data["req_obj_kable"])
         result = []
         try:
-            response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name),self.get_proxy)
+            response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name),proxies = self.proxy_dict)
+
             result_json = json.loads(response.content)
             records_per_page = result_json["RecordsPerPage"]
             company_count = result_json["TotalProspectorCount"]
@@ -83,7 +84,8 @@ class KableLogin(object):
                             filtered_result['result_page'] = result_json["PageNumber"]
                             filtered_result["search_term"] = company_name
                             result.append(filtered_result)
-                response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1),self.get_proxy)
+                response = s.get("http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1),proxies = self.proxy_dict)
+
                 result_json = json.loads(response.content)
             # print result
         except Exception,e:

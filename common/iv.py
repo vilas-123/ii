@@ -5,14 +5,15 @@ import re
 import pickle, gearman
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
-
+from common.get_proxy import GetProxyClass
 class IV():
 	def __init__(self):
 		with open("web/config.json") as filename:
 			self.config = json.load(filename)
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["iv_login"]),self.run)
-
+		self.proxy_dict = GetProxyClass().getProxy()
+		
 	def run(self, gearman_job, job):
 		"Inside IinsideviewLogin"
 		output = []
@@ -30,7 +31,7 @@ class IV():
 
 	def ivCall(self, req_obj, query):
 		cln_obj = Cleaner()
-		response = req_obj.get('https://my.insideview.com/iv/simplesearch.do?allCompanies=true&methodName=executeSearch&pageNum=1&searchTarget=COMPANY&gs_searchString=' + query)
+		response = req_obj.get('https://my.insideview.com/iv/simplesearch.do?allCompanies=true&methodName=executeSearch&pageNum=1&searchTarget=COMPANY&gs_searchString=' + query, proxies = self.proxy_dict)
 		soup =  bs(response.content,'lxml')
 		to_search = soup.find("div",{"id" : "company_results_table"})
 		companies_list = []
@@ -40,7 +41,7 @@ class IV():
 				company_name = link.text.strip()
 				company_id = link.get('name').split('_')[1]
 				iv_link = 'https://my.insideview.com' + link.get('href')
-				hoover_response = req_obj.get('https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + company_id)
+				hoover_response = req_obj.get('https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + company_id, proxies = self.proxy_dict)
 				temp_data = json.loads(hoover_response.content)
 				if "data" in temp_data:
 					hoover_data = temp_data['data']
@@ -63,7 +64,7 @@ class IV():
 		return companies_list
 	
 	def getFinancialData(self, req_obj, company_dict):
-		iv_response = req_obj.get()
+		iv_response = req_obj.get(proxies = self.proxy_dict)
 		
 	def transformURL(self, url):
 		corrected_url = url

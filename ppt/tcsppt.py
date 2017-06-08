@@ -1148,11 +1148,9 @@ class Ppt(object):
             try:
                if url:
                     if "png" == url.split(".")[-1]:
-                        # urllib.urlretrieve(url, self.image_ppl_path + name + ".png")
                         self.downloadImage(name+".png", url)
                         pic=self.slide.shapes.add_picture(self.image_ppl_path + name +".png", left, top,width, height)
                     else:
-                        # urllib.urlretrieve(url, self.image_ppl_path+name+".jpg")
                         self.downloadImage(name+".jpg", url)
                         pic=self.slide.shapes.add_picture(self.image_ppl_path+name+".jpg", left, top,width, height)
             except Exception:

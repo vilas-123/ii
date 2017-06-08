@@ -131,8 +131,6 @@ function setSource(sec, source){
             setSource('sec3',swot_json.sources[0]);
         }
         for(var key in swot_json.swot){
-           
-            
             if(key.indexOf("summarize") === -1){
                 org_data[key] = swot_json.swot[key];
                 continue;
@@ -686,6 +684,16 @@ jQuery( document ).ready(function() {
     $('.nav-tabs li').on('click',function(){
         //$(".tab-pane").each(function () { $(this).highcharts().reflow()})
         $(window).trigger('resize');
+        //$(".readmore-limit").niceScroll();
+        
+    });
+    // added for apply scroll bar on fly
+    $(".readmore-limit").mouseover(function() {
+        $(".readmore-limit").getNiceScroll().resize();
+    });
+    $(document).on('mouseover',".slideSec-inner",function() {
+        //$(".slideSec-inner").getNiceScroll().resize();
+         $(".slideSec-inner").niceScroll().resize();
     });
     function sendChat() {
         var chatMsg = $("#search_bar").val();

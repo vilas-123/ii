@@ -5,17 +5,19 @@ import json
 
 import re
 from bs4 import BeautifulSoup
+from common.get_proxy import GetProxyClass
 import time
 
 class GetSource(object):
     def __init__(self):
         self.remove_words = many_stop_words.get_stop_words()
+        self.proxy_dict = GetProxyClass().getProxy()
     
     def yahoo(self, query):
         # print query
         url = "http://search.yahoo.com/search?p=%s"
         # query = "In April, the company introduced six new services to its Retail Cloud offering.', 'oracle corporation"
-        resp = requests.get(url % query)
+        resp = requests.get(url % query, proxies = self.proxy_dict)
         with open('b.html', 'w') as fr:
             fr.write(resp.content)
         soup = BeautifulSoup(resp.content, 'lxml')

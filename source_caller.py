@@ -15,6 +15,7 @@ from socketIO_client import SocketIO
 import time
 import threading
 from time import sleep
+from common.get_proxy import GetProxyClass
 import traceback
 reload(sys)
 sys.setdefaultencoding('utf-8')
@@ -41,6 +42,7 @@ class OverviewSWOTCaller():
         self.swot_obj = SWOTScrapper()
         self.wiki_object = WikiSummary()
         self.mongo_obj = MongoGetStore()
+        self.proxy_dict = GetProxyClass().getProxy()
         self.summary_dict = {}
         self.thread_dict = { "kable": {}, "iv" : {}, "wiki" : {}}
         self.summarize_obj = Summarize()
@@ -57,10 +59,10 @@ class OverviewSWOTCaller():
             req_obj_kable = pickle.loads(req_obj_kable)
     
             if summary_link:
-                summary_response = req_obj_kable.get(summary_link).json()
+                summary_response = req_obj_kable.get(summary_link, proxies = self.proxy_dict).json()
             self.summary_dict = summary_response
 
-        data_to_send = { "summary_response" : summary_response, "socket_id" : socket_id, "company_dict" : company_dict, "mongo_result" : mongo_result, "channel": channel, "req_obj_dict" : req_obj_dict}
+        data_to_send = { "summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : socket_id, "company_dict" : company_dict, "mongo_result" : mongo_result, "channel": channel, "req_obj_dict" : req_obj_dict}
         self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background= True)
 

@@ -41,7 +41,7 @@ class ProfileFinder(object):
         with open("./common/worker_name.config") as filename:
             self.worker_config = json.load(filename)
             
-        self.aws_server_ip = self.config["aws_server_ip"]
+        self.aws_server_ip = self.config["person_linkedin_ip"]
         self.proxy_dict = GetProxyClass().getProxy()
         self.server_flag = self.serverMongoCheck()
         self.cln_obj = Cleaner()
@@ -289,7 +289,7 @@ class ProfileFinder(object):
                 socketIO.disconnect()
                 del socketIO
             else:
-                socketIO2 = SocketIO(str(self.config['serverip']), 8054, transports=['websocket'])
+                socketIO2 = SocketIO(str(self.config['person_linkedin_ip']), 8054, transports=['websocket'])
                 socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO2.disconnect()
                 del socketIO2

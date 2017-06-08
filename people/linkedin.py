@@ -3,7 +3,6 @@ import traceback
 import requests
 from bs4 import BeautifulSoup, Tag, NavigableString
 import time
-import urllib
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait

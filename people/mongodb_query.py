@@ -11,7 +11,7 @@ class DBQuery(object):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         # ------ server's mongo -----
-        MONGO_HOST = self.config["rhel_server_ip"]
+        MONGO_HOST = self.config["serverip"]
         self.MONGO_DB = "tata_comm"
         MONGO_USER = "azureuser"
         MONGO_PASS = "lightapp@2015#"
@@ -23,7 +23,7 @@ class DBQuery(object):
             remote_bind_address=('127.0.0.1', 27017)
         )
         # ------ server's mongo -----
-        self.aws_server_ip = self.config["aws_server_ip"]
+        self.aws_server_ip = self.config["person_linkedin_ip"]
         self.server_flag = self.serverMongoCheck()
         self.debug = 1
         self.mongo_client = pymongo.MongoClient("localhost", 27017)
@@ -32,7 +32,8 @@ class DBQuery(object):
     
     def serverMongoCheck(self):
         server_db = False
-        curr_ip = urlopen('http://ip.42.pl/raw').read()
+        curr_ip = requests.get('http://ip.42.pl/raw', proxies = self.proxy_dict)
+        curr_ip = curr_ip.text
         if curr_ip == self.aws_server_ip:
             server_db = True
         return server_db

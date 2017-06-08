@@ -14,32 +14,25 @@ import json
 from fuzzywuzzy import process, fuzz
 import csv
 import many_stop_words
+from common.get_proxy import GetProxyClass 
 
 class ScrapEdgar(object):
     
     def __init__(self):
-        # self.headings_to_explore = {
-        #     "business":["description of business"],
-        #     "risk factors": [] ,
-        #     "unresolved staff comments": ["unresolved sec staff comments"],
-        #     "properties" : [],
-        #     "managements discussion and analysis of financial condition and results of operations":[],
-        #     "quantitative and qualitative disclosures about market risk":[]
-        #     }
+
         self.headings_to_explore = {
             "business":["description of business"],
             "risk factors": [] ,
             "unresolved staff comments": ["unresolved sec staff comments"],
-            "properties" : []
+            "properties" : ["description of property"]
             }
-        
         self.url_prefix = "https://www.sec.gov"
-        # overview ommited
         self.business_headings = ['strategi', 'competit', 'research', 'develop', 'market', 'distribut', 'futur', 'enhanc']
         self.management_headings = ['highlight', 'futur', 'strategi']
         self.comp_names = json.load(open('strategy/10-k-name.json'))
         self.form_10k = json.load(open('strategy/10-k.json'))
-        self.cleaner_obj = Cleaner()             
+        self.cleaner_obj = Cleaner()
+        self.proxy_dict = GetProxyClass().getProxy()
     
     def word_check(self, text, word_dict):
         output = ""
@@ -51,10 +44,11 @@ class ScrapEdgar(object):
     
     def split_list(self,bold_tags): 
         res = {}
+        # print bold_tags
         try:
-            output = []
+            output = {}
             res = {}
-            regexp = re.compile(r"i?t?em(?:\s+)?[127](?:\s+)?[ab]?(?:\s+)?\.?(?:\s+)?(?:\W+)?(?:([a-z][\w\s]+))?$",re.I)
+            regexp = re.compile(r"i?t?e?m(?:\s+)?[127](?:\s+)?[ab]?(?:\s+)?\.?(?:\s+)?(?:\W+)?(?:([a-z][\w\s]+))?$",re.I)
             next_will_have = False
             style = ""
             for index,tag in enumerate(bold_tags):
@@ -69,21 +63,26 @@ class ScrapEdgar(object):
                                     if style == "":
                                         style = tag["style"]
                                     if style == tag["style"]:
-                                        output.append((self.word_check(tag_text, self.headings_to_explore),bold_tags.index(tag)))
+                                        if self.word_check(tag_text, self.headings_to_explore) not in output.keys():
+                                            output[self.word_check(tag_text, self.headings_to_explore)] = bold_tags.index(tag)
                                         # print tag_text, "=-=-=-" ,bold_tags.index(tag)
                                 else:
-                                    output.append((self.word_check(tag_text, self.headings_to_explore),bold_tags.index(tag)))
+                                    if self.word_check(tag_text, self.headings_to_explore) not in output.keys():
+                                            output[self.word_check(tag_text, self.headings_to_explore)] = bold_tags.index(tag)
                                 next_will_have = False
                     elif search_obj:
                         if search_obj.group(1) and search_obj.group(1).strip():
                             # print repr(search_obj.group(1))
                             if self.word_check(search_obj.group(1).strip().lower(),self.headings_to_explore):
-                                output.append((self.word_check(search_obj.group(1).strip().lower(),self.headings_to_explore),bold_tags.index(tag)))
+                                if self.word_check(tag_text, self.headings_to_explore) not in output.keys():
+                                            output[self.word_check(search_obj.group(1).strip().lower(),self.headings_to_explore)] = bold_tags.index(tag)
                         else:
                             next_will_have = True
-            # print output               
+            output = output.items()
+            output = sorted(output, key = lambda x : x[1])
+            # print output
             item_present = any([True if data[0] == "unresolved staff comments" else False for data in output])
-            if item_present:
+            if item_present and len(output)>3:
                 output.remove(output[3])
             for indx in range(len(output)  - 1):
                 if output[indx][0] == "unresolved staff comments" or output[indx][0] == "properties":
@@ -92,7 +91,7 @@ class ScrapEdgar(object):
         
         except Exception as e:
             print "Error in Split list"
-            # print traceback.print_exc()
+            print traceback.print_exc()
         
         return res
     
@@ -110,8 +109,6 @@ class ScrapEdgar(object):
             all_tr = [data for data in all_tr if unidecode(data.text).translate(None, string.punctuation).lower().strip() != ""]
             if len(all_tr) > 1:
                 table.extract() 
-        # with open("test.html","w") as test:
-        #     test.write(str(soup))
         return soup
     
     def clearHeading(self,headings_subheadings_ending_data, selected_list):
@@ -159,7 +156,7 @@ class ScrapEdgar(object):
                     final_text = text
         return final_text
     
-    def extract_info(self,tag1, tag2):
+    def extract_info(self,tag1 ,tag2):
         out_text = [" "]
         # out_text = ""
         output = {}
@@ -172,6 +169,9 @@ class ScrapEdgar(object):
                      text =  unidecode(tag)
                      regexp = re.compile(r'[*-]',re.I)
                      text = re.sub(regexp,"",text).strip()
+                     text = text.replace("\n"," ")
+                     text = re.sub(r"\s{2,}"," ",text)
+                     # print repr(text)
                      sent_tokenize
                      if text:
                          out_text.append(text)
@@ -187,6 +187,7 @@ class ScrapEdgar(object):
         # print heading
         text = ""
         sent_tokens = sent_tokenize(" ".join(out_text))
+        # print sent_tokens
         # print sent_tokens
         try:
             if  out_text:
@@ -206,9 +207,13 @@ class ScrapEdgar(object):
             regexp2 = re.compile(r'^(\s+)?\d(\s+)?\.?')
             text = re.sub(regexp,"",text)
             text = re.sub(regexp2,"",text)
+            sent_tokens_text = sent_tokenize(text)
+            sent_tokens_text = [x for x in sent_tokens if x[-1] != ":"]
             sent_tokens = sent_tokenize(heading)
-            if len(sent_tokens) < 2:
-                output = {"heading":heading.title(), "text" :text}          
+            heading_token = heading.split()
+            if len(heading_token) <7 and len(sent_tokens) < 2 and text and sent_tokens_text:
+                output = {"heading":heading.title(), "text" :text}
+                # print output
         return output
     
     def remove_nested_bold(self,tag_list):
@@ -219,14 +224,20 @@ class ScrapEdgar(object):
                 output.append(tag_list[index])
         return output
     
+    def merge_bold_tags(self, html, bold_list_1,bold_list_2):
+        bold_list_1_ind = [(data,html.index(str(data))) for data in bold_list_1]
+        bold_list_2_ind = [(data,html.index(str(data))) for data in bold_list_2]
+        bold_list_merge = bold_list_1_ind + bold_list_2_ind
+        bold_list_merge_sorted = sorted(bold_list_merge,key = lambda x : x[1])
+        bold_list_merge_sorted = [data[0] for data in bold_list_merge_sorted]
+        return bold_list_merge_sorted
+    
     def extract_tags(self, input_name):      
         input_name = unidecode(input_name.lower())
         regexp = re.compile(r'^[a|an|the]\b',re.I)
         input_name_without_det = re.sub(regexp,"",input_name)
-        # # print "input",input_name
-        # output = {"business":[], "risk factors": [], "managements discussion and analysis of financial condition and results of operations" : []}
         output = {"business":[], "risk factors": []}
-        # company_name = process.extract(input_name.lower(), self.comp_names[input_name[0].lower()], limit=1)
+        
         company_name = list(map(lambda x : (x,fuzz.ratio(input_name,x)), self.comp_names[input_name[0].lower()]))
         company_name = sorted(company_name, key = lambda x: x[1], reverse = True)[0]
         # print company_name, "direct match"
@@ -267,7 +278,7 @@ class ScrapEdgar(object):
 
         try:
             print url
-            resp = requests.get(url)
+            resp = requests.get(url,proxies = self.proxy_dict)
             soup = bs(resp.content,"lxml")
             rows = soup.find("table", {"class":"tableFile"}).find_all("tr")
             url = rows[1].find("a")["href"]
@@ -276,17 +287,23 @@ class ScrapEdgar(object):
         if url:
             url =  self.url_prefix + url
         try:
-            resp = requests.get(url)
+            resp = requests.get(url,proxies = self.proxy_dict)
             soup = bs(resp.content,"lxml")
             soup = self.modfiy_soup(soup)
             comments=soup.find_all(string=lambda text:isinstance(text,Comment))
             for c in comments:
                 c.extract()
-            all_bold_tags =  soup.find_all(style = re.compile(r"font-weight:bold;",re.I))
+            all_bold_tags =  soup.find_all(style = re.compile(r"bold",re.I))
+            # print "all_bold_tags : : : ",all_bold_tags
             # extend the list for bold and strong tags
-            if not all_bold_tags:
-                 all_bold_tags = soup.find_all("b")
-            all_bold_tags = [data for data in all_bold_tags if unidecode(data.text).translate(None, string.punctuation).lower().strip() != ""]
+            other_bold_tags = soup.find_all("b")
+            
+            if all(list(map(lambda x : bool(x),[all_bold_tags, other_bold_tags]))):
+                all_bold_tags = self.merge_bold_tags(str(soup),list(set(all_bold_tags)), list(set(other_bold_tags)))
+            else:
+                all_bold_tags = other_bold_tags if not all_bold_tags else all_bold_tags
+            
+            all_bold_tags = [ data for data in all_bold_tags if unidecode(data.text).translate(None, string.punctuation).lower().strip() != "" ]
             # print all_bold_tags
             headings_subheadings_ending = self.split_list(all_bold_tags)
             # print headings_subheadings_ending.keys()
@@ -304,10 +321,21 @@ class ScrapEdgar(object):
                 else:
                     list_of_things = list(map(lambda x: self.extract_info(x[0],x[1]), headings_subheadings_ending[heading]))
                     #=-=-=-=-=-=-=-=-=-=-=-=-=-=- DONE SOMETHING
-                    output[heading] = [data for  data in list_of_things if data]
+                    list_of_things = [data for data in list_of_things if data]
+                    # print list_of_things
+                    temp_keys = []
+                    temp = []
+                    for data in list_of_things:
+                        if data["heading"] in temp_keys:
+                            continue
+                        else:
+                            temp.append(data)
+                            temp_keys.append(data["heading"])
+                    list_of_things = temp
+                    output[heading] = list_of_things
         except Exception as e:
             print "Error in extract_tags",e
-            # traceback.print_exc()
+            traceback.print_exc()
         output =  self.format_changer(output)
         return output
     
@@ -413,12 +441,16 @@ class ScrapEdgar(object):
 
 if __name__ == "__main__":
     obj = ScrapEdgar()
-    f = open('Rev_File_Sample.csv', 'rb')
-    reader = csv.reader(f)
-    headers = reader.next()
+    # f = open('Rev_File_Sample.csv', 'rb')
+    # reader = csv.reader(f)
+    # headers = reader.next()
     result = []
-    reader = ["alphabet", "twitter", "Facebook", "bank of america corporation", "iternational business machines", "microsoft corporation","oracle corporation", "yahoo", "wal mart stores", "boeing co","general motors company"]
-    # reader = ["exxon mobil"]
+    # reader = ["alphabet", "twitter", "Facebook", "bank of america corporation", "iternational business machines", "microsoft corporation","oracle corporation", "yahoo", "wal mart stores", "boeing co","general motors company"]
+    reader = ["ANNALY CAPITAL MANAGEMENT, INC."]
+    from random import shuffle
+    # reader = json.load(open('strategy/10-k.json','r'))
+    # reader = reader.keys()
+    # shuffle(reader)
     for index,row in enumerate(reader):
         if index == 100:
             break
@@ -429,37 +461,9 @@ if __name__ == "__main__":
         except Exception as e:
             print e
             # traceback.print_exc()
+        raw_input("PAUSE")
         # break
     with open("result.json","w") as res:
         print "Number of results got :: ", len(result)
         res.write(json.dumps(result, indent = 4))
         
-    # data_10k = json.load(open("strategy/10-k.json",'r'))
-    # comp = ""
-    # URL = ""
-    # result = []
-    # try:
-    #     for index,company in enumerate(data_10k):
-    #         if index == 100:
-    #             break
-    #         # url = obj.extract_10k_url(data_10k[company])
-    #         # URL =url
-    #         comp = company
-    #         # if url[-3:] != "htm":
-    #         #     print "10k form not an HTML for :: ", comp
-    #         #     continue
-    #         info = obj.extract_tags(company)
-    #         print "10k form not an HTML for :: =-=--=--=-=-=-=-=-=- ", company
-    #         print json.dumps(info, indent = 4)
-    #         # if not info:
-    #         #     print "10k could not be processed for(Empty dictionary)  :: ", comp
-    #         #     continue
-    #         result.append(info)
-    #         # print json.dumps(result, indent = 4)
-    # except Exception as e:
-    #     print "Exception in main ::" ,e ,comp 
-    #     print traceback.print_exc()
-    # 
-    # with open("result.json","w") as res:
-    #     print "Number of results got :: ", len(result)
-    #     res.write(json.dumps(result, indent = 4))

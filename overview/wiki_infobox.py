@@ -5,6 +5,7 @@ import sys
 import re
 import requests
 from search_company_name import check_company_name
+from common.get_proxy import GetProxyClass
 import traceback
 
 # import pdb
@@ -20,7 +21,8 @@ class WikiSummary(object):
                             "type" : "class",
                             "number_of_employees" : "employees"
                         }
-
+        self.proxy_dict = GetProxyClass().getProxy()
+        
     def parse_data(self, data, is_key):
         try:
             data = data.encode('ascii', 'replace')
@@ -44,6 +46,10 @@ class WikiSummary(object):
         # site = "http://en.wikipedia.org/wiki/" + company
         result = {}
         try:
+            proxy  = urllib2.ProxyHandler(self.proxy_dict)
+            opener = urllib2.build_opener(proxy)
+            urllib2.install_opener(opener)
+
             hdr = {'User-Agent': 'Mozilla/5.0'}
             req = urllib2.Request(site, headers=hdr)
             page = urllib2.urlopen(req)

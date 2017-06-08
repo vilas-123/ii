@@ -118,7 +118,7 @@ class KeyPeople(object):
                     print "inside discover"
                     result = self.obj_discover.start(discover_session, discover_url)
                     if result:
-                        data_source = "discoverorg.com"
+                        data_source = "https://discoverorg.com/"
                         result[0]["source"] = data_source
                 if not result:      # and iv_url and iv_session:
                     print "data not found from discover"
@@ -126,19 +126,19 @@ class KeyPeople(object):
                     # result = self.obj_insideview.start(iv_session, iv_url)
                     result = self.obj_iv_api.run(company_name)
                     if result:
-                        data_source = "www.insideview.com"
+                        data_source = "https://www.insideview.com/"
                 if not result and kable_url and kable_session:
                     print "data not found from insideView"
                     print "inside kable"
                     result = self.obj_kable.extractEmployee(kable_session, kable_url)
                     if result:
-                        data_source = "www.kable.co.uk"
+                        data_source = "http://www.kable.co.uk/"
                 if not result:
                     print "data not found from kable"
                     print "inside zauba"
                     result = self.obj_zauba.searchZauba(company_name)
                     if result:
-                        data_source = "www.zaubacorp.com"
+                        data_source = "https://www.zaubacorp.com/"
                 
                 if data_source != "discoverorg.com" and result and "children" in result[0]:
                     if len(result[0]["children"]) > 10:

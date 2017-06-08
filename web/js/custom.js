@@ -18,6 +18,7 @@ $(document).ready(function() {
     });
     $(document).on('slid.bs.carousel', function(){
         $(".slideSec-inner").niceScroll().resize();
+        
     });
     
     
@@ -586,10 +587,10 @@ Highcharts.chart({
         span = $('#pieChartInfoText_'+type);
         if(type == "byFunction"){
             span.css('left', textX + (span.width() * -0.15));
-            span.css('top', textY + (span.height() * 1.2));
+            span.css('top', textY + (span.height() * 1.6));
         } else{
             span.css('left', (textX + (span.width() ))*2.44);
-            span.css('top', textY + (span.height() * 1.2));
+            span.css('top', textY + (span.height() * 1.6));
         }
 
 
@@ -796,7 +797,11 @@ function orgChart(treeData){
         .style("fill-opacity", 1)
         .style("cursor", "pointer")
         .style("fill", "blue")
-        .on("click", function(d) { window.open(url+"&name="+d.fullName)});
+        .on("click", function(d) {
+                if(d.depth){
+                    window.open(url+"&name="+d.fullName);
+                }    
+            });
       //nodeEnter.append("text")
       //  .attr("x", function(d) {
       //    return d.children || d._children ? -35 : 55;
@@ -994,17 +999,17 @@ function createGeographData(data){
     var graph = []
     for(key in data){
        var graph_data = {};
-        if(key != "Other" || key != "Source"){
-             
+      
+        if(key != "Other" & key.trim() != "sources"){ 
             for(sub_key in data[key]){
              
                 graph.push({'code':data[key][sub_key],'z':30});
             }
             
         } else {
-            if(key == "Source") {
+            if(key == "sources") {
                  if(data[key]){
-                    setSource('sec8',data[key]);
+                    setSource('sec8',data[key][0]);
                 }
             }
         }

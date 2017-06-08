@@ -1,11 +1,12 @@
 import requests
 import json
 import traceback
+from common.get_proxy import GetProxyClass
 
 class KeyPeopleKable():
 	
 	def __init__(self):
-		pass
+		self.proxy_dict = GetProxyClass().getProxy()
 
 	def extractAddress(self, company_data):
 		address = ""
@@ -39,7 +40,7 @@ class KeyPeopleKable():
 		try:
 			node_name = ""
 			summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+url
-			summary_response = session.get(summary_link).json()
+			summary_response = session.get(summary_link, proxies = self.proxy_dict).json()
 			if "KeyEmployees" in summary_response.keys() and summary_response["KeyEmployees"]:
 				keyEmp = summary_response["KeyEmployees"]
 				for each in keyEmp:
@@ -74,9 +75,9 @@ if __name__ == '__main__':
 	}
 	company_name = "genpact"
 	req_obj = requests.Session()
-	req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth)
+	req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
 	url = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name)
-	search_response = req_obj.get(url)
+	search_response = req_obj.get(url, proxies = self.proxy_dict)
 	intermediate_res = search_response.json()
 	if "ClientProspectors" in intermediate_res and intermediate_res["ClientProspectors"] is not None:
 		if len(intermediate_res["ClientProspectors"]) > 0:

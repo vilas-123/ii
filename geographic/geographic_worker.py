@@ -48,13 +48,13 @@ class GeographicPresence(object):
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             kable_summary_link = data_dict["summary_link"]
-            
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
                 
             geographic_presence = data_dict["mongo_result"][self.config["geographic_collection"]]
-            geographic_presence["sources"] = []
+            
             if not geographic_presence:
+                
                 print "\n\t\t Functions called for geographical data from sources."
                 self.getCompanyInfoIV(company_dict)
                 kable_countries = self.extractCountrykable(kable_json)
@@ -65,12 +65,6 @@ class GeographicPresence(object):
                 final_country_list = kable_countries + self.country_list_iv + excel_countries
                 geographic_presence = self.arrangeCountry(final_country_list)
                 
-                if kable_countries:
-                    geographic_presence["sources"].append(kable_summary_link)
-                if self.country_list_iv:
-                    geographic_presence["sources"].append("iv")
-                if excel_countries:
-                    geographic_presence["sources"].append("excel file")
                 new_geo_dct = {}
                 # dct = {u'Europe': [u'Italy', u'Germany', u'Montenegro'], u'South America': [u'Brazil'], u'Australia Oceania': [u'Australia', u'New Zealand'], u'Other': [u'ME', u'SE Asia'], u'Asia': [u'India', u'China']}
                 print geographic_presence
@@ -82,6 +76,13 @@ class GeographicPresence(object):
                         new_geo_dct[continent] = country_code
                 geographic_presence = new_geo_dct
                 print geographic_presence
+                geographic_presence["sources"] = []
+                if kable_countries:
+                    geographic_presence["sources"].append(kable_summary_link)
+                if self.country_list_iv:
+                    geographic_presence["sources"].append("iv")
+                if excel_countries:
+                    geographic_presence["sources"].append("excel file")
             else:
                 print "\n\t\t Data retreived from mongo."
                 geo_db = True

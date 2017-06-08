@@ -10,10 +10,12 @@ from selenium.webdriver.common.keys import Keys
 import time
 import re
 from bs4 import BeautifulSoup
+from common.get_proxy import GetProxyClass
 
 class GetHandles(object):
 	
 	def __init__(self):
+		self.proxy_dict = GetProxyClass().getProxy()
 		self.user_key = "01dd73bcbbdfb9ae76af99f0e0a7a677"
 		self.url = "https://api.crunchbase.com/v/3/odm-people"
 		self.headers = {
@@ -28,7 +30,7 @@ class GetHandles(object):
 					"submit":"Login"
 				}
 		self.session = requests.Session()
-		self.session.post("https://go.discoverydb.com/eui/api/authentication", params = auth)
+		self.session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
 		
 	def discoverSearch(self, name, company=""):
 		output = {
@@ -43,7 +45,7 @@ class GetHandles(object):
 			self.loginDiscover()
 			query = name + " " + company
 			search_string = str("%2525 ".join(query.split())+"%2525").lower()
-			result = self.session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string))
+			result = self.session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string), proxies = self.proxy_dict)
 			result_dict = json.loads(result.text)
 			if "_embedded" in result_dict.keys():
 				result_dict = result_dict["_embedded"]["quickSearchResultList"]
@@ -80,7 +82,7 @@ class GetHandles(object):
 				if company:
 					if db_company and company_flag and db_name == name:
 						person_link = each["_links"]["self"]["href"]
-						res = self.session.get(person_link)
+						res = self.session.get(person_link, proxies = self.proxy_dict)
 						res = res.json()
 						if "linkedInUrl" in res and res["linkedInUrl"] and  not res["linkedInUrl"].startswith("Locked Content"):
 							output["linkedin"] = res["linkedInUrl"]
@@ -90,7 +92,7 @@ class GetHandles(object):
 				else:
 					if db_name == name:
 						person_link = each["_links"]["self"]["href"]
-						res = self.session.get(person_link)
+						res = self.session.get(person_link, proxies = self.proxy_dict)
 						res = res.json()
 						if "linkedInUrl" in res and res["linkedInUrl"] and  not res["linkedInUrl"].startswith("Locked Content"):
 							output["linkedin"] = res["linkedInUrl"]
@@ -110,7 +112,7 @@ class GetHandles(object):
 				"linkedin": "",
 			}
 		try:
-			res = requests.get(link)
+			res = requests.get(link, proxies = self.proxy_dict)
 			data = res.json()["data"]["items"]
 			if data:
 				for each in data:
@@ -151,7 +153,7 @@ class GetHandles(object):
 		HOMEPAGE_URL = 'https://www.linkedin.com'
 		LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
 		print "getting content"
-		html = self.session.get(HOMEPAGE_URL).content
+		html = self.session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
 		soup = BeautifulSoup(html,'lxml')
 		csrf = soup.find(id="loginCsrfParam-login")['value']
 		print "got content"
@@ -163,13 +165,13 @@ class GetHandles(object):
 			'loginCsrfParam': csrf,
 		}
 		print "sending request"
-		res = self.session.post(LOGIN_URL, data=login_information, headers={'Connection':'close'})
+		res = self.session.post(LOGIN_URL, data=login_information, headers={'Connection':'close'}, proxies = self.proxy_dict)
 		print "logged in successfully!"
-		self.driver.get(HOMEPAGE_URL)
+		self.driver.get(HOMEPAGE_URL, proxies = self.proxy_dict)
 		for c in self.session.cookies:
 			self.driver.add_cookie({'name': c.name, 'value': c.value, 'path': c.path, 'expiry': c.expires})
 		print "added cookies"
-		response = self.driver.get(link)
+		response = self.driver.get(link, proxies = self.proxy_dict)
 
 	def matchPerson(self, res_list, name , comp_strip_name):
 		company = comp_strip_name
@@ -267,7 +269,7 @@ class GetHandles(object):
 			results = self.hitLinkedInSearch(search_phrase)
 			# print "result :",results
 			if not results:
-				self.driver.get("https://www.linkedin.com/")
+				self.driver.get("https://www.linkedin.com/", proxies = self.proxy_dict)
 				search_phrase = name + ' ' + comp_strip_name
 				print " LinkedIn search phrase 2 >>>>",search_phrase
 				wait_time = random.uniform(1.1,3.1)
@@ -282,7 +284,7 @@ class GetHandles(object):
 					output["linkedin"] = self.matchPerson(res_info, name, comp_strip_name)
 		except Exception:
 			print traceback.format_exc()
-		self.driver.get("https://www.linkedin.com/")	
+		self.driver.get("https://www.linkedin.com/", proxies = self.proxy_dict)	
 		return output
 
 	def searchPerson(self, name, driver, company, comp_strip_name):
@@ -305,7 +307,7 @@ class GetHandles(object):
 	def getNews(self, permalink):
 		news_url = "https://www.crunchbase.com/person/{}/feed.json?page=1&limit=25".format(permalink)
 		print news_url
-		res = requests.get(news_url, headers=self.headers)
+		res = requests.get(news_url, headers=self.headers, proxies = self.proxy_dict)
 		print dir(res)
 		print res.text
 		

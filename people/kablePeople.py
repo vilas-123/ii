@@ -40,7 +40,7 @@ class KeyPeopleKable():
 		try:
 			node_name = ""
 			summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+url
-			summary_response = session.get(summary_link).json()
+			summary_response = session.get(summary_link, proxies = self.proxy_dict).json()
 			if "KeyEmployees" in summary_response.keys() and summary_response["KeyEmployees"]:
 				keyEmp = summary_response["KeyEmployees"]
 				for each in keyEmp:

@@ -109,7 +109,7 @@ class KeyPeopleDiscover(object):
             company_id = company_url.split('/')
             company_id = company_id[-1]
             address_url = "https://go.discoverydb.com/eui/api/rest/companies/" + company_id + "/employees?departmentId=1"
-            address_data = session.get(address_url, proxies = self.proxy_dict)
+            address_data = session.get(address_url)
             address_data = json.loads(address_data.text)
             company_name = ""
             company_image_url = self.default_company_image
@@ -125,7 +125,7 @@ class KeyPeopleDiscover(object):
                 address_data = []
             # print json.dumps(address_data[0], indent = 4)
             if address_data:
-                company_data = session.get(company_url, proxies = self.proxy_dict)
+                company_data = session.get(company_url)
                 company_data = json.loads(company_data.text)
                 company_data = company_data["_links"]
                 org_chart_urls = []
@@ -137,7 +137,7 @@ class KeyPeopleDiscover(object):
                             temp["department"] = k
                             temp["url"] = url
                             org_chart_urls.append(temp)
-                            dep_chart = session.get(url, proxies = self.proxy_dict)
+                            dep_chart = session.get(url)
                             dep_chart = json.loads(dep_chart.text)
                             org_chart[k] = dep_chart["employees"]
                 # with open('temp.json','w') as f:
@@ -199,7 +199,7 @@ if __name__ == '__main__':
     
     company_name = "Oracle Financial Services Software"#"oracle"
     company_search_link  = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString=" + company_name
-    search_result = session.get(company_search_link, proxies = self.proxy_dict)
+    search_result = session.get(company_search_link)
     search_result = json.loads(search_result.text)
     search_result = search_result["_embedded"]["quickSearchResultList"][0] #selecting result with best match need to add functionality here, to see if a match actually found
     company_url = search_result["_links"]["self"]["href"]

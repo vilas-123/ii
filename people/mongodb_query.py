@@ -7,9 +7,11 @@ from sshtunnel import SSHTunnelForwarder
 from urllib2 import urlopen
 
 class DBQuery(object):
-    def __init__(self, ):
+    def __init__(self):
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
         # ------ server's mongo -----
-        MONGO_HOST = "52.187.40.235"
+        MONGO_HOST = self.config["rhel_server_ip"]
         self.MONGO_DB = "tata_comm"
         MONGO_USER = "azureuser"
         MONGO_PASS = "lightapp@2015#"
@@ -21,7 +23,7 @@ class DBQuery(object):
             remote_bind_address=('127.0.0.1', 27017)
         )
         # ------ server's mongo -----
-        self.aws_server_ip = "52.35.148.13"
+        self.aws_server_ip = self.config["aws_server_ip"]
         self.server_flag = self.serverMongoCheck()
         self.debug = 1
         self.mongo_client = pymongo.MongoClient("localhost", 27017)

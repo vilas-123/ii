@@ -44,9 +44,9 @@ class Linkedin(object):
 			'loginCsrfParam': csrf,
 		}
 		print "sending request"
-		res = self.session.post(LOGIN_URL, data=login_information, headers={'Connection':'close'}, proxies = self.proxy_dict)
+		res = self.session.post(LOGIN_URL, data=login_information, headers={'Connection':'close'})
 		print "logged in successfully!"
-		self.driver.get(link, proxies = self.proxy_dict)
+		self.driver.get(link)
 		for c in self.session.cookies:
 			self.driver.add_cookie({'name': c.name, 'value': c.value, 'path': c.path, 'expiry': c.expires})
 		print "added cookies"
@@ -121,7 +121,7 @@ class Linkedin(object):
 		if self.resultExists(user_info):
 			output['name'] = name
 			output['info'] = user_info
-		self.driver.get("https://www.linkedin.com/", proxies = self.proxy_dict)
+		self.driver.get("https://www.linkedin.com/")
 		self.driver.close()
 		return json.dumps(output)
 
@@ -138,7 +138,7 @@ class Linkedin(object):
 		# self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
 		#-----------login ends -------------------
 		print "Opening... ", link
-		self.driver.get(link, proxies = self.proxy_dict)
+		self.driver.get(link)
 		user_info = default_output
 		# self.login(link)
 		# self.driver.get(link)
@@ -174,7 +174,7 @@ class Linkedin(object):
 			else:
 				output['company'] = user_info["profile"]["company"]
 			output['info'] = user_info
-		self.driver.get("https://www.linkedin.com/", proxies = self.proxy_dict)
+		self.driver.get("https://www.linkedin.com/")
 		return output
 		
 		

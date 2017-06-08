@@ -270,11 +270,11 @@ socket.on("tata_overview_to_ui", function(tata_overview){
 });
 socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);
-    if(tata_strategy.tata_strategy){
-        setSource('sec4',table_json.sources[0]);
+    if(tata_strategy && tata_strategy.strategy_data && tata_strategy.strategy_data.source){
+        setSource('sec4',tata_strategy.strategy_data.source);
     }
-    if(tata_strategy && tata_strategy.strategy_data){
-        createStratergy(tata_strategy.strategy_data);
+    if(tata_strategy && tata_strategy.strategy_data && tata_strategy.strategy_data.data){
+        createStratergy(tata_strategy.strategy_data.data);
         localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));
         setTimeout(function(){
         $('.loader').hide();

@@ -10,7 +10,7 @@ class InsideViewApi(object):
 			'Accept' : 'application/json',
 			'Content-Type' : 'application/x-www-form-urlencoded'
 		}
-		self.proxy_dict = GetProxyClass.getProxy()
+		self.proxy_dict = GetProxyClass().getProxy()
 
 	def getDetails(self, company_name):
 		params = {

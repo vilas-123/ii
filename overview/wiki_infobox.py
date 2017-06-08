@@ -46,9 +46,9 @@ class WikiSummary(object):
         # site = "http://en.wikipedia.org/wiki/" + company
         result = {}
         try:
-            proxy  = urllib2.ProxyHandler(self.proxy_dict)
-            opener = urllib2.build_opener(proxy)
-            urllib2.install_opener(opener)
+            # proxy  = urllib2.ProxyHandler(self.proxy_dict)
+            # opener = urllib2.build_opener(proxy)
+            # urllib2.install_opener(opener)
 
             hdr = {'User-Agent': 'Mozilla/5.0'}
             req = urllib2.Request(site, headers=hdr)

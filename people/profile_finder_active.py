@@ -38,6 +38,7 @@ class SocketConnection(object):
 class ProfileFinder(object):
     def __init__(self):
         self.aws_server_ip = "52.35.148.13"
+        self.proxy_dict = GetProxyClass().getProxy()
         self.server_flag = self.serverMongoCheck()
         self.cln_obj = Cleaner()
         self.ppt_obj = PersonProfile()
@@ -93,7 +94,7 @@ class ProfileFinder(object):
         display.start()
         self.driver = webdriver.Chrome()
         self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
-        self.driver.get("https://www.linkedin.com/")
+        self.driver.get("https://www.linkedin.com/", proxies = self.proxy_dict)
         WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
         # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
         # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
@@ -295,7 +296,7 @@ class ProfileFinder(object):
                 del socketIO2
         
         
-        self.driver.get("https://www.linkedin.com/")
+        self.driver.get("https://www.linkedin.com/", proxies = self.proxy_dict)
         time.sleep(2)
         return json.dumps(data_to_send)
         

@@ -61,6 +61,7 @@ class OverviewStrategyCaller():
                     # if company_dict and company_dict[0]:
                     #     company_id = str(company_dict[0]['pid']).lower().strip()
                     company_name = str(company_dict[0]['company_name']).strip()
+                    
                     data_Visualize_dict,source_url = self.scrapedgar.extract_tags(company_name)
                     # try:
                     #     key_found = filter(lambda key: company_id in self.json_dict[key], self.json_dict.keys())

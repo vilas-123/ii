@@ -105,7 +105,7 @@ class ProfileFinder(object):
             
             self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
         except Exception as e:
-            print "LinkedIn Login Failed, Error : \n",e
+            print "LinkedIn Login Failed, Error : \n",traceback.format_exc()
 
     def hitLinkedin(self,name, company, data_dict, default_output):
         profile = {}

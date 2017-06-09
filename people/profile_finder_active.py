@@ -95,19 +95,22 @@ class ProfileFinder(object):
         return companies_dict
     
     def seleniumLogin(self):
-        display = Display(visible=0, size=(1366, 768))
-        display.start()
-        self.driver = webdriver.Chrome()
-        self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
-        self.driver.get("https://www.linkedin.com/")
-        WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
-        # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
-        # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
-        
-        self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys(self.linkedin_config["username"])
-        self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
-        
-        self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+        try:
+            display = Display(visible=0, size=(1366, 768))
+            display.start()
+            self.driver = webdriver.Chrome()
+            self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
+            self.driver.get("https://www.linkedin.com/")
+            WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
+            # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
+            # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
+            
+            self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys(self.linkedin_config["username"])
+            self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
+            
+            self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+        except Exception as e:
+            print "LinkedIn Login Failed, Error : \n",e
 
     def hitLinkedin(self,name, company, data_dict, default_output):
         profile = {}

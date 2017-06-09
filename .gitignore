@@ -13,3 +13,4 @@ web/swot/*
 web/node_modules
 web/people_images/*.png
 web/proxy_config.json
+people/linkedIn_login.json

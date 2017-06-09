@@ -736,6 +736,10 @@ jQuery( document ).ready(function() {
     }
 
 
+    $('#search_bar').on('paste', function() {
+        $('#search_bar').attr('data-com_id',"");
+        $('#search_bar').attr('data-com_name',"");
+    });
     $('#search_bar').on('keypress',function(event) {
 
         var keycode = event.keyCode || event.which;

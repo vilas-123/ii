@@ -4,10 +4,12 @@ import json
 import re
 from unidecode import unidecode
 from datetime import datetime
+from common.get_proxy import GetProxyClass
 
 class Twitter(object):
 	
 	def __init__(self):
+		self.proxy_url = GetProxyClass().getProxy()["https"]
 		self.access_token = "514045233-AcBIY78lQEcTGB6Onfn6Kzx5bFwRipuGgzSgCYLG"
 		self.access_token_secret =	"K8Gbb6RBRPAryZL2wqq4Sb7YiSSOzpp8IBzCPBA1amc4K"
 		self.consumer_key = "pDQivIDhjLk2M8dr5Aw13EArN"
@@ -16,14 +18,17 @@ class Twitter(object):
 	def get_all_tweets(self, twitter_link):
 		screen_name = ""
 		user_info = {}
-		match = re.findall(r'twitter.com\/([^\/]*)\/?', twitter_link)
-		if match:
-			screen_name = match[0]
+		if twitter_link.startswith("http"):
+			match = re.findall(r'twitter.com\/([^\/]*)\/?', twitter_link)
+			if match:
+				screen_name = match[0]
+		else:
+			screen_name = twitter_link.strip()
 		if screen_name:
 			try:
 				auth = tweepy.OAuthHandler(self.consumer_key, self.consumer_secret)
 				auth.set_access_token(self.access_token, self.access_token_secret)
-				api = tweepy.API(auth)
+				api = tweepy.API(auth, proxy = self.proxy_url)
 				user = api.get_user(screen_name)
 
 				tweets_list = []
@@ -60,6 +65,6 @@ class Twitter(object):
 if __name__ == '__main__':
 	obj = Twitter()
 	a = datetime.now()
-	res = obj.get_all_tweets("https://twitter.com/sachin_rt")
+	res = obj.get_all_tweets("sachin_rt")
 	print json.dumps(res, indent=4)
 	print "Time taken: ",datetime.now()-a

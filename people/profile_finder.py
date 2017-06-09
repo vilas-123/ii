@@ -17,6 +17,7 @@ from people.mongodb_query import DBQuery
 from people.bloomberg import Bloomberg
 from people.news import News
 from people.twitter import Twitter
+from people.get_twitter import TwitterSearch
 from common.mongo_get_store import MongoGetStore
 from ppt.profile_ppt import PersonProfile
 from common.get_proxy import GetProxyClass
@@ -52,6 +53,7 @@ class ProfileFinder(object):
         self.bloomberg_obj = Bloomberg()
         self.news_obj = News()
         self.obj_twitter = Twitter()
+        self.obj_twitter_search = TwitterSearch()
         self.companies_dict = self.getCompaniesJSON()
 
 
@@ -210,6 +212,7 @@ class ProfileFinder(object):
         print json.dumps(data_dict,indent=4)
         try:
             if name and company:
+                twitter_link = ""
                 data_to_send = self.getData(data_dict, name, company)
                 if not data_to_send:
                     print "Data not found in DB"
@@ -221,6 +224,7 @@ class ProfileFinder(object):
                         linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company, comp_strip_name)
                         print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                         link = linkedin_data["linkedin"]
+                        twitter_link = linkedin_data["twitter"]
                         # print "link:",link
                         if link.strip():
                             data_to_send = self.hitLinkedin(name, company, {
@@ -240,13 +244,20 @@ class ProfileFinder(object):
                     data_to_send["company"] = company
     
                 #--------------add tweets start----------------
-                twitter_link = ""
                 if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
+                    print "Found twitter_link from linkedin.py"
                     twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]           
                     data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
-                elif data_to_send["info"]["contact"] and "twitter" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter"]:
-                    twitter_link = data_to_send["info"]["contact"]["twitter"][0]           
-                    data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
+
+                if not data_to_send["info"]['twitter_details']:
+                    if twitter_link:
+                        print "Found twitter_link from get_linkedin.py"
+                        data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
+                    else:
+                        twitter_link = self.obj_twitter_search.search_person(name, company)
+                        if twitter_link:
+                            print "Found twitter_link from get_twitter.py"
+                            data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
                 #--------------add tweets end----------------
                 print "twitter_link----------",twitter_link
                 if "news" not in data_to_send["info"]:

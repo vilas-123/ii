@@ -52,7 +52,7 @@ class PersonProfile(object):
      
         
     def saveFile(self,prs):        
-        file_path = self.directory + '/' + self.profile_data["info"]["profile"]["name"] + '.pptx'
+        file_path = self.directory + '/' + self.profile_data["info"]["profile"]["name"].replace(" ","_") + '.pptx'
         print "save filepath >> ",file_path
         prs.save(file_path)
         return file_path
@@ -291,7 +291,7 @@ class PersonProfile(object):
         left = Mm(6)
         top = Mm(top+20)
         width = Mm(240)
-        height = Mm(40)
+        height = Mm(20)
         table = shapes.add_table(num_of_rows+1, num_of_columns, left, top, width, height).table
         table.columns[0].width = Mm(80)
         table.columns[1].width = Mm(40)
@@ -329,38 +329,39 @@ class PersonProfile(object):
                 exp_found = True
             if 'publications' in self.profile_data['info'] and self.profile_data['info']['publications']:
                 pub_found = True
-            if edu_found or exp_found or pub_found:
-                blank_slide_layout = prs.slide_layouts[0]
-                self.slide2 = prs.slides.add_slide(blank_slide_layout)
-                self.addImage(self.slide2)
-                self.addName(self.slide2)
-                self.addContactDetails(self.slide2)
-                self.addDesignation(self.slide2)
-                self.addLine(self.slide2, 1,1,1,1)
-            if edu_found and exp_found:
-                returnvalue = 1
-                self.addPublications(self.slide2)
-                if pub_found:
-                    self.addHonors(self.slide2)
-                else:
-                    self.addHonors(self.slide2, top=24 , num = len(self.profile_data['info']['honors']))
-                if len(self.profile_data['info']['education']) >= len(self.profile_data['info']['experience']):
-                    self.addEducationTable(self.slide2)
-                    self.addExperienceTable(self.slide2)
-                else:
-                    self.addEducationTable(self.slide2)
-                    self.addExperienceTable(self.slide2)
-            else:
-                if edu_found:
-                    self.addEducationTable(self.slide2,top = 24 ,row = 5)
-                    self.addPublications1(self.slide2, top = 95)
-                    self.addHonors(self.slide2,top=5)
-                    returnvalue = 2
-                elif exp_found:
-                    self.addExperienceTable(self.slide2,top = 24,row = 6)
-                    self.addPublications1(self.slide2, top = 95)
-                    self.addHonors(self.slide2,top=5)
-                    returnvalue = 2
+            if edu_found or pub_found:
+                if exp_found and not self.flagExp:
+                    blank_slide_layout = prs.slide_layouts[0]
+                    self.slide2 = prs.slides.add_slide(blank_slide_layout)
+                    self.addImage(self.slide2)
+                    self.addName(self.slide2)
+                    self.addContactDetails(self.slide2)
+                    self.addDesignation(self.slide2)
+                    self.addLine(self.slide2, 1,1,1,1)
+                    if edu_found and exp_found:
+                        returnvalue = 1
+                        self.addPublications(self.slide2)
+                        if pub_found:
+                            self.addHonors(self.slide2)
+                        else:
+                            self.addHonors(self.slide2, top=24 , num = len(self.profile_data['info']['honors']))
+                        if len(self.profile_data['info']['education']) >= len(self.profile_data['info']['experience']):
+                            self.addEducationTable(self.slide2)
+                            self.addExperienceTable(self.slide2)
+                        else:
+                            self.addEducationTable(self.slide2)
+                            self.addExperienceTable(self.slide2)
+                    else:
+                        if edu_found:
+                            self.addEducationTable(self.slide2,top = 24 ,row = 5)
+                            self.addPublications1(self.slide2, top = 95)
+                            self.addHonors(self.slide2,top=5)
+                            returnvalue = 2
+                        elif exp_found:
+                            self.addExperienceTable(self.slide2,top = 24,row = 6)
+                            self.addPublications1(self.slide2, top = 95)
+                            self.addHonors(self.slide2,top=5)
+                            returnvalue = 2
         except Exception, e:
             print traceback.format_exc()
             print "Exception in placing edu and exp : : ", e

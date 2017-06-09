@@ -40,7 +40,9 @@ class ProfileFinder(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as filename:
             self.worker_config = json.load(filename)
-            
+        with open("./people/linkedIn_login.json") as filename:
+            self.linkedin_config = json.load(filename)
+        
         self.aws_server_ip = self.config["person_linkedin_ip"]
         self.proxy_dict = GetProxyClass().getProxy()
         self.server_flag = self.serverMongoCheck()
@@ -97,8 +99,8 @@ class ProfileFinder(object):
         # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
         # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
         
-        self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("rahul@lightinfosys.com")
-        self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("UWLIGHT123")
+        self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys(self.linkedin_config["username"])
+        self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
         
         self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
 

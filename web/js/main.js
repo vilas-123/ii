@@ -496,7 +496,10 @@ function companySuggetions(data)
     }
     $(".ui-autocomplete").html(html);
     $(".ui-autocomplete").show();
+     
     $(".ui-autocomplete").removeClass('ui-helper-hidden-accessible');
+    $('.ui-autocomplete').css("max-height",'300px');
+    $('.ui-autocomplete').niceScroll().resize();
     $(".ui-li-select").on('click',function(){
         $('#search_bar').val($(this).text());
         $('#search_bar').attr('data-com_id',$(this).attr('data-value'));
@@ -689,6 +692,7 @@ jQuery( document ).ready(function() {
         //$(".readmore-limit").niceScroll();
         
     });
+    $('.ui-autocomplete').niceScroll();
     // added for apply scroll bar on fly
     $(".readmore-limit").mouseover(function() {
         $(".readmore-limit").getNiceScroll().resize();

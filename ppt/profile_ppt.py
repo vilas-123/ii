@@ -12,8 +12,8 @@ from pptx.enum.text import PP_ALIGN
 
 class PersonProfile(object):
     def __init__(self):       
-        self.font = 'Calibri'    
-        # self.opener_obj = urllib.URLopener()
+        self.font = 'Calibri'
+        self.default_image = 'web/images/icon-person1.png'
         #colors:
             #70,130,180 - steelblue
             #0,0,128 - navy blue
@@ -21,7 +21,7 @@ class PersonProfile(object):
             #0,0,102 - dark2 blue
             #0,0,0 - black
             #255,255,255 - white
-        self.default_image = 'web/images/icon-person1.png'
+        # self.default_image = '../web/images/icon-person1.png'
     
     def downloadImage(self, url):
         image_path = self.default_image
@@ -262,22 +262,33 @@ class PersonProfile(object):
             header = ['position','company','period','year']
             p = table.cell(0, 0).text_frame.paragraphs[0]
             p.text = 'Position'
-            p.font.size = Pt(12)
+            p.font.size = Pt(14)
+            p.font.color.rgb = RGBColor(255,255,255)
+            p.font.bold = True
             p = table.cell(0, 1).text_frame.paragraphs[0]
             p.text = 'Company'
-            p.font.size = Pt(12)
+            p.font.size = Pt(14)
+            p.font.color.rgb = RGBColor(255,255,255)
+            p.font.bold = True
             p = table.cell(0, 2).text_frame.paragraphs[0]
             p.text = 'Period'
-            p.font.size = Pt(12)
+            p.font.size = Pt(14)
+            p.font.color.rgb  = RGBColor(255,255,255)
+            p.font.bold = True
             p = table.cell(0, 3).text_frame.paragraphs[0]
             p.text = 'Year'
-            p.font.size = Pt(12)
+            p.font.size = Pt(14)
+            p.font.color.rgb  = RGBColor(255,255,255)
+            p.font.bold = True
+            table.rows[0].height = Mm(13) 
             for i in range(1,num_of_rows+1):
+                table.rows[i].height = Mm(8)
                 for j in range(num_of_columns):
                     cell = table.cell(i,j)
                     p = cell.text_frame.paragraphs[0]
                     p.text = self.profile_data['info']['experience'][i-1][header[j]]
                     p.font.size = Pt(12)
+                    p.font.color.rgb = RGBColor(255,255,255)
                 
     def addEducationTable(self, slide, top = 24, row = 2):
         self.addHeading(slide, "Education", [Mm(4),Mm(top),Mm(80),Mm(10)])
@@ -291,7 +302,7 @@ class PersonProfile(object):
         left = Mm(6)
         top = Mm(top+20)
         width = Mm(240)
-        height = Mm(20)
+        height = Mm(40)
         table = shapes.add_table(num_of_rows+1, num_of_columns, left, top, width, height).table
         table.columns[0].width = Mm(80)
         table.columns[1].width = Mm(40)
@@ -300,68 +311,78 @@ class PersonProfile(object):
         header = ['institute','specialization','degree','year']
         p = table.cell(0, 0).text_frame.paragraphs[0]
         p.text = 'Institute'
-        p.font.size = Pt(12)
+        p.font.size = Pt(14)
+        p.font.color.rgb  = RGBColor(255,255,255)
+        p.font.bold = True
         p = table.cell(0, 1).text_frame.paragraphs[0]
         p.text = 'Specialization'
-        p.font.size = Pt(12)
+        p.font.size = Pt(14)
+        p.font.color.rgb  = RGBColor(255,255,255)
+        p.font.bold = True
         p = table.cell(0, 2).text_frame.paragraphs[0]
         p.text = 'Degree'
-        p.font.size = Pt(12)
+        p.font.size = Pt(14)
+        p.font.color.rgb  = RGBColor(255,255,255)
+        p.font.bold = True
         p = table.cell(0, 3).text_frame.paragraphs[0]
         p.text = 'Year'
-        p.font.size = Pt(12)
+        p.font.size = Pt(14)
+        p.font.color.rgb  = RGBColor(255,255,255)
+        p.font.bold = True
+        table.rows[0].height = Mm(13) 
         for i in range(1,num_of_rows+1):
+            table.rows[i].height = Mm(8)
             for j in range(num_of_columns):
                 cell = table.cell(i,j)
                 p = cell.text_frame.paragraphs[0]
                 p.text = self.profile_data['info']['education'][i-1][header[j]]
                 p.font.size = Pt(12)
+                p.font.color.rgb  = RGBColor(255,255,255)
                 
     def placeEduAndExp(self, prs):
         try:
             returnvalue = 0
-            edu_found = False
-            exp_found = False
-            pub_found = False
+            self.edu_found = False
+            self.exp_found = False
+            self.pub_found = False
             if "education" in self.profile_data['info'] and self.profile_data['info']['education']:
-                edu_found = True
+                self.edu_found = True
             if 'experience' in self.profile_data['info'] and self.profile_data['info']['experience']:
-                exp_found = True
+                self.exp_found = True
             if 'publications' in self.profile_data['info'] and self.profile_data['info']['publications']:
-                pub_found = True
-            if edu_found or pub_found:
-                if exp_found and not self.flagExp:
-                    blank_slide_layout = prs.slide_layouts[0]
-                    self.slide2 = prs.slides.add_slide(blank_slide_layout)
-                    self.addImage(self.slide2)
-                    self.addName(self.slide2)
-                    self.addContactDetails(self.slide2)
-                    self.addDesignation(self.slide2)
-                    self.addLine(self.slide2, 1,1,1,1)
-                    if edu_found and exp_found:
-                        returnvalue = 1
-                        self.addPublications(self.slide2)
-                        if pub_found:
-                            self.addHonors(self.slide2)
-                        else:
-                            self.addHonors(self.slide2, top=24 , num = len(self.profile_data['info']['honors']))
-                        if len(self.profile_data['info']['education']) >= len(self.profile_data['info']['experience']):
-                            self.addEducationTable(self.slide2)
-                            self.addExperienceTable(self.slide2)
-                        else:
-                            self.addEducationTable(self.slide2)
-                            self.addExperienceTable(self.slide2)
+                self.pub_found = True
+            if self.edu_found or self.pub_found or self.exp_found:
+                blank_slide_layout = prs.slide_layouts[0]
+                self.slide2 = prs.slides.add_slide(blank_slide_layout)
+                self.addImage(self.slide2)
+                self.addName(self.slide2)
+                self.addContactDetails(self.slide2)
+                self.addDesignation(self.slide2)
+                self.addLine(self.slide2, 1,1,1,1)
+                if self.edu_found and self.exp_found:
+                    returnvalue = 1
+                    self.addPublications(self.slide2)
+                    if self.pub_found:
+                        self.addHonors(self.slide2)
                     else:
-                        if edu_found:
-                            self.addEducationTable(self.slide2,top = 24 ,row = 5)
-                            self.addPublications1(self.slide2, top = 95)
-                            self.addHonors(self.slide2,top=5)
-                            returnvalue = 2
-                        elif exp_found:
-                            self.addExperienceTable(self.slide2,top = 24,row = 6)
-                            self.addPublications1(self.slide2, top = 95)
-                            self.addHonors(self.slide2,top=5)
-                            returnvalue = 2
+                        self.addHonors(self.slide2, top=24 , num = len(self.profile_data['info']['honors']))
+                    if len(self.profile_data['info']['education']) >= len(self.profile_data['info']['experience']):
+                        self.addEducationTable(self.slide2)
+                        self.addExperienceTable(self.slide2)
+                    else:
+                        self.addEducationTable(self.slide2)
+                        self.addExperienceTable(self.slide2)
+                else:
+                    if self.edu_found:
+                        self.addEducationTable(self.slide2,top = 24 ,row = 5)
+                        self.addPublications1(self.slide2, top = 95)
+                        self.addHonors(self.slide2,top=5)
+                        returnvalue = 2
+                    elif self.exp_found:
+                        self.addExperienceTable(self.slide2,top = 24,row = 6)
+                        self.addPublications1(self.slide2, top = 95)
+                        self.addHonors(self.slide2,top=5)
+                        returnvalue = 2
         except Exception, e:
             print traceback.format_exc()
             print "Exception in placing edu and exp : : ", e
@@ -455,6 +476,15 @@ class PersonProfile(object):
                 if num_of_tweets > 5:
                     num_of_tweets = 5
                 for i in range(num_of_tweets):
+                    # if i==(num_of_tweets-1):
+                    #     p = tf.add_paragraph()
+                    #     r = p.add_run()
+                    #     r.text = "Read More..."
+                    #     hlink = r.hyperlink
+                    #     hlink.address = "ppt/profile_ppts/direct_person/Mark_Zuckerberg.pptx/slides/slide2.xml"
+                    #     p.font.color.rgb = RGBColor(30, 144, 255)
+                    #     p.font.size = Pt(12)
+                    #     break
                     p = tf.add_paragraph()
                     p.text = "-- " + self.profile_data['info']['twitter_details']['tweets'][i]['tweet']
                     p.font.color.rgb = RGBColor(30, 144, 255)
@@ -604,7 +634,9 @@ class PersonProfile(object):
     def createSlide2(self, prs):
         try:
             flag = self.placeEduAndExp(prs)
-            if flag == 0:
+            if self.flagExp and (not self.edu_found) and (not self.exp_found):
+                self.delete_slide(prs,1)
+            if flag == 0 and self.slide2:
                 self.addPublications1(self.slide2,top = 24, row=10)
         except Exception, e:
             print "createSlide2 : : ",  e
@@ -657,5 +689,8 @@ class PersonProfile(object):
 
 if __name__ == '__main__':
     obj = PersonProfile()
-    # obj.run(profile_data)
+    # for file in os.listdir('./twitter/'):
+    #     f = open('./twitter/'+file)
+    #     profile_data = json.load(f)
+    #     obj.run(profile_data)
     

@@ -13,7 +13,7 @@ from pptx.enum.text import PP_ALIGN
 class PersonProfile(object):
     def __init__(self):       
         self.font = 'Calibri'    
-        self.opener_obj = urllib.URLopener()
+        # self.opener_obj = urllib.URLopener()
         #colors:
             #70,130,180 - steelblue
             #0,0,128 - navy blue

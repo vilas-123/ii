@@ -18,7 +18,9 @@ $(document).ready(function() {
     });
     $(document).on('slid.bs.carousel', function(){
         $(".slideSec-inner").niceScroll().resize();
+        
     });
+    
     
  /************* for feedback like dislike*/
     $(document).on('click','.like-btn a',function(e){
@@ -39,10 +41,14 @@ $(document).ready(function() {
         $('#feedback_modal').modal({backdrop: 'static',
     keyboard: false},'show');
     });
-    
     $('#feedback_submit').on('click',function(){
         
-        var feedback_val = $('#feedback_text').val();
+        $('#feedback_form').find(':submit').click();
+    });
+    $('#feedback_form').on('submit',function(e){
+        e.preventDefault();
+         var feedback_val = $('#feedback_text').val();
+         var source = $('#source_url').val();
         if(feedback_val && feedback_val.length > 0){
             $('#helpBlock2').hide();
             $('.form-group').removeClass('has-error');
@@ -57,7 +63,7 @@ $(document).ready(function() {
                 if(saved_data){
                     saved_data = JSON.parse(saved_data);
                     var sec_con = sec.trim().replace(' ','_');
-                    data[sec_con] = {"collection_name":sec_con,"like":choice,"value_bot":saved_data,"value_analyst":feedback_val,"source_link":""};    
+                    data[sec_con] = {"collection_name":sec_con,"like":choice,"value_bot":saved_data,"value_analyst":feedback_val,"source_link":source};    
                     if(line){
                         data[sec]["value_bot"] = line;
                     }
@@ -74,13 +80,15 @@ $(document).ready(function() {
                 }
                
             }
-          
+            $(this)[0].reset();
         } else {
-            console.log("jksgafagfsdg");
+            
             $('#helpBlock2').show();
             $('.form-group').addClass('has-error');
         }
+        
     });
+    
     
     /********** End code for feedback*/    
     
@@ -232,7 +240,7 @@ function getStorageData(key){
     if(!data){
         data = localStorage.getItem(key);
     }
-    console.log("all data--------",data);
+    
    return data;
 }
 
@@ -579,10 +587,10 @@ Highcharts.chart({
         span = $('#pieChartInfoText_'+type);
         if(type == "byFunction"){
             span.css('left', textX + (span.width() * -0.15));
-            span.css('top', textY + (span.height() * 1.2));
+            span.css('top', textY + (span.height() * 1.6));
         } else{
             span.css('left', (textX + (span.width() ))*2.44);
-            span.css('top', textY + (span.height() * 1.2));
+            span.css('top', textY + (span.height() * 1.6));
         }
 
 
@@ -789,7 +797,11 @@ function orgChart(treeData){
         .style("fill-opacity", 1)
         .style("cursor", "pointer")
         .style("fill", "blue")
-        .on("click", function(d) { window.open(url+"&name="+d.fullName)});
+        .on("click", function(d) {
+                if(d.depth){
+                    window.open(url+"&name="+d.fullName);
+                }    
+            });
       //nodeEnter.append("text")
       //  .attr("x", function(d) {
       //    return d.children || d._children ? -35 : 55;
@@ -987,13 +999,19 @@ function createGeographData(data){
     var graph = []
     for(key in data){
        var graph_data = {};
-        if(key != "Other"){
-             
+      
+        if(key != "Other" & key.trim() != "sources"){ 
             for(sub_key in data[key]){
              
                 graph.push({'code':data[key][sub_key],'z':30});
             }
             
+        } else {
+            if(key == "sources") {
+                 if(data[key]){
+                    setSource('sec8',data[key][0]);
+                }
+            }
         }
     }
    geograph(graph);

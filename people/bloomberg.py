@@ -8,10 +8,12 @@ import json, time, re
 import requests
 from bs4 import BeautifulSoup
 import traceback
+from common.get_proxy import GetProxyClass
 
 class Bloomberg(object):
 	
 	def __init__(self):
+		self.proxy_dict = GetProxyClass().getProxy()
 		self.url = "https://www.bloomberg.com/asia"
 		# self.driver = webdriver.Chrome()
 	
@@ -61,7 +63,7 @@ class Bloomberg(object):
 		return output
 	
 	def get_info(self, link, user_info):
-		res = requests.get(link)
+		res = requests.get(link, proxies = self.proxy_dict)
 		html = res.content
 		soup = BeautifulSoup(html, 'lxml')
 		profile = soup.find("div",{"class":"header"})

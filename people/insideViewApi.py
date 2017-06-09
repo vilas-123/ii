@@ -1,10 +1,11 @@
 import json
 import requests, traceback
-
+from common.get_proxy import GetProxyClass
 
 
 class InsideViewApi(object):
     def __init__(self):
+        self.proxy_dict = GetProxyClass().getProxy()
         self.header = {
             "accessToken" : "DkaoMF4UeegJi6wd5hXu0wgMD0aLNRjYxbnYvO+AGDlTYhPQaGgnDpaLyrgv6Hh2rOuBFlWdxSenNzssQje8v9CzE/OYcfLH2Cg4dx9F6xOi3U9df31OEcvcST/vZuAsBvWzXj8UWRT+D5bSC02/nZOMwFJuI3c0x94m0UiSIBM=.eyJmZWF0dXJlcyI6IntcIk9yaWdpblwiOlwiY2hyb21lLWV4dGVuc2lvbjovL2ZoYmpnYmlmbGluamJkZ2dlaGNkZGNibmNkZGRvbW9wXCIsXCJpcEFkZHJlc3NcIjpcIjE3Mi4xOS40LjE2N1wifSIsImNsaWVudElkIjoiZ28xN3VwMnZvdHJvMjZvcWhhOW8iLCJncmFudFR5cGUiOiJjcmVkIiwidHRsIjoiMTIwOTYwMCIsImlhdCI6IjE0OTU3MDMyNjEiLCJqdGkiOiJlODUyODVjMS0zODljLTQ3NDYtYTJiYi1iZmRkZGFjZjA0NTUifQ==",
             "Accept" : "application/json"
@@ -85,7 +86,7 @@ class InsideViewApi(object):
             }
         # print json.dumps(params, indent = 4)
             
-        data = requests.post(self.url, data = params, headers = self.header)
+        data = requests.post(self.url, data = params, headers = self.header, proxies = self.proxy_dict)
         data = json.loads(data.text)
         if "contacts" in data:
             output = data["contacts"]

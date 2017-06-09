@@ -7,8 +7,8 @@ class DummyPerson(object):
             self.config = json.load(filename)
         with open("../common/worker_name.config") as filename:
             self.worker_config = json.load(filename)
-        with open("sample_people_info.json") as filename:
-            self.mark_sunday = json.load(filename)
+        # with open("sample_people_info.json") as filename:
+        #     self.mark_sunday = json.load(filename)
         
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         

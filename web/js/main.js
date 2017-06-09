@@ -41,6 +41,16 @@ function heading_processor(key){
        return final_key;
    }
 
+function setSource(sec, source){
+    if(source){
+        $('#'+sec+' .source').show();
+        var a_tag = $('#'+sec+' .source .source-span');
+        a_tag.attr("href",source);
+        a_tag.text(source);
+    }
+    
+}   
+
     function overview(table_json) {
 
         
@@ -48,7 +58,9 @@ function heading_processor(key){
         
 
         table_html = '';
-
+        if(table_json.sources){
+            setSource('sec1',table_json.sources[0]);
+        }
         for(var key in table_json.overview){
             if (table_json.overview[key] !== ''){
                 if(key == "description"){
@@ -117,9 +129,10 @@ function heading_processor(key){
         swot_html = '';
         for1_html = '';
         var org_data = {};
+        if(swot_json.sources){
+            setSource('sec3',swot_json.sources[0]);
+        }
         for(var key in swot_json.swot){
-           
-            
             if(key.indexOf("summarize") === -1){
                 org_data[key] = swot_json.swot[key];
                 continue;
@@ -244,7 +257,7 @@ function enableTabs(tab,sec)
 }
 
 socket.on("tata_overview_to_ui", function(tata_overview){
-    console.log("ui", tata_overview.overview_data);
+    console.log(" overview ui", tata_overview.overview_data);
     if(tata_overview && tata_overview.overview_data)
     {
         localStorage.setItem('company_overview',JSON.stringify(tata_overview.overview_data));
@@ -259,8 +272,11 @@ socket.on("tata_overview_to_ui", function(tata_overview){
 });
 socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);
-    if(tata_strategy && tata_strategy.strategy_data){
-        createStratergy(tata_strategy.strategy_data);
+    if(tata_strategy && tata_strategy.strategy_data && tata_strategy.strategy_data.source){
+        setSource('sec4',tata_strategy.strategy_data.source);
+    }
+    if(tata_strategy && tata_strategy.strategy_data && tata_strategy.strategy_data.data){
+        createStratergy(tata_strategy.strategy_data.data);
         localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));
         setTimeout(function(){
         $('.loader').hide();
@@ -296,7 +312,12 @@ socket.on("tata_finance_to_ui", function(tata_finance){
 
 
 socket.on("tata_ict_to_ui", function(ict_data){
+    console.log("tata_ICT.: ", ict_data);
+    
     if(ict_data && ict_data.ict_data && !$.isEmptyObject(ict_data.ict_data)){
+        if(ict_data.ict_data.source){
+            setSource('sec5',ict_data.ict_data.source);
+        }
         localStorage.setItem('ict',JSON.stringify(ict_data.ict_data));
 
         if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
@@ -328,6 +349,9 @@ socket.on("tata_ict_to_ui", function(ict_data){
 socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data);
     ui_people_data = JSON.parse(people_data.people_data)
+    if(people_data && people_data.source){
+        setSource('sec6',people_data.source);
+    }
     if(people_data && ui_people_data && ui_people_data.length > 0){
         localStorage.setItem('key_people',JSON.stringify(ui_people_data));
          orgChart(ui_people_data);
@@ -388,6 +412,9 @@ socket.on("tata_download_link_to_ui", function(link){
 
 function finance(data){
     var div_class = '';
+    if(data.source){
+        setSource('sec2',data.source);
+    }
     if(data.yearly && !$.isEmptyObject(data.yearly)){
         if(data.quarterly && !$.isEmptyObject(data.quarterly)){
             div_class = "col-lg-6 col-md-6 col-sm-6";
@@ -659,6 +686,16 @@ jQuery( document ).ready(function() {
     $('.nav-tabs li').on('click',function(){
         //$(".tab-pane").each(function () { $(this).highcharts().reflow()})
         $(window).trigger('resize');
+        //$(".readmore-limit").niceScroll();
+        
+    });
+    // added for apply scroll bar on fly
+    $(".readmore-limit").mouseover(function() {
+        $(".readmore-limit").getNiceScroll().resize();
+    });
+    $(document).on('mouseover',".slideSec-inner",function() {
+        //$(".slideSec-inner").getNiceScroll().resize();
+         $(".slideSec-inner").niceScroll().resize();
     });
     function sendChat() {
         var chatMsg = $("#search_bar").val();
@@ -699,6 +736,10 @@ jQuery( document ).ready(function() {
     }
 
 
+    $('#search_bar').on('paste', function() {
+        $('#search_bar').attr('data-com_id',"");
+        $('#search_bar').attr('data-com_name',"");
+    });
     $('#search_bar').on('keypress',function(event) {
 
         var keycode = event.keyCode || event.which;

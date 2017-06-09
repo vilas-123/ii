@@ -48,7 +48,9 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
 .tabSec .tab-content .tab-pane { padding: 0px 0; }
 .tabSec .tab-content{padding:20px}
 .tabSec .accordion-toggle{display: block;text-decoration:none;}
-
+.tab-content > .active {
+   visibility: visible;
+}
 .tabSec .nav-tabs > li.disabled > a:hover {    color: #777 !important;
     text-decoration: none !important;
     cursor: not-allowed !important;
@@ -352,5 +354,12 @@ div.tooltip {
     padding-left: 5px;
 }
 .tab-pane:not(.active) {
-      display: none;
-  }
+    visibility: hidden;
+    transition:opacity 0.5s linear;
+
+}
+.source{
+    margin-left: 0;
+    margin-right: 0;
+    display: none;
+}

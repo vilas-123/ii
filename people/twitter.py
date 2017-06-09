@@ -3,10 +3,13 @@ from tweepy.error import TweepError
 import json
 import re
 from unidecode import unidecode
+from datetime import datetime
+from common.get_proxy import GetProxyClass
 
 class Twitter(object):
 	
 	def __init__(self):
+		self.proxy_url = GetProxyClass().getProxy()["https"]
 		self.access_token = "514045233-AcBIY78lQEcTGB6Onfn6Kzx5bFwRipuGgzSgCYLG"
 		self.access_token_secret =	"K8Gbb6RBRPAryZL2wqq4Sb7YiSSOzpp8IBzCPBA1amc4K"
 		self.consumer_key = "pDQivIDhjLk2M8dr5Aw13EArN"
@@ -15,30 +18,53 @@ class Twitter(object):
 	def get_all_tweets(self, twitter_link):
 		screen_name = ""
 		user_info = {}
-		match = re.findall(r'twitter.com\/([^\/]*)\/?', twitter_link)
-		if match:
-			screen_name = match[0]
+		if twitter_link.startswith("http"):
+			match = re.findall(r'twitter.com\/([^\/]*)\/?', twitter_link)
+			if match:
+				screen_name = match[0]
+		else:
+			screen_name = twitter_link.strip()
 		if screen_name:
 			try:
 				auth = tweepy.OAuthHandler(self.consumer_key, self.consumer_secret)
 				auth.set_access_token(self.access_token, self.access_token_secret)
-				api = tweepy.API(auth)
-				tweets = api.user_timeline(screen_name,count=5)
-				tweets_list = [{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in tweets]
+				api = tweepy.API(auth, proxy = self.proxy_url)
 				user = api.get_user(screen_name)
-				user_info = {
-					"followers_count": user.followers_count,
-					"friends_count": user.friends_count,
-					"location": user.location,
-					"twitter_name": user.name,
-					"tweets":tweets_list
-				}
+
+				tweets_list = []
+				print "Getting tweets of ", screen_name
+				alltweets = api.user_timeline(screen_name = screen_name,count=100)
+				if alltweets:
+					oldest = alltweets[-1].id - 1
+					tweets_list = [{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in alltweets if re.search(r'(#[^\s]+)', unidecode(tweet.text)) and not unidecode(tweet.text).startswith("RT")]
+					while len(tweets_list) <= 10:
+						print "Hashtag not found, getting more tweets.."
+						check_id = alltweets[-1].id - 1
+						new_tweets = api.user_timeline(screen_name = screen_name,count=100,max_id=oldest)
+						alltweets.extend(new_tweets)
+						if new_tweets:
+							oldest = new_tweets[-1].id - 1
+							tweets_list.extend([{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in new_tweets if re.search(r'(#[^\s]+)', unidecode(tweet.text)) and not unidecode(tweet.text).startswith("RT")])
+							if check_id == oldest:
+								break
+						else:
+							break
+				tweets_list = tweets_list[:10]
+				if tweets_list:
+					user_info = {
+						"followers_count": str(user.followers_count),
+						"friends_count": str(user.friends_count),
+						"location": str(unidecode(user.location)),
+						"twitter_name": str(unidecode(user.name)),
+						"tweets":tweets_list
+					}
 			except TweepError:
 				print "User has protected tweets"
-		# print "TWEETS===>", json.dumps(user_info, indent=4)
 		return user_info
 
 if __name__ == '__main__':
 	obj = Twitter()
-	res = obj.get_all_tweets("https://twitter.com/vinay_bagare")
+	a = datetime.now()
+	res = obj.get_all_tweets("sachin_rt")
 	print json.dumps(res, indent=4)
+	print "Time taken: ",datetime.now()-a

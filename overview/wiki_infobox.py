@@ -1,12 +1,12 @@
 from bs4 import BeautifulSoup
-import urllib2
 import json
 import sys
 import re
 import requests
 from search_company_name import check_company_name
+from common.get_proxy import GetProxyClass
 import traceback
-
+from copy import deepcopy
 # import pdb
 reload(sys)
 sys.setdefaultencoding('utf-8')
@@ -20,7 +20,8 @@ class WikiSummary(object):
                             "type" : "class",
                             "number_of_employees" : "employees"
                         }
-
+        self.proxy_dict = GetProxyClass().getProxy()
+        
     def parse_data(self, data, is_key):
         try:
             data = data.encode('ascii', 'replace')
@@ -36,18 +37,13 @@ class WikiSummary(object):
         return data
 
     def get_info(self, site):
-        
-        # company = "oracle corporation"
-        # company = re.sub("\s+", "_", company)
-        # print company
-        # site= "http://en.wikipedia.org/wiki/Aldi"
-        # site = "http://en.wikipedia.org/wiki/" + company
+
         result = {}
         try:
-            hdr = {'User-Agent': 'Mozilla/5.0'}
-            req = urllib2.Request(site, headers=hdr)
-            page = urllib2.urlopen(req)
-            soup = BeautifulSoup(page.read(), 'lxml')
+            req_obj = self.wikiLogin()
+            page = req_obj.get(site , proxies = self.proxy_dict)
+             
+            soup = BeautifulSoup(page.content, 'lxml')
             table = soup.find('table', class_='infobox vcard')
             if table:
                 for tr in table.find_all('tr'):
@@ -63,6 +59,7 @@ class WikiSummary(object):
             print "Error:get_info", e
             return result
         # print json.dumps(result, indent =4)
+        
         return result
 
     def addData(self, overview_dict, data, key):

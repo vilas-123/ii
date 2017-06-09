@@ -11,7 +11,6 @@ import json
 import os
 import ast
 import glob
-import urllib
 import collections
 import matplotlib
 matplotlib.use('Agg') 
@@ -25,6 +24,7 @@ import pandas as pd
 from geo import GeographicalMap
 from gearman import GearmanWorker
 import redis
+import requests
 import traceback
 from socketIO_client import SocketIO
 import pickle
@@ -398,6 +398,7 @@ class Ppt(object):
         text_frame = shapes.title.text_frame
         self.title_style(text_frame,self.title_list[1])
         z=0
+        txt=[]
         for d_data in [findata['yearly'],findata['quarterly']]:
             cat= d_data.keys()
             
@@ -409,6 +410,9 @@ class Ppt(object):
             
             df = pd.DataFrame(result)          
             n_df = df.loc[df[1] != "text"]
+            txt_df = df.loc[df[1] == "text"]
+            #print txt_df[2]
+            txt.append(txt_df[2])
             
             chart_data = ChartData()       
             chart_data.categories = set(n_df[1])
@@ -468,9 +472,23 @@ class Ppt(object):
             data_labels.font.size = Pt(6)
             #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
             data_labels.position = XL_LABEL_POSITION.INSIDE_END        
-            
+        
+        #print txt
+        slides1, shapes1=self.slide_shapes(1)
+        text_frame1 = shapes1.title.text_frame
+        self.title_style(text_frame1,self.title_list[1])
+        body_shape = shapes1.placeholders[1]
+        tf = body_shape.text_frame
+        k=0
+        for item in txt:
+            if k == 0 : ttl="Yearly"
+            if k == 1 : ttl="Quarterly"
+            self.bullet_style2(tf,ttl)
+            for it in item:
+                self.bullet_style3(tf,it)
+            k += 1    
         self.prs.save(ppt_name +'.pptx')
-     
+        
 # ************************************* in 2 slides        
         # z=0
         # for d_data in [findata['yearly'],findata['quarterly']]:
@@ -936,6 +954,7 @@ class Ppt(object):
     
     def strategy(self, strategy_data, ppt_name):
         strategy_data = json.loads(strategy_data)
+        strategy_data = strategy_data['data']
         slides, shapes = self.slide_shapes(1)
         text_frame = shapes.title.text_frame
         self.title_style(text_frame, self.title_list[3])
@@ -1109,7 +1128,10 @@ class Ppt(object):
                         left=left+Inches(3)
                         self.addNode(nodeinfo,left,top,width,height)
                         nodeCounter+=1
-                        
+                      
+    def downloadImage(self, name,url):    
+        with open(self.image_ppl_path+name, 'wb') as imageFile:
+                imageFile.write(requests.get(url).content)  
                         
     def addNode(self, nodeinfo,left,top,width,height):
         image=True
@@ -1126,10 +1148,10 @@ class Ppt(object):
             try:
                if url:
                     if "png" == url.split(".")[-1]:
-                        urllib.urlretrieve(url, self.image_ppl_path + name + ".png")
+                        self.downloadImage(name+".png", url)
                         pic=self.slide.shapes.add_picture(self.image_ppl_path + name +".png", left, top,width, height)
                     else:
-                        urllib.urlretrieve(url, self.image_ppl_path+name+".jpg")
+                        self.downloadImage(name+".jpg", url)
                         pic=self.slide.shapes.add_picture(self.image_ppl_path+name+".jpg", left, top,width, height)
             except Exception:
                 pic=self.slide.shapes.add_picture(self.image_ppl_path + "default.jpg", left, top,width, height)

@@ -48,7 +48,7 @@ class KeyPeople(object):
         # if "company_data" in data_dict and data_dict["company_data"] and "stripped_name" in data_dict["company_data"][0] and data_dict["company_data"][0]["stripped_name"]:
         #         comp_strip_name = data_dict["company_data"][0]["stripped_name"]
         data_for_profile = self.traverse_tree_obj.run(result)
-        print json.dumps(data_for_profile,indent=4)
+        # print json.dumps(data_for_profile,indent=4)
         people_list = self.makePeopleList(data_for_profile)
         self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
         # data_for_profile = data_for_profile[-3:]
@@ -59,7 +59,7 @@ class KeyPeople(object):
             emp["linkedIn_handle"] = ""
             emp["channel"] = data_dict["channel"]
             emp["socket_id"] = data_dict["socket_id"]
-            print "request for ",json.dumps(emp, indent = 4),"\n" 
+            # print "request for ",json.dumps(emp, indent = 4),"\n" 
             self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
     
     def makePeopleList(self, data):
@@ -118,24 +118,32 @@ class KeyPeople(object):
                     print "inside discover"
                     result = self.obj_discover.start(discover_session, discover_url)
                     if result:
-                        data_source = "discover"
+                        data_source = "https://discoverorg.com/"
+                        result[0]["source"] = data_source
                 if not result:      # and iv_url and iv_session:
                     print "data not found from discover"
                     print "inside insideView"
                     # result = self.obj_insideview.start(iv_session, iv_url)
                     result = self.obj_iv_api.run(company_name)
+                    if result:
+                        data_source = "https://www.insideview.com/"
                 if not result and kable_url and kable_session:
                     print "data not found from insideView"
                     print "inside kable"
                     result = self.obj_kable.extractEmployee(kable_session, kable_url)
+                    if result:
+                        data_source = "http://www.kable.co.uk/"
                 if not result:
                     print "data not found from kable"
                     print "inside zauba"
                     result = self.obj_zauba.searchZauba(company_name)
+                    if result:
+                        data_source = "https://www.zaubacorp.com/"
                 
-                if data_source != "discover" and result and "children" in result[0]:
+                if data_source != "discoverorg.com" and result and "children" in result[0]:
                     if len(result[0]["children"]) > 10:
                         result[0]["children"] = result[0]["children"][:10]
+                        result[0]["source"] = data_source
                 if result:
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
                     # people_list = self.makePeopleList(result)
@@ -171,9 +179,13 @@ class KeyPeople(object):
         if data_dict["channel"] in ["SFB"]:
             return json.dumps(result)
         else:
+            if result:
+                data_to_node = {'people_data': json.dumps(result), "source" : result[0]["source"], "sId" : data_dict["socket_id"]}
+            else:
+                data_to_node = {'people_data': json.dumps(result), "source" : "", "sId" : data_dict["socket_id"]}
             print "key people found and sent to nodeserver"
-            socketIO.emit('tata_people', {'people_data': json.dumps(result), "sId" : data_dict["socket_id"]})
-        
+            # print json.dumps(result, indent = 4)
+            socketIO.emit('tata_people', data_to_node)
         return json.dumps(result)
 
 	# def loginDiscover(self,company_name):
@@ -231,10 +243,10 @@ if __name__ == '__main__':
     try:
         SocketConnection().connect()
         KeyPeople().gm_worker.work()
-    except:
+    except Exception:
         print traceback.format_exc()
         SocketConnection().disconnect()
-			
+
 	# company_name = 'light information systems'
 	# input_dict = {"discover":{},"kable":{}, "insideView":{}}
 	# input_dict["discover"]["session"], input_dict["discover"]["company_url"] = obj.loginDiscover(company_name)

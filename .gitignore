@@ -12,3 +12,4 @@ web/ui_config.json
 web/swot/*
 web/node_modules
 web/people_images/*.png
+web/proxy_config.json

@@ -11,7 +11,7 @@ import numpy as np
 class GeographicalMap():
     def __init__(self):
         
-        with open("colours.json") as colours:
+        with open("./ppt/colours.json") as colours:
             self.colour_hex = json.load(colours)
             
     def getCountry(self, dict_of_countries):

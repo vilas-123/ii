@@ -1027,7 +1027,8 @@ function geograph(data){
     Highcharts.mapChart('geographical_presence_graph', {
         chart: {
             borderWidth: 1,
-            map: 'custom/world'
+            map: 'custom/world',
+            height: 400
         },
 
         title: {

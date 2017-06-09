@@ -52,7 +52,7 @@ class PersonProfile(object):
      
         
     def saveFile(self,prs):        
-        file_path = self.directory + '/' + self.profile_data["info"]["profile"]["name"] + '.pptx'
+        file_path = self.directory + '/' + self.profile_data["info"]["profile"]["name"].replace(" ","_") + '.pptx'
         print "save filepath >> ",file_path
         prs.save(file_path)
         return file_path
@@ -291,7 +291,7 @@ class PersonProfile(object):
         left = Mm(6)
         top = Mm(top+20)
         width = Mm(240)
-        height = Mm(40)
+        height = Mm(20)
         table = shapes.add_table(num_of_rows+1, num_of_columns, left, top, width, height).table
         table.columns[0].width = Mm(80)
         table.columns[1].width = Mm(40)

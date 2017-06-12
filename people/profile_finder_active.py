@@ -204,9 +204,9 @@ class ProfileFinder(object):
         company_overview =  {}
         if "company_overview" in data_dict and data_dict["company_overview"]:
             company_overview = data_dict["company_overview"]
-            print "company over already present"
+            print "company overview already present"
         else:
-            print "company over not present"
+            print "company overview not present"
             company_overview = self.getCompanyOverview(comp_strip_name)
         name = ""
         if "name" in data_dict and data_dict["name"]:
@@ -281,7 +281,7 @@ class ProfileFinder(object):
         if not ("info" in data_to_send and data_to_send["info"] and "profile" in data_to_send["info"] and data_to_send["info"]["profile"] and "name" in data_to_send["info"]["profile"] and data_to_send["info"]["profile"]["name"]):
             data_to_send = {}
         print "*"*50
-        print "data to send",json.dumps(data_to_send, indent =4)
+        print time.asctime(), "data to send for ", name, json.dumps(data_to_send, indent =4)
 
         try:
             if data_to_send:

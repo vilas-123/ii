@@ -9,13 +9,17 @@ import requests
 from bs4 import BeautifulSoup
 import traceback
 from common.get_proxy import GetProxyClass
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver import Chrome
 
 class Bloomberg(object):
 	
 	def __init__(self):
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.url = "https://www.bloomberg.com/asia"
-		# self.driver = webdriver.Chrome()
+		# self.chrome_options = Options()
+		# self.chrome_options.add_argument('--dns-prefetch-disable')
+		# self.driver = Chrome()
 	
 	def start(self, name,company, driver, sample_output):
 		user_info = sample_output
@@ -28,19 +32,29 @@ class Bloomberg(object):
 		# self.driver.get(self.url)
 		try:
 			self.driver.execute_script('''window.open("{}","_blank");'''.format(self.url))
-			self.driver.set_page_load_timeout(15)
+			self.driver.set_page_load_timeout(50)
 			print "loading bloomberg.."
 			print "after new tab: ",self.driver.window_handles
 			self.driver.switch_to_window(self.driver.window_handles[1])
-			if self.check_exists_by_id("closeChromeTout"):
-				self.driver.find_element_by_id('closeChromeTout').click()
+			try:
+				if self.check_exists_by_id("closeChromeTout"):
+					self.driver.find_element_by_id('closeChromeTout').click()
+			except Exception:
+				print "pop-up is absent"
+
 			WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/span')))
 			search = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/span')
 			search.click()
+			# search.send_keys(Keys.ENTER)
+			WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/div[5]/form/input')))
 			searchbox = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/form/input')
 			searchbox.send_keys(name[:-1])
 			time.sleep(1)
 			searchbox.send_keys(Keys.SPACE)
+			time.sleep(1)
+			searchbox.send_keys(Keys.BACKSPACE)
+			searchbox.send_keys(name[-1])
+			time.sleep(2)
 			# suggestion = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section')
 			WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')))		
 			if self.check_exists_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]'):
@@ -190,16 +204,22 @@ if __name__ == '__main__':
 	obj = Bloomberg()
 	name = "dieter zetsche"
 	company = "daimler"
-	# res = obj.start(name,company)
-	user_info = {
-		"profile":{},
-		"corporate_info":{},
-		"education":[],
-		"experience":[],
-		"membership":[]
-	}
-	
-	link = "https://www.bloomberg.com/profiles/people/1869760"
-	# res = obj.get_info(link, user_info)
-	obj.resultExists(user_info)
-	# print json.dumps(res, indent=4)
+	default_output = {
+			"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
+			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+			"education":[],
+			"experience":[],
+			"skills" : [],
+			"twitter_details": {},
+			"membership":[],
+			"publications": [],
+			"honors":[],
+			"company_overview": {},
+			"existing_customer": False
+		}
+	driver = ""
+	res = obj.start(name,company,driver, default_output)
+	# link = "https://www.bloomberg.com/profiles/people/1869760"
+	# # res = obj.get_info(link, user_info)
+	# obj.resultExists(user_info)
+	print json.dumps(res, indent=4)

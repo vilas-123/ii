@@ -26,6 +26,7 @@ class SocketConnection(object):
 class KeyPeople(object):
 	
     def __init__(self):
+        self.send_to_aws = False
         self.traverse_tree_obj = TraverseTree()
         self.obj_discover = KeyPeopleDiscover()
         self.obj_kable = KeyPeopleKable()
@@ -59,8 +60,12 @@ class KeyPeople(object):
             emp["linkedIn_handle"] = ""
             emp["channel"] = data_dict["channel"]
             emp["socket_id"] = data_dict["socket_id"]
-            # print "request for ",json.dumps(emp, indent = 4),"\n" 
-            self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
+            # print "request for ",json.dumps(emp, indent = 4),"\n"
+            if self.send_to_aws:
+                client = gearman.GearmanClient([ str(self.config["person_linkedin_ip"]) + ":" + str(self.config["gearmanport"]) ])
+                client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
+            else:
+                self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
     
     def makePeopleList(self, data):
         temp = data

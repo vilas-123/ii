@@ -4,11 +4,12 @@ import re
 import sys
 import pprint
 import traceback
+from common.get_proxy import GetProxyClass
 
 class InsideViewEmployees(object):
     
     def __init__(self):
-        pass
+        self.proxy_dict = GetProxyClass().getProxy()
     
     def extractAddress(self, address):
         address = ""
@@ -62,7 +63,7 @@ class InsideViewEmployees(object):
         return output
     
     def fetchData(self, session, company_url):
-        company_data = session.get(company_url)
+        company_data = session.get(company_url, proxies = self.proxy_dict)
         company_data = json.loads(company_data.text)
         # print "list len of employees : ",len(company_data["executiveInfos"])
         max_people = company_data["count"]
@@ -72,7 +73,7 @@ class InsideViewEmployees(object):
         # print "*"*50
         # print company_url
         # print "*"*50
-        company_data = session.get(company_url)
+        company_data = session.get(company_url, proxies = self.proxy_dict)
         company_data = json.loads(company_data.text)
         # print "list len of employees : ",len(company_data["executiveInfos"])
         employee_data = self.processData(company_data["executiveInfos"])
@@ -98,7 +99,7 @@ class InsideViewEmployees(object):
 
     def searchInsideView(self, session, company_name):
         url = "https://my.insideview.com/iv/autoCompleteCompany.do?callFunction=globalAutoComplete&searchString=" + company_name
-        result = session.get(url)
+        result = session.get(url, proxies = self.proxy_dict)
         result = json.loads(result.text)
         if result:
             result = [item for item in result if item["type"] == "company"]
@@ -107,23 +108,23 @@ class InsideViewEmployees(object):
 if __name__ == '__main__':
     iv_obj = InsideViewEmployees()
     
-    login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
-    session = requests.Session()
-    session.post("https://my.insideview.com/iv/login.do", login_data, headers={'Connection':'close'})
-    
-    company_name = "genpact"
-    search_result = iv_obj.searchInsideView(session, company_name)
-    # print json.dumps(search_result, indent = 4)
-    company_id = search_result[0]["id"]
-    #url with IT filter(C-level, senior executives and VP only)
-    company_url = "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=" + company_id
-    #url with all departments(C-level, senior executives and VP only)
-    # company_url = "https://my.insideview.com/iv/getCurrentCompanyPeopleInfo.iv?filter=%7B%22clevel%22%3Atrue%2C%22personalFirstDegree%22%3Atrue%2C%22personalSecondDegree%22%3Atrue%2C%22personalTeam%22%3Atrue%2C%22coWorkers%22%3Atrue%2C%22prevCoWorkers%22%3Atrue%2C%22previousTeamCoWorker%22%3Atrue%2C%22refAccounts%22%3Atrue%2C%22education%22%3Atrue%2C%22sort%22%3A2%2C%22unConnected%22%3Atrue%2C%22seniorExec%22%3Atrue%2C%22vp%22%3Atrue%2C%22sales%22%3Atrue%2C%22marketing%22%3Atrue%2C%22finance%22%3Atrue%2C%22hr%22%3Atrue%2C%22research%22%3Atrue%2C%22operations%22%3Atrue%2C%22it%22%3Atrue%2C%22otherFunction%22%3Atrue%7D&start=0&end=4&ppcStart=0&esStart=0&targetCompanyId=" + company_id
-    
-    
-    
-    result = iv_obj.start(session, company_url)
-    print json.dumps(result, indent = 4)
-    session.close()
+    # login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
+    # session = requests.Session()
+    # session.post("https://my.insideview.com/iv/login.do", login_data, headers={'Connection':'close'})
+    # 
+    # company_name = "genpact"
+    # search_result = iv_obj.searchInsideView(session, company_name)
+    # # print json.dumps(search_result, indent = 4)
+    # company_id = search_result[0]["id"]
+    # #url with IT filter(C-level, senior executives and VP only)
+    # company_url = "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=" + company_id
+    # #url with all departments(C-level, senior executives and VP only)
+    # # company_url = "https://my.insideview.com/iv/getCurrentCompanyPeopleInfo.iv?filter=%7B%22clevel%22%3Atrue%2C%22personalFirstDegree%22%3Atrue%2C%22personalSecondDegree%22%3Atrue%2C%22personalTeam%22%3Atrue%2C%22coWorkers%22%3Atrue%2C%22prevCoWorkers%22%3Atrue%2C%22previousTeamCoWorker%22%3Atrue%2C%22refAccounts%22%3Atrue%2C%22education%22%3Atrue%2C%22sort%22%3A2%2C%22unConnected%22%3Atrue%2C%22seniorExec%22%3Atrue%2C%22vp%22%3Atrue%2C%22sales%22%3Atrue%2C%22marketing%22%3Atrue%2C%22finance%22%3Atrue%2C%22hr%22%3Atrue%2C%22research%22%3Atrue%2C%22operations%22%3Atrue%2C%22it%22%3Atrue%2C%22otherFunction%22%3Atrue%7D&start=0&end=4&ppcStart=0&esStart=0&targetCompanyId=" + company_id
+    # 
+    # 
+    # 
+    # result = iv_obj.start(session, company_url)
+    # print json.dumps(result, indent = 4)
+    # session.close()
     
     

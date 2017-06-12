@@ -3,7 +3,6 @@ import traceback
 import requests
 from bs4 import BeautifulSoup, Tag, NavigableString
 import time
-import urllib
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -16,22 +15,23 @@ import time
 import codecs
 import re
 import traceback
-
+from common.get_proxy import GetProxyClass
 
 class Linkedin(object):
 
 	def __init__(self):
+		self.proxy_dict = GetProxyClass().getProxy()
 		# self.session = requests.session()
 		# self.driver = webdriver.Chrome()
 		# self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
-		pass
+		
 	
 	def login(self,link):        
 		print "in login"
 		HOMEPAGE_URL = 'https://www.linkedin.com'
 		LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
 		print "getting content"
-		html = self.session.get(HOMEPAGE_URL).content
+		html = self.session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
 		soup = BeautifulSoup(html,'lxml')
 		csrf = soup.find(id="loginCsrfParam-login")['value']
 		print "got content"
@@ -81,47 +81,70 @@ class Linkedin(object):
 		except (selenium_exception.ElementNotVisibleException, TimeoutException, selenium_exception.WebDriverException) as e:
 			print "Exception Occured : ",e
 
-	def getKeyPoepleInfo(self,link, name=""):
-		self.login(link)
+	def getKeyPoepleInfo(self, link, name , driver):
 		output = {}
-		#-----------login for testing------------
-		# self.driver.maximize_window()
-		# self.driver.get("https://www.linkedin.com/")
-		# WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
-		# self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
-		# self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
-		# self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
-		# self.login(link)
-		# self.driver.get(link)
-		WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
-		self.clickSeeMore('pv-contact-info')
-		self.clickSeeMore("pv-top-card-section__rich-content")
-		
-		# self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
-		self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
-		self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
-		self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
-		self.driver.find_element_by_xpath('//body').send_keys(Keys.CONTROL+Keys.END)
-		time.sleep(4)
-		
-		self.clickSeeMore("experience-section")
-		self.clickSeeMore("education-section")
-		self.clickSeeMore("pv-featured-skills-section")
-		if self.check_exists_by_class_name("pv-accomplishments-section"):
-			user_info = self.getAccomplishments(user_info)
-		# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
-		html = self.driver.page_source
-		html = html.encode("utf-8")
-		user_info = self.htmlParser(html, user_info)
-		# self.driver.quit()
-		# print json.dumps(user_info, indent=4)
-		if user_info["experience"]:
-			user_info["membership"].extend(self.getMembership(user_info["experience"]))
-		if self.resultExists(user_info):
-			output['name'] = name
-			output['info'] = user_info
-		self.driver.get("https://www.linkedin.com/")
-		self.driver.close()
+		user_info = {
+				"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
+				"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+				"education":[],
+				"experience":[],
+				"skills" : [],
+				"twitter_details": {},
+				"membership":[],
+				"company_overview": {},
+				"existing_customer": False
+			}
+		try:
+			self.driver = driver
+			#-----------login for testing------------
+			# self.driver.maximize_window()
+			# self.driver.get("https://www.linkedin.com/")
+			# WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
+			# self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
+			# self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
+			# self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+			# self.login(link)
+			if link and name:
+				if link.startswith("www"):
+					link = "https://" + link
+				
+				if not link.startswith("http"):
+					link = "https://www.linkedin.com/in/" + link
+				print "found linkedIn handle going on linkedIn ..."
+				print "Opening... ", link
+				self.driver.get(link)
+				WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
+				self.clickSeeMore('pv-contact-info')
+				self.clickSeeMore("pv-top-card-section__rich-content")
+				
+				# self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+				self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
+				self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
+				self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
+				self.driver.find_element_by_xpath('//body').send_keys(Keys.CONTROL+Keys.END)
+				time.sleep(4)
+				
+				self.clickSeeMore("experience-section")
+				self.clickSeeMore("education-section")
+				self.clickSeeMore("pv-featured-skills-section")
+				if self.check_exists_by_class_name("pv-accomplishments-section"):
+					user_info = self.getAccomplishments(user_info)
+				# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
+				html = self.driver.page_source
+				html = html.encode("utf-8")
+				user_info = self.htmlParser(html, user_info)
+				# self.driver.quit()
+				# print json.dumps(user_info, indent=4)
+				if user_info["experience"]:
+					user_info["membership"] = self.getMembership(user_info["experience"])
+				if self.resultExists(user_info):
+					output['name'] = name
+					output['info'] = user_info
+				self.driver.get("https://www.linkedin.com/")
+				self.driver.close
+				print "driver closed"
+		except Exception:
+			print traceback.format_exc()
 		return json.dumps(output)
 
 

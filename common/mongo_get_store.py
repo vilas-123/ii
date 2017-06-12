@@ -44,7 +44,7 @@ class MongoGetStore(object):
     
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----
-        MONGO_HOST = "52.187.40.235"
+        MONGO_HOST = self.config["serverip"]
         MONGO_DB = self.config["mongo_data_dump_db"]
         MONGO_USER = "azureuser"
         MONGO_PASS = "lightapp@2015#"
@@ -105,7 +105,8 @@ class MongoGetStore(object):
             print "\t\t Exception in storePeopleData: ", traceback.format_exc()
             
     def storeCompanyList(self, company_name, company_list):
-        print "company_list",company_list, company_name
+        print "in mongo_get_store.storeCompanyList"
+        # print "company_list",company_list, company_name
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
             if not collection.find({"company_name": company_name}).count():

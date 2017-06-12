@@ -11,6 +11,7 @@ var gearmanport = config.gearmanport;
 var chat_worker = config.chat_worker;
 var bot_name = ui_config.bot_name;
 var profile_worker = worker_config.person_2;
+var send_to_aws = false;
 //const path = require('path');
 var http = require("http");
 //send = require('send');
@@ -200,10 +201,16 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         var input_timestamp = date.getTime();
        
         var query_obj = {'name':data.name, 'linkedIn_handle':"", 'company': data.company, 'timestamp':input_timestamp, "socket_id": socket.id, "channel": "ui_p"};
-        
+        var job;
          dataToSend = JSON.stringify(query_obj);
-         client = new Gearman(person_linkedin_ip, gearmanport);
-         var job = client.submitJob(profile_worker, dataToSend, background = true);
+         if (send_to_aws) {
+            client = new Gearman(person_linkedin_ip, gearmanport);
+            job = client.submitJob(profile_worker, dataToSend, background = true);
+         }else{
+            job = gearman_client.submitJob(profile_worker, dataToSend, background = true);
+         }
+         
+         
              job.on("error", function(error){
                 console.log(error.message);
              });

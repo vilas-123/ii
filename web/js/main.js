@@ -44,7 +44,9 @@ function heading_processor(key){
 function setSource(sec, source){
     if(source){
         $('#'+sec+' .source').show();
-        $('#'+sec+' .source span').text(source);    
+        var a_tag = $('#'+sec+' .source .source-span');
+        a_tag.attr("href",source);
+        a_tag.text(source);
     }
     
 }   
@@ -270,11 +272,11 @@ socket.on("tata_overview_to_ui", function(tata_overview){
 });
 socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);
-    if(tata_strategy.tata_strategy){
-        setSource('sec4',table_json.sources[0]);
+    if(tata_strategy && tata_strategy.strategy_data && tata_strategy.strategy_data.source){
+        setSource('sec4',tata_strategy.strategy_data.source);
     }
-    if(tata_strategy && tata_strategy.strategy_data){
-        createStratergy(tata_strategy.strategy_data);
+    if(tata_strategy && tata_strategy.strategy_data && tata_strategy.strategy_data.data){
+        createStratergy(tata_strategy.strategy_data.data);
         localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));
         setTimeout(function(){
         $('.loader').hide();
@@ -347,10 +349,10 @@ socket.on("tata_ict_to_ui", function(ict_data){
 socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data);
     ui_people_data = JSON.parse(people_data.people_data)
+    if(people_data && people_data.source){
+        setSource('sec6',people_data.source);
+    }
     if(people_data && ui_people_data && ui_people_data.length > 0){
-        if(people_data.people_data.source){
-            setSource('sec6',ict_data.ict_data.source);
-        }
         localStorage.setItem('key_people',JSON.stringify(ui_people_data));
          orgChart(ui_people_data);
         setTimeout(function(){
@@ -494,7 +496,10 @@ function companySuggetions(data)
     }
     $(".ui-autocomplete").html(html);
     $(".ui-autocomplete").show();
+     
     $(".ui-autocomplete").removeClass('ui-helper-hidden-accessible');
+    $('.ui-autocomplete').css("max-height",'300px');
+    $('.ui-autocomplete').niceScroll().resize();
     $(".ui-li-select").on('click',function(){
         $('#search_bar').val($(this).text());
         $('#search_bar').attr('data-com_id',$(this).attr('data-value'));
@@ -687,6 +692,7 @@ jQuery( document ).ready(function() {
         //$(".readmore-limit").niceScroll();
         
     });
+    $('.ui-autocomplete').niceScroll();
     // added for apply scroll bar on fly
     $(".readmore-limit").mouseover(function() {
         $(".readmore-limit").getNiceScroll().resize();
@@ -734,6 +740,10 @@ jQuery( document ).ready(function() {
     }
 
 
+    $('#search_bar').on('paste', function() {
+        $('#search_bar').attr('data-com_id',"");
+        $('#search_bar').attr('data-com_name',"");
+    });
     $('#search_bar').on('keypress',function(event) {
 
         var keycode = event.keyCode || event.which;

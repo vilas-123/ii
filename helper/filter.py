@@ -36,12 +36,30 @@ def filtration(dict_list):
     return_dict_list.sort(key=lambda x: -len(x))
     return return_dict_list
 
+def specialMerger(sample):
+    iv_data = sample["iv"]
+    disco_data = sample["discover"]
+    print json.dumps(iv_data)
+    print json.dumps(disco_data)
+    raw_input("_________________________")
+
 def mergeCaller(sample):
     list1 = []
     final_result = {}
     for keys in sample:
         final_result[str(keys)] = filtration(sample[keys])
     return final_result
+
+def inSpecialCase(query):
+    with open("helper/companies_dict.json","r") as company_dict:
+        starting_alpha = map(lambda x:x[0], query.split())
+        limit_company_dict = dict(map(lambda key: (key, company_dict.get(key, None)), starting_alpha))
+        limit_company_list = sum(limit_company_dict.values(),[])
+        for each_company_name in limit_company_list:
+            if each_company_name in query:
+                return each_company_name
+    return False
+        
 
 def merger(input_list):
     kable_iv = []
@@ -59,6 +77,7 @@ def merger(input_list):
                         tmp = copy.deepcopy(input_list["kable"][dicts])
                         tmp["site_link"] = dict(kable = input_list["kable"][dicts]["site_link"], iv = input_list["iv"][each]["site_link"])
                         kable_iv.append(tmp)
+    
     ###################################################################
     for each in range(len(removed_kable_index)):
         input_list["kable"].pop(removed_kable_index[each]-each)

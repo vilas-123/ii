@@ -13,10 +13,12 @@ import re
 import datefinder
 import datetime
 from pprint import pprint
+from common.get_proxy import GetProxyClass
 
 class News():
 	
 	def __init__(self):
+		self.proxy_dict = GetProxyClass().getProxy()
 		self.cleaner_obj = Cleaner()
 		# self.driver = webdriver.Chrome()
 		self.to_check_date = datetime.datetime.strftime(datetime.datetime.now() - timedelta(days = 365), "%Y-%m-%d")
@@ -131,7 +133,7 @@ class News():
 		try:
 			reqUrl = self.createNtQuery( name , company )
 			# print "\n" + reqUrl + "\n"
-			response = requests.get( reqUrl )
+			response = requests.get( reqUrl, proxies = self.proxy_dict)
 			newsDict = json.loads(response.content)
 			output = self.formatNews( newsDict, name , company )
 		except Exception as e:
@@ -176,7 +178,7 @@ class News():
 	def callGuardian(self, person_name, company_name=""):
 		to_send = []
 		try:
-			guardian_resp = requests.get('https://content.guardianapis.com/search?q="{0}"&from-date={1}&page-size=50&api-key=45c351d4-086f-4b48-bba3-816b5a407260'.format(person_name, self.to_check_date))
+			guardian_resp = requests.get('https://content.guardianapis.com/search?q="{0}"&from-date={1}&page-size=50&api-key=45c351d4-086f-4b48-bba3-816b5a407260'.format(person_name, self.to_check_date), proxies = self.proxy_dict)
 			if guardian_resp.content:
 				news = json.loads(guardian_resp.content)
 				# print json.dumps(news, indent = 4)
@@ -210,7 +212,7 @@ class News():
 					 "aspects" :[  "title","lifecycle","location","summary","editorial" ]
 					}
 					}
-			FT_response = requests.post('http://api.ft.com/content/search/v1' ,json = body ,params = params ,headers = headers )
+			FT_response = requests.post('http://api.ft.com/content/search/v1' ,json = body ,params = params ,headers = headers, proxies = self.proxy_dict)
 			if FT_response.content:
 				news = json.loads(FT_response.content)
 			if 'results' in news and news['results'] and 'results' in news['results'][0]:
@@ -239,7 +241,7 @@ class News():
 		try:
 			url = "https://in.news.search.yahoo.com/search?p=%s"
 			to_search = person_name + ' ' + company_name
-			resp = requests.get(url % to_search)
+			resp = requests.get(url % to_search, proxies = self.proxy_dict)
 			soup = BeautifulSoup(resp.content, 'lxml')
 			to_extract = soup.find_all('div', {'class': 'compTitle'})
 			for vals in to_extract:

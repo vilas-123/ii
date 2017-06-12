@@ -7,10 +7,13 @@ import time
 from copy import deepcopy
 from people.constructTree import ConstructTree
 import traceback
+from common.get_proxy import GetProxyClass
+
 
 class KeyPeopleDiscover(object):
     
     def __init__(self):
+        self.proxy_dict = GetProxyClass().getProxy()
         self.tree_obj = ConstructTree()
         self.default_person_image = "images/icon-person1.png"
         self.default_company_image = "images/company1.jpg"
@@ -107,7 +110,7 @@ class KeyPeopleDiscover(object):
             company_id = company_url.split('/')
             company_id = company_id[-1]
             address_url = "https://go.discoverydb.com/eui/api/rest/companies/" + company_id + "/employees?departmentId=1"
-            address_data = session.get(address_url)
+            address_data = session.get(address_url, proxies = self.proxy_dict)
             address_data = json.loads(address_data.text)
             company_name = ""
             company_image_url = self.default_company_image
@@ -123,7 +126,7 @@ class KeyPeopleDiscover(object):
                 address_data = []
             # print json.dumps(address_data[0], indent = 4)
             if address_data:
-                company_data = session.get(company_url)
+                company_data = session.get(company_url, proxies = self.proxy_dict)
                 company_data = json.loads(company_data.text)
                 company_data = company_data["_links"]
                 org_chart_urls = []
@@ -135,7 +138,7 @@ class KeyPeopleDiscover(object):
                             temp["department"] = k
                             temp["url"] = url
                             org_chart_urls.append(temp)
-                            dep_chart = session.get(url)
+                            dep_chart = session.get(url, proxies = self.proxy_dict)
                             dep_chart = json.loads(dep_chart.text)
                             org_chart[k] = dep_chart["employees"]
                 # with open('temp.json','w') as f:
@@ -192,21 +195,21 @@ if __name__ == '__main__':
                 "_spring_security_remember_me":"true",
                 "submit":"Login"
             }
-    session = requests.Session()
-    session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, headers = headers)
-    
-    company_name = "Oracle Financial Services Software"#"oracle"
-    company_search_link  = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString=" + company_name
-    search_result = session.get(company_search_link)
-    search_result = json.loads(search_result.text)
-    search_result = search_result["_embedded"]["quickSearchResultList"][0] #selecting result with best match need to add functionality here, to see if a match actually found
-    company_url = search_result["_links"]["self"]["href"]
-    print "company_url : ",company_url #"8"
-
-    obj = KeyPeopleDiscover()
-    a = time.time()
-    result = obj.start(session, company_url)
-    print "time taken by discover.org :",time.time()-a
+    # session = requests.Session()
+    # session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, headers = headers, proxies = self.proxy_dict)
+    # 
+    # company_name = "Oracle Financial Services Software"#"oracle"
+    # company_search_link  = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString=" + company_name
+    # search_result = session.get(company_search_link)
+    # search_result = json.loads(search_result.text)
+    # search_result = search_result["_embedded"]["quickSearchResultList"][0] #selecting result with best match need to add functionality here, to see if a match actually found
+    # company_url = search_result["_links"]["self"]["href"]
+    # print "company_url : ",company_url #"8"
+    # 
+    # obj = KeyPeopleDiscover()
+    # a = time.time()
+    # result = obj.start(session, company_url)
+    # print "time taken by discover.org :",time.time()-a
     # with open('output_people.json','w') as f:
     #     json.dump(result, f, indent = 2)
         

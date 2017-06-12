@@ -160,7 +160,9 @@ class OverviewSWOTCaller():
                         final_merged["overview"] = {}
                     final_merged["overview"]["founder"] = ", ".join(final_merged["founder"])
                     del final_merged["founder"]
-        
+            print "*"*20
+            print json.dumps(final_merged, indent = 4)
+            print "*"*20
             overviewToPpt = deepcopy(final_merged)
             if empty_data:
                 overviewToPpt = {}

@@ -2,15 +2,13 @@ import time
 import json,gearman
 import traceback
 import pickle
-import os
+import os, requests
 from socketIO_client import SocketIO
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from sshtunnel import SSHTunnelForwarder
-from urllib2 import urlopen
-
 from helper.cleaner import Cleaner
 from people.get_linkedin import GetHandles
 from people.linkedin import Linkedin
@@ -18,9 +16,10 @@ from people.mongodb_query import DBQuery
 from people.bloomberg import Bloomberg
 from people.news import News
 from people.twitter import Twitter
+from people.get_twitter import TwitterSearch
 from common.mongo_get_store import MongoGetStore
 from ppt.profile_ppt import PersonProfile
-
+from common.get_proxy import GetProxyClass
 from pyvirtualdisplay import Display
 import socket
 
@@ -37,7 +36,15 @@ class SocketConnection(object):
 
 class ProfileFinder(object):
     def __init__(self):
-        self.aws_server_ip = "52.35.148.13"
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as filename:
+            self.worker_config = json.load(filename)
+        with open("./people/linkedIn_login.json") as filename:
+            self.linkedin_config = json.load(filename)
+            
+        self.aws_server_ip = self.config["person_linkedin_ip"]
+        self.proxy_dict = GetProxyClass().getProxy()
         self.server_flag = self.serverMongoCheck()
         self.cln_obj = Cleaner()
         self.ppt_obj = PersonProfile()
@@ -48,26 +55,34 @@ class ProfileFinder(object):
         self.bloomberg_obj = Bloomberg()
         self.news_obj = News()
         self.obj_twitter = Twitter()
+        self.obj_twitter_search = TwitterSearch()
         self.companies_dict = self.getCompaniesJSON()
         
-        with open("./web/config.json") as filename:
-            self.config = json.load(filename)
-        with open("./common/worker_name.config") as filename:
-            self.worker_config = json.load(filename)
+        
 
         
 
-        self.gm_worker = gearman.GearmanWorker([str(self.config['person_linkedin_ip']) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
-        self.gm_worker.register_task(str(self.worker_config["person_3"]), self.linkedin_obj.getKeyPoepleInfo)
+        self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
         
         print "wait logging in LinkedIn"
         self.seleniumLogin()
         print "Now ready ..."
     
+    def personRunner(self, gearman_job, job):
+        print "in PersonRunner"
+        data = json.loads(job.data)
+        link = data["link"]
+        name = data["name"]
+        print link, name
+        return_value = self.linkedin_obj.getKeyPoepleInfo(link, name , self.driver)
+        return return_value
+    
     def serverMongoCheck(self):
         server_db = False
-        curr_ip = urlopen('http://ip.42.pl/raw').read()
+        curr_ip = requests.get('http://ip.42.pl/raw', proxies = self.proxy_dict)
+        curr_ip = curr_ip.text
         if curr_ip == self.aws_server_ip:
             server_db = True
         return server_db
@@ -89,19 +104,22 @@ class ProfileFinder(object):
         return companies_dict
     
     def seleniumLogin(self):
-        display = Display(visible=0, size=(1366, 768))
-        display.start()
-        self.driver = webdriver.Chrome()
-        self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
-        self.driver.get("https://www.linkedin.com/")
-        WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
-        # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
-        # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
-        
-        self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("rahul@lightinfosys.com")
-        self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("UWLIGHT123")
-        
-        self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+        try:
+            display = Display(visible=0, size=(1366, 768))
+            display.start()
+            self.driver = webdriver.Chrome()
+            self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
+            self.driver.get("https://www.linkedin.com/")
+            WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
+            # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
+            # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
+            
+            self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys(self.linkedin_config["username"])
+            self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
+            
+            self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+        except Exception as e:
+            print "LinkedIn Login Failed, Error : \n",traceback.format_exc()
 
     def hitLinkedin(self,name, company, data_dict, default_output):
         profile = {}
@@ -200,9 +218,9 @@ class ProfileFinder(object):
         company_overview =  {}
         if "company_overview" in data_dict and data_dict["company_overview"]:
             company_overview = data_dict["company_overview"]
-            print "company over already present"
+            print "company overview already present"
         else:
-            print "company over not present"
+            print "company overview not present"
             company_overview = self.getCompanyOverview(comp_strip_name)
         name = ""
         if "name" in data_dict and data_dict["name"]:
@@ -213,6 +231,7 @@ class ProfileFinder(object):
         print json.dumps(data_dict,indent=4)
         try:
             if name and company:
+                twitter_link = ""
                 data_to_send = self.getData(data_dict, name, company)
                 if not data_to_send:
                     print "Data not found in DB"
@@ -224,6 +243,7 @@ class ProfileFinder(object):
                         linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company, comp_strip_name)
                         print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                         link = linkedin_data["linkedin"]
+                        twitter_link = linkedin_data["twitter"]
                         # print "link:",link
                         if link.strip():
                             data_to_send = self.hitLinkedin(name, company, {
@@ -243,13 +263,20 @@ class ProfileFinder(object):
                     data_to_send["company"] = company
     
                 #--------------add tweets start----------------
-                twitter_link = ""
                 if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
+                    print "Found twitter_link from linkedin.py"
                     twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]           
                     data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
-                elif data_to_send["info"]["contact"] and "twitter" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter"]:
-                    twitter_link = data_to_send["info"]["contact"]["twitter"][0]           
-                    data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
+
+                if not data_to_send["info"]['twitter_details']:
+                    if twitter_link:
+                        print "Found twitter_link from get_linkedin.py"
+                        data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
+                    else:
+                        twitter_link = self.obj_twitter_search.search_person(name, company)
+                        if twitter_link:
+                            print "Found twitter_link from get_twitter.py"
+                            data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
                 #--------------add tweets end----------------
                 print "twitter_link----------",twitter_link
                 if "news" not in data_to_send["info"]:
@@ -268,7 +295,7 @@ class ProfileFinder(object):
         if not ("info" in data_to_send and data_to_send["info"] and "profile" in data_to_send["info"] and data_to_send["info"]["profile"] and "name" in data_to_send["info"]["profile"] and data_to_send["info"]["profile"]["name"]):
             data_to_send = {}
         print "*"*50
-        print "data to send",json.dumps(data_to_send, indent =4)
+        print time.asctime(), "data to send for ", name, json.dumps(data_to_send, indent =4)
 
         try:
             if data_to_send:
@@ -289,7 +316,7 @@ class ProfileFinder(object):
                 socketIO.disconnect()
                 del socketIO
             else:
-                socketIO2 = SocketIO(str(self.config['serverip']), 8054, transports=['websocket'])
+                socketIO2 = SocketIO(str(self.config['person_linkedin_ip']), 8054, transports=['websocket'])
                 socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO2.disconnect()
                 del socketIO2

@@ -11,7 +11,6 @@ import json
 import os
 import ast
 import glob
-import urllib
 import collections
 import matplotlib
 matplotlib.use('Agg') 
@@ -22,9 +21,10 @@ import cartopy.crs as ccrs
 import random
 import numpy as np
 import pandas as pd
-from geo import GeographicalMap
+from ppt.geo import GeographicalMap
 from gearman import GearmanWorker
 import redis
+import requests
 import traceback
 from socketIO_client import SocketIO
 import pickle
@@ -47,7 +47,7 @@ class Ppt(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.max_tabs = 9
         self.path = "docs/All/"
-        with open("../web/ui_config.json") as config:
+        with open("./web/ui_config.json") as config:
             self.config = json.load(config)
         self.dic_slide_id = {}
         self.sorted_list = ["Company Overview","Financial Overview:Yearly","Financial Overview:Quarterly","SWOT Analysis","Strategy","ICT\nExpenditure By Channel","ICT\nExpenditure By Function","ICT\nExpenditure By Segment","Key People","Recent Development\nYearly Developments","Geographical Presence"]
@@ -73,8 +73,8 @@ class Ppt(object):
         self.level = 0
         self.availableImages = []
         self.pageLimit = 3
-        self.image_ppl_path = "../web/people_images/"
-        self.logo_path = "../ppt/logo.png"
+        self.image_ppl_path = "./web/people_images/"
+        self.logo_path = "./ppt/logo.png"
         
         
     def pptNameCreator(self, data):
@@ -270,7 +270,7 @@ class Ppt(object):
 
     def topic(self, company_json, ppt_name):
         print "*"*100
-        self.delete_slide(0)
+        #self.delete_slide(0)
         data = json.loads(company_json)
         print "Topic called::'", data
         slides, shapes=self.slide_shapes(0)
@@ -954,6 +954,7 @@ class Ppt(object):
     
     def strategy(self, strategy_data, ppt_name):
         strategy_data = json.loads(strategy_data)
+        strategy_data = strategy_data['data']
         slides, shapes = self.slide_shapes(1)
         text_frame = shapes.title.text_frame
         self.title_style(text_frame, self.title_list[3])
@@ -1127,7 +1128,10 @@ class Ppt(object):
                         left=left+Inches(3)
                         self.addNode(nodeinfo,left,top,width,height)
                         nodeCounter+=1
-                        
+                      
+    def downloadImage(self, name,url):    
+        with open(self.image_ppl_path+name, 'wb') as imageFile:
+                imageFile.write(requests.get(url).content)  
                         
     def addNode(self, nodeinfo,left,top,width,height):
         image=True
@@ -1144,10 +1148,10 @@ class Ppt(object):
             try:
                if url:
                     if "png" == url.split(".")[-1]:
-                        urllib.urlretrieve(url, self.image_ppl_path + name + ".png")
+                        self.downloadImage(name+".png", url)
                         pic=self.slide.shapes.add_picture(self.image_ppl_path + name +".png", left, top,width, height)
                     else:
-                        urllib.urlretrieve(url, self.image_ppl_path+name+".jpg")
+                        self.downloadImage(name+".jpg", url)
                         pic=self.slide.shapes.add_picture(self.image_ppl_path+name+".jpg", left, top,width, height)
             except Exception:
                 pic=self.slide.shapes.add_picture(self.image_ppl_path + "default.jpg", left, top,width, height)
@@ -1374,7 +1378,7 @@ class Ppt(object):
         # prs.save(path)
         
     def genrate_ppt(self, data_json,tab_lable,ppt_name):
-        tab_lable = "../web/docs/" + tab_lable
+        tab_lable = "./web/docs/" + tab_lable
         print tab_lable
         if not os.path.exists(tab_lable) : os.makedirs(tab_lable)
         if os.path.isfile(tab_lable+'/'+ppt_name+'.pptx') : os.remove(tab_lable+'/'+ppt_name+'.pptx')
@@ -1391,7 +1395,7 @@ class Ppt(object):
     
     def all_ppt(self,data_json,tab_lable,ppt_name):
      
-        folder = "../web/docs/" + "All"
+        folder = "./web/docs/" + "All"
         print folder, tab_lable
         if not os.path.exists(folder) : os.makedirs(folder)
         # if os.path.isfile(folder+'/'+ppt_name+'.pptx') : os.remove(folder+'/'+ppt_name+'.pptx')

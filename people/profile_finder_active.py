@@ -107,7 +107,8 @@ class ProfileFinder(object):
         try:
             display = Display(visible=0, size=(1366, 768))
             display.start()
-            self.driver = webdriver.Chrome()
+            # self.driver = webdriver.Chrome()
+            self.driver = webdriver.PhantomJS()
             self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
             self.driver.get("https://www.linkedin.com/")
             WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
@@ -252,7 +253,7 @@ class ProfileFinder(object):
                                 "linkedIn_handle" : link
                                 }, default_output)
                         # if not data_to_send:
-                        #     data_to_send = self.bloomberg_obj.start(name,company, self.driver, default_output)
+                        #     data_to_send = self.bloomberg_obj.start(name,company, default_output)
                 # if data_to_send:
                 # print "DATA FOUND"
                 if "info" not in data_to_send:

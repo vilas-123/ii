@@ -107,9 +107,9 @@ class Ppt(object):
             )
             exist_data = []
             redis_keys = self.redis_obj.keys(pattern = ppt_name)
-            if not os.path.isfile('default.pptx') : self.prs = Presentation();self.prs.save('default.pptx')
+            if not os.path.isfile('./ppt/default.pptx') : self.prs = Presentation();self.prs.save('./ppt/default.pptx')
             print tab_label
-            self.prs = Presentation('default.pptx')
+            self.prs = Presentation('./ppt/default.pptx')
             self.bullet_slide_layout = self.prs.slide_layouts[1]
             if ppt_name not in redis_keys:
                 self.redis_obj.setex(ppt_name, self.ttl, json.dumps([tab_label]))
@@ -128,7 +128,7 @@ class Ppt(object):
                 # path = "../web/docs/All/" + str(ppt_name) + ".pptx"
                 # prs = Presentation(path)
                 if not os.path.isfile("../web/docs/All/" + ppt_name + ".pptx"):
-                    self.prs = Presentation('default.pptx')
+                    self.prs = Presentation('./ppt/default.pptx')
                     # self.prs = Presentation("../web/docs/All/" + ppt_name + ".pptx")
 
                 self.bullet_slide_layout = self.prs.slide_layouts[1]
@@ -270,7 +270,7 @@ class Ppt(object):
 
     def topic(self, company_json, ppt_name):
         print "*"*100
-        #self.delete_slide(0)
+        self.delete_slide(0)
         data = json.loads(company_json)
         print "Topic called::'", data
         slides, shapes=self.slide_shapes(0)
@@ -399,80 +399,83 @@ class Ppt(object):
         self.title_style(text_frame,self.title_list[1])
         z=0
         txt=[]
-        for d_data in [findata['yearly'],findata['quarterly']]:
-            cat= d_data.keys()
-            
-            result=[]        
-            for c in cat:          
-                for d in d_data[c]:
-                    for k,v in d.items():                    
-                        result.append([c,k,v])
-            
-            df = pd.DataFrame(result)          
-            n_df = df.loc[df[1] != "text"]
-            txt_df = df.loc[df[1] == "text"]
-            #print txt_df[2]
-            txt.append(txt_df[2])
-            
-            chart_data = ChartData()       
-            chart_data.categories = set(n_df[1])
-            for i in set(n_df[0]):
-                # print df.loc[df[1] == i][2];print ""
-                chart_data.add_series(i, n_df.loc[n_df[0] == i][2])
-            
-            if z==0:
-                x, y, cx, cy = Inches(1), Inches(2.5), Inches(5), Inches(4)
-                c_til="Yearly"
-            else:
-                x, y, cx, cy = Inches(7), Inches(2.5), Inches(5), Inches(4)
-                c_til="Quarterly"
-            z+=1
-            chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_MARKERS_STACKED, x, y, cx, cy, chart_data).chart
-            #chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_STACKED, x, y, cx, cy, chart_data).chart
-            
-            chart.has_title = True
-            chart.chart_title.has_text_frame= True
-            tf=chart.chart_title.text_frame
-            p = tf.add_paragraph()
-            run = p.add_run()
-            run.text = c_til
-            font = run.font
-            font.name = self.font_name
-            font.size = self.lable_font_size
-            font.bold = False
-            
-            category_axis = chart.category_axis
-            #category_axis.has_major_gridlines = True
-            category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
-            category_axis.tick_labels.font.italic = True
-            category_axis.tick_labels.font.size = Pt(10)
-            category_axis.tick_labels.font.bold = True
-            
-            value_axis = chart.value_axis
-            #value_axis.maximum_scale =100000.0
-            value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
-            value_axis.has_minor_gridlines = True
-            
-            tick_labels = value_axis.tick_labels
-            #tick_labels.number_format = '0"%"'
-            tick_labels.font.bold = True
-            tick_labels.font.size = Pt(10)
-            tick_labels.font.italic = True
-            
-            chart.has_legend = True
-            chart.legend.include_in_layout = False
-            chart.series[0].smooth = False
-            chart.legend.position = XL_LEGEND_POSITION.RIGHT
-            chart.legend.font.size = self.legend_font_size
-            
-            plot = chart.plots[0]
-            plot.has_data_labels = True
-            data_labels = plot.data_labels
-            
-            data_labels.font.size = Pt(6)
-            #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
-            data_labels.position = XL_LABEL_POSITION.INSIDE_END        
         
+        for d_data in [findata.get("yearly", {}),findata.get("quarterly", {})]:
+             if d_data:  
+                cat= d_data.keys()
+                
+                result=[]        
+                for c in cat:          
+                    for d in d_data[c]:
+                        for k,v in d.items():                    
+                            result.append([c,k,v])
+                
+                df = pd.DataFrame(result)
+                
+                n_df = df.loc[df[1] != "text"]
+                txt_df = df.loc[df[1] == "text"]
+                #print txt_df[2]
+                txt.append(txt_df[2])
+                
+                chart_data = ChartData()       
+                chart_data.categories = set(n_df[1])
+                for i in set(n_df[0]):
+                    # print df.loc[df[1] == i][2];print ""
+                    chart_data.add_series(i, n_df.loc[n_df[0] == i][2])
+                
+                if z==0:
+                    x, y, cx, cy = Inches(1), Inches(2.5), Inches(5), Inches(4)
+                    c_til="Yearly"
+                else:
+                    x, y, cx, cy = Inches(7), Inches(2.5), Inches(5), Inches(4)
+                    c_til="Quarterly"
+                z+=1
+                chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_MARKERS_STACKED, x, y, cx, cy, chart_data).chart
+                #chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_STACKED, x, y, cx, cy, chart_data).chart
+                
+                chart.has_title = True
+                chart.chart_title.has_text_frame= True
+                tf=chart.chart_title.text_frame
+                p = tf.add_paragraph()
+                run = p.add_run()
+                run.text = c_til
+                font = run.font
+                font.name = self.font_name
+                font.size = self.lable_font_size
+                font.bold = False
+                
+                category_axis = chart.category_axis
+                #category_axis.has_major_gridlines = True
+                category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+                category_axis.tick_labels.font.italic = True
+                category_axis.tick_labels.font.size = Pt(10)
+                category_axis.tick_labels.font.bold = True
+                
+                value_axis = chart.value_axis
+                #value_axis.maximum_scale =100000.0
+                value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+                value_axis.has_minor_gridlines = True
+                
+                tick_labels = value_axis.tick_labels
+                #tick_labels.number_format = '0"%"'
+                tick_labels.font.bold = True
+                tick_labels.font.size = Pt(10)
+                tick_labels.font.italic = True
+                
+                chart.has_legend = True
+                chart.legend.include_in_layout = False
+                chart.series[0].smooth = False
+                chart.legend.position = XL_LEGEND_POSITION.RIGHT
+                chart.legend.font.size = self.legend_font_size
+                
+                plot = chart.plots[0]
+                plot.has_data_labels = True
+                data_labels = plot.data_labels
+                
+                data_labels.font.size = Pt(6)
+                #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
+                data_labels.position = XL_LABEL_POSITION.INSIDE_END        
+            
         #print txt
         slides1, shapes1=self.slide_shapes(1)
         text_frame1 = shapes1.title.text_frame
@@ -954,7 +957,7 @@ class Ppt(object):
     
     def strategy(self, strategy_data, ppt_name):
         strategy_data = json.loads(strategy_data)
-        strategy_data = strategy_data['data']
+        # strategy_data = strategy_data['data']
         slides, shapes = self.slide_shapes(1)
         text_frame = shapes.title.text_frame
         self.title_style(text_frame, self.title_list[3])
@@ -1067,7 +1070,7 @@ class Ppt(object):
         self.availableImages=glob.glob(self.image_ppl_path+ '*.png')
         self.availableImages.extend(glob.glob(self.image_ppl_path+ '*.jpg'))
         self.nodeAdder(parentName, data["children"])
-        self.nodePosition(ppt_name)
+        self.nodePosition(ppt_name,str(parentName).replace("."," "))
         self.printer(ppt_name)
        
     def nodeAdder(self,parentName="",children=[]):        
@@ -1091,7 +1094,7 @@ class Ppt(object):
         else:
             self.levels[self.pos[childName]["level"]].append(childName)
             
-    def nodePosition(self, ppt_name):
+    def nodePosition(self, ppt_name,companyName):
         page=0
         check =True
         nodeCounter=1
@@ -1107,7 +1110,7 @@ class Ppt(object):
                             left = Inches(2.3)
                             top = Inches(2)
                             self.addslide()
-                            self.addNode(nodeinfo,left,top,width,height)
+                            self.addNode(companyName,nodeinfo,left,top,width,height)
                             nodeCounter=1
                             page+=1
                         else:
@@ -1115,47 +1118,56 @@ class Ppt(object):
                     else:                        
                         left = Inches(2.3)
                         top = top +Inches(2.5)
-                        self.addNode(nodeinfo,left,top,width,height)
+                        self.addNode(companyName,nodeinfo,left,top,width,height)
                         nodeCounter+=1                      
                         
                 else:
                     if check:             
                         self.addslide()
                         page+=1
-                        self.addNode(nodeinfo,left,top,width,height)
+                        self.addNode(companyName,nodeinfo,left,top,width,height)
                         check=False                        
                     else:                        
                         left=left+Inches(3)
-                        self.addNode(nodeinfo,left,top,width,height)
+                        self.addNode(companyName,nodeinfo,left,top,width,height)
                         nodeCounter+=1
                       
-    def downloadImage(self, name,url):    
-        with open(self.image_ppl_path+name, 'wb') as imageFile:
-                imageFile.write(requests.get(url).content)  
+    def downloadImage(self, name,url):        
+        imageResponse=requests.get(url)
+        if imageResponse.status_code == 200 :
+            with open(self.image_ppl_path+name, 'wb') as imageFile:
+                    imageFile.write(imageResponse.content)
+                    return True
+        else:
+            return False
                         
-    def addNode(self, nodeinfo,left,top,width,height):
+    def addNode(self,companyName, nodeinfo,left,top,width,height):
         image=True
         name,designation,url=nodeinfo.split(",,")[0].strip(),nodeinfo.split(",,")[1].strip(),nodeinfo.split(",,")[-1].strip()
+        nameWithCompanyName=str(name+"_"+companyName).replace(" ","_")
         for imagePaths in self.availableImages:
             imageName = imagePaths.split("/")[-1].split(".")[0]
-            if imageName == name:
-                #print "***********************************",name
+            if imageName == nameWithCompanyName:
                 image=False
                 pic=self.slide.shapes.add_picture(imagePaths, left, top,width, height)
                 break
+        
         if image:
-            #print "++++++++++++++++++++++++++++++++++++++++++++++++++++",name
             try:
                if url:
                     if "png" == url.split(".")[-1]:
-                        self.downloadImage(name+".png", url)
-                        pic=self.slide.shapes.add_picture(self.image_ppl_path + name +".png", left, top,width, height)
+                        if self.downloadImage(nameWithCompanyName+".png", url):
+                            pic=self.slide.shapes.add_picture(self.image_ppl_path + nameWithCompanyName +".png", left, top,width, height)
+                        else:
+                            pic=self.slide.shapes.add_picture(self.image_ppl_path + "default.jpg", left, top,width, height)
                     else:
-                        self.downloadImage(name+".jpg", url)
-                        pic=self.slide.shapes.add_picture(self.image_ppl_path+name+".jpg", left, top,width, height)
+                        if self.downloadImage(nameWithCompanyName+".jpg", url):
+                            pic=self.slide.shapes.add_picture(self.image_ppl_path+nameWithCompanyName+".jpg", left, top,width, height)
+                        else:
+                            pic=self.slide.shapes.add_picture(self.image_ppl_path + "default.jpg", left, top,width, height)
             except Exception:
                 pic=self.slide.shapes.add_picture(self.image_ppl_path + "default.jpg", left, top,width, height)
-                print "ERROR in Image Download"
+                print "IMAGE NOT FOUND"
             
         nodetext="{0}".format(name)
         textBox=self.shapes.add_textbox(left, top+Inches(1.3),  Inches(1.3), 0)

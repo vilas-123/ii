@@ -64,11 +64,20 @@ class ProfileFinder(object):
 
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
-        self.gm_worker.register_task(str(self.worker_config["person_3"]), self.linkedin_obj.getKeyPoepleInfo)
+        self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
         
         print "wait logging in LinkedIn"
         self.seleniumLogin()
         print "Now ready ..."
+    
+    def personRunner(self, gearman_job, job):
+        print "in PersonRunner"
+        data = json.loads(job.data)
+        link = data["link"]
+        name = data["name"]
+        print link, name
+        return_value = self.linkedin_obj.getKeyPoepleInfo(link, name , self.driver)
+        return return_value
     
     def serverMongoCheck(self):
         server_db = False
@@ -209,9 +218,9 @@ class ProfileFinder(object):
         company_overview =  {}
         if "company_overview" in data_dict and data_dict["company_overview"]:
             company_overview = data_dict["company_overview"]
-            print "company over already present"
+            print "company overview already present"
         else:
-            print "company over not present"
+            print "company overview not present"
             company_overview = self.getCompanyOverview(comp_strip_name)
         name = ""
         if "name" in data_dict and data_dict["name"]:
@@ -286,7 +295,7 @@ class ProfileFinder(object):
         if not ("info" in data_to_send and data_to_send["info"] and "profile" in data_to_send["info"] and data_to_send["info"]["profile"] and "name" in data_to_send["info"]["profile"] and data_to_send["info"]["profile"]["name"]):
             data_to_send = {}
         print "*"*50
-        print "data to send",json.dumps(data_to_send, indent =4)
+        print time.asctime(), "data to send for ", name, json.dumps(data_to_send, indent =4)
 
         try:
             if data_to_send:

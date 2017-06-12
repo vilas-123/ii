@@ -99,7 +99,6 @@ class KeyPeople(object):
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]:
                     mongo_company_name = company_dict[0]["stripped_name"]
-                
             result = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name})
             company_overview = self.mongo_obj.getCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_company_name})
             # print json.dumps(company_dict,indent=4)
@@ -185,7 +184,10 @@ class KeyPeople(object):
             return json.dumps(result)
         else:
             if result:
-                data_to_node = {'people_data': json.dumps(result), "source" : result[0]["source"], "sId" : data_dict["socket_id"]}
+		web_source = ""
+		if "source" in result[0]:
+			web_source = result[0]["source"]
+                data_to_node = {'people_data': json.dumps(result), "source" : web_source, "sId" : data_dict["socket_id"]}
             else:
                 data_to_node = {'people_data': json.dumps(result), "source" : "", "sId" : data_dict["socket_id"]}
             print "key people found and sent to nodeserver"

@@ -252,7 +252,7 @@ class ProfileFinder(object):
                                 "linkedIn_handle" : link
                                 }, default_output)
                         # if not data_to_send:
-                        #     data_to_send = self.bloomberg_obj.start(name,company, self.driver, default_output)
+                        #     data_to_send = self.bloomberg_obj.start(name,company, default_output)
                 # if data_to_send:
                 # print "DATA FOUND"
                 if "info" not in data_to_send:

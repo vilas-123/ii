@@ -64,11 +64,20 @@ class ProfileFinder(object):
 
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
-        self.gm_worker.register_task(str(self.worker_config["person_3"]), self.linkedin_obj.getKeyPoepleInfo)
+        self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
         
         print "wait logging in LinkedIn"
         self.seleniumLogin()
         print "Now ready ..."
+    
+    def personRunner(self, gearman_job, job):
+        print "in PersonRunner"
+        data = json.loads(job.data)
+        link = data["link"]
+        name = data["name"]
+        print link, name
+        return_value = self.linkedin_obj.getKeyPoepleInfo(link, name , self.driver)
+        return return_value
     
     def serverMongoCheck(self):
         server_db = False

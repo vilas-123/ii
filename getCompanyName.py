@@ -41,6 +41,7 @@ class CompanyName(object):
         org_name_count = {}
         if query:
             if search_type == "Company":org = self.obj_abbr.matchedVal(self.abbreviation_dict, query)
+            print org
             if not org:
                 res = self.org_nltk_obj.findOrg(query)
                 if res:

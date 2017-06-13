@@ -145,11 +145,7 @@ class Runner(object):
                         "timestamp" : json_data["timestamp"]
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
-        with open("ppt_files.json") as tmp_ppt:
-            new_val = json.load(tmp_ppt)
-        with open("ppt_files.json","w") as tmp_ppt:
-            new_val[comp_name_gen] = json_data["timestamp"]
-            json.dump(new_val, tmp_ppt, indent = 4)
+        self.db.insert_one(dict(company_name = comp_name_gen, ppt_name = str(json_data["timestamp"]).replace(".","")))
         self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)

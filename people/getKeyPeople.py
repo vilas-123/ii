@@ -186,9 +186,9 @@ class KeyPeople(object):
             return json.dumps(result)
         else:
             if result:
-		web_source = ""
-		if "source" in result[0]:
-			web_source = result[0]["source"]
+                web_source = ""
+                if "source" in result[0]:
+                    web_source = result[0]["source"]
                 data_to_node = {'people_data': json.dumps(result), "source" : web_source, "sId" : data_dict["socket_id"]}
             else:
                 data_to_node = {'people_data': json.dumps(result), "source" : "", "sId" : data_dict["socket_id"]}

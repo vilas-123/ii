@@ -280,7 +280,7 @@ class Runner(object):
                     else:
                         country = "united states of america"
                         stripped_country = "US"
-                    valz = self.cln_obj.self.cln_obj.synonymsMatch(valz.lower(), True)
+                    valz = self.cln_obj.synonymsMatch(valz.lower(), True)
                     tmp_dict_company = {
                         "city": "", 
                         "stripped_country": stripped_country, 
@@ -301,7 +301,7 @@ class Runner(object):
                 if keys not in kable_iv[each]:
                     kable_iv[each][keys] = ""
             if not kable_iv[each]["ticker"]:
-                kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each][valz]) 
+                kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each]["stripped_name"]) 
         print "leaving searchResults"
         return kable_iv
 
@@ -325,8 +325,8 @@ class Runner(object):
         except Exception as file_not_found:
             print file_not_found
         else:
-            valz = self.cln_obj.self.cln_obj.synonymsMatch(valz.lower(), True)
-            filtered_match_list = map(lambda x: (similarity_ratio(self.cln_obj.self.cln_obj.synonymsMatch(x.lower(),True),valz), x), comp_name_list.keys())
+            valz = self.cln_obj.synonymsMatch(valz.lower(), True)
+            filtered_match_list = map(lambda x: (similarity_ratio(self.cln_obj.synonymsMatch(x.lower(),True),valz), x), comp_name_list.keys())
             highest_val = max(filtered_match_list,key = lambda x:x[0])
             print "highest possible match in ticker json", highest_val
             if highest_val[0] > 85:

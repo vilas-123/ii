@@ -44,6 +44,21 @@ class WikiSummary(object):
             page = req_obj.get(site , proxies = self.proxy_dict)
              
             soup = BeautifulSoup(page.content, 'lxml')
+            
+            try:
+                div = soup.find('div', class_='mw-parser-output')
+                if div:
+                    para = div.find_all('p')
+                    if para:
+                        mystr = re.sub(r'\[\d+\]', '', para[0].text)
+                        if len(mystr.split(' ')) <=16 and para[1]: # If number of words got from paragraph are very less
+                            mystr = mystr + " " + re.sub(r'\[\d+\]', '', para[1].text)
+
+                        result["overview"] = mystr
+
+            except Exception as e:
+                pass
+            
             table = soup.find('table', class_='infobox vcard')
             if table:
                 for tr in table.find_all('tr'):
@@ -110,9 +125,13 @@ class WikiSummary(object):
                                 overview["overview"] = self.addData(overview["overview"], data, key)
                             elif key in overview["key_financials"]:
                                 overview["key_financials"] = self.addData(overview["key_financials"], data, key)
+            # print "--===========------", data["overview"]
+            if overview.has_key("overview") and overview["overview"].has_key("description") and (not overview["overview"]["description"]):
+                overview["overview"]["description"] = data["overview"]
+                
 
-        if overview.has_key("sources"):
-            overview["sources"].append("https://en.wikipedia.org/")
+            if overview.has_key("sources"):
+                overview["sources"].append("https://en.wikipedia.org/")
         
         country_list = sorted(list(set([location["Country"] for location in overview["overview"]["geographic_presence"]])))
         
@@ -125,7 +144,7 @@ class WikiSummary(object):
                 for a_key in address_keys:
                     if a_key in loc and loc[a_key]: address_list.append(loc[a_key])
                 break
-
+       
         if address_list: overview["overview"]["headquarter"] = ", ".join(address_list)
         if country_list : string = "Located in " + ", ".join(country_list) 
         elif "area_served" in data: string = "Located " + str(data["area_served"])
@@ -144,6 +163,8 @@ class WikiSummary(object):
             data = {}
             if company:
                 final_link = self.getFinalLink(company, comp_url)
+                print "final_link:  ", final_link
+                
                 # final_link = "https://en.wikipedia.org/wiki/Oracle_Corporation"
                 data = self.get_info(final_link)
                 # print final_link

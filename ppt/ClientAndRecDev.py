@@ -25,8 +25,8 @@ class CrAndRdPpt(object):
         self.lable_font_size  = Pt(8)        
         self.table_header_font_size  = Pt(10)
         self.table_text_font_size  = Pt(12)
-        self.min_rows=4
-        self.max_rows=8
+        self.min_rows = 3
+        self.max_rows = 8
         
         self.data={}#self.openFile()[0]
         self.ttl = 800000
@@ -218,7 +218,7 @@ class CrAndRdPpt(object):
                 rows = len (val)+1
                 cols = 1                         
                 left = Inches(1.5)
-                top = Inches(2)
+                top = Inches(1.5)
                 width = Inches(10.0)
                 height = Inches(0.5)            
                 table = slides.shapes.add_table(rows, cols, left, top, width, height).table            

@@ -21,7 +21,7 @@ class GenPPT(object):
     def __init__(self):
         self.dir_path = "./web/docs"
         self.all_dir = "./web/docs/All/"
-        self.path = "docs/All/"
+        self.path = "/docs/All/"
         self.dir_list=['overview','finance','swot','strategy','ict', "key_people", "recent_development","client_relation","geographic", 'All']
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -118,7 +118,7 @@ class GenPPT(object):
         self.util_func["delete"](link, 0)
         print "Final ppt :: ", link 
         response = dict(
-                response_text = "Please get the Report here : http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + link.lstrip("."),
+                response_text = "Please get the Report here : http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + str(ppt_name) + ".pptx",
                 socket_id = socket,
                 channel = channel,
                 return_flag = "0",
@@ -151,7 +151,7 @@ class GenPPT(object):
             records = source_collection.find({"ppt_name": str(ppt_name)})
             for record  in records:
                 del record["_id"]
-                item = record["company_name"]
+                item = record["company_name"].replace("_", " ")
                 break
             client.close()
         except:

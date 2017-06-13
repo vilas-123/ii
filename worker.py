@@ -16,6 +16,8 @@ from getCompanyName import CompanyName
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
 from helper.cleaner import Cleaner
+from pymongo import MongoClient
+
 
 class Runner(object):
     def __init__(self):
@@ -145,7 +147,10 @@ class Runner(object):
                         "timestamp" : json_data["timestamp"]
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
-        self.db.insert_one(dict(company_name = comp_name_gen, ppt_name = str(json_data["timestamp"]).replace(".","")))
+        mongo_obj = MongoClient()
+        db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_names_coll"]
+        db.insert_one(dict(company_name = comp_name_gen, ppt_name = str(json_data["timestamp"]).replace(".","")))
+        mongo_obj.close()
         self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)

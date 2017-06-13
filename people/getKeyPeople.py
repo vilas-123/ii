@@ -13,7 +13,7 @@ from people.insideViewApi import InsideViewApi
 from bs4 import BeautifulSoup
 from common.mongo_get_store import MongoGetStore
 from socketIO_client import SocketIO
-
+from common.bloombergCompanyInfo import BloombergCrawl
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 
@@ -24,7 +24,6 @@ class SocketConnection(object):
     def disconnect(self):
         socketIO.disconnect()
 class KeyPeople(object):
-	
     def __init__(self):
         self.send_to_aws = False
         self.traverse_tree_obj = TraverseTree()
@@ -41,7 +40,7 @@ class KeyPeople(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
-
+        self.bloom_obj = BloombergCrawl()
     def genrateProfile(self, data_dict, result, company_name, company_overview):
         # import pdb
         # pdb.set_trace()
@@ -90,69 +89,72 @@ class KeyPeople(object):
         # print json.dumps(data_dict, indent = 4)
         try:
             company_dict = data_dict["company_data"]
-            
             company_name = ""
             if company_dict and "company_name" in company_dict[0] and company_dict[0]["company_name"]:
                 company_name = company_dict[0]["company_name"]
-            
-            mongo_company_name = ""
-            if len(company_dict) >= 0:
-                if "stripped_name" in company_dict[0]:
-                    mongo_company_name = company_dict[0]["stripped_name"]
-            result = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name})
-            company_overview = self.mongo_obj.getCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_company_name})
-            # print json.dumps(company_dict,indent=4)
+            result = self.bloom_obj.run(company_dict["ticker"],company_dict["stripped_country"],type = "key_people_board")
+            result = [] # MUST BE REMOVED LATER AFTER FINISHING MAPPING
             if not result:
-                if company_dict:
-                    if "discover" in company_dict[0]["site_link"]:
-                        discover_url = company_dict[0]["site_link"]["discover"]
-                    if "iv" in company_dict[0]["site_link"]:
-                        iv_url = company_dict[0]["site_link"]["iv"]
-                    if "kable" in company_dict[0]["site_link"]:
-                        kable_url = company_dict[0]["site_link"]["kable"]
-                if "req_obj_discover" in data_dict:
-                    discover_session = pickle.loads(data_dict["req_obj_discover"])
-                # if "req_obj_iv" in data_dict:
-                #     iv_session = pickle.loads(data_dict["req_obj_iv"])
-                if "req_obj_kable" in data_dict:
-                    kable_session = pickle.loads(data_dict["req_obj_kable"])
-                data_source = ""
-                
-                if discover_url and discover_session:
-                    print "inside discover"
-                    result = self.obj_discover.start(discover_session, discover_url)
-                    if result:
-                        data_source = "https://discoverorg.com/"
-                        result[0]["source"] = data_source
-                if not result:      # and iv_url and iv_session:
-                    print "data not found from discover"
-                    print "inside insideView"
-                    # result = self.obj_insideview.start(iv_session, iv_url)
-                    result = self.obj_iv_api.run(company_name)
-                    if result:
-                        data_source = "https://www.insideview.com/"
-                if not result and kable_url and kable_session:
-                    print "data not found from insideView"
-                    print "inside kable"
-                    result = self.obj_kable.extractEmployee(kable_session, kable_url)
-                    if result:
-                        data_source = "http://www.kable.co.uk/"
+                mongo_company_name = ""
+                if len(company_dict) >= 0:
+                    if "stripped_name" in company_dict[0]:
+                        mongo_company_name = company_dict[0]["stripped_name"]
+                result = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name})
+                company_overview = self.mongo_obj.getCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_company_name})
+                # print json.dumps(company_dict,indent=4)
                 if not result:
-                    print "data not found from kable"
-                    print "inside zauba"
-                    result = self.obj_zauba.searchZauba(company_name)
+                    if company_dict:
+                        if "discover" in company_dict[0]["site_link"]:
+                            discover_url = company_dict[0]["site_link"]["discover"]
+                        if "iv" in company_dict[0]["site_link"]:
+                            iv_url = company_dict[0]["site_link"]["iv"]
+                        if "kable" in company_dict[0]["site_link"]:
+                            kable_url = company_dict[0]["site_link"]["kable"]
+                    if "req_obj_discover" in data_dict:
+                        discover_session = pickle.loads(data_dict["req_obj_discover"])
+                    # if "req_obj_iv" in data_dict:
+                    #     iv_session = pickle.loads(data_dict["req_obj_iv"])
+                    if "req_obj_kable" in data_dict:
+                        kable_session = pickle.loads(data_dict["req_obj_kable"])
+                    data_source = ""
+                    
+                    if discover_url and discover_session:
+                        print "inside discover"
+                        result = self.obj_discover.start(discover_session, discover_url)
+                        if result:
+                            data_source = "https://discoverorg.com/"
+                            result[0]["source"] = data_source
+                    if not result:      # and iv_url and iv_session:
+                        print "data not found from discover"
+                        print "inside insideView"
+                        # result = self.obj_insideview.start(iv_session, iv_url)
+                        result = self.obj_iv_api.run(company_name)
+                        if result:
+                            data_source = "https://www.insideview.com/"
+                    if not result and kable_url and kable_session:
+                        print "data not found from insideView"
+                        print "inside kable"
+                        result = self.obj_kable.extractEmployee(kable_session, kable_url)
+                        if result:
+                            data_source = "http://www.kable.co.uk/"
+                    if not result:
+                        print "data not found from kable"
+                        print "inside zauba"
+                        result = self.obj_zauba.searchZauba(company_name)
+                        if result:
+                            data_source = "https://www.zaubacorp.com/"
+                    
+                    if data_source != "discoverorg.com" and result and "children" in result[0]:
+                        if len(result[0]["children"]) > 10:
+                            result[0]["children"] = result[0]["children"][:10]
+                            result[0]["source"] = data_source
                     if result:
-                        data_source = "https://www.zaubacorp.com/"
-                
-                if data_source != "discoverorg.com" and result and "children" in result[0]:
-                    if len(result[0]["children"]) > 10:
-                        result[0]["children"] = result[0]["children"][:10]
-                        result[0]["source"] = data_source
-                if result:
-                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
-                    # people_list = self.makePeopleList(result)
-                    # self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
-                    # print json.dumps(result, indent = 4)
+                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
+                        # people_list = self.makePeopleList(result)
+                        # self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
+                        # print json.dumps(result, indent = 4)
+            else:
+                result = self.format_modify_bloomberg(result)
             if result:        
                 # ---- generate profile start ---
                 if not company_overview:

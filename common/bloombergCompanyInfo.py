@@ -1,7 +1,7 @@
 import requests
 from common.get_proxy import GetProxyClass
 import json
-
+from pymongo import MongoClient
 class BloombergCrawl(object):
     def __init__(self):
         self.proxy_dict = GetProxyClass().getProxy()
@@ -111,19 +111,32 @@ class BloombergCrawl(object):
     }
     '''
         
-    def run(self,ticker='G',country_code='US'):
+    def run(self,ticker='G',country_code='US', type = "company_overview"):
         company_info = {}
-        company_info['company_overview'] = self.companyOverview(ticker,country_code)
-        company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code)  
-        company_info['key_people_board'] = self.keyPeopleBoard(ticker,country_code)
-        company_info['company_news'] = self.companyNews(ticker,country_code)
-        company_info['press_releases'] = self.pressReleases(ticker,country_code)
+        obj = MongoClient()
+        collection_info = obj["tata_company_data"]["bloomberg_company_data"]
+        company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
+        if not company_info:
+            company_info['company_overview'] = self.companyOverview(ticker,country_code)
+            company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code)  
+            company_info['key_people_board'] = self.keyPeopleBoard(ticker,country_code)
+            company_info['company_news'] = self.companyNews(ticker,country_code)
+            company_info['press_releases'] = self.pressReleases(ticker,country_code)
+            company_info["ticker"] = ticker
+            company_info["country_code"] = country_code
+            collection_info.insert_one(company_info)
+        obj.close()
         # company_info['security_detailed_overview'] = self.securityDetailed(ticker,country_code)
         # print json.dumps(company_info,indent = 4)
         # with open("./company_info.json","w") as f:
         #     json.dump(company_info, f, indent = 4)
-        return company_info
-
+        if type == "all":
+            return_value = company_info
+        else:
+            return_value = company_info[type]
+        return return_value
+    
+    
         
 if __name__ == '__main__':
     obj=BloombergCrawl()

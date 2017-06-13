@@ -21,5 +21,6 @@
     "strategy_collection" : "tata_strategy_collection",
     "company_search_list_collection" : "tata_company_search",
     "company_crawled_list" : "tata_company_crawled_list",
-    "people_name_collection" : "tata_people_name_collection"
+    "people_name_collection" : "tata_people_name_collection",
+    "ppt_names_mongodb":"ppt_names_db"
 }

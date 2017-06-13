@@ -14,12 +14,6 @@
     "Minerva Neuroscie Cmn": [
         "NERV"
     ], 
-    "MS STRD SATURNS 8.00": [
-        "DKK"
-    ], 
-    "MOUNTAIN 1ST B& T NC": [
-        "MOBT"
-    ], 
     "MFS Lifetime Retirement Income F": [
         "MLLAX", 
         "MLLBX", 
@@ -36,11 +30,11 @@
     "MARSHALL GOVERNMENT INCOME FUND": [
         "MGVIX"
     ], 
-    "MICHIGAN INV TR GVT MMKT SERVICE": [
-        "MGFXX"
-    ], 
     "Metalex Ventures Ltd.": [
         "MTX.VN"
+    ], 
+    "Madrona Domestic ETF": [
+        "FWDD"
     ], 
     "Mcclatchy Company": [
         "MNI"
@@ -61,11 +55,17 @@
     "MPVC INC": [
         "OCI.VN"
     ], 
+    "Metrobridge Networks Internatio": [
+        "MEB.VN"
+    ], 
     "MFS Growth Equity ETF SPDR": [
         "SYG"
     ], 
     "MS CPN MS EAFE IDX": [
         "EEC"
+    ], 
+    "Matthews China Small Companies F": [
+        "MCSMX"
     ], 
     "ML 8% MISRN CBOE BW": [
         "BXU"
@@ -85,9 +85,8 @@
     "MFS Core Equity Fund Class R2": [
         "MRERX"
     ], 
-    "Macquarie Global Infrastructure": [
-        "XMGUX", 
-        "MGU"
+    "MFS Core Equity Fund Class R3": [
+        "MRGHX"
     ], 
     "Matthews Asia Strategic Income F": [
         "MAINX", 
@@ -107,9 +106,6 @@
     ], 
     "MFS Intl New Discovery Fd Cl A": [
         "MIDAX"
-    ], 
-    "Mutual Beacon - Cl R6": [
-        "FMBRX"
     ], 
     "METALLIC VENTURES INC WRRT": [
         "MVG-WT.TO"
@@ -133,8 +129,8 @@
     "Maingate MLP Fund Class A": [
         "AMLPX"
     ], 
-    "MED-EMERG INTL INC": [
-        "MDER"
+    "Mesa Exploration Corp": [
+        "MSA.VN"
     ], 
     "Magellan Midstream Partners LP": [
         "MMP"
@@ -190,11 +186,6 @@
         "MV-P.VN", 
         "MV-H.VN"
     ], 
-    "MFS Mid Cap Value Fund Share Cla": [
-        "EACVX", 
-        "EBCVX", 
-        "ECCVX"
-    ], 
     "Madison National Bank/Hauppauge": [
         "MNBZ"
     ], 
@@ -224,15 +215,14 @@
         "MTPKX", 
         "MTPRX"
     ], 
-    "Msif Global Insight Portfolio Cl": [
-        "MBPHX", 
-        "MSIZX"
+    "Mutual Beacon - Cl R6": [
+        "FMBRX"
     ], 
     "MFS Lifetime 2045 Fd Cl B": [
         "LTMBX"
     ], 
-    "Manning & Napier Fd Inc. Small C": [
-        "MNSMX"
+    "MFS Lifetime 2045 Fd Cl C": [
+        "LTMDX"
     ], 
     "MFS Lifetime 2045 Fd Cl A": [
         "LTMAX"
@@ -259,6 +249,10 @@
         "DLEBX", 
         "DLECX", 
         "DLEDX"
+    ], 
+    "Msif Global Discovery Portfolio": [
+        "MGDPX", 
+        "MSPCX"
     ], 
     "MFS Lifetime 2030 Fund Class R2": [
         "MLTGX"
@@ -297,8 +291,8 @@
     "MFS Lifetime 2015 Fd Cl R3": [
         "LFTTX"
     ], 
-    "Maple Peak Investments Inc": [
-        "MAP.VN"
+    "MFS Lifetime 2015 Fd Cl R4": [
+        "LFTUX"
     ], 
     "Mainstay Short Duration High Yie": [
         "MDHCX", 
@@ -323,8 +317,8 @@
     "Moerus Worldwide Value Fund - C": [
         "MOWNX"
     ], 
-    "Metallum Resources Inc.": [
-        "MRV.VN"
+    "Managed Duration Investment Grade Municipal Fund": [
+        "MZF"
     ], 
     "Medifocus Inc": [
         "MFS.VN"
@@ -392,9 +386,6 @@
     "MUNDER CASH INVESTMENT FD CL B": [
         "MIBXX"
     ], 
-    "Munder Small Cap Value Fund Clas": [
-        "MSCRX"
-    ], 
     "Metanor Res Inc.": [
         "MTO.VN"
     ], 
@@ -410,11 +401,11 @@
     "Meeder Institutional Prime Money": [
         "FLPXX"
     ], 
-    "MULVIHILL PRO-AMS 100 PLUS[US$]": [
-        "PRU-U.TO"
-    ], 
     "MONARCH DAILY ASSETS GOVT OBLIGA": [
         "DGIXX"
+    ], 
+    "Manulife Finl Corp 4.5%Prf 19/0": [
+        "MFC-PC.TO"
     ], 
     "Massmutual Retiresmart 2030Fund": [
         "MRYSX"
@@ -443,13 +434,14 @@
     "Mdn Inc": [
         "MDN.VN"
     ], 
-    "Mfs Research  Fund Class W": [
-        "MFRWX"
+    "ManpowerGroup": [
+        "MAN"
     ], 
-    "MFS Value Fund Share Class - 529": [
-        "EAVLX", 
-        "EBVLX", 
-        "ECVLX"
+    "Metropolitan West Total Return B": [
+        "MWTIX", 
+        "MWTRX", 
+        "MWTNX", 
+        "MWTSX"
     ], 
     "ML Cap TR II 6.45% P": [
         "MER-M"
@@ -472,9 +464,6 @@
     ], 
     "Manulife Mltfactor Dev Intl Uh E": [
         "MINT-B.TO"
-    ], 
-    "Mettrum Health Corp Wts": [
-        "MT-WT.VN"
     ], 
     "Mm Select Equity Asset Fund Clas": [
         "MSEJX"
@@ -508,9 +497,6 @@
         "BRUMX", 
         "BRUNX"
     ], 
-    "Munder Healthcare Fund Class K": [
-        "MFHKX"
-    ], 
     "Midasco Capital Corp": [
         "MGC-H.VN"
     ], 
@@ -543,8 +529,9 @@
     "MFS Municipal High Yield Muni Bo": [
         "MMHYX"
     ], 
-    "MFS Core Equity Fund Class R3": [
-        "MRGHX"
+    "Macquarie Global Infrastructure": [
+        "XMGUX", 
+        "MGU"
     ], 
     "Morgan Stanley Focus Growth Fund": [
         "AMOAX", 
@@ -566,6 +553,8 @@
         "MIL.VN"
     ], 
     "Medley Capital Corporation": [
+        "MCV", 
+        "MCC", 
         "MCX"
     ], 
     "Madison Minerals Inc": [
@@ -589,15 +578,14 @@
     "Mainstay Map Fd Cl B": [
         "MAPBX"
     ], 
-    "Morgan Dempsey Small/Micro Cap V": [
-        "MITYX"
+    "MSP MAXXUM TRUST": [
+        "MXT-UN.TO"
     ], 
-    "MM2 GROUP INC CL A": [
-        "MMGP"
+    "MAINSTAY FUNDS CAPITAL APPRECIAT": [
+        "MCSCX"
     ], 
-    "Msvif Mid Cap Growth Portfolio C": [
-        "MMGTX", 
-        "MMGPX"
+    "Meridian Contrarian Fund - Inves": [
+        "MFCIX"
     ], 
     "Maxwell Technologies": [
         "MXWL"
@@ -617,11 +605,11 @@
         "MUGCX", 
         "MUGYX"
     ], 
+    "Meadow Bay Capital Corporation": [
+        "MAY.VN"
+    ], 
     "MS DW BRIDGES S& P400": [
         "MCB"
-    ], 
-    "MOSAIC GOVERNMENT MONEY MARKET": [
-        "GITXX"
     ], 
     "MACHINETALKER INC": [
         "MTKN"
@@ -685,9 +673,6 @@
     "Moko Scl Media ADR": [
         "MOKO"
     ], 
-    "Module Resource Inc": [
-        "MLE.VN"
-    ], 
     "Mm S&P 500 Index Fund Class I": [
         "MMIZX"
     ], 
@@ -700,23 +685,22 @@
     "Mm S&P 500 Index Fund Class A": [
         "MMFFX"
     ], 
-    "MERRIMAC TREASURY PLUS SERIES I": [
-        "MPLXX", 
-        "MTPXX"
+    "Msift High Yield Portfolio Class": [
+        "MSYPX", 
+        "MSHDX"
     ], 
     "MFS Research Bond Fund Cl R2": [
         "MRRRX"
-    ], 
-    "Msif Global Opportunity Portfoli": [
-        "MGGPX", 
-        "MGTSX", 
-        "MSOPX"
     ], 
     "Morgan Stanley Prfd 'A'": [
         "MS-A"
     ], 
     "MERRIMAC TREASURY PLUS SERIES P": [
         "MPTXX"
+    ], 
+    "MFS Massachusetts Municipal Bond": [
+        "MBMAX", 
+        "MFSSX"
     ], 
     "Mavenir Systems Inc. Common ST": [
         "MVNR"
@@ -739,11 +723,14 @@
     "Mainstay Funds Money Market Fund": [
         "MKMXX"
     ], 
-    "Medwell Capital Corp": [
-        "MWC.VN"
+    "Munder Healthcare Fund Class K": [
+        "MFHKX"
     ], 
-    "Mosaic Capital Corp Wts": [
-        "M-WT.VN"
+    "Manitowoc Company, Inc. (The)": [
+        "MTW"
+    ], 
+    "MEDIA & ENTMNT HG UT": [
+        "TVH.U"
     ], 
     "MULVIHILL PRO-AMS RSP SPLIT SHA": [
         "SPL-A.TO", 
@@ -761,11 +748,11 @@
     "Mexivada Mining Corp": [
         "MNV.VN"
     ], 
-    "MS % ELKS LKD TO AMD": [
-        "EAK"
+    "METLIFE INVESTMENTS DIVERSIFIED": [
+        "CDBRX"
     ], 
-    "Massmutual Strategic Balanced Fd": [
-        "MTSNX"
+    "MFS Lifetime 2045 Fd Cl R1": [
+        "LTMRX"
     ], 
     "MFS Lifetime 2045 Fd Cl R3": [
         "LTMTX"
@@ -788,8 +775,8 @@
     "Magna Terra Minerals Inc.": [
         "MTT.VN"
     ], 
-    "Mesa Exploration Corp": [
-        "MSA.VN"
+    "MED-EMERG INTL INC": [
+        "MDER"
     ], 
     "MFS High Income Fund Class R5": [
         "MHIKX"
@@ -851,8 +838,8 @@
     "MFS Commodity Strategy Fund Cl A": [
         "MCSAX"
     ], 
-    "Matthews Asia Value Fund - Inves": [
-        "MAVRX"
+    "MOUNTAINS WEST EXPLR": [
+        "MWXI"
     ], 
     "MICRO COMPONENT TECH": [
         "MCTI"
@@ -878,11 +865,11 @@
     "Mercal Capital Corp": [
         "MUL-P.VN"
     ], 
-    "Ms Cap Prt DJ In Adv": [
-        "DPP"
+    "Mutual Recovery Fund Class C": [
+        "FCMRX"
     ], 
-    "Mulesoft Inc. Class A Common Sto": [
-        "MULE"
+    "Mutual Recovery Fund Class A": [
+        "FMRAX"
     ], 
     "Marsulex Inc Com Npv": [
         "MLX.TO"
@@ -911,6 +898,9 @@
         "KLGBX", 
         "KLGRX"
     ], 
+    "Morgan Stanley Insti Fds Long Du": [
+        "MSFVX"
+    ], 
     "Msif Emerging Markets Portfolio": [
         "MMKBX", 
         "MMMPX", 
@@ -919,16 +909,11 @@
     "Mainstay Cornerstone Growth Fd I": [
         "KLGNX"
     ], 
-    "Mutual Financial Services Fund C": [
-        "TBFSX", 
-        "TEFAX", 
-        "TMFSX"
-    ], 
-    "MOSAIC GOVERNMENT FUND": [
-        "GIGVX"
-    ], 
     "MFS Tennessee Municipal Bond Fu": [
         "MTNLX"
+    ], 
+    "MFS Lifetime 2035 Fd Cl B": [
+        "LFEBX"
     ], 
     "MANDORIN GOLDFIELDS INC.": [
         "MGD.VN"
@@ -946,6 +931,9 @@
     ], 
     "Medoro Res Ltd": [
         "MRL.TO"
+    ], 
+    "MFS Mid Cap Value Fund - Class I": [
+        "MCVIX"
     ], 
     "MONTREAL EXCHANGE INC": [
         "MXX.TO"
@@ -1005,6 +993,9 @@
     "MACQUARIE EMER MARKET INC FD": [
         "MQA-WT.TO"
     ], 
+    "MFS Global Equity Fund Cl R2": [
+        "MEQRX"
+    ], 
     "MERRIMAC CASH SERIES PREMIUM CL": [
         "MRPXX"
     ], 
@@ -1037,8 +1028,8 @@
         "ICGLX", 
         "ICGRX"
     ], 
-    "Merchants Bancshares": [
-        "MBVT"
+    "Mainstay Small Cap Value Fd Cl": [
+        "MSPBX"
     ], 
     "Madison Small Cap Fund Class B": [
         "MBSVX"
@@ -1052,21 +1043,30 @@
     "Mstar Small Growth Index Ishares": [
         "JKK"
     ], 
+    "Molori Energy Inc.": [
+        "MOL.VN"
+    ], 
     "MFS High Income Fund Cl R2": [
         "MIHRX"
     ], 
-    "MIDDLE KINGDOM UT B": [
-        "MKGBU"
+    "Midcap Earnings Wisdomtree": [
+        "EZM"
     ], 
     "Mint Income Fund": [
         "MID-UN.TO", 
         "MID-WT.TO"
     ], 
-    "MFS New York Municipal Bond Fun": [
-        "MNYLX"
+    "Mstar Dividend Leaders": [
+        "FDL"
     ], 
     "Monarca Minerals Inc": [
         "MMN.VN"
+    ], 
+    "MFS Utilities Fund Class C": [
+        "MMUCX"
+    ], 
+    "Moseda Technologies Inc": [
+        "MSD.VN"
     ], 
     "MS S.A.C. Saturns Ge Series 2002": [
         "HJV"
@@ -1079,9 +1079,6 @@
         "CSHCX", 
         "CSHZX", 
         "CSHNX"
-    ], 
-    "Mosaic Company": [
-        "MOS"
     ], 
     "MGM Energy Corp.": [
         "MGX.TO"
@@ -1191,13 +1188,14 @@
     "Munder Micro-Cap Equity Class B": [
         "MMEBX"
     ], 
+    "Medx Health Corp": [
+        "MDX.VN"
+    ], 
     "Magna International": [
         "MGA"
     ], 
-    "Madison Moderate Allocation Fund": [
-        "MMDAX", 
-        "MMDRX", 
-        "MMDCX"
+    "MEDCOMSOFT INC": [
+        "MSF.TO"
     ], 
     "Morgan Stanley Insti Fd Tr Core": [
         "MAFIX"
@@ -1218,8 +1216,8 @@
         "MCAGX", 
         "MIAGX"
     ], 
-    "MFS Lifetime 2035 Fd Cl I": [
-        "LFEDX"
+    "Meritage Corporation": [
+        "MTH"
     ], 
     "Matnic Resources Inc": [
         "MIK.VN"
@@ -1236,8 +1234,8 @@
     "Medley Llc 7.25% Notes Due 2024": [
         "MDLQ"
     ], 
-    "MONARCH FUNDS DAILY ASSETS TREAS": [
-        "MTVXX"
+    "Multi Asset Income Fund Class Y": [
+        "SLIYX"
     ], 
     "MFS Series Trust III MFS Municip": [
         "MMHCX"
@@ -1248,18 +1246,23 @@
     "MFS High Income Municipal Trust": [
         "XCXEX"
     ], 
-    "Manning & Napier Unconstrained B": [
-        "EXCPX", 
-        "MNCPX"
+    "Mohawk Industries, Inc.": [
+        "MHK"
     ], 
     "MIRANT CORP": [
         "MIR"
+    ], 
+    "Methode Electronics, Inc.": [
+        "MEI"
     ], 
     "Manitex Intl Inc": [
         "MNTX"
     ], 
     "MEDISCIENCE TECH CP": [
         "MDSC"
+    ], 
+    "MFS New York Municipal Bond Fun": [
+        "MNYLX"
     ], 
     "Manning & Napier International S": [
         "MNIIX"
@@ -1278,8 +1281,8 @@
         "MTLCX", 
         "MTLFX"
     ], 
-    "MFS Institutional Investors Trus": [
-        "MIEIX"
+    "Morgan Stanley Quality Muni Inve": [
+        "XIQTX"
     ], 
     "ML AAPL STRIDES": [
         "AVN"
@@ -1307,6 +1310,9 @@
         "MEGYX", 
         "MMEGX"
     ], 
+    "Manning &amp; Napier, Inc.": [
+        "MN"
+    ], 
     "Massmutual Select Mid Cap Gwth E": [
         "MCGSX", 
         "MCGYX", 
@@ -1324,6 +1330,9 @@
         "EXCRX", 
         "EXCIX"
     ], 
+    "Milacron Holdings Corp.": [
+        "MCRN"
+    ], 
     "Monteagle Fixed Income Fund": [
         "MFHRX"
     ], 
@@ -1333,6 +1342,12 @@
     ], 
     "Millenium India Acquisition Comp": [
         "SMCG"
+    ], 
+    "MFS GLOBAL EQUITY FUND CLASS R2": [
+        "MWEKX"
+    ], 
+    "MasTec, Inc.": [
+        "MTZ"
     ], 
     "Marathon Patent Grou": [
         "MARA"
@@ -1355,12 +1370,8 @@
     "Medtox Scientific": [
         "MTOX"
     ], 
-    "Massmutual Discovery Value Fund": [
-        "MUPAX", 
-        "MUPLX", 
-        "MUPNX", 
-        "MUPSX", 
-        "MUPYX"
+    "MFS CASH RESERVE FUND CLASS B": [
+        "MCRXX"
     ], 
     "MUNDER REAL ESTATE FUND CLASS C": [
         "MURCX"
@@ -1403,8 +1414,8 @@
     "Maine Municipal Fund": [
         "MEMUX"
     ], 
-    "MFS Lifetime 2045 Fd Cl C": [
-        "LTMDX"
+    "Manning & Napier Fd Inc. Small C": [
+        "MNSMX"
     ], 
     "MFS Global Growth Fund Class R1": [
         "MWOGX"
@@ -1433,27 +1444,21 @@
     "Matthews Korea Fund Investor Cla": [
         "MAKOX"
     ], 
-    "MFS GROWTH ALLOCATION FD CL R": [
-        "MGARX"
-    ], 
-    "MMA MEDIA INC": [
-        "MMAI"
-    ], 
-    "Medquist": [
-        "MEDQ"
-    ], 
-    "Metrobridge Networks Internatio": [
-        "MEB.VN"
-    ], 
     "ML S& P MITTS 08": [
         "SPPX"
+    ], 
+    "MOSAIC GOVERNMENT FUND": [
+        "GIGVX"
+    ], 
+    "Moneta Porcupine J": [
+        "ME.TO"
+    ], 
+    "Madison Bancorp": [
+        "MDSN"
     ], 
     "Monteagle Select Value Fund Clas": [
         "MVECX", 
         "MVFAX"
-    ], 
-    "Ms S.A.C. Saturns Goldman Sachs": [
-        "HJJ"
     ], 
     "Madison Investors Fund Cl R6": [
         "MNVRX"
@@ -1544,9 +1549,8 @@
     "Massmutual Premier Global Fund A": [
         "MGFLX"
     ], 
-    "Msift Core Plus Fixed Income Cla": [
-        "MFXAX", 
-        "MSCKX"
+    "Manitowoc Company": [
+        "MTW"
     ], 
     "Mega Precious Metals Inc": [
         "MGP.VN"
@@ -1591,8 +1595,8 @@
         "MFVZX", 
         "MFVFX"
     ], 
-    "Med Biogene Inc.": [
-        "MBI.VN"
+    "Mettrum Health Corp": [
+        "MT.VN"
     ], 
     "MORGAN STANLEY": [
         "NDDM", 
@@ -1610,24 +1614,11 @@
     "MFS Absolute Return Fund Class B": [
         "MRNBX"
     ], 
-    "MCMORGAN EQUITY INVESTMENT FD CL": [
-        "MCEZX"
+    "MFS Absolute Return Fund Class C": [
+        "MRNCX"
     ], 
     "MFS Growth Fund Class C": [
         "MFECX"
-    ], 
-    "MFS Conservative Allocation Fund": [
-        "EBCAX", 
-        "ECACX", 
-        "ECLAX", 
-        "MACBX", 
-        "MACFX", 
-        "MACIX", 
-        "MACJX", 
-        "MACKX", 
-        "MACNX", 
-        "MACVX", 
-        "MCARX"
     ], 
     "Metalore Res": [
         "MET.TO"
@@ -1668,14 +1659,17 @@
     "Meyers Aggressive Growth Fund": [
         "MAGFX"
     ], 
-    "Mettrum Health Corp": [
-        "MT.VN"
+    "Morgan Stanley Inst Liquidity Fd": [
+        "MSPXX"
     ], 
     "MAGSTAR TECHNOLOGIES": [
         "MGST"
     ], 
     "MFS Series Trust I MFS Value Fun": [
         "MEICX"
+    ], 
+    "MPLX LP": [
+        "MPLX"
     ], 
     "Mairs and Power Balance Fund": [
         "MAPOX"
@@ -1719,11 +1713,14 @@
     "Mrc Global Inc": [
         "MRC"
     ], 
+    "MiX Telematics Limited": [
+        "MIXT"
+    ], 
     "MEGA MEDIA GROUP INC": [
         "MMDA"
     ], 
-    "MFS Global Equity Fund Cl R2": [
-        "MEQRX"
+    "Mfa Finl 8.50% A": [
+        "MFA-A"
     ], 
     "MANHATTAN PHARMA INC": [
         "MHA"
@@ -1735,16 +1732,8 @@
     "MER LYN DEP SHS SR 5": [
         "MER-L"
     ], 
-    "MFS Blended Research Mid Cap Equ": [
-        "BMSBX", 
-        "BMSDX", 
-        "BMSFX", 
-        "BMSLX", 
-        "BMSRX", 
-        "BMSSX", 
-        "BMSTX", 
-        "BMSVX", 
-        "BMSYX"
+    "Micronet Enertec Tec": [
+        "MICT"
     ], 
     "MIKROS SYS CORP": [
         "MKRS"
@@ -1765,11 +1754,11 @@
     "Morgan Stanley Municipal Premium": [
         "XPIAX"
     ], 
+    "Marcus Corporation (The)": [
+        "MCS"
+    ], 
     "Mexican Peso": [
         "FXM"
-    ], 
-    "MGI PHARMA INC": [
-        "MOGN"
     ], 
     "Multi-Asset Income Fund - R6 Cla": [
         "AMJRX"
@@ -1786,8 +1775,8 @@
         "MTYKX", 
         "MTYRX"
     ], 
-    "MFS Lifetime 2015 Fd Cl R4": [
-        "LFTUX"
+    "Maple Peak Investments Inc": [
+        "MAP.VN"
     ], 
     "Manning & Napier Fd Target 2055": [
         "MTZCX", 
@@ -1797,17 +1786,30 @@
     "M% HITS LINKED TO AP": [
         "APK"
     ], 
+    "Mastercard Incorporated": [
+        "MA"
+    ], 
+    "MFS Global Equity Fund - Class I": [
+        "MWEIX"
+    ], 
     "Medina Intl Holdings": [
         "MIHI"
     ], 
-    "Metalico Inc": [
-        "MEA"
+    "MFS Conservative Allocation Fund": [
+        "EBCAX", 
+        "ECACX", 
+        "ECLAX", 
+        "MACBX", 
+        "MACFX", 
+        "MACIX", 
+        "MACJX", 
+        "MACKX", 
+        "MACNX", 
+        "MACVX", 
+        "MCARX"
     ], 
     "Milner Consolidated Silv": [
         "MCA.VN"
-    ], 
-    "Morgan Stanley Quality Muni Inve": [
-        "XIQTX"
     ], 
     "Mission Ready Services I": [
         "MRS.VN"
@@ -1817,10 +1819,6 @@
     ], 
     "MECACHROME INTL INC": [
         "MCH.TO"
-    ], 
-    "Multi-Asset Growth Strategy Fund": [
-        "RMATX", 
-        "RMGSX"
     ], 
     "MEGA MOLY INC": [
         "MGY.VN"
@@ -1857,17 +1855,20 @@
     "MFS LIFETIME RETIREMENT INCOME F": [
         "MLLFX"
     ], 
+    "MORGAN WFT SPARQS": [
+        "FWT"
+    ], 
+    "Millennial Lithium Corp": [
+        "ML.VN"
+    ], 
     "Mawson West Limted": [
         "MWE.TO"
     ], 
     "MORGAN STANLEY INSTI FD TR U S M": [
         "MPMIX"
     ], 
-    "Metropolitan West Total Return B": [
-        "MWTIX", 
-        "MWTRX", 
-        "MWTNX", 
-        "MWTSX"
+    "Mosaic Company": [
+        "MOS"
     ], 
     "Milestone Treasury Obligations F": [
         "MTIXX", 
@@ -1933,9 +1934,6 @@
     "MORGAN STANELY INSTI FD SYSTEMAT": [
         "MYWAX"
     ], 
-    "Mundoro Mng Inc": [
-        "MUN.TO"
-    ], 
     "MFS Series Trust I MFS Core Equi": [
         "MRGAX", 
         "MRGBX", 
@@ -1960,13 +1958,8 @@
     "MFS STRATEGIC VALUE FUND CL R3": [
         "MVSRX"
     ], 
-    "MFS Limited Maturity Fund Class": [
-        "MQLBX", 
-        "MQLCX", 
-        "MQLGX", 
-        "MQLHX", 
-        "MQLJX", 
-        "MQLIX"
+    "Marathon Petroleum Corporation": [
+        "MPC"
     ], 
     "Match Capital Resources Corporat": [
         "MHC-H.VN"
@@ -2033,14 +2026,11 @@
     "Mstar Small Core Index Ishares": [
         "JKJ"
     ], 
-    "MS CAP PRT BEAR NTS": [
-        "HPB"
-    ], 
     "Marine Harvest ASA Sponsored Ad": [
         "MHG"
     ], 
-    "Martin Focused Value Fd Retail C": [
-        "MFVRX"
+    "MFS GROWTH ALLOCATION FD CL R": [
+        "MGARX"
     ], 
     "Msif Emerging Markets Breakout N": [
         "EMAPX", 
@@ -2065,8 +2055,8 @@
         "MSMFX"
     ], 
     "MFS Charter Income Trust": [
-        "XMCRX", 
-        "MCR"
+        "MCR", 
+        "XMCRX"
     ], 
     "Masonite Wrldwde Hld": [
         "DOOR"
@@ -2096,8 +2086,8 @@
     "Mainstay Map Fund Class R2": [
         "MPRRX"
     ], 
-    "Mind C.T.I. Ltd": [
-        "MNDO"
+    "Mtb Institutional Prime Money Ma": [
+        "GVPXX"
     ], 
     "Manning & Napier Fd Inc. Life Sc": [
         "EXLSX"
@@ -2117,13 +2107,15 @@
         "MYSWX", 
         "MYSZX"
     ], 
-    "MFS Pennsylvania Municipal Bond": [
-        "MBPAX", 
-        "MFPAX", 
-        "MPALX"
+    "Multi-Asset Growth Strategy Fund": [
+        "RMATX", 
+        "RMGSX"
     ], 
     "MCMORGAN HIGH YIELD FUND MCMORGA": [
         "MCMHX"
+    ], 
+    "Maui Land &amp; Pineapple Company, Inc.": [
+        "MLP"
     ], 
     "MUNDER INTERNAIONAL SMALL-MID CA": [
         "MISKX"
@@ -2139,8 +2131,8 @@
     "METALLIC VENTURES INC": [
         "MVG.TO"
     ], 
-    "MFS Lifetime 2060 Fund - Class A": [
-        "MFJAX"
+    "Mundoro Mng Inc": [
+        "MUN.TO"
     ], 
     "METCO RESOURCES INC.": [
         "MKO.VN"
@@ -2178,8 +2170,8 @@
         "MLECX", 
         "MLEIX"
     ], 
-    "Melior Resources Inc": [
-        "MLR.VN"
+    "Martin Marietta Materials, Inc.": [
+        "MLM"
     ], 
     "Medgold Resources Corp": [
         "MED.VN"
@@ -2189,6 +2181,10 @@
     ], 
     "Medworth Acquisition Corp": [
         "MWRX"
+    ], 
+    "M/I Homes, Inc.": [
+        "MHO", 
+        "MHO^A"
     ], 
     "MARKETING WORLDWIDE": [
         "MWWC"
@@ -2236,6 +2232,9 @@
     "MFS Municipal Income Fd - Cl A1": [
         "MMIDX"
     ], 
+    "Melior Resources Inc": [
+        "MLR.VN"
+    ], 
     "MFS STRATEGIC VALUE FUND CLASS R": [
         "MSVGX", 
         "MSVHX", 
@@ -2248,17 +2247,11 @@
     "Mirasol Resources Ltd.": [
         "MRZ.VN"
     ], 
-    "MFS Lifetime 2060 Fund - Class B": [
-        "MFJBX"
-    ], 
     "Morneau Shepell Inc. 5.7": [
         "MSI-DB.TO"
     ], 
     "Mutual European Fd Cl B": [
         "TEUBX"
-    ], 
-    "Mlp & Strategic Equity Fund Inc.": [
-        "XMTPX"
     ], 
     "MONEYFLOW SYS INTL": [
         "MFLW"
@@ -2284,8 +2277,8 @@
     "MTB SMALL CAP STOCK FUND CLASS": [
         "GVAGX"
     ], 
-    "Meridian Equity Income Fund - Ad": [
-        "MRAEX"
+    "MFS Lifetime 2020 Fund Class B": [
+        "MFLBX"
     ], 
     "MFS Lifetime 2020 Fund Class C": [
         "MFLCX"
@@ -2306,21 +2299,15 @@
     "MFS Lifetime 2020 Fund Class I": [
         "MFLIX"
     ], 
-    "Morgan Stanley Insti Fdglobal Re": [
-        "MGRLX"
-    ], 
     "Matthews Asian Growth and Income": [
         "MACSX", 
         "MICSX"
     ], 
-    "Multiband Corp.": [
-        "MBND"
-    ], 
     "Madison High Income Fund Class Y": [
         "MHNYX"
     ], 
-    "ML Cap TR III 7.375%": [
-        "MER-P"
+    "MOMENTUM ADVANCED SOLUTIONS IN": [
+        "WWW.TO"
     ], 
     "Motley Fool Great America Fund": [
         "TMFGX"
@@ -2352,11 +2339,6 @@
     "Microcap ETF Wilshire": [
         "WMCR"
     ], 
-    "MFS FLOATING RATE HIGH INCOME F": [
-        "FRHAX", 
-        "FRHCX", 
-        "FRHHX"
-    ], 
     "MFS Low Volatility Global Equity": [
         "MVGAX", 
         "MVGBX", 
@@ -2377,8 +2359,8 @@
     "MEDISTEM LABORATORIE": [
         "MDSM"
     ], 
-    "Mfs Lifetime 2010 Fund Class I": [
-        "MFSIX"
+    "Msif Insight Portfolio Class C": [
+        "MSSPX"
     ], 
     "MEDICALCV INC": [
         "MCVI"
@@ -2410,9 +2392,6 @@
     "Matthews Pacific Tiger Fund Inve": [
         "MAPTX"
     ], 
-    "MONARCH FUNDS DAILY ASSETS TREEA": [
-        "MOIXX"
-    ], 
     "Morguard Corp.": [
         "MRC.TO"
     ], 
@@ -2420,17 +2399,26 @@
         "MEGPX", 
         "MOPSX"
     ], 
+    "Marine Products Corporation": [
+        "MPX"
+    ], 
     "MAIR HOLDINGS INC": [
         "MAIR"
     ], 
     "MATRIKON INC": [
         "MTK.TO"
     ], 
+    "McClatchy Company (The)": [
+        "MNI"
+    ], 
+    "MGIC Investment Corporation": [
+        "MTG"
+    ], 
     "Munder Healthcare Fund Cl A": [
         "MFHAX"
     ], 
-    "Medx Health Corp": [
-        "MDX.VN"
+    "Mfs Sector Rotational Fund Class": [
+        "SRFWX"
     ], 
     "MFS Massachusetts Municipal Bon": [
         "MTALX"
@@ -2452,6 +2440,10 @@
     ], 
     "MARSHALL LARGE CAP VALUE FUND CL": [
         "MAEIX"
+    ], 
+    "Mfs Florida Municipal Bond Fund": [
+        "MBFLX", 
+        "MFFLX"
     ], 
     "Micromet": [
         "MITI"
@@ -2514,12 +2506,15 @@
     "MONTANA MINING CORP": [
         "MMGC"
     ], 
-    "MFS Research Growth and Income F": [
-        "MRGRX"
+    "MMA MEDIA INC": [
+        "MMAI"
     ], 
     "MTB MANAGED ALLOCATION FD AGGRES": [
         "VMABX", 
         "VMAGX"
+    ], 
+    "Mawson Resources Ltd": [
+        "MAW.TO"
     ], 
     "Mstar Small Value Index Ishares": [
         "JKL"
@@ -2534,14 +2529,18 @@
     "Massmutual Premier Core Bond Adm": [
         "MCBLX"
     ], 
+    "Msif Global Insight Portfolio Cl": [
+        "MBPHX", 
+        "MSIZX"
+    ], 
     "Melcor REIT 5.50 Pct Deb": [
         "MR-DB.TO"
     ], 
     "Mks Instruments Inc": [
         "MKSI"
     ], 
-    "MFS Utilities Fund Class C": [
-        "MMUCX"
+    "MarineMax, Inc.": [
+        "HZO"
     ], 
     "MS DW PHARMA BOXES": [
         "RXB"
@@ -2564,6 +2563,9 @@
     ], 
     "Moduslink Global Cmn": [
         "MLNK"
+    ], 
+    "Marlin Midstream Partners LP": [
+        "FISH"
     ], 
     "MORGAN STANLEY ALLOCATOR FD CL B": [
         "ALRBX"
@@ -2598,6 +2600,9 @@
     "Morgan Stanley Global Fixed Inco": [
         "MGFOX"
     ], 
+    "Moody's Corporation": [
+        "MCO"
+    ], 
     "Meridian Growth Fund - Class C S": [
         "MRCGX"
     ], 
@@ -2621,6 +2626,9 @@
     ], 
     "Mh Elite Select Ptf of Funds": [
         "MHESX"
+    ], 
+    "Mag Silver Corp": [
+        "MVG"
     ], 
     "Morgan Stanley Liq Asset Fd": [
         "DWLXX"
@@ -2682,8 +2690,8 @@
     "ML DJ MITTS 1/09": [
         "MTDB"
     ], 
-    "Mtb Ny Municipal Bond Fund B": [
-        "VNYBX"
+    "MID PENN BANCORP INC": [
+        "MBP"
     ], 
     "Minas Medici": [
         "MMED"
@@ -2691,16 +2699,15 @@
     "Mogo Finance Technology Inc": [
         "MOGO.TO"
     ], 
+    "MIRANT CO A WT WI": [
+        "MIR.A"
+    ], 
     "Mtb Pennsylvania Tax Free Money": [
         "MPAXX"
     ], 
-    "Mainstay Growth Allocation Fund": [
-        "MGXAX", 
-        "MGXBX", 
-        "MGXCX", 
-        "MGXIX", 
-        "MGXNX", 
-        "MGXRX"
+    "MFS Municipal Income Trust": [
+        "MFM", 
+        "XMFMX"
     ], 
     "Morgan Stanley Income Securities": [
         "XICBX"
@@ -2708,9 +2715,6 @@
     "Msif International Opportunity F": [
         "MIOPX", 
         "MSOCX"
-    ], 
-    "MAINSTAYINCOME MANAGER FUND CLAS": [
-        "MAMCX"
     ], 
     "Munder Power Plus Fund Class C": [
         "MPFTX"
@@ -2738,17 +2742,11 @@
         "EBNDX", 
         "ECNDX"
     ], 
-    "Msif Total Emerging Markets Ptf": [
-        "MTEHX", 
-        "MTEIX", 
-        "MTELX", 
-        "MTEPX"
-    ], 
     "Msif International Opportunity P": [
         "MNOPX"
     ], 
-    "Market Neut Global Eq ETN Credit": [
-        "CSMN"
+    "MFS MONEY MARKET FUND A": [
+        "MCMXX"
     ], 
     "Marten Transport L": [
         "MRTN"
@@ -2778,17 +2776,17 @@
         "MMOYX", 
         "MMTAX"
     ], 
+    "MDU Resources Group, Inc.": [
+        "MDU"
+    ], 
     "MONTEAGLE LARGE CAP GROWTH FUND": [
         "MEHRX"
     ], 
     "Manulife Financial Corp Prf Non": [
         "MFC-PD.TO"
     ], 
-    "Manning & Napier Fd Target Incom": [
-        "MTDCX", 
-        "MTDIX", 
-        "MTDKX", 
-        "MTDRX"
+    "Mesa Royalty Trust": [
+        "MTR"
     ], 
     "MFS Georgia Municipal Bond Fund": [
         "MMGAX", 
@@ -2805,6 +2803,9 @@
     ], 
     "Mena Frontier Countries Powersha": [
         "PMNA"
+    ], 
+    "Macquarie Global Infrastructure Total Return Fund Inc.": [
+        "MGU"
     ], 
     "MILLS MUSIC TR UNIT": [
         "MMTRS"
@@ -2823,12 +2824,15 @@
         "MPACU", 
         "MPACW"
     ], 
-    "MFS Lifetime 2020 Fund Class B": [
-        "MFLBX"
+    "Meridian Equity Income Fund - Ad": [
+        "MRAEX"
     ], 
     "Mainstay Convertible Fund Class": [
         "MCCVX", 
         "MCNVX"
+    ], 
+    "Miller/Howard High Income Equity Fund": [
+        "HIE"
     ], 
     "Midasco Capital Corp.": [
         "MGC.VN"
@@ -2910,14 +2914,14 @@
     "MYMETICS CORP": [
         "MYMX"
     ], 
-    "Multi Asset Capital Stability Fu": [
-        "SMLYX"
-    ], 
     "MONMOUTH REAL ESTATE": [
         "MNRTP"
     ], 
     "MEDIALINK WORLDWID": [
         "MDLK"
+    ], 
+    "MODULE RESOURCES INCORPORATED": [
+        "MLE-H.VN"
     ], 
     "Massachusetts Health & Education": [
         "XMHEX"
@@ -2939,6 +2943,14 @@
     ], 
     "Meeder Quantex Fund - Institutio": [
         "QNTIX"
+    ], 
+    "Matthews Asia ESG Fund - Investo": [
+        "MASGX"
+    ], 
+    "MFA Financial Inc": [
+        "MFA", 
+        "MFA-B", 
+        "MFO"
     ], 
     "Mississippi Pwr Co 4.72 Pfd": [
         "MSPWP"
@@ -2964,11 +2976,11 @@
     "Maxim Integrated": [
         "MXIM"
     ], 
-    "Mid-Cap Growth Profund Investor": [
-        "MGPIX"
+    "Miza Enterprises Inc": [
+        "MZA-H.VN"
     ], 
-    "MFS Municipal High Income Fund -": [
-        "MMHKX"
+    "MS DW SATURNS CSFB": [
+        "MKK"
     ], 
     "MFS Government Securities Trust": [
         "MFGBX", 
@@ -2999,8 +3011,8 @@
     "Monadnock Bancorp Inc.": [
         "MNKB"
     ], 
-    "MOMENTUM ADVANCED SOLUTIONS IN": [
-        "WWW.TO"
+    "ML Cap TR III 7.375%": [
+        "MER-P"
     ], 
     "MAGNA ENTERTAINMENT CORP": [
         "MEC-A.TO"
@@ -3017,8 +3029,8 @@
     "MYSTARU.COM INC.": [
         "MYST"
     ], 
-    "MFS Municipal Limited Matury Fun": [
-        "MTLIX"
+    "MS Income Securities, Inc.": [
+        "ICB"
     ], 
     "Msvif Growth Portfolio Class I": [
         "MEGIX"
@@ -3033,6 +3045,9 @@
     ], 
     "Matthews Asia Value Fund - Insti": [
         "MAVAX"
+    ], 
+    "MFS CASH RESERVE FUND CLASS R1": [
+        "CRVXX"
     ], 
     "Merrill Lynch Broadband Holdrs": [
         "BDH"
@@ -3058,17 +3073,23 @@
     "Madison Mid Cap Fund Class B": [
         "MERBX"
     ], 
+    "Mid-America Apartment Communitie": [
+        "MAA"
+    ], 
     "Matthews Japan Fund Insti Class": [
         "MIJFX"
     ], 
     "MFS Series Trust V  - MFS Resear": [
         "MRFIX"
     ], 
-    "MAGNUM URANIUM CORP": [
-        "MM.VN"
+    "Mead Johnson Nutrition Company": [
+        "MJN"
     ], 
     "MAINSTAY CAP VALUE FUND CLASS R2": [
         "MMRRX"
+    ], 
+    "MFS Lifetime 2015 Fd Cl C": [
+        "LFTCX"
     ], 
     "MFS Series Trust III MFS High Yi": [
         "MHOBX"
@@ -3118,6 +3139,12 @@
         "MDINX", 
         "MDIOX", 
         "MDITX"
+    ], 
+    "Miller Industries, Inc.": [
+        "MLR"
+    ], 
+    "Meta Financial Grp": [
+        "CASH"
     ], 
     "Medical Care Technol": [
         "MDCE"
@@ -3179,6 +3206,16 @@
     "Mcgraw-Hill Companies": [
         "MHP"
     ], 
+    "MFS Global Total Return Fund Cla": [
+        "MFWBX", 
+        "MFWCX", 
+        "MFWGX", 
+        "MFWHX", 
+        "MFWIX", 
+        "MFWJX", 
+        "MFWTX", 
+        "MFWLX"
+    ], 
     "MFS Research Bond Fund Class R1": [
         "MRBGX"
     ], 
@@ -3199,6 +3236,9 @@
     ], 
     "Mira IV Capital Acquisit": [
         "MRY-P.VN"
+    ], 
+    "Matson, Inc.": [
+        "MATX"
     ], 
     "Mexco Energy Corp": [
         "MXC"
@@ -3247,9 +3287,15 @@
     "Mountain Province Diamonds Inc.": [
         "MPVD.TO"
     ], 
+    "Mid-Cap Profund Service Class": [
+        "MDPSX"
+    ], 
     "Msif Emerging Markets Domestic D": [
         "IEDBX", 
         "MEMDX"
+    ], 
+    "Maximus, Inc.": [
+        "MMS"
     ], 
     "MFS Managed Wealth Fund - Class": [
         "MNWAX", 
@@ -3261,14 +3307,8 @@
         "MNWTX", 
         "MNWUX"
     ], 
-    "Mutualfirst Finl Inc": [
-        "MFSF"
-    ], 
     "Maxray Optical Tech": [
         "MXOP"
-    ], 
-    "MSP MAXXUM TRUST": [
-        "MXT-UN.TO"
     ], 
     "Mma Praxis International Fund Cl": [
         "MPIAX"
@@ -3276,18 +3316,24 @@
     "Morgan Stanley Small-Mid Special": [
         "JBJDX"
     ], 
-    "MFS GLOBAL EQUITY FD CL R": [
-        "MGERX"
+    "MFS Total Return Fund Cl R2": [
+        "MTRRX"
     ], 
     "Mantra Capital Inc": [
         "MTR.VN", 
         "MTR-P.VN"
+    ], 
+    "Masco Corporation": [
+        "MAS"
     ], 
     "Messina Minerals Inc.": [
         "MMI.VN"
     ], 
     "MASSMUTUAL SELECT ENERGING GWTH": [
         "MEESX"
+    ], 
+    "Motorola Solutions, Inc.": [
+        "MSI"
     ], 
     "Morgan Stanley Muni Income Oppor": [
         "XOIBX", 
@@ -3328,6 +3374,9 @@
     "Maxygen": [
         "MAXY"
     ], 
+    "Market Neut Global Eq ETN Credit": [
+        "CSMN"
+    ], 
     "Misonix Inc": [
         "MSON"
     ], 
@@ -3337,8 +3386,10 @@
     "Munder Growth Opportunities Fund": [
         "MNNBX"
     ], 
-    "Money Market Fund Retail Class": [
-        "FFMXX"
+    "MFS Pennsylvania Municipal Bond": [
+        "MBPAX", 
+        "MFPAX", 
+        "MPALX"
     ], 
     "Middleby Corp": [
         "MIDD"
@@ -3394,9 +3445,6 @@
     "M&T Bank Corp": [
         "MTB"
     ], 
-    "MFS STRATEGIC VALUE FD CL R": [
-        "MSVRX"
-    ], 
     "Micrel Inc": [
         "MCRL"
     ], 
@@ -3427,11 +3475,11 @@
     "MFS Lifetime 2030 Fund Class I": [
         "MLTIX"
     ], 
+    "MM2 GROUP INC CL A": [
+        "MMGP"
+    ], 
     "Mainstay Retirement 2040 Fund In": [
         "MSRUX"
-    ], 
-    "ML NIK225 IDX ARNS": [
-        "NKM"
     ], 
     "Mtb Short Duration Government Bo": [
         "MSDGX"
@@ -3469,17 +3517,15 @@
     "Manchester United Ltd": [
         "MANU"
     ], 
-    "Mnb Corp [Bangor Pa]": [
-        "MNBC"
-    ], 
     "Maya Gold & Silver Inc.": [
         "MYA.VN"
     ], 
     "Metropcs Communications": [
         "PCS"
     ], 
-    "ML USS IDX ARBMNS": [
-        "UZW"
+    "Msvif Mid Cap Growth Portfolio C": [
+        "MMGTX", 
+        "MMGPX"
     ], 
     "MFS New Discovery Value Fd Cl R4": [
         "NDVUX"
@@ -3496,8 +3542,9 @@
     "MEDISOLUTION LTD": [
         "MSH.TO"
     ], 
-    "MFS New Discovery Value Fd Cl R1": [
-        "NDVRX"
+    "MVC Capital, Inc.": [
+        "MVC", 
+        "MVCB"
     ], 
     "Massachusetts Investors Trust -": [
         "MITCX"
@@ -3514,6 +3561,9 @@
     "Merriman Holdings": [
         "MERR"
     ], 
+    "Morgan Dempsey Small/Micro Cap V": [
+        "MITYX"
+    ], 
     "MS ARC-DAN-MID SPARQ": [
         "AMA"
     ], 
@@ -3528,9 +3578,6 @@
     ], 
     "Mdu Res Group 4.50": [
         "MDURP"
-    ], 
-    "Mp Western Properties Inc": [
-        "MPW-H.VN"
     ], 
     "Morro Bay Resources Ltd": [
         "MRB.VN"
@@ -3570,8 +3617,8 @@
     "Meade Instruments": [
         "MEAD"
     ], 
-    "Minaean International Co": [
-        "MIB.VN"
+    "Mars Hill Global Relative Value": [
+        "GRV"
     ], 
     "Mac-Gray Corp.": [
         "TUC"
@@ -3600,11 +3647,11 @@
     "Monetta Young Investor Fund": [
         "MYIFX"
     ], 
-    "Mexus Gold US": [
-        "MXSG"
+    "MS STRD SATURNS 8.00": [
+        "DKK"
     ], 
-    "Mi Developments Class'A'Sub-Vtg": [
-        "MIM-A.TO"
+    "Money Market Fund Retail Class": [
+        "FFMXX"
     ], 
     "Morgan Stan Insti Liq Treas Ptf": [
         "MAOXX", 
@@ -3619,8 +3666,8 @@
     "Manulife Finl Corp 1.025% Prf C": [
         "MFC-PA.TO"
     ], 
-    "MIDWEST BANC HLDG": [
-        "MBHI"
+    "ML MACADAMIA ORCH LP": [
+        "NUT"
     ], 
     "Measured Risk Strategy Fund Clas": [
         "MRPAX", 
@@ -3653,9 +3700,6 @@
     "Marine Products Corp": [
         "MPX"
     ], 
-    "Montero Mining and Explo": [
-        "MON.VN"
-    ], 
     "Mirzam Capital Appreciation Fund": [
         "MIRZX"
     ], 
@@ -3679,9 +3723,6 @@
     ], 
     "MS PLUS NIKKEI 225": [
         "JPK"
-    ], 
-    "Morgan Stanley Prime Income Trus": [
-        "XPITX"
     ], 
     "Metzler/Payden European Emerging": [
         "MPYMX"
@@ -3762,11 +3803,14 @@
     "MEMORY PHARMACEUTICA": [
         "MEMY"
     ], 
-    "MYLAN INC MANDATORY CV PFD": [
-        "MYL-A"
+    "Magellan Midstream Partners L.P.": [
+        "MMP"
     ], 
     "MISSISSIPPI PWR CO 4.40 PFD": [
         "MPRWL"
+    ], 
+    "Magna International, Inc.": [
+        "MGA"
     ], 
     "Manhattan Bancorp": [
         "MNHN"
@@ -3787,8 +3831,8 @@
     "MIDDLE KINGDOM UT A": [
         "MKGDU"
     ], 
-    "Midcap Earnings Wisdomtree": [
-        "EZM"
+    "MIDDLE KINGDOM UT B": [
+        "MKGBU"
     ], 
     "MFS Diversified Income Fund Clas": [
         "DIFAX", 
@@ -3843,8 +3887,8 @@
         "MSXHX", 
         "MSXLX"
     ], 
-    "MEDCOMSOFT INC": [
-        "MSF.TO"
+    "Minaean International Co": [
+        "MIB.VN"
     ], 
     "MERRIMAC GOVERNMENT SERIES RESE": [
         "MRVXX"
@@ -3886,11 +3930,11 @@
     "MEDUSA STYLE CORP": [
         "ENGO"
     ], 
+    "MFS Value 529 Port C": [
+        "MVLCX"
+    ], 
     "Merge Healthcare Incorporated.": [
         "MRGE"
-    ], 
-    "Mtb Institutional Prime Money Ma": [
-        "GVPXX"
     ], 
     "MAXY GOLD CORP.": [
         "MXD.VN"
@@ -3908,9 +3952,6 @@
         "MSUMX", 
         "BMPAX", 
         "BMPCX"
-    ], 
-    "Mimedx Group Inc": [
-        "MDXG"
     ], 
     "Mstar Global Upstream Natural Re": [
         "GUNR"
@@ -3933,8 +3974,8 @@
         "MNQIX", 
         "MNQSX"
     ], 
-    "Mfa Finl 8.50% A": [
-        "MFA-A"
+    "Monthly 2X Next Gen Internet ETN": [
+        "EIPL"
     ], 
     "Micronet Enertec Wrt": [
         "MICTW"
@@ -3978,8 +4019,10 @@
     "Magyar Bancorp Inc": [
         "MGYR"
     ], 
-    "Mainstay Small Cap Value Fd Cl": [
-        "MSPBX"
+    "Mutual Financial Services Fund C": [
+        "TBFSX", 
+        "TEFAX", 
+        "TMFSX"
     ], 
     "MFS Inflation Adjusted Bond Fund": [
         "MIAAX", 
@@ -4085,10 +4128,8 @@
     "Mstar Mid Growth Index Ishares": [
         "JKH"
     ], 
-    "Morgan Stanley Insti Fd Global G": [
-        "MGGHX", 
-        "MGGIX", 
-        "MGGLX"
+    "MARIMBA CAPITAL CORP": [
+        "MRA-P.VN"
     ], 
     "Mfs Emerging Markets Debt Fund C": [
         "MEDWX"
@@ -4103,11 +4144,6 @@
     ], 
     "Modern Mobility Aids": [
         "MDRM"
-    ], 
-    "Morgan Stanley Insti Fd Global A": [
-        "MIGLX", 
-        "MGAHX", 
-        "MIGIX"
     ], 
     "M&T Bank Corporation Fixed Rate": [
         "MTB-", 
@@ -4131,8 +4167,8 @@
     "Morgan Stanley New York Muni Mon": [
         "DWNXX"
     ], 
-    "Manitowoc Company": [
-        "MTW"
+    "Morgan Stanley Insti Fdglobal Re": [
+        "MGRLX"
     ], 
     "Marshall Large-Cap Focus Fund C": [
         "MLIFX", 
@@ -4177,40 +4213,40 @@
     "Muzinich Short Duration High Yie": [
         "MZSSX"
     ], 
-    "Midamerican Ery 3.75": [
-        "MWPSM"
+    "Msdw S.A.C.Oration": [
+        "MJF"
     ], 
     "Manning & Napier Emerging Market": [
         "MNEMX", 
         "MNIEX"
     ], 
-    "MEDIA & ENTMNT HG UT": [
-        "TVH.U"
+    "MFS GLOBAL EQUITY FD CL R": [
+        "MGERX"
     ], 
     "Mirna Therap Cmn Stk": [
         "MIRN"
     ], 
+    "Mainstay Retirement 2050 Fund In": [
+        "MSRVX"
+    ], 
     "MS BRIDGES 15 FINL": [
         "MBK"
     ], 
-    "Msift High Yield Portfolio Class": [
-        "MSYPX", 
-        "MSHDX"
+    "MERRIMAC TREASURY PLUS SERIES I": [
+        "MPLXX", 
+        "MTPXX"
     ], 
-    "Matador Resources Company": [
-        "MTDR"
+    "Medreleaf Corp": [
+        "LEAF.TO"
     ], 
     "MPC CORP WARRANTS": [
         "MPZ.W"
     ], 
-    "MOTO GOLDMINES LIMITED": [
-        "MGL.TO"
+    "Minerals Technologies Inc.": [
+        "MTX"
     ], 
     "MSB Financial Cmn": [
         "MSBF"
-    ], 
-    "Monthly 2X Next Gen Internet ETN": [
-        "EIPL"
     ], 
     "ML RSL2K ARBMNS": [
         "RTX"
@@ -4243,8 +4279,8 @@
     "Miller/Howard High Income Eqty": [
         "HIE"
     ], 
-    "Mainstay Marketfield Fd Cl R2": [
-        "MFRDX"
+    "MAINE & MARITIMES CP": [
+        "MAM"
     ], 
     "MONARCH FUNDS DAILY ASSETS CASH": [
         "MCIXX", 
@@ -4275,8 +4311,11 @@
     "MARSHALL LARGE CAP GROWTH FUND C": [
         "MLCAX"
     ], 
-    "MGP Ingredients Inc": [
-        "MGPI"
+    "Mgic Investment Corp": [
+        "MTG"
+    ], 
+    "Morgan Stanley Asia-Pacific Fund, Inc.": [
+        "APF"
     ], 
     "Mercer Gold Corp.": [
         "MRGP"
@@ -4285,11 +4324,15 @@
         "MGDLX", 
         "MLDIX"
     ], 
-    "MARIMBA CAPITAL CORP": [
-        "MRA-P.VN"
+    "Morgan Stanley Insti Fd Global G": [
+        "MGGHX", 
+        "MGGIX", 
+        "MGGLX"
     ], 
-    "ML NIKKEI225 MITT": [
-        "MTNK"
+    "Morgan Stanley Insti Fd Global A": [
+        "MIGLX", 
+        "MGAHX", 
+        "MIGIX"
     ], 
     "Mainstay U.S. Equity Opportuniti": [
         "MYCCX", 
@@ -4306,8 +4349,8 @@
     "Mutual America Insti Fds Inc. Bo": [
         "MABOX"
     ], 
-    "Medreleaf Corp": [
-        "LEAF.TO"
+    "Matador Resources Company": [
+        "MTDR"
     ], 
     "MFS Technology Fund Class R4": [
         "MTCJX"
@@ -4324,15 +4367,11 @@
     "Mbac Fertilizer Corp Wts": [
         "MBC-WT.TO"
     ], 
-    "Mgic Investment Corp": [
-        "MTG"
+    "MFS Research Growth and Income F": [
+        "MRGRX"
     ], 
     "MARSHALL INTERNATIONAL STOCK FUN": [
         "MRIAX"
-    ], 
-    "MINGHUA GRP INTL HLD": [
-        "CGYG", 
-        "MGHA"
     ], 
     "Morgan Stanley Inst Fd TR High Y": [
         "MSYHX", 
@@ -4344,6 +4383,11 @@
     ], 
     "Manning & Napier Fd Inc.Overseas": [
         "EXOSX"
+    ], 
+    "Miller Convertible Plus Fund - C": [
+        "MCPAX", 
+        "MCPIX", 
+        "MCCCX"
     ], 
     "Mstar US Mkt Factors Tilt ETF Fl": [
         "TILT"
@@ -4357,26 +4401,17 @@
     "MASSMUTUAL PREMIER MONEY MARKET": [
         "MKLXX"
     ], 
-    "Msdw S.A.C.Oration": [
-        "MJF"
+    "Mylan Nv Ord Shs": [
+        "MYL"
     ], 
-    "MFS Research International Fund": [
-        "EARSX", 
-        "EBRIX", 
-        "ECRIX", 
-        "MRICX", 
-        "MRSGX", 
-        "MRSHX", 
-        "MRSIX", 
-        "MRSJX", 
-        "MRSKX", 
-        "MRSRX"
+    "MUELLER WATER PRODUCTS": [
+        "MWA"
     ], 
     "Morgan Stanley Tax-Free Daily In": [
         "DSTXX"
     ], 
-    "Mecox Lane Limited": [
-        "MCOX"
+    "MEADOW VALLEY CORP": [
+        "MVCO"
     ], 
     "Midas Magic Inc.": [
         "MISEX"
@@ -4386,6 +4421,9 @@
     ], 
     "MPAC INDUSTRIES CORP": [
         "MPN.VN"
+    ], 
+    "Marriot Vacations Worldwide Corporation": [
+        "VAC"
     ], 
     "MFS INFLATION ADJUSTED BOND FUND": [
         "MIARX"
@@ -4434,11 +4472,8 @@
     "MFS Global Leaders Fund Class A": [
         "GLOAX"
     ], 
-    "Maximus Inc": [
-        "MMS"
-    ], 
-    "Msif Multi-Asset Ptf Cl H": [
-        "MMPHX"
+    "Medical Billing Ast": [
+        "MDBL"
     ], 
     "Maxim Power Corp.": [
         "MXG.TO"
@@ -4458,8 +4493,8 @@
     "MEMBERS CASH RESERVES FUND CLASS": [
         "MFAXX"
     ], 
-    "Mid-Cap Profund Service Class": [
-        "MDPSX"
+    "MOTO GOLDMINES LIMITED": [
+        "MGL.TO"
     ], 
     "Massmutual Participation Investo": [
         "MPV"
@@ -4467,8 +4502,8 @@
     "METAMEDIA CAPITAL CORP.": [
         "MME.VN"
     ], 
-    "ML STRAT RTN NTS S& P": [
-        "BXA"
+    "Medwell Capital Corp": [
+        "MWC.VN"
     ], 
     "Millenium Bankshares": [
         "MBVA", 
@@ -4477,8 +4512,11 @@
     "Mattson Technology": [
         "MTSN"
     ], 
-    "MAGNATE VENTURES INC": [
-        "MGV-H.VN"
+    "Mosaic Capital Corp Wts": [
+        "M-WT.VN"
+    ], 
+    "MIVA INC": [
+        "MIVA"
     ], 
     "Mainstay High Yield Corporate Bo": [
         "MHYIX", 
@@ -4491,6 +4529,9 @@
     ], 
     "Monro Muffler Brak": [
         "MNRO"
+    ], 
+    "Mexus Gold US": [
+        "MXSG"
     ], 
     "Mphase Techs Inc": [
         "XDSL"
@@ -4507,8 +4548,8 @@
     "Maxlife Fund Corp": [
         "MXFD"
     ], 
-    "MEADOW VALLEY CORP": [
-        "MVCO"
+    "Mecox Lane Limited": [
+        "MCOX"
     ], 
     "Mirenco Inc.": [
         "MREO"
@@ -4516,9 +4557,6 @@
     "MFS Foreign & Colonial Emerging": [
         "MEMAX", 
         "MEMBX"
-    ], 
-    "Morgan Stanley  6.625%": [
-        "MS-G"
     ], 
     "Makingorg Inc": [
         "CQCQ"
@@ -4553,14 +4591,11 @@
     "MFS Global Equity Fd Class B": [
         "MWEBX"
     ], 
-    "Morningstar Inc": [
-        "MORN"
+    "Meritor, Inc.": [
+        "MTOR"
     ], 
     "MFS Total Return Trust B": [
         "MTRBX"
-    ], 
-    "ML ACC RTN NTS PHLX": [
-        "GZV"
     ], 
     "Mtb Large Cap Growth Fund B": [
         "VLGRX"
@@ -4609,8 +4644,8 @@
     "Marriot Vacations Worldwide Cor": [
         "VAC"
     ], 
-    "MFS Lifetime 2045 Fd Cl R1": [
-        "LTMRX"
+    "Massmutual Strategic Balanced Fd": [
+        "MTSNX"
     ], 
     "Munder Micro Cap Equity Class K": [
         "MMEKX"
@@ -4654,6 +4689,9 @@
     "Mackinac Financial": [
         "MFNC"
     ], 
+    "M.D.C. Holdings, Inc.": [
+        "MDC"
+    ], 
     "Massmutual Premier Inflation-Pro": [
         "MIPLX", 
         "MIPNX", 
@@ -4666,9 +4704,6 @@
     "Morgan Stanley Frontier Emerging": [
         "XFFDX", 
         "FFD"
-    ], 
-    "MS MONSANTO SPARQS": [
-        "MAO"
     ], 
     "Mnp Petroleum Corporatio": [
         "MNP.VN"
@@ -4686,8 +4721,8 @@
         "MNC-A.VN"
     ], 
     "MFS Multimarket Income Trust": [
-        "XMMTX", 
-        "MMT"
+        "MMT", 
+        "XMMTX"
     ], 
     "Morgan Stanley Cap TR ViII Gdt C": [
         "MSK"
@@ -4706,9 +4741,6 @@
     ], 
     "Mitek Systems Inc": [
         "MITK"
-    ], 
-    "Morgan Stanley Multi Cap Growth": [
-        "MCRTX"
     ], 
     "Morgan Stanley Insti Liq Govt Pt": [
         "MGOXX", 
@@ -4761,25 +4793,17 @@
     "MFS Global Leaders Fund Class C": [
         "GLOCX"
     ], 
-    "Meadowbrook Insurance Group": [
-        "MIG"
+    "Morgan Stanley Prime Income Trus": [
+        "XPITX"
     ], 
-    "MFS Research Bond Fund Share Cla": [
-        "EARBX", 
-        "EBRBX", 
-        "ECRBX"
+    "MOUNTAIN 1ST B& T NC": [
+        "MOBT"
     ], 
     "Matthews China Fund Investor Cla": [
         "MCHFX"
     ], 
-    "MAXIMUM VENTURES INC": [
-        "MVI-H.VN"
-    ], 
     "Mid-America Apt Communities Inc": [
         "MAA-I"
-    ], 
-    "Mtb US Treasury Money Market Fun": [
-        "AKTXX"
     ], 
     "Madison Investors Fund Cl Y": [
         "MINVX"
@@ -4787,28 +4811,17 @@
     "Medifirst Solutions": [
         "MFST"
     ], 
-    "ML 8% STRAT RTN NTS": [
-        "BWR"
-    ], 
-    "ML S& P 500 MITTS": [
-        "MKP", 
-        "MLW", 
-        "MTSM"
-    ], 
     "Mid-Cap Value Equity Fundis Shar": [
         "SMVZX"
     ], 
-    "Morgan Stanley Insti Liq Fds Tre": [
-        "MPRXX", 
-        "MAMXX", 
-        "MHSXX", 
-        "MNVXX", 
-        "MSSXX", 
-        "MSUXX", 
-        "MVYXX"
+    "Midcap Core Guggenheim": [
+        "CZA"
     ], 
     "Morguard Un": [
         "MRT-UN.TO"
+    ], 
+    "MUNICIPAL SOLUTIONS GROUP INC": [
+        "MSZ.VN"
     ], 
     "MFS Moderate Allocation Fund Sha": [
         "EAMDX", 
@@ -4842,8 +4855,8 @@
     "Monthly 2X ISE Cloud Comput UBS": [
         "LSKY"
     ], 
-    "Medical Billing Ast": [
-        "MDBL"
+    "Maximus Inc": [
+        "MMS"
     ], 
     "Munder Large-Cap Growth Fund Cla": [
         "MUSAX", 
@@ -4879,9 +4892,6 @@
     "MFS Georgia Municipal Bond Class": [
         "MBGAX"
     ], 
-    "MFS Technology Fund Cl R2": [
-        "MTERX"
-    ], 
     "Monetta Fund": [
         "MONTX"
     ], 
@@ -4898,14 +4908,11 @@
         "MGQSX", 
         "MSGQX"
     ], 
-    "Model N Inc": [
-        "MODN"
+    "Morton Restaurant Group Inc.": [
+        "MRT-A"
     ], 
     "ML PP GBL CUR BSKT": [
         "GBO"
-    ], 
-    "Mtb Large Cap Value Fund B": [
-        "VLCVX"
     ], 
     "Managers Fixed Income Fund Class": [
         "MFDBX"
@@ -4944,14 +4951,14 @@
         "IERBX", 
         "MSIJX"
     ], 
-    "Managers Mid Cap Fund Institutio": [
-        "MKPYX"
+    "MFS Technology Fund Cl R2": [
+        "MTERX"
     ], 
     "Medwell Cap Corp": [
         "MWC.TO"
     ], 
-    "MIDNIGHT OIL EXPLORATION LTD": [
-        "MOX.TO"
+    "ML NIK225 IDX ARNS": [
+        "NKM"
     ], 
     "Mines Management": [
         "MGN"
@@ -5018,11 +5025,14 @@
     "MFS Lifetime 2040 Fund Class C": [
         "MLFCX"
     ], 
-    "ML DEP 7.65 PFDPLUS": [
-        "PJJ"
+    "Marathon Oil Corporation": [
+        "MRO"
     ], 
-    "Monroe Capital Corpo": [
-        "MRCC"
+    "MS % ELKS LKD TO AMD": [
+        "EAK"
+    ], 
+    "Mydestination 2035 Fund - Instit": [
+        "GMHYX"
     ], 
     "Medisafe 1 Technolog": [
         "MFTH"
@@ -5056,30 +5066,37 @@
     "MERRILL LYNCH & CO C ANADA LT": [
         "MLC.TO"
     ], 
-    "Madison Northroad International": [
-        "NRIEX", 
-        "NRRIX"
+    "MILLENIUM INDIA ACQ": [
+        "MQC.U"
     ], 
     "MARKETOCRARY AGA TOTAL RETURN RE": [
         "TRRQX"
     ], 
-    "MOUNTAINS WEST EXPLR": [
-        "MWXI"
-    ], 
-    "MIVA INC": [
-        "MIVA"
+    "MAGNATE VENTURES INC": [
+        "MGV-H.VN"
     ], 
     "Milestone Scientific": [
         "MLSS"
     ], 
+    "Massmutual Select Mid Cap Value": [
+        "MLUFX"
+    ], 
     "Marshall Govt Money Mkt Fund I S": [
         "MGNXX"
+    ], 
+    "McKesson Corporation": [
+        "MCK"
     ], 
     "Mackenzie Mstr Un": [
         "MKZ-UN.TO"
     ], 
     "Mid Cap Equity Portfolio Advisor": [
         "GMQAX"
+    ], 
+    "MFA Financial, Inc.": [
+        "MFA", 
+        "MFA^B", 
+        "MFO"
     ], 
     "Medicinova Inc": [
         "MNOV"
@@ -5099,8 +5116,8 @@
     "Merrill Lynch & Co. I    Nc": [
         "MNNY"
     ], 
-    "Marquis Ventures Inc": [
-        "MQV-P.VN"
+    "Mega Uranium Ltd. Wts B": [
+        "MGA-WT-B.TO"
     ], 
     "MMA PRAXIS GROWTH INDEX FUND - C": [
         "MGDEX"
@@ -5132,8 +5149,8 @@
     "MEDIA SCIENCES INTL": [
         "MSII"
     ], 
-    "MFS Municipal Srs Trust MFS Nort": [
-        "MCNCX"
+    "MS Structured Asset Corp Saturns GE Cap Corp Series 2002-14": [
+        "HJV"
     ], 
     "Mondelez Intl Cmn A": [
         "MDLZ"
@@ -5150,6 +5167,13 @@
     ], 
     "MFS Global New Discover Fd Cl R5": [
         "GLNNX"
+    ], 
+    "Maiden Holdings, Ltd.": [
+        "MH^A", 
+        "MH^C", 
+        "MHLA", 
+        "MHNB.CL", 
+        "MHNC"
     ], 
     "Micrex Development Corp": [
         "MIX.VN"
@@ -5175,8 +5199,8 @@
     "Madison Core Bond Fund Class B": [
         "MBOBX"
     ], 
-    "Microbix J": [
-        "MBX.TO"
+    "Metalore Resources Limited": [
+        "MET.VN"
     ], 
     "Morgan Stanley India Investment": [
         "XIIFX", 
@@ -5203,9 +5227,6 @@
     "MUNDER INTERNATIONAL SMALL-MID C": [
         "MISRX"
     ], 
-    "Mutual Recovery Fund Class C": [
-        "FCMRX"
-    ], 
     "MUNICIPAL SECURITIES TRUST INVES": [
         "LBMUX"
     ], 
@@ -5215,11 +5236,9 @@
     "Minera Alamos Inc": [
         "MAI.VN"
     ], 
-    "Medallion Fin Cp": [
-        "MFIN"
-    ], 
-    "Mutual Recovery Fund Class A": [
-        "FMRAX"
+    "Medley LLC": [
+        "MDLQ", 
+        "MDLX"
     ], 
     "Meeder Dynamic Growth Fund - Ins": [
         "DYGIX"
@@ -5227,8 +5246,9 @@
     "MODERN MEDICAL MODAL": [
         "MODM"
     ], 
-    "Moseda Technologies Inc": [
-        "MSD.VN"
+    "Msif U.S. Real Estate Portfolio": [
+        "MUSDX", 
+        "MSURX"
     ], 
     "Morgan Stanley Insti Liquidity M": [
         "MPUXX"
@@ -5345,8 +5365,11 @@
     "Matinas Biopharma Hl": [
         "MTNB"
     ], 
-    "Mainstay Retirement 2050 Fund In": [
-        "MSRVX"
+    "MBIA, Inc.": [
+        "MBI"
+    ], 
+    "MSCI Inc": [
+        "MSCI"
     ], 
     "Mart Resources Inc": [
         "MMT.VN", 
@@ -5424,9 +5447,8 @@
     "Mutual Shares Fund - Class R": [
         "TESRX"
     ], 
-    "Morgan Stanley Limited Duration": [
-        "LDTRX", 
-        "MLDUX"
+    "Morningstar Inc": [
+        "MORN"
     ], 
     "Meridian Growth Fund": [
         "MERDX"
@@ -5437,11 +5459,11 @@
     "Morgan Stanley Value Fund Class": [
         "VLUBX"
     ], 
-    "MOBIVENTURES INC": [
-        "MBLV"
-    ], 
     "MYSTIQUE ENERGY INC.": [
         "MYS.VN"
+    ], 
+    "ML STRAT RTN NTS S& P": [
+        "BXA"
     ], 
     "Monotype Imag. Hold.": [
         "TYPE"
@@ -5451,6 +5473,9 @@
     ], 
     "Macom Technology S": [
         "MTSI"
+    ], 
+    "MV Oil Trust": [
+        "MVO"
     ], 
     "Massachusetts Municipal Bond Fun": [
         "SMSYX"
@@ -5464,20 +5489,17 @@
     "Merk Hard Currency Fund - Insti": [
         "MHCIX"
     ], 
-    "MFS Lifetime 2045 Fund - Class R": [
-        "LTMLX"
+    "Mexico Equity and Income Fund, Inc. (The)": [
+        "MXE"
     ], 
-    "Mineworx Technologies Ltd.": [
-        "MWX.VN"
+    "Mtb US Government Bond Fund Clas": [
+        "VUGVX"
     ], 
     "Mustang Minerals Corp.": [
         "MUM.VN"
     ], 
-    "Mainstay Emerging Markets Opport": [
-        "MEOAX", 
-        "MEOCX", 
-        "MEOIX", 
-        "MEOVX"
+    "Model N Inc": [
+        "MODN"
     ], 
     "Manitok Energy Inc Wts": [
         "MEI-WT.VN"
@@ -5491,9 +5513,6 @@
     "Mosquito Consolidated Gold Mine": [
         "MSQ.VN"
     ], 
-    "MUNDER TECHNOLOGY FUND CLASS A": [
-        "MTFAX"
-    ], 
     "Meeder Balanced Fund - Instituti": [
         "BLNIX"
     ], 
@@ -5503,8 +5522,8 @@
     "MFS Intl New Discovery Fd Cl I": [
         "MWNIX"
     ], 
-    "Matthews China Small Companies F": [
-        "MCSMX"
+    "MedEquities Realty Trust, Inc.": [
+        "MRT"
     ], 
     "Mammatech Corp": [
         "MAMM"
@@ -5524,6 +5543,9 @@
     "Manulife Mltfactor Dev Intl Hgd": [
         "MINT.TO"
     ], 
+    "Marin Software Incorporated": [
+        "MRIN"
+    ], 
     "Morgan Stanley Insti Fd Tr U.S.": [
         "MMCAX", 
         "MPMVX", 
@@ -5541,8 +5563,11 @@
     "MBF HEALTHCARE AC WT": [
         "MBH.W"
     ], 
-    "Madison Bancorp": [
-        "MDSN"
+    "MARINE GROWTH VENTUR": [
+        "MGRW"
+    ], 
+    "Metallum Resources Inc.": [
+        "MRV.VN"
     ], 
     "Max Thomson Reuters Venture Cap": [
         "MAVCX", 
@@ -5567,8 +5592,10 @@
     "Mitcham Industries Inc": [
         "MINDP"
     ], 
-    "MFS Mid Cap Value Fund - Class C": [
-        "MVCCX"
+    "MFS Value Fund Share Class - 529": [
+        "EAVLX", 
+        "EBVLX", 
+        "ECVLX"
     ], 
     "MS BRIDGES DJIA": [
         "BGD"
@@ -5638,6 +5665,10 @@
     "Mill City Ventures III Ltd.": [
         "MCVT"
     ], 
+    "Molson Coors Brewing  Company": [
+        "TAP", 
+        "TAP.A"
+    ], 
     "Manning & Napier Internatioal Se": [
         "EXITX"
     ], 
@@ -5653,11 +5684,12 @@
     "MASKAL ENERGY LTD": [
         "MMK.VN"
     ], 
-    "Mfs Research Bond Fund Class W": [
-        "MRBWX"
+    "Mtb Large Cap Value Fund B": [
+        "VLCVX"
     ], 
-    "MFS Research Bond Fund Class R5": [
-        "MRBKX"
+    "Morgan Stanley China A Share Fun": [
+        "XCAFX", 
+        "CAF"
     ], 
     "MICRON ENVIRO SYSTEM": [
         "MENV"
@@ -5667,8 +5699,10 @@
         "MCGDX", 
         "MDBIX"
     ], 
-    "Merrill Lynch Wireless Holdrs": [
-        "WMH"
+    "MFS Mid Cap Value Fund Share Cla": [
+        "EACVX", 
+        "EBCVX", 
+        "ECCVX"
     ], 
     "Mckee International Equity Portf": [
         "MKIEX"
@@ -5701,6 +5735,9 @@
     "Main Street Capital Corporatio": [
         "MSCA"
     ], 
+    "Mill City Gold Corp": [
+        "MC.VN"
+    ], 
     "Massmutual Select Large Cap Valu": [
         "MLVLX", 
         "MLVNX", 
@@ -5719,11 +5756,14 @@
     "Meeder Muirfield Fund - Adviser": [
         "FLMAX"
     ], 
-    "MCMORGAN FIXED INCOME FUND CLASS": [
-        "MCMWX"
+    "Medquist": [
+        "MEDQ"
     ], 
     "Morgan Stanley Insti Fd TR Mid C": [
         "MPEGX"
+    ], 
+    "Meredith Corporation": [
+        "MDP"
     ], 
     "Magellan Gold Corp": [
         "MAGE"
@@ -5740,18 +5780,24 @@
     "Munder Small-Cap Value Fund Clas": [
         "MCVYX"
     ], 
+    "Mcchip Resources Inc": [
+        "MCS.VN"
+    ], 
     "Metropolitan West High Yield Bon": [
         "MWHIX", 
         "MWHYX"
     ], 
-    "Mag Silver Corp": [
-        "MVG"
+    "MFS Municipal Srs Trust MFS Nort": [
+        "MCNCX"
     ], 
     "Metrocorp Bancshares": [
         "MCBI"
     ], 
     "Mcbc Holdings Cmn": [
         "MCFT"
+    ], 
+    "Mind C.T.I. Ltd": [
+        "MNDO"
     ], 
     "Madison Covered Call & Equity In": [
         "MENRX", 
@@ -5768,8 +5814,13 @@
     "Morgan Stanley East. Euro": [
         "RNE"
     ], 
-    "MFS Global Equity Fund - Class I": [
-        "MWEIX"
+    "Mainstay Growth Allocation Fund": [
+        "MGXAX", 
+        "MGXBX", 
+        "MGXCX", 
+        "MGXIX", 
+        "MGXNX", 
+        "MGXRX"
     ], 
     "Monogram Residential Trust In": [
         "MORE"
@@ -5825,13 +5876,16 @@
         "MMG", 
         "MMZ.TO"
     ], 
+    "Monte Chesapeake Macro Strategie": [
+        "MHBAX", 
+        "MHBCX", 
+        "MHBIX"
+    ], 
     "MAINSTAY VALUE FUND CLASS R2": [
         "MVRTX"
     ], 
-    "MFA Financial Inc": [
-        "MFA", 
-        "MFA-B", 
-        "MFO"
+    "McEwen Mining Inc.": [
+        "MUX"
     ], 
     "Managed Account Series - Global": [
         "MGCSX"
@@ -5841,6 +5895,9 @@
     ], 
     "METABOLIC RESEARCH": [
         "MTBR"
+    ], 
+    "Markel Corporation": [
+        "MKL"
     ], 
     "MGN TECHNOLOGIES INC": [
         "MGNLF"
@@ -5896,8 +5953,8 @@
     "Mph Ventures Corp.": [
         "MPS.VN"
     ], 
-    "Magindustries Corp.": [
-        "MAA.TO"
+    "MAINSTAYINCOME MANAGER FUND CLAS": [
+        "MAMCX"
     ], 
     "Maritime Resources Corp.": [
         "MAE.VN"
@@ -5939,9 +5996,6 @@
     ], 
     "Marsa Energy Inc": [
         "MEP.VN"
-    ], 
-    "Muscle Pharm Corp": [
-        "MSLP"
     ], 
     "Mercari Communcation": [
         "MCAR"
@@ -5996,11 +6050,22 @@
     "Motorcar Parts Amer": [
         "MPAA"
     ], 
-    "Matthews India Fund Investor Cla": [
-        "MINDX"
+    "ML DEP 7.65 PFDPLUS": [
+        "PJJ"
     ], 
-    "MFS MONEY MARKET FUND A": [
-        "MCMXX"
+    "Morgan Stanley Multi Cap Growth": [
+        "MCRTX"
+    ], 
+    "MFS Municipal High Income Fund -": [
+        "MMHKX"
+    ], 
+    "MFS Limited Maturity Fund Class": [
+        "MQLBX", 
+        "MQLCX", 
+        "MQLGX", 
+        "MQLHX", 
+        "MQLJX", 
+        "MQLIX"
     ], 
     "Merrill Lynch & Co. Inc.": [
         "MTTX"
@@ -6011,8 +6076,8 @@
     "MERGE CEDARA EXCHANGECO LTD": [
         "MRG.TO"
     ], 
-    "Mid-America Apartment Communitie": [
-        "MAA"
+    "Merrill Lynch Depositor, Inc.": [
+        "PIY"
     ], 
     "Methode Electronics": [
         "MEI"
@@ -6032,26 +6097,23 @@
     "MMA PRAXIS VALUE INDEX FUND CLAS": [
         "MPVBX"
     ], 
-    "Massachusetts Financial Research": [
-        "MFRFX"
-    ], 
     "Manning & Napier Fd Target 2045": [
         "MTUCX", 
         "MTUIX", 
         "MTUKX", 
         "MTURX"
     ], 
-    "Miza Enterprises Inc": [
-        "MZA-H.VN"
-    ], 
-    "Motley Fool Epic Voyage Fund- In": [
-        "FOEIX"
+    "Msif Global Infrastructure Class": [
+        "MTIIX", 
+        "MTILX", 
+        "MTIPX", 
+        "MSGTX"
     ], 
     "Midcap Bear 3X Direxion": [
         "MIDZ"
     ], 
-    "MFS Municipal Income Trust": [
-        "XMFMX"
+    "Managers High Yield Fund Class B": [
+        "MHHBX"
     ], 
     "MOBILE AREA NETWORKS INC": [
         "MANW"
@@ -6101,8 +6163,17 @@
     "Morgan Stanley Balanced Fd Cl A": [
         "BGRAX"
     ], 
-    "Managed High Yield Plus Fund": [
-        "HYF"
+    "MagnaChip Semiconductor Corporation": [
+        "MX"
+    ], 
+    "Massmutual Select Strategic Bond": [
+        "MBSSX", 
+        "MBSYX", 
+        "MSBAX", 
+        "MSBLX", 
+        "MSBNX", 
+        "MSBRX", 
+        "MSBZX"
     ], 
     "Monexa Technologies Corp": [
         "MXA.VN"
@@ -6122,8 +6193,10 @@
     "Monteagle Value Fund Class C": [
         "MVRCX"
     ], 
-    "Matamec Explorations Inc": [
-        "MAT.VN"
+    "Msif Global Opportunity Portfoli": [
+        "MGGPX", 
+        "MGTSX", 
+        "MSOPX"
     ], 
     "Managers Amg Fq Global Alternati": [
         "MGACX"
@@ -6137,8 +6210,8 @@
     "Massmutual Russell 2000 Small Ca": [
         "MCJFX"
     ], 
-    "MFS Series Trust ViII MFS Global": [
-        "MWOIX"
+    "Matrix Asset Management Inc": [
+        "MTA.TO"
     ], 
     "MI DEVELOPMENTS COM NPV CL'B'": [
         "MIM-B.TO"
@@ -6161,11 +6234,8 @@
     "Mnb Holdings Corp Ca": [
         "MNBO"
     ], 
-    "MUNICIPAL SOLUTIONS GROUP INC": [
-        "MSZ.VN"
-    ], 
-    "Mstar Dividend Leaders": [
-        "FDL"
+    "Myers Industries, Inc.": [
+        "MYE"
     ], 
     "Munder Index 500 The Fund Class": [
         "MUXBX"
@@ -6178,8 +6248,8 @@
         "MEILW", 
         "MEILZ"
     ], 
-    "MFS BOND FUND CLASS R": [
-        "MFBRX"
+    "Montero Mining and Explo": [
+        "MON.VN"
     ], 
     "Mindbody Cls A Cmn": [
         "MB"
@@ -6193,8 +6263,11 @@
     "Merrill Lyn 7.0 Topr": [
         "MER-D"
     ], 
-    "Mesa Royalty Trust": [
-        "MTR"
+    "Manning & Napier Fd Target Incom": [
+        "MTDCX", 
+        "MTDIX", 
+        "MTDKX", 
+        "MTDRX"
     ], 
     "Mainstay International Opportuni": [
         "MYICX", 
@@ -6205,9 +6278,8 @@
     "Mydestination 2025 Fund - Instit": [
         "GMWYX"
     ], 
-    "Merk Currency Enhanced US Equity": [
-        "MUSFX", 
-        "MUSIX"
+    "MFS Global Bond Fund Cl R1": [
+        "MGBKX"
     ], 
     "Mesa Labs Inc": [
         "MLAB"
@@ -6215,8 +6287,8 @@
     "Market Leader Inc": [
         "LEDR"
     ], 
-    "Microsoft Corp": [
-        "MSFT"
+    "MS MONSANTO SPARQS": [
+        "MAO"
     ], 
     "MORG STAN INSTL FD INC. GLOBL V": [
         "MIGEX"
@@ -6227,6 +6299,9 @@
     "MARKMAN CORE GROWTH FUND CLASS I": [
         "MTRPX"
     ], 
+    "Motley Fool Independence Fund- I": [
+        "FOIIX"
+    ], 
     "MELLON NATIONAL MUNICIPAL MONEY": [
         "MNTXX"
     ], 
@@ -6236,8 +6311,8 @@
     "MARKMAN CORE GROWTH FUND CLASS A": [
         "MARKX"
     ], 
-    "Meridian Contrarian Fund - Inves": [
-        "MFCIX"
+    "Module Resource Inc": [
+        "MLE.VN"
     ], 
     "Microbot Medical Inc": [
         "MBOT"
@@ -6261,8 +6336,14 @@
     "Mateon Therapeutics Inc": [
         "MATN"
     ], 
+    "MFS Institutional Investors Trus": [
+        "MIEIX"
+    ], 
     "Manning & Napier Inflation Focus": [
         "MNIFX"
+    ], 
+    "Madison Covered Call &amp; Equity Strategy Fund": [
+        "MCN"
     ], 
     "Msif Active International Alloca": [
         "MSIBX", 
@@ -6306,6 +6387,9 @@
     "MUNI MTG & EQU LLC": [
         "MMA"
     ], 
+    "Mfs Research Bond Fund Class W": [
+        "MRBWX"
+    ], 
     "Mellanox Technologie": [
         "MLNX"
     ], 
@@ -6345,9 +6429,6 @@
     ], 
     "MERRILL LYNCH FDS FOR INSTIT SER": [
         "MLTXX"
-    ], 
-    "Morgan Stanley Value Fd Cl I": [
-        "VLUDX"
     ], 
     "MB SOFTWARE CORP": [
         "MBSB"
@@ -6425,17 +6506,23 @@
     "Metlife": [
         "MLG"
     ], 
+    "Manning & Napier Fd Target 2010": [
+        "MTHCX", 
+        "MTHIX", 
+        "MTHKX", 
+        "MTHRX"
+    ], 
     "Morgan Stanley U.S. Govt Mm Tr": [
         "DWGXX"
     ], 
     "Madison Corporate Bond Fd Cl Y": [
         "COINX"
     ], 
-    "Mill City Gold Corp": [
-        "MC.VN"
+    "Monogram Residential Trust, Inc.": [
+        "MORE"
     ], 
-    "MCF CORPORATION": [
-        "MEM"
+    "Mettrum Health Corp Wts": [
+        "MT-WT.VN"
     ], 
     "Msif Global Core Portfolio - Cl": [
         "MLMAX", 
@@ -6446,9 +6533,8 @@
     "Multi-Asset Income Fund - R Clas": [
         "AMJWX"
     ], 
-    "Morgan Stanley Inst Liq Tax Exem": [
-        "MADXX", 
-        "MXIXX"
+    "Muscle Pharm Corp": [
+        "MSLP"
     ], 
     "Mentor Graphics": [
         "MENT"
@@ -6459,8 +6545,14 @@
     "Manac Inc": [
         "MA.TO"
     ], 
+    "MCMORGAN EQUITY INVESTMENT FD CL": [
+        "MCEZX"
+    ], 
     "Mindspeed Technologies": [
         "MSPD"
+    ], 
+    "Mi Developments Class'A'Sub-Vtg": [
+        "MIM-A.TO"
     ], 
     "Martin Marietta Materials": [
         "MLM"
@@ -6486,9 +6578,6 @@
     ], 
     "Mainstay Funds Government Fund B": [
         "MCSGX"
-    ], 
-    "MY QUOTE ZONE INC.": [
-        "MQOZ"
     ], 
     "Manor Investment Fds Inc. Growth": [
         "MNRGX"
@@ -6529,19 +6618,11 @@
         "MSGZX", 
         "MSERX"
     ], 
-    "Msif U.S. Real Estate Portfolio": [
-        "MUSDX", 
-        "MSURX"
-    ], 
     "MFS Equity Income Fd Cl B": [
         "EQNBX"
     ], 
     "Molina Healthcare Inc": [
         "MOH"
-    ], 
-    "Mincom Capital Inc": [
-        "MOI-P.VN", 
-        "MOI.VN"
     ], 
     "Massmutual Premier Value Fund Cl": [
         "MCEAX", 
@@ -6578,6 +6659,7 @@
         "MJX.VN"
     ], 
     "Mississippi Power Company": [
+        "MP^D", 
         "MPJ"
     ], 
     "Mercadolibre Inc": [
@@ -6585,9 +6667,6 @@
     ], 
     "Massive Interactive Inc.": [
         "HUGE"
-    ], 
-    "Msift Strategic Income Portfolio": [
-        "MSPDX"
     ], 
     "Monteagle Quality Growth Fund": [
         "MFGIX"
@@ -6607,10 +6686,6 @@
     "MACROVISION CORP": [
         "MVSN"
     ], 
-    "MFS Municipal Income Fund Class": [
-        "MMIBX", 
-        "MMICX"
-    ], 
     "Massmutual Select Fundamental Gr": [
         "MOTAX", 
         "MOTCX", 
@@ -6629,8 +6704,8 @@
         "MBCZX", 
         "MBGFX"
     ], 
-    "MESA OFFSHORE TRUST": [
-        "MOSH"
+    "MAXIMUM VENTURES INC": [
+        "MVI-H.VN"
     ], 
     "MFS Mid Cap Growth Fund Class R3": [
         "OTCHX"
@@ -6656,8 +6731,8 @@
     "Manulife US Regional Ban": [
         "MBK-UN.TO"
     ], 
-    "Mayflower Bancorp": [
-        "MFLR"
+    "MFS Lifetime 2060 Fund - Class A": [
+        "MFJAX"
     ], 
     "MFS High Yield Opportunities Fd": [
         "MHOAX", 
@@ -6683,8 +6758,8 @@
         "MET", 
         "MLU"
     ], 
-    "Madison Investors Fund Cl A": [
-        "MNVAX"
+    "Meadowbrook Insurance Group": [
+        "MIG"
     ], 
     "MEADOW BAY CAPITAL CORP": [
         "MAY-P.VN"
@@ -6710,8 +6785,10 @@
     "Melkior Resources Inc": [
         "MKR.VN"
     ], 
-    "MFS California Municipal Bond Tr": [
-        "MCFTX"
+    "MFS Research Bond Fund Share Cla": [
+        "EARBX", 
+        "EBRBX", 
+        "ECRBX"
     ], 
     "Msc Industrial Direct Company": [
         "MSM"
@@ -6732,19 +6809,14 @@
     "Mednax Inc": [
         "MD"
     ], 
-    "Mydestination 2015 Fund - Instit": [
-        "GMTYX"
+    "MFS Government Securitities Cl R": [
+        "MFGKX"
     ], 
-    "Merrill Factor Model": [
-        "MXH"
+    "Medallion Fin Notes": [
+        "MFINL"
     ], 
-    "Macquarie Pwr 6.5 Db": [
-        "MPT-DB-A.TO"
-    ], 
-    "Meeder Dividend Opportunities Fu": [
-        "FLDOX", 
-        "DVOAX", 
-        "DVOIX"
+    "Moelis &amp; Company": [
+        "MC"
     ], 
     "MFS Global Total Return Fund Cl": [
         "MGBRX"
@@ -6778,6 +6850,9 @@
         "TAXBX", 
         "TAXCX"
     ], 
+    "MORG STN INSTI TR INTERMED DUR P": [
+        "MDFIX"
+    ], 
     "ML STRATEGIC IND 15": [
         "SRK"
     ], 
@@ -6794,8 +6869,8 @@
     "MIDWEST URANIUM CORP": [
         "MWUC"
     ], 
-    "MGM Resorts International": [
-        "MGM"
+    "MAWSON RESOURCES LIMITED": [
+        "MAW.VN"
     ], 
     "MFS RESEARCH GROWTH AND INCOME F": [
         "MGIRX"
@@ -6815,14 +6890,12 @@
     "MFS Lifetime 2055 Fd Cl I": [
         "LFIIX"
     ], 
-    "Movit Media Corp": [
-        "MV.VN"
-    ], 
-    "Msif Advantage Portfolio Class A": [
-        "MAPPX"
-    ], 
     "Metalink": [
         "MTLK"
+    ], 
+    "Medley Capital Corp": [
+        "MCC", 
+        "MCV"
     ], 
     "MFS New York Municipal Bond Fund": [
         "MSNYX"
@@ -6851,6 +6924,9 @@
     "Morgan Stanley Insti Fd Tr Value": [
         "MPVAX", 
         "MPVLX"
+    ], 
+    "Macerich Company (The)": [
+        "MAC"
     ], 
     "MFS Emerging Markets Debt Local": [
         "EMLAX", 
@@ -6884,8 +6960,8 @@
     "Midcap Growth ETF Vanguard": [
         "VOT"
     ], 
-    "Mercer Insurance Group": [
-        "MIGP"
+    "Marsh &amp; McLennan Companies, Inc.": [
+        "MMC"
     ], 
     "Mosaic Capital Corp Pref": [
         "M-PR-A.VN"
@@ -6906,14 +6982,24 @@
     "MONACO COACH CP": [
         "MNC"
     ], 
-    "Michigan Municipal Cash Trust In": [
-        "MINXX"
+    "Morgan Stanley Emerging Markets Debt Fund, Inc.": [
+        "MSD"
     ], 
     "MFS Lifetime 2055 Fd Cl C": [
         "LFICX"
     ], 
+    "MESA OFFSHORE TRUST": [
+        "MOSH"
+    ], 
+    "Mercator Minerals Ltd": [
+        "ML-WT-A.TO"
+    ], 
     "Money Market Fund Institutional": [
         "FFIXX"
+    ], 
+    "Mechel PAO": [
+        "MTL", 
+        "MTL^"
     ], 
     "MEDAREX INC": [
         "MEDX"
@@ -7000,6 +7086,9 @@
     "Mv Oil Trust": [
         "MVO"
     ], 
+    "Mk2 Ventures Ltd": [
+        "MK-H.VN"
+    ], 
     "MIRAE BANCORP [CA]": [
         "MRAB"
     ], 
@@ -7007,6 +7096,9 @@
         "EATRX", 
         "EBTRX", 
         "ECTRX"
+    ], 
+    "Majestic Gold Corp.": [
+        "MJS.VN"
     ], 
     "Meehan Focus Fund": [
         "MEFOX"
@@ -7098,8 +7190,8 @@
         "HLP-U.TO", 
         "HLP-U.VN"
     ], 
-    "Matson Inc": [
-        "MATX"
+    "Mayflower Bancorp": [
+        "MFLR"
     ], 
     "McGraw-Hill Ryerson": [
         "MHR.TO"
@@ -7125,14 +7217,14 @@
     "Mitcham Inds Inc": [
         "MIND"
     ], 
-    "Meridian Mining Societas Europae": [
-        "MNO.VN"
+    "MFS Lifetime 2060 Fund - Class B": [
+        "MFJBX"
     ], 
     "MULLEN GROUP INCOME FD": [
         "MTL-UN.TO"
     ], 
-    "MEMBERS CASH RESERVES FUND": [
-        "MFBXX"
+    "MFS Lifetime 2040 Fund Class R3": [
+        "MLFHX"
     ], 
     "MFS Lifetime 2040 Fund Class R2": [
         "MLFGX"
@@ -7168,14 +7260,16 @@
     "MERRILL LYNCH RUSSEL": [
         "GOC"
     ], 
-    "Meta Financial Grp": [
-        "CASH"
+    "MFS STRATEGIC VALUE FD CL R": [
+        "MSVRX"
     ], 
     "MFS CONSERVATIVE ALLOCATION FD C": [
         "MACRX"
     ], 
-    "MEDIANET GROUP TECH": [
-        "MEDG"
+    "Madison Large Cap Growth Fund Cl": [
+        "MCAAX", 
+        "MCPBX", 
+        "MYLGX"
     ], 
     "MFS NEW ENDEVEAVOR FD CL R": [
         "MNERX"
@@ -7186,20 +7280,24 @@
     "MELLON MONEY MARKET FUND INVESTO": [
         "MLOXX"
     ], 
-    "Mfs Core Growth Fund Class R3": [
-        "MFCHX"
+    "Mincom Capital Inc": [
+        "MOI-P.VN", 
+        "MOI.VN"
     ], 
     "Maryland Tax-Free Bond Fd": [
         "MDXBX"
     ], 
-    "Manpower Inc": [
-        "MAN"
+    "Morgan Stanley Value Fd Cl I": [
+        "VLUDX"
     ], 
     "MFS Inflation-Adjusted Bond Fund": [
         "MIAKX"
     ], 
     "Mfs Core Growth Fund Class R4": [
         "MFCJX"
+    ], 
+    "McDonald's Corporation": [
+        "MCD"
     ], 
     "Morgan Stanley Value Fd Cl A": [
         "VLUAX"
@@ -7210,11 +7308,15 @@
     "Miller Petroleum": [
         "MILL"
     ], 
+    "MFS BOND FUND CLASS R": [
+        "MFBRX"
+    ], 
     "MESA URANIUM CORP.": [
         "MZU.VN"
     ], 
-    "Mabcure Inc.": [
-        "MBCI"
+    "MFS Municipal Income Fund Class": [
+        "MMIBX", 
+        "MMICX"
     ], 
     "METAVANTE TECHNOLOGIES INC": [
         "MV"
@@ -7227,6 +7329,11 @@
     ], 
     "MFS CORE GROWTH FUND CLASS R2": [
         "MFCKX"
+    ], 
+    "Madison Moderate Allocation Fund": [
+        "MMDAX", 
+        "MMDRX", 
+        "MMDCX"
     ], 
     "Massmutual Retiresmart 2035 Fd C": [
         "MMXLX"
@@ -7264,14 +7371,18 @@
     "Mbmi Resources Inc.": [
         "MBR.VN"
     ], 
-    "MFS CASH RESERVE FUND CLASS R2": [
-        "CRLXX"
+    "Msvif Global Franchise Portfolio": [
+        "MBIIX"
     ], 
     "MFS CASH RESERVE FUND CLASS R3": [
         "CRMXX"
     ], 
-    "Measurement Specialties": [
-        "MEAS"
+    "MINGHUA GRP INTL HLD": [
+        "CGYG", 
+        "MGHA"
+    ], 
+    "MFS Lifetime 2035 Fd Cl I": [
+        "LFEDX"
     ], 
     "MFS CASH RESERVE FUND CLASS R4": [
         "CRJXX"
@@ -7279,10 +7390,8 @@
     "Makita": [
         "MKTAY"
     ], 
-    "MERRILL LYNCH DEP SH": [
-        "MER-H", 
-        "MER-N", 
-        "MER-O"
+    "Massachusetts Financial Research": [
+        "MFRFX"
     ], 
     "Mitec Technologies Inc": [
         "MTM-H.VN"
@@ -7293,14 +7402,17 @@
     "MFS Growth Allocation Fund Cl R2": [
         "MGALX"
     ], 
-    "Mainstay Growth Equity Fund Inve": [
-        "MRINX"
+    "Mstar Managed Futures Strategy F": [
+        "FMF"
     ], 
     "Mid Cap Growth Alphadex Fund FT": [
         "FNY"
     ], 
     "Mundoro Capital Inc": [
         "MUN.VN"
+    ], 
+    "MFS California Municipal Bond Tr": [
+        "MCFTX"
     ], 
     "MASSMUTUAL PREMIER INTL EQUITY F": [
         "MIENX"
@@ -7312,14 +7424,17 @@
         "MAQ", 
         "MAQ.W"
     ], 
-    "Materials Alphadex First Trust": [
-        "FXZ"
+    "Motley Fool Epic Voyage Fund- In": [
+        "FOEIX"
+    ], 
+    "Movado Group Inc.": [
+        "MOV"
     ], 
     "MURGOR RESOURCES INC.": [
         "MUG.VN"
     ], 
-    "MS DW SATURNS CSFB": [
-        "MKK"
+    "Multiband Corp.": [
+        "MBND"
     ], 
     "MINRAD INTL INC": [
         "BUF"
@@ -7327,14 +7442,11 @@
     "Mega Brands Inc. Wts": [
         "MB-WT.TO"
     ], 
-    "Morton Restaurant Group Inc.": [
-        "MRT-A"
-    ], 
     "Morgan Stanley Inst Fd Inc. Inte": [
         "MSUAX"
     ], 
-    "MFS Lifetime 2035 Fd Cl B": [
-        "LFEBX"
+    "Macro Bank Inc.": [
+        "BMA"
     ], 
     "Mbt Financial Corp": [
         "MBTF"
@@ -7377,17 +7489,11 @@
     "Mh Elite Income Fund of Funds": [
         "MHEIX"
     ], 
-    "Multi Asset Income Fund Class Y": [
-        "SLIYX"
-    ], 
-    "Mosaic Capital Corp 7.0 Pct Debs": [
-        "M-DB.VN"
+    "Movit Media Corp": [
+        "MV.VN"
     ], 
     "MOSAIC INCOME TRUST INTERMEDIAT": [
         "GITMX"
-    ], 
-    "MS SP500 PR AB RT NT": [
-        "RPN"
     ], 
     "Multi-Manager Ltd Partnership I": [
         "MMN-UN.TO"
@@ -7398,18 +7504,18 @@
     "MFS Utilities Fund Cl R2": [
         "MURRX"
     ], 
-    "Morgan Stanley Inst Fd Inc. US S": [
-        "MSMDX", 
-        "MSMMX"
+    "MetLife, Inc.": [
+        "MET", 
+        "MET^A"
     ], 
-    "Mawson Resources Ltd": [
-        "MAW.TO"
+    "MY QUOTE ZONE INC.": [
+        "MQOZ"
     ], 
     "Morgan Stanley Insti Liq Tax Exe": [
         "MXSXX"
     ], 
-    "Mk2 Ventures Ltd": [
-        "MK-H.VN"
+    "Munder Small Cap Value Fund Clas": [
+        "MSCRX"
     ], 
     "Msif International Real Estate P": [
         "MIREX"
@@ -7417,16 +7523,19 @@
     "MFS Global Real Estate Fd Cl R5": [
         "MGLRX"
     ], 
-    "MFS Government Securitities Cl R": [
-        "MFGKX"
+    "Merrill Factor Model": [
+        "MXH"
     ], 
-    "MID PENN BANCORP INC": [
-        "MBP"
+    "Mma Praxis Core Stock Fund Class": [
+        "MMPAX"
     ], 
     "Morgan Stanley Ny Tax-Free Incom": [
         "NYFAX", 
         "NYFBX", 
         "NYFCX"
+    ], 
+    "MARMION INDUSTRIES": [
+        "MMIO"
     ], 
     "Microchip Technology": [
         "MCHP"
@@ -7456,6 +7565,9 @@
     "Marlin Gold Mining Ltd": [
         "MLN.VN"
     ], 
+    "MCMORGAN FIXED INCOME FUND CLASS": [
+        "MCMWX"
+    ], 
     "Mainstay Moderate Growth Allocat": [
         "MGDAX", 
         "MGDBX", 
@@ -7471,8 +7583,13 @@
         "MRIIX", 
         "MRISX"
     ], 
-    "Medallion Fin Notes": [
-        "MFINL"
+    "MFS FLOATING RATE HIGH INCOME F": [
+        "FRHAX", 
+        "FRHCX", 
+        "FRHHX"
+    ], 
+    "McDermott International, Inc.": [
+        "MDR"
     ], 
     "Microchannel Tech Cp": [
         "MCTC"
@@ -7480,26 +7597,33 @@
     "MTS MEDICATIONS INC": [
         "MPP"
     ], 
-    "MFS Massachusetts Municipal Bond": [
-        "MBMAX", 
-        "MFSSX"
+    "Meeder Dividend Opportunities Fu": [
+        "FLDOX", 
+        "DVOAX", 
+        "DVOIX"
     ], 
     "Medical Facilities Corp": [
         "DR-DB-A.TO", 
         "DR.TO"
     ], 
-    "METLIFE INVESTMENTS DIVERSIFIED": [
-        "CDBRX"
+    "Manning & Napier Unconstrained B": [
+        "EXCPX", 
+        "MNCPX"
     ], 
     "Multi-Asset Income Fund - Instit": [
         "AMJIX"
     ], 
+    "MFS Global Equity Fund Class R5": [
+        "MWEMX"
+    ], 
+    "Maiden Holdings Ltd. 6.625% No": [
+        "MHLA"
+    ], 
     "ML RUSSELL 2K ARNS": [
         "RZS"
     ], 
-    "Mega Uranium Ltd": [
-        "MGA-WT-A.TO", 
-        "MGA-WT.TO"
+    "Mulesoft Inc. Class A Common Sto": [
+        "MULE"
     ], 
     "Marret Resource Corporation": [
         "MAR-WT.TO"
@@ -7517,17 +7641,21 @@
     "Mobius Resources Inc": [
         "MBS.VN"
     ], 
-    "MFS Lifetime 2035 Fd Cl R4": [
-        "LFEUX"
+    "Mississippi Pr 5.25": [
+        "MP-D"
+    ], 
+    "Med Biogene Inc.": [
+        "MBI.VN"
     ], 
     "Munder Funds Large-Cap Value Fd": [
         "MUGKX"
     ], 
-    "ML MACADAMIA ORCH LP": [
-        "NUT"
+    "Microsoft Corp": [
+        "MSFT"
     ], 
-    "Molori Energy Inc.": [
-        "MOL.VN"
+    "Msift Core Plus Fixed Income Cla": [
+        "MFXAX", 
+        "MSCKX"
     ], 
     "MORGAN STANLEY NATURAL RES DEV S": [
         "NREBX", 
@@ -7548,6 +7676,16 @@
     "MFS Lifetime 2035 Fd Cl R3": [
         "LFETX"
     ], 
+    "MSG Networks Inc.": [
+        "MSG", 
+        "MSGN"
+    ], 
+    "M&amp;T Bank Corporation": [
+        "MTB", 
+        "MTB.WS", 
+        "MTB^", 
+        "MTB^C"
+    ], 
     "Mainstay Income Builder Fund Cl": [
         "MKTRX"
     ], 
@@ -7556,6 +7694,9 @@
     ], 
     "Mission Oaks Bancorp": [
         "MOKB"
+    ], 
+    "Midnight Sun Mining Corp": [
+        "MMA.VN"
     ], 
     "Mplx LP": [
         "MPLX"
@@ -7575,8 +7716,14 @@
     "METROGAS ADS CL B": [
         "MGS"
     ], 
+    "Mid-Cap Growth Profund Investor": [
+        "MGPIX"
+    ], 
     "Monmouth Real Estate Inv": [
         "MNR-A"
+    ], 
+    "MFS Municipal Limited Matury Fun": [
+        "MTLIX"
     ], 
     "MFS Strategic Income Fund": [
         "MFIOX"
@@ -7591,6 +7738,9 @@
     ], 
     "MARSHALL MID CAP VALUE FUND CLAS": [
         "MVEAX"
+    ], 
+    "Matamec Explorations Inc": [
+        "MAT.VN"
     ], 
     "MIDDLEFIELD EQUAL SECTOR INCM F": [
         "ESF-UN.TO"
@@ -7620,17 +7770,11 @@
         "MAHYX", 
         "MPHYX"
     ], 
-    "Midas Fund Inc.": [
-        "MIDSX"
+    "MIDNIGHT OIL EXPLORATION LTD": [
+        "MOX.TO"
     ], 
-    "Massmutual Select Strategic Bond": [
-        "MBSSX", 
-        "MBSYX", 
-        "MSBAX", 
-        "MSBLX", 
-        "MSBNX", 
-        "MSBRX", 
-        "MSBZX"
+    "MS CAP PRT BEAR NTS": [
+        "HPB"
     ], 
     "Msif Select Global Infrastructur": [
         "MTIHX"
@@ -7671,15 +7815,8 @@
         "MBARX", 
         "MFARX"
     ], 
-    "Massmutual Premier Diversified B": [
-        "MDBLX", 
-        "MDBNX", 
-        "MDBSX", 
-        "MDBYX", 
-        "MDVAX", 
-        "MDBZX", 
-        "MDBFX", 
-        "MDBRX"
+    "Momenta Pharma": [
+        "MNTA"
     ], 
     "Msif International Small Cap Cla": [
         "MSCPX"
@@ -7699,6 +7836,9 @@
     "MFS Lifetime 2055 Fd Cl R4": [
         "LFIUX"
     ], 
+    "Mineworx Technologies Ltd.": [
+        "MWX.VN"
+    ], 
     "MFS Lifetime 2055 Fd Cl R1": [
         "LFIRX"
     ], 
@@ -7711,6 +7851,9 @@
     "Mid Cap Fund Class Y": [
         "SFDYX"
     ], 
+    "Mexico Fund, Inc. (The)": [
+        "MXF"
+    ], 
     "ML S& P500 ARNS": [
         "AGW"
     ], 
@@ -7719,6 +7862,9 @@
     ], 
     "Metanor Resources Inc Wt Ex 15M": [
         "MTO-WT.VN"
+    ], 
+    "Mobile TeleSystems OJSC": [
+        "MBT"
     ], 
     "MFS Research Fund Class R1": [
         "MFRLX"
@@ -7837,17 +7983,14 @@
     "MERIDIAN GOLD INC.": [
         "MDG"
     ], 
-    "MIRANT CO A WT WI": [
-        "MIR.A"
+    "Myovant Sciences Ltd.": [
+        "MYOV"
     ], 
-    "Massmutual Premier Disciplined G": [
-        "DEIGX", 
-        "MPGAX", 
-        "MPGLX", 
-        "MPGSX", 
-        "MPDGX", 
-        "MPDIX", 
-        "MPDRX"
+    "Mydestination 2045 Fund - Instit": [
+        "GMYYX"
+    ], 
+    "Masonite International Corporation": [
+        "DOOR"
     ], 
     "MAGNESIUM ALLOY CORP US$": [
         "MAA.VN"
@@ -7872,26 +8015,35 @@
         "MDRVX", 
         "MDRZX"
     ], 
+    "Matthews India Fund Investor Cla": [
+        "MINDX"
+    ], 
     "Morgan Stanley": [
+        "GBC", 
         "BEM", 
+        "GBI", 
+        "PEL", 
+        "NBXH", 
+        "PPY", 
         "BWN", 
+        "MS^A", 
+        "MS^F", 
+        "MS^G", 
+        "MS^E", 
+        "EFP", 
+        "MS^K", 
+        "MS^I", 
+        "MS-F", 
+        "MS-E", 
+        "MS-I", 
+        "MOR", 
+        "BJI", 
+        "EBK", 
         "DBY", 
         "DBZ", 
-        "EBK", 
-        "EFP", 
-        "GBC", 
-        "GBI", 
-        "MOR", 
-        "NPS", 
-        "PEL", 
-        "PPY", 
-        "NBXH", 
         "MS", 
-        "BJI", 
         "SNZ", 
-        "MS-E", 
-        "MS-F", 
-        "MS-I"
+        "NPS"
     ], 
     "Minera Andes Inc": [
         "MNEAF", 
@@ -7907,14 +8059,14 @@
         "MINEX", 
         "MSEAX"
     ], 
-    "Manulife Finl Corp 4.5%Prf 19/0": [
-        "MFC-PC.TO"
+    "MICHIGAN INV TR GVT MMKT SERVICE": [
+        "MGFXX"
     ], 
     "Miller Taback Healthcare Transf": [
         "MTHFX"
     ], 
-    "MODULE RESOURCES INCORPORATED": [
-        "MLE-H.VN"
+    "MainStay DefinedTerm Municipal Opportunities Fund": [
+        "MMD"
     ], 
     "Muni Bond ETF SPDR": [
         "TFI"
@@ -7946,9 +8098,6 @@
     "Microlin Bio Inc.": [
         "MICBE"
     ], 
-    "Munder Funds Trust Munder Bond F": [
-        "MUCKX"
-    ], 
     "MONEY MANAGEMENT PLUS TAX FREE P": [
         "CPTXX"
     ], 
@@ -7962,8 +8111,8 @@
     "Maiden Holdings Ltd": [
         "MHLD"
     ], 
-    "Mead Johnson Nutrition Company": [
-        "MJN"
+    "MAGNUM URANIUM CORP": [
+        "MM.VN"
     ], 
     "Monmouth Real Estate Investmen": [
         "MNR-B"
@@ -7983,19 +8132,17 @@
     "Managers Mid Cap Fund Class B": [
         "MKPBX"
     ], 
-    "Momenta Pharma": [
-        "MNTA"
-    ], 
     "Mainstream Minerals Corp": [
         "MJO.VN"
     ], 
     "Medicenna Therapeutics Corp.": [
         "MDNA.VN"
     ], 
-    "Miller Convertible Plus Fund - C": [
-        "MCPAX", 
-        "MCPIX", 
-        "MCCCX"
+    "Mainstay Emerging Markets Opport": [
+        "MEOAX", 
+        "MEOCX", 
+        "MEOIX", 
+        "MEOVX"
     ], 
     "Mercer Intl Inc": [
         "MERC"
@@ -8006,6 +8153,9 @@
     "Meritage Yield-Focus Equity Fund": [
         "MPYEX", 
         "MPYIX"
+    ], 
+    "Mallinckrodt plc": [
+        "MNK"
     ], 
     "Massmutual Premier Main Street F": [
         "MMSLX", 
@@ -8032,8 +8182,8 @@
         "MPUYX", 
         "MPVSX"
     ], 
-    "MFS Lifetime 2015 Fd Cl C": [
-        "LFTCX"
+    "Mp Western Properties Inc": [
+        "MPW-H.VN"
     ], 
     "Malaga Inc.": [
         "MLG.TO"
@@ -8045,14 +8195,14 @@
     "MCG Capital Corp": [
         "MCGC"
     ], 
-    "Midsouth Bancorp": [
-        "MSL"
+    "MIDWEST BANC HLDG": [
+        "MBHI"
     ], 
     "Matthews Japan Fund Investor Cla": [
         "MJFOX"
     ], 
-    "Msif Insight Portfolio Class C": [
-        "MSSPX"
+    "Mercury General Corporation": [
+        "MCY"
     ], 
     "MFS New Discovery Fund Cl  R2": [
         "MNDRX"
@@ -8119,11 +8269,8 @@
         "TPX-A.TO", 
         "TPX-B.TO"
     ], 
-    "Mainstay High Yield Opportunitie": [
-        "MYHAX", 
-        "MYHIX", 
-        "MYHYX", 
-        "MYHNX"
+    "Multi Asset Capital Stability Fu": [
+        "SMLYX"
     ], 
     "Massmutual Premier Core Bond Fun": [
         "MCBDX", 
@@ -8181,8 +8328,11 @@
     "MFS Growth Fund Class R5": [
         "MFEKX"
     ], 
-    "Metallic Minerals Corp": [
-        "MMG.VN"
+    "ML NIKKEI225 MITT": [
+        "MTNK"
+    ], 
+    "Monroe Capital Corpo": [
+        "MRCC"
     ], 
     "MFS Growth Fund Class R1": [
         "MFELX"
@@ -8190,8 +8340,8 @@
     "MFS Growth Fund Class R2": [
         "MEGRX"
     ], 
-    "MFS Growth Fund Class R3": [
-        "MFEHX"
+    "Mercer Insurance Group": [
+        "MIGP"
     ], 
     "MFS Alabama Municipal Bond Fund": [
         "MBABX", 
@@ -8207,11 +8357,8 @@
     "Msif Multi-Asset Ptf Cl I": [
         "MMPIX"
     ], 
-    "MORGAN DJIA PLUS": [
-        "DMI"
-    ], 
-    "Mydestination 2035 Fund - Instit": [
-        "GMHYX"
+    "Msif Multi-Asset Ptf Cl H": [
+        "MMPHX"
     ], 
     "Munder Midcap Core Growth Fund C": [
         "MGOKX"
@@ -8219,14 +8366,17 @@
     "Msif Multi-Asset Ptf Cl L": [
         "MMPLX"
     ], 
+    "Manpower Inc": [
+        "MAN"
+    ], 
     "MERA PHARMA NEW": [
         "MRPI"
     ], 
     "Mega Uranium Ltd.": [
         "MGA.TO"
     ], 
-    "Mmax Media Inc.": [
-        "MMAX"
+    "Mbna Capital D 8.125": [
+        "KRB-D"
     ], 
     "Mainstay Icap Global Fund Invest": [
         "ICGNX"
@@ -8244,6 +8394,9 @@
     ], 
     "METZLER PAYDEN INTERNATIONAL REA": [
         "MPREX"
+    ], 
+    "Mmax Media Inc.": [
+        "MMAX"
     ], 
     "Moderate Allocation Portfolio In": [
         "JMAPX"
@@ -8275,11 +8428,14 @@
     "Mobilebits Holdings": [
         "MBIT"
     ], 
+    "Marquis Ventures Inc": [
+        "MQV-P.VN"
+    ], 
+    "Midas Fund Inc.": [
+        "MIDSX"
+    ], 
     "Miller Herman Inc": [
         "MLHR"
-    ], 
-    "Meridian Contrarian Fund": [
-        "MVALX"
     ], 
     "Monteagle Value Fund": [
         "MVRGX"
@@ -8292,8 +8448,14 @@
     "MFS Utilities Fund A": [
         "MMUFX"
     ], 
-    "Mtb Small Cap Growth Fund Class": [
-        "ASEBX"
+    "Morgan Stanley Insti Liq Fds Tre": [
+        "MPRXX", 
+        "MAMXX", 
+        "MHSXX", 
+        "MNVXX", 
+        "MSSXX", 
+        "MSUXX", 
+        "MVYXX"
     ], 
     "Massmutual Premier Value Fund Se": [
         "MCEYX"
@@ -8307,6 +8469,9 @@
     "Metropolitan West Floating Rate": [
         "MWFLX", 
         "MWFRX"
+    ], 
+    "Michigan Municipal Cash Trust In": [
+        "MINXX"
     ], 
     "Merrill Lynch Telecom Holdrs": [
         "TTH"
@@ -8359,8 +8524,8 @@
     "Meadow Bay Gold Corp": [
         "MAY.TO"
     ], 
-    "MILLENIUM INDIA ACQ": [
-        "MQC.U"
+    "MOBIVENTURES INC": [
+        "MBLV"
     ], 
     "Mainstay Retirement 2020 Fund Cl": [
         "MYROX", 
@@ -8380,8 +8545,14 @@
     "MFS Mid Cap Value Fund Cl R2": [
         "MCVRX"
     ], 
-    "MORGAN WFT SPARQS": [
-        "FWT"
+    "Marchex Inc": [
+        "MCHX"
+    ], 
+    "Msif Total Emerging Markets Ptf": [
+        "MTEHX", 
+        "MTEIX", 
+        "MTELX", 
+        "MTEPX"
     ], 
     "Manning & Napier Fd Strategic  I": [
         "MSCIX"
@@ -8403,9 +8574,6 @@
         "MRBXX", 
         "MRCXX"
     ], 
-    "Mtb Pa Tax Free Money Market Fun": [
-        "ARPXX"
-    ], 
     "Middlefield Healthcare Wellness": [
         "HWF-UN.TO"
     ], 
@@ -8420,8 +8588,12 @@
         "MAU.VN", 
         "MAU-H.VN"
     ], 
-    "MFS CASH RESERVE FUND CLASS B": [
-        "MCRXX"
+    "Massmutual Discovery Value Fund": [
+        "MUPAX", 
+        "MUPLX", 
+        "MUPNX", 
+        "MUPSX", 
+        "MUPYX"
     ], 
     "MONETTA GOVERNMENT MONEY MARKET": [
         "MONXX"
@@ -8438,8 +8610,8 @@
     "Macquarie Infrastructure Company": [
         "MIC"
     ], 
-    "Managers High Yield Fund Class B": [
-        "MHHBX"
+    "MFS Government Markets Income Trust": [
+        "MGF"
     ], 
     "Managers High Yield Fund Class C": [
         "MHHCX"
@@ -8451,6 +8623,9 @@
         "MYRWX", 
         "MYRRX"
     ], 
+    "Mfs Core Growth Fund Class R3": [
+        "MFCHX"
+    ], 
     "MATRITECH INC": [
         "MZT"
     ], 
@@ -8461,8 +8636,8 @@
         "VMCBX", 
         "VMCGX"
     ], 
-    "Matrix Asset Management Inc": [
-        "MTA.TO"
+    "Mack-Cali Realty Corporation": [
+        "CLI"
     ], 
     "MFS Global Bond Fund Cl R2": [
         "MGBLX"
@@ -8473,14 +8648,9 @@
     "Matthews Korea Fund Insti Class": [
         "MIKOX"
     ], 
-    "Massmutual Premier Short-Duratio": [
-        "MSBYX", 
-        "MSDNX", 
-        "MSHAX", 
-        "MSTDX", 
-        "MSTLX", 
-        "MSTZX", 
-        "MPSDX"
+    "Merk Currency Enhanced US Equity": [
+        "MUSFX", 
+        "MUSIX"
     ], 
     "MFS Global Bond Fund Cl R4": [
         "MGBNX"
@@ -8493,9 +8663,6 @@
     ], 
     "MACE SECURITY INTL": [
         "MACE"
-    ], 
-    "Mylan Nv Ord Shs": [
-        "MYL"
     ], 
     "Morgan Stanley New York Quality": [
         "XIQNX"
@@ -8519,8 +8686,8 @@
         "MBNCX", 
         "MSNCX"
     ], 
-    "Maiden Holdings Ltd. 6.625% No": [
-        "MHLA"
+    "MEDIANET GROUP TECH": [
+        "MEDG"
     ], 
     "Morgan Stanley Insti Fd Advantag": [
         "MAPHX", 
@@ -8539,15 +8706,17 @@
     "MDU RES GROUP 4.70": [
         "MDURN"
     ], 
+    "Mackenzie Floating Rate Income": [
+        "MFT.TO"
+    ], 
     "Morgans Hotel Group": [
         "MHGC"
     ], 
     "MADISON EXPLORATIONS": [
         "MDEX"
     ], 
-    "Msif Global Discovery Portfolio": [
-        "MGDPX", 
-        "MSPCX"
+    "Msift Strategic Income Portfolio": [
+        "MSPDX"
     ], 
     "MFS Equity Income Fd Cl R4": [
         "EQNUX"
@@ -8555,6 +8724,9 @@
     "Metropolitan Energy Corp": [
         "MOE.VN", 
         "MOE-H.VN"
+    ], 
+    "Massachusetts Health and Educati": [
+        "MHE"
     ], 
     "MONARCH FUNDS DAILY ASSETS GOVER": [
         "MGCXX", 
@@ -8564,19 +8736,19 @@
         "MCBC"
     ], 
     "Manulife Financial Corp": [
+        "MFC-PR-L.TO", 
         "MFC", 
         "MFC-PE.TO", 
-        "MFC-PR-A.TO", 
-        "MFC-PR-B.TO", 
-        "MFC-PR-F.TO", 
-        "MFC-PR-H.TO", 
         "MFC-PR-I.TO", 
+        "MFC-PR-H.TO", 
         "MFC-PR-J.TO", 
-        "MFC-PR-K.TO", 
-        "MFC-PR-L.TO", 
         "MFC-PR-M.TO", 
         "MFC-R.TO", 
-        "MFC-PR-N.TO"
+        "MFC-PR-N.TO", 
+        "MFC-PR-A.TO", 
+        "MFC-PR-K.TO", 
+        "MFC-PR-B.TO", 
+        "MFC-PR-F.TO"
     ], 
     "Manulife Mltfactor CDN Large Cap": [
         "MCLC.TO"
@@ -8584,8 +8756,8 @@
     "Mercantile Bank Corp": [
         "MBWM"
     ], 
-    "MAWSON RESOURCES LIMITED": [
-        "MAW.VN"
+    "MGM Resorts International": [
+        "MGM"
     ], 
     "MFS CONSERVATIVE ALLOCATION FUND": [
         "MACLX"
@@ -8612,11 +8784,14 @@
         "XMFVX", 
         "MFV"
     ], 
-    "Mega Uranium Ltd. Wts B": [
-        "MGA-WT-B.TO"
+    "Managers Balanced Fund Class C": [
+        "MBECX"
     ], 
     "Mainstreet Health Inv Inc 5.00 P": [
         "HLP-DB-U.TO"
+    ], 
+    "Morgan Stanley Emerging Markets Domestic Debt Fund, Inc.": [
+        "EDD"
     ], 
     "Mesa Energy Holdings": [
         "MSEH"
@@ -8630,8 +8805,8 @@
     "MORGAN STANLEY GLOBAL OPPORTUNIT": [
         "XMGBX"
     ], 
-    "MFS Technology Fd Cl R5": [
-        "MTCLX"
+    "MFC Bancorp Ltd.": [
+        "MFCB"
     ], 
     "Marine Petroleum U": [
         "MARPS"
@@ -8670,9 +8845,8 @@
         "MOV-P.VN", 
         "MOV.VN"
     ], 
-    "Manulife Financial Corp Pref Ser": [
-        "MFC-PR-O.TO", 
-        "MFC-PR-R.TO"
+    "MFS Research Bond Fund Class R5": [
+        "MRBKX"
     ], 
     "Margaux Red Capital Inc": [
         "MXC-P.VN", 
@@ -8695,6 +8869,9 @@
     ], 
     "Morgan Creek Energy Corp.": [
         "MCKE"
+    ], 
+    "Mitsubishi UFJ Financial Group Inc": [
+        "MTU"
     ], 
     "MFS Growth Allocation Fund - Cla": [
         "MAGWX", 
@@ -8811,11 +8988,17 @@
     "Martek Biosciences Corp.": [
         "MATK"
     ], 
+    "MGM Growth Properties LLC": [
+        "MGP"
+    ], 
+    "MFS Technology Fd Cl R5": [
+        "MTCLX"
+    ], 
     "MFS Lifetime 2015 Fd Cl A": [
         "LFTDX"
     ], 
-    "Mediwound Ltd Ord Sh": [
-        "MDWD"
+    "Mobio Technologies Inc": [
+        "MBO.VN"
     ], 
     "MFS Lifetime 2015 Fd Cl B": [
         "LFTBX"
@@ -8829,21 +9012,14 @@
     "MIV THERAPEUTICS INC": [
         "MIVT"
     ], 
-    "MORGAN STANLEY MULTI ASSET CLASS": [
-        "MAFAX", 
-        "MAFBX", 
-        "MAFCX", 
-        "MAFDX"
+    "MORGAN DJIA PLUS": [
+        "DMI"
     ], 
-    "MACCS SUSTAINABLE YIELD TRUST": [
-        "MYT-UN.TO"
+    "MFS Municipal Income Fund Cl I": [
+        "MIMIX"
     ], 
-    "Mfs Florida Municipal Bond Fund": [
-        "MBFLX", 
-        "MFFLX"
-    ], 
-    "Mbna Capital D 8.125": [
-        "KRB-D"
+    "MSA Safety Incorporporated": [
+        "MSA"
     ], 
     "Madison Target Retirement 2040 F": [
         "MFRRX"
@@ -8852,18 +9028,27 @@
         "MGRCX", 
         "MQGIX"
     ], 
-    "MFS Global Total Return Fund Cla": [
-        "MFWBX", 
-        "MFWCX", 
-        "MFWGX", 
-        "MFWHX", 
-        "MFWIX", 
-        "MFWJX", 
-        "MFWTX", 
-        "MFWLX"
+    "Main Street Capital Corporation": [
+        "MAIN", 
+        "MSCA"
     ], 
-    "MFS Value 529 Port C": [
-        "MVLCX"
+    "MFS Blended Research Mid Cap Equ": [
+        "BMSBX", 
+        "BMSDX", 
+        "BMSFX", 
+        "BMSLX", 
+        "BMSRX", 
+        "BMSSX", 
+        "BMSTX", 
+        "BMSVX", 
+        "BMSYX"
+    ], 
+    "Merrill Lynch &amp; Co., Inc.": [
+        "MER^K", 
+        "MER^P"
+    ], 
+    "Matson Inc": [
+        "MATX"
     ], 
     "Mosys Inc": [
         "MOSY"
@@ -8913,8 +9098,8 @@
         "MBWVX", 
         "MFWVX"
     ], 
-    "Moneta Porcupine J": [
-        "ME.TO"
+    "MYLAN INC MANDATORY CV PFD": [
+        "MYL-A"
     ], 
     "Msg Networks Inc": [
         "MSGN"
@@ -8925,8 +9110,8 @@
     "MMA PRAXIS INTERNATIONAL FD CLAS": [
         "MMPNX"
     ], 
-    "MAINE & MARITIMES CP": [
-        "MAM"
+    "Managers Mid Cap Fund Institutio": [
+        "MKPYX"
     ], 
     "Mobile Telecommunications Ultra": [
         "WCPIX", 
@@ -8979,25 +9164,23 @@
     "Madison County Financial Inc": [
         "MCBK"
     ], 
+    "Mednax, Inc": [
+        "MD"
+    ], 
     "Mainstay Retirement 2060 Fund In": [
         "MYSRX"
     ], 
     "MFS Lifetime 2050 Fund Class A": [
         "MFFSX"
     ], 
-    "MORGAN STANLEY JAPAN FUND CL B": [
-        "JPNBX"
+    "Ms S.A.C. Saturns Goldman Sachs": [
+        "HJJ"
     ], 
-    "MFS Lifetime 2050 Fund Class C": [
-        "MFFDX"
+    "MGI PHARMA INC": [
+        "MOGN"
     ], 
-    "Massmutual Retiresmart Conservat": [
-        "MCTAX", 
-        "MRCLX", 
-        "MRCSX", 
-        "MRCUX", 
-        "MRCVX", 
-        "MRCZX"
+    "Meridian Contrarian Fund": [
+        "MVALX"
     ], 
     "MFS Lifetime 2050 Fund Class I": [
         "MFFIX"
@@ -9014,6 +9197,10 @@
     "Merc International Minerals Inc": [
         "MRK.VN"
     ], 
+    "McCormick &amp; Company, Incorporated": [
+        "MKC", 
+        "MKC.V"
+    ], 
     "Manning & Napier Fd Inc. Pro-Ble": [
         "EXBAX", 
         "EXDAX", 
@@ -9026,17 +9213,20 @@
     "Money Market Profund Service": [
         "MPSXX"
     ], 
+    "Mainstay High Yield Opportunitie": [
+        "MYHAX", 
+        "MYHIX", 
+        "MYHYX", 
+        "MYHNX"
+    ], 
     "Mitel Networks Corp": [
         "MITL"
-    ], 
-    "Minsud Resources Corp.": [
-        "MSR.VN"
     ], 
     "Mdc Partners Cl A": [
         "MDCA"
     ], 
-    "Mfs Lifetime 2010 Fund Class R3": [
-        "MFSOX"
+    "MCF CORPORATION": [
+        "MEM"
     ], 
     "Meridian Growth Fund - Investor": [
         "MRIGX"
@@ -9058,14 +9248,19 @@
         "DINCX", 
         "DINDX"
     ], 
-    "Maple Leaf Royalties Cor": [
-        "MPL.VN"
+    "MORGANS FOODS INC": [
+        "MRFD"
     ], 
     "MS ASE CHINA IDX CPN": [
         "CAX"
     ], 
-    "MFS Lifetime 2050 Fund Class B": [
-        "MFFRX"
+    "Massmutual Retiresmart Conservat": [
+        "MCTAX", 
+        "MRCLX", 
+        "MRCSX", 
+        "MRCUX", 
+        "MRCVX", 
+        "MRCZX"
     ], 
     "Merger Fund  [The]": [
         "MERFX"
@@ -9088,6 +9283,10 @@
     "MAJESTIC OIL & GAS": [
         "MJOG"
     ], 
+    "Morgan Stanley Inst Fd Inc. US S": [
+        "MSMDX", 
+        "MSMMX"
+    ], 
     "MACC PRIVATE EQU INC": [
         "MACC"
     ], 
@@ -9098,11 +9297,14 @@
         "MCFPX", 
         "MPCFX"
     ], 
-    "Markland Agf Precious Metals Cor": [
-        "MPM.TO"
+    "ML 8% STRAT RTN NTS": [
+        "BWR"
     ], 
     "MONEY CENTERS AMERCA": [
         "MCAM"
+    ], 
+    "Mfs Lifetime 2010 Fund Class R3": [
+        "MFSOX"
     ], 
     "M.D. Sass Equity Income Plus Fun": [
         "MDEIX", 
@@ -9117,8 +9319,9 @@
     "Morgan Stanley Insured Californi": [
         "XICSX"
     ], 
-    "MFS Mid Cap Growth Fund - Class": [
-        "OTCIX"
+    "Manulife Financial Corp Pref Ser": [
+        "MFC-PR-O.TO", 
+        "MFC-PR-R.TO"
     ], 
     "Marlin Gold Mining Ltd RTS": [
         "MLN-RT.VN"
@@ -9154,11 +9357,8 @@
     "Meru Networks": [
         "MERU"
     ], 
-    "Maiden Holdings North America": [
-        "MHNA", 
-        "MHNB", 
-        "MHNC", 
-        "MH-C"
+    "MENU FOODS INCOME FD UNITS": [
+        "MEW-UN.TO"
     ], 
     "Mckinley Non-U.S. Core Growth Fu": [
         "MCNUX"
@@ -9178,8 +9378,8 @@
     "Martin Midstrm LP": [
         "MMLP"
     ], 
-    "Megawest Energy Corp": [
-        "MGWSF"
+    "MONARCH FUNDS DAILY ASSETS TREEA": [
+        "MOIXX"
     ], 
     "Mdc Partners Inc. Cl .A": [
         "MDZ-A.TO"
@@ -9193,8 +9393,8 @@
     "MS STR DAIMLERCHRYSL": [
         "DKX"
     ], 
-    "Medovex Corp. Cmn": [
-        "MDVX"
+    "Microbix J": [
+        "MBX.TO"
     ], 
     "Morgan Stanley Insti Fd Tr Balan": [
         "MABIX"
@@ -9217,11 +9417,14 @@
     "Mainstay Government Fund Investo": [
         "MGVNX"
     ], 
-    "MFS MODERATE ALLOCATION FD CL R": [
-        "MAMRX"
+    "Mtb Pa Tax Free Money Market Fun": [
+        "ARPXX"
     ], 
     "MFS Value Fund Class R3": [
         "MEIHX"
+    ], 
+    "Minsud Resources Corp.": [
+        "MSR.VN"
     ], 
     "Materion Corp": [
         "MTRN"
@@ -9256,8 +9459,8 @@
     "Magma Metals Limited Npv": [
         "MMW.TO"
     ], 
-    "MFS Total Return Fund Cl R2": [
-        "MTRRX"
+    "MS SP500 PR AB RT NT": [
+        "RPN"
     ], 
     "Mobile Mini Inc": [
         "MINI"
@@ -9299,11 +9502,11 @@
     "MFS New Discovery Value Fd Cl A": [
         "NDVAX"
     ], 
+    "MIDSTATES PETROLEUM COMPANY, INC.": [
+        "MPO"
+    ], 
     "MID AMER APT PFD H": [
         "MAA-H"
-    ], 
-    "Msif Global Infrastructure Portf": [
-        "MSGPX"
     ], 
     "Meeder Spectrum Fund - Adviser C": [
         "SRUAX"
@@ -9337,8 +9540,8 @@
     "MIDWAY GAMES INC": [
         "MWY"
     ], 
-    "Mackenzie Floating Rate Income": [
-        "MFT.TO"
+    "Mydestination 2015 Fund - Instit": [
+        "GMTYX"
     ], 
     "MEDIA & ENT HOLDINGS": [
         "TVH"
@@ -9367,8 +9570,8 @@
     "MASON STREET FDS INC AGGRESSIVE": [
         "ACMLX"
     ], 
-    "MORGANS FOODS INC": [
-        "MRFD"
+    "Maple Leaf Royalties Cor": [
+        "MPL.VN"
     ], 
     "Morgan Stanley Inst Liq Prime Ad": [
         "MAVXX"
@@ -9427,11 +9630,11 @@
         "TAP-A.TO", 
         "TAP-B.TO"
     ], 
-    "MAINSTAY FUNDS CAPITAL APPRECIAT": [
-        "MCSCX"
+    "MOSAIC GOVERNMENT MONEY MARKET": [
+        "GITXX"
     ], 
-    "Meadow Bay Capital Corporation": [
-        "MAY.VN"
+    "Medallion Fin Cp": [
+        "MFIN"
     ], 
     "MS DEERE & CO SPARQS": [
         "DSK"
@@ -9447,6 +9650,9 @@
     ], 
     "MFS Total Return Fund Class R1": [
         "MSFFX"
+    ], 
+    "Midamerican Ery 3.75": [
+        "MWPSM"
     ], 
     "MFS Total Return Fund Class R5": [
         "MSFKX"
@@ -9469,8 +9675,8 @@
         "MPRSX", 
         "MPZRX"
     ], 
-    "MFS MASSACHUSETTS INVESTORS GROW": [
-        "MIGRX"
+    "MFS Mid Cap Value Fund - Class C": [
+        "MVCCX"
     ], 
     "MFS Mid Cap Value Fund - Class B": [
         "MCBVX"
@@ -9481,8 +9687,8 @@
     "Motley Fool Independence Fund": [
         "FOOLX"
     ], 
-    "Morgan Stanley Insti Fds Long Du": [
-        "MSFVX"
+    "Merrill Lynch Wireless Holdrs": [
+        "WMH"
     ], 
     "Morgan Stanley International Fd": [
         "INLBX", 
@@ -9492,8 +9698,8 @@
         "MSSHX", 
         "MSSLX"
     ], 
-    "MFS Mid Cap Value Fund - Class I": [
-        "MCVIX"
+    "MidSouth Bancorp": [
+        "MSL"
     ], 
     "Mid-Southn Svg Bk In": [
         "MSVB"
@@ -9513,9 +9719,6 @@
     "Mutual Quest Fund Class A": [
         "TEQIX"
     ], 
-    "MFS Municipal Income Fund Cl I": [
-        "MIMIX"
-    ], 
     "MFS International New Discovery": [
         "EAIDX", 
         "EBIDX", 
@@ -9531,6 +9734,9 @@
     ], 
     "Markel Corp.": [
         "MKV"
+    ], 
+    "MSC Industrial Direct Company, Inc.": [
+        "MSM"
     ], 
     "Mutual Quest Fund Class R": [
         "FMQSX"
@@ -9564,8 +9770,8 @@
     "Migao Corporation": [
         "MGO.TO"
     ], 
-    "MFS Mid Cap Value Fund Class R4": [
-        "MVCJX"
+    "MONARCH FUNDS DAILY ASSETS TREAS": [
+        "MTVXX"
     ], 
     "MFS Mid Cap Value Fund Class R3": [
         "MVCHX"
@@ -9576,6 +9782,9 @@
     "Mmrglobal Inc": [
         "MMRF"
     ], 
+    "MACCS SUSTAINABLE YIELD TRUST": [
+        "MYT-UN.TO"
+    ], 
     "Metro Inc Cl A Sv": [
         "MRU-A.TO"
     ], 
@@ -9585,10 +9794,19 @@
     "Morgan Stanley Balanced  Fd Cl B": [
         "BGRBX"
     ], 
+    "Metallic Minerals Corp": [
+        "MMG.VN"
+    ], 
+    "Magindustries Corp.": [
+        "MAA.TO"
+    ], 
     "Miller Convertible Bond Fund Cla": [
         "MCFAX", 
         "MCFCX", 
         "MCIFX"
+    ], 
+    "MaxLinear, Inc": [
+        "MXL"
     ], 
     "Mercator Minerals C/Wts 16/02/1": [
         "ML-WT.TO"
@@ -9617,8 +9835,8 @@
     "MFS Growth Fund Class A": [
         "MFEGX"
     ], 
-    "MFS Global Bond Fund Cl R1": [
-        "MGBKX"
+    "Morgan Stanley  6.625%": [
+        "MS-G"
     ], 
     "MFS Growth Fund Class B": [
         "MEGBX"
@@ -9632,9 +9850,6 @@
     "Madison Mosaic Small/Mid-Cap Fun": [
         "MADMX"
     ], 
-    "Mfs Sector Rotational Fund Class": [
-        "SRFWX"
-    ], 
     "Meydenbauer Dividend Growth Fund": [
         "CMDGX"
     ], 
@@ -9642,8 +9857,8 @@
         "MICKX", 
         "MICRX"
     ], 
-    "Msvif Global Franchise Portfolio": [
-        "MBIIX"
+    "MuleSoft, Inc.": [
+        "MULE"
     ], 
     "Mexico Eq And Inc Fd": [
         "MXE-"
@@ -9674,8 +9889,8 @@
     "Medidata Solutions": [
         "MDSO"
     ], 
-    "Millennial Lithium Corp": [
-        "ML.VN"
+    "Model N, Inc.": [
+        "MODN"
     ], 
     "Merger ETF Proshares": [
         "MRGR"
@@ -9692,11 +9907,11 @@
     "Marquest CDN Equity Inco": [
         "MIF-UN.TO"
     ], 
-    "Massachusetts Health and Educati": [
-        "MHE"
+    "Markland Agf Precious Metals Cor": [
+        "MPM.TO"
     ], 
-    "Mars Hill Global Relative Value": [
-        "GRV"
+    "Meridian Mining Societas Europae": [
+        "MNO.VN"
     ], 
     "MERRILL S& P500 STARS": [
         "SIT"
@@ -9731,9 +9946,8 @@
     "Mcvicar Industries Inc": [
         "MCV.VN"
     ], 
-    "Medley Capital Corp": [
-        "MCC", 
-        "MCV"
+    "Managed High Yield Plus Fund": [
+        "HYF"
     ], 
     "Mission Vly Bcp Ca": [
         "MVLY"
@@ -9745,14 +9959,14 @@
         "MAAIX", 
         "MABFX"
     ], 
-    "MFS Lifetime 2040 Fund Class R3": [
-        "MLFHX"
+    "MEMBERS CASH RESERVES FUND": [
+        "MFBXX"
     ], 
     "Myos Rens Tech Cmn": [
         "MYOS"
     ], 
-    "MFS Absolute Return Fund Class I": [
-        "MRNIX"
+    "Mlp & Strategic Equity Fund Inc.": [
+        "XMTPX"
     ], 
     "Msvif Global Infrastructure Port": [
         "MPIIX", 
@@ -9773,11 +9987,8 @@
     "MACROCHEM CORP": [
         "MACM"
     ], 
-    "Manning & Napier Fd Target 2010": [
-        "MTHCX", 
-        "MTHIX", 
-        "MTHKX", 
-        "MTHRX"
+    "Mfs Lifetime 2010 Fund Class I": [
+        "MFSIX"
     ], 
     "Msif Insight Portfolio Class A": [
         "MFPHX"
@@ -9813,11 +10024,24 @@
         "MMS.VN", 
         "MMS.TO"
     ], 
-    "Marlin Midstream Partners LP": [
-        "FISH"
+    "Morgan Stanley China A Share Fund Inc.": [
+        "CAF"
+    ], 
+    "MFS Mid Cap Growth Fund - Class": [
+        "OTCIX"
     ], 
     "MFS Lifetime 2040 Fund - Class R": [
         "MLFKX"
+    ], 
+    "Massmutual Premier Diversified B": [
+        "MDBLX", 
+        "MDBNX", 
+        "MDBSX", 
+        "MDBYX", 
+        "MDVAX", 
+        "MDBZX", 
+        "MDBFX", 
+        "MDBRX"
     ], 
     "Mpm Technologies Inc.": [
         "MPML"
@@ -9825,8 +10049,8 @@
     "Massachusetts Financial Total Re": [
         "MSFRX"
     ], 
-    "MFS Absolute Return Fund Class C": [
-        "MRNCX"
+    "Mtb Small Cap Growth Fund Class": [
+        "ASEBX"
     ], 
     "Morgan Stanley Global Infrastruc": [
         "UTLAX", 
@@ -9902,8 +10126,8 @@
     "Morgan Stanley California Qualit": [
         "XIQCX"
     ], 
-    "Managers Balanced Fund Class C": [
-        "MBECX"
+    "Martin Focused Value Fd Retail C": [
+        "MFVRX"
     ], 
     "Managers Balanced Fund Class B": [
         "MBEBX"
@@ -9936,13 +10160,17 @@
     "MFS Muni Income Trust": [
         "MFM"
     ], 
+    "Mettler-Toledo International, Inc.": [
+        "MTD"
+    ], 
+    "Mueller Industries, Inc.": [
+        "MLI"
+    ], 
     "Memorial Production": [
         "MEMP"
     ], 
-    "Madison Large Cap Growth Fund Cl": [
-        "MCAAX", 
-        "MCPBX", 
-        "MYLGX"
+    "Mnb Corp [Bangor Pa]": [
+        "MNBC"
     ], 
     "Material Sciences Corp.": [
         "MASC"
@@ -10010,9 +10238,6 @@
     "Meridian Bncp Cmn": [
         "EBSB"
     ], 
-    "MSCI Inc": [
-        "MSCI"
-    ], 
     "Maxim Invesco ADR Portfolio": [
         "MXIAX"
     ], 
@@ -10029,8 +10254,8 @@
     "Magnum Goldcorp Inc": [
         "MGI.VN"
     ], 
-    "MIDAMERICAN EGY 4.35": [
-        "MDPWM"
+    "Mimedx Group Inc": [
+        "MDXG"
     ], 
     "Mainstay S&P 500 Index Fund Clas": [
         "MSPIX"
@@ -10053,10 +10278,11 @@
     "ML PHLX HSG ARNS": [
         "BPH"
     ], 
-    "Monte Chesapeake Macro Strategie": [
-        "MHBAX", 
-        "MHBCX", 
-        "MHBIX"
+    "MFS Lifetime 2035 Fd Cl R4": [
+        "LFEUX"
+    ], 
+    "MULVIHILL PRO-AMS 100 PLUS[US$]": [
+        "PRU-U.TO"
     ], 
     "MS PHLX HSG PARBNS": [
         "HPD"
@@ -10077,11 +10303,11 @@
     "MCMORGAN FXD INCM FD CL Z": [
         "MCFZX"
     ], 
-    "Matthews Asia ESG Fund - Investo": [
-        "MASGX"
+    "Mainstay Marketfield Fd Cl R2": [
+        "MFRDX"
     ], 
-    "MENU FOODS INCOME FD UNITS": [
-        "MEW-UN.TO"
+    "ML USS IDX ARBMNS": [
+        "UZW"
     ], 
     "MS EURO STOXX ARNS": [
         "DMU"
@@ -10089,11 +10315,11 @@
     "MFS California Municipal Bond Fu": [
         "MBCAX"
     ], 
-    "Mercator Minerals Ltd": [
-        "ML-WT-A.TO"
+    "Managed Account Series - Mid Cap": [
+        "MMCVX"
     ], 
-    "Morgan Stanley Inst Liquidity Fd": [
-        "MSPXX"
+    "Morgan Stanley Emerging Markets Fund, Inc.": [
+        "MSF"
     ], 
     "Malibu Boats Cmn A": [
         "MBUU"
@@ -10104,12 +10330,20 @@
     "M.D.Sass 1-3 Year Duration U.S.": [
         "SCNYX"
     ], 
-    "Madrona Domestic ETF": [
-        "FWDD"
+    "MFS Research International Fund": [
+        "EARSX", 
+        "EBRIX", 
+        "ECRIX", 
+        "MRICX", 
+        "MRSGX", 
+        "MRSHX", 
+        "MRSIX", 
+        "MRSJX", 
+        "MRSKX", 
+        "MRSRX"
     ], 
-    "Mainstay Tax Free Bond Fund Clas": [
-        "MTFCX", 
-        "MTBIX"
+    "MFS Value Fund Class R1": [
+        "MEIGX"
     ], 
     "Mainstay Common Stock Fund Class": [
         "MGOCX", 
@@ -10123,6 +10357,10 @@
     ], 
     "MATRIX ENERGY SVCS": [
         "MXES"
+    ], 
+    "Moog Inc.": [
+        "MOG.A", 
+        "MOG.B"
     ], 
     "MONUMENTAL MKTNG INC": [
         "MNUM"
@@ -10168,8 +10406,8 @@
     "MSCI Germany Ishares Currency He": [
         "HEWG"
     ], 
-    "Midcap Core Guggenheim": [
-        "CZA"
+    "Morgan Stanley India Investment Fund, Inc.": [
+        "IIF"
     ], 
     "Mastec Inc": [
         "MTZ"
@@ -10193,8 +10431,11 @@
     "MRU HOLDINGS INC": [
         "UNCL"
     ], 
-    "Mtb US Government Bond Fund Clas": [
-        "VUGVX"
+    "Mabcure Inc.": [
+        "MBCI"
+    ], 
+    "Mutualfirst Finl Inc": [
+        "MFSF"
     ], 
     "MUNDER FUNDS TRUST INTERMEDIATE": [
         "MUMAX", 
@@ -10212,8 +10453,8 @@
     "Medical Connections": [
         "MCTH"
     ], 
-    "Milestone Apartments Rei": [
-        "MST-UN.TO"
+    "Megawest Energy Corp": [
+        "MGWSF"
     ], 
     "MTB MULTI CAP GROWTH FUND INSTIT": [
         "ARCGX"
@@ -10237,18 +10478,24 @@
     "Medallion Resources Ltd.": [
         "MDL.VN"
     ], 
-    "Metalore Resources Limited": [
-        "MET.VN"
+    "Mtb Ny Municipal Bond Fund B": [
+        "VNYBX"
     ], 
     "Mutual International Fd Cl R": [
         "FRMIX"
     ], 
-    "Mma Capital Mngt Cmn": [
-        "MMAC"
+    "Mediwound Ltd Ord Sh": [
+        "MDWD"
     ], 
     "MANARIS CORPORATION": [
         "AVNY", 
         "MANS"
+    ], 
+    "MFS MASSACHUSETTS INVESTORS GROW": [
+        "MIGRX"
+    ], 
+    "Mosaic Company (The)": [
+        "MOS"
     ], 
     "MONTEREY GOURMET FDS": [
         "PSTA"
@@ -10272,17 +10519,11 @@
     "Michigan Municipal Cash Trust": [
         "MIMXX"
     ], 
-    "Mirati Therapeutics": [
-        "MRTX"
+    "ML ACC RTN NTS PHLX": [
+        "GZV"
     ], 
     "Merck & Company": [
         "MRK"
-    ], 
-    "Msif Global Infrastructure Class": [
-        "MTIIX", 
-        "MTILX", 
-        "MTIPX", 
-        "MSGTX"
     ], 
     "Mass Hysteria Ent": [
         "MHYS"
@@ -10293,11 +10534,17 @@
     "MARVEL ENTERPRISES": [
         "MVL"
     ], 
-    "MILESTONE SC WARRANT": [
-        "MLSSW"
+    "Medovex Corp. Cmn": [
+        "MDVX"
     ], 
-    "Managed Account Series - Mid Cap": [
-        "MMCVX"
+    "Murphy Oil Corporation": [
+        "MUR"
+    ], 
+    "Msif Advantage Portfolio Class A": [
+        "MAPPX"
+    ], 
+    "MUNDER TECHNOLOGY FUND CLASS A": [
+        "MTFAX"
     ], 
     "MUNDER TECHNOLOGY FUND CLASS B": [
         "MTFBX"
@@ -10310,6 +10557,9 @@
     ], 
     "Maple Leaf Foods": [
         "MFI.TO"
+    ], 
+    "Monarch Financial Holdings": [
+        "MNRKP"
     ], 
     "MERIDIAN GOLD INC": [
         "MNG.TO"
@@ -10332,17 +10582,33 @@
     "MS Income Securities": [
         "ICB"
     ], 
+    "Monmouth Real Estate Investment Corporation": [
+        "MNR", 
+        "MNR^C"
+    ], 
     "Morgan Stanley Health Sciences T": [
         "HCRAX", 
         "HCRBX", 
         "HCRCX", 
         "HCRDX"
     ], 
+    "Massmutual Premier Short-Duratio": [
+        "MSBYX", 
+        "MSDNX", 
+        "MSHAX", 
+        "MSTDX", 
+        "MSTLX", 
+        "MSTZX", 
+        "MPSDX"
+    ], 
+    "Medgenics Inc. Common Stock": [
+        "MDGN"
+    ], 
     "Mtb Ny Tax Free Money Market Fun": [
         "VNIXX"
     ], 
-    "Mcchip Resources Inc": [
-        "MCS.VN"
+    "Merck &amp; Company, Inc.": [
+        "MRK"
     ], 
     "MADACY ENTERTAINMENT INCOME FD": [
         "MEG-UN.TO"
@@ -10350,18 +10616,20 @@
     "ML PHLX HSG ARBMNS": [
         "PHE"
     ], 
+    "Matthews Asia Value Fund - Inves": [
+        "MAVRX"
+    ], 
     "MONARCH STAFFING": [
         "MSTF"
-    ], 
-    "Miller/Howard Income-Equity Fund": [
-        "MHIDX", 
-        "MHIEX"
     ], 
     "Msif Growth Portfolio Class Is": [
         "MGRPX"
     ], 
     "Moneda Latam Fixed Incom": [
         "MLF-UN.TO"
+    ], 
+    "MFS Series Trust ViII MFS Global": [
+        "MWOIX"
     ], 
     "Msif Advantage Portfolio Class I": [
         "MADSX"
@@ -10382,8 +10650,8 @@
         "MSD", 
         "MSF"
     ], 
-    "MFS Value Fund Class R1": [
-        "MEIGX"
+    "Munder Funds Trust Munder Bond F": [
+        "MUCKX"
     ], 
     "MAVRIX FD MGT 8.0% CONV DEB JUN": [
         "MVX-DB.TO"
@@ -10407,8 +10675,8 @@
     "Massey Energy Company": [
         "MEE"
     ], 
-    "Mississippi Pr 5.25": [
-        "MP-D"
+    "MFS MODERATE ALLOCATION FD CL R": [
+        "MAMRX"
     ], 
     "Meeder Infrastructure Fund - Adv": [
         "IFAAX"
@@ -10436,8 +10704,8 @@
     "ML INDUSTRIAL 15": [
         "DWID"
     ], 
-    "Motley Fool Independence Fund- I": [
-        "FOIIX"
+    "MFS Growth Fund Class R3": [
+        "MFEHX"
     ], 
     "MFS Tennessee  Municipal Bond Fu": [
         "MSTNX"
@@ -10453,6 +10721,9 @@
     ], 
     "MFS Mid Cap Growth Fd Cl R5": [
         "OTCKX"
+    ], 
+    "MFS Limited Maturity Fund Cl R2": [
+        "MLMRX"
     ], 
     "MATRIX ENERGY SV NEW": [
         "MXSV"
@@ -10474,6 +10745,9 @@
     ], 
     "Myr Group Inc": [
         "MYRG"
+    ], 
+    "MFS Lifetime 2050 Fund Class C": [
+        "MFFDX"
     ], 
     "Midway Energy Ltd": [
         "MEL.TO"
@@ -10530,6 +10804,18 @@
     "MAX CAPITAL GROUP": [
         "MXGL"
     ], 
+    "MFS Lifetime 2050 Fund Class B": [
+        "MFFRX"
+    ], 
+    "Massmutual Premier Disciplined G": [
+        "DEIGX", 
+        "MPGAX", 
+        "MPGLX", 
+        "MPGSX", 
+        "MPDGX", 
+        "MPDIX", 
+        "MPDRX"
+    ], 
     "Mobile Telesystems": [
         "MBT"
     ], 
@@ -10549,11 +10835,17 @@
     "Mckesson Corp": [
         "MCK"
     ], 
+    "MEDIFAST INC": [
+        "MED"
+    ], 
+    "MFS Absolute Return Fund Class I": [
+        "MRNIX"
+    ], 
     "Megacap 300 Growth Index ETF Van": [
         "MGK"
     ], 
-    "Majestic Gold Corp.": [
-        "MJS.VN"
+    "Marcus &amp; Millichap, Inc.": [
+        "MMI"
     ], 
     "ML SP MC400 ARNS": [
         "NAR"
@@ -10594,6 +10886,9 @@
     "Motley Fool Epic Voyage Fund": [
         "TMFEX"
     ], 
+    "Michael Kors Holdings Limited": [
+        "KORS"
+    ], 
     "Mineral Hill Industries Inc": [
         "MHI.VN"
     ], 
@@ -10609,17 +10904,23 @@
     "MOLLER INTL INC": [
         "MLER"
     ], 
-    "Mobio Technologies Inc": [
-        "MBO.VN"
+    "Mtb US Treasury Money Market Fun": [
+        "AKTXX"
     ], 
-    "Micronet Enertec Tec": [
-        "MICT"
+    "MORGAN STANLEY MULTI ASSET CLASS": [
+        "MAFAX", 
+        "MAFBX", 
+        "MAFCX", 
+        "MAFDX"
     ], 
     "MECHANICAL TECHNOL": [
         "MKTY"
     ], 
     "Mutual Quest - Cl R6": [
         "FMQRX"
+    ], 
+    "MFS New Discovery Value Fd Cl R1": [
+        "NDVRX"
     ], 
     "Morgan Stanley Inst Liquity Fds": [
         "MSGXX"
@@ -10630,11 +10931,13 @@
     "Maple Leaf Green World I": [
         "MGW.VN"
     ], 
-    "Massmutual Select Mid Cap Value": [
-        "MLUFX"
+    "Midsouth Bancorp": [
+        "MSL"
     ], 
-    "MARMION INDUSTRIES": [
-        "MMIO"
+    "ML S& P 500 MITTS": [
+        "MKP", 
+        "MLW", 
+        "MTSM"
     ], 
     "MFS California Insured Muni Trus": [
         "CCA"
@@ -10645,11 +10948,15 @@
     "MFS Global Equity Fund Class R4": [
         "MWELX"
     ], 
-    "MFS Global Equity Fund Class R5": [
-        "MWEMX"
+    "Mosaic Capital Corp 7.0 Pct Debs": [
+        "M-DB.VN"
     ], 
     "Multi Packaging Solutions Inter": [
         "MPSX"
+    ], 
+    "Mainstay Tax Free Bond Fund Clas": [
+        "MTFCX", 
+        "MTBIX"
     ], 
     "MFS Global Equity Fund Class R1": [
         "MWEGX"
@@ -10663,6 +10970,9 @@
     "MFS Global Growth Fund - Class R": [
         "MWOKX"
     ], 
+    "Merchants Bancshares": [
+        "MBVT"
+    ], 
     "Msvif Core Plus Fixed Income Por": [
         "MFIPX", 
         "MJIIX"
@@ -10675,6 +10985,9 @@
     ], 
     "MEDICAL INTELLIGENCE TECHNOLOGI": [
         "MIZ.VN"
+    ], 
+    "Murphy USA Inc.": [
+        "MUSA"
     ], 
     "Monster Uranium Corp.": [
         "MU.VN"
@@ -10702,6 +11015,9 @@
         "MRXUX", 
         "MRXZX"
     ], 
+    "Materion Corporation": [
+        "MTRN"
+    ], 
     "Marchwell Ventures Ltd": [
         "MVE-H.VN"
     ], 
@@ -10721,6 +11037,9 @@
         "MPENX", 
         "MPESX"
     ], 
+    "MIDAMERICAN EGY 4.35": [
+        "MDPWM"
+    ], 
     "Multi-Strategy Income Fund Class": [
         "RGYTX"
     ], 
@@ -10736,11 +11055,21 @@
     "METROBRIDGE NETWORKS INTL WTS": [
         "MEB-WT.VN"
     ], 
+    "Medley Management Inc.": [
+        "MDLY"
+    ], 
     "Munder Healthcare Fund Class B": [
         "MFHBX"
     ], 
     "Ms Cptl S&P 500": [
         "SDM"
+    ], 
+    "Mirati Therapeutics": [
+        "MRTX"
+    ], 
+    "Morgan Stanley Limited Duration": [
+        "LDTRX", 
+        "MLDUX"
     ], 
     "MIDLAND INTL CORP": [
         "LUMN"
@@ -10771,11 +11100,14 @@
     "Macusani Yellowcake Inc.": [
         "YEL.VN"
     ], 
-    "Marchex Inc": [
-        "MCHX"
+    "Manchester United Ltd.": [
+        "MANU"
     ], 
     "Macquarie Emerging Mkts": [
         "MQA-UN.TO"
+    ], 
+    "Metalico Inc": [
+        "MEA"
     ], 
     "MFS Blended Research Internation": [
         "BRXAX", 
@@ -10812,6 +11144,9 @@
     "MARATHON ACQ UNITS": [
         "MAQ.U"
     ], 
+    "MFS CASH RESERVE FUND CLASS R2": [
+        "CRLXX"
+    ], 
     "Mariana Resources Ltd": [
         "MRY.TO", 
         "MRA.VN", 
@@ -10822,6 +11157,10 @@
     ], 
     "Momo Inc Ads": [
         "MOMO"
+    ], 
+    "Mega Uranium Ltd": [
+        "MGA-WT-A.TO", 
+        "MGA-WT.TO"
     ], 
     "Mainstay Defined Muni Opp Fund": [
         "MMD"
@@ -10838,11 +11177,15 @@
     "Merus Labs Intl Inc": [
         "MSLI"
     ], 
-    "MFS CASH RESERVE FUND CLASS R1": [
-        "CRVXX"
+    "Measurement Specialties": [
+        "MEAS"
     ], 
     "Munder Large-Cap Value Fund Clas": [
         "MUGRX"
+    ], 
+    "Morgan Stanley Inst Liq Tax Exem": [
+        "MADXX", 
+        "MXIXX"
     ], 
     "Mainstay Balanced Fund Class C": [
         "MBACX"
@@ -10860,14 +11203,16 @@
     "MEDICAL NUTRITN USA": [
         "MDNU"
     ], 
-    "ML STR RET INDL 15": [
-        "SRIX"
+    "MORGAN STANLEY JAPAN FUND CL B": [
+        "JPNBX"
     ], 
     "Mtb Income Fund Class B Shares": [
         "ARIBX"
     ], 
-    "Mydestination 2045 Fund - Instit": [
-        "GMYYX"
+    "MERRILL LYNCH DEP SH": [
+        "MER-H", 
+        "MER-N", 
+        "MER-O"
     ], 
     "MFS Value 529 Port Z": [
         "MVAEX"
@@ -10898,8 +11243,15 @@
     "Mediagrif Interac": [
         "MDF.TO"
     ], 
-    "Mma Praxis Core Stock Fund Class": [
-        "MMPAX"
+    "Mid-America Apartment Communities, Inc.": [
+        "MAA", 
+        "MAA^I"
+    ], 
+    "Msif Global Infrastructure Portf": [
+        "MSGPX"
+    ], 
+    "ML STR RET INDL 15": [
+        "SRIX"
     ], 
     "Massmutual Retiresmart 2050 Fund": [
         "MMARX", 
@@ -10928,8 +11280,8 @@
         "MGGNX", 
         "MGGYX"
     ], 
-    "Mstar Managed Futures Strategy F": [
-        "FMF"
+    "Mainstay Growth Equity Fund Inve": [
+        "MRINX"
     ], 
     "Millenia Inc": [
         "MENA"
@@ -10943,8 +11295,8 @@
         "FVFCX", 
         "FVFDX"
     ], 
-    "MARINE GROWTH VENTUR": [
-        "MGRW"
+    "Medtronic plc": [
+        "MDT"
     ], 
     "Massachusetts Financial High Inc": [
         "MHITX"
@@ -10968,6 +11320,10 @@
     ], 
     "Minfocus Exploration Cor": [
         "MFX.VN"
+    ], 
+    "Madison Northroad International": [
+        "NRIEX", 
+        "NRRIX"
     ], 
     "Management Energy": [
         "MMEX"
@@ -11013,11 +11369,17 @@
     "Managers Amg Fq Tax Managed U S": [
         "MFQCX"
     ], 
+    "Ms Cap Prt DJ In Adv": [
+        "DPP"
+    ], 
     "Mtb Money Market Fund Class B Sh": [
         "ARBXX"
     ], 
     "Medizone Intl Inc": [
         "MZEI"
+    ], 
+    "Milestone Apartments Rei": [
+        "MST-UN.TO"
     ], 
     "MFS New Discovery Value Fd Cl C": [
         "NDVCX"
@@ -11033,8 +11395,8 @@
     "MAGYAR TELEKOM ADS": [
         "MTA"
     ], 
-    "Midnight Sun Mining Corp": [
-        "MMA.VN"
+    "MFS Lifetime 2045 Fund - Class R": [
+        "LTMLX"
     ], 
     "Mission Cmnty Bancp": [
         "MISS"
@@ -11048,25 +11410,38 @@
     "Matthews Intl Corp": [
         "MATW"
     ], 
-    "Monarch Financial Holdings": [
-        "MNRKP"
+    "MGP Ingredients Inc": [
+        "MGPI"
+    ], 
+    "MRC Global Inc.": [
+        "MRC"
+    ], 
+    "MFS Mid Cap Value Fund Class R4": [
+        "MVCJX"
     ], 
     "Morgan Stanley Inst US Real Esta": [
         "MSUSX"
     ], 
-    "Medgenics Inc. Common Stock": [
-        "MDGN"
+    "Materials Alphadex First Trust": [
+        "FXZ"
     ], 
     "Mirae Asset Discovery Fds Braz": [
         "MALBX", 
         "MCLBX", 
         "MILBX"
     ], 
-    "MFS GLOBAL EQUITY FUND CLASS R2": [
-        "MWEKX"
+    "Miller/Howard Income-Equity Fund": [
+        "MHIDX", 
+        "MHIEX"
     ], 
     "Moxian Inc": [
         "MOXC"
+    ], 
+    "Maiden Holdings North America": [
+        "MHNA", 
+        "MHNB", 
+        "MHNC", 
+        "MH-C"
     ], 
     "Mdn  Inc.": [
         "MDN.TO"
@@ -11083,8 +11458,8 @@
         "SMPCX", 
         "SMPDX"
     ], 
-    "MFS Limited Maturity Fund Cl R2": [
-        "MLMRX"
+    "Madison Investors Fund Cl A": [
+        "MNVAX"
     ], 
     "Meetinghouse": [
         "MTGB"
@@ -11126,9 +11501,11 @@
     "MFS New Discovery Value Fd Cl I": [
         "NDVIX"
     ], 
-    "Morgan Stanley China A Share Fun": [
-        "XCAFX", 
-        "CAF"
+    "Morgan Stanley Insti Liq Money M": [
+        "MMRXX"
+    ], 
+    "Medical Properties Trust, Inc.": [
+        "MPW"
     ], 
     "MONROE BANCORP": [
         "MROE"
@@ -11158,11 +11535,14 @@
     "Monarch Energy Limited": [
         "MNL.VN"
     ], 
+    "Mma Capital Mngt Cmn": [
+        "MMAC"
+    ], 
     "Malaysia Fund Inc": [
         "MAY"
     ], 
-    "MORG STN INSTI TR INTERMED DUR P": [
-        "MDFIX"
+    "MILESTONE SC WARRANT": [
+        "MLSSW"
     ], 
     "Mid Cap SPDR 400 Trust Series 1": [
         "XMDYX"
@@ -11207,6 +11587,9 @@
     "MAC FILMWORKS INC": [
         "MFWO"
     ], 
+    "Macquarie Pwr 6.5 Db": [
+        "MPT-DB-A.TO"
+    ], 
     "MAINSTAY PRINCIPAL PRESERVATION": [
         "MSPPX"
     ], 
@@ -11222,8 +11605,8 @@
     "MS Technology ETF SPDR": [
         "MTK"
     ], 
-    "Morgan Stanley Insti Liq Money M": [
-        "MMRXX"
+    "Madison Strategic Sector Premium Fund": [
+        "MSP"
     ], 
     "Mainstay Conservative Allocation": [
         "MCKAX", 
@@ -11232,6 +11615,12 @@
         "MCKIX", 
         "MCKNX", 
         "MCKRX"
+    ], 
+    "Mizuho Financial Group, Inc.": [
+        "MFG"
+    ], 
+    "Mfs Research  Fund Class W": [
+        "MFRWX"
     ], 
     "Mm S&P Mid Cap Index Fd Cl L": [
         "MDKLX"

@@ -5,8 +5,8 @@
     "Ivy Mid Cap Growth Fund Class A": [
         "WMGAX"
     ], 
-    "Icon Bond Fd Cl I": [
-        "IOBIX"
+    "Ivy Dividend Opportunities  Fund": [
+        "IVDCX"
     ], 
     "Ivy Mid Cap Growth Fund Class C": [
         "WMGCX"
@@ -23,8 +23,8 @@
     "Intrepid Capital Fund": [
         "ICMBX"
     ], 
-    "Ibio Inc": [
-        "IBIO"
+    "Ivy Mid Cap Growth Fund Class R": [
+        "WMGRX"
     ], 
     "INFOUSA INC": [
         "IUSA"
@@ -35,8 +35,8 @@
     "Ivy Mid Cap Growth Fund Class Y": [
         "WMGYX"
     ], 
-    "Ivy Dividend Opportunities  Fund": [
-        "IVDCX"
+    "Icon Bond Fd Cl I": [
+        "IOBIX"
     ], 
     "ISE Global Platinum Index First": [
         "PLTM"
@@ -119,9 +119,6 @@
     "Institutional Fiduciary Trust Mo": [
         "INFXX"
     ], 
-    "Ivy Mid Cap Growth Fund Class R": [
-        "WMGRX"
-    ], 
     "Intercloud Sys Wrnt": [
         "ICLDW"
     ], 
@@ -139,6 +136,9 @@
     ], 
     "ING Fidelity Vip Equity-Income P": [
         "IFVEX"
+    ], 
+    "iStar Financial Inc.": [
+        "STAR^I"
     ], 
     "Invivo Theraptc Cmn": [
         "NVIV"
@@ -193,9 +193,6 @@
     ], 
     "ITRONICS INC": [
         "ITRO"
-    ], 
-    "IQ Hedge Macro Tracker ETF": [
-        "MCRO"
     ], 
     "Inverse S&P 500 Strategy Fund H-": [
         "RYUHX"
@@ -260,8 +257,8 @@
     "Ibbotson Income & Growth ETF Ass": [
         "IETFX"
     ], 
-    "Inspired Entertainment Inc.": [
-        "INSE"
+    "INTERTAPE POLYMER GP": [
+        "ITP"
     ], 
     "Invacare Corp": [
         "IVC"
@@ -358,9 +355,6 @@
     "INT CONSOLIDATED COS": [
         "INCC"
     ], 
-    "Ishares Dec 2017 Term Corp ETF": [
-        "IBDJ"
-    ], 
     "Ishares TIPS Bond ETF 529 Portfo": [
         "IBTAX", 
         "IBTCX", 
@@ -394,8 +388,8 @@
     "India Infrastructure Egshares": [
         "INXX"
     ], 
-    "Ishares Core CDN ST Corp": [
-        "XSH.TO"
+    "Ivy Energy Fund Class I": [
+        "IVEIX"
     ], 
     "ING US Inc": [
         "VOYA"
@@ -466,10 +460,6 @@
     "Invesco Muni Income Trust Ii": [
         "OIB"
     ], 
-    "ING PARTNERS FIDELITY VIP GROWTH": [
-        "VPGAX", 
-        "VPGSX"
-    ], 
     "Ivy Asset Strategy Fund Class Y": [
         "WASYX"
     ], 
@@ -499,6 +489,9 @@
     "Igc Resources Inc": [
         "IGC-H.VN"
     ], 
+    "Inergy Midstream L.P.": [
+        "NRGM"
+    ], 
     "Ivy Asset Strategy Fund Class A": [
         "WASAX"
     ], 
@@ -513,8 +506,8 @@
         "IBSIX", 
         "ISBRX"
     ], 
-    "IMPAX ENERGY SERVICES INC TRUST": [
-        "MPX-UN.TO"
+    "Israel Index MSCI Ishares": [
+        "EIS"
     ], 
     "Ishares EM Currency Hedged": [
         "HEEM"
@@ -559,9 +552,6 @@
     ], 
     "Invesco Financial Services Fd In": [
         "FSFSX"
-    ], 
-    "Icad Inc Cmn Stk": [
-        "ICAD"
     ], 
     "Immunoprecise Antibodies Ltd": [
         "IPA.VN"
@@ -753,8 +743,10 @@
     "Invesco California Insured Muni": [
         "IIC"
     ], 
-    "ING Mfs Total Return S 2 Class": [
-        "IMTRX"
+    "Infinity Cross Border Acquisiti": [
+        "INXB", 
+        "INXBU", 
+        "INXBW"
     ], 
     "Invesco European Growth Fund Inv": [
         "EGINX"
@@ -778,6 +770,9 @@
     ], 
     "Imetal Resources Inc": [
         "IMR.VN"
+    ], 
+    "Invesco Endeavor Fund Class B Sh": [
+        "ATDBX"
     ], 
     "ING International Value Choice F": [
         "IVCAX", 
@@ -828,9 +823,6 @@
     "Istar Finl Inc Pfd F": [
         "SFI-F"
     ], 
-    "Invesco Trust N J Municipals": [
-        "VTJ"
-    ], 
     "Idcentrix Inc": [
         "IDCX"
     ], 
@@ -862,9 +854,6 @@
     "INCENTRA SOLUTN NEW": [
         "ICNS"
     ], 
-    "Ishares EM Asia ETF": [
-        "EEMA"
-    ], 
     "Iconix Brand Group": [
         "ICON"
     ], 
@@ -879,9 +868,6 @@
     ], 
     "Inx Inc.": [
         "INXI"
-    ], 
-    "Iridium 6.75 Sr B Pf": [
-        "IRDMB"
     ], 
     "Industrials ETF Vanguard": [
         "VIS"
@@ -910,9 +896,6 @@
     ], 
     "Intech U.S. Growth Fd I Shs": [
         "JRMGX"
-    ], 
-    "Ishares Core MSCI Emergi": [
-        "XEC.TO"
     ], 
     "Inergy L.P.": [
         "NRGY"
@@ -985,6 +968,9 @@
     "Ivanhoe Energy Inc 5.75": [
         "IE-DB.TO"
     ], 
+    "Itau Unibanco Banco Holding SA": [
+        "ITUB"
+    ], 
     "Ing Janus Contrarian Portfolio I": [
         "IJCIX"
     ], 
@@ -1024,8 +1010,8 @@
     "Ishares BRIC ETF": [
         "CBQ.TO"
     ], 
-    "Insured National Muni Bond Power": [
-        "PZA"
+    "Interrent Real Est Investment T": [
+        "IIP-DB.TO"
     ], 
     "Icahn Enterprises LP - Rights": [
         "IEPRR"
@@ -1125,14 +1111,11 @@
     "ING Value Choice Fund Class B": [
         "PAVBX"
     ], 
-    "INDEPENDENT NICKEL CORP": [
-        "INI.TO"
+    "Imperva Inc": [
+        "IMPV"
     ], 
-    "Integral Technlgs Inc": [
-        "ITKG"
-    ], 
-    "Ishares Cons Strat Fix I": [
-        "XSE.TO"
+    "Icad Inc Cmn Stk": [
+        "ICAD"
     ], 
     "Ishares Core SP 500 Inde": [
         "XUS.TO"
@@ -1187,6 +1170,9 @@
     ], 
     "Invesco Select Companies Fd Cl R": [
         "ATIIX"
+    ], 
+    "ISCO INTL INC": [
+        "ISO"
     ], 
     "Ishares Edge MSCI Mv Glbl ETF CA": [
         "XMY.TO"
@@ -1281,10 +1267,16 @@
     "Ivy Asset Strategy Fund Class R": [
         "IASRX"
     ], 
+    "ING UBS US Large Cap Equity Port": [
+        "IMRIX"
+    ], 
     "ING FUNDAMENTAL RESEARCH PORTFOL": [
         "IDIAX", 
         "IDIIX", 
         "IDISX"
+    ], 
+    "Invesco Summit Fund Class S": [
+        "SMMSX"
     ], 
     "Invesco  Short Term Bond Fund Cl": [
         "STBCX"
@@ -1358,11 +1350,8 @@
         "IGP.VN", 
         "IGP-PR-A.VN"
     ], 
-    "Ivy Tax Managed Equity Fund Clas": [
-        "IYEAX", 
-        "IYEBX", 
-        "IYECX", 
-        "IYEYX"
+    "Incredimail Ltd": [
+        "MAIL"
     ], 
     "Imperial Metals Corp": [
         "III.TO"
@@ -1443,11 +1432,11 @@
     "Ivy Global  Income Allocation Fu": [
         "IVBAX"
     ], 
-    "India Index MSCI Ishares": [
-        "INDA"
-    ], 
-    "IOMEGA CP NEW": [
-        "IOM"
+    "Ivy Tax Managed Equity Fund Clas": [
+        "IYEAX", 
+        "IYEBX", 
+        "IYECX", 
+        "IYEYX"
     ], 
     "Invesco Global Growth Fd Cl R5": [
         "GGAIX"
@@ -1546,8 +1535,15 @@
     "Intelgenx Technologs": [
         "IGXT"
     ], 
-    "Ishares Core SP TSX Comp": [
-        "XEI.TO"
+    "Ivy International Core Equity Fu": [
+        "ICEIX", 
+        "IICEX", 
+        "IIFBX", 
+        "IVIAX", 
+        "IVIFX", 
+        "IVVYX", 
+        "IYITX", 
+        "IINCX"
     ], 
     "Invesco MLP Fund Class C": [
         "ILPCX"
@@ -1586,8 +1582,8 @@
     "Invesco Dynamics Fund Cl R6": [
         "IDYFX"
     ], 
-    "INTERTAPE POLYMER GP": [
-        "ITP"
+    "IPC The Hospitalist Company": [
+        "IPCM"
     ], 
     "Information Svcs Grp": [
         "III"
@@ -1614,9 +1610,11 @@
         "MMGIX", 
         "MMGSX"
     ], 
-    "Industrial Alliance Ins": [
-        "IAG.TO", 
-        "IAG-PR-A.TO"
+    "IMPERIAL TOBAC ADSSC": [
+        "ITY"
+    ], 
+    "Ipath Long Extended Russell 2000": [
+        "RTLA"
     ], 
     "Invesco Equally-Weighted S&P 500": [
         "VADAX", 
@@ -1692,8 +1690,8 @@
     "Ivy Core Equity Fund Class A": [
         "WCEAX"
     ], 
-    "Immunocellular Thera": [
-        "IMUC"
+    "Isle of Capri Cas": [
+        "ISLE"
     ], 
     "Invesco U.S. Small/Mid Cap Valu": [
         "MSMQX"
@@ -1706,9 +1704,6 @@
     ], 
     "Invesco Core Plus Bond Fund Cl R": [
         "CPBFX"
-    ], 
-    "INDEX CALL WARRANTS LINKED TO": [
-        "NKI.W"
     ], 
     "International Softrock O": [
         "SOF.VN"
@@ -1760,17 +1755,14 @@
     "Ishares Mexico Currency Hedged": [
         "HEWW"
     ], 
-    "Iroc Energy Services Corp.": [
-        "ISC.VN"
-    ], 
     "Inventus Mining Corp": [
         "IVS.VN"
     ], 
     "Ishares Global Impact ETF": [
         "MPCT"
     ], 
-    "INTUITIVO CAPITAL CORP": [
-        "ITU-P.VN"
+    "Ishares EM Asia ETF": [
+        "EEMA"
     ], 
     "Ituran Location": [
         "ITRN"
@@ -1778,12 +1770,8 @@
     "Indxx Global Agriculture ETF FT": [
         "FTAG"
     ], 
-    "Ishares SP Global Water": [
-        "CWW-A.TO", 
-        "CWW.TO"
-    ], 
-    "Incredimail Ltd": [
-        "MAIL"
+    "Invesco Leisure Fd Investor Clas": [
+        "FLISX"
     ], 
     "Intec Pharma Ord Shr": [
         "NTEC"
@@ -1791,8 +1779,12 @@
     "Inter Pipeline Ltd Sub Receipts": [
         "IPL-R.TO"
     ], 
-    "ING UBS US Large Cap Equity Port": [
-        "IMRIX"
+    "Ivy Apollo Strategic Income Fd C": [
+        "IAPOX", 
+        "ICPOX", 
+        "IIPOX", 
+        "IRPOX", 
+        "IYPOX"
     ], 
     "Isectors Post-Mpt Growth ETF": [
         "PMPT"
@@ -1877,15 +1869,8 @@
     "Inmet Mng Corp": [
         "IMN.TO"
     ], 
-    "Ivy International Core Equity Fu": [
-        "ICEIX", 
-        "IICEX", 
-        "IIFBX", 
-        "IVIAX", 
-        "IVIFX", 
-        "IVVYX", 
-        "IYITX", 
-        "IINCX"
+    "Ishares Core SP TSX Comp": [
+        "XEI.TO"
     ], 
     "Internet Ultrasector Profund Inv": [
         "INPIX"
@@ -1929,8 +1914,9 @@
         "IRSYX", 
         "IRSEX"
     ], 
-    "Invesco Endeavor Fund Class B Sh": [
-        "ATDBX"
+    "Invesco Senior Income Trust": [
+        "XVVRX", 
+        "VVR"
     ], 
     "INFORMATION SV GP WS": [
         "III.W"
@@ -1952,9 +1938,6 @@
     ], 
     "Invesco Global Fund Class Y": [
         "ATKYX"
-    ], 
-    "Ivy Targeted Return Bd Fd Cl A": [
-        "IRBAX"
     ], 
     "Investors Heritage": [
         "IHRC"
@@ -2002,8 +1985,8 @@
         "ASIYX", 
         "ASISX"
     ], 
-    "IROC SYSTEMS CORP": [
-        "ISC.TO"
+    "Ishares Qatar Capped ETF": [
+        "QAT"
     ], 
     "Internatioanl Risk Managed Divid": [
         "IDVGX"
@@ -2038,6 +2021,9 @@
     ], 
     "INDEX OIL & GAS INC": [
         "IXOG"
+    ], 
+    "IOMEGA CP NEW": [
+        "IOM"
     ], 
     "IPCS INC": [
         "IPCS"
@@ -2096,6 +2082,9 @@
     "INTELLIGENTIAS INC.": [
         "ITLI"
     ], 
+    "ILLINI CORP [IL] NEW": [
+        "ILII"
+    ], 
     "Inspire Pharmaceuticals": [
         "ISPH"
     ], 
@@ -2108,14 +2097,17 @@
         "AADYX", 
         "AAESX"
     ], 
-    "Inergy Midstream L.P.": [
-        "NRGM"
+    "Ishares Global Multifactor ETF": [
+        "ACWF"
     ], 
     "International Fund Class R6": [
         "VRRFX"
     ], 
     "Invested Balanced Portfolio Cl A": [
         "WBLAX"
+    ], 
+    "ITT Inc.": [
+        "ITT"
     ], 
     "Ivy Value Fund Class A": [
         "IYVAX"
@@ -2132,8 +2124,8 @@
         "ACGQX", 
         "GIFFX"
     ], 
-    "Ivy Value Fund Class E": [
-        "IVVEX"
+    "Ifm Investments Limited": [
+        "CTC"
     ], 
     "Infinite Resources Inc": [
         "INF-H.VN"
@@ -2156,9 +2148,6 @@
     ], 
     "Invesco Greater China Fund Cl R5": [
         "IACFX"
-    ], 
-    "IPC The Hospitalist Company": [
-        "IPCM"
     ], 
     "INTL TECHNOLOGIES CORPORATION": [
         "ITI.VN"
@@ -2195,9 +2184,6 @@
     ], 
     "INSIGHT HLTH SVC HLD": [
         "ISGT"
-    ], 
-    "Isi Total Return U.S. Treasury F": [
-        "TRUSX"
     ], 
     "Intact Financial Corp Pref Cl A": [
         "IFC-PR-E.TO"
@@ -2310,9 +2296,6 @@
         "ASCEX", 
         "ATAAX", 
         "IDSGX"
-    ], 
-    "Ivy Energy Fund Class I": [
-        "IVEIX"
     ], 
     "Innerworkings Inc": [
         "INWK"
@@ -2449,8 +2432,9 @@
     "Invesco Income Fund Class C Shar": [
         "ACIFX"
     ], 
-    "ING PRINCIPAL PROTECTION FD VIII": [
-        "ICIIX"
+    "ING PARTNERS FIDELITY VIP GROWTH": [
+        "VPGAX", 
+        "VPGSX"
     ], 
     "International Paper Company": [
         "IP"
@@ -2569,9 +2553,6 @@
     "Invesco Diversified Dividend Cla": [
         "DDFRX"
     ], 
-    "Ipath Long Extended Russell 2000": [
-        "RTLA"
-    ], 
     "Insulet Corporation": [
         "PODD"
     ], 
@@ -2670,9 +2651,6 @@
     "Igm Financial Inc 5.90 P": [
         "IGM-PR-B.TO"
     ], 
-    "IVOICE TECH CL A": [
-        "IVOT"
-    ], 
     "Invesco Global Real Estate Incom": [
         "ASRAX", 
         "ASRCX", 
@@ -2750,12 +2728,6 @@
     ], 
     "Ivt Software Inc.": [
         "IVTW"
-    ], 
-    "Ivy Pinebridge High Yield Fund C": [
-        "IPNAX", 
-        "IPNIX", 
-        "IPNNX", 
-        "IPNRX"
     ], 
     "Ibbotson Balanced ETF Asset Allo": [
         "BETFX"
@@ -2912,6 +2884,9 @@
         "CWO-A.TO", 
         "CWO.TO"
     ], 
+    "Inc Research A Cmn": [
+        "INCR"
+    ], 
     "Integrity High Income Fund Class": [
         "IHFAX", 
         "IHFCX"
@@ -2950,10 +2925,8 @@
     "INTL SHIPHOLDING CRP": [
         "ISH-"
     ], 
-    "ING JPMORGAN VALUE OPPORTUNITIES": [
-        "IJVIX", 
-        "IJVSX", 
-        "IJVTX"
+    "Ishares Intl Dividend Growth ETF": [
+        "IGRO"
     ], 
     "Invesco Intermediate Term Munici": [
         "VKLBX", 
@@ -2994,8 +2967,8 @@
     "Ishares Consumer Staple Multifac": [
         "CNSF"
     ], 
-    "International Game Technology": [
-        "IGT"
+    "IQ Hedge Market Neutral Tracker": [
+        "QMN"
     ], 
     "Invesco Libor Alpha Fund Class Y": [
         "LIBYX"
@@ -3021,15 +2994,8 @@
     "Invesco Income Fund Institutiona": [
         "AIIRX"
     ], 
-    "Ivy Proshares Interest Rate Hedg": [
-        "IAIRX", 
-        "IIIRX", 
-        "IIREX", 
-        "IIRNX", 
-        "IIRRX"
-    ], 
-    "Israel Index MSCI Ishares": [
-        "EIS"
+    "IMPAX ENERGY SERVICES INC TRUST": [
+        "MPX-UN.TO"
     ], 
     "INTERCONTINENTAL RES": [
         "INCL"
@@ -3099,8 +3065,8 @@
     "Ivanhoe Mines Ltd Rts": [
         "IVN-RT.TO"
     ], 
-    "Inc. Isharesbond 2016 Ishares": [
-        "IBDA"
+    "Invesco Plc": [
+        "IVZ"
     ], 
     "Ing Pioneer High Yield Portfolio": [
         "IPHAX"
@@ -3146,8 +3112,8 @@
     "International Corona Capital Cor": [
         "IC.VN"
     ], 
-    "ING MAGNACAP FUND CL B": [
-        "PMGBX"
+    "Ishares Industrials Multifactor": [
+        "INDF"
     ], 
     "ING International Value Portfoli": [
         "IIVPX"
@@ -3196,8 +3162,8 @@
     "Iemr Resources Inc": [
         "IRI.VN"
     ], 
-    "Ishares EAFE Smallcap ETF": [
-        "SCZ"
+    "Ivernia Inc": [
+        "IVW.TO"
     ], 
     "Ivy Mortgage Securities Fund Cla": [
         "IMFIX", 
@@ -3235,9 +3201,6 @@
     ], 
     "Irobot Corporation": [
         "IRBT"
-    ], 
-    "Ishares ACWI Currency Hedged": [
-        "HACW"
     ], 
     "Ishares Int-Rate Hedged EM Bond": [
         "EMBH"
@@ -3291,8 +3254,8 @@
         "IVRRX", 
         "IVRYX"
     ], 
-    "Invesco Leisure Fd Investor Clas": [
-        "FLISX"
+    "Intl Bio Recovery Corporation": [
+        "IBR.VN"
     ], 
     "INTEGRATED MGMT INFO": [
         "INMG"
@@ -3330,8 +3293,8 @@
     "Idexx Laboratories": [
         "IDXX"
     ], 
-    "IQ Hedge Market Neutral Tracker": [
-        "QMN"
+    "International Game Technology": [
+        "IGT"
     ], 
     "Integrity Growth & Income Fund C": [
         "IGIAX", 
@@ -3348,14 +3311,18 @@
         "ACCWX", 
         "ACCZX"
     ], 
-    "Invesco Real Estate Fund Investo": [
-        "REINX"
+    "International Select Fund Class": [
+        "NBNAX", 
+        "NBNCX", 
+        "NBNRX"
     ], 
     "Internap Corp Cmn": [
         "INAP"
     ], 
-    "ILLINI CORP [IL] NEW": [
-        "ILII"
+    "ING JPMORGAN VALUE OPPORTUNITIES": [
+        "IJVIX", 
+        "IJVSX", 
+        "IJVTX"
     ], 
     "Icon Funds - Icon South Europe R": [
         "ICSEX"
@@ -3430,6 +3397,9 @@
         "JRSDX", 
         "JRSNX"
     ], 
+    "Ivy High Income Opportunities Fund": [
+        "IVH"
+    ], 
     "Ironbridge Global Fund": [
         "IBGFX"
     ], 
@@ -3472,6 +3442,16 @@
     "Invesco Select Companies Fd C Sh": [
         "ATICX"
     ], 
+    "Invesco Moderate Allocation Fund": [
+        "AMKAX", 
+        "AMKBX", 
+        "AMKCX", 
+        "AMKRX", 
+        "AMLIX", 
+        "ABKYX", 
+        "AMKSX", 
+        "AMLSX"
+    ], 
     "International Millennium Mining": [
         "IMI.VN"
     ], 
@@ -3502,8 +3482,8 @@
     "Iou Financial Inc": [
         "IOU.VN"
     ], 
-    "ISCO INTL INC": [
-        "ISO"
+    "ING MAGNACAP FUND CL B": [
+        "PMGBX"
     ], 
     "Ivy Emerging Markets Local Curre": [
         "IECAX", 
@@ -3523,8 +3503,8 @@
     "Indigo Books & Music Inc": [
         "IDG.TO"
     ], 
-    "Invesco High Yield Fund Class Y": [
-        "AHHYX"
+    "Invesco Comstock Fund Class C": [
+        "ACSYX"
     ], 
     "Infinity Minerals Corp Wts": [
         "IFN-WT.VN"
@@ -3553,11 +3533,8 @@
     "Invesco Core Bond Fund Class C S": [
         "TBRCX"
     ], 
-    "Independence Contract Drilling I": [
-        "ICD"
-    ], 
-    "Isle of Capri Cas": [
-        "ISLE"
+    "IMMEDIATEK INC": [
+        "IMKI"
     ], 
     "ILX RESORTS INC": [
         "ILX"
@@ -3605,6 +3582,9 @@
     ], 
     "INVERNESS MED INNOVA": [
         "IMA"
+    ], 
+    "Ishares Intl Quality Factor ETF": [
+        "IQLT"
     ], 
     "Intelligent Systems Corp": [
         "INS"
@@ -3696,6 +3676,9 @@
     "Invesco Van Kampen Bond Fund": [
         "VBF"
     ], 
+    "Invesco Leisure Fd Cl A Shs": [
+        "ILSAX"
+    ], 
     "Ishares SP TSX Na Pref S": [
         "XPF.TO"
     ], 
@@ -3705,8 +3688,10 @@
     "Infor Acquisition Corp W": [
         "IAC-WT.TO"
     ], 
-    "Iwg Technologies Inc": [
-        "IWG.VN"
+    "Invesco Multi-Sector Fund Class": [
+        "IBMSX", 
+        "ICMSX", 
+        "IAMYX"
     ], 
     "Imperial Res Inc": [
         "IPRC"
@@ -3802,8 +3787,8 @@
         "ISVIX", 
         "ISVSX"
     ], 
-    "India Powershares": [
-        "PIN"
+    "Insured National Muni Bond Power": [
+        "PZA"
     ], 
     "Imris Inc": [
         "IMRS"
@@ -3811,8 +3796,8 @@
     "Ivy Limited Term Bond Fund Class": [
         "ILMDX"
     ], 
-    "IBROADBAND INC": [
-        "IBBD"
+    "Invesco Trust N J Municipals": [
+        "VTJ"
     ], 
     "Innealta Capital Tactical Fixed": [
         "YLDAX", 
@@ -3825,8 +3810,11 @@
     "Invesco American Value Fund Cl R": [
         "MSAFX"
     ], 
-    "Imperva Inc": [
-        "IMPV"
+    "Ita? CorpBanca": [
+        "ITCB"
+    ], 
+    "INDEPENDENT NICKEL CORP": [
+        "INI.TO"
     ], 
     "Innergex Renewable Energy Inc": [
         "INE-PA.TO"
@@ -3956,8 +3944,8 @@
     "Intellia Thera CS": [
         "NTLA"
     ], 
-    "Invesco Plc": [
-        "IVZ"
+    "Iroc Energy Services Corp.": [
+        "ISC.VN"
     ], 
     "Interval Leisure Group Inc": [
         "IILGV"
@@ -3968,8 +3956,9 @@
     "Innvest REIT 5.75 Pct De": [
         "INN-DB-F.TO"
     ], 
-    "Intrexon Corp": [
-        "XON"
+    "Ishares SP Global Water": [
+        "CWW-A.TO", 
+        "CWW.TO"
     ], 
     "Inv Growth Floating Rate ETF SPD": [
         "FLRN"
@@ -4013,8 +4002,8 @@
     "Igo Inc": [
         "IGOI"
     ], 
-    "Ifm Investments Limited": [
-        "CTC"
+    "Ivy Value Fund Class E": [
+        "IVVEX"
     ], 
     "Ivy Value Fund Class I": [
         "IYAIX"
@@ -4030,10 +4019,6 @@
     ], 
     "Ivy Value Fund Class R": [
         "IYVLX"
-    ], 
-    "Invesco Senior Income Trust": [
-        "XVVRX", 
-        "VVR"
     ], 
     "Invesco Technology Fd Cl B Shs": [
         "ITYBX"
@@ -4075,9 +4060,6 @@
     "IWI HOLDING LTD": [
         "IWIHF"
     ], 
-    "Invesco Dividend Income Fd Cl R6": [
-        "IFUTX"
-    ], 
     "International Pbx Ventures Ltd.": [
         "PBX.VN"
     ], 
@@ -4090,11 +4072,11 @@
     "INTEQUEST CORPORATION": [
         "IQC.VN"
     ], 
-    "Ivy Energy Nextshares": [
-        "IVENC"
+    "Intrexon Corp": [
+        "XON"
     ], 
-    "Immucell Cp": [
-        "ICCC"
+    "Interline Brands": [
+        "IBI"
     ], 
     "Intrinsic4D Inc": [
         "IFD.VN", 
@@ -4213,11 +4195,15 @@
     "Ishares Short Term Strat": [
         "XSI.TO"
     ], 
-    "Ishares Intl Dividend Growth ETF": [
-        "IGRO"
+    "Ivy Proshares Interest Rate Hedg": [
+        "IAIRX", 
+        "IIIRX", 
+        "IIREX", 
+        "IIRNX", 
+        "IIRRX"
     ], 
-    "Invesco Leisure Fund Class Y": [
-        "ILSYX"
+    "Ishares Core MSCI Emergi": [
+        "XEC.TO"
     ], 
     "Invesco Insured Muni Income Trus": [
         "IIM"
@@ -4294,20 +4280,14 @@
     "ING INDEX PLUS LARGECAP EQUITY I": [
         "IVPAX"
     ], 
-    "Invesco Moderate Allocation Fund": [
-        "AMKAX", 
-        "AMKBX", 
-        "AMKCX", 
-        "AMKRX", 
-        "AMLIX", 
-        "ABKYX", 
-        "AMKSX", 
-        "AMLSX"
+    "Ivy Pinebridge High Yield Fund C": [
+        "IPNAX", 
+        "IPNIX", 
+        "IPNNX", 
+        "IPNRX"
     ], 
-    "Infinity Cross Border Acquisiti": [
-        "INXB", 
-        "INXBU", 
-        "INXBW"
+    "ING Mfs Total Return S 2 Class": [
+        "IMTRX"
     ], 
     "Invesco High Yield Fund Class A": [
         "AMHYX"
@@ -4321,8 +4301,8 @@
     "Invesco Comstock Fund Class B": [
         "ACSWX"
     ], 
-    "Invesco Comstock Fund Class C": [
-        "ACSYX"
+    "Invesco High Yield Fund Class Y": [
+        "AHHYX"
     ], 
     "Industry Leaders Fund D Shs": [
         "ILFDX"
@@ -4336,8 +4316,8 @@
     "Internet of Things Inc": [
         "ITT.VN"
     ], 
-    "IMMEDIATEK INC": [
-        "IMKI"
+    "Independence Contract Drilling I": [
+        "ICD"
     ], 
     "Icon Long/Short Fund - Class C S": [
         "IOLCX"
@@ -4357,10 +4337,8 @@
     "International Baler Corporation": [
         "IBAL"
     ], 
-    "Invesco Multi-Sector Fund Class": [
-        "IBMSX", 
-        "ICMSX", 
-        "IAMYX"
+    "Iwg Technologies Inc": [
+        "IWG.VN"
     ], 
     "Interactive Brokers": [
         "IBKR"
@@ -4408,6 +4386,16 @@
     "Ishares Intl Momentum Factor ETF": [
         "IMTM"
     ], 
+    "Invesco Low Volatility Equity Yi": [
+        "SBCUX", 
+        "SCAUX", 
+        "SCCUX", 
+        "SCIUX", 
+        "SCRUX", 
+        "SCAYX", 
+        "SCNUX", 
+        "SLESX"
+    ], 
     "Icon Equity Income Fund - Class": [
         "IOECX"
     ], 
@@ -4430,8 +4418,8 @@
     "Infrared Sys Intl": [
         "IFRS"
     ], 
-    "Interline Brands": [
-        "IBI"
+    "Immucell Cp": [
+        "ICCC"
     ], 
     "Invesco High Income Municipal Fd": [
         "AHMCX"
@@ -4443,9 +4431,6 @@
         "LSTRX", 
         "LSTSX", 
         "LSTYX"
-    ], 
-    "Ishares Industrials Multifactor": [
-        "INDF"
     ], 
     "Ironbridge Skyline Fund": [
         "IBSLX"
@@ -4466,8 +4451,8 @@
     "IQ Hedge Long Short Tracker ETF": [
         "QLS"
     ], 
-    "Idle Media Inc": [
-        "IDLM"
+    "Isi Total Return U.S. Treasury F": [
+        "TRUSX"
     ], 
     "Invesco Multi-Sector Fund Instit": [
         "IIMSX"
@@ -4496,6 +4481,9 @@
     ], 
     "ING GLOBAL SCIENCE AND TECHNOLOG": [
         "ATNAX"
+    ], 
+    "ING Value Choice Fund Class I": [
+        "PAVIX"
     ], 
     "Itus Corp Cmn": [
         "ITUS"
@@ -4548,8 +4536,8 @@
     "Imprimis Phar Cmn": [
         "IMMY"
     ], 
-    "Ishares Qatar Capped ETF": [
-        "QAT"
+    "IROC SYSTEMS CORP": [
+        "ISC.TO"
     ], 
     "Intrepid Income Fund": [
         "ICMYX"
@@ -4574,13 +4562,6 @@
         "IGWYX", 
         "IYMRX", 
         "IMIGX"
-    ], 
-    "Ivy Apollo Strategic Income Fd C": [
-        "IAPOX", 
-        "ICPOX", 
-        "IIPOX", 
-        "IRPOX", 
-        "IYPOX"
     ], 
     "Igate Corp": [
         "IGTE"
@@ -4624,9 +4605,6 @@
     ], 
     "IVORY ENERGY INC DEB": [
         "IV-DB.VN"
-    ], 
-    "Ivernia Inc": [
-        "IVW.TO"
     ], 
     "Invesco American Franchise Fund": [
         "VAFAX", 
@@ -4841,6 +4819,9 @@
     "Iva International Fund Class I": [
         "IVIQX"
     ], 
+    "Intergrated Freight Corp": [
+        "IFCR"
+    ], 
     "IQ 50% Hedged FTSE Japan": [
         "HFXJ"
     ], 
@@ -4857,6 +4838,9 @@
     ], 
     "INTERNATIONAL GOLD MINING LIMIT": [
         "IGL.VN"
+    ], 
+    "Ishares Canadian Short T": [
+        "XSB.TO"
     ], 
     "Ivy Bond Fund Class R6": [
         "IBNDX"
@@ -4891,8 +4875,8 @@
     "Inksure Technologies": [
         "INKS"
     ], 
-    "Inc Research A Cmn": [
-        "INCR"
+    "ING FMR MID-CAP GROWTH FUND S 2": [
+        "IMMTX"
     ], 
     "Intrawest Resorts Holdings Inc": [
         "SNOW"
@@ -5124,10 +5108,8 @@
     "Ishares EAFE Adaptive Currency H": [
         "DEFA"
     ], 
-    "Innealta Capital Risk Based Oppo": [
-        "ROMAX", 
-        "ROMIX", 
-        "ROMNX"
+    "India Index MSCI Ishares": [
+        "INDA"
     ], 
     "Independence Energy": [
         "IDNG"
@@ -5183,6 +5165,9 @@
     "ING Mfs Total Return Fund I Clas": [
         "IMTIX"
     ], 
+    "Immunocellular Thera": [
+        "IMUC"
+    ], 
     "ING Pioneer Mid Cap Value Fund I": [
         "IPVIX"
     ], 
@@ -5233,9 +5218,6 @@
     ], 
     "Ishares Core ST Hi Quali": [
         "XSQ.TO"
-    ], 
-    "Ishares Global Multifactor ETF": [
-        "ACWF"
     ], 
     "IHS Markit Ltd": [
         "INFO"
@@ -5300,9 +5282,6 @@
     ], 
     "Ing Lord Abbett Affiliated Portf": [
         "ISLSX"
-    ], 
-    "Intl Bio Recovery Corporation": [
-        "IBR.VN"
     ], 
     "IMPERIAL SUGAR WTS": [
         "IPSUW"
@@ -5378,6 +5357,11 @@
     ], 
     "Ivy High Income Fund Class C": [
         "WRHIX"
+    ], 
+    "Innealta Capital Risk Based Oppo": [
+        "ROMAX", 
+        "ROMIX", 
+        "ROMNX"
     ], 
     "Invesco Short Duration Inflation": [
         "ALMIX", 
@@ -5469,8 +5453,8 @@
     "Intech U. S. Core Fd S Shs": [
         "JLCIX"
     ], 
-    "Intergrated Freight Corp": [
-        "IFCR"
+    "INDEX CALL WARRANTS LINKED TO": [
+        "NKI.W"
     ], 
     "Invesco Income Fund Investor Cla": [
         "AIIVX"
@@ -5508,8 +5492,8 @@
         "ATEIX", 
         "ATHCX"
     ], 
-    "ING INTERNATIONAL FUND CLASS A": [
-        "LEXIX"
+    "Ishares Cons Strat Fix I": [
+        "XSE.TO"
     ], 
     "ING Risk Managed Natural Resourc": [
         "IRR"
@@ -5630,10 +5614,8 @@
     "Intl Largecap Dividend Wisdomtre": [
         "DOL"
     ], 
-    "International Select Fund Class": [
-        "NBNAX", 
-        "NBNCX", 
-        "NBNRX"
+    "Invesco Real Estate Fund Investo": [
+        "REINX"
     ], 
     "Ipath Lead Subindex TR ETN": [
         "LD"
@@ -5728,6 +5710,9 @@
     ], 
     "Insignia Macro Fund Class I": [
         "IGMLX"
+    ], 
+    "IBROADBAND INC": [
+        "IBBD"
     ], 
     "Invesco Basic Balanced Fund Inst": [
         "BBLIX"
@@ -5884,8 +5869,8 @@
     "ING MARKETSTYLE GROWTH PORTFOLI": [
         "IGPTX"
     ], 
-    "Intl Datacasting J": [
-        "IDC.TO"
+    "Invesco Leisure Fund Class Y": [
+        "ILSYX"
     ], 
     "ICO INC": [
         "ICOC"
@@ -5895,6 +5880,9 @@
     ], 
     "Invesco Technology Fund Investor": [
         "FTCHX"
+    ], 
+    "Inspired Entertainment Inc.": [
+        "INSE"
     ], 
     "Ing Van Kampen Global Franchise": [
         "IGFIX"
@@ -5910,8 +5898,8 @@
     "Inception Mining Corp": [
         "IMIIE"
     ], 
-    "Institutional Advisors Largecap": [
-        "IALFX"
+    "IQ Hedge Macro Tracker ETF": [
+        "MCRO"
     ], 
     "Ing Blackrock Large Cap Value Pr": [
         "IBLVX"
@@ -6000,17 +5988,14 @@
         "XVTNX", 
         "VGM"
     ], 
-    "Interclick": [
-        "ICLK"
+    "ING PRINCIPAL PROTECTION FD VIII": [
+        "ICIIX"
     ], 
     "Ibbotson Growth ETF Asset Alloca": [
         "GETFX"
     ], 
     "International Minerals Corp": [
         "IMZ-DB.TO"
-    ], 
-    "Invesco Floating Rate Fund Cl R6": [
-        "AFRFX"
     ], 
     "Intermediate Duration Credit Fun": [
         "SIDCX"
@@ -6237,6 +6222,10 @@
     "Ituna Capital Corporatio": [
         "TUN.VN"
     ], 
+    "Industrial Alliance Ins": [
+        "IAG.TO", 
+        "IAG-PR-A.TO"
+    ], 
     "Internet Patents Corp": [
         "PTNT"
     ], 
@@ -6263,8 +6252,8 @@
     "If Bancorp Inc": [
         "IROQ"
     ], 
-    "Innvest REIT 6 Pct Serie": [
-        "INN-DB-E.TO"
+    "Ishares Dec 2017 Term Corp ETF": [
+        "IBDJ"
     ], 
     "Ishares Convertible Bond": [
         "CVD-A.TO", 
@@ -6385,8 +6374,11 @@
     "Ivy Balanced Fund Class R6": [
         "IBARX"
     ], 
-    "Ivy Global Growth Fund Class R": [
-        "IYIGX"
+    "India Powershares": [
+        "PIN"
+    ], 
+    "INTUITIVO CAPITAL CORP": [
+        "ITU-P.VN"
     ], 
     "INFINITY ENERGY RES": [
         "IFNY"
@@ -6490,6 +6482,9 @@
     "ING American Funds World Allocat": [
         "IAWAX"
     ], 
+    "ING INTERNATIONAL FUND CLASS A": [
+        "LEXIX"
+    ], 
     "Invesco Core Bond Fund Instituti": [
         "TBRIX"
     ], 
@@ -6563,8 +6558,8 @@
     "Ivy Municipal Bond Fund Class B": [
         "WMBBX"
     ], 
-    "IFL INVESTMENT FOUNDATIONCANA": [
-        "IF.VN"
+    "Invesco Floating Rate Fund Cl R6": [
+        "AFRFX"
     ], 
     "Innodata Inc": [
         "INOD"
@@ -6632,8 +6627,8 @@
     "Imperial Holdings": [
         "IFT"
     ], 
-    "Invesco Summit Fund Class S": [
-        "SMMSX"
+    "Invesco Dividend Income Fd Cl R6": [
+        "IFUTX"
     ], 
     "Ishares SP Global Cons D": [
         "XCD.TO"
@@ -6692,8 +6687,8 @@
     "ICAHN ENTERPRISE PFD": [
         "IEP-"
     ], 
-    "ING Clarion Global Real Estate I": [
-        "XIGRX"
+    "Interactive Capital Partners Co": [
+        "HFM-P.VN"
     ], 
     "Invesco High Yield Fund Investor": [
         "HYINX"
@@ -6731,13 +6726,8 @@
     "Icc International Cannabis Corp": [
         "ICC.VN"
     ], 
-    "Invesco Global Targeted Returns": [
-        "GLTAX", 
-        "GLTCX", 
-        "GLTFX", 
-        "GLTRX", 
-        "GLTSX", 
-        "GLTYX"
+    "Innvest REIT 6 Pct Serie": [
+        "INN-DB-E.TO"
     ], 
     "Ishares Nasdaq 100 Index": [
         "XQQ.TO"
@@ -6815,6 +6805,9 @@
     "ING LIFESTYLE MODERATE GROWTH FU": [
         "ILMSX"
     ], 
+    "Ishares Core CDN ST Corp": [
+        "XSH.TO"
+    ], 
     "Invesco Global Health Care Fund": [
         "GGHCX", 
         "GTHBX", 
@@ -6831,8 +6824,8 @@
     "INTEGRITY HEALTH SCIENCES FUND C": [
         "IHLAX"
     ], 
-    "Ishares Intl Quality Factor ETF": [
-        "IQLT"
+    "IVOICE TECH CL A": [
+        "IVOT"
     ], 
     "Ishares Dec 2018 Term Corp ETF": [
         "IBDH"
@@ -6874,6 +6867,9 @@
     "Intech U.S. Growth Fd A Shs": [
         "JDRAX"
     ], 
+    "Institutional Advisors Largecap": [
+        "IALFX"
+    ], 
     "Ishares Dec 2021 Term Muni Bond": [
         "IBMJ"
     ], 
@@ -6898,8 +6894,8 @@
     "Immucor": [
         "BLUD"
     ], 
-    "ING FMR MID-CAP GROWTH FUND S 2": [
-        "IMMTX"
+    "Ishares ACWI Currency Hedged": [
+        "HACW"
     ], 
     "Inzinc Mining Ltd": [
         "IZN.VN"
@@ -6961,8 +6957,8 @@
         "IGNYX", 
         "INRSX"
     ], 
-    "Invesco Leisure Fd Cl A Shs": [
-        "ILSAX"
+    "Intl Datacasting J": [
+        "IDC.TO"
     ], 
     "Ishares SP TSX Capped FI": [
         "XFN.TO"
@@ -7007,6 +7003,9 @@
     "Inland Real Estate Corporation": [
         "IRC-B"
     ], 
+    "Interclick": [
+        "ICLK"
+    ], 
     "Inergetics Inc.": [
         "NRTI"
     ], 
@@ -7030,15 +7029,8 @@
     "Intrepid Endurance Fund - Instit": [
         "ICMZX"
     ], 
-    "Invesco Low Volatility Equity Yi": [
-        "SBCUX", 
-        "SCAUX", 
-        "SCCUX", 
-        "SCIUX", 
-        "SCRUX", 
-        "SCAYX", 
-        "SCNUX", 
-        "SLESX"
+    "Ivy Energy Nextshares": [
+        "IVENC"
     ], 
     "INTERVOICE INC": [
         "INTV"
@@ -7109,8 +7101,11 @@
     "Invesco Moderate Growth Alloctio": [
         "ACMGX"
     ], 
-    "ING Value Choice Fund Class I": [
-        "PAVIX"
+    "Integral Technlgs Inc": [
+        "ITKG"
+    ], 
+    "Idle Media Inc": [
+        "IDLM"
     ], 
     "ISG CORP": [
         "SUS-P.VN"
@@ -7164,8 +7159,8 @@
     "ING ALLIANCEBERNSTEIN MIDCAP GRO": [
         "IABIX"
     ], 
-    "Ishares Canadian Short T": [
-        "XSB.TO"
+    "Ibio Inc": [
+        "IBIO"
     ], 
     "Israel Vaneck ETF": [
         "ISRA"
@@ -7208,8 +7203,11 @@
         "XUH.TO", 
         "XUU.TO"
     ], 
-    "IGIA INC": [
-        "IGAI"
+    "Iridium 6.75 Sr B Pf": [
+        "IRDMB"
+    ], 
+    "Ishares EAFE Smallcap ETF": [
+        "SCZ"
     ], 
     "Invesco Global Fund Class B Shar": [
         "ATKBX"
@@ -7315,8 +7313,8 @@
     "Ivy Targeted Return Bd Fd Cl C": [
         "IRBCX"
     ], 
-    "Irish Investment Fund": [
-        "IRL"
+    "Ivy Targeted Return Bd Fd Cl A": [
+        "IRBAX"
     ], 
     "Ishares Latin America In": [
         "XLA.TO"
@@ -7335,6 +7333,9 @@
     ], 
     "Ivy Targeted Return Bd Fd Cl Y": [
         "IRBYX"
+    ], 
+    "Ivy Global Growth Fund Class R": [
+        "IYIGX"
     ], 
     "Ishares Aca X-Japan ETF": [
         "AAXJ"
@@ -7451,8 +7452,11 @@
     "Ing Alternative Beta Fund W": [
         "IABWX"
     ], 
-    "Interrent Real Est Investment T": [
-        "IIP-DB.TO"
+    "IFL INVESTMENT FOUNDATIONCANA": [
+        "IF.VN"
+    ], 
+    "IGIA INC": [
+        "IGAI"
     ], 
     "INERGY HOLDINGS L.P": [
         "NRGP"
@@ -7481,8 +7485,8 @@
     "Ishares Diversified Mont": [
         "XTR.TO"
     ], 
-    "Interactive Capital Partners Co": [
-        "HFM-P.VN"
+    "ING Clarion Global Real Estate I": [
+        "XIGRX"
     ], 
     "Investors Capital Holdings": [
         "ICH"
@@ -7515,6 +7519,9 @@
     "Indexplus Div Fnd Un": [
         "IDF-UN.TO"
     ], 
+    "Irish Investment Fund": [
+        "IRL"
+    ], 
     "Invesco Income Fund Class Y": [
         "AMIYX"
     ], 
@@ -7523,6 +7530,14 @@
     ], 
     "Igm Financial Inc.": [
         "IGM.TO"
+    ], 
+    "Invesco Global Targeted Returns": [
+        "GLTAX", 
+        "GLTCX", 
+        "GLTFX", 
+        "GLTRX", 
+        "GLTSX", 
+        "GLTYX"
     ], 
     "ITHAKA ACQ CORP WT": [
         "ALUSW"
@@ -7579,8 +7594,8 @@
     "Industry Concept Holdings Inc.": [
         "INHL"
     ], 
-    "IMPERIAL TOBAC ADSSC": [
-        "ITY"
+    "Inc. Isharesbond 2016 Ishares": [
+        "IBDA"
     ], 
     "Ixys Corporation": [
         "IXYS"

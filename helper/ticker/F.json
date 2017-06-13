@@ -35,9 +35,6 @@
         "FTWAF", 
         "FWLWF"
     ], 
-    "Fortis Inc 1St Pref Cum Red Ser": [
-        "FTS-PG.TO"
-    ], 
     "Federated Mdt Mid-Cap Growth Str": [
         "FGSKX"
     ], 
@@ -71,8 +68,8 @@
     "Forward Income Builder Fund Clas": [
         "AILAX"
     ], 
-    "Forward High Yield Bond Fund C C": [
-        "AHYIX"
+    "Freeseas Inc": [
+        "FREE"
     ], 
     "Fidelity Series Small Cap Discov": [
         "FJACX", 
@@ -93,6 +90,9 @@
     ], 
     "Finl 15 Split Ii 5.25% Prf 01/1": [
         "FFN-PA.TO"
+    ], 
+    "Fortuna Silver Mines Inc.": [
+        "FSM"
     ], 
     "Fidelity Stock Selector Small Ca": [
         "FDSCX", 
@@ -116,6 +116,12 @@
     "Franklin Ohio Insured Tax Free I": [
         "FBOIX"
     ], 
+    "First Western Fixed Income Fund": [
+        "FWFIX"
+    ], 
+    "Freeport-McMoran, Inc.": [
+        "FCX"
+    ], 
     "Fidelity Advisor Global Capital": [
         "FEUIX"
     ], 
@@ -131,11 +137,14 @@
     "First Investors Series Special S": [
         "FISSX"
     ], 
-    "FIRST MUTUAL BANCS": [
-        "FMSB"
+    "Fam Equity Income Fund": [
+        "FAMEX"
     ], 
     "FIRST ASSET/BLACKROCK N.A. DIV": [
         "BDA-UN.TO"
+    ], 
+    "FIDELITY ADVISOR FIFTY CL A": [
+        "FFYAX"
     ], 
     "Fidus Investment Cor": [
         "FDUS"
@@ -166,6 +175,9 @@
     ], 
     "Fidelity Select Insurance Portfo": [
         "FSPCX"
+    ], 
+    "Fidelity National Information Services, Inc.": [
+        "FIS"
     ], 
     "First Trust Senior Loan": [
         "FSL-A.TO", 
@@ -206,8 +218,11 @@
     "FALCONBRIDGE LTD CUM PFD SER 3": [
         "FAL-PB.TO"
     ], 
-    "First American Mid Cap Select Fu": [
-        "FITBX"
+    "Fidelity Advisor Global High Inc": [
+        "FGHAX", 
+        "FGHCX", 
+        "FGHIX", 
+        "FGHTX"
     ], 
     "Federal Natl Pfd N": [
         "FNMAK"
@@ -228,20 +243,14 @@
         "FSSBX", 
         "FSSDX"
     ], 
-    "First Citizens Bks B": [
-        "FCNCB"
-    ], 
     "Flanigan's Enterprises": [
         "BDL"
-    ], 
-    "Franklin Payout 2019 Fund Cl R6": [
-        "FPOEX"
     ], 
     "First Asset MSCI USA Lr Wgtd Unh": [
         "RWU-D.TO"
     ], 
-    "Fortis Inc Pref Series I": [
-        "FTS-PR-I.TO"
+    "Fundtech Ltd": [
+        "FNDT"
     ], 
     "First Gold Exploration Inc": [
         "EFG.VN"
@@ -252,8 +261,8 @@
     "Fidelity Equity Income Fund": [
         "FEQIX"
     ], 
-    "First Asset Global Financial Sec": [
-        "FSF.TO"
+    "Franklin Federal Intermediate-Te": [
+        "FITZX"
     ], 
     "Fundamental Pure Mid Value Power": [
         "PXMV"
@@ -280,8 +289,9 @@
     "Fidelity Select Consumer Finance": [
         "FSVLX"
     ], 
-    "FcCC Inc": [
-        "FCIC"
+    "First Horizon National Corporation": [
+        "FHN", 
+        "FHN^A"
     ], 
     "Franklin Gold  and Precious Meta": [
         "FGADX"
@@ -307,8 +317,11 @@
     "Five Star Diamonds Limited": [
         "STAR.VN"
     ], 
-    "Fortress Energy Inc": [
-        "FEI-WT.TO"
+    "Franklin High Income Fund Class": [
+        "FCHIX", 
+        "FHAIX", 
+        "FHIBX", 
+        "FHIRX"
     ], 
     "First American Tax Free Fd Cl C": [
         "FJCTX"
@@ -323,11 +336,17 @@
     "First Foundation Cmn": [
         "FFWM"
     ], 
+    "Forum Energy Technologies, Inc.": [
+        "FET"
+    ], 
     "Fidelity Large Cap Growth Enhanc": [
         "FLGEX"
     ], 
-    "Four Oaks Fincorp Inc": [
-        "FOFN"
+    "Fidelity Advisor New Insights Cl": [
+        "FNIAX", 
+        "FNIBX", 
+        "FNICX", 
+        "FNITX"
     ], 
     "Forward Growth Allocation Fund": [
         "AGALX"
@@ -398,6 +417,9 @@
     "Fundamental Investors Class A Sh": [
         "ANCFX"
     ], 
+    "Flaherty &amp; Crumrine Preferred Securities Income Fund Inc": [
+        "FFC"
+    ], 
     "First Metal Inc  Com": [
         "FMA-H.VN"
     ], 
@@ -418,6 +440,13 @@
     "FIRST REGIONAL BNC": [
         "FRGB"
     ], 
+    "Fa 529 Value Strategies Port-Cl": [
+        "FPXAX", 
+        "FVASX", 
+        "FVSBX", 
+        "FVSCX", 
+        "FVSDX"
+    ], 
     "Franklin Massachusetts Insured T": [
         "FMAIX", 
         "FMISX"
@@ -428,9 +457,6 @@
     "Franklin Small Cap Growth Fund C": [
         "FSGRX", 
         "FSSRX"
-    ], 
-    "First Asset Pipes Rt": [
-        "EWP-RT.TO"
     ], 
     "Fa 529 Equity Growth Port-Cl B": [
         "FEGBX"
@@ -444,12 +470,11 @@
     "Fidelity Select Energy": [
         "FSENX"
     ], 
-    "Federated Global Allocation Fund": [
-        "FSBBX", 
-        "FSBCX", 
-        "FSBKX", 
-        "FSTBX", 
-        "SBFIX"
+    "Fidelity Advisor Global Equity I": [
+        "FBLYX", 
+        "FBUSX", 
+        "FGABX", 
+        "FGTNX"
     ], 
     "Fa 529 Equity Growth Port-Cl D": [
         "FEGDX"
@@ -527,11 +552,14 @@
     "Fidelity  Money Market Fund": [
         "SPRXX"
     ], 
-    "First Commonwealth Financial Cor": [
-        "FCF"
+    "Federated Capital Income Fund Cl": [
+        "CAPAX", 
+        "CAPBX", 
+        "CAPCX", 
+        "CAPFX"
     ], 
-    "First Asset Active Credit ETF AC": [
-        "FAO-A.TO"
+    "Frost Municipal Bond Fund Insti": [
+        "FIMUX"
     ], 
     "Fidelity Advisor Large Cap Fund": [
         "FALIX", 
@@ -584,11 +612,18 @@
     "Franklin CA High Yield Muni Bond": [
         "FBCAX"
     ], 
-    "France Telecom S.A.": [
-        "FTE"
+    "Franklin  California Ultra-Shor": [
+        "FCUAX", 
+        "FCUZX"
     ], 
     "First Investors Select Growth Fu": [
         "FICGX"
+    ], 
+    "Franklin Templeton Founding Fund": [
+        "FFAAX", 
+        "FFACX", 
+        "FFALX", 
+        "FFARX"
     ], 
     "Franklin Growth Fd Class B": [
         "FKGBX"
@@ -647,11 +682,18 @@
         "LSSXX", 
         "LSTXX"
     ], 
-    "FORTRESS AMERICA ACQ": [
-        "FIGI"
+    "Frontier MFG Global Plus Fund -": [
+        "FMPSX"
     ], 
     "Fidelity Flex Opportunistic Insi": [
         "FFPIX"
+    ], 
+    "Federated Global Allocation Fund": [
+        "FSBBX", 
+        "FSBCX", 
+        "FSBKX", 
+        "FSTBX", 
+        "SBFIX"
     ], 
     "Fidelity Advisor Canada Fund Cla": [
         "FACNX", 
@@ -689,8 +731,8 @@
         "FGBPX", 
         "FGBTX"
     ], 
-    "First Clver Leaf Fin": [
-        "FCLF"
+    "Fortis Inc 1St Pref Cum Red Ser": [
+        "FTS-PG.TO"
     ], 
     "First Finl Corp [In]": [
         "THFF"
@@ -759,6 +801,9 @@
     "Franchise Bancorp Inc.": [
         "FBI.VN"
     ], 
+    "FEDERATED TARGET ETF FUND 2035": [
+        "FTHKX"
+    ], 
     "First Investors Government Fund": [
         "FIGYX"
     ], 
@@ -791,9 +836,8 @@
         "SCGFX", 
         "SCGNX"
     ], 
-    "Federated Inv Prime Management O": [
-        "PICXX", 
-        "PSSXX"
+    "Financial Preferred Powershares": [
+        "PGF"
     ], 
     "Fcf Capital Inc": [
         "FCF.VN"
@@ -816,6 +860,9 @@
     "FIRST AMERICAN FUNDS - BALANCED": [
         "FABAX"
     ], 
+    "Fidelity Select Air Transportati": [
+        "FSAIX"
+    ], 
     "Franklin Alabama Tax Free Income": [
         "FRALX"
     ], 
@@ -834,8 +881,9 @@
         "FNYHX", 
         "FNYJX"
     ], 
-    "First Trust Energy Infrastruct": [
-        "FIF"
+    "FIFTH THIRD INTERMEDIATE MUNI BD": [
+        "KNMBX", 
+        "KNMTX"
     ], 
     "FIRST AMERICAN PRIME OBLIGATION": [
         "FAVXX", 
@@ -1023,6 +1071,10 @@
     "Fulgent Genetics Inc": [
         "FLGT"
     ], 
+    "First Capital Realty 5.2": [
+        "FCR-DB-F.TO", 
+        "FCR-DB-G.TO"
+    ], 
     "Felcor Lodg Pr A": [
         "FCH-A"
     ], 
@@ -1057,6 +1109,9 @@
     "Forefront Income Trust": [
         "BFITX"
     ], 
+    "Fang Holdings Limited": [
+        "SFUN"
+    ], 
     "Forest Oil Corp": [
         "FST"
     ], 
@@ -1075,8 +1130,8 @@
     "Financial Sector Bond Ishares": [
         "MONY"
     ], 
-    "Franklin US Govt Sec Fund Cl R6": [
-        "FGORX"
+    "FIFTH THIRD MUNI BD FD INSTI SHS": [
+        "KNTIX"
     ], 
     "Fidelity Advisor Small Cap Fd Cl": [
         "FZAOX"
@@ -1185,8 +1240,16 @@
     "FOCUS VENTURES LTD": [
         "FCV-H.VN"
     ], 
-    "Fam Value Fund Institutional Sha": [
-        "FAMWX"
+    "FIRST AMERICAN QUANTITATIVE LAR": [
+        "FQCRX", 
+        "FQGAX", 
+        "FQGCX", 
+        "FQGRX", 
+        "FQGYX", 
+        "FQVAX", 
+        "FQVCX", 
+        "FQVRX", 
+        "FQVYX"
     ], 
     "Federated International Small-Mi": [
         "ISCAX", 
@@ -1197,17 +1260,21 @@
     "Federated Inv New Jersey Muni Ca": [
         "NJCXX"
     ], 
-    "Fidelity Advisor Electronics Fun": [
-        "FELIX"
-    ], 
-    "Frontier MFG Global Plus Fund -": [
-        "FMPSX"
+    "FAMILY ROM ENT CORP": [
+        "FMLY"
     ], 
     "Forum Natl Invst Ltd": [
         "FMNL"
     ], 
-    "Fundx  Aggressive Upgrader Fund": [
-        "HOTFX"
+    "Ferrellgas Partners, L.P.": [
+        "FGP"
+    ], 
+    "Fidelity Advisor Worldwide Fund": [
+        "FWAFX", 
+        "FWBFX", 
+        "FWCFX", 
+        "FWIFX", 
+        "FWTFX"
     ], 
     "Fidelity Freedom Index 2055 Fd C": [
         "FDEWX"
@@ -1217,9 +1284,6 @@
     ], 
     "FEDERAL NATL PFD N": [
         "FNM-N"
-    ], 
-    "Franklin Payout 2018 Fund Cl R6": [
-        "FPOLX"
     ], 
     "Faithshares Lutheran Values": [
         "FKL"
@@ -1236,8 +1300,12 @@
     "Fundamental Pure Mid Core Powers": [
         "PXMC"
     ], 
-    "Federated Municipal Income TR -": [
-        "PAMFX"
+    "First Capital Realty Inc": [
+        "FCR.TO", 
+        "FCR-DB-E.TO", 
+        "FCR-DB-H.TO", 
+        "FCR-DB-I.TO", 
+        "FCR-DB-J.TO"
     ], 
     "Frontier Markets Guggenheim ETF": [
         "FRN"
@@ -1247,9 +1315,6 @@
     ], 
     "Five Point Holdings Llc Class A": [
         "FPH"
-    ], 
-    "Fidelity Advisor Technology Fund": [
-        "FATIX"
     ], 
     "Frontier Phocas Small Cap Value": [
         "FPSVX", 
@@ -1272,8 +1337,8 @@
         "FDEFX", 
         "FDEKX"
     ], 
-    "Franklin Templeton Founding Fds": [
-        "FFABX"
+    "First Trust Senior Floating Rate Income Fund II": [
+        "FCT"
     ], 
     "Fidelity Flex Real Estate Fund": [
         "FFERX"
@@ -1293,8 +1358,8 @@
     "FIFTH THIRD DISCIPLINED LARGE C": [
         "FVEQX"
     ], 
-    "First Asset Canbanc Split Corp": [
-        "CBU-PA.TO"
+    "Fitbit Inc": [
+        "FIT"
     ], 
     "FEARLESS INTL INC": [
         "FRLE"
@@ -1332,17 +1397,11 @@
     "FBR SMALL CAP TECHNOLOGY FUND": [
         "FBRCX"
     ], 
-    "FEDERATED CA MUNI INCOME FD CL B": [
-        "CMUIX"
-    ], 
     "Fifth Third Equity Index Fund Se": [
         "KNISX"
     ], 
     "Fidelity Freedom K Income Fund": [
         "FFKAX"
-    ], 
-    "Franklin Massachusetts Tax-Free": [
-        "FMAHX"
     ], 
     "FREDDIE MAC": [
         "FRE", 
@@ -1400,14 +1459,14 @@
     "Fidelity Select Health Care": [
         "FSPHX"
     ], 
+    "First Midwest Bncp": [
+        "FMBI"
+    ], 
     "Fidelity Export & Multinational": [
         "FEXKX"
     ], 
     "Firesteel Resources Inc": [
         "FTR.VN"
-    ], 
-    "Fundtech Ltd": [
-        "FNDT"
     ], 
     "Federated Managed Risk Fund- A S": [
         "FDRAX"
@@ -1473,8 +1532,8 @@
     "FLAG INVESTORS INCOME OPPORTUNI": [
         "FLIOX"
     ], 
-    "Fa US Equity Multi Factor Idx ET": [
-        "FUM.TO"
+    "Fidelity Minnesota Municipal Inc": [
+        "FIMIX"
     ], 
     "Frost Credit Fund Investor Class": [
         "FCFAX"
@@ -1541,9 +1600,6 @@
     "Florida Gaming New": [
         "FGMG"
     ], 
-    "Franklin Federal Intermediate-Te": [
-        "FITZX"
-    ], 
     "FIFTH THIRD TECHNOLOGY FUND ADV": [
         "FTTVX"
     ], 
@@ -1569,8 +1625,8 @@
     "First Manitowoc Bancorp Inc.": [
         "FMWC"
     ], 
-    "First American Minnesota Muni II": [
-        "MXN"
+    "FIRSTBANK FINL SVCS": [
+        "FBFS"
     ], 
     "Fmi International Fund": [
         "FMIJX"
@@ -1578,9 +1634,6 @@
     "Flexshares EM Factor Tilt Index": [
         "TLTE", 
         "TLEH"
-    ], 
-    "FMX VENTURES INC.": [
-        "FMX-H.VN"
     ], 
     "FLORIDA ROCK IND INC": [
         "FRK"
@@ -1610,6 +1663,9 @@
     "Flowserve Corp": [
         "FLS"
     ], 
+    "FIRST CALIBER EQUITY - TRUST": [
+        "FFCIX"
+    ], 
     "First US Bancshares Inc": [
         "FUSB"
     ], 
@@ -1626,10 +1682,8 @@
         "FIMGX", 
         "FMTNX"
     ], 
-    "Fifth Third US Treasury Money Mk": [
-        "FTPXX", 
-        "FTSXX", 
-        "FTTXX"
+    "Fidelity Freedom Index 2020 Fd C": [
+        "FPIFX"
     ], 
     "Fidelity Advisor Income Replacem": [
         "FARPX", 
@@ -1692,9 +1746,6 @@
     "Fidelity Global Commodity Stock": [
         "FFGCX"
     ], 
-    "Fortress Paper Ltd.": [
-        "FTP.TO"
-    ], 
     "FIFTH THIRD INTERMEDIATE BD FD": [
         "FTBDX", 
         "FTCDX"
@@ -1707,9 +1758,6 @@
     ], 
     "FOLDERA INC": [
         "FDRA"
-    ], 
-    "Florida Municipal Cash Trust Cas": [
-        "FLCXX"
     ], 
     "First American Large Cap Value F": [
         "FALVX", 
@@ -1738,9 +1786,6 @@
     "Financial Sector Revenue ETF Opp": [
         "RWW"
     ], 
-    "Fairfax Africa Holdings Corporat": [
-        "FAH-U.TO"
-    ], 
     "Franklin Growth Series Fund - Cl": [
         "FGSRX"
     ], 
@@ -1767,17 +1812,14 @@
         "FBAZX", 
         "FAZZX"
     ], 
-    "Fidelity Advisor Global Equity I": [
-        "FBLYX", 
-        "FBUSX", 
-        "FGABX", 
-        "FGTNX"
+    "FirstEnergy Corporation": [
+        "FE"
     ], 
     "Family Dollar Stores": [
         "FDO"
     ], 
-    "FIRST ASSET GLB INFRASTRUC F": [
-        "FAI-UN.TO"
+    "FcCC Inc": [
+        "FCIC"
     ], 
     "First American Mm Fds Gv Obligat": [
         "FGDXX"
@@ -1823,17 +1865,24 @@
     "FIRST BUSINESS BK CA": [
         "FBBN"
     ], 
-    "Fidelity Advisor New Insights Cl": [
-        "FNIAX", 
-        "FNIBX", 
-        "FNICX", 
-        "FNITX"
+    "FIDELITY ADVISOR TAX MANAGED ST": [
+        "FTAMX", 
+        "FTBMX", 
+        "FTCMX", 
+        "FTIMX", 
+        "FTMSX"
     ], 
     "Fc Banc Corp [Oh]": [
         "FCBZ"
     ], 
-    "FREZER INC": [
-        "FRZR"
+    "Fidelity Advisor Diversified Sto": [
+        "FDESX", 
+        "FDTBX", 
+        "FDTCX", 
+        "FDTEX", 
+        "FDTIX", 
+        "FDTOX", 
+        "FZACX"
     ], 
     "Fisher Enhanced Big Cap Growth": [
         "FBG"
@@ -1852,8 +1901,8 @@
     "Focused Equity Strategy Portfoli": [
         "FESAX"
     ], 
-    "FIFTH THIRD MUNI BD FD INSTI SHS": [
-        "KNTIX"
+    "Fresenius Medical Care Corp": [
+        "FMS"
     ], 
     "Fmt Rising Dividends Fd Cl R6": [
         "FRISX"
@@ -1919,12 +1968,14 @@
     "Freddie Mac 5.81 O": [
         "FMCCO"
     ], 
+    "Flaherty &amp; Crumrine Preferred Income Opportunity Fund Inc": [
+        "PFO"
+    ], 
     "First Cobalt Corp": [
         "FCC.VN"
     ], 
-    "Fidelity Income Fund Fidelity Ad": [
-        "FMSAX", 
-        "FMSBX"
+    "FEDERATED CA MUNI INCOME FD CL B": [
+        "CMUIX"
     ], 
     "Fidelity Freedom 2025": [
         "FFTWX"
@@ -1941,14 +1992,17 @@
     "First Asset MSCI Wld Low": [
         "RWW-A.TO"
     ], 
+    "First Bancorp [Nc]": [
+        "FBNC"
+    ], 
     "Forward Balanced Allocation Fund": [
         "ABAAX", 
         "ABAFX", 
         "ACBIX", 
         "AOBAX"
     ], 
-    "Frontier 100 Ishares ETF": [
-        "FM"
+    "Fidelity Freedom Index 2030 Fd C": [
+        "FXIFX"
     ], 
     "Ffi Institutional Tax-Exempt Fun": [
         "MLEXX"
@@ -1959,8 +2013,8 @@
     "First Bcp Hldg Pf A": [
         "FBP-A"
     ], 
-    "Fidelity Advisor Freedom 2055 Fu": [
-        "FHFIX"
+    "Fairfax Africa Holdings Corporat": [
+        "FAH-U.TO"
     ], 
     "Federated Government Ultrashort": [
         "FEUSX", 
@@ -1986,12 +2040,6 @@
     "First Natl Bk Alaska": [
         "FBAK"
     ], 
-    "Franklin High Income Fund Class": [
-        "FCHIX", 
-        "FHAIX", 
-        "FHIBX", 
-        "FHIRX"
-    ], 
     "Financial 15 Split Corp": [
         "FTN.TO", 
         "FTN-PR-A.TO", 
@@ -2003,8 +2051,8 @@
     "Fidelity Advisor Equity Income P": [
         "FEIBX"
     ], 
-    "Fvit-Franklin Small Cap Value Fu": [
-        "FRCSX"
+    "Fortune Brands Home &amp; Security, Inc.": [
+        "FBHS"
     ], 
     "Flex Pharma Inc": [
         "FLKS"
@@ -2024,9 +2072,6 @@
     ], 
     "FORTRESS AMERICA WT": [
         "FIGIW"
-    ], 
-    "Fundx Tactical Upgrader Fund": [
-        "TACTX"
     ], 
     "Franklin Global Listed Infrastru": [
         "FLGIX", 
@@ -2052,6 +2097,9 @@
     ], 
     "Fidelity Value Fund Class K": [
         "FVLKX"
+    ], 
+    "Fidelity Flex Small Cap Fund": [
+        "FCUTX"
     ], 
     "Finland Index MSCI Ishares": [
         "EFNL"
@@ -2089,14 +2137,11 @@
         "FAHEX", 
         "FAHYX"
     ], 
-    "FIRST TRUST FOUR CORNERS SEN FLO": [
-        "XFCMX"
+    "FIT FOR BUSINESS INT": [
+        "FFBU"
     ], 
     "FEDERATED TAX-FREE TRUST FUND": [
         "FTFXX"
-    ], 
-    "Frost Municipal Bond Fund Insti": [
-        "FIMUX"
     ], 
     "FLAG INVESTORS EQUITY OPPORTUNI": [
         "FLEIX", 
@@ -2128,8 +2173,8 @@
     "First Community Bank Corporation": [
         "FCFL"
     ], 
-    "Feronia Inc 12.00 Pct Dbs": [
-        "FRN-DB.VN"
+    "Ferrari N.V.": [
+        "RACE"
     ], 
     "Forum Merger Corporation Right": [
         "FMCIR"
@@ -2160,8 +2205,8 @@
     "FIFTH THIRD INTERMEDIATE BD FD C": [
         "KNFVX"
     ], 
-    "Flexshares Real Assets Allocatio": [
-        "ASET"
+    "Fidelity Government Income Fund": [
+        "FGOVX"
     ], 
     "Far East Wind Pwr": [
         "FEWP"
@@ -2203,16 +2248,14 @@
     "Fa 529 New Insights Port-Cl A": [
         "FNPAX"
     ], 
-    "Fa 529 New Insights Port-Cl B": [
-        "FNPBX"
+    "FEDERATED LEADERS FUND INC. FO": [
+        "FALFX"
     ], 
-    "Federated Unconstrained Bond Fd": [
-        "FUBDX", 
-        "FUNAX"
+    "Fa 529 New Insights Port-Cl C": [
+        "FNPCX"
     ], 
-    "Fidelity Series Real Estate Inco": [
-        "FSREX", 
-        "FSRWX"
+    "First United Corp": [
+        "FUNC"
     ], 
     "Forward Small Cap Equity Fund Cl": [
         "FFHAX"
@@ -2261,8 +2304,10 @@
     "Firm Capital Mortgage 5.": [
         "FC-DB-A.TO"
     ], 
-    "Federated Managed Volatility Str": [
-        "FMVPX"
+    "First Investors Covered Call ST": [
+        "FRCCX", 
+        "FRCDX", 
+        "FRCEX"
     ], 
     "Fidelity Advisor Latin America F": [
         "FLFAX", 
@@ -2279,6 +2324,9 @@
     ], 
     "Fidelity Japan Fund": [
         "FJPNX"
+    ], 
+    "Fidelity Value Strategies Fund": [
+        "FSLSX"
     ], 
     "Forward Growth Allocation Fund C": [
         "AGGGX"
@@ -2309,9 +2357,8 @@
     "Fidelity Real Estate Income": [
         "FRIFX"
     ], 
-    "Fidelity Advisor Overseas Fund C": [
-        "FAOIX", 
-        "FAOSX"
+    "Fidelity Select Industrials": [
+        "FCYIX"
     ], 
     "Fuller & Thaler Behavioral Small": [
         "FTHFX", 
@@ -2319,6 +2366,9 @@
     ], 
     "First Eagle Overseas Variable Fu": [
         "FEOVX"
+    ], 
+    "First Asset Cdn Dividend Oppty": [
+        "DOF-UN.TO"
     ], 
     "Fa 529 Moderate Growth Port-Old": [
         "FMGMX", 
@@ -2388,12 +2438,8 @@
         "FLSNX", 
         "FLSOX"
     ], 
-    "Fidelity Advisor Intermediate Mu": [
-        "FZIAX", 
-        "FZIBX", 
-        "FZICX", 
-        "FZIIX", 
-        "FZITX"
+    "Fidelity Europe Fund": [
+        "FIEUX"
     ], 
     "Fidelity Advisor New Insights Fu": [
         "FINSX"
@@ -2407,12 +2453,22 @@
     "Fibrocell Science Cmn": [
         "FCSC"
     ], 
+    "Federal Agricultural Mortgage Corporation": [
+        "AGM", 
+        "AGM.A", 
+        "AGM^A", 
+        "AGM^B", 
+        "AGM^C"
+    ], 
     "Fidelity Advisor Large Cap Growt": [
         "FLNAX", 
         "FLNBX", 
         "FLNEX", 
         "FLNOX", 
         "FLNTX"
+    ], 
+    "Flaherty &amp; Crumrine Dynamic Preferred and Income Fund Inc.": [
+        "DFP"
     ], 
     "Fidelity Advisor New Insights Fd": [
         "FZANX"
@@ -2422,9 +2478,6 @@
         "FZAXX", 
         "FZBXX", 
         "FZCXX"
-    ], 
-    "Fusion Telecom Intl": [
-        "FSNN"
     ], 
     "Fidelity Select Retailing Pt": [
         "FSRPX"
@@ -2505,9 +2558,8 @@
         "FSLIX", 
         "FSLRX"
     ], 
-    "Federated Inv California Muni Ca": [
-        "CCCXX", 
-        "CCSXX"
+    "Franklin Payout 2020 Fund Cl Adv": [
+        "FPOHX"
     ], 
     "FRANKLIN NEW YORK LTD TERM TX F": [
         "FNYLX"
@@ -2521,8 +2573,8 @@
     "FIDELITY ADV SRS I ASSET ALLOCA": [
         "FLLBX"
     ], 
-    "Fifth Third Insti Govt Mm Fd Ins": [
-        "KGIXX"
+    "FEDERAL MOGUL CORP": [
+        "FDMLQ"
     ], 
     "Fidelity Dividend Growth Fund": [
         "FDGFX"
@@ -2535,8 +2587,10 @@
         "FKCIX", 
         "FRCZX"
     ], 
-    "Fidelity Freedom 2015": [
-        "FFVFX"
+    "Franklin Convertible Securities": [
+        "FROTX", 
+        "FCSZX", 
+        "FCSKX"
     ], 
     "Fintech Acquisition Corp. II": [
         "FNTE"
@@ -2563,6 +2617,9 @@
         "FUZXX", 
         "STSXX"
     ], 
+    "Fidelity High Income Fund Cl F": [
+        "FHFFX"
+    ], 
     "Federated Muni Trust New Jersey": [
         "NJMXX"
     ], 
@@ -2573,8 +2630,8 @@
     "Fbr Large Cap Technology Fund In": [
         "FBRTX"
     ], 
-    "Fidelity Value Strategies Fund": [
-        "FSLSX"
+    "FIRST TRUST FOUR CORNERS SEN FLO": [
+        "XFCMX"
     ], 
     "Fbr & Co.": [
         "FBRC"
@@ -2591,14 +2648,17 @@
     "Federated Pennsylvania Municipal": [
         "FPABX"
     ], 
+    "Flotek Industries, Inc.": [
+        "FTK"
+    ], 
     "Firm Cap Mtg Invest Corp": [
         "FC-DB-E.TO"
     ], 
-    "Federated Mdt Large Cap Growth C": [
-        "QBLGX"
+    "Fixed Income Shares Series Ld": [
+        "FXIDX"
     ], 
-    "Federated Corporate Bond Strateg": [
-        "FCSPX"
+    "FCB Financial Holdings, Inc.": [
+        "FCB"
     ], 
     "Forward Strategic Alternatives F": [
         "ASAFX", 
@@ -2609,9 +2669,6 @@
     ], 
     "Front Range Resources Ltd": [
         "FRK.VN"
-    ], 
-    "FREEGOLD VENTURES LIMITED": [
-        "ITF.TO"
     ], 
     "FIDELITY FLORIDA MUNICIPAL MONE": [
         "FSFXX"
@@ -2649,8 +2706,8 @@
     "Fbr Pegasus Fund Investor Cl": [
         "FBRPX"
     ], 
-    "Fidelity Asset Manager 85%": [
-        "FAMRX"
+    "FREEGOLD VENTURES LIMITED": [
+        "ITF.TO"
     ], 
     "Franklin Mutual European Cl R6": [
         "FMEUX"
@@ -2670,14 +2727,17 @@
         "FMOXX", 
         "FZEXX"
     ], 
+    "Fresenius Medical Care Corporation": [
+        "FMS"
+    ], 
     "FIFTH THIRD MICHIGAN MUNI MM FD": [
         "KMIXX"
     ], 
     "Fifth Third Multi Cap Value Fund": [
         "MXEIX"
     ], 
-    "Fundamental Investors Class C Sh": [
-        "AFICX"
+    "Fortress Investment Group LLC": [
+        "FIG"
     ], 
     "Frost Cinque Large Cap Buy-Write": [
         "FCAWX", 
@@ -2686,24 +2746,17 @@
     "Fam Value Fund": [
         "FAMVX"
     ], 
-    "FTSE Nareit Real Estate 50 Ishar": [
-        "FTY"
-    ], 
     "Friendfinder Networks Inc.": [
         "FFN"
     ], 
-    "Frontier MFG Core Infrastructure": [
-        "FMGIX", 
-        "FCIVX"
-    ], 
-    "Fortive Corporation": [
-        "FTV"
+    "FTSE Global Infra 100 SPDR": [
+        "GII"
     ], 
     "Fidelity Freedome K 2055 Fund": [
         "FDENX"
     ], 
-    "Ferrari N.V.": [
-        "RACE"
+    "Foundation Building Materials, Inc.": [
+        "FBM"
     ], 
     "First Potomac Realty Trust Cumu": [
         "FPO-A"
@@ -2762,6 +2815,9 @@
     "FUNDX STOCK UPGRADER FUND": [
         "STOCX"
     ], 
+    "Franklin Resources, Inc.": [
+        "BEN"
+    ], 
     "Fidelity Advisor Value Class T": [
         "FTVFX"
     ], 
@@ -2780,8 +2836,9 @@
         "FBNIX", 
         "FBNTX"
     ], 
-    "FUJIFILM HLDGS CORP": [
-        "FUJI"
+    "Franklin Nextstep Conservative F": [
+        "FNCAX", 
+        "FNCDX"
     ], 
     "FIRST AMERICAN SMALL CAP VALUE": [
         "FCSBX"
@@ -2821,9 +2878,6 @@
     ], 
     "Federated Max-Cap Index Fund C S": [
         "MXCCX"
-    ], 
-    "FTSE Dev Sm Cap Ex-North Amer Is": [
-        "IFSM"
     ], 
     "Franklin K2 Alternative Strategi": [
         "FAAAX", 
@@ -2865,11 +2919,15 @@
     "First Asset US Buyback Index ETF": [
         "FBU.TO"
     ], 
-    "FTSE All-World Ex-US ETF Vanguar": [
-        "VEU"
+    "Fundx Tactical Upgrader Fund": [
+        "TACTX"
     ], 
-    "FI Enhanced Global High Yield ET": [
-        "FIHD"
+    "FIDELITY SPARTAN FLORIDA MUNICI": [
+        "FFLIX"
+    ], 
+    "First Trust": [
+        "FFA", 
+        "FMY"
     ], 
     "Fidelity Advisor Total Internati": [
         "FTAEX", 
@@ -2911,9 +2969,6 @@
     "Federated Kaufmann Fund-C": [
         "KAUCX"
     ], 
-    "Frost Low Duration Bond Fund Ins": [
-        "FILDX"
-    ], 
     "Federated Kaufmann Fund-A": [
         "KAUAX"
     ], 
@@ -2925,6 +2980,9 @@
     ], 
     "Federated Muni Trust - Ma Muni C": [
         "MMCXX"
+    ], 
+    "First American Corporation (The)": [
+        "FAF"
     ], 
     "FREMONT MICHIGAN INS": [
         "FMMH"
@@ -2970,6 +3028,9 @@
     "Fund X Upgrader Fund": [
         "FUNDX"
     ], 
+    "First Trust Senior Floating Rate 2022 Target Term Fund": [
+        "FIV"
+    ], 
     "Franklin High Yield Tax-Free Inc": [
         "FHYVX", 
         "FRHIX"
@@ -3008,6 +3069,9 @@
     "Fa Long Dur Fixed Inc ETF": [
         "FLB.TO"
     ], 
+    "First Trust/Aberdeen Global Opportunity Income Fund": [
+        "FAM"
+    ], 
     "Fuer International Inc": [
         "FRXT"
     ], 
@@ -3020,6 +3084,10 @@
     "Fifth Seasn Intl Inc": [
         "DYERE"
     ], 
+    "Federal Home Loan Mortgage Corpo": [
+        "FMCCT", 
+        "FMCKI"
+    ], 
     "Federated Bond Fund R6 Shares": [
         "FDBLX"
     ], 
@@ -3029,8 +3097,8 @@
     "First Investors Global Fd Inst C": [
         "FIIUX"
     ], 
-    "Faro Tech Inc": [
-        "FARO"
+    "First Trust Dynamic Europe Equity Income Fund": [
+        "FDEU"
     ], 
     "Fifth Third Short Term Bond Clas": [
         "KNLCX"
@@ -3096,14 +3164,11 @@
     "FOUNDATION COAL HLDG": [
         "FCL"
     ], 
-    "FORUM FUNDS - AUSTIN GLOBAL EQUI": [
-        "AGEQX"
-    ], 
     "Fa 529 Port 2019-Cl C": [
         "FPLCX"
     ], 
-    "Fa 529 Port 2019-Cl B": [
-        "FPBDX"
+    "Frontline Ltd.": [
+        "FRO"
     ], 
     "Fa 529 Port 2019-Cl A": [
         "FPAAX"
@@ -3148,8 +3213,8 @@
         "FRBSX", 
         "FBSIX"
     ], 
-    "FEDERATED LEADERS FUND INC. FO": [
-        "FALFX"
+    "Fa 529 New Insights Port-Cl B": [
+        "FNPBX"
     ], 
     "FIFTH THIRD MUNI MM FD INSTI SH": [
         "FXIXX"
@@ -3160,14 +3225,16 @@
     "Fronsac Ca": [
         "GAZ.VN"
     ], 
-    "Fa 529 New Insights Port-Cl C": [
-        "FNPCX"
+    "Federated Unconstrained Bond Fd": [
+        "FUBDX", 
+        "FUNAX"
     ], 
     "Fidelity Cash Reserves": [
         "FDRXX"
     ], 
-    "First United Corp": [
-        "FUNC"
+    "Fidelity Series Real Estate Inco": [
+        "FSREX", 
+        "FSRWX"
     ], 
     "Federated Muni and Stock Advanta": [
         "FMUFX", 
@@ -3204,8 +3271,15 @@
     "FIDELITY ADVISOR FIFTY CL C": [
         "FFYCX"
     ], 
-    "FIDELITY ADVISOR FIFTY CL A": [
-        "FFYAX"
+    "FIRST REPUBLIC BANK": [
+        "FRC", 
+        "FRC^B.CL", 
+        "FRC^C", 
+        "FRC^D", 
+        "FRC^E", 
+        "FRC^F", 
+        "FRC^G", 
+        "FRC^H"
     ], 
     "Fidelity Large Cap Value Index": [
         "FLCDX", 
@@ -3257,8 +3331,17 @@
     "Fidelity Contra Fund": [
         "FCNTX"
     ], 
-    "Flurida Grp Common": [
-        "FLUG"
+    "Fidelity Advisor International S": [
+        "FIASX", 
+        "FIBSX", 
+        "FICSX", 
+        "FIXIX", 
+        "FOPAX", 
+        "FOPBX", 
+        "FOPCX", 
+        "FOPIX", 
+        "FOPTX", 
+        "FTISX"
     ], 
     "Financial GEMS ETF Egshares": [
         "FGEM"
@@ -3318,8 +3401,8 @@
     "Fortune Brands": [
         "FO"
     ], 
-    "Far East Energy Corp": [
-        "FEEC"
+    "Fountainhead Special Value": [
+        "KINGX"
     ], 
     "Fronteer Gold Inc.": [
         "FRG"
@@ -3336,12 +3419,8 @@
     "First Investors Global Fund Clas": [
         "FIBGX"
     ], 
-    "Federated Clover Value Fund Clas": [
-        "VFCAX", 
-        "VFCBX", 
-        "VFCCX", 
-        "VFCIX", 
-        "VFCKX"
+    "Fidelity Income Replacement 2038": [
+        "FIRVX"
     ], 
     "Franklin Rising Dividends Fund A": [
         "FRDAX"
@@ -3351,9 +3430,6 @@
     ], 
     "Franklin Federal Tax-Free Income": [
         "FKTIX"
-    ], 
-    "Fountainhead Special Value": [
-        "KINGX"
     ], 
     "FIDELITY ADVISOR JAPAN CL I": [
         "FAJIX"
@@ -3370,11 +3446,12 @@
     "Fidelity Small Cap Value Fund": [
         "FCPVX"
     ], 
-    "Fidelity Advisor International B": [
-        "FINTX", 
-        "FINOX", 
-        "FINRX", 
-        "FINWX"
+    "Fidelity Advisor China Region Fu": [
+        "FCHKX", 
+        "FHKAX", 
+        "FHKBX", 
+        "FHKIX", 
+        "FHKTX"
     ], 
     "First Capital Inc": [
         "FCAP"
@@ -3416,8 +3493,8 @@
     "Fidelity Value Discovery": [
         "FVDFX"
     ], 
-    "Fam Equity Income Fund": [
-        "FAMEX"
+    "FIRST MUTUAL BANCS": [
+        "FMSB"
     ], 
     "Forward International Small Comp": [
         "FFIAX", 
@@ -3425,27 +3502,17 @@
         "PTSCX", 
         "FNSMX"
     ], 
-    "Fidelity Advisor International D": [
-        "FADDX", 
-        "FAIDX", 
-        "FCADX", 
-        "FIADX", 
-        "FTADX", 
-        "FZAIX"
+    "Fidelity Utilities MSCI ETF": [
+        "FUTY"
     ], 
-    "First Investors Covered Call ST": [
-        "FRCCX", 
-        "FRCDX", 
-        "FRCEX"
+    "Federated Managed Volatility Str": [
+        "FMVPX"
     ], 
-    "Fidelity Advisor Global High Inc": [
-        "FGHAX", 
-        "FGHCX", 
-        "FGHIX", 
-        "FGHTX"
+    "First Asset Active Credit ETF AC": [
+        "FAO-A.TO"
     ], 
-    "First Pfd Cp IV 8.15": [
-        "FBS-A"
+    "FIRST ROBINSON FINL CORP": [
+        "FRFC"
     ], 
     "FIRSTHAND FUNDS GLOBAL TECHNOLO": [
         "GTFQX"
@@ -3496,11 +3563,8 @@
     "Fidelity Freedom K 2035 Fund": [
         "FKTHX"
     ], 
-    "Federated Capital Income Fund Cl": [
-        "CAPAX", 
-        "CAPBX", 
-        "CAPCX", 
-        "CAPFX"
+    "First Commonwealth Financial Cor": [
+        "FCF"
     ], 
     "Fidelity Advisor Biotechnology C": [
         "FBTAX", 
@@ -3525,9 +3589,6 @@
     ], 
     "FREESEAS INC": [
         "FREEW"
-    ], 
-    "FIT FOR BUSINESS INT": [
-        "FFBU"
     ], 
     "FACTORY CARD WT B": [
         "FCPOZ"
@@ -3590,8 +3651,11 @@
         "FEYIX", 
         "FEYTX"
     ], 
-    "Financial Preferred Powershares": [
-        "PGF"
+    "First Eagle Overseas Fund Class": [
+        "FESOX", 
+        "SGOIX", 
+        "SGOVX", 
+        "FEORX"
     ], 
     "Fidelity Freedom K 2040 Fund": [
         "FFKFX"
@@ -3624,11 +3688,14 @@
     "Fidelity Magellan Fund Class K": [
         "FMGKX"
     ], 
+    "Federal Signal Corporation": [
+        "FSS"
+    ], 
     "Fortis Inc Instal Receip": [
         "FTS-IR.TO"
     ], 
-    "FIRST NATIONAL POWER": [
-        "FNPR"
+    "Franklin US Govt Sec Fund Cl R6": [
+        "FGORX"
     ], 
     "Franklin Libertyq U.S. Small Cap": [
         "FLQS"
@@ -3668,8 +3735,8 @@
     "First Physician Cap Group Inc": [
         "FPCG"
     ], 
-    "Fidelity Select Industrials": [
-        "FCYIX"
+    "Five Point Holdings, LLC": [
+        "FPH"
     ], 
     "Fidelity Freedom 2030 Fund": [
         "FFFEX"
@@ -3680,20 +3747,14 @@
     "Firm Capital Mortgage 5.50 Pct D": [
         "FC-DB-F.TO"
     ], 
-    "First Choice Healthcare Solution": [
-        "FCHS"
-    ], 
     "Franklin Dynatech Fund Class C": [
         "FDYNX"
-    ], 
-    "Franklin Income Fund Class B": [
-        "FBICX"
     ], 
     "FIRST INVESTORS MULTI-STATE TAX": [
         "FMTMX"
     ], 
-    "Fidelity Minnesota Municipal Inc": [
-        "FIMIX"
+    "Fa US Equity Multi Factor Idx ET": [
+        "FUM.TO"
     ], 
     "Forest Gate Energy Inc": [
         "FGE.VN"
@@ -3729,24 +3790,14 @@
         "FSRXX", 
         "FZFXX"
     ], 
-    "Franklin Income Fund Class A": [
-        "FKINX"
-    ], 
-    "Franklin Small-Mid Cap Growth Fu": [
-        "FRSGX", 
-        "FRSIX", 
-        "FSMRX"
-    ], 
     "Franklin Templeton Multi-Asset R": [
         "FTMAX"
     ], 
     "First American Government Oblig": [
         "FGXXX"
     ], 
-    "Fidelity International Sustainab": [
-        "FNIDX", 
-        "FNIRX", 
-        "FNIYX"
+    "FIRST ASSET GLB INFRASTRUC F": [
+        "FAI-UN.TO"
     ], 
     "First Asset Canadian Rei": [
         "RIT-UN.TO"
@@ -3754,15 +3805,14 @@
     "First Eagle Global Fund Class R6": [
         "FEGRX"
     ], 
-    "Freeseas Inc": [
-        "FREE"
-    ], 
-    "Franklin  California Ultra-Shor": [
-        "FCUAX", 
-        "FCUZX"
+    "Ferro Corporation": [
+        "FOE"
     ], 
     "Fpa Capital Fund": [
         "FPPTX"
+    ], 
+    "Fiduciary/Claymore MLP Opportunity Fund": [
+        "FMO"
     ], 
     "Formula Investing International": [
         "FNAAX", 
@@ -3814,8 +3864,12 @@
     "Fannie Mae Pfd S": [
         "FNMAS"
     ], 
-    "Fidelity Europe Fund": [
-        "FIEUX"
+    "Fidelity Advisor Intermediate Mu": [
+        "FZIAX", 
+        "FZIBX", 
+        "FZICX", 
+        "FZIIX", 
+        "FZITX"
     ], 
     "First Bank Cmn": [
         "FRBA"
@@ -3840,6 +3894,9 @@
     "Fannie Mae Pfd F": [
         "FNMAP"
     ], 
+    "FIRST INDIANA CP": [
+        "FINB"
+    ], 
     "Fidelity Large Cap Growth Fund": [
         "FSLGX"
     ], 
@@ -3859,9 +3916,12 @@
     "Fidelity Stock Sector Mid Cap Fu": [
         "FSSMX"
     ], 
-    "Federal Home Loan Mortgage Corpo": [
-        "FMCCT", 
-        "FMCKI"
+    "FelCor Lodging Trust Incorporated": [
+        "FCH", 
+        "FCH^A"
+    ], 
+    "Fidelity Asset Manager 85%": [
+        "FAMRX"
     ], 
     "Fireweed Zinc Ltd": [
         "FWZ.VN"
@@ -3872,9 +3932,11 @@
     "Focus Graphite Inc": [
         "FMS.VN"
     ], 
-    "Franklin Nextstep Conservative F": [
-        "FNCAX", 
-        "FNCDX"
+    "Fifth Street Finance Corp.": [
+        "FSCE"
+    ], 
+    "FUJIFILM HLDGS CORP": [
+        "FUJI"
     ], 
     "Fbp Equity & Dividend Plus Fund": [
         "FBPEX"
@@ -3906,8 +3968,8 @@
     "Fed Ntl Mtg Ser Q": [
         "FNMAI"
     ], 
-    "Fairmouont Bancorp": [
-        "FMTB"
+    "First Asset Pipes Rt": [
+        "EWP-RT.TO"
     ], 
     "Francesca's Holdings": [
         "FRAN"
@@ -3957,20 +4019,14 @@
         "FIRIX", 
         "FIRTX"
     ], 
-    "Fidelity Advisor International S": [
-        "FIASX", 
-        "FIBSX", 
-        "FICSX", 
-        "FIXIX", 
-        "FOPAX", 
-        "FOPBX", 
-        "FOPCX", 
-        "FOPIX", 
-        "FOPTX", 
-        "FTISX"
+    "Flurida Grp Common": [
+        "FLUG"
     ], 
     "Fidelity Freedom Index 2010 Fd C": [
         "FKIFX"
+    ], 
+    "Fidelity Freedom 2040": [
+        "FFFFX"
     ], 
     "Fidelity Advisor International V": [
         "FIVMX", 
@@ -3982,12 +4038,11 @@
     "Fidelity Low-Priced Stock Fund C": [
         "FLPKX"
     ], 
-    "Fidelity Advisor China Region Fu": [
-        "FCHKX", 
-        "FHKAX", 
-        "FHKBX", 
-        "FHKIX", 
-        "FHKTX"
+    "Fidelity Advisor International B": [
+        "FINTX", 
+        "FINOX", 
+        "FINRX", 
+        "FINWX"
     ], 
     "Fidelity Advisor International C": [
         "FCPIX", 
@@ -4004,8 +4059,13 @@
         "FITGX", 
         "FZAJX"
     ], 
-    "Fidelity Utilities MSCI ETF": [
-        "FUTY"
+    "Fidelity Advisor International D": [
+        "FADDX", 
+        "FAIDX", 
+        "FCADX", 
+        "FIADX", 
+        "FTADX", 
+        "FZAIX"
     ], 
     "Fidelity International Enhanced": [
         "FIENX"
@@ -4040,8 +4100,8 @@
     "Fidelity Advisor Balanced Fd Cl": [
         "FZAAX"
     ], 
-    "Fidelity Advisor Utilities Cl C": [
-        "FUGCX"
+    "FIRST NATIONAL POWER": [
+        "FNPR"
     ], 
     "Federated Adjustable Rate Securi": [
         "FASSX", 
@@ -4050,14 +4110,16 @@
     "FORDING CDN COAL": [
         "FDG"
     ], 
-    "Fidelity Advisor Utilities Cl T": [
-        "FAUFX"
+    "Fidelity International Sustainab": [
+        "FNIDX", 
+        "FNIRX", 
+        "FNIYX"
     ], 
     "Frontier MFG Global Equity Fund": [
         "FMGEX"
     ], 
-    "Fleet Cap Tr Ix": [
-        "FBF-N"
+    "FREDDIE MAC 5.10 PFD": [
+        "FRE-H"
     ], 
     "Franklin Mutual International Fu": [
         "FIMFX"
@@ -4080,8 +4142,8 @@
     "Fidelity Consumer Disc MSCI ETF": [
         "FDIS"
     ], 
-    "First Asset Active CDN D": [
-        "FDV.TO"
+    "FRESH HARVEST PRODCT": [
+        "FRHV"
     ], 
     "Fidelity Select Consumer Staples": [
         "FDFAX"
@@ -4104,8 +4166,8 @@
     "FIRST BNCP OF IND": [
         "FBEI"
     ], 
-    "First Asset Cdn Dividend Oppty": [
-        "DOF-UN.TO"
+    "Four Corners Property Trust, Inc.": [
+        "FCPT"
     ], 
     "Firstservice Corp 7% Prf 01/08/": [
         "FSV-PU.TO"
@@ -4150,8 +4212,8 @@
     "Fa Strategic Income 529 Port Z": [
         "FEIMX"
     ], 
-    "Fidelity Municipal Income 2019 F": [
-        "FMCFX"
+    "FORUM FUNDS - AUSTIN GLOBAL EQUI": [
+        "AGEQX"
     ], 
     "FIFTH THIRD MUNICIPAL BD FD ADV": [
         "FMAVX"
@@ -4200,6 +4262,9 @@
     "Federated Intercontinental Fd R6": [
         "ICRSX"
     ], 
+    "Fairmouont Bancorp": [
+        "FMTB"
+    ], 
     "Fa 529 Equity Income Port-Cl P": [
         "FEIPX"
     ], 
@@ -4211,18 +4276,15 @@
         "FFTBX", 
         "FRFTX"
     ], 
-    "Fidelity OTC Portfolio Class K": [
-        "FOCKX"
+    "First Trust/Confluence Small Ca": [
+        "FOVFX"
     ], 
     "Fifth Third Prime Money Market F": [
         "FCPXX", 
         "FSCXX"
     ], 
-    "Ford Motor Company": [
-        "F"
-    ], 
-    "Fist Equity Income Fund - Adviso": [
-        "FEIFX"
+    "Federated Short-Term Income Fd S": [
+        "FSISX"
     ], 
     "Fidelity Treasury Only Money Mar": [
         "FDLXX"
@@ -4233,8 +4295,9 @@
     "Ffi Government Fund": [
         "MLGXX"
     ], 
-    "Fa 529 Equity Income Port-Cl C": [
-        "FEPCX"
+    "Franklin Money Fund": [
+        "FMFXX", 
+        "FRRXX"
     ], 
     "FEDERATED MODERATE ALLOCATION F": [
         "FMMGX", 
@@ -4269,6 +4332,9 @@
     "First Bancorp 7.25 D": [
         "FBP-D"
     ], 
+    "First Trust Energy Infrastructure Fund": [
+        "FIF"
+    ], 
     "Fidelity Select Portfolio Medica": [
         "FSMEX"
     ], 
@@ -4277,6 +4343,9 @@
     ], 
     "Fmi Provident Trust Strategy Fun": [
         "FMIRX"
+    ], 
+    "Fidelity Advisor Utilities Cl T": [
+        "FAUFX"
     ], 
     "FREDDIE MAC 6.02%": [
         "FRE-X"
@@ -4287,9 +4356,6 @@
     ], 
     "Fidelity Latin America Fund": [
         "FLATX"
-    ], 
-    "Fundamental Investors Class F01": [
-        "AFIFX"
     ], 
     "Fidelity Flex International Inde": [
         "FITFX"
@@ -4334,8 +4400,8 @@
     "FREDDIE MAC VAR N": [
         "FRE-N"
     ], 
-    "Fidelity Balanced Fund": [
-        "FBALX"
+    "Fundamental Investors Class F01": [
+        "AFIFX"
     ], 
     "Franklin Large Cap Value Fund Cl": [
         "FBLCX"
@@ -4355,9 +4421,6 @@
     "Fidelity Money Market Trust Reti": [
         "FGMXX", 
         "FRTXX"
-    ], 
-    "Fuller Capital Corp": [
-        "FUL-P.VN"
     ], 
     "Fleetcor Technologies": [
         "FLT"
@@ -4382,8 +4445,10 @@
     "First Horizon National Corpora": [
         "FHN-A"
     ], 
-    "FLAGSHIP ENERGY INC. CL B": [
-        "FG-B.VN"
+    "Franklin Small-Mid Cap Growth Fu": [
+        "FRSGX", 
+        "FRSIX", 
+        "FSMRX"
     ], 
     "Franklin India Growth Fund Advis": [
         "FIGZX"
@@ -4397,14 +4462,20 @@
     "Fairfax Financial Hldngs Pref S": [
         "FFH-PG.TO"
     ], 
-    "FORBES MEDI-TECH INC": [
-        "FMI.TO"
+    "Franchise Services Of North Ame": [
+        "FSN.VN"
+    ], 
+    "Fortis Inc.": [
+        "FTS"
     ], 
     "Fibrocell Science": [
         "FCSCD"
     ], 
     "Fireswirl  Technologies": [
         "FSW.VN"
+    ], 
+    "FREZER INC": [
+        "FRZR"
     ], 
     "Fifth Third Quality Growth Fd In": [
         "FQGIX"
@@ -4452,14 +4523,11 @@
         "FNMFX", 
         "FNMZX"
     ], 
-    "Firstmerit Corporation Deposita": [
-        "FME-A"
+    "First Investors Government Fd Ad": [
+        "FIHUX"
     ], 
-    "Fbr Large Cap Financial Fund - I": [
-        "FBRFX"
-    ], 
-    "First Asset All Cda Bond": [
-        "AXF.TO"
+    "Frank's International N.V.": [
+        "FI"
     ], 
     "Forward International Real Estat": [
         "KIRAX", 
@@ -4482,6 +4550,9 @@
         "FFTCX", 
         "FTERX"
     ], 
+    "Federated Premier Intermediate Municipal Income Fund": [
+        "FPT"
+    ], 
     "Freddie Mac Pfd Z": [
         "FMCKJ"
     ], 
@@ -4494,6 +4565,9 @@
     "Franco Nevada Glw Holdings Wts S": [
         "FNV-WT-B.TO"
     ], 
+    "FAVRILLE INC.": [
+        "FVRL"
+    ], 
     "Focused Equity Strategy Ptf Clas": [
         "FESBX"
     ], 
@@ -4502,8 +4576,8 @@
         "FC-DB-C.TO", 
         "FC-DB-D.TO"
     ], 
-    "Fidelity Sai U.S. Quality Index": [
-        "FUQIX"
+    "FBL Financial Group, Inc.": [
+        "FFG"
     ], 
     "Fa Global Value CAD Hedged Class": [
         "FGV.TO"
@@ -4524,8 +4598,9 @@
     "First Capital 6.25Db": [
         "FCR-DB-C.TO"
     ], 
-    "Franklin Payout 2020 Fund Cl Adv": [
-        "FPOHX"
+    "Federated Inv California Muni Ca": [
+        "CCCXX", 
+        "CCSXX"
     ], 
     "First Asset Investment Grade Bon": [
         "FIG.TO"
@@ -4562,8 +4637,8 @@
     "First American Intermediate Tax": [
         "FMBCX"
     ], 
-    "Fnfv Group of Fidelity National": [
-        "FNFV"
+    "First Commonwealth Financial Corporation": [
+        "FCF"
     ], 
     "Fresno First Bank": [
         "FSNFP"
@@ -4580,9 +4655,6 @@
     "Focused Capital Corp": [
         "FLO-P.VN", 
         "FLO-H.VN"
-    ], 
-    "FEDERAL MOGUL CORP": [
-        "FDMLQ"
     ], 
     "Fa 529 Total Bond Port-Cl C": [
         "FTBCX"
@@ -4669,6 +4741,9 @@
     "Fa 529 Small Cap Port-Cl D": [
         "FSPDX"
     ], 
+    "First Trust High Income Long Short Fund": [
+        "FSD"
+    ], 
     "Fa 529 Small Cap Port-Cl A": [
         "FSLAX"
     ], 
@@ -4677,6 +4752,9 @@
     ], 
     "Fa 529 Small Cap Port-Cl B": [
         "FSPBX"
+    ], 
+    "FORTRESS AMERICA ACQ": [
+        "FIGI"
     ], 
     "Fidelity Series Floting Rate Hig": [
         "FFHFX"
@@ -4706,8 +4784,10 @@
     "Faircourt Split Trust": [
         "FCS-UN.TO"
     ], 
-    "Fresenius Medical Care Corp": [
-        "FMS"
+    "Franklin Pennsylvania Tax-Free I": [
+        "FRPAX", 
+        "FRPTX", 
+        "FPFZX"
     ], 
     "Freddie Mac Pfd P": [
         "FMCCP"
@@ -4725,10 +4805,8 @@
     "Fa Morningstr US Momntm": [
         "YXM-D.TO"
     ], 
-    "Franklin Convertible Securities": [
-        "FROTX", 
-        "FCSZX", 
-        "FCSKX"
+    "Fidelity Freedom 2015": [
+        "FFVFX"
     ], 
     "FALCONBRIDGE LIMITED SERIES 2 P": [
         "FAL-PA.TO"
@@ -4775,8 +4853,8 @@
     "Forward Focus Fund Investor Clas": [
         "FLFRX"
     ], 
-    "First Trust/Confluence Small Ca": [
-        "FOVFX"
+    "Fidelity OTC Portfolio Class K": [
+        "FOCKX"
     ], 
     "First Investors Long Short Fund": [
         "FRLBX", 
@@ -4809,6 +4887,9 @@
         "SVACX", 
         "SVAIX"
     ], 
+    "Fluoropharma Medical Inc": [
+        "FPMI"
+    ], 
     "First Republic Preferred Capital": [
         "FRCCO"
     ], 
@@ -4829,11 +4910,17 @@
     "Flagstone Reinsurance Holdings S": [
         "FSR"
     ], 
-    "Forbes Energy Services Ltd.": [
-        "FRB.TO"
+    "Franklin Massachusetts Tax-Free": [
+        "FMAHX"
     ], 
-    "Felcor Lodging Dep S": [
-        "FCH-C"
+    "Fidelity Sai U.S. Quality Index": [
+        "FUQIX"
+    ], 
+    "First Trust Specialty Finance and Financial Opportunities Fund": [
+        "FGB"
+    ], 
+    "Florida Municipal Cash Trust Cas": [
+        "FLCXX"
     ], 
     "Fa 529 Equity Income Port-Cl B": [
         "FEPBX"
@@ -4844,9 +4931,12 @@
     "FI Enhanced Europe 50 ETN Series": [
         "FLEU"
     ], 
-    "Franklin Money Fund": [
-        "FMFXX", 
-        "FRRXX"
+    "Five Oaks Investment Corp.": [
+        "OAKS", 
+        "OAKS^A"
+    ], 
+    "Fa 529 Equity Income Port-Cl C": [
+        "FEPCX"
     ], 
     "Firstservice Corp": [
         "FSRV"
@@ -4881,9 +4971,8 @@
     "Fidelity Small Cap Stock K6 Fund": [
         "FKICX"
     ], 
-    "First Capital Realty 5.2": [
-        "FCR-DB-F.TO", 
-        "FCR-DB-G.TO"
+    "Fist Equity Income Fund - Adviso": [
+        "FEIFX"
     ], 
     "Fidelity Advisor Floating Rate H": [
         "FFRAX", 
@@ -4894,6 +4983,13 @@
     ], 
     "First Capital Realty 5.7": [
         "FCR-DB-D.TO"
+    ], 
+    "Fidelity Advisor Small Cap Growt": [
+        "FCAGX", 
+        "FCBGX", 
+        "FCCGX", 
+        "FCIGX", 
+        "FCTGX"
     ], 
     "First Investors Series Investmen": [
         "FIIGX"
@@ -4917,14 +5013,18 @@
     "Faithshares Christian Values Etf": [
         "FOC"
     ], 
-    "Fidelity Advisor Freedom 2040 Fu": [
-        "FIFFX"
+    "Fuller Capital Corp": [
+        "FUL-P.VN"
     ], 
     "Fidelity Overseas Fund Cl F": [
         "FFOSX"
     ], 
-    "Fidelity  Freedom 2045 Fund": [
-        "FFFGX"
+    "Fbr Large Cap Financial Fund - I": [
+        "FBRFX"
+    ], 
+    "First Asset Cambridge Core US Eq": [
+        "FCY-B.TO", 
+        "FCY.TO"
     ], 
     "FORTUNE MINERALS LTD WTS": [
         "FT-WT.TO"
@@ -4944,15 +5044,14 @@
     "First Western Short Duration Bon": [
         "FWSBX"
     ], 
-    "Franklin International Growth Fu": [
-        "FNGAX", 
-        "FNGZX"
-    ], 
     "Federated Kaufmann Fund - Is Sha": [
         "KAUIX"
     ], 
     "Fidelity Industrials MSCI ETF": [
         "FIDU"
+    ], 
+    "FS Investment Corporation": [
+        "FSIC"
     ], 
     "First American Funds - Instituti": [
         "FAIXX"
@@ -5095,9 +5194,6 @@
         "LMAVX", 
         "LVMVX"
     ], 
-    "Franklin Wireless Co": [
-        "FKWL"
-    ], 
     "Fidelity Sai Long-Term Treasury": [
         "FBLTX"
     ], 
@@ -5136,20 +5232,14 @@
     "FIDELITY ADVISOR SER VIII FID A": [
         "FJPAX"
     ], 
-    "Fixed Income Shares Series Ld": [
-        "FXIDX"
-    ], 
     "Fidelity Advisor Health Care Fun": [
         "FHCIX"
-    ], 
-    "Freddie Mac Var Pfd": [
-        "FMCCG"
     ], 
     "Federated U.S. Government Securi": [
         "FSGTX"
     ], 
-    "Fidelity Growth Discovery Fund C": [
-        "FGDKX"
+    "Fortress Energy Inc": [
+        "FEI-WT.TO"
     ], 
     "Fidelity Advisor 130/30 Large Ca": [
         "FITOX", 
@@ -5179,6 +5269,12 @@
     "Financial Services Select Secto": [
         "XLFS"
     ], 
+    "First BanCorp.": [
+        "FBP"
+    ], 
+    "Federated Corporate Bond Strateg": [
+        "FCSPX"
+    ], 
     "Forward High Yield Bond Fd Inves": [
         "AHBIX"
     ], 
@@ -5204,8 +5300,8 @@
     "Fleetmatics Group Plc": [
         "FLTX"
     ], 
-    "Fidelity Flex Small Cap Fund": [
-        "FCUTX"
+    "France Telecom S.A.": [
+        "FTE"
     ], 
     "Flexshares Intl Quality Div Fund": [
         "IQDF"
@@ -5227,9 +5323,6 @@
     ], 
     "Franklin Credit Hold": [
         "FCMC"
-    ], 
-    "FIRST ROBINSON FINL CORP": [
-        "FRFC"
     ], 
     "FIFTH THIRD FDS TECHNOLOGY CLAS": [
         "FTCBX"
@@ -5269,21 +5362,21 @@
     "Fortinet Inc": [
         "FTNT"
     ], 
-    "Fidelity Select Air Transportati": [
-        "FSAIX"
+    "Fair Isaac Corporation": [
+        "FICO"
     ], 
-    "FIFTH THIRD INTERMEDIATE MUNI BD": [
-        "KNMBX", 
-        "KNMTX"
+    "Forward Income Builder Fund Inst": [
+        "AIAAX"
     ], 
     "Fidelity Asset Manager 30%": [
         "FTANX"
     ], 
+    "F.N.B. Corporation": [
+        "FNB", 
+        "FNB^E"
+    ], 
     "First Mining Finance Cor": [
         "FF.VN"
-    ], 
-    "Forex Intl Trading": [
-        "FXIT"
     ], 
     "Fidelity Freedom 2020 Fund": [
         "FFFDX"
@@ -5330,18 +5423,11 @@
     "Fundx Conservative Upgrader Fund": [
         "RELAX"
     ], 
-    "Fidelity Advisor Worldwide Fund": [
-        "FWAFX", 
-        "FWBFX", 
-        "FWCFX", 
-        "FWIFX", 
-        "FWTFX"
+    "FB Financial Corporation": [
+        "FBK"
     ], 
-    "Franklin Templeton Founding Fund": [
-        "FFAAX", 
-        "FFACX", 
-        "FFALX", 
-        "FFARX"
+    "Fusion Telecom Intl": [
+        "FSNN"
     ], 
     "Fimm Treasury Only Portfolio Ins": [
         "FRSXX"
@@ -5369,6 +5455,9 @@
         "FSECX", 
         "FSPLX"
     ], 
+    "Flowers Foods, Inc.": [
+        "FLO"
+    ], 
     "Food Technology Service": [
         "VIFL"
     ], 
@@ -5381,6 +5470,9 @@
     "First Asset Canadian REIT ETF": [
         "RIT.TO"
     ], 
+    "Foot Locker, Inc.": [
+        "FL"
+    ], 
     "Forward Tactical Growth Fund Ins": [
         "FTGWX"
     ], 
@@ -5391,17 +5483,17 @@
         "FFHIX", 
         "FFSCX"
     ], 
-    "First Eagle Overseas Fund Class": [
-        "FESOX", 
-        "SGOIX", 
-        "SGOVX", 
-        "FEORX"
+    "FMX VENTURES INC.": [
+        "FMX-H.VN"
     ], 
     "Fannie Mae 5.81 H": [
         "FNMAM"
     ], 
-    "Fmsa Holdings Inc": [
-        "FMSA"
+    "Fortress Paper Ltd.": [
+        "FTP.TO"
+    ], 
+    "First American Mid Cap Select Fu": [
+        "FITBX"
     ], 
     "Fifth Third Short Term Bd Fd Cla": [
         "KNLIX"
@@ -5424,14 +5516,9 @@
         "FTRIX", 
         "FZALX"
     ], 
-    "Fidelity Advisor Diversified Sto": [
-        "FDESX", 
-        "FDTBX", 
-        "FDTCX", 
-        "FDTEX", 
-        "FDTIX", 
-        "FDTOX", 
-        "FZACX"
+    "Fidelity National Financial, Inc.": [
+        "FNF", 
+        "FNFV"
     ], 
     "Five Star Quality Care": [
         "FVE"
@@ -5476,20 +5563,18 @@
     "Franklin Income Fund Class C": [
         "FCISX"
     ], 
-    "Federated Natl Hldg": [
-        "FNHC"
+    "Franklin Income Fund Class B": [
+        "FBICX"
     ], 
-    "Fidelity Advisor Freedom 2055 Fd": [
-        "FHFAX", 
-        "FHFCX", 
-        "FHFTX"
+    "Franklin Income Fund Class A": [
+        "FKINX"
     ], 
     "Fidelity Advisor Strategic Incom": [
         "FSINX", 
         "FSRIX"
     ], 
-    "Fidelity Massachusetts Amt-Tax-F": [
-        "FMSXX"
+    "FTSE Nareit Real Estate 50 Ishar": [
+        "FTY"
     ], 
     "Fbr Small Cap Financial Fund Inv": [
         "FBRSX"
@@ -5517,9 +5602,6 @@
     ], 
     "Frontera Coppr 1Antj": [
         "FCC-NT-B.TO"
-    ], 
-    "Fam Equity Income Fund Class C": [
-        "FFCEX"
     ], 
     "FIRST NATIONAL FINANCIAL INCOME": [
         "FN-UN.TO"
@@ -5557,8 +5639,8 @@
         "FBCFX", 
         "FBGKX"
     ], 
-    "Fidelity Dividend Growth Fund Cl": [
-        "FDGKX"
+    "Federated Mdt Large Cap Growth C": [
+        "QBLGX"
     ], 
     "FTSE Nareit Industrl/Offc Cp Idx": [
         "FNIO"
@@ -5597,6 +5679,9 @@
     "Fidelity New Jersey Tax Free Fun": [
         "FNJXX"
     ], 
+    "First Asset Global Financial Sec": [
+        "FSF.TO"
+    ], 
     "Franklin Real Estate Securities": [
         "FBREX", 
         "FRLAX", 
@@ -5621,6 +5706,9 @@
     "Flexshares Core Select Bond Fund": [
         "BNDC"
     ], 
+    "Fluor Corporation": [
+        "FLR"
+    ], 
     "First Community Corp": [
         "FCCO", 
         "FCCT"
@@ -5633,9 +5721,6 @@
     ], 
     "Forevergreen Worldwide Corporati": [
         "FVRG"
-    ], 
-    "Franco-Nevada Corp": [
-        "FNV-WT.TO"
     ], 
     "Fortis Inc. First Pref S": [
         "FTS-PR-G.TO"
@@ -5660,6 +5745,9 @@
     ], 
     "Farmland Partners Inc": [
         "FPI"
+    ], 
+    "Fidelity Balanced Fund": [
+        "FBALX"
     ], 
     "Fist Ltd Mat U S Govt Securities": [
         "FRGVX"
@@ -5721,6 +5809,9 @@
     "Full Metal Zinc Ltd": [
         "FZ.VN"
     ], 
+    "Flaherty &amp; Crumrine Preferred Income Fund Incorporated": [
+        "PFD"
+    ], 
     "Federated Project and Trade Fina": [
         "XPTFX"
     ], 
@@ -5728,18 +5819,15 @@
         "FSMFX", 
         "FSMZX"
     ], 
-    "First Investors Opportunity Fd I": [
-        "FIVVX"
-    ], 
     "Franklin Universal Trust": [
-        "XFUTX", 
-        "FT"
+        "FT", 
+        "XFUTX"
     ], 
     "First Capital Cdn Db": [
         "FCR-DB-A.TO"
     ], 
-    "Fa US Tactical Sector Allocation": [
-        "FUT.TO"
+    "First Choice Healthcare Solution": [
+        "FCHS"
     ], 
     "Fuqi International": [
         "FUQI"
@@ -5777,15 +5865,17 @@
         "FCFCX", 
         "FCFTX"
     ], 
-    "Fidelity Series Inflation-Protec": [
-        "FFIPX", 
-        "FSIPX"
+    "Fundx  Aggressive Upgrader Fund": [
+        "HOTFX"
     ], 
     "Fidelity New York Municipal Mone": [
         "FNYXX"
     ], 
     "Fidelity Freedom Index 2040 Fd C": [
         "FBIFX"
+    ], 
+    "Fundamental Investors Class C Sh": [
+        "AFICX"
     ], 
     "Fidelity Independence Fund": [
         "FDFFX"
@@ -5943,8 +6033,8 @@
     "Fidelity Global Balanced Fund": [
         "FGBLX"
     ], 
-    "Finning Intl": [
-        "FTT.TO"
+    "Fidelity Growth Discovery Fund C": [
+        "FGDKX"
     ], 
     "Federated Absolute Return Fd Is": [
         "FMIIX"
@@ -5974,14 +6064,11 @@
     "FIRST MAJESTIC SILVER CORP. WT": [
         "FR-WT.VN"
     ], 
-    "FTSE Global Infra 100 SPDR": [
-        "GII"
-    ], 
     "Financial Square Prime Obligatio": [
         "FPOXX"
     ], 
-    "FIRST STATE BNCP": [
-        "FSNM"
+    "FactSet Research Systems Inc.": [
+        "FDS"
     ], 
     "Fortis Inc. Preferred S": [
         "FTS-PR-F.TO"
@@ -6007,14 +6094,14 @@
         "FTIBX", 
         "FTIIX"
     ], 
-    "Franchise Services Of North Ame": [
-        "FSN.VN"
+    "Franklin Wireless Co": [
+        "FKWL"
     ], 
     "Federated Mdt Stock Trust Svc Sh": [
         "FSTKX"
     ], 
-    "FEDERAL HOME LN MTG": [
-        "FRE-V"
+    "Freddie Mac Var Pfd": [
+        "FMCCG"
     ], 
     "Federated Mdt Stock Trust - Cla": [
         "FSTLX"
@@ -6051,12 +6138,9 @@
     "Foundry Micro Cap Value Fd Class": [
         "FMCIX"
     ], 
-    "Franklin Nextstep Growth Fund Cl": [
-        "FNGBX", 
-        "FNGCX"
-    ], 
-    "Fpl Group Inc. Fpl Group Capit": [
-        "NEE-F"
+    "Frontier MFG Core Infrastructure": [
+        "FMGIX", 
+        "FCIVX"
     ], 
     "First Trust Global Divid": [
         "FDS-UN.TO"
@@ -6082,6 +6166,9 @@
     ], 
     "Fort Orange Financl": [
         "FOFC"
+    ], 
+    "FMC Corporation": [
+        "FMC"
     ], 
     "Flagstar Bancorp": [
         "FBC"
@@ -6115,9 +6202,6 @@
         "FGLGX", 
         "FTBTX"
     ], 
-    "Focused Balanced Strategy Ptf Cl": [
-        "FBACX"
-    ], 
     "Fidelity Advisor Telecommunicati": [
         "FTUAX", 
         "FTUBX", 
@@ -6138,9 +6222,8 @@
         "FFPGX", 
         "FFRGX"
     ], 
-    "Franklin Minnesota Insured Tax-F": [
-        "FMINX", 
-        "FMNIX"
+    "Farmland Partners Inc.": [
+        "FPI"
     ], 
     "Fidelity Advisor California Muni": [
         "FCMAX", 
@@ -6152,11 +6235,14 @@
     "FPL GRP CAP TR I": [
         "FPL-C"
     ], 
-    "FTS GROUP INC": [
-        "FLIP"
-    ], 
     "Fidelity Adv Srs ViII Fidelity A": [
         "FBEMX"
+    ], 
+    "Fpl Group Inc. Fpl Group Capit": [
+        "NEE-F"
+    ], 
+    "First Pfd Cp IV 8.15": [
+        "FBS-A"
     ], 
     "Futura Pictures Inc": [
         "FTPR"
@@ -6191,9 +6277,15 @@
     "Forward Tactical Growth Fund Adv": [
         "FTGMX"
     ], 
+    "Floor &amp; Decor Holdings, Inc.": [
+        "FND"
+    ], 
     "Federated Real Return Bond Fund": [
         "RRFAX", 
         "RRFIX"
+    ], 
+    "FIFTH THIRD FDS BALANCED CLASS": [
+        "FBFBX"
     ], 
     "Federated Fund For U.S. Governme": [
         "FUSBX", 
@@ -6221,9 +6313,6 @@
     ], 
     "Fidelity Corporate Bond Fund": [
         "FCBFX"
-    ], 
-    "Forward Income Builder Fund Inst": [
-        "AIAAX"
     ], 
     "FLORIDA PUBLIC UT SC": [
         "FPU"
@@ -6292,8 +6381,15 @@
     "Fmi Common Stock Fund Institutio": [
         "FMIUX"
     ], 
+    "Far East Energy Corp": [
+        "FEEC"
+    ], 
     "Fort Pitt Capital Total Return F": [
         "FPCGX"
+    ], 
+    "Fidelity Income Fund Fidelity Ad": [
+        "FMSAX", 
+        "FMSBX"
     ], 
     "Forward Growth & Income Allocati": [
         "AGIGX", 
@@ -6331,6 +6427,9 @@
     "Fibrek Inc.": [
         "FBK.TO"
     ], 
+    "First Data Corporation": [
+        "FDC"
+    ], 
     "Financial Bull 3X Direxion": [
         "FAS"
     ], 
@@ -6339,6 +6438,10 @@
     ], 
     "Fidelity Freedom K 2015 Fund": [
         "FKVFX"
+    ], 
+    "Forest City Realty Trust, Inc.": [
+        "FCE.A", 
+        "FCE.B"
     ], 
     "Franklin Equity Income Fd Class": [
         "FBEIX"
@@ -6373,8 +6476,9 @@
         "FDHCX", 
         "FDHIX"
     ], 
-    "First Investors Government Fd Ad": [
-        "FIHUX"
+    "Fidelity Advisor Overseas Fund C": [
+        "FAOIX", 
+        "FAOSX"
     ], 
     "Fidelity Municipal Income 2015 F": [
         "FMLCX"
@@ -6382,8 +6486,8 @@
     "First American Colorado Tax Free": [
         "FCOAX"
     ], 
-    "Frank's International N.V.": [
-        "FI"
+    "First Asset All Cda Bond": [
+        "AXF.TO"
     ], 
     "Franklin Managed Trust Rising Di": [
         "FRDPX"
@@ -6391,8 +6495,8 @@
     "Forward Tactical Growth Fund Inv": [
         "FFTGX"
     ], 
-    "Fidelity Advisor Series II - Fid": [
-        "FAISX"
+    "First Investors Opportunity Fd I": [
+        "FIVVX"
     ], 
     "FORME CAPITL INC NEW": [
         "FOCP"
@@ -6409,14 +6513,17 @@
     "FIRST ELITE MONEY MARKET - TRUS": [
         "FELXX"
     ], 
+    "FI Enhanced Global High Yield ET": [
+        "FIHD"
+    ], 
     "Fibrek Inc. 7% Deb": [
         "FBK-DB.TO"
     ], 
     "FACT CORP CL A": [
         "FCTOA"
     ], 
-    "Federated GNMA Trust - Instituti": [
-        "FGMAX"
+    "Focused Balanced Strategy Ptf Cl": [
+        "FBACX"
     ], 
     "Flaherty & Crumrine Preferred In": [
         "XPFDX", 
@@ -6465,20 +6572,20 @@
     "First Eagle Gold Fund Class I": [
         "FEGIX"
     ], 
+    "Franco Nev Corp": [
+        "FNV"
+    ], 
     "FAIRFAX FINL HLD SUB": [
         "FFH"
     ], 
-    "Fidelity Puritan Fund": [
-        "FPURX"
+    "FTSE Dev Sm Cap Ex-North Amer Is": [
+        "IFSM"
     ], 
     "Fidelity Flex Core Bond Fund": [
         "FLXCX"
     ], 
     "First Investors Srs Fd Total Ret": [
         "NMUXX"
-    ], 
-    "FUSION TELECOM INTL": [
-        "FSN"
     ], 
     "Federated Municipal Ultrashort F": [
         "FMUSX", 
@@ -6487,8 +6594,8 @@
     "FORWARD HOOVER MINI CAP FD": [
         "FFHMX"
     ], 
-    "FIRST CALIBER EQUITY - TRUST": [
-        "FFCIX"
+    "First Point Minerals Cor": [
+        "FPX.TO"
     ], 
     "Federated Mdt Stock Trust Is Sha": [
         "FMSTX"
@@ -6533,6 +6640,9 @@
     ], 
     "Fresh Healthy Vending Internatio": [
         "VEND"
+    ], 
+    "Federated Natl Hldg": [
+        "FNHC"
     ], 
     "Flyht Aerospace Solution": [
         "FLY.VN"
@@ -6582,6 +6692,10 @@
     "Farmers & Merch Bk": [
         "FMBL"
     ], 
+    "Forward Dynamic Income Fund - In": [
+        "FDYTX", 
+        "FDYRX"
+    ], 
     "Fidelity Ohio Municipal Money Ma": [
         "FOMXX"
     ], 
@@ -6609,8 +6723,8 @@
     "Fidelity Value Factor ETF": [
         "FVAL"
     ], 
-    "Fidelity Freedom Index 2030 Fd C": [
-        "FXIFX"
+    "FLAGSHIP ENERGY INC. CL B": [
+        "FG-B.VN"
     ], 
     "Fixed Income Shares  Series C": [
         "FXICX"
@@ -6629,6 +6743,9 @@
     "Federal Natl Mtg Pfd": [
         "FNMAH"
     ], 
+    "Fidelity Advisor Freedom 2055 Fu": [
+        "FHFIX"
+    ], 
     "FIDELITY ADVISOR LATIN AMERICA": [
         "FLTTX"
     ], 
@@ -6641,6 +6758,9 @@
     "Forward  Emerging Markets Fund I": [
         "PTEMX"
     ], 
+    "Fidelity Advisor Series II - Fid": [
+        "FAISX"
+    ], 
     "Fidelity Real Estate Pt": [
         "FRESX"
     ], 
@@ -6648,8 +6768,8 @@
         "FAGPX", 
         "FGAPX"
     ], 
-    "Fidelity Flex International Fund": [
-        "FULTX"
+    "Fortis Inc Pref Series I": [
+        "FTS-PR-I.TO"
     ], 
     "Fortis Inc Pref Series K": [
         "FTS-PR-K.TO"
@@ -6666,8 +6786,9 @@
     "Franklin Strategic Series - Fran": [
         "FRSTX"
     ], 
-    "Fidelity Freedom K 2025 Fund": [
-        "FKTWX"
+    "First Investors International Fu": [
+        "FIINX", 
+        "FIIOX"
     ], 
     "Franklin Large Cap Value Fund": [
         "FRLGX"
@@ -6694,17 +6815,21 @@
     "FIFTH THIRD PRIME MONEY MARKET": [
         "FPVXX"
     ], 
+    "Franklin Minnesota Insured Tax-F": [
+        "FMINX", 
+        "FMNIX"
+    ], 
     "Federated Global Total Return Bo": [
         "FGTBX"
     ], 
-    "Fidelity Sai International Minim": [
-        "FSKLX"
+    "Fidelity Advisor Technology Fund": [
+        "FATIX"
     ], 
     "Frost Natural Resources Fd Insl": [
         "FNRFX"
     ], 
-    "Fidelity Series Global Ex U.S. I": [
-        "FSGEX"
+    "First American Minnesota Muni II": [
+        "MXN"
     ], 
     "FORT CHICAGO 7.5% DB": [
         "FCE-DB-A.TO"
@@ -6719,9 +6844,10 @@
     "FAIRBORNE ENERGY TRUST UN J": [
         "FEL-UN.TO"
     ], 
-    "First Asset Cambridge Core US Eq": [
-        "FCY-B.TO", 
-        "FCY.TO"
+    "Franklin North Carolina Tax-Free": [
+        "FNCIX", 
+        "FXNCX", 
+        "FNCZX"
     ], 
     "FINLAY ENTERPRISES": [
         "FNLY"
@@ -6757,8 +6883,11 @@
     "Fa 529 Moderate Growth Port-Cl D": [
         "FMGDX"
     ], 
-    "Fa 529 Moderate Growth Port-Cl B": [
-        "FMGBX"
+    "FTI Consulting, Inc.": [
+        "FCN"
+    ], 
+    "Franklin Payout 2019 Fund Cl R6": [
+        "FPOEX"
     ], 
     "Fa 529 Moderate Growth Port-Cl C": [
         "FMCGX"
@@ -6818,8 +6947,8 @@
     "Financial Trends Strategy Fund C": [
         "DXFCX"
     ], 
-    "Fortress Energy In Com Npv": [
-        "FEI.TO"
+    "Franklin NY Tax Free Income Fund": [
+        "FNYIX"
     ], 
     "Foster L B Co": [
         "FSTR"
@@ -6848,8 +6977,8 @@
     "Flexshares Global ESG Impact Ind": [
         "ESGG"
     ], 
-    "FIRST ASSET/BLKRCK NORTH AME": [
-        "BDA-RT.TO"
+    "Frost Low Duration Bond Fund Ins": [
+        "FILDX"
     ], 
     "Fenix Parts Inc": [
         "FENX"
@@ -6922,8 +7051,8 @@
     "Fa 529 Dividend Growth Port-Cl B": [
         "FDGBX"
     ], 
-    "Fa 529 Dividend Growth Port-Cl C": [
-        "FDGGX"
+    "Franklin Payout 2018 Fund Cl R6": [
+        "FPOLX"
     ], 
     "Forward Focus Fund Insti Class": [
         "FFLFX"
@@ -6947,8 +7076,11 @@
         "FCAIX", 
         "FCARX"
     ], 
-    "First American Investment Funds": [
-        "FIVXX"
+    "Federated Investors, Inc.": [
+        "FII"
+    ], 
+    "FTS GROUP INC": [
+        "FLIP"
     ], 
     "FIFTH THIRD EQUITY INDEX FD AD": [
         "FVINX"
@@ -6962,8 +7094,8 @@
         "FCTHX", 
         "FTTHX"
     ], 
-    "FIFTH THIRD INTERMEDIATE BOND F": [
-        "FTVDX"
+    "FUSION TELECOM INTL": [
+        "FSN"
     ], 
     "FIFTH THIRD MUNICIPAL BD FD CLA": [
         "FMBVX"
@@ -6975,8 +7107,8 @@
     "Furiex Pharmaceuticals": [
         "FURX"
     ], 
-    "Free Energy Internationa": [
-        "FEE.VN"
+    "Federated GNMA Trust - Instituti": [
+        "FGMAX"
     ], 
     "First Asset CAD Div Opp Fund II": [
         "DVF-UN.TO"
@@ -7009,8 +7141,8 @@
     "FIFTH THIRD MICHIGAN MUNI BD FD": [
         "KNMIX"
     ], 
-    "FIDELITY SPARTAN FLORIDA MUNICI": [
-        "FFLIX"
+    "Forex Intl Trading": [
+        "FXIT"
     ], 
     "First of Long Isla": [
         "FLIC"
@@ -7018,13 +7150,6 @@
     "Focused Opportunities Series Cla": [
         "MNFIX", 
         "MNFSX"
-    ], 
-    "FIDELITY ADVISOR TAX MANAGED ST": [
-        "FTAMX", 
-        "FTBMX", 
-        "FTCMX", 
-        "FTIMX", 
-        "FTMSX"
     ], 
     "Fixed Income Shares Series Te": [
         "FXIEX"
@@ -7037,6 +7162,9 @@
     ], 
     "Fidelitu Advisor Aggressive Grow": [
         "FGVBX"
+    ], 
+    "FedEx Corporation": [
+        "FDX"
     ], 
     "First Investors New York Insured": [
         "FNYGX"
@@ -7064,8 +7192,8 @@
     "FIRST INVESTORS CASH MANAGEMENT": [
         "FICXX"
     ], 
-    "Fidelity Freedom Index 2020 Fd C": [
-        "FPIFX"
+    "Federated Premier Municipal Income Fund": [
+        "FMN"
     ], 
     "FOXBY CORP": [
         "FXX"
@@ -7091,6 +7219,12 @@
     ], 
     "FOCUSSHARES HOME ETF": [
         "SAW"
+    ], 
+    "First Investors Fund For Income": [
+        "FIFIX", 
+        "FIFJX", 
+        "FIFKX", 
+        "FIFLX"
     ], 
     "FAIR ISAAC INC": [
         "FIC"
@@ -7125,6 +7259,9 @@
         "FUBAX", 
         "FUBIX"
     ], 
+    "FTSE All-World Ex-US ETF Vanguar": [
+        "VEU"
+    ], 
     "Function[X] Inc": [
         "FNCX"
     ], 
@@ -7135,8 +7272,8 @@
         "FBSGX", 
         "FCSGX"
     ], 
-    "Fidelity Government Income Fund": [
-        "FGOVX"
+    "Flexshares Real Assets Allocatio": [
+        "ASET"
     ], 
     "FTSE China [Hk Listed] Index Ish": [
         "FCHI"
@@ -7165,6 +7302,14 @@
     ], 
     "Fidelity Limited Term Government": [
         "FFXSX"
+    ], 
+    "Feronia Inc 12.00 Pct Dbs": [
+        "FRN-DB.VN"
+    ], 
+    "Fidelity Advisor Freedom 2055 Fd": [
+        "FHFAX", 
+        "FHFCX", 
+        "FHFTX"
     ], 
     "Front Street Strategic Yield F": [
         "FSS-WT.TO"
@@ -7265,9 +7410,8 @@
     "FIDELITY ADVISOR KOREA CL A": [
         "FAKAX"
     ], 
-    "Forward Dynamic Income Fund - In": [
-        "FDYTX", 
-        "FDYRX"
+    "Franklin Connecticut Tax Free In": [
+        "FXCTX"
     ], 
     "FOREST GATE RESOURCES INC.": [
         "FGT.VN"
@@ -7327,9 +7471,6 @@
     "Fti Consulting": [
         "FCN"
     ], 
-    "FX Energy Inc.": [
-        "FXENP"
-    ], 
     "Fidelity Select Computer Pt": [
         "FDCPX"
     ], 
@@ -7338,6 +7479,9 @@
     ], 
     "Federated Mortgage Fund Svc Shs": [
         "FGFSX"
+    ], 
+    "First Clver Leaf Fin": [
+        "FCLF"
     ], 
     "Fa Morningstr US Val Unh": [
         "XXM-D.TO"
@@ -7385,6 +7529,9 @@
     "Fidelity Freedom K 2030 Fund": [
         "FFKEX"
     ], 
+    "Fidelity and Guaranty Life": [
+        "FGL"
+    ], 
     "Franklin Dynatech Fund Class A": [
         "FKDNX"
     ], 
@@ -7397,8 +7544,8 @@
     "Firstservice Corporation": [
         "FSV.TO"
     ], 
-    "FIRST STATE FINANCIA": [
-        "FSTF"
+    "First Citizens Bks B": [
+        "FCNCB"
     ], 
     "First Asset Tech Giants": [
         "TXF-A.TO", 
@@ -7406,6 +7553,9 @@
     ], 
     "Fidelity Small Cap Enhanced Inde": [
         "FCPEX"
+    ], 
+    "FutureFuel Corp.": [
+        "FF"
     ], 
     "Fa 529 Aggressive Growth Class B": [
         "FYMTX"
@@ -7433,16 +7583,8 @@
     "Franklin Strategic Income Fund -": [
         "FKSRX"
     ], 
-    "FIRST AMERICAN QUANTITATIVE LAR": [
-        "FQCRX", 
-        "FQGAX", 
-        "FQGCX", 
-        "FQGRX", 
-        "FQGYX", 
-        "FQVAX", 
-        "FQVCX", 
-        "FQVRX", 
-        "FQVYX"
+    "Fam Value Fund Institutional Sha": [
+        "FAMWX"
     ], 
     "Frontier Oil Corp.": [
         "FTO"
@@ -7469,6 +7611,9 @@
     "FIRST INV FIN SVC": [
         "FIFS"
     ], 
+    "Fitbit, Inc.": [
+        "FIT"
+    ], 
     "First Investors Floating Rate Fu": [
         "FRFDX", 
         "FRFEX", 
@@ -7480,8 +7625,8 @@
     "FTSE En Dev Mkts Rel Est First T": [
         "FFR"
     ], 
-    "Federated Short-Term Income Fd S": [
-        "FSISX"
+    "Ford Motor Company": [
+        "F"
     ], 
     "Forward Tactical Growth Fund Cla": [
         "FTAGX", 
@@ -7523,8 +7668,8 @@
     "Franklin Growth Fund Class C": [
         "FRGSX"
     ], 
-    "FAMILY ROM ENT CORP": [
-        "FMLY"
+    "FORBES MEDI-TECH INC": [
+        "FMI.TO"
     ], 
     "Franklin Growth Fund Class A": [
         "FKGRX"
@@ -7536,12 +7681,8 @@
         "FDKLX", 
         "FFLEX"
     ], 
-    "First Capital Realty Inc": [
-        "FCR.TO", 
-        "FCR-DB-E.TO", 
-        "FCR-DB-H.TO", 
-        "FCR-DB-I.TO", 
-        "FCR-DB-J.TO"
+    "Firstmerit Corporation Deposita": [
+        "FME-A"
     ], 
     "Financial Square Government Fund": [
         "FGTXX"
@@ -7549,8 +7690,8 @@
     "Fidelity Mega Cap Stock Fund": [
         "FGRTX"
     ], 
-    "FIRST ELITE MONEY MARKET - CLAS": [
-        "FAMXX"
+    "Free Energy Internationa": [
+        "FEE.VN"
     ], 
     "First Investors Growth & Income": [
         "FGIBX", 
@@ -7574,10 +7715,8 @@
         "FHEKX", 
         "FHELX"
     ], 
-    "Franklin Pennsylvania Tax-Free I": [
-        "FRPAX", 
-        "FRPTX", 
-        "FPFZX"
+    "First Trust MLP and Energy Income Fund": [
+        "FEI"
     ], 
     "Fidelity Capital and Income Fund": [
         "FAGIX"
@@ -7627,15 +7766,15 @@
     "Franklin Payout 2017 Fund Cl R6": [
         "FPOKX"
     ], 
+    "Flagstar Bancorp, Inc.": [
+        "FBC"
+    ], 
     "Fidelity Advisor Mid Cap II Fund": [
         "FIIAX", 
         "FIIBX", 
         "FIICX", 
         "FIIMX", 
         "FITIX"
-    ], 
-    "FREDDIE MAC 5.10 PFD": [
-        "FRE-H"
     ], 
     "Frost Natural Resources Fund Inv": [
         "FNATX"
@@ -7696,6 +7835,9 @@
     "Fa 529 Port 2022-Old Cl B": [
         "FPGBX"
     ], 
+    "Fidelity Advisor Electronics Fun": [
+        "FELIX"
+    ], 
     "Fidelity Arizona Municipal Money": [
         "FSAXX"
     ], 
@@ -7704,6 +7846,9 @@
     ], 
     "First Asset Pipes & Powe": [
         "EWP-UN.TO"
+    ], 
+    "Fidelity National Financial": [
+        "FNF"
     ], 
     "Fidelity Advisor Series Opportun": [
         "FAMGX"
@@ -7738,11 +7883,10 @@
     "FIFTH THIRD LIFEMODEL CONSERVATI": [
         "LCVVX"
     ], 
-    "Federated Intercontinental Fund": [
-        "ICFFX", 
-        "ICFIX", 
-        "ICFKX", 
-        "RIMAX"
+    "Fifth Third US Treasury Money Mk": [
+        "FTPXX", 
+        "FTSXX", 
+        "FTTXX"
     ], 
     "Fidelity Prime Fund Capital Rese": [
         "FPRXX"
@@ -7763,8 +7907,8 @@
     "Fortis Inc. Pref Series": [
         "FTS-PR-H.TO"
     ], 
-    "FIFTH THIRD FDS BALANCED CLASS": [
-        "FBFBX"
+    "Fam Equity Income Fund Class C": [
+        "FFCEX"
     ], 
     "Fa Small Cap 529 Port C": [
         "FCPSX"
@@ -7795,6 +7939,9 @@
         "FIOKX", 
         "FIOLX"
     ], 
+    "Fidelity Dividend Growth Fund Cl": [
+        "FDGKX"
+    ], 
     "Fidelity Select Banking Portfoli": [
         "FSRBX"
     ], 
@@ -7812,9 +7959,8 @@
     "Fidelity Amt Tax Free Money Fund": [
         "FIMXX"
     ], 
-    "Federated New York Municipal Inc": [
-        "NYIBX", 
-        "NYIFX"
+    "Fidelity Puritan Fund": [
+        "FPURX"
     ], 
     "Finish Line Cl A": [
         "FINL"
@@ -7825,6 +7971,9 @@
     "Franklin Growth Opportunities Fd": [
         "FOPPX"
     ], 
+    "First Trust/Aberdeen Emerging Opportunity Fund": [
+        "FEO"
+    ], 
     "First Investors International Fd": [
         "FIIPX", 
         "FIIQX"
@@ -7832,6 +7981,9 @@
     "First National Financial": [
         "FN.TO", 
         "FN-PR-A.TO"
+    ], 
+    "Flowserve Corporation": [
+        "FLS"
     ], 
     "FULLNET COMMUNICATIONS INC": [
         "FULO"
@@ -7855,12 +8007,14 @@
     "Franklin Payout 2021 Fund Cl R6": [
         "FPOMX"
     ], 
-    "First Investors International Fu": [
-        "FIINX", 
-        "FIIOX"
+    "FIRST STATE FINANCIA": [
+        "FSTF"
     ], 
     "First Solar Inc": [
         "FSLR"
+    ], 
+    "Fvit-Franklin Small Cap Value Fu": [
+        "FRCSX"
     ], 
     "Fidelity Investment Trust Fideli": [
         "FNORX"
@@ -7883,12 +8037,6 @@
     "Fth ST Fin 6.125 Sn": [
         "FSCFL"
     ], 
-    "Franklin NY Tax Free Income Fund": [
-        "FNYIX"
-    ], 
-    "Fusion-Io Inc.": [
-        "FIO"
-    ], 
     "Focused Dynamic Growth Fund - R6": [
         "ACFNX"
     ], 
@@ -7898,6 +8046,10 @@
     "Firm Capital Mortgage Inv 5.20 P": [
         "FC-DB-G.TO"
     ], 
+    "Fidelity Series Inflation-Protec": [
+        "FFIPX", 
+        "FSIPX"
+    ], 
     "FIRST AMERICA INCOME BUILDER FU": [
         "FABBX", 
         "FABYX", 
@@ -7906,8 +8058,8 @@
     "Fidelity Select Industrial Equip": [
         "FSCGX"
     ], 
-    "First Connecticut BA": [
-        "FBNK"
+    "Fidelity Select Construction and": [
+        "FSHOX"
     ], 
     "Fifth Third Bond Fd Class B Shs": [
         "FBBDX"
@@ -7922,6 +8074,9 @@
         "FCLBX", 
         "FCLCX", 
         "FCLTX"
+    ], 
+    "Flaherty &amp; Crumrine Total Return Fund Inc": [
+        "FLC"
     ], 
     "First American Funds - Large Cap": [
         "FASKX"
@@ -8020,6 +8175,12 @@
     "Flameret Inc": [
         "FLRE"
     ], 
+    "Fmsa Holdings Inc": [
+        "FMSA"
+    ], 
+    "Franklin Templeton Founding Fds": [
+        "FFABX"
+    ], 
     "First Investors Investment Grade": [
         "FIIHX", 
         "FIIJX", 
@@ -8072,11 +8233,8 @@
     "Fidelity Total Bond": [
         "FTBFX"
     ], 
-    "First Investors Fund For Income": [
-        "FIFIX", 
-        "FIFJX", 
-        "FIFKX", 
-        "FIFLX"
+    "FIRST ADV CP CL A": [
+        "FADV"
     ], 
     "FIRST COMMERC BCP CA": [
         "FCCC"
@@ -8097,8 +8255,8 @@
     "Franklin Mutual Beacon Fund Cl A": [
         "TEBIX"
     ], 
-    "First Point Minerals Cor": [
-        "FPX.TO"
+    "Faro Tech Inc": [
+        "FARO"
     ], 
     "Franklin Templeton 2045 Retireme": [
         "FTTAX"
@@ -8126,6 +8284,9 @@
     "Fidelity Materials MSCI ETF": [
         "FMAT"
     ], 
+    "First Trust New Opportunities MLP &amp; Energy Fund": [
+        "FPL"
+    ], 
     "Federated Emerging Market Debt F": [
         "IHIAX", 
         "IHIBX", 
@@ -8152,6 +8313,9 @@
     "Fa 529 Port 2034-Cl P": [
         "FPCLX"
     ], 
+    "FIRST TRUST TAX ADVANTAGE PREFER": [
+        "XFPIX"
+    ], 
     "Fidelity International Value Fun": [
         "FIVLX"
     ], 
@@ -8172,8 +8336,8 @@
     "First Asset Energy & Res": [
         "TRF-UN.TO"
     ], 
-    "FIRST ADV CP CL A": [
-        "FADV"
+    "First Trust Energy Infrastruct": [
+        "FIF"
     ], 
     "FLIGHT SAFETY WARNTS": [
         "FLT.W"
@@ -8193,8 +8357,8 @@
         "FRGUX", 
         "FRUTX"
     ], 
-    "Fitbit Inc": [
-        "FIT"
+    "First Asset Canbanc Split Corp": [
+        "CBU-PA.TO"
     ], 
     "FIFTH THIRD QUALITY GROWTH FUND": [
         "FQGVX"
@@ -8202,16 +8366,15 @@
     "Federated Muni Trst  Connecticut": [
         "FCTXX"
     ], 
-    "FEDERATED INTERNATIONAL CAPITAL": [
-        "IGFBX", 
-        "IGFCX"
+    "Fidelity Municipal Income 2019 F": [
+        "FMCFX"
     ], 
     "Fidelity Advisor Diversified Int": [
         "FDVIX", 
         "FZABX"
     ], 
-    "First Asset Core Balance": [
-        "CBB.TO"
+    "Fomento Economico Mexicano S.A.B. de C.V.": [
+        "FMX"
     ], 
     "Franklin Financial Corp": [
         "FRNK"
@@ -8221,6 +8384,9 @@
     ], 
     "FORT CHICAGO ENERGY PARTNERS CL": [
         "FCE-UN.TO"
+    ], 
+    "FIRST ASSET/BLKRCK NORTH AME": [
+        "BDA-RT.TO"
     ], 
     "Foraco International Sa": [
         "FAR.TO"
@@ -8293,8 +8459,9 @@
     "Far Vista Interactive Corp": [
         "FVSTA"
     ], 
-    "Fp Newspapers Inc": [
-        "FP.VN"
+    "Franklin International Growth Fu": [
+        "FNGAX", 
+        "FNGZX"
     ], 
     "Forward Select EM Dividend Fd Ad": [
         "FSLMX"
@@ -8304,6 +8471,9 @@
     ], 
     "FIDELITY SELECT NETWORKING AND": [
         "FNINX"
+    ], 
+    "Finning Intl": [
+        "FTT.TO"
     ], 
     "FIRST MAJESTIC SILVER CORP": [
         "FR.VN"
@@ -8323,8 +8493,8 @@
     "First Eagle Global Fund Class C": [
         "FESGX"
     ], 
-    "FIDELITY SELECT PAPER AND FORES": [
-        "FSPFX"
+    "Forbes Energy Services Ltd.": [
+        "FRB.TO"
     ], 
     "First Eagle Global Fund Class A": [
         "SGENX"
@@ -8335,9 +8505,8 @@
     "First Trust Specialty Finance an": [
         "XFGBX"
     ], 
-    "Federated Equity Income Fund Cla": [
-        "LEICX", 
-        "LEIFX"
+    "FIRST STATE BNCP": [
+        "FSNM"
     ], 
     "FTSE All-World Ex-US Smcp Idx ET": [
         "VSS"
@@ -8389,11 +8558,11 @@
     "Fundamental Inv Gr Corp Bond Pow": [
         "PFIG"
     ], 
-    "First Bancorp [Nc]": [
-        "FBNC"
+    "Forward High Yield Bond Fund C C": [
+        "AHYIX"
     ], 
-    "First Western Fixed Income Fund": [
-        "FWFIX"
+    "Felcor Lodging Dep S": [
+        "FCH-C"
     ], 
     "FIBERNET TELECOM": [
         "FTGX"
@@ -8500,6 +8669,9 @@
         "FSRAX", 
         "FSRTX"
     ], 
+    "First Acceptance Corporation": [
+        "FAC"
+    ], 
     "Fin Svcs Inc Strms Capital Yiel": [
         "STR.TO"
     ], 
@@ -8523,8 +8695,8 @@
     "Franklin Utilities Fund Advisor": [
         "FRUAX"
     ], 
-    "Fidelity Investment Grade Bond F": [
-        "FBNDX"
+    "Franco-Nevada Corp": [
+        "FNV-WT.TO"
     ], 
     "Fennec Pharmaceuticals I": [
         "FRX-WT.TO", 
@@ -8533,8 +8705,8 @@
     "Fidelity OTC Pt": [
         "FOCPX"
     ], 
-    "FEDERATED TARGET ETF FUND 2035": [
-        "FTHKX"
+    "Fa 529 Port 2019-Cl B": [
+        "FPBDX"
     ], 
     "Franklin Finl Svcs Corp": [
         "FRAF"
@@ -8542,6 +8714,9 @@
     "Fairfax Fncl Holdings Ltd Pref S": [
         "FFH-PR-H.TO", 
         "FFH-PR-J.TO"
+    ], 
+    "Fidelity Low-Priced Stock K6 Fun": [
+        "FLKSX"
     ], 
     "Forester Value Fund I - Share": [
         "FVILX"
@@ -8560,11 +8735,20 @@
     "Fortegra Financial Corp": [
         "FRF"
     ], 
+    "Fortress Energy In Com Npv": [
+        "FEI.TO"
+    ], 
     "First Asset Core CDN Equ": [
         "CED.TO"
     ], 
     "Forward Income Builder Fund Inve": [
         "AIAIX"
+    ], 
+    "Fnfv Group of Fidelity National": [
+        "FNFV"
+    ], 
+    "FIFTH THIRD INTERMEDIATE BOND F": [
+        "FTVDX"
     ], 
     "Fifth Third Fds Intl Equity Clas": [
         "FBIEX"
@@ -8609,6 +8793,13 @@
     "First Tr/Highland Unit": [
         "FHM-UN.TO"
     ], 
+    "Fidelity Advisor Strategic Divid": [
+        "FASDX", 
+        "FBSDX", 
+        "FCSDX", 
+        "FSIDX", 
+        "FTSDX"
+    ], 
     "FANNIE MAE": [
         "FNM"
     ], 
@@ -8637,6 +8828,12 @@
         "FIIFX", 
         "INISX"
     ], 
+    "Federated Intercontinental Fund": [
+        "ICFFX", 
+        "ICFIX", 
+        "ICFKX", 
+        "RIMAX"
+    ], 
     "Foward Air Corp": [
         "FWRD"
     ], 
@@ -8652,6 +8849,9 @@
     "Footprints Discover Value Fd Cl": [
         "DAVAX"
     ], 
+    "Federated Municipal Income TR -": [
+        "PAMFX"
+    ], 
     "First Trust New Opportunities ML": [
         "XFPLX"
     ], 
@@ -8662,9 +8862,6 @@
         "FENSX", 
         "FITLX", 
         "FPNSX"
-    ], 
-    "FRESH HARVEST PRODCT": [
-        "FRHV"
     ], 
     "FIFTH THIRD SMALL CAP VALUE FD": [
         "FTVVX"
@@ -8742,12 +8939,8 @@
         "TLRCX", 
         "FTRLX"
     ], 
-    "Fidelity Advisor Small Cap Growt": [
-        "FCAGX", 
-        "FCBGX", 
-        "FCCGX", 
-        "FCIGX", 
-        "FCTGX"
+    "Frontier 100 Ishares ETF": [
+        "FM"
     ], 
     "Fidelity Select Natural Gas Port": [
         "FSNGX"
@@ -8783,8 +8976,8 @@
     "First Indl Rlty Dep": [
         "FR-K"
     ], 
-    "FIRST INDIANA CP": [
-        "FINB"
+    "FX Energy Inc.": [
+        "FXENP"
     ], 
     "Fidelity Select Electronics Pt": [
         "FSELX"
@@ -8807,12 +9000,9 @@
     "First Asset Can-60 Cover": [
         "LXF.TO"
     ], 
-    "Fidelity Advisor Strategic Divid": [
-        "FASDX", 
-        "FBSDX", 
-        "FCSDX", 
-        "FSIDX", 
-        "FTSDX"
+    "Federated Inv Prime Management O": [
+        "PICXX", 
+        "PSSXX"
     ], 
     "FRANKLIN CALIFORNIA TAX-EXEMPT": [
         "FCLXX"
@@ -8827,12 +9017,18 @@
     "Franklin Federal Intermediate Te": [
         "FKITX"
     ], 
+    "Fidelity Massachusetts Amt-Tax-F": [
+        "FMSXX"
+    ], 
+    "First Cash, Inc.": [
+        "FCFS"
+    ], 
     "First Investors Opportunity Fund": [
         "FIMBX", 
         "FIUSX"
     ], 
-    "Fidelity High Income Fund Cl F": [
-        "FHFFX"
+    "Fly Leasing Limited": [
+        "FLY"
     ], 
     "Fidelity Government Portfolio -": [
         "FGEXX"
@@ -8864,6 +9060,9 @@
     ], 
     "Fed Natl Mtg Assn": [
         "FDDXD"
+    ], 
+    "Fortress Transportation and Infrastructure Investors LLC": [
+        "FTAI"
     ], 
     "Franklin Gold and Precious Metal": [
         "FKRCX", 
@@ -8957,6 +9156,9 @@
     "Fidelity Advisor High Income Fun": [
         "FHNIX"
     ], 
+    "Fairmount Santrol Holdings Inc.": [
+        "FMSA"
+    ], 
     "Fifth Street Cmn": [
         "FSAM"
     ], 
@@ -8976,8 +9178,8 @@
     "Franklin Street Properties": [
         "FSP"
     ], 
-    "FAVRILLE INC.": [
-        "FVRL"
+    "Four Oaks Fincorp Inc": [
+        "FOFN"
     ], 
     "First Advantage Bancorp": [
         "FABK"
@@ -9009,6 +9211,9 @@
     "Fidelity Series Equity Income Fu": [
         "FRLLX"
     ], 
+    "First Industrial Realty Trust, Inc.": [
+        "FR"
+    ], 
     "First Fixtures Inc.": [
         "FRRX"
     ], 
@@ -9017,6 +9222,10 @@
     ], 
     "FORTISSIMO ACQ WT": [
         "FSMOW"
+    ], 
+    "FEDERATED INTERNATIONAL CAPITAL": [
+        "IGFBX", 
+        "IGFCX"
     ], 
     "Fifth Third Bd Fd Insti Shs": [
         "KNIIX"
@@ -9055,6 +9264,9 @@
         "ICHHX", 
         "ICPHX"
     ], 
+    "Fa US Tactical Sector Allocation": [
+        "FUT.TO"
+    ], 
     "FREE ENTERPRISE ACTION FUND": [
         "FEAOX"
     ], 
@@ -9079,8 +9291,8 @@
         "FTMIX", 
         "FTORX"
     ], 
-    "Fidelity Freedom 2040": [
-        "FFFFX"
+    "First Asset Core Balance": [
+        "CBB.TO"
     ], 
     "Federated High Yield Trust Svc S": [
         "FHYTX"
@@ -9094,24 +9306,27 @@
     "Finjan Holdings Cmn": [
         "FNJN"
     ], 
-    "Fidelity Low-Priced Stock K6 Fun": [
-        "FLKSX"
+    "Federated New York Municipal Inc": [
+        "NYIBX", 
+        "NYIFX"
+    ], 
+    "Fleet Cap Tr Ix": [
+        "FBF-N"
     ], 
     "Ford Motor Cap Tr Ii": [
         "F-S"
     ], 
-    "Fa 529 Value Strategies Port-Cl": [
-        "FPXAX", 
-        "FVASX", 
-        "FVSBX", 
-        "FVSCX", 
-        "FVSDX"
+    "First Asset Active CDN D": [
+        "FDV.TO"
     ], 
     "Fidelity Advisor Freedom 2020 Fu": [
         "FDIFX"
     ], 
     "Fnbh Bancorp [Mi]": [
         "FNHM"
+    ], 
+    "Fidelity Flex International Fund": [
+        "FULTX"
     ], 
     "Fidelity Advisor Aggressive Grow": [
         "FGECX", 
@@ -9164,8 +9379,8 @@
     "Freeport Resources Inc.": [
         "FRI.VN"
     ], 
-    "Foresight Energy LP": [
-        "FELP"
+    "FIRST METALS INC": [
+        "FMA.TO"
     ], 
     "Franklin K2 Global Macro Opportu": [
         "FKMAX", 
@@ -9179,6 +9394,9 @@
         "MBFFX", 
         "MCFFX", 
         "MDFFX"
+    ], 
+    "First American Investment Funds": [
+        "FIVXX"
     ], 
     "Fidelity Convertible Securities": [
         "FCVSX"
@@ -9289,6 +9507,9 @@
         "FTWKX", 
         "FTWSX"
     ], 
+    "Fidelity Advisor Freedom 2040 Fu": [
+        "FIFFX"
+    ], 
     "Five9 Inc": [
         "FIVN"
     ], 
@@ -9377,6 +9598,9 @@
     "Floating Rate Income Fun": [
         "OFR-UN.TO"
     ], 
+    "Fortive Corporation": [
+        "FTV"
+    ], 
     "First Trust Intermediate Durat": [
         "FPF"
     ], 
@@ -9437,8 +9661,8 @@
         "FIOOX", 
         "FSIOX"
     ], 
-    "Fluoropharma Medical Inc": [
-        "FPMI"
+    "Fidelity Advisor Utilities Cl C": [
+        "FUGCX"
     ], 
     "First Majestic Silver Co": [
         "FR.TO"
@@ -9462,8 +9686,9 @@
     "FIRST AMERICAN MID CAP INDEX CL": [
         "FMDBX"
     ], 
-    "Fidelity National Financial": [
-        "FNF"
+    "Franklin Nextstep Growth Fund Cl": [
+        "FNGBX", 
+        "FNGCX"
     ], 
     "Fountain Asset Corp": [
         "FA.VN"
@@ -9476,6 +9701,15 @@
     ], 
     "FMG ACQUISITION WT": [
         "FMGQW"
+    ], 
+    "Fidelity Freedom K 2025 Fund": [
+        "FKTWX"
+    ], 
+    "Fp Newspapers Inc": [
+        "FP.VN"
+    ], 
+    "Fidelity Investment Grade Bond F": [
+        "FBNDX"
     ], 
     "Formfactor Inc": [
         "FORM"
@@ -9523,6 +9757,9 @@
         "FUTIX", 
         "FUTRX"
     ], 
+    "Fidelity  Freedom 2045 Fund": [
+        "FFFGX"
+    ], 
     "FIFTH THIRD LIFEMODEL MODERATE F": [
         "LMDVX"
     ], 
@@ -9539,8 +9776,8 @@
     "Forward Real Estate Fund Investo": [
         "FFREX"
     ], 
-    "Franco Nev Corp": [
-        "FNV"
+    "Fa 529 Dividend Growth Port-Cl C": [
+        "FDGGX"
     ], 
     "Fairfax Fncl Holdings Lt": [
         "FFH-PR-C.TO", 
@@ -9583,8 +9820,8 @@
         "FAMBX", 
         "FMBIX"
     ], 
-    "FAIRBORNE ENERGY LTD EXCH SHR": [
-        "FXL.TO"
+    "Franco-Nevada Corporation": [
+        "FNV"
     ], 
     "FRANKLIN LAKE RES NV": [
         "FKLR"
@@ -9594,6 +9831,9 @@
     ], 
     "Fidelity Freedom Index 2005 Fd C": [
         "FJIFX"
+    ], 
+    "Fidelity Sai International Minim": [
+        "FSKLX"
     ], 
     "Fidelity Asset Manager 70%": [
         "FASGX"
@@ -9640,6 +9880,9 @@
     "Ferrum Americas Mining I": [
         "FEM.VN"
     ], 
+    "Fidelity Series Global Ex U.S. I": [
+        "FSGEX"
+    ], 
     "Frontier Rare Earths Lim": [
         "FRO.TO"
     ], 
@@ -9683,6 +9926,9 @@
     "First Eagle High Yield Fund Clas": [
         "FEHRX"
     ], 
+    "FIDELITY SELECT PAPER AND FORES": [
+        "FSPFX"
+    ], 
     "Fa 529 Money Market Port-Cl D": [
         "FMMDX"
     ], 
@@ -9704,17 +9950,14 @@
     "FTSE RAFI Emrg Mkts Powershares": [
         "PXH"
     ], 
-    "Federated Muni Trust Minnesota M": [
-        "FEMXX", 
-        "MNMXX"
+    "FIRST ELITE MONEY MARKET - CLAS": [
+        "FAMXX"
     ], 
     "First Trust/Aberdeen Emerging Op": [
         "FEO"
     ], 
-    "Franklin North Carolina Tax-Free": [
-        "FNCIX", 
-        "FXNCX", 
-        "FNCZX"
+    "FAIRBORNE ENERGY LTD EXCH SHR": [
+        "FXL.TO"
     ], 
     "FCSTONE GROUP INC.": [
         "FCSX"
@@ -9765,6 +10008,14 @@
     "Fss Strategic Income Fund - Cl R": [
         "FGKNX"
     ], 
+    "Federated Muni Trust Minnesota M": [
+        "FEMXX", 
+        "MNMXX"
+    ], 
+    "Federated Equity Income Fund Cla": [
+        "LEICX", 
+        "LEIFX"
+    ], 
     "Fidelity Advisor Emerging Asia C": [
         "FERBX", 
         "FERCX"
@@ -9780,6 +10031,9 @@
     "Fidelity Advisor Emerging Asia F": [
         "FERIX"
     ], 
+    "First Trust Strategic High Income Fund II": [
+        "FHY"
+    ], 
     "Firstbank Corp.": [
         "FBMI"
     ], 
@@ -9792,8 +10046,8 @@
     "FIFTH THIRD GOVT MONEY MARKET I": [
         "FQGXX"
     ], 
-    "Fidelity Select Construction and": [
-        "FSHOX"
+    "First Connecticut BA": [
+        "FBNK"
     ], 
     "Forent Energy Ltd.": [
         "FEN.VN"
@@ -9838,15 +10092,21 @@
     "Fbr Pegasus Mid Cap Fund Investo": [
         "FBRMX"
     ], 
+    "First Majestic Silver Corp.": [
+        "AG"
+    ], 
     "Fidelity Small Cap Growth Fund C": [
         "FCPFX", 
         "FIDGX"
     ], 
-    "FIRST TRUST TAX ADVANTAGE PREFER": [
-        "XFPIX"
+    "First Trust Intermediate Duration Preferred &amp; Income Fund": [
+        "FPF"
     ], 
     "Fsi Energy Group Inc": [
         "FSI.VN"
+    ], 
+    "Franklin Financial Network, Inc.": [
+        "FSB"
     ], 
     "Fitch Street Capital Corp.": [
         "FSC-H.VN"
@@ -9878,6 +10138,9 @@
         "VSFIX", 
         "VSFRX"
     ], 
+    "FEDERAL HOME LN MTG": [
+        "FRE-V"
+    ], 
     "Fidelity Bancorp": [
         "FSBI"
     ], 
@@ -9893,6 +10156,9 @@
     "First Asset Yld Opportun": [
         "FAY-U.TO"
     ], 
+    "Fidelity Municipal Income 2023 F": [
+        "FCHPX"
+    ], 
     "FT CHICAGO 6.75% DB": [
         "FCE-DB-B.TO"
     ], 
@@ -9905,6 +10171,9 @@
     "Firsthand Technology Value Fd": [
         "XSVCX"
     ], 
+    "FleetCor Technologies, Inc.": [
+        "FLT"
+    ], 
     "Franco-Nevada Corporatio": [
         "FNV-WT-A.TO", 
         "FNV.TO"
@@ -9912,8 +10181,8 @@
     "First Americas Gold Corp": [
         "FAC.VN"
     ], 
-    "First Midwest Bncp": [
-        "FMBI"
+    "Fa 529 Moderate Growth Port-Cl B": [
+        "FMGBX"
     ], 
     "Franklin Flex Cap Growth Fund Cl": [
         "FCIIX", 
@@ -9992,14 +10261,18 @@
     "FAIRWEST ENERGY CORPORATION": [
         "FEC.TO"
     ], 
-    "Fidelity Income Replacement 2038": [
-        "FIRVX"
+    "Federated Clover Value Fund Clas": [
+        "VFCAX", 
+        "VFCBX", 
+        "VFCCX", 
+        "VFCIX", 
+        "VFCKX"
     ], 
     "FACTORY CARD PARTY": [
         "FCPO"
     ], 
-    "Fidelity Municipal Income 2023 F": [
-        "FCHPX"
+    "Fusion-Io Inc.": [
+        "FIO"
     ], 
     "Fidelity Advisor Equity Growth F": [
         "EQPGX", 
@@ -10012,11 +10285,8 @@
     "FIRST CAPITAL REALTY INC WTS": [
         "FCR-WT.TO"
     ], 
-    "FIRST METALS INC": [
-        "FMA.TO"
-    ], 
-    "Franklin Connecticut Tax Free In": [
-        "FXCTX"
+    "Foresight Energy LP": [
+        "FELP"
     ], 
     "Fundamental Investors Class B Sh": [
         "AFIBX"
@@ -10068,14 +10338,14 @@
         "FMCCJ"
     ], 
     "Fiat Chrysler Automobiles N.V.": [
-        "FCAU", 
-        "FCAM"
+        "FCAM", 
+        "FCAU"
     ], 
     "Feihe International": [
         "ADY"
     ], 
-    "FIRSTBANK FINL SVCS": [
-        "FBFS"
+    "Fresh Del Monte Produce, Inc.": [
+        "FDP"
     ], 
     "FIRST AMERICA INCOME BUILDER CL": [
         "FABRX"
@@ -10101,6 +10371,9 @@
     ], 
     "FANNIE MAE PFD F": [
         "FNM-F"
+    ], 
+    "Fifth Third Insti Govt Mm Fd Ins": [
+        "KGIXX"
     ], 
     "First Trust High Income Long/Sho": [
         "XFSDX"

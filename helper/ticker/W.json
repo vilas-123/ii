@@ -8,8 +8,9 @@
     "Windtamer Corp": [
         "WNDT"
     ], 
-    "Westmountain Asset": [
-        "WASM"
+    "Wf Special Mid Cap Value Fund -": [
+        "WFPRX", 
+        "WFHHX"
     ], 
     "Westcore Midco Growth Fund Insti": [
         "WIMGX"
@@ -60,11 +61,14 @@
     "WASHMAX CORP": [
         "WMC-H.VN"
     ], 
-    "Weedmd Inc": [
-        "WMD.VN"
+    "WESCO International, Inc.": [
+        "WCC"
     ], 
     "Wenzel Downhole": [
         "WZL.TO"
+    ], 
+    "Western Asset Emerging Markets Debt Fund Inc": [
+        "EMD"
     ], 
     "Wasatch Strategic Income Fund": [
         "WASIX"
@@ -97,8 +101,8 @@
     "WSP Global Inc RTS": [
         "WSP-R.TO"
     ], 
-    "Westamerica Bancorp": [
-        "WABC"
+    "Work Horse Cap & Strategic Acq": [
+        "WHC.VN"
     ], 
     "Wells Fargo Colorado Tax Free Fu": [
         "NCOTX"
@@ -106,11 +110,15 @@
     "WEYERHAEUSER CO LTD": [
         "WYL.TO"
     ], 
+    "Wabash National Corporation": [
+        "WNC"
+    ], 
     "Wp International Companies Incom": [
         "WPITX"
     ], 
-    "Wf Pennsylvania Tax-Free Fund In": [
-        "EKVYX"
+    "Wells Fargo Wealthbuilder Growth": [
+        "WBGBX", 
+        "WBGGX"
     ], 
     "Wilmington Tax-Exempt Money Mar": [
         "ATFXX"
@@ -175,6 +183,9 @@
     "WEST STREET CAPITAL CORPORATION": [
         "WSC-PA.VN"
     ], 
+    "Western Asset Managed Municipals Fund, Inc.": [
+        "MMU"
+    ], 
     "Wf Growth Fund - R6": [
         "SGRHX"
     ], 
@@ -229,16 +240,21 @@
     "Wells Fargo Dow Jones 2050 Fund": [
         "WFJNX"
     ], 
-    "WELLS S&P REIT INDEX FUND CLASS": [
-        "WSPBX", 
-        "WSPCX"
+    "Westpac Banking Corporation": [
+        "WBK"
     ], 
     "Wells Fargo Advantage  Small/Mid": [
         "SMMVX"
     ], 
+    "White Mountains Insurance Group, Ltd.": [
+        "WTM"
+    ], 
     "Wells Fargo Premier Large Compan": [
         "WFPDX", 
         "WFPNX"
+    ], 
+    "Wind River Energy Corp": [
+        "WVR.VN"
     ], 
     "Wilton Resources Inc": [
         "WIL-P.VN", 
@@ -293,6 +309,9 @@
     "Western Asset Institutional Mone": [
         "INSXX"
     ], 
+    "WELLS FARGO ADVANTGE U S VALUE F": [
+        "SEQKX"
+    ], 
     "Westcore Blue Chip Dividend Fund": [
         "WIMVX", 
         "WTMVX"
@@ -322,6 +341,10 @@
     ], 
     "Wesmark Small Company Growth Fun": [
         "WMKSX"
+    ], 
+    "Webster Financial Corporation": [
+        "WBS", 
+        "WBS^E"
     ], 
     "Wlmg Holding": [
         "WHLX"
@@ -368,6 +391,9 @@
     ], 
     "Wasatch Emerging India Fund Inst": [
         "WIINX"
+    ], 
+    "Webmediabrands Inc": [
+        "WEBM"
     ], 
     "Wells Fargo Advantage Californi": [
         "WCMXX"
@@ -460,8 +486,8 @@
     "Western Asset Smash Series M Fun": [
         "LMSMX"
     ], 
-    "Wells Fargo Advantage  Opportuni": [
-        "SOPFX"
+    "Weedmd Inc": [
+        "WMD.VN"
     ], 
     "Wf Special Mid Cap Value Fund Ad": [
         "WFMDX"
@@ -508,6 +534,9 @@
     "West Coast Bancorp": [
         "WCBO"
     ], 
+    "Williams-Sonoma, Inc.": [
+        "WSM"
+    ], 
     "Wintergreen Fund Inc. Instl Cl": [
         "WGRIX"
     ], 
@@ -524,6 +553,9 @@
         "MASXX", 
         "SLMMX", 
         "SMALX"
+    ], 
+    "Walthausen Select Value Fund R6": [
+        "WRSIX"
     ], 
     "WCB CAPITAL LTD": [
         "WCB-P.VN"
@@ -562,8 +594,8 @@
     "William Penn Bancorp": [
         "WMPN"
     ], 
-    "Washington Gas 4.80": [
-        "WGLCO"
+    "WSFS Fnl 6.25 Sr Nt": [
+        "WSFSL"
     ], 
     "WEST HAWK DEVELOPMENT CORP.": [
         "WHD.VN"
@@ -643,6 +675,9 @@
     "WHERIFY WIRELESS INC": [
         "WFYW"
     ], 
+    "Waters Corporation": [
+        "WAT"
+    ], 
     "Wilmington Tax Exempt Portfolio": [
         "WTEXX"
     ], 
@@ -706,10 +741,6 @@
     "Wf DOW Jones Target 2040 Fd R4": [
         "WTFRX"
     ], 
-    "Wisdomtree Intl Qlty Div Gwth Id": [
-        "IQD.TO", 
-        "IQD-B.TO"
-    ], 
     "Western Asset Core Plus Bond Fd": [
         "LWCPX"
     ], 
@@ -752,8 +783,8 @@
     "Western Asset Short-Term Yield F": [
         "LGSTX"
     ], 
-    "Winthrop Realty Trust": [
-        "FUR"
+    "Williams-Sonoma": [
+        "WSM"
     ], 
     "Whole Foods Market": [
         "WFMI", 
@@ -762,8 +793,8 @@
     "Western Asset Core Plus Vit Port": [
         "LVITX"
     ], 
-    "Wells Fargo Fd Colorado Tax-Free": [
-        "WCOTX"
+    "Western Asset Premier Bond Fund": [
+        "XWEAX"
     ], 
     "WILMINGTON FUNDAMENTALLLY WEIGHT": [
         "WSFAX"
@@ -779,6 +810,12 @@
     ], 
     "Weitz Funds Short-Intermediate I": [
         "WSHNX"
+    ], 
+    "Westmoreland Resource Partners, LP": [
+        "WMLP"
+    ], 
+    "Western Asset Municipal Partners Fund, Inc.": [
+        "MNP"
     ], 
     "Warnex Inc. Com Npv": [
         "WNX.TO"
@@ -814,6 +851,12 @@
         "WHN-P.VN", 
         "WHN.VN"
     ], 
+    "Waste Connections, Inc.": [
+        "WCN"
+    ], 
+    "Western Asset High Yield Defined Opportunity Fund Inc.": [
+        "HYI"
+    ], 
     "Western Asset Investment Grade D": [
         "XIGIX", 
         "IGI"
@@ -824,6 +867,9 @@
         "WECCX", 
         "WECDX", 
         "WFCIX"
+    ], 
+    "Whiting Petroleum Corporation": [
+        "WLL"
     ], 
     "Wells Fargo Fd Emerging Growth I": [
         "WEMIX"
@@ -842,12 +888,32 @@
     "WELLS FARGO ADVANTAGE BALANCED F": [
         "STAAX"
     ], 
-    "Work Horse Cap & Strategic Acq": [
-        "WHC.VN"
+    "Westamerica Bancorp": [
+        "WABC"
+    ], 
+    "Wfa Intrinsic Small Cap Value Fu": [
+        "SCOVX"
     ], 
     "Wilshire Mutual Fds Inc. DOW Jon": [
         "WFIVX", 
         "WINDX"
+    ], 
+    "Wells Fargo &amp; Company": [
+        "WFC", 
+        "WFC.WS", 
+        "WFC^J", 
+        "WFC^L", 
+        "WFC^N", 
+        "WFC^O", 
+        "WFC^P", 
+        "WFC^Q", 
+        "WFC^R", 
+        "WFC^T", 
+        "WFC^V", 
+        "WFC^W", 
+        "WFC^X", 
+        "WFC^Y", 
+        "WFE^A"
     ], 
     "Wf DOW Jones Target 2055 Fd R4": [
         "WFVRX"
@@ -938,9 +1004,11 @@
         "WBLFX", 
         "WBLSX"
     ], 
-    "Wells Fargo Wealthbuilder Growth": [
-        "WBGBX", 
-        "WBGGX"
+    "W.P. Carey Inc.": [
+        "WPC"
+    ], 
+    "Wegener Adaptive Growth Fund": [
+        "WAGFX"
     ], 
     "Westernzagros RTS": [
         "WZR-RT.VN"
@@ -976,6 +1044,9 @@
         "NVSAX", 
         "NVSBX"
     ], 
+    "Wesco Aircraft Holdings, Inc.": [
+        "WAIR"
+    ], 
     "Wilmington Tax-Exempt Money Mark": [
         "WTSXX"
     ], 
@@ -992,6 +1063,9 @@
     "Weitz Ultra Short Government Fun": [
         "SAFEX"
     ], 
+    "Warrior Met Coal, Inc.": [
+        "HCC"
+    ], 
     "Wildcat Silver Corporati": [
         "WS.TO"
     ], 
@@ -1007,8 +1081,8 @@
     "Wci Communities Inc": [
         "WCIC"
     ], 
-    "Western Asset Premier Bond Fund": [
-        "XWEAX"
+    "Wells Fargo Fd Colorado Tax-Free": [
+        "WCOTX"
     ], 
     "Wilmington Prime Money Mkt Portf": [
         "WPRXX"
@@ -1028,6 +1102,9 @@
     ], 
     "WATAIRE INTL INC": [
         "WTAR"
+    ], 
+    "Westcore Flexible Income Fund": [
+        "WTLTX"
     ], 
     "Whg Balanced Fund Institutional": [
         "WHGBX"
@@ -1120,9 +1197,6 @@
     "Wells Fargo Advantage Large Cap": [
         "STRFX", 
         "WFLNX"
-    ], 
-    "WEBZEN INC ADS": [
-        "WZEN"
     ], 
     "Wells Fargo Fds International Va": [
         "WFVIX"
@@ -1240,13 +1314,11 @@
     "Westwood Global Equity Fund - In": [
         "WWGEX"
     ], 
-    "Western Asset Intermediate Matur": [
-        "IMNYX", 
-        "ITCAX", 
-        "SICYX", 
-        "SIMLX", 
-        "SINLX", 
-        "LMIIX"
+    "Waddell & Reed Advisors Global G": [
+        "UNCGX", 
+        "WAIBX", 
+        "WAICX", 
+        "WAIYX"
     ], 
     "Westernzagros Resources": [
         "WZR.VN"
@@ -1316,8 +1388,8 @@
     "West Loop Realty Fund  - Class A": [
         "REIAX"
     ], 
-    "Wind River Energy Corp": [
-        "WVR.VN"
+    "Wasatch Emerging India Fund": [
+        "WAINX"
     ], 
     "Williams Controls": [
         "WMCO"
@@ -1344,6 +1416,9 @@
     ], 
     "Westminster Resources Lt": [
         "WMR.VN"
+    ], 
+    "WellCare Health Plans, Inc.": [
+        "WCG"
     ], 
     "Washington Mutual Invs Fund Cl F": [
         "WSHFX"
@@ -1382,9 +1457,6 @@
     "Wisdomtree Floating Rate Treasur": [
         "USFR"
     ], 
-    "Wowio Inc": [
-        "WWIO"
-    ], 
     "Wells Fargo Enterprise Fund Clas": [
         "WFEIX", 
         "WENBX"
@@ -1406,6 +1478,9 @@
     ], 
     "Wisdomtree Global Smallcap Divd": [
         "GSD"
+    ], 
+    "Washington Real Estate Investment Trust": [
+        "WRE"
     ], 
     "Western Asset Muni Partners Fund": [
         "MNP"
@@ -1531,8 +1606,8 @@
     "Wageworks Inc": [
         "WAGE"
     ], 
-    "WOODBRIDGE ENERGY LTD": [
-        "WMD-P.VN"
+    "Western Asset Corporate Loan Fund Inc": [
+        "TLI"
     ], 
     "WILMINGTON SMALL CAP VALUE FUND": [
         "WSLVX"
@@ -1540,8 +1615,8 @@
     "Wacoal Holdings Corp.": [
         "WACLY"
     ], 
-    "Walgreens Boots Alliance": [
-        "WBA"
+    "Wolverine World Wide": [
+        "WWW"
     ], 
     "Western Asset  New York Municipa": [
         "SNPYX"
@@ -1574,6 +1649,9 @@
     "Wells Fargo Multi-Sector Income": [
         "XERCX"
     ], 
+    "Weight Watchers International Inc": [
+        "WTW"
+    ], 
     "Way Ventures Inc": [
         "WAY-P.VN"
     ], 
@@ -1587,8 +1665,9 @@
     "Walgreen Company": [
         "WAG"
     ], 
-    "Wf DOW Jones Target 2045 Fund -": [
-        "WFNRX"
+    "WELLS S&P REIT INDEX FUND CLASS": [
+        "WSPBX", 
+        "WSPCX"
     ], 
     "Wells Fargo & Company Series T": [
         "WFC-T"
@@ -1670,9 +1749,6 @@
         "WFAIX", 
         "WFALX", 
         "WFATX"
-    ], 
-    "Wolfeye Resource Corp": [
-        "WEY.VN"
     ], 
     "Wasatch Emerging Markets Small C": [
         "WAEMX", 
@@ -1772,8 +1848,9 @@
         "BIGIX", 
         "WBIGX"
     ], 
-    "Wells Fargo Advantage C&B Mid Ca": [
-        "CBMDX"
+    "Wisdomtree Intl Qlty Div Gwth Id": [
+        "IQD.TO", 
+        "IQD-B.TO"
     ], 
     "Westernone Inc 6.25 Pct": [
         "WEQ-DB.TO"
@@ -1845,6 +1922,9 @@
     "WIN ENERGY CORP": [
         "WNR.VN"
     ], 
+    "Western Asset High Income Fund II Inc.": [
+        "HIX"
+    ], 
     "Whitestone REIT": [
         "WSR"
     ], 
@@ -1888,8 +1968,8 @@
     "Western Asset Variable Rate Stra": [
         "GFY"
     ], 
-    "Wegener Adaptive Growth Fund": [
-        "WAGFX"
+    "Wingstop Inc": [
+        "WING"
     ], 
     "WILMINGTON LARGE CAP GROWTH FUND": [
         "WLRGX"
@@ -1922,6 +2002,9 @@
     ], 
     "WARNACO GROUP INC": [
         "WRNC"
+    ], 
+    "Walter Investment Management Corp.": [
+        "WAC"
     ], 
     "Wisconsin Pub  5.04": [
         "WIPSM"
@@ -1965,9 +2048,8 @@
     "Wf DOW Jones Target 2050 Fund -": [
         "WFWRX"
     ], 
-    "Wells Fargo Advantage Minnesota": [
-        "NWMBX", 
-        "WMNXX"
+    "WEBZEN INC ADS": [
+        "WZEN"
     ], 
     "White Mountn Titanm": [
         "WMTM"
@@ -1991,8 +2073,8 @@
     "Wells Fargo Advantage Internatio": [
         "WFVBX"
     ], 
-    "Washington Banking Company": [
-        "WBCO"
+    "Wp Smaller Companies Income Plus": [
+        "WPSMX"
     ], 
     "Wf Absolute Return Fd Inst": [
         "WABIX"
@@ -2038,11 +2120,18 @@
     "Wf DOW Jones Target 2050 Fd R4": [
         "WQFRX"
     ], 
+    "Willbros Group, Inc.": [
+        "WG"
+    ], 
     "Wcb Resources Ltd": [
         "WCB.VN"
     ], 
     "WESTWARD EXPLORATIONS LTD": [
         "WWE.VN"
+    ], 
+    "Watsco, Inc.": [
+        "WSO", 
+        "WSO.B"
     ], 
     "WESTERN GOLDFIELDS": [
         "WGW", 
@@ -2090,8 +2179,8 @@
     "WELLCO ENERGY SERVICES TRUST": [
         "WLL-UN.TO"
     ], 
-    "Wingstop Inc": [
-        "WING"
+    "Walker & Dunlop": [
+        "WD"
     ], 
     "Wisdomtree Short-Term Hi Yld Cor": [
         "SFHY"
@@ -2117,8 +2206,8 @@
     "WORDLOGIC CORP": [
         "WLGC"
     ], 
-    "Wisdomtree USD Bullish Fund": [
-        "USDU"
+    "Wealth Minerals Ltd.": [
+        "WML.VN"
     ], 
     "Winwheel Bullion Inc": [
         "WWBU"
@@ -2133,8 +2222,8 @@
         "WCDGX", 
         "WDIVX"
     ], 
-    "Wealth Minerals Ltd.": [
-        "WML.VN"
+    "Wisdomtree USD Bullish Fund": [
+        "USDU"
     ], 
     "Wisdomtree US Corp Bond Fundamen": [
         "WFIG"
@@ -2154,6 +2243,9 @@
     "Wmblair Bond Fund Institutional": [
         "BBFIX"
     ], 
+    "Williams Companies, Inc. (The)": [
+        "WMB"
+    ], 
     "Wits Basin Precious Minerals Inc": [
         "WITM"
     ], 
@@ -2165,6 +2257,9 @@
     ], 
     "Wf North Carolina Tax-Free Class": [
         "ENCMX"
+    ], 
+    "WEX Inc.": [
+        "WEX"
     ], 
     "Wescan Energy Corp": [
         "WCE.VN"
@@ -2191,18 +2286,19 @@
     "WORLD ENERGY SOLUTIONS INC": [
         "XWE.TO"
     ], 
-    "Westrock Company": [
-        "WRK"
+    "WEC Energy Group, Inc.": [
+        "WEC"
+    ], 
+    "Washington Prime Group Inc.": [
+        "WPG", 
+        "WPG^H", 
+        "WPG^I"
     ], 
     "Wf Global Opportunities Fund Adm": [
         "EKGYX"
     ], 
     "Wells Fargo Growth Balanced C Sh": [
         "WFGWX"
-    ], 
-    "Wpx Energy Inc": [
-        "WPX", 
-        "WPXP"
     ], 
     "World Qlty Mix MSCI ETF SPDR": [
         "QWLD"
@@ -2241,12 +2337,18 @@
     "Wesco Aircraft Holdings Inc": [
         "WAIR"
     ], 
+    "Washington Banking Company": [
+        "WBCO"
+    ], 
     "Westcore Smid-Cap Value Dividend": [
         "WISDX", 
         "WTSDX"
     ], 
     "Westerm Asset Muni High Income S": [
         "LWSMX"
+    ], 
+    "Western Asset Mortgage Capital Corporation": [
+        "WMC"
     ], 
     "Wf Intrinsic Value Fd R4": [
         "EIVRX"
@@ -2259,6 +2361,9 @@
     ], 
     "Western Canadian Coal Corp": [
         "WTN-WT.TO"
+    ], 
+    "Welbilt, Inc.": [
+        "WBT"
     ], 
     "WHV/EAM International Small Cap": [
         "WHSAX", 
@@ -2296,8 +2401,8 @@
         "WLCAX", 
         "WLCIX"
     ], 
-    "Westwood One": [
-        "WWON"
+    "Westcore Plus Bond Fund Insti Cl": [
+        "WIIBX"
     ], 
     "Westjet Airlines Ltd. R": [
         "WJA-A.TO"
@@ -2327,6 +2432,9 @@
     "Worthington Industries": [
         "WOR"
     ], 
+    "Western Asset Municipal Defined Opportunity Trust Inc": [
+        "MTT"
+    ], 
     "Wf Common Stock Fund - R6": [
         "SCSRX"
     ], 
@@ -2334,11 +2442,14 @@
         "HYI", 
         "XHYIX"
     ], 
+    "World Point Terminals, LP": [
+        "WPT"
+    ], 
     "WENTWORTH ENERGY INC": [
         "WNWG"
     ], 
-    "Wasatch Emerging India Fund": [
-        "WAINX"
+    "Weatherford International Ltd": [
+        "WFT"
     ], 
     "Wonder Auto Technology": [
         "WATG"
@@ -2378,6 +2489,10 @@
     "West Milton Bcp Pa": [
         "WMBC"
     ], 
+    "Welltower Inc.": [
+        "HCN", 
+        "HCN^I"
+    ], 
     "Wilmington Short/Intermediate-Te": [
         "WSIBX"
     ], 
@@ -2407,9 +2522,6 @@
     ], 
     "WISDOM FD INV CL SHS A SRSW OF": [
         "WSDVX"
-    ], 
-    "WSFS Fnl 6.25 Sr Nt": [
-        "WSFSL"
     ], 
     "Wellgreen Platinum Ltd": [
         "WG.TO", 
@@ -2458,9 +2570,6 @@
     "Wpcs Intl Inc": [
         "WPCS"
     ], 
-    "Walker & Dunlop": [
-        "WD"
-    ], 
     "WILMINGTON LARGE CAP VALUE INSTI": [
         "WLUIX"
     ], 
@@ -2479,6 +2588,9 @@
     ], 
     "Wca Waste Corp.": [
         "WCAA"
+    ], 
+    "Western Asset/Claymore U.S Treasury Inflation Prot Secs Fd 2": [
+        "WIW"
     ], 
     "Westcore Plus Bond Fund": [
         "WTIBX"
@@ -2544,6 +2656,9 @@
     ], 
     "White Tiger Gold Ltd.": [
         "WTG.TO"
+    ], 
+    "West Bancorporation": [
+        "WTBA"
     ], 
     "Western Asset Global Strategic I": [
         "SDSAX", 
@@ -2636,9 +2751,8 @@
     "Wanted Technologies Corp": [
         "WAN.VN"
     ], 
-    "Wasatch Frontier Emerging Small": [
-        "WAFMX", 
-        "WIFMX"
+    "Wowio Inc": [
+        "WWIO"
     ], 
     "Wf International Bond Fund Class": [
         "ESIUX", 
@@ -2704,8 +2818,8 @@
         "WFNXX", 
         "WNTXX"
     ], 
-    "Weatherford International Ltd": [
-        "WFT"
+    "Wells Fargo Advantage  Opportuni": [
+        "SOPFX"
     ], 
     "WARATAH COAL INC.": [
         "WCI.VN"
@@ -2755,14 +2869,17 @@
     "West Marine Inc": [
         "WMAR"
     ], 
-    "Westcore Flexible Income Fund": [
-        "WTLTX"
+    "Western Asset/Claymore U.S. Treasury Inflation Prot Secs Fd": [
+        "WIA"
     ], 
     "Walmer Capital Corp": [
         "WAL-P.VN"
     ], 
     "Warnaco Group Inc": [
         "WRC"
+    ], 
+    "Wf Pennsylvania Tax-Free Fund In": [
+        "EKVYX"
     ], 
     "WISCONSIN PWR & 4.80": [
         "WISCL"
@@ -2773,17 +2890,22 @@
     "World Ex U.S. Value Portfolio In": [
         "DFWVX"
     ], 
+    "Wells Fargo Advantage C&B Mid Ca": [
+        "CBMDX"
+    ], 
     "Wells Fargo Government Securitie": [
         "SGVDX", 
         "SGVIX", 
         "WGSCX", 
         "WGSDX"
     ], 
-    "Waddell & Reed Advisors Global G": [
-        "UNCGX", 
-        "WAIBX", 
-        "WAICX", 
-        "WAIYX"
+    "Western Asset Intermediate Matur": [
+        "IMNYX", 
+        "ITCAX", 
+        "SICYX", 
+        "SIMLX", 
+        "SINLX", 
+        "LMIIX"
     ], 
     "Western Assets World Wide Income": [
         "XSBWX"
@@ -2802,6 +2924,9 @@
     ], 
     "Wasatch Heritage Growth Fund": [
         "WAHGX"
+    ], 
+    "Western Asset Municipal High Income Fund, Inc.": [
+        "MHF"
     ], 
     "WELLS FARGO ADVANTAGE NEBRASKA": [
         "GPTFX"
@@ -2859,6 +2984,9 @@
     ], 
     "Wf DOW Jones Target 2030 Fund -": [
         "WFJRX"
+    ], 
+    "Workday, Inc.": [
+        "WDAY"
     ], 
     "WADDELL & REED ADVISORS RETIREME": [
         "UNFDX", 
@@ -2921,6 +3049,9 @@
         "WFGXX", 
         "WGAXX"
     ], 
+    "Western Asset Investment Grade Defined Opportunity Trust Inc.": [
+        "IGI"
+    ], 
     "Wheels Group Inc": [
         "WGI.VN"
     ], 
@@ -2958,9 +3089,6 @@
         "ICPUX", 
         "ICWIX"
     ], 
-    "World Finl Split 5.25% Prf 30/6": [
-        "WFS-PA.TO"
-    ], 
     "Wm. Blair Funds Small Cap Growth": [
         "WBSIX", 
         "WBSNX"
@@ -2978,11 +3106,21 @@
         "WHGHX", 
         "WSDAX"
     ], 
+    "Watts Water Technologies, Inc.": [
+        "WTS"
+    ], 
+    "Western Gas Equity Partners, LP": [
+        "WGP"
+    ], 
     "Wells Fargo Fd Municipal Bond In": [
         "WMBIX"
     ], 
     "WESTERN SIZZLIN NEW": [
         "WSZL"
+    ], 
+    "Wasatch Frontier Emerging Small": [
+        "WAFMX", 
+        "WIFMX"
     ], 
     "Wells Fargo Index Fund Admin Cl": [
         "WFIOX"
@@ -2992,14 +3130,14 @@
         "ARPCX", 
         "ARPEX"
     ], 
-    "Wells Fargo Common Stock Fd Cl A": [
-        "SCSAX"
+    "World Finl Split 5.25% Prf 30/6": [
+        "WFS-PA.TO"
     ], 
     "Wisconsin P L 450 10": [
         "WIS-"
     ], 
-    "Wells Fargo Advantage Diversifie": [
-        "WIEVX"
+    "Western Copper and Gold": [
+        "WRN.TO"
     ], 
     "Waters Corp": [
         "WAT"
@@ -3013,8 +3151,8 @@
     "Wright Total Return Bond Fd": [
         "WTRBX"
     ], 
-    "Westcore Plus Bond Fund Insti Cl": [
-        "WIIBX"
+    "Westwood One": [
+        "WWON"
     ], 
     "Wf Disciplined U.S. Core Fund Ad": [
         "EVSYX"
@@ -3037,6 +3175,10 @@
     ], 
     "Wet Seal Inc. Cl A": [
         "WTSL"
+    ], 
+    "Wells Fargo Advantage Minnesota": [
+        "NWMBX", 
+        "WMNXX"
     ], 
     "Weingarten Rl 6.75 D": [
         "WRI-D"
@@ -3065,14 +3207,14 @@
         "WLCSX", 
         "WLCZX"
     ], 
-    "Wp Smaller Companies Income Plus": [
-        "WPSMX"
-    ], 
     "Wilmington Capital Management Cl": [
         "WCM-B.TO"
     ], 
     "WCM International Small Cap Grow": [
         "WCMSX"
+    ], 
+    "Wabco Holdings Inc.": [
+        "WBC"
     ], 
     "Wells Fargo Pfd L": [
         "WFC-L"
@@ -3102,8 +3244,14 @@
     "Westwood Holdings Group Inc": [
         "WHG"
     ], 
+    "Washington Prime Group Inc 7.5": [
+        "WPG-H"
+    ], 
     "Wafergen Bio-Sys Cm": [
         "WGBS"
+    ], 
+    "Waddell &amp; Reed Financial, Inc.": [
+        "WDR"
     ], 
     "Willdan Group Inc": [
         "WLDN"
@@ -3147,8 +3295,8 @@
     "Whiteknight Acquisitions": [
         "WKA-P.VN"
     ], 
-    "Western Copper and Gold": [
-        "WRN.TO"
+    "Wells Fargo Advantage Diversifie": [
+        "WIEVX"
     ], 
     "Wf Specialized Technology Fund A": [
         "WFTDX"
@@ -3166,9 +3314,8 @@
     "Waste Management": [
         "WM"
     ], 
-    "WILMINGTON MODERATE ASSET ALLOCA": [
-        "WMAAX", 
-        "WMAIX"
+    "Watsco Inc": [
+        "WSO"
     ], 
     "Westcore Energy Ltd.": [
         "WTR.VN"
@@ -3197,8 +3344,8 @@
     "Wayfair Inc": [
         "W"
     ], 
-    "WASATCH HERITAGE VALUE FUND": [
-        "WAHVX"
+    "West Melville Metals Inc": [
+        "WMM.VN"
     ], 
     "Wells Fargo Moderated Balanced C": [
         "WFBCX"
@@ -3245,8 +3392,8 @@
     "WILLAMETTE CMTY BNK": [
         "WMCB"
     ], 
-    "Windstorm Resources Inc.": [
-        "WSR.VN"
+    "W&amp;T Offshore, Inc.": [
+        "WTI"
     ], 
     "Wizard World Inc": [
         "WIZD"
@@ -3270,8 +3417,9 @@
     "WIND RIVER SYS": [
         "WIND"
     ], 
-    "Watsco Inc": [
-        "WSO"
+    "WILMINGTON MODERATE ASSET ALLOCA": [
+        "WMAAX", 
+        "WMAIX"
     ], 
     "Wisdomtree Europe Eqty Dynamic C": [
         "DDEZ"
@@ -3281,6 +3429,9 @@
     ], 
     "Westjet Airlines Ltd.": [
         "WJA.TO"
+    ], 
+    "WageWorks, Inc.": [
+        "WAGE"
     ], 
     "Wells Fargo Wealthbuilder Conser": [
         "WBCAX"
@@ -3299,8 +3450,8 @@
         "WFSFX", 
         "WFUFX"
     ], 
-    "Waterfurnace Renewable Energy In": [
-        "WFI.TO"
+    "Wf Core Bond Fd R4": [
+        "MBFRX"
     ], 
     "Whitemud Resources Inc": [
         "WMK-H.VN"
@@ -3342,11 +3493,11 @@
     "Wf Absolute Return Fd Cl C": [
         "WARCX"
     ], 
-    "West Melville Metals Inc": [
-        "WMM.VN"
+    "Westrock Company": [
+        "WRK"
     ], 
-    "Wf Special Small Cap Value-R6": [
-        "ESPRX"
+    "Wisdomtree Germany Hedged Eqty F": [
+        "DXGE"
     ], 
     "William Blair Commodity Strategy": [
         "WCSIX", 
@@ -3368,11 +3519,8 @@
     "Winthrop Realty Trust 7.75% Sen": [
         "WRT"
     ], 
-    "WELLS FARGO ADVANTAGE U S VALUE": [
-        "SEQIX", 
-        "WFUAX", 
-        "WFUBX", 
-        "WFUCX"
+    "Wells Fargo Short-Term Municipal": [
+        "WSSCX"
     ], 
     "Westpeak Activebeta Equity Fund": [
         "WABYX"
@@ -3404,6 +3552,9 @@
     ], 
     "Wf DOW Jones Target Date 2045 A": [
         "WFQVX"
+    ], 
+    "West Pharmaceutical Services, Inc.": [
+        "WST"
     ], 
     "Wells Fargo California Limited T": [
         "SCTIX", 
@@ -3448,6 +3599,9 @@
     "Wrangler West Energy Corp. [Tie": [
         "WX.VN"
     ], 
+    "Westar Energy, Inc.": [
+        "WR"
+    ], 
     "Wf Special Mid Cap Value Fund In": [
         "WFMIX"
     ], 
@@ -3456,6 +3610,9 @@
     ], 
     "WBI Smg Yield Shares": [
         "WBIC"
+    ], 
+    "World Fuel Services Corporation": [
+        "INT"
     ], 
     "Wells Fargo Advantage  Discovery": [
         "STDIX"
@@ -3532,6 +3689,11 @@
         "USTFX", 
         "WCSTX"
     ], 
+    "Webster Financial Corp": [
+        "WBS", 
+        "WBS-E", 
+        "WBS.W"
+    ], 
     "Wells Fargo Specialized Technolo": [
         "WFSTX", 
         "WFTBX", 
@@ -3568,6 +3730,9 @@
     ], 
     "Wells Fargo Advantage Treasury P": [
         "PISXX"
+    ], 
+    "Windstorm Resources Inc.": [
+        "WSR.VN"
     ], 
     "WESTSIDE ENERGY CORP": [
         "WHT"
@@ -3689,8 +3854,9 @@
     "WAINWRIGHT BK TR C": [
         "WAIN"
     ], 
-    "West Bancorporation": [
-        "WTBA"
+    "Wpx Energy Inc": [
+        "WPX", 
+        "WPXP"
     ], 
     "Wisconsin Elec Pwr 3.60 Pfd": [
         "WELPP"
@@ -3731,6 +3897,9 @@
         "WYMBX", 
         "WAMHX"
     ], 
+    "WOODBRIDGE ENERGY LTD": [
+        "WMD-P.VN"
+    ], 
     "WESTPEAK 130./30 GROWTH FUND CLA": [
         "NEFCX"
     ], 
@@ -3753,8 +3922,14 @@
         "WACSX", 
         "WABRX"
     ], 
+    "Wf Omega Growth Fund Class B": [
+        "EKOBX"
+    ], 
     "WOIZE INTERNATIONAL": [
         "WOIZ"
+    ], 
+    "Winnebago Industries, Inc.": [
+        "WGO"
     ], 
     "West Pharmaceutical Services": [
         "WST"
@@ -3769,6 +3944,9 @@
         "UNEYX", 
         "WNCCX"
     ], 
+    "Walker &amp; Dunlop, Inc.": [
+        "WD"
+    ], 
     "Wells Fargo Advantage Money Mark": [
         "STGXX", 
         "WMMXX"
@@ -3782,8 +3960,8 @@
     "Westell Technologies": [
         "WSTL"
     ], 
-    "Wolverine World Wide": [
-        "WWW"
+    "Walgreens Boots Alliance": [
+        "WBA"
     ], 
     "Wisdomtree US Qlty Div Gwth Dyn": [
         "DQD.TO"
@@ -3804,8 +3982,8 @@
     "Wells Fargo Advantage Small Comp": [
         "SCVBX"
     ], 
-    "WELLS FARGO ADVANTGE U S VALUE F": [
-        "SEQKX"
+    "Waste Management, Inc.": [
+        "WM"
     ], 
     "Wajax Corporation": [
         "WJX.TO"
@@ -3896,6 +4074,9 @@
     "Westham Res Corp Com Npv": [
         "WHR-P.VN"
     ], 
+    "Wells Fargo Global Dividend Opportunity Fund": [
+        "EOD"
+    ], 
     "Wf Core Bond Fd B": [
         "MBFBX"
     ], 
@@ -3910,6 +4091,12 @@
     ], 
     "Wf DOW Jones Target 2050 Fd C": [
         "WFQCX"
+    ], 
+    "W.R. Berkley Corporation": [
+        "WRB", 
+        "WRB^B", 
+        "WRB^C", 
+        "WRB^D"
     ], 
     "Wf DOW Jones Target 2050 Fd A": [
         "WFQAX"
@@ -3938,6 +4125,9 @@
     ], 
     "Wisdomtree Global Ex-US Hedged D": [
         "DXUS"
+    ], 
+    "World Wrestling Entertainment, Inc.": [
+        "WWE"
     ], 
     "Westway Group": [
         "WWAY", 
@@ -3971,6 +4161,9 @@
     "WOODWARD GOVERNOR": [
         "WGOV"
     ], 
+    "Wf DOW Jones Target 2045 Fund -": [
+        "WFNRX"
+    ], 
     "Westmoreland Resource Partners L": [
         "WMLP"
     ], 
@@ -3982,8 +4175,8 @@
         "WFQTX", 
         "WFQHX"
     ], 
-    "Wf Core Bond Fd R4": [
-        "MBFRX"
+    "Waterfurnace Renewable Energy In": [
+        "WFI.TO"
     ], 
     "WELLS FARGO ADV FDS STRATEGIC S": [
         "WFRAX", 
@@ -4056,6 +4249,9 @@
     ], 
     "Wisdomtree L/S US Eqty Dynamic": [
         "DYLS"
+    ], 
+    "WideOpenWest, Inc.": [
+        "WOW"
     ], 
     "Wilmington Short-Term Bond Fund": [
         "MVSTX"
@@ -4132,8 +4328,8 @@
         "WCLCX", 
         "WCLGX"
     ], 
-    "Washington Prime Group Inc 7.5": [
-        "WPG-H"
+    "W.W. Grainger, Inc.": [
+        "GWW"
     ], 
     "Wells Fargo Fd Short-Term High Y": [
         "WFHYX"
@@ -4144,6 +4340,9 @@
     "Wells Fargo Utilities and High I": [
         "XERHX"
     ], 
+    "Westcoast Energy 5.5% Cum 1St P": [
+        "W-PH.TO"
+    ], 
     "West Texas": [
         "WTXR"
     ], 
@@ -4152,6 +4351,9 @@
     ], 
     "Weststar Resources Corp": [
         "WER.VN"
+    ], 
+    "WildHorse Resource Development Corporation": [
+        "WRD"
     ], 
     "Workplace Equality Portfolio ETF": [
         "EQLT"
@@ -4224,10 +4426,8 @@
     "WILLIAMS COAL GAS": [
         "WTU"
     ], 
-    "Webster Financial Corp": [
-        "WBS", 
-        "WBS-E", 
-        "WBS.W"
+    "Western Union Company (The)": [
+        "WU"
     ], 
     "Western Asset/ Citi Instiutional": [
         "CIIXX"
@@ -4358,18 +4558,20 @@
     "Wells Fargo Mn Tax-Free Class A": [
         "NMTFX"
     ], 
-    "Wells Fargo Advantage Capital Gr": [
-        "SLGIX"
+    "WEST MOUNTAIN CAPITAL CORP": [
+        "WMT-P.VN"
     ], 
-    "Wst Asset Manager - U.S. Equity": [
-        "WSTEX", 
-        "WSTIX"
+    "Western Asset Global High Income Fund Inc": [
+        "EHI"
     ], 
     "Waddell & Reed Advisors Continen": [
         "UNCIX", 
         "WACBX", 
         "WACCX", 
         "WACYX"
+    ], 
+    "Wells Fargo Common Stock Fd Cl A": [
+        "SCSAX"
     ], 
     "Waycross Long/Short Equity Fund": [
         "WAYEX"
@@ -4384,8 +4586,8 @@
     "Wells Fargo Sht Duration Governm": [
         "MNSGX"
     ], 
-    "WEST MOUNTAIN CAPITAL CORP": [
-        "WMT-P.VN"
+    "Wells Fargo Advantage Capital Gr": [
+        "SLGIX"
     ], 
     "Wf Diversified Capital Builder F": [
         "EKBBX", 
@@ -4405,6 +4607,10 @@
         "SBTYX", 
         "SMLLX"
     ], 
+    "Wst Asset Manager - U.S. Equity": [
+        "WSTEX", 
+        "WSTIX"
+    ], 
     "Wells Fargo Fds Small/Mid Cap Va": [
         "WWMSX"
     ], 
@@ -4423,11 +4629,11 @@
     "WELLS FARGO ADVANTAGE EQUITY IND": [
         "SFCSX"
     ], 
-    "Wisdomtree Germany Hedged Eqty F": [
-        "DXGE"
+    "Wf Special Small Cap Value-R6": [
+        "ESPRX"
     ], 
-    "Webmediabrands Inc": [
-        "WEBM"
+    "Walt Disney Company (The)": [
+        "DIS"
     ], 
     "Wecast Network Inc": [
         "WCST"
@@ -4546,18 +4752,23 @@
         "WFETX", 
         "WFFTX"
     ], 
-    "Wf Special Mid Cap Value Fund -": [
-        "WFPRX", 
-        "WFHHX"
+    "Westmountain Asset": [
+        "WASM"
     ], 
     "Wisdomtree US Smallcap Quality D": [
         "DGRS"
     ], 
+    "Western Asset High Income Opportunity Fund, Inc.": [
+        "HIO"
+    ], 
     "WHO'S YOUR DADDY NEW": [
         "WYDIE"
     ], 
-    "Wells Fargo Short-Term Municipal": [
-        "WSSCX"
+    "WELLS FARGO ADVANTAGE U S VALUE": [
+        "SEQIX", 
+        "WFUAX", 
+        "WFUBX", 
+        "WFUCX"
     ], 
     "Wausau-Mosinee Paper Corp": [
         "WPP"
@@ -4565,12 +4776,14 @@
     "Woden Venture Capital Corp": [
         "WOD-P.VN"
     ], 
+    "Wheaton Precious Metals Corp.": [
+        "WPM"
+    ], 
     "Wisdomtree Commodity Currency Fu": [
         "CCX"
     ], 
-    "Wells Fargo Advantage Prime Inve": [
-        "NWRXX", 
-        "PIIXX"
+    "Wolfeye Resource Corp": [
+        "WEY.VN"
     ], 
     "Wells Fargo Real Return Fund - A": [
         "IPBIX"
@@ -4618,8 +4831,11 @@
     "Wf California Ltd Tm Tax-Free- I": [
         "SFCNX"
     ], 
-    "Walthausen Select Value Fund R6": [
-        "WRSIX"
+    "Weis Markets, Inc.": [
+        "WMK"
+    ], 
+    "Western Asset Variable Rate Strategic Fund Inc.": [
+        "GFY"
     ], 
     "Wf Emerging Markets Fund Class A": [
         "EMGAX"
@@ -4647,8 +4863,8 @@
     "Welichem Biotech Inc.": [
         "WBI.VN"
     ], 
-    "Williams-Sonoma": [
-        "WSM"
+    "Winthrop Realty Trust": [
+        "FUR"
     ], 
     "Worthington Value Line Dynamic O": [
         "WVLDX", 
@@ -4666,8 +4882,8 @@
         "WFSMX", 
         "WSCDX"
     ], 
-    "Wfa Intrinsic Small Cap Value Fu": [
-        "SCOVX"
+    "Wal-Mart Stores, Inc.": [
+        "WMT"
     ], 
     "Workhorse Grp Cmn ST": [
         "WKHS"
@@ -4677,6 +4893,9 @@
     ], 
     "WBI Tactical Dg Fund - No Load S": [
         "WBIDX"
+    ], 
+    "WNS (Holdings) Limited": [
+        "WNS"
     ], 
     "WILMINGTON SMALL CAP CORE FUND I": [
         "WSLCX"
@@ -4740,8 +4959,18 @@
     "Wasatch-Hoisington U.S. Treasury": [
         "WHOSX"
     ], 
+    "Western Gas Partners, LP": [
+        "WES"
+    ], 
+    "Wells Fargo Advantage Prime Inve": [
+        "NWRXX", 
+        "PIIXX"
+    ], 
     "Wesdome Gold 7% Deb": [
         "WDO-DB.TO"
+    ], 
+    "Westinghouse Air Brake Technologies Corporation": [
+        "WAB"
     ], 
     "Wf High Income Fund Administrato": [
         "WFNDX"
@@ -4794,6 +5023,9 @@
     "Wheaton Precious Metals": [
         "WPM", 
         "WPM.TO"
+    ], 
+    "WASATCH HERITAGE VALUE FUND": [
+        "WAHVX"
     ], 
     "Wilmington Multi-Manager Asset F": [
         "WMRIX"
@@ -4858,14 +5090,17 @@
     "Wisdomtree Japan Capital Goods H": [
         "DXJC"
     ], 
+    "Weatherford International plc": [
+        "WFT"
+    ], 
     "Wesco International": [
         "WCC"
     ], 
     "Wf Omega Growth Fund Class A": [
         "EKOAX"
     ], 
-    "Wf Omega Growth Fund Class B": [
-        "EKOBX"
+    "Woori Bank": [
+        "WF"
     ], 
     "Wf Omega Growth Fund Class C": [
         "EKOCX"
@@ -4875,6 +5110,9 @@
     ], 
     "Wellstone Filter Sci": [
         "WFSN"
+    ], 
+    "Worthington Industries, Inc.": [
+        "WOR"
     ], 
     "WAVECOM SA ADR": [
         "WVCM"
@@ -4891,6 +5129,9 @@
     ], 
     "Wildcat Exploration Ltd.": [
         "WEL.VN"
+    ], 
+    "Western Refining Logistics, LP": [
+        "WNRL"
     ], 
     "WILMINGTON LARGE CAP CORE FD INS": [
         "WLRIX"
@@ -4927,6 +5168,9 @@
         "WWEAX", 
         "WWEMX"
     ], 
+    "Westlake Chemical Corporation": [
+        "WLK"
+    ], 
     "Wisdomtree China Dividend Ex-Fi": [
         "CHXF"
     ], 
@@ -4942,6 +5186,9 @@
     ], 
     "Worlds Online Inc": [
         "WORX"
+    ], 
+    "Whirlpool Corporation": [
+        "WHR"
     ], 
     "Western Asset Bond Fund": [
         "WEA"
@@ -5086,11 +5333,17 @@
     "Wells Fargo Growth Fd Admin Cl": [
         "SGRKX"
     ], 
+    "Wayfair Inc.": [
+        "W"
+    ], 
     "Whitney Holding Corp.": [
         "WTNY"
     ], 
     "WORLD POINT TERMINALS INC": [
         "WPO.TO"
+    ], 
+    "Western Asset Mortgage Defined Opportunity Fund Inc": [
+        "DMO"
     ], 
     "West Corporation": [
         "WSTC"
@@ -5198,6 +5451,9 @@
     "Wilmington Intermediate-Term Bon": [
         "MIBCX"
     ], 
+    "Workiva Inc.": [
+        "WK"
+    ], 
     "WELL S&P REIT INDEX FUND": [
         "WSPAX"
     ], 
@@ -5210,6 +5466,9 @@
     ], 
     "WACHOVIA PINS S& P500": [
         "TSV"
+    ], 
+    "Wolverine World Wide, Inc.": [
+        "WWW"
     ], 
     "Wells Fargo Advantage Wisconsin": [
         "SWFRX"
@@ -5240,8 +5499,8 @@
         "DPN", 
         "DRF"
     ], 
-    "Westcoast Energy 5.5% Cum 1St P": [
-        "W-PH.TO"
+    "W.R. Grace &amp; Co.": [
+        "GRA"
     ], 
     "Wfa Core Bond Fd Inv Cl": [
         "WTRZX"
@@ -5271,6 +5530,10 @@
     "Western Copper Corporation Wt": [
         "WRN-WT.TO"
     ], 
+    "WPX Energy, Inc.": [
+        "WPX", 
+        "WPXP"
+    ], 
     "Winnebago Industries": [
         "WGO"
     ], 
@@ -5282,6 +5545,9 @@
         "WAUCX", 
         "WAURX", 
         "WRTUX"
+    ], 
+    "Western Asset Global Corporate Defined Opportunity Fund Inc.": [
+        "GDO"
     ], 
     "Wells Fargo Dow Jones 2045 Fund": [
         "WFHNX"
@@ -5427,6 +5693,12 @@
     ], 
     "Wheeler REIT B Pfd": [
         "WHLRP"
+    ], 
+    "Washington Gas 4.80": [
+        "WGLCO"
+    ], 
+    "Wipro Limited": [
+        "WIT"
     ], 
     "Wf Intrinsic World Equity Fund A": [
         "EWEIX"

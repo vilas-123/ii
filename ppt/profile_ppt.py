@@ -4,6 +4,7 @@
 import os
 import json
 import traceback
+import requests
 from pptx import Presentation
 from pptx.util import Inches, Pt, Mm
 from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
@@ -656,7 +657,7 @@ class PersonProfile(object):
     def run(self, data):
         print "generating powerpoint ...\n"
         self.profile_data = data
-        prs = Presentation('profile_template.pptx')
+        prs = Presentation('ppt/profile_template.pptx')
         self.createFolders()
         try:
             self.createSlide1(prs)

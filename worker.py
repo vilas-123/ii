@@ -117,7 +117,7 @@ class Runner(object):
     
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
-        pptName = re.sub(r'\s',r'',pptName)
+        # pptName = re.sub(r'\s',r'',pptName)
         return pptName
     
     def pptExistenceVerifier(self, comp_name_gen):

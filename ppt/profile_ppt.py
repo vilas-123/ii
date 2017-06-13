@@ -4,6 +4,7 @@
 import os
 import json
 import traceback
+import requests
 from pptx import Presentation
 from pptx.util import Inches, Pt, Mm
 from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
@@ -39,7 +40,7 @@ class PersonProfile(object):
     
     def createFolders(self):
         cwd = os.getcwd()
-        print "Directory: ", cwd
+        # print "Directory: ", cwd
         if cwd.split('/')[-1] == 'tata':
             self.directory = "web/docs/profile_ppts/" + self.profile_data["company"]
         if cwd.split('/')[-1] == 'ppt':
@@ -53,7 +54,7 @@ class PersonProfile(object):
         
     def saveFile(self,prs):        
         file_path = self.directory + '/' + self.profile_data["info"]["profile"]["name"].replace(" ","_") + '.pptx'
-        print "save filepath >> ",file_path
+        # print "save filepath >> ",file_path
         prs.save(file_path)
         return file_path
     
@@ -656,7 +657,7 @@ class PersonProfile(object):
     def run(self, data):
         print "generating powerpoint ...\n"
         self.profile_data = data
-        prs = Presentation('profile_template.pptx')
+        prs = Presentation('ppt/profile_template.pptx')
         self.createFolders()
         try:
             self.createSlide1(prs)

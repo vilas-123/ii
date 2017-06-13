@@ -25,8 +25,9 @@
     "EXCEL-TECH LTD": [
         "NRV.TO"
     ], 
-    "Edgen Group Inc": [
-        "EDG"
+    "Even Keel Explorer Managed Risk": [
+        "EKEIX", 
+        "EKEMX"
     ], 
     "Emerald Banking and Finance Fd I": [
         "HSSIX"
@@ -97,10 +98,6 @@
     "ELECTRONIC GAME CARD": [
         "EGMI"
     ], 
-    "Even Keel Explorer Managed Risk": [
-        "EKEIX", 
-        "EKEMX"
-    ], 
     "Energy Indexplus Dividen": [
         "IDE-UN.TO"
     ], 
@@ -115,6 +112,9 @@
         "EROAX", 
         "EROCX", 
         "EROIX"
+    ], 
+    "ENI S.p.A.": [
+        "E"
     ], 
     "EBANK FINANCIAL SVCS": [
         "EBDC"
@@ -159,15 +159,14 @@
     "Evergreen Pa Muni Mm Fd Cl A": [
         "EPPXX"
     ], 
-    "Eaton Vance Real Estate Fund Cla": [
-        "EIREX", 
-        "EAREX"
+    "Epirus Biopharm Inc": [
+        "EPRS"
     ], 
     "Epi Environmental Technologies": [
         "EPI.VN"
     ], 
-    "Exactech Inc": [
-        "EXAC"
+    "Edgar Lomax Value Fd": [
+        "LOMAX"
     ], 
     "EVOLVED DIGITAL": [
         "EVD.TO"
@@ -205,8 +204,8 @@
     "EPIC BANCORP": [
         "EPIK"
     ], 
-    "Emerald Growth Fund Class A": [
-        "HSPGX"
+    "Esperanza Resources Corp Wts": [
+        "EPZ-WT.VN"
     ], 
     "ENTERGY GULF 6.08": [
         "EYGUO"
@@ -238,6 +237,9 @@
     "Eastman Kodak Co. WT X": [
         "KOD.X"
     ], 
+    "ENSCO plc": [
+        "ESV"
+    ], 
     "Europac Gold Fund Cl A": [
         "EPGFX"
     ], 
@@ -252,9 +254,6 @@
     ], 
     "Eagle Energy Trust": [
         "EGL-UN.TO"
-    ], 
-    "Endochoice Holdings Inc. Commo": [
-        "GI"
     ], 
     "Evergreen New Jersey Municipal M": [
         "EJMXX"
@@ -296,8 +295,8 @@
     "EVERGREEN CORE BOND FD CL C": [
         "ESBCX"
     ], 
-    "Equity Income Wisdomtree": [
-        "DHS"
+    "Extended Dur Trs Idx ETF Vanguar": [
+        "EDV"
     ], 
     "EDEN ENERGY CORP": [
         "EDNE"
@@ -348,9 +347,6 @@
     "Evermore Global Value Fund Inves": [
         "EVGBX"
     ], 
-    "Evergreen Energy Inc": [
-        "EEE"
-    ], 
     "Erba Diagnostics Inc": [
         "ERB"
     ], 
@@ -362,9 +358,6 @@
     ], 
     "Encore Bancshares": [
         "EBTX"
-    ], 
-    "Emerald Insights Fund Investor C": [
-        "EFCNX"
     ], 
     "Emrg Mkts Local Currency Bond ET": [
         "FEMB"
@@ -380,8 +373,8 @@
     "Enbridge Inc Pref Ser R": [
         "ENB-PR-T.TO"
     ], 
-    "Eagle Pharmaceutical": [
-        "EGRX"
+    "Endwave Corp.": [
+        "ENWV"
     ], 
     "Eldorado Gold": [
         "ELD.TO"
@@ -401,8 +394,8 @@
     "Edison International": [
         "EIX"
     ], 
-    "Elevation Capital Corp": [
-        "ELE-P.VN"
+    "Empresa Nacional De Electricida": [
+        "EOCC"
     ], 
     "Equity Financial Holding": [
         "EQI.TO"
@@ -547,8 +540,8 @@
     "Euro Stoxx Smallcap ETF SPDR": [
         "SMEZ"
     ], 
-    "Equinox Ipm Systematic Macro Fun": [
-        "EQIPX"
+    "Electrum Special Or": [
+        "ELEC"
     ], 
     "Evine Live Cl A": [
         "EVLV"
@@ -561,9 +554,6 @@
     ], 
     "Eaton Vance Municipal Income 202": [
         "XETTX"
-    ], 
-    "EXPERTELLIGENCE": [
-        "EXTL"
     ], 
     "Entergy Arkansas Inc4.72 Pfd": [
         "EGRKI"
@@ -693,16 +683,21 @@
     "Eaton Vance Massachusetts Muni B": [
         "MAB"
     ], 
+    "Eight Solutions Inc.": [
+        "ES.VN"
+    ], 
     "E.L.F. Beauty Inc": [
         "ELF"
     ], 
-    "Eaton Vance Asian Small Companie": [
-        "EBASX", 
-        "EVASX"
+    "Esb Financial Corp": [
+        "ESBF"
     ], 
     "Equinox Commodity Strategy Fund": [
         "EQCCX", 
         "EQCIX"
+    ], 
+    "Exxon Mobil Corporation": [
+        "XOM"
     ], 
     "Epiphany Ffv Strategic Income Cl": [
         "EPIAX", 
@@ -730,8 +725,8 @@
     "East Coast Invest Grade": [
         "ECF-UN.TO"
     ], 
-    "Emulex Corp": [
-        "ELX"
+    "EXPEDITION ENERGY INC.": [
+        "XPD.VN"
     ], 
     "Essex Property Trust Inc. 7.12": [
         "ESS-H"
@@ -772,11 +767,17 @@
     "Entegris Inc": [
         "ENTG"
     ], 
+    "Endurance Gold Corp.": [
+        "EDG.VN"
+    ], 
     "EXTREME CCTV INC": [
         "EXC.TO"
     ], 
     "EUROPEAN MIN WT A J": [
         "EPM-WT-A.TO"
+    ], 
+    "Ennis, Inc.": [
+        "EBF"
     ], 
     "EV3 INC.": [
         "EVVV"
@@ -799,9 +800,6 @@
     "Equinox John Locke Strategy Fund": [
         "EJLIX"
     ], 
-    "Exo U Inc": [
-        "EXO.VN"
-    ], 
     "Extreme Home Staging": [
         "QLTS"
     ], 
@@ -818,6 +816,9 @@
     ], 
     "Excel Maritime Carriers": [
         "EXM"
+    ], 
+    "ENT GULF ST DEP PFD": [
+        "GSU-D"
     ], 
     "Enterprise Group Inc Wts": [
         "E-WT.TO"
@@ -843,8 +844,9 @@
     "Everfront Ventures Corp": [
         "EVC-H.VN"
     ], 
-    "Epirus Biopharm Inc": [
-        "EPRS"
+    "Eaton Vance Real Estate Fund Cla": [
+        "EIREX", 
+        "EAREX"
     ], 
     "EMC Metals Corp.": [
         "EMC.TO"
@@ -869,7 +871,8 @@
         "EHYSX"
     ], 
     "Enerplus Corporation": [
-        "ERF.TO"
+        "ERF.TO", 
+        "ERF"
     ], 
     "EXETER RESOURCE CORPORATION": [
         "XRC.VN"
@@ -928,10 +931,8 @@
         "ENTXX", 
         "ESTXX"
     ], 
-    "Eaton Vance New Jersey Limited M": [
-        "ELNJX", 
-        "EXNJX", 
-        "EZNJX"
+    "Egshares EM Dividend High Incom": [
+        "EMHD"
     ], 
     "Eli Lilly and Company": [
         "LLY"
@@ -944,6 +945,9 @@
     ], 
     "Employers Holdings Inc": [
         "EIG"
+    ], 
+    "EnLink Midstream Partners, LP": [
+        "ENLK"
     ], 
     "Enzymotec Ltd": [
         "ENZY"
@@ -978,8 +982,8 @@
     "ECUAGOLD RESOURCES LTD": [
         "EGR.VN"
     ], 
-    "Eaton Vance Ohio Muni Bond Fund": [
-        "EIO"
+    "EQUUS ENERGY CORPORATION": [
+        "EQE.VN"
     ], 
     "ENERGY EAST CP": [
         "EAS"
@@ -1014,14 +1018,23 @@
     "Earthstone Energy": [
         "ESTE"
     ], 
-    "Edgar Lomax Value Fd": [
-        "LOMAX"
+    "Exactech Inc": [
+        "EXAC"
+    ], 
+    "European Equity Fund, Inc. (The)": [
+        "EEA"
     ], 
     "EARTH BIOFUELS INC": [
         "EBOF"
     ], 
     "EVERGREEN GLOBAL LARGE CAP EQ FD": [
         "EBGLX"
+    ], 
+    "Entravision Communications Corporation": [
+        "EVC"
+    ], 
+    "EASTON BANCORP [MD]": [
+        "EASB"
     ], 
     "Equitrust Srs Fd  Inc  Strategic": [
         "FSYAX"
@@ -1038,8 +1051,8 @@
     "EVERGREEN MUNICIPAL BOND FD CL C": [
         "EKECX"
     ], 
-    "Empresa Nacional De Electricida": [
-        "EOCC"
+    "Elevation Capital Corp": [
+        "ELE-P.VN"
     ], 
     "Emera Incorporated": [
         "EMA.TO"
@@ -1053,8 +1066,8 @@
     "EATON VANCE MONEY MARKET FUND": [
         "EVMXX"
     ], 
-    "Education Management Corp.": [
-        "EDMC"
+    "Entercom Communications Corporation": [
+        "ETM"
     ], 
     "Emrg Mkts High Yield Bond Fund I": [
         "EMHY"
@@ -1078,8 +1091,8 @@
     "Eagleford Energy Inc": [
         "EFRDF"
     ], 
-    "Esperanza Resources Corp Wts": [
-        "EPZ-WT.VN"
+    "Emerald Growth Fund Class A": [
+        "HSPGX"
     ], 
     "Exide Technologies": [
         "XIDE", 
@@ -1089,8 +1102,9 @@
         "KLDW", 
         "KLEM"
     ], 
-    "Esb Financial Corp": [
-        "ESBF"
+    "Eaton Vance Asian Small Companie": [
+        "EBASX", 
+        "EVASX"
     ], 
     "Eaton Vance Bond Fund- Class I": [
         "EVBIX"
@@ -1100,6 +1114,9 @@
     ], 
     "Emed Mining Public Ltd": [
         "EMD.TO"
+    ], 
+    "Enable Midstream Partners, LP": [
+        "ENBL"
     ], 
     "Ere Management Inc": [
         "EREM"
@@ -1115,6 +1132,9 @@
     ], 
     "Elmer Bancorp Inc": [
         "ELMA"
+    ], 
+    "Energen Corporation": [
+        "EGN"
     ], 
     "EVCI CAREER COLLEGES": [
         "EVCI"
@@ -1153,14 +1173,14 @@
     "Euro Stoxx 50 ETF": [
         "ESTX"
     ], 
-    "Equitable Group Inc.": [
-        "ETC.TO"
+    "Exactus Inc.": [
+        "EXDI"
     ], 
     "Enseco Energy Services C": [
         "ENS.VN"
     ], 
-    "EATON VANCE KANSAS MUNICIPALS FU": [
-        "ECKSX"
+    "EVERGREEN INTERNATIONAL BALANCED": [
+        "XEBIX"
     ], 
     "Erin Ventures Inc.": [
         "EV.VN"
@@ -1228,9 +1248,6 @@
     ], 
     "Enpro Industries": [
         "NPO"
-    ], 
-    "EXPEDITION ENERGY INC.": [
-        "XPD.VN"
     ], 
     "Eaton Vance Greater India C": [
         "ECGIX"
@@ -1322,8 +1339,11 @@
     "ESMARK INCORPORATED": [
         "ESMK"
     ], 
-    "Endurance Gold Corp.": [
-        "EDG.VN"
+    "Exo U Inc": [
+        "EXO.VN"
+    ], 
+    "Emulex Corp": [
+        "ELX"
     ], 
     "EVERGREEN FLORIDA MUNICIPAL MONE": [
         "EFMXX"
@@ -1343,8 +1363,8 @@
     "Enzo Biochem": [
         "ENZ"
     ], 
-    "Euronet Worldwide": [
-        "EEFT"
+    "Electronic Sys Technology Inc": [
+        "ELST"
     ], 
     "Eaton Vance New York Muni Income": [
         "EVY"
@@ -1358,14 +1378,11 @@
     "Entergy Mississippi Inc. 4.9% Bo": [
         "EMP"
     ], 
-    "Ep Latin America Fund - Class I": [
-        "EPWIX"
+    "Evrim Resources Corp": [
+        "EVM.VN"
     ], 
     "Emerald Bay Energy Inc": [
         "EBY.VN"
-    ], 
-    "Extended Dur Trs Idx ETF Vanguar": [
-        "EDV"
     ], 
     "Eaton Vance Equity Asset Allocat": [
         "EEAAX", 
@@ -1423,8 +1440,8 @@
     "Electrum Special WT": [
         "ELECW"
     ], 
-    "EPCOR POWER LP": [
-        "EP-UN.TO"
+    "Entergy Miss Inc 4.36  Pfd": [
+        "EYMSN"
     ], 
     "Emdeon Inc": [
         "EM"
@@ -1444,17 +1461,16 @@
     "Energous Corp Cmn": [
         "WATT"
     ], 
-    "Exact Sciences Cor": [
-        "EXAS"
+    "Equitable Group Inc Pref": [
+        "EQB-PR-A.TO", 
+        "EQB-PR-C.TO"
     ], 
     "EATON VANCE FLORIDA MUNICIPALS F": [
         "ECFLX", 
         "EVFLX"
     ], 
-    "Eaton Vance Richard Bernstein Ma": [
-        "ERMAX", 
-        "ERMCX", 
-        "ERMIX"
+    "Edgewater Exploration Lt": [
+        "EDW.VN"
     ], 
     "Epiphany Ffv Fund Class C": [
         "EPVCX"
@@ -1502,8 +1518,8 @@
     "Eaton Vance National Municipal O": [
         "XEOTX"
     ], 
-    "Eft Canada Inc.": [
-        "EFT.VN"
+    "Enhanced Short-Maturity Strgy ET": [
+        "MINT"
     ], 
     "Equitable Group Inc. Pr Ser 1": [
         "ETC-PR-A.TO"
@@ -1565,6 +1581,9 @@
     "EVERGREEN CORE BOND FD CL B": [
         "ESBBX"
     ], 
+    "EVGRN INTL BAL INCM": [
+        "EBI"
+    ], 
     "ETFS Zacks Earnings Small-Cap U": [
         "ZSML"
     ], 
@@ -1584,10 +1603,6 @@
         "EISRX", 
         "EISSX", 
         "EISVX"
-    ], 
-    "Excelsior Mining Corp": [
-        "MIN.VN", 
-        "MIN.TO"
     ], 
     "Everbank Financial Corp": [
         "EVER"
@@ -1609,6 +1624,9 @@
     ], 
     "Eventide Gilead Fund": [
         "ETGLX"
+    ], 
+    "Extended Stay America, Inc.": [
+        "STAY"
     ], 
     "Equity Res Dep Pfd N": [
         "EQR-N"
@@ -1634,9 +1652,8 @@
     "Ezchip Semiconductor Limited": [
         "EZCH"
     ], 
-    "Eaton Vance Large-Cap Growth  Fu": [
-        "EALCX", 
-        "ECLCX"
+    "Engility Holdings, Inc.": [
+        "EGL"
     ], 
     "Elephant Talk Commun": [
         "ETAK"
@@ -1659,6 +1676,9 @@
     "Ecn Capital Corp": [
         "ECN.TO"
     ], 
+    "EQT GP Holdings, LP": [
+        "EQGP"
+    ], 
     "Empiric 2500 Fund Class C": [
         "EMCCX"
     ], 
@@ -1668,8 +1688,10 @@
     "EHRENKRANTZ TRUST EHRENKRANTZ GR": [
         "EKNGX"
     ], 
-    "Etracs ISE Exclusively Homebuil": [
-        "HOMX"
+    "EVERGREEN U.S. GOVERNMENT FUND C": [
+        "EUSAX", 
+        "EUSBX", 
+        "EUSYX"
     ], 
     "Equity Commonwealth 7.25% Serie": [
         "EQC-E"
@@ -1692,6 +1714,11 @@
     ], 
     "Eos Preferred Corp.": [
         "EOSPN"
+    ], 
+    "Entergy Arkansas, Inc.": [
+        "EAB", 
+        "EAE", 
+        "EAI"
     ], 
     "Epizyme Inc Cmn Stk": [
         "EPZM"
@@ -1729,8 +1756,8 @@
     "Emerging Markets Financials Tita": [
         "EFN"
     ], 
-    "Erican Independence Internation": [
-        "IAFRX"
+    "Europe 30 Profund": [
+        "UEPSX"
     ], 
     "Eurotin Inc": [
         "TIN.VN"
@@ -1770,8 +1797,8 @@
     "East Africa Metals Inc": [
         "EAM.VN"
     ], 
-    "Euro Tech Hldg": [
-        "CLWT"
+    "Essent Group Ltd.": [
+        "ESNT"
     ], 
     "East West Bncrp Pfd": [
         "EWBCP"
@@ -1804,6 +1831,9 @@
     ], 
     "Entercom Communications Corp": [
         "ETM"
+    ], 
+    "Energy Transfer Equity, L.P.": [
+        "ETE"
     ], 
     "Eaton Vance Focused Internationa": [
         "EFIIX"
@@ -1904,6 +1934,9 @@
     "EXPLORATION DRILLING": [
         "EXDL"
     ], 
+    "El Paso Corporation": [
+        "EP^C"
+    ], 
     "Eagle Series Trust Mid Cap Growt": [
         "HAGAX", 
         "HAGCX", 
@@ -1911,8 +1944,10 @@
         "HAREX", 
         "HARSX"
     ], 
-    "Elite Pharma Inc": [
-        "ELTP"
+    "Equinox Campbell Strategy Fd Cl": [
+        "EBSAX", 
+        "EBSIX", 
+        "EBSPX"
     ], 
     "Edward Jones Money Market Fd Ret": [
         "JRSXX"
@@ -1938,11 +1973,15 @@
     "Eaton Vance Floating Rate Fund I": [
         "EIBLX"
     ], 
-    "Extra Space Storage Inc": [
-        "EXR"
+    "Eaton Vance Kentucky Municpal In": [
+        "EIKYX"
     ], 
     "Emerita Resources Corp": [
         "EMO.VN"
+    ], 
+    "Energizer Holdings, Inc.": [
+        "ENR", 
+        "EPC"
     ], 
     "Evcarco Inc": [
         "EVCA"
@@ -1965,8 +2004,8 @@
     "Emerald Banking and Finance Fd -": [
         "FFBFX"
     ], 
-    "EXECUTE SPORTS INC": [
-        "EXCS"
+    "EXCELSIOR SHORT TERM GOVERNMENT": [
+        "UMGVX"
     ], 
     "EVERGREEN INSTITUTIONAL MORTGAGE": [
         "EMSFX"
@@ -2003,8 +2042,8 @@
     "EQUITRUST MONEY MARKET FUND IN": [
         "FBLXX"
     ], 
-    "Eight Solutions Inc.": [
-        "ES.VN"
+    "Equity Income Wisdomtree": [
+        "DHS"
     ], 
     "Eagle Growth and Income Opportu": [
         "EGIF"
@@ -2019,9 +2058,6 @@
     ], 
     "Eaton Vance New Jersey Limited": [
         "ENJIX"
-    ], 
-    "Eunits 2 Year U.S. Market Part": [
-        "ETUB"
     ], 
     "Eaton Van Hexavest Emerging Mark": [
         "EHEAX"
@@ -2050,6 +2086,9 @@
     "ENDEAVOR URANIUM INC": [
         "EDVU"
     ], 
+    "Enersys": [
+        "ENS"
+    ], 
     "Entergy Mississippi Inc. First": [
         "EMZ"
     ], 
@@ -2075,9 +2114,6 @@
     ], 
     "Evoke Pharma Cmn": [
         "EVOK"
-    ], 
-    "Elfun Diversified Fund": [
-        "ELDFX"
     ], 
     "Extorre Gold Mines Ltd": [
         "XG.TO"
@@ -2108,6 +2144,9 @@
     "Entertainment Pptys": [
         "EPR-D"
     ], 
+    "Ethan Allen Interiors Inc.": [
+        "ETH"
+    ], 
     "Equitrust Series Fund Inc. Blue": [
         "FBBLX"
     ], 
@@ -2121,6 +2160,7 @@
         "ESGSX"
     ], 
     "Entergy Texas Inc": [
+        "EZT", 
         "EDT"
     ], 
     "Essex Rental Corp": [
@@ -2177,17 +2217,26 @@
     "Environmental Svcs ETF Vaneck": [
         "EVX"
     ], 
+    "Ep Latin America Fund - Class I": [
+        "EPWIX"
+    ], 
     "ENERVEST ENERGY & OIL SANDS": [
         "EOS-WT.TO"
     ], 
     "EXCELSIOR NEW YORK INTERMEDIATE": [
         "UMNYX"
     ], 
-    "EXCELSIOR GOVERNMENT MONEY FUND": [
-        "UTGXX"
+    "EVERGREEN ENVISION GROWTH FUND C": [
+        "EEGAX", 
+        "EEGBX", 
+        "EEGCX", 
+        "EEGIX"
     ], 
-    "Electronic Sys Technology Inc": [
-        "ELST"
+    "Euronet Worldwide": [
+        "EEFT"
+    ], 
+    "EQT Midstream Partners, LP": [
+        "EQM"
     ], 
     "Exterran Partners L.P.": [
         "EXLP"
@@ -2256,6 +2305,9 @@
     "Eyecarrot Innovations Co": [
         "EYC.VN"
     ], 
+    "Evertec, Inc.": [
+        "EVTC"
+    ], 
     "Eaton Vance Tax-Advantaged Bond": [
         "EXD"
     ], 
@@ -2268,10 +2320,8 @@
     "EAST PENN FINL CORP": [
         "EPEN"
     ], 
-    "Equinox Campbell Strategy Fd Cl": [
-        "EBSAX", 
-        "EBSIX", 
-        "EBSPX"
+    "Elite Pharma Inc": [
+        "ELTP"
     ], 
     "Ecologic Transport": [
         "EGCT"
@@ -2282,17 +2332,17 @@
     "EP GLOBAL COMMUNICAT": [
         "EPGL"
     ], 
-    "EXCELSIOR SHORT TERM GOVERNMENT": [
-        "UMGVX"
+    "EXECUTE SPORTS INC": [
+        "EXCS"
     ], 
     "Edac Technologies Corp.": [
         "EDAC"
     ], 
+    "ETHANEX ENERGY INC": [
+        "EHNX"
+    ], 
     "ENERGY QUEST INC": [
         "EQST"
-    ], 
-    "Emrg Mkts Energy Sector Capped M": [
-        "EMEY"
     ], 
     "ESPEED INC CL A": [
         "ESPD"
@@ -2304,11 +2354,8 @@
         "APP.W", 
         "EDA.W"
     ], 
-    "EVERGREEN ENVISION GROWTH FUND C": [
-        "EEGAX", 
-        "EEGBX", 
-        "EEGCX", 
-        "EEGIX"
+    "EXCELSIOR GOVERNMENT MONEY FUND": [
+        "UTGXX"
     ], 
     "Entertainment Gmg Cmn": [
         "EGT"
@@ -2334,12 +2381,20 @@
     "Endologix Inc": [
         "ELGX"
     ], 
+    "EKSPRTFINANS ASA": [
+        "EKF"
+    ], 
     "Eagle Capital Appreciation Trust": [
         "HRCCX", 
         "HRCIX", 
         "HRCLX", 
         "HRCMX", 
         "HRCPX"
+    ], 
+    "Eaton Vance Richard Bernstein Ma": [
+        "ERMAX", 
+        "ERMCX", 
+        "ERMIX"
     ], 
     "EVERGREEN INSTI 100 U S TREASURY": [
         "ESIXX"
@@ -2363,6 +2418,9 @@
     "Entech Solar Inc": [
         "ENSL"
     ], 
+    "Energy Alphadex First Trust": [
+        "FXN"
+    ], 
     "Eaton Vance Alabama Municipal In": [
         "ECALX", 
         "ETALX", 
@@ -2384,6 +2442,9 @@
     "EMPYREAN HOLDINGS": [
         "EMPY"
     ], 
+    "Enterprise Products Partners L.P.": [
+        "EPD"
+    ], 
     "Elkhorn Lunt Low Vol/High Beta T": [
         "LVHB"
     ], 
@@ -2402,15 +2463,16 @@
     "ENERTECK CORPORATION": [
         "ETCK"
     ], 
-    "ENVIRO ENERGY CAPITAL CORP [TIE": [
-        "GEC-P.VN"
+    "Eagle Rock Energy Partners L.P.": [
+        "EROC", 
+        "EROCW"
     ], 
     "Epam Systems Inc": [
         "EPAM"
     ], 
     "Enbridge Inc": [
-        "ENB", 
-        "ENB.TO"
+        "ENB.TO", 
+        "ENB"
     ], 
     "Extendicare Real I Trust Units": [
         "EXE-UN.TO"
@@ -2453,11 +2515,8 @@
     "Epiq Systems Inc": [
         "EPIQ"
     ], 
-    "Equity Commonwealth": [
-        "EQC", 
-        "EQC-D", 
-        "EQCN", 
-        "EQCO"
+    "EVERGREENBANCORP": [
+        "EVGG"
     ], 
     "EXPERTELLIGENCE INC": [
         "EXGP"
@@ -2465,14 +2524,17 @@
     "ETRIALS WORLDWIDE": [
         "ETWC"
     ], 
-    "Ecological Strategy ETF": [
-        "HECO"
+    "Epm Mining Ventures Inc": [
+        "EPK.VN"
     ], 
     "Eagle Small Cap Stock Cl R5": [
         "EGSTX"
     ], 
     "ENDESA SA ADS": [
         "ELE"
+    ], 
+    "EMCOR Group, Inc.": [
+        "EME"
     ], 
     "Europe Smallcap Dividend Wisdomt": [
         "DFE"
@@ -2485,6 +2547,9 @@
     ], 
     "EASTERN PLATINUM WRT": [
         "ELR-WT.TO"
+    ], 
+    "Estee Lauder Companies, Inc. (The)": [
+        "EL"
     ], 
     "Evergreen Strategic Growth Fund": [
         "ESGAX", 
@@ -2561,9 +2626,8 @@
         "PWPCX", 
         "PWPIX"
     ], 
-    "Erf Wireless Inc": [
-        "ERFW", 
-        "ERFB"
+    "Evergreen Energy Inc": [
+        "EEE"
     ], 
     "Equal Engy 8.25% Deb": [
         "EQU-DB-A.TO"
@@ -2580,9 +2644,8 @@
     "Elm Tree Minerals Inc": [
         "ETM.VN"
     ], 
-    "ESG Managers Income Portfolio Cl": [
-        "PWMAX", 
-        "PWMCX"
+    "Equitable Fincl Cmn": [
+        "EQFN"
     ], 
     "EATON VANCE CALIFORNIA LIMITED": [
         "EZCAX"
@@ -2601,6 +2664,9 @@
     ], 
     "Essa Pharma Cmn": [
         "EPIX"
+    ], 
+    "Enbridge Energy, L.P.": [
+        "EEP"
     ], 
     "EATON VANCE KANSAS MUNI FD CL A": [
         "ETKSX"
@@ -2631,8 +2697,8 @@
     "Euro Stoxx 50 ETF SPDR": [
         "FEZ"
     ], 
-    "Exploration Aurtois Inc": [
-        "EXA.VN"
+    "Erican Independence U.S. Inflat": [
+        "FRIHX"
     ], 
     "Ensurge Inc": [
         "ESGI", 
@@ -2670,6 +2736,9 @@
     ], 
     "ENTERGY NEW OR 5.56": [
         "EYNNQ"
+    ], 
+    "Everi Holdings Inc.": [
+        "EVRI"
     ], 
     "Enphase Energy Inc": [
         "ENPH"
@@ -2748,6 +2817,9 @@
     "Equitrust Series Fund Inc. Manag": [
         "FBMGX"
     ], 
+    "Eaton Vance Enhance Equity": [
+        "EOI"
+    ], 
     "ENVOY COMMUNICATIONS GROUP INC": [
         "ECG-WT.TO"
     ], 
@@ -2769,9 +2841,8 @@
     "Epic Data International Inc.": [
         "EKD.VN"
     ], 
-    "Eagle Rock Energy Partners L.P.": [
-        "EROC", 
-        "EROCW"
+    "ENVIRO ENERGY CAPITAL CORP [TIE": [
+        "GEC-P.VN"
     ], 
     "El Paso Egy Cap I Pr": [
         "EP-C"
@@ -2900,6 +2971,9 @@
     "Emerald Insights Fund Institutio": [
         "EFCIX"
     ], 
+    "Element Lifestyle Retirement Inc": [
+        "ELM.VN"
+    ], 
     "Europacific Growth Fund Class F-": [
         "AEPFX"
     ], 
@@ -2944,8 +3018,8 @@
     "Eastern Security & Protection Se": [
         "EASTD"
     ], 
-    "Epm Mining Ventures Inc": [
-        "EPK.VN"
+    "Everest Re Group, Ltd.": [
+        "RE"
     ], 
     "EPIC ENERGY RESOURCE": [
         "EPCC", 
@@ -2956,6 +3030,10 @@
     ], 
     "EXCELSIOR EQUITY CORE FUND ISTI": [
         "EXECX"
+    ], 
+    "Equity Lifestyle Properties, Inc.": [
+        "ELS", 
+        "ELS^C"
     ], 
     "Eaton Vance High Income Opportun": [
         "ECHIX", 
@@ -2975,17 +3053,18 @@
     "Estec Systems Corp.": [
         "ESE.VN"
     ], 
-    "Entergy Miss Inc 4.36  Pfd": [
-        "EYMSN"
-    ], 
     "Enbridge Energy LP": [
         "EEP"
     ], 
     "EVERGREEN NORTH CAROLINA MUNICIP": [
         "ENCBX"
     ], 
-    "EVERGREENBANCORP": [
-        "EVGG"
+    "Equity Commonwealth": [
+        "EQCO", 
+        "EQCN", 
+        "EQC", 
+        "EQC-D", 
+        "EQC^D"
     ], 
     "Energy Leaders Plus Income ETF U": [
         "HPF-U.TO"
@@ -3002,20 +3081,23 @@
     "Energas Resources De": [
         "EGSR"
     ], 
+    "Empire State Realty Trust, Inc.": [
+        "ESRT"
+    ], 
     "Eaton Vance Balanced Fund Class": [
         "ECIFX", 
         "EMIFX", 
         "EVIFX", 
         "EIIFX"
     ], 
-    "Ep Strategic US Equity Fund": [
-        "EPUSX"
+    "Emrg Mkts Energy Sector Capped M": [
+        "EMEY"
     ], 
     "EUR/USD Exchange Rate ETN Ipath": [
         "ERO"
     ], 
-    "Eaton Vance Enhance Equity": [
-        "EOI"
+    "Ecological Strategy ETF": [
+        "HECO"
     ], 
     "ECHO ENERGY CANADA INC": [
         "EEI.VN"
@@ -3049,6 +3131,10 @@
     "Eagle Small Cap Stock Cl R6": [
         "EGSVX"
     ], 
+    "Envision Healthcare Corporation": [
+        "EVHC", 
+        "EVHC^"
+    ], 
     "El Paso Corp.": [
         "EP"
     ], 
@@ -3075,8 +3161,8 @@
     "EATON VANCE OHIO LTD MATURITY M": [
         "EXOHX"
     ], 
-    "Edgewater Exploration Lt": [
-        "EDW.VN"
+    "Emerald Insights Fund Investor C": [
+        "EFCNX"
     ], 
     "ETRADE DELPHI VALUE FUND RETAIL": [
         "KDVRX"
@@ -3099,8 +3185,8 @@
     "Evogene Ltd Ord": [
         "EVGN"
     ], 
-    "Etracs Mt Pay 2X S&P Div ETN": [
-        "SDYL"
+    "Elissa Resources Ltd": [
+        "ELI.VN"
     ], 
     "Eaton Vance South Carolina Munic": [
         "EASCX", 
@@ -3113,9 +3199,6 @@
     ], 
     "EGPI FIRECREEK INC": [
         "EFCR"
-    ], 
-    "Europe 30 Profund": [
-        "UEPSX"
     ], 
     "Euro -2X ETN Vaneck": [
         "DRR"
@@ -3142,6 +3225,9 @@
         "EAFIX", 
         "EBFIX", 
         "EFICX"
+    ], 
+    "EnPro Industries": [
+        "NPO"
     ], 
     "ENERGENTIA RESOURCES INC WT EX": [
         "ENR-WT.VN"
@@ -3205,11 +3291,17 @@
     "Emerald Growth Fd Cl C": [
         "HSPCX"
     ], 
+    "EPR Properties": [
+        "EPR", 
+        "EPR^C", 
+        "EPR^E", 
+        "EPR^F"
+    ], 
     "Eurogas Corp Com": [
         "EUG.TO"
     ], 
-    "ED SMITH INCOME FD": [
-        "JAM-UN.TO"
+    "Equitable Group Inc.": [
+        "ETC.TO"
     ], 
     "Eaton Vance Richard Bernstein Al": [
         "EARAX", 
@@ -3235,6 +3327,9 @@
     ], 
     "Estabrook Investment Grade Fixed": [
         "EEFIX"
+    ], 
+    "eHi Car Services Limited": [
+        "EHIC"
     ], 
     "Exactearth Ltd": [
         "XCT.TO"
@@ -3269,8 +3364,8 @@
     "Eaton Vance Muni Bond Fund": [
         "EIM"
     ], 
-    "Enhanced Short-Maturity Strgy ET": [
-        "MINT"
+    "Eft Canada Inc.": [
+        "EFT.VN"
     ], 
     "ESHIPPERS MANAGEMENT LTD.": [
         "EPX.VN"
@@ -3281,8 +3376,9 @@
     "Efh Group Inc.": [
         "TWYF"
     ], 
-    "EVERGREEN INST ENHANCED INCOME F": [
-        "EIEIX"
+    "Excelsior Mining Corp": [
+        "MIN.VN", 
+        "MIN.TO"
     ], 
     "ETHOS CAPITAL CORP": [
         "ECC-P.VN"
@@ -3292,6 +3388,9 @@
     ], 
     "Enhanced Income Fund Class Y": [
         "SNHYX"
+    ], 
+    "EnLink Midstream, LLC": [
+        "ENLC"
     ], 
     "ENERFLEX SYS LTD": [
         "EFX-UN.TO"
@@ -3316,11 +3415,17 @@
     "Energy Leaders Plus Income ETF": [
         "HPF.TO"
     ], 
+    "Envestnet, Inc": [
+        "ENV"
+    ], 
     "ERDENE GOLD INC. WTS": [
         "ERD-WT.TO"
     ], 
     "Energy Pure Beta ETN Ipath": [
         "ONG"
+    ], 
+    "Enel Generacion Chile S.A.": [
+        "EOCC"
     ], 
     "Eaton Vance Atlanta-Capital Smid": [
         "ECASX"
@@ -3335,8 +3440,8 @@
     "Ecosynthetix Inc": [
         "ECO.TO"
     ], 
-    "Eaton Vance Kentucky Municpal In": [
-        "EIKYX"
+    "Extra Space Storage Inc": [
+        "EXR"
     ], 
     "Emcor Group": [
         "EME"
@@ -3370,6 +3475,9 @@
         "CEUCX", 
         "CEUEX", 
         "CEUFX"
+    ], 
+    "EOG Resources, Inc.": [
+        "EOG"
     ], 
     "Eloro Resources Ltd.": [
         "ELO.VN"
@@ -3441,8 +3549,8 @@
     "El Pollo Loco Cmn": [
         "LOCO"
     ], 
-    "Elemental Minerals Limited": [
-        "ELM.TO"
+    "Endochoice Holdings Inc. Commo": [
+        "GI"
     ], 
     "Emerging Markets Debt Fund -  R": [
         "AEDWX"
@@ -3483,6 +3591,9 @@
     "Entergy New Orl 4.36": [
         "EYNOP"
     ], 
+    "Elevate Credit, Inc.": [
+        "ELVT"
+    ], 
     "Eaton Vance Parametric Option Ab": [
         "EOACX"
     ], 
@@ -3507,14 +3618,17 @@
     "European Equity Fund": [
         "EEA"
     ], 
+    "Emerging Markets Value - R Class": [
+        "AEVRX"
+    ], 
     "Enerspar Corp": [
         "ENER.VN"
     ], 
     "Eros International Plc": [
         "EROS"
     ], 
-    "ETHANEX ENERGY INC": [
-        "EHNX"
+    "EVERGREEN CORE BOND FUND CLASS I": [
+        "ESBSX"
     ], 
     "EXMIN RESOURCES INC.": [
         "EXM.VN"
@@ -3528,14 +3642,15 @@
     "Emrg Mkts Local Cur Bond Ishares": [
         "LEMB"
     ], 
-    "EAST DELTA RESOURCES": [
-        "EDLT"
+    "Ep Strategic US Equity Fund": [
+        "EPUSX"
     ], 
-    "EKSPRTFINANS ASA": [
-        "EKF"
+    "Erf Wireless Inc": [
+        "ERFW", 
+        "ERFB"
     ], 
-    "Egshares EM Dividend High Incom": [
-        "EMHD"
+    "Eunits 2 Year U.S. Market Part": [
+        "ETUB"
     ], 
     "EVERGREEN CORE BOND FUND CLASS B": [
         "EKDMX"
@@ -3558,11 +3673,11 @@
     "Egpi Firecreek Inc": [
         "EFIR"
     ], 
-    "Elissa Resources Ltd": [
-        "ELI.VN"
+    "Etracs Mt Pay 2X S&P Div ETN": [
+        "SDYL"
     ], 
-    "Equity Income Portfolio": [
-        "GEQIX"
+    "Eaton Vance Special Equitites Fd": [
+        "EISEX"
     ], 
     "EATON VANCE CREDIT OPPORTUNITIES": [
         "XEOEX"
@@ -3572,6 +3687,10 @@
     ], 
     "Empire Resorts Inc": [
         "NYNY"
+    ], 
+    "Embotelladora Andina S.A.": [
+        "AKO.A", 
+        "AKO.B"
     ], 
     "Emrg Mkts Eastern Europe MSCI Is": [
         "ESR"
@@ -3598,6 +3717,9 @@
         "EALBX", 
         "ECLBX", 
         "EILBX"
+    ], 
+    "Express, Inc.": [
+        "EXPR"
     ], 
     "E-L Financial": [
         "ELF.TO"
@@ -3633,6 +3755,9 @@
     "Envoy Group Corp": [
         "ENVV"
     ], 
+    "Enzo Biochem, Inc.": [
+        "ENZ"
+    ], 
     "Enbridge Income Fd Hldg": [
         "ENF-R.TO"
     ], 
@@ -3652,10 +3777,14 @@
         "RERGX"
     ], 
     "Enel Americas S.A.": [
+        "ENIA", 
         "ENI-"
     ], 
     "Entergy Louisiana": [
         "ELB"
+    ], 
+    "Eunits 2 Year U.S. Market Partic": [
+        "XEUAX"
     ], 
     "ELEPHANT TALK COMM": [
         "ETLK"
@@ -3669,9 +3798,6 @@
     "Eagle Point Credit Company Inc": [
         "ECCA", 
         "ECCB"
-    ], 
-    "Equitable Fincl Cmn": [
-        "EQFN"
     ], 
     "ETERNAL TECHS GRP": [
         "ETLT"
@@ -3706,14 +3832,17 @@
     "Eas Global Cycle Fund Class A": [
         "EGCAX"
     ], 
-    "ENT GULF ST DEP PFD": [
-        "GSU-D"
+    "EVERGREEN INST ENHANCED INCOME F": [
+        "EIEIX"
     ], 
     "Eas Global Cycle Fund Class C": [
         "EGCEX"
     ], 
     "Egalet Corporation": [
         "EGLT"
+    ], 
+    "Essex Property Trust, Inc.": [
+        "ESS"
     ], 
     "Enercare Inc.": [
         "ECI.TO"
@@ -3729,6 +3858,9 @@
         "HMCJX", 
         "HMRRX", 
         "HMRSX"
+    ], 
+    "Eldorado Gold Corporation": [
+        "EGO"
     ], 
     "EMTEC INC": [
         "ETEC"
@@ -3809,6 +3941,9 @@
     "E.I.I. Global Property Fund Inst": [
         "EIIGX"
     ], 
+    "Elemental Minerals Limited": [
+        "ELM.TO"
+    ], 
     "Epsilon Energy Ltd 7.75": [
         "EPS-DB.TO"
     ], 
@@ -3826,6 +3961,9 @@
     ], 
     "EUROPEAN PREM DIV FD": [
         "EPD-UN.TO"
+    ], 
+    "Esterline Technologies Corporation": [
+        "ESL"
     ], 
     "EXCELSIOR TAX EXEMPT LONG TERM F": [
         "UMLTX"
@@ -3849,6 +3987,9 @@
     ], 
     "Emrg Mkts Index MSCI Ishares": [
         "EEM"
+    ], 
+    "Encana Corporation": [
+        "ECA"
     ], 
     "Embraer-Empresa Brasileira De Ae": [
         "ERJ"
@@ -3934,6 +4075,9 @@
     "Emerging Markets Debt Fund -  R6": [
         "AEXDX"
     ], 
+    "Ellington Financial LLC": [
+        "EFC"
+    ], 
     "ELKS LINKED TO BEST": [
         "EBC"
     ], 
@@ -3979,9 +4123,6 @@
     ], 
     "Enable Midstream Partners LP": [
         "ENBL"
-    ], 
-    "EVERGREEN INTERNATIONAL BALANCED": [
-        "XEBIX"
     ], 
     "Elite Data Services": [
         "DEAC"
@@ -4040,9 +4181,6 @@
     "EDENTIFY INC": [
         "EDFY"
     ], 
-    "Exactus Inc.": [
-        "EXDI"
-    ], 
     "ECHO HEALTHCARE": [
         "EHHA"
     ], 
@@ -4055,6 +4193,10 @@
     ], 
     "EVERGREEN GA MUNI BOND FD CL I": [
         "EGAYX"
+    ], 
+    "Eaton Vance Large-Cap Growth  Fu": [
+        "EALCX", 
+        "ECLCX"
     ], 
     "ENTERGY ARKANS 6.70%": [
         "EHA"
@@ -4069,8 +4211,8 @@
     "Emrg Mkts Local Debt Wisdomtree": [
         "ELD"
     ], 
-    "Endwave Corp.": [
-        "ENWV"
+    "Eagle Pharmaceutical": [
+        "EGRX"
     ], 
     "EVERGREEN INTL BD FD IS": [
         "ESIBX"
@@ -4101,8 +4243,8 @@
     "Eaton Vance Bond Fund - Class R6": [
         "EVBSX"
     ], 
-    "Electrum Special Or": [
-        "ELEC"
+    "Equinox Ipm Systematic Macro Fun": [
+        "EQIPX"
     ], 
     "Endeavor International Corp.": [
         "END"
@@ -4129,11 +4271,20 @@
         "EMIXX", 
         "EMSXX"
     ], 
+    "Energy Transfer Partners, L.P.": [
+        "ETP"
+    ], 
+    "Emergent Group Inc.": [
+        "LZR"
+    ], 
     "ENER1 INC": [
         "ENEI"
     ], 
     "Eaton Vance Michigan Muni Income": [
         "EMI"
+    ], 
+    "Emergent Biosolutions, Inc.": [
+        "EBS"
     ], 
     "EUREKA FINANCIAL CP": [
         "EKFC"
@@ -4167,8 +4318,8 @@
     "Emerging Markets Value - A Class": [
         "AEVLX"
     ], 
-    "EQUUS ENERGY CORPORATION": [
-        "EQE.VN"
+    "Eaton Vance Ohio Muni Bond Fund": [
+        "EIO"
     ], 
     "Emerging Markets Debt Fund Class": [
         "NERAX", 
@@ -4192,8 +4343,8 @@
     "EUGENE SCIENCE INC": [
         "EUSI"
     ], 
-    "EASTON BANCORP [MD]": [
-        "EASB"
+    "Education Management Corp.": [
+        "EDMC"
     ], 
     "Envirostarm Inc": [
         "EVI"
@@ -4249,9 +4400,8 @@
     "Ellington Financial Llc": [
         "EFC"
     ], 
-    "Equitable Group Inc Pref": [
-        "EQB-PR-A.TO", 
-        "EQB-PR-C.TO"
+    "Exact Sciences Cor": [
+        "EXAS"
     ], 
     "Elkhorn S&P High Quality Preferr": [
         "EPRF"
@@ -4268,11 +4418,17 @@
     "Elysee Development Corp": [
         "ELC.VN"
     ], 
+    "Empresa Distribuidora Y Comercializadora Norte S.A. (Edenor)": [
+        "EDN"
+    ], 
     "Extendicare Real Estate Investm": [
         "EXE-DB-A.TO"
     ], 
     "Eos Petro Inc.": [
         "EOPT"
+    ], 
+    "Euro Tech Hldg": [
+        "CLWT"
     ], 
     "Emerging Media Holdi": [
         "EMDH"
@@ -4299,19 +4455,20 @@
         "ELG.VN", 
         "ELG.TO"
     ], 
-    "EQUITABLE FINANCIAL": [
-        "EQFC"
+    "Erican Independence Internation": [
+        "IAFRX"
     ], 
     "ESS TECHNOLOGY": [
         "ESST"
     ], 
+    "Endeavour Silver Corporation": [
+        "EXK"
+    ], 
     "Energy & Technology Corp.": [
         "ENGT"
     ], 
-    "EVERGREEN U.S. GOVERNMENT FUND C": [
-        "EUSAX", 
-        "EUSBX", 
-        "EUSYX"
+    "Etracs ISE Exclusively Homebuil": [
+        "HOMX"
     ], 
     "Eaton Vance Large Cap Growth Fun": [
         "EBLCX"
@@ -4349,8 +4506,8 @@
     "Equitorial Exploration C": [
         "EXX.VN"
     ], 
-    "Energy Alphadex First Trust": [
-        "FXN"
+    "Elfun Diversified Fund": [
+        "ELDFX"
     ], 
     "ENTERGY ARKANSAS INC 4.32PFD": [
         "EGRKN"
@@ -4391,8 +4548,8 @@
         "ECLTX", 
         "EILTX"
     ], 
-    "Envivio Inc": [
-        "ENVI"
+    "EAST DELTA RESOURCES": [
+        "EDLT"
     ], 
     "Exchange Income Corp 5.25 Pct De": [
         "EIF-DB-H.TO"
@@ -4403,15 +4560,15 @@
     "Easterly Acq Units": [
         "EACQU"
     ], 
-    "Emperor Oil Ltd": [
-        "EM.VN", 
-        "EM-H.VN"
+    "ESG Managers Income Portfolio Cl": [
+        "PWMAX", 
+        "PWMCX"
     ], 
     "Eaton Vance Hexavest Emerging Ma": [
         "EHEIX"
     ], 
-    "Erican Independence U.S. Inflat": [
-        "FRIHX"
+    "Exploration Aurtois Inc": [
+        "EXA.VN"
     ], 
     "Equinox Crabel Strategy Fund Cla": [
         "EQCRX"
@@ -4447,8 +4604,8 @@
     "Esi Environmental Sensor": [
         "ESV.VN"
     ], 
-    "Element Lifestyle Retirement Inc": [
-        "ELM.VN"
+    "Emerald Expositions Events, Inc.": [
+        "EEX"
     ], 
     "Eastsiberian Plc": [
         "ESB.VN", 
@@ -4459,6 +4616,9 @@
     ], 
     "Enersis Chile S.A. American Dep": [
         "ENIC"
+    ], 
+    "EPAM Systems, Inc.": [
+        "EPAM"
     ], 
     "EATON VANCE C-E FD": [
         "EIF"
@@ -4505,8 +4665,8 @@
     "Enernoc Inc": [
         "ENOC"
     ], 
-    "Emerging Markets Value - R Class": [
-        "AEVRX"
+    "EATON VANCE KANSAS MUNICIPALS FU": [
+        "ECKSX"
     ], 
     "ETRADE KOBREN GROWTH FUND": [
         "KOGRX"
@@ -4514,8 +4674,11 @@
     "Entergy Arkansas Inc 6.08Pfd": [
         "EGYKP"
     ], 
-    "Eaton Vance Special Equitites Fd": [
-        "EISEX"
+    "Enel Chile S.A.": [
+        "ENIC"
+    ], 
+    "EP Energy Corporation": [
+        "EPE"
     ], 
     "Enerjex Resources Inc": [
         "ENRJ"
@@ -4537,6 +4700,9 @@
     ], 
     "Enlink Midstream Partners LP": [
         "ENLK"
+    ], 
+    "ED SMITH INCOME FD": [
+        "JAM-UN.TO"
     ], 
     "E-Valuator Growth Rms Fund Inst": [
         "EVGLX"
@@ -4579,6 +4745,9 @@
     "Egshares Emerging Markets Divid": [
         "EMDG"
     ], 
+    "EXCO Resources NL": [
+        "XCO"
+    ], 
     "ENIGMA SOFTWARE GRP": [
         "ENGM"
     ], 
@@ -4607,8 +4776,8 @@
     "Endra Life Sciences Inc. Unit": [
         "NDRAU"
     ], 
-    "Emergent Group Inc.": [
-        "LZR"
+    "Ellington Residential Mortgage REIT": [
+        "EARN"
     ], 
     "European Commercial Real Estate": [
         "ERE-P.VN", 
@@ -4617,6 +4786,9 @@
     ], 
     "Energy Partners": [
         "EPL"
+    ], 
+    "Entergy Corporation": [
+        "ETR"
     ], 
     "Epoch U.S. Large Cap Core Equity": [
         "TDCEX", 
@@ -4643,6 +4815,9 @@
     ], 
     "Everton Resources Inc.": [
         "EVR.VN"
+    ], 
+    "Ellie Mae, Inc.": [
+        "ELLI"
     ], 
     "EMERGENT GROUP INC": [
         "EMGP"
@@ -4711,6 +4886,9 @@
     "Eaton Vance Short Diversified": [
         "EVG"
     ], 
+    "Exelon Corporation": [
+        "EXC"
+    ], 
     "Euro Trust": [
         "FXE"
     ], 
@@ -4746,9 +4924,6 @@
     "EVERGREEN CALIFORNIA MUNI MONEY": [
         "ECMXX", 
         "ECUXX"
-    ], 
-    "EVERGREEN CORE BOND FUND CLASS I": [
-        "ESBSX"
     ], 
     "EATON VANCE CRD OPP": [
         "EOE"
@@ -4797,6 +4972,9 @@
     ], 
     "Empresa Distribuidora Y Comercia": [
         "EDN"
+    ], 
+    "Edgen Group Inc": [
+        "EDG"
     ], 
     "E-Valuator Tactically Managed R": [
         "EVFTX", 
@@ -4931,6 +5109,9 @@
     "Extendicare REIT 5.70% Debs": [
         "EXE-DB.TO"
     ], 
+    "Enviva Partners, LP": [
+        "EVA"
+    ], 
     "Encore Energy Partners Lp": [
         "ENP"
     ], 
@@ -4993,11 +5174,17 @@
     "Enpar Tech Inc.": [
         "ENP.VN"
     ], 
+    "Eros International PLC": [
+        "EROS"
+    ], 
     "Evolution Market Leaders Fund": [
         "PEVSX"
     ], 
     "Eventide Gilead Fund Institution": [
         "ETILX"
+    ], 
+    "EQT Corporation": [
+        "EQT"
     ], 
     "EVEREADY INCOME FUND 7.0% DEBS": [
         "EIS-DB.TO"
@@ -5131,10 +5318,8 @@
     "ECHO HEALTHCARE WT": [
         "EHHAW"
     ], 
-    "Epiphany Ffv Focused Fund Class": [
-        "EPFAX", 
-        "EPFCX", 
-        "EPFNX"
+    "EXPERTELLIGENCE": [
+        "EXTL"
     ], 
     "Exclamation Investments": [
         "XI.VN"
@@ -5145,8 +5330,13 @@
     "Edgefront Realty Corp": [
         "ED.VN"
     ], 
-    "EVGRN INTL BAL INCM": [
-        "EBI"
+    "Entergy Louisiana, Inc.": [
+        "ELC", 
+        "ELJ", 
+        "ELU"
+    ], 
+    "Era Group, Inc.": [
+        "ERA"
     ], 
     "Eaton Vance Macro Absolute Retur": [
         "EGRRX"
@@ -5166,6 +5356,9 @@
     ], 
     "Eagle Small Cap Growth Fd Cl R-6": [
         "HSRUX"
+    ], 
+    "Encore Capital Grp": [
+        "ECPG"
     ], 
     "EARTHBLOCK TECHNOLGS": [
         "EBLC"
@@ -5248,6 +5441,9 @@
     "ENTHEOS TECHS INC": [
         "ETHT"
     ], 
+    "Envivio Inc": [
+        "ENVI"
+    ], 
     "Essendant Inc": [
         "ESND"
     ], 
@@ -5313,6 +5509,9 @@
         "EIIRX", 
         "EIIIX"
     ], 
+    "ESCO Technologies Inc.": [
+        "ESE"
+    ], 
     "Eaton Vance Global Natural Resou": [
         "ENRAX", 
         "ENRIX"
@@ -5375,8 +5574,14 @@
     "Ediets.Com": [
         "DIET"
     ], 
+    "Equifax, Inc.": [
+        "EFX"
+    ], 
     "Elbit Systems Ltd": [
         "ESLT"
+    ], 
+    "Enbridge Energy Management LLC": [
+        "EEQ"
     ], 
     "Epicor Software Corp.": [
         "EPIC"
@@ -5384,6 +5589,9 @@
     "Evercore Wealth Management Macro": [
         "EWMIX", 
         "EWMOX"
+    ], 
+    "Entergy Mississippi, Inc.": [
+        "EMP"
     ], 
     "Emrg Mkts Metals/Mining Egshares": [
         "EMT"
@@ -5393,6 +5601,9 @@
     ], 
     "Ecl Enviroclean Ventures Ltd": [
         "ECL.VN"
+    ], 
+    "Embraer-Empresa Brasileira de Aeronautica": [
+        "ERJ"
     ], 
     "Exchange Income Corp 6.0": [
         "EIF-DB-G.TO"
@@ -5487,11 +5698,12 @@
     "EXCELSIOR INST SHS VALUE AND RE": [
         "EXBIX"
     ], 
-    "Eunits 2 Year U.S. Market Partic": [
-        "XEUAX"
+    "Euronav NV": [
+        "EURN"
     ], 
     "Endurance Specialty Holdings Ltd": [
-        "ENH"
+        "ENH", 
+        "ENH^C"
     ], 
     "E-L Financial Corp 4.75% 1St Pr": [
         "ELF-PG.TO"
@@ -5507,6 +5719,11 @@
         "EPR", 
         "EPR-F"
     ], 
+    "Eaton Vance New Jersey Limited M": [
+        "ELNJX", 
+        "EXNJX", 
+        "EZNJX"
+    ], 
     "Enhanced International Ishares": [
         "IEIL", 
         "IEIS"
@@ -5518,6 +5735,9 @@
         "EBEAX", 
         "EIEAX"
     ], 
+    "Equus Total Return, Inc.": [
+        "EQS"
+    ], 
     "Empire Builder Tax Free Bond Fd": [
         "EMBTX"
     ], 
@@ -5526,9 +5746,6 @@
     ], 
     "ENTERGY NEW ORL 4.75": [
         "EYNOQ"
-    ], 
-    "Evrim Resources Corp": [
-        "EVM.VN"
     ], 
     "Eyelogic Systems Inc Cl": [
         "EYE-A.VN"
@@ -5563,6 +5780,10 @@
     ], 
     "Earth Dragon Resources Inc": [
         "EARH"
+    ], 
+    "Emperor Oil Ltd": [
+        "EM.VN", 
+        "EM-H.VN"
     ], 
     "East Asia Minerals Corp.": [
         "EAS.VN"
@@ -5633,6 +5854,12 @@
     ], 
     "EUROBANCSHARES INC.": [
         "EUBK"
+    ], 
+    "EQUITABLE FINANCIAL": [
+        "EQFC"
+    ], 
+    "Eastman Kodak": [
+        "KODK"
     ], 
     "EVERGREEN U.S. GOVT MONEY MARKET": [
         "EGAXX"
@@ -5760,6 +5987,11 @@
     "Exchange Inc Corporation": [
         "EIF-WT.TO"
     ], 
+    "Epiphany Ffv Focused Fund Class": [
+        "EPFAX", 
+        "EPFCX", 
+        "EPFNX"
+    ], 
     "Efuture Information": [
         "EFUT"
     ], 
@@ -5790,8 +6022,9 @@
     "Elkhorn S&P Midcap Energy Portfo": [
         "XE"
     ], 
-    "Encore Capital Grp": [
-        "ECPG"
+    "Entergy New Orleans, Inc.": [
+        "ENJ", 
+        "ENO"
     ], 
     "Eic Value Fd Insti Cl": [
         "EICIX"
@@ -5845,6 +6078,9 @@
     "EATON VANCE FL SBI": [
         "FEV"
     ], 
+    "Equity Income Portfolio": [
+        "GEQIX"
+    ], 
     "Exlservice Holdings": [
         "EXLS"
     ], 
@@ -5870,8 +6106,8 @@
     "Essential Innovation": [
         "ESIV"
     ], 
-    "Eastman Kodak": [
-        "KODK"
+    "Evolent Health, Inc": [
+        "EVH"
     ], 
     "Eaton Vance Small-Cap Value Fund": [
         "EAVSX", 
@@ -5902,6 +6138,9 @@
     "Etracs Mt Pay 2X Dvrsfd High Inc": [
         "DVHL"
     ], 
+    "EPCOR POWER LP": [
+        "EP-UN.TO"
+    ], 
     "Ep Energy Corp": [
         "EPE"
     ], 
@@ -5909,6 +6148,9 @@
         "EIDXX", 
         "EINXX", 
         "EIPXX"
+    ], 
+    "Enova International, Inc.": [
+        "ENVA"
     ], 
     "Eaton Vance Minnesota Municipal": [
         "ECMNX", 

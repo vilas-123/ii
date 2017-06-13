@@ -2,6 +2,9 @@
     "Pioneer Real Estate Shares-Class": [
         "PYREX"
     ], 
+    "Partners REIT Rights": [
+        "PAR-RT.TO"
+    ], 
     "Principal Fds Inc. International": [
         "PEAPX", 
         "PEPSX", 
@@ -61,9 +64,6 @@
     "Pimco Income Fund Class A": [
         "PONAX"
     ], 
-    "Public Service Enterprise Group": [
-        "PEG"
-    ], 
     "Putnam Global Consumer Fund A Sh": [
         "PGCOX"
     ], 
@@ -76,11 +76,16 @@
     "Pimco Income Fund Class R": [
         "PONRX"
     ], 
+    "Partners REIT 6 Pct Debs": [
+        "PAR-DB-A.TO"
+    ], 
     "PATRICIA MINING CORP. RT 28DEC0": [
         "PAT-RT.VN"
     ], 
-    "Pimco High Yield Class D": [
-        "PHYDX"
+    "Prudential International Value F": [
+        "PCISX", 
+        "PISBX", 
+        "PISZX"
     ], 
     "PUTNAM NEW VALUE FUND CLASS C": [
         "PNVCX"
@@ -100,6 +105,10 @@
     ], 
     "PMA CAPITAL CP CL": [
         "PMACA"
+    ], 
+    "Prairie Provident Resources Inc": [
+        "PPR.TO", 
+        "PPR-WT.TO"
     ], 
     "Principal Funds Inc. - Internati": [
         "PCOPX", 
@@ -152,14 +161,13 @@
     "PAX Mid Cap Fund Institutional": [
         "PMIDX"
     ], 
-    "PUTNAM CAPITAL APPRECIATION FUND": [
-        "PCABX"
+    "Putnam Retirementready 2040 Fund": [
+        "PREHX"
     ], 
-    "Prime Value Obligations Fund/Ins": [
-        "PVCXX"
-    ], 
-    "Peoples Finl Svcs Co": [
-        "PFIS"
+    "Principal Fds Inc. Global Divers": [
+        "PGDCX", 
+        "PGDIX", 
+        "PGDPX"
     ], 
     "Pediment Gold Corp": [
         "PEZ.TO", 
@@ -186,8 +194,11 @@
     "PEDIATRIC PROSTHETIC": [
         "PDPR"
     ], 
-    "Pimco Funds Foreign Bond Fund In": [
-        "PFORX"
+    "Public Storage Dep": [
+        "PSA-L"
+    ], 
+    "Prudential Government Income Fun": [
+        "PGIQX"
     ], 
     "Pyxis/Iboxx Senior Loan ETF": [
         "SNLN"
@@ -213,6 +224,9 @@
     "PHARMATHENE INC WTS": [
         "PIP.W"
     ], 
+    "Prime Estates & Developments Inc": [
+        "PMLT"
+    ], 
     "PPL Capital Funding Inc": [
         "PPX"
     ], 
@@ -234,8 +248,8 @@
     "Parallel Mining Corp": [
         "PAL.VN"
     ], 
-    "Perritt Ultra Microcap Fund": [
-        "PREOX"
+    "PROGRESSIVE GAMING": [
+        "PGIC"
     ], 
     "Pimco Funds Low Duration Fund Cl": [
         "PLDDX"
@@ -298,8 +312,8 @@
     "PANDA ETHANOL INC": [
         "PDAE"
     ], 
-    "Presidential Life Corp.": [
-        "PLFE"
+    "Prime Bank [Ct]": [
+        "PMHV"
     ], 
     "POLLARD BANKNOTE INCM FUND": [
         "PBL-UN.TO"
@@ -325,9 +339,6 @@
     "Proshares Ultrashort Junior Min": [
         "GDJS"
     ], 
-    "Principal Funds Inc. -Smallcap V": [
-        "PSMVX"
-    ], 
     "Perkins Mid Cap Value Fund D Sha": [
         "JNMCX"
     ], 
@@ -339,8 +350,8 @@
     "Performance Leaders Equity Fd In": [
         "PILEX"
     ], 
-    "Pace Holdings Co Un": [
-        "PACEU"
+    "Prin Fin Grp Ser B": [
+        "PFG-B"
     ], 
     "PUTNAM VISTA-BASIC VALUE FUND CL": [
         "PVISX"
@@ -351,23 +362,16 @@
     "Panther Small Cap Fund": [
         "PCGSX"
     ], 
-    "Pioneer Equity Opportunity Fund": [
-        "PEOBX", 
-        "PEOCX", 
-        "PEOFX"
-    ], 
-    "Putnam Absolute Return 700 - Y": [
-        "PDMYX"
+    "PLASTINUM CORP.": [
+        "PLNU"
     ], 
     "PIONEER INSTITUTIONAL MONEY MARK": [
         "AIOXX", 
         "ASIXX", 
         "ASPXX"
     ], 
-    "Prudential International Value F": [
-        "PCISX", 
-        "PISBX", 
-        "PISZX"
+    "Pimco High Yield Class D": [
+        "PHYDX"
     ], 
     "PNC Small Cap Fund Class I": [
         "PPCIX"
@@ -417,8 +421,16 @@
         "MYFRX", 
         "MAUCX"
     ], 
-    "Pimco Fds Stockplus Cl B": [
-        "PSPBX"
+    "Pioneer Natural Resources Company": [
+        "PXD"
+    ], 
+    "Putnam Emerging Markets Equity F": [
+        "PEMAX", 
+        "PEMBX", 
+        "PEMLX", 
+        "PEMMX", 
+        "PEMYX", 
+        "PEMZX"
     ], 
     "Patriot Gold Corp": [
         "PGOL"
@@ -468,8 +480,8 @@
     "Pzena Long/Short Value Fund Inve": [
         "PZVLX"
     ], 
-    "Pra Health Cmn Stk": [
-        "PRAH"
+    "Prime City One Capital C": [
+        "PMO-H.VN"
     ], 
     "Portola Resources Inc": [
         "PZ.VN"
@@ -477,15 +489,8 @@
     "Premier West Bancorp": [
         "PRWT"
     ], 
-    "Principal Fds Inc. Disciplined L": [
-        "PBABX", 
-        "PDAPX", 
-        "PDCAX", 
-        "PDCCX", 
-        "PDCSX", 
-        "PDPBX", 
-        "PILBX", 
-        "PRMGX"
+    "Parex Resources Inc.": [
+        "PXT.VN"
     ], 
     "Pansoft Company Limited": [
         "PSOF"
@@ -500,8 +505,8 @@
     "Pioneer Solutions - Growth Fund": [
         "SOGRX"
     ], 
-    "PHOENIX SMALL CAP VALUE FD CLASS": [
-        "PDSBX"
+    "Prime Value Obligations Fund/Ins": [
+        "PVCXX"
     ], 
     "Pimco International Stocksplus A": [
         "PIPBX"
@@ -521,6 +526,9 @@
     "Prometic Life Sciences I": [
         "PLI.TO"
     ], 
+    "PIMCO Dynamic Income Fund": [
+        "PDI"
+    ], 
     "Putnam Capital Opportunities Fd": [
         "PCORX", 
         "PCOEX", 
@@ -529,8 +537,8 @@
     "PROTEO INC": [
         "PTEO"
     ], 
-    "Pimco Income Fund P Class": [
-        "PONPX"
+    "Presbia Plc Ord Shs": [
+        "LENS"
     ], 
     "Pacific Funds Diversified Altern": [
         "PLALX", 
@@ -560,11 +568,11 @@
     "Paradigm Intrinsic Value Fund": [
         "PVIVX"
     ], 
-    "Pike Electric": [
-        "PIKE"
+    "PUTNAM CAPITAL APPRECIATION FUND": [
+        "PCABX"
     ], 
-    "Pimco Eqs Pathfinder Fd D Cl": [
-        "PTHDX"
+    "Precision Drilling Corporation": [
+        "PDS"
     ], 
     "Positron Corp": [
         "POSC"
@@ -619,14 +627,14 @@
     "Pacificorp 5 Pr": [
         "PPW-"
     ], 
-    "Polonia Bancorp [Pa]": [
-        "PBCP"
-    ], 
     "Pacific Financial Faith & Values": [
         "FVMLX"
     ], 
     "Pazoo Inc": [
         "PZOO"
+    ], 
+    "Powershares CDN Pref Sha": [
+        "PPS.TO"
     ], 
     "Pc Mall": [
         "MALL"
@@ -671,8 +679,8 @@
     "Pimco Munigo Fund Class A": [
         "APNAX"
     ], 
-    "Pimco Realretirement 2025 Fd R": [
-        "PENRX"
+    "PROSPECT STREET HIGH INCOME PTF": [
+        "XPHYX"
     ], 
     "Pimco Munigo Fund Class C": [
         "APNCX"
@@ -686,6 +694,13 @@
     ], 
     "Pioneer Multi-Asset Real Return": [
         "PMZYX"
+    ], 
+    "PS Business Parks, Inc.": [
+        "PSB", 
+        "PSB^T", 
+        "PSB^U", 
+        "PSB^V", 
+        "PSB^W"
     ], 
     "PUTNAM TAX SMART EQUITY A SHS": [
         "PATSX"
@@ -740,9 +755,6 @@
     "Power Financial Corporation": [
         "PWF-PP.TO"
     ], 
-    "Points Intl Ltd": [
-        "PCOM"
-    ], 
     "Pimco Real Return Fund Class A": [
         "PRTNX"
     ], 
@@ -758,14 +770,19 @@
     "PANTHEON CHINA AQ UT": [
         "PCQCU"
     ], 
-    "Pioneer Fund Class C Shares": [
-        "PCODX"
+    "Putnam Global Health Care Fund C": [
+        "PCHSX", 
+        "PHLMX", 
+        "PHSBX", 
+        "PHSRX", 
+        "PHSTX", 
+        "PHSYX"
     ], 
     "Pacific Ex-Japan MSCI Ishares": [
         "EPP"
     ], 
-    "POPLAR CREEK RESOURCE INC": [
-        "PCK-P.VN"
+    "Pure Cycle Corp": [
+        "PCYO"
     ], 
     "Patheon Inc": [
         "PTI.TO"
@@ -805,9 +822,6 @@
         "PDRIX", 
         "PVRAX"
     ], 
-    "Pimco Commodity Realreturn Strat": [
-        "PCSRX"
-    ], 
     "Plc Cap TR V": [
         "PL-B"
     ], 
@@ -817,26 +831,21 @@
     "Putnam Global Energy Fund B Shs": [
         "PGEDX"
     ], 
-    "PRINNCIPAL INVESTORS FD INC PART": [
-        "PVVTX"
-    ], 
-    "Putnam Retirementready 2040 Fund": [
-        "PREHX"
+    "Peoples Finl Svcs Co": [
+        "PFIS"
     ], 
     "PIEDMONT COMM BK GRP": [
         "PCBN"
     ], 
-    "Putnam Equity Spectrum Fund Y Sh": [
-        "PYSYX"
+    "PUGET VENTURES INC. [TIER2]": [
+        "PVS-P.VN"
     ], 
     "Pacific Ridge Exploratio": [
         "PEX.VN"
     ], 
-    "PICASSO INC": [
-        "PSO-P.VN"
-    ], 
-    "Putnam Absolute Return 300 - Y": [
-        "PYTRX"
+    "Pacific Funds Large-Cap - Class": [
+        "PFCCX", 
+        "PFLAX"
     ], 
     "Premium Income A": [
         "PIC-A.TO"
@@ -856,11 +865,8 @@
     "Putnam High Yield Trust Class M": [
         "PHIMX"
     ], 
-    "PRIMEWEST 7.5% I DEB": [
-        "PWI-DB-A.TO"
-    ], 
-    "Putnam Research Fund Class Y": [
-        "PURYX"
+    "Putnam Absolute Return 100 Fd Cl": [
+        "PRREX"
     ], 
     "Preferred Portfolio Powershares": [
         "PGX"
@@ -871,9 +877,6 @@
     "Putnam Retirement Ready 2025 Fun": [
         "PRROX", 
         "PRRPX"
-    ], 
-    "Putnam Michigan Tax Exempt Class": [
-        "PMEBX"
     ], 
     "PL MID-CAP GROWTH FUND 529 MT C": [
         "CPMCX"
@@ -915,9 +918,6 @@
         "PFDAX", 
         "PFPCX"
     ], 
-    "Putnam Small Cap Value Class R5": [
-        "PSLRX"
-    ], 
     "PRIMARY ENERGY RECYCLING CORP": [
         "PRI-UN.TO"
     ], 
@@ -939,8 +939,8 @@
     "PANTHWON CHINA ACQ": [
         "PCQC"
     ], 
-    "Pimco Corporate & Income Opportu": [
-        "XPTYX"
+    "PVH Corp.": [
+        "PVH"
     ], 
     "Prospect Park Capital Corp": [
         "PPK-P.VN"
@@ -953,6 +953,9 @@
     ], 
     "Pacific Paradym Energy I": [
         "PPE.VN"
+    ], 
+    "Public Service Enterprise Group Incorporated": [
+        "PEG"
     ], 
     "PAX World Global Environmental M": [
         "PXEAX"
@@ -968,8 +971,8 @@
     "PACIFIC CAPITAL FUNDS MID CAP FU": [
         "PMDYX"
     ], 
-    "Public Storage Dep": [
-        "PSA-L"
+    "Pimco Funds Foreign Bond Fund In": [
+        "PFORX"
     ], 
     "PTS INC": [
         "PTSH"
@@ -983,19 +986,14 @@
     "PEABODY ENERGY CORP": [
         "BTU-"
     ], 
-    "Putnam Diversified Income Trust": [
-        "PDINX", 
-        "PDVCX", 
-        "PDVMX", 
-        "PDVRX", 
-        "PDVYX", 
-        "PSIBX"
-    ], 
     "Principal Fds Inc. Strategy Asse": [
         "PSAJX"
     ], 
     "Putnam Global Consumer Fund M Sh": [
         "PGCMX"
+    ], 
+    "Penumbra, Inc.": [
+        "PEN"
     ], 
     "Penford Corp": [
         "PENX"
@@ -1010,12 +1008,18 @@
     "Plainsboro China Fund": [
         "PCHFX"
     ], 
+    "Pembina Pipeline Corp.": [
+        "PBA"
+    ], 
     "Pimco Rae Fundamental Plus Small": [
         "PCFAX", 
         "PCFIX", 
         "PCCPX", 
         "PCFDX", 
         "PCFEX"
+    ], 
+    "Peoples Federal Bancshares": [
+        "PEOP"
     ], 
     "Pedevco Corp.": [
         "PED", 
@@ -1055,17 +1059,11 @@
     "Pericom Semiconductor Corp": [
         "PSEM"
     ], 
-    "Pyrogenesis Canada Inc": [
-        "PYR.VN"
-    ], 
     "PAX World Growth Fund R Class": [
         "PXGRX"
     ], 
     "Pimco Corporate Opportunity Fund": [
         "PTY"
-    ], 
-    "Pokertek": [
-        "PTEK"
     ], 
     "Pimco Municipal Income Fund III": [
         "XPMQX"
@@ -1100,14 +1098,17 @@
     "Perpetual Energy Inc. 7.25 Conv": [
         "PMT-DB-D.TO"
     ], 
-    "PETROSEARCH ENERGY": [
-        "PTSG"
+    "PROSYS TECH CORP": [
+        "POZ.VN"
     ], 
     "Perfumania Hld Inc": [
         "PERF"
     ], 
     "Purefunds ISE Junior Silver ETF": [
         "SILJ"
+    ], 
+    "PIMCO Dynamic Credit and Mortgage Income Fund": [
+        "PCI"
     ], 
     "Putnam Absolute Return 700 - A": [
         "PDMAX"
@@ -1133,17 +1134,18 @@
     "Pwrshr FTSE RAFI Global": [
         "PXG.TO"
     ], 
-    "Petrolifera Petrol Com Npv": [
-        "PDP.TO"
+    "Panthera Exploration Inc.": [
+        "PNX.VN"
     ], 
-    "Partners REIT 6 Pct Debs": [
-        "PAR-DB-A.TO"
+    "PRINNCIPAL INVESTORS FD INC PART": [
+        "PVVTX"
     ], 
-    "PARAMOUNT 2011 DEB": [
-        "PMT-DB-B.TO"
+    "Pitney Bowes Inc": [
+        "PBI", 
+        "PBI-A"
     ], 
-    "PACIFICORP 6% PFD": [
-        "PPWLO"
+    "PIMCO Municipal Income Fund III": [
+        "PMX"
     ], 
     "Prudential Global Short Durati": [
         "GHY"
@@ -1157,8 +1159,8 @@
     "Pacific Rubiales Energy": [
         "PRE.TO"
     ], 
-    "PROGRESSIVE GAMING": [
-        "PGIC"
+    "Perritt Ultra Microcap Fund": [
+        "PREOX"
     ], 
     "PIONEER SMALL CAP VALUE FD CL Y": [
         "PCAYX"
@@ -1264,8 +1266,9 @@
     "Power Financial Corp 5.75% Non": [
         "PWF-PH.TO"
     ], 
-    "Putnam Investors Fund Class B Sh": [
-        "PNVBX"
+    "Putnam Small Cap Value Fund Clas": [
+        "PSLCX", 
+        "PSCRX"
     ], 
     "PACIFIC LOTTERY CORPORATION": [
         "LUK.VN"
@@ -1301,9 +1304,6 @@
     "PACIFIC CAPITAL FUNDS INTERNATIO": [
         "PIKCX"
     ], 
-    "Principal Fds Inc Smallcap Growt": [
-        "PSLPX"
-    ], 
     "Pioneer High Yield Fund Class A": [
         "TAHYX"
     ], 
@@ -1312,6 +1312,9 @@
     ], 
     "PAX Large Cap Fund Institutional": [
         "PXLIX"
+    ], 
+    "Pioneer Solutions - Balanced Fun": [
+        "BALRX"
     ], 
     "Pimco Fds Pacific Inv Mgt Srs Co": [
         "PFCAX"
@@ -1328,8 +1331,8 @@
     "Plateau Uranium Inc": [
         "PLU.VN"
     ], 
-    "Pathway Advisors Aggressive Grow": [
-        "PWAGX"
+    "Pga Holdings Inc": [
+        "PGND"
     ], 
     "PF PORTFOLIO OPTIMIZAZTION MODE": [
         "PBAZX"
@@ -1377,12 +1380,6 @@
     "PNC High Yield Bond Fund Class I": [
         "PIHBX"
     ], 
-    "Putnam Small Cap Growth Fund Cla": [
-        "PSGMX", 
-        "PSGRX", 
-        "PSYGX", 
-        "PLKGX"
-    ], 
     "POWERLINX INC": [
         "PWNXE"
     ], 
@@ -1424,12 +1421,15 @@
     "Pacific & Western     Credit Cor": [
         "PWC-PB.TO"
     ], 
+    "Petroglobe Inc": [
+        "PGB.VN"
+    ], 
     "Putnam Retirement Ready 2020 Fun": [
         "PRRMX", 
         "PRRNX"
     ], 
-    "PAIVIS CORP": [
-        "PAVC"
+    "PEOPLES COMM BANCO": [
+        "PCBI"
     ], 
     "Petrobakken Energy Ltd": [
         "PBN.TO"
@@ -1437,11 +1437,11 @@
     "Proshares Managed Futures Strat": [
         "FUTS"
     ], 
-    "PS Business Parks Inc": [
-        "PSB-S", 
-        "PSB-T", 
-        "PSB-U", 
-        "PSB-W"
+    "PHANTOM FIBER CORP": [
+        "PHFB"
+    ], 
+    "Powershares China A-Share Portf": [
+        "CHNA"
     ], 
     "Putnam High Yield Advantage Y Sh": [
         "PHAYX"
@@ -1462,8 +1462,8 @@
     "Pacer Trendpilot 750 ETF": [
         "PTLC"
     ], 
-    "Pacific Metals": [
-        "PMET"
+    "PIMCO California Municipal Income Fund III": [
+        "PZC"
     ], 
     "Pure Energy Servic Com Npv": [
         "PSV.TO"
@@ -1496,9 +1496,6 @@
         "POIIX", 
         "POIRX"
     ], 
-    "Pounce Technologies Inc.": [
-        "POI.VN"
-    ], 
     "Pepcap Ventures Inc": [
         "WAV-P.VN"
     ], 
@@ -1511,9 +1508,6 @@
         "PEASX", 
         "PIEJX", 
         "PITPX"
-    ], 
-    "Prime Bank [Ct]": [
-        "PMHV"
     ], 
     "Putnam Global Technology Fund C": [
         "PGTDX"
@@ -1538,15 +1532,6 @@
     ], 
     "Patriot Balanced Fund Cl C": [
         "ATBTX"
-    ], 
-    "Principal Fds Inc. Income Fund C": [
-        "CMIBX", 
-        "CNMCX", 
-        "PIMPX", 
-        "PIONX", 
-        "PIOOX", 
-        "PIOPX", 
-        "PIOQX"
     ], 
     "Patriot Balanced Fund Cl A": [
         "ATBAX"
@@ -1580,14 +1565,19 @@
     "Permian Basin Royalty Trust": [
         "PBT"
     ], 
+    "Pacer Trendpilot 450 ETF": [
+        "PTMC"
+    ], 
     "Pan American Silver Corp.": [
         "PAAS.TO"
     ], 
     "Physicians Realty Trust": [
         "DOC"
     ], 
-    "Power 3 Medical Prod": [
-        "PWRM"
+    "Principal Funds Inc. - Largecap": [
+        "PLGAX", 
+        "PVCPX", 
+        "PVFPX"
     ], 
     "Pentanova Energy Corp.": [
         "PNO.VN"
@@ -1613,8 +1603,8 @@
     "Paid Inc": [
         "PAYD"
     ], 
-    "Plaza Retail REIT 8.00 P": [
-        "PLZ-DB-B.TO"
+    "Power Fin Ser A Pr": [
+        "PWF-PR-A.TO"
     ], 
     "Phonetime Inc": [
         "PHD.TO"
@@ -1622,11 +1612,15 @@
     "Powershares FTSE RAFI US Fund Id": [
         "PXU-F.TO"
     ], 
+    "Pdl Biopharma Inc": [
+        "PDLI"
+    ], 
     "PS S&P Smallcap Utilities": [
         "PSCU"
     ], 
-    "PUTNAM OTC AND EMERGING GROWTH F": [
-        "POTRX"
+    "Putnam Amt Free Insured Municipa": [
+        "PAMTX", 
+        "PAMYX"
     ], 
     "Plains All American Pipeline LP": [
         "PAA"
@@ -1684,11 +1678,10 @@
     "PACTIV CORP": [
         "PTV"
     ], 
-    "Performance Trust Strategic Bond": [
-        "PTIAX"
-    ], 
-    "Prudential Jennison Mid Cap Grow": [
-        "PJGQX"
+    "Principal Fds Inc. High Yield Fu": [
+        "CBHYX", 
+        "CCHIX", 
+        "PYHPX"
     ], 
     "Putnam Short-Term Municipal Inco": [
         "PSMEX", 
@@ -1740,6 +1733,9 @@
     "Parametric Volatility Risk Premi": [
         "EIVPX"
     ], 
+    "Parkway, Inc.": [
+        "PKY"
+    ], 
     "Principal Fds Inc. Preferred Sec": [
         "PNARX", 
         "PPRSX", 
@@ -1777,8 +1773,8 @@
     "Plaza Retail REIT 5.75 P": [
         "PLZ-DB-D.TO"
     ], 
-    "Palmetto Bancshs SC": [
-        "PLMT"
+    "PACIFIC HARBOUR CAP": [
+        "PCFHF"
     ], 
     "PF LAZARD INTERNATIONAL VALUE F": [
         "AZIBX"
@@ -1803,11 +1799,8 @@
         "PJDCX", 
         "PJDZX"
     ], 
-    "Prudential International Bond Fu": [
-        "PXBAX", 
-        "PXBCX", 
-        "PXBQX", 
-        "PXBZX"
+    "Performance Food Group Company": [
+        "PFGC"
     ], 
     "Principal Fds Inc. Tax-Exempt Bo": [
         "PTBBX", 
@@ -1817,8 +1810,8 @@
     "PRINCIPAL INV FDS GOVT HIGH QUAL": [
         "PGSHX"
     ], 
-    "Parlane Resource Corp": [
-        "PPP.VN"
+    "Pia Short-Term Securities Fund": [
+        "PIASX"
     ], 
     "Pioneer Solutions- Balanced Fund": [
         "IMOYX", 
@@ -1857,13 +1850,6 @@
     "Prize Mining Corporation": [
         "PRZ-H.VN"
     ], 
-    "Principal Fds Inc. Principal Cap": [
-        "PCAMX", 
-        "PCAPX", 
-        "PCANX", 
-        "PCAOX", 
-        "PCAQX"
-    ], 
     "Pimco Total Return Fd IV A": [
         "PTUZX"
     ], 
@@ -1873,8 +1859,10 @@
     "Putnam Global Income Trust Cl C": [
         "PGGLX"
     ], 
-    "PLASTINUM CORP.": [
-        "PLNU"
+    "Pioneer Equity Opportunity Fund": [
+        "PEOBX", 
+        "PEOCX", 
+        "PEOFX"
     ], 
     "Puget Sound Bank": [
         "PUGB"
@@ -1899,8 +1887,8 @@
     "Purpose Conservative Income Fund": [
         "PRP.TO"
     ], 
-    "PEPSI BOTTLING GRP": [
-        "PBG"
+    "Power Corp  Non-Cum 1St": [
+        "POW-PR-D.TO"
     ], 
     "Paragon Natl Bk [Tn]": [
         "PGNN"
@@ -1965,12 +1953,6 @@
     "Pimco Total Return IV Fund Class": [
         "PTUCX"
     ], 
-    "Prudential Qma Stock Index Fund": [
-        "PDSIX", 
-        "PSIAX", 
-        "PSICX", 
-        "PSIFX"
-    ], 
     "Pni Digital Media": [
         "PNDMF"
     ], 
@@ -1985,16 +1967,6 @@
     ], 
     "Pershimco Resources Inc.": [
         "PRO.VN"
-    ], 
-    "Putnam Short Duration Income Fd": [
-        "PSDBX", 
-        "PSDGX", 
-        "PSDKX", 
-        "PSDLX", 
-        "PSDQX", 
-        "PSDRX", 
-        "PSDTX", 
-        "PSDYX"
     ], 
     "PROFIT BOOKING BLUE CHIP TR": [
         "PBK-UN.TO"
@@ -2026,9 +1998,6 @@
     "Pyxis Small Cap Equity Fd Cl B": [
         "HSZBX"
     ], 
-    "Putnam Equity Income Y Shares": [
-        "PEIYX"
-    ], 
     "Pplus Trust": [
         "PJI", 
         "PYA", 
@@ -2051,8 +2020,8 @@
     "PL MID-CAP GROWTH FUND CLASS B": [
         "PFBMX"
     ], 
-    "Petromaroc Corporation P": [
-        "PMA.VN"
+    "Purpose Premium Yield Fund ETF": [
+        "PYF.TO"
     ], 
     "PF PACIFIC LIFE MONEY MARKET FD": [
         "AZAXX"
@@ -2071,6 +2040,9 @@
     ], 
     "Pimco Real Income 2019 Cl A": [
         "PCIAX"
+    ], 
+    "Proto Labs, Inc.": [
+        "PRLB"
     ], 
     "Primary Trend Fd Inc. [The]": [
         "PTFDX"
@@ -2101,8 +2073,8 @@
     "Pinacle Enterprise": [
         "PINS"
     ], 
-    "Presbia Plc Ord Shs": [
-        "LENS"
+    "Presidential Life Corp.": [
+        "PLFE"
     ], 
     "Penseco Financial Svcs Corp": [
         "PFNS"
@@ -2136,22 +2108,14 @@
     "PL SMALL CAP GROWTH FUND CLASS A": [
         "PAAGX"
     ], 
-    "Putnam Emerging Markets Equity F": [
-        "PEMAX", 
-        "PEMBX", 
-        "PEMLX", 
-        "PEMMX", 
-        "PEMYX", 
-        "PEMZX"
-    ], 
     "Poplar Forest Partners Fund Clas": [
         "PFPFX"
     ], 
     "Putnam Multi-Cap Core Fd R Shs": [
         "PMYZX"
     ], 
-    "Partners REIT Rights": [
-        "PAR-RT.TO"
+    "Pimco Realretirement 2025 Fd R": [
+        "PENRX"
     ], 
     "PRIME RESTAURANTS ROYALTY INCM": [
         "EAT-UN.TO"
@@ -2172,12 +2136,15 @@
         "PRVLX", 
         "PRVYX"
     ], 
+    "PGT Innovations, Inc.": [
+        "PGTI"
+    ], 
     "Pioneer Multi-Asset Income Fund-": [
         "PMFKX", 
         "PMFRX"
     ], 
-    "PUGET VENTURES INC. [TIER2]": [
-        "PVS-P.VN"
+    "Putnam Equity Spectrum Fund Y Sh": [
+        "PYSYX"
     ], 
     "Payden Emerging Markets Local Bo": [
         "PYEAX", 
@@ -2197,9 +2164,6 @@
     ], 
     "Perseus Mining Limited": [
         "PRU.TO"
-    ], 
-    "Putnam Absolute Return 500 - A": [
-        "PJMDX"
     ], 
     "PIONEER SELECT GROWTH FUND CLAS": [
         "SGCRX"
@@ -2233,9 +2197,6 @@
         "PRYCX", 
         "PREWX"
     ], 
-    "Power Corp  Non-Cum 1St": [
-        "POW-PR-D.TO"
-    ], 
     "PRINCIPAL INV FD INC. SHORT-TER": [
         "SMBFX"
     ], 
@@ -2258,12 +2219,6 @@
     ], 
     "Patriot State Bk[Nc]": [
         "PTOK"
-    ], 
-    "Putnam Absolute Return 300 - M": [
-        "PZARX"
-    ], 
-    "PNC Treasury Money Market Class": [
-        "PDIXX"
     ], 
     "POLYDEX PHARM LTD": [
         "POLXF"
@@ -2316,14 +2271,14 @@
     "PANTERA PETROLEUM": [
         "PTPE"
     ], 
-    "Point Loma Resources Ltd": [
-        "PLX.VN"
-    ], 
-    "POWER FINANCIAL CORP 4.70% NON": [
-        "PWF-PJ.TO"
+    "Ppl Energy Supply Llc": [
+        "PLS"
     ], 
     "Professional Diversi": [
         "IPDN"
+    ], 
+    "Putnam Multi-Cap Core Fd M Shs": [
+        "PMYMX"
     ], 
     "Par Technology Corp": [
         "PAR"
@@ -2332,8 +2287,9 @@
         "PBMDX", 
         "PCMCX"
     ], 
-    "Phoenix Gold Resources C": [
-        "PXA.VN"
+    "Pacific Cap U.S. Gov Sec Cash As": [
+        "UCSXX", 
+        "USCXX"
     ], 
     "Principal Funds Inc. - Midcap Va": [
         "PVCAX", 
@@ -2390,8 +2346,8 @@
     "PS S&P 500 Ex-Rate Low Vol ETF": [
         "XRLV"
     ], 
-    "Pear Tree  Foreign Value Fd Inst": [
-        "QFVIX"
+    "PAX World Growth Fund Class A": [
+        "PXGAX"
     ], 
     "Performance Trust  Municipal Bon": [
         "PTIMX"
@@ -2417,6 +2373,10 @@
     "Protective Life Corporation 6.0": [
         "PL-E"
     ], 
+    "PHOENIX LOW DURATION CORE PLUS B": [
+        "PLDCX", 
+        "PLDYX"
+    ], 
     "Polypore International Inc": [
         "PPO"
     ], 
@@ -2432,8 +2392,8 @@
     "Pitchstone Exploration Ltd.": [
         "PXP.VN"
     ], 
-    "Principal Funds Inc.- Diversifie": [
-        "PDARX"
+    "PYXIS CAPITAL DIV": [
+        "PYX-E.TO"
     ], 
     "PSYCHIATRIC SOLUTN": [
         "PSYS"
@@ -2441,34 +2401,21 @@
     "Principal Funds Inc. - Blue Chip": [
         "PGBHX"
     ], 
-    "Prudential Financial Inflation R": [
-        "PRU"
-    ], 
     "Putnam Multi-Cap Core Fd Y Shs": [
         "PMYYX"
-    ], 
-    "Ps Bus Pks Dep Pfd H": [
-        "PSB-H"
     ], 
     "Principal Funds Inc. Opportunist": [
         "PMOAX", 
         "PMODX"
     ], 
-    "PAX MSCI International ESG Index": [
-        "PXINX", 
-        "PXIRX", 
-        "PXNIX"
+    "Plexus Cp": [
+        "PLXS"
     ], 
-    "Pimco Dynamic Credit Income Fun": [
-        "PCI"
+    "PIPELINE DATA WT B": [
+        "PPDAZ"
     ], 
     "Pimco Funds Stocksplus Fund Inst": [
         "PSTKX"
-    ], 
-    "Principal Fds Inc. High Yield Fu": [
-        "CBHYX", 
-        "CCHIX", 
-        "PYHPX"
     ], 
     "Parallel Energy Trust": [
         "PLT-UN.TO"
@@ -2491,8 +2438,8 @@
     "Putnam Municipal Opportunities T": [
         "XPMOX"
     ], 
-    "PYXIS CAPITAL DIV": [
-        "PYX-E.TO"
+    "Principal Funds Inc.- Diversifie": [
+        "PDARX"
     ], 
     "Pacific Cap Tx-Fr Csh Assets Trs": [
         "TFAXX"
@@ -2533,6 +2480,12 @@
         "PEEBX", 
         "PEGZX"
     ], 
+    "PRINCIPAL INV FD MIDCAP STOCK F": [
+        "PMKIX"
+    ], 
+    "Platform Specialty Products Corporation": [
+        "PAH"
+    ], 
     "PNC FDS INTERNATIONAL EQUITY FU": [
         "PIAEX", 
         "PIIEX", 
@@ -2554,17 +2507,22 @@
     "Photomedex Inc": [
         "PHMD"
     ], 
-    "Prin Fin Grp Ser B": [
-        "PFG-B"
+    "PS Moderately Conservative Multi": [
+        "PSMM"
     ], 
-    "Prime City One Capital C": [
-        "PMO-H.VN"
+    "Prudential Qma Mid-Cap Core Equi": [
+        "PQCCX"
     ], 
-    "Piper Jaffray Companies": [
-        "PJC"
+    "Principal Real Estate Income F": [
+        "PGZ"
     ], 
-    "Pioneer Ibbotson Conservative Al": [
-        "PIBVX"
+    "Prudential Day One 2025 Fund Cla": [
+        "PDEDX", 
+        "PDEEX", 
+        "PDEFX", 
+        "PDEGX", 
+        "PDEHX", 
+        "PDEJX"
     ], 
     "Prudential Jennison Equity Incom": [
         "AGOAX", 
@@ -2580,9 +2538,6 @@
     "Pacific Gas El 4.50": [
         "PCG-H"
     ], 
-    "Putnam Global Industrials Fund Y": [
-        "PGILX"
-    ], 
     "Pyxis Alternative Income Fd Cl C": [
         "HHFCX"
     ], 
@@ -2590,11 +2545,8 @@
         "AZAIX", 
         "AZCIX"
     ], 
-    "Proshares Ultra Homebuilders &": [
-        "HBU"
-    ], 
-    "Plexus Cp": [
-        "PLXS"
+    "PREFERREDPLUS TR GRC": [
+        "PJV"
     ], 
     "Putnam High Yield Advantage Fund": [
         "PHYBX", 
@@ -2605,14 +2557,17 @@
         "PIGAX", 
         "PIGDX"
     ], 
-    "PAX World Global Green Fd Insti": [
-        "PGINX"
+    "Prologis Inc.6.75% Series M": [
+        "PLD-M"
+    ], 
+    "PS Ladderrite 0-5 Year Corporate": [
+        "LDRI"
     ], 
     "Princeton National Bancorp": [
         "PNBC"
     ], 
-    "PIPELINE DATA WT B": [
-        "PPDAZ"
+    "Puissant": [
+        "PSSS"
     ], 
     "Pimco Emerging Markets Corporate": [
         "PEMIX", 
@@ -2630,6 +2585,9 @@
     "Plum Creek Timber Company": [
         "PCL"
     ], 
+    "Parker-Hannifin Corporation": [
+        "PH"
+    ], 
     "Prudential Jennsion Utility Fund": [
         "JDURX"
     ], 
@@ -2642,6 +2600,9 @@
     "Provectus Pharma": [
         "PVCT"
     ], 
+    "POLY PACIFIC INTL": [
+        "PLYPF"
+    ], 
     "Pimco Fds Long-Term US Govt Cl A": [
         "PFGAX"
     ], 
@@ -2653,6 +2614,9 @@
     ], 
     "Pimco Fds Long-Term US Govt Cl B": [
         "PFGBX"
+    ], 
+    "Pioneer Equity Income Fund Cl C": [
+        "PCEQX"
     ], 
     "Pinnacle Data Systems": [
         "PNS"
@@ -2710,9 +2674,9 @@
     "Pioneer Emerging Markets Class B": [
         "PBEFX"
     ], 
-    "Prairie Provident Resources Inc": [
-        "PPR.TO", 
-        "PPR-WT.TO"
+    "PRUDENTIAL INSTITUTIONAL LIQUIDI": [
+        "PIMXX", 
+        "PLPXX"
     ], 
     "Pacific Financial International": [
         "PFGIX", 
@@ -2730,14 +2694,17 @@
     "Primaris Retail REIT Debs. B": [
         "PMZ-DB-B.TO"
     ], 
+    "PennantPark Investment Corporation": [
+        "PNTA.CL"
+    ], 
     "Power Income Fund Class I": [
         "PWRIX"
     ], 
     "Prudential International  Value": [
         "PISAX"
     ], 
-    "PEER 1 NETWORK ENTERPRISES INC": [
-        "PIX.VN"
+    "Praxis Growth Index Fund - Cl I": [
+        "MMDEX"
     ], 
     "PLUSH MALL INC": [
         "PMLL"
@@ -2748,8 +2715,8 @@
     "PRIME GRP 9.0 B": [
         "PGE-B"
     ], 
-    "PHYSICAL PROPERTY HO": [
-        "PPYH"
+    "Preferred Securities Vaneck ETF": [
+        "PFXF"
     ], 
     "Pharmaceutical Product Developme": [
         "PPDI"
@@ -2760,8 +2727,8 @@
     "Portsmouth Square": [
         "PRSI"
     ], 
-    "Pjt Partners Inc Class A": [
-        "PJT"
+    "Putnam Research Fd Cl R Shs": [
+        "PRSRX"
     ], 
     "Primero Mining Corp Wts": [
         "P-WT.TO", 
@@ -2779,9 +2746,6 @@
         "PAIQX", 
         "PAIUX", 
         "PAMSX"
-    ], 
-    "Perkins Global Value Fund N Shar": [
-        "JPPNX"
     ], 
     "PIONEER GROWTH SHARES CLASS B SH": [
         "PBMGX"
@@ -2805,11 +2769,18 @@
     "Pacific American Income Shares": [
         "PAI"
     ], 
-    "Pimco Emerging Multi-Asset Fd In": [
-        "PEAWX"
+    "Prudential Jennison Select Growt": [
+        "JSGGX", 
+        "JSGLX", 
+        "JSGMX", 
+        "SPFAX", 
+        "SPFBX", 
+        "SPFCX", 
+        "SPFZX", 
+        "PSGQX"
     ], 
-    "Payden Floating Rate Fund Advise": [
-        "PYFAX"
+    "Pimco Realretirement 2015 Fd A": [
+        "PTNYX"
     ], 
     "Pimco Realretirement 2015 Fd C": [
         "PTNWX"
@@ -2834,29 +2805,21 @@
     "PSEG FUNDING II 8.75": [
         "PEG-U"
     ], 
-    "Pimco New York Muni II": [
-        "PNI"
-    ], 
     "Pimco Fundamental Indexplus Fund": [
         "PFPAX", 
         "PFPIX"
     ], 
-    "Proventure Income Trust Units": [
-        "PVT-UN.VN"
+    "Prudential Qma Stock Index Fund": [
+        "PDSIX", 
+        "PSIAX", 
+        "PSICX", 
+        "PSIFX"
     ], 
     "Principal Shareholders Yield ETF": [
         "PY"
     ], 
-    "PF PORTFOLIO OPTIMIZATION MODEL": [
-        "AOCBX", 
-        "APBBX", 
-        "APCEX", 
-        "APDAX", 
-        "APDBX", 
-        "APDCX", 
-        "APEAX", 
-        "APEBX", 
-        "PAZAX"
+    "Pub Crawl": [
+        "PBCW"
     ], 
     "Peoples-Sidney Fin": [
         "PPSF"
@@ -2871,22 +2834,26 @@
     "Principal Funds Inc.- Global Rea": [
         "PGRSX"
     ], 
+    "Pimco Global Stocksplus &amp; Income Fund": [
+        "PGP"
+    ], 
     "PREMIERE PUBLISHING": [
         "PPBL"
     ], 
     "Putnam Growth & Income Class M": [
         "PGRMX"
     ], 
+    "Prudential Global Short Duration High Yield Fund, Inc.": [
+        "GHY"
+    ], 
     "Pyxis Global Equity Class B": [
         "HGMBX"
     ], 
-    "Permanent Pt Fd Inc. Treasury Bi": [
-        "PRTBX"
+    "PEAK ENERGY SERVICES LTD": [
+        "PES-UN.TO"
     ], 
-    "Principal Fds Inc. Global Divers": [
-        "PGDCX", 
-        "PGDIX", 
-        "PGDPX"
+    "Pyxis Global Equity Class A": [
+        "HGMAX"
     ], 
     "POLAR STAR MINING CORP": [
         "POS.VN"
@@ -2937,6 +2904,9 @@
     "Pacific Coal Resources L": [
         "PAK.VN"
     ], 
+    "Prudential Balanced Fund Class R": [
+        "PALRX"
+    ], 
     "Pinnacle Bank [Ca]": [
         "PBNK"
     ], 
@@ -2952,9 +2922,8 @@
     "Prospector Capital Appreciation": [
         "PCAFX"
     ], 
-    "PHOENIX LOW DURATION CORE PLUS B": [
-        "PLDCX", 
-        "PLDYX"
+    "Pimco Global Inc Opportu": [
+        "PGI-UN.TO"
     ], 
     "Putnam Global Energy Fund Y Shs": [
         "PGEIX"
@@ -2968,11 +2937,17 @@
     "Providence Resources Cor": [
         "PV.VN"
     ], 
+    "Prodigy Ventures Inc": [
+        "PGV.VN"
+    ], 
     "Putnam Global Consumer Fund B Sh": [
         "PGCKX"
     ], 
-    "Pimco Realpath 2020 Fund Class I": [
-        "PRWIX"
+    "Putnam Managed Municipal Income Trust": [
+        "PMM"
+    ], 
+    "Principal Fds Inc. Income Fund": [
+        "PIOMX"
     ], 
     "Putnam Capital Spectrum Fund R S": [
         "PVSRX"
@@ -3000,13 +2975,6 @@
         "PACQ", 
         "PACQW"
     ], 
-    "Putnam International Growth & In": [
-        "PIGRX", 
-        "PIIRX"
-    ], 
-    "Prudential Balanced Fund Class Z": [
-        "PABFX"
-    ], 
     "Prudential Day One 2050 Fund Cla": [
         "PDJDX", 
         "PDJEX", 
@@ -3024,8 +2992,8 @@
     "Progress Software": [
         "PRGS"
     ], 
-    "Putnam Research Fund Class M": [
-        "PRFMX"
+    "Pimco Eqs Pathfinder Fd D Cl": [
+        "PTHDX"
     ], 
     "Putnam Absolute 100 Fd Cl R5": [
         "PARVX"
@@ -3102,14 +3070,17 @@
     "PRINCIPAL INF FD PRINCIPAL LIFE": [
         "PPLTX"
     ], 
-    "PS Moderately Conservative Multi": [
-        "PSMM"
-    ], 
     "Perry Ellis Int": [
         "PERY"
     ], 
-    "Portal Resources Ltd": [
-        "PDO.VN"
+    "Principal Fds Inc.Smallcap Growt": [
+        "PPMNX", 
+        "PPMPX", 
+        "PPMSX", 
+        "PPNNX", 
+        "PPNSX", 
+        "PSAGX", 
+        "PSIIX"
     ], 
     "Pimco Real Income 2029 Cl D": [
         "PORDX"
@@ -3117,11 +3088,14 @@
     "Pimco Global Stocksplus & Income": [
         "PGP"
     ], 
-    "PLANKTOS CORP": [
-        "PLKTE"
+    "Prudential Financial Inflation R": [
+        "PRU"
     ], 
-    "Prologis Inc 6.85% Series P Cu": [
-        "PLD-P"
+    "Putnam Small Cap Growth Fund Cla": [
+        "PSGMX", 
+        "PSGRX", 
+        "PSYGX", 
+        "PLKGX"
     ], 
     "Pimco Real Income 2029 Cl A": [
         "POIAX"
@@ -3142,20 +3116,20 @@
     "Pimco Balanced Income Fund Insti": [
         "PBITX"
     ], 
-    "Principal Real Estate Income F": [
-        "PGZ"
-    ], 
     "Public Storage Dep S": [
         "PSA-I", 
         "PSA-M"
     ], 
-    "Prudential Day One 2025 Fund Cla": [
-        "PDEDX", 
-        "PDEEX", 
-        "PDEFX", 
-        "PDEGX", 
-        "PDEHX", 
-        "PDEJX"
+    "Prudential Jennison Conservative": [
+        "JCGLX", 
+        "JCGMX", 
+        "JCGRX", 
+        "TBDAX", 
+        "TBDBX", 
+        "TBDCX"
+    ], 
+    "Pioneer Ibbotson Conservative Al": [
+        "PIBVX"
     ], 
     "Pacer Autopilot Hedged European": [
         "PAEU"
@@ -3165,6 +3139,9 @@
     ], 
     "PS Japan Currency Hedged": [
         "FXJP"
+    ], 
+    "Procter &amp; Gamble Company (The)": [
+        "PG"
     ], 
     "Patient Home Monitoring": [
         "PHM.VN", 
@@ -3176,12 +3153,8 @@
     "Putnam Capital Spectrum Fund Y S": [
         "PVSYX"
     ], 
-    "Putnam New York Tax Exempt Incom": [
-        "PEIBX", 
-        "PTEIX", 
-        "PNNCX", 
-        "PNYYX", 
-        "PNYMX"
+    "Pvr Partners Lp": [
+        "PVR"
     ], 
     "PARTICLE DRILLING": [
         "PDRT"
@@ -3201,8 +3174,8 @@
     "PNC Retirement Income Fund - Cla": [
         "PDTKX"
     ], 
-    "PIONEER TAX-FREE INCOME FUND CLA": [
-        "PCMTX"
+    "Putnam High Yield Trust Fd Cl R": [
+        "PHDRX"
     ], 
     "Permal Alternative Core Fund FI": [
         "LPTFX"
@@ -3213,8 +3186,12 @@
     "Peregrine Pharmaceut": [
         "PPHMP"
     ], 
-    "Praxis Value Index Fund Class A": [
-        "MVIAX"
+    "Putnam Global Equity Fund Class": [
+        "PEQBX", 
+        "PEQMX", 
+        "PEQUX", 
+        "PEQYX", 
+        "PUGCX"
     ], 
     "Pimco Municipal Income Fund": [
         "XPMFX"
@@ -3266,8 +3243,14 @@
     "Pimco Realretirement 2045 Fd R C": [
         "PFZRX"
     ], 
-    "Prologis Inc.6.75% Series M": [
-        "PLD-M"
+    "Plains All American Pipeline, L.P.": [
+        "PAA"
+    ], 
+    "Prologis Inc 6.85% Series P Cu": [
+        "PLD-P"
+    ], 
+    "PAX World Global Green Fd Insti": [
+        "PGINX"
     ], 
     "PL GROWTH LT FUND CLASS A": [
         "PAJGX"
@@ -3287,6 +3270,9 @@
     "Powershares DB Agriculture Doub": [
         "DAD.TO"
     ], 
+    "Pioneer Municipal High Income Trust": [
+        "MHI"
+    ], 
     "Perkins Global Value Fund S Shs": [
         "JPPSX"
     ], 
@@ -3303,9 +3289,6 @@
     "Public Storage Sr H": [
         "PSA-H"
     ], 
-    "PUTNAM HIGH YIELD MUNICIPAL TRUS": [
-        "XPYMX"
-    ], 
     "Power Corp Canada 5% Prf 31/10/": [
         "POW-PD.TO"
     ], 
@@ -3316,16 +3299,6 @@
         "CPAAX", 
         "CPBAX", 
         "CPCAX"
-    ], 
-    "Prudential Jennison Select Growt": [
-        "JSGGX", 
-        "JSGLX", 
-        "JSGMX", 
-        "SPFAX", 
-        "SPFBX", 
-        "SPFCX", 
-        "SPFZX", 
-        "PSGQX"
     ], 
     "Private Capital Management Value": [
         "VFPAX", 
@@ -3358,8 +3331,11 @@
     "PRIMEWEST 6.5% DEB 3": [
         "PWI-DB-C.TO"
     ], 
-    "Portlogic Sys Inc": [
-        "PGSY"
+    "Power Finl Corp 6% Prf 30/4/12": [
+        "PWF-PI.TO"
+    ], 
+    "Ply Gem Holdings, Inc.": [
+        "PGEM"
     ], 
     "Parr Family Of Fds Usx China Fun": [
         "HPCHX"
@@ -3388,6 +3364,9 @@
         "PYMX", 
         "PYMXE"
     ], 
+    "PHOENIX ALL CAP GROWTH FUND CLAS": [
+        "PGOBX"
+    ], 
     "POWERCOMM INC": [
         "PCG.TO"
     ], 
@@ -3407,6 +3386,9 @@
     ], 
     "Pimco Fds Emerging Markets Bond": [
         "PEBIX"
+    ], 
+    "Plc Systems Inc.": [
+        "PLCSF"
     ], 
     "Pjx Resources Inc": [
         "PJX.VN"
@@ -3443,8 +3425,11 @@
     "Providence Resources": [
         "PVRS"
     ], 
-    "Pioneer Global Equity Fund- Clas": [
-        "PGEKX"
+    "PRINCIPAL INVESTORS HIGH QUAL IN": [
+        "PHINX", 
+        "PHIPX", 
+        "PHIRX", 
+        "PHISX"
     ], 
     "PROSPECT MEDICL HLDS": [
         "PZZ"
@@ -3452,8 +3437,13 @@
     "Power Fin Corp 4.40 Pct Pref Ser": [
         "PWF-PR-Q.TO"
     ], 
-    "Principal Fds Inc. - Principal C": [
-        "CMNWX"
+    "Putnam Diversified Income Trust": [
+        "PDINX", 
+        "PDVCX", 
+        "PDVMX", 
+        "PDVRX", 
+        "PDVYX", 
+        "PSIBX"
     ], 
     "Parametric International Equity": [
         "EIISX", 
@@ -3479,9 +3469,6 @@
         "PSVRX", 
         "PSVZX"
     ], 
-    "Prasad Growth Fund": [
-        "PRGRX"
-    ], 
     "Pyxis Core  Value Equity Fund Cl": [
         "HCOBX"
     ], 
@@ -3501,10 +3488,8 @@
     "Pimco Realpath 2040 Fund Class D": [
         "POFDX"
     ], 
-    "PL PORTFOLIO OPTIMIZATION CONSER": [
-        "MPAAX", 
-        "MPABX", 
-        "MPCAX"
+    "Putnam Investors Fund Class B Sh": [
+        "PNVBX"
     ], 
     "PMC LARGE CAP GROWTH FUND": [
         "PMLGX"
@@ -3527,6 +3512,12 @@
         "PCG-D", 
         "PCG-E"
     ], 
+    "PartnerRe Ltd.": [
+        "PRE^F", 
+        "PRE^G", 
+        "PRE^H", 
+        "PRE^I"
+    ], 
     "POWER SAVE ENERGY CO": [
         "PWSV"
     ], 
@@ -3542,14 +3533,8 @@
     "Pimco Total Return Class R": [
         "PTRRX"
     ], 
-    "Pimco Stocksplus Small Fund Clas": [
-        "PCKAX", 
-        "PCKCX", 
-        "PCKDX", 
-        "PSCSX", 
-        "PCKPX", 
-        "PCKTX", 
-        "PCKRX"
+    "Putnam Global Industrials Fund Y": [
+        "PGILX"
     ], 
     "Pimco California Municipal Bond": [
         "PCTDX", 
@@ -3588,6 +3573,9 @@
         "HYSZX", 
         "XISDX"
     ], 
+    "Prosperity Bancshares, Inc.": [
+        "PB"
+    ], 
     "Pimco Foreign Bond Fund [Unhedge": [
         "PFUUX"
     ], 
@@ -3610,8 +3598,8 @@
     "PALM INC": [
         "PALM"
     ], 
-    "PROSPECT STREET HIGH INCOME PTF": [
-        "XPHYX"
+    "Pip New Generation Fund": [
+        "PIPGX"
     ], 
     "POWER FINANCIAL CORP 5.20% 1ST": [
         "PWF-PD.TO"
@@ -3622,8 +3610,9 @@
     "Presidio Bank": [
         "PDOB"
     ], 
-    "Putnam Global Industrials Fund R": [
-        "PGIOX"
+    "Parametric Absolute Return Fund": [
+        "EOAAX", 
+        "EOAIX"
     ], 
     "Pimco Floating Income Class D": [
         "PFIDX"
@@ -3643,8 +3632,9 @@
     "Partners Value Split Corp Pref S": [
         "PVS-PR-E.TO"
     ], 
-    "Privileged World": [
-        "PVCL"
+    "Polen Capital Global Growth Fund": [
+        "PGIIX", 
+        "PGIRX"
     ], 
     "Pieris Pharma Cmn": [
         "PIRS"
@@ -3667,14 +3657,18 @@
     "Performance Food Group Co": [
         "PFGC"
     ], 
-    "PIONEER GROWTH FD CLASS A": [
-        "MOMGX"
-    ], 
     "PS S&P Intl Dev Hi Div Low Vol P": [
         "IDHD"
     ], 
+    "Pacific Gas &amp; Electric Co.": [
+        "PCG"
+    ], 
     "Principal Price Setters ETF": [
         "PSET"
+    ], 
+    "PNC FDS LIMITED MATURITY BOND F": [
+        "PFXIX", 
+        "PLBAX"
     ], 
     "PRINCIPAL INVESTORS FD INC MONEY": [
         "PCSXX"
@@ -3715,8 +3709,8 @@
     "Pioneer Research Fund Class C": [
         "PCTMX"
     ], 
-    "Pacific Advisors Income and Equi": [
-        "PIECX"
+    "PACIFIC COPPER CORP.": [
+        "PPFP"
     ], 
     "Pioneer Research Fund Class A": [
         "PATMX"
@@ -3730,16 +3724,19 @@
     "PACIFIC CAPITAL FDS HIGH GRADE S": [
         "PSGSX"
     ], 
-    "Prudential Moneymart Assets  I": [
-        "MJAXX"
+    "PSI TECH HLDGS ADS": [
+        "PSIT"
     ], 
-    "Powershares 1 To 3 Yr La": [
-        "PFL.TO"
+    "Principal Funds Inc. -Smallcap V": [
+        "PSMVX"
     ], 
     "Pimco New York Municipal Income": [
         "XPNFX", 
         "XPNIX", 
         "XPYNX"
+    ], 
+    "Plug Power Inc": [
+        "PLUG"
     ], 
     "Park Ohio Hldg Cp": [
         "PKOH"
@@ -3842,8 +3839,9 @@
     "Plumb Balanced Fund": [
         "PLBBX"
     ], 
-    "Paycom Software Inc": [
-        "PAYC"
+    "Putnam International Growth & In": [
+        "PIGRX", 
+        "PIIRX"
     ], 
     "Provident 6.5% Deb D": [
         "PVE-DB-D.TO"
@@ -3893,6 +3891,9 @@
     "Punchline Entertnmt": [
         "PUNL"
     ], 
+    "Primo Water Corporat": [
+        "PRMW"
+    ], 
     "PS ZACKS SM CAP ETF": [
         "PZJ"
     ], 
@@ -3904,6 +3905,10 @@
     ], 
     "Penn Millers Holding Corp.": [
         "PMIC"
+    ], 
+    "Precious Metals Ultra Sector Pro": [
+        "PMPIX", 
+        "PMPSX"
     ], 
     "Petroleum Resources Corp": [
         "PEO"
@@ -3944,9 +3949,6 @@
     "Pactera Technology International": [
         "PACT"
     ], 
-    "PROSYS TECH CORP": [
-        "POZ.VN"
-    ], 
     "Parkit Enterprise Inc": [
         "PKT.VN"
     ], 
@@ -3965,14 +3967,10 @@
     "PRIMEWEST ENERGY INC": [
         "PWX.TO"
     ], 
-    "PS Business Parks Inc. 6.875%": [
-        "PSB-R"
-    ], 
-    "PROCENTURY": [
-        "PROS"
-    ], 
-    "Psychic Friends Net": [
-        "PFNI"
+    "Putnam Tax-Free High Yield Fund": [
+        "PTHAX", 
+        "PTHYX", 
+        "PTYMX"
     ], 
     "Peco Energy 4.3 Pfd": [
         "PE-B"
@@ -3995,8 +3993,8 @@
     "PHOENIX GROWTH OPPORTUNITIES FUN": [
         "TGOCX"
     ], 
-    "Purpose Premium Yield Fund ETF": [
-        "PYF.TO"
+    "PetroChina Company Limited": [
+        "PTR"
     ], 
     "Putnam Retirementready 2050 Fund": [
         "PRRJX", 
@@ -4045,10 +4043,6 @@
     ], 
     "Pimco Total Return Fd IV Insti": [
         "PTUIX"
-    ], 
-    "PRUDENTIAL INSTITUTIONAL LIQUIDI": [
-        "PIMXX", 
-        "PLPXX"
     ], 
     "PRODUCTION ENHANCEMENT GROUP IN": [
         "WIS.TO"
@@ -4121,9 +4115,6 @@
     "Pimco Global Bond Class C [U.S.": [
         "PCIIX"
     ], 
-    "Pwshrs DB Agriculture Dbl Lng": [
-        "DAA.TO"
-    ], 
     "Prudential Intl Real Est Fund Cl": [
         "PUEAX", 
         "PUEZX"
@@ -4168,8 +4159,8 @@
         "PSTIX", 
         "PSPLX"
     ], 
-    "Pimco Real Retiremenrt 2040 Fund": [
-        "POFPX"
+    "Pyrogenesis Canada Inc": [
+        "PYR.VN"
     ], 
     "Putnam Dynamic Asset Allocation": [
         "AABCX", 
@@ -4202,16 +4193,16 @@
     "Powermedchairs": [
         "PCHA"
     ], 
-    "Praxis Growth Index Fund - Cl I": [
-        "MMDEX"
+    "PEER 1 NETWORK ENTERPRISES INC": [
+        "PIX.VN"
     ], 
     "PNC Pennsylvania Intermediate Mu": [
         "PIBIX", 
         "PPMAX", 
         "PPMCX"
     ], 
-    "Proamerica Bank CA": [
-        "PMRA"
+    "Post Prop. 8.5 Pra": [
+        "PPS-A"
     ], 
     "Putnam Global Sector Fund A Shar": [
         "PPGAX"
@@ -4225,8 +4216,8 @@
     "Pwr Fnl Corp 4.40 Non Cu": [
         "PWF-PR-P.TO"
     ], 
-    "Prospect Capital Corporation": [
-        "PBB"
+    "Pathway Canadian Flex Series A": [
+        "PAT.TO"
     ], 
     "Putnam Global Utilities Fund Cla": [
         "PUGIX", 
@@ -4237,11 +4228,8 @@
     "Plains Gp Holdings LP": [
         "PAGP"
     ], 
-    "Pioneer Government Income Fund C": [
-        "ABGIX", 
-        "AMGEX", 
-        "ATGIX", 
-        "GOVCX"
+    "Putnam Small Cap Value Class R5": [
+        "PSLRX"
     ], 
     "Putnam Small Cap Value Class R6": [
         "PSCMX"
@@ -4251,6 +4239,9 @@
     ], 
     "PROTOCALL TECHNOLOGS": [
         "PCLI"
+    ], 
+    "Power Finl Corp 5.9% Non Cum 1S": [
+        "PWF-PG.TO"
     ], 
     "Powershares HY Corp Bond": [
         "PFH.TO"
@@ -4266,6 +4257,12 @@
     ], 
     "Presidio Multi-Strategy Fund": [
         "PMSFX"
+    ], 
+    "Pimco Short Duration Municipal I": [
+        "PSDAX", 
+        "PSDCX", 
+        "PSDDX", 
+        "PSDMX"
     ], 
     "Putnam Absolute Return 700 - B": [
         "PDMBX"
@@ -4307,14 +4304,14 @@
     "Papa John's Intl": [
         "PZZA"
     ], 
+    "Pearson, Plc": [
+        "PSO"
+    ], 
     "Perkins Select Value Fd C Shs": [
         "JVSCX"
     ], 
-    "PACIFIC CAPITAL U S GOVERNMENT S": [
-        "PCUAX", 
-        "PCUBX", 
-        "PCUCX", 
-        "PSGYX"
+    "Putnam Absolute Return 700 - Y": [
+        "PDMYX"
     ], 
     "Pinnacle Entmt Cmn": [
         "PNK"
@@ -4325,12 +4322,18 @@
     "Pioneer Equity Income Fund-Class": [
         "PYEQX"
     ], 
+    "PIMCO Income Strategy Fund II": [
+        "PFN"
+    ], 
     "POWERSHARES II FTSE": [
         "PDQ", 
         "PWD"
     ], 
-    "PHANTOM FIBER CORP": [
-        "PHFB"
+    "PS Business Parks Inc": [
+        "PSB-S", 
+        "PSB-T", 
+        "PSB-U", 
+        "PSB-W"
     ], 
     "Prudential Large-Cap Core Equity": [
         "DLEMX"
@@ -4338,31 +4341,26 @@
     "Putnam Asset Dynamic Allocation": [
         "PAEAX"
     ], 
-    "Platinex Inc.": [
-        "PTX.VN"
-    ], 
     "Pangaea Logistics So": [
         "PANL"
     ], 
     "PONIARD PHARMA PFD": [
         "PARDP"
     ], 
-    "Putnam Global Health Care Fund C": [
-        "PCHSX", 
-        "PHLMX", 
-        "PHSBX", 
-        "PHSRX", 
-        "PHSTX", 
-        "PHSYX"
+    "Pioneer Fund Class C Shares": [
+        "PCODX"
     ], 
-    "Putnam Research Fd Cl R Shs": [
-        "PRSRX"
+    "Pjt Partners Inc Class A": [
+        "PJT"
     ], 
     "Putnam Europe Equity Class C": [
         "PEECX"
     ], 
-    "Putnam Investors Fd Cl R5": [
-        "PIVLX"
+    "Prima Fluorspar Corp": [
+        "PF.VN"
+    ], 
+    "Preferred Apartment Communities, Inc.": [
+        "APTS"
     ], 
     "PS DYN TLCM & WRLS": [
         "PTE"
@@ -4373,15 +4371,16 @@
     "Petro-Reef Resources Ltd": [
         "PER.VN"
     ], 
-    "PACIFIC HARBOUR CAP": [
-        "PCFHF"
+    "Primero Mining Corp": [
+        "P.TO", 
+        "PPP"
     ], 
     "Plan Investment Fund Ultrashort": [
         "PIFDX", 
         "PIFUX"
     ], 
-    "Pia Short-Term Securities Fund": [
-        "PIASX"
+    "Parlane Resource Corp": [
+        "PPP.VN"
     ], 
     "Preserver Alternative Opportunit": [
         "PAOIX", 
@@ -4398,8 +4397,8 @@
     "Pacific Premier Bncp": [
         "PPBI"
     ], 
-    "PDG-ENVIRONMENTAL INC": [
-        "PDGE"
+    "Praxis Value Index Fund Class A": [
+        "MVIAX"
     ], 
     "Phh Corp": [
         "PHH"
@@ -4412,9 +4411,6 @@
     ], 
     "Parkway Prop 8 Srs D": [
         "PKY-D"
-    ], 
-    "Pure Cycle Corp": [
-        "PCYO"
     ], 
     "Pioneer Floating Ratefund Class": [
         "FLRCX"
@@ -4433,6 +4429,9 @@
         "PTOBX", 
         "PTORX"
     ], 
+    "Pearl Total Return Fund": [
+        "PFTRX"
+    ], 
     "PACIFIC ALLINC BK CA": [
         "PFBN"
     ], 
@@ -4442,12 +4441,19 @@
     "Paradigm Select Fund": [
         "PFSLX"
     ], 
+    "Pear Tree Panagora Risk Parity E": [
+        "EMRPX", 
+        "RPEMX"
+    ], 
     "Purefunds Video Game Tech ETF": [
         "GAMR"
     ], 
     "Putnam High Income Bond Fund": [
         "XPCFX", 
         "PCF"
+    ], 
+    "PennyMac Financial Services, Inc.": [
+        "PFSI"
     ], 
     "Performance Fds Trust Mid Cap Gr": [
         "PCGCX", 
@@ -4510,9 +4516,6 @@
     "Prudential Stock Index Fund Clas": [
         "PBSIX"
     ], 
-    "Pimco Long-Term Credit Fund Inst": [
-        "PTCIX"
-    ], 
     "Pharma Investing": [
         "PINV"
     ], 
@@ -4529,8 +4532,8 @@
     "Pros Holdings": [
         "PRO"
     ], 
-    "Pimco Realretirement 2015 Fd D": [
-        "PTNUX"
+    "Pokertek": [
+        "PTEK"
     ], 
     "Pimco Fds High Yield Municipal B": [
         "PHMIX"
@@ -4551,17 +4554,14 @@
     "PUBLIC STG CL A": [
         "PSA.A"
     ], 
-    "PUB ENTRPR 5.05 PFD": [
-        "PEG-D"
-    ], 
     "PAN AMERICAN SILVER CORP WTS": [
         "PAA-WT.TO"
     ], 
     "Port of Call Online": [
         "POCO"
     ], 
-    "Pimco Realretirement 2015 Fd A": [
-        "PTNYX"
+    "Payden Floating Rate Fund Advise": [
+        "PYFAX"
     ], 
     "PREMIUM BRANDS INCOME FUND": [
         "PBI-UN.TO"
@@ -4586,23 +4586,20 @@
     "Pimco Funds Short Term Fund Inst": [
         "PTSHX"
     ], 
-    "Putnam Absolute Return 100 Fd Cl": [
-        "PRREX"
-    ], 
     "Princeton Premium Fund - Class A": [
         "PPFAX"
     ], 
     "Peoplestring Corp": [
         "PLPE"
     ], 
-    "Prana Bio Ltd Ads S1": [
-        "PRAN"
+    "Proshares Ultra Homebuilders &": [
+        "HBU"
     ], 
     "Petaquilla Minerals Ltd.": [
         "PTQ.TO"
     ], 
-    "Potash One Inc": [
-        "KCL.TO"
+    "PUTNAM CLASSIC EQUITY FD CL R SH": [
+        "PCERX"
     ], 
     "Principal Fds Inc.Disciplined La": [
         "PDSLX"
@@ -4625,8 +4622,8 @@
     "Perficient Inc": [
         "PRFT"
     ], 
-    "PIXMAN CAPITAL INC": [
-        "PMN.VN"
+    "Pure Energy Visions Corporation": [
+        "PEV.VN"
     ], 
     "Putnam Global Industrials Fund C": [
         "PGIEX"
@@ -4649,19 +4646,17 @@
     "PACER HEALTH CORP": [
         "PHLH"
     ], 
-    "Prudential Muni High Income Clas": [
-        "PMHYX"
+    "Putnam Global Sector Fund Y Shar": [
+        "PPGYX"
     ], 
-    "Parametric Absolute Return Fund": [
-        "EOAAX", 
-        "EOAIX"
+    "Putnam Global Industrials Fund R": [
+        "PGIOX"
     ], 
     "Pimco Realpath 2025 Fund Class I": [
         "PENTX"
     ], 
-    "Polen Capital Global Growth Fund": [
-        "PGIIX", 
-        "PGIRX"
+    "Privileged World": [
+        "PVCL"
     ], 
     "Putnam Global Dividend Fd Cl B": [
         "PGDFX"
@@ -4733,9 +4728,21 @@
     "Putnam Global Energy Fund R Shs": [
         "PGETX"
     ], 
+    "Piedmont Office Realty Trust, Inc.": [
+        "PDM"
+    ], 
     "Prospector Resources Corp": [
         "PRR.VN", 
         "PRR-H.VN"
+    ], 
+    "Principal Funds Inc. - Smallcap": [
+        "PSCPX", 
+        "PSPIX", 
+        "PSVAX", 
+        "PSMLX"
+    ], 
+    "Pure Storage, Inc.": [
+        "PSTG"
     ], 
     "Pb Bancorp Inc": [
         "PBBI"
@@ -4743,22 +4750,8 @@
     "Proshare Ultrashort Homebuilder": [
         "HBZ"
     ], 
-    "Pyxis Global Equity Class A": [
-        "HGMAX"
-    ], 
     "Puget Technologies": [
         "PUGE"
-    ], 
-    "Principal Fds Inc. Inflation Pro": [
-        "PBPPX", 
-        "PBSAX", 
-        "PIFPX", 
-        "PIFSX", 
-        "PIPIX", 
-        "PIPJX", 
-        "PISPX", 
-        "PITAX", 
-        "PPOCX"
     ], 
     "Prudential Small-Cap Core Equity": [
         "PQVAX", 
@@ -4767,8 +4760,19 @@
         "PSQZX", 
         "DCERX"
     ], 
-    "Pub Crawl": [
-        "PBCW"
+    "PF PORTFOLIO OPTIMIZATION MODEL": [
+        "AOCBX", 
+        "APBBX", 
+        "APCEX", 
+        "APDAX", 
+        "APDBX", 
+        "APDCX", 
+        "APEAX", 
+        "APEBX", 
+        "PAZAX"
+    ], 
+    "Pimco Fds Total Return Fd Cl A": [
+        "PTTAX"
     ], 
     "POTASH ONE INC": [
         "KCL.VN"
@@ -4776,8 +4780,8 @@
     "Perkins Mid Cap Value Fund N Sha": [
         "JDPNX"
     ], 
-    "Post Prop. 8.5 Pra": [
-        "PPS-A"
+    "Proamerica Bank CA": [
+        "PMRA"
     ], 
     "Perkinelmer": [
         "PKI"
@@ -4792,6 +4796,15 @@
     ], 
     "Putnam Investors Fd Cl R Shs": [
         "PIVRX"
+    ], 
+    "Principal Fds Inc. - Principal C": [
+        "CMNWX"
+    ], 
+    "PNC Financial Services Group, Inc. (The)": [
+        "PNC", 
+        "PNC.WS", 
+        "PNC^P", 
+        "PNC^Q"
     ], 
     "POP N GO INC": [
         "POPN"
@@ -4813,18 +4826,14 @@
         "MOCCX", 
         "PBACX"
     ], 
-    "Pacific Funds Large-Cap - Class": [
-        "PFCCX", 
-        "PFLAX"
+    "Pimco Commodity Realreturn Strat": [
+        "PCSRX"
     ], 
     "Patriot Berry Farms": [
         "PBFIE"
     ], 
     "Petroamerica Oil Corp Wts B": [
         "PTA-WT-B.VN"
-    ], 
-    "Praxis Growth Allocation Ptf": [
-        "MGAFX"
     ], 
     "Pimco Mortgage-Backed Securities": [
         "PMRPX"
@@ -4852,8 +4861,8 @@
         "PIGNX", 
         "PIGWX"
     ], 
-    "Pitney Bowes Inc. Preferred Sto": [
-        "PBI-"
+    "Prudential Jennison Mid Cap Grow": [
+        "PJGQX"
     ], 
     "Parametric Tax-Managed Internati": [
         "ECIGX", 
@@ -4865,14 +4874,6 @@
     ], 
     "Parke Bancorp Inc": [
         "PKBK"
-    ], 
-    "Prudential Day One 2045 Fund Cla": [
-        "PDIDX", 
-        "PDIEX", 
-        "PDIGX", 
-        "PDIHX", 
-        "PDIJX", 
-        "PDIKX"
     ], 
     "PRINCIPAL INV FDS PARTNERS LARGE": [
         "PABHX", 
@@ -4899,11 +4900,11 @@
     "Popular Inc": [
         "BPOP"
     ], 
-    "Pacific Funds Small-Cap - Instit": [
-        "PFJIX"
+    "Petrobras Argentina S.A.": [
+        "PZE"
     ], 
-    "PUTNAM VISTA FUND CLASS B SHARES": [
-        "PVTBX"
+    "Prestige Brand Holdings, Inc.": [
+        "PBH"
     ], 
     "Principal Funds Inc. Overseas Fd": [
         "PINGX", 
@@ -4915,6 +4916,9 @@
     "PCM Inc": [
         "PCMI"
     ], 
+    "Principal Funds Inc. - Origin": [
+        "PGPOX"
+    ], 
     "Pimco All Asset All Authority Cl": [
         "PAUAX", 
         "PAUCX"
@@ -4922,8 +4926,8 @@
     "Putnam High Yield Trust Class C": [
         "PCHYX"
     ], 
-    "Prime Dividend Cor Prf 01/12/20": [
-        "PDV-PA.TO"
+    "PUTNAM VISTA FUND CLASS B SHARES": [
+        "PVTBX"
     ], 
     "PROBE MANUFACTURING": [
         "PMFI"
@@ -4954,8 +4958,11 @@
         "HIMYX", 
         "PIMAX"
     ], 
-    "Petrobras Argentina S.A.": [
-        "PZE"
+    "Pacific Funds Small-Cap - Instit": [
+        "PFJIX"
+    ], 
+    "PUTNAM OTC AND EMERGING GROWTH F": [
+        "POTRX"
     ], 
     "Pc Gold Inc.": [
         "PKL.TO"
@@ -4965,9 +4972,6 @@
     ], 
     "Petro Vista Energy Corp": [
         "PTV-H.VN"
-    ], 
-    "PEAK ENERGY SERVICES LTD": [
-        "PES-UN.TO"
     ], 
     "PACIFIC CAPITAL TAX FREE SHORT I": [
         "PCTSX"
@@ -4981,8 +4985,8 @@
     "Pwrshr Glb Sharehldr Yield USD": [
         "PSY-U.TO"
     ], 
-    "Power Finl Corp 6% Prf 30/4/12": [
-        "PWF-PI.TO"
+    "Primero Mining Corp. 5.7": [
+        "P-DB-V.TO"
     ], 
     "PROGRESS ENERGY LTD DEBENTURES": [
         "PGX-DB.TO"
@@ -5009,8 +5013,8 @@
     "Peoples Utd Finl Inc": [
         "PBCTP"
     ], 
-    "Prima Fluorspar Corp": [
-        "PF.VN"
+    "PWRSHR RAFI TELECOM": [
+        "PRFQ"
     ], 
     "Pimco Realretirement 2040 Fund C": [
         "POFRX"
@@ -5053,14 +5057,16 @@
     "Pimco Realpath 2030 Fund Class I": [
         "PRLIX"
     ], 
-    "PAX World Global Green Fd R Cl": [
-        "PGRGX"
+    "PHYSICAL PROPERTY HO": [
+        "PPYH"
     ], 
     "PAX WORLD MONEY MARKET INC INDIV": [
         "PWDXX"
     ], 
-    "PHOENIX INDIA ACQ WT": [
-        "PXIAW"
+    "Pioneer Mid-Cap Value Fund Class": [
+        "PBCGX", 
+        "PCCGX", 
+        "PCGRX"
     ], 
     "Pimco Total Return Fund P Class": [
         "PTTPX"
@@ -5077,11 +5083,14 @@
     "Peregrine Metals Ltd": [
         "PGM.TO"
     ], 
-    "PRINCIPAL INV PARTNERS LARGECAP": [
-        "PPXJX"
+    "Pennsylvania Real Estate Investment Trust": [
+        "PEI", 
+        "PEI^A", 
+        "PEI^B", 
+        "PEI^C"
     ], 
-    "PROGRESS ENGY 6.25DB": [
-        "PGX-DB-A.TO"
+    "Pia MBS Bond Fund Managed Accoun": [
+        "PMTGX"
     ], 
     "PHOENIX INTERESTS": [
         "PXIT"
@@ -5110,8 +5119,8 @@
     "Pacholder High Yield Fund": [
         "PHF"
     ], 
-    "PAX ESG Beta Dividend Fund Insti": [
-        "PXDIX"
+    "PulteGroup, Inc.": [
+        "PHM"
     ], 
     "Pacific Entrpr 4.36": [
         "PET-A"
@@ -5134,8 +5143,8 @@
     "Probabilities Fund Class A": [
         "PROAX"
     ], 
-    "PNC Target 2020 Fund - Class T": [
-        "PDTLX"
+    "PRA INTERNATIONAL": [
+        "PRAI"
     ], 
     "Probabilities Fund Class C": [
         "PROCX"
@@ -5143,8 +5152,11 @@
     "Powershares DB Crude Oil Dble Sh": [
         "DOE.TO"
     ], 
-    "Ppl Corp.": [
-        "PLV"
+    "Prime Dividend Cor Prf 01/12/20": [
+        "PDV-PA.TO"
+    ], 
+    "Performance Trust Strategic Bond": [
+        "PTIAX"
     ], 
     "Post Ppty 7.625 Pr B": [
         "PPS-B"
@@ -5177,8 +5189,15 @@
     "PS S&P 500 Momentum Portfolio": [
         "SPMO"
     ], 
-    "Plazacorp Retail Properties Ltd.": [
-        "PLZ.VN"
+    "Putnam Short Duration Income Fd": [
+        "PSDBX", 
+        "PSDGX", 
+        "PSDKX", 
+        "PSDLX", 
+        "PSDQX", 
+        "PSDRX", 
+        "PSDTX", 
+        "PSDYX"
     ], 
     "Pacific Gas El 4.80": [
         "PCG-G"
@@ -5195,21 +5214,14 @@
     "Pimco Income Fund Insti Class": [
         "PIMIX"
     ], 
-    "Putnam Global Equity Fund Class": [
-        "PEQBX", 
-        "PEQMX", 
-        "PEQUX", 
-        "PEQYX", 
-        "PUGCX"
-    ], 
     "Pinnacle Value Fund": [
         "PVFIX"
     ], 
     "Pioneer Municipal High Income Ad": [
         "XPMAX"
     ], 
-    "Plantronics": [
-        "PLT"
+    "Power 3 Medical Prod": [
+        "PWRM"
     ], 
     "Paladin Labs J": [
         "PLB.TO"
@@ -5234,14 +5246,14 @@
         "PLVSX", 
         "PPSNX"
     ], 
+    "Putnam Global Income Trust Y Sha": [
+        "PGGYX"
+    ], 
     "Pimco Emerging Markets Bond Clas": [
         "PEMDX"
     ], 
     "PROSPECT ACQUISITION CORPORATI": [
         "PAX.U"
-    ], 
-    "PUB ENTRPR 4.30 PFD": [
-        "PEG-C"
     ], 
     "PNC Multi-Factor Small Cap Core": [
         "PLOAX", 
@@ -5254,8 +5266,9 @@
     "PUBLIX SUPER MKTS INC": [
         "PUSH"
     ], 
-    "Principal Fds Inc.Core Plus Bond": [
-        "PCBRX"
+    "Putnam Retirement Ready 2035 Fun": [
+        "PRRWX", 
+        "PRRYX"
     ], 
     "PHOTOCHANNEL NWK NEW": [
         "PNWIF"
@@ -5270,12 +5283,8 @@
         "PFGFX", 
         "PFLFX"
     ], 
-    "Prudential Moderate Allocation F": [
-        "JDMBX", 
-        "JDMCX", 
-        "JDMZX", 
-        "JDTAX", 
-        "JMARX"
+    "Pimco California Municipal Income Fund II": [
+        "PCK"
     ], 
     "PWERSHRES RAFI ENERG": [
         "PRFE"
@@ -5311,8 +5320,8 @@
     "Premier Royalty Inc Warrants": [
         "NSR-WT.TO"
     ], 
-    "Performance Large Cap Equity Fun": [
-        "PFEBX"
+    "PUTNAM VISTA FD CL R SHS": [
+        "PVIRX"
     ], 
     "Poseidon Concepts Corp": [
         "PSN.TO"
@@ -5326,20 +5335,20 @@
     "Putnam Global Income Trust Cl R5": [
         "PGGDX"
     ], 
-    "Paulson Capital": [
-        "PLCC"
+    "Piper Jaffray Companies": [
+        "PJC"
     ], 
     "Private Media Group": [
         "PRVT"
     ], 
-    "Priszm Incm 6.5% Deb": [
-        "QSR-DB.TO"
+    "Pioneer Amt-Free Municipal Fund": [
+        "MNBCX", 
+        "PBMFX", 
+        "PBMUX", 
+        "PBYMX"
     ], 
-    "Pavmed Inc WT": [
-        "PAVMW"
-    ], 
-    "Pimco Realretirement 2015 Fd Cl": [
-        "PTNQX"
+    "Premium Income Pr": [
+        "PIC-PR-A.TO"
     ], 
     "Portfolio 21 Global Equity Fd In": [
         "PORIX"
@@ -5353,6 +5362,7 @@
         "PUCZX"
     ], 
     "Pimco High Income Fund": [
+        "PHK", 
         "XPHKX"
     ], 
     "Pioneer Short Term Income Fund C": [
@@ -5374,8 +5384,8 @@
     "Pimco Funds High Yield Cl B": [
         "PHDBX"
     ], 
-    "Pimco Funds High Yield Cl A": [
-        "PHDAX"
+    "Pacer Trendpilot European Index": [
+        "PTEU"
     ], 
     "Peoples Bancorporation [Sc]": [
         "PBCE"
@@ -5391,10 +5401,6 @@
     ], 
     "PACIFIC BIOMETRICS N": [
         "PBME"
-    ], 
-    "PUTNAM RETIREMENT READY 2010 FUN": [
-        "PRRGX", 
-        "PRXRX"
     ], 
     "Prudential Small Cap Value Fund": [
         "PZVAX", 
@@ -5423,14 +5429,17 @@
     "Pulse Seismic Inc.": [
         "PSD.TO"
     ], 
-    "Pimco Global Inc Opportu": [
-        "PGI-UN.TO"
+    "Pimco Rae Fundamental Global Fun": [
+        "PFQAX", 
+        "PFQCX", 
+        "PFQIX", 
+        "PFQPX"
+    ], 
+    "Prasad Growth Fund": [
+        "PRGRX"
     ], 
     "Perkins Select Value Fd T Shs": [
         "JSVTX"
-    ], 
-    "Putnam International Growth Cl R": [
-        "PNPRX"
     ], 
     "Pimco Fds Low Duration Fd Cl A": [
         "PTLAX"
@@ -5438,8 +5447,11 @@
     "Pimco Fds Low Duration Fd Cl B": [
         "PTLBX"
     ], 
-    "Pimco Fds Low Duration Fd Cl C": [
-        "PTLCX"
+    "PolyOne Corporation": [
+        "POL"
+    ], 
+    "Post Holdings, Inc.": [
+        "POST"
     ], 
     "Pimco Municipal Bond Class B": [
         "PMLBX"
@@ -5461,6 +5473,9 @@
     ], 
     "Pre-Paid Legal Services": [
         "PPD"
+    ], 
+    "Pacific Commrc Bk Ca": [
+        "PFCI"
     ], 
     "PNC Small Cap Index Fund - Class": [
         "PISCX", 
@@ -5504,11 +5519,8 @@
     "PAX Large Cap Fund Individual In": [
         "PAXLX"
     ], 
-    "Panterra Resource Corp R": [
-        "PRC-RT.VN"
-    ], 
-    "Psb Hldgs Inc [Wi]": [
-        "PSBQ"
+    "Pimco Corporate & Income Opportu": [
+        "XPTYX"
     ], 
     "PHARMAXIS LTD ADR": [
         "PXSL"
@@ -5522,9 +5534,6 @@
     ], 
     "Preferredplus TR": [
         "PJL"
-    ], 
-    "Primero Mining Corp. 5.7": [
-        "P-DB-V.TO"
     ], 
     "Palamina Corp": [
         "PA.VN"
@@ -5543,15 +5552,17 @@
     "Pwshrs DB Gold Dbls Shrt ETN": [
         "DGJ.TO"
     ], 
-    "Pacific Funds Core Income - Clas": [
-        "PLIIX", 
-        "PLIAX", 
-        "PLNCX"
+    "Pimco Realretirement 2015 Fd D": [
+        "PTNUX"
     ], 
     "Prudential Jennison MLP Fund Cl": [
         "PRPAX", 
         "PRPCX", 
         "PRPZX"
+    ], 
+    "Petroleo Brasileiro S.A.- Petrobras": [
+        "PBR", 
+        "PBR.A"
     ], 
     "Precious Metals Bullion": [
         "PBU-UN.TO"
@@ -5568,14 +5579,21 @@
     "Pimco Real Return Asset Fund - I": [
         "PRAIX"
     ], 
+    "Pike Electric": [
+        "PIKE"
+    ], 
     "Pacific Continental": [
         "PCBK"
     ], 
-    "Pwrshr FTSE RAFI US Fdam": [
-        "PXS.TO"
+    "PennyMac Mortgage Investment Trust": [
+        "PMT", 
+        "PMT^A"
     ], 
-    "Pangolin Diamonds Corp": [
-        "PAN.VN"
+    "Pioneer Global Equity Fund- Clas": [
+        "PGEKX"
+    ], 
+    "Pretium Resources, Inc.": [
+        "PVG"
     ], 
     "Partners Value Split Cor": [
         "BNA-PR-F.TO", 
@@ -5583,6 +5601,9 @@
         "PVS-PR-B.TO", 
         "PVS-PR-C.TO", 
         "PVS-PR-D.TO"
+    ], 
+    "POWER FINANCIAL CORP 4.70% NON": [
+        "PWF-PJ.TO"
     ], 
     "Parsley Energy": [
         "PE"
@@ -5593,14 +5614,14 @@
     "PAMRAPO BNCP INC": [
         "PBCI"
     ], 
-    "PNC High Yield Bond Fund Class A": [
-        "PAHBX"
-    ], 
-    "Pacwest Bancorp": [
-        "PACW"
+    "Principal Fds Inc.Core Plus Bond": [
+        "PCBRX"
     ], 
     "Power Corp of Canada 5.6": [
         "POW-PR-G.TO"
+    ], 
+    "PIMCO MUNI-ADV FD": [
+        "MAF"
     ], 
     "PIONEERING TECHNOLOGY INC": [
         "PIO.VN"
@@ -5629,8 +5650,8 @@
     "Putnam Tax Exempt Income Fund Y": [
         "PTEYX"
     ], 
-    "Physical Platinum": [
-        "PPLT"
+    "Psychic Friends Net": [
+        "PFNI"
     ], 
     "Pilgrim Bancshares I": [
         "PLRM"
@@ -5657,9 +5678,6 @@
     "Putnam Voyager Fd C Shs": [
         "PVFCX"
     ], 
-    "Principal Fds Inc. Income Fund": [
-        "PIOMX"
-    ], 
     "Pimco Foreign Bond Class R [U.S.": [
         "PFRRX"
     ], 
@@ -5672,8 +5690,9 @@
     "Peak Energy Services Ltd": [
         "PES.TO"
     ], 
-    "Pimco Eqs Pathfinder Fd Insti Cl": [
-        "PTHWX"
+    "POWDER RIVER BS GAS": [
+        "PRVB", 
+        "PWDR"
     ], 
     "Progress Engy 5.25Db": [
         "PRQ-DB-B.TO"
@@ -5683,9 +5702,6 @@
     ], 
     "Palliser Oil and Gas Cor": [
         "PXL.VN"
-    ], 
-    "PWRSHR RAFI TELECOM": [
-        "PRFQ"
     ], 
     "PUTNAM CLASSIC EQUITY FUND A SHA": [
         "PXGIX"
@@ -5699,6 +5715,12 @@
     "Principal Funds Inc. - Edge Midc": [
         "PEDGX", 
         "PEDMX"
+    ], 
+    "PACIFIC CAPITAL U S GOVERNMENT S": [
+        "PCUAX", 
+        "PCUBX", 
+        "PCUCX", 
+        "PSGYX"
     ], 
     "Parkervision Inc": [
         "PRKR"
@@ -5717,9 +5739,6 @@
         "PSVHX", 
         "PSVOX", 
         "PSVYX"
-    ], 
-    "Puissant": [
-        "PSSS"
     ], 
     "Pimco Real Return Limited Durati": [
         "PPDRX", 
@@ -5772,10 +5791,6 @@
         "PDRTX", 
         "PDRYX"
     ], 
-    "Putnam Small Cap Value Fund Clas": [
-        "PSLCX", 
-        "PSCRX"
-    ], 
     "Pimco Short-Term Fund P Class": [
         "PTSPX"
     ], 
@@ -5812,20 +5827,18 @@
     "Pimco Senior Floating Rate Fd C": [
         "PSRWX"
     ], 
-    "Prudential Balanced Fund Class B": [
-        "PBFBX"
-    ], 
     "Pimco Senior Floating Rate Fd D": [
         "PSRDX"
     ], 
     "Ps Business Pfd M": [
         "PSB-M"
     ], 
-    "PROVIDENT 8% DEB": [
-        "PVE-DB-B.TO"
-    ], 
     "PYRAMID BREWERIES": [
         "PMID"
+    ], 
+    "Pitney Bowes Inc.": [
+        "PBI", 
+        "PBI^B"
     ], 
     "PARAGON TECH INC": [
         "PTG"
@@ -5839,14 +5852,19 @@
     "Pimco Senior Floating Rate Fd R": [
         "PSRRX"
     ], 
-    "Power Financial Corp 5.5": [
-        "PWF-PR-R.TO"
+    "Pro-Dex Inc New": [
+        "PDEX"
     ], 
-    "Patriot Fund Cl C": [
-        "TRFCX"
+    "Prudential Day One 2045 Fund Cla": [
+        "PDIDX", 
+        "PDIEX", 
+        "PDIGX", 
+        "PDIHX", 
+        "PDIJX", 
+        "PDIKX"
     ], 
-    "PNC Mid Cap Index Fund - Class I": [
-        "PMCIX"
+    "Power Financial Corp 5.7": [
+        "PWF-PR-H.TO"
     ], 
     "Patriot Fund Cl A": [
         "TRFAX"
@@ -5880,9 +5898,8 @@
         "PSFFX", 
         "PSPEX"
     ], 
-    "Putnam Retirementready 2055 Fund": [
-        "PRRFX", 
-        "PREVX"
+    "Putnam Municipal Opportunities Trust": [
+        "PMO"
     ], 
     "PS BUS PARK K": [
         "PSB-K"
@@ -5913,8 +5930,14 @@
     "Polen Growth Fund Institutional": [
         "POLIX"
     ], 
-    "Partners Real Estate Invt Tr": [
-        "PAR-UN.VN"
+    "Principal Fds Inc. Income Fund C": [
+        "CMIBX", 
+        "CNMCX", 
+        "PIMPX", 
+        "PIONX", 
+        "PIOOX", 
+        "PIOPX", 
+        "PIOQX"
     ], 
     "Parametric Emerging Markets Fund": [
         "EAEMX", 
@@ -5957,9 +5980,6 @@
     "Pure Technologies Ltd.": [
         "PUR.VN"
     ], 
-    "Prairiesky Royalty Ltd": [
-        "PSK.TO"
-    ], 
     "Pimco Realpath 2035 Fund Class D": [
         "PIVDX"
     ], 
@@ -5984,6 +6004,9 @@
     "PWERSHRS RAFI INDUS": [
         "PRFN"
     ], 
+    "Pimco Fds Stockplus Cl B": [
+        "PSPBX"
+    ], 
     "Putnam Absolute Return 500 Fd Cl": [
         "PJMEX", 
         "PJMLX"
@@ -5997,8 +6020,8 @@
     "Petroteq Energy Inc.": [
         "PQE.VN"
     ], 
-    "Pacific Entrpr 4.40": [
-        "PET-B"
+    "Pimco Diversified Income Exchan": [
+        "DI"
     ], 
     "Power Finl Corp Ser'A'Fr 1St Pr": [
         "PWF-PA.TO"
@@ -6007,8 +6030,8 @@
         "XPHTX", 
         "PHT"
     ], 
-    "PS S&P Intl Dev Momentum Portfol": [
-        "IDMO"
+    "PAX World Global Green Fd R Cl": [
+        "PGRGX"
     ], 
     "PS Business Pks Inc Calif Dep": [
         "PSB-V"
@@ -6044,20 +6067,17 @@
     "People Corporation": [
         "PEO.VN"
     ], 
-    "Pioneer Mid-Cap Value Fund Class": [
-        "PBCGX", 
-        "PCCGX", 
-        "PCGRX"
+    "PLDT Inc.": [
+        "PHI"
     ], 
-    "Primerica Inc": [
-        "PRI"
+    "Putnam Global Technology Fund M": [
+        "PGTMX"
     ], 
     "Pimco Emerging Markets Fund P Cl": [
         "PEMPX"
     ], 
-    "Pacific Funds Small/Mid-Cap - In": [
-        "PFIRX", 
-        "PFOIX"
+    "PRO-FAC COOP PFD A": [
+        "PFACP"
     ], 
     "Pacific Advisors Mid Cap Value F": [
         "PAMVX", 
@@ -6075,17 +6095,20 @@
     "Pulmatrix Inc": [
         "PULM"
     ], 
-    "Patriot Fed Bk [Ny]": [
-        "PFDB"
+    "PUB ENTRPR 4.30 PFD": [
+        "PEG-C"
     ], 
-    "Physical Precious Metals Basket": [
-        "GLTR"
+    "Polonia Bancorp [Pa]": [
+        "PBCP"
     ], 
     "PUB ENTRPR 5.28 PFD": [
         "PEG-E"
     ], 
     "Performance Sports Group": [
         "PSG.TO"
+    ], 
+    "PMA CAP 8.5 SR NTS": [
+        "PMK"
     ], 
     "Putnam Capital Spectrum Fund B S": [
         "PVSBX"
@@ -6144,11 +6167,17 @@
         "PXAIX", 
         "PXAPX"
     ], 
-    "Pacific Ethanol Inc": [
-        "PEIX"
+    "Primerica Inc": [
+        "PRI"
     ], 
     "Poland Index MSCI Ishares": [
         "EPOL"
+    ], 
+    "Permanent Pt Fd Inc. Treasury Bi": [
+        "PRTBX"
+    ], 
+    "PRINCIPAL INV PARTNERS LARGECAP": [
+        "PPXJX"
     ], 
     "Pioneer Mid Cap Value Fund- Clas": [
         "PMCKX"
@@ -6162,10 +6191,8 @@
     "Prudential Commodity Strategies": [
         "PQCMX"
     ], 
-    "Principal Funds Inc. - Largecap": [
-        "PLGAX", 
-        "PVCPX", 
-        "PVFPX"
+    "Plaza Retail REIT 8.00 P": [
+        "PLZ-DB-B.TO"
     ], 
     "PS Russell Top 200 EW ETF": [
         "EQWL"
@@ -6179,10 +6206,8 @@
     "PAX World High Yield Bond Fund I": [
         "PXHIX"
     ], 
-    "Prudential International Equity": [
-        "DEILX", 
-        "DEIMX", 
-        "DEIQX"
+    "Putnam Research Fund Class M": [
+        "PRFMX"
     ], 
     "Petrobank J": [
         "PBG.TO"
@@ -6193,8 +6218,8 @@
     "PAX World High Yield Bond Fund R": [
         "PXHRX"
     ], 
-    "Parex Resources Inc.": [
-        "PXT.VN"
+    "PBF Energy Inc.": [
+        "PBF"
     ], 
     "PACIFICORP 4.72 PFD": [
         "PPWLL"
@@ -6225,8 +6250,8 @@
     "POINTS INTL LTD": [
         "PTSEF"
     ], 
-    "PS Global Agriculture": [
-        "PAGG"
+    "Putnam Research Fund Class Y": [
+        "PURYX"
     ], 
     "Prism Tech Grp Cmn": [
         "PRZM"
@@ -6255,6 +6280,12 @@
     "Phoenix Oilfield Hauling Inc": [
         "PHN.VN"
     ], 
+    "PIMCO Income Strategy Fund": [
+        "PFL"
+    ], 
+    "Parsley Energy, Inc.": [
+        "PE"
+    ], 
     "Provident Energy Ltd": [
         "PVX", 
         "PVE.TO"
@@ -6274,8 +6305,8 @@
     "Purpose Duration Hedged": [
         "PHR.TO"
     ], 
-    "PS Ladderrite 0-5 Year Corporate": [
-        "LDRI"
+    "Putnam Michigan Tax Exempt Class": [
+        "PMEBX"
     ], 
     "Pacer International": [
         "PACR"
@@ -6310,8 +6341,8 @@
     "PUTNAM VISTA FUND": [
         "PVIYX"
     ], 
-    "Pimco Realpath 2050 Fund Class D": [
-        "PFYDX"
+    "Preformed Line Prd": [
+        "PLPC"
     ], 
     "Pimco Low Duration II P Class": [
         "PDRPX"
@@ -6334,18 +6365,6 @@
     "Prologis Inc 6.75% Series R Cu": [
         "PLD-R"
     ], 
-    "Preferred Securities Vaneck ETF": [
-        "PFXF"
-    ], 
-    "Principal Fds Inc.Smallcap Growt": [
-        "PPMNX", 
-        "PPMPX", 
-        "PPMSX", 
-        "PPNNX", 
-        "PPNSX", 
-        "PSAGX", 
-        "PSIIX"
-    ], 
     "Pimco US Dividend Fund C": [
         "PVDCX"
     ], 
@@ -6356,30 +6375,15 @@
         "PFGQX", 
         "PFLQX"
     ], 
-    "Principal Fds Inc. Smallcap Grow": [
-        "PGRTX", 
-        "PMAAX", 
-        "PNASX", 
-        "PPASX", 
-        "PPMIX", 
-        "PPMMX", 
-        "PPNMX", 
-        "PPNPX", 
-        "PSARX", 
-        "PSGJX", 
-        "PSIJX", 
-        "PSOWX", 
-        "PVARX", 
-        "SCPGX"
+    "Principal Fds Inc Smallcap Growt": [
+        "PSLPX"
     ], 
     "Pengrowth Energy Corp 6.": [
         "PGF-DB-A.TO", 
         "PGF-DB-B.TO"
     ], 
-    "Power Dividend Index Fund Class": [
-        "PWDAX", 
-        "PWDIX", 
-        "PWDCX"
+    "Putnam Equity Income Y Shares": [
+        "PEIYX"
     ], 
     "Perkins Mid Cap Value Fund L Sha": [
         "JMIVX"
@@ -6387,12 +6391,11 @@
     "Pacific Arc Resources Lt": [
         "PAV.VN"
     ], 
-    "Petroglobe Inc": [
-        "PGB.VN"
-    ], 
-    "Primero Mining Corp": [
-        "PPP", 
-        "P.TO"
+    "Prudential Financial, Inc.": [
+        "PFK", 
+        "PJH", 
+        "PRH", 
+        "PRU"
     ], 
     "Prudential Day One Income Fund C": [
         "PDADX", 
@@ -6423,6 +6426,9 @@
     ], 
     "Pathway Advisors Growth & Income": [
         "PWGFX"
+    ], 
+    "PAX ESG Beta Dividend Fund Insti": [
+        "PXDIX"
     ], 
     "Pioneer Bond Fund Class C": [
         "PCYBX"
@@ -6460,10 +6466,8 @@
     "PROVIDENT ENERGY TR UNITS": [
         "PVE-UN.TO"
     ], 
-    "Principal Fds Inc.- Principal Ca": [
-        "CMNBX", 
-        "CMNCX", 
-        "PWCIX"
+    "Pentair plc.": [
+        "PNR"
     ], 
     "Petrolympic Ltd.": [
         "PCQ.VN"
@@ -6513,8 +6517,8 @@
     "Pavmed Inc": [
         "PAVM"
     ], 
-    "Principal Funds Inc. - Origin": [
-        "PGPOX"
+    "Putnam Master Intermediate Income Trust": [
+        "PIM"
     ], 
     "Putnam Absolute Return 500 - Y": [
         "PJMYX"
@@ -6525,8 +6529,8 @@
     "Pzena Mid Cap Value Fund - Insti": [
         "PZIMX"
     ], 
-    "PRA INTERNATIONAL": [
-        "PRAI"
+    "Putnam Absolute Return 500 - A": [
+        "PJMDX"
     ], 
     "Putnam Absolute Return 500 - B": [
         "PJMBX"
@@ -6581,6 +6585,9 @@
     "PHI Inc Non-Voting": [
         "PHIIK"
     ], 
+    "Ppl Corp.": [
+        "PLV"
+    ], 
     "Premier Biomedical": [
         "BIEI"
     ], 
@@ -6611,6 +6618,9 @@
     "PRIMA DEVELOPMENTS LTD": [
         "PID.VN"
     ], 
+    "Pimco Dynamic Credit Income Fun": [
+        "PCI"
+    ], 
     "Psi Total Return Fund Class A": [
         "FXBAX"
     ], 
@@ -6620,8 +6630,11 @@
     "Power Corp A Pr": [
         "POW-PR-A.TO"
     ], 
-    "Peritus High Yield ETF": [
-        "HYLD"
+    "Plazacorp Retail Properties Ltd.": [
+        "PLZ.VN"
+    ], 
+    "Pacificorp 5.00 Pfd": [
+        "PPWRL"
     ], 
     "Portugal Telecom Sgps S.A .": [
         "PT"
@@ -6629,11 +6642,14 @@
     "Perimeter Small Cap Opportunitie": [
         "PSCVX"
     ], 
-    "Principal Funds Inc. Midcap Valu": [
-        "PVEJX"
+    "PETROSEARCH ENERGY": [
+        "PTSG"
     ], 
-    "Popular Inc Trust I": [
-        "BPOPN"
+    "Paycom Software, Inc.": [
+        "PAYC"
+    ], 
+    "PROGRESS ENGY 6.25DB": [
+        "PGX-DB-A.TO"
     ], 
     "PAYMENT SERVICES INTERACTIVE GA": [
         "PSG.VN"
@@ -6652,8 +6668,8 @@
     "Phyhealth Corp": [
         "PYHH"
     ], 
-    "PIONEER GROWTH SHARES CLASS Y": [
-        "PYMGX"
+    "Priszm Incm 6.5% Deb": [
+        "QSR-DB.TO"
     ], 
     "Pimco Global Multi Asset Fd Cl R": [
         "PGMRX"
@@ -6664,8 +6680,8 @@
     "PATIENT SAFETY TECH": [
         "PSTX"
     ], 
-    "Progressive Green": [
-        "PGSC"
+    "Putnam International Growth Cl R": [
+        "PNPRX"
     ], 
     "Pimco Commercial Mortgage Securi": [
         "PCM"
@@ -6692,14 +6708,11 @@
         "PIGIX", 
         "PBDPX"
     ], 
-    "Putnam Money Market Fund B Share": [
-        "PTBXX"
-    ], 
     "POPULAR INC PFD A": [
         "BPOPO"
     ], 
-    "Plc Systems Inc.": [
-        "PLCSF"
+    "Portlogic Sys Inc": [
+        "PGSY"
     ], 
     "Prime Restaurants Inc": [
         "EAT.TO"
@@ -6731,6 +6744,9 @@
         "PGMAX", 
         "PGMDX"
     ], 
+    "Planet Health Corp": [
+        "PHL-H.VN"
+    ], 
     "Prophase Labs Inc": [
         "PRPH"
     ], 
@@ -6749,8 +6765,11 @@
     "Paragon Shipping Inc": [
         "PRGNL"
     ], 
-    "Pip New Generation Fund": [
-        "PIPGX"
+    "Prudential Jennison Global Infra": [
+        "PGJAX", 
+        "PGJCX", 
+        "PGJZX", 
+        "PGJQX"
     ], 
     "Plan A Promotions": [
         "PAPM"
@@ -6762,6 +6781,9 @@
         "SERSX", 
         "PRUYX", 
         "PRVCX"
+    ], 
+    "Pinnacle West Capital Corporation": [
+        "PNW"
     ], 
     "Premier Inc Cl A Cmn": [
         "PINC"
@@ -6787,9 +6809,6 @@
     "Perkins International Value Fd I": [
         "JIFIX"
     ], 
-    "Pvr Partners Lp": [
-        "PVR"
-    ], 
     "Perkins International Value Fd T": [
         "JIFTX"
     ], 
@@ -6802,11 +6821,14 @@
     "PIKE ELECTRIC CORP.": [
         "PEC"
     ], 
-    "Perkins Select Value Fd D Shs": [
-        "JSVDX"
+    "PROCENTURY": [
+        "PROS"
     ], 
     "Perrigo Company": [
         "PRGO"
+    ], 
+    "Pimco Foreign Currency Strategy": [
+        "FORX"
     ], 
     "Pimco Real Income Fund 2019 - In": [
         "PRIFX"
@@ -6816,23 +6838,11 @@
         "PNRXX", 
         "PSPXX"
     ], 
-    "Prophecy Resource Corp": [
-        "PCY.VN"
+    "Prudential Moneymart Assets  I": [
+        "MJAXX"
     ], 
-    "Pathway Canadian Flex Series A": [
-        "PAT.TO"
-    ], 
-    "Principal Fds Inc. Short-Term In": [
-        "PSHIX", 
-        "PSTPX", 
-        "SRHQX", 
-        "STCCX", 
-        "PSIMX", 
-        "PSINX", 
-        "PSIOX", 
-        "PSIPX", 
-        "PSIQX", 
-        "PSJIX"
+    "Prospect Capital Corporation": [
+        "PBB"
     ], 
     "PACIFIC ASIA CHINA E": [
         "PCEEF"
@@ -6846,6 +6856,9 @@
     ], 
     "PS DB Optimum Yield Dvsd Commodi": [
         "PDBC"
+    ], 
+    "Pioneer Energy Services Corp.": [
+        "PES"
     ], 
     "Pace Interational Fixed Income I": [
         "PCGLX"
@@ -6862,8 +6875,8 @@
     "PRIMUS TELECOM GRP#": [
         "PRTL"
     ], 
-    "Panthera Exploration Inc.": [
-        "PNX.VN"
+    "Pimco Long Term Credit Fund Clas": [
+        "PTCDX"
     ], 
     "Pitney Bowes Inc .6.70% Notes": [
         "PBI-B"
@@ -6877,9 +6890,6 @@
         "PMNNX", 
         "PMNPX", 
         "PMNTX"
-    ], 
-    "Putnam High Yield Trust Fd Cl R": [
-        "PHDRX"
     ], 
     "Pacific Coal Resources Wts": [
         "PAK-WT.VN"
@@ -6901,9 +6911,8 @@
     "Prospex Resources Com Npv": [
         "PSX.TO"
     ], 
-    "Pitney Bowes Inc": [
-        "PBI", 
-        "PBI-A"
+    "PIXMAN CAPITAL INC": [
+        "PMN.VN"
     ], 
     "Ppl Corporation": [
         "PPL-U", 
@@ -6915,14 +6924,23 @@
     "PACKETPORT.COM INC": [
         "PKPT"
     ], 
+    "PACIFICORP 6% PFD": [
+        "PPWLO"
+    ], 
+    "PIMCO New York Municipal Income Fund III": [
+        "PYN"
+    ], 
+    "PICASSO INC": [
+        "PSO-P.VN"
+    ], 
+    "PIMCO Commercial Mortgage Securities Trust, Inc.": [
+        "PCM"
+    ], 
     "Palladon Ventures Ltd": [
         "PLL.VN"
     ], 
     "PIONEER SMALL-CAP VALUE CLASS A": [
         "PIMCX"
-    ], 
-    "Pioneer Real Estate Share Class": [
-        "PCREX"
     ], 
     "PACIFIC CAPITAL FUNDS VALUE FUND": [
         "PVLCX"
@@ -6943,9 +6961,6 @@
     ], 
     "Potash Corp. of Saskatchewan Inc": [
         "POT"
-    ], 
-    "Putnam Global Energy Fund C Shs": [
-        "PGECX"
     ], 
     "Primaris Retail REIT 5.40 Pct De": [
         "PMZ-DB-C.TO"
@@ -6993,8 +7008,19 @@
         "PDHHX", 
         "PDHJX"
     ], 
-    "Pimco Commodityrealreturn Strate": [
-        "PCRIX"
+    "Principal Fds Inc. Inflation Pro": [
+        "PBPPX", 
+        "PBSAX", 
+        "PIFPX", 
+        "PIFSX", 
+        "PIPIX", 
+        "PIPJX", 
+        "PISPX", 
+        "PITAX", 
+        "PPOCX"
+    ], 
+    "Plains Group Holdings, L.P.": [
+        "PAGP"
     ], 
     "Protokinetix Inc": [
         "PKTX"
@@ -7019,10 +7045,6 @@
     "Pioneer Floating Rate Fund- Clas": [
         "FLRKX"
     ], 
-    "POWDER RIVER BS GAS": [
-        "PRVB", 
-        "PWDR"
-    ], 
     "Pia Moderate Duration Bond Fund": [
         "PIATX"
     ], 
@@ -7040,8 +7062,8 @@
     "Purpose Tactical Inv Grade Bond": [
         "BND.TO"
     ], 
-    "Preformed Line Prd": [
-        "PLPC"
+    "Pimco Corporate &amp; Income Stategy Fund": [
+        "PCN"
     ], 
     "Prudential Jennison Natural Reso": [
         "JNRRX", 
@@ -7054,8 +7076,9 @@
     "Purefunds Drone Economy Strategy": [
         "IFLY"
     ], 
-    "Planet Health Corp": [
-        "PHL-H.VN"
+    "Palo Duro Energy Inc": [
+        "PDE.VN", 
+        "PDE-H.VN"
     ], 
     "Pacific Office Properties Trust": [
         "PCE"
@@ -7082,6 +7105,9 @@
     "Polaris Global Value Fund": [
         "PGVFX"
     ], 
+    "Power Americas Minerals Corp.": [
+        "PAM.VN"
+    ], 
     "Parex Resources Inc": [
         "PXT.TO"
     ], 
@@ -7095,6 +7121,9 @@
     "POCONO CAPITAL INC [TIER2]": [
         "ONO-P.VN"
     ], 
+    "Prothena Corp": [
+        "PRTA"
+    ], 
     "Payden Floating Rate Fund Invest": [
         "PYFRX"
     ], 
@@ -7103,10 +7132,6 @@
     ], 
     "Putnam Equity Income Fd Cl R5": [
         "PEQLX"
-    ], 
-    "PUTNAM INVESTMENT GRADE MUNICIPA": [
-        "XPGMX", 
-        "XPMGX"
     ], 
     "Proshares Cds North American HY": [
         "TYTE"
@@ -7121,11 +7146,14 @@
         "PEG-WT.VN", 
         "PEG.VN"
     ], 
-    "Pdl Biopharma Inc": [
-        "PDLI"
+    "Plantronics, Inc.": [
+        "PLT"
     ], 
     "Pimco High": [
         "PHK"
+    ], 
+    "Primerica, Inc.": [
+        "PRI"
     ], 
     "Prime Money Market Fund Rbc Inst": [
         "TPNXX", 
@@ -7163,8 +7191,8 @@
     "Pioneer High Yield Fund  Class Y": [
         "TYHYX"
     ], 
-    "Plate Resources Inc": [
-        "PLR.VN"
+    "Pacific Ethanol Inc": [
+        "PEIX"
     ], 
     "Perkins Small Cap Value Fund L S": [
         "JSIVX"
@@ -7194,8 +7222,8 @@
     "Poynt Corporation": [
         "PYN.VN"
     ], 
-    "Power Fin Ser A Pr": [
-        "PWF-PR-A.TO"
+    "Progressive Green": [
+        "PGSC"
     ], 
     "Panhandle Royalty Company": [
         "PHX"
@@ -7224,8 +7252,15 @@
     "Putnam International Growth Cl Y": [
         "PINYX"
     ], 
-    "Prodigy Ventures Inc": [
-        "PGV.VN"
+    "PS S&P Intl Dev Momentum Portfol": [
+        "IDMO"
+    ], 
+    "Prudential Moderate Allocation F": [
+        "JDMBX", 
+        "JDMCX", 
+        "JDMZX", 
+        "JDTAX", 
+        "JMARX"
     ], 
     "Putnam International Growth Cl C": [
         "PIOCX"
@@ -7239,14 +7274,17 @@
     "Pacific Spc Aq Right": [
         "PAACR"
     ], 
-    "PRESCIENT APPLIED IN": [
-        "PPID"
+    "Prophecy Resource Corp": [
+        "PCY.VN"
     ], 
     "Putnam International Growth Cl M": [
         "PINMX"
     ], 
     "PACIFIC WEST BANK OR": [
         "PWBO"
+    ], 
+    "Plate Resources Inc": [
+        "PLR.VN"
     ], 
     "Potash Corp of Sask Inc": [
         "POT.TO"
@@ -7365,8 +7403,8 @@
         "POEDX", 
         "POMDX"
     ], 
-    "PREMD INC": [
-        "PMD.TO"
+    "Principal Real Estate Income Fund": [
+        "PGZ"
     ], 
     "PUBLIC STORAGE CANADIAN PPTYS L": [
         "PUB.TO"
@@ -7388,6 +7426,9 @@
     ], 
     "PROLIANCE INTL INC": [
         "PLI"
+    ], 
+    "PIMCO Municipal Income Fund": [
+        "PMF"
     ], 
     "Pacific City Financial Corporati": [
         "PFCF"
@@ -7411,8 +7452,8 @@
     "Papuan Precious Metals C": [
         "PAU.VN"
     ], 
-    "Pwrshr FTSE RAFI Glb Sml": [
-        "PZW.TO"
+    "PROMATEK INDUSTRIES LTD": [
+        "PMK.TO"
     ], 
     "PRIME PACIFIC FNL WA": [
         "PPFS"
@@ -7443,8 +7484,10 @@
     "Parnassus Fund - Institutional S": [
         "PFPRX"
     ], 
-    "PALADIN HOLDINGS INC": [
-        "PLHI"
+    "Pacific Funds Core Income - Clas": [
+        "PLIIX", 
+        "PLIAX", 
+        "PLNCX"
     ], 
     "Pinnacle Sherman Tactical Alloca": [
         "PTIFX", 
@@ -7463,8 +7506,8 @@
     "Pioneer Fund Class R": [
         "PIORX"
     ], 
-    "Pason Systems Inc.": [
-        "PSI.TO"
+    "Pimco Long-Term Credit Fund Inst": [
+        "PTCIX"
     ], 
     "Purpose Monthly Income F": [
         "PIN.TO"
@@ -7486,8 +7529,8 @@
     "Pioneer Fund Class Z": [
         "PIOZX"
     ], 
-    "Pro Trans Ventures Inc.": [
-        "PVI.VN"
+    "PIMCO California Municipal Income Fund": [
+        "PCQ"
     ], 
     "Preferredplus Trust Series Lmg-2": [
         "PKK"
@@ -7495,8 +7538,10 @@
     "Pimco Realpath 2050 Fund Class C": [
         "PFYCX"
     ], 
-    "Pinpoint Adv Corp Wt": [
-        "PPACW"
+    "Prudential Public Limited Company": [
+        "PUK", 
+        "PUK^", 
+        "PUK^A"
     ], 
     "PS S&P 500 Value Portfolio": [
         "SPVU"
@@ -7520,11 +7565,17 @@
     "PAVILION BANCP [MI]": [
         "PVLN"
     ], 
+    "Pharmerica Corporation": [
+        "PMC"
+    ], 
     "PNC Money Market Fund Class A": [
         "PEAXX"
     ], 
     "Pimco Funds Low Duration Fund In": [
         "PTLDX"
+    ], 
+    "Pimco Fds Real Estate Return Str": [
+        "PRRSX"
     ], 
     "Pioneer Ils Interval Fund": [
         "XILSX"
@@ -7541,11 +7592,8 @@
     "Pimco New York Municipal Bd Fd P": [
         "PNYPX"
     ], 
-    "Prudential Jennison Global Infra": [
-        "PGJAX", 
-        "PGJCX", 
-        "PGJZX", 
-        "PGJQX"
+    "PWRSHRS RAFI HEALTHC": [
+        "PRFH"
     ], 
     "Principal Funds Inc. - Sam Strat": [
         "PSGHX"
@@ -7567,8 +7615,8 @@
         "PLRCX", 
         "PPLGX"
     ], 
-    "Pethealth Inc.": [
-        "PTZ.TO"
+    "Performance Large Cap Equity Fun": [
+        "PFEBX"
     ], 
     "Petro River Oil Corp": [
         "PTRC"
@@ -7594,10 +7642,8 @@
     "PHILADELPHIA FD": [
         "PHILX"
     ], 
-    "Principal Fds Inc. Global Real E": [
-        "POSAX", 
-        "POSCX", 
-        "POSIX"
+    "Psb Hldgs Inc [Wi]": [
+        "PSBQ"
     ], 
     "Principal Funds Inc. -Internatio": [
         "PISMX"
@@ -7651,6 +7697,9 @@
     "Pioneer Tax Free Money Market Fd": [
         "TTAXX"
     ], 
+    "ProAssurance Corporation": [
+        "PRA"
+    ], 
     "Principal Funds Inc. - Global Re": [
         "PGRKX", 
         "PGRUX", 
@@ -7662,11 +7711,20 @@
     "PHOENIX INSIGHT SMALL CAP OPPORT": [
         "POCZX"
     ], 
-    "PAX WORLD VALUE FUND INSTITUTION": [
-        "PXVIX"
+    "Paulson Capital": [
+        "PLCC"
     ], 
-    "Pacific Capital Tax Free Securit": [
-        "PTXFX"
+    "Principal Fds Inc. Short-Term In": [
+        "PSHIX", 
+        "PSTPX", 
+        "SRHQX", 
+        "STCCX", 
+        "PSIMX", 
+        "PSINX", 
+        "PSIOX", 
+        "PSIPX", 
+        "PSIQX", 
+        "PSJIX"
     ], 
     "Peet's Coffee & Tea": [
         "PEET"
@@ -7718,17 +7776,17 @@
     "Primeline Energy Holding": [
         "PEH.VN"
     ], 
+    "PHOENIX INDIA ACQ WT": [
+        "PXIAW"
+    ], 
     "PL COMSTOCK FUND 529 MT A": [
         "CPSAX"
     ], 
     "PL COMSTOCK FUND 529 MT B": [
         "CPSBX"
     ], 
-    "Pioneer Amt-Free Municipal Fund": [
-        "MNBCX", 
-        "PBMFX", 
-        "PBMUX", 
-        "PBYMX"
+    "Pavmed Inc WT": [
+        "PAVMW"
     ], 
     "Putnam Massachusetts Tax Exempt": [
         "PMABX", 
@@ -7743,10 +7801,6 @@
     "PS Nasdaq Internet": [
         "PNQI"
     ], 
-    "Putnam Retirement Ready 2035 Fun": [
-        "PRRWX", 
-        "PRRYX"
-    ], 
     "Putnam Equity Spectrum Fund R Sh": [
         "PYSRX"
     ], 
@@ -7760,8 +7814,8 @@
     "Principal Fds Inc. Small Cap Gro": [
         "PTARX"
     ], 
-    "PETROL OIL & GAS": [
-        "POIG"
+    "Pason Systems Inc.": [
+        "PSI.TO"
     ], 
     "PS Russell 1000 EW ETF": [
         "EQAL"
@@ -7770,20 +7824,14 @@
         "PSID", 
         "PSIDD"
     ], 
-    "Premium Income Pr": [
-        "PIC-PR-A.TO"
-    ], 
     "Pioneer Global  Equity Fund Clas": [
         "GLOSX"
     ], 
-    "Poplar Forest Outliers Fund - Cl": [
-        "PFOFX"
+    "PerkinElmer, Inc.": [
+        "PKI"
     ], 
     "Putnam U.S. Government Income Fu": [
         "PGSBX"
-    ], 
-    "Putnam Global Financials Fund M": [
-        "PGFMX"
     ], 
     "Plaza Retail REIT 7.00 P": [
         "PLZ-DB-C.TO"
@@ -7808,8 +7856,8 @@
     "Pinnacle Bancshares Inc.": [
         "PCLB"
     ], 
-    "Pier 1 Imports": [
-        "PIR"
+    "Pro Trans Ventures Inc.": [
+        "PVI.VN"
     ], 
     "Pimco Foreign Bond Fd Class A [U": [
         "PFOAX"
@@ -7817,8 +7865,21 @@
     "PURE BIOFUELS CORP": [
         "PBOF"
     ], 
-    "Payden Global Equity Fund": [
-        "PYGEX"
+    "Principal Fds Inc. Smallcap Grow": [
+        "PGRTX", 
+        "PMAAX", 
+        "PNASX", 
+        "PPASX", 
+        "PPMIX", 
+        "PPMMX", 
+        "PPNMX", 
+        "PPNPX", 
+        "PSARX", 
+        "PSGJX", 
+        "PSIJX", 
+        "PSOWX", 
+        "PVARX", 
+        "SCPGX"
     ], 
     "Purefunds ISE Diamond Gemstone": [
         "GEMS"
@@ -7829,11 +7890,14 @@
     "POINT THERAPEUTICS": [
         "POTP"
     ], 
+    "POPLAR CREEK RESOURCE INC": [
+        "PCK-P.VN"
+    ], 
     "Power Corp Canada 5.6% Non Cm 1": [
         "POW-PA.TO"
     ], 
-    "Putnam Fd For Growth & Income Cl": [
-        "PGRLX"
+    "PPL Corporation": [
+        "PPL"
     ], 
     "Pzena Investment Management Inc": [
         "PZN"
@@ -7867,15 +7931,14 @@
         "HATCX", 
         "HATYX"
     ], 
-    "Pimco Funds High Yield Fund Admi": [
-        "PHYAX"
+    "PNC Mid Cap Index Fund - Class I": [
+        "PMCIX"
     ], 
     "Provident Community Bancshares": [
         "PCBS"
     ], 
-    "Principal Fds Inc. Midcap Fund C": [
-        "PRMBX", 
-        "PMCPX"
+    "PDG-ENVIRONMENTAL INC": [
+        "PDGE"
     ], 
     "Pacific Funds Short Duration Inc": [
         "PLADX", 
@@ -7885,9 +7948,6 @@
     ], 
     "Powin Corp": [
         "PWON"
-    ], 
-    "PRINCIPAL INV FDS SHORT TERM BD": [
-        "PSSTX"
     ], 
     "Premier Commercial Bancorp [Cali": [
         "PCBP"
@@ -7906,6 +7966,9 @@
     ], 
     "POLYAIR INTER PACK INC": [
         "PPK.TO"
+    ], 
+    "PREMD INC": [
+        "PMD.TO"
     ], 
     "Prgx Global Inc": [
         "PRGX"
@@ -7929,8 +7992,11 @@
     "Pimco Funds Stocksplus Fund Clas": [
         "PSPDX"
     ], 
-    "Principal Fds Inc.Real Estate Se": [
-        "PRERX"
+    "PALADIN HOLDINGS INC": [
+        "PLHI"
+    ], 
+    "PROVIDENT 8% DEB": [
+        "PVE-DB-B.TO"
     ], 
     "PHOENIX INTERNATIONAL STRATEGIES": [
         "PAICX", 
@@ -7939,11 +8005,8 @@
     "Pimco All Asset Fund Class R": [
         "PATRX"
     ], 
-    "Purpose Sh Dur Tactical Bd Fd ET": [
-        "SBND.TO"
-    ], 
-    "Pacer Trendpilot European Index": [
-        "PTEU"
+    "Pimco Real Retirement 2030 Fund": [
+        "PEHPX"
     ], 
     "Pacific Comox Resources Ltd.": [
         "PCM.VN"
@@ -7954,11 +8017,9 @@
     "Pershing Gold Cmn": [
         "PGLC"
     ], 
-    "Putnam Global Technology Fund M": [
-        "PGTMX"
-    ], 
-    "Pzena Mid Cap Value Fund - Inves": [
-        "PZVMX"
+    "PHARSIGHT CORP": [
+        "PHST", 
+        "PHRS"
     ], 
     "Plaza Bank [Ca]": [
         "PLZB"
@@ -7986,11 +8047,11 @@
     "Ps Business Pks": [
         "PSB-O"
     ], 
+    "PACIFIC CAPITAL TAX FREE SECURIT": [
+        "PCTFX"
+    ], 
     "Prime Sun Power Inc": [
         "PSPW"
-    ], 
-    "Prudential Qma Mid-Cap Core Equi": [
-        "PQCCX"
     ], 
     "Putnam International Growth and": [
         "PGNBX", 
@@ -8007,14 +8068,14 @@
     "Pfw Water Fund - Cl A": [
         "PFWAX"
     ], 
-    "Pfw Water Fund - Cl C": [
-        "PFWCX"
-    ], 
-    "PROTHERICS PLC ADR": [
-        "PTIL"
+    "PIONEER GROWTH FD CLASS A": [
+        "MOMGX"
     ], 
     "Putnam Global Financials Fund R": [
         "PGFRX"
+    ], 
+    "Pimco Eqs Pathfinder Fd Insti Cl": [
+        "PTHWX"
     ], 
     "PACIFICORP 4.56 PFD": [
         "PPWRM"
@@ -8026,14 +8087,14 @@
         "PFAIX", 
         "PFBIX"
     ], 
-    "Pga Holdings Inc": [
-        "PGND"
+    "Pathway Advisors Aggressive Grow": [
+        "PWAGX"
     ], 
     "PETRO CANADA VAR": [
         "PCZ"
     ], 
-    "Putnam Global Financials Fund A": [
-        "PGFFX"
+    "Pinnacle Foods, Inc.": [
+        "PF"
     ], 
     "Putnam Global Financials Fund B": [
         "PGFOX"
@@ -8041,16 +8102,14 @@
     "Putnam Global Financials Fund C": [
         "PGFDX"
     ], 
-    "Pnc Ohio Municipal Money Market": [
-        "POAXX", 
-        "POTXX", 
-        "PYIXX"
+    "Putnam Global Financials Fund M": [
+        "PGFMX"
     ], 
     "Putnam Managed Muni Income Trust": [
         "PMM"
     ], 
-    "Plumas Bancorp": [
-        "PLBC"
+    "Putnam Global Energy Fund C Shs": [
+        "PGECX"
     ], 
     "Putnam Global Energy Fund A Shs": [
         "PGEAX"
@@ -8067,6 +8126,9 @@
     "PS Conservative Multi-Asset Allo": [
         "PSMC"
     ], 
+    "Physical Platinum": [
+        "PPLT"
+    ], 
     "Pimco Funds Mortgage-Back Securi": [
         "PTMDX"
     ], 
@@ -8079,6 +8141,9 @@
     "PROGRESS ENERGY LTD UNITS": [
         "PGX-UN.TO"
     ], 
+    "Prudential Jennison  Mid-Cap Gro": [
+        "PEGCX"
+    ], 
     "Profunds Ultra Mid-Cap Profund S": [
         "UMPSX"
     ], 
@@ -8088,12 +8153,8 @@
     "PNC Intermediatetax Exempt Bond": [
         "PITCX"
     ], 
-    "Pimco Commodity Real Return Stra": [
-        "PCRAX", 
-        "PCRBX", 
-        "PCRCX", 
-        "PCRDX", 
-        "PCRPX"
+    "Pioneer Real Estate Share Class": [
+        "PCREX"
     ], 
     "Prudential Investment Portfolios": [
         "HYSQX", 
@@ -8103,17 +8164,11 @@
         "PUDQX", 
         "PRKQX"
     ], 
-    "PS S&P Smallcap Health Care": [
-        "PSCH"
-    ], 
     "PERFISANS HLDGS NEW": [
         "PFHD"
     ], 
-    "Pioneer Absolute Return Bond Fun": [
-        "ABRDX", 
-        "ARBYX", 
-        "ARCBX", 
-        "ARBKX"
+    "Prudential Muni High Income Clas": [
+        "PMHYX"
     ], 
     "Prudential Jennison Blend Fund I": [
         "PBQAX", 
@@ -8152,8 +8207,8 @@
     "Principal Active Global Dividend": [
         "GDVD"
     ], 
-    "PAX World Growth Fund Inc.": [
-        "PXWGX"
+    "PNC High Yield Bond Fund Class A": [
+        "PAHBX"
     ], 
     "Powershares QQQ CAD Hdg": [
         "QQC.TO"
@@ -8167,11 +8222,14 @@
     "PIPEX PHARMACEUTALS": [
         "PP"
     ], 
-    "PACIFIC CAPITAL VALUE FUND CLASS": [
-        "PCVYX"
+    "PS S&P Smallcap Health Care": [
+        "PSCH"
     ], 
-    "PNC Large Cap Value Fund Class A": [
-        "PLVAX"
+    "Pier 1 Imports, Inc.": [
+        "PIR"
+    ], 
+    "Pepsico, Inc.": [
+        "PEP"
     ], 
     "PHYSICIANS REMOTE SL": [
         "PHYU"
@@ -8199,13 +8257,8 @@
     "Pinnacle Capital Management Fd T": [
         "PINBX"
     ], 
-    "Pioneer Fundamental Growth Fund": [
-        "FUNBX", 
-        "FUNCX", 
-        "PIGFX", 
-        "FUNYX", 
-        "PFGRX", 
-        "PFGZX"
+    "PROTHERICS PLC ADR": [
+        "PTIL"
     ], 
     "PIEDMONT MINING CO": [
         "PIED"
@@ -8218,6 +8271,9 @@
     ], 
     "Pacific Funds High Income - Advi": [
         "PLHYX"
+    ], 
+    "Petrofrontier Corp.": [
+        "PFC.VN"
     ], 
     "Pimco Diversified Income Fund Cl": [
         "PDICX", 
@@ -8250,11 +8306,11 @@
     "Putnam Small Cap Value B Shares": [
         "PSLBX"
     ], 
-    "PWRSHRS RAFI HEALTHC": [
-        "PRFH"
+    "Putnam Global Energy Fund M Shs": [
+        "PGENX"
     ], 
-    "Prudential Government Income Fun": [
-        "PGIQX"
+    "PUTNAM NEW VALUE FUND CLASS A": [
+        "PANVX"
     ], 
     "Principal Fds Inc. Equity Income": [
         "PEIIX", 
@@ -8315,14 +8371,17 @@
     "Pizza Pizza Royalty Corp": [
         "PZA.TO"
     ], 
-    "Powershares CDN Pref Sha": [
-        "PPS.TO"
+    "Pimco Fds Low Duration Fd Cl C": [
+        "PTLCX"
     ], 
     "Pimco Fds Foreign Bond Fd Admini": [
         "PFRAX"
     ], 
     "Pyxis Fixed Income Class B": [
         "HFBBX"
+    ], 
+    "Popular Inc Trust I": [
+        "BPOPN"
     ], 
     "Pace Strategic Fixed Income Inve": [
         "PBNAX", 
@@ -8355,14 +8414,17 @@
     "Puda Coal": [
         "PUDA"
     ], 
+    "Pethealth Inc.": [
+        "PTZ.TO"
+    ], 
     "Putnam  Growth Opportunities Fun": [
         "PGOMX"
     ], 
     "PACIFIC SYNDICATED": [
         "PSRI"
     ], 
-    "Pacer US Cash Cows 100 ETF": [
-        "COWZ"
+    "Pimco New York Muni II": [
+        "PNI"
     ], 
     "Pimco Realpath 2020 Fund Class A": [
         "PFNAX", 
@@ -8380,16 +8442,23 @@
     "PPT VISION INC": [
         "PPTV"
     ], 
-    "Prudential Income Builder Fund C": [
-        "PBCFX", 
-        "PCCFX", 
-        "PCGAX", 
-        "PCLRX", 
-        "PDCZX", 
-        "PCGQX"
+    "Prudential Qma Global Tactical A": [
+        "PTALX", 
+        "PTCLX", 
+        "PTQLX", 
+        "PTZLX"
     ], 
     "Pentair Ltd": [
         "PNR"
+    ], 
+    "PS DWA Developed Markets Momentu": [
+        "PIZ"
+    ], 
+    "Pitney Bowes Inc. Preferred Sto": [
+        "PBI-"
+    ], 
+    "Pimco Real Retiremenrt 2040 Fund": [
+        "POFPX"
     ], 
     "Potbelly Corp Cmn": [
         "PBPB"
@@ -8421,8 +8490,11 @@
     "Performance Fds Tr U.S. Treasury": [
         "PTUXX"
     ], 
-    "Pure Energy Visions Corporation": [
-        "PEV.VN"
+    "Piriant Risk-Managed Global Equ": [
+        "RMEIX"
+    ], 
+    "Pzena Mid Cap Value Fund - Inves": [
+        "PZVMX"
     ], 
     "Performance Leaders Equity Fund": [
         "PILGX"
@@ -8566,11 +8638,11 @@
     "Physical Palladium": [
         "PALL"
     ], 
-    "Pacer Trendpilot 450 ETF": [
-        "PTMC"
+    "Pimco New York Municipal Income Fund II": [
+        "PNI"
     ], 
-    "PEOPLES COMM BANCO": [
-        "PCBI"
+    "PAIVIS CORP": [
+        "PAVC"
     ], 
     "Putnam Global Income Trust Cl R6": [
         "PGGEX"
@@ -8601,28 +8673,25 @@
     "Penn West Petroleum Ltd": [
         "PWE"
     ], 
-    "Pioneer Disciplined Value Fd Cl": [
-        "CVCFX", 
-        "CVFBX", 
-        "CVFCX", 
-        "CVFYX", 
-        "CVRFX", 
-        "CVFZX"
+    "PHOENIX SMALL CAP VALUE FD CLASS": [
+        "PDSBX"
+    ], 
+    "PRINCIPAL INV FDS SHORT TERM BD": [
+        "PSSTX"
     ], 
     "PNC Ultra Short Bond Fund Class": [
         "PNCIX", 
         "PSBAX"
     ], 
-    "Pacific Alliance Cp": [
-        "PALC"
-    ], 
     "Pacific Vector Holdings Inc.": [
         "PVH.VN"
     ], 
-    "Pimco Realpath Blend 2040 Fund C": [
-        "PVPAX", 
-        "PVPNX", 
-        "PVPRX"
+    "Principal Fds Inc. Principal Cap": [
+        "PCAMX", 
+        "PCAPX", 
+        "PCANX", 
+        "PCAOX", 
+        "PCAQX"
     ], 
     "PS FTSE RAFI EUROPE": [
         "PEF"
@@ -8660,8 +8729,8 @@
     "Pimco Eqs Emerging Markets Fd In": [
         "PEQWX"
     ], 
-    "Pimco Advisors Money Market Fund": [
-        "PYCXX"
+    "Petromaroc Corporation P": [
+        "PMA.VN"
     ], 
     "PIMCO JAPANESE STKSPLUS TOT RET": [
         "PJSIX"
@@ -8694,11 +8763,8 @@
     "Pimco Diversified Income Fund P": [
         "PDVPX"
     ], 
-    "PRINCIPAL INVESTORS HIGH QUAL IN": [
-        "PHINX", 
-        "PHIPX", 
-        "PHIRX", 
-        "PHISX"
+    "Putnam Absolute Return 300 - M": [
+        "PZARX"
     ], 
     "Putnam Absolute Return 300 - R": [
         "PTRKX"
@@ -8708,6 +8774,14 @@
         "PIAVX", 
         "PICVX"
     ], 
+    "Prudential Income Builder Fund C": [
+        "PBCFX", 
+        "PCCFX", 
+        "PCGAX", 
+        "PCLRX", 
+        "PDCZX", 
+        "PCGQX"
+    ], 
     "Platform Specialty Products Corp": [
         "PAH"
     ], 
@@ -8716,14 +8790,8 @@
         "PFMCX", 
         "PFWRX"
     ], 
-    "Principal Funds Inc. - Smallcap": [
-        "PSCPX", 
-        "PSPIX", 
-        "PSVAX", 
-        "PSMLX"
-    ], 
-    "Putnam Global Energy Fund M Shs": [
-        "PGENX"
+    "Putnam Absolute Return 300 - Y": [
+        "PYTRX"
     ], 
     "Prudential Moneymart Assets Inc": [
         "PBMXX"
@@ -8759,8 +8827,13 @@
     "Pacific Entrpr 4.75": [
         "PET-D"
     ], 
-    "PNM Resources Inc": [
-        "PNM"
+    "Prudential Jennison Equity Oppor": [
+        "PJGCX", 
+        "PJGZX", 
+        "PJIAX", 
+        "PJIBX", 
+        "PJORX", 
+        "PJOQX"
     ], 
     "PS Developed Euro-Pacific": [
         "FXEP"
@@ -8771,8 +8844,8 @@
     "Pimco Foreign Bond Fd Cl B [U.S.": [
         "PFOBX"
     ], 
-    "Petrox Resources Corp": [
-        "PTC.VN"
+    "PS Business Parks Inc. 6.875%": [
+        "PSB-R"
     ], 
     "Psb Holdings": [
         "PSBH"
@@ -8780,12 +8853,8 @@
     "Payden Low Duration Fund": [
         "PYSBX"
     ], 
-    "Putnam Amt Free Insured Municipa": [
-        "PAMTX", 
-        "PAMYX"
-    ], 
-    "Paragon Offshore Plc Ordinary S": [
-        "PGN"
+    "Perkins Global Value Fund N Shar": [
+        "JPPNX"
     ], 
     "PNC Balanced Allocation Fund Cla": [
         "PBLIX"
@@ -8793,8 +8862,8 @@
     "Purefunds ISE Mobile Payments ET": [
         "IPAY"
     ], 
-    "Pnc Pennsylvania Tax Exempt Mon": [
-        "PPTXX"
+    "Purpose Sh Dur Tactical Bd Fd ET": [
+        "SBND.TO"
     ], 
     "PNC Bond Class I": [
         "PFDIX"
@@ -8848,8 +8917,8 @@
     "Powertech Uranium Corp.": [
         "PWE.TO"
     ], 
-    "Photonic Products": [
-        "PHPG"
+    "PLANKTOS CORP": [
+        "PLKTE"
     ], 
     "PIONEER TAX FREE INCOME FUND CLA": [
         "PYMTX"
@@ -8910,13 +8979,8 @@
     "Payson Total Return": [
         "PBFDX"
     ], 
-    "Prudential Jennison Equity Oppor": [
-        "PJGCX", 
-        "PJGZX", 
-        "PJIAX", 
-        "PJIBX", 
-        "PJORX", 
-        "PJOQX"
+    "Panterra Resource Corp R": [
+        "PRC-RT.VN"
     ], 
     "Pimco Emerging Local Bond Fund C": [
         "PELAX", 
@@ -8926,14 +8990,14 @@
     "Perritt Micro Cap Opportunities": [
         "PRCGX"
     ], 
-    "PHOENIX ALL CAP GROWTH FUND CLAS": [
-        "PGOBX"
+    "Pacific Metals": [
+        "PMET"
     ], 
     "Photon Control Inc.": [
         "PHO.VN"
     ], 
-    "Pno Resources Ltd": [
-        "PNO-H.VN"
+    "PIMCO Strategic Income Fund, Inc.": [
+        "RCS"
     ], 
     "Partners Value Investments Warra": [
         "PVF-WT.VN"
@@ -8946,6 +9010,9 @@
     ], 
     "PACIFIC RIM MINING": [
         "PMU"
+    ], 
+    "Percy Street Capital Corp": [
+        "PSC-P.VN"
     ], 
     "Pimco Emerging Markets Full Spec": [
         "PFSIX", 
@@ -8998,8 +9065,12 @@
     "Pimco Fds Short-Term Fd Administ": [
         "PSFAX"
     ], 
-    "Pearl Total Return Fund": [
-        "PFTRX"
+    "Perkins Select Value Fd D Shs": [
+        "JSVDX"
+    ], 
+    "Putnam Retirementready 2055 Fund": [
+        "PRRFX", 
+        "PREVX"
     ], 
     "Pimco Realpath 2040 Fund Class C": [
         "POFCX"
@@ -9037,9 +9108,11 @@
         "JVVAX", 
         "JVVCX"
     ], 
-    "Precious Metals Ultra Sector Pro": [
-        "PMPIX", 
-        "PMPSX"
+    "PAX WORLD VALUE FUND INSTITUTION": [
+        "PXVIX"
+    ], 
+    "Partners Real Estate Invt Tr": [
+        "PAR-UN.VN"
     ], 
     "Principal Fds Inc.Midcap Fd Cl R": [
         "PMSBX"
@@ -9047,14 +9120,8 @@
     "Pimco Extended Duration Fd P Cl": [
         "PEDPX"
     ], 
-    "Prestige Brand Holdings": [
-        "PBH"
-    ], 
     "Puramed Bioscience": [
         "PMBS"
-    ], 
-    "Patriot Fund Cl I": [
-        "TRFTX"
     ], 
     "Paxton Energy Inc": [
         "PXTE"
@@ -9117,11 +9184,13 @@
     "PS S&P Smallcap Hi Div Low Vol P": [
         "XSHD"
     ], 
-    "Prudential Qma Global Tactical A": [
-        "PTALX", 
-        "PTCLX", 
-        "PTQLX", 
-        "PTZLX"
+    "PUB ENTRPR 5.05 PFD": [
+        "PEG-D"
+    ], 
+    "Power Dividend Index Fund Class": [
+        "PWDAX", 
+        "PWDIX", 
+        "PWDCX"
     ], 
     "PRINCIPAL INV FD GOVERNMENT & H": [
         "PGQCX"
@@ -9129,8 +9198,11 @@
     "Pascal Biosciences Inc.": [
         "PAS.VN"
     ], 
-    "Park Hotels & Resorts Inc": [
-        "PK"
+    "Potash One Inc": [
+        "KCL.TO"
+    ], 
+    "Phoenix New Media Limited": [
+        "FENG"
     ], 
     "Pimco Realretirement 2015 Fd Adm": [
         "PTNNX"
@@ -9164,13 +9236,13 @@
         "PMOCX", 
         "PMNMX"
     ], 
+    "PPG Industries, Inc.": [
+        "PPG"
+    ], 
     "Pimco Realpath Blend 2055 Fund C": [
         "PRQAX", 
         "PRQDX", 
         "PRQZX"
-    ], 
-    "PS DNM EUR PRTFL ETF": [
-        "PEH"
     ], 
     "Peerless Systems Corp": [
         "PRLS"
@@ -9224,14 +9296,17 @@
         "PWECX", 
         "PWEYX"
     ], 
+    "Persimmon Long/Short Fd Cl A": [
+        "LSEAX"
+    ], 
     "Perceptron Inc": [
         "PRCP"
     ], 
     "Perfect World Co.": [
         "PWRD"
     ], 
-    "PERFORMANCE ADVISOR CONSERVTIVE": [
-        "PALSX"
+    "Pimco Realretirement 2015 Fd Cl": [
+        "PTNQX"
     ], 
     "PNC Treasury Money Market Fund A": [
         "PRAXX"
@@ -9245,6 +9320,11 @@
     "Putnam Absolute Return 300 Fd Cl": [
         "PTREX", 
         "PTRLX"
+    ], 
+    "Principal Fds Inc. Global Real E": [
+        "POSAX", 
+        "POSCX", 
+        "POSIX"
     ], 
     "Petromanas Energy Inc Wt A Ex 28": [
         "PMI-WT-A.VN"
@@ -9265,6 +9345,9 @@
     "Pacific ETF FTSE Vanguard": [
         "VPL"
     ], 
+    "PROS Holdings, Inc.": [
+        "PRO"
+    ], 
     "Premium Income Cor Prf": [
         "PIC-PA.TO"
     ], 
@@ -9278,10 +9361,12 @@
         "PCH"
     ], 
     "Pebblebrook Hotel Trust": [
-        "PEB", 
-        "PEB-B", 
         "PEB-C", 
-        "PEB-D"
+        "PEB-B", 
+        "PEB-D", 
+        "PEB^D", 
+        "PEB^C", 
+        "PEB"
     ], 
     "PAY88 INC": [
         "PAYI"
@@ -9302,8 +9387,8 @@
         "SNPIX", 
         "SNPSX"
     ], 
-    "PS DWA Developed Markets Momentu": [
-        "PIZ"
+    "Pwrshr FTSE RAFI US Fdam": [
+        "PXS.TO"
     ], 
     "Perkins Small Cap Value Fund N S": [
         "JDSNX"
@@ -9337,14 +9422,11 @@
         "PLP-P.VN", 
         "PLP-H.VN"
     ], 
-    "PLATINUM ENERGY WT": [
-        "PGRIW"
-    ], 
-    "Putnam Global Sector Fund Y Shar": [
-        "PPGYX"
-    ], 
     "PROLAB TECHNOLOGIES INC CL A SV": [
         "PLT.VN"
+    ], 
+    "Pep Boys-Manny Moe & Jack": [
+        "PBY"
     ], 
     "Public Service Company Of Oklaho": [
         "POH"
@@ -9363,6 +9445,9 @@
     ], 
     "Pimco Funds California Intermedi": [
         "PCMBX"
+    ], 
+    "Pangolin Diamonds Corp": [
+        "PAN.VN"
     ], 
     "Permal Alternative Core Fund I": [
         "LPTIX"
@@ -9396,8 +9481,8 @@
     "Pimco Funds Total Return Fund Cl": [
         "PTTDX"
     ], 
-    "POLY PACIFIC INTL": [
-        "PLYPF"
+    "Portland General Electric Company": [
+        "POR"
     ], 
     "Parexel Intl Cp": [
         "PRXL"
@@ -9416,8 +9501,8 @@
     "Petrolia Inc.": [
         "PEA.VN"
     ], 
-    "PUTNAM CLASSIC EQUITY FD CL R SH": [
-        "PCERX"
+    "Prologis, Inc.": [
+        "PLD"
     ], 
     "Powershares Tactical Bon": [
         "PTB.TO"
@@ -9456,6 +9541,9 @@
     "PENN TRTY AM CP NEW": [
         "PTA"
     ], 
+    "PETROL OIL & GAS": [
+        "POIG"
+    ], 
     "PHOENIX INSIGHT FDS TR PHOENIX": [
         "HIDIX", 
         "HSAIX", 
@@ -9470,8 +9558,11 @@
         "PSOMX", 
         "PSTMX"
     ], 
-    "Pimco Foreign Currency Strategy": [
-        "FORX"
+    "Petrolifera Petrol Com Npv": [
+        "PDP.TO"
+    ], 
+    "Praxair, Inc.": [
+        "PX"
     ], 
     "Psi Strategic Growth Fund Class": [
         "FXSAX"
@@ -9522,26 +9613,32 @@
     "Pmi Group": [
         "PMI"
     ], 
+    "Prudential Day One 2055 Fund Cla": [
+        "PDKDX", 
+        "PDKEX", 
+        "PDKFX", 
+        "PDKGX", 
+        "PDKHX", 
+        "PDKJX"
+    ], 
     "Pimco Global Multi-Asset Fund In": [
         "PGAIX"
     ], 
     "Pimco Fds Pac Inv MGT Srs NY Mun": [
         "PNYIX"
     ], 
-    "Pioneer Solutions - Balanced Fun": [
-        "BALRX"
+    "Posco ADR": [
+        "PKX"
     ], 
-    "Premier Finl Bncp": [
-        "PFBI"
+    "Progressive Corporation (The)": [
+        "PGR"
     ], 
-    "Power Americas Minerals Corp.": [
-        "PAM.VN"
+    "Petrox Resources Corp": [
+        "PTC.VN"
     ], 
-    "Prothena Corp": [
-        "PRTA"
-    ], 
-    "PLANETLINK COMM INC": [
-        "PLKC"
+    "PUTNAM INVESTMENT GRADE MUNICIPA": [
+        "XPGMX", 
+        "XPMGX"
     ], 
     "Princeton Premium Fund - Class I": [
         "PPFIX"
@@ -9549,8 +9646,8 @@
     "Public Storage Pfd F": [
         "PSA-F"
     ], 
-    "PHOENIX CORE BOND FUND CLASS B": [
-        "PUSBX"
+    "PNM Resources Inc": [
+        "PNM"
     ], 
     "PS Balanced Multi-Asset Allocati": [
         "PSMB"
@@ -9558,8 +9655,8 @@
     "PRIN INVESTORS MONEY MARKET FD I": [
         "PVMXX"
     ], 
-    "Pimco Convertible Fund Class A": [
-        "PACNX"
+    "Point Loma Resources Ltd": [
+        "PLX.VN"
     ], 
     "Pimco Convertible Fund Class C": [
         "PCCNX"
@@ -9567,11 +9664,13 @@
     "Pimco Convertible Fund Class D": [
         "PCVDX"
     ], 
-    "PRINCETON ACQUISITIO": [
-        "PAQS"
+    "Principal Fds Inc.- Principal Ca": [
+        "CMNBX", 
+        "CMNCX", 
+        "PWCIX"
     ], 
-    "Pdm Royalties  Income Fund": [
-        "IRG-DB.TO"
+    "Poplar Forest Outliers Fund - Cl": [
+        "PFOFX"
     ], 
     "PIONEER TAX-FREE INCOME FD CLASS": [
         "MOMTX"
@@ -9579,9 +9678,8 @@
     "Payden Tax Exempt Bond Fund": [
         "PYTEX"
     ], 
-    "PNC FDS LIMITED MATURITY BOND F": [
-        "PFXIX", 
-        "PLBAX"
+    "Pwrshr FTSE RAFI Glb Sml": [
+        "PZW.TO"
     ], 
     "Pegasi Energy Resources Corp": [
         "PGSI"
@@ -9620,8 +9718,8 @@
     "Parkway Inc": [
         "PKY"
     ], 
-    "Perkins Select Value Fd I Shs": [
-        "JVSIX"
+    "Pimco Realpath 2050 Fund Class D": [
+        "PFYDX"
     ], 
     "Perkins Global Value Fund T Shar": [
         "JGVAX"
@@ -9635,19 +9733,14 @@
     "PNC Money Market Fund Class I": [
         "PCIXX"
     ], 
+    "Pimco Funds High Yield Cl A": [
+        "PHDAX"
+    ], 
     "Pacira Pharm Inc": [
         "PCRX"
     ], 
     "PS S&P Smallcap Financials": [
         "PSCF"
-    ], 
-    "Putnam International Capital Opp": [
-        "PICRX", 
-        "PIVMX", 
-        "PIVYX", 
-        "PNVAX", 
-        "PUVCX", 
-        "PVNBX"
     ], 
     "Progressive Waste Soluti": [
         "BIN.TO"
@@ -9688,6 +9781,11 @@
     "Pimco Emerging Multi-Asset Fd Ad": [
         "PEAMX"
     ], 
+    "Pimco Realpath Blend 2040 Fund C": [
+        "PVPAX", 
+        "PVPNX", 
+        "PVPRX"
+    ], 
     "Petaquilla Minerals": [
         "PTQMF"
     ], 
@@ -9720,6 +9818,9 @@
     ], 
     "Perritt Low Priced Stock Fund": [
         "PLOWX"
+    ], 
+    "Parkvale Financial Corp.": [
+        "PVSA"
     ], 
     "Philippine Metals Inc": [
         "PHI.VN"
@@ -9758,11 +9859,8 @@
         "PXPPX", 
         "PYPPX"
     ], 
-    "Pimco Government Money Market Fu": [
-        "AMAXX", 
-        "AMGXX", 
-        "PGFXX", 
-        "PGPXX"
+    "Pacific Alliance Cp": [
+        "PALC"
     ], 
     "Profire Energy Cmn": [
         "PFIE"
@@ -9776,20 +9874,17 @@
     "Purpose High Interest Sa": [
         "PSA.TO"
     ], 
-    "PREFERREDPLUS TR GRC": [
-        "PJV"
-    ], 
     "Pengrowth Energy Corp": [
         "PGH"
     ], 
-    "Piriant Risk-Managed Global Equ": [
-        "RMEIX"
+    "Pimco Convertible Fund Class A": [
+        "PACNX"
     ], 
     "PL MID-CAP VALUE FUND CL B": [
         "PFBVX"
     ], 
-    "Pep Boys-Manny Moe & Jack": [
-        "PBY"
+    "PIONEER TAX-FREE INCOME FUND CLA": [
+        "PCMTX"
     ], 
     "Public Storage Pfd G": [
         "PSA-G"
@@ -9797,8 +9892,8 @@
     "PL MID-CAP VALUE FUND CL A": [
         "PFAVX"
     ], 
-    "Power Corp Part Pr": [
-        "POW-PR-E.TO"
+    "ProPetro Holding Corp.": [
+        "PUMP"
     ], 
     "Pimco Global Dividend Fund Class": [
         "PQDAX", 
@@ -9823,6 +9918,9 @@
     "PLIANT CORP REDM PFD": [
         "PLIAP"
     ], 
+    "Pimco Advisors Money Market Fund": [
+        "PYCXX"
+    ], 
     "PRECISION OPTICS CP": [
         "POCI"
     ], 
@@ -9838,8 +9936,8 @@
     "Parkland Fuel Corp. 6.5": [
         "PKI-DB.TO"
     ], 
-    "PACIFIC LINK MINING CORP": [
-        "PKC.VN"
+    "Paragon Offshore Plc Ordinary S": [
+        "PGN"
     ], 
     "Purpose Tactical Hedged": [
         "PHE-B.TO", 
@@ -9870,8 +9968,8 @@
     "Pacific Gas El 4.36": [
         "PCG-I"
     ], 
-    "PROMATEK INDUSTRIES LTD": [
-        "PMK.TO"
+    "Pwshrs DB Agriculture Dbl Lng": [
+        "DAA.TO"
     ], 
     "Putnam Tax Exempt Income Fund C": [
         "PTECX"
@@ -9896,6 +9994,9 @@
     "Petra Petroleum Inc": [
         "PTL.VN"
     ], 
+    "Pier 1 Imports": [
+        "PIR"
+    ], 
     "Puresafe Water Systm": [
         "PSWS"
     ], 
@@ -9904,6 +10005,14 @@
     ], 
     "Pace Oil And Gas Ltd": [
         "PCE.TO"
+    ], 
+    "Pioneer Disciplined Value Fd Cl": [
+        "CVCFX", 
+        "CVFBX", 
+        "CVFCX", 
+        "CVFYX", 
+        "CVRFX", 
+        "CVFZX"
     ], 
     "Perk.Com Inc": [
         "PER.TO"
@@ -9939,11 +10048,14 @@
     "Pimco Munigo Fund P Class": [
         "PMPOX"
     ], 
-    "PALM HARBOR HOMES": [
-        "PHHM"
+    "Payden Global Equity Fund": [
+        "PYGEX"
     ], 
-    "Plug Power Inc": [
-        "PLUG"
+    "PRINCETON ACQUISITIO": [
+        "PAQS"
+    ], 
+    "Premier Finl Bncp": [
+        "PFBI"
     ], 
     "PIONEER SMALL-CAP VALUE FUND CLA": [
         "PBMOX"
@@ -9957,8 +10069,8 @@
     "Power Solutns Itl Cmn": [
         "PSIX"
     ], 
-    "Pioneer International Value Fund": [
-        "PBIFX"
+    "Public Service Enterprise Group": [
+        "PEG"
     ], 
     "Pepcap Resources Inc": [
         "WAV.VN"
@@ -10034,8 +10146,14 @@
     "Prestige Telecom Inc": [
         "PR.VN"
     ], 
-    "Pimco Extended Duration Fund Ins": [
-        "PEDIX"
+    "PUTNAM HIGH YIELD MUNICIPAL TRUS": [
+        "XPYMX"
+    ], 
+    "Perkins Select Value Fd I Shs": [
+        "JVSIX"
+    ], 
+    "Pacific Capital Tax Free Securit": [
+        "PTXFX"
     ], 
     "PUTNAM OTC EMERGING GROWTH FUND": [
         "POEGX", 
@@ -10055,11 +10173,11 @@
     "PACIFIC CAPITAL VALUE FD CL A": [
         "PCVVX"
     ], 
-    "PACIFIC CAPITAL VALUE FD CL B": [
-        "PCBVX"
+    "Park Electrochemical Corporation": [
+        "PKE"
     ], 
-    "Pimco Fds Total Return Fd Cl A": [
-        "PTTAX"
+    "Putnam Money Market Fund B Share": [
+        "PTBXX"
     ], 
     "Premier Alliance Grp": [
         "PIMO"
@@ -10067,18 +10185,20 @@
     "Priceline Group": [
         "PCLN"
     ], 
+    "Powerwave Technologies": [
+        "PWAV"
+    ], 
     "Prudential Qma Mid Cap Value Cla": [
         "SDVRX"
     ], 
-    "Pimco Rae Worldwide Fundamental": [
-        "PWWAX", 
-        "PWWCX", 
-        "PWWDX", 
-        "PWWIX", 
-        "PWWPX"
+    "Putnam Fd For Growth & Income Cl": [
+        "PGRLX"
     ], 
     "Pcsb Financial Corporation": [
         "PCSB"
+    ], 
+    "Pimco Emerging Multi-Asset Fd In": [
+        "PEAWX"
     ], 
     "Pimco Realretirement 2035 Fd R": [
         "PIVSX"
@@ -10089,24 +10209,18 @@
     "Primaris Retail R.E. Invest. Tr.": [
         "PMZ-UN.TO"
     ], 
-    "PIMCO MUNI-ADV FD": [
-        "MAF"
+    "PIXELPLUS CO. LTD.": [
+        "PXPL"
     ], 
-    "Pimco Diversified Income Fund Ad": [
-        "PDAAX"
+    "Pimco Extended Duration Fund Ins": [
+        "PEDIX"
     ], 
     "Parlux Fragrances": [
         "PARL"
     ], 
-    "Proteonomix Inc": [
-        "PROT"
-    ], 
     "PF VAN KAMPEN COMSTOCK FD 529 A": [
         "AZCBX", 
         "AZCCX"
-    ], 
-    "Purefunds Etfx Healthtech ETF": [
-        "IMED"
     ], 
     "Pioneer Multi-Asset Income Fd Cl": [
         "PMACX", 
@@ -10123,8 +10237,11 @@
     "Peapack Gladstone FI": [
         "PGC"
     ], 
-    "Pembina Pipeline Corp. 5": [
-        "PPL-DB-F.TO"
+    "PLATINUM ENERGY WT": [
+        "PGRIW"
+    ], 
+    "Pimco Short Term Class R": [
+        "PTSRX"
     ], 
     "Prudential Qma Defensive Equity": [
         "DMGBX", 
@@ -10140,9 +10257,8 @@
     "PNC Balanced Allocation Fd Cl C": [
         "PBCCX"
     ], 
-    "Pear Tree Panagora Risk Parity E": [
-        "EMRPX", 
-        "RPEMX"
+    "Pounce Technologies Inc.": [
+        "POI.VN"
     ], 
     "Principal Fds Inc. Large Cap Gro": [
         "PEPPX"
@@ -10186,8 +10302,8 @@
     "Pathfinder Bcp MD": [
         "PBHC"
     ], 
-    "Principal Fds Inc.  Strategic As": [
-        "PSBVX"
+    "Ps Bus Pks Dep Pfd H": [
+        "PSB-H"
     ], 
     "Pimco GNMA Class D": [
         "PGNDX"
@@ -10195,27 +10311,17 @@
     "Patrick Inds Inc": [
         "PATK"
     ], 
-    "Pacer Trendpilot 100 ETF": [
-        "PTNQ"
+    "Platinex Inc.": [
+        "PTX.VN"
     ], 
-    "Principal Fds Inc.Principal Life": [
-        "PALTX", 
-        "PLAIX", 
-        "PLSPX", 
-        "PTANX", 
-        "PTCNX", 
-        "PTTIX", 
-        "PVASX", 
-        "PXASX", 
-        "PYASX", 
-        "LTANX", 
-        "LTASX", 
-        "LTFDX", 
-        "LTPEX", 
-        "LTSNX"
+    "Pwrshr FTSE RAFI CDN Sml": [
+        "PZC.TO"
     ], 
     "Peer 1 Network Enterprises Inc": [
         "PIX.TO"
+    ], 
+    "PACIFIC LINK MINING CORP": [
+        "PKC.VN"
     ], 
     "Payden California Municipal Inco": [
         "PYCRX"
@@ -10228,15 +10334,11 @@
     "PEOPLES-SIDNEY FIN": [
         "PSFC"
     ], 
-    "PL MANAGED BOND FUND 529 MT B": [
-        "CPBMX", 
-        "CPCMX"
+    "Plantronics": [
+        "PLT"
     ], 
-    "Preferredplus Trust": [
-        "PJS"
-    ], 
-    "Primo Water Corporat": [
-        "PRMW"
+    "PACIFIC CAPITAL VALUE FD CL B": [
+        "PCBVX"
     ], 
     "PNC Bond Fd Cl C": [
         "PFDCX"
@@ -10251,8 +10353,8 @@
         "PPUNX", 
         "PPUSX"
     ], 
-    "Pharmacyclics Inc": [
-        "PCYC"
+    "Planet Fitness, Inc.": [
+        "PLNT"
     ], 
     "Prudential US Real Estate Fund -": [
         "PJEQX"
@@ -10272,8 +10374,8 @@
     "Profunds Real Estate Ultrasector": [
         "REPIX"
     ], 
-    "Patriot TR HD Cmn": [
-        "PATI"
+    "Points Intl Ltd": [
+        "PCOM"
     ], 
     "Pure Industrial Real Est": [
         "AAR-UN.TO"
@@ -10281,8 +10383,8 @@
     "Prpdigy Gold Inc": [
         "PDG.VN"
     ], 
-    "Posco ADR": [
-        "PKX"
+    "PNC Target 2020 Fund - Class T": [
+        "PDTLX"
     ], 
     "Principal Fds Inc. - Government": [
         "CBUGX", 
@@ -10328,17 +10430,25 @@
     "Pascack Bancorp Inc.": [
         "PSBR"
     ], 
-    "PATHMARK STORES IN": [
-        "PTMK"
+    "Pimco Rae Worldwide Fundamental": [
+        "PWWAX", 
+        "PWWCX", 
+        "PWWDX", 
+        "PWWIX", 
+        "PWWPX"
     ], 
     "PIONEER INTERNATIONAL EQUITY FD": [
         "PIEYX"
     ], 
-    "PARAMOUNT ACQ UT": [
-        "PMQCU"
+    "PS DNM EUR PRTFL ETF": [
+        "PEH"
     ], 
     "Putnam Voyager Fd Cl R Shs": [
         "PVYRX"
+    ], 
+    "Principal Fds Inc. Midcap Fund C": [
+        "PRMBX", 
+        "PMCPX"
     ], 
     "PET VALU CANADA INC": [
         "PVC.TO"
@@ -10375,6 +10485,17 @@
     "PL MANAGED BOND FUND CLASS C": [
         "PPBCX"
     ], 
+    "Patheon N.V.": [
+        "PTHN"
+    ], 
+    "Pioneer Fundamental Growth Fund": [
+        "FUNBX", 
+        "FUNCX", 
+        "PIGFX", 
+        "FUNYX", 
+        "PFGRX", 
+        "PFGZX"
+    ], 
     "PHI Inc": [
         "PHII"
     ], 
@@ -10388,6 +10509,12 @@
     ], 
     "PL MANAGED BOND FUND CLASS A": [
         "PPBAX"
+    ], 
+    "Park Hotels & Resorts Inc": [
+        "PK"
+    ], 
+    "Pno Resources Ltd": [
+        "PNO-H.VN"
     ], 
     "PL INTERNATIONAL LARGE-CAP FUND": [
         "CPAGX", 
@@ -10413,17 +10540,17 @@
     "PENN OCTANE CP": [
         "POCC"
     ], 
-    "PPLUS TR SER CSF-1 A": [
-        "PYE"
-    ], 
     "Pimco Corporate": [
         "PCN"
     ], 
-    "PALOMAR ENTERPRISES": [
-        "PLMA"
+    "Pimco Funds High Yield Fund Admi": [
+        "PHYAX"
     ], 
     "Pioneer High Yield Cl B": [
         "TBHYX"
+    ], 
+    "PLAYBOX [US] INC.": [
+        "PYBX"
     ], 
     "Pimco Real Estsate Real Return S": [
         "PETDX"
@@ -10468,9 +10595,6 @@
     "PNC Financial Services Group I": [
         "PNC-P"
     ], 
-    "PUTNAM GROWTH & INCOME II CLASS": [
-        "PGIMX"
-    ], 
     "Pimco Low Duration ETF": [
         "LDUR"
     ], 
@@ -10480,9 +10604,6 @@
     "Pure Nickel Inc": [
         "PNCKF", 
         "NIC.VN"
-    ], 
-    "PSI TECH HLDGS ADS": [
-        "PSIT"
     ], 
     "PERFORMANCE ADVISOR MODERATE POR": [
         "PALMX"
@@ -10503,11 +10624,14 @@
     "Power Financial Corp 6%": [
         "PWF-PR-I.TO"
     ], 
-    "PIXELPLUS CO. LTD.": [
-        "PXPL"
+    "Powershares 1 To 3 Yr La": [
+        "PFL.TO"
     ], 
-    "Pimco Funds All Asset Fund Admin": [
-        "PAALX"
+    "Pace Holdings Co Un": [
+        "PACEU"
+    ], 
+    "Pimco Diversified Income Fund Ad": [
+        "PDAAX"
     ], 
     "Pimco Fds Stockplus Cl A": [
         "PSPAX"
@@ -10556,11 +10680,14 @@
     "Petro Occidente Capital Corp": [
         "OPP-P.VN"
     ], 
+    "Potash Corporation of Saskatchewan Inc.": [
+        "POT"
+    ], 
     "Principai Fds Inc. Smallcap Blen": [
         "PLLBX"
     ], 
-    "Philippine Long Distance Telepho": [
-        "PHI"
+    "PUTNAM GROWTH & INCOME II CLASS": [
+        "PGIMX"
     ], 
     "PL LARGE-CAP GROWTH FUND CLASS A": [
         "PFBAX"
@@ -10583,6 +10710,9 @@
     "PL LARGE-CAP GROWTH FUND CLASS B": [
         "PFBBX"
     ], 
+    "PIONEER GROWTH SHARES CLASS Y": [
+        "PYMGX"
+    ], 
     "Principal Funds Inc. - Real Esta": [
         "PDIFX", 
         "PFRSX", 
@@ -10591,14 +10721,23 @@
     "Partners REIT Units": [
         "PAR-UN.TO"
     ], 
+    "Prudential Short Duration High Yield Fund, Inc.": [
+        "ISD"
+    ], 
     "Putnam Capital Spectrum Fund M S": [
         "PVSMX"
     ], 
     "Polar Star Mining Corpor": [
         "PSR.TO"
     ], 
-    "Peoples Federal Bancshares": [
-        "PEOP"
+    "Patriot National, Inc.": [
+        "PN"
+    ], 
+    "Pimco Government Money Market Fu": [
+        "AMAXX", 
+        "AMGXX", 
+        "PGFXX", 
+        "PGPXX"
     ], 
     "PAX World Balanced Fund Insti Cl": [
         "PAXIX"
@@ -10621,8 +10760,8 @@
         "PIUHX", 
         "PIRHX"
     ], 
-    "Power Finl Corp 5.9% Non Cum 1S": [
-        "PWF-PG.TO"
+    "PS Global Agriculture": [
+        "PAGG"
     ], 
     "Putnam Retirementready 2045 Fund": [
         "PREKX"
@@ -10636,8 +10775,8 @@
     "Pure Technologies Ltd": [
         "PUR.TO"
     ], 
-    "Propell Corp": [
-        "PROP"
+    "Pioneer International Value Fund": [
+        "PBIFX"
     ], 
     "Principal Fds Inc.- Government &": [
         "CMPGX", 
@@ -10655,15 +10794,23 @@
     "Plc Cap Tr IV": [
         "PL-A"
     ], 
-    "PF SALOMON BROTHERS LARGE-CAP VA": [
-        "PFBLX", 
-        "PFCLX"
+    "Patriot National Inc": [
+        "PN"
     ], 
-    "Peruvian Precious Metals": [
-        "PPX.VN"
+    "Pembina Pipeline Corp. 5": [
+        "PPL-DB-F.TO"
     ], 
-    "Powerwave Technologies": [
-        "PWAV"
+    "Power Financial Corp 5.5": [
+        "PWF-PR-R.TO"
+    ], 
+    "Provident Financial Services, Inc": [
+        "PFS"
+    ], 
+    "Praxis Growth Allocation Ptf": [
+        "MGAFX"
+    ], 
+    "PHOENIX DYNAMIC GROWTH FUND CLA": [
+        "PDYCX"
     ], 
     "Pennichuck Corp.": [
         "PNNW"
@@ -10704,8 +10851,11 @@
     "Peregrine Diamonds Ltd.": [
         "PGD.TO"
     ], 
-    "Prime Estates & Developments Inc": [
-        "PMLT"
+    "Pacer US Cash Cows 100 ETF": [
+        "COWZ"
+    ], 
+    "Pacific American Income Shares, Inc.": [
+        "PAI"
     ], 
     "Pacific Capital Cash Assets Trus": [
         "CASXX", 
@@ -10719,6 +10869,9 @@
     ], 
     "Prudential Qma Long-Short Equity": [
         "PLHQX"
+    ], 
+    "PALM HARBOR HOMES": [
+        "PHHM"
     ], 
     "PENGROWTH ENERGY TR": [
         "PGF-UN.TO"
@@ -10739,8 +10892,8 @@
         "PDAIX", 
         "PDAVX"
     ], 
-    "PURCHASE PT MEDIA CO": [
-        "PPMC"
+    "Photonic Products": [
+        "PHPG"
     ], 
     "PRINCIPAL PARTNERS SMALLCAP VALU": [
         "PPKIX"
@@ -10760,8 +10913,8 @@
     "PL PORTFOLIO OPTIMIZATION AGGRES": [
         "CPBEX"
     ], 
-    "Pax Msci North America Esg Index": [
-        "NASI"
+    "PNC Treasury Money Market Class": [
+        "PDIXX"
     ], 
     "Principal Fds Inc. Largecap Valu": [
         "PABDX", 
@@ -10830,8 +10983,8 @@
     "Porto Energy Corp": [
         "PEC.VN"
     ], 
-    "Putnam Multi-Cap Core Fd M Shs": [
-        "PMYMX"
+    "Pdm Royalties  Income Fund": [
+        "IRG-DB.TO"
     ], 
     "Prudential Financial Services Fu": [
         "PFSAX", 
@@ -10839,12 +10992,11 @@
         "PUFBX", 
         "PUFCX"
     ], 
-    "Pacific Cap U.S. Gov Sec Cash As": [
-        "UCSXX", 
-        "USCXX"
+    "Phoenix Gold Resources C": [
+        "PXA.VN"
     ], 
-    "PAX World Growth Fund Class A": [
-        "PXGAX"
+    "Pear Tree  Foreign Value Fd Inst": [
+        "QFVIX"
     ], 
     "Peoples Bancorp Nc": [
         "PEBK"
@@ -10874,13 +11026,14 @@
         "PLGBX"
     ], 
     "Pimco Municipal Income Fund II": [
+        "PML", 
         "XPMLX"
     ], 
     "Powershares DB Gold Double Long": [
         "DGU.TO"
     ], 
-    "PRINCIPAL INV FD MIDCAP STOCK F": [
-        "PMKIX"
+    "Pandora Media, Inc.": [
+        "P"
     ], 
     "Pimco Eqs Pathfinder World Fund": [
         "PATHX", 
@@ -10905,11 +11058,9 @@
     "Putnam Global Sector Fund C Shar": [
         "PPGCX"
     ], 
-    "Pimco GNMA Class B": [
-        "PBGNX"
-    ], 
-    "Pimco Short Duration Muni Income": [
-        "PSDPX"
+    "PUTNAM RETIREMENT READY 2010 FUN": [
+        "PRRGX", 
+        "PRXRX"
     ], 
     "Powrtec Intl Corp": [
         "POWT"
@@ -10926,8 +11077,8 @@
     "Prudential Balanced Fund Class C": [
         "PABCX"
     ], 
-    "PHOENIX DYNAMIC GROWTH FUND CLA": [
-        "PDYCX"
+    "Prudential Balanced Fund Class B": [
+        "PBFBX"
     ], 
     "Prudential Balanced Fund Class A": [
         "PIBAX"
@@ -10954,14 +11105,20 @@
     "Paramount Group Inc": [
         "PGRE"
     ], 
-    "Putnam Global Income Trust Y Sha": [
-        "PGGYX"
+    "PRIMEWEST 7.5% I DEB": [
+        "PWI-DB-A.TO"
     ], 
-    "Percy Street Capital Corp": [
-        "PSC-P.VN"
+    "PAR Technology Corporation": [
+        "PAR"
     ], 
-    "Prudential Balanced Fund Class R": [
-        "PALRX"
+    "Principal Fds Inc.  Strategic As": [
+        "PSBVX"
+    ], 
+    "Prudential International Bond Fu": [
+        "PXBAX", 
+        "PXBCX", 
+        "PXBQX", 
+        "PXBZX"
     ], 
     "Pimco Stockplus Long Duration Fd": [
         "PSLDX"
@@ -10971,8 +11128,9 @@
         "PMEAX", 
         "PUVBX"
     ], 
-    "Pimco Fds Real Estate Return Str": [
-        "PRRSX"
+    "Protective Life Corporation": [
+        "PL^C", 
+        "PL^E"
     ], 
     "Principal Fds Inc. Midcap S&P 40": [
         "PMFMX", 
@@ -10986,12 +11144,15 @@
     "Pimco New York Municipal Bond Fd": [
         "PBFCX"
     ], 
-    "Pro-Dex Inc New": [
-        "PDEX"
+    "Prudential Balanced Fund Class Z": [
+        "PABFX"
     ], 
     "PEERLESS ENERGY INC": [
         "PRY-A.TO", 
         "PRY-B.TO"
+    ], 
+    "Patriot Fund Cl C": [
+        "TRFCX"
     ], 
     "PLATINA ENERGY GROUP": [
         "PLTG"
@@ -11002,16 +11163,13 @@
     "PARKBRIDGE LIFESTYLE COMMUNITIE": [
         "PRK-A.TO"
     ], 
-    "Prudential Jennison Conservative": [
-        "JCGLX", 
-        "JCGMX", 
-        "JCGRX", 
-        "TBDAX", 
-        "TBDBX", 
-        "TBDCX"
+    "Pinpoint Adv Corp Wt": [
+        "PPACW"
     ], 
-    "PACIFIC GOLD CORP": [
-        "PCFG"
+    "PL PORTFOLIO OPTIMIZATION CONSER": [
+        "MPAAX", 
+        "MPABX", 
+        "MPCAX"
     ], 
     "PNM RES INC UNITS": [
         "PNM-A"
@@ -11031,17 +11189,17 @@
     "PRINCIPAL INVESTORS PARTNERS MID": [
         "PMVJX"
     ], 
-    "Petrofrontier Corp.": [
-        "PFC.VN"
+    "Pacer Trendpilot 100 ETF": [
+        "PTNQ"
     ], 
-    "Pioneer Equity Income Fund Cl C": [
-        "PCEQX"
-    ], 
-    "Pyxis Trend Following Fd Class A": [
-        "HTFAX"
+    "PrivateBancorp, Inc.": [
+        "PVTD"
     ], 
     "Park Electrochemical Corp": [
         "PKE"
+    ], 
+    "Pimco GNMA Class B": [
+        "PBGNX"
     ], 
     "PWRSHRS RAFI BAS MAT": [
         "PRFM"
@@ -11068,8 +11226,21 @@
     "Paris Energy Inc.": [
         "PI.VN"
     ], 
-    "Pwrshr FTSE RAFI CDN Sml": [
-        "PZC.TO"
+    "Principal Fds Inc.Principal Life": [
+        "PALTX", 
+        "PLAIX", 
+        "PLSPX", 
+        "PTANX", 
+        "PTCNX", 
+        "PTTIX", 
+        "PVASX", 
+        "PXASX", 
+        "PYASX", 
+        "LTANX", 
+        "LTASX", 
+        "LTFDX", 
+        "LTPEX", 
+        "LTSNX"
     ], 
     "PALMAREJO SILVER AND GOLD CORPO": [
         "PJO.VN"
@@ -11084,18 +11255,23 @@
     "Pimco California Muni Income Fun": [
         "PZC"
     ], 
-    "PHARSIGHT CORP": [
-        "PHST", 
-        "PHRS"
+    "Pimco Stocksplus Small Fund Clas": [
+        "PCKAX", 
+        "PCKCX", 
+        "PCKDX", 
+        "PSCSX", 
+        "PCKPX", 
+        "PCKTX", 
+        "PCKRX"
     ], 
-    "Pimco Short Duration Municipal I": [
-        "PSDAX", 
-        "PSDCX", 
-        "PSDDX", 
-        "PSDMX"
+    "Patriot Fund Cl I": [
+        "TRFTX"
     ], 
     "Plx Technology": [
         "PLXT"
+    ], 
+    "Pimco Munigo Institutional Class": [
+        "PMGOX"
     ], 
     "Premise Capital Frontier Advanta": [
         "TCTL"
@@ -11106,8 +11282,15 @@
     "Penn Natl Gaming Inc": [
         "PENN"
     ], 
-    "PACIFIC COPPER CORP.": [
-        "PPFP"
+    "Putnam New York Tax Exempt Incom": [
+        "PEIBX", 
+        "PTEIX", 
+        "PNNCX", 
+        "PNYYX", 
+        "PNYMX"
+    ], 
+    "Pacific Advisors Income and Equi": [
+        "PIECX"
     ], 
     "PATRIOT INVESTMENT CORP": [
         "PTRT"
@@ -11136,14 +11319,20 @@
         "POPPX", 
         "PQPPX"
     ], 
+    "Power Corp Part Pr": [
+        "POW-PR-E.TO"
+    ], 
     "Principal Real Estate Income Fun": [
         "XPGZX"
     ], 
     "Pmc Commercial Trust": [
         "PCC"
     ], 
-    "Parkvale Financial Corp.": [
-        "PVSA"
+    "Principal Funds Inc. Midcap Valu": [
+        "PVEJX"
+    ], 
+    "PACIFIC GOLD CORP": [
+        "PCFG"
     ], 
     "PF MFS INTERNATIONAL LARGE CAP": [
         "AZAGX", 
@@ -11163,6 +11352,10 @@
     ], 
     "Petromanas Energy Inc Wa": [
         "PMI-WT.VN"
+    ], 
+    "PL MANAGED BOND FUND 529 MT B": [
+        "CPBMX", 
+        "CPCMX"
     ], 
     "Principal Funds Inc. Global Mult": [
         "PMSCX", 
@@ -11198,8 +11391,11 @@
     "Papp Small & Mid-Cap Growth Fund": [
         "PAPPX"
     ], 
-    "Pimco Real Retirement 2030 Fund": [
-        "PEHPX"
+    "Pioneer Government Income Fund C": [
+        "ABGIX", 
+        "AMGEX", 
+        "ATGIX", 
+        "GOVCX"
     ], 
     "Purpose Core Dividend Fu": [
         "PDF.TO"
@@ -11211,8 +11407,14 @@
         "MPLAX", 
         "MPLIX"
     ], 
+    "Paycom Software Inc": [
+        "PAYC"
+    ], 
     "Pimco Moderate Duration P Class": [
         "PMOPX"
+    ], 
+    "Paramount Group, Inc.": [
+        "PGRE"
     ], 
     "Pico Holdings Inc": [
         "PICO"
@@ -11223,8 +11425,8 @@
     "Pfenex Inc": [
         "PFNX"
     ], 
-    "Power Financial Corp 5.7": [
-        "PWF-PR-H.TO"
+    "Pfw Water Fund - Cl C": [
+        "PFWCX"
     ], 
     "PNC S&P 500 Index Fund Class A": [
         "PIIAX"
@@ -11260,11 +11462,17 @@
         "PFICX", 
         "PFRBX"
     ], 
+    "Pimco Funds All Asset Fund Admin": [
+        "PAALX"
+    ], 
     "Peregrine Diamonds Ltd RTS": [
         "PGD-RT.TO"
     ], 
     "Physical Asian Gold": [
         "AGOL"
+    ], 
+    "Pharmacyclics Inc": [
+        "PCYC"
     ], 
     "Putnam U.S. Government Income Tr": [
         "PGSIX", 
@@ -11279,11 +11487,17 @@
     "PAYDEN MARKET RETURN FUND": [
         "PYMRX"
     ], 
+    "Philippine Long Distance Telepho": [
+        "PHI"
+    ], 
     "PRICESTER.COM INC": [
         "PRCC"
     ], 
     "PF GOLDMAN SACHS SHT DURATION B": [
         "AZSBX"
+    ], 
+    "PHH Corp": [
+        "PHH"
     ], 
     "Pacific Financial Strategic Cons": [
         "PFGSX", 
@@ -11308,6 +11522,9 @@
     "Pacific Advisors Fund Inc. Incom": [
         "PADIX"
     ], 
+    "Pattern Energy Cl A": [
+        "PEGI"
+    ], 
     "PHILLY CONS HLDS": [
         "PHLY"
     ], 
@@ -11318,15 +11535,24 @@
         "PEG.TO", 
         "PEGI.TO"
     ], 
+    "POSCO": [
+        "PKX"
+    ], 
     "Pimco Long-Term U.S. Government": [
         "PLTPX", 
         "PLGDX"
+    ], 
+    "PALOMAR ENTERPRISES": [
+        "PLMA"
     ], 
     "PS Variable Rate Investment Grad": [
         "VRIG"
     ], 
     "Primecap Odyssey Stock Fund": [
         "POSKX"
+    ], 
+    "Palo Alto Networks, Inc.": [
+        "PANW"
     ], 
     "Pacific Coast Oil Trust": [
         "ROYT"
@@ -11366,6 +11592,10 @@
         "IBAYX", 
         "PIAAX"
     ], 
+    "PF SALOMON BROTHERS LARGE-CAP VA": [
+        "PFBLX", 
+        "PFCLX"
+    ], 
     "Prospect Park Capital Co": [
         "PPK.VN"
     ], 
@@ -11378,6 +11608,9 @@
     "PL INFLATION MANAGED FUND CLASS": [
         "PPAIX", 
         "PPIBX"
+    ], 
+    "Putnam Global Financials Fund A": [
+        "PGFFX"
     ], 
     "Putnam Capital Opportunities - C": [
         "PCOCX"
@@ -11395,11 +11628,11 @@
         "PZTRX", 
         "PGTQX"
     ], 
-    "Pimco Rae Fundamental Global Fun": [
-        "PFQAX", 
-        "PFQCX", 
-        "PFQIX", 
-        "PFQPX"
+    "Patriot TR HD Cmn": [
+        "PATI"
+    ], 
+    "Party City Holdco Inc.": [
+        "PRTY"
     ], 
     "PAX World High Yield Bond Fund": [
         "PAXHX"
@@ -11444,6 +11677,11 @@
     "Plutonic Power Cor Com Npv": [
         "PCC.TO"
     ], 
+    "PAX MSCI International ESG Index": [
+        "PXINX", 
+        "PXIRX", 
+        "PXNIX"
+    ], 
     "Putnam Income Fund Class Y": [
         "PNCYX"
     ], 
@@ -11472,8 +11710,8 @@
     "Putnam Income Fund Class A": [
         "PINCX"
     ], 
-    "Patriot National Inc": [
-        "PN"
+    "Prairiesky Royalty Ltd": [
+        "PSK.TO"
     ], 
     "Putnam Income Fund Class B": [
         "PNCBX"
@@ -11495,19 +11733,33 @@
         "PNCMX"
     ], 
     "Public Storage": [
-        "PSA", 
+        "PSA-Z", 
+        "PSA-X", 
+        "PSA-S", 
+        "PSA-P", 
+        "PSA-Q", 
+        "PSA-V", 
+        "PSA-W", 
+        "PSA-T", 
+        "PSA-U", 
         "PSA-B", 
         "PSA-C", 
         "PSA-D", 
-        "PSA-V", 
-        "PSA-W", 
-        "PSA-X", 
-        "PSA-Z", 
-        "PSA-P", 
-        "PSA-Q", 
-        "PSA-S", 
-        "PSA-T", 
-        "PSA-U"
+        "PSA^W", 
+        "PSA^V", 
+        "PSA^U", 
+        "PSA^T", 
+        "PSA^S", 
+        "PSA", 
+        "PSA^Z", 
+        "PSA^Y", 
+        "PSA^X", 
+        "PSA^F", 
+        "PSA^E", 
+        "PSA^D", 
+        "PSA^C", 
+        "PSA^B", 
+        "PSA^A"
     ], 
     "Principal Fd Inc. Global Diversi": [
         "PGBAX"
@@ -11560,8 +11812,8 @@
         "LRCCX", 
         "LRCYX"
     ], 
-    "Pattern Energy Cl A": [
-        "PEGI"
+    "PNM Resources, Inc. (Holding Co.)": [
+        "PNM"
     ], 
     "PHOENIXALL CAP GROWTH FUND CLASS": [
         "PASGX"
@@ -11599,17 +11851,17 @@
     "Pimco Dynamic Credit Income Fund": [
         "XPCIX"
     ], 
-    "Perkins Value Plus Income Fund S": [
-        "JPVSX"
+    "Pimco Short Duration Muni Income": [
+        "PSDPX"
     ], 
     "PANGEA PETROLEUM": [
         "PAPO"
     ], 
-    "Pacificorp 5.00 Pfd": [
-        "PPWRL"
+    "PJT Partners Inc.": [
+        "PJT"
     ], 
-    "PLAYBOX [US] INC.": [
-        "PYBX"
+    "Preferredplus Trust": [
+        "PJS"
     ], 
     "Pampa Energia S.A.": [
         "PAM"
@@ -11626,8 +11878,8 @@
     "PHARMA BIO SERV INC": [
         "PBSV"
     ], 
-    "PUTNAM NEW VALUE FUND CLASS A": [
-        "PANVX"
+    "Putnam Investors Fd Cl R5": [
+        "PIVLX"
     ], 
     "PUTNAM NEW VALUE FUND CLASS B": [
         "PBNVX"
@@ -11650,6 +11902,11 @@
     "Pacific Funds Large-Cap - Instit": [
         "PFKIX"
     ], 
+    "Prudential International Equity": [
+        "DEILX", 
+        "DEIMX", 
+        "DEIQX"
+    ], 
     "PL COMSTOCK FUND 529 MT C": [
         "CPSCX"
     ], 
@@ -11660,18 +11917,23 @@
         "AZBMX", 
         "AZCMX"
     ], 
+    "Propell Corp": [
+        "PROP"
+    ], 
     "Pope Resource Uts": [
         "POPE"
     ], 
-    "Palo Duro Energy Inc": [
-        "PDE.VN", 
-        "PDE-H.VN"
+    "Prana Bio Ltd Ads S1": [
+        "PRAN"
     ], 
     "PPLUS TR SER TWC 1": [
         "PYI"
     ], 
-    "Phibro Anl Htlh A Cmn": [
-        "PAHC"
+    "PIMCO New York Municipal Income Fund": [
+        "PNF"
+    ], 
+    "PATHMARK STORES IN": [
+        "PTMK"
     ], 
     "Powershares Sp500 Low Volatility": [
         "ULV-C.TO", 
@@ -11687,13 +11949,16 @@
     "Prudential 6.75%": [
         "PUK-"
     ], 
+    "Poage Bankshares Inc": [
+        "PBSK"
+    ], 
     "Pacific Advisors Small Cap Value": [
         "PASMX", 
         "PGISX", 
         "PGSCX"
     ], 
-    "PMA CAP 8.5 SR NTS": [
-        "PMK"
+    "Park Hotels &amp; Resorts Inc.": [
+        "PK"
     ], 
     "Portofino Resources Inc": [
         "POR.VN"
@@ -11704,8 +11969,11 @@
     "Petrowest Corporation": [
         "PRW.TO"
     ], 
-    "Powershares China A-Share Portf": [
-        "CHNA"
+    "PARAMOUNT ACQ UT": [
+        "PMQCU"
+    ], 
+    "Pax Msci North America Esg Index": [
+        "NASI"
     ], 
     "PENN COMMERCE BNCP": [
         "COBH"
@@ -11716,11 +11984,17 @@
     "Petro Rio Sa": [
         "PRJ.VN"
     ], 
+    "PACIFIC ALLIANCE CP": [
+        "PALCE"
+    ], 
     "Premier Royalty Inc": [
         "NSR.TO"
     ], 
     "Prudential Asset Allocation Fund": [
         "DAAMX"
+    ], 
+    "Pacwest Bancorp": [
+        "PACW"
     ], 
     "Principal Fds Inc. Diversified I": [
         "PDNCX", 
@@ -11750,8 +12024,8 @@
     "Preferredplus Trust Series Ctr-1": [
         "PKJ"
     ], 
-    "Premium Exploration Inc.": [
-        "PEM.VN"
+    "Proventure Income Trust Units": [
+        "PVT-UN.VN"
     ], 
     "Petroshale Inc": [
         "PSH.VN"
@@ -11771,6 +12045,13 @@
     "Putnam Global Equity Fd Cl R5": [
         "PGLDX"
     ], 
+    "Pimco Commodity Real Return Stra": [
+        "PCRAX", 
+        "PCRBX", 
+        "PCRCX", 
+        "PCRDX", 
+        "PCRPX"
+    ], 
     "Putnam Investors Fund Class A Sh": [
         "PINVX"
     ], 
@@ -11785,6 +12066,9 @@
     ], 
     "Prima Columbia Hardwood Inc": [
         "PCT-WT.VN"
+    ], 
+    "PT Telekomunikasi Indonesia, Tbk": [
+        "TLK"
     ], 
     "Pearson Plc": [
         "PSO"
@@ -11816,8 +12100,8 @@
     "Prince Resource Corp": [
         "PNR-H.VN"
     ], 
-    "Prudential Jennison  Mid-Cap Gro": [
-        "PEGCX"
+    "Penske Automotive Group, Inc.": [
+        "PAG"
     ], 
     "Pacific Advisors Balanced Fund C": [
         "PGBCX"
@@ -11848,11 +12132,20 @@
     "Purefunds ISE Big Data ETF": [
         "BIGD"
     ], 
+    "Polaris Industries Inc.": [
+        "PII"
+    ], 
     "PUTNAM NEW VALUE FD CL R SHS": [
         "PNLRX"
     ], 
-    "Pimco Diversified Income Exchan": [
-        "DI"
+    "Pra Health Cmn Stk": [
+        "PRAH"
+    ], 
+    "Pfizer, Inc.": [
+        "PFE"
+    ], 
+    "PERFORMANCE ADVISOR CONSERVTIVE": [
+        "PALSX"
     ], 
     "Pimco All Asset  All Authority C": [
         "PAUDX"
@@ -11872,13 +12165,20 @@
     "Pan American J": [
         "PAA.TO"
     ], 
+    "Pioneer Absolute Return Bond Fun": [
+        "ABRDX", 
+        "ARBYX", 
+        "ARCBX", 
+        "ARBKX"
+    ], 
     "Prospect Capital Corp": [
         "PRY"
     ], 
-    "Plastec Technologies Ltd": [
-        "PLTEF", 
-        "PLTWF", 
-        "PLTYF"
+    "Pimco Income Fund P Class": [
+        "PONPX"
+    ], 
+    "Palmetto Bancshs SC": [
+        "PLMT"
     ], 
     "PL REAL ESTATE FUND 529 MT B": [
         "CPRBX"
@@ -11930,6 +12230,9 @@
     "Pioneer Fund Cl Y": [
         "PYODX"
     ], 
+    "Pimco Corporate &amp; Income Opportunity Fund": [
+        "PTY"
+    ], 
     "Parnassus Core Equity Fund-Inves": [
         "PRBLX"
     ], 
@@ -11948,19 +12251,20 @@
     "Pennantpark Investment Corpora": [
         "PNTA"
     ], 
+    "Pengrowth Energy Corporation": [
+        "PGH"
+    ], 
     "Performance Fds Trust Intermed G": [
         "PFFIX"
     ], 
     "Persimmon Long/Short Fd Cl I": [
         "LSEIX"
     ], 
-    "Putnam Tax-Free High Yield Fund": [
-        "PTHAX", 
-        "PTHYX", 
-        "PTYMX"
-    ], 
     "Putnam Equity Income Fd Cl R Shs": [
         "PEQRX"
+    ], 
+    "Peritus High Yield ETF": [
+        "HYLD"
     ], 
     "Parr Family Of Funds USA China F": [
         "HPCCX"
@@ -11968,8 +12272,8 @@
     "Polarityte Inc.": [
         "COOL"
     ], 
-    "Persimmon Long/Short Fd Cl A": [
-        "LSEAX"
+    "Plumas Bancorp": [
+        "PLBC"
     ], 
     "Principal Funds Inc. Income Fund": [
         "PIOJX"
@@ -12003,13 +12307,11 @@
         "PLSRX", 
         "PLSTX"
     ], 
-    "Prudential Day One 2055 Fund Cla": [
-        "PDKDX", 
-        "PDKEX", 
-        "PDKFX", 
-        "PDKGX", 
-        "PDKHX", 
-        "PDKJX"
+    "PACIFIC CAPITAL VALUE FUND CLASS": [
+        "PCVYX"
+    ], 
+    "PAX World Growth Fund Inc.": [
+        "PXWGX"
     ], 
     "PS Europe Currency Hedged": [
         "FXEU"
@@ -12026,9 +12328,6 @@
     "PNC Advantage Institutional Mone": [
         "PAAXX", 
         "PABXX"
-    ], 
-    "Pimco Long Term Credit Fund Clas": [
-        "PTCDX"
     ], 
     "Pronto Corporation": [
         "POTO"
@@ -12054,10 +12353,8 @@
     "Protalix Biotherapeutics": [
         "PLX"
     ], 
-    "Power Momentum Index Fund Class": [
-        "MOJAX", 
-        "MOJCX", 
-        "MOJOX"
+    "Proteonomix Inc": [
+        "PROT"
     ], 
     "PIMCO EUROPEAN STOCKSPLUS TOT RE": [
         "PESIX"
@@ -12075,6 +12372,9 @@
         "PPY.TO", 
         "PONY.TO"
     ], 
+    "Premium Exploration Inc.": [
+        "PEM.VN"
+    ], 
     "Pimco Rae Fundamental Internatio": [
         "PPYAX", 
         "PPYCX", 
@@ -12090,14 +12390,25 @@
     "Pollex Inc": [
         "PLLX"
     ], 
+    "Pioneer Municipal High Income Advantage Trust": [
+        "MAV"
+    ], 
     "Provident Trust Strategy Fund": [
         "PROVX"
     ], 
-    "Pia MBS Bond Fund Managed Accoun": [
-        "PMTGX"
+    "Purefunds Etfx Healthtech ETF": [
+        "IMED"
     ], 
-    "PACIFIC CAPITAL TAX FREE SECURIT": [
-        "PCTFX"
+    "Plastec Technologies Ltd": [
+        "PLTEF", 
+        "PLTWF", 
+        "PLTYF"
+    ], 
+    "Pyxis Trend Following Fd Class A": [
+        "HTFAX"
+    ], 
+    "Portal Resources Ltd": [
+        "PDO.VN"
     ], 
     "Putnam Floating Rate Income Clas": [
         "PFLRX", 
@@ -12106,6 +12417,9 @@
     ], 
     "Pimco Eqs Dividend Fd Cl R": [
         "PQDRX"
+    ], 
+    "PRESCIENT APPLIED IN": [
+        "PPID"
     ], 
     "Prudential Global Short Duration": [
         "XGHYX"
@@ -12117,30 +12431,47 @@
         "PXMCX", 
         "PXMDX"
     ], 
+    "Peabody Energy Corporation": [
+        "BTU"
+    ], 
+    "Pimco Realpath 2020 Fund Class I": [
+        "PRWIX"
+    ], 
     "Pimco Foreign Bond Fund Class D": [
         "PFBDX"
     ], 
     "Praxis Value Index Class I": [
         "MVIIX"
     ], 
+    "Principal Fds Inc.Real Estate Se": [
+        "PRERX"
+    ], 
+    "PNC Large Cap Value Fund Class A": [
+        "PLVAX"
+    ], 
     "Penheimer Institutional Money M": [
         "IOLXX", 
         "IOPXX"
     ], 
+    "PPlus Trust": [
+        "PYS", 
+        "PYT"
+    ], 
     "PAX ESG Beta Dividend Fund Indiv": [
         "PAXDX"
     ], 
-    "Ppl Energy Supply Llc": [
-        "PLS"
+    "PPLUS TR SER CSF-1 A": [
+        "PYE"
     ], 
-    "PRO-FAC COOP PFD A": [
-        "PFACP"
+    "Pacific Funds Small/Mid-Cap - In": [
+        "PFIRX", 
+        "PFOIX"
     ], 
     "Payden /Kravitiz Cash Balance P": [
         "PKCIX"
     ], 
-    "Photochannel Networks Inc": [
-        "PN.VN"
+    "Prestige Brand Holdings": [
+        "PBH"
     ], 
     "PHOENIX KAYNE RISING DIVIDENDS": [
         "PKLAX", 
@@ -12172,6 +12503,17 @@
     "Pacific Spec Acq Ord": [
         "PAAC"
     ], 
+    "PHOENIX CORE BOND FUND CLASS B": [
+        "PUSBX"
+    ], 
+    "Power Momentum Index Fund Class": [
+        "MOJAX", 
+        "MOJCX", 
+        "MOJOX"
+    ], 
+    "PEPSI BOTTLING GRP": [
+        "PBG"
+    ], 
     "Pall Corp": [
         "PLL"
     ], 
@@ -12197,6 +12539,9 @@
     ], 
     "Pacific Gas El 6.00": [
         "PCG-A"
+    ], 
+    "Pacific Entrpr 4.40": [
+        "PET-B"
     ], 
     "Petro Viking Energy Inc": [
         "VIK.VN"
@@ -12228,6 +12573,12 @@
     "Payden U.S. Government Fund Advi": [
         "PYUWX"
     ], 
+    "Pnc Pennsylvania Tax Exempt Mon": [
+        "PPTXX"
+    ], 
+    "Pimco Commodityrealreturn Strate": [
+        "PCRIX"
+    ], 
     "Putnam Emerging Markets Income F": [
         "PEMHX", 
         "PEMJX", 
@@ -12247,15 +12598,15 @@
     "Prime Meridian Resources": [
         "PMR.VN"
     ], 
-    "Pacific Commrc Bk Ca": [
-        "PFCI"
+    "Patriot Fed Bk [Ny]": [
+        "PFDB"
     ], 
     "Parametric Dividend Income Fund": [
         "EAPDX", 
         "EIPDX"
     ], 
-    "PUTNAM VISTA FD CL R SHS": [
-        "PVIRX"
+    "PURCHASE PT MEDIA CO": [
+        "PPMC"
     ], 
     "PIONEER EUROPE SELECT EQUITY FUN": [
         "PERAX", 
@@ -12286,6 +12637,9 @@
         "PPTYX", 
         "PPAMX"
     ], 
+    "PARAMOUNT 2011 DEB": [
+        "PMT-DB-B.TO"
+    ], 
     "PARAMOUNT 6.25% DEB": [
         "PMT-DB-A.TO"
     ], 
@@ -12295,9 +12649,13 @@
     "Putnam US Government Fund Class": [
         "PUSYX"
     ], 
-    "Petroamerica Oil Corp.": [
-        "PTA-WT.VN", 
-        "PTA.VN"
+    "Putnam International Capital Opp": [
+        "PICRX", 
+        "PIVMX", 
+        "PIVYX", 
+        "PNVAX", 
+        "PUVCX", 
+        "PVNBX"
     ], 
     "Premier Cap Tr I Pfd": [
         "PMB-"
@@ -12305,8 +12663,8 @@
     "Pioneer Mid Cap Value Fund Class": [
         "PCMRX"
     ], 
-    "Pimco Munigo Institutional Class": [
-        "PMGOX"
+    "Physical Precious Metals Basket": [
+        "GLTR"
     ], 
     "PS Growth Multi-Asset Allocation": [
         "PSMG"
@@ -12318,6 +12676,9 @@
     "Potomac Bancshares Inc": [
         "PTBS"
     ], 
+    "Peruvian Precious Metals": [
+        "PPX.VN"
+    ], 
     "Preferred Apartment Communities": [
         "APTS"
     ], 
@@ -12328,8 +12689,11 @@
         "TPCQX", 
         "TPCRX"
     ], 
-    "Poage Bankshares Inc": [
-        "PBSK"
+    "PLANETLINK COMM INC": [
+        "PLKC"
+    ], 
+    "Phibro Anl Htlh A Cmn": [
+        "PAHC"
     ], 
     "Principal Fds Inc. Largecap Blen": [
         "PLBIX", 
@@ -12340,8 +12704,9 @@
         "PPZPX", 
         "PPZSX"
     ], 
-    "PACIFIC ALLIANCE CP": [
-        "PALCE"
+    "Petroamerica Oil Corp.": [
+        "PTA-WT.VN", 
+        "PTA.VN"
     ], 
     "Principal Fds Inc Diversified In": [
         "PIIIX"
@@ -12351,6 +12716,11 @@
     ], 
     "Powershares Fundamental Emergin": [
         "PFEM"
+    ], 
+    "Pnc Ohio Municipal Money Market": [
+        "POAXX", 
+        "POTXX", 
+        "PYIXX"
     ], 
     "Polycom Inc": [
         "PLCM"
@@ -12383,6 +12753,9 @@
     "Primero Mining Corp 6.50": [
         "P-DB-U.TO"
     ], 
+    "PPL Capital Funding, Inc.": [
+        "PPX"
+    ], 
     "Perkins Select Value Fd A Shs": [
         "JVSAX"
     ], 
@@ -12392,14 +12765,27 @@
     "Picton Mahoney Tactical": [
         "PMB-UN.TO"
     ], 
-    "Pimco Short Term Class R": [
-        "PTSRX"
+    "Perkins Value Plus Income Fund S": [
+        "JPVSX"
+    ], 
+    "Photochannel Networks Inc": [
+        "PN.VN"
     ], 
     "Pennantpark Fltng Rt": [
         "PFLT"
     ], 
     "Preferred Plus Trust Ser Qws 2 T": [
         "PJA"
+    ], 
+    "Principal Fds Inc. Disciplined L": [
+        "PBABX", 
+        "PDAPX", 
+        "PDCAX", 
+        "PDCCX", 
+        "PDCSX", 
+        "PDPBX", 
+        "PILBX", 
+        "PRMGX"
     ], 
     "Pacific Biosciences": [
         "PACB"

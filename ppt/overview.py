@@ -1,0 +1,239 @@
+from __future__ import division
+from pptx import Presentation
+from pptx.enum.text import PP_ALIGN,MSO_ANCHOR, MSO_AUTO_SIZE
+from pptx.enum.shapes import MSO_SHAPE,PP_PLACEHOLDER
+from pptx.util import Inches,Pt
+from pptx.dml.color import RGBColor
+from pptx.enum.dml import MSO_THEME_COLOR
+import json
+import os
+import traceback
+from pprint import pprint
+
+class ComapanyOverview():
+    
+    def __init__(self):
+        self.theme_ppt ='default.pptx'
+        self.path = './web/docs/overview/'
+
+    def slide_shapes(self,layout):
+        slide_layout = self.prs.slide_layouts[layout]
+        slide = self.prs.slides.add_slide(slide_layout)
+        shapes = slide.shapes
+        if layout not in [0,4]:
+            txBox = slide.shapes.add_textbox(Inches(1), Inches(7), Inches(10.5), Inches(2))
+            tf = txBox.text_frame
+            #tf.text = "This is text inside a textbox"
+            #print dir(tf)
+            tf.auto_size=True
+            tf.fit_text=True
+            tf.word_wrap=True
+            p = tf.paragraphs[0]
+            run = p.add_run()
+            run.text = "Analyst POV : " 
+            font = run.font
+            font.size = Pt(10)
+            font.bold = False 
+        return slide , shapes
+    
+    def slide_shapes_1(self,layout, prs):
+        slide_layout = prs.slide_layouts[layout]
+        slide = prs.slides.add_slide(slide_layout)
+        shapes = slide.shapes        
+        return slide , shapes
+
+    def deleteSlide(self,prs_path, index):   
+        # print "IN DELETE " , prs_path 
+        prs = Presentation(prs_path)
+        rId = prs.slides._sldIdLst[index].rId
+        prs.part.drop_rel(rId)
+        del prs.slides._sldIdLst[index]
+        prs.save(prs_path)
+        
+    def add_title_slide(self,title,ppt_name):        
+        slides, shapes = self.slide_shapes(4)
+        shapes.title.text = title
+        self.prs.save(ppt_name+'.pptx')    
+
+    
+    def title_style(self, text_frame, title) :              
+        p = text_frame.paragraphs[0]
+        text_frame.margin_bottom = Inches(0.05)
+        text_frame.margin_top = Inches(0.05)
+        run = p.add_run()
+        run.text = title.lstrip()
+        font = run.font
+        font.name = 'Calibri'
+        font.size = Pt(22)
+        font.bold = True 
+        font.italic  = False
+        font.underline = False
+        p.alignment = PP_ALIGN.CENTER
+        p.level = 1
+        p.line_spacing = 1
+        p.space_after = 0
+        p.space_before = 0
+    
+    def headingDesign(self, slides, shapes, left_dim, top_dim , width_dim , height_dim , text):
+        left = Inches(left_dim)
+        top = Inches(top_dim)   
+        width = Inches(width_dim)
+        height = Inches(height_dim)
+        shape = shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, top, width, height)
+        shape.fill.solid()
+        shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+        text_frame = shape.text_frame
+        text_frame.text = text + "\n"
+        text_frame.margin_bottom = Inches(0.08)
+        text_frame.margin_left = 0
+        text_frame.vertical_anchor = MSO_ANCHOR.TOP
+        text_frame.word_wrap = False
+        text_frame.bold = True
+    
+    def putImage(self, slides, left_dim, top_dim , height_dim , img_path):
+        left = Inches(left_dim)
+        top = Inches(top_dim)
+        height = Inches( height_dim)
+        pic = slides.shapes.add_picture(img_path, left, top, height=height)
+    
+    def companyOverview(self, overview_json, ppt_name):
+        # print "in companyOverview"
+        # self.deleteSlide(0)
+        self.add_title_slide("Company Overview", self.path + ppt_name)
+        # overview_data = json.loads(overview_json)
+        overview_data = overview_json
+        slides, shapes=self.slide_shapes(11)
+        text_frame = shapes.title.text_frame
+        # overview_data = json.loads(overview_json)       
+        data = {k: v for k, v in overview_data['overview'].items() if v}
+        first_topic=  ['summarized_description']
+        second_topic = ['website', 'founded', 'employees', 'headquarter', 'address', 'geographic_presence', 'class']
+        text_frame = shapes.title.text_frame
+        self.title_style(text_frame, "Company Overview")
+        shapes = slides.shapes
+        #Overview Header
+        self.headingDesign(slides, shapes, left_dim = 0.6, top_dim = 1.5, width_dim = 6, height_dim = 0.35, text = "Overview")
+        #key Facts Header
+        self.headingDesign(slides, shapes, left_dim = 6.7, top_dim = 1.5, width_dim = 5.9, height_dim = 0.35, text = "Key Facts")
+        rows = len(set(first_topic) & set(data.keys()))
+        total_number_of_words = 0
+        if rows:
+            prev_height = 0
+            for topic in first_topic:
+                if topic in data.keys():
+                    total_number_of_words += len(data[topic].split())
+            for topic in first_topic:
+                if topic in data.keys():
+                    left = Inches(0.6)
+                    top = Inches(1.9 + prev_height)
+                    width = Inches(6)
+                    shape_height = (len(data[topic].split())/total_number_of_words) * 4.5
+                    height = Inches(shape_height)
+                    shape = shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top, width, height)
+                    shape.fill.solid()
+                    shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+                    shape.fill.fore_color.brightness = 0.80
+                    txt_box = slides.shapes.add_textbox(left, top , width, height)
+                    shape.line.color.rgb = RGBColor(0, 0, 0)
+                    prev_height += shape_height
+                    text_frame = txt_box.text_frame
+                    text_frame.text = "\n" + str(data[topic].encode("utf-8"))
+                    paragraph = text_frame.paragraphs[0]
+                    paragraph.font.size = Pt(12)
+                    paragraph.font.color.rgb = RGBColor(0, 0, 0)
+                    paragraph.alignment = PP_ALIGN.JUSTIFY
+                    paragraph.font.bold = False
+                    text_frame.word_wrap = True
+        rows = len(set(data.keys()) & set(second_topic))
+        if rows:
+            prev_height = 0
+            for topic in second_topic:
+                if topic in data.keys():
+                    left = Inches(6.7)
+                    top = Inches(1.9 + prev_height)
+                    if topic == "website":
+                        height = Inches(0.5)
+                    elif topic == "geographic_presence":
+                        height = Inches(1.5)
+                    else:
+                        height = Inches(2.5/(rows-2))
+                    width = Inches(1.5)
+                    shape = shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top, width, height)
+                    shape.fill.solid()
+                    shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+                    shape.fill.fore_color.brightness = 0.80
+                    shape.line.color.rgb = RGBColor(1, 1, 1)                    
+                    shape.line.color.rgb = RGBColor(0, 0, 0)
+                    text_frame = shape.text_frame
+                    text_frame.text = str(topic).replace("_"," ").title()
+                    paragraph = text_frame.paragraphs[0]
+                    paragraph.font.size = Pt(13.5)
+                    paragraph.font.color.rgb = RGBColor(0, 0, 0)
+                    paragraph.alignment = PP_ALIGN.CENTER
+                    paragraph.font.bold = False
+                    text_frame.word_wrap = True
+                    left = Inches(8.3)
+                    top = Inches(1.9 + prev_height)
+                    width = Inches(4.2)
+                    if topic == "website":
+                        height = Inches(0.5)
+                        prev_height += 0.5
+                    elif topic == "geographic_presence":
+                        height = Inches(1.5)
+                        prev_height += 1.5
+                    else:
+                        height = Inches(2.5/(rows-2))
+                        prev_height += (2.5/(rows-2))
+                    shape = shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top, width, height)
+                    shape.fill.solid()
+                    shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+                    shape.fill.fore_color.brightness = 0.80
+                    shape.line.color.rgb = RGBColor(1, 1, 1)
+                    shape.line.color.rgb = RGBColor(0, 0, 0)
+                    text_frame = shape.text_frame
+                    if isinstance(data[topic], list):
+                        text_frame.text = " ".join(data[topic])
+                    else:
+                        text_frame.text = data[topic]
+                    paragraph = text_frame.paragraphs[0]
+                    paragraph.font.color.rgb = RGBColor(0, 0, 0)
+                    paragraph.alignment = PP_ALIGN.CENTER
+                    paragraph.font.bold = False
+                    text_frame.word_wrap = True
+                    paragraph.font.size = Pt(12.5)
+        self.putImage(slides, left_dim = 0.9, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style") 
+        self.putImage(slides, left_dim = 12.2, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style")         
+        self.prs.save(self.path + ppt_name+'.pptx')
+        return self.path + ppt_name+'.pptx'
+    
+    def topic(self,prs_path,company_name, save_ppt_path):
+        prs = Presentation(prs_path)
+        data = company_name
+        slides, shapes= self.slide_shapes_1(0, prs)
+        shapes.title.text = data.title()
+        prs.save(save_ppt_path)
+        return save_ppt_path
+
+    def main(self,json_data, function_name,ppt_name, prs, save_in_other = False):
+        self.save_in_other = save_in_other
+        company_name = json_data["company_name"]
+        ppt_data = json_data["data"]
+        if save_in_other:
+            self.path = './web/docs/All/'
+        else:
+            prs = self.topic("./ppt/default.pptx",company_name, self.path + ppt_name + ".pptx")      
+        self.prs = Presentation(prs)
+        link = self.companyOverview(ppt_data, ppt_name)
+        if not save_in_other:
+            self.deleteSlide(link, 0)
+        return link
+    
+
+if __name__ == '__main__':
+    with open('overview.json') as json_data:
+        overview_data = json.load(json_data)
+        overview_json = json.dumps(overview_data) 
+        print ComapanyOverview().main(overview_json, "overview")
+    
+        
+    

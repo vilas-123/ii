@@ -8,8 +8,15 @@
     "Grupo Aeroportuario": [
         "OMAB"
     ], 
-    "G8WAVE HOLDINGS INC": [
-        "GEWV"
+    "Goldman Sachs Large Cap Growth I": [
+        "GCGIX", 
+        "GCLCX", 
+        "GLCCX", 
+        "GLCGX", 
+        "GLCRX", 
+        "GLCTX", 
+        "GSCLX", 
+        "GLCUX"
     ], 
     "GMARKET": [
         "GMKT"
@@ -33,11 +40,40 @@
     "General Moly Inc.": [
         "GMO.TO"
     ], 
+    "GIGABEAM CORP": [
+        "GGBM"
+    ], 
     "Genspera Inc": [
         "GNSZ"
     ], 
-    "Great East Energy": [
-        "GASE"
+    "Great-West Securefoundation Life": [
+        "MXASX", 
+        "MXDSX", 
+        "MXESX", 
+        "MXFSX", 
+        "MXHSX", 
+        "MXLEX", 
+        "MXLFX", 
+        "MXLHX", 
+        "MXLIX", 
+        "MXLJX", 
+        "MXLKX", 
+        "MXLNX", 
+        "MXLOX", 
+        "MXLPX", 
+        "MXSJX", 
+        "MXSKX", 
+        "MXSMX", 
+        "MXSNX", 
+        "MXSOX", 
+        "MXSPX", 
+        "MXSQX", 
+        "MXSRX", 
+        "MXSSX", 
+        "MXSTX", 
+        "MXSWX", 
+        "MXSYX", 
+        "MXSZX"
     ], 
     "Goldman Sachs Small/Mid-Cap Grow": [
         "GSMAX", 
@@ -46,15 +82,8 @@
         "GSMQX", 
         "GSMYX"
     ], 
-    "Goldman Sachs Large Cap Growth I": [
-        "GCGIX", 
-        "GCLCX", 
-        "GLCCX", 
-        "GLCGX", 
-        "GLCRX", 
-        "GLCTX", 
-        "GSCLX", 
-        "GLCUX"
+    "G8WAVE HOLDINGS INC": [
+        "GEWV"
     ], 
     "Goldman Sachs Emerging Mkts Debt": [
         "GSDAX", 
@@ -72,8 +101,8 @@
     "GTREX CAPITAL INC": [
         "GRXI"
     ], 
-    "GOLDMAN SACHS STRATEGIC INTL EQ": [
-        "GSSKX"
+    "Ge Insti Fds Small-Cap Equity Fu": [
+        "GSQSX"
     ], 
     "GPC BIOTECH AG": [
         "GPCB"
@@ -87,8 +116,8 @@
     "Glatfelter": [
         "GLT"
     ], 
-    "Great Lakes Bond Fd Inv Cl": [
-        "GLBDX"
+    "Geopark Ltd": [
+        "GPRK"
     ], 
     "Goldman Sachs World Bond Fund Cl": [
         "GWCRX", 
@@ -118,8 +147,8 @@
     "Great-West Lifetime2055 Fd III C": [
         "MXWLX"
     ], 
-    "Ge Investment Real Estate Securi": [
-        "GEIRX"
+    "Genesco Inc.": [
+        "GCO"
     ], 
     "Great Panther Silver Lim": [
         "GPR.TO"
@@ -146,8 +175,8 @@
     "Global Opportunities Fund": [
         "FLFGX"
     ], 
-    "GMO Risk Premium Fd Cl III": [
-        "GMRPX"
+    "Guggenheim Enhanced Core Bond ET": [
+        "XGIYX"
     ], 
     "Government Obligations Fund Is S": [
         "GOIXX"
@@ -158,9 +187,11 @@
     "GARTMORE TAX FREE INCOME FUND C": [
         "GTFYX"
     ], 
-    "GREAT-WEST LIFE ASSURANCE CO PF": [
-        "GWL-PL.TO", 
-        "GWL-PO.TO"
+    "GS Target Date 2035 Portfolio Cl": [
+        "GTALX", 
+        "GTMPX", 
+        "GTROX", 
+        "GTZLX"
     ], 
     "Goodrich Petroleum Corp": [
         "GDP-C"
@@ -183,8 +214,8 @@
     "Graham Packaging Co Inc.": [
         "GRM"
     ], 
-    "GLOBAL MUSIC INTL": [
-        "GMUS"
+    "Great-West Moderate Profile II C": [
+        "MXGPX"
     ], 
     "Georgetown Capital Corp": [
         "GET.VN"
@@ -204,6 +235,9 @@
     ], 
     "Global Infrastructure Fund Class": [
         "RGFTX"
+    ], 
+    "Geneva Resources Inc": [
+        "GVRS"
     ], 
     "Genesis Worlwide I Com Npv": [
         "GWI.TO"
@@ -267,35 +301,6 @@
     "Global Sel Metals & Mining Prd M": [
         "PICK"
     ], 
-    "Great-West Securefoundation Life": [
-        "MXASX", 
-        "MXDSX", 
-        "MXESX", 
-        "MXFSX", 
-        "MXHSX", 
-        "MXLEX", 
-        "MXLFX", 
-        "MXLHX", 
-        "MXLIX", 
-        "MXLJX", 
-        "MXLKX", 
-        "MXLNX", 
-        "MXLOX", 
-        "MXLPX", 
-        "MXSJX", 
-        "MXSKX", 
-        "MXSMX", 
-        "MXSNX", 
-        "MXSOX", 
-        "MXSPX", 
-        "MXSQX", 
-        "MXSRX", 
-        "MXSSX", 
-        "MXSTX", 
-        "MXSWX", 
-        "MXSYX", 
-        "MXSZX"
-    ], 
     "Global Inflation-Linked Bond Fun": [
         "GTIP"
     ], 
@@ -305,6 +310,14 @@
     "Greenville Fed Fin": [
         "GVFF"
     ], 
+    "Goldman Sachs Absolute Return Tr": [
+        "GARTX", 
+        "GCRTX", 
+        "GJRTX", 
+        "GRRTX", 
+        "GSRTX", 
+        "GARUX"
+    ], 
     "Grand Power Logistics Gr": [
         "GPW.VN"
     ], 
@@ -312,20 +325,15 @@
         "GRZ", 
         "GRZ.VN"
     ], 
-    "Guggenheim S&P Globl Dividend Op": [
-        "XLVLX"
+    "Goldman Sachs MLP Income Opportunities Fund": [
+        "GMZ"
     ], 
     "Genco Shipping & Trading Ltd": [
         "GNK"
     ], 
-    "Goldman Sachs Satellite Strategi": [
-        "GXSAX", 
-        "GXSCX", 
-        "GXSIX", 
-        "GXSRX", 
-        "GXSTX", 
-        "GXSSX", 
-        "GXSUX"
+    "Guidestone Funds Defensive Marke": [
+        "GDMYX", 
+        "GDMZX"
     ], 
     "Golden Large Cap Core Fund Insti": [
         "GLDLX"
@@ -339,11 +347,14 @@
     "Gaming Partners Intl": [
         "GPIC"
     ], 
+    "General Cable Corp": [
+        "BGC"
+    ], 
     "Gold World Resources Inc.": [
         "GDW.VN"
     ], 
-    "Gamco Westwood Intermediate Bond": [
-        "WEBIX"
+    "Ge Institutional Money Market Fu": [
+        "GEIXX"
     ], 
     "Goldman Sachs International Real": [
         "GIRAX", 
@@ -377,14 +388,23 @@
     "GMO Global Developed Equity Allo": [
         "GWOAX"
     ], 
+    "GMO Quality Fund Class Vi": [
+        "GQLOX"
+    ], 
     "GS ILA MONEY MARKET PORTF ADMIN": [
         "IADXX"
     ], 
     "Global Alternatve Energy ETF Van": [
         "GEX"
     ], 
-    "Global Small Cap Fund - C Class": [
-        "AGCHX"
+    "Guggenheim Credit Allocation Fund": [
+        "GGM"
+    ], 
+    "Gsv Capital Cp Cmn": [
+        "GSVC"
+    ], 
+    "Goldcorp Inc.": [
+        "GG"
     ], 
     "GENDEX FUND INVESTOR CLASS": [
         "GENDX"
@@ -415,6 +435,10 @@
     ], 
     "GLOBAL SVCS PTR UT A": [
         "GSPAU"
+    ], 
+    "Greif Bros. Corporation": [
+        "GEF", 
+        "GEF.B"
     ], 
     "GMO Emerging Domestic Opportunit": [
         "GEDOX", 
@@ -520,9 +544,6 @@
     "Gabelli Equity Trust Inc": [
         "GAB-J"
     ], 
-    "Ge Insti Fds Small-Cap Equity Fu": [
-        "GSQSX"
-    ], 
     "Gennum Corp Com Npv": [
         "GND.TO"
     ], 
@@ -540,9 +561,8 @@
     "Groupe Laperriere & Verr": [
         "GLV-B.TO"
     ], 
-    "Guidestone Funds Real Estate Sec": [
-        "GREZX", 
-        "GREYX"
+    "Gener8 Maritime, Inc.": [
+        "GNRT"
     ], 
     "Galena Capital Corp": [
         "FYI.VN"
@@ -562,8 +582,8 @@
     "Gwg Holdings Com Stk": [
         "GWGH"
     ], 
-    "Georgia Gulf Corp.": [
-        "GGC"
+    "G-X Guru Index ETF": [
+        "GURU"
     ], 
     "Great Thunder Gold Corp": [
         "GTG.VN"
@@ -571,8 +591,8 @@
     "Guggenheim Ocean Tomo Patent Etf": [
         "OTP"
     ], 
-    "Gp Invstmts Aq Ord": [
-        "GPIA"
+    "Grizzly Gold Corp": [
+        "GRZG"
     ], 
     "Glacier Media Inc RTS": [
         "GVC-RT.TO"
@@ -652,10 +672,6 @@
     "GULF POWER 5.875 SNR": [
         "GUQ"
     ], 
-    "Government Properties Income TR": [
-        "GOVN", 
-        "GOVNI"
-    ], 
     "Gvm Managed Volatility Fund Inst": [
         "GVMIX"
     ], 
@@ -699,8 +715,8 @@
     "Golden Fame Resources Corp": [
         "GFA.VN"
     ], 
-    "Geodex Minerals Ltd": [
-        "GXM.VN"
+    "GLOBETRAC INC": [
+        "GBTR"
     ], 
     "Global Energy Metals Corp": [
         "GEMC.VN"
@@ -741,8 +757,8 @@
     "Gabelli Focus Five Fd Cl A": [
         "GWSAX"
     ], 
-    "Gabelli Focus Five Fd Cl C": [
-        "GWSCX"
+    "GS ILA MONEY MARKET PORTFOLIO CA": [
+        "IMPXX"
     ], 
     "Goldman Sachs Growth Strategy Po": [
         "GGSUX"
@@ -773,8 +789,8 @@
     "GSE Systems": [
         "GVP"
     ], 
-    "Guggenheim Enhanced Core Bond ET": [
-        "XGIYX"
+    "GMO Risk Premium Fd Cl III": [
+        "GMRPX"
     ], 
     "Global Realty Majors Cohen & Ste": [
         "GRI"
@@ -829,6 +845,9 @@
         "GFNCL", 
         "GFNCZ"
     ], 
+    "Global Brass and Copper Holdings, Inc.": [
+        "BRSS"
+    ], 
     "GMO Currency Hedged Internationa": [
         "GMHBX"
     ], 
@@ -838,8 +857,8 @@
     "GLAMIS RESOURCES LTD. CL B": [
         "GLM-B.VN"
     ], 
-    "Gazit-Globe Ltd": [
-        "GZT"
+    "Global Div.Invest. Grade Income": [
+        "DG-UN.TO"
     ], 
     "Garneau Inc": [
         "GAR-H.VN"
@@ -853,8 +872,8 @@
     "Galaxy Graphite Corp": [
         "GXY.VN"
     ], 
-    "Grupo Financiero Santander Mxi": [
-        "BSMX"
+    "Guggenheim Airline Etf": [
+        "FAA"
     ], 
     "Gamco Growth Fund Class A": [
         "GGCAX"
@@ -865,8 +884,8 @@
     "Gamco Growth Fund Class C": [
         "GGCCX"
     ], 
-    "Gamco Growth Fund Class I": [
-        "GGCIX"
+    "GREAT BASIN GOLD LTD": [
+        "GBN"
     ], 
     "Goldcorp Inc. G Wt": [
         "G-WT-G.TO"
@@ -888,11 +907,8 @@
         "GPIIX", 
         "GPIOX"
     ], 
-    "GS Target Date 2035 Portfolio Cl": [
-        "GTALX", 
-        "GTMPX", 
-        "GTROX", 
-        "GTZLX"
+    "Guidewire Software, Inc.": [
+        "GWRE"
     ], 
     "Global Railway Ind Com Npv": [
         "GBI.TO"
@@ -952,8 +968,15 @@
     "Great West Lifeco 4.85% Prf Ser": [
         "GWO-PH.TO"
     ], 
+    "GGP Inc.": [
+        "GGP", 
+        "GGP^A"
+    ], 
     "Guggenheim 2012 High Yield Etf": [
         "BSJC"
+    ], 
+    "Glaukos Corporation": [
+        "GKOS"
     ], 
     "GLOBAL BPO SVCS WTS": [
         "OOO.W"
@@ -986,8 +1009,8 @@
         "GPEIX", 
         "GPEOX"
     ], 
-    "GMO Global Asset Allocation Seri": [
-        "GATRX"
+    "Grande Portage Resources": [
+        "GPG.VN"
     ], 
     "Goldman Sachs Capital Growth Fd": [
         "GSPRX", 
@@ -1051,17 +1074,11 @@
     "Genesis Healthcare Inc": [
         "GEN"
     ], 
-    "Grant Park Multi Alternative Str": [
-        "GPAAX", 
-        "GPACX", 
-        "GPAIX", 
-        "GPANX"
-    ], 
     "GARTMORE TAX FREE INCOME CLASS": [
         "GXTFX"
     ], 
-    "G-X Longevity Thematic Et": [
-        "LNGR"
+    "Guggenehim Raymond James Sb-1 Eq": [
+        "XRYJX"
     ], 
     "Griffin Institutional Access Rea": [
         "GIREX", 
@@ -1124,8 +1141,8 @@
     "G2 Ventures Inc": [
         "GTVI"
     ], 
-    "Gran Tierra Exchangeco I": [
-        "GTX.TO"
+    "Goldmoney Inc": [
+        "XAU.TO"
     ], 
     "Gabelli Pref D": [
         "GDV-D"
@@ -1153,11 +1170,29 @@
         "GNMIX", 
         "GNMRX"
     ], 
+    "Goldman Sachs High Yield Floatin": [
+        "GFRAX", 
+        "GFRCX", 
+        "GFRIX", 
+        "GFRRX", 
+        "GSFRX"
+    ], 
     "Genta Inc": [
         "GNTA"
     ], 
+    "Gabelli Multi-Media Trust Inc. (The)": [
+        "GGT", 
+        "GGT^B"
+    ], 
     "Guggenheim Ew Euro-Pacific Ldrs": [
         "EEN"
+    ], 
+    "Gabelli Equity Trust, Inc. (The)": [
+        "GAB", 
+        "GAB^D", 
+        "GAB^G", 
+        "GAB^H", 
+        "GAB^J"
     ], 
     "Gamco Gold Fund Classa": [
         "GLDAX"
@@ -1197,8 +1232,8 @@
     "Goldrush Resources Ltd.": [
         "GOD.VN"
     ], 
-    "Great-West Moderate Profile II C": [
-        "MXGPX"
+    "GLOBAL MUSIC INTL": [
+        "GMUS"
     ], 
     "Genocea Biosciences": [
         "GNCA"
@@ -1228,6 +1263,12 @@
     "Gmo Domestic Bond Fund Class Vi": [
         "GDBSX"
     ], 
+    "GS Target Date 2040 Portfolio Cl": [
+        "GTAMX", 
+        "GTMMX", 
+        "GTRMX", 
+        "GTZMX"
+    ], 
     "Global IPO Fund": [
         "IPOSX"
     ], 
@@ -1240,8 +1281,12 @@
     "G-X MLP ETF": [
         "MLPA"
     ], 
-    "GS AGRIFUELS CORP": [
-        "GSGF"
+    "Great Western Bancorp, Inc.": [
+        "GWB"
+    ], 
+    "Guidestone Funds Real Estate Sec": [
+        "GREZX", 
+        "GREYX"
     ], 
     "GOLDMAN SACHS BALANCED FUND SER": [
         "GSBSX"
@@ -1266,12 +1311,14 @@
     "Great-West Loomis Sayles Bond Fd": [
         "MXLMX"
     ], 
+    "Ge Conservative Allocation Fund": [
+        "GECAX"
+    ], 
     "Gmo Risk Premium Fd Cl IV": [
         "GMRVX"
     ], 
-    "GMO International Developed Equi": [
-        "GIOTX", 
-        "GIDRX"
+    "Gulfslope Energy": [
+        "GSPE"
     ], 
     "Gabelli Global Small and Mid CA": [
         "GGZ", 
@@ -1320,6 +1367,7 @@
     ], 
     "Great Plains Energy Inc": [
         "GXP", 
+        "GXP^B", 
         "GXP-B"
     ], 
     "GARTMORE BOND FUND CLASS Y": [
@@ -1368,6 +1416,9 @@
     "Global Arena Hldng": [
         "GAHC"
     ], 
+    "Ghn Agrispan": [
+        "GHNA"
+    ], 
     "GATEWAY ENERGY CORP NEW": [
         "GNRG"
     ], 
@@ -1380,18 +1431,18 @@
     "Golden Reign Resources L": [
         "GRR.VN"
     ], 
-    "Guidestone Funds Growth Allocati": [
-        "GCOYX", 
-        "GCOZX"
-    ], 
     "Ge Conservative Strategy Fund": [
         "GCSTX"
     ], 
     "Goldspike Exploration In": [
         "GSE.VN"
     ], 
-    "GLOBETRAC INC": [
-        "GBTR"
+    "Goldman Sachs Group Inc. [The]": [
+        "GSJ"
+    ], 
+    "GATX Corporation": [
+        "GATX", 
+        "GMTA"
     ], 
     "GLOBAL GENERAL TECHS": [
         "GLGTE"
@@ -1463,8 +1514,9 @@
     "Gmp Capital Inc Series C Preferr": [
         "GMP-PR-C.TO"
     ], 
-    "GOLDEN POND HEALTHCR": [
-        "GPH"
+    "GREAT-WEST LIFE ASSURANCE CO PF": [
+        "GWL-PL.TO", 
+        "GWL-PO.TO"
     ], 
     "GS Target Date 2020 Portfolio Cl": [
         "GTAHX", 
@@ -1483,6 +1535,9 @@
     ], 
     "Gold Standard Ventures Corp": [
         "GSV"
+    ], 
+    "Grupo Aval Acciones y Valores S.A.": [
+        "AVAL"
     ], 
     "Grubhub Inc": [
         "GRUB"
@@ -1525,6 +1580,9 @@
     "Gold Wheaton Gold Corp Wrts": [
         "GLW-WT.TO"
     ], 
+    "Greenhill &amp; Co., Inc.": [
+        "GHL"
+    ], 
     "GLEN HAWK MINERALS LTD.": [
         "GHM.VN"
     ], 
@@ -1552,11 +1610,11 @@
         "MXAUX", 
         "MXAWX"
     ], 
-    "Gamco Global Telecommunications": [
-        "GABTX", 
-        "GTCAX", 
-        "GTCBX", 
-        "GTCCX"
+    "Geodex Minerals Ltd": [
+        "GXM.VN"
+    ], 
+    "Ge Institutional Funds Small Cap": [
+        "GSVIX"
     ], 
     "GOLDEN CYCLE GOLD CO": [
         "GCGC"
@@ -1659,8 +1717,11 @@
     "Gratry International Growth Fund": [
         "GGIGX"
     ], 
-    "Grandsouth Bancorp": [
-        "GRRB"
+    "Guggenheim US Largecap Optimized": [
+        "OVLC"
+    ], 
+    "GMS Inc.": [
+        "GMS"
     ], 
     "Goldman Sachs Core Fixed Income": [
         "GCFBX", 
@@ -1686,6 +1747,9 @@
     "GS Target Date 2025 Portfolio In": [
         "GTIFX"
     ], 
+    "Goldcliff Resources Corp": [
+        "GCN.VN"
+    ], 
     "GAMEPLAN INC": [
         "GPLA"
     ], 
@@ -1696,13 +1760,8 @@
     "Glenmede Fund International Port": [
         "GTCIX"
     ], 
-    "Goldman Sachs Absolute Return Tr": [
-        "GARTX", 
-        "GCRTX", 
-        "GJRTX", 
-        "GRRTX", 
-        "GSRTX", 
-        "GARUX"
+    "Gvm Managed Volatility Fund Advi": [
+        "GVMVX"
     ], 
     "GS Target Date 2045 Portfolio Cl": [
         "GTAQX", 
@@ -1731,8 +1790,10 @@
     "Glenmede Large Cap Core Portfoli": [
         "GTLOX"
     ], 
-    "Galane Gold Ltd": [
-        "GG.VN"
+    "Guggenheim Enhanced World Equity": [
+        "GEEFX", 
+        "GEEGX", 
+        "GEEWX"
     ], 
     "GMAC Capital Trust I Fixed Rate": [
         "ALL-Y"
@@ -1765,6 +1826,9 @@
     "GMO Global Equity Allocation Ser": [
         "GGASX"
     ], 
+    "Gotham Defensive Long Fund - Ins": [
+        "GDLIX"
+    ], 
     "Gateway Fund Class N": [
         "GTENX"
     ], 
@@ -1776,6 +1840,9 @@
     ], 
     "Gateway Fund Class Y": [
         "GTEYX"
+    ], 
+    "GOLDEN POND HEALTHCR": [
+        "GPH"
     ], 
     "GOVERNMENT STREET BD FD SRS OF": [
         "GVSBX"
@@ -1850,11 +1917,8 @@
     "Gamco Westwood Balanced Fund Cla": [
         "WBCBX"
     ], 
-    "GUIDESTONE FDS MONEY MARKET FU": [
-        "GMVXX"
-    ], 
-    "Global Indmnty 7.75": [
-        "GBLIZ"
+    "Gazit-Globe Ltd.": [
+        "GZT"
     ], 
     "GEORGIA POWER SER X": [
         "GAH"
@@ -1940,6 +2004,9 @@
     "Guggenheim Defensive Equity ETF": [
         "XDEFX"
     ], 
+    "Gdv Resources Inc.": [
+        "GDV-H.VN"
+    ], 
     "Ge Institutional Premier Growth": [
         "GEIPX"
     ], 
@@ -1962,6 +2029,9 @@
         "GEJBX", 
         "GHIRX", 
         "GEIUX"
+    ], 
+    "Gamco Westwood Intermediate Bond": [
+        "WEBIX"
     ], 
     "Gammon Gold Inc Com Npv": [
         "GAM.TO"
@@ -1989,6 +2059,9 @@
     "Gavekal Kl Allocation Fund - Adv": [
         "GAVAX"
     ], 
+    "Getty Realty Corporation": [
+        "GTY"
+    ], 
     "Goldgroup Mining Inc": [
         "GGA.TO"
     ], 
@@ -2004,8 +2077,8 @@
         "GPFNX", 
         "GPFWX"
     ], 
-    "Golden Peaks Res Com Npv": [
-        "GL.TO"
+    "Gordon Creek Energy Inc": [
+        "GDN.VN"
     ], 
     "Gmincome & Growth Fd": [
         "GMF-UN.TO"
@@ -2016,19 +2089,14 @@
     "Global Dividend Fund": [
         "GDP-UN.TO"
     ], 
-    "Guidestone Funds Defensive Marke": [
-        "GDMYX", 
-        "GDMZX"
-    ], 
     "Gold Port Resources Ltd": [
         "GPO.VN"
     ], 
     "Graphite One Resources I": [
         "GPH.VN"
     ], 
-    "Glacier Lake Resources Inc": [
-        "GLI-H.VN", 
-        "GLI.VN"
+    "Guggenheim Equal Weight Enhance": [
+        "GEQ"
     ], 
     "Goodhaven Fund": [
         "GOODX"
@@ -2103,8 +2171,8 @@
     "GOLDLEAF FINANCL": [
         "GFSI"
     ], 
-    "Goldman Sachs China Equity Fd In": [
-        "GNIIX"
+    "Greatbatch": [
+        "GB"
     ], 
     "Ggl Resources Corp.": [
         "GGL.VN"
@@ -2143,6 +2211,9 @@
     "Genomic Health Inc": [
         "GHDX"
     ], 
+    "Guggenheim Strategic Opportunities Fund": [
+        "GOF"
+    ], 
     "Ge Global Equity Fund Cl R": [
         "GELRX"
     ], 
@@ -2155,18 +2226,17 @@
     "Golden Valley Mines Ltd.": [
         "GZZ.VN"
     ], 
-    "Goldman Sachs MLP Energy Infrast": [
-        "GLPAX", 
-        "GLPCX", 
-        "GLPIX", 
-        "GLPRX", 
-        "GMLPX"
+    "Graco Inc.": [
+        "GGG"
     ], 
     "Global Small Company Portfolio -": [
         "DGLIX"
     ], 
     "Green Earth Technolo": [
         "GETG"
+    ], 
+    "Gold Fields Limited": [
+        "GFI"
     ], 
     "Ge Value Equity Fund Class Y": [
         "ITVYX"
@@ -2203,17 +2273,15 @@
         "GCH-H.VN"
     ], 
     "Georgia Power Company": [
-        "GAR", 
-        "GAT"
+        "GAT", 
+        "GPE^A", 
+        "GAR"
     ], 
     "GULF RESOURCES INC": [
         "GUFR"
     ], 
     "Golden Queen Mng Wts": [
         "GQM-WT.TO"
-    ], 
-    "Gsv Capital Cp Cmn": [
-        "GSVC"
     ], 
     "GEMINI ENERGY CORP": [
         "GNI.TO"
@@ -2247,8 +2315,9 @@
     "Gfk Resources": [
         "GFK.VN"
     ], 
-    "Galaxy Gaming Inc": [
-        "GLXZ"
+    "Government Properties Income TR": [
+        "GOVN", 
+        "GOVNI"
     ], 
     "Great Northern Iron Ore Properti": [
         "GNI"
@@ -2256,8 +2325,9 @@
     "Great-West S&P 500 Index Fund In": [
         "MXKWX"
     ], 
-    "Gores Holdings II Inc. Warrants": [
-        "GSHTW"
+    "Great Ajax Corp.": [
+        "AJX", 
+        "AJXA"
     ], 
     "GYMBOREE CP [THE]": [
         "GYMB"
@@ -2268,9 +2338,6 @@
     "GMO International Equity Allocat": [
         "GIEAX", 
         "GEARX"
-    ], 
-    "Government Properties Income Tru": [
-        "GOV"
     ], 
     "Gmo Domestic Bond Fund - III": [
         "GMDBX"
@@ -2373,11 +2440,11 @@
     "GERDAU AMERISTEEL CORP": [
         "GNA.TO"
     ], 
+    "G-X Longevity Thematic Et": [
+        "LNGR"
+    ], 
     "GLOBAL EMPLOYMT HLDG": [
         "GEYH"
-    ], 
-    "Grt Absolute Return Fund Advisor": [
-        "GRTHX"
     ], 
     "Gale Force Petroleum Inc": [
         "GFP.VN"
@@ -2430,6 +2497,9 @@
     ], 
     "Global Vision Holdings Inc. Cl B": [
         "GVHIB"
+    ], 
+    "Galileo Exploration Ltd": [
+        "GXL.VN"
     ], 
     "Ge Fixed Income Class B": [
         "GEFBX"
@@ -2507,8 +2577,8 @@
     "GEMSTAR RESOURCES LT": [
         "GMSRF"
     ], 
-    "G-X Social Media ETF": [
-        "SOCL"
+    "GS Finl Square Prime Obligations": [
+        "GCPXX"
     ], 
     "GLOBAL SVCS PTR WT Z": [
         "GSPAZ"
@@ -2516,8 +2586,8 @@
     "Guggenheim BRIC ETF": [
         "XEEBX"
     ], 
-    "GIGABEAM CORP": [
-        "GGBM"
+    "Grupo Aeroportuario del Sureste, S.A. de C.V.": [
+        "ASR"
     ], 
     "Grandeur Peak Global Reach Fund": [
         "GPRIX", 
@@ -2559,8 +2629,8 @@
     "Glen Rose Petroleum": [
         "GLRP"
     ], 
-    "Ginkgo Multi-Strategy Fd Inv Cl": [
-        "GNKIX"
+    "Guggenheim S&P Globl Dividend Op": [
+        "XLVLX"
     ], 
     "Global Silver Miners MSCI Ishare": [
         "SLVP"
@@ -2573,9 +2643,6 @@
     ], 
     "GE INVESTMENT MONEY MARKET FD": [
         "GMFXX"
-    ], 
-    "Grande Portage Resources": [
-        "GPG.VN"
     ], 
     "G-X Internet of Things Thematic": [
         "SNSR"
@@ -2601,8 +2668,8 @@
     "GENTEK INC": [
         "GETI"
     ], 
-    "GREAT BASIN GOLD LTD": [
-        "GBN"
+    "GREENLEAF FOREST PRD": [
+        "HJHO"
     ], 
     "GEORGIA PWR SR NT O": [
         "GPD"
@@ -2720,6 +2787,9 @@
         "GAPSX", 
         "GAXCX"
     ], 
+    "Golden Dory Resources Corp.": [
+        "GDR.VN"
+    ], 
     "Guggenheim Shipping ETF": [
         "XSEAX"
     ], 
@@ -2757,8 +2827,11 @@
     "GLOBAL SVCS PTR": [
         "GSPA"
     ], 
-    "Ge Institutional Funds Small Cap": [
-        "GSVIX"
+    "Gamco Global Telecommunications": [
+        "GABTX", 
+        "GTCAX", 
+        "GTCBX", 
+        "GTCCX"
     ], 
     "Great West Lifeco Pref Ser T": [
         "GWO-PR-T.TO"
@@ -2772,9 +2845,6 @@
     "Gatx Corporation Preferred Stoc": [
         "GMT-"
     ], 
-    "Gvm Managed Volatility Fund Advi": [
-        "GVMVX"
-    ], 
     "Grupo Fin Galicia": [
         "GGAL"
     ], 
@@ -2786,6 +2856,9 @@
     ], 
     "G-X Permanent ETF": [
         "PERM"
+    ], 
+    "Gratio Values Fund": [
+        "GRVLX"
     ], 
     "GUIDESTONE FDS EQUITY INDEX FU": [
         "GEQVX"
@@ -2873,10 +2946,8 @@
     "Goldman Sachs Bdc Inc": [
         "GSBD"
     ], 
-    "Guggenheim Enhanced World Equity": [
-        "GEEFX", 
-        "GEEGX", 
-        "GEEWX"
+    "Granite Real Estate Inc.": [
+        "GRP.U"
     ], 
     "GOTT CHALKS INC": [
         "GOT"
@@ -3003,9 +3074,6 @@
     "Gmg Defensive Beta Fund": [
         "MPDAX"
     ], 
-    "Guidemark Small/Mid Cap Core Fd": [
-        "GISMX"
-    ], 
     "Gaslog Partners LP 8.625% Series": [
         "GLO-A"
     ], 
@@ -3031,8 +3099,8 @@
     "Georgia Pwr Cap Vii": [
         "GPE-X"
     ], 
-    "GOLDMAN SACHS INSTL LIQUID ASSET": [
-        "ITIXX"
+    "Guardian Capital": [
+        "GCG.TO"
     ], 
     "Groupe Bikini Village In": [
         "GBV.VN"
@@ -3040,8 +3108,8 @@
     "GOLD EAGLE MINES LTD": [
         "GEA.TO"
     ], 
-    "Gulfslope Energy": [
-        "GSPE"
+    "Gungnir Resources Inc": [
+        "GUG.VN"
     ], 
     "Gabelli Nextshares Trust Gabelli": [
         "FOANC", 
@@ -3100,9 +3168,8 @@
     "Gotham Index Core Fund - Institu": [
         "GCIDX"
     ], 
-    "Guidepath Tactical Constrained A": [
-        "GITTX", 
-        "GPTCX"
+    "Ge Investment Real Estate Securi": [
+        "GEIRX"
     ], 
     "GS Activebeta Europe Equity ETF": [
         "GSEU"
@@ -3125,8 +3192,15 @@
     "G1 Therapeutics Inc": [
         "GTHX"
     ], 
+    "Great Lakes Bond Fd Inv Cl": [
+        "GLBDX"
+    ], 
     "Groupe Aeroplan Inc Srs 1": [
         "AER-PA.TO"
+    ], 
+    "Gottex Endowment Strategy Fund -": [
+        "GTEAX", 
+        "GTEIX"
     ], 
     "Goldman Sachs Concentrated Inter": [
         "GSEBX", 
@@ -3170,8 +3244,9 @@
         "GDCRX", 
         "GDRIX"
     ], 
-    "Gramercy Capital Corp": [
-        "GKK"
+    "Guidepath Managed Futures Strate": [
+        "GIFMX", 
+        "GPMFX"
     ], 
     "GMO International Small Companie": [
         "GMISX"
@@ -3224,8 +3299,8 @@
     "Gaiam Inc": [
         "GAIA"
     ], 
-    "Goviex Uranium Inc": [
-        "GXU.VN"
+    "GrubHub Inc.": [
+        "GRUB"
     ], 
     "Gurtin California Municipal Inte": [
         "GCMVX"
@@ -3252,9 +3327,6 @@
     "Glacier Media Inc": [
         "GVC.TO"
     ], 
-    "Guggenheim US Largecap Optimized": [
-        "OVLC"
-    ], 
     "Golar Lng Ltd": [
         "GLNG"
     ], 
@@ -3273,8 +3345,9 @@
     "Geovax Labs Inc": [
         "GOVX"
     ], 
-    "Giga Tronics Inc": [
-        "GIGA"
+    "Goldstream Minerals Inc": [
+        "GSX.VN", 
+        "GSX-H.VN"
     ], 
     "Global Stevia Corp": [
         "GSTV"
@@ -3286,6 +3359,10 @@
     "Gobimin Inc": [
         "GMN.VN"
     ], 
+    "Gabelli Convertible and Income Securities Fund, Inc. (The)": [
+        "GCV", 
+        "GCV^B"
+    ], 
     "Golden Sun Mining Corp": [
         "GSU.VN"
     ], 
@@ -3293,8 +3370,12 @@
         "MXAPX", 
         "MXGTX"
     ], 
-    "General Money Market Fund Inc. C": [
-        "GMBXX"
+    "Golub Group Equity Fund": [
+        "GGEFX"
+    ], 
+    "GMO International Developed Equi": [
+        "GIOTX", 
+        "GIDRX"
     ], 
     "Gmo Emerging Countries Fd Cl M": [
         "GECMX"
@@ -3305,9 +3386,11 @@
     "G-X MSCI Superdividend EAFE ETF": [
         "EFAS"
     ], 
-    "GS Financial Square Pr Obligatio": [
-        "GPPXX", 
-        "GSPXX"
+    "GS Target Date 2050 Portfolio Cl": [
+        "GTASX", 
+        "GTMAX", 
+        "GTRSX", 
+        "GTZSX"
     ], 
     "GOLDEN GOOSE RESOURCES INC.": [
         "GGR.VN"
@@ -3328,10 +3411,6 @@
         "GNVIX", 
         "GNVRX"
     ], 
-    "Great-West Putnam Equity Income": [
-        "MXQIX", 
-        "MXQCX"
-    ], 
     "Ge Investments Small-Cap Equity": [
         "GESQX"
     ], 
@@ -3347,13 +3426,13 @@
     "GARTMORE GLOB TECH AND COMMUNIC": [
         "GGTIX"
     ], 
-    "Guardian Capital": [
-        "GCG.TO"
-    ], 
     "Goldman Sachs Small/Mid Cap Grow": [
         "GTMRX", 
         "GTMTX", 
         "GTMUX"
+    ], 
+    "GNC Holdings, Inc.": [
+        "GNC"
     ], 
     "Guggenheim S&P Spin-Off ETF": [
         "CSD"
@@ -3367,8 +3446,11 @@
     "GARTMORE MID CAP GROWTH FD INST": [
         "GMCGX"
     ], 
-    "G-X Guru Index ETF": [
-        "GURU"
+    "Graphic Packaging Holding Company": [
+        "GPK"
+    ], 
+    "Government Properties Income Tru": [
+        "GOV"
     ], 
     "GJMB GROWTH FUND": [
         "GJMBX"
@@ -3386,9 +3468,6 @@
     "Great-West Lifetime 2055 Fd III": [
         "MXXLX"
     ], 
-    "Great West Lifeco 5.2% Prf 31/1": [
-        "GWO-PG.TO"
-    ], 
     "Guestlogix Inc 7.0 Pct D": [
         "GXI-DB.TO"
     ], 
@@ -3402,14 +3481,11 @@
     "GS Target Date 2040 Portfolio In": [
         "GTIMX"
     ], 
-    "Global Defense & National Secur": [
-        "GDEF"
+    "GENEVA ACQUISITION C": [
+        "GAC.W"
     ], 
     "Gol Linhas Aereas Inteligentes S": [
         "GOL"
-    ], 
-    "Gungnir Resources Inc": [
-        "GUG.VN"
     ], 
     "Goldman Sachs Equity Insights Fu": [
         "GCIIX"
@@ -3442,8 +3518,8 @@
     "Gladstone 6.75 Srs": [
         "GLADO"
     ], 
-    "Grizzly Gold Corp": [
-        "GRZG"
+    "Gp Invstmts Aq Ord": [
+        "GPIA"
     ], 
     "Gc China Turbine": [
         "GCHT"
@@ -3466,11 +3542,21 @@
     "Gulf Resources Inc": [
         "GURE"
     ], 
+    "General Electric Capital Corporation": [
+        "GEH", 
+        "GEK"
+    ], 
+    "Gildan Activewear, Inc.": [
+        "GIL"
+    ], 
     "Gei Global Energy Corp.": [
         "GEIG"
     ], 
     "Gold Miners Bull 3X Direxion ETF": [
         "NUGT"
+    ], 
+    "Gc-Global Capital Corp.": [
+        "GDE-A.VN"
     ], 
     "Generations Multi-Strategy Fund": [
         "GMSFX"
@@ -3480,6 +3566,9 @@
     ], 
     "GEOPHARMA INC": [
         "GORX"
+    ], 
+    "Griffon Corporation": [
+        "GFF"
     ], 
     "Gmo International Bond Fund Clas": [
         "GMIBX"
@@ -3503,6 +3592,9 @@
     "Great-West Multi-Manager Small C": [
         "MXMSX", 
         "MXMTX"
+    ], 
+    "Gorman-Rupp Company (The)": [
+        "GRC"
     ], 
     "GATX Corporation 5.625% Senior": [
         "GMTA"
@@ -3541,9 +3633,18 @@
     "Goldstar Minerals Inc RTS": [
         "GDM-RT.VN"
     ], 
-    "Goldman Sachs Fds Fin Sq Fed Fd": [
-        "GPFXX", 
-        "GSFXX"
+    "Goldman Sachs International Equi": [
+        "GCIAX", 
+        "GCIBX", 
+        "GCICX", 
+        "GCIRX", 
+        "GCISX", 
+        "GCITX", 
+        "GIDAX", 
+        "GIDCX", 
+        "GIDHX", 
+        "GIRVX", 
+        "GCIUX"
     ], 
     "Goldman Sachs Government Income": [
         "GSGOX", 
@@ -3554,6 +3655,9 @@
         "GSOSX", 
         "GSOTX", 
         "GSOUX"
+    ], 
+    "Gafisa SA": [
+        "GFA"
     ], 
     "Goldman Sachs Mid Cap Value Fund": [
         "GCMAX", 
@@ -3671,8 +3775,8 @@
         "GBMXX", 
         "GTMXX"
     ], 
-    "Green Envirotech": [
-        "WCRM"
+    "GAINEY RESOURCES LTD": [
+        "GRD-H.VN"
     ], 
     "Grenville Strategic Roya": [
         "GRC.VN", 
@@ -3681,9 +3785,6 @@
     ], 
     "GREENMAN TECH INC": [
         "GMTI"
-    ], 
-    "Great China Mania": [
-        "GMEC"
     ], 
     "Great-West Lifetime 2025 Fd III": [
         "MXELX", 
@@ -3719,11 +3820,11 @@
     "Golden Dragon Holding Co": [
         "GDHC"
     ], 
+    "GlassBridge Enterprises, Inc.": [
+        "GLA"
+    ], 
     "Gran Colombia Gold Corp 1.00 Pct": [
         "GCM-DB-U.TO"
-    ], 
-    "Green Plains Partners LP": [
-        "GPP"
     ], 
     "Gerber Scientific": [
         "GRB"
@@ -3743,9 +3844,6 @@
         "GUDIX", 
         "GUDPX"
     ], 
-    "GREENLEAF FOREST PRD": [
-        "HJHO"
-    ], 
     "Glimcher Rlty Pfd G": [
         "GRT-G"
     ], 
@@ -3754,6 +3852,13 @@
     ], 
     "Grupo Radio Centro S.A. De C.V.": [
         "RC"
+    ], 
+    "Great East Energy": [
+        "GASE"
+    ], 
+    "Guidepath Tactical Constrained A": [
+        "GITTX", 
+        "GPTCX"
     ], 
     "Great-West Lifetime 2025 Fund C": [
         "MXANX"
@@ -3778,6 +3883,9 @@
     ], 
     "Gt Solar International": [
         "SOLR"
+    ], 
+    "Goldman Sachs MLP Energy Renaissance Fund": [
+        "GER"
     ], 
     "Giant Resources": [
         "GIREF"
@@ -3804,8 +3912,9 @@
     "Goldman Sachs N-11 Equity Fd Ir": [
         "GSYRX"
     ], 
-    "G-X Nasdaq China Tech ETF": [
-        "QQQC"
+    "Guidestone Funds Growth Allocati": [
+        "GCOYX", 
+        "GCOZX"
     ], 
     "GMO Foreign Fund IV": [
         "GMFFX"
@@ -3819,14 +3928,14 @@
     "Ge Small Cap Value Equity Class": [
         "GASCX"
     ], 
-    "GENTOR RESOURCES INC": [
-        "GNTO"
+    "Galaxy Gaming Inc": [
+        "GLXZ"
     ], 
     "Glori Energy Inc Cmn": [
         "GLRI"
     ], 
-    "Ge Institutional Money Market Fu": [
-        "GEIXX"
+    "GAIN Capital Holdings, Inc.": [
+        "GCAP"
     ], 
     "Gray Rock Resources Ltd.": [
         "GRK.VN"
@@ -3838,8 +3947,14 @@
     "Gramercy Property Trust Inc": [
         "GPT-B"
     ], 
-    "Greenangel Energy Corp.": [
-        "GAE.VN"
+    "Gabelli Global Small and Mid Cap Value Trust (The)": [
+        "GGZ", 
+        "GGZ^A"
+    ], 
+    "Gabelli Utility Trust (The)": [
+        "GUT", 
+        "GUT^A", 
+        "GUT^C"
     ], 
     "GMO Emerging Countries Series Fu": [
         "GECRX"
@@ -3884,6 +3999,9 @@
     ], 
     "Gogold Resources Inc.": [
         "GGD.VN"
+    ], 
+    "GTT Communications, Inc.": [
+        "GTT"
     ], 
     "Guggenheim Mid Cap Value Institu": [
         "SVUIX"
@@ -4003,12 +4121,8 @@
     "Genrl Fin Sr Nt 2021": [
         "GFNSL"
     ], 
-    "Goldman Sachs High Yield Floatin": [
-        "GFRAX", 
-        "GFRCX", 
-        "GFRIX", 
-        "GFRRX", 
-        "GSFRX"
+    "Genesee &amp; Wyoming, Inc.": [
+        "GWR"
     ], 
     "Great-West Lifetime 2015 Fd II C": [
         "MXLVX", 
@@ -4055,8 +4169,8 @@
         "GCTSX", 
         "GQIRX"
     ], 
-    "Goldcliff Resources Corp": [
-        "GCN.VN"
+    "Great West Lifeco 5.2% Prf 31/1": [
+        "GWO-PG.TO"
     ], 
     "Guggenheim Floating Rate Strateg": [
         "GIFAX", 
@@ -4099,6 +4213,9 @@
     ], 
     "Gildan Activewear": [
         "GIL"
+    ], 
+    "GUIDESTONE FDS GROWTH EQUITY F": [
+        "GGEVX"
     ], 
     "GTO RESOURCES INC": [
         "GTR-H.VN"
@@ -4153,6 +4270,17 @@
     "GOLD STAR RESOURCES CORP": [
         "GXX-H.VN"
     ], 
+    "Goldman Sachs Group, Inc. (The)": [
+        "GS", 
+        "GS^A", 
+        "GS^B", 
+        "GS^C", 
+        "GS^D", 
+        "GS^I", 
+        "GS^J", 
+        "GS^K", 
+        "GS^N"
+    ], 
     "Galapagos Partners Select Equity": [
         "GPSIX"
     ], 
@@ -4162,9 +4290,8 @@
     "Guidestone Funds Flexible Income": [
         "GFLZX"
     ], 
-    "Guidepath Managed Futures Strate": [
-        "GIFMX", 
-        "GPMFX"
+    "Gramercy Capital Corp": [
+        "GKK"
     ], 
     "Ge Aggressive Strategy Fund": [
         "GAGSX"
@@ -4192,6 +4319,10 @@
         "GUMNX", 
         "GUMPX"
     ], 
+    "Genie Energy Ltd.": [
+        "GNE", 
+        "GNE^A"
+    ], 
     "Guggenheim Investment Grade Bond": [
         "SDICX", 
         "SIUSX", 
@@ -4217,8 +4348,8 @@
     "Ge Value Equity Fund Cl R": [
         "GEVRX"
     ], 
-    "Graa Y Montero S.A.A": [
-        "GRAM"
+    "Grt Absolute Return Fund Advisor": [
+        "GRTHX"
     ], 
     "Green Bond Vaneck ETF": [
         "GRNB"
@@ -4280,8 +4411,8 @@
         "GGVYX", 
         "GGXYX"
     ], 
-    "Gordon Creek Energy Inc": [
-        "GDN.VN"
+    "Golden Peaks Res Com Npv": [
+        "GL.TO"
     ], 
     "GS Target Date 2055 Portfolio Se": [
         "GTVIX"
@@ -4294,6 +4425,9 @@
     ], 
     "Gulf Resources": [
         "GFRE"
+    ], 
+    "Genesis Healthcare, Inc.": [
+        "GEN"
     ], 
     "Global Opportunities ETF Accuves": [
         "ACCU"
@@ -4333,12 +4467,15 @@
     "Gerstein Fisher Multi-Factor Gro": [
         "GFMGX"
     ], 
-    "GS ILA MONEY MARKET PORTFOLIO CA": [
-        "IMPXX"
+    "Gabelli Focus Five Fd Cl C": [
+        "GWSCX"
     ], 
     "Goldman Sachs Mid Cap Equity Fun": [
         "GCMCX", 
         "GSMSX"
+    ], 
+    "Guggenheim Enhanced Equity Income Fund": [
+        "GPM"
     ], 
     "Global Strategic Income Fund Cla": [
         "VEECX", 
@@ -4353,8 +4490,8 @@
     "Gibraltar Ind Inc": [
         "ROCK"
     ], 
-    "GENEVA ACQUISITION C": [
-        "GAC.W"
+    "Global Defense & National Secur": [
+        "GDEF"
     ], 
     "Goldman Sachs Technology Tollkee": [
         "GITAX", 
@@ -4367,8 +4504,8 @@
     "G-X Pure Gold Miners ETF": [
         "GGGG"
     ], 
-    "Gc-Global Capital Corp.": [
-        "GDE-A.VN"
+    "Goviex Uranium Inc": [
+        "GXU.VN"
     ], 
     "GENESIS BIOVENTURES": [
         "GBIW"
@@ -4380,18 +4517,12 @@
         "AUM.TO", 
         "AUMN.TO"
     ], 
-    "Goldman Sachs International Equi": [
-        "GCIAX", 
-        "GCIBX", 
-        "GCICX", 
-        "GCIRX", 
-        "GCISX", 
-        "GCITX", 
-        "GIDAX", 
-        "GIDCX", 
-        "GIDHX", 
-        "GIRVX", 
-        "GCIUX"
+    "Guess?, Inc.": [
+        "GES"
+    ], 
+    "Goldman Sachs Fds Fin Sq Fed Fd": [
+        "GPFXX", 
+        "GSFXX"
     ], 
     "Gunpoint Exploration Ltd": [
         "GUN.VN"
@@ -4402,25 +4533,28 @@
     "General Maritime Corp.": [
         "GMR"
     ], 
-    "Goldman Sachs Group Inc. [The]": [
-        "GSJ"
-    ], 
     "Great-West Ariel Mid Cap Value F": [
         "MXMCX", 
         "MXAMX", 
         "MXOAX"
     ], 
-    "GAINEY RESOURCES LTD": [
-        "GRD-H.VN"
+    "Green Envirotech": [
+        "WCRM"
     ], 
-    "Geneva Resources Inc": [
-        "GVRS"
+    "Great China Mania": [
+        "GMEC"
     ], 
-    "Genesis Energy LP": [
-        "GEL"
+    "Great-West Putnam Equity Income": [
+        "MXQIX", 
+        "MXQCX"
     ], 
-    "Golden Cariboo Resources Ltd.": [
-        "GCC.VN"
+    "Gabelli Value Fund Class B": [
+        "GVCBX"
+    ], 
+    "GARTMORE NATIONWIDE LEADERS CLA": [
+        "GULAX", 
+        "GULBX", 
+        "GULCX"
     ], 
     "Gevo Inc Cmn Stk": [
         "GEVO"
@@ -4447,14 +4581,15 @@
     "Guggenheim Ocean Tomo Growth Etf": [
         "OTR"
     ], 
-    "Guggenheim Equal Weight Enhance": [
-        "GEQ"
+    "Glacier Lake Resources Inc": [
+        "GLI-H.VN", 
+        "GLI.VN"
     ], 
     "GS Target Date 2050 Portfolio Se": [
         "GTVSX"
     ], 
-    "GUIDESTONE FDS GROWTH EQUITY F": [
-        "GGEVX"
+    "Granite Construction Incorporated": [
+        "GVA"
     ], 
     "Great Ajax Corp. 7.25% Convertib": [
         "AJXA"
@@ -4463,8 +4598,8 @@
         "XGGNX", 
         "GGN"
     ], 
-    "GLOBAL WATAIRE INC": [
-        "GWTE"
+    "GOLD SUMMIT CORPORATION": [
+        "GSM.VN"
     ], 
     "GENDEX FUND INSTITUTIONAL CLAS": [
         "GDXIX"
@@ -4480,6 +4615,9 @@
     ], 
     "Global-Tech Advanced Innovations": [
         "GAI"
+    ], 
+    "Goldman Sachs BDC, Inc.": [
+        "GSBD"
     ], 
     "Goldman Sachs U.S. Equity Insigh": [
         "GSELX", 
@@ -4502,10 +4640,8 @@
     "Gridsum Holding Inc": [
         "GSUM"
     ], 
-    "GARTMORE NATIONWIDE LEADERS CLA": [
-        "GULAX", 
-        "GULBX", 
-        "GULCX"
+    "Golden Cariboo Resources Ltd.": [
+        "GCC.VN"
     ], 
     "Guidestone Funds Global Bond Fun": [
         "GGBFX", 
@@ -4514,14 +4650,18 @@
     "Garnero Grp Acq Righ": [
         "GGACR"
     ], 
-    "GOLD SUMMIT CORPORATION": [
-        "GSM.VN"
+    "General Money Market Fund Inc. C": [
+        "GMBXX"
     ], 
     "Giordano Fund": [
         "GIORX"
     ], 
     "Goldman Sachs N-11 Equity Fd C S": [
         "GSYCX"
+    ], 
+    "General American Investors, Inc.": [
+        "GAM", 
+        "GAM^B"
     ], 
     "Great-West Moderately Conservati": [
         "MXDPX", 
@@ -4538,8 +4678,8 @@
     "Gramercy Capital Cor": [
         "GKK-A"
     ], 
-    "Gas Natural Inc": [
-        "EGAS"
+    "Guidemark Small/Mid Cap Core Fd": [
+        "GISMX"
     ], 
     "Gran Tierra Energy Inc.": [
         "GTE.TO"
@@ -4562,9 +4702,6 @@
     "Great West Lifeco Inc 5.80% M": [
         "GWO-PM.TO"
     ], 
-    "Grupo Supervielle S.A.": [
-        "SUPV"
-    ], 
     "GEOCAN ENERGY INC": [
         "GCA.TO"
     ], 
@@ -4581,6 +4718,9 @@
     "GREAT EASTERN CORPORATION LIMIT": [
         "GTN-PB.VN"
     ], 
+    "General Moly Inc": [
+        "GMO"
+    ], 
     "GAMING & ENTERTAINMT": [
         "GMEI"
     ], 
@@ -4596,9 +4736,8 @@
     "Garnero Grp Acq Unit": [
         "GGACU"
     ], 
-    "Goldstream Minerals Inc": [
-        "GSX.VN", 
-        "GSX-H.VN"
+    "Giga Tronics Inc": [
+        "GIGA"
     ], 
     "Goldman Sachs Bond Fund Class R6": [
         "GSFUX"
@@ -4606,8 +4745,8 @@
     "GS Target Date 2020 Portfolio In": [
         "GTIHX"
     ], 
-    "Great Lakes Aviat": [
-        "GLUX"
+    "Gas Natural Inc": [
+        "EGAS"
     ], 
     "Global Engineering and Construct": [
         "FLM"
@@ -4630,6 +4769,9 @@
     "Gores Holdings Unit": [
         "GRSHU"
     ], 
+    "Gold American Mining": [
+        "SILA"
+    ], 
     "Gg Mason Capital Management All": [
         "LCAGX"
     ], 
@@ -4651,6 +4793,9 @@
     "Generex Biotechnology Corporatio": [
         "GNBT"
     ], 
+    "Gabelli Asset Fund [The]": [
+        "GABAX"
+    ], 
     "GMO TAX-MANAGED SMALL COMPANIES": [
         "GTMSX"
     ], 
@@ -4670,8 +4815,11 @@
     "Gmo Short Duration Investment Fu": [
         "GMSIX"
     ], 
-    "Golden Arrow Res Corp.": [
-        "GRG.VN"
+    "Globus Medical, Inc.": [
+        "GMED"
+    ], 
+    "Grupo Aeroportuario Del Pacifico, S.A. de C.V.": [
+        "PAC"
     ], 
     "Golden Predator Royalty&Dev Co": [
         "GPD-WT.TO"
@@ -4750,8 +4898,8 @@
     "Global Banks Premium Income Trus": [
         "GBP-UN.TO"
     ], 
-    "Golub Group Equity Fund": [
-        "GGEFX"
+    "Galane Gold Ltd": [
+        "GG.VN"
     ], 
     "Guggenheim High Yield Fund- C Cl": [
         "SIHSX"
@@ -4764,11 +4912,14 @@
         "SSUIX", 
         "SSVCX"
     ], 
+    "Goldman Sachs China Equity Fd In": [
+        "GNIIX"
+    ], 
     "Great-West Lifetime 2055 Fund C": [
         "MXBTX"
     ], 
-    "Gerdau S.A.": [
-        "GGB"
+    "Gemini Corporation": [
+        "GKX.VN"
     ], 
     "Grande Cache Coal Com Npv": [
         "GCE.TO"
@@ -4778,9 +4929,6 @@
     ], 
     "Germany Smallcap ETF Market Vect": [
         "GERJ"
-    ], 
-    "Greatbatch": [
-        "GB"
     ], 
     "Geo Minerals Ltd": [
         "GM.VN"
@@ -4830,12 +4978,6 @@
         "GVOBX", 
         "GVOCX"
     ], 
-    "GS Target Date 2050 Portfolio Cl": [
-        "GTASX", 
-        "GTMAX", 
-        "GTRSX", 
-        "GTZSX"
-    ], 
     "Gibson Energy Inc 5.25 Pct Debs": [
         "GEI-DB.TO"
     ], 
@@ -4860,6 +5002,9 @@
     ], 
     "Grupo Aval Acciones Y Valores S": [
         "AVAL"
+    ], 
+    "Global Payments Inc.": [
+        "GPN"
     ], 
     "Gamco Gold Fund Inc Class I": [
         "GLDIX"
@@ -4894,8 +5039,8 @@
         "SGLYX", 
         "SGMAX"
     ], 
-    "Global Div.Invest. Grade Income": [
-        "DG-UN.TO"
+    "Global Indmnty 7.75": [
+        "GBLIZ"
     ], 
     "Ge Aggressive Allocation Fund": [
         "GEAAX"
@@ -4909,6 +5054,10 @@
         "GAAOX", 
         "GAAPX", 
         "GAAQX"
+    ], 
+    "Global Ship Lease, Inc.": [
+        "GSL", 
+        "GSL^B"
     ], 
     "GRANBY INDUSTRIES INCOME FUND": [
         "GBY-UN.TO"
@@ -4941,6 +5090,9 @@
     "Goldstar Minerals Inc": [
         "GDM.VN"
     ], 
+    "Gardner Denver Holdings, Inc.": [
+        "GDI"
+    ], 
     "Ge Investments Income Fund Class": [
         "GEVIX"
     ], 
@@ -4969,6 +5121,9 @@
     "Geo Js Tech Group Co": [
         "GJST"
     ], 
+    "GP Strategies Corporation": [
+        "GPX"
+    ], 
     "Goldman Sachs Trust Balanced Str": [
         "GIPAX", 
         "GIPBX", 
@@ -4993,10 +5148,8 @@
     "Gilead Sciences Inc": [
         "GILD"
     ], 
-    "Guggenheim Airline Etf": [
-        "FAA"
-    ], 
     "General Electric Company": [
+        "GEB", 
         "GE"
     ], 
     "General Employment Enterprises": [
@@ -5004,6 +5157,9 @@
     ], 
     "Great Canadian Gaming Co": [
         "GC.TO"
+    ], 
+    "GAMCO Natural Resources, Gold &amp; Income Tust": [
+        "GNT"
     ], 
     "Gmo Flexible Equities Fund Class": [
         "GFEFX", 
@@ -5015,21 +5171,28 @@
     "Guggenheim ETF Trust ETF": [
         "OEW"
     ], 
-    "General Cable Corp": [
-        "BGC"
+    "Guangshen Railway Company Limited": [
+        "GSH"
     ], 
     "GMO Asset Allocation Bond Fund C": [
         "GABFX", 
         "GMOBX"
     ], 
-    "GMO Quality Fund Class Vi": [
-        "GQLOX"
+    "Goldman Sachs MLP Energy Infrast": [
+        "GLPAX", 
+        "GLPCX", 
+        "GLPIX", 
+        "GLPRX", 
+        "GMLPX"
     ], 
     "Gaslog Ltd": [
         "GLOG"
     ], 
     "Guggenheim Spin-Off ETF": [
         "XCSDX"
+    ], 
+    "Great Lakes Aviat": [
+        "GLUX"
     ], 
     "GS Ila Tax-Exempt Portfolio Cash": [
         "IENXX"
@@ -5040,6 +5203,9 @@
     "Great-West Lifetime 2015 Fund II": [
         "MXMZX", 
         "MXNYX"
+    ], 
+    "Gramercy Property Trust Inc.": [
+        "GPT^A"
     ], 
     "GULFSTREAM INTERNATIONAL GROUP": [
         "GIA"
@@ -5091,6 +5257,9 @@
     "Gogold Resources Inc Wts": [
         "GGD-WT.TO"
     ], 
+    "GENTOR RESOURCES INC": [
+        "GNTO"
+    ], 
     "Guinness Atkinson Alternative En": [
         "GAAEX"
     ], 
@@ -5105,6 +5274,9 @@
         "GNYAX", 
         "GNYCX", 
         "GNYIX"
+    ], 
+    "GlaxoSmithKline PLC": [
+        "GSK"
     ], 
     "Goldman Sachs Asia Equity Fund B": [
         "GSABX"
@@ -5121,11 +5293,17 @@
     "GOTTAPLAY INTERACTIV": [
         "GTAP"
     ], 
+    "Global Small Cap Fund - C Class": [
+        "AGCHX"
+    ], 
     "Goldman Sachs Asia Equity Fund I": [
         "GSAIX"
     ], 
     "Goldman Sachs Focused Internatio": [
         "GSIWX"
+    ], 
+    "Global Medical REIT Inc.": [
+        "GMRE"
     ], 
     "Gabelli Focus Five Fd Cl AAA": [
         "GWSVX"
@@ -5249,6 +5427,9 @@
     "Gpm Metals Inc": [
         "GPM.VN"
     ], 
+    "Georgia Gulf Corp.": [
+        "GGC"
+    ], 
     "Guggenheim World Equity Income F": [
         "SEQAX", 
         "SFGCX", 
@@ -5280,8 +5461,8 @@
     "Great Ajax Corp": [
         "AJX"
     ], 
-    "Global Medical REIT Inc": [
-        "GMRE"
+    "GUIDESTONE FDS MONEY MARKET FU": [
+        "GMVXX"
     ], 
     "Great West Lifeco 5.9% First Pr": [
         "GWO-PF.TO"
@@ -5294,6 +5475,9 @@
     ], 
     "Great Northern Gold Exploration": [
         "GGE.VN"
+    ], 
+    "Green Energy Management Services": [
+        "GRMS"
     ], 
     "Gabelli Equity Income Fund Class": [
         "GCAEX", 
@@ -5337,6 +5521,9 @@
     "GARTMORE OPTIMAL ALLOCATIONS FD": [
         "GAAIX", 
         "GVISX"
+    ], 
+    "General Dynamics Corporation": [
+        "GD"
     ], 
     "Goldman Sachs MLP Income Opportu": [
         "XGMZX"
@@ -5404,9 +5591,6 @@
         "GSUIX", 
         "GGIUX"
     ], 
-    "Great China Internat": [
-        "GCIH"
-    ], 
     "Great Plains Energy 3.8%": [
         "GXP-A"
     ], 
@@ -5451,9 +5635,8 @@
     "Guardian Cash Fund [The]": [
         "GUCXX"
     ], 
-    "Gottex Endowment Strategy Fund -": [
-        "GTEAX", 
-        "GTEIX"
+    "Granite Harbor Tactical Fund - I": [
+        "GHTFX"
     ], 
     "GOLDEN PHOENIX MINRL": [
         "GPXM"
@@ -5471,8 +5654,9 @@
         "GAM"
     ], 
     "General Motors Company": [
-        "GM", 
         "GM-B", 
+        "GM", 
+        "GM.WS.B", 
         "GMM-U.TO", 
         "GM.C"
     ], 
@@ -5541,8 +5725,9 @@
     "Gabelli Multimedia Trust Inc.": [
         "XGGTX"
     ], 
-    "Giggles And Hugs Inc": [
-        "GIGL"
+    "GS Financial Square Pr Obligatio": [
+        "GPPXX", 
+        "GSPXX"
     ], 
     "Guggenheim Total Return Bond Fun": [
         "GIBAX", 
@@ -5572,8 +5757,14 @@
     "Global Small Cap Fund - A Class": [
         "AGCLX"
     ], 
+    "G-X Nasdaq China Tech ETF": [
+        "QQQC"
+    ], 
     "GETTING READY": [
         "GTRY"
+    ], 
+    "Gartner, Inc.": [
+        "IT"
     ], 
     "Galileo Petroleum Ltd": [
         "GPL.VN"
@@ -5630,11 +5821,18 @@
     "GRILL CONCEPTS": [
         "GRIL"
     ], 
+    "Gol Linhas Aereas Inteligentes S.A.": [
+        "GOL"
+    ], 
     "GMO Resources Fund Cl IV": [
         "GOVIX"
     ], 
     "G4G Resources Ltd": [
         "GXG.VN"
+    ], 
+    "GasLog Partners LP": [
+        "GLOP", 
+        "GLOP^A"
     ], 
     "GUIDESTONE FDS MYDESTINATION F": [
         "GMFGX", 
@@ -5673,6 +5871,9 @@
     "Global Equity Fund Class T": [
         "RGDTX"
     ], 
+    "GOLDMAN SACHS STRATEGIC INTL EQ": [
+        "GSSKX"
+    ], 
     "GUARDIAN TECH INTL": [
         "GDTI"
     ], 
@@ -5703,6 +5904,9 @@
         "GSJIX", 
         "GSJSX"
     ], 
+    "Greenbrier Companies, Inc. (The)": [
+        "GBX"
+    ], 
     "GLOBESTAR MINING CORP": [
         "GMI.TO"
     ], 
@@ -5726,15 +5930,21 @@
         "GAX.VN", 
         "GAX-H.VN"
     ], 
-    "GLOBAL DIVERSIFIED": [
-        "GDVI"
+    "Global Medical REIT Inc": [
+        "GMRE"
     ], 
     "Geneva Advisors International Gr": [
         "GNFIX", 
         "GNFRX"
     ], 
-    "Gabelli Value Fund Class B": [
-        "GVCBX"
+    "Goldman Sachs Satellite Strategi": [
+        "GXSAX", 
+        "GXSCX", 
+        "GXSIX", 
+        "GXSRX", 
+        "GXSTX", 
+        "GXSSX", 
+        "GXSUX"
     ], 
     "Goldman Sachs U.S. Mortgages Fd": [
         "GSUPX", 
@@ -5742,6 +5952,9 @@
     ], 
     "Gkm Growth Fund": [
         "GKMGX"
+    ], 
+    "GMO Global Asset Allocation Seri": [
+        "GATRX"
     ], 
     "Gildan Activewear Inc.": [
         "GIL.TO"
@@ -5756,8 +5969,8 @@
     "Gold Party": [
         "GPAY"
     ], 
-    "Gabelli Asset Fund [The]": [
-        "GABAX"
+    "Grupo Supervielle S.A.": [
+        "SUPV"
     ], 
     "Goldman Sachs Dynamic Allocation": [
         "GDAFX", 
@@ -5766,6 +5979,9 @@
         "GDIFX", 
         "GDRFX", 
         "GDHUX"
+    ], 
+    "Golden Arrow Res Corp.": [
+        "GRG.VN"
     ], 
     "Great-West Goldman Sachs Mid Cap": [
         "MXMVX", 
@@ -5805,6 +6021,9 @@
     "GEMSTAR-TV GUIDE": [
         "GMST"
     ], 
+    "Geo Group Inc (The)": [
+        "GEO"
+    ], 
     "Gabelli  Enterprise Mergers and": [
         "EMAAX", 
         "EMAYX"
@@ -5833,6 +6052,9 @@
         "GGIEX", 
         "GGIJX", 
         "GGINX"
+    ], 
+    "Gores Holdings II Inc. Warrants": [
+        "GSHTW"
     ], 
     "GMO EMERGING MARKETS QUALITY FU": [
         "GMASX", 
@@ -5903,11 +6125,8 @@
     "Gmo U S  Growth Fund Class III": [
         "GMGWX"
     ], 
-    "Green Energy Management Services": [
-        "GRMS"
-    ], 
-    "Grizzly Short Fd": [
-        "GRZZX"
+    "General Mills, Inc.": [
+        "GIS"
     ], 
     "Goldman Sachs Managed Futures St": [
         "GMSCX", 
@@ -5919,8 +6138,8 @@
     "Golden Secret Ventures L": [
         "GGS.VN"
     ], 
-    "Ghn Agrispan": [
-        "GHNA"
+    "Great China Internat": [
+        "GCIH"
     ], 
     "Global Seed Corp": [
         "GLBD"
@@ -5958,22 +6177,26 @@
     "Global Eagle Entrtn": [
         "ENT"
     ], 
+    "Gap, Inc. (The)": [
+        "GPS"
+    ], 
     "GARTMORE SMALL CAP VALUE FD INS": [
         "GPVSX"
     ], 
     "Goldon Resources Ltd": [
         "GLD.VN"
     ], 
-    "Glimcher Realty Trust": [
-        "GRT", 
-        "GRT-H", 
-        "GRT-I"
+    "GLOBAL DIVERSIFIED": [
+        "GDVI"
     ], 
     "Ge Strategic Investment Fd Class": [
         "GECSX"
     ], 
     "George Weston 5.8% Prf Shs Cad2": [
         "WN-PA.TO"
+    ], 
+    "Grana y Montero S.A.A.": [
+        "GRAM"
     ], 
     "Global X Guru Small Cap Index E": [
         "GURX"
@@ -6050,6 +6273,10 @@
     "Gabelli Go Anywhere Trust": [
         "GGO"
     ], 
+    "Goodwood Smid Cap Discovery Fund": [
+        "GAMAX", 
+        "GAMIX"
+    ], 
     "Goldman Sachs Credit Strategies": [
         "XGCRX"
     ], 
@@ -6058,6 +6285,9 @@
     ], 
     "GLOBAL TELECOM WT W": [
         "GTLTW"
+    ], 
+    "GCP Applied Technologies Inc.": [
+        "GCP"
     ], 
     "GREAT AMER FAM PRKS": [
         "GFAM"
@@ -6074,6 +6304,13 @@
     "Goldman Sachs Fin Sq Federal Fd": [
         "FVSXX"
     ], 
+    "Global Net Lease, Inc.": [
+        "GNL"
+    ], 
+    "GasLog LP.": [
+        "GLOG", 
+        "GLOG^A"
+    ], 
     "Gladstone Commercial": [
         "GOODO"
     ], 
@@ -6086,9 +6323,10 @@
     "Guidestone Funds Real Assets Fun": [
         "GRAZX"
     ], 
-    "Goodwood Smid Cap Discovery Fund": [
-        "GAMAX", 
-        "GAMIX"
+    "Great-West Short Duration Bond F": [
+        "MXSDX", 
+        "MXTDX", 
+        "MXXJX"
     ], 
     "Goldman Sachs Inflation Protecte": [
         "GSAPX", 
@@ -6101,15 +6339,14 @@
     "GUIDESTONE FDS MEDIUM DURATION": [
         "GMDVX"
     ], 
+    "Green Dot Corporation": [
+        "GDOT"
+    ], 
     "Global Ex-US Real Estate Wisdomt": [
         "DRW"
     ], 
     "Guidemark Opportunistic Fixed In": [
         "GMIFX"
-    ], 
-    "Great-West Lifetime 2025 Fd I Cl": [
-        "MXALX", 
-        "MXBLX"
     ], 
     "GOLDMAN SACHS RETIREMENT STRAT": [
         "GRCSX", 
@@ -6149,8 +6386,8 @@
     "Global Hunter Corp.": [
         "BOB.VN"
     ], 
-    "Golden Dory Resources Corp.": [
-        "GDR.VN"
+    "GS ILA FEDERAL PORTF SERVICE UNI": [
+        "IFSXX"
     ], 
     "GENESIS HOLDINGS INC": [
         "GENH"
@@ -6176,6 +6413,9 @@
     "Gabelli Small Cap Growth Fund Cl": [
         "GCASX", 
         "GCCSX"
+    ], 
+    "Graa Y Montero S.A.A": [
+        "GRAM"
     ], 
     "Gotham Master Neutral Fund  - In": [
         "GMNFX"
@@ -6239,9 +6479,6 @@
     ], 
     "Guggenheim Enhanced Equity Strat": [
         "XGGEX"
-    ], 
-    "Guggenehim Raymond James Sb-1 Eq": [
-        "XRYJX"
     ], 
     "Gray Television": [
         "GTN", 
@@ -6320,6 +6557,9 @@
         "GIUIX", 
         "SEUPX"
     ], 
+    "Gigamon Inc.": [
+        "GIMO"
+    ], 
     "Guinness Atkinson Global Energy": [
         "GAGEX"
     ], 
@@ -6368,6 +6608,9 @@
         "GNSIX", 
         "GNSSX"
     ], 
+    "Guggenheim Taxable Municipal Managed Duration Trst": [
+        "GBAB"
+    ], 
     "Global Payments Inc": [
         "GPN"
     ], 
@@ -6402,14 +6645,17 @@
     "Guardian Exploration Inc": [
         "GX.VN"
     ], 
-    "Gemini Corporation": [
-        "GKX.VN"
+    "Gerdau S.A.": [
+        "GGB"
     ], 
     "Gold Reach Resources Ltd": [
         "GRV.VN"
     ], 
     "Gold Mountain Mining Cor": [
         "GUM.VN"
+    ], 
+    "GoDaddy Inc.": [
+        "GDDY"
     ], 
     "Gbs Enterprises Inco": [
         "GBSX", 
@@ -6434,6 +6680,9 @@
     ], 
     "Global Tree Techno Com Npv": [
         "GTT-H.VN"
+    ], 
+    "Greenangel Energy Corp.": [
+        "GAE.VN"
     ], 
     "Ge Short Term Government Class A": [
         "GGVCX"
@@ -6462,8 +6711,8 @@
     "Golconda Resources Ltd": [
         "GA-H.VN"
     ], 
-    "Goldmoney Inc": [
-        "XAU.TO"
+    "Generac Holdlings Inc.": [
+        "GNRC"
     ], 
     "Gold Wheaton Gold Corp": [
         "GLW.TO"
@@ -6477,11 +6726,8 @@
     "Groupe Bikini Village Inc": [
         "GBV.TO"
     ], 
-    "GS Target Date 2040 Portfolio Cl": [
-        "GTAMX", 
-        "GTMMX", 
-        "GTRMX", 
-        "GTZMX"
+    "Gamco Growth Fund Class I": [
+        "GGCIX"
     ], 
     "Guyana Goldstrike Inc": [
         "GYA.VN"
@@ -6507,8 +6753,14 @@
     "GA CAPITAL CORP [TIER2]": [
         "GAC-P.VN"
     ], 
+    "Grupo Financiero Santander Mxi": [
+        "BSMX"
+    ], 
     "Global Sec Agy Inc": [
         "GSAG"
+    ], 
+    "Grandsouth Bancorp": [
+        "GRRB"
     ], 
     "GMO Emerging Markets Fund IV": [
         "GMEFX"
@@ -6642,6 +6894,9 @@
     "Guidemark World Ex-US Fund Servi": [
         "GMWEX"
     ], 
+    "Graham Corporation": [
+        "GHM"
+    ], 
     "Garrison Capital Inc": [
         "GARS"
     ], 
@@ -6650,6 +6905,9 @@
     ], 
     "Genco Resources Ltd Com": [
         "SLX.TO"
+    ], 
+    "GOLDMAN SACHS INSTL LIQUID ASSET": [
+        "ITIXX"
     ], 
     "GAZ METRO LTD": [
         "GZM-UN.TO"
@@ -6703,8 +6961,8 @@
     "Generic Drugs Vaneck ETF": [
         "GNRX"
     ], 
-    "Galileo Exploration Ltd": [
-        "GXL.VN"
+    "Genpact Limited": [
+        "G"
     ], 
     "Global Energy Producers MSCI Ish": [
         "FILL"
@@ -6747,10 +7005,6 @@
     ], 
     "Goldman Sachs Large Cap Value Fu": [
         "GSVUX"
-    ], 
-    "Greenock Resources Inc": [
-        "GKR.VN", 
-        "GKR-H.VN"
     ], 
     "Goff Corp": [
         "GOFF"
@@ -6850,6 +7104,11 @@
     "Grant Park Fixed Income Fund": [
         "GPCIX"
     ], 
+    "Glimcher Realty Trust": [
+        "GRT", 
+        "GRT-H", 
+        "GRT-I"
+    ], 
     "Greenshield Explorations": [
         "GRX-H.VN"
     ], 
@@ -6933,6 +7192,9 @@
         "GGSOX", 
         "GGSYX"
     ], 
+    "Gran Tierra Exchangeco I": [
+        "GTX.TO"
+    ], 
     "GUIDESTONE FDS SMALL CAP EQUIT": [
         "GSCVX"
     ], 
@@ -6942,8 +7204,8 @@
     "Global Defense Technology And Sy": [
         "GTEC"
     ], 
-    "General Moly Inc": [
-        "GMO"
+    "Green Plains Partners LP": [
+        "GPP"
     ], 
     "Goldman Sachs Gqg Partners Inter": [
         "GSIHX", 
@@ -6952,6 +7214,9 @@
         "GSINX", 
         "GSIQX", 
         "GSIYX"
+    ], 
+    "Genco Shipping &amp; Trading Limited Warrants Expiring 12/31/2021": [
+        "GNK"
     ], 
     "Ginsms Inc.": [
         "GOK.VN"
@@ -6968,8 +7233,9 @@
     "GEMCO MINERALS INC": [
         "GMML"
     ], 
-    "Gratio Values Fund": [
-        "GRVLX"
+    "Great-West Lifetime 2025 Fd I Cl": [
+        "MXALX", 
+        "MXBLX"
     ], 
     "Gonzaga Resources Ltd": [
         "GN.VN"
@@ -6979,8 +7245,8 @@
         "GHTCX", 
         "GHTIX"
     ], 
-    "GS ILA FEDERAL PORTF SERVICE UNI": [
-        "IFSXX"
+    "Giggles And Hugs Inc": [
+        "GIGL"
     ], 
     "Great Panther Silver Ltd": [
         "GPL"
@@ -7052,8 +7318,9 @@
     "Guggenheim Enhanced Ultra-Short": [
         "XGSYX"
     ], 
-    "Gdv Resources Inc.": [
-        "GDV-H.VN"
+    "Greenock Resources Inc": [
+        "GKR.VN", 
+        "GKR-H.VN"
     ], 
     "GRANT PRIDECO INC": [
         "GRP"
@@ -7076,7 +7343,10 @@
         "GHRWX"
     ], 
     "Gabelli Dividend": [
-        "GDV"
+        "GDV^G", 
+        "GDV^D", 
+        "GDV", 
+        "GDV^A"
     ], 
     "Geoeye": [
         "GEOY"
@@ -7084,14 +7354,14 @@
     "Goldmining Inc.": [
         "GOLD.VN"
     ], 
-    "Green Century Balanced Fund": [
-        "GCBLX"
+    "Grizzly Short Fd": [
+        "GRZZX"
     ], 
     "Gentherm Inc": [
         "THRM"
     ], 
-    "Ge Conservative Allocation Fund": [
-        "GECAX"
+    "G-X Social Media ETF": [
+        "SOCL"
     ], 
     "Goldman Sachs Group Inc": [
         "GS-J"
@@ -7150,8 +7420,9 @@
     "Greenbrier Companies": [
         "GBX"
     ], 
-    "Gold American Mining": [
-        "SILA"
+    "Gray Television, Inc.": [
+        "GTN", 
+        "GTN.A"
     ], 
     "Galway Metals Inc": [
         "GWM.VN"
@@ -7213,6 +7484,12 @@
         "GGSIX", 
         "GGSSX"
     ], 
+    "Genesis Energy, L.P.": [
+        "GEL"
+    ], 
+    "Grupo Financiero Santander Mexico S.A. B. de C.V.": [
+        "BSMX"
+    ], 
     "Gladstone Investment": [
         "GAIN", 
         "GAINP"
@@ -7254,6 +7531,9 @@
     "Galmed Pharmaceutica": [
         "GLMD"
     ], 
+    "Gazit-Globe Ltd": [
+        "GZT"
+    ], 
     "Guidemark Large Cap Value Fund S": [
         "GMLVX"
     ], 
@@ -7272,9 +7552,6 @@
     "Great-West S&P 500 Index Fd": [
         "MXVIX"
     ], 
-    "GUESTLOGIX INC": [
-        "GXI.VN"
-    ], 
     "GLOBAL AGRIBUSINESS TR[THE FD]": [
         "AGB-WT.TO"
     ], 
@@ -7290,8 +7567,8 @@
     "Global Champions Split C": [
         "GCS-PR-A.TO"
     ], 
-    "Granite Harbor Tactical Fund - I": [
-        "GHTFX"
+    "General Cable Corporation": [
+        "BGC"
     ], 
     "Griffin Institutional Access Cre": [
         "CGCCX", 
@@ -7317,6 +7594,9 @@
     "Ge Investment Mid-Cap Equity Fd": [
         "GECEX"
     ], 
+    "Gamestop Corporation": [
+        "GME"
+    ], 
     "Global Equity Income Wisdomtree": [
         "DEW"
     ], 
@@ -7340,11 +7620,6 @@
     ], 
     "Golden Touch Resources Corp": [
         "GOT.VN"
-    ], 
-    "Great-West Short Duration Bond F": [
-        "MXSDX", 
-        "MXTDX", 
-        "MXXJX"
     ], 
     "GS ILA PRIME OBLIGATIONS PORTF A": [
         "IPAXX"
@@ -7441,6 +7716,12 @@
     "Goldman Sachs High Yield Fd Cl R": [
         "GSHRX"
     ], 
+    "Group 1 Automotive, Inc.": [
+        "GPI"
+    ], 
+    "GLOBAL WATAIRE INC": [
+        "GWTE"
+    ], 
     "Great-West Lifetime 2025 Fund II": [
         "MXPAX", 
         "MXQBX"
@@ -7477,8 +7758,11 @@
     "Guardian 8 Hldgs": [
         "GRDH"
     ], 
-    "Gotham Defensive Long Fund - Ins": [
-        "GDLIX"
+    "Grant Park Multi Alternative Str": [
+        "GPAAX", 
+        "GPACX", 
+        "GPAIX", 
+        "GPANX"
     ], 
     "Global Ptnr Acq Wrt": [
         "GPACW"
@@ -7492,6 +7776,9 @@
     "Guidestone Funds Equity Index Fu": [
         "GEQYX", 
         "GEQZX"
+    ], 
+    "Genesis Energy LP": [
+        "GEL"
     ], 
     "Guggenheim Bulletshares 2013 Hig": [
         "XSJDX"
@@ -7550,6 +7837,9 @@
     "GLOBAL PARI-MUTUEL": [
         "GPRM"
     ], 
+    "GS AGRIFUELS CORP": [
+        "GSGF"
+    ], 
     "Global Tactical Commodity Strate": [
         "FTGC"
     ], 
@@ -7594,6 +7884,9 @@
     "GS Target Date 2040 Portfolio Se": [
         "GTVMX"
     ], 
+    "Gamco Investors, Inc.": [
+        "GBL"
+    ], 
     "GREAT PLAINS EN 4.20": [
         "GXPPL"
     ], 
@@ -7608,8 +7901,8 @@
     "GARTMORE VALUE OPPORTUNITIES FD": [
         "GVORX"
     ], 
-    "GS Finl Square Prime Obligations": [
-        "GCPXX"
+    "GUESTLOGIX INC": [
+        "GXI.VN"
     ], 
     "Golden Cariboo Resources": [
         "GCC-H.VN"
@@ -7664,8 +7957,14 @@
         "GSCKX", 
         "GSIKX"
     ], 
+    "Ginkgo Multi-Strategy Fd Inv Cl": [
+        "GNKIX"
+    ], 
     "Gibraltar Growth Corp Cl A": [
         "GBG-A.TO"
+    ], 
+    "Green Century Balanced Fund": [
+        "GCBLX"
     ], 
     "Great-West MFS International Val": [
         "MXIVX", 

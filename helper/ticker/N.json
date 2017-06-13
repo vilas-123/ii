@@ -10,8 +10,8 @@
         "NPE.VN"
     ], 
     "Nuveen Build America Bond Fund": [
-        "XNBBX", 
-        "NBB"
+        "NBB", 
+        "XNBBX"
     ], 
     "NPS Pharmaceuticals": [
         "NPSP"
@@ -76,9 +76,6 @@
     "Nuveen Nj Municipal Bond Fd Cl C": [
         "NJCCX"
     ], 
-    "Nuveen All Cap Energy MLP Oppo": [
-        "JMLP"
-    ], 
     "Nasdaq Inc Cmn Stk": [
         "NDAQ"
     ], 
@@ -88,6 +85,9 @@
     "Nuveen Massachusetts Muni Bond F": [
         "NMABX"
     ], 
+    "Nortel Inversora SA": [
+        "NTL"
+    ], 
     "Nhale Inc.": [
         "NHLE"
     ], 
@@ -95,6 +95,9 @@
         "NTPAX", 
         "NTPCX", 
         "NTPIX"
+    ], 
+    "National Grid Transco, PLC": [
+        "NGG"
     ], 
     "Nuveen Dividend Value Fund Class": [
         "FAEBX", 
@@ -104,6 +107,9 @@
     ], 
     "NAT'L BK NIKKEI 2009": [
         "NA-NT-J.TO"
+    ], 
+    "Nuven Mortgage Opportunity Term Fund 2": [
+        "JMT"
     ], 
     "Nuveen Massachusetts Insured Mun": [
         "NIMAX", 
@@ -129,11 +135,11 @@
     "New Perspective Fund - Class F-3": [
         "FNPFX"
     ], 
-    "Nuveen  Mid Cap Select Fund Clas": [
-        "FATCX"
-    ], 
     "Nuveen Municipal Total Return Ma": [
         "NMTRX"
+    ], 
+    "Nextera Energy Partners LP": [
+        "NEP"
     ], 
     "Nicholas Fd": [
         "NICSX"
@@ -147,6 +153,9 @@
     ], 
     "Northern Gold Mining Inc": [
         "NGM.VN"
+    ], 
+    "Nuveen Minnesota Quality Municipal Income Fund": [
+        "NMS"
     ], 
     "Nuveen Nwq Small-Mid Cap Value F": [
         "NWQRX"
@@ -163,11 +172,6 @@
     "Nuveen Multi-Strategy Income Fun": [
         "NMSTX"
     ], 
-    "Nuveen Winslow Large-Cap Growth": [
-        "NVLIX", 
-        "NWCAX", 
-        "NWCRX"
-    ], 
     "Needham Aggressive Growth Fund": [
         "NEAGX"
     ], 
@@ -177,8 +181,8 @@
     "NICHOLAS APPLEGATE U S SYSTEMATI": [
         "NLCTX"
     ], 
-    "New Age Metals Inc.": [
-        "NAM.VN"
+    "Northern Funds Core Bond Fund": [
+        "NOCBX"
     ], 
     "Nuveen  Equity Index Fund Class": [
         "FADSX"
@@ -192,12 +196,18 @@
     "National American Un": [
         "NAUH"
     ], 
+    "New Germany Fund, Inc. (The)": [
+        "GF"
+    ], 
     "Nuveen North Carolina Premium": [
         "NNC-D", 
         "NNC-G"
     ], 
     "NATIONWIDE FIN SVCS": [
         "NFS"
+    ], 
+    "NiSource, Inc": [
+        "NI"
     ], 
     "Nationwide Growth Fd Instl Svc C": [
         "NGISX"
@@ -214,6 +224,9 @@
         "NWHFX", 
         "NWHGX", 
         "NWHHX"
+    ], 
+    "Nuveen New York Quality": [
+        "NUN"
     ], 
     "New York Municipal Cash Trust -": [
         "NYCXX"
@@ -250,14 +263,27 @@
         "NMHCX", 
         "NMHIX"
     ], 
+    "Nelnet, Inc.": [
+        "NNI"
+    ], 
     "Nevgold Resources Corp.": [
         "NDG.VN"
+    ], 
+    "Nuveen Credit Strategies Income Fund": [
+        "JQC"
     ], 
     "Nestegg 2050 Fund Class A": [
         "NEFAX"
     ], 
     "Nuveen Select Maturities Municip": [
         "XNIMX"
+    ], 
+    "Nationwide Bailard Emerging Mark": [
+        "NWWAX", 
+        "NWWBX", 
+        "NWWCX", 
+        "NWWDX", 
+        "NWWEX"
     ], 
     "New Frontier Media": [
         "NOOF"
@@ -283,11 +309,17 @@
     "NEW GENERATION HLDGS": [
         "NGPX"
     ], 
+    "Nuveen Dow 30SM Dynamic Overwrite Fund": [
+        "DIAX"
+    ], 
     "Nuveen Multi-Manager Large-Cap V": [
         "NMMTX"
     ], 
     "Neuberger Berman Guardian Trust": [
         "NBGTX"
+    ], 
+    "Nuveen Nasdaq 100 Dynamic Overwr": [
+        "XQQQX"
     ], 
     "NETEZZA CORPORATION": [
         "NZ"
@@ -298,8 +330,9 @@
     "Newgrowth Corp Wt": [
         "NEW-WT.TO"
     ], 
-    "Nuveen Growth Fund Class I": [
-        "NSRGX"
+    "Nationwide Highmark Value Fund I": [
+        "NWGWX", 
+        "NWKFX"
     ], 
     "Northern Short-Intermediate Tax-": [
         "NSITX"
@@ -349,8 +382,10 @@
     "NEXTEST SYSTEMS CORP": [
         "NEXT"
     ], 
-    "Nuveen Growth Fund Class C": [
-        "NSRCX"
+    "Nationwide Highmark Value Fund C": [
+        "NWGTX", 
+        "NWGUX", 
+        "NWGVX"
     ], 
     "Nuveen Muni Advantage Fund": [
         "NMA"
@@ -373,6 +408,9 @@
     ], 
     "Nations High Income Fund Class Z": [
         "NYPAX"
+    ], 
+    "Natural Gas Services Group, Inc.": [
+        "NGS"
     ], 
     "NEWLOOK IND CORP": [
         "NLI.VN"
@@ -418,8 +456,8 @@
     "NORTHERN OIL AND GAS": [
         "NOGS"
     ], 
-    "Nuveen Nc Prem Inc": [
-        "NNC-C"
+    "Nuveen Large Cap Value Fund Cla": [
+        "NNGFX"
     ], 
     "Northwest Healthcare Pro": [
         "NWH-UN.TO", 
@@ -427,10 +465,6 @@
         "NWH-DB-A.TO", 
         "NWH-DB-B.TO", 
         "NWH-DB-C.TO"
-    ], 
-    "Nuveen Multi-Market Income Fund": [
-        "JMM", 
-        "XJMMX"
     ], 
     "Neah Power Systems": [
         "NPWZ"
@@ -477,11 +511,14 @@
     "Nationwide Fund Class R": [
         "GNWRX"
     ], 
+    "North European Oil Royality Trust": [
+        "NRT"
+    ], 
     "NUVEEN NWQ SMALL/MID-CAP VALUE F": [
         "NSMBX"
     ], 
-    "National Interstate": [
-        "NATL"
+    "Newcastle Inv Pfd B": [
+        "NCT-B"
     ], 
     "Newcastle Inv Pfd C": [
         "NCT-"
@@ -500,13 +537,16 @@
     "Natixis Oakmark Fund Class A": [
         "NEFOX"
     ], 
-    "Northern Institutional Treasury": [
-        "NITXX"
+    "Natixis Oakmark Fund Class N": [
+        "NOANX"
     ], 
     "Neuberger Berman Global Allocati": [
         "NGLAX", 
         "NGLCX", 
         "NGLIX"
+    ], 
+    "North Atlantic Drilling Ltd. Co": [
+        "NADL"
     ], 
     "Nuveen Flagship New York Muni Bd": [
         "NNYAX", 
@@ -520,8 +560,8 @@
     "NARROWSTEP INC": [
         "NRWS"
     ], 
-    "NORTHLAND RESOURCES INC": [
-        "NAU.VN"
+    "Natixis Oakmark Fund Class Y": [
+        "NEOYX"
     ], 
     "Nuveen Large Cap Select Class C": [
         "FLYCX"
@@ -539,14 +579,19 @@
     "Nuveen Maturities Fund": [
         "NIM"
     ], 
-    "Northern Institutional Fds Eq Id": [
-        "BEIDX"
+    "Neuberger Berman Mid Cap Intrins": [
+        "NBRAX", 
+        "NBRCX", 
+        "NBRRX"
     ], 
     "Neuberger Berman Guardian Assets": [
         "NBGUX"
     ], 
     "Newbridge Bancorp": [
         "NBBC"
+    ], 
+    "NGL ENERGY PARTNERS LP": [
+        "NGL"
     ], 
     "Nomura Partners International 13": [
         "NPLAX", 
@@ -602,8 +647,10 @@
     "Niska Gas Storage Partners Llc": [
         "NKA"
     ], 
-    "Namibia Rare Earths Inc": [
-        "NRE.TO"
+    "Neuberger Berman Flexible Select": [
+        "NFLAX", 
+        "NFLCX", 
+        "NFLIX"
     ], 
     "NUTRADYNE GROUP INC": [
         "NTRG"
@@ -632,8 +679,8 @@
         "NWHYX", 
         "NWKAX"
     ], 
-    "Nationwide Diverse Managers Fund": [
-        "NWWFX"
+    "Nuveen California Municipal Value Fund 2": [
+        "NCB"
     ], 
     "NT HOLDING CORP": [
         "NTHH"
@@ -644,11 +691,11 @@
     "Nexpoint Residential Trust Inc": [
         "NXRT"
     ], 
+    "Nuveen New York Municipal Value Fund, Inc.": [
+        "NNY"
+    ], 
     "Northeast Investors Trust": [
         "NTHEX"
-    ], 
-    "Nuveen Pennsylvania Muni Value F": [
-        "NPN"
     ], 
     "Nuveen California Tax-Free Value": [
         "NCSPX"
@@ -693,14 +740,17 @@
     "NAVELLIER AGGRESSIVE MICRO CAP P": [
         "NPMCX"
     ], 
-    "Neff Corp": [
-        "NEFF"
+    "NEOPHARM INC": [
+        "NEOL"
     ], 
     "Nuveen Flagship All American Mun": [
         "FAAMX"
     ], 
     "Nuveen Michigan Quality": [
         "NUM"
+    ], 
+    "NCI Building Systems, Inc.": [
+        "NCS"
     ], 
     "Ncs Multistage Holdings Inc.": [
         "NCSM"
@@ -749,8 +799,8 @@
     "Neuberger Berman Advisers Manage": [
         "NBABX"
     ], 
-    "Nexen Inc 7.35 Notes": [
-        "NXY-PR-U.TO"
+    "NORTEL NETWORKS LTD CL A SR 5 P": [
+        "NTL-PF.TO"
     ], 
     "Nulegacy Gold Coporation": [
         "NUG.VN"
@@ -767,6 +817,9 @@
         "NDGIX", 
         "NRDGX"
     ], 
+    "Nuveen California Quality Municipal Income Fund": [
+        "NAC"
+    ], 
     "Nebu Resources Inc.": [
         "NBU.VN"
     ], 
@@ -779,15 +832,17 @@
     "Nuveen Pennsylvania Municipal Va": [
         "XNPNX"
     ], 
+    "Nuveen California AMT-Free Quality Municipal Income Fund": [
+        "NKX"
+    ], 
     "NATIONAL MONEY MARKET FD": [
         "NMMXX"
     ], 
-    "Nuveen Flagship Missouri Municip": [
-        "FMOCX", 
-        "FMOTX"
-    ], 
     "NUVEEN INSURED FLORIDA PREMIUM I": [
         "XNFLX"
+    ], 
+    "Nuveen Quality Preferred Income Fund 2": [
+        "JPS"
     ], 
     "Northern Insti Diversified Asset": [
         "BDAXX"
@@ -804,11 +859,17 @@
     "Northern Funds Intermediate Tax": [
         "NOITX"
     ], 
+    "Nuveen Tax-Advantaged Total Return Strategy Fund": [
+        "JTA"
+    ], 
     "NORTHERN PERU COPPER CORP": [
         "NOC.TO"
     ], 
     "Newtek Business 7%Nt": [
         "NEWTL"
+    ], 
+    "Nuveen Preferred and Income Term Fund": [
+        "JPI"
     ], 
     "Nuveen Connecticut Dividend Adva": [
         "XNFCX"
@@ -867,6 +928,9 @@
     "New Perspective Fund Class R-1 S": [
         "RNPAX"
     ], 
+    "Nautilus Group, Inc. (The)": [
+        "NLS"
+    ], 
     "Navios Maritime Partners LP": [
         "NMM"
     ], 
@@ -885,6 +949,9 @@
     "Nuveen Growth Fund Class R3": [
         "NBGRX"
     ], 
+    "Noah Holdings Ltd.": [
+        "NOAH"
+    ], 
     "Nuveen Equity Premium and Growth": [
         "XJPGX", 
         "JPG", 
@@ -893,22 +960,21 @@
     "Nuveen Mid Cap Value Fund Class": [
         "FMVSX"
     ], 
-    "Nextera Energy Inc": [
-        "NEE-O", 
-        "NEE-P", 
-        "NEE-R"
+    "Nuveen Insd Tax-Free": [
+        "NEA-C"
     ], 
     "Nuveen Nc Municipal Bond Fd Cl C": [
         "FDCCX"
-    ], 
-    "Nevada Copper Corp.": [
-        "NCU.TO"
     ], 
     "Nasdaq Oil & Gas ETF FT": [
         "FTXN"
     ], 
     "National Bk Of Canada N-Cum 5Y": [
         "NA-PO.TO"
+    ], 
+    "Northpointe Small Cap Value Fund": [
+        "NPIVX", 
+        "NPSVX"
     ], 
     "Nuveen Core Plus Bond Fund Class": [
         "FFISX", 
@@ -920,9 +986,8 @@
     "NEXITY FINANCIAL COR": [
         "NXTY"
     ], 
-    "Nuveen Ohio Dividend Advantage": [
-        "NVJ-A", 
-        "NXI-D"
+    "New Senior Investment Group Inc.": [
+        "SNR"
     ], 
     "Nuance Communicatns": [
         "NUAN"
@@ -968,8 +1033,15 @@
     "NEON COMMUNICATIONS": [
         "NGI"
     ], 
+    "Nuveen Municipal High Income Opportunity Fund": [
+        "NMZ"
+    ], 
     "Nv5 Holdings Inc": [
         "NVEEW"
+    ], 
+    "Northwest Healthcare Prop 5.25 P": [
+        "NWH-DB-E.TO", 
+        "NWH-DB-F.TO"
     ], 
     "NATHANIEL ENERGY CP": [
         "NECX"
@@ -1002,8 +1074,8 @@
     "Nationwide Short Duration Bond C": [
         "GGMCX"
     ], 
-    "Northern Funds Core Bond Fund": [
-        "NOCBX"
+    "New Age Metals Inc.": [
+        "NAM.VN"
     ], 
     "Neoprobe Corp.": [
         "NEOP"
@@ -1022,6 +1094,13 @@
     ], 
     "Nuveen Flagship Ky Muni Bd Fd Cl": [
         "FKYRX"
+    ], 
+    "Neustar, Inc.": [
+        "NSR"
+    ], 
+    "Naturally Advan Tech": [
+        "NADVF", 
+        "CRLRF"
     ], 
     "North Carolina Municipal Cash Tr": [
         "NCMXX"
@@ -1116,6 +1195,9 @@
         "NCAVX", 
         "NCVLX"
     ], 
+    "Nuveen Ohio Quality Municipal Income Fund": [
+        "NUO"
+    ], 
     "NEENAH ENTERPRISES": [
         "NENA"
     ], 
@@ -1139,12 +1221,12 @@
     "Nationwide International Index C": [
         "GIICX"
     ], 
+    "Nuveen Diversified Dividend and Income Fund": [
+        "JDD"
+    ], 
     "Nuveen Flagship Ks Muni Bd Fd Cl": [
         "FCKSX", 
         "FRKSX"
-    ], 
-    "NOVADEL PHARMA INC": [
-        "NVD"
     ], 
     "Neuberger Berman Core Bond Inves": [
         "NCRIX"
@@ -1200,6 +1282,9 @@
         "NFI-DB-U.TO", 
         "NFI.TO"
     ], 
+    "Noble Corporation": [
+        "NE"
+    ], 
     "Nuveen Intelligent Risk Growth A": [
         "NIGIX", 
         "NIGAX", 
@@ -1214,6 +1299,9 @@
     ], 
     "Nuveen Arizona Premium Income": [
         "NAZ-D"
+    ], 
+    "Navios Maritime Midstream Partners LP": [
+        "NAP"
     ], 
     "Nationwide Core Plus Bond Fd Ins": [
         "NWCIX", 
@@ -1256,11 +1344,14 @@
     "Northcliff Resources Ltd": [
         "NCF.TO"
     ], 
+    "National Steel Company": [
+        "SID"
+    ], 
     "Nuveen Maryland Muni Bd Fd Cl R": [
         "NMMDX"
     ], 
-    "Nuveen California Premium Inco": [
-        "NCU-C"
+    "Nuveen All Cap Energy MLP Oppo": [
+        "JMLP"
     ], 
     "Nuveen Arizona Premium Fund": [
         "NAZ"
@@ -1286,14 +1377,8 @@
         "NTGQX", 
         "NTRGX"
     ], 
-    "North Penn Bancorp Inc.": [
-        "NPBP"
-    ], 
     "Nuveen California Premium Income": [
         "XNCUX"
-    ], 
-    "Nuveen Mid Cap Value Fd Cl C": [
-        "FACSX"
     ], 
     "NUTECH DIGITAL INC": [
         "NTDL"
@@ -1307,8 +1392,14 @@
     "Netsuite Inc": [
         "N"
     ], 
+    "Nuveen California Municipal Value Fund, Inc.": [
+        "NCA"
+    ], 
     "Northern Funds Income Equity Fun": [
         "NOIEX"
+    ], 
+    "Nuveenn Intermediate Duration Quality Municipal Term Fund": [
+        "NIQ"
     ], 
     "NEW PARADIGM PR NEW": [
         "NPDP"
@@ -1328,13 +1419,12 @@
     "NEW YORK DAILY TAX FREE INCOME F": [
         "NYDXX"
     ], 
-    "Neuberger Berman Mid Cap Intrins": [
-        "NBRAX", 
-        "NBRCX", 
-        "NBRRX"
+    "Neiman Opportunities Fund Class": [
+        "NEOMX"
     ], 
-    "New Covenant Growth Fd": [
-        "NCGFX"
+    "Nuveen Flagship Missouri Municip": [
+        "FMOCX", 
+        "FMOTX"
     ], 
     "Northwestern Corp": [
         "NWE"
@@ -1368,9 +1458,6 @@
     "New Perspective Fund Class C Sha": [
         "NPFCX"
     ], 
-    "Nuveen New Jersey Municipal Valu": [
-        "XNJVX"
-    ], 
     "NEXIA HOLDINGS NEW": [
         "NEXA", 
         "NXHL"
@@ -1394,8 +1481,10 @@
     "NETTEL HOLDINGS INC": [
         "NTTL"
     ], 
-    "Nuveen Flexible Investment Incom": [
-        "XJPWX"
+    "National Bank Pref Serie": [
+        "NA-PR-Q.TO", 
+        "NA-PR-S.TO", 
+        "NA-PR-W.TO"
     ], 
     "Neustar Inc": [
         "NSR"
@@ -1416,6 +1505,12 @@
     "New Covenant Balanced Income Fd": [
         "NCBIX"
     ], 
+    "Northern Insti Fds Intl Eq Idx P": [
+        "BIEDX"
+    ], 
+    "Newmont Mining Corp. Of Cda Ltd.": [
+        "NMC.TO"
+    ], 
     "North American REIT Inc": [
         "NRF-WT.TO"
     ], 
@@ -1434,8 +1529,8 @@
     "Northland Resources S.A": [
         "NAU.TO"
     ], 
-    "Nicholas Fincl Inc": [
-        "NICK"
+    "Nuveen California Premium Inco": [
+        "NCU-C"
     ], 
     "Nationwide Bond Fund Class  B": [
         "GBDBX"
@@ -1455,6 +1550,10 @@
     "Nordion Inc.": [
         "NDZ"
     ], 
+    "Nuveen Small Cap Value Fund Clas": [
+        "FSCAX", 
+        "FSVSX"
+    ], 
     "NATIONAL PATENT DEV": [
         "NPDV"
     ], 
@@ -1464,19 +1563,15 @@
     "North Valley Bancorp": [
         "NOVB"
     ], 
-    "New Perspective Fund Class R-2 S": [
-        "RNPBX"
-    ], 
-    "Nuveen California High Yield Mun": [
-        "NCHAX", 
-        "NCHCX", 
-        "NCHRX"
+    "Nuveen Insured California Tax-Fr": [
+        "XNCMX", 
+        "NKX"
     ], 
     "Nuveen Equity Index Fund Class C": [
         "FCEIX"
     ], 
-    "Nuveen Equity Index Fund Class B": [
-        "FAEQX"
+    "Nuveen Missouri Premium Income M": [
+        "XNOMX"
     ], 
     "Nuveen Equity Index Fund Class A": [
         "FAEIX"
@@ -1497,8 +1592,8 @@
     "Nuveen Nwq Flexible Income Cl I": [
         "NWQIX"
     ], 
-    "Novartis Ag": [
-        "NVS"
+    "Nuveen New Jersey Quality Municipal Income Fund": [
+        "NXJ"
     ], 
     "Nuveen Pennsylvania Investment": [
         "NQP"
@@ -1516,8 +1611,13 @@
     "Nushares Short-Term REIT ETF": [
         "NURE"
     ], 
-    "Nicholas II Inc. Cl I": [
-        "NCTWX"
+    "Nuveen Winslow Large-Cap Growth": [
+        "NVLIX", 
+        "NWCAX", 
+        "NWCRX"
+    ], 
+    "NEUROBIOLOGICAL TECH": [
+        "NTII"
     ], 
     "Natl Bankshares Inc": [
         "NKSH"
@@ -1525,8 +1625,8 @@
     "NORTHERN HEMISPHERE DEVELOPMENT": [
         "NHD.VN"
     ], 
-    "Nuveen Missouri Premium Income M": [
-        "XNOMX"
+    "Nuveen Equity Index Fund Class B": [
+        "FAEQX"
     ], 
     "New Perspective Fund Class 529-A": [
         "CNPAX"
@@ -1558,6 +1658,9 @@
     "Northway Finl Inc #": [
         "NWYF"
     ], 
+    "Nuveen Enhanced Municipal Value Fund": [
+        "NEV"
+    ], 
     "Northern Insti International Gro": [
         "BIGAX"
     ], 
@@ -1578,6 +1681,9 @@
     ], 
     "Nt High Income Fund - Investor C": [
         "AHGVX"
+    ], 
+    "NRG Energy, Inc.": [
+        "NRG"
     ], 
     "Northern Dynasty Minerals Ltd Wt": [
         "NDM-WT-A.TO", 
@@ -1655,11 +1761,14 @@
         "NRRCX", 
         "NRRRX"
     ], 
+    "Nuveen Tax-Advantaged Dividend Growth Fund": [
+        "JTD"
+    ], 
     "Nuveen Maryland Divadv Fund 3": [
         "NWI"
     ], 
-    "New York Mtge Trust": [
-        "NYMT"
+    "Nuveen Maryland Divadv Fund 2": [
+        "NZR"
     ], 
     "Nushares ESG Largecap Growth ETF": [
         "NULG"
@@ -1673,15 +1782,19 @@
     "New Shoshoni Ventures Ltd.": [
         "NSV.VN"
     ], 
-    "Northpointe Small Cap Value Fund": [
-        "NPIVX", 
-        "NPSVX"
+    "Nomura Partners Greater China Fu": [
+        "NPCAX", 
+        "NPCCX", 
+        "NPCIX"
     ], 
-    "Nuveen S&P 500 Buy-Write Income": [
-        "XBXMX"
+    "NEWS CORP CL A": [
+        "NWS.A"
     ], 
     "NORWALL GROUP INC": [
         "NGI.TO"
+    ], 
+    "Neuberger Berman Long Short Fd I": [
+        "NLSIX"
     ], 
     "Nexstar Broadcasting": [
         "NXST"
@@ -1699,11 +1812,8 @@
         "FFF-WT-A.VN", 
         "FFF-WT.VN"
     ], 
-    "NIS GROUP CO LTD ADR": [
-        "NIS"
-    ], 
-    "Navios Maritime": [
-        "NM-G"
+    "Nikos Explorations Ltd.": [
+        "NIK.VN"
     ], 
     "NIMIN CAPITAL CORP": [
         "NNI-P.VN"
@@ -1725,6 +1835,9 @@
     "Nuveen Core Bond Fund Class R": [
         "NCBRX"
     ], 
+    "NexPoint Residential Trust, Inc.": [
+        "NXRT"
+    ], 
     "Ndx Growth and Income Fu": [
         "NGI-UN.TO"
     ], 
@@ -1733,6 +1846,9 @@
     ], 
     "Neiman Large Cap Value Fund": [
         "NEIMX"
+    ], 
+    "Nielsen N.V.": [
+        "NLSN"
     ], 
     "Nicaragua Rising Inc": [
         "CELO"
@@ -1785,11 +1901,17 @@
     "Nmc Resource Corporation": [
         "NRC.VN"
     ], 
+    "NVR, Inc.": [
+        "NVR"
+    ], 
     "Nuveen Insured Divadv Fund": [
         "NVG"
     ], 
     "NUCRYST PHARMACEUTICALS CORP": [
         "NCS.TO"
+    ], 
+    "Nuveen Maryland Quality Municipal Income Fund": [
+        "NMY"
     ], 
     "Nantkwest Inc CS": [
         "NK"
@@ -1825,9 +1947,6 @@
         "NWJMX", 
         "NWJNX"
     ], 
-    "Nuveen Mi Municipal Bond Fd Cl C": [
-        "FAFNX"
-    ], 
     "NUVIM INC": [
         "NUVM"
     ], 
@@ -1839,6 +1958,9 @@
     ], 
     "North South Petroleum Co": [
         "NAS-H.VN"
+    ], 
+    "Novartis AG": [
+        "NVS"
     ], 
     "NORTH ATLANTA NATL B": [
         "NANB"
@@ -1922,8 +2044,11 @@
     "Nuveen Mid Cap Value Fund I": [
         "FSEIX"
     ], 
-    "NORTHWATER FIVE YEAR MARKET NEU": [
-        "NYF-UN.TO"
+    "Nationwide Emerging Markets Debt": [
+        "NWXAX", 
+        "NWXBX", 
+        "NWXCX", 
+        "NWXDX"
     ], 
     "Northern Aspect Resource": [
         "NTH-H.VN"
@@ -1940,6 +2065,9 @@
     ], 
     "North American Tungsten": [
         "NTC.VN"
+    ], 
+    "New York Times Company (The)": [
+        "NYT"
     ], 
     "Northern Enhanced Large Cap Fund": [
         "NOLCX"
@@ -1965,8 +2093,14 @@
     "Natl Bk of Gr Pfd Ad": [
         "NBG-A"
     ], 
+    "NQ Mobile Inc.": [
+        "NQ"
+    ], 
     "Netlist Inc": [
         "NLST"
+    ], 
+    "Navios Maritime Acquisition Corporation": [
+        "NNA"
     ], 
     "NUVEEN FLORIDA INVESTMENT QUALIT": [
         "XNQFX"
@@ -1985,6 +2119,9 @@
         "NPV-C", 
         "NPV-D", 
         "NPV-E"
+    ], 
+    "New York REIT, Inc.": [
+        "NYRT"
     ], 
     "Nwm Mining Corporation": [
         "NWM.VN"
@@ -2019,6 +2156,9 @@
     ], 
     "Northern Insti Fds Diversified G": [
         "BDGDX"
+    ], 
+    "Nustar GP Holdings, LLC": [
+        "NSH"
     ], 
     "Nuveen Investment Quality Fund": [
         "NQM"
@@ -2064,20 +2204,27 @@
     "NORTH PITTSBURGH S": [
         "NPSI"
     ], 
-    "Northwest Bancshares": [
-        "NWBI"
+    "Nuveen Global High Income Fund": [
+        "JGH", 
+        "XJGHX"
+    ], 
+    "North West Company Inc": [
+        "NWF.TO"
     ], 
     "Nuveen Michigan Dividend Advant": [
         "NZW-C"
     ], 
-    "Neonode Inc": [
-        "NEON"
+    "Newpark Resources, Inc.": [
+        "NR"
+    ], 
+    "NORTH CAROLINA TAX EXEMPT BOND F": [
+        "SNCLX"
     ], 
     "Needham Growth Fund": [
         "NEEGX"
     ], 
-    "Ness Technologies": [
-        "NSTC"
+    "Nuveen Nc Prem Inc": [
+        "NNC-C"
     ], 
     "Northern Funds Arizona Tax-Exemp": [
         "NOAZX"
@@ -2121,14 +2268,11 @@
         "XJROX", 
         "JRO"
     ], 
-    "Neiman Opportunities Fund Class": [
-        "NEOMX"
-    ], 
     "Newmont Mining Corp": [
         "NEM"
     ], 
-    "New Pacific Metals Corp": [
-        "NUX.TO"
+    "NuStar Logistics, L.P.": [
+        "NSS"
     ], 
     "Northrim Bancorp Inc": [
         "NRIM"
@@ -2157,8 +2301,11 @@
     "Nuveen Premier Muni": [
         "NPF"
     ], 
-    "Nuveen Maryland Premium Income M": [
-        "XNMYX"
+    "Nortech Systems In": [
+        "NSYS"
+    ], 
+    "Nordic American Tankers Limited": [
+        "NAT"
     ], 
     "Nuveen Symphony Small Cap Core F": [
         "NSSAX", 
@@ -2174,8 +2321,10 @@
     "New Dragon Asia Corp.": [
         "NWD"
     ], 
-    "Nuveen Maryland Divadv Fund 2": [
-        "NZR"
+    "Nuveen California Intermediate M": [
+        "NUCAX", 
+        "NUCCX", 
+        "NUCIX"
     ], 
     "Noble Iron Inc": [
         "NIR.VN"
@@ -2226,6 +2375,10 @@
     "Navient Cp Cmn": [
         "NAVI"
     ], 
+    "Nuveen High Income 2020 Target Term Fund": [
+        "JHA", 
+        "JHY"
+    ], 
     "New Dimension Resources": [
         "NDR.VN"
     ], 
@@ -2243,6 +2396,9 @@
     ], 
     "NOVA BIOSOURCE FUELS": [
         "NBF"
+    ], 
+    "NVENTA BIOPHARMACEUTICALS CORP": [
+        "NVN.TO"
     ], 
     "Nuveen Flagship Limited Term Mun": [
         "FLTCX", 
@@ -2336,6 +2492,9 @@
         "NWJQX", 
         "NWJRX"
     ], 
+    "Nuveen Build America Bond Opportunity Fund": [
+        "NBD"
+    ], 
     "Nuveen New Jersey Dividend Advan": [
         "XNUJX", 
         "XNXJX"
@@ -2397,8 +2556,8 @@
     "Nuveen Tn Municipal Bond Fd Cl C": [
         "FTNDX"
     ], 
-    "Nws International Property Fund": [
-        "NWSOX"
+    "Natl Security Gp I": [
+        "NSEC"
     ], 
     "NORTHERN INST FDS MID CAP GROWTH": [
         "BMGRX"
@@ -2450,7 +2609,9 @@
         "NXM-C"
     ], 
     "National Retail Properties": [
-        "NNN"
+        "NNN^E", 
+        "NNN", 
+        "NNN^F"
     ], 
     "Nxt-Id Inc Cmn Stk": [
         "NXTD"
@@ -2475,9 +2636,6 @@
     ], 
     "Nuveen Flagship Tn Muni Bd Cl B": [
         "FMTBX"
-    ], 
-    "Nuveen New York Investment Quali": [
-        "XNQNX"
     ], 
     "Nuveen Short Term Bond Class I": [
         "FLTIX"
@@ -2506,14 +2664,17 @@
     "Northern Emerging Markets Equity": [
         "NOEMX"
     ], 
+    "Nordstrom, Inc.": [
+        "JWN"
+    ], 
     "Nuveen Div Advantage Muni Fd": [
         "NAD-C"
     ], 
     "Nuveen  Core Bond Fund Class I": [
         "FINIX"
     ], 
-    "Nxa Inc": [
-        "NXI-H.VN"
+    "Nuveen Energy MLP Total Return Fund": [
+        "JMF"
     ], 
     "NUVEEN RITTENHOUSE GROWTH FUND C": [
         "NRGRX"
@@ -2541,11 +2702,14 @@
     "New Carolin Gold Corp": [
         "LAD.VN"
     ], 
+    "Northrop Grumman Corporation": [
+        "NOC"
+    ], 
     "Nuveen Michigan Quality Income M": [
         "XNUMX"
     ], 
-    "Nuveen Flagship Kansas Muni Bd F": [
-        "FKSTX"
+    "New York Mtge Trust": [
+        "NYMT"
     ], 
     "Ngp Capital Resources Company": [
         "NGPC"
@@ -2553,9 +2717,8 @@
     "Northern Large Cap Equity Fund": [
         "NOGEX"
     ], 
-    "Nationwide Highmark Value Fund I": [
-        "NWGWX", 
-        "NWKFX"
+    "Nuveen Growth Fund Class I": [
+        "NSRGX"
     ], 
     "Naturally Splendid Enter": [
         "NSP.VN"
@@ -2567,13 +2730,8 @@
     "Nuveen Growth Fund Class A": [
         "NSAGX"
     ], 
-    "Navigant Consulting": [
-        "NCI"
-    ], 
-    "Nationwide Highmark Value Fund C": [
-        "NWGTX", 
-        "NWGUX", 
-        "NWGVX"
+    "Nuveen Growth Fund Class C": [
+        "NSRCX"
     ], 
     "NORTHERN ORION RESOURCES INC": [
         "NNO.TO"
@@ -2581,14 +2739,14 @@
     "Network Exploration Ltd.": [
         "NET.VN"
     ], 
-    "Northern Funds Large Cap Value F": [
-        "NOLVX"
+    "Nationwide  Growth Fund Cl A": [
+        "NMFAX"
     ], 
-    "Nuverra Environmental Solutions": [
-        "NES"
+    "NTT DOCOMO, Inc": [
+        "DCM"
     ], 
-    "North Atlantic Drilling Ltd. Co": [
-        "NADL"
+    "Nuveen New York Investment Quali": [
+        "XNQNX"
     ], 
     "NTI NEWMERICAL INC.": [
         "CFD.VN"
@@ -2614,12 +2772,6 @@
     ], 
     "Non-Invasive Monitoring Systems": [
         "NIMU"
-    ], 
-    "Nustar Energy LP": [
-        "NS"
-    ], 
-    "Nuveen Core Plus Bond Fund Cl I": [
-        "FFIIX"
     ], 
     "Nuvasive Inc": [
         "NUVA"
@@ -2667,16 +2819,11 @@
     "New Senior Investment Group Inc": [
         "SNR"
     ], 
-    "NUVIM INC WTS A": [
-        "NUVMW"
+    "North American Energy Partners, Inc.": [
+        "NOA"
     ], 
-    "Nuveen Insd Tax-Free": [
-        "NEA-C"
-    ], 
-    "Nomura Partners Greater China Fu": [
-        "NPCAX", 
-        "NPCCX", 
-        "NPCIX"
+    "Navigant Consulting": [
+        "NCI"
     ], 
     "NORTH TRACK FDS S P 100 INDEX FU": [
         "NSPRX"
@@ -2698,9 +2845,6 @@
     ], 
     "Northern Insti Fds Intl Gwth Por": [
         "BIGDX"
-    ], 
-    "Nuveen Large Cap Value Fund Cla": [
-        "NNGFX"
     ], 
     "NEWPORT GOLD INC": [
         "NWPG"
@@ -2724,6 +2868,9 @@
     "Nuveen Ga Pim Fund": [
         "NPG-C"
     ], 
+    "National Storage Affiliates Trust": [
+        "NSA"
+    ], 
     "Northern Funds California Interm": [
         "NCITX"
     ], 
@@ -2736,11 +2883,11 @@
         "MOB-DB-A.VN", 
         "MOB-DB-B.VN"
     ], 
-    "Northern Insti Fds Intl Eq Idx P": [
-        "BIEDX"
+    "Natl Westminster Pfd": [
+        "NW^C"
     ], 
-    "Newmont Mining Corp. Of Cda Ltd.": [
-        "NMC.TO"
+    "Nomad Foods Limited": [
+        "NOMD"
     ], 
     "National Bank Holdings Corp": [
         "NBHC"
@@ -2810,12 +2957,11 @@
         "NWWKX", 
         "NWWLX"
     ], 
-    "Nobilis Health Corp": [
-        "HLTH", 
-        "NHC.TO"
+    "Nustar Energy LP": [
+        "NS"
     ], 
-    "NEWS CORP CL A": [
-        "NWS.A"
+    "Nuveen S&P 500 Buy-Write Income": [
+        "XBXMX"
     ], 
     "Northcore Technologs": [
         "NTLNF"
@@ -2828,14 +2974,14 @@
     "NORTH TRACK FDS DOW JONES U S HE": [
         "NJCRX"
     ], 
-    "Nikos Explorations Ltd.": [
-        "NIK.VN"
+    "Navios Maritime": [
+        "NM-G"
     ], 
     "Nuveen Equity Premium Income Fun": [
         "XJPZX"
     ], 
-    "Nextera Energy Partners LP": [
-        "NEP"
+    "Nuveen Mid Cap Value Fd Cl C": [
+        "FACSX"
     ], 
     "Nxgold Ltd": [
         "NXN.VN"
@@ -2846,8 +2992,8 @@
     "New England Bancshares": [
         "NEBS"
     ], 
-    "NOVAGOLD RESOURCES INC WRRT": [
-        "NG-WT.TO"
+    "Nuveen Insured New York Select Tax-Free Income Portfolio": [
+        "NXN"
     ], 
     "NAYNA NETWORKS INC": [
         "NAYN"
@@ -2904,8 +3050,8 @@
     "Nuveen Insured Municipal Opportu": [
         "XNIOX"
     ], 
-    "Nortech Systems In": [
-        "NSYS"
+    "Nuveen Maryland Premium Income M": [
+        "XNMYX"
     ], 
     "Northwest Pipe Co": [
         "NWPX"
@@ -2918,9 +3064,6 @@
     ], 
     "National Cinemedia": [
         "NCMI"
-    ], 
-    "NEOPHARM INC": [
-        "NEOL"
     ], 
     "Nobilis Health Corp Wts": [
         "NHC-WT.TO"
@@ -2946,12 +3089,12 @@
     "Nuveen Performance Plus Municipa": [
         "XNPPX"
     ], 
-    "Nuveen Nebraska Municipal Bond F": [
-        "FNTAX", 
-        "FNTCX", 
-        "FNTYX", 
-        "NCNBX", 
-        "NAAFX"
+    "Nationwide Retirement Inc Fd Cl": [
+        "NWRAX", 
+        "NWRCX", 
+        "NWRIX", 
+        "NWRRX", 
+        "NWRSX"
     ], 
     "Nuveen U.S. Infrastructure Bond": [
         "NUSCX", 
@@ -2960,6 +3103,9 @@
     ], 
     "NIR DIAGNOSTICS INC.": [
         "NID.VN"
+    ], 
+    "Navigant Consulting, Inc.": [
+        "NCI"
     ], 
     "NORTHWEST BANCP [WA]": [
         "NBCT"
@@ -2970,6 +3116,9 @@
     ], 
     "Nuveen Concentrated Core Fund C": [
         "NCARX"
+    ], 
+    "Nuveen Mortgage Opportunity Term Fund": [
+        "JLS"
     ], 
     "New York Tutor": [
         "NWYT"
@@ -3031,20 +3180,20 @@
     "NATL MED HEALTH CA": [
         "NMHC"
     ], 
-    "Newcastle Inv Pfd B": [
-        "NCT-B"
+    "National Interstate": [
+        "NATL"
     ], 
     "Nomura Partners International Eq": [
         "NPQAX", 
         "NPQCX", 
         "NPQIX"
     ], 
-    "Nationwide Retirement Inc Fd Cl": [
-        "NWRAX", 
-        "NWRCX", 
-        "NWRIX", 
-        "NWRRX", 
-        "NWRSX"
+    "Nuveen Nebraska Municipal Bond F": [
+        "FNTAX", 
+        "FNTCX", 
+        "FNTYX", 
+        "NCNBX", 
+        "NAAFX"
     ], 
     "Nano Dimension Ads": [
         "NNDM"
@@ -3061,6 +3210,9 @@
     ], 
     "Niagara Mohawk Holdings Inc P": [
         "NMK-B"
+    ], 
+    "NACCO Industries, Inc.": [
+        "NC"
     ], 
     "New Mountain Finance Corporati": [
         "NMFC"
@@ -3105,8 +3257,11 @@
         "NRBCX", 
         "NRBIX"
     ], 
-    "Natixis Oakmark Fund Class N": [
-        "NOANX"
+    "Northern Institutional Treasury": [
+        "NITXX"
+    ], 
+    "Nxa Inc": [
+        "NXI-H.VN"
     ], 
     "Nuveen Mid Cap Index Class A": [
         "FDXAX"
@@ -3127,6 +3282,7 @@
         "NUROW"
     ], 
     "Nuveen Floating Rate Income Fund": [
+        "JFR", 
         "XJFRX"
     ], 
     "Nobel Real Estate Invest": [
@@ -3143,6 +3299,9 @@
         "NGRAX", 
         "NGRCX", 
         "NGRIX"
+    ], 
+    "New Residential Investment Corp.": [
+        "NRZ"
     ], 
     "Nimin Energy Corp [The Co.]": [
         "NNN.TO"
@@ -3188,8 +3347,8 @@
     "Niagara Ventures Corpora": [
         "NIA.VN"
     ], 
-    "National General Hld": [
-        "NGHC"
+    "NOVADEL PHARMA INC": [
+        "NVD"
     ], 
     "Nuveen Credit Opportunities 2022": [
         "JCO", 
@@ -3220,8 +3379,8 @@
         "FAIIX", 
         "NCBAX"
     ], 
-    "Natixis Oakmark Fund Class Y": [
-        "NEOYX"
+    "NORTHLAND RESOURCES INC": [
+        "NAU.VN"
     ], 
     "Noram Ventures Inc": [
         "NRM.VN"
@@ -3229,11 +3388,11 @@
     "NUVEEN CALIFORNIA HIGH YIELD MUN": [
         "NCHBX"
     ], 
-    "Northern Ultra-Short Fixed Incom": [
-        "NUSFX"
+    "Nara Bancorp": [
+        "NARA"
     ], 
-    "Nice Ltd": [
-        "NICE"
+    "Nuveen North Carolina Quality Municipal Income Fd": [
+        "NNC"
     ], 
     "Novelos Therapeutics": [
         "NVLT"
@@ -3320,12 +3479,8 @@
     "NTR ACQUISITION UNIT": [
         "NTQ.U"
     ], 
-    "NUVIM INC WTS B": [
-        "NUVMZ"
-    ], 
-    "Northern Insti Fds Prime Obligat": [
-        "NPAXX", 
-        "NPCXX"
+    "Nuveen Symphony Large Cap Value": [
+        "NLCVX"
     ], 
     "Northstar Realty Finance": [
         "NRF"
@@ -3360,11 +3515,11 @@
     "NCI Building Systems": [
         "NCS"
     ], 
-    "NEW RIVER SMALL CAP FUND": [
-        "NRVSX"
+    "Nuveen Flexible Investment Incom": [
+        "XJPWX"
     ], 
-    "National Healthcare Corp": [
-        "NHC"
+    "Nmi Holdings Cmn A": [
+        "NMIH"
     ], 
     "Niagara Ventures Corporation": [
         "NIA-P.VN"
@@ -3427,6 +3582,9 @@
         "XNCAX", 
         "XNCBX"
     ], 
+    "Ness Technologies": [
+        "NSTC"
+    ], 
     "NATIONAL QUALTY CARE": [
         "NQCI"
     ], 
@@ -3478,6 +3636,9 @@
     ], 
     "NCOAT INC": [
         "NCOA"
+    ], 
+    "National Bank Holdings Corporation": [
+        "NBHC"
     ], 
     "Nuveen Flagship NY Muni Bond Fun": [
         "NNYBX"
@@ -3535,8 +3696,9 @@
         "NBFVX"
     ], 
     "Norbord Inc.": [
-        "NBD.TO", 
-        "OSB.TO"
+        "OSB", 
+        "OSB.TO", 
+        "NBD.TO"
     ], 
     "NORTHERN ORION RESOURCES INC WA": [
         "NNO-WT.TO"
@@ -3570,9 +3732,15 @@
     "Nuveen Michigan Premium Income M": [
         "XNMPX"
     ], 
+    "New Relic, Inc.": [
+        "NEWR"
+    ], 
     "Neogenomics Inc": [
         "NGNM", 
         "NEO"
+    ], 
+    "New Ireland Fund, Inc. (The)": [
+        "IRL"
     ], 
     "Nuveen Ca Ins Muni Bd Fd Ser Of": [
         "NCABX"
@@ -3580,13 +3748,22 @@
     "Nuveen Nwq Multi Cap Value Fd Cl": [
         "NQVBX"
     ], 
+    "Nuveen Massachusetts Premium In": [
+        "NMT-D"
+    ], 
     "NICHOLAS APPLEGATE GROWTH EQUITY": [
         "NAGBX", 
         "NAPGX", 
         "PNACX"
     ], 
+    "Nucor Corporation": [
+        "NUE"
+    ], 
     "Nationwide Destination Retiremen": [
         "NWRBX"
+    ], 
+    "Newmont Mining Corporation": [
+        "NEM"
     ], 
     "NESTOR INC NEW": [
         "NEST"
@@ -3614,6 +3791,9 @@
     "Novanta Inc": [
         "NOVT"
     ], 
+    "Novartis Ag": [
+        "NVS"
+    ], 
     "Natural Gas -3X Inverse ETN Velo": [
         "DGAZ"
     ], 
@@ -3623,14 +3803,14 @@
     "North American Preferred": [
         "NPF-UN.TO"
     ], 
+    "Natus Medical Inc": [
+        "BABY"
+    ], 
     "Neptune Technologies & B": [
         "NTB.TO"
     ], 
     "NEVSUN RESOURCES LTD WRRT": [
         "NSU-WT.TO"
-    ], 
-    "National Graphite Corp": [
-        "NGRC"
     ], 
     "NORTH ATLANTIC RESOURCES LTD": [
         "NAC.TO"
@@ -3667,6 +3847,9 @@
     ], 
     "Nfinanse Inc": [
         "NFSE"
+    ], 
+    "Nuveen Select Maturities Municipal Fund": [
+        "NIM"
     ], 
     "Nationwide Destination 2045 Fd C": [
         "NWNAX", 
@@ -3739,9 +3922,8 @@
     "Natures Call Brands": [
         "NATC"
     ], 
-    "Newfound Multi-Asset Income Fund": [
-        "NFMCX", 
-        "NFMIX"
+    "NUVIM INC WTS B": [
+        "NUVMZ"
     ], 
     "Nuveen  Mid Cap Index Class R3": [
         "FMCYX"
@@ -3752,10 +3934,8 @@
     "Nuveen Amt-Free Municipal Value": [
         "XNUWX"
     ], 
-    "Neuberger Berman Flexible Select": [
-        "NFLAX", 
-        "NFLCX", 
-        "NFLIX"
+    "Namibia Rare Earths Inc": [
+        "NRE.TO"
     ], 
     "North Star Opportunity Fd Cl A": [
         "NSOPX"
@@ -3769,16 +3949,14 @@
     "Network Dealer Svcs": [
         "NTDR"
     ], 
+    "Nuveen High Income December 2019 Target Term Fund": [
+        "JHD"
+    ], 
     "Neuberger Berman Long Short Cred": [
         "NLNAX", 
         "NLNCX", 
         "NLNIX", 
         "NRLNX"
-    ], 
-    "Nuveen California Intermediate M": [
-        "NUCAX", 
-        "NUCCX", 
-        "NUCIX"
     ], 
     "Nuveen Short Term Municipal Bond": [
         "NSVCX"
@@ -3809,6 +3987,14 @@
         "NWVAX", 
         "NWVCX"
     ], 
+    "Nustar Energy L.P.": [
+        "NS", 
+        "NS^A", 
+        "NS^B"
+    ], 
+    "NETFABRIC HOLDINGS": [
+        "NFBH"
+    ], 
     "Nicholas Equity Income Fund Inc.": [
         "NSEIX"
     ], 
@@ -3837,6 +4023,9 @@
     ], 
     "NEWSTRIKE CAPITAL INC": [
         "NES-H.VN"
+    ], 
+    "Nationwide Diverse Managers Fund": [
+        "NWWFX"
     ], 
     "Nicholas Money Market Fd Inc.": [
         "NICXX"
@@ -3882,17 +4071,27 @@
     "Nuveen Conn Prem Inc": [
         "NTC-C"
     ], 
+    "NASDAQ TEST STOCK": [
+        "NTEST", 
+        "NTEST.A", 
+        "NTEST.B", 
+        "NTEST.C"
+    ], 
+    "NORTHWATER FIVE YEAR MARKET NEU": [
+        "NYF-UN.TO"
+    ], 
     "Nuveen Diversified Currency Oppo": [
         "XJGTX"
     ], 
     "Newalliance Bancshares": [
         "NAL"
     ], 
-    "Nuveen Real Estate Securities Fu": [
-        "FARCX", 
-        "FREAX", 
-        "FREBX", 
-        "FREGX"
+    "Nuveen Michigan Quality Municipal Income Fund": [
+        "NUM"
+    ], 
+    "Nuveen Multi-Market Income Fund": [
+        "XJMMX", 
+        "JMM"
     ], 
     "NATL RURAL UTIL 6.75": [
         "NRN"
@@ -3928,10 +4127,8 @@
     "Northgate Minerals Com Npv": [
         "NGX.TO"
     ], 
-    "National Bank Pref Serie": [
-        "NA-PR-Q.TO", 
-        "NA-PR-S.TO", 
-        "NA-PR-W.TO"
+    "NORTEL NTWKS CP HLDG": [
+        "NT"
     ], 
     "Nuveen Divadv Fund": [
         "NAD"
@@ -3991,9 +4188,8 @@
     "Norsat International Inc.": [
         "NSATF"
     ], 
-    "Naturally Advan Tech": [
-        "NADVF", 
-        "CRLRF"
+    "Nuveen Massachusetts Municipal Income Fund": [
+        "NMT"
     ], 
     "Noranda Aluminum Holding Corp": [
         "NOR"
@@ -4016,6 +4212,9 @@
     ], 
     "NAPSTER INC": [
         "NAPS"
+    ], 
+    "Nationwide SP 500 Index Fund Cla": [
+        "GRMAX"
     ], 
     "Newmarket Gold Inc 8.00": [
         "NMI-DB.TO"
@@ -4040,10 +4239,8 @@
     "Nuveen Real Asset Income Fd Cl A": [
         "NRIAX"
     ], 
-    "Nuveen Quantitative Large Cap Co": [
-        "FQCAX", 
-        "FQCCX", 
-        "FQCYX"
+    "Nuveen Insured California Select Tax-Free Income Portfolio": [
+        "NXC"
     ], 
     "New York Muni Csh Tr-Institution": [
         "FNTXX"
@@ -4053,6 +4250,9 @@
     ], 
     "Nuveen Municipal Market Opportun": [
         "XNMOX"
+    ], 
+    "Nuveen All Cap Energy MLP Opportunities Fund": [
+        "JMLP"
     ], 
     "Nuveen Small Cap Index Fund C C": [
         "FPXCX"
@@ -4067,9 +4267,8 @@
     "NEWGEN TECHNOLOGIES": [
         "NWGNE"
     ], 
-    "Nuveen Insured California Tax-Fr": [
-        "XNCMX", 
-        "NKX"
+    "Neff Corporation": [
+        "NEFF"
     ], 
     "NORTH TRACK FUNDS INC. CASH RES": [
         "PCRXX", 
@@ -4078,8 +4277,8 @@
     "Nws Global Property Fund - Insti": [
         "NWSGX"
     ], 
-    "NUVEEN FLA INV QUAL": [
-        "NQF"
+    "Nuveen Short Duration Credit Opportunities Fund": [
+        "JSD"
     ], 
     "Nobility Homes": [
         "NOBH"
@@ -4090,8 +4289,8 @@
     "Northern Funds Global Fixed Inco": [
         "NOIFX"
     ], 
-    "NEUROBIOLOGICAL TECH": [
-        "NTII"
+    "Nuveen Virginia Quality Municipal Income Fund": [
+        "NPV"
     ], 
     "Nuveen Intermediate Duration Qua": [
         "XNIQX"
@@ -4117,6 +4316,9 @@
     "Nuveen Flagship Ky Muni Bd Cl CA": [
         "FKYCX"
     ], 
+    "Nuveen Symphony Optimized Alpha": [
+        "NOPEX"
+    ], 
     "New Leaf Brands Inc": [
         "NLEF"
     ], 
@@ -4136,11 +4338,10 @@
     "Napco Sec Tech Inc": [
         "NSSC"
     ], 
-    "Neuberger Berman Multi-Asset Inc": [
-        "NANAX", 
-        "NANCX", 
-        "NANIX", 
-        "NRANX"
+    "Nuveen Arizona Dividend Advantag": [
+        "XNFZX", 
+        "XNKRX", 
+        "XNXEX"
     ], 
     "NVR Inc": [
         "NVR"
@@ -4150,10 +4351,6 @@
     ], 
     "NOREX EXPLORATION SERVICES INC": [
         "NRX.TO"
-    ], 
-    "Nuveen Flagship All-American Mun": [
-        "FAACX", 
-        "FAARX"
     ], 
     "Nuveen Small Cap Index Class I": [
         "ASETX"
@@ -4180,21 +4377,20 @@
     "Nuveen Long/Short Commodity Tota": [
         "XCTFX"
     ], 
-    "Nationwide Emerging Markets Debt": [
-        "NWXAX", 
-        "NWXBX", 
-        "NWXCX", 
-        "NWXDX"
+    "Nuveen  Mid Cap Select Fund Clas": [
+        "FATCX"
     ], 
     "Nuveen Ct Municipal Bond Fd Cl C": [
         "FDCDX"
     ], 
-    "Nationwide Bond Index Fund Class": [
-        "GBIAX", 
-        "GBIBX"
+    "Neff Corp": [
+        "NEFF"
     ], 
     "NORTH POINTE HOLDING": [
         "NPTE"
+    ], 
+    "New Home Company Inc. (The)": [
+        "NWHM"
     ], 
     "Nq Exploration Inc.": [
         "NQE.VN"
@@ -4202,12 +4398,13 @@
     "Nuveen New York Investment": [
         "NQN"
     ], 
-    "Nuveen  Nwq Global Equity Fund C": [
-        "NGECX", 
-        "NGEIX"
+    "New Centy Res Corp": [
+        "NCRE"
     ], 
-    "NOVINT TECHNOLOGIES": [
-        "NVNT"
+    "Nuveen Symphony Floating Rate In": [
+        "NFFCX", 
+        "NFRAX", 
+        "NFRFX"
     ], 
     "Nationwide Highmark Bond Fund In": [
         "NWJIX", 
@@ -4229,8 +4426,11 @@
         "XJSNX", 
         "JSN"
     ], 
-    "Nationwide  Growth Fund Cl A": [
-        "NMFAX"
+    "New America High Income Fund, Inc. (The)": [
+        "HYB"
+    ], 
+    "Northern Funds Large Cap Value F": [
+        "NOLVX"
     ], 
     "Nexoptic Technology Corp": [
         "NXO.VN"
@@ -4262,11 +4462,20 @@
     "Natl Instruments Cor": [
         "NATI"
     ], 
+    "Nuveen New York Municipal Value Fund 2": [
+        "NYV"
+    ], 
     "Northern Stock Index Fund": [
         "NOSIX"
     ], 
     "Novo Nordisk A/S": [
         "NVO"
+    ], 
+    "National Healthcare Corp": [
+        "NHC"
+    ], 
+    "National Oilwell Varco, Inc.": [
+        "NOV"
     ], 
     "NULOCH RESOURCES INC": [
         "NLR-A.VN"
@@ -4276,6 +4485,9 @@
     ], 
     "NORTHWATER TOP 75 INCOME TR PLU": [
         "NTP-UN.TO"
+    ], 
+    "New York &amp; Company, Inc.": [
+        "NWY"
     ], 
     "NORTHLAND POER INCOME FD TR UNI": [
         "NPI-UN.TO"
@@ -4290,6 +4502,9 @@
     "Nuveen Ga Municipal Bond Fd Cl C": [
         "FGCCX"
     ], 
+    "Newell Brands Inc.": [
+        "NWL"
+    ], 
     "Ntg Clarity Networks Inc": [
         "NCI.VN"
     ], 
@@ -4298,8 +4513,8 @@
         "GGYSX", 
         "GHHCX"
     ], 
-    "Northern Institutional Bond Port": [
-        "BBPAX"
+    "NOVAGOLD RESOURCES INC WRRT": [
+        "NG-WT.TO"
     ], 
     "Neuberger Berman Hedged Option P": [
         "NHOAX", 
@@ -4312,6 +4527,12 @@
     ], 
     "Naugatuck Valley Financial Corp": [
         "NVSL"
+    ], 
+    "Nexgen Financial Corpora": [
+        "NFX.VN"
+    ], 
+    "Nuveen S&amp;P 500 Buy-Write Income Fund": [
+        "BXMX"
     ], 
     "Natixis Sustainable Future 2055": [
         "NSFLX"
@@ -4337,6 +4558,10 @@
     "Needham Small Cap Growth Fund -": [
         "NESIX"
     ], 
+    "Niagara Mohawk Holdings, Inc.": [
+        "NMK^B", 
+        "NMK^C"
+    ], 
     "Nuveen Small Cap Value Fd Cl C": [
         "FSCVX"
     ], 
@@ -4360,11 +4585,15 @@
     "NEW HORIZON URANIUM": [
         "NHU.VN"
     ], 
+    "Nuveen Ohio Dividend Advantage": [
+        "NVJ-A", 
+        "NXI-D"
+    ], 
     "Nuveen New York Dividend Advant": [
         "NXK-C"
     ], 
-    "Nuveen Massachusetts Premium In": [
-        "NMT-D"
+    "Nuveen Select Tax Free Income Portfolio": [
+        "NXP"
     ], 
     "Novus Therapeutics Inc.": [
         "NVUS"
@@ -4377,6 +4606,9 @@
     ], 
     "NRDC ACQUISITION CORP": [
         "NAQ.U"
+    ], 
+    "Natural Gas 3X Long ETN Velocity": [
+        "UGAZ"
     ], 
     "North Central Bancshares": [
         "FFFD"
@@ -4400,11 +4632,11 @@
     "Nuveen New Jersey Investment": [
         "NQJ"
     ], 
-    "NORTEL NTWKS CP HLDG": [
-        "NT"
+    "Nuveen Municipal Credit Income Fund": [
+        "NZF"
     ], 
-    "Nuveen Muni": [
-        "NMI"
+    "Nuveen Floating Rate Income Opportuntiy Fund": [
+        "JRO"
     ], 
     "Nationwide U.S. Small Cap Value": [
         "NWUAX", 
@@ -4414,6 +4646,9 @@
     ], 
     "Nouveau Monde Graphite Inc.": [
         "NOU.VN"
+    ], 
+    "National Presto Industries, Inc.": [
+        "NPK"
     ], 
     "Nuinsco Res J": [
         "NWI.TO"
@@ -4427,14 +4662,18 @@
     "Nationwide Large Cap Value Class": [
         "NLVAX"
     ], 
-    "Nexgen Financial Corpora": [
-        "NFX.VN"
+    "Neuberger Berman Multi-Asset Inc": [
+        "NANAX", 
+        "NANCX", 
+        "NANIX", 
+        "NRANX"
     ], 
     "Northeast Auto Hldg": [
         "NEAU"
     ], 
-    "New Centy Res Corp": [
-        "NCRE"
+    "Nuveen  Nwq Global Equity Fund C": [
+        "NGECX", 
+        "NGEIX"
     ], 
     "Natixis Seeyond Intl Min Vol ETF": [
         "MVIN"
@@ -4457,8 +4696,8 @@
     "NICHOLAS APPLEGATE U.S. SMALL TO": [
         "NSMOX"
     ], 
-    "Natural Gas 3X Long ETN Velocity": [
-        "UGAZ"
+    "Nevada Copper Corp.": [
+        "NCU.TO"
     ], 
     "Nomura Partners Global Alpha Equ": [
         "NPGAX", 
@@ -4468,8 +4707,8 @@
     "Nuveen California Insured Munici": [
         "NCAKX"
     ], 
-    "NORTEL NETWORKS LTD CL A SR 5 P": [
-        "NTL-PF.TO"
+    "Nuveen Muni": [
+        "NMI"
     ], 
     "Nuveen Premium Fund": [
         "NPI"
@@ -4513,8 +4752,8 @@
     "NORTHWEST BANCORP": [
         "NWSB"
     ], 
-    "Northwestern Bcp Mi": [
-        "NWBM"
+    "Nevro Corp.": [
+        "NVRO"
     ], 
     "Northern Funds Small Cap Value F": [
         "NOSGX"
@@ -4537,6 +4776,9 @@
     ], 
     "Northern Insti Intermediate Bond": [
         "NIBAX"
+    ], 
+    "New Century Intl Portfolio": [
+        "NCFPX"
     ], 
     "Nuveen Maryland Dividend Advant": [
         "NFM-C", 
@@ -4584,11 +4826,11 @@
     "Nuveen CA Div Advantage Muni F": [
         "NZH-C"
     ], 
-    "Nuveen Santa Barbara Global Divi": [
-        "NUGAX", 
-        "NUGCX", 
-        "NUGIX", 
-        "NUGRX"
+    "Norfolk Souther Corporation": [
+        "NSC"
+    ], 
+    "Nuveen Municipal Income Fund, Inc.": [
+        "NMI"
     ], 
     "Northaven Resources Corp": [
         "NTV.VN"
@@ -4605,8 +4847,8 @@
     "Newalta Corporation": [
         "NAL.TO"
     ], 
-    "Napec Inc": [
-        "NPC.TO"
+    "Nuveen Credit Opportunities 2022 Target Term Fund": [
+        "JCO"
     ], 
     "National Grid Transco Plc": [
         "NGG"
@@ -4614,8 +4856,12 @@
     "New Covenant Balanced Growth Fd": [
         "NCBGX"
     ], 
-    "Nuveen Symphony Large Cap Value": [
-        "NLCVX"
+    "Northern Insti Fds Prime Obligat": [
+        "NPAXX", 
+        "NPCXX"
+    ], 
+    "Northwestern Bcp Mi": [
+        "NWBM"
     ], 
     "Novavax Inc": [
         "NVAX"
@@ -4684,6 +4930,9 @@
     "Nuveen High Yield Municipal Fd C": [
         "NHCCX"
     ], 
+    "Northern Ultra-Short Fixed Incom": [
+        "NUSFX"
+    ], 
     "Nicolet Bnkshr Cmn": [
         "NCBS"
     ], 
@@ -4699,8 +4948,15 @@
     "Northern Abitibi Mng Cor": [
         "NAI.VN"
     ], 
+    "Nuveen AMT-Free Municipal Value Fund": [
+        "NUV", 
+        "NUW"
+    ], 
     "NETWORK CN INC": [
         "NWCN"
+    ], 
+    "Nuveen Arizona Quality Municipal Income Fund": [
+        "NAZ"
     ], 
     "Northern Insti Fds Core Bd Portf": [
         "NCOCX", 
@@ -4715,17 +4971,24 @@
     "Nuveen Flagship Ky Municipal Bon": [
         "FKYBX"
     ], 
+    "New Mountain Finance Corporation": [
+        "NMFC"
+    ], 
     "New Hampshire Municipal Fund": [
         "NHMUX"
     ], 
     "North Dallas BK&Tr Co Tex": [
         "NODB"
     ], 
-    "NAMEX EXPLORATION INC.": [
-        "NME.VN"
+    "Nuveen Core Equity Alpha Fund": [
+        "JCE", 
+        "XJCEX"
     ], 
     "Network Cn Inc": [
         "NWCNE"
+    ], 
+    "Natuzzi, S.p.A.": [
+        "NTZ"
     ], 
     "NOCOPI TECHS INC": [
         "NNUP"
@@ -4756,6 +5019,9 @@
     "Noble Energy Inc": [
         "NBL"
     ], 
+    "Neenah Paper, Inc.": [
+        "NP"
+    ], 
     "Nationwide Large Cap Value Fund": [
         "GLVRX", 
         "NLVBX", 
@@ -4770,6 +5036,9 @@
     ], 
     "NORAM CAPITAL HOLDIN": [
         "NRMH"
+    ], 
+    "Nuveen AMT-Free Quality Municipal Income Fund": [
+        "NEA"
     ], 
     "Nuveen Strategic Municipal Oppor": [
         "NSAOX", 
@@ -4801,6 +5070,9 @@
     ], 
     "Naturally Advanced Technologies": [
         "NAT.VN"
+    ], 
+    "Nationstar Mortgage Holdings Inc.": [
+        "NSM"
     ], 
     "Nuveen DOW 30 Dynamic Overwrite": [
         "XDIAX"
@@ -4838,6 +5110,13 @@
     ], 
     "NEOTEL INTERNATIONAL INC.": [
         "NIT.VN"
+    ], 
+    "Nokia Corporation": [
+        "NOK"
+    ], 
+    "Navistar International Corporation": [
+        "NAV", 
+        "NAV^D"
     ], 
     "Northern Funds U.S Treasury Inde": [
         "BTIAX"
@@ -4899,11 +5178,11 @@
     "Nuveen Symphony Floating Rae Inc": [
         "NFRIX"
     ], 
-    "NAPIER ENVIRONMENTAL TECHNOLOGI": [
-        "NIR.TO"
+    "Nuveen Core Plus Bond Fund Cl I": [
+        "FFIIX"
     ], 
-    "NATL DENTEX CP": [
-        "NADX"
+    "NIS GROUP CO LTD ADR": [
+        "NIS"
     ], 
     "New Alternatives- Investors Shar": [
         "NAEFX"
@@ -4932,6 +5211,10 @@
     ], 
     "NASHUA CORP": [
         "NSHA"
+    ], 
+    "Nobilis Health Corp": [
+        "HLTH", 
+        "NHC.TO"
     ], 
     "NICHOLAS-APPLEGATE U.S. CONVERTI": [
         "NIGFX"
@@ -4977,8 +5260,8 @@
     "Nuveen Small Cap Growth Opportu": [
         "FMPFX"
     ], 
-    "NICHOLAS APPLEGATE U S CONVERTIB": [
-        "NIGTX"
+    "Nam Tai Property Inc.": [
+        "NTP"
     ], 
     "New World Fund Inc. Class F-2 Sh": [
         "NFFFX"
@@ -4986,11 +5269,17 @@
     "NEUBERGER BERMAN PRIME MONEY FD": [
         "NBPXX"
     ], 
-    "Nationwide Highmark Large Cap Gr": [
-        "NWGLX", 
-        "NWGMX", 
-        "NWGNX", 
-        "NWGOX"
+    "Nuveen Santa Barbara Global Divi": [
+        "NUGAX", 
+        "NUGCX", 
+        "NUGIX", 
+        "NUGRX"
+    ], 
+    "Navigator Holdings Ltd.": [
+        "NVGS"
+    ], 
+    "NUVIM INC WTS A": [
+        "NUVMW"
     ], 
     "Nuveen Insured New York Dividend": [
         "XNKOX"
@@ -5005,16 +5294,15 @@
     "NORTH COAST LIFE P": [
         "NCLIP"
     ], 
-    "Nuveen Global High Income Fund": [
-        "XJGHX", 
-        "JGH"
+    "Northwest Bancshares": [
+        "NWBI"
     ], 
     "Nuveen New York Municipal Value": [
         "XNNYX", 
         "XNYVX"
     ], 
-    "NVENTA BIOPHARMACEUTICALS CORP": [
-        "NVN.TO"
+    "Nuveen S&amp;P 500 Dynamic Overwrite Fund": [
+        "SPXX"
     ], 
     "Nuveen Connecticut Divd Advantag": [
         "XNGKX"
@@ -5026,8 +5314,14 @@
         "NESYX", 
         "NESNX"
     ], 
+    "NewJersey Resources Corporation": [
+        "NJR"
+    ], 
     "Newgrowth Corp": [
         "NEW-PC.TO"
+    ], 
+    "NeoPhotonics Corporation": [
+        "NPTN"
     ], 
     "Niobay Metals Inc": [
         "NBY.VN"
@@ -5050,8 +5344,8 @@
     "NANO SUPERLATTICE": [
         "NSLT"
     ], 
-    "NORTH CAROLINA TAX EXEMPT BOND F": [
-        "SNCLX"
+    "Neonode Inc": [
+        "NEON"
     ], 
     "NCI Inc": [
         "NCIT"
@@ -5065,12 +5359,18 @@
     "New Millenium Bank/Nj": [
         "NMNB"
     ], 
+    "New Oriental Education &amp; Technology Group, Inc.": [
+        "EDU"
+    ], 
     "Newstrike Capital Inc": [
         "NES.VN"
     ], 
     "NEXTPHASE WIRELESS": [
         "NPHS", 
         "NXPW"
+    ], 
+    "Napec Inc": [
+        "NPC.TO"
     ], 
     "Nimble Storage Inc": [
         "NMBL"
@@ -5113,6 +5413,9 @@
     ], 
     "NORTH TRACK FDS NYSE ARCA TECH 1": [
         "NPTRX"
+    ], 
+    "Noble Energy Inc.": [
+        "NBL"
     ], 
     "New Sage Energy Corp": [
         "NSG.VN", 
@@ -5182,6 +5485,9 @@
     "Network Media Group Inc": [
         "NTE.VN"
     ], 
+    "Nord Anglia Education, Inc.": [
+        "NORD"
+    ], 
     "Nationwide Herndon Mid Cap Value": [
         "NWWMX", 
         "NWWNX", 
@@ -5227,10 +5533,8 @@
     "NUVEEN INS FLA PREM": [
         "NFL"
     ], 
-    "Nuveen Arizona Dividend Advantag": [
-        "XNFZX", 
-        "XNKRX", 
-        "XNXEX"
+    "Nuveen Pennsylvania Muni Value F": [
+        "NPN"
     ], 
     "Neohydro Techs Corp": [
         "NHYT"
@@ -5246,6 +5550,9 @@
     ], 
     "Nuveen Floating Rate": [
         "JFR"
+    ], 
+    "Nuveen New York Select Quality M": [
+        "XNVNX"
     ], 
     "Neo Lithium Corp": [
         "NLC.VN"
@@ -5279,8 +5586,11 @@
         "NPMDX", 
         "NRFCX"
     ], 
-    "Neuberger Berman Long Short Fd I": [
-        "NLSIX"
+    "Nationwide Fund Inst Service Cl": [
+        "MUIFX"
+    ], 
+    "Nike, Inc.": [
+        "NKE"
     ], 
     "Nuveen  Minnesota Municipal Bond": [
         "FCMNX", 
@@ -5300,6 +5610,9 @@
     ], 
     "NAVITRAK INTL CORP": [
         "VECT"
+    ], 
+    "Nuveen Missouri Quality Municipal Income Fund": [
+        "NOM"
     ], 
     "Nestegg 2050 Fund Institutional": [
         "NEFTX"
@@ -5347,14 +5660,14 @@
     "Nuveen International Growth Fun": [
         "NBQFX"
     ], 
-    "North West Company Inc": [
-        "NWF.TO"
+    "NCR Corporation": [
+        "NCR"
     ], 
     "Neptune Technologies & Bioresso": [
         "NTB.VN"
     ], 
-    "Nuveen Symphony Optimized Alpha": [
-        "NOPEX"
+    "New Pacific Metals Corp": [
+        "NUX.TO"
     ], 
     "NOVA URANIUM CORPORATION": [
         "NUC.VN"
@@ -5406,8 +5719,8 @@
     "Nuveen La Municipal Bond Fd Cl C": [
         "FAFLX"
     ], 
-    "Natl Security Gp I": [
-        "NSEC"
+    "Nws International Property Fund": [
+        "NWSOX"
     ], 
     "NETFONE INC": [
         "NFON"
@@ -5438,11 +5751,14 @@
         "NCA.VN", 
         "NCA.TO"
     ], 
-    "Nationwide Destination 2035 Fund": [
-        "NWLBX"
+    "Nuveen Flagship Kansas Muni Bd F": [
+        "FKSTX"
     ], 
     "Newcrest Mining Limited": [
         "NM.TO"
+    ], 
+    "NAPIER ENVIRONMENTAL TECHNOLOGI": [
+        "NIR.TO"
     ], 
     "NICHOLAS APPLEGATE U S EMERG GRO": [
         "NARRX"
@@ -5462,6 +5778,25 @@
     ], 
     "Nuveen Missouri Premium Fund": [
         "NOM"
+    ], 
+    "Nextera Energy Inc": [
+        "NEE-O", 
+        "NEE-P", 
+        "NEE-R"
+    ], 
+    "Nuveen Texas Quality Municipal Income Fund": [
+        "NTX"
+    ], 
+    "NextEra Energy, Inc.": [
+        "NEE", 
+        "NEE^C", 
+        "NEE^G", 
+        "NEE^H", 
+        "NEE^I", 
+        "NEE^J", 
+        "NEE^K", 
+        "NEE^Q", 
+        "NEE^R"
     ], 
     "Nationwide Destination 2030 Fd C": [
         "NWIAX", 
@@ -5529,8 +5864,8 @@
     "Nuveen Massachusetts Dividend A": [
         "NMB-C"
     ], 
-    "Nmi Holdings Cmn A": [
-        "NMIH"
+    "North Penn Bancorp Inc.": [
+        "NPBP"
     ], 
     "Nobel Learning Communities": [
         "NLCI"
@@ -5565,16 +5900,14 @@
     "Nord Anglia Education Inc": [
         "NORD"
     ], 
-    "Nuveen Symphony Floating Rate In": [
-        "NFFCX", 
-        "NFRAX", 
-        "NFRFX"
-    ], 
     "Nashville Area ETF": [
         "NASH"
     ], 
-    "Natus Medical Inc": [
-        "BABY"
+    "Nationwide Destination 2035 Fund": [
+        "NWLBX"
+    ], 
+    "Nuveen High Income November 2021 Target Term Fund": [
+        "JHB"
     ], 
     "North American Nickel Inc": [
         "WSCRF"
@@ -5621,8 +5954,10 @@
     "Novik Inc": [
         "NVK.VN"
     ], 
-    "Nuveen  Mid Cap  Index Fund Clas": [
-        "FDXCX"
+    "Nuveen Quantitative Large Cap Co": [
+        "FQCAX", 
+        "FQCCX", 
+        "FQCYX"
     ], 
     "Nuveen Oh Div Adv Muni Fd Muni": [
         "NXI-C"
@@ -5652,8 +5987,8 @@
     "Northern Insti Fds Govt Portf Se": [
         "BGCXX"
     ], 
-    "New Century Intl Portfolio": [
-        "NCFPX"
+    "NOVINT TECHNOLOGIES": [
+        "NVNT"
     ], 
     "Nuveen North Carolina Premium Fu": [
         "NNC"
@@ -5661,11 +5996,17 @@
     "Nuveen Oh Municipal Bond Fd Cl C": [
         "FAFMX"
     ], 
+    "NEW RIVER SMALL CAP FUND": [
+        "NRVSX"
+    ], 
     "Natural Alternativ": [
         "NAII"
     ], 
     "Nationwide Destination 2030 Fund": [
         "NWBIX"
+    ], 
+    "Nuveen Senior Income Fund": [
+        "NSL"
     ], 
     "Natixis Sustainable Future 2015": [
         "NSFBX"
@@ -5732,6 +6073,9 @@
         "NMEAX", 
         "NMEIX"
     ], 
+    "New Covenant Growth Fd": [
+        "NCGFX"
+    ], 
     "Nuveen California Quality Fund": [
         "NVC"
     ], 
@@ -5763,6 +6107,9 @@
     "NANO JET CORP": [
         "NNJT"
     ], 
+    "Northern Institutional Bond Port": [
+        "BBPAX"
+    ], 
     "Nuveen High Income December 201": [
         "XJHDX"
     ], 
@@ -5788,10 +6135,6 @@
     "NEXSTAR ENERGY LTD. CL B [TIER2": [
         "NXE-B.VN"
     ], 
-    "Nuveen Core Equity Alpha Fund": [
-        "XJCEX", 
-        "JCE"
-    ], 
     "New York Mrtg 7.75 B": [
         "NYMTP"
     ], 
@@ -5811,6 +6154,10 @@
     ], 
     "Nwm Momentum Fund": [
         "MOMOX"
+    ], 
+    "Nationwide Bond Index Fund Class": [
+        "GBIAX", 
+        "GBIBX"
     ], 
     "Northwest Healthcare Prop 5.50 P": [
         "NWH-DB-D.TO"
@@ -5888,11 +6235,11 @@
         "NWJAX", 
         "NWJBX"
     ], 
-    "Newmark Risk-Managed Opportunist": [
-        "NEWRX"
+    "Nice Ltd": [
+        "NICE"
     ], 
-    "Next Gen 2X Internet ETN UBS E-T": [
-        "EIPO"
+    "National Graphite Corp": [
+        "NGRC"
     ], 
     "Nuveen Massachusetts Dividend Ad": [
         "XNMBX"
@@ -5934,12 +6281,14 @@
     "Nuveen Connecticut Divadv Fund": [
         "NFC"
     ], 
-    "Nuveen Muni High Income Opportun": [
-        "NMZ", 
-        "NMD"
+    "Nuveen Mi Municipal Bond Fd Cl C": [
+        "FAFNX"
     ], 
     "Nuveen Minnesota Municipal Incom": [
         "XMNSX"
+    ], 
+    "Newmark Risk-Managed Opportunist": [
+        "NEWRX"
     ], 
     "Nimin Energy Corp": [
         "NNN-H.VN"
@@ -5952,6 +6301,10 @@
     ], 
     "New Guinea Gold Corporation": [
         "NGG.VN"
+    ], 
+    "NRG Yield, Inc.": [
+        "NYLD", 
+        "NYLD.A"
     ], 
     "Northquest Capital Fund Inc.": [
         "NQCFX"
@@ -6010,9 +6363,20 @@
     "National Fuel Gas Company": [
         "NFG"
     ], 
+    "Nuveen Real Asset Income and Growth Fund": [
+        "JRI"
+    ], 
     "New Island Resources Inc": [
         "NIS.VN", 
         "NIS-A.VN"
+    ], 
+    "New Perspective Fund Class R-2 S": [
+        "RNPBX"
+    ], 
+    "New York Community Bancorp, Inc.": [
+        "NYCB", 
+        "NYCB^A", 
+        "NYCB^U"
     ], 
     "NF ENERGY SAVING CP": [
         "NFES"
@@ -6049,8 +6413,8 @@
     "ND TAX FREE FUND INC": [
         "NDTFX"
     ], 
-    "NII Holdings Cmn": [
-        "NIHD"
+    "North Atlantic Drilling Ltd.": [
+        "NADL"
     ], 
     "Nuveen Tax-Advantaged Floating R": [
         "JFP"
@@ -6088,14 +6452,18 @@
     "National-Oilwell": [
         "NOV"
     ], 
-    "Nuveen New York Quality": [
-        "NUN"
+    "Nuveen Muni High Income Opportun": [
+        "NMZ", 
+        "NMD"
     ], 
     "Nickel Pure Beta ETN Ipath": [
         "NINI"
     ], 
     "Nuveen Flagship Missouri Muni Bo": [
         "FMMBX"
+    ], 
+    "New Media Investment Group Inc.": [
+        "NEWM"
     ], 
     "Newfound Total Return Fund Class": [
         "NFBAX", 
@@ -6131,8 +6499,11 @@
     "NPN INVESTMENT GRP INC": [
         "NPN.VN"
     ], 
-    "Nasdaq 100 EW Index Direxion": [
-        "QQQE"
+    "Nuveen Real Estate Securities Fu": [
+        "FARCX", 
+        "FREAX", 
+        "FREBX", 
+        "FREGX"
     ], 
     "Nuveen Flagship Michigan Muni Bd": [
         "FLMCX", 
@@ -6162,6 +6533,9 @@
     "Nevsun Resources Ltd": [
         "NSU"
     ], 
+    "Nuveen  Mid Cap  Index Fund Clas": [
+        "FDXCX"
+    ], 
     "Natixis Oakmark International Fd": [
         "NOIAX"
     ], 
@@ -6190,8 +6564,8 @@
     "NITROMED INC.": [
         "NTMD"
     ], 
-    "Nuveen Nasdaq 100 Dynamic Overwr": [
-        "XQQQX"
+    "National Health Investors, Inc.": [
+        "NHI"
     ], 
     "NO SHORE ACQSTN UNIT": [
         "NSAQU"
@@ -6216,6 +6590,9 @@
     ], 
     "Northern Shield Resource": [
         "NRN.VN"
+    ], 
+    "NewMarket Corporation": [
+        "NEU"
     ], 
     "Nuveen Small Cap Index Class R3": [
         "ARSCX"
@@ -6250,6 +6627,9 @@
     "Ncm Capital Mid-Cap Growth Fund": [
         "NCMMX"
     ], 
+    "Nuveen Georgia Quality Municipal Income Fund": [
+        "NKG"
+    ], 
     "NANOGEN INC": [
         "NGEN"
     ], 
@@ -6277,11 +6657,17 @@
     "Nutrisystem Inc": [
         "NTRI"
     ], 
+    "Nuveen Quality Municipal Income Fund": [
+        "NAD"
+    ], 
     "Nuveen California Premium Fund": [
         "NCU"
     ], 
     "New Alternatives Fund- Class A": [
         "NALFX"
+    ], 
+    "Nuveen AMT-Free Municipal Credit Income Fund": [
+        "NVG"
     ], 
     "Numerex Cp Cl A [P": [
         "NMRX"
@@ -6292,9 +6678,8 @@
     "Nuveen High Income 2020 Target": [
         "JHY"
     ], 
-    "Northwest Healthcare Prop 5.25 P": [
-        "NWH-DB-E.TO", 
-        "NWH-DB-F.TO"
+    "Netshoes (Cayman) Limited": [
+        "NETS"
     ], 
     "Nuveen Flagship New Jersey Muni": [
         "NMNJX", 
@@ -6323,6 +6708,9 @@
     "National Resh Cla Cmn": [
         "NRCIA"
     ], 
+    "Nicholas II Inc. Cl I": [
+        "NCTWX"
+    ], 
     "Natixis Sustainable Future 2045": [
         "NSFJX"
     ], 
@@ -6344,6 +6732,9 @@
         "NGVAX", 
         "NGVIX"
     ], 
+    "Nuveen Select Tax Free Income Portfolio II": [
+        "NXQ"
+    ], 
     "Noront Resources Ltd.": [
         "NOT.VN"
     ], 
@@ -6358,12 +6749,8 @@
     "Northern Instl Fds Govt Select P": [
         "BSCXX"
     ], 
-    "Nationwide Bailard Emerging Mark": [
-        "NWWAX", 
-        "NWWBX", 
-        "NWWCX", 
-        "NWWDX", 
-        "NWWEX"
+    "Nuveen New Jersey Municipal Valu": [
+        "XNJVX"
     ], 
     "National Hlthcare Sr": [
         "NHC-A"
@@ -6380,9 +6767,10 @@
         "NUBCX", 
         "NUBIX"
     ], 
-    "Nuveen Small Cap Value Fund Clas": [
-        "FSCAX", 
-        "FSVSX"
+    "Nuveen California High Yield Mun": [
+        "NCHAX", 
+        "NCHCX", 
+        "NCHRX"
     ], 
     "Nuveen Quality Fund": [
         "NQS"
@@ -6392,6 +6780,10 @@
     ], 
     "Nxa Inc.": [
         "NXI.VN"
+    ], 
+    "Neuberger Berman Core Bond Class": [
+        "NCRAX", 
+        "NCRCX"
     ], 
     "Natural Resource Partners LP": [
         "NRP"
@@ -6421,6 +6813,9 @@
     "Natl Bank Pref Series 26": [
         "NA-PR-P.TO"
     ], 
+    "Nuveen Intermediate Duration Municipal Term Fund": [
+        "NID"
+    ], 
     "NUVEEN SANTA BARBARA GROWTH OPPO": [
         "NSOAX", 
         "NSOBX", 
@@ -6435,6 +6830,9 @@
     ], 
     "Nuveen Arizona Divadv Fund 2": [
         "NKR"
+    ], 
+    "Next Gen 2X Internet ETN UBS E-T": [
+        "EIPO"
     ], 
     "NEO MATERIAL TECHNOLOGIES INC": [
         "NEM-WT.TO"
@@ -6460,8 +6858,14 @@
     "Neenah Paper": [
         "NP"
     ], 
+    "National General Hld": [
+        "NGHC"
+    ], 
     "Nationwide Bond Fd Inst Service": [
         "MUIBX"
+    ], 
+    "Nicholas Fincl Inc": [
+        "NICK"
     ], 
     "New Gold Inc. Warrants": [
         "NGD-WT-A.TO"
@@ -6562,6 +6966,9 @@
         "GRMCX", 
         "GRMRX"
     ], 
+    "NATL DENTEX CP": [
+        "NADX"
+    ], 
     "Northland Power Inc 4.75": [
         "NPI-DB-C.TO"
     ], 
@@ -6610,6 +7017,9 @@
     "Norwood Financial Cp": [
         "NWFL"
     ], 
+    "Nabors Industries Ltd.": [
+        "NBR"
+    ], 
     "Northrock Resources Inc": [
         "NRK.VN"
     ], 
@@ -6629,6 +7039,9 @@
     ], 
     "Nuveen Missouri Premium Income": [
         "NOM-C"
+    ], 
+    "Nuveen Connecticut Quality Municipal Income Fund": [
+        "NTC"
     ], 
     "Nuveen Energy MLP Total Return F": [
         "XJMFX", 
@@ -6677,6 +7090,9 @@
     "Nuveen New Jersey Investment Qua": [
         "XNQJX"
     ], 
+    "NOW Inc.": [
+        "DNOW"
+    ], 
     "Nuveen Arizona Premium Income M": [
         "NAZ-C"
     ], 
@@ -6689,6 +7105,9 @@
     "Nuveen Nc Premium Income Muni": [
         "NNC-E", 
         "NNC-F"
+    ], 
+    "Nuverra Environmental Solutions": [
+        "NES"
     ], 
     "Nuveen New York Dividend Advanta": [
         "XNANX", 
@@ -6732,6 +7151,9 @@
     "NOTIFY TECH CORP": [
         "NTFY"
     ], 
+    "NII Holdings Cmn": [
+        "NIHD"
+    ], 
     "Nuveen California Insured Muni B": [
         "NCAIX", 
         "NCIBX"
@@ -6765,6 +7187,9 @@
     ], 
     "Nautilus Minerals Inc.": [
         "NUS.TO"
+    ], 
+    "Nuveen Preferred and Income 2022 Term Fund": [
+        "JPT"
     ], 
     "North American Medical Services": [
         "NMI.VN"
@@ -6802,8 +7227,8 @@
     "Nuveen Pennsylvania Prem Incm Mu": [
         "XNPYX"
     ], 
-    "Nationwide SP 500 Index Fund Cla": [
-        "GRMAX"
+    "Nuveen Select Tax Free Income Portfolio III": [
+        "NXR"
     ], 
     "Nuveen Ohio Divadv Fund": [
         "NXI"
@@ -6829,8 +7254,9 @@
     "NORTHERN DYNASTY MINERALS LTD.": [
         "NDM.VN"
     ], 
-    "NETFABRIC HOLDINGS": [
-        "NFBH"
+    "Nuveen Flagship All-American Mun": [
+        "FAACX", 
+        "FAARX"
     ], 
     "Nuveen Flagship Kentucky Muni Bd": [
         "FKYTX"
@@ -6862,6 +7288,9 @@
     "Nightingale Informatix Corporati": [
         "NGH-H.VN"
     ], 
+    "Nexen Inc 7.35 Notes": [
+        "NXY-PR-U.TO"
+    ], 
     "Nuveen New York Divadv Fund": [
         "NAN"
     ], 
@@ -6885,6 +7314,9 @@
     ], 
     "National Technical Systems": [
         "NTSC"
+    ], 
+    "NextEra Energy Partners, LP": [
+        "NEP"
     ], 
     "Neuberger Berman Focus Trust": [
         "NBFCX"
@@ -6922,6 +7354,12 @@
     "New Dawn Mining Corp.": [
         "ND.TO"
     ], 
+    "Nuveen New York AMT-Free Quality Municipal": [
+        "NRK"
+    ], 
+    "NorthWestern Corporation": [
+        "NWE"
+    ], 
     "Nuveen Oregon Intermediate Muni": [
         "FORCX", 
         "FOTAX"
@@ -6955,6 +7393,9 @@
     "Novadel Pharma Inc": [
         "NVDL"
     ], 
+    "Nuveen Pennsylvania Quality Municipal Income Fund": [
+        "NQP"
+    ], 
     "Neuberger U.S. Equity Putwrite S": [
         "NUPAX", 
         "NUPCX", 
@@ -6969,6 +7410,14 @@
     ], 
     "Northern TR Dep Shs": [
         "NTRSP"
+    ], 
+    "Nuveen Strategic Income Fund Cla": [
+        "FABSX", 
+        "FCBBX", 
+        "FCBCX", 
+        "FCBYX", 
+        "FCDDX", 
+        "FSFRX"
     ], 
     "NORTH TRACK FDS INC. EQUITY INC": [
         "NJPIX"
@@ -6988,8 +7437,8 @@
     "Netapp Inc": [
         "NTAP"
     ], 
-    "Nuveen New York Select Quality M": [
-        "XNVNX"
+    "NAMEX EXPLORATION INC.": [
+        "NME.VN"
     ], 
     "Nationwide Highmark Large Cap Co": [
         "NWGHX", 
@@ -7000,8 +7449,8 @@
     "Natl Bk Of Canada 4.85% Prf 15/": [
         "NA-PL.TO"
     ], 
-    "Nationwide Fund Inst Service Cl": [
-        "MUIFX"
+    "Natural Grocers by Vitamin Cottage, Inc.": [
+        "NGVC"
     ], 
     "Nasdaq Global Auto Index Fund FT": [
         "CARZ"
@@ -7085,6 +7534,9 @@
     "Neuberger Berman Intermediate Mu": [
         "XNBHX"
     ], 
+    "Nuveen New York Quality Municipal Income Fund": [
+        "NAN"
+    ], 
     "NEVADO VENTURE CAP CORP": [
         "NVD-P.VN"
     ], 
@@ -7149,8 +7601,8 @@
     "Nxp Semiconductors": [
         "NXPI"
     ], 
-    "Novogen Ltd Ads": [
-        "NVGN"
+    "NorthStar Realty Europe Corp.": [
+        "NRE"
     ], 
     "Nuveen Moderate Allocation Fund": [
         "NNSAX", 
@@ -7169,6 +7621,9 @@
         "NWZLX", 
         "NWZMX"
     ], 
+    "Northern Institutional Fds Eq Id": [
+        "BEIDX"
+    ], 
     "Navios Maritime Holdngs Inc": [
         "NM-H"
     ], 
@@ -7183,6 +7638,9 @@
     ], 
     "Niagara Mohawk 3.60": [
         "NMK-C"
+    ], 
+    "NL Industries, Inc.": [
+        "NL"
     ], 
     "Northrop Grumman Corp": [
         "NOC"
@@ -7211,9 +7669,8 @@
     "Northern Insti US Government Sec": [
         "BUSAX"
     ], 
-    "Neuberger Berman Core Bond Class": [
-        "NCRAX", 
-        "NCRCX"
+    "NUVEEN FLA INV QUAL": [
+        "NQF"
     ], 
     "ND TAX-FREE FUND CLASS A": [
         "NDTAX"
@@ -7230,6 +7687,9 @@
     "NORSK HYDRO ADR": [
         "NHY"
     ], 
+    "NICHOLAS APPLEGATE U S CONVERTIB": [
+        "NIGTX"
+    ], 
     "Norstra Energy": [
         "NORX"
     ], 
@@ -7241,6 +7701,9 @@
     ], 
     "Nuveen Dividend Advantage Muni": [
         "NZF-C"
+    ], 
+    "Nuveen Preferred Income Opportunites Fund": [
+        "JPC"
     ], 
     "Nephros Inc": [
         "NEPH"
@@ -7274,11 +7737,17 @@
     "Nytex Energy Hldgs": [
         "NYTE"
     ], 
+    "Nasdaq 100 EW Index Direxion": [
+        "QQQE"
+    ], 
     "National Holdings Corporation Wa": [
         "NHLDW"
     ], 
     "Nuveen Michigan Dividend Advanta": [
         "XNZWX"
+    ], 
+    "North American Energy Pa": [
+        "NOA.TO"
     ], 
     "Nushares ESG Smallcap ETF": [
         "NUSC"
@@ -7290,6 +7759,9 @@
         "NSY.VN", 
         "NSY-H.VN"
     ], 
+    "Nu Skin Enterprises, Inc.": [
+        "NUS"
+    ], 
     "Nuveen Intelligent Risk Conserva": [
         "NICAX", 
         "NICCX", 
@@ -7298,16 +7770,19 @@
     "New Perspective Fund - Class R-5": [
         "RNPHX"
     ], 
-    "Nuveen Strategic Income Fund Cla": [
-        "FABSX", 
-        "FCBBX", 
-        "FCBCX", 
-        "FCBYX", 
-        "FCDDX", 
-        "FSFRX"
+    "Nationwide Highmark Large Cap Gr": [
+        "NWGLX", 
+        "NWGMX", 
+        "NWGNX", 
+        "NWGOX"
     ], 
     "Nevada Clean Magnesium I": [
         "NVM.VN"
+    ], 
+    "Navios Maritime Holdings Inc.": [
+        "NM", 
+        "NM^G", 
+        "NM^H"
     ], 
     "Nationwide Highmark Bond Fund Cl": [
         "NWJGX", 
@@ -7331,8 +7806,8 @@
     "Nuance Mid Cap Value Fund Z Clas": [
         "NMVZX"
     ], 
-    "Natixis Sustainable Future 2060": [
-        "NSFMX"
+    "Novogen Ltd Ads": [
+        "NVGN"
     ], 
     "Nuveen Quality Preferred": [
         "JTP"
@@ -7361,10 +7836,14 @@
         "XJTPX", 
         "JHP"
     ], 
-    "North American Energy Pa": [
-        "NOA.TO"
+    "Newfound Multi-Asset Income Fund": [
+        "NFMCX", 
+        "NFMIX"
     ], 
-    "Nara Bancorp": [
-        "NARA"
+    "Nuveen Municipal 2021 Target Term Fund": [
+        "NHA"
+    ], 
+    "Natixis Sustainable Future 2060": [
+        "NSFMX"
     ]
 }

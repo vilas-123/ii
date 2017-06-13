@@ -17,14 +17,20 @@
     "Kootenay Silver Inc": [
         "KTN.VN"
     ], 
+    "Kayak Software Corporation": [
+        "KYAK"
+    ], 
     "Koppers Holdings Inc": [
         "KOP"
     ], 
     "Kurrant Food Enterpr": [
         "KRTF"
     ], 
-    "Kore Nutrition Inc.": [
-        "KORE"
+    "Korea Electric Power Corporation": [
+        "KEP"
+    ], 
+    "KNOT Offshore Partners LP": [
+        "KNOP"
     ], 
     "Kinross Gold Corp. Wts C": [
         "K-WT-C.TO"
@@ -35,8 +41,8 @@
     "Kallo Inc": [
         "KALO"
     ], 
-    "Kopin Cp": [
-        "KOPN"
+    "Knight Transportation, Inc.": [
+        "KNX"
     ], 
     "Kitara Media Corp.": [
         "KITM"
@@ -51,14 +57,14 @@
         "XKYNX", 
         "KYN"
     ], 
-    "KAPSTONE PAPER WT": [
-        "KPPCW"
+    "Kapstone Paper and Packaging Cor": [
+        "KS"
     ], 
     "Kinetics Mutual Fds Inc. The Sma": [
         "KSCYX"
     ], 
-    "Kinetics Mutual Fds The Market O": [
-        "KMKYX"
+    "KINTERA INC.": [
+        "KNTA"
     ], 
     "Keycorp": [
         "KEY"
@@ -71,6 +77,9 @@
     ], 
     "Kayne Anderson Energy Developme": [
         "XKEDX"
+    ], 
+    "Kranes FTSE EM ETF": [
+        "KEMP"
     ], 
     "Kenexa Corp.": [
         "KNXA"
@@ -97,17 +106,27 @@
     "Knight Transportation": [
         "KNX"
     ], 
-    "KANA SOFTWARE INC": [
-        "KANA"
+    "Korea Equity Fund": [
+        "KEF"
+    ], 
+    "Keeley Mid Cap Dividend Value Fd": [
+        "KMDIX", 
+        "KMDVX"
     ], 
     "Knights of Columbus Core Bond": [
         "KCCIX"
+    ], 
+    "KBW Intl Financial Powershares": [
+        "KBWX"
     ], 
     "Key Gold Hldgs Inc": [
         "KGH.VN"
     ], 
     "Kenna Capital Corp": [
         "MMG-P.VN"
+    ], 
+    "KOMUNIK CORP": [
+        "KOM.TO"
     ], 
     "Kinder Morgan Inc": [
         "KMI-A"
@@ -128,6 +147,9 @@
     "Kobex Minerals Inc.": [
         "KXM"
     ], 
+    "Kinetics Mutual Fds Medical Fund": [
+        "KRXCX"
+    ], 
     "Koffee Korner Inc": [
         "KOFF"
     ], 
@@ -147,6 +169,9 @@
     "Knights of Columbus Large Cap Va": [
         "KCVIX", 
         "KCVSX"
+    ], 
+    "KKR & Co. LP Prf": [
+        "KKR-A"
     ], 
     "Kinetics Mutual Fds The Global F": [
         "KGLAX", 
@@ -172,7 +197,8 @@
         "KYY-P.VN"
     ], 
     "Kansas City Southern": [
-        "KSU"
+        "KSU", 
+        "KSU^"
     ], 
     "Kitov Pharamceut Ads": [
         "KTOV"
@@ -210,6 +236,9 @@
         "KFS-WT-U.TO", 
         "KFS-WT-V.TO"
     ], 
+    "Kyocera Corporation": [
+        "KYO"
+    ], 
     "Keysight Technologies Inc Comm": [
         "KEYS"
     ], 
@@ -225,14 +254,17 @@
     "KBR Inc": [
         "KBR"
     ], 
-    "Korea Equity Fund": [
-        "KEF"
+    "Kate Spade &amp; Company": [
+        "KATE"
+    ], 
+    "KHD HUMBOLDT WEDAG INTERNATION": [
+        "KHD"
     ], 
     "Kubota Corp.": [
         "KUB"
     ], 
-    "Kinetics Mutual Fds Medical Fund": [
-        "KRXCX"
+    "KRISTINA CAPITAL CORP": [
+        "KCA-P.VN"
     ], 
     "Kinder Morgan Inc W/I": [
         "KMI.W"
@@ -271,11 +303,16 @@
         "KIM-J", 
         "KIM-K"
     ], 
-    "Knight Therapeutics Inc": [
-        "GUD.TO"
+    "Kadmon Holdings, Inc.": [
+        "KDMN"
     ], 
-    "Kinder Morgan Energy Partners L.": [
-        "KMP"
+    "Karsten Energy Corp": [
+        "KAY-P.VN", 
+        "KAY.VN", 
+        "KAY-H.VN"
+    ], 
+    "Keyreit": [
+        "KRE-UN.TO"
     ], 
     "Kp Retirement Path 2040 Fund": [
         "KPRFX"
@@ -283,14 +320,18 @@
     "Klondex Mines Ltd.": [
         "KDX.TO"
     ], 
+    "KeyCorp": [
+        "KEY", 
+        "KEY^I"
+    ], 
+    "Kindred Healthcare, Inc.": [
+        "KND"
+    ], 
     "Kenai Resources Ltd": [
         "KAI.VN"
     ], 
     "Kips Bay Medical": [
         "KIPS"
-    ], 
-    "Knight Resources Ltd.": [
-        "KNP.VN"
     ], 
     "Kirkland Lake Gold Ltd": [
         "KL.TO"
@@ -310,6 +351,9 @@
     "Kofax Ltd.": [
         "KFX"
     ], 
+    "Kinross Gold Corporation": [
+        "KGC"
+    ], 
     "Kempharm Inc": [
         "KMPH"
     ], 
@@ -328,6 +372,9 @@
     "Kelso Technologies Inc": [
         "KLS.TO"
     ], 
+    "Kingsway Financial Services, Inc.": [
+        "KFS"
+    ], 
     "Keynote Systems": [
         "KEYN"
     ], 
@@ -338,20 +385,26 @@
     "Kp Retirement Path 2050 Fund": [
         "KPRHX"
     ], 
+    "Kayne Anderson Energy Total Return Fund, Inc.": [
+        "KYE"
+    ], 
+    "Korea Equity Fund, Inc.": [
+        "KEF"
+    ], 
     "Kdr Industrials Ltd": [
         "KDR.VN"
     ], 
-    "Kcc Capital Corporation": [
-        "KIC-H.VN"
+    "Kopin Cp": [
+        "KOPN"
     ], 
-    "Kapstone Paper and Packaging Cor": [
-        "KS"
+    "Kinetics Mutual Fds The Market O": [
+        "KMKYX"
     ], 
     "Kaizen Capital Corp.": [
         "KZN-P.VN"
     ], 
-    "Kermode Resources Ltd.": [
-        "KLM.VN"
+    "Kenon Holdings Ltd.": [
+        "KEN"
     ], 
     "Kingsland Energy Corp": [
         "KLE.VN"
@@ -362,8 +415,11 @@
     "Keycorp Cap X": [
         "KEY-F"
     ], 
-    "KINTERA INC.": [
-        "KNTA"
+    "Koppers Holdings Inc.": [
+        "KOP"
+    ], 
+    "Kraft Foods Group Inc": [
+        "KRFT"
     ], 
     "Kintavar Exploration Inc": [
         "KTR.VN"
@@ -371,8 +427,8 @@
     "Kore Resources Inc": [
         "KORX"
     ], 
-    "Knoll Inc": [
-        "KNL"
+    "Kcg Holdings Inc": [
+        "KCG"
     ], 
     "King Digital Entertainment Plc": [
         "KING"
@@ -395,9 +451,9 @@
     "Kingsway Arms Retirement": [
         "KWA.VN"
     ], 
-    "Kkr Financial": [
-        "KFN", 
-        "KFP"
+    "Kayne Anderson MLP Investment Company": [
+        "KYN", 
+        "KYN^F"
     ], 
     "Knightscove Media Corp Sub Vtg": [
         "KC-A.VN"
@@ -432,8 +488,11 @@
     "Koss Cp": [
         "KOSS"
     ], 
-    "Kinross Gold Corp Wts": [
-        "K-WT-D.TO"
+    "Kennady Diamonds Inc": [
+        "KDI.VN"
+    ], 
+    "KENTUCKY USA ENERGY": [
+        "KYUS"
     ], 
     "Kimco Rlty Dep Shs F": [
         "KIM-F"
@@ -465,6 +524,9 @@
     ], 
     "Karnalyte Resources Inc": [
         "KRN.TO"
+    ], 
+    "Keysight Technologies Inc.": [
+        "KEYS"
     ], 
     "Kirkland's Inc": [
         "KIRK"
@@ -514,9 +576,8 @@
     "KELMOORE STRATEGY EAGLE FUND CLA": [
         "KSEAX"
     ], 
-    "Keeley Mid Cap Dividend Value Fd": [
-        "KMDIX", 
-        "KMDVX"
+    "KANA SOFTWARE INC": [
+        "KANA"
     ], 
     "KKR & Co. LP": [
         "KKR", 
@@ -536,6 +597,9 @@
     "Kansas Cty Sthn 4%": [
         "KSU-"
     ], 
+    "KCAP Financial, Inc.": [
+        "KAP"
+    ], 
     "KAYENTA KREATIONS": [
         "KKRI"
     ], 
@@ -551,15 +615,17 @@
     "Kent Exploration Inc.": [
         "KEX.VN"
     ], 
-    "Kellner Merger Fund Institutiona": [
-        "GAKIX", 
-        "GAKNX"
+    "Kit Digital": [
+        "KITD"
     ], 
     "KEYSTONE NORTH AMERICA INC": [
         "KNA-UN.TO"
     ], 
-    "Kmt Hansa Corp": [
-        "KMC-H.VN"
+    "Knight Resources Ltd.": [
+        "KNP.VN"
+    ], 
+    "KAR Auction Services, Inc": [
+        "KAR"
     ], 
     "Keeley Small Cap Value Fund - Cl": [
         "KSCVX"
@@ -585,13 +651,17 @@
     "Kranes Bosera MSCI China A": [
         "KBA"
     ], 
-    "Kcg Holdings Inc": [
-        "KCG"
+    "Knoll Inc": [
+        "KNL"
     ], 
     "KB Financial Group Inc": [
         "KB"
     ], 
+    "Kroger Company (The)": [
+        "KR"
+    ], 
     "Kemper Corporation": [
+        "KMPA", 
         "KMPR"
     ], 
     "Keyera Facilities Deb": [
@@ -600,11 +670,14 @@
     "Knights of Columbus Large Cap V": [
         "KCVVX"
     ], 
-    "KENTUCKY USA ENERGY": [
-        "KYUS"
+    "Kinross Gold Corp Wts": [
+        "K-WT-D.TO"
     ], 
     "KREIDO BIOFUELS INC": [
         "KRBF"
+    ], 
+    "KT Corporation": [
+        "KT"
     ], 
     "KBW Regional Banking Powershares": [
         "KBWR"
@@ -615,14 +688,15 @@
     "Key Energy Services Inc": [
         "KEG"
     ], 
-    "Kit Digital": [
-        "KITD"
+    "Kellner Merger Fund Institutiona": [
+        "GAKIX", 
+        "GAKNX"
     ], 
     "KBL HEALTCARE ACQ UT": [
         "KHA.U"
     ], 
-    "KHD HUMBOLDT WEDAG INTERNATION": [
-        "KHD"
+    "Kmt Hansa Corp": [
+        "KMC-H.VN"
     ], 
     "KELLWOOD CO": [
         "KWD"
@@ -633,11 +707,14 @@
     "KBW Prop & Casuality Insur Power": [
         "KBWP"
     ], 
-    "Keeley Small-Mid Cap Value Fd In": [
-        "KSMIX"
+    "Kda Group Inc.": [
+        "KDA.VN"
     ], 
-    "Kilo Goldmines Ltd Wts": [
-        "KGL-WT.VN"
+    "KOLOMBO TECHNOLOGIES LTD": [
+        "KOL.VN"
+    ], 
+    "Kimberly-Clark Corporation": [
+        "KMB"
     ], 
     "KMA GLOBAL SOLUTIONS": [
         "KMAG"
@@ -650,9 +727,6 @@
     ], 
     "Kodiak Oil": [
         "KOG"
-    ], 
-    "KRISTINA CAPITAL CORP": [
-        "KCA-P.VN"
     ], 
     "Knowledge Machine International": [
         "SDDLD"
@@ -675,8 +749,8 @@
     "Kemet Corp": [
         "KEM"
     ], 
-    "KOLOMBO TECHNOLOGIES LTD": [
-        "KOL.VN"
+    "Kilo Goldmines Ltd Wts": [
+        "KGL-WT.VN"
     ], 
     "KKR Financial Holdings Llc Pfd": [
         "KFN-"
@@ -684,16 +758,14 @@
     "Knightswood Financial Corp.": [
         "KWF.VN"
     ], 
-    "Kkm U.S. Equity Armor Fund Class": [
-        "UMRAX", 
-        "UMRIX"
+    "Keycorp Cap Vi": [
+        "KEY-B"
     ], 
     "Kranes E Fund China Comm Paper E": [
         "KCNY"
     ], 
-    "Kirkcaldy Capital Corp": [
-        "KRK-H.VN", 
-        "KRK-P.VN"
+    "Keeley All Cap Value Fd - Cl I": [
+        "KACIX"
     ], 
     "Kratos Defns": [
         "KTOS"
@@ -719,6 +791,11 @@
     "Kwg Resources Inc.": [
         "KWG.VN"
     ], 
+    "KKR &amp; Co. L.P.": [
+        "KKR", 
+        "KKR^A", 
+        "KKR^B"
+    ], 
     "Kilroy Realty Corp": [
         "KRC", 
         "KRC-G", 
@@ -726,6 +803,9 @@
     ], 
     "Kansas City Life Insurance Compa": [
         "KCLI"
+    ], 
+    "Knoll, Inc.": [
+        "KNL"
     ], 
     "Keeley Small-Mid Cap Value Fund": [
         "KSMVX"
@@ -735,6 +815,9 @@
     ], 
     "KBW Insurance Powershares": [
         "KBWI"
+    ], 
+    "Key Energy Services, Inc.": [
+        "KEG"
     ], 
     "Kaizen Capital Corp": [
         "KZN-H.VN"
@@ -842,6 +925,10 @@
     "KEYERA FACILITIES INCOME FD": [
         "KEY-UN.TO"
     ], 
+    "Kilroy Realty Corporation": [
+        "KRC", 
+        "KRC^H"
+    ], 
     "Knighthawk Inc": [
         "KHA-H.VN"
     ], 
@@ -875,8 +962,8 @@
     "KINROSS GOLD CORP [US FUNDS]": [
         "K-U.TO"
     ], 
-    "Kennady Diamonds Inc": [
-        "KDI.VN"
+    "Kp Retirement Path 2030 Fund": [
+        "KPRDX"
     ], 
     "Kiska Metals Corporation": [
         "KSK.VN"
@@ -891,11 +978,17 @@
     "KOSAN BIOSCIENCES": [
         "KOSN"
     ], 
+    "Kermode Resources Ltd.": [
+        "KLM.VN"
+    ], 
     "KODIAK EXPLORATION LIMITED": [
         "KXL.VN"
     ], 
     "Knightscove Media Corp Mul Vtg": [
         "KC-B.VN"
+    ], 
+    "Kraton Corporation": [
+        "KRA"
     ], 
     "Knights of Columbus Limited Dura": [
         "KCLIX", 
@@ -907,8 +1000,8 @@
     "KBW Prem Yld Equity REIT Powersh": [
         "KBWY"
     ], 
-    "Kda Group Inc.": [
-        "KDA.VN"
+    "Keeley Small-Mid Cap Value Fd In": [
+        "KSMIX"
     ], 
     "Kopernik Global All-Cap Fund- In": [
         "KGGIX"
@@ -916,8 +1009,12 @@
     "Kerr Mines Inc": [
         "KER.TO"
     ], 
-    "Keeley All Cap Value Fd - Cl I": [
-        "KACIX"
+    "Kirkcaldy Capital Corp": [
+        "KRK-H.VN", 
+        "KRK-P.VN"
+    ], 
+    "Keane Group, Inc.": [
+        "FRAC"
     ], 
     "Keating Capital Inc.": [
         "KIPO"
@@ -928,12 +1025,6 @@
     "Knightsbridge Tankers Limited": [
         "VLCCF"
     ], 
-    "Kp Retirement Path 2030 Fund": [
-        "KPRDX"
-    ], 
-    "Kraft Foods Group Inc": [
-        "KRFT"
-    ], 
     "Kivalliq Energy Corporat": [
         "KIV.VN"
     ], 
@@ -943,8 +1034,9 @@
     "KNIGHTSCOVE MEDIA CORP": [
         "KC.VN"
     ], 
-    "Keycorp Cap Vi": [
-        "KEY-B"
+    "Kkm U.S. Equity Armor Fund Class": [
+        "UMRAX", 
+        "UMRIX"
     ], 
     "KLD 400 Social Index Ishares": [
         "DSI"
@@ -1010,13 +1102,14 @@
     "Kingsman Resources Inc.": [
         "KSM.VN"
     ], 
-    "Kayne Anderson Acquisition Corp.": [
-        "KAACU", 
-        "KAACW", 
-        "KAAC"
+    "Kayne Anderson Energy Development Company": [
+        "KED"
     ], 
     "Kythera Biopharmaceuticals Inc": [
         "KYTH"
+    ], 
+    "KKR Real Estate Finance Trust Inc.": [
+        "KREF"
     ], 
     "Kirby Corp": [
         "KEX"
@@ -1041,12 +1134,12 @@
     "Kinetics Mutual Fds Inc. The Par": [
         "KNPYX"
     ], 
-    "KBW Intl Financial Powershares": [
-        "KBWX"
+    "KCG Holdings, Inc.": [
+        "KCG"
     ], 
     "Kite Realty Group Trust": [
-        "KRG", 
-        "KRG-A"
+        "KRG-A", 
+        "KRG"
     ], 
     "Kaminak Gold Corporation": [
         "KAM.VN"
@@ -1060,8 +1153,15 @@
     "Ks Bancorp Inc [Nc]": [
         "KSBI"
     ], 
+    "K12 Inc": [
+        "LRN"
+    ], 
     "KILLAM PROPERTIES 6.5% CONV UNS": [
         "KMP-DB.TO"
+    ], 
+    "Kennedy-Wilson Holdings Inc.": [
+        "KW", 
+        "KWN"
     ], 
     "Kior Inc.": [
         "KIOR"
@@ -1078,13 +1178,15 @@
     "Korea Electric Power Corp": [
         "KEP"
     ], 
-    "Karsten Energy Corp": [
-        "KAY-P.VN", 
-        "KAY.VN", 
-        "KAY-H.VN"
+    "Kkr Financial": [
+        "KFN", 
+        "KFP"
     ], 
-    "Keyreit": [
-        "KRE-UN.TO"
+    "Knight Therapeutics Inc": [
+        "GUD.TO"
+    ], 
+    "Kinder Morgan Energy Partners L.": [
+        "KMP"
     ], 
     "Key Technology Inc": [
         "KTEC"
@@ -1092,11 +1194,20 @@
     "Kimball International": [
         "KBALB"
     ], 
+    "Korea Fund, Inc. (The)": [
+        "KF"
+    ], 
+    "KBR, Inc.": [
+        "KBR"
+    ], 
     "Kirrin Resources Inc.": [
         "KYM.VN"
     ], 
     "Khalkos Exploration Inc": [
         "KAS.VN"
+    ], 
+    "Kosmos Energy Ltd.": [
+        "KOS"
     ], 
     "Kurrant Mobile Cater": [
         "KRMC"
@@ -1119,6 +1230,9 @@
     ], 
     "Keyw Holding Corp": [
         "KEYW"
+    ], 
+    "Kemet Corporation": [
+        "KEM"
     ], 
     "Keycorp Capital ViII": [
         "KEY-D"
@@ -1182,6 +1296,9 @@
     "Komet Resources Inc": [
         "KMT.VN"
     ], 
+    "KapStone Paper and Packaging Corporation": [
+        "KS"
+    ], 
     "Kinetics Mutual Funds Inc. The P": [
         "WWNPX"
     ], 
@@ -1226,9 +1343,6 @@
     "Kr Investment Ltd": [
         "KR.VN"
     ], 
-    "Kp Retirement Path 2020 Fund": [
-        "KPRBX"
-    ], 
     "Kent Financial Services": [
         "KENT"
     ], 
@@ -1237,6 +1351,18 @@
     ], 
     "Kemper Corporation 7.375% Subor": [
         "KMPA"
+    ], 
+    "Kennametal Inc.": [
+        "KMT"
+    ], 
+    "Kadant Inc": [
+        "KAI"
+    ], 
+    "Kimco Realty Corporation": [
+        "KIM", 
+        "KIM^I", 
+        "KIM^J", 
+        "KIM^K"
     ], 
     "KANSAI MINING CORP.": [
         "KAN.VN"
@@ -1266,6 +1392,9 @@
     "KAL ENERGY INC.": [
         "KALG"
     ], 
+    "KMG Chemicals, Inc.": [
+        "KMG"
+    ], 
     "Kentucky Bancshs": [
         "KTYB"
     ], 
@@ -1281,8 +1410,8 @@
     "Kokusai Index MSCI Ishares": [
         "TOK"
     ], 
-    "Kayak Software Corporation": [
-        "KYAK"
+    "Kayne Anderson Midstream Energy Fund, Inc": [
+        "KMF"
     ], 
     "KOLORFUSION INTL INC": [
         "KOLR"
@@ -1308,8 +1437,8 @@
     "Kindred Biosciences": [
         "KIN"
     ], 
-    "KKR & Co. LP Prf": [
-        "KKR-A"
+    "Kirby Corporation": [
+        "KEX"
     ], 
     "KBW Bank Powershares": [
         "KBWB"
@@ -1347,6 +1476,9 @@
     "Kimball Electrnc Cmn": [
         "KE"
     ], 
+    "KAPSTONE PAPER WT": [
+        "KPPCW"
+    ], 
     "KEY HOSP ACQ UT": [
         "KHPAU", 
         "KHPUE"
@@ -1369,8 +1501,10 @@
     "Kaman Corp": [
         "KAMN"
     ], 
-    "Kranes FTSE EM ETF": [
-        "KEMP"
+    "Kayne Anderson Acquisition Corp.": [
+        "KAACU", 
+        "KAACW", 
+        "KAAC"
     ], 
     "Kelly Svcs Cl A": [
         "KELYA"
@@ -1381,11 +1515,17 @@
     "Kalobios Pharmaceuticals Inc": [
         "KBIO"
     ], 
+    "Kaman Corporation": [
+        "KAMN"
+    ], 
     "King George Financial Corp": [
         "KGF.VN"
     ], 
     "Keeley All Cap Value Fund Cl A": [
         "KACVX"
+    ], 
+    "Koninklijke Philips N.V.": [
+        "PHG"
     ], 
     "Kilroy Realty Pfd E": [
         "KRC-E"
@@ -1406,6 +1546,9 @@
     "KEEPER RESOURCES INC.": [
         "KEE.VN"
     ], 
+    "Kcc Capital Corporation": [
+        "KIC-H.VN"
+    ], 
     "Keg Royalties Income Fun": [
         "KEG-UN.TO"
     ], 
@@ -1418,6 +1561,9 @@
     ], 
     "Kbro Linen Inc.": [
         "KBL.TO"
+    ], 
+    "Kenna Resources Corp": [
+        "KNA.VN"
     ], 
     "Kp Retirement Path 2060 Fund": [
         "KPRJX"
@@ -1447,8 +1593,8 @@
     "Kinetics Mutual Funds The Paradi": [
         "KNPCX"
     ], 
-    "Kenna Resources Corp": [
-        "KNA.VN"
+    "Kp Retirement Path 2020 Fund": [
+        "KPRBX"
     ], 
     "Kid Brands": [
         "KID"
@@ -1486,8 +1632,8 @@
     "Kansas Insured Intermediate Fund": [
         "KSIMX"
     ], 
-    "KOMUNIK CORP": [
-        "KOM.TO"
+    "KKR Financial Holdings LLC": [
+        "KFN^"
     ], 
     "KREE TECH INTL CORP": [
         "KT.VN"
@@ -1507,6 +1653,10 @@
     ], 
     "Kp US Small Cap Equity Fund": [
         "KPSCX"
+    ], 
+    "Kinder Morgan, Inc.": [
+        "KMI", 
+        "KMI^A"
     ], 
     "Kp Fixed Income Fund": [
         "KPFIX"
@@ -1551,8 +1701,14 @@
         "KFH", 
         "KFI"
     ], 
+    "Kore Nutrition Inc.": [
+        "KORE"
+    ], 
     "Korea Telecom Corp": [
         "KT"
+    ], 
+    "Kohl's Corporation": [
+        "KSS"
     ], 
     "Knights of Columbus Small Cap E": [
         "KCSVX"

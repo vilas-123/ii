@@ -17,12 +17,8 @@
         "VTCIX", 
         "VTCLX"
     ], 
-    "Van Kampen Global Tactical Asset": [
-        "VGTAX", 
-        "VGTBX", 
-        "VGTCX", 
-        "VGTIX", 
-        "VGTRX"
+    "VIRTUAL UNIVERSE CORP": [
+        "VRX.VN"
     ], 
     "Voyager Therapeut Cmn": [
         "VYGR"
@@ -47,8 +43,12 @@
     "VAN KAMPEN TAX FREE MONEY FD": [
         "VTFXX"
     ], 
-    "VIRTUAL UNIVERSE CORP": [
-        "VRX.VN"
+    "Van Kampen Global Tactical Asset": [
+        "VGTAX", 
+        "VGTBX", 
+        "VGTCX", 
+        "VGTIX", 
+        "VGTRX"
     ], 
     "Van Kampen International Advanta": [
         "VKIAX", 
@@ -123,10 +123,8 @@
     "Voya Solution 2035 Portfolio S2": [
         "ISPCX"
     ], 
-    "Virtus Dfa 2055 Target Date Reti": [
-        "VRDTX", 
-        "VTITX", 
-        "VTRAX"
+    "Vishay Precision Group": [
+        "VPG"
     ], 
     "Vantagepoint Equity Income Fd T": [
         "VQEIX"
@@ -196,9 +194,6 @@
     "Van Kampen Global Franchjise Fd": [
         "VGFAX"
     ], 
-    "Vy Invesco Comstock Portfolio Ad": [
-        "IVKAX"
-    ], 
     "Voya Australia Index Portfolio A": [
         "IAIAX"
     ], 
@@ -234,8 +229,8 @@
     "Vantagepoint Funds Overseas Equi": [
         "VPOEX"
     ], 
-    "Voya Solution 2025 Portfolio S2": [
-        "ISPBX"
+    "Vuzix Corporation": [
+        "VZX.VN"
     ], 
     "Valencia Ventures Inc.": [
         "VVI.VN"
@@ -393,15 +388,8 @@
     "Vanguard Ohio Tax Exempt Money M": [
         "VOHXX"
     ], 
-    "Voya Corporate Leaders 100 Fund": [
-        "IACLX", 
-        "IBCLX", 
-        "ICCLX", 
-        "IICLX", 
-        "IWCLX", 
-        "IOCLX", 
-        "IRCLX", 
-        "VCLRX"
+    "VS VIX Short Term": [
+        "VIIX"
     ], 
     "Van Kampen Hi Yield Fd Cl B": [
         "ACHZX"
@@ -735,8 +723,10 @@
     "Voya Small Company Portfolio  In": [
         "IVCSX"
     ], 
-    "Vishay Precision Group": [
-        "VPG"
+    "Virtus Dfa 2055 Target Date Reti": [
+        "VRDTX", 
+        "VTITX", 
+        "VTRAX"
     ], 
     "Voya Solution 2025 Portfolio Ser": [
         "ISZSX"
@@ -769,10 +759,8 @@
         "VBTLX", 
         "VBTSX"
     ], 
-    "Virtus International Wealth Mast": [
-        "VIWAX", 
-        "VIWCX", 
-        "VWIIX"
+    "Vantagepoint Discovery Fd T Shs": [
+        "VQDSX"
     ], 
     "VIA PHARMACEUTICALS": [
         "VIAP"
@@ -892,9 +880,6 @@
     ], 
     "Vince Holding Corp.": [
         "VNCE"
-    ], 
-    "VAN WAGONER EMERGING GROWTH FUND": [
-        "VWEGX"
     ], 
     "Virtus Senior Floating Rate Fund": [
         "PFSRX", 
@@ -1054,8 +1039,8 @@
     "Vanguard Whitehall Funds Selecte": [
         "VASVX"
     ], 
-    "Vanguard Long-Term Treasury Fd A": [
-        "VUSUX"
+    "Vitamin Shoppe Inc": [
+        "VSI"
     ], 
     "Virnetx Holding Corp": [
         "VHC"
@@ -1082,9 +1067,6 @@
     ], 
     "Vipshop Holdings Ltd": [
         "VIPS"
-    ], 
-    "Voya Securitized Credit Fund": [
-        "VSCFX"
     ], 
     "Virtus Alternative Inflation Sol": [
         "VIASX", 
@@ -1156,8 +1138,8 @@
     "Vanguard US Agg Bond Ind": [
         "VBU.TO"
     ], 
-    "Vitamin Shoppe Inc": [
-        "VSI"
+    "Vanguard Long-Term Treasury Fd A": [
+        "VUSUX"
     ], 
     "Virtus High Yield Fund Class R6": [
         "VRHYX"
@@ -1239,8 +1221,11 @@
     "Voya Russia Fund Class W": [
         "IWRFX"
     ], 
-    "Valic Company I Mid Cap Strategi": [
-        "VMSGX"
+    "Victory Sycamore Small Company O": [
+        "GOGFX", 
+        "SSGSX", 
+        "VSOIX", 
+        "VSOYX"
     ], 
     "Voya Floating Rate Fund Class R": [
         "IFRRX"
@@ -1343,8 +1328,9 @@
     "Vanguard S&P Smallcap 600 Value": [
         "VSMVX"
     ], 
-    "Vivint Solar Inc": [
-        "VSLR"
+    "Vivaldi Orinda Macro Opportuniti": [
+        "OMOAX", 
+        "OMOIX"
     ], 
     "VAN KAMPEN AGGRESSIVE GRO FD CL": [
         "VAGAX", 
@@ -1369,8 +1355,8 @@
     "Venga Aerospace Systems Inc.": [
         "VAV.VN"
     ], 
-    "Vector Group Ltd": [
-        "VGR"
+    "Voya Solution 2030 Portfolio S2": [
+        "ISNIX"
     ], 
     "Vestin Realty Mortgage Ii Inc.": [
         "VRTBD"
@@ -1526,6 +1512,9 @@
     "VERIZON NE 7% QUIBS": [
         "KVZ"
     ], 
+    "Voya Natural Resources Equity Income Fund": [
+        "IRR"
+    ], 
     "Veeco Instrument": [
         "VECO"
     ], 
@@ -1582,11 +1571,8 @@
     "Voiceserve Inc.": [
         "VSRV"
     ], 
-    "Victory Sycamore Small Company O": [
-        "GOGFX", 
-        "SSGSX", 
-        "VSOIX", 
-        "VSOYX"
+    "Valic Company I Mid Cap Strategi": [
+        "VMSGX"
     ], 
     "Van Kampen Limited Duration Fund": [
         "ACFMX", 
@@ -1730,8 +1716,8 @@
     "Van Kamp High Yield Fund Class C": [
         "ACHWX"
     ], 
-    "Virtus Balanced Allocation Fund": [
-        "HIBZX"
+    "Vanguard Mid-Cap Value Index Fd": [
+        "VMVAX"
     ], 
     "Vanguard Global Minimum Volatili": [
         "VMNVX", 
@@ -1756,6 +1742,9 @@
     ], 
     "Velocity VIX Variable Long Short": [
         "LSVX"
+    ], 
+    "Vivint Solar Inc": [
+        "VSLR"
     ], 
     "VERTICAL BRANDING": [
         "VBDG"
@@ -1966,9 +1955,6 @@
     "Vy Pimco High Yield Portfolio In": [
         "IPIMX"
     ], 
-    "Vwr Corporation Cmn": [
-        "VWR"
-    ], 
     "Vanguard Mega Cap 300 Growth Ind": [
         "VMGAX"
     ], 
@@ -1995,8 +1981,8 @@
     "Van Kampen Asset Allocation Gowt": [
         "VKAIX"
     ], 
-    "VSURANCE INC NEW": [
-        "VSUR"
+    "VTTI Energy Partners LP": [
+        "VTTI"
     ], 
     "Victory Newbridge Large Cap Grow": [
         "VFGAX", 
@@ -2044,11 +2030,6 @@
     ], 
     "Vy FTSE 100 Index Portfolio Advi": [
         "IAFPX"
-    ], 
-    "Voya Russell Large Cap Value Ind": [
-        "IRVAX", 
-        "IRVIX", 
-        "IRVSX"
     ], 
     "Voya GNMA Income Fund Class W": [
         "IGMWX"
@@ -2148,10 +2129,6 @@
     "Voya Solution Moderately Aggres": [
         "VYROX"
     ], 
-    "Vivaldi Orinda Macro Opportuniti": [
-        "OMOAX", 
-        "OMOIX"
-    ], 
     "Virtus Mid-Cap Growth Fund Class": [
         "PHSKX", 
         "PICMX", 
@@ -2206,8 +2183,15 @@
     "Voice Mobility Internati": [
         "VMY-H.VN"
     ], 
-    "Vantagepoint Select Value Fund I": [
-        "VPSVX"
+    "Voya Corporate Leaders 100 Fund": [
+        "IACLX", 
+        "IBCLX", 
+        "ICCLX", 
+        "IICLX", 
+        "IWCLX", 
+        "IOCLX", 
+        "IRCLX", 
+        "VCLRX"
     ], 
     "Vanguard Emerging Markets Select": [
         "VMMSX"
@@ -2227,8 +2211,8 @@
     "Vy Baron Growth Port Cl R6": [
         "VYRBX"
     ], 
-    "VPGI CORP NEW": [
-        "VPGC"
+    "VSURANCE INC NEW": [
+        "VSUR"
     ], 
     "Vatic Ventures Corp": [
         "VCV.VN", 
@@ -2348,6 +2332,9 @@
     "Vectrus Inc": [
         "VEC"
     ], 
+    "Ventas Realty Limited Partner": [
+        "VTRB"
+    ], 
     "Van Kampen Tax Free Trust-Ca Ins": [
         "VCICX"
     ], 
@@ -2368,9 +2355,6 @@
     ], 
     "Vanguard Tax Managed Growth & In": [
         "VTMIX"
-    ], 
-    "Voya Solution 2030 Portfolio S2": [
-        "ISNIX"
     ], 
     "Virtus Core Equity Class C": [
         "PICCX"
@@ -2436,8 +2420,8 @@
     "Van Kampen Ca Insured Txfr Cl B": [
         "VCIBX"
     ], 
-    "Vbi Vaccines Inc CS": [
-        "VBIV"
+    "VS -1X VIX Mid Term": [
+        "ZIV"
     ], 
     "Vanguard Russell 1000 Index Fd I": [
         "VRNIX"
@@ -2454,8 +2438,8 @@
     "Vantagepoint Milestone 2030 Fund": [
         "VPRMX"
     ], 
-    "Veresen Inc.": [
-        "VSN.TO"
+    "Vanguard Pennsylvania Long-Term": [
+        "VPAIX"
     ], 
     "Victoria 1522 Fund Advisor Class": [
         "VMDAX"
@@ -2476,10 +2460,8 @@
         "VFTRX", 
         "VTRBX"
     ], 
-    "Victory Cemp Commodity Volatilit": [
-        "CCOAX", 
-        "CCOIX", 
-        "CCOCX"
+    "VELO ENERGY INC": [
+        "VLO.VN"
     ], 
     "Vanadiumcorp Resource In": [
         "VRB.VN"
@@ -2546,6 +2528,9 @@
     "VISION 2000 EXPLORATION LTD. [T": [
         "VNN.VN"
     ], 
+    "Vantagepoint Select Value Fund I": [
+        "VPSVX"
+    ], 
     "Vornado Rt 6.75 Sr H": [
         "VNO-H"
     ], 
@@ -2592,13 +2577,8 @@
     "Vibra Bank [Ca]": [
         "VBBK"
     ], 
-    "Victory Incore Fund For Income C": [
-        "GGIFX", 
-        "IPFIX", 
-        "VFFCX", 
-        "VFFIX", 
-        "VFFYX", 
-        "VFFRX"
+    "Vector Group Ltd": [
+        "VGR"
     ], 
     "Vy T. Rowe Price Growth Equity P": [
         "IGEAX", 
@@ -2606,8 +2586,8 @@
         "ITGSX", 
         "ITRGX"
     ], 
-    "Victory Cemp US 500 Volatility": [
-        "CFLHX"
+    "Virtus Emerging Market Opportuni": [
+        "PICEX"
     ], 
     "Vanguard California Long-Term Ta": [
         "VCITX", 
@@ -2629,6 +2609,9 @@
     ], 
     "Veresen Inc. 5.75 Pct De": [
         "VSN-DB-C.TO"
+    ], 
+    "Victory International Fund Cl Y": [
+        "VIYFX"
     ], 
     "Vanguard Wellington Fund Admiral": [
         "VWENX"
@@ -2663,9 +2646,6 @@
         "IFCIX", 
         "IFCOX", 
         "IFCWX"
-    ], 
-    "Vuzix Corporation": [
-        "VZX.VN"
     ], 
     "Voya Solution 2060 Port Cl I": [
         "VSIPX"
@@ -3135,9 +3115,6 @@
     "Vicwest Inc 5.25 Pct Deb": [
         "VIC-DB-A.TO"
     ], 
-    "Vy T. Rowe Price Diversified Mi": [
-        "VYRIX"
-    ], 
     "Vanguard Mid-Cap Index Fund Admi": [
         "VIMAX"
     ], 
@@ -3185,9 +3162,6 @@
         "VLVAX", 
         "VLVCX", 
         "VLVIX"
-    ], 
-    "VS -1X VIX Mid Term": [
-        "ZIV"
     ], 
     "Virtus Dfa 2020 Target Date Reti": [
         "VATDX", 
@@ -3241,8 +3215,8 @@
     "VIROPRO INC": [
         "VPRO"
     ], 
-    "Vanguard Pennsylvania Long-Term": [
-        "VPAIX"
+    "Veresen Inc.": [
+        "VSN.TO"
     ], 
     "Virgin America CS": [
         "VA"
@@ -3352,8 +3326,8 @@
     "Vr Hldgs Inc": [
         "VRHD"
     ], 
-    "Vanguard Mega Cap 300 Value Inde": [
-        "VMVLX"
+    "Voya Securitized Credit Fund": [
+        "VSCFX"
     ], 
     "Virtus Quality Large-Cap Value F": [
         "PPTAX", 
@@ -3533,6 +3507,9 @@
     ], 
     "Voya In-Retirement Fd Cl R6": [
         "VTRWX"
+    ], 
+    "Vbi Vaccines Inc CS": [
+        "VBIV"
     ], 
     "Vantage Drilling Company": [
         "VTG", 
@@ -3836,8 +3813,8 @@
     "Value Line New York Tax Exempt T": [
         "VLNYX"
     ], 
-    "VASOGEN INC NEW": [
-        "VSGN"
+    "Vantagepoint 500 Stock Index Fd": [
+        "VQFIX"
     ], 
     "Valic Company II Socially Respon": [
         "VCSRX"
@@ -3850,6 +3827,9 @@
     ], 
     "Vanguard Equity Income Pt": [
         "VEIPX"
+    ], 
+    "Vanguard Mega Cap 300 Value Inde": [
+        "VMVLX"
     ], 
     "Valic  Company I Core Equity Fun": [
         "VCCEX"
@@ -3922,9 +3902,6 @@
     ], 
     "Vanguard Primecap Core Fund Inve": [
         "VPCCX"
-    ], 
-    "VS VIX Short Term": [
-        "VIIX"
     ], 
     "VR INTERACTIVE CORP": [
         "VRI.VN"
@@ -4030,11 +4007,6 @@
     "VGS SEISMIC CANADA INC": [
         "VGS.VN"
     ], 
-    "Vy Morgan Stanley Global Franchi": [
-        "IGFAX", 
-        "IVGTX", 
-        "IGFSX"
-    ], 
     "Victory Cemp US Eq Income Enhanc": [
         "CEAVX", 
         "CECVX", 
@@ -4078,8 +4050,8 @@
     "Viridis Energy Inc.": [
         "VRD.VN"
     ], 
-    "Vanguard High Yield Corporate Fu": [
-        "VWEHX"
+    "Virtus Balanced Allocation Fund": [
+        "HIBZX"
     ], 
     "Vanguard Intermediate-Term Tax-E": [
         "VWIUX"
@@ -4152,8 +4124,8 @@
     "Vantagepoint Growth & Income Fd": [
         "VQGIX"
     ], 
-    "Virtus Emerging Market Opportuni": [
-        "PICEX"
+    "Victory Cemp US 500 Volatility": [
+        "CFLHX"
     ], 
     "VIKING SYSTEMS INC": [
         "VKSYE"
@@ -4266,8 +4238,10 @@
     "Verde Potash Plc": [
         "NPK.TO"
     ], 
-    "Vantagepoint Discovery Fd T Shs": [
-        "VQDSX"
+    "Virtus International Wealth Mast": [
+        "VIWAX", 
+        "VIWCX", 
+        "VWIIX"
     ], 
     "Voya Strategic Allocation Modera": [
         "ISMDX", 
@@ -4350,8 +4324,8 @@
     "Vanguard FTSE Dev Europe": [
         "VE.TO"
     ], 
-    "Valic Company II Large Cap Value": [
-        "VACVX"
+    "Van Kampen Limited Duration Fd C": [
+        "ACFYX"
     ], 
     "VAN KAMPEN AGGRESSIVE GROWTH CLA": [
         "VAGRX"
@@ -4366,13 +4340,8 @@
         "VDSCX", 
         "VDSIX"
     ], 
-    "Voya Index Solution 2020 Portfol": [
-        "IDXAX", 
-        "IDXBX", 
-        "IDXCX", 
-        "IDXDX", 
-        "IDXEX", 
-        "VSZAX"
+    "VIRGIN METALS INC": [
+        "VGM.TO"
     ], 
     "VS 2X VIX Mid Term": [
         "TVIZ"
@@ -4380,8 +4349,8 @@
     "Vanguard Energy Fund Admiral Sha": [
         "VGELX"
     ], 
-    "Valic Company I Global Equity Fu": [
-        "VCGEX"
+    "VAN WAGONER EMERGING GROWTH FUND": [
+        "VWEGX"
     ], 
     "Vectren Corp": [
         "VVC"
@@ -4395,8 +4364,10 @@
     "Voya Retirement Solution 2060 Fd": [
         "VRSAX"
     ], 
-    "Victory International Fund Cl Y": [
-        "VIYFX"
+    "Vy Morgan Stanley Global Franchi": [
+        "IGFAX", 
+        "IVGTX", 
+        "IGFSX"
     ], 
     "Valic Company I Large Capital Gr": [
         "VLCGX"
@@ -4430,8 +4401,8 @@
         "VIIGX", 
         "VSIGX"
     ], 
-    "Vantagepoint 500 Stock Index Fd": [
-        "VQFIX"
+    "Vy T. Rowe Price Diversified Mi": [
+        "VYRIX"
     ], 
     "Voya Senior Income Fund Class I": [
         "XSIIX"
@@ -4519,11 +4490,16 @@
     "Vantagepoint Model Port Traditio": [
         "VQTGX"
     ], 
-    "Van Kampen Limited Duration Fd C": [
-        "ACFYX"
+    "Valic Company II Large Cap Value": [
+        "VACVX"
     ], 
-    "VIRGIN METALS INC": [
-        "VGM.TO"
+    "Voya Index Solution 2020 Portfol": [
+        "IDXAX", 
+        "IDXBX", 
+        "IDXCX", 
+        "IDXDX", 
+        "IDXEX", 
+        "VSZAX"
     ], 
     "Virtus Global Multi-Sector Incom": [
         "XVGIX"
@@ -4586,9 +4562,8 @@
     "Virtus Multi-Sector Uncstd Bond": [
         "NFLT"
     ], 
-    "Victory Cemp Alternative Strateg": [
-        "CAIAX", 
-        "CAICX"
+    "Vtv Theraptcs Cl A": [
+        "VTVT"
     ], 
     "Virtus Bond Fund  Class A": [
         "SAVAX"
@@ -4667,6 +4642,9 @@
     "Velan Inc. Sv": [
         "VLN.TO"
     ], 
+    "Voya International High Dividend Equity Income Fund": [
+        "IID"
+    ], 
     "Virtus CA Tax-Exempt Bond Fund C": [
         "CTXEX"
     ], 
@@ -4720,8 +4698,9 @@
     "Virtus Bond Fund  Class R6": [
         "VBFRX"
     ], 
-    "Vtv Theraptcs Cl A": [
-        "VTVT"
+    "Victory Cemp Alternative Strateg": [
+        "CAIAX", 
+        "CAICX"
     ], 
     "Vy Morgan Stanley Global Franch": [
         "VPRDX"
@@ -4786,8 +4765,8 @@
     "VIGNETTE CORP": [
         "VIGN"
     ], 
-    "Ventas Realty Limited Partner": [
-        "VTRB"
+    "Voya Solution 2025 Portfolio S2": [
+        "ISPBX"
     ], 
     "Vanguard Total World Stock Index": [
         "VTWIX", 
@@ -4823,8 +4802,10 @@
         "IPLIX", 
         "IPLSX"
     ], 
-    "Van Kampen Trust For Insured Mun": [
-        "XVIMX"
+    "Victory Cemp Commodity Volatilit": [
+        "CCOAX", 
+        "CCOIX", 
+        "CCOCX"
     ], 
     "Voya Smallcap Opportunities Fund": [
         "NSPAX", 
@@ -4875,6 +4856,9 @@
     ], 
     "Voya Real Estate Fund Class A": [
         "CLARX"
+    ], 
+    "VASOGEN INC NEW": [
+        "VSGN"
     ], 
     "Voya Real Estate Fund Class C": [
         "CRCRX"
@@ -5011,8 +4995,10 @@
         "ICSSX", 
         "ICVPX"
     ], 
-    "Veritiv Corporation": [
-        "VRTV"
+    "Voya Russell Large Cap Value Ind": [
+        "IRVAX", 
+        "IRVIX", 
+        "IRVSX"
     ], 
     "Vanguard Pacific Stock Index Fd": [
         "VPASX", 
@@ -5032,11 +5018,8 @@
         "VGRNX", 
         "VGXRX"
     ], 
-    "VELO ENERGY INC": [
-        "VLO.VN"
-    ], 
-    "Vanguard Mid-Cap Value Index Fd": [
-        "VMVAX"
+    "Vwr Corporation Cmn": [
+        "VWR"
     ], 
     "Vault America Inc": [
         "VAMA"
@@ -5072,6 +5055,7 @@
         "VTSI"
     ], 
     "Voya Prime Rate Trust": [
+        "PPR", 
         "XPPRX"
     ], 
     "Virtus Emerging Markets Debt Fd": [
@@ -5122,6 +5106,9 @@
     ], 
     "Vanguard Asset Allocation Pt": [
         "VAAPX"
+    ], 
+    "Van Kampen Trust For Insured Mun": [
+        "XVIMX"
     ], 
     "VECTOR INTERSECT SEC": [
         "VTRQ"
@@ -5255,6 +5242,17 @@
         "LEXMX", 
         "IGNWX", 
         "IRGNX"
+    ], 
+    "Veritiv Corporation": [
+        "VRTV"
+    ], 
+    "Victory Incore Fund For Income C": [
+        "GGIFX", 
+        "IPFIX", 
+        "VFFCX", 
+        "VFFIX", 
+        "VFFYX", 
+        "VFFRX"
     ], 
     "Viper Resources Inc": [
         "VPRS"
@@ -5414,6 +5412,12 @@
     "Vascular Solutions": [
         "VASC"
     ], 
+    "VPGI CORP NEW": [
+        "VPGC"
+    ], 
+    "Valic Company I Global Equity Fu": [
+        "VCGEX"
+    ], 
     "Voya Index Solution 2060 Port Ad": [
         "VPSAX"
     ], 
@@ -5463,6 +5467,9 @@
     ], 
     "Viking Thera Cmn": [
         "VKTX"
+    ], 
+    "Vanguard High Yield Corporate Fu": [
+        "VWEHX"
     ], 
     "Vericimetry U.S. Small Cap Value": [
         "VYSVX"
@@ -5557,8 +5564,8 @@
         "VSGAX", 
         "VSGIX"
     ], 
-    "Voya Large-Cap Growth Fund - R": [
-        "VGORX"
+    "Vy Invesco Comstock Portfolio Ad": [
+        "IVKAX"
     ], 
     "Van Kampen Global Eq Allocation": [
         "MSGDX"
@@ -5577,6 +5584,9 @@
     ], 
     "Voya Large-Cap Growth Fund - I": [
         "PLCIX"
+    ], 
+    "Voya Large-Cap Growth Fund - R": [
+        "VGORX"
     ], 
     "VOXWARE INC": [
         "VOXW"

@@ -29,8 +29,8 @@
     "Sei Daily Income Trust - Prime O": [
         "SPBXX"
     ], 
-    "SCFI LARGE CAP GROWTH FUND SERVI": [
-        "SFISX"
+    "Steelcase Inc.": [
+        "SCS"
     ], 
     "S&P Semiconductor SPDR": [
         "XSD"
@@ -44,8 +44,10 @@
     "SHEERVISION INC": [
         "SVSO"
     ], 
-    "Sei Small Cap II Fd Cl A": [
-        "SECAX"
+    "Spartan Inflation Protected Bond": [
+        "FIPBX", 
+        "FIPDX", 
+        "FSIYX"
     ], 
     "SENETEK PLC ADR": [
         "SNTKY"
@@ -68,6 +70,10 @@
     "Splunk Inc": [
         "SPLK"
     ], 
+    "Simon Property Group, Inc.": [
+        "SPG", 
+        "SPG^J"
+    ], 
     "SHIMING US INC": [
         "SGUS"
     ], 
@@ -86,14 +92,14 @@
     "Sigma-Aldrich Corp": [
         "SIAL"
     ], 
-    "Sei Tax Exempt Trust Tax Free P": [
-        "TXEXX"
+    "SCFI LARGE CAP GROWTH FUND SERVI": [
+        "SFISX"
     ], 
     "S&P/TSX  Preferred Share": [
         "TXPR.TO"
     ], 
-    "SSGA Global Allocation ETF SPDR": [
-        "GAL"
+    "Sc Aim Small Cap Growth Fund Ser": [
+        "SASSX"
     ], 
     "Superior Energy Services": [
         "SPN"
@@ -115,8 +121,8 @@
     "Seligman Growth Fund Cl R4": [
         "SGRSX"
     ], 
-    "SECURITY INTELL TECH": [
-        "SITG"
+    "Smith [A.O.] Corp": [
+        "AOS"
     ], 
     "Silver Run Acquisition Corporati": [
         "SRUNU", 
@@ -131,9 +137,6 @@
     ], 
     "Scorpion Resources Inc Com Npv": [
         "SR-P.VN"
-    ], 
-    "SUNAMERICA MONEY MARKET FUND CLA": [
-        "SMBXX"
     ], 
     "Spartan Inflation-Protected Bond": [
         "FSIQX"
@@ -156,9 +159,6 @@
     "Short 30 Year Tips/Tsy Spread Pr": [
         "FINF"
     ], 
-    "Stericycle Inc Deps": [
-        "SRCLP"
-    ], 
     "Saratoga International Equity Cl": [
         "SIEYX"
     ], 
@@ -168,14 +168,18 @@
     "Spire Corp.": [
         "SPIR"
     ], 
-    "State Street Insti Tax-Free Mone": [
-        "SSTXX"
+    "Synex Intl J": [
+        "SXI.TO"
     ], 
     "SPECTRUM BRANDS INC.": [
         "SPC"
     ], 
     "Sun Life Finl Inc Cl'A' Prf Ser": [
         "SLF-PD.TO"
+    ], 
+    "Stream Global Services Inc": [
+        "SGS", 
+        "SGS.U"
     ], 
     "Snp Split Corp. Prf Cl.B Seri": [
         "SNP-PV.TO"
@@ -192,19 +196,17 @@
     "SYZYGY ENTERTAINMENT": [
         "SYZG"
     ], 
-    "S&P Latin America 40 Ishares": [
-        "ILF"
+    "Snap-On Incorporated": [
+        "SNA"
     ], 
-    "Stone Harbor Emerging Markets De": [
-        "SHADX"
+    "Strategic Income Fund - R6 Class": [
+        "ASIPX"
     ], 
     "Schwab Markettrack All Equity Po": [
         "SWEGX"
     ], 
-    "Spartan Inflation Protected Bond": [
-        "FIPBX", 
-        "FIPDX", 
-        "FSIYX"
+    "Sei Small Cap II Fd Cl A": [
+        "SECAX"
     ], 
     "Sierra Metals Inc": [
         "SMT.TO", 
@@ -213,11 +215,11 @@
     "Staar International Fund": [
         "SITIX"
     ], 
+    "Summit Midstream Partners, LP": [
+        "SMLP"
+    ], 
     "Sel Exchange Inc": [
         "SEL.VN"
-    ], 
-    "Sterling Capital Equity Index Fu": [
-        "BAEQX"
     ], 
     "Suntrust Capital Ix": [
         "STI-Z"
@@ -225,11 +227,11 @@
     "Schwab Tax Free Yield Plus Fund": [
         "SWYTX"
     ], 
-    "SYNOVICS PHARMACEUTL": [
-        "SYVC"
+    "Superior Industries International, Inc.": [
+        "SUP"
     ], 
-    "Speed Commerce Inc": [
-        "SPDC"
+    "S&P 500 Aristocrats Proshares": [
+        "NOBL"
     ], 
     "Seligman Lasalle International R": [
         "SLS"
@@ -267,8 +269,8 @@
     "SAFE TECHS INTL": [
         "SFAD"
     ], 
-    "Summit Hotel Properties": [
-        "INN"
+    "Strategic Income Allocat": [
+        "SIF-UN.TO"
     ], 
     "Stonegate Agricom Ltd Wts": [
         "ST-WT.TO"
@@ -306,6 +308,9 @@
     "Schwab Money Market Fd": [
         "SWMXX"
     ], 
+    "SPACEHAB INC": [
+        "SPABD"
+    ], 
     "SECOND CUP ROYALTY INCOME FD": [
         "SCU-UN.TO"
     ], 
@@ -339,8 +344,14 @@
     "Sit Mid Cap Growth Fund": [
         "NBNGX"
     ], 
+    "Scudder Strategic Municiple Income Trust": [
+        "KSM"
+    ], 
     "Shoretel Inc": [
         "SHOR"
+    ], 
+    "Southcross Energy Partners, L.P.": [
+        "SXE"
     ], 
     "Spriza Media Inc": [
         "SPZ.VN"
@@ -348,17 +359,11 @@
     "Statesman Resources Ltd": [
         "SRR.VN"
     ], 
-    "Sound Financial Inc": [
-        "SNFL"
+    "Scorpio Bulkers Inc 7.50% Seni": [
+        "SLTB"
     ], 
-    "Sweet Spot Games Inc": [
-        "SWTP"
-    ], 
-    "S&P Utilities Sector Intl SPDR": [
-        "IPU"
-    ], 
-    "State Farm Lifepath 2040 Fund In": [
-        "SAUIX"
+    "Stone Ridge Alternative Lending": [
+        "LENDX"
     ], 
     "Solar America": [
         "SOLX"
@@ -375,16 +380,15 @@
     "Sentinel Balanced Fd Cl D": [
         "SBLDX"
     ], 
-    "Seligman Municipal Srs Tr Califo": [
-        "SHMCX"
+    "Special Opportunities Fund Inc.": [
+        "SPE", 
+        "SPE^B"
     ], 
     "Sentinel Balanced Fd Cl I": [
         "SIBLX"
     ], 
-    "STRATEGIC PARTNERS CONCENTRATED": [
-        "CAGSX", 
-        "CBGSX", 
-        "CZGSX"
+    "SATYAM COMPUTER SERV": [
+        "SAY"
     ], 
     "Sanford C. Bernstein New York Mu": [
         "SNNYX"
@@ -435,8 +439,11 @@
     "Short Duration Government Fund C": [
         "SDGFX"
     ], 
-    "SC Ibbotson Moderate Fund Servic": [
-        "SIMSX"
+    "Strategic Advisers Core Multi-Ma": [
+        "FHJSX", 
+        "FLAUX", 
+        "FQAPX", 
+        "FQAQX"
     ], 
     "Sprouts Farmers Mark": [
         "SFM"
@@ -450,6 +457,9 @@
     "Strategic Internet": [
         "SIII"
     ], 
+    "Sprott Resource Lending Corp": [
+        "SIL.TO"
+    ], 
     "SECURE COMPUTING C": [
         "SCUR"
     ], 
@@ -462,8 +472,8 @@
     "Shentang Intl Inc": [
         "SHNL"
     ], 
-    "SOUTHWEST WATER CO": [
-        "SWWC"
+    "Sbt Bancorp Inc [Ct]": [
+        "SBTB"
     ], 
     "Smart Online Inc": [
         "SOLN", 
@@ -478,11 +488,11 @@
     "Southern Mo Bancorp": [
         "SMBC"
     ], 
-    "Spherix Inc": [
-        "SPEX"
-    ], 
     "Slyce Inc": [
         "SLC.VN"
+    ], 
+    "STARWOOD PROPERTY TRUST, INC.": [
+        "STWD"
     ], 
     "Schwab Target 2030 Index Fund In": [
         "SWXEX", 
@@ -492,9 +502,6 @@
         "TXMAX", 
         "TXMBX", 
         "TXMTX"
-    ], 
-    "Syngenta Ag": [
-        "SYT"
     ], 
     "Santaro Interactive": [
         "STIE"
@@ -551,21 +558,18 @@
     "S&P/TSX Composite Divide": [
         "TXDC.TO"
     ], 
-    "Sentinel Capital Growth Fd Cl I": [
-        "SICGX"
+    "Solomon Resources Limite": [
+        "SRB.VN"
     ], 
     "Standard Gold Inc.": [
         "SDGR"
     ], 
-    "Sunamerica Global Trends Fd Cl W": [
-        "GTFWX"
+    "SELIGMAN GLOBAL FD SRS GLOBAL SM": [
+        "SHGCX"
     ], 
     "Spartan Small Cap Index Fd Fidel": [
         "FSSNX", 
         "FSSVX"
-    ], 
-    "Sunworks Inc": [
-        "SUNW"
     ], 
     "SONIC INNOVATIONS": [
         "SNCI"
@@ -587,9 +591,6 @@
     "Spartan Small Cap Index Fd Insti": [
         "FSSSX"
     ], 
-    "Steinway Musical Instruments": [
-        "LVB"
-    ], 
     "Starrex Mining Corp Ltd.": [
         "STX-H.VN"
     ], 
@@ -610,14 +611,11 @@
     "Sparton Resources Inc": [
         "SRI.VN"
     ], 
-    "Sulphco": [
-        "SUF"
+    "Superior Plus Corp 5.85% Debs C": [
+        "SPB-DB-C.TO"
     ], 
     "South Korea Index MSCI Ishares": [
         "EWY"
-    ], 
-    "State Street Real Estate Securit": [
-        "SSRSX"
     ], 
     "Stem Cell Therapeutics C": [
         "SSS.TO"
@@ -625,29 +623,36 @@
     "Sure Energy Inc.": [
         "SHR.TO"
     ], 
+    "Sa Worldwide Moderate Growth Fun": [
+        "SAWMX"
+    ], 
     "Sxc Health Solutions": [
         "SXCI"
     ], 
     "Style Select Series Inc.Focused": [
         "FOGBX"
     ], 
-    "Sundance Strategies": [
-        "SUND"
+    "Sanford C. Bernstein Fund Inc. B": [
+        "SIMTX", 
+        "SNEMX"
     ], 
     "Sei Institutional Trust Large Ca": [
         "TRMVX"
     ], 
-    "Stria Lithium Inc": [
-        "SRA.VN"
-    ], 
-    "SOUTHERN SAUCE CO": [
-        "SSAU"
-    ], 
     "Steward Select Bond Fund Institu": [
         "SEACX"
     ], 
-    "SMARTPROS LTD WTS": [
-        "PED.W"
+    "Sharon Energy Ltd.": [
+        "SHY.VN"
+    ], 
+    "Stetson Oil & Gas Ltd. Preferred": [
+        "SSN-PR-A.VN"
+    ], 
+    "Silicon Motion Techn": [
+        "SIMO"
+    ], 
+    "Small-Cap Value Profund Service": [
+        "SVPSX"
     ], 
     "SOFTNET TECH CORP": [
         "STTC"
@@ -665,11 +670,11 @@
     "Seanergy Maritime Hl": [
         "SHIP"
     ], 
-    "Schwab US Treasury Money Fund": [
-        "SWUXX"
+    "Stream Global Services": [
+        "SGS.W"
     ], 
-    "Sprott Resource Lending Corp": [
-        "SIL.TO"
+    "Strike Minerals Inc.": [
+        "STK.VN"
     ], 
     "State Farm International Equity": [
         "RIEHX", 
@@ -684,11 +689,11 @@
     "Sprott Strategic Fixed I": [
         "SFI-UN.TO"
     ], 
-    "Strategic Income Allocat": [
-        "SIF-UN.TO"
+    "Square, Inc.": [
+        "SQ"
     ], 
-    "SCHWAB SMALLCAP INDEX FUND INVES": [
-        "SWSMX"
+    "Silver Spring Networks, Inc.": [
+        "SSNI"
     ], 
     "Saputo Inc.": [
         "SAP.TO"
@@ -708,14 +713,11 @@
     "SOFTWARE GROWTH INC [TIER2]": [
         "SGW-P.VN"
     ], 
-    "Suncor Energy Inc.": [
-        "SU.TO"
-    ], 
     "Sonic Automotive": [
         "SAH"
     ], 
-    "Smith [A.O.] Corp": [
-        "AOS"
+    "SECURITY INTELL TECH": [
+        "SITG"
     ], 
     "Santa Rosa Resources Cor": [
         "STR-H.VN"
@@ -764,18 +766,17 @@
         "SCSSX", 
         "SCSTX"
     ], 
-    "Saratoga Advantage Tr. Technolog": [
-        "STPAX", 
-        "STPCX"
+    "SHARPS COMPLIANCE CORP": [
+        "SCOM"
+    ], 
+    "Storagevault Canada Inc.": [
+        "SVI.VN"
     ], 
     "Sit ESG Growth Fund - Class I": [
         "IESGX"
     ], 
     "Stewart Information Services Cor": [
         "STC"
-    ], 
-    "Sovereign Banc Dep S": [
-        "SOV-C"
     ], 
     "Sei Daily Income Trust Governmen": [
         "SEVXX"
@@ -799,8 +800,8 @@
     "STR PD 7.0 CORTS IBM": [
         "KVM"
     ], 
-    "SYNTHETECH INC": [
-        "NZYM"
+    "SJW Group": [
+        "SJW"
     ], 
     "STARVOX COMMUNICTN A": [
         "SVOX"
@@ -821,8 +822,8 @@
         "EDF", 
         "EDI"
     ], 
-    "Strategic Income Fund - A Class": [
-        "ASIQX"
+    "Schwab Fundamental US Lg Company": [
+        "SFLNX"
     ], 
     "Stage Stores": [
         "SSI"
@@ -830,14 +831,11 @@
     "Senestech Inc": [
         "SNES"
     ], 
-    "Sterling Capital West Virginia I": [
-        "BWVCX"
-    ], 
     "Security Equity Fund-Large Cap C": [
         "SEFBX"
     ], 
-    "SPECIALIZED HEALTH PROD INTL": [
-        "SHPI"
+    "STOCKERYALE INC": [
+        "STKR"
     ], 
     "SYNVISTA THERAPEUTIC": [
         "SYI"
@@ -847,9 +845,6 @@
     ], 
     "SENSE HOLDINGS INC": [
         "SEHO"
-    ], 
-    "Synopsys Inc": [
-        "SNPS"
     ], 
     "Spire Inc": [
         "SR"
@@ -862,6 +857,9 @@
     ], 
     "State Farm Growth Fd": [
         "STFGX"
+    ], 
+    "Seabridge Gold, Inc.": [
+        "SA"
     ], 
     "Sun Life Financial Inc. Prf Seri": [
         "SLF-PR-F.TO"
@@ -878,8 +876,9 @@
     "Sotheby's Holdings": [
         "BID"
     ], 
-    "Storm Resources Ltd": [
-        "SRX.VN"
+    "Select Asset Inc.": [
+        "JBN", 
+        "JBR"
     ], 
     "STRATOS GLOBAL CORPORATION": [
         "SGB.TO"
@@ -901,17 +900,14 @@
         "SREMX", 
         "SRRIX"
     ], 
-    "Serabi Gold Plc": [
-        "SBI.TO"
+    "SHORT TERM INCOME FUND - MONEY M": [
+        "STIXX"
     ], 
     "Silverwillow Energy Corp": [
         "SWE.VN"
     ], 
     "Seacoast Commerce Bk": [
         "SCCB"
-    ], 
-    "Sit ESG Growth Fund - Class S": [
-        "SESGX"
     ], 
     "Source Capital": [
         "SOR"
@@ -925,16 +921,17 @@
     "Spartan Small Cap Index Fd Inv C": [
         "FSSPX"
     ], 
-    "SR TELECOM INC": [
-        "SRX.TO"
+    "Star Scientific": [
+        "STSI", 
+        "CIGX"
     ], 
     "State Farm Equity and Bond Fund": [
         "REBHX", 
         "REBOX", 
         "REBTX"
     ], 
-    "Sustainable North American Oil": [
-        "SNDS"
+    "Silver Bay Realty Trust Corp": [
+        "SBY"
     ], 
     "SELECT 50 S-1 INCOME TRUST": [
         "SON-UN.TO"
@@ -944,6 +941,9 @@
     ], 
     "Solar Energy Initiat": [
         "SNRY"
+    ], 
+    "Sky Harvest Wind": [
+        "SKYH"
     ], 
     "Striker Exploration Corp": [
         "SKX.VN"
@@ -974,8 +974,8 @@
     "STRATUM HOLDINGS INC": [
         "STTH"
     ], 
-    "Savedaily Inc": [
-        "SAVY"
+    "State Street Insti Treasury Fd I": [
+        "TRIXX"
     ], 
     "Schwab New Jersey Amt Tax-Free M": [
         "SWJXX"
@@ -999,8 +999,8 @@
         "SWCA", 
         "SWCAL"
     ], 
-    "Synex Intl J": [
-        "SXI.TO"
+    "State Street Insti Tax-Free Mone": [
+        "SSTXX"
     ], 
     "Saturna Sustainable Equity Fund": [
         "SEEFX"
@@ -1011,20 +1011,23 @@
     "Seneca Foods Cp B": [
         "SENEB"
     ], 
+    "Standard Tolling Corp": [
+        "TON.VN"
+    ], 
     "SPARX ASIA PACIFIC OPPORTUNITIES": [
         "SPAPX"
     ], 
-    "S&P Intl Dev High Qlty Powershar": [
-        "IDHQ"
-    ], 
-    "State Street Corporation Depos": [
-        "STT-E"
+    "Symmetry Srgcl Cmn": [
+        "SSRG"
     ], 
     "Stereotaxis Inc": [
         "STXS"
     ], 
     "Smallcap World Fund Inc. Cl R-6": [
         "RLLGX"
+    ], 
+    "SandRidge Energy, Inc.": [
+        "SD"
     ], 
     "SMALL CAP STRAT NEW": [
         "SMCA"
@@ -1038,11 +1041,14 @@
     "SL Industries": [
         "SLI"
     ], 
-    "Sentinel Small Company Fd Class": [
-        "SSCOX"
+    "SYNTHETECH INC": [
+        "NZYM"
     ], 
-    "Small-Cap Value Profund Service": [
-        "SVPSX"
+    "Smith (A.O.) Corporation": [
+        "AOS"
+    ], 
+    "Sterling Capital West Virginia I": [
+        "BWVCX"
     ], 
     "State Farm Equity Fund Class R-2": [
         "SRETX"
@@ -1068,11 +1074,15 @@
     "SI INTL INC": [
         "SINT"
     ], 
+    "Senior Housing Properties Trus": [
+        "SNHN", 
+        "SNHO"
+    ], 
     "Sit Large Cap Growth Fund Inc.": [
         "SNIGX"
     ], 
-    "SERIES S-1 INCOME FUND": [
-        "SRC-UN.TO"
+    "Sun Capital Money Market Fd": [
+        "SMFXX"
     ], 
     "STR PDS NAS 2003-12": [
         "SFH"
@@ -1134,9 +1144,6 @@
     "SENORX INC.": [
         "SENO"
     ], 
-    "STATS CHIPPAC ADR": [
-        "STTS"
-    ], 
     "Strategic Bond Fund Class T": [
         "RSYTX"
     ], 
@@ -1149,10 +1156,6 @@
     "Seabridge Gold": [
         "SA"
     ], 
-    "STATE FARM LIFEPATH 2010 FUND CL": [
-        "NLTAX", 
-        "NLTBX"
-    ], 
     "Sharpspring Inc": [
         "SHSP"
     ], 
@@ -1160,8 +1163,8 @@
         "SSS.VN"
     ], 
     "Stantec Inc": [
-        "STN", 
-        "STN.TO"
+        "STN.TO", 
+        "STN"
     ], 
     "Sterling Resources Ltd": [
         "SLG.VN"
@@ -1175,6 +1178,9 @@
     "Seix High Yield Fund - Is Shares": [
         "HYIZX"
     ], 
+    "Sensata Technologies Holding N.V.": [
+        "ST"
+    ], 
     "Sentinel International Equity Fu": [
         "SWFCX", 
         "SWRLX"
@@ -1184,9 +1190,6 @@
     ], 
     "STEAKHOUSE PTNR NEW": [
         "STKP"
-    ], 
-    "Strategic Income Fund - R6 Class": [
-        "ASIPX"
     ], 
     "State Farm Equity Fund Class A S": [
         "SNEAX"
@@ -1205,9 +1208,6 @@
     ], 
     "Sila Industrial Group Ltd": [
         "SIG.VN"
-    ], 
-    "Southern Union Company": [
-        "SUG"
     ], 
     "San Luis Trust Bank Fsb": [
         "SNLS"
@@ -1240,8 +1240,8 @@
     "Systemax Inc": [
         "SYX"
     ], 
-    "State Street Insti Treasury Fd I": [
-        "TRIXX"
+    "Superior Gold Inc": [
+        "SGI.VN"
     ], 
     "Spectra Energy Partners LP": [
         "SEP"
@@ -1344,6 +1344,10 @@
     "SERVICE BANCORP": [
         "SERC"
     ], 
+    "Stellus Capital Investment Corporation": [
+        "SCM", 
+        "SCQ"
+    ], 
     "S&P Target Date 2045 Ishares": [
         "TZW"
     ], 
@@ -1371,6 +1375,12 @@
     "SPDR S&P Midcap International": [
         "MDD"
     ], 
+    "Source Capital, Inc.": [
+        "SOR"
+    ], 
+    "Shopify Inc.": [
+        "SHOP"
+    ], 
     "Schweitzer-Mauduit International": [
         "SWM"
     ], 
@@ -1396,12 +1406,6 @@
         "SHEAX", 
         "SHEIX"
     ], 
-    "Strategic Advisers Small-Mid Cap": [
-        "FSCFX", 
-        "FARMX", 
-        "FQAJX", 
-        "FQAKX"
-    ], 
     "Streamline Health So": [
         "STRM"
     ], 
@@ -1416,6 +1420,9 @@
     ], 
     "SELIGMAN TARGETFUND 2015 CLASS A": [
         "STJAX"
+    ], 
+    "Sherwin-Williams Company (The)": [
+        "SHW"
     ], 
     "SELIGMAN TARGETFUND 2015 CLASS I": [
         "STJIX"
@@ -1438,10 +1445,6 @@
     ], 
     "Sixonine Ventures Corp": [
         "SNX-H.VN"
-    ], 
-    "Stellus Capital Investment Cor": [
-        "SCM", 
-        "SCQ"
     ], 
     "Shengkai Innovations": [
         "VALV"
@@ -1508,6 +1511,9 @@
     "SAMARITAN PHARMA": [
         "LIV"
     ], 
+    "Schweitzer-Mauduit International, Inc.": [
+        "SWM"
+    ], 
     "Schwab GNMA Fund - Select Shares": [
         "SWGSX"
     ], 
@@ -1535,8 +1541,8 @@
     "S&P 500 Pure Value Guggenheim": [
         "RPV"
     ], 
-    "SC Ibbotson Growth Fund Service": [
-        "SIGSX"
+    "Sportscene Group Inc.": [
+        "SPS-A.VN"
     ], 
     "STAGE CAPITAL INC": [
         "SGY-P.VN"
@@ -1549,6 +1555,9 @@
     ], 
     "Samco Gold Limited": [
         "SGA.VN"
+    ], 
+    "Sht-Term Corp Bond Vanguard": [
+        "VCSH"
     ], 
     "Schwab Small-Cap Index Fund-Sele": [
         "SWSSX"
@@ -1639,8 +1648,11 @@
     "Sugar Pure Beta ETN Ipath": [
         "SGAR"
     ], 
-    "S&P/Topix 150 Index Ishares": [
-        "ITF"
+    "Sally Beauty Holdings": [
+        "SBH"
+    ], 
+    "SARATOGA RES INC": [
+        "SROE"
     ], 
     "Southern Banc Co Inc": [
         "SRNN"
@@ -1653,6 +1665,9 @@
     ], 
     "SIELOX INC": [
         "SLXN"
+    ], 
+    "Sit Minnesota Tax Free Income Fu": [
+        "SMTFX"
     ], 
     "SYNTROLEUM CORP": [
         "SYNMZ"
@@ -1669,8 +1684,8 @@
     "Saigon National Bk": [
         "SAGN"
     ], 
-    "Sanford C. Bernstein Gov Short D": [
-        "SNGSX"
+    "Salient Risk Parity Fund Class A": [
+        "SRPAX"
     ], 
     "Salient Risk Parity Fund Class C": [
         "SRPCX"
@@ -1680,9 +1695,6 @@
     ], 
     "Sextant Growth Fund Z Class": [
         "SGZFX"
-    ], 
-    "Solaredge Tech Cmn": [
-        "SEDG"
     ], 
     "Sunset Suits Hldg": [
         "SNSX"
@@ -1695,6 +1707,9 @@
     ], 
     "SECURE AMERICA ACQUISITION COR": [
         "HLD.U"
+    ], 
+    "Sextant Global High Income Fund": [
+        "SGHIX"
     ], 
     "Sprott Buzz Social Media Insight": [
         "BUZ"
@@ -1729,8 +1744,8 @@
     "Sei Insti Inv TR Large Cap Fund": [
         "SLCAX"
     ], 
-    "Salida Wealth Preservation Fund": [
-        "SWP-UN.TO"
+    "Sonic Solutions": [
+        "SNIC"
     ], 
     "Sierra Madre Developments Inc": [
         "SMG.VN"
@@ -1780,6 +1795,9 @@
     "Solera Natl Bancorp": [
         "SLRK"
     ], 
+    "Salisbury Bancorp": [
+        "SAL"
+    ], 
     "Strategic Hotels & Resorts Inc": [
         "BEE"
     ], 
@@ -1800,8 +1818,8 @@
     "SOLAR ENERTECH CORP": [
         "SOEN"
     ], 
-    "Swiss Helvetia Fund": [
-        "SWZ"
+    "Seligman Municipal Srs Tr Califo": [
+        "SHMCX"
     ], 
     "S&P GSCI Crude Oil TR Ipath B ET": [
         "OILB"
@@ -1809,8 +1827,8 @@
     "SHORT TERM INCOME FUND INC. - U": [
         "SGVXX"
     ], 
-    "Stream Oil and Gas Ltd.": [
-        "SKO.VN"
+    "Select Medical Holdings Corporation": [
+        "SEM"
     ], 
     "Sussex Bancorp": [
         "SBBX"
@@ -1821,8 +1839,8 @@
     "Silicon Labs Inc": [
         "SLAB"
     ], 
-    "Stillwater Mining Company": [
-        "SWC"
+    "Stantec Inc Sub Receipt": [
+        "STN-R.TO"
     ], 
     "SEMITOOL INC": [
         "SMTL"
@@ -1833,11 +1851,8 @@
     "S&P Healthcare Equipment SPDR": [
         "XHE"
     ], 
-    "Sm Energy Company": [
-        "SM"
-    ], 
-    "Strikewell Energy Corp.": [
-        "SKK.VN"
+    "Synutra Internationa": [
+        "SYUT"
     ], 
     "SURAMINA RESOURCES INC": [
         "SAX.TO"
@@ -1847,9 +1862,6 @@
     ], 
     "Short Extended S&P 500 Tr Index": [
         "SFSA"
-    ], 
-    "So Trust Sec Hldg": [
-        "SOHL"
     ], 
     "Sandridge Mississippian Trust": [
         "SDR"
@@ -1897,9 +1909,6 @@
     "Sl Green Rlty Pfd C": [
         "SLG-C"
     ], 
-    "Stallion Synergies Inc.": [
-        "SSYRE"
-    ], 
     "Sunlife Financial Inc. C": [
         "SLF-PR-C.TO"
     ], 
@@ -1928,6 +1937,9 @@
     "Saratoga U.S.Government Money Ma": [
         "SGAXX"
     ], 
+    "Stellar Africagold Inc": [
+        "SPX.VN"
+    ], 
     "S&P/TSX Globalbase Metal": [
         "TXBM.TO"
     ], 
@@ -1949,6 +1961,9 @@
     "STRD PDT 8 CORTS FRD": [
         "KVU"
     ], 
+    "S&P Latin America 40 Ishares": [
+        "ILF"
+    ], 
     "SGX PHARMACEUTICALS": [
         "SGXP"
     ], 
@@ -1957,8 +1972,8 @@
         "BVATX", 
         "BVACX"
     ], 
-    "Salesforce.Com Inc": [
-        "CRM"
+    "Summit Hotel Properties": [
+        "INN"
     ], 
     "Socialwise Inc": [
         "SCLW"
@@ -1982,8 +1997,8 @@
     "SFSB INC": [
         "SFBI"
     ], 
-    "Sbt Bancorp Inc [Ct]": [
-        "SBTB"
+    "Sunamerica Global Trends Fd Cl C": [
+        "GTFCX"
     ], 
     "Samoth Oilfield Inc.": [
         "SCD.VN"
@@ -2000,9 +2015,8 @@
     "Ssga Life Solutions Balanced Fun": [
         "SSLBX"
     ], 
-    "Savoy Ventures Inc": [
-        "SVO.VN", 
-        "SVO-H.VN"
+    "Sunamerica Global Trends Fd Cl W": [
+        "GTFWX"
     ], 
     "Sextant Bond Income Fund Saturna": [
         "SBIFX"
@@ -2031,8 +2045,11 @@
     "Saratoga Municipal Bond Fund  Cl": [
         "SMBAX"
     ], 
-    "Schwab Fundamental US Lg Company": [
-        "SFLNX"
+    "Spire Inc.": [
+        "SR"
+    ], 
+    "Strategic Income Fund - A Class": [
+        "ASIQX"
     ], 
     "Smartgrowth Etf Lipper Growth Op": [
         "LPGAX"
@@ -2052,6 +2069,10 @@
     ], 
     "Stifel Financial Corp.6.70% Se": [
         "SFB"
+    ], 
+    "Sterling Capital  Equity Index F": [
+        "BBEQX", 
+        "BIEQX"
     ], 
     "SP HOLDING CORP": [
         "OTGO"
@@ -2074,8 +2095,8 @@
     "State Farm Equity Fund Class B S": [
         "SNEBX"
     ], 
-    "Stone Ridge Alternative Lending": [
-        "LENDX"
+    "Sunamerica Equity Strategy Portf": [
+        "FESTX"
     ], 
     "Silvercrest Mines Inc.": [
         "SVL.VN"
@@ -2083,8 +2104,8 @@
     "Saul Centers": [
         "BFS"
     ], 
-    "Schwab Ny Amt Tax-Free Money Fd-": [
-        "SWYXX"
+    "SERIES S-1 INCOME FUND": [
+        "SRC-UN.TO"
     ], 
     "Stratton Capital Corp": [
         "SNK-P.VN", 
@@ -2110,8 +2131,8 @@
     "Stoneham Drilling Trust Units C": [
         "SDG-UN.TO"
     ], 
-    "Split Yield Corp Class'Ii'Prf": [
-        "YLD-PB.TO"
+    "Schwab Fundamental US Broad Mark": [
+        "FNDB"
     ], 
     "State Street Disciplined U.S. Eq": [
         "SSJIX"
@@ -2155,11 +2176,14 @@
         "SFVLX", 
         "SIVLX"
     ], 
-    "Sei Inst Inv TR Large Cap Index": [
-        "LCIAX"
+    "S&P GSCI Crude Oil TR ETN Ipath": [
+        "OIL"
     ], 
-    "Spark Therap Cmn": [
-        "ONCE"
+    "Safe Bulkers, Inc": [
+        "SB", 
+        "SB^B", 
+        "SB^C", 
+        "SB^D"
     ], 
     "SHIRE ACQUISITION INC": [
         "SHQ.TO"
@@ -2183,15 +2207,11 @@
     "SILICON GRAPHICS IN": [
         "SGIC"
     ], 
-    "Stoxx Europe 50 SPDR": [
-        "FEU"
-    ], 
     "SCHRODER STRATEGIC BOND FUND ADV": [
         "STFVX"
     ], 
-    "Schwab Target 2040 Index Fund In": [
-        "SWXGX", 
-        "SWYGX"
+    "So Trust Sec Hldg": [
+        "SOHL"
     ], 
     "SPDR Bofa Merrill Lynch Crossov": [
         "XOVR"
@@ -2202,14 +2222,20 @@
     "Santa Fe Gold Corp": [
         "SFEG"
     ], 
+    "SandRidge Mississippian Trust I": [
+        "SDT"
+    ], 
     "Swan Defined Risk Fund Class I": [
         "SDRIX"
     ], 
-    "Security California Bancorp": [
-        "SCAF"
+    "Sunwah International Lim": [
+        "SWH.TO"
     ], 
     "Stanley Black & Decker Inc.": [
         "SWP"
+    ], 
+    "SeaWorld Entertainment, Inc.": [
+        "SEAS"
     ], 
     "Swan Defined Risk Fund Class A": [
         "SDRAX"
@@ -2231,20 +2257,14 @@
     "Seaspine Holdings Cmn": [
         "SPNE"
     ], 
-    "Schwab Fundamental US Broad Mark": [
-        "FNDB"
-    ], 
-    "Sulliden Gold Corporation Ltd": [
-        "SUE.TO"
+    "Split Yield Corp Class'Ii'Prf": [
+        "YLD-PB.TO"
     ], 
     "S&P Retail SPDR": [
         "XRT"
     ], 
     "Sei Insti Mgd TR Tax Managed Lar": [
         "STMYX"
-    ], 
-    "Swiss Franc Trust": [
-        "FXF"
     ], 
     "SCUDDER INVESTORS JAPANESE EQUI": [
         "FJEAX", 
@@ -2254,8 +2274,8 @@
     "Short Extended Russell 2000 Tr I": [
         "RTSA"
     ], 
-    "Slate Retail REIT USD": [
-        "SRT-U.TO"
+    "Stoxx Europe 50 SPDR": [
+        "FEU"
     ], 
     "Sora Capital Corp": [
         "SOR.VN"
@@ -2282,11 +2302,14 @@
         "SUSIX", 
         "SUSSX"
     ], 
+    "SPDR S&P Vrdo Municipal Bond": [
+        "VRD"
+    ], 
     "STAKTEK HOLDINGS INC": [
         "STAK"
     ], 
-    "Spartan Total Market Index Fd In": [
-        "FSKTX"
+    "SPDR Prime Japan": [
+        "JPP"
     ], 
     "Senseonics Holdings": [
         "SENS"
@@ -2298,9 +2321,8 @@
     "Southern Sun Minerals In": [
         "SSI.VN"
     ], 
-    "Senior Housing Properties Trus": [
-        "SNHN", 
-        "SNHO"
+    "Southshore Comty Bk": [
+        "SSHC"
     ], 
     "S&P/TSX 60 Shariah Index": [
         "TXSI.TO"
@@ -2314,8 +2336,10 @@
     "S&P/TSX Capped Health CA": [
         "TTHC.TO"
     ], 
-    "Spartan Motors Inc": [
-        "SPAR"
+    "Sun Life Financial Inc": [
+        "SLF", 
+        "SLF-PF.TO", 
+        "SLF-PG.TO"
     ], 
     "Stryker Corp": [
         "SYK"
@@ -2338,8 +2362,15 @@
     "SECURITY DEVICE INTL": [
         "SDEV"
     ], 
+    "Saul Centers, Inc.": [
+        "BFS", 
+        "BFS^C"
+    ], 
     "Semler Scientific": [
         "SMLR"
+    ], 
+    "SM Energy Company": [
+        "SM"
     ], 
     "SUNAMERICA BALANCED ASSETS FUND": [
         "SBAAX", 
@@ -2360,12 +2391,11 @@
     "Sequoia Fund": [
         "SEQUX"
     ], 
-    "Sterling Capital Mid Value Fund": [
-        "OVEAX", 
-        "OVEBX", 
-        "OVECX", 
-        "OVEIX", 
-        "OVERX"
+    "Sierra Core Retirement Fd Cl I1": [
+        "SIRJX"
+    ], 
+    "SWAN HILLS ENERGY UNITS": [
+        "SWE-UN.VN"
     ], 
     "Spok Holdings Inc": [
         "SPOK"
@@ -2378,12 +2408,11 @@
         "BNCAX", 
         "BBNCX"
     ], 
-    "Stadion Tactical Growth Fund Cla": [
-        "ETFOX", 
-        "ETFAX"
+    "Sir Royalty Income Fund": [
+        "SRV-UN.TO"
     ], 
-    "SPDR Prime Japan": [
-        "JPP"
+    "Spartan Total Market Index Fd In": [
+        "FSKTX"
     ], 
     "South CA Edis 424 Pf": [
         "SCE-C"
@@ -2394,6 +2423,9 @@
     "Seagate Tech Ord Shs": [
         "STX"
     ], 
+    "Southern Copper Corporation": [
+        "SCCO"
+    ], 
     "Statoil ASA": [
         "STO"
     ], 
@@ -2402,6 +2434,9 @@
     ], 
     "Slater Mining Corporatio": [
         "SLM.VN"
+    ], 
+    "Sally Beauty Holdings, Inc.": [
+        "SBH"
     ], 
     "Strategic Advisers U.S. Opportun": [
         "FUSPX"
@@ -2418,8 +2453,14 @@
     "Sei Asset Allocation Tr Diversif": [
         "SEADX"
     ], 
-    "Short Term Tax Aware Fixed Inco": [
-        "GTAWX"
+    "Smith &amp; Nephew SNATS, Inc.": [
+        "SNN"
+    ], 
+    "Strategic Income Fund - Investor": [
+        "ASIEX"
+    ], 
+    "S&P Regional Banking ETF SPDR": [
+        "KRE"
     ], 
     "Select Medical Holdings Corp": [
         "SEM"
@@ -2437,19 +2478,19 @@
     "Strategic Hotels A": [
         "BEE-A"
     ], 
-    "Sound Worldwide Hldg": [
-        "SWWH"
+    "SUNRISE GLOBAL INC.": [
+        "SGBL"
     ], 
     "Snow Capital Small Cap Value Fun": [
         "SNWAX", 
         "SNWCX", 
         "SNWIX"
     ], 
-    "Southshore Comty Bk": [
-        "SSHC"
-    ], 
     "Spirit of America Value Fund": [
         "SOAVX"
+    ], 
+    "Ship Finance International Limited": [
+        "SFL"
     ], 
     "Spartan Long-Term Treasury Bond": [
         "FLBAX", 
@@ -2464,8 +2505,8 @@
     "SPDR MSCI Taiwan Quality Mix Et": [
         "QTWN"
     ], 
-    "Solid Gold Resources Corp": [
-        "SLD.VN"
+    "Supreme Industries": [
+        "STS"
     ], 
     "Ssga Life Solutions Balanced Cla": [
         "SLBRX"
@@ -2475,6 +2516,11 @@
     ], 
     "Superior Plus Corp. 7.5 Debs": [
         "SPB-DB-D.TO"
+    ], 
+    "Stag Industrial, Inc.": [
+        "STAG", 
+        "STAG^B", 
+        "STAG^C"
     ], 
     "Schwab U.S. Aggregate Bond Index": [
         "SWAGX"
@@ -2500,8 +2546,8 @@
     "SLEEP COUNTRY CDA UNITS": [
         "Z-UN.TO"
     ], 
-    "Surge Energy Inc.": [
-        "SGY.VN"
+    "Sycamore Networks": [
+        "SCMR"
     ], 
     "Save The World Air I": [
         "ZERO"
@@ -2542,14 +2588,14 @@
     "SELIFMAN INCOME AND GROWTH FD CL": [
         "SINIX"
     ], 
-    "STONE TAN CHNA AQ WT": [
-        "STTAW"
+    "SELIGMAN TIME HORIZON 20 CLASS C": [
+        "STWCX"
     ], 
     "Spirit Realty Capital Inc": [
         "SRC"
     ], 
-    "Sernova Corp.": [
-        "SVA.VN"
+    "Spanish Brdcstng": [
+        "SBSA"
     ], 
     "SCHWAB VIEWPOINTS FUND SELECT SH": [
         "SWMBX"
@@ -2573,14 +2619,15 @@
         "SXGAX", 
         "SXSCX"
     ], 
-    "Score Media Inc": [
-        "SCR.TO"
+    "SOUTHWEST CASINO CP": [
+        "SWCC"
     ], 
-    "SABINA SILVER CORPORATION": [
-        "SBB.VN"
+    "S&P/TSX Capped Gold": [
+        "TTGD.TO"
     ], 
-    "S&P Tech-Multimedia Ntwk North A": [
-        "IGN"
+    "SUMMIT SHORT TERM GOVERNMENT FUN": [
+        "SASTX", 
+        "SFSTX"
     ], 
     "Southwest Bncp Inc": [
         "OKSB"
@@ -2598,8 +2645,11 @@
     "Stmicroelectronics N.V.": [
         "STM"
     ], 
-    "Scudder High Income Trust": [
-        "KHI"
+    "SINOENERGY CORP": [
+        "SNEN"
+    ], 
+    "SELIGMAN TIME HORIZON 20 CLASS D": [
+        "STWDX"
     ], 
     "STANDARD MGMT CP": [
         "SMAN"
@@ -2610,14 +2660,14 @@
     "Saratoga U.S. Government Money M": [
         "SGMXX"
     ], 
-    "Sb Fin Grp Dep Shs": [
-        "SBFGP"
+    "Selective Opportunity Fund": [
+        "SLCTX"
     ], 
     "Sturm Ruger & Company": [
         "RGR"
     ], 
-    "SELIGMAN MUNICIPAL SRS TRST CA M": [
-        "SCQDX"
+    "Scout Unconstrained Bond Fund In": [
+        "SUBFX"
     ], 
     "Sei Asset Allocation Trust Diver": [
         "SACIX", 
@@ -2633,8 +2683,11 @@
     "Soldi Ventures Inc.": [
         "SOV.VN"
     ], 
-    "STONEFIRE ENERGY CORP CL B": [
-        "SFE-B.VN"
+    "Sun Life Finl Inc Prf Cl'A' Ser": [
+        "SLF-PB.TO"
+    ], 
+    "S&P 500 Cons Staples Sector SPDR": [
+        "XLP"
     ], 
     "Schwab US Largecap ETF": [
         "SCHX"
@@ -2660,8 +2713,8 @@
     "SCOUT EXPLORATION": [
         "SCXN"
     ], 
-    "Samson Oil & Gas Ltd": [
-        "SSN"
+    "STEN CORPORATION": [
+        "STEN"
     ], 
     "Ship Finance International": [
         "SFL"
@@ -2714,8 +2767,8 @@
     "SYNDICATION INC": [
         "SYDI"
     ], 
-    "Salisbury Bancorp": [
-        "SAL"
+    "Superior Industries Internationa": [
+        "SUP"
     ], 
     "Strategic Global Income Fund Inc": [
         "XSGLX"
@@ -2786,14 +2839,8 @@
     "S&P Smallcap Value ETF SPDR": [
         "SLYV"
     ], 
-    "SWAN HILLS ENERGY UNITS": [
-        "SWE-UN.VN"
-    ], 
     "Southside Bancshares": [
         "SBSI"
-    ], 
-    "SARATOGA RES INC": [
-        "SROE"
     ], 
     "Schwab Treasury  Inflation Prote": [
         "SWRSX"
@@ -2803,9 +2850,6 @@
     ], 
     "Sce Trust II": [
         "SCE-G"
-    ], 
-    "SYMBOLLON PHARM CL A": [
-        "SYMBA"
     ], 
     "SENTRY TECHNOLOGY CORPORATION": [
         "SKVY"
@@ -2830,6 +2874,9 @@
     ], 
     "Stone Harbor Strategic Income Fu": [
         "SHSIX"
+    ], 
+    "Southpeak Inter Wt W": [
+        "SOPKW"
     ], 
     "SELIGMAN TARGETFUND 2025 CLASS C": [
         "STKCX"
@@ -2874,11 +2921,6 @@
     "S&P 500 Ex-Technology Proshares": [
         "SPXT"
     ], 
-    "STI CLASSIC PRIME QUALITY MONEY": [
-        "SQFXX", 
-        "SQIXX", 
-        "SQTXX"
-    ], 
     "Sky Solar Hold Ads": [
         "SKYS"
     ], 
@@ -2888,8 +2930,8 @@
     "Select Total Return Bond Fund Se": [
         "MSPHX"
     ], 
-    "S&P Metals & Mining SPDR": [
-        "XME"
+    "Sand Technology Inc.": [
+        "SNDTF"
     ], 
     "Sunamerica Commodity Strategy Fu": [
         "SUNAX", 
@@ -2910,11 +2952,8 @@
     "Star Yield Managers Trust": [
         "XYM-UN.TO"
     ], 
-    "SOUTHEASTERN BANKING CORP GA": [
-        "SEBC"
-    ], 
-    "Semileds Corporation": [
-        "LEDS"
+    "SP ACQ CP WT": [
+        "DSP.W"
     ], 
     "Sei Insti Mgd TR Small Cap Growt": [
         "SPWIX"
@@ -2983,9 +3022,6 @@
     "SALAZAR RESOURCES LIMITED WT EX": [
         "SRL-WT.VN"
     ], 
-    "STEN CORPORATION": [
-        "STEN"
-    ], 
     "Snow Capital Dividend Plus Fd Cl": [
         "SDPAX", 
         "SDPIX"
@@ -2993,8 +3029,8 @@
     "STI CLASSIC U S TREASURY MONEY M": [
         "CUSXX"
     ], 
-    "SAM SUSTAINABLE CLIMATE FUND INV": [
-        "SMCNX"
+    "Smartdata Corp": [
+        "SMTD"
     ], 
     "Sterling Capital Special Opportu": [
         "BOPAX", 
@@ -3008,6 +3044,9 @@
     ], 
     "Sei Insti  Inv TR Ultra Short Du": [
         "SUSAX"
+    ], 
+    "Shanda Games Limited": [
+        "GAME"
     ], 
     "Spartan 500 Index Fd Insti Cl": [
         "FXSIX"
@@ -3023,10 +3062,8 @@
     "Strategic Oil and Gas Lt": [
         "SOG.VN"
     ], 
-    "Stadion Trilogy Alternative Retu": [
-        "STTCX", 
-        "STTGX", 
-        "STTIX"
+    "Spartan Real Estate Index Fd Ins": [
+        "FSRNX"
     ], 
     "Semper MBS Total Return Fund - I": [
         "SEMMX", 
@@ -3050,8 +3087,8 @@
     "SHELLS SEAFOOD RESTAURANTS INC": [
         "SHLL"
     ], 
-    "Stealth Resources In": [
-        "SERS"
+    "Sage Therapeutic Com": [
+        "SAGE"
     ], 
     "Skyline Medical Cmn": [
         "SKLN"
@@ -3060,11 +3097,20 @@
         "VRGIX", 
         "VRGMX"
     ], 
+    "SAP SE": [
+        "SAP"
+    ], 
+    "Stone Harbor Emerging Markets Total Income Fund": [
+        "EDI"
+    ], 
     "Sphere FTSE Asia Sustainable Yld": [
         "SHA.TO"
     ], 
-    "SYMMETRY HDGS WTS": [
-        "SHJ.W"
+    "Spirit Realty Capital, Inc.": [
+        "SRC"
+    ], 
+    "Sysco Corporation": [
+        "SYY"
     ], 
     "SSGA Clarion Real Estate Fund": [
         "SSREX"
@@ -3075,8 +3121,8 @@
     "Sturgis Bancorp [Mi]": [
         "STBI"
     ], 
-    "Service Corporation Internationa": [
-        "SCI"
+    "STONE TAN CHNA AQ WT": [
+        "STTAW"
     ], 
     "Saville Resources Inc.": [
         "SRE.VN"
@@ -3098,8 +3144,11 @@
         "SHO-E", 
         "SHO-F"
     ], 
-    "SKYHAWK SMALL CAP FUND": [
-        "SKYSX"
+    "Sony Corp Ord": [
+        "SNE"
+    ], 
+    "Smallcap Revenue ETF Oppenheimer": [
+        "RWJ"
     ], 
     "Sequential Brands Cmn": [
         "SQBG"
@@ -3119,6 +3168,9 @@
     "SUPERIOR PLS 5.75 DB": [
         "SPF-DB-B.TO"
     ], 
+    "Sound Financial Inc": [
+        "SNFL"
+    ], 
     "SPDR DJ Largecap": [
         "ELR"
     ], 
@@ -3137,8 +3189,8 @@
     "SEASCAPE FOCUS GROWTH FUND RETAI": [
         "SEARX"
     ], 
-    "Sonomax Technologies Inc": [
-        "SHH.VN"
+    "Semgroup Corp": [
+        "SEMG"
     ], 
     "Seafarer Overseas Growth & Incom": [
         "SIGIX", 
@@ -3152,10 +3204,6 @@
         "STVHX", 
         "STVLX"
     ], 
-    "SUNAMERICA MUNICIPAL MONEY MARKE": [
-        "NMGXX", 
-        "NMKXX"
-    ], 
     "Sei Asset Allocation TR Conserva": [
         "SVSAX"
     ], 
@@ -3165,8 +3213,8 @@
     "Siuslaw Finl Group": [
         "SFGP"
     ], 
-    "Stone Resources Limited": [
-        "SRH.VN"
+    "SK Telecom Co., Ltd.": [
+        "SKM"
     ], 
     "SEDONA CORPORATION": [
         "SDNA"
@@ -3181,8 +3229,8 @@
     "STR PD 7.625 SHER-WI": [
         "KOB"
     ], 
-    "SP ML DJ EURO STOXX": [
-        "MLB"
+    "Sunworks Inc": [
+        "SUNW"
     ], 
     "Steward Global Equity Income Fun": [
         "SGIDX"
@@ -3202,8 +3250,8 @@
     "Sphere FTSE US Sustainable Yld E": [
         "SHU.TO"
     ], 
-    "S&P Aerospace & Defense SPDR": [
-        "XAR"
+    "SOUTHEASTERN BANKING CORP GA": [
+        "SEBC"
     ], 
     "School Specialty": [
         "SCHS"
@@ -3223,8 +3271,8 @@
     "STONELEIGH PT AQ UTS": [
         "SOC.U"
     ], 
-    "Sportscene Group Inc.": [
-        "SPS-A.VN"
+    "Spectrum Brands Holdings, Inc.": [
+        "SPB"
     ], 
     "Source Capital Inc.": [
         "XSORX"
@@ -3234,11 +3282,22 @@
         "BMAIX", 
         "BMDCX"
     ], 
+    "S&P Smallcap 600 Pure Value Gugg": [
+        "RZV"
+    ], 
     "Seaspan Corporation": [
-        "SSW-E", 
-        "SSWN", 
         "SSW-G", 
+        "SSW^H", 
+        "SSW-E", 
+        "SSW", 
+        "SSW^G", 
+        "SSW^D", 
+        "SSW^E", 
+        "SSWN", 
         "SSW-H"
+    ], 
+    "Schwab Ny Amt Tax-Free Money Fd-": [
+        "SWYXX"
     ], 
     "Sei Tax Exempt Trust Pennsylvani": [
         "SEIPX"
@@ -3246,8 +3305,8 @@
     "Shutterstock Inc": [
         "SSTK"
     ], 
-    "S&P Global Cons Staples Ishares": [
-        "KXI"
+    "SEAMLESS WI-FI INC": [
+        "SLWF"
     ], 
     "S&P Tech Sector Intl SPDR": [
         "IPK"
@@ -3255,15 +3314,8 @@
     "Solar3D Inc": [
         "SLTD"
     ], 
-    "State Farm Small Cap Index Fund": [
-        "RSIHX", 
-        "RSIOX", 
-        "RSITX", 
-        "SMIAX", 
-        "SMIBX", 
-        "SMIIX", 
-        "SNRAX", 
-        "SNRBX"
+    "Sparton Corporation": [
+        "SPA"
     ], 
     "Salient Broadmark Tactical Plus": [
         "BTPIX"
@@ -3271,8 +3323,8 @@
     "Short-Term U.S. Government Bond": [
         "STUSX"
     ], 
-    "SM&R EQUITY INCOME FD CLASS A": [
-        "SQUAX"
+    "SURREY BANCORP [NC]": [
+        "SRYB"
     ], 
     "Sherwood Forest Alternative Fund": [
         "SFCDX", 
@@ -3286,14 +3338,20 @@
     "Spada Gold Ltd": [
         "SPL-P.VN"
     ], 
+    "Schwab Monthly Income Fund Moder": [
+        "SWJRX"
+    ], 
+    "Sito Mobile Cmn": [
+        "SITO"
+    ], 
     "SCOTIA MORTGAGE INVESTMENT CORP": [
         "SMC-M.TO"
     ], 
     "Silver Fields Resources Inc.": [
         "SF.VN"
     ], 
-    "State Street Corporation Dep Sh": [
-        "STT-C"
+    "Stone Energy Corporation": [
+        "SGY"
     ], 
     "SAN ANTON RESOURCE CORP": [
         "SNN.TO"
@@ -3301,8 +3359,8 @@
     "SECURITY INCOME FUND PRESERVATIO": [
         "SIPAX"
     ], 
-    "Schroder International Multi-Cap": [
-        "SIDRX"
+    "Stryker Corporation": [
+        "SYK"
     ], 
     "SUN AMERICA FOCUSED MID CAP GRO": [
         "FMGWX"
@@ -3319,8 +3377,8 @@
     "SPX Flow Inc": [
         "FLOW"
     ], 
-    "SUNRISE GLOBAL INC.": [
-        "SGBL"
+    "Sanchez Energy Corporation": [
+        "SN"
     ], 
     "SCITI TRUST II UNITS": [
         "CIT-UN.TO"
@@ -3328,8 +3386,10 @@
     "SILVERGRAPH INTL INC": [
         "SVGI"
     ], 
-    "SELIGMAN TARGETFUND 2035 CLASS A": [
-        "STZAX"
+    "Saratoga Investment Corp": [
+        "SAB", 
+        "SAQ", 
+        "SAR"
     ], 
     "SUPERIOR OIL & GAS C": [
         "SIOR"
@@ -3354,6 +3414,9 @@
         "LVOLX", 
         "SGICX"
     ], 
+    "STERIS plc": [
+        "STE"
+    ], 
     "Sierra Core Retirement Fund - Cl": [
         "SIRAX", 
         "SIRIX", 
@@ -3367,8 +3430,11 @@
     "Stag Industrial Inc Prf C": [
         "STA-C"
     ], 
-    "Swift Transportation Company": [
-        "SWFT"
+    "Sei Asset Allocation TR Moderate": [
+        "SMOAX"
+    ], 
+    "Scotts Miracle-Gro Company (The)": [
+        "SMG"
     ], 
     "SIGA RESOURCES INC.": [
         "SGAE"
@@ -3385,15 +3451,15 @@
     "SUSTUT EXPLORATION": [
         "STUX"
     ], 
-    "Sonesta International Hotels Cor": [
-        "SNSTA"
-    ], 
     "Scout Tax-Free Money Market Fund": [
         "UMTXX", 
         "UMUXX"
     ], 
-    "Solomon Resources Limite": [
-        "SRB.VN"
+    "Summit Hotel Properties, Inc.": [
+        "INN", 
+        "INN^B", 
+        "INN^C", 
+        "INN^D"
     ], 
     "SEMGROUP ENERGY PARTNERS LP": [
         "SGLP"
@@ -3407,14 +3473,8 @@
     "Segall Bryant & Hamill All Cap F": [
         "SBHAX"
     ], 
-    "Supreme Industries": [
-        "STS"
-    ], 
     "SCHWAB MARKET TRACK CONSERVATIVE": [
         "SWCPX"
-    ], 
-    "Sonic Solutions": [
-        "SNIC"
     ], 
     "Sunamerica": [
         "FGF", 
@@ -3426,14 +3486,14 @@
     "Saia Inc": [
         "SAIA"
     ], 
-    "Superior Gold Inc": [
-        "SGI.VN"
+    "SHORT TERM INCOME FD INC U.S. GO": [
+        "SGBXX"
     ], 
     "Sentinel Common Stock Fd Class A": [
         "SENCX"
     ], 
-    "Skana Capital Corp.": [
-        "SKN.VN"
+    "Semiconductor  Manufacturing International Corporation": [
+        "SMI"
     ], 
     "SYSVIEW TECHNOLOGY": [
         "SYVT"
@@ -3479,8 +3539,8 @@
     "STATMON TECHS CP": [
         "STCA"
     ], 
-    "Schwab Intermediate-Term Bond Fd": [
-        "SWIIX"
+    "St. Joe Company (The)": [
+        "JOE"
     ], 
     "SUNRISE INTL INC CL A": [
         "SUU-A.VN"
@@ -3490,9 +3550,6 @@
     ], 
     "Switzerland Index MSCI Ishares": [
         "EWL"
-    ], 
-    "Sidon International Resources C": [
-        "SD.VN"
     ], 
     "Shoreline Energy Corp": [
         "SEQ.TO"
@@ -3523,20 +3580,20 @@
     "Schwab Investor Money Fund": [
         "SWRXX"
     ], 
-    "Southern National Bk": [
-        "SONA"
-    ], 
     "SM & R BALANCED FUND INC. CLASS": [
         "ANTRX"
     ], 
     "SPORTSNUTS INC": [
         "SPCI"
     ], 
+    "ServiceMaster Global Holdings, Inc.": [
+        "SERV"
+    ], 
     "Security Large Cap Value Fund La": [
         "SLCIX"
     ], 
-    "Sunwah International Lim": [
-        "SWH.TO"
+    "Sweet Spot Games Inc": [
+        "SWTP"
     ], 
     "Stelmine Canada Ltd.": [
         "STH.VN"
@@ -3553,6 +3610,9 @@
     "Silver Stand Res": [
         "SSRI"
     ], 
+    "Stewart Information Services Corporation": [
+        "STC"
+    ], 
     "Standard Lithium Ltd": [
         "SLL.VN"
     ], 
@@ -3565,9 +3625,6 @@
     ], 
     "Spansion Inc": [
         "CODE"
-    ], 
-    "SYBASE INC": [
-        "SY"
     ], 
     "Sky-Mobi Limited": [
         "MOBI"
@@ -3586,8 +3643,14 @@
     "Sirona Dental Systems": [
         "SIRO"
     ], 
+    "SC Ibbotson Moderate Fund Servic": [
+        "SIMSX"
+    ], 
     "Strattec Security": [
         "STRT"
+    ], 
+    "Stage Stores, Inc.": [
+        "SSI"
     ], 
     "Saratoga Advantage Tr. Small Cap": [
         "SSCCX"
@@ -3611,8 +3674,9 @@
     "Sciti Trust": [
         "SIN-UN.TO"
     ], 
-    "Schwab Interm-Term US Treasury": [
-        "SCHR"
+    "STATE FARM LIFEPATH 2010 FUND CL": [
+        "NLTAX", 
+        "NLTBX"
     ], 
     "SOUTHGOBI ENERGY RESOURCES LTD": [
         "SGQ.VN"
@@ -3622,6 +3686,10 @@
     ], 
     "Smith & Nephew Snats": [
         "SNN"
+    ], 
+    "Spartan U.S. Bond Index Fd Fidel": [
+        "FSITX", 
+        "FXNAX"
     ], 
     "Shelton Core Value Fund Class S": [
         "EQTIX"
@@ -3656,18 +3724,17 @@
     "Shelton Core Value Fund Class A": [
         "EQTAX"
     ], 
-    "Smallcap Revenue ETF Oppenheimer": [
-        "RWJ"
+    "Siebert Fin Cp": [
+        "SIEB"
     ], 
-    "Surrey Capital Corporation Com": [
-        "SYC-P.VN"
+    "STRATA INCOME PR A": [
+        "STW-PA.TO"
     ], 
     "Shelton Core Value Fund Class K": [
         "EQTKX"
     ], 
-    "Schwab Markettrack Growth Portfo": [
-        "SWHGX", 
-        "SWPGX"
+    "Stria Lithium Inc": [
+        "SRA.VN"
     ], 
     "Singapore Index MSCI Ishares": [
         "EWS"
@@ -3688,6 +3755,9 @@
     "Swisher Hygiene Inc": [
         "SWI.TO"
     ], 
+    "S&P Tech-Multimedia Ntwk North A": [
+        "IGN"
+    ], 
     "Salient MLP Fund Class C": [
         "SCMCX"
     ], 
@@ -3705,8 +3775,8 @@
     "SAXON FINANCIAL INC": [
         "SFI.TO"
     ], 
-    "Syswin Inc.": [
-        "SYSW"
+    "Selective Insurance Group, Inc.": [
+        "SGZA"
     ], 
     "SUNTEC PURE WATER TECH INC": [
         "SUT.VN"
@@ -3714,14 +3784,17 @@
     "Sims Total Return Fund Inc.": [
         "SIMFX"
     ], 
+    "SPX Corporation": [
+        "SPXC"
+    ], 
     "Sunamerica Eq Fds Sunamerica  In": [
         "SIETX"
     ], 
     "Sinohub Inc": [
         "SIHI"
     ], 
-    "Stockport Exploration In": [
-        "SPT.TO"
+    "SANTANDER BNCP [HLDG": [
+        "SBP"
     ], 
     "Sionix Corporation": [
         "SINX"
@@ -3735,14 +3808,8 @@
     "Sc Davis Venture Value Fund Serv": [
         "SVVSX"
     ], 
-    "Stream Global Services": [
-        "SGS.W"
-    ], 
     "Signet Jewelers Ltd": [
         "SIG"
-    ], 
-    "SOLOMON TECHNOLOGIES": [
-        "SOLM"
     ], 
     "Spirit of America Energy Fund": [
         "SOAEX"
@@ -3753,8 +3820,8 @@
     "Sei Daily Income Tr Money Market": [
         "SKBXX"
     ], 
-    "Sierra Iron Ore Corp": [
-        "NAA.VN"
+    "SP MS PLUS BASED NKK": [
+        "NIN"
     ], 
     "SELIGMAN EMERGING MARKETS FD CL": [
         "SERIX", 
@@ -3769,8 +3836,8 @@
     "SELIGMAN MUNICIPAL FD SRS INC SO": [
         "SMSCX"
     ], 
-    "Sona Resources Corp": [
-        "SYS.VN"
+    "Star Buffet": [
+        "STRZ"
     ], 
     "Santarus": [
         "SNTS"
@@ -3778,8 +3845,8 @@
     "Scotts Liquid Gold Inc": [
         "SLGD"
     ], 
-    "SOIL BIOGENICS LTD": [
-        "SOBGF"
+    "Sterling Capital Equity Index Fu": [
+        "BAEQX"
     ], 
     "SSGA Enhanced Small Cap Fund": [
         "SESPX"
@@ -3796,8 +3863,8 @@
     "Sohu.Com Inc": [
         "SOHU"
     ], 
-    "S&P 500 Dynamic Veqtor ETN Barcl": [
-        "VQT"
+    "Sealed Air Corp": [
+        "SEE"
     ], 
     "Simon Property Group": [
         "SPG"
@@ -3808,8 +3875,8 @@
     "Sa Global Fixed Income Fd": [
         "SAXIX"
     ], 
-    "STARMED GROUP NEW": [
-        "SMEDE"
+    "Strongco Corporation": [
+        "SQP.TO"
     ], 
     "SCHWAB FUNDAMENTAL US LG COMPANY": [
         "SFLVX"
@@ -3820,9 +3887,6 @@
     ], 
     "Sherbrook Sbk Sport Corp": [
         "SBK.VN"
-    ], 
-    "Superior Plus Corp 5.85% Debs C": [
-        "SPB-DB-C.TO"
     ], 
     "SHERWOOD COPPER CORP": [
         "SWC-DB.VN"
@@ -3846,8 +3910,8 @@
     "SLCT 10 SRNS": [
         "SRDD"
     ], 
-    "Silver Horn Mining Ltd": [
-        "SILV"
+    "Sprague Resources LP": [
+        "SRLP"
     ], 
     "Sanford C. Bernstein Fund Inc. -": [
         "SNCAX", 
@@ -3859,8 +3923,8 @@
     "Silver Bullion Trust Uni": [
         "SBT-UN.TO"
     ], 
-    "Sachem Capital Corp": [
-        "SACH"
+    "STI CLASSIC AGGRESSIVE GROWTH ST": [
+        "SAGLX"
     ], 
     "S&P Midcap 400 Pure Value Guggen": [
         "RFV"
@@ -3874,14 +3938,21 @@
     "Spring Bank Ph CS": [
         "SBPH"
     ], 
+    "Schneider National, Inc.": [
+        "SNDR"
+    ], 
     "SPDR DJ WILSHIRE LAR": [
         "ELG"
     ], 
     "S1 Corp.": [
         "SONE"
     ], 
-    "S&P 500 Growth ETF Vanguard": [
-        "VOOG"
+    "Savoy Ventures Inc": [
+        "SVO.VN", 
+        "SVO-H.VN"
+    ], 
+    "Sulliden Gold Corporation Ltd": [
+        "SUE.TO"
     ], 
     "SKILLSOFT PLC": [
         "SKIL"
@@ -3898,8 +3969,8 @@
     "SM&R BALANCED FD CLASS B": [
         "SMRBX"
     ], 
-    "Sky Harvest Wind": [
-        "SKYH"
+    "Stericycle Inc Deps": [
+        "SRCLP"
     ], 
     "SM&R BALANCED FD CLASS A": [
         "SMRAX"
@@ -3915,17 +3986,14 @@
     "Selecta Biosciences": [
         "SELB"
     ], 
-    "Salient Risk Parity Fund Class A": [
-        "SRPAX"
-    ], 
-    "Sparrow Growth Fd Cl A": [
-        "SGFFX"
+    "Synthesis Energy Sys": [
+        "SYMX"
     ], 
     "Superior Pls 5.75 Db": [
         "SPB-DB-B.TO"
     ], 
-    "Scorpio Bulkers Inc 7.50% Seni": [
-        "SLTB"
+    "Strikewell Energy Corp.": [
+        "SKK.VN"
     ], 
     "Smtc Corp": [
         "SMTX"
@@ -3935,9 +4003,6 @@
     ], 
     "SHERMEN WSC ACQ": [
         "SACQ"
-    ], 
-    "Synthesis Energy Sys": [
-        "SYMX"
     ], 
     "SUN AMERICA CL D WTS": [
         "SAMBW"
@@ -3960,6 +4025,9 @@
     "SONA DEVELOMENT CP": [
         "SIBE"
     ], 
+    "Sino Agro Food Inc": [
+        "SIAF"
+    ], 
     "Stratus Government Securities Po": [
         "STGSX"
     ], 
@@ -3976,8 +4044,8 @@
     "Saratoga Advantage Tr. Energy &": [
         "SBMBX"
     ], 
-    "SUNAMERICA EQ FDS SUNAMERICA BAL": [
-        "SBDTX"
+    "Syngenta Ag": [
+        "SYT"
     ], 
     "Security Natl Finl": [
         "SNFCA"
@@ -3988,9 +4056,8 @@
     "Sprylogics International": [
         "SPY.VN"
     ], 
-    "Sanford C. Bernstein Fund Inc. B": [
-        "SIMTX", 
-        "SNEMX"
+    "Sundance Strategies": [
+        "SUND"
     ], 
     "Starwood Property Trust": [
         "STWD"
@@ -4001,8 +4068,8 @@
     "Siyata Mobile Inc.": [
         "SIM.VN"
     ], 
-    "State Bank Corp Az": [
-        "SBAZ"
+    "SPLINTERNET HOLDINGS": [
+        "SLNH"
     ], 
     "Snow Capital Focused Value Fd Cl": [
         "SFOAX", 
@@ -4011,8 +4078,8 @@
     "Sunamerica Series Inc. Focused D": [
         "FDSWX"
     ], 
-    "S&P/TSX Capped Energy": [
-        "TTEN.TO"
+    "Slate Retail REIT USD": [
+        "SRT-U.TO"
     ], 
     "Spartan 500 Index Fund Investor": [
         "FUSEX"
@@ -4029,8 +4096,8 @@
     "Soupman Inc": [
         "SOUP"
     ], 
-    "SP LEHMAN JPN YEN LN": [
-        "BYW.W"
+    "Sentry Petroleum": [
+        "SPLM"
     ], 
     "Soligenix Inc. Warrant": [
         "SNGXW"
@@ -4038,14 +4105,11 @@
     "Schroder  U.S. Small and Mid Cap": [
         "SMDVX"
     ], 
-    "Silver Bay Realty Trust Corp": [
-        "SBY"
+    "Sustainable North American Oil": [
+        "SNDS"
     ], 
     "Sa Intl Small Company Fd": [
         "SAISX"
-    ], 
-    "Smartdata Corp": [
-        "SMTD"
     ], 
     "South Street Fin Cp": [
         "SSFC"
@@ -4066,9 +4130,6 @@
     "Schwab US Midcap ETF": [
         "SCHM"
     ], 
-    "STI CLASSIC HIGH GRADE MUNICIPAL": [
-        "SCFEX"
-    ], 
     "Schwab Health Care Fund": [
         "SWHFX"
     ], 
@@ -4083,9 +4144,6 @@
     ], 
     "S&P Aggressive Allocation Ishare": [
         "AOA"
-    ], 
-    "Sycamore Networks": [
-        "SCMR"
     ], 
     "SKYE RESOURCES INC": [
         "SKR.TO"
@@ -4105,9 +4163,6 @@
     "SEANERGY MARITIME WT": [
         "SRG.W"
     ], 
-    "SOUTHWALL TECH INC#": [
-        "SWTX"
-    ], 
     "Scivac Therapeutics Inc": [
         "VAC.TO"
     ], 
@@ -4120,8 +4175,9 @@
     "Sei Asset Alloc Tr Diver Glob Mo": [
         "SDMDX"
     ], 
-    "Solara Exploration Ltd Cl A": [
-        "SAA-A.VN"
+    "Stellus Capital Investment Cor": [
+        "SCM", 
+        "SCQ"
     ], 
     "Senbanc Fund Of The Rbb Fund  In": [
         "SENBX"
@@ -4144,11 +4200,8 @@
     "SAM SUSTAINABLE WATER FUND INVES": [
         "SMWNX"
     ], 
-    "Southern First Bancs": [
-        "SFST"
-    ], 
-    "STERLING BANKS INC": [
-        "STBK"
+    "Sunshine Agri Tech Inc.": [
+        "SAI.VN"
     ], 
     "Sei Tax Exempt Trust Tax Advanta": [
         "SEATX"
@@ -4156,11 +4209,11 @@
     "Scout Unconstrained Bond Fd Cl Y": [
         "SUBYX"
     ], 
-    "Somerset Hills Bancorp": [
-        "SOMH"
+    "Scorpio Tankers Inc. 8.25% Senio": [
+        "SBBC"
     ], 
-    "Sextant Global High Income Fund": [
-        "SGHIX"
+    "SiteOne Landscape Supply, Inc.": [
+        "SITE"
     ], 
     "Seanergy Maritime Holdings Corp": [
         "SHIPW"
@@ -4170,16 +4223,14 @@
         "SSL-WT-B.TO", 
         "SSL-WT-C.TO"
     ], 
-    "Sector Rotation Fund No Load Sha": [
-        "NAVFX"
+    "Security Bancorp Inc [Tn]": [
+        "SCYT"
     ], 
-    "Spanish Brdcstng": [
-        "SBSA"
+    "Sernova Corp.": [
+        "SVA.VN"
     ], 
-    "Seeyond Multi-Asset Allocation F": [
-        "SAFAX", 
-        "SAFCX", 
-        "SAFYX"
+    "Star Gas Partners, L.P.": [
+        "SGU"
     ], 
     "Stw Resources Hlgd": [
         "STWS"
@@ -4194,11 +4245,11 @@
     "Sphinx Resources Ltd": [
         "SFX.VN"
     ], 
+    "Sierra Vista Bank Ca": [
+        "SVBA"
+    ], 
     "Savara Inc": [
         "SVRA"
-    ], 
-    "Sunamerica 2020 High Watermark F": [
-        "HWKAX"
     ], 
     "SPORT-HALEY INC": [
         "SPOR"
@@ -4213,9 +4264,6 @@
     ], 
     "Sokoman Iron Corp": [
         "SIC.VN"
-    ], 
-    "Sunset Cove Mining Inc": [
-        "SSM.VN"
     ], 
     "Sgoco Group Ltd": [
         "SGOC"
@@ -4236,17 +4284,14 @@
     "Signature Diversified Value Tru": [
         "SDF-UN.TO"
     ], 
-    "SOUTHWEST CASINO CP": [
-        "SWCC"
-    ], 
     "SAN DIEGO GAS & EL 4. 60 PFD": [
         "SDOGP"
     ], 
     "SSGA INTERNATIONAL GROWTH OPPORT": [
         "SINGX"
     ], 
-    "S&P GSCI Crude Oil TR ETN Ipath": [
-        "OIL"
+    "Sei Inst Inv TR Large Cap Index": [
+        "LCIAX"
     ], 
     "Strats Sm Trust For Ibm Corp Sec": [
         "GJI"
@@ -4254,11 +4299,15 @@
     "Saratoga Adv TR Small Capitaliza": [
         "SSCZX"
     ], 
-    "Strike Minerals Inc.": [
-        "STK.VN"
+    "SP MS 7.5% SPARQS CO": [
+        "CFM"
     ], 
-    "S&P/TSX Capped Gold": [
-        "TTGD.TO"
+    "SYMBOLLON PHARM CL A": [
+        "SYMBA"
+    ], 
+    "Synovus Financial Corp.": [
+        "SNV", 
+        "SNV^C"
     ], 
     "SUNVESTA INC": [
         "SVSA"
@@ -4266,21 +4315,15 @@
     "S&P NY Municipal Bond Ishares": [
         "NYF"
     ], 
-    "SUMMIT SHORT TERM GOVERNMENT FUN": [
-        "SASTX", 
-        "SFSTX"
-    ], 
-    "Stralem Equity Fund": [
-        "STEFX"
-    ], 
     "Strategic Diagnostics Inc.": [
         "SDIX"
     ], 
-    "Sir Royalty Income Fund": [
-        "SRV-UN.TO"
+    "Stadion Tactical Growth Fund Cla": [
+        "ETFOX", 
+        "ETFAX"
     ], 
-    "S&P Regional Banking ETF SPDR": [
-        "KRE"
+    "Short Term Tax Aware Fixed Inco": [
+        "GTAWX"
     ], 
     "Sparrow Growth Fund Class C": [
         "SGFCX"
@@ -4289,17 +4332,27 @@
         "SIIVX", 
         "SISVX"
     ], 
+    "S&P Global Nuclear Energy Index": [
+        "NUCL"
+    ], 
     "Seligman Capital Fund Class R2": [
         "SCFRX"
     ], 
     "Seligman Capital Fund Class R5": [
         "SCLIX"
     ], 
+    "SL Green Realty Corporation": [
+        "SLG", 
+        "SLG^I"
+    ], 
+    "STOCKGROUP INFO SYS": [
+        "SWEB"
+    ], 
     "Standard Motor Products": [
         "SMP"
     ], 
-    "SENTRY SELECT LAZARD GLOBAL LIS": [
-        "GLS-UN.TO"
+    "Score Media Inc": [
+        "SCR.TO"
     ], 
     "Shaw Group Inc.": [
         "SHAW"
@@ -4311,11 +4364,11 @@
     "Sun Life Capital Trust": [
         "SLE-M.TO"
     ], 
-    "SHORT TERM INCOME FUND - MONEY M": [
-        "STIXX"
-    ], 
     "STATE STREET INSTITUTIONAL TREAS": [
         "TRVXX"
+    ], 
+    "SSGA Global Allocation ETF SPDR": [
+        "GAL"
     ], 
     "STANDARD ENERGY CORP": [
         "STDE"
@@ -4332,8 +4385,8 @@
     "SANTA MONICA MEDIA": [
         "MEJ"
     ], 
-    "SINOENERGY CORP": [
-        "SNEN"
+    "Scudder High Income Trust": [
+        "KHI"
     ], 
     "Surgery Partners CS": [
         "SGRY"
@@ -4347,20 +4400,22 @@
     "Strainwise Inc.": [
         "STWC"
     ], 
-    "Spartan Real Estate Index Fd Ins": [
-        "FSRNX"
+    "Stadion Trilogy Alternative Retu": [
+        "STTCX", 
+        "STTGX", 
+        "STTIX"
     ], 
     "Sit Small Cap Growth Fund": [
         "SSMGX"
     ], 
-    "Sage Therapeutic Com": [
-        "SAGE"
+    "Sunset Cove Mining Inc": [
+        "SSM.VN"
     ], 
     "S&P Emerging Latin America SPDR": [
         "GML"
     ], 
-    "Semgroup Corp": [
-        "SEMG"
+    "Sonomax Technologies Inc": [
+        "SHH.VN"
     ], 
     "SSGA International Stock Selecti": [
         "SSAIX", 
@@ -4372,14 +4427,8 @@
     "Senior Loan ETF FT": [
         "FTSL"
     ], 
-    "Sodastream Int Ltd": [
-        "SODA"
-    ], 
     "Sce Trust I": [
         "SCE-F"
-    ], 
-    "Selective Opportunity Fund": [
-        "SLCTX"
     ], 
     "Surge Energy Inc": [
         "SGY.TO"
@@ -4393,10 +4442,6 @@
     "SCHRODER ENHANCED INCOME FD ADVI": [
         "SAAVX"
     ], 
-    "Sunamerica U.S. Government Secur": [
-        "SGTAX", 
-        "SGTBX"
-    ], 
     "Sei Insti Mgd TR High Yield Bond": [
         "SEIYX"
     ], 
@@ -4406,8 +4451,8 @@
     "Sefe Inc": [
         "SEFE"
     ], 
-    "SIMON PPTY PFD I": [
-        "SPG-I"
+    "SCHWAB SMALLCAP INDEX FUND INVES": [
+        "SWSMX"
     ], 
     "SUMMIT MONEY MARKET FUND": [
         "SAPXX"
@@ -4421,14 +4466,14 @@
     "Sei Aggressive Strategy Fd Cl D": [
         "SASDX"
     ], 
-    "Slam Exploration Inc": [
-        "SXL.VN"
+    "Sunlink Health Systems": [
+        "SSY"
     ], 
     "SCORES HLDG CO INC": [
         "SCRH"
     ], 
-    "Scout Unconstrained Bond Fund In": [
-        "SUBFX"
+    "SELIGMAN MUNICIPAL SRS TRST CA M": [
+        "SCQDX"
     ], 
     "SSGA U.S. GVT MM CL A": [
         "SSGXX"
@@ -4442,8 +4487,8 @@
     "Sprott Physical Silver Trust USD": [
         "PSLV-U.TO"
     ], 
-    "STRATA INCOME PR A": [
-        "STW-PA.TO"
+    "Surrey Capital Corporation Com": [
+        "SYC-P.VN"
     ], 
     "Schwab Short-Term Bond Index Fun": [
         "SWSBX"
@@ -4451,8 +4496,12 @@
     "Sei Daily Income Trust Govt Swee": [
         "SGWXX"
     ], 
-    "SANTANDER BNCP [HLDG": [
-        "SBP"
+    "Stockport Exploration In": [
+        "SPT.TO"
+    ], 
+    "Sun Communities, Inc.": [
+        "SUI", 
+        "SUI^A"
     ], 
     "S&P Capital Markets ETF SPDR": [
         "KCE"
@@ -4469,8 +4518,8 @@
     "SYS": [
         "SYS"
     ], 
-    "Sun Life Finl Inc Prf Cl'A' Ser": [
-        "SLF-PB.TO"
+    "STONEFIRE ENERGY CORP CL B": [
+        "SFE-B.VN"
     ], 
     "Suncrest Bank Visali": [
         "SBKK"
@@ -4491,8 +4540,8 @@
         "SEG-P.VN", 
         "SEG-H.VN"
     ], 
-    "SPLINTERNET HOLDINGS": [
-        "SLNH"
+    "SINOPEC Shangai Petrochemical Company, Ltd.": [
+        "SHI"
     ], 
     "Starbucks Corp": [
         "SBUX"
@@ -4500,8 +4549,8 @@
     "STONEFIRE ENERGY CORP CL A": [
         "SFE-A.VN"
     ], 
-    "Sentry Petroleum": [
-        "SPLM"
+    "SP LEHMAN JPN YEN LN": [
+        "BYW.W"
     ], 
     "Summit State Bank": [
         "SSBI"
@@ -4515,14 +4564,16 @@
     "Solaris Oilfield Infrastructure": [
         "SOI"
     ], 
-    "Scorpio Tankers Inc. 8.25% Senio": [
-        "SBBC"
+    "Somerset Hills Bancorp": [
+        "SOMH"
     ], 
     "SOMERSET ENTERTAINMENT INCOME F": [
         "SOM-UN.TO"
     ], 
-    "Seabright Holdings": [
-        "SBX"
+    "Seeyond Multi-Asset Allocation F": [
+        "SAFAX", 
+        "SAFCX", 
+        "SAFYX"
     ], 
     "Spirit of America Large Cap Val": [
         "SACVX"
@@ -4551,8 +4602,11 @@
     "Schwab California Tax Exempt Mon": [
         "SWKXX"
     ], 
-    "Speedemissions Inc": [
-        "SPMI"
+    "Strategic Advisers Small-Mid Cap": [
+        "FSCFX", 
+        "FARMX", 
+        "FQAJX", 
+        "FQAKX"
     ], 
     "S&P 500 Healthcare Sector SPDR": [
         "XLV"
@@ -4588,6 +4642,9 @@
     "Southpeak Interac": [
         "SOPK"
     ], 
+    "Sanford C. Bernstein Gov Short D": [
+        "SNGSX"
+    ], 
     "Special Opportunities Fund Inc": [
         "SPE"
     ], 
@@ -4596,6 +4653,9 @@
     ], 
     "Skyline Gold Corporation": [
         "SK.VN"
+    ], 
+    "Standex International Corporation": [
+        "SXI"
     ], 
     "Scana Corp": [
         "SCU", 
@@ -4630,25 +4690,20 @@
         "ANMCX", 
         "ANYBX"
     ], 
-    "Synergy Pharma Units": [
-        "SGYPU"
-    ], 
     "S&P 500 Energy Sector SPDR": [
         "XLE"
     ], 
-    "SAM SUSTAINABLE CLIMATE FUND INS": [
-        "SSCIX"
+    "Seabright Holdings": [
+        "SBX"
     ], 
-    "Schroder Global Multi-Cap Equity": [
-        "SQQIX", 
-        "SQQJX"
+    "Suncor Energy Inc.": [
+        "SU.TO"
     ], 
     "STARTECH ENVIR CORP": [
         "STHK"
     ], 
-    "Saratoga Large Capitalization Va": [
-        "SLCVX", 
-        "SLVYX"
+    "Sit ESG Growth Fund - Class S": [
+        "SESGX"
     ], 
     "Stonecastle Fncl Cp": [
         "BANX"
@@ -4660,8 +4715,11 @@
     "Spartan Mid Cap Index Fd Insti C": [
         "FSTPX"
     ], 
-    "State Farm Bond Fund Class R-2 S": [
-        "SRBTX"
+    "Stein Mart Inc": [
+        "SMRT"
+    ], 
+    "Style Sel Ser Inc. Focused Multi": [
+        "SSACX"
     ], 
     "Sentry Select Comm Sbi Trust Un": [
         "SSJ-UN.TO"
@@ -4675,15 +4733,15 @@
     "STARINVEST GROUP INC": [
         "STIV"
     ], 
-    "SILVER STATE BANCORP": [
-        "SSBX"
+    "Solid Gold Resources Corp": [
+        "SLD.VN"
     ], 
     "Schroder U.S. Small and Mid Cap": [
         "SMDIX", 
         "SMDRX"
     ], 
-    "Sei Asset Allocation TR Core Mar": [
-        "SOKAX"
+    "Sovereign Banc Dep S": [
+        "SOV-C"
     ], 
     "Sht-Term Infl Protected Vanguard": [
         "VTIP"
@@ -4731,9 +4789,6 @@
     "Stone Agribusiness Fund": [
         "HAY-UN.TO"
     ], 
-    "Stewardship": [
-        "SSFN"
-    ], 
     "Suncor Energy Inc": [
         "SU"
     ], 
@@ -4749,11 +4804,11 @@
     "Southwest Airlines Company": [
         "LUV"
     ], 
-    "STEM CELL INNOVATION": [
-        "SCLL"
-    ], 
     "Source Exploration Corp.": [
         "SOP.VN"
+    ], 
+    "Stratus Fund Inc. Government Sec": [
+        "STGAX"
     ], 
     "Sirius S&P Strategic Large-Cap A": [
         "SSPLX"
@@ -4773,12 +4828,8 @@
     "Stonepoint Energy Inc": [
         "STO.VN"
     ], 
-    "Star Scientific": [
-        "STSI", 
-        "CIGX"
-    ], 
-    "Superior Industries Internationa": [
-        "SUP"
+    "SAM SUSTAINABLE CLIMATE FUND INS": [
+        "SSCIX"
     ], 
     "SCHWAB FUNDMENTAL US LG COMPANY": [
         "SFLSX"
@@ -4789,8 +4840,9 @@
     "SMI PRODUCTS INC": [
         "NILT"
     ], 
-    "SPDR S&P Smallcap EM Asia Pacifi": [
-        "GMFS"
+    "Schroder Global Multi-Cap Equity": [
+        "SQQIX", 
+        "SQQJX"
     ], 
     "SENTINEL CONSERVATIVE ALLOCATION": [
         "SMKBX"
@@ -4798,17 +4850,15 @@
     "S&P Dividend Intl SPDR": [
         "DWX"
     ], 
-    "Stanley Furniture": [
-        "STLY"
-    ], 
     "Sitestar Corp": [
         "SYTE"
     ], 
     "Silver Run Acq Cp Ut": [
         "SRAQU"
     ], 
-    "SHORT DURATION BOND FUND TRUST C": [
-        "LBDBX"
+    "Sunamerica U.S. Government Secur": [
+        "SGTAX", 
+        "SGTBX"
     ], 
     "Spain Index MSCI Ishares": [
         "EWP"
@@ -4816,27 +4866,22 @@
     "Schwab S&P 500 Index Fund- Selec": [
         "SWPPX"
     ], 
-    "SHARPS COMPLIANCE CORP": [
-        "SCOM"
+    "Saratoga Advantage Tr. Technolog": [
+        "STPAX", 
+        "STPCX"
     ], 
     "SC Blackrock Small Cap Index Fd": [
         "SCOMX", 
         "SCOSX"
     ], 
-    "Seligman Municipal Fund Series I": [
-        "SMNCX", 
-        "SNACX", 
-        "SNYCX", 
-        "SNYTX"
+    "SAM SUSTAINABLE CLIMATE FUND INV": [
+        "SMCNX"
     ], 
     "S&P 500 Utilities EW Guggenheim": [
         "RYU"
     ], 
     "SECURE NETWERKS INC": [
         "SEWK"
-    ], 
-    "Sunamerica Equity Strategy Portf": [
-        "FESTX"
     ], 
     "S&P GSCI Commodity-Indexed Ishar": [
         "GSG"
@@ -4846,9 +4891,6 @@
     ], 
     "S&P 500 VIX Inv S/T Fut ETN II I": [
         "IVOP"
-    ], 
-    "Spirit of America Income & Oppor": [
-        "SOAOX"
     ], 
     "SEAMARK ASSET MANAGEMENT LTD": [
         "SM.TO"
@@ -4861,9 +4903,6 @@
     ], 
     "Saratoga Advantage TR Tech And C": [
         "SCMPX"
-    ], 
-    "Stetson Oil & Gas Ltd. Preferred": [
-        "SSN-PR-A.VN"
     ], 
     "Seracare Life Sciences Inc": [
         "SRLS"
@@ -4881,11 +4920,11 @@
     "Sky Petroleum Inc": [
         "SKPI"
     ], 
-    "Sanmina Corp": [
-        "SANM"
+    "S.Y. Bancorp": [
+        "SYBTP"
     ], 
-    "SSGA Fds Emerging Markets Fund S": [
-        "SEMSX"
+    "Select Energy Services, Inc.": [
+        "WTTR"
     ], 
     "Student Trnspt Inc": [
         "STB"
@@ -4924,14 +4963,17 @@
     "S&P Smallcap 600 Value Vanguard": [
         "VIOV"
     ], 
-    "SCHWAB RETIREMENT INCOME FUND": [
-        "SWARX"
+    "SYBASE INC": [
+        "SY"
     ], 
     "S&P Tech Hardware Et SPDR": [
         "XTH"
     ], 
     "Shamir Optical Industry Ltd": [
         "SHMR"
+    ], 
+    "Southern Arc Minerals In": [
+        "SA.VN"
     ], 
     "South Jersey Industries": [
         "SJI"
@@ -4941,9 +4983,6 @@
     ], 
     "Saks Inc.": [
         "SKS"
-    ], 
-    "SUNRISE ENERGY RES": [
-        "SEYR"
     ], 
     "SHERWOOD COPPER CORPORATION": [
         "SWC.VN"
@@ -4967,8 +5006,8 @@
     "Sorl Auto Parts Inc": [
         "SORL"
     ], 
-    "Sgoco Technology Ltd": [
-        "SGTWF"
+    "SILVER STATE BANCORP": [
+        "SSBX"
     ], 
     "Softchoice Corp.": [
         "SO.TO"
@@ -4985,8 +5024,8 @@
     "ST Augustine Gold and Co": [
         "SAU.TO"
     ], 
-    "SATELLITE SECURITY": [
-        "SLTS"
+    "Sei Asset Allocation TR Core Mar": [
+        "SOKAX"
     ], 
     "State Natl Co Cmn": [
         "SNC"
@@ -5000,8 +5039,11 @@
     "Seventy Seven Energy Inc": [
         "SSE"
     ], 
-    "SENTEX SENSING TECH": [
-        "SNTX"
+    "SES SOLAR INC": [
+        "SESI"
+    ], 
+    "Staar General Bond Fund": [
+        "SITGX"
     ], 
     "Solutioninc Technologies Limite": [
         "STL.VN"
@@ -5022,8 +5064,8 @@
     "Smallcap 600 Short Proshares": [
         "SBB"
     ], 
-    "Short Investment Grade Corp Pros": [
-        "IGS"
+    "Solaredge Tech Cmn": [
+        "SEDG"
     ], 
     "Senomyx Inc": [
         "SNMX"
@@ -5031,17 +5073,14 @@
     "Scharf Alpha Opportunity Fund -": [
         "HEDJX"
     ], 
-    "SYNTAX-BRILLIAN CORP": [
-        "BRLC"
-    ], 
-    "Sth Amer Gold&Copp Com Npv": [
-        "SAG.TO"
-    ], 
     "Soko Fitness & Spa": [
         "SOKF"
     ], 
     "Sucampo Pharma Inc": [
         "SCMP"
+    ], 
+    "S&P Europe 350 Ishares": [
+        "IEV"
     ], 
     "Senetek Plc Adr New": [
         "SNKTY"
@@ -5055,9 +5094,8 @@
     "Suspect Detection Sy": [
         "SDSS"
     ], 
-    "Sterling Capital  West Virginia": [
-        "BWVAX", 
-        "OWVAX"
+    "Sasol Ltd.": [
+        "SSL"
     ], 
     "S&P Target Date 2040 Ishares": [
         "TZV"
@@ -5065,8 +5103,8 @@
     "Savos Dynamic Hedging Fund": [
         "SVDHX"
     ], 
-    "Steiner Leisure Limited": [
-        "STNR"
+    "South Jersey Industries, Inc.": [
+        "SJI"
     ], 
     "Symetra Financial Corp": [
         "SYA"
@@ -5092,8 +5130,8 @@
     "Suntrust Banks Inc Class A": [
         "STI.A"
     ], 
-    "Sandridge Mississippian Trust I": [
-        "SDT"
+    "Southern National Bk": [
+        "SONA"
     ], 
     "SCIELE PHARMA INC": [
         "SCRX"
@@ -5110,14 +5148,11 @@
     "Swedish Export Credit Corporatio": [
         "ANI"
     ], 
-    "Synutra Internationa": [
-        "SYUT"
-    ], 
     "SSGA YIELD PLUS FD": [
         "SSYPX"
     ], 
-    "Sfg Futures Strategy Fd Cl I": [
-        "EFSIX"
+    "SYNTAX-BRILLIAN CORP": [
+        "BRLC"
     ], 
     "State Farm Tax Advantaged Bond F": [
         "SFTAX", 
@@ -5131,15 +5166,17 @@
         "SDIBX", 
         "SHNBX"
     ], 
-    "SSGA Gender Diversity ETF SPDR": [
-        "SHE"
+    "Sociedad Quimica y Minera S.A.": [
+        "SQM"
     ], 
     "Saratoga Advantage TR Energy And": [
         "SPEBX"
     ], 
-    "Saratoga Adv TR Large Capitaliza": [
-        "SLGZX", 
-        "SLVZX"
+    "Stonegate Agricom Ltd": [
+        "ST.TO"
+    ], 
+    "SYNOVICS PHARMACEUTL": [
+        "SYVC"
     ], 
     "S&P/TSX Megacap Index": [
         "TXMC.TO"
@@ -5150,14 +5187,14 @@
     "Saga Communications": [
         "SGA"
     ], 
-    "Search Minerals Inc.": [
-        "SMY.VN"
+    "SILVER RESERVE CORP.": [
+        "SLVV"
     ], 
     "SUB SURFACE WAST MGT": [
         "SSWM"
     ], 
-    "SCHWAB PREMIER INCOME FUND SELEC": [
-        "SWILX"
+    "SEACOR Marine Holdings Inc.": [
+        "SMHI"
     ], 
     "Sensio Technologies Inc.": [
         "SIO.VN"
@@ -5184,17 +5221,20 @@
         "SPSDX", 
         "SPSRX"
     ], 
-    "SIX FLAGS INC PIERS": [
-        "SIX-B"
+    "Spark Therap Cmn": [
+        "ONCE"
     ], 
-    "SELIGMAN TIME HORIZON 20 CLASS C": [
-        "STWCX"
+    "Stone Harbor Emerging Markets Income Fund": [
+        "EDF"
     ], 
     "Stratus Growth Portfolio": [
         "STPGX"
     ], 
     "State Farm Lifepath 2050 Fund P": [
         "NLPPX"
+    ], 
+    "Strategic Advisers Short Duratio": [
+        "FAUDX"
     ], 
     "SPDR MSCI EM 50 ETF": [
         "EMFT"
@@ -5208,11 +5248,11 @@
     "SELIGMAN TIME HORIZON 30 CLASS C": [
         "STHCX"
     ], 
-    "SELIGMAN TIME HORIZON 30 CLASS B": [
-        "SBTHX"
+    "S&P 500 Growth ETF Vanguard": [
+        "VOOG"
     ], 
-    "SELIGMAN SELECT MUNICIPAL FD INC": [
-        "XSELX"
+    "SELIGMAN TIME HORIZON 30 CLASS A": [
+        "STHAX"
     ], 
     "Sierra Resource Grou": [
         "SIRG"
@@ -5222,6 +5262,9 @@
     ], 
     "Sirios Focus Fund Institutional": [
         "SFDIX"
+    ], 
+    "SuperValu Inc.": [
+        "SVU"
     ], 
     "Saratoga Advantage Tr. Mid Capit": [
         "SPMAX", 
@@ -5246,11 +5289,11 @@
     "Southern Pacific Resourc": [
         "STP.TO"
     ], 
-    "S&P Cons Disc Sector Intl SPDR": [
-        "IPD"
+    "Solar Capital Ltd.": [
+        "SLRA"
     ], 
-    "SURREY BANCORP [NC]": [
-        "SRYB"
+    "Scana Corporation": [
+        "SCG"
     ], 
     "SYNPLICITY INC": [
         "SYNP"
@@ -5273,8 +5316,8 @@
     "Sirius XM Canada Holding": [
         "XSR.TO"
     ], 
-    "Sysorex Global Cmn": [
-        "SYRX"
+    "Seritage Growth Properties": [
+        "SRG"
     ], 
     "Schwab Target 2060 Fund": [
         "SWPRX"
@@ -5285,9 +5328,6 @@
     "S&P 500 Growth ETF SPDR": [
         "SPYG"
     ], 
-    "STOCKERYALE INC": [
-        "STKR"
-    ], 
     "STI CLASSIC LIFE VISION MOD GROW": [
         "SVGBX"
     ], 
@@ -5297,8 +5337,8 @@
     "Smoofi Inc": [
         "SMFI"
     ], 
-    "Sit Minnesota Tax Free Income Fu": [
-        "SMTFX"
+    "Specialty Finance and Financial": [
+        "FGB"
     ], 
     "SELIGMAN LARGE CAP VALUE FUND CL": [
         "SLVDX"
@@ -5316,8 +5356,9 @@
         "SAYAX", 
         "SAYBX"
     ], 
-    "SUSTAINABLE PROD ENERGY TRS": [
-        "SPU-UN.TO"
+    "Schwab Target 2040 Index Fund In": [
+        "SWXGX", 
+        "SWYGX"
     ], 
     "Sabra REIT": [
         "SBRA"
@@ -5361,14 +5402,11 @@
     "SUNAMERICA EQUITY FDS GWTH OPPOR": [
         "SGWTX"
     ], 
-    "Sunamerica Style Select Ser Inc.": [
-        "SSFZX"
+    "Safeguard Scientifics, Inc.": [
+        "SFE"
     ], 
     "SUMMER INFANT UNIT": [
         "SUMRU"
-    ], 
-    "SWISS WATER DECAFFEINATED COFFE": [
-        "SWS-UN.TO"
     ], 
     "Sterling Resources Ltd Rights": [
         "SLG-RT.VN"
@@ -5376,11 +5414,8 @@
     "Sun Hydraulics Cor": [
         "SNHY"
     ], 
-    "Sweden Index MSCI Ishares": [
-        "EWD"
-    ], 
-    "S&P/TSX Capped REIT": [
-        "RTRE.TO"
+    "Synergy Pharma Units": [
+        "SGYPU"
     ], 
     "Silver Predator Corp": [
         "SPD.TO", 
@@ -5419,12 +5454,6 @@
     "State Street Insti Treasury Plus": [
         "TPIXX"
     ], 
-    "Strategic Advisers Core Multi-Ma": [
-        "FHJSX", 
-        "FLAUX", 
-        "FQAPX", 
-        "FQAQX"
-    ], 
     "State Farm Equity & Bond Fund Le": [
         "SLBAX", 
         "SLBBX"
@@ -5460,22 +5489,20 @@
     "Sandisk Corp": [
         "SNDK"
     ], 
-    "S&P 500 VIX Inv S/T Fut ETN Ipat": [
-        "XXV"
+    "Sm Energy Company": [
+        "SM"
     ], 
-    "STRATIVATION INC": [
-        "CNSO"
+    "Southwest Gas Holdings, Inc.": [
+        "SWX"
     ], 
-    "SELIGMAN MUNICIPAL FD SRS INC MD": [
-        "SMDDX"
+    "STERLING BANKS INC": [
+        "STBK"
     ], 
-    "Source Cap 2.40 Pfd": [
-        "SOR-"
+    "STEEPLEVIEW FUND": [
+        "STPVX"
     ], 
-    "SELIGMAN MUNICIPAL FD SRS INC MI": [
-        "SMICX", 
-        "SMNDX", 
-        "SMODX"
+    "SEACOR Holdings, Inc.": [
+        "CKH"
     ], 
     "Saratoga Electronic Solutions In": [
         "SAR-H.VN"
@@ -5511,8 +5538,8 @@
     "Sunamerica  High Watermark 2015": [
         "HWFAX"
     ], 
-    "Storagevault Canada Inc.": [
-        "SVI.VN"
+    "Sub Capital Inc": [
+        "SUB.VN"
     ], 
     "Sei Vp Conservative Strategy Fun": [
         "SVCSX"
@@ -5521,8 +5548,8 @@
         "SETAX", 
         "SRAAX"
     ], 
-    "SENIOR OPTICIAN SVC": [
-        "SOSV"
+    "Sealed Air Corporation": [
+        "SEE"
     ], 
     "S&P Tech-Software North Amer Ish": [
         "IGV"
@@ -5552,8 +5579,8 @@
     "Shore Community Bank [Toms River": [
         "SHRC"
     ], 
-    "Sht-Term Corp Bond Vanguard": [
-        "VCSH"
+    "Sunamerica Style Select Ser Inc.": [
+        "SSFZX"
     ], 
     "Spirit of America Municipal Tax": [
         "SOAMX", 
@@ -5565,8 +5592,11 @@
     "Snipgold Corp": [
         "SGG.VN"
     ], 
-    "Security Equity Fd Small Cap Gro": [
-        "SSCAX"
+    "Surge Energy Inc.": [
+        "SGY.VN"
+    ], 
+    "SM&R EQUITY INCOME FD CLASS A": [
+        "SQUAX"
     ], 
     "Short High-Yield Vaneck ETF": [
         "SHYD"
@@ -5574,8 +5604,8 @@
     "Sky Ridge Resources Ltd": [
         "SYR-H.VN"
     ], 
-    "Sierra Bancorp": [
-        "BSRR"
+    "Sb Fin Grp Dep Shs": [
+        "SBFGP"
     ], 
     "Second Sight Medical Products In": [
         "EYESW"
@@ -5594,9 +5624,11 @@
     "Shineco Inc": [
         "TYHT"
     ], 
-    "Schroder Total Return Fixed Inco": [
-        "SBBIX", 
-        "SBBVX"
+    "SECURELOGIC CORP": [
+        "SLGI"
+    ], 
+    "Sunpower Corporation": [
+        "SPWR"
     ], 
     "Seven Generations Energy Ltd Sub": [
         "VII-R.TO"
@@ -5620,6 +5652,9 @@
     "Saturn Oil & Gas Inc.": [
         "SMI.VN"
     ], 
+    "Simon Prop Grp Pfd J": [
+        "SPG-J"
+    ], 
     "State Bank Finl Corp": [
         "STBZ"
     ], 
@@ -5629,20 +5664,23 @@
     "Slate Office REIT": [
         "SOT-UN.TO"
     ], 
+    "Storm Resources Ltd": [
+        "SRX.VN"
+    ], 
     "Saratoga Adv TR US Govt Mm Port": [
         "SZBXX"
     ], 
     "Short Nasdaq-100 Profund Investo": [
         "SOPIX"
     ], 
-    "Sei Market Growth Strategy Fd Cl": [
-        "SMKDX"
+    "Speedemissions Inc": [
+        "SPMI"
     ], 
     "Spreadtrum Communications": [
         "SPRD"
     ], 
-    "SELIGMAN SMALLER CAP VALUE FUND": [
-        "SSVDX"
+    "Systemax Inc.": [
+        "SYX"
     ], 
     "Sequans Communications S A": [
         "SQNS"
@@ -5693,8 +5731,8 @@
     "Semiconductor Manufacturing Inte": [
         "SMI"
     ], 
-    "Sxc Health Solutio Com Npv": [
-        "SXC.TO"
+    "Sequans Communications S.A.": [
+        "SQNS"
     ], 
     "Synageva Biopharma Corp": [
         "GEVA"
@@ -5705,8 +5743,8 @@
     "Sennen Potash Corporatio": [
         "SN.VN"
     ], 
-    "Sito Mobile Cmn": [
-        "SITO"
+    "State Street Real Estate Securit": [
+        "SSRSX"
     ], 
     "Sentinel Common Stock Fund Class": [
         "SCSCX", 
@@ -5736,6 +5774,11 @@
         "SABTX"
     ], 
     "State Street Corporation": [
+        "STT", 
+        "STT^C", 
+        "STT^D", 
+        "STT^E", 
+        "STT^G", 
         "STT-G"
     ], 
     "Sound Mind Investing Managed Vol": [
@@ -5754,8 +5797,8 @@
         "SNAEX", 
         "SNAVX"
     ], 
-    "Sego Resources Inc.": [
-        "SGZ.VN"
+    "Signet Jewelers Limited": [
+        "SIG"
     ], 
     "SEANERGY MARITIME UT": [
         "SRG.U"
@@ -5763,8 +5806,12 @@
     "Southern Legacy Minerals": [
         "LCY.VN"
     ], 
-    "SECOND WAVE PETROLEUM LTD": [
-        "SCS-A.VN"
+    "SPDR S&P Smallcap EM Asia Pacifi": [
+        "GMFS"
+    ], 
+    "Steward Domestic All-Cap Equity": [
+        "SEECX", 
+        "SEEKX"
     ], 
     "Str Holdings Inc": [
         "STRI"
@@ -5778,9 +5825,6 @@
     "Sei Asset Alloc Tr Diver Conser": [
         "SDCDX"
     ], 
-    "STEEPLEVIEW FUND": [
-        "STPVX"
-    ], 
     "S&P/TSX Capped Financial": [
         "TTFS.TO"
     ], 
@@ -5790,8 +5834,11 @@
     "SPECTRA ENERGY INCOME FD": [
         "SP-UN.TO"
     ], 
-    "Segall Bryant & Hamill Small Cap": [
-        "SBHVX"
+    "Security Equity Fd Small Cap Gro": [
+        "SSCAX"
+    ], 
+    "Source Cap 2.40 Pfd": [
+        "SOR-"
     ], 
     "Suroco Energy Inc.": [
         "SRN.VN"
@@ -5837,6 +5884,9 @@
     "Schwab Fundamental Emerging Mark": [
         "SFENX"
     ], 
+    "Spectra Energy Partners, LP": [
+        "SEP"
+    ], 
     "Sandstorm Metals and Energy Ltd": [
         "SND.VN"
     ], 
@@ -5868,14 +5918,15 @@
     "Stetson Oil": [
         "SSN.VN"
     ], 
-    "S&P Global Nuclear Energy Index": [
-        "NUCL"
+    "SECOND WAVE PETROLEUM LTD": [
+        "SCS-A.VN"
     ], 
-    "Sc Aim Small Cap Growth Fund Ser": [
-        "SASSX"
+    "Steel Partners Holdings LP": [
+        "SPLP", 
+        "SPLP^A"
     ], 
-    "Sand Technology Inc.": [
-        "SNDTF"
+    "Salesforce.Com Inc": [
+        "CRM"
     ], 
     "Syntroleum Corp.": [
         "SYNM"
@@ -5904,15 +5955,11 @@
     "S&P China SPDR": [
         "GXC"
     ], 
-    "Stans Energy Corp": [
-        "RUU.VN", 
-        "HRE.VN"
+    "Synopsys Inc": [
+        "SNPS"
     ], 
     "Shangpharma Corp.": [
         "SHP"
-    ], 
-    "STATE FARM TAX ADVANTAGE FD INST": [
-        "SFTIX"
     ], 
     "Software and IT Services Portfol": [
         "FSCSX"
@@ -5931,8 +5978,8 @@
     "Spring Creek Capital": [
         "SCRK"
     ], 
-    "Silver Dragon Res": [
-        "SDRG"
+    "Spherix Inc": [
+        "SPEX"
     ], 
     "Smart Kids Group Inc": [
         "SKGP"
@@ -5949,17 +5996,8 @@
     "Small-Cap Value Profund Investor": [
         "SVPIX"
     ], 
-    "Starz Series A": [
-        "STRZA"
-    ], 
     "Skilled Healthcare Group": [
         "SKH"
-    ], 
-    "Surmodics Inc": [
-        "SRDX"
-    ], 
-    "Sunshine Agri Tech Inc.": [
-        "SAI.VN"
     ], 
     "Simpson Manufacturing Company": [
         "SSD"
@@ -5970,8 +6008,8 @@
     "S&P REIT Index": [
         "FRI"
     ], 
-    "Silver Falcon Mining": [
-        "SFMI"
+    "Sodastream Int Ltd": [
+        "SODA"
     ], 
     "S&P/TSX Composite Low Vo": [
         "TXLV.TO"
@@ -6005,19 +6043,14 @@
         "BCGBX", 
         "BMGTX"
     ], 
-    "Sonus Networks Inc": [
-        "SONS"
+    "SPECIALIZED HEALTH PROD INTL": [
+        "SHPI"
     ], 
     "Spriza Inc.": [
         "SPRZ"
     ], 
-    "SP ACQ CP WT": [
-        "DSP.W"
-    ], 
-    "Stringer Moderate Growth Fund Cl": [
-        "SRQAX", 
-        "SRQCX", 
-        "SRQIX"
+    "Semileds Corporation": [
+        "LEDS"
     ], 
     "South Africa Index MSCI Ishares": [
         "EZA"
@@ -6069,8 +6102,8 @@
     "Sanborn Resources Ltd.": [
         "SANB"
     ], 
-    "SELIGMAN GLOBAL FD SRS GLOBAL SM": [
-        "SHGCX"
+    "Silver Dragon Res": [
+        "SDRG"
     ], 
     "Strats Sm Trust For Sprint Capit": [
         "GJD"
@@ -6078,11 +6111,22 @@
     "Solutions4Co2 Inc": [
         "SFC.VN"
     ], 
+    "Stifel Financial Corporation": [
+        "SF", 
+        "SF^A"
+    ], 
+    "Southern Company (The)": [
+        "SO", 
+        "SOJA", 
+        "SOJB"
+    ], 
     "Solium Capital Inc.": [
         "SUM.TO"
     ], 
-    "SONO-TEK CORP": [
-        "SOTK"
+    "STI CLASSIC PRIME QUALITY MONEY": [
+        "SQFXX", 
+        "SQIXX", 
+        "SQTXX"
     ], 
     "STATE STREET INSTI TREASURY PLUS": [
         "TPVXX"
@@ -6133,8 +6177,10 @@
     "Sensus Healthcare Ut": [
         "SRTSU"
     ], 
-    "S&P 500 Aristocrats Proshares": [
-        "NOBL"
+    "Shopify Inc": [
+        "SHOP", 
+        "SH.TO", 
+        "SHOP.TO"
     ], 
     "Security Equity Fd Alpha Opportu": [
         "SAOBX"
@@ -6154,8 +6200,10 @@
     "Signalpoint Global Alpha Fd Cl C": [
         "SPGCX"
     ], 
-    "STARS INCOME FUND": [
-        "STZ-UN.TO"
+    "Stringer Moderate Growth Fund Cl": [
+        "SRQAX", 
+        "SRQCX", 
+        "SRQIX"
     ], 
     "Sc Pimco High Yield Fund Service": [
         "SCPSX"
@@ -6166,9 +6214,6 @@
     ], 
     "Schwab Cash Reserves": [
         "SWSXX"
-    ], 
-    "Silvercrest Mines Inc": [
-        "SVL.TO"
     ], 
     "Sunpower Corp.": [
         "SPWRA", 
@@ -6198,11 +6243,11 @@
     "Shelton Bdc Income Fund - Instit": [
         "LOAIX"
     ], 
+    "Savedaily Inc": [
+        "SAVY"
+    ], 
     "S&P Energy Sector Intl SPDR": [
         "IPW"
-    ], 
-    "Stein Mart Inc": [
-        "SMRT"
     ], 
     "SIERRA CLUB STOCK FUND": [
         "SCFSX"
@@ -6237,9 +6282,6 @@
     "Saexploration Hldgs": [
         "SAEX"
     ], 
-    "Stornoway Diamond Corp S": [
-        "SWY-R.TO"
-    ], 
     "Sei Inst Inv TR World Equity Ex-": [
         "WEUSX"
     ], 
@@ -6258,13 +6300,17 @@
         "SHGDX"
     ], 
     "Southwestern Energy Company": [
+        "SWNC", 
         "SWN"
     ], 
-    "SUNAMERICA EQUITY FDS SUNAMERICA": [
-        "SEIBX"
+    "STARS INCOME FUND": [
+        "STZ-UN.TO"
     ], 
-    "S.Y. Bancorp": [
-        "SYBTP"
+    "Sanmina Corp": [
+        "SANM"
+    ], 
+    "SSGA Fds Emerging Markets Fund S": [
+        "SEMSX"
     ], 
     "Staar Surgical Co": [
         "STAA"
@@ -6287,8 +6333,8 @@
     "SCM MICROSYSTEMS": [
         "SCMM"
     ], 
-    "S&P 500 Cons Staples Sector SPDR": [
-        "XLP"
+    "SunCoke Energy Partners, L.P.": [
+        "SXCP"
     ], 
     "Store Capital Corpstore Capital": [
         "STOR"
@@ -6333,6 +6379,9 @@
     "Sunamerica Style Select Ser Focu": [
         "FOGTX"
     ], 
+    "SMARTPROS LTD WTS": [
+        "PED.W"
+    ], 
     "STAMFORD BK CP [NY]": [
         "SMFB"
     ], 
@@ -6340,11 +6389,17 @@
         "DEBIX", 
         "DEBTX"
     ], 
+    "SP ML DJ EURO STOXX": [
+        "MLB"
+    ], 
     "SHORE FIN CORP": [
         "SHBK"
     ], 
-    "Sa Real Estate Securities Fund": [
-        "SAREX"
+    "Solara Exploration Ltd Cl A": [
+        "SAA-A.VN"
+    ], 
+    "Service Corporation Internationa": [
+        "SCI"
     ], 
     "S&P Global Dividend SPDR": [
         "WDIV"
@@ -6412,12 +6467,15 @@
     "Stonebridge Small-Cap Growth Ins": [
         "SBSCX"
     ], 
+    "Sturm, Ruger &amp; Company, Inc.": [
+        "RGR"
+    ], 
     "Sim Dynamic Allocation Equity In": [
         "SDEAX", 
         "SDECX"
     ], 
-    "Skywest Energy Corp": [
-        "SKW.VN"
+    "Sona Resources Corp": [
+        "SYS.VN"
     ], 
     "Snap Interactive": [
         "STVI"
@@ -6449,9 +6507,6 @@
     "Scorpio Gold Corporation": [
         "SGN.VN"
     ], 
-    "Symmetry Srgcl Cmn": [
-        "SSRG"
-    ], 
     "Silver Bullion Trust USD ETF Non": [
         "SBT-U.TO"
     ], 
@@ -6477,14 +6532,11 @@
     "SCHWAB TECHNOLOGY FUND": [
         "SWTFX"
     ], 
-    "Star Buffet": [
-        "STRZ"
-    ], 
     "Simba Gold Corp": [
         "SGD.VN"
     ], 
-    "S&P Emrg Mkts High Beta Powersha": [
-        "EEHB"
+    "SOIL BIOGENICS LTD": [
+        "SOBGF"
     ], 
     "Sterling Bncp TR I": [
         "STL-A"
@@ -6561,8 +6613,8 @@
     "SELIGMAN TIME HORIZON 10 CLASS D": [
         "STNDX"
     ], 
-    "SHUMATE INDUSTRIES": [
-        "SHMT"
+    "Southern First Bancs": [
+        "SFST"
     ], 
     "Semiconductor Ultrasector Profun": [
         "SMPIX", 
@@ -6601,6 +6653,9 @@
     ], 
     "Schwab Ny Amt Tax Free Money Fd": [
         "SWNXX"
+    ], 
+    "Sandspring Resources Ltd": [
+        "SSP.VN"
     ], 
     "SEARCHHELP INC WT A": [
         "SHLPW"
@@ -6661,9 +6716,6 @@
         "TXHE.TO", 
         "TXHU.TO"
     ], 
-    "State Farm Bond Fund Class R-1 S": [
-        "SRBOX"
-    ], 
     "Spartan Total Market Index Fund": [
         "FSTMX", 
         "FSTVX"
@@ -6671,11 +6723,14 @@
     "Sei Daily Income Trust Prime Ob": [
         "TCPXX"
     ], 
-    "Solar Senior Capital": [
-        "SUNS"
+    "SOLOMON TECHNOLOGIES": [
+        "SOLM"
     ], 
-    "Sphere 3D Corporation": [
-        "ANY.VN"
+    "STEM CELL INNOVATION": [
+        "SCLL"
+    ], 
+    "Sgoco Technology Ltd": [
+        "SGTWF"
     ], 
     "Snap-On Inc": [
         "SNA"
@@ -6707,17 +6762,14 @@
     "SSGA AGGRESSIVE EQUITY CLASS R": [
         "SAERX"
     ], 
-    "Sub Capital Inc": [
-        "SUB.VN"
-    ], 
     "Ssga Money Market Fd Cl A": [
         "SSMXX"
     ], 
-    "Stellar Africagold Inc": [
-        "SPX.VN"
+    "Sth Amer Gold&Copp Com Npv": [
+        "SAG.TO"
     ], 
-    "S&P Europe 350 Ishares": [
-        "IEV"
+    "StoneMor Partners L.P.": [
+        "STON"
     ], 
     "St. Jude Medical": [
         "STJ"
@@ -6725,8 +6777,8 @@
     "Saleen Automotive Inc.": [
         "SLNN"
     ], 
-    "State Street International Value": [
-        "SIVSX"
+    "Steiner Leisure Limited": [
+        "STNR"
     ], 
     "Sourcefire": [
         "FIRE"
@@ -6734,11 +6786,14 @@
     "Supernus Pharm": [
         "SUPN"
     ], 
+    "Sextant Growth Fund Saturna Inve": [
+        "SSGFX"
+    ], 
     "Schwab Target 2045 Fd": [
         "SWMRX"
     ], 
-    "Sharon Energy Ltd.": [
-        "SHY.VN"
+    "STATE FARM TAX ADVANTAGE FD INST": [
+        "SFTIX"
     ], 
     "SANTA MONICA MED WTS": [
         "MEJ.W"
@@ -6751,11 +6806,6 @@
     ], 
     "Schwab Monthly Income Fund Maxim": [
         "SWLRX"
-    ], 
-    "Sun Life Financial Inc": [
-        "SLF", 
-        "SLF-PF.TO", 
-        "SLF-PG.TO"
     ], 
     "Spectrum Advisors Preferred Fund": [
         "SAPEX"
@@ -6801,14 +6851,14 @@
     "State Street European Value Spot": [
         "SIBKX"
     ], 
-    "Savant Explorations Ltd.": [
-        "SVT.VN"
+    "Stewardship": [
+        "SSFN"
     ], 
     "S&P S/T National Muni Bond Ishar": [
         "SUB"
     ], 
-    "Sunpower Corporation": [
-        "SPWR"
+    "SYMMETRY HDGS WTS": [
+        "SHJ.W"
     ], 
     "Sports Field Holding": [
         "SFHI"
@@ -6816,8 +6866,8 @@
     "SINOBIOMED INC": [
         "SOBM"
     ], 
-    "Sc Pimco Total Return Fund Servi": [
-        "SPTSX"
+    "Ssga International Stock Selecti": [
+        "SSARX"
     ], 
     "Stakeholder Gold Corp": [
         "SRC.VN"
@@ -6827,6 +6877,9 @@
     ], 
     "Synacor Inc": [
         "SYNC"
+    ], 
+    "SATELLITE SECURITY": [
+        "SLTS"
     ], 
     "SILVERCORP METALS INC": [
         "SVM-WT.TO"
@@ -6877,6 +6930,9 @@
     "Schwab International Index Fund": [
         "SWISX"
     ], 
+    "StarTek, Inc.": [
+        "SRT"
+    ], 
     "STATE FARM LIFE PATH 2010 FD CL": [
         "RATHX", 
         "RATOX", 
@@ -6923,14 +6979,17 @@
     "SILVER STAR ENERGY": [
         "SVSE"
     ], 
+    "State Street International Value": [
+        "SIVSX"
+    ], 
     "Small Cap Growth Stock Fund Is S": [
         "SCGZX"
     ], 
     "Signature Bank": [
         "SBNY"
     ], 
-    "SES SOLAR INC": [
-        "SESI"
+    "SENTEX SENSING TECH": [
+        "SNTX"
     ], 
     "SSGA Enhanced Small Cap Fund Cla": [
         "SSESX", 
@@ -6938,8 +6997,8 @@
         "SSEVX", 
         "SSEWX"
     ], 
-    "Savvis": [
-        "SVVS"
+    "Skywest Energy Corp": [
+        "SKW.VN"
     ], 
     "Sunamerica Inc Fds Sunamerica St": [
         "SDIWX"
@@ -6950,6 +7009,10 @@
     "SCHWAB LARGE CAP GROWTH FUND INV": [
         "SWLNX"
     ], 
+    "Sam Sustainable Global Active Fd": [
+        "SGAIX", 
+        "SGAQX"
+    ], 
     "Susquehanna Bancshares": [
         "SUSQ"
     ], 
@@ -6958,6 +7021,9 @@
     ], 
     "Stellar Resources": [
         "SRRL"
+    ], 
+    "South American Silver Corp.": [
+        "SAC.TO"
     ], 
     "SSGA CORE OPPORTUNITIES CLASS R": [
         "SCPRX"
@@ -6987,8 +7053,8 @@
     "Spain Quality Mix Ishares ETF": [
         "QESP"
     ], 
-    "Sextant Growth Fund Saturna Inve": [
-        "SSGFX"
+    "Sotheby's": [
+        "BID"
     ], 
     "Schwab Markettrack Balanced Port": [
         "SWBGX"
@@ -7021,9 +7087,6 @@
     ], 
     "Schooner Fund Class A": [
         "SCNAX"
-    ], 
-    "Suntech Power Holdings Co.": [
-        "STP"
     ], 
     "Serinus Energy Inc": [
         "SEN.TO"
@@ -7064,20 +7127,22 @@
     "Stellarone Corp.": [
         "STEL"
     ], 
-    "SELIGMAN TARGEETFUND 2035 CLASS": [
-        "STZCX"
+    "Sidon International Resources C": [
+        "SD.VN"
     ], 
-    "Scout Global Equity Fund": [
-        "SCGLX"
+    "Stralem Equity Fund": [
+        "STEFX"
     ], 
-    "SECURITY BANK OF CA": [
-        "SBOC"
+    "Sentinel Multi-Asset Income Fund": [
+        "SCSIX", 
+        "SECMX", 
+        "SMKCX"
     ], 
     "Solar ETF Guggenheim": [
         "TAN"
     ], 
-    "Sangoma Technologies Cor": [
-        "STC.VN"
+    "Short Investment Grade Corp Pros": [
+        "IGS"
     ], 
     "Sei Asset Allocation Trust Conse": [
         "SICIX"
@@ -7097,8 +7162,8 @@
     "Sultan Minerals Inc.": [
         "SUL.VN"
     ], 
-    "Serengeti Resources Inc.": [
-        "SIR.VN"
+    "Slam Exploration Inc": [
+        "SXL.VN"
     ], 
     "Strategic Advisers Emerging Mark": [
         "FLILX", 
@@ -7125,6 +7190,9 @@
     "Saratoga Advantage Trust Health": [
         "SBHIX"
     ], 
+    "S&P Metals & Mining SPDR": [
+        "XME"
+    ], 
     "SUPERCONDUCTIVE COMP": [
         "SCCI"
     ], 
@@ -7134,17 +7202,17 @@
     "Sei Enhanced Income Fund Class A": [
         "SEEAX"
     ], 
-    "Senior High Income Portfolio": [
-        "ARK"
+    "Speed Commerce Inc": [
+        "SPDC"
     ], 
-    "Southtech Capital Corporation": [
-        "STU-P.VN"
+    "Surmodics Inc": [
+        "SRDX"
     ], 
     "SHERMAG INC": [
         "SMG.TO"
     ], 
-    "Schnitzer Steel A": [
-        "SCHN"
+    "Scout Global Equity Fund": [
+        "SCGLX"
     ], 
     "Scorpio Tankers Inc": [
         "STNG", 
@@ -7157,8 +7225,8 @@
     "S&P/TSX Capped Utilities": [
         "TTUT.TO"
     ], 
-    "Scorpion Resources Inc": [
-        "SR-H.VN"
+    "SECURITY BANK OF CA": [
+        "SBOC"
     ], 
     "Swk Hldgs Corp": [
         "SWKH"
@@ -7208,9 +7276,6 @@
     "S&P/TSX Equal Weight Oil": [
         "TXOE.TO"
     ], 
-    "Southgobi Resources Ltd": [
-        "SGQ.TO"
-    ], 
     "Skywest Inc": [
         "SKYW"
     ], 
@@ -7232,11 +7297,14 @@
     "SPORT SUPPLY GROUP": [
         "RBI"
     ], 
+    "SHORT DURATION BOND FUND TRUST C": [
+        "LBDBX"
+    ], 
     "St. Andrew Goldfields Lt": [
         "SAS.TO"
     ], 
-    "STATE STREET INSTI LIQUID RESERV": [
-        "SSVXX"
+    "SUNAMERICA EQUITY FDS SUNAMERICA": [
+        "SEIBX"
     ], 
     "Sei Insti Inv TR Large Cap Disci": [
         "SCPAX"
@@ -7289,17 +7357,22 @@
     "SKYGOLD VENTURES LTD": [
         "SKV.VN"
     ], 
-    "STUDENT LOAN CP": [
-        "STU"
-    ], 
     "STRATAGOLD CORPORATION": [
         "SGV.TO"
+    ], 
+    "Serengeti Resources Inc.": [
+        "SIR.VN"
     ], 
     "Spartan Mid Cap Index Fd Inv Cl": [
         "FSCLX"
     ], 
     "Sei Daily Income Trust Money Mar": [
         "SICXX"
+    ], 
+    "State Street Target Retirement F": [
+        "SSFLX", 
+        "SSFNX", 
+        "SSFOX"
     ], 
     "Stellar Biotechnologies": [
         "KLH.VN"
@@ -7316,8 +7389,8 @@
     "S&P Growth Allocation Ishares": [
         "AOR"
     ], 
-    "Select Sands Corp": [
-        "SNS.VN"
+    "Stream Oil and Gas Ltd.": [
+        "SKO.VN"
     ], 
     "Stringer Growth Fd Cl C": [
         "SRGCX"
@@ -7325,8 +7398,8 @@
     "S&P Intl Dev High Beta Powershar": [
         "IDHB"
     ], 
-    "Smartheat Inc.": [
-        "HEAT"
+    "Shutterstock, Inc.": [
+        "SSTK"
     ], 
     "Sun Entertainment Holding Corpor": [
         "SED"
@@ -7347,8 +7420,9 @@
     "SUMMER INFANT WTS": [
         "SUMRW"
     ], 
-    "Sprott Physical Gold Trust": [
-        "PHYS"
+    "Sterling Capital  West Virginia": [
+        "BWVAX", 
+        "OWVAX"
     ], 
     "Strategic Advisers Income Opport": [
         "FPIOX", 
@@ -7366,8 +7440,11 @@
         "SAAXX", 
         "SABXX"
     ], 
-    "State Bancorp": [
-        "STBC"
+    "Skechers U.S.A., Inc.": [
+        "SKX"
+    ], 
+    "SPX FLOW, Inc.": [
+        "FLOW"
     ], 
     "Solazyme Inc": [
         "SZYM"
@@ -7375,8 +7452,8 @@
     "Short B Lvgd Inv S&P 500 TR ETN": [
         "BXDB"
     ], 
-    "Sound Financial Cmn": [
-        "SFBC"
+    "SilverBow Resorces, Inc.": [
+        "SBOW"
     ], 
     "SYSTEMS MGMT SOLUTNS": [
         "SSMG"
@@ -7424,8 +7501,11 @@
     "Short-Term Intl Treasury Bond ET": [
         "BWZ"
     ], 
-    "Sei Inst Mgd TR Multi-Strategy A": [
-        "SMSAX"
+    "STONERIDGE SMALL CAP GROWTH FUND": [
+        "SRSCX"
+    ], 
+    "Sumitomo Mitsui Financial Group Inc": [
+        "SMFG"
     ], 
     "Superior Plus Corp.": [
         "SPB.TO"
@@ -7460,6 +7540,11 @@
     "SNP HEALTH SPLIT CORP UNITS": [
         "SNH-U.TO"
     ], 
+    "Sonde Resources Corp": [
+        "SOQ", 
+        "SOQ.TO", 
+        "SOQ.VN"
+    ], 
     "S&P Industrial Sector Intl SPDR": [
         "IPN"
     ], 
@@ -7478,14 +7563,14 @@
     "Sunway Global Inc.": [
         "SUWG"
     ], 
-    "Stonegate Agricom Ltd": [
-        "ST.TO"
+    "Schwab US Largecap Growth ETF": [
+        "SCHG"
     ], 
     "SILVER EAGLES MINES INC": [
         "SEG.TO"
     ], 
-    "Stratus Fund Inc. Government Sec": [
-        "STGAX"
+    "SWISS WATER DECAFFEINATED COFFE": [
+        "SWS-UN.TO"
     ], 
     "Spare Backup Inc": [
         "SPBU"
@@ -7496,6 +7581,16 @@
     "Sasol Ltd": [
         "SSL"
     ], 
+    "Salient MLP & Energy Infrastruct": [
+        "SMRPX", 
+        "SMAPX", 
+        "SMFPX", 
+        "SMLPX", 
+        "XSMFX"
+    ], 
+    "Shell Midstream Partners, L.P.": [
+        "SHLX"
+    ], 
     "State Street Aggregate Bond Inde": [
         "SSAFX", 
         "SSFCX", 
@@ -7505,11 +7600,11 @@
     "Sandiego G & E Prf": [
         "SDO-H"
     ], 
-    "Sparcap One Ltd": [
-        "SON-P.VN"
+    "STI CLASSIC HIGH GRADE MUNICIPAL": [
+        "SCFEX"
     ], 
-    "Standard Pacific LP": [
-        "SPF"
+    "Sunamerica 2020 High Watermark F": [
+        "HWKAX"
     ], 
     "Superior Plus Corp. 6.0": [
         "SPB-DB-F.TO"
@@ -7517,8 +7612,8 @@
     "Synergy Strips Corp": [
         "SNYR"
     ], 
-    "Staar General Bond Fund": [
-        "SITGX"
+    "Suntech Power Holdings Co.": [
+        "STP"
     ], 
     "Sc Alliancebernstein Internation": [
         "SABIX", 
@@ -7530,25 +7625,32 @@
     "SELIGMAN INCOME AND GROWTH FD CL": [
         "SIFRX"
     ], 
-    "Sentinel Total Return Bond Fund": [
-        "SATRX", 
-        "SCTRX", 
-        "SITRX", 
-        "SBRRX", 
-        "STRRX"
+    "Sandridge Mississippian Trust I": [
+        "SDT"
     ], 
-    "SPDR CA Muni Bd Barclays Capital": [
-        "CXA"
+    "State Farm Bond Fund Class R-2 S": [
+        "SRBTX"
     ], 
     "Schroder Short Duration Bond Fun": [
         "SDBNX", 
         "SDBRX"
     ], 
+    "Senior High Income Portfolio": [
+        "ARK"
+    ], 
     "SURFECT HOLDINGS INC": [
         "SUFH"
     ], 
+    "Sterling Capital Smid Opportunit": [
+        "SMDPX", 
+        "SMDOX", 
+        "SMDQX"
+    ], 
     "Sfg Futures Strategy Fd Cl C": [
         "EFSCX"
+    ], 
+    "Solar Senior Capital": [
+        "SUNS"
     ], 
     "Sei Insti Mgd TR Enhanced Income": [
         "SEIIX"
@@ -7559,8 +7661,8 @@
     "Schawk": [
         "SGK"
     ], 
-    "Sunlink Health Systems": [
-        "SSY"
+    "Southtech Capital Corporation": [
+        "STU-P.VN"
     ], 
     "Satuit Capital U.S. Smid Cap Fun": [
         "SATDX", 
@@ -7575,15 +7677,11 @@
     "Stratus Media Grp": [
         "SMDI"
     ], 
-    "Sunedison Inc": [
-        "SUNE"
-    ], 
     "SMITH A O CP CL A": [
         "SAOSA"
     ], 
-    "SPROTT MOLYDBENUM PARTCP CORP": [
-        "MLY-WT.TO", 
-        "MLY.TO"
+    "Schnitzer Steel A": [
+        "SCHN"
     ], 
     "Stellar Business Bnk": [
         "SLRB"
@@ -7618,17 +7716,17 @@
     "Southwestern Energy Co": [
         "SWNC"
     ], 
-    "S&P Smallcap Growth ETF SPDR": [
-        "SLYG"
+    "Silvercrest Mines Inc": [
+        "SVL.TO"
     ], 
-    "Sunamerica Global Trends Fd Cl C": [
-        "GTFCX"
-    ], 
-    "SELIGMAN HIGH YIELD BD SERIES CL": [
-        "SHYRX"
+    "Sfg Futures Strategy Fd Cl I": [
+        "EFSIX"
     ], 
     "Sun River Energy In": [
         "SNRV"
+    ], 
+    "Sensient Technologies Corporation": [
+        "SXT"
     ], 
     "Sino-Global Shipping": [
         "SINO"
@@ -7672,22 +7770,23 @@
     "Solitron Devices Inc": [
         "SODI"
     ], 
-    "Sentinel Multi-Asset Income Fund": [
-        "SCSIX", 
-        "SECMX", 
-        "SMKCX"
+    "Salesforce.com Inc": [
+        "CRM"
+    ], 
+    "Sierra Bancorp": [
+        "BSRR"
     ], 
     "Schwab Target 2050 Fd": [
         "SWNRX"
     ], 
-    "Strategic Advisers Core Fund": [
-        "FCSAX"
+    "Spirit of America Income & Oppor": [
+        "SOAOX"
     ], 
-    "S&P 500 Pure Growth Guggenheim": [
-        "RPG"
+    "SSGA Gender Diversity ETF SPDR": [
+        "SHE"
     ], 
-    "SAMSONITE CORP": [
-        "SAMC"
+    "Schwab Total Stock Market Index": [
+        "SWTSX"
     ], 
     "Shear Wind Inc.": [
         "SWX.VN"
@@ -7695,8 +7794,8 @@
     "SIGNATURE LEISURE": [
         "SGLS"
     ], 
-    "Strateco Resources Inc.": [
-        "RSC.TO"
+    "State Street Income V.I.S. Fund": [
+        "SSIMX"
     ], 
     "Schwab US Dividend Equity ETF": [
         "SCHD"
@@ -7714,10 +7813,9 @@
         "SNMAX", 
         "SNMIX"
     ], 
-    "Swan Defined Risk Emerging Marke": [
-        "SDFIX", 
-        "SDFAX", 
-        "SDFCX"
+    "Saratoga Adv TR Large Capitaliza": [
+        "SLGZX", 
+        "SLVZX"
     ], 
     "Schwab Balanced Fund Investor Sh": [
         "SWOBX"
@@ -7725,8 +7823,8 @@
     "Singapore Smallcap Fund MSCI Ish": [
         "EWSS"
     ], 
-    "Solarflex Corp": [
-        "SFEX"
+    "Southgobi Resources Ltd": [
+        "SGQ.TO"
     ], 
     "State Farm Bond Fund Class B Sha": [
         "BNSBX"
@@ -7788,6 +7886,9 @@
     "Simmons First Natl": [
         "SFNC"
     ], 
+    "SCHWAB PREMIER INCOME FUND SELEC": [
+        "SWILX"
+    ], 
     "Sc Blackrock International Inde": [
         "SIISX"
     ], 
@@ -7821,6 +7922,11 @@
         "SWXBX", 
         "SWYBX"
     ], 
+    "Stanley Black &amp; Decker, Inc.": [
+        "SWJ", 
+        "SWK", 
+        "SWP"
+    ], 
     "South CA Edis 431 Pf": [
         "SCE-D"
     ], 
@@ -7841,6 +7947,9 @@
     "Stonehaven Exploraton Lt": [
         "SE.VN"
     ], 
+    "Searchmedia Hldg Ltd": [
+        "IDI.W"
+    ], 
     "Schwab Advisor Cash Reserves Pre": [
         "SWZXX"
     ], 
@@ -7853,26 +7962,28 @@
     "Silver Hill Mines In": [
         "SLVH"
     ], 
-    "State Auto Finl Corp": [
-        "STFC"
-    ], 
     "SSGA U.S. TREAS MM FD": [
         "SVTXX"
     ], 
     "Sunshine Oilsands Ltd": [
         "SUO.TO"
     ], 
-    "SATYAM COMPUTER SERV": [
-        "SAY"
+    "STRATEGIC PARTNERS CONCENTRATED": [
+        "CAGSX", 
+        "CBGSX", 
+        "CZGSX"
     ], 
-    "Spartan International Index Fd F": [
-        "FSPSX"
+    "S&P/TSX Composite Equal": [
+        "TXCE.TO"
+    ], 
+    "Sit International  Fund": [
+        "SNGRX"
     ], 
     "Sei Vp Market Growth Strategy Fu": [
         "SVPGX"
     ], 
-    "SPACEHAB INC": [
-        "SPABD"
+    "SIX FLAGS INC PIERS": [
+        "SIX-B"
     ], 
     "SEAWRIGHT HOLDINGS": [
         "SWRI"
@@ -7930,6 +8041,11 @@
     "Savary Gold Corp": [
         "SCA.VN"
     ], 
+    "Sunstone Hotel Investors, Inc.": [
+        "SHO", 
+        "SHO^E", 
+        "SHO^F"
+    ], 
     "Signature Resources Ltd": [
         "SGU.VN"
     ], 
@@ -7942,8 +8058,8 @@
     "Sei Institutional Managed TR U.S": [
         "SUFAX"
     ], 
-    "Sally Beauty Holdings": [
-        "SBH"
+    "SOUTHERN SAUCE CO": [
+        "SSAU"
     ], 
     "Spouting Rock/Convex Dynamic Glo": [
         "CVXAX", 
@@ -7983,8 +8099,8 @@
     "Shelron Group Inc": [
         "SRNG"
     ], 
-    "Southern Arc Minerals In": [
-        "SA.VN"
+    "SUNAMERICA MONEY MARKET FUND CLA": [
+        "SMBXX"
     ], 
     "Scbt Financial Corp.": [
         "SCBT"
@@ -8007,6 +8123,9 @@
         "CEERX", 
         "CEESX"
     ], 
+    "Solarfun Power Holdings Co.": [
+        "SOLF"
+    ], 
     "SINO CLEAN ENERGY": [
         "SCLX"
     ], 
@@ -8019,8 +8138,8 @@
     "Sterling Capitaltotal Return Bon": [
         "BIBTX"
     ], 
-    "SEAMLESS WI-FI INC": [
-        "SLWF"
+    "S&P Global Cons Staples Ishares": [
+        "KXI"
     ], 
     "SMITTEN PRESS LLL": [
         "SPLIE"
@@ -8045,12 +8164,18 @@
     "Slate Retail REIT RTS": [
         "SRT-RT.TO"
     ], 
+    "STATE STREET INSTI LIQUID RESERV": [
+        "SSVXX"
+    ], 
     "SUNAMERICA EQU FDS SUNAMERICA BL": [
         "SVLAX", 
         "SVLBX"
     ], 
     "SMOKY MARKET FOODS": [
         "SMKY"
+    ], 
+    "SandRidge Mississippian Trust II": [
+        "SDR"
     ], 
     "Superior Plus Corp. 5.75": [
         "SPB-DB-E.TO"
@@ -8072,6 +8197,16 @@
         "JBR", 
         "JBN"
     ], 
+    "State Farm Small Cap Index Fund": [
+        "RSIHX", 
+        "RSIOX", 
+        "RSITX", 
+        "SMIAX", 
+        "SMIBX", 
+        "SMIIX", 
+        "SNRAX", 
+        "SNRBX"
+    ], 
     "Scout Core Plus Bond Fund Class": [
         "SCPYX"
     ], 
@@ -8091,8 +8226,8 @@
     "Sears Holdings C WT": [
         "SHLDW"
     ], 
-    "Style Sel Ser Inc. Focused Multi": [
-        "SSACX"
+    "SELIGMAN TIME HORIZON 30 CLASS B": [
+        "SBTHX"
     ], 
     "Sma Relationship Trust Srs S": [
         "SRTSX"
@@ -8100,11 +8235,11 @@
     "SALAMON GROUP INC.": [
         "SLMU"
     ], 
-    "SELIGMAN TIME HORIZON 30 CLASS A": [
-        "STHAX"
+    "ServiceNow, Inc.": [
+        "NOW"
     ], 
-    "SELIGMAN PA MUNICIPAL FUND CLASS": [
-        "SPTEX"
+    "Southern Union Company": [
+        "SUG"
     ], 
     "Ssga Life Solutions Growth Fund": [
         "SSLGX"
@@ -8114,6 +8249,9 @@
     ], 
     "Skullcandy Inc": [
         "SKUL"
+    ], 
+    "Schroder International Multi-Cap": [
+        "SIDRX"
     ], 
     "SEAMILES LITD": [
         "SEE.VN"
@@ -8158,6 +8296,9 @@
     "Steel Partners Hldgs": [
         "SPLP"
     ], 
+    "Solaris Oilfield Infrastructure, Inc.": [
+        "SOI"
+    ], 
     "Somaxon Pharmaceuticals": [
         "SOMX"
     ], 
@@ -8170,11 +8311,14 @@
     "Smtp Inc": [
         "SMTP"
     ], 
-    "Stantec Inc Sub Receipt": [
-        "STN-R.TO"
+    "Stillwater Mining Company": [
+        "SWC"
     ], 
     "Sei Insti Inv TR Small/Mid Cap E": [
         "SSMAX"
+    ], 
+    "Swiss Helvetia Fund, Inc. (The)": [
+        "SWZ"
     ], 
     "Sprott Physical Silver T": [
         "PHS-U.TO"
@@ -8198,11 +8342,14 @@
     "Subaye": [
         "SBAY"
     ], 
-    "Selectica Inc": [
-        "SLTC"
+    "Steinway Musical Instruments": [
+        "LVB"
     ], 
     "Science Applications Internatio": [
         "SAIC"
+    ], 
+    "Schwab Interm-Term US Treasury": [
+        "SCHR"
     ], 
     "Skajaquoda Group Inc": [
         "SKAJ"
@@ -8240,6 +8387,9 @@
         "SNPAX", 
         "SNPBX"
     ], 
+    "S&P/TSX Capped Energy": [
+        "TTEN.TO"
+    ], 
     "Sea Green Capital Corp.": [
         "SGS.VN"
     ], 
@@ -8254,6 +8404,9 @@
     ], 
     "ST. BERNARD SFTW UNI": [
         "SBSWU"
+    ], 
+    "State Bank Corp Az": [
+        "SBAZ"
     ], 
     "SK REALTY VENTURES": [
         "SKRV"
@@ -8276,8 +8429,8 @@
     "Sei Inst Inv TR Long Duration Fu": [
         "LDRAX"
     ], 
-    "Strategic Income Fund - Investor": [
-        "ASIEX"
+    "S&P Cons Disc Sector Intl SPDR": [
+        "IPD"
     ], 
     "STRUCTURED PR ML": [
         "MRA"
@@ -8385,8 +8538,8 @@
     "SUNAMERICA EQUITY FUNDS GROWTH A": [
         "SEICX"
     ], 
-    "SUNRISE MINERALS INC.": [
-        "SUN.VN"
+    "Seacor Marine Holdings Inc.": [
+        "SMHI"
     ], 
     "State Street Corp": [
         "STT"
@@ -8404,11 +8557,11 @@
     "Schwab Hedged Equity Fund Select": [
         "SWHEX"
     ], 
-    "SYSCAN INTERNATIONAL INC. [TIER": [
-        "SYA.VN"
-    ], 
     "SOLAR THIN FILMS INC": [
         "SLTN"
+    ], 
+    "Sei Tax Exempt Trust Tax Free P": [
+        "TXEXX"
     ], 
     "Saic Inc": [
         "SAI"
@@ -8430,6 +8583,9 @@
     "Starz Series B Cmn": [
         "STRZB"
     ], 
+    "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION": [
+        "SAIC"
+    ], 
     "Starwood Waypoint Residential T": [
         "SWAY"
     ], 
@@ -8440,8 +8596,8 @@
         "SCACU", 
         "SCACW"
     ], 
-    "SHORT TERM INCOME FD INC U.S. GO": [
-        "SGBXX"
+    "Scudder Multi-Market Income Trust": [
+        "KMM"
     ], 
     "Saba Software": [
         "SABA"
@@ -8449,8 +8605,14 @@
     "SOUTHERNERA RESOURCES LTD WTS": [
         "SDM-WT.TO"
     ], 
+    "Spartan International Index Fd F": [
+        "FSPSX"
+    ], 
     "Savanna Energy Services": [
         "SVY.TO"
+    ], 
+    "Sea Dragon Energy Inc.": [
+        "SDX.VN"
     ], 
     "Semiconductor Vaneck ETF": [
         "SMH"
@@ -8460,6 +8622,9 @@
     ], 
     "SAM SUSTAINABLE WATER FUND INSTI": [
         "SMWIX"
+    ], 
+    "Shake Shack, Inc.": [
+        "SHAK"
     ], 
     "Stock Dividend Fund Inc.": [
         "SDIVX"
@@ -8486,8 +8651,14 @@
     "Silver Pursuit Resources": [
         "SPF.VN"
     ], 
+    "Syngenta AG": [
+        "SYT"
+    ], 
     "Saratoga Small Capitalization Cl": [
         "SSCYX"
+    ], 
+    "Standard Motor Products, Inc.": [
+        "SMP"
     ], 
     "Stroud Resources Ltd.": [
         "SDR.VN"
@@ -8504,8 +8675,8 @@
     "SPINDLETOP O& G": [
         "SPND"
     ], 
-    "Sealed Air Corp": [
-        "SEE"
+    "S&P Utilities Sector Intl SPDR": [
+        "IPU"
     ], 
     "S&P Global Technology Ishares": [
         "IXN"
@@ -8527,6 +8698,9 @@
     "Schwab Amt Tax-Free Money Fund V": [
         "SWWXX"
     ], 
+    "Select Sands Corp": [
+        "SNS.VN"
+    ], 
     "Sanuwave Health Inc": [
         "SNWV"
     ], 
@@ -8539,12 +8713,11 @@
     "Selective Insurance Group": [
         "SGZ"
     ], 
-    "Saratoga Investment Corp": [
-        "SAR", 
-        "SAQ"
+    "SELIGMAN TARGETFUND 2035 CLASS A": [
+        "STZAX"
     ], 
-    "SPDR S&P Vrdo Municipal Bond": [
-        "VRD"
+    "SUNAMERICA EQ FDS SUNAMERICA BAL": [
+        "SBDTX"
     ], 
     "SOUTHERNERA RESOURCES LTD": [
         "SDM.TO"
@@ -8567,8 +8740,14 @@
     "S&P Global Materials Ishares": [
         "MXI"
     ], 
+    "Smartheat Inc.": [
+        "HEAT"
+    ], 
     "SAMOYED ENERGY CORP.": [
         "SMYD"
+    ], 
+    "Smartfinancial Cm ST": [
+        "SMBK"
     ], 
     "Sanford C. Bernstein Fd Inc. Ber": [
         "SDCMX", 
@@ -8576,14 +8755,17 @@
         "SDNYX", 
         "SNIVX"
     ], 
+    "Seligman Municipal Fund Series I": [
+        "SMNCX", 
+        "SNACX", 
+        "SNYCX", 
+        "SNYTX"
+    ], 
     "Synovis Life Technologies": [
         "SYNO"
     ], 
     "Southwest Gas Corp": [
         "SWX"
-    ], 
-    "STREETTRACKS SERIES": [
-        "ELV"
     ], 
     "Strategem Capital Corp": [
         "SGE.VN"
@@ -8639,9 +8821,6 @@
     "S&P Emerging Asia Pacific SPDR": [
         "GMF"
     ], 
-    "Specialty Finance and Financial": [
-        "FGB"
-    ], 
     "Sears Holdings Corporation": [
         "SHLDR", 
         "SHLDZ"
@@ -8660,8 +8839,8 @@
     "Sc Wmc Large Cap Growth Fund Ser": [
         "SLGSX"
     ], 
-    "Sandston Corp": [
-        "SDON"
+    "Stanley Furniture": [
+        "STLY"
     ], 
     "Sentinel Growth Leaders Fd Cl I": [
         "SIGLX"
@@ -8690,8 +8869,8 @@
     "Small-Cap Growth Profund Investo": [
         "SGPIX"
     ], 
-    "SPDR DJ Midcap": [
-        "EMM"
+    "Sulphco": [
+        "SUF"
     ], 
     "Samex Mining Corp.": [
         "SXG.VN"
@@ -8709,6 +8888,9 @@
     ], 
     "Sei Tax Exempt Trust New Jersey": [
         "SENJX"
+    ], 
+    "Sprott Physical Gold Trust": [
+        "PHYS"
     ], 
     "Smith Micro Software": [
         "SMSI"
@@ -8740,8 +8922,9 @@
     "Strikeforce Technologies Inc.": [
         "SFOR"
     ], 
-    "Strategic Advisers Short Duratio": [
-        "FAUDX"
+    "Scorpio Bulkers Inc.": [
+        "SALT", 
+        "SLTB"
     ], 
     "SF US EU JP PPTC": [
         "AZP"
@@ -8759,18 +8942,33 @@
     "Synergy Resources Cp": [
         "SYRG"
     ], 
+    "STRATIVATION INC": [
+        "CNSO"
+    ], 
     "Susquehanna Cap Pfd": [
         "SUS-A"
     ], 
+    "SCHWAB RETIREMENT INCOME FUND": [
+        "SWARX"
+    ], 
     "Strategic Advisers Growth Fund": [
         "FSGFX"
+    ], 
+    "STMicroelectronics N.V.": [
+        "STM"
     ], 
     "Silverpepper Commodity Strategie": [
         "SPCIX", 
         "SPCAX"
     ], 
-    "STONERIDGE SMALL CAP GROWTH FUND": [
-        "SRSCX"
+    "Segall Bryant & Hamill Small Cap": [
+        "SBHVX"
+    ], 
+    "State Bancorp": [
+        "STBC"
+    ], 
+    "Sysorex Global Cmn": [
+        "SYRX"
     ], 
     "Sereno Capital Corporation": [
         "SZZ-H.VN"
@@ -8788,8 +8986,11 @@
     "STRATA INCOME FUND UNITS": [
         "STW-UN.TO"
     ], 
-    "Sierra Core Retirement Fd Cl I1": [
-        "SIRJX"
+    "Santa Cruz Cty Bk CA": [
+        "SCZC"
+    ], 
+    "Sound Financial Cmn": [
+        "SFBC"
     ], 
     "S&P National Amt-Free Muni Bd Is": [
         "MUB"
@@ -8814,6 +9015,9 @@
     "Shoreline Energy Corp 9.": [
         "SEQ-DB.TO"
     ], 
+    "S&P Emrg Mkts High Beta Powersha": [
+        "EEHB"
+    ], 
     "Safeway Inc": [
         "SWY"
     ], 
@@ -8827,8 +9031,8 @@
         "BAEIX", 
         "BEIBX"
     ], 
-    "Silverbirch Energy Corp Com": [
-        "SBE.VN"
+    "Stornoway Diamond Corp S": [
+        "SWY-R.TO"
     ], 
     "S&P/TSX Venture Select I": [
         "VXSC.TO"
@@ -8842,8 +9046,8 @@
     "Sunamerica Money Market Fund Cla": [
         "SMAXX"
     ], 
-    "Scudder Strategic Municiple Inco": [
-        "KSM"
+    "SONO-TEK CORP": [
+        "SOTK"
     ], 
     "Stellar Biotch Cm ST": [
         "SBOT"
@@ -8911,8 +9115,11 @@
     "Sterling Capital Corporate Fund": [
         "SCCPX"
     ], 
-    "STATE STREET INSTI TAX FREE MONE": [
-        "TFVXX"
+    "Simcere Pharmaceutical Group": [
+        "SCR"
+    ], 
+    "Service Corporation International": [
+        "SCI"
     ], 
     "Strategic Latin America Fund Cla": [
         "SLATX"
@@ -8920,8 +9127,8 @@
     "Strategic High II": [
         "FHY"
     ], 
-    "SSGA US Large Cap Low Vol Index": [
-        "LGLV"
+    "Sentry Select Primary Me": [
+        "PME.TO"
     ], 
     "STONELEIGH PTN AC WT": [
         "SOC.W"
@@ -8929,8 +9136,8 @@
     "Sundance Energy Australia Ltd.": [
         "SNDE"
     ], 
-    "SP Plus Corporation": [
-        "SP"
+    "Starz Series A": [
+        "STRZA"
     ], 
     "Sit Developing Markets Growth Fu": [
         "SDMGX"
@@ -8956,11 +9163,8 @@
     "Sphere Resources Inc": [
         "SPH-H.VN"
     ], 
-    "Southcoast Financial Corp": [
-        "SOCB"
-    ], 
-    "Stralem Equity Fund - Adv Class": [
-        "STRAX"
+    "Santander Holdings USA, Inc.": [
+        "SOV^C"
     ], 
     "Superior Plus Corp 6.0 P": [
         "SPB-DB-H.TO"
@@ -8985,6 +9189,16 @@
     "SYNTHETIC FD IN 6.75": [
         "GJF"
     ], 
+    "SunTrust Banks, Inc.": [
+        "STI", 
+        "STI.WS.A", 
+        "STI.WS.B", 
+        "STI^A", 
+        "STI^E"
+    ], 
+    "SELIGMAN SELECT MUNICIPAL FD INC": [
+        "XSELX"
+    ], 
     "STATSURE DIAGNOSTIC": [
         "SSUR"
     ], 
@@ -9008,9 +9222,6 @@
     "Southern Hemisphere Mining Limit": [
         "SH.VN"
     ], 
-    "SONOMA VALLEY BANCP": [
-        "SBNK"
-    ], 
     "SIERRA VISTA ENERGY LTD CL A": [
         "SVR-A.VN"
     ], 
@@ -9023,9 +9234,8 @@
     "Salix Pharmaceuticals": [
         "SLXP"
     ], 
-    "Spartan U.S. Bond Index Fd Fidel": [
-        "FSITX", 
-        "FXNAX"
+    "Salient Midstream &amp; MLP Fund": [
+        "SMM"
     ], 
     "Sotherly Htl 7 Sr Nt": [
         "SOHOM"
@@ -9042,9 +9252,8 @@
     "Sunamerica GNMA Fund Class B Sha": [
         "GNMBX"
     ], 
-    "State Farm Lifepath 2020 Fund Cl": [
-        "NLWAX", 
-        "NLWBX"
+    "State Farm Bond Fund Class R-1 S": [
+        "SRBOX"
     ], 
     "S&P High Inc Infrast Guggenheim": [
         "GHII"
@@ -9055,8 +9264,8 @@
     "STATE FARM LIFEPATH 2010 FD INST": [
         "SATIX"
     ], 
-    "Sino Agro Food Inc": [
-        "SIAF"
+    "Scudder Strategic Municiple Inco": [
+        "KSM"
     ], 
     "SOUTH CAROLINA ELE": [
         "SCG-"
@@ -9070,10 +9279,8 @@
     "SYNTHENOL INC.": [
         "STHL"
     ], 
-    "Sterling Capital Smid Opportunit": [
-        "SMDPX", 
-        "SMDOX", 
-        "SMDQX"
+    "Summit Materials, Inc.": [
+        "SUM"
     ], 
     "Sanderson Farms In": [
         "SAFM"
@@ -9099,12 +9306,18 @@
     "SLM Cp NTS Srs A": [
         "OSM"
     ], 
-    "Schwab Total Stock Market Index": [
-        "SWTSX"
+    "Scorpio Tankers Inc.": [
+        "SBBC", 
+        "SBNA", 
+        "SBNB", 
+        "STNG"
     ], 
     "Schwab Target 2010 Index Fund In": [
         "SWXAX", 
         "SWYAX"
+    ], 
+    "SENTRY SELECT LAZARD GLOBAL LIS": [
+        "GLS-UN.TO"
     ], 
     "Stone Ridge U.S. Small Cap Varia": [
         "VRSIX", 
@@ -9122,12 +9335,18 @@
     "Sunstone Hotel Pfd A": [
         "SHO-A"
     ], 
-    "S&P/TSX Composite Equal": [
-        "TXCE.TO"
+    "S&P/TSX 60 Equal Weight": [
+        "TXEW.TO"
     ], 
-    "Sterling Capital  Equity Index F": [
-        "BBEQX", 
-        "BIEQX"
+    "Sei Inst Mgd TR Multi-Strategy A": [
+        "SMSAX"
+    ], 
+    "SUNAMERICA MUNICIPAL MONEY MARKE": [
+        "NMGXX", 
+        "NMKXX"
+    ], 
+    "Skana Capital Corp.": [
+        "SKN.VN"
     ], 
     "Spirit of America Energy Fund -": [
         "SACEX"
@@ -9206,8 +9425,8 @@
     "SEARCH CAPITAL INC": [
         "SCH-P.VN"
     ], 
-    "Sino Clean Energy Inc.": [
-        "SCEI"
+    "Simpson Manufacturing Company, Inc.": [
+        "SSD"
     ], 
     "Schwab California Tax Free Yield": [
         "SWYCX"
@@ -9256,8 +9475,8 @@
     "SPRING & MERCER CA PITAL CORP": [
         "SPN-P.VN"
     ], 
-    "Southpeak Inter Wt W": [
-        "SOPKW"
+    "SABINA SILVER CORPORATION": [
+        "SBB.VN"
     ], 
     "Solar Power Inc.": [
         "SOPW"
@@ -9265,24 +9484,20 @@
     "SMOOTH GBL CH HDGS": [
         "SMGH"
     ], 
-    "SUNAMERICA STYLE SEL SER FOCUSED": [
-        "SSLTX"
+    "Saratoga Advantage Tr. Internati": [
+        "SIECX"
     ], 
     "Sanford C. Bernstein Intermediat": [
         "SNIDX"
     ], 
-    "Sa Worldwide Moderate Growth Fun": [
-        "SAWMX"
+    "Sonesta International Hotels Cor": [
+        "SNSTA"
     ], 
     "Southpeak Inter Wt Z": [
         "SOPKZ"
     ], 
-    "Salient MLP & Energy Infrastruct": [
-        "SMRPX", 
-        "SMAPX", 
-        "SMFPX", 
-        "SMLPX", 
-        "XSMFX"
+    "SSGA GROWTH & INCOME FD": [
+        "SSGWX"
     ], 
     "Sama Resources Inc Resso": [
         "SME.VN"
@@ -9290,11 +9505,11 @@
     "San Diego 6 E 450 Pe": [
         "SDO-B"
     ], 
-    "Smartfinancial Cm ST": [
-        "SMBK"
+    "Sangoma Technologies Cor": [
+        "STC.VN"
     ], 
-    "Swedish Krona Trust": [
-        "FXS"
+    "SOUTHWEST WATER CO": [
+        "SWWC"
     ], 
     "Sinopec Shangai Petrochemical Co": [
         "SHI"
@@ -9363,8 +9578,8 @@
         "RSLDX", 
         "SFCWX"
     ], 
-    "Sentry Select Primary Me": [
-        "PME.TO"
+    "SSGA US Large Cap Low Vol Index": [
+        "LGLV"
     ], 
     "Simplepons Inc": [
         "QPON"
@@ -9384,11 +9599,18 @@
     "SGX Resources Inc": [
         "SXR.VN"
     ], 
-    "Spepan 5.5 Cvpr": [
-        "SCL-"
+    "State Farm Lifepath 2020 Fund Cl": [
+        "NLWAX", 
+        "NLWBX"
     ], 
     "Silver Wheaton Corp. Wts USD": [
         "SLW-WT-U.TO"
+    ], 
+    "Safe Bulkers Inc": [
+        "SB", 
+        "SB-B", 
+        "SB-C", 
+        "SB-D"
     ], 
     "Sei Vp Defensive Strategy Fund C": [
         "SVPDX"
@@ -9416,17 +9638,17 @@
     "Saratoga International Equity Po": [
         "SIEPX"
     ], 
-    "Small-Cap Profund Service Class": [
-        "SLPSX"
+    "Sei Insti Mgd TR Core Fixed Inco": [
+        "SCXIX"
     ], 
     "S&P Midcap 400 ETF Vanguard": [
         "IVOO"
     ], 
-    "S&P/TSX Preferred Share": [
-        "TXPL.TO"
+    "SIMON PPTY PFD I": [
+        "SPG-I"
     ], 
-    "SANTA MONICA MEDIA C": [
-        "MEJ.U"
+    "STUDENT LOAN CP": [
+        "STU"
     ], 
     "Strayer Education": [
         "STRA"
@@ -9453,20 +9675,23 @@
     "S&P/TSX Composite High B": [
         "TXHB.TO"
     ], 
-    "Ssi Strategic Convertible Securi": [
-        "FCVT"
+    "STATE STREET INSTI TAX FREE MONE": [
+        "TFVXX"
     ], 
     "Semiconductor Bear 3X Direxion": [
         "SOXS"
     ], 
-    "S&P/TSX Capped Real Esta": [
-        "TTRE.TO"
+    "Sc Pimco Total Return Fund Servi": [
+        "SPTSX"
     ], 
-    "Safe Bulkers Inc": [
-        "SB", 
-        "SB-B", 
-        "SB-C", 
-        "SB-D"
+    "SPDR CA Muni Bd Barclays Capital": [
+        "CXA"
+    ], 
+    "Synthetic Fixed-Income Securities, Inc.": [
+        "GJP", 
+        "GJR", 
+        "GJT", 
+        "GJV"
     ], 
     "Sei Investments Co": [
         "SEIC"
@@ -9474,8 +9699,8 @@
     "S&P Biotech SPDR": [
         "XBI"
     ], 
-    "Stratabound Minerals Corp": [
-        "SB.VN"
+    "Ssi Strategic Convertible Securi": [
+        "FCVT"
     ], 
     "Sentisearch Inc": [
         "SSRC"
@@ -9492,8 +9717,8 @@
     "SLM Cp 6% Sr Nt": [
         "JSM"
     ], 
-    "South American Silver Corp.": [
-        "SAC.TO"
+    "S&P/TSX Capped Real Esta": [
+        "TTRE.TO"
     ], 
     "Skypostal Networks Inc": [
         "SKPN"
@@ -9517,11 +9742,11 @@
     "S&P 500 High Qlty Powershares": [
         "SPHQ"
     ], 
-    "SIGNATURE EYEWEAR": [
-        "SEYE"
+    "S&P 500 VIX Inv S/T Fut ETN Ipat": [
+        "XXV"
     ], 
-    "Scout Prime Money Market Fund In": [
-        "UMPXX"
+    "Stralem Equity Fund - Adv Class": [
+        "STRAX"
     ], 
     "S&P Target Date Retirement Inc I": [
         "TGR"
@@ -9532,11 +9757,11 @@
     "Southern Pacific Res. Co": [
         "STP-DB.TO"
     ], 
-    "Sei Insti Mgd TR Large Cap Fund": [
-        "SLGAX"
+    "Schwab Intermediate-Term Bond Fd": [
+        "SWIIX"
     ], 
-    "Standard Tolling Corp": [
-        "TON.VN"
+    "SELIGMAN MUNICIPAL FD SRS INC MD": [
+        "SMDDX"
     ], 
     "Synovus Financial Corp. Fixed-": [
         "SNV-C"
@@ -9553,12 +9778,20 @@
     "Sg Spirit Gold Inc": [
         "SG.VN"
     ], 
+    "Sa Real Estate Securities Fund": [
+        "SAREX"
+    ], 
+    "Schwab Markettrack Growth Portfo": [
+        "SWHGX", 
+        "SWPGX"
+    ], 
     "Stemgen Inc.": [
         "SGNI"
     ], 
-    "Stream Global Services Inc": [
-        "SGS", 
-        "SGS.U"
+    "SELIGMAN MUNICIPAL FD SRS INC MI": [
+        "SMICX", 
+        "SMNDX", 
+        "SMODX"
     ], 
     "SPDR Barclays International Hig": [
         "IJNK"
@@ -9587,6 +9820,9 @@
     "S&P/TSX Equal Weight Div": [
         "TXDE.TO"
     ], 
+    "SC Ibbotson Growth Fund Service": [
+        "SIGSX"
+    ], 
     "S&P Russia SPDR": [
         "RBL"
     ], 
@@ -9598,6 +9834,9 @@
     ], 
     "SILVERBIRCH INC": [
         "SVB.VN"
+    ], 
+    "Sentinel Capital Growth Fd Cl I": [
+        "SICGX"
     ], 
     "Scout Core Plus Bond Fund Insti": [
         "SCPZX"
@@ -9619,26 +9858,30 @@
         "SDCCX", 
         "SDCIX"
     ], 
-    "SOUTHERN PACIFIC RESOURCES CORP": [
-        "STP.VN"
+    "SUNRISE ENERGY RES": [
+        "SEYR"
     ], 
     "State Farm Equity & Bond Fund Cl": [
         "NBSAX", 
         "NBSBX"
     ], 
-    "SP MS 7.5% SPARQS CO": [
-        "CFM"
+    "Sweden Index MSCI Ishares": [
+        "EWD"
     ], 
     "Supreme Pharmaceuticals Inc.": [
         "FIRE.VN"
     ], 
-    "Sc Lord Abbett Growth & Income F": [
-        "SCLGX", 
-        "SCLSX"
+    "Stans Energy Corp": [
+        "RUU.VN", 
+        "HRE.VN"
     ], 
     "Schwab Target 2060 Index Fund In": [
         "SWXKX", 
         "SWYNX"
+    ], 
+    "Schroder Total Return Fixed Inco": [
+        "SBBIX", 
+        "SBBVX"
     ], 
     "S&P/TSX Composite Index": [
         "TXBA.TO"
@@ -9678,8 +9921,11 @@
     "STI CLASSIC U S GOVERNMENT SECUR": [
         "STUXX"
     ], 
-    "S&P Smallcap 600 Pure Value Gugg": [
-        "RZV"
+    "Sachem Capital Corp": [
+        "SACH"
+    ], 
+    "Spanish Mountain Gold Lt": [
+        "SPA.VN"
     ], 
     "Short Extended Russell 1000 Tr I": [
         "ROSA"
@@ -9690,10 +9936,8 @@
     "Smith & Wesson": [
         "SWHC"
     ], 
-    "Shopify Inc": [
-        "SHOP", 
-        "SH.TO", 
-        "SHOP.TO"
+    "SOUTHWESTERN RESOURCES CORP": [
+        "SWG.TO"
     ], 
     "Sienna Resources Inc": [
         "AEFI", 
@@ -9711,6 +9955,9 @@
     ], 
     "Srs Labs": [
         "SRSL"
+    ], 
+    "State Farm Lifepath 2040 Fund In": [
+        "SAUIX"
     ], 
     "Superior Drilling Products Inc": [
         "SDPI"
@@ -9767,8 +10014,8 @@
         "SWCAU", 
         "SWCAW"
     ], 
-    "SILVERSTONE RESOURCES CORP": [
-        "SST.VN"
+    "Sooner Holdings Inc": [
+        "SOON"
     ], 
     "Snow Capital Opportunity Fund Cl": [
         "SNOCX"
@@ -9776,11 +10023,23 @@
     "Stria Capital Inc": [
         "SRA-P.VN"
     ], 
+    "S&amp;P Global Inc.": [
+        "SPGI"
+    ], 
+    "Standard Pacific LP": [
+        "SPF"
+    ], 
     "Soundwatch Capital Core Hedged E": [
         "BHHEX"
     ], 
     "Saratoga Advantage Tr. Investmen": [
         "SQBCX"
+    ], 
+    "Scout Prime Money Market Fund In": [
+        "UMPXX"
+    ], 
+    "SELIGMAN PA MUNICIPAL FUND CLASS": [
+        "SPTEX"
     ], 
     "SANTA FE ENGY TRUST": [
         "SFF"
@@ -9811,8 +10070,8 @@
     "Sprott Physical Silver Trust ETV": [
         "PSLV"
     ], 
-    "Santo Mining Corp": [
-        "SANP"
+    "Stallion Synergies Inc.": [
+        "SSYRE"
     ], 
     "Sykes Enterprises": [
         "SYKE"
@@ -9841,9 +10100,8 @@
     "Sungame Corp": [
         "SGMZ"
     ], 
-    "Sc Oppenheimer Large Cap Core Fu": [
-        "SOCIX", 
-        "SOCSX"
+    "State Auto Finl Corp": [
+        "STFC"
     ], 
     "Step Energy Services Ltd": [
         "STEP.TO"
@@ -9853,6 +10111,9 @@
     ], 
     "S&P Target Date 2020 Ishares": [
         "TZG"
+    ], 
+    "Sei Insti Mgd TR Large Cap Fund": [
+        "SLGAX"
     ], 
     "SUMMIT LARGE CAP GROWTH FUND CLA": [
         "SFLGX", 
@@ -9868,6 +10129,13 @@
     ], 
     "Sustainable Energy Technologies": [
         "STG.VN"
+    ], 
+    "Sentinel Total Return Bond Fund": [
+        "SATRX", 
+        "SCTRX", 
+        "SITRX", 
+        "SBRRX", 
+        "STRRX"
     ], 
     "Sei Insti Inv TR Small Cap Fund": [
         "SLPAX"
@@ -9894,17 +10162,17 @@
     "S&P CA Municipal Bond Ishares": [
         "CMF"
     ], 
+    "SENIOR OPTICIAN SVC": [
+        "SOSV"
+    ], 
     "SCHWAB INTERNATIONAL INDEX FUND": [
         "SWINX"
-    ], 
-    "Sma Relationship Trust Series M": [
-        "SRTMX"
     ], 
     "SELIGMAN TARGETFUND CORE CLASS I": [
         "SHVIX"
     ], 
-    "STOCKGROUP INFO SYS": [
-        "SWEB"
+    "Security California Bancorp": [
+        "SCAF"
     ], 
     "Short-Term Muni Bond ETF SPDR": [
         "SHM"
@@ -9915,8 +10183,8 @@
     "SELIGMAN TARGETFUND CORE CLASS D": [
         "SHVDX"
     ], 
-    "SELIGMAN TARGETFUND CORE CLASS C": [
-        "SHVCX"
+    "Sma Relationship Trust Series M": [
+        "SRTMX"
     ], 
     "SELIGMAN TARGETFUND CORE CLASS A": [
         "SHVAX"
@@ -9929,6 +10197,10 @@
     ], 
     "Sama Graphite Inc": [
         "SRG.VN"
+    ], 
+    "SPROTT MOLYDBENUM PARTCP CORP": [
+        "MLY-WT.TO", 
+        "MLY.TO"
     ], 
     "Santa Maria Petroleum In": [
         "SMQ-H.VN"
@@ -9954,8 +10226,14 @@
         "SRY-WT.TO", 
         "SRY.TO"
     ], 
+    "Scorpion Resources Inc": [
+        "SR-H.VN"
+    ], 
     "SPDR Build Amer Bd Barclays Capi": [
         "BABS"
+    ], 
+    "Spepan 5.5 Cvpr": [
+        "SCL-"
     ], 
     "Schwab US TIPS ETF": [
         "SCHP"
@@ -10003,14 +10281,17 @@
     "Superior Plus Corp 7.5 U": [
         "SPB-DB-G.TO"
     ], 
+    "Sei Market Growth Strategy Fd Cl": [
+        "SMKDX"
+    ], 
     "Stone Ridge All Asset Variance R": [
         "AVRPX"
     ], 
     "SUFFOLKFIRST BANK": [
         "SUFB"
     ], 
-    "Spectrum Low Volatility Fund Inv": [
-        "SVARX"
+    "SHUMATE INDUSTRIES": [
+        "SHMT"
     ], 
     "SPDR DJ Total Market": [
         "TMW"
@@ -10025,8 +10306,8 @@
     "SOUTHRIDGE ENTPRISES": [
         "SORD"
     ], 
-    "Santa Cruz Cty Bk CA": [
-        "SCZC"
+    "Serabi Gold Plc": [
+        "SBI.TO"
     ], 
     "SUNAMERICA GROWTH OPPORTUNITIES": [
         "SGWBX"
@@ -10041,6 +10322,9 @@
         "STWTX", 
         "STWVX"
     ], 
+    "Savant Explorations Ltd.": [
+        "SVT.VN"
+    ], 
     "Summit Midstream Partners LP": [
         "SMLP"
     ], 
@@ -10053,14 +10337,14 @@
     "Suncoke Energy Inc": [
         "SXC"
     ], 
-    "Sun Capital Money Market Fd": [
-        "SMFXX"
+    "Seadrill Partners LLC": [
+        "SDLP"
     ], 
     "Sunoco Logistics Partners LP": [
         "SXL"
     ], 
-    "SSGA GROWTH & INCOME FD": [
-        "SSGWX"
+    "STATS CHIPPAC ADR": [
+        "STTS"
     ], 
     "Strata Oil & Gas Inc": [
         "SOIGF"
@@ -10089,26 +10373,31 @@
     "STRAIT GOLD CORPORATION WT EXP": [
         "SRD-WT.VN"
     ], 
-    "Split Reit Opportunity Trust P": [
-        "SOT-PA.TO"
-    ], 
     "SUN RED CAPITAL CORP": [
         "SSQ-P.VN"
+    ], 
+    "Santo Mining Corp": [
+        "SANP"
     ], 
     "Scout Federal Money Market Fund": [
         "UMFXX", 
         "UMGXX"
     ], 
-    "State Street Target Retirement F": [
-        "SSFLX", 
-        "SSFNX", 
-        "SSFOX"
+    "Southern California Edison Company": [
+        "SCE^F", 
+        "SCE^G", 
+        "SCE^H", 
+        "SCE^J", 
+        "SCE^K"
     ], 
     "SCHRODER MUNI BD FD INVESTOR SHS": [
         "SMBIX"
     ], 
     "STI CLASSIC VIRGINIA INTERMEDIAT": [
         "SVILX"
+    ], 
+    "Schwab US Treasury Money Fund": [
+        "SWUXX"
     ], 
     "SHORT TERM INCOME FD MONEY MARKE": [
         "SIBXX"
@@ -10147,6 +10436,9 @@
     "ST. BERNARD SFT WTS": [
         "SBSWW"
     ], 
+    "Salida Wealth Preservation Fund": [
+        "SWP-UN.TO"
+    ], 
     "Sleep Country Canada Hol": [
         "ZZZ.TO"
     ], 
@@ -10159,8 +10451,14 @@
     "Smi Conservative Allocation Fund": [
         "SMILX"
     ], 
+    "S&P Aerospace & Defense SPDR": [
+        "XAR"
+    ], 
     "SUTOR TECHNOLOGY GRP": [
         "SUOT"
+    ], 
+    "Sonus Networks Inc": [
+        "SONS"
     ], 
     "Swissinso Holding": [
         "SWHN"
@@ -10168,8 +10466,11 @@
     "Stratasys Ltd": [
         "SSYS"
     ], 
-    "Seacor Marine Holdings Inc.": [
-        "SMHI"
+    "SIGNATURE EYEWEAR": [
+        "SEYE"
+    ], 
+    "S&P/Topix 150 Index Ishares": [
+        "ITF"
     ], 
     "Sei Insti Mgd TR Large Cap Growt": [
         "SPGIX"
@@ -10229,8 +10530,14 @@
     "Symbid Corp": [
         "SBID"
     ], 
+    "SKYHAWK SMALL CAP FUND": [
+        "SKYSX"
+    ], 
     "SCHWAB S P 500 INDEX FUND INVEST": [
         "SWPIX"
+    ], 
+    "Santander Consumer USA Holdings Inc.": [
+        "SC"
     ], 
     "State Street Global Managed Vola": [
         "SSGMX", 
@@ -10239,8 +10546,12 @@
     "SUN CAL ENERGY INC": [
         "SCEY"
     ], 
-    "Sonoma Resources Inc": [
-        "SRQ.VN"
+    "Sterling Capital Mid Value Fund": [
+        "OVEAX", 
+        "OVEBX", 
+        "OVECX", 
+        "OVEIX", 
+        "OVERX"
     ], 
     "Sun Entertainment Holdin": [
         "SED.VN"
@@ -10257,18 +10568,26 @@
     "Short Precious Metals Profund In": [
         "SPPIX"
     ], 
-    "Schwab Target 2020 Index Fund In": [
-        "SWXCX", 
-        "SWYLX"
+    "Sound Worldwide Hldg": [
+        "SWWH"
     ], 
     "Schwab Advisor Cash Reserves Swe": [
         "SWQXX"
     ], 
+    "S&P Intl Dev High Qlty Powershar": [
+        "IDHQ"
+    ], 
     "SHINE MEDIA ACQ UNIT": [
         "SHNDU"
     ], 
+    "Sibanye Gold Limited": [
+        "SBGL"
+    ], 
     "Santander Finance Preferred Sa": [
         "SAN-B"
+    ], 
+    "Sparrow Growth Fd Cl A": [
+        "SGFFX"
     ], 
     "SHINE MEDIA ACQ CORP": [
         "SHND"
@@ -10285,11 +10604,18 @@
     "Sit Rising Rate ETF": [
         "RISE"
     ], 
+    "Schwab Target 2020 Index Fund In": [
+        "SWXCX", 
+        "SWYLX"
+    ], 
     "S&P Quality Rankings Global Equi": [
         "XBQYX"
     ], 
-    "Sandspring Resources Ltd": [
-        "SSP.VN"
+    "Samson Oil & Gas Ltd": [
+        "SSN"
+    ], 
+    "Stratabound Minerals Corp": [
+        "SB.VN"
     ], 
     "Strats Sm Trust For The Procter": [
         "GJR"
@@ -10300,8 +10626,12 @@
     "Sc Pimco Total Return Fund Initi": [
         "SCPTX"
     ], 
-    "Strongco Corporation": [
-        "SQP.TO"
+    "Sc Oppenheimer Large Cap Core Fu": [
+        "SOCIX", 
+        "SOCSX"
+    ], 
+    "Stone Harbor Emerging Markets De": [
+        "SHADX"
     ], 
     "Sunesis Pharmaceutic": [
         "SNSS"
@@ -10325,8 +10655,8 @@
     "SUMMIT HIGH YIELD BOND FUND": [
         "SAPHX"
     ], 
-    "Sit International  Fund": [
-        "SNGRX"
+    "SOUTHERN PACIFIC RESOURCES CORP": [
+        "STP.VN"
     ], 
     "SLM Corp Med Nt A": [
         "ISM"
@@ -10340,8 +10670,8 @@
     "Seven Arts Pictures Plc": [
         "SAPX"
     ], 
-    "SECURELOGIC CORP": [
-        "SLGI"
+    "Strategic Advisers Core Fund": [
+        "FCSAX"
     ], 
     "Seasonal Natural Gas ETN Ipath": [
         "DCNG"
@@ -10370,17 +10700,20 @@
     "STR PD 7.75 AFC CAP": [
         "KRH"
     ], 
-    "S&P Pharmaceuticals SPDR": [
-        "XPH"
+    "Suncor Energy  Inc.": [
+        "SU"
+    ], 
+    "Swiss Franc Trust": [
+        "FXF"
     ], 
     "STEREO VISION EN NEW": [
         "SVSN"
     ], 
-    "Schwab Monthly Income Fund Moder": [
-        "SWJRX"
+    "Sentinel Small Company Fd Class": [
+        "SSCOX"
     ], 
-    "Stone Harbor Emerging Markets Co": [
-        "SHCDX"
+    "Swedish Krona Trust": [
+        "FXS"
     ], 
     "SECURITY INCOME FD INCM OPPORT S": [
         "SIOBX"
@@ -10392,8 +10725,8 @@
     "Spectral Medical Inc": [
         "EDT.TO"
     ], 
-    "Schwab Institutional Advantage M": [
-        "SWIXX"
+    "Sonic Automotive, Inc.": [
+        "SAH"
     ], 
     "SENTINAL SMALL-MID CAP FD CL I": [
         "SESMX"
@@ -10401,11 +10734,15 @@
     "SUPERIOR OFF. INT.": [
         "DEEP"
     ], 
-    "Sei Asset Allocation TR Moderate": [
-        "SMOAX"
+    "Sc Lord Abbett Growth & Income F": [
+        "SCLGX", 
+        "SCLSX"
     ], 
-    "SHERMAN WSC ACQ UNIT": [
-        "SACQU"
+    "Swift Transportation Company": [
+        "SWFT"
+    ], 
+    "S&P/TSX Preferred Share": [
+        "TXPL.TO"
     ], 
     "Sparta Capital Ltd": [
         "SAY.VN", 
@@ -10417,20 +10754,20 @@
     "S&P Target Date 2030 Ishares": [
         "TZL"
     ], 
-    "Silicon Motion Techn": [
-        "SIMO"
+    "S&P Smallcap Growth ETF SPDR": [
+        "SLYG"
     ], 
     "Symphony Floating Rate S": [
         "SSF-UN.TO"
     ], 
-    "Ssga International Stock Selecti": [
-        "SSARX"
+    "STREETTRACKS SERIES": [
+        "ELV"
     ], 
     "Sei Vp Balanced Strategy Fund Cl": [
         "SVCMX"
     ], 
-    "Sunedison Semicn Ord": [
-        "SEMI"
+    "Swiss Helvetia Fund": [
+        "SWZ"
     ], 
     "Stancorp Financial Group": [
         "SFG"
@@ -10441,12 +10778,21 @@
     "Sei Tax Exempt Trust - Intermedi": [
         "SEIMX"
     ], 
-    "Saratoga Advantage Tr. Internati": [
-        "SIECX"
+    "Sun Healthcare Group": [
+        "SUNH"
+    ], 
+    "Spirit Aerosystems Holdings, Inc.": [
+        "SPR"
     ], 
     "Sterling Capital Kentucky Interm": [
         "BKTAX", 
         "BKCAX"
+    ], 
+    "SANTA MONICA MEDIA C": [
+        "MEJ.U"
+    ], 
+    "Stone Resources Limited": [
+        "SRH.VN"
     ], 
     "SPECIALTY UNDERWRITE": [
         "SUAI"
@@ -10456,6 +10802,9 @@
     ], 
     "Stoxx Euro Select Div First Trus": [
         "FDD"
+    ], 
+    "SELIGMAN HIGH YIELD BD SERIES CL": [
+        "SHYRX"
     ], 
     "SHORT DURATION BOND FUND INVESTO": [
         "LBSDX"
@@ -10485,17 +10834,20 @@
     "SECURED FINANCIAL NW": [
         "SFNL"
     ], 
-    "Siebert Fin Cp": [
-        "SIEB"
+    "SYSCAN INTERNATIONAL INC. [TIER": [
+        "SYA.VN"
     ], 
-    "S&P/TSX 60 Equal Weight": [
-        "TXEW.TO"
+    "Speedway Motorsports, Inc.": [
+        "TRK"
     ], 
     "Swingplane Ventures": [
         "SWVI"
     ], 
     "SATELLITE NEWSPAPERS": [
         "SNWP"
+    ], 
+    "Stone Harbor Emerging Markets Co": [
+        "SHCDX"
     ], 
     "SEWARD MULTI MANAGER EQUITY FD I": [
         "SMQCX", 
@@ -10505,12 +10857,16 @@
         "FLEPX", 
         "FLIPX"
     ], 
+    "Santa Lucia Bcp Ca": [
+        "SLBA"
+    ], 
     "Sun Life Financial Inc.": [
-        "SLF.TO", 
+        "SLF-PR-G.TO", 
         "SLF-PR-B.TO", 
-        "SLF-PR-D.TO", 
         "SLF-PR-E.TO", 
-        "SLF-PR-G.TO"
+        "SLF.TO", 
+        "SLF", 
+        "SLF-PR-D.TO"
     ], 
     "Solar Energy ETF Vaneck": [
         "KWT"
@@ -10519,8 +10875,8 @@
         "ZZ", 
         "ZZC"
     ], 
-    "Security Bancorp Inc [Tn]": [
-        "SCYT"
+    "Sector Rotation Fund No Load Sha": [
+        "NAVFX"
     ], 
     "Sandalwood Opportunity Fd Cl A": [
         "SANAX"
@@ -10528,8 +10884,8 @@
     "S&P Emrg Midl East & Africa SPDR": [
         "GAF"
     ], 
-    "Sierra Vista Bank Ca": [
-        "SVBA"
+    "Snap Inc.": [
+        "SNAP"
     ], 
     "Sandalwood Opportunity Fd Cl I": [
         "SANIX"
@@ -10568,8 +10924,8 @@
     "SEQUA CP CL B": [
         "SQA.B"
     ], 
-    "Spanish Mountain Gold Lt": [
-        "SPA.VN"
+    "Strateco Resources Inc.": [
+        "RSC.TO"
     ], 
     "SIRICOMM INC": [
         "SIRC"
@@ -10593,8 +10949,8 @@
     "Saratoga Adv Tr Municipal Bd Por": [
         "SMBZX"
     ], 
-    "Sei Global Managed Volatility Fu": [
-        "SVTAX"
+    "State Street Corporation Depos": [
+        "STT-E"
     ], 
     "SONA MOBILE HOLDINGS": [
         "SNMB"
@@ -10612,26 +10968,34 @@
         "SMCI"
     ], 
     "Shaw Communications Inc.": [
-        "SJR-B.TO", 
-        "SJR-A.VN"
+        "SJR", 
+        "SJR-A.VN", 
+        "SJR-B.TO"
     ], 
     "SPA MARKETGRADER 40": [
         "SFV"
     ], 
+    "Starlight US Multi Family No 5 U": [
+        "STUS-U.VN", 
+        "SUA-U.VN"
+    ], 
     "SANGUINE CORPORATION": [
         "SGNC"
     ], 
-    "Searchmedia Hldg Ltd": [
-        "IDI.W"
+    "Sunedison Inc": [
+        "SUNE"
     ], 
     "Select Energy Services Inc.": [
         "WTTR"
     ], 
-    "Schwab US Largecap Growth ETF": [
-        "SCHG"
+    "Stoneridge, Inc.": [
+        "SRI"
     ], 
     "Shell Midstream Partners LP": [
         "SHLX"
+    ], 
+    "Superior Energy Services, Inc.": [
+        "SPN"
     ], 
     "Singapore Dollar Currencyshares": [
         "FXSG"
@@ -10659,9 +11023,6 @@
     "Smead Value Fund Investor Class": [
         "SMVLX"
     ], 
-    "SOUTHWESTERN RESOURCES CORP": [
-        "SWG.TO"
-    ], 
     "S&P Smallcap Intl SPDR": [
         "GWX"
     ], 
@@ -10677,11 +11038,14 @@
     "Solimar Energy Limited": [
         "SXS.VN"
     ], 
+    "S&P 500 Dynamic Veqtor ETN Barcl": [
+        "VQT"
+    ], 
     "S&P Smallcap 600 Pure Growth Gug": [
         "RZG"
     ], 
-    "Skyline Corp": [
-        "SKY"
+    "SELIGMAN SMALLER CAP VALUE FUND": [
+        "SSVDX"
     ], 
     "SSGA Bond Market Fd": [
         "SSBMX"
@@ -10692,8 +11056,8 @@
     "Soundbite Communications": [
         "SDBT"
     ], 
-    "Sensus Healthcare Inc": [
-        "SRTS"
+    "SOUTHWALL TECH INC#": [
+        "SWTX"
     ], 
     "Steinberg Select Fund Investor S": [
         "STMAX"
@@ -10707,11 +11071,8 @@
     "Sanford C. Bernstein Fund II Inc": [
         "SIIDX"
     ], 
-    "SELIGMAN TIME HORIZON 20 CLASS D": [
-        "STWDX"
-    ], 
-    "Silvercrest Metals Inc Wts": [
-        "SIL-WT.VN"
+    "STORE Capital Corporation": [
+        "STOR"
     ], 
     "SPDR DJ WILSHIRE SMA": [
         "DSC", 
@@ -10721,12 +11082,18 @@
     "Sugar Creek Fin Corp": [
         "SUGR"
     ], 
+    "Sino Clean Energy Inc.": [
+        "SCEI"
+    ], 
     "State Farm Bond Fund Legacy Clas": [
         "SFBAX", 
         "SFBBX"
     ], 
     "S&P Global Cons Disc Ishares": [
         "RXI"
+    ], 
+    "Sandston Corp": [
+        "SDON"
     ], 
     "Smart": [
         "SFS"
@@ -10743,11 +11110,17 @@
     "State Farm Lifepath 2030 Fund In": [
         "SAYIX"
     ], 
+    "Sunedison Semicn Ord": [
+        "SEMI"
+    ], 
     "Sprott Focus Trust": [
         "FUND"
     ], 
-    "SILVER RESERVE CORP.": [
-        "SLVV"
+    "Sagent Pharm Inc": [
+        "SGNT"
+    ], 
+    "Search Minerals Inc.": [
+        "SMY.VN"
     ], 
     "SELIGMAN NEW TECHNOLOGIES FUND I": [
         "XSNTX"
@@ -10758,8 +11131,11 @@
     "Sterling Constructio": [
         "STRL"
     ], 
-    "Simon Prop Grp Pfd J": [
-        "SPG-J"
+    "Sanofi": [
+        "SNY"
+    ], 
+    "Spartan Motors Inc": [
+        "SPAR"
     ], 
     "Schooner Hedged Alternative Inco": [
         "SHAAX", 
@@ -10777,6 +11153,9 @@
     ], 
     "SENTRY SELECT CHINA FUND": [
         "CHZ-UN.TO"
+    ], 
+    "SILVERSTONE RESOURCES CORP": [
+        "SST.VN"
     ], 
     "S&P Materials Sector Intl SPDR": [
         "IRV"
@@ -10883,6 +11262,9 @@
     "S&P 500 Buywrite Powershares": [
         "PBP"
     ], 
+    "S&P 500 Pure Growth Guggenheim": [
+        "RPG"
+    ], 
     "Schwab Fundamental US Largecap": [
         "FNDX"
     ], 
@@ -10904,9 +11286,15 @@
     "Silverton Adventures": [
         "SVAD"
     ], 
+    "SAMSONITE CORP": [
+        "SAMC"
+    ], 
     "Spartan Global Ex US Index Fd In": [
         "FSGSX", 
         "FSGUX"
+    ], 
+    "Sonoma Resources Inc": [
+        "SRQ.VN"
     ], 
     "S&P/TSX Composite Buybac": [
         "TXBB.TO"
@@ -10915,10 +11303,8 @@
         "XSMMX", 
         "SMM"
     ], 
-    "Sonde Resources Corp": [
-        "SOQ", 
-        "SOQ.TO", 
-        "SOQ.VN"
+    "Selectica Inc": [
+        "SLTC"
     ], 
     "Seix Global Strategy Fund Class": [
         "CGSIX"
@@ -10926,6 +11312,9 @@
     "Sandy Lake Gold Inc": [
         "SDL.VN", 
         "SLAU.VN"
+    ], 
+    "Sutherland Asset Management Corporation": [
+        "SLD"
     ], 
     "Sonoro Metals Corp": [
         "SMO.VN"
@@ -10942,6 +11331,12 @@
     "State Street Premier Growth Equi": [
         "SPGSX"
     ], 
+    "SELIGMAN TARGETFUND CORE CLASS C": [
+        "SHVCX"
+    ], 
+    "SP Plus Corporation": [
+        "SP"
+    ], 
     "SECURITY INCOME FUND CAPITAL PRE": [
         "SICBX", 
         "SICCX"
@@ -10955,9 +11350,8 @@
     "Sea 2 Sky Corp": [
         "ECTH"
     ], 
-    "Sam Sustainable Global Active Fd": [
-        "SGAIX", 
-        "SGAQX"
+    "S&P Pharmaceuticals SPDR": [
+        "XPH"
     ], 
     "Sentinel Mid Cap Fd Cl I": [
         "SIMGX"
@@ -10971,6 +11365,9 @@
     "Starr Peak Exploration Ltd": [
         "STE.VN"
     ], 
+    "S&P/TSX Capped REIT": [
+        "RTRE.TO"
+    ], 
     "Sentinel Mid Cap Fd Cl C": [
         "SMGCX"
     ], 
@@ -10982,6 +11379,9 @@
     ], 
     "STERLING SHOES INCOME FUND": [
         "SSI-UN.TO"
+    ], 
+    "Sxc Health Solutio Com Npv": [
+        "SXC.TO"
     ], 
     "Style Select Series Focused Mult": [
         "SSAAX", 
@@ -10996,18 +11396,23 @@
     "Seligman Growth Fund Class R5": [
         "SGFIX"
     ], 
-    "State Street Income V.I.S. Fund": [
-        "SSIMX"
+    "State Street Corporation Dep Sh": [
+        "STT-C"
     ], 
-    "Starlight US Multi Family No 5 U": [
-        "STUS-U.VN", 
-        "SUA-U.VN"
+    "SUSTAINABLE PROD ENERGY TRS": [
+        "SPU-UN.TO"
     ], 
     "S&P Conservative Allocation Isha": [
         "AOK"
     ], 
+    "Sei Global Managed Volatility Fu": [
+        "SVTAX"
+    ], 
     "Salazar Resources Limite": [
         "SRL.VN"
+    ], 
+    "Scudder Global High Income Fund, Inc.": [
+        "LBF"
     ], 
     "Select International Equity Fund": [
         "RTIYX", 
@@ -11033,14 +11438,21 @@
     "State Farm Money Market Fund Cl": [
         "SFEXX"
     ], 
-    "Sooner Holdings Inc": [
-        "SOON"
+    "Split Reit Opportunity Trust P": [
+        "SOT-PA.TO"
     ], 
     "Summit Water Infrastructure Mult": [
         "WTRX"
     ], 
+    "Sga International Equity Fund In": [
+        "SGLCX", 
+        "SGNLX"
+    ], 
     "Soul & Vibe Interactive Inc.": [
         "SOUL"
+    ], 
+    "Silverbirch Energy Corp Com": [
+        "SBE.VN"
     ], 
     "Stone Harbor Emerging Markets In": [
         "XEDFX"
@@ -11057,6 +11469,9 @@
     "S&P Intl Preferred Stock Ishares": [
         "IPFF"
     ], 
+    "STARMED GROUP NEW": [
+        "SMEDE"
+    ], 
     "Short Duration TR Tactical ETF S": [
         "STOT"
     ], 
@@ -11065,6 +11480,9 @@
     ], 
     "Schwab Fundamental EM Large Comp": [
         "FNDE"
+    ], 
+    "Skyline Corp": [
+        "SKY"
     ], 
     "Sprott Physical Gold Trust USD": [
         "PHYS-U.TO"
@@ -11090,8 +11508,8 @@
     "SPDR Smallcap Japan": [
         "JSC"
     ], 
-    "SP MS PLUS BASED NKK": [
-        "NIN"
+    "Sierra Iron Ore Corp": [
+        "NAA.VN"
     ], 
     "SPRINGBANK RESOURCES": [
         "SPRG"
@@ -11099,11 +11517,16 @@
     "Short-Term Tresury Bond SPDR": [
         "SST"
     ], 
-    "Sierra Wireless In": [
-        "SWIR"
+    "Sparcap One Ltd": [
+        "SON-P.VN"
     ], 
     "Signature Exploratn": [
         "SXLP"
+    ], 
+    "Swan Defined Risk Emerging Marke": [
+        "SDFIX", 
+        "SDFAX", 
+        "SDFCX"
     ], 
     "Shake Shack Inc": [
         "SHAK"
@@ -11171,26 +11594,38 @@
     "State Farm Equity Fund Instituti": [
         "SLEIX"
     ], 
+    "Six Flags Entertainment Corporation New": [
+        "SIX"
+    ], 
     "SWS Group": [
         "SWS"
     ], 
-    "Shanda Games Limited": [
-        "GAME"
+    "SUNRISE MINERALS INC.": [
+        "SUN.VN"
     ], 
-    "Strats Sm Trust For Allstate Cor": [
-        "GJT"
+    "SR TELECOM INC": [
+        "SRX.TO"
+    ], 
+    "Solarflex Corp": [
+        "SFEX"
     ], 
     "S&P Emrg Mkts Dividend SPDR": [
         "EDIV"
     ], 
-    "Sea Dragon Energy Inc.": [
-        "SDX.VN"
+    "Seadrill Limited": [
+        "SDRL"
     ], 
     "Sequenom Inc": [
         "SQNM"
     ], 
     "STINGER SYSTEMS INC": [
         "STIY"
+    ], 
+    "Strats Sm Trust For Allstate Cor": [
+        "GJT"
+    ], 
+    "Semgroup Corporation": [
+        "SEMG"
     ], 
     "Sei Asset Allocation Trust Marke": [
         "SMGSX"
@@ -11199,6 +11634,9 @@
         "ETFFX", 
         "ETFVX", 
         "ETFYX"
+    ], 
+    "Savvis": [
+        "SVVS"
     ], 
     "SELECT 50 S-1 INCOME TR II": [
         "SDE-UN.TO"
@@ -11219,6 +11657,9 @@
         "SFLCX", 
         "SFLAX", 
         "SFLWX"
+    ], 
+    "Synnex Corporation": [
+        "SNX"
     ], 
     "State Trust - Enhanced Ultra Sho": [
         "STATX"
@@ -11248,8 +11689,11 @@
     "Sextant Core Fund": [
         "SCORX"
     ], 
-    "Simcere Pharmaceutical Group": [
-        "SCR"
+    "Spectrum Low Volatility Fund Inv": [
+        "SVARX"
+    ], 
+    "Sensus Healthcare Inc": [
+        "SRTS"
     ], 
     "Student Transportation Inc 5.25": [
         "STB-DB-A.TO"
@@ -11257,8 +11701,8 @@
     "Snc-Lavalin Sv": [
         "SNC.TO"
     ], 
-    "Schmitt Inds Inc": [
-        "SMIT"
+    "Sego Resources Inc.": [
+        "SGZ.VN"
     ], 
     "Steadymed Ltd Ord Sh": [
         "STDY"
@@ -11266,8 +11710,8 @@
     "S&P Intl Dev Low Volatility Powe": [
         "IDLV"
     ], 
-    "Skyharbour Resources Ltd": [
-        "SYH.VN"
+    "SONOMA VALLEY BANCP": [
+        "SBNK"
     ], 
     "Sprint Corporation": [
         "S"
@@ -11277,6 +11721,9 @@
     ], 
     "Sciti Trust Wts": [
         "SIN-WT.TO"
+    ], 
+    "Skyharbour Resources Ltd": [
+        "SYH.VN"
     ], 
     "Salient Trend Fd Class I": [
         "SPTIX"
@@ -11305,8 +11752,8 @@
     "Strategic Advisers Core Income F": [
         "FPCIX"
     ], 
-    "Sun Healthcare Group": [
-        "SUNH"
+    "SUNAMERICA STYLE SEL SER FOCUSED": [
+        "SSLTX"
     ], 
     "SHANGHAI CENTURY ACQ": [
         "SHA", 
@@ -11318,10 +11765,6 @@
     ], 
     "STALLION GROUP [THE]": [
         "SLGR"
-    ], 
-    "Steward Domestic All-Cap Equity": [
-        "SEECX", 
-        "SEEKX"
     ], 
     "S&P 500 Technology EW Guggenheim": [
         "RYT"
@@ -11341,8 +11784,8 @@
     "Shore Bancshares Inc": [
         "SHBI"
     ], 
-    "Sei Insti Mgd TR Core Fixed Inco": [
-        "SCXIX"
+    "Small-Cap Profund Service Class": [
+        "SLPSX"
     ], 
     "SPDR MSCI EM Beyond BRIC ETF": [
         "EMBB"
@@ -11378,6 +11821,9 @@
     "Stone Harbor Emerging Debt Fund": [
         "SHMDX"
     ], 
+    "Suburban Propane Partners, L.P.": [
+        "SPH"
+    ], 
     "Silicon Image": [
         "SIMG"
     ], 
@@ -11408,6 +11854,9 @@
     "Sarofim Equity Fund": [
         "SRFMX"
     ], 
+    "Silver Falcon Mining": [
+        "SFMI"
+    ], 
     "Spearmint Resources Inc": [
         "SRJ.VN"
     ], 
@@ -11416,6 +11865,9 @@
     ], 
     "Sk Telecom Corp": [
         "SKM"
+    ], 
+    "Sierra Wireless In": [
+        "SWIR"
     ], 
     "SECURED DIGITAL APPS": [
         "SDGL"
@@ -11431,6 +11883,14 @@
     ], 
     "Staples Inc": [
         "SPLS"
+    ], 
+    "STRATS Trust": [
+        "GJH", 
+        "GJO", 
+        "GJS"
+    ], 
+    "SandRidge Permian Trust": [
+        "PER"
     ], 
     "Sajan Cmn Stk": [
         "SAJA"
@@ -11482,8 +11942,8 @@
         "SFNNX", 
         "SFILX"
     ], 
-    "Solarfun Power Holdings Co.": [
-        "SOLF"
+    "SunCoke Energy, Inc.": [
+        "SXC"
     ], 
     "SOLUTIA INC": [
         "SOLUQ"
@@ -11491,8 +11951,11 @@
     "SCHWAB GNMA FUND INVESTOR SHARES": [
         "SWGIX"
     ], 
-    "Sprague Resources LP": [
-        "SRLP"
+    "Southcoast Financial Corp": [
+        "SOCB"
+    ], 
+    "Silver Horn Mining Ltd": [
+        "SILV"
     ], 
     "Sotherly Hotls Sr Nt": [
         "SOHOL"
@@ -11506,6 +11969,9 @@
     "Sears Hometown": [
         "SHOS"
     ], 
+    "Syswin Inc.": [
+        "SYSW"
+    ], 
     "SELIGMAN HIGH INCOME FD SRS US G": [
         "SGVCX"
     ], 
@@ -11514,9 +11980,6 @@
     ], 
     "Second Sight Cmn": [
         "EYES"
-    ], 
-    "Symons Concentrated Small Cap Va": [
-        "SCSVX"
     ], 
     "SOLUTION TECH INTL": [
         "STNL"
@@ -11541,8 +12004,12 @@
     "SABRICH CAPITAL CORPORATION [TI": [
         "SBH-P.VN"
     ], 
-    "Sagent Pharm Inc": [
-        "SGNT"
+    "S&P 500 Crude Oil ETN Morgan Sta": [
+        "BARL"
+    ], 
+    "Saratoga Large Capitalization Va": [
+        "SLCVX", 
+        "SLVYX"
     ], 
     "Spirit of America Income Fund Cl": [
         "SOAIX"
@@ -11556,9 +12023,11 @@
     "Skypeople Fruit Juic": [
         "SPU"
     ], 
-    "Sga International Equity Fund In": [
-        "SGLCX", 
-        "SGNLX"
+    "SELIGMAN TARGEETFUND 2035 CLASS": [
+        "STZCX"
+    ], 
+    "Silvercrest Metals Inc Wts": [
+        "SIL-WT.VN"
     ], 
     "SPIDER RESOURCES INC.": [
         "SPQ.VN"
@@ -11585,18 +12054,24 @@
     "S&P/TSX Capped Telecommu": [
         "TTTS.TO"
     ], 
-    "STI CLASSIC AGGRESSIVE GROWTH ST": [
-        "SAGLX"
-    ], 
     "Sei Daily Income Trust Ultra Sho": [
         "SECPX", 
         "SECYX"
     ], 
+    "Stealth Resources In": [
+        "SERS"
+    ], 
     "Sterling Cons": [
         "STCC"
     ], 
+    "Schwab Municipal Money Fd Select": [
+        "SWLXX"
+    ], 
     "SPDR MSCI South Korea Quality M": [
         "QKOR"
+    ], 
+    "SHERMAN WSC ACQ UNIT": [
+        "SACQU"
     ], 
     "Sparta Comm Services": [
         "SRCO"
@@ -11613,6 +12088,9 @@
     "Secure Energy Services I": [
         "SES.TO"
     ], 
+    "SPDR DJ Midcap": [
+        "EMM"
+    ], 
     "SKY PETROLEUM INC": [
         "SKPIE"
     ], 
@@ -11622,8 +12100,8 @@
         "FQANX", 
         "FQAOX"
     ], 
-    "Schwab Municipal Money Fd Select": [
-        "SWLXX"
+    "Schmitt Inds Inc": [
+        "SMIT"
     ], 
     "Select Total Return Bond Fund Ad": [
         "MSPLX"
@@ -11659,8 +12137,8 @@
     "Sunamerica Income Fds - U.S. Gov": [
         "NASBX"
     ], 
-    "Sutron Corp": [
-        "STRN"
+    "Symons Concentrated Small Cap Va": [
+        "SCSVX"
     ], 
     "STRATUS SVCS GRP INC": [
         "SSVG"
@@ -11668,8 +12146,8 @@
     "Staar Short Term Bond Fund": [
         "SITBX"
     ], 
-    "S&P 500 Crude Oil ETN Morgan Sta": [
-        "BARL"
+    "Schwab Institutional Advantage M": [
+        "SWIXX"
     ], 
     "Symbility Solutions Inc": [
         "SY.VN"
@@ -11689,14 +12167,17 @@
     "S&P Midcap Index Fund Class K": [
         "MIDKX"
     ], 
+    "Sphere 3D Corporation": [
+        "ANY.VN"
+    ], 
     "SELIGMAN CAPITAL FUND INC CLASS": [
         "SLCDX"
     ], 
     "Stratus Pptys Inc": [
         "STRS"
     ], 
-    "Santa Lucia Bcp Ca": [
-        "SLBA"
+    "Sutron Corp": [
+        "STRN"
     ], 
     "Strikepoint Gold Inc.": [
         "SKP.VN"

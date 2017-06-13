@@ -149,7 +149,8 @@ class Runner(object):
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
         mongo_obj = MongoClient()
         db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-        db.insert_one(dict(company_name = comp_name_gen, ppt_name = str(json_data["timestamp"]).replace(".","")))
+        if not db.find_one(dict(company_name = comp_name_gen)):
+            db.insert_one(dict(company_name = comp_name_gen, ppt_name = str(json_data["timestamp"]).replace(".","")))
         mongo_obj.close()
         self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)

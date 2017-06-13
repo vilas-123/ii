@@ -26,8 +26,8 @@
     "XSINVENTORY": [
         "NBIV"
     ], 
-    "Xr Energy Inc": [
-        "XREGE"
+    "Xenith Bankshares Inc New": [
+        "XBKS"
     ], 
     "Xeta Technologies": [
         "XETA"
@@ -53,8 +53,8 @@
     "Xinergy Ltd.": [
         "XRG.TO"
     ], 
-    "Xtra-Gold Res Corp": [
-        "XTGR"
+    "XPLORE TECHNOLOGIES CORP": [
+        "XPL.TO"
     ], 
     "Xun Energy Inc": [
         "XNRG"
@@ -68,14 +68,20 @@
     "XENOS GRP INC": [
         "XNS.TO"
     ], 
-    "XPLORE TECHNOLOGIES CORP": [
-        "XPL.TO"
+    "Xerium Technologies, Inc.": [
+        "XRM"
+    ], 
+    "Xtra-Gold Res Corp": [
+        "XTGR"
     ], 
     "XENO TRANSPLANTS CP": [
         "XENO"
     ], 
     "XELR8 HOLDINGS INC": [
         "BZI"
+    ], 
+    "XPO Logistics, Inc.": [
+        "XPO"
     ], 
     "Xebec Adsorption Inc": [
         "XBC.VN"
@@ -104,6 +110,9 @@
     "Xenon Pharmace Cm Sh": [
         "XENE"
     ], 
+    "Xcel Energy Inc.": [
+        "XEL"
+    ], 
     "Xodtec Led Inc": [
         "XODG"
     ], 
@@ -111,7 +120,8 @@
         "XEL.VN"
     ], 
     "Xerox Corporation": [
-        "XRX-"
+        "XRX-", 
+        "XRX"
     ], 
     "Xtra Gold Resources Corp": [
         "XTG.TO"
@@ -140,14 +150,18 @@
     "Xencor Inc": [
         "XNCR"
     ], 
-    "XS CARGO INCOME FD": [
-        "XSC-UN.TO"
+    "Xactly Corporation": [
+        "XTLY"
+    ], 
+    "Xhibit Corp.": [
+        "XBTC"
     ], 
     "Xrm Global Inc.": [
         "XRM.VN"
     ], 
-    "Xenetic Biosciences Inc": [
-        "XBIO"
+    "Xfit Brands Inc": [
+        "XFTB", 
+        "XFTBE"
     ], 
     "XINHUA CHINA LTD": [
         "XHUA"
@@ -155,8 +169,14 @@
     "Xianburg Data Systems Canada Cor": [
         "XDS.VN"
     ], 
+    "XL Group Ltd.": [
+        "XL"
+    ], 
     "Xinde Technology Co": [
         "WTFS"
+    ], 
+    "XO Group, Inc.": [
+        "XOXO"
     ], 
     "Xenonics Holdings Inc.": [
         "XNNH"
@@ -164,9 +184,11 @@
     "XG Technology Icmn": [
         "XGTI"
     ], 
-    "Xfit Brands Inc": [
-        "XFTB", 
-        "XFTBE"
+    "Xenetic Biosciences Inc": [
+        "XBIO"
+    ], 
+    "Xenia Hotels &amp; Resorts, Inc.": [
+        "XHR"
     ], 
     "XIOM CORP": [
         "XMCP"
@@ -219,6 +241,9 @@
     "Xemplar Energy Corp.": [
         "XE.VN"
     ], 
+    "Xylem Inc.": [
+        "XYL"
+    ], 
     "Xumanii": [
         "XUII"
     ], 
@@ -243,8 +268,8 @@
     "Xoma Corporation": [
         "XOMA"
     ], 
-    "Xenith Bankshares Inc New": [
-        "XBKS"
+    "Xr Energy Inc": [
+        "XREGE"
     ], 
     "Xplore Tech Corp De": [
         "XPLR"
@@ -252,8 +277,8 @@
     "XELR8 HOLDINGS B WTS": [
         "BZI.B"
     ], 
-    "Xhibit Corp.": [
-        "XBTC"
+    "XS CARGO INCOME FD": [
+        "XSC-UN.TO"
     ], 
     "Xsunx Inc": [
         "XSNX"

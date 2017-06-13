@@ -40,7 +40,9 @@ class ProfileFinder(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as filename:
             self.worker_config = json.load(filename)
-            
+        with open("./people/linkedIn_login.json") as filename:
+            self.linkedin_config = json.load(filename)
+        
         self.aws_server_ip = self.config["person_linkedin_ip"]
         self.proxy_dict = GetProxyClass().getProxy()
         self.server_flag = self.serverMongoCheck()
@@ -88,19 +90,24 @@ class ProfileFinder(object):
         return companies_dict
     
     def seleniumLogin(self):
-        display = Display(visible=0, size=(1366, 768))
-        display.start()
-        self.driver = webdriver.Chrome()
-        self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
-        self.driver.get("https://www.linkedin.com/")
-        WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
-        # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
-        # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
-        
-        self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("rahul@lightinfosys.com")
-        self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("UWLIGHT123")
-        
-        self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+        try:
+            display = Display(visible=0, size=(1366, 768))
+            display.start()
+            # self.driver = webdriver.Firefox(executable_path="./people/geckodriver")
+            # self.driver = webdriver.ChromeDriver()
+            self.driver = webdriver.PhantomJS()
+            self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
+            self.driver.get("https://www.linkedin.com/")
+            WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
+            # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
+            # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
+            
+            self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys(self.linkedin_config["username"])
+            self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
+            
+            self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+        except Exception as e:
+            print "LinkedIn Login Failed, Error : \n",traceback.format_exc()
 
     def hitLinkedin(self,name, company, data_dict, default_output):
         profile = {}
@@ -199,9 +206,9 @@ class ProfileFinder(object):
         company_overview =  {}
         if "company_overview" in data_dict and data_dict["company_overview"]:
             company_overview = data_dict["company_overview"]
-            print "company over already present"
+            print "company overview already present"
         else:
-            print "company over not present"
+            print "company overview not present"
             company_overview = self.getCompanyOverview(comp_strip_name)
         name = ""
         if "name" in data_dict and data_dict["name"]:
@@ -233,7 +240,7 @@ class ProfileFinder(object):
                                 "linkedIn_handle" : link
                                 }, default_output)
                         # if not data_to_send:
-                        #     data_to_send = self.bloomberg_obj.start(name,company, self.driver, default_output)
+                        #     data_to_send = self.bloomberg_obj.start(name,company, default_output)
                 # if data_to_send:
                 # print "DATA FOUND"
                 if "info" not in data_to_send:
@@ -276,7 +283,7 @@ class ProfileFinder(object):
         if not ("info" in data_to_send and data_to_send["info"] and "profile" in data_to_send["info"] and data_to_send["info"]["profile"] and "name" in data_to_send["info"]["profile"] and data_to_send["info"]["profile"]["name"]):
             data_to_send = {}
         print "*"*50
-        print "data to send",json.dumps(data_to_send, indent =4)
+        print time.asctime(), "data to send for ", name, json.dumps(data_to_send, indent =4)
         
         try:
             if data_to_send:

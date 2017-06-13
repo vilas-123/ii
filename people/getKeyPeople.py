@@ -26,6 +26,7 @@ class SocketConnection(object):
 class KeyPeople(object):
 	
     def __init__(self):
+        self.send_to_aws = False
         self.traverse_tree_obj = TraverseTree()
         self.obj_discover = KeyPeopleDiscover()
         self.obj_kable = KeyPeopleKable()
@@ -59,8 +60,12 @@ class KeyPeople(object):
             emp["linkedIn_handle"] = ""
             emp["channel"] = data_dict["channel"]
             emp["socket_id"] = data_dict["socket_id"]
-            # print "request for ",json.dumps(emp, indent = 4),"\n" 
-            self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
+            # print "request for ",json.dumps(emp, indent = 4),"\n"
+            if self.send_to_aws:
+                client = gearman.GearmanClient([ str(self.config["person_linkedin_ip"]) + ":" + str(self.config["gearmanport"]) ])
+                client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
+            else:
+                self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
     
     def makePeopleList(self, data):
         temp = data
@@ -94,7 +99,6 @@ class KeyPeople(object):
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]:
                     mongo_company_name = company_dict[0]["stripped_name"]
-                
             result = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name})
             company_overview = self.mongo_obj.getCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_company_name})
             # print json.dumps(company_dict,indent=4)
@@ -180,7 +184,10 @@ class KeyPeople(object):
             return json.dumps(result)
         else:
             if result:
-                data_to_node = {'people_data': json.dumps(result), "source" : result[0]["source"], "sId" : data_dict["socket_id"]}
+		web_source = ""
+		if "source" in result[0]:
+			web_source = result[0]["source"]
+                data_to_node = {'people_data': json.dumps(result), "source" : web_source, "sId" : data_dict["socket_id"]}
             else:
                 data_to_node = {'people_data': json.dumps(result), "source" : "", "sId" : data_dict["socket_id"]}
             print "key people found and sent to nodeserver"

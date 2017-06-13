@@ -7,13 +7,15 @@ import requests
 import traceback
 import redis
 import re
-from helper.filter import merger, mergeCaller, vascodafrog
+from helper.filter import merger, mergeCaller, vascodafrog, specialMerger
 from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 import pickle
 from getCompanyName import CompanyName
 import os
+from fuzzywuzzy.fuzz import ratio as similarity_ratio
+from helper.cleaner import Cleaner
 
 class Runner(object):
     def __init__(self):
@@ -28,10 +30,15 @@ class Runner(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
         self.sites_to_search = ["kable", "iv", "discover"]
+        self.cln_obj = Cleaner()
         # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.multitask_obj = Multitasker()
         self.ttl = 88000
+        with open("helper/companies_dict.json") as check_company_file:
+            self.check_company_dict = json.load(check_company_file)
+        with open("helper/companylist.json") as check_company_file2:
+            self.check_company_uk = json.load(check_company_file2)
 
     def logMaker(self, json_data):
         try:
@@ -78,11 +85,12 @@ class Runner(object):
                     company_name = json_data["query"]
                 results = self.mongo_obj.getCompanyList(company_name)
                 if not results:
-                    results = self.searchResults(company_name)
+                    print "no results mongo"
+                    results = self.searchResults(company_name, json_data["query"])
                     self.mongo_obj.storeCompanyList(company_name, results)
                 results = [res for res in results if "city" in res]
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
-                print json.dumps(results, indent = 4)
+                # print json.dumps(results, indent = 4)
                 if results:
                     returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
                     if str(json_data["channel"]) == "Calendar":
@@ -104,6 +112,20 @@ class Runner(object):
             print traceback.format_exc()
         return json.dumps(returnResult)
     
+    
+    def pptNameCreator(self,pptName):
+        pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
+        pptName = re.sub(r'\s',r'',pptName)
+        return pptName
+    
+    def pptExistenceVerifier(self, comp_name_gen):
+        with open("ppt_files.json") as ppt_files:
+            ppt_files_json = json.load(ppt_files)
+            if comp_name_gen in ppt_files_json :
+                return True, ppt_files_json[comp_name_gen]
+            else:
+                return False, ""
+    
     def loadrunner(self, json_data):
         print "*****"*10
         print json_data
@@ -122,6 +144,12 @@ class Runner(object):
                         "channel":json_data["channel"],
                         "timestamp" : json_data["timestamp"]
                         }
+        comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
+        with open("ppt_files.json") as tmp_ppt:
+            new_val = json.load(tmp_ppt)
+        with open("ppt_files.json","w") as tmp_ppt:
+            new_val[comp_name_gen] = json_data["timestamp"]
+            json.dump(new_val, tmp_ppt, indent = 4)
         self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
@@ -166,33 +194,52 @@ class Runner(object):
         req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
         return req_obj
 
-    def searchResults(self, query):
+    def inSpecialCase(self, query):
+        print query
+        print "inSpecialCase",
+        company_list = filter(lambda x:x.lower() in query.lower(), self.check_company_uk)
+        if not company_list:
+            alpha_list = map(lambda x:x[0],query.split())
+            print alpha_list
+            if alpha_list :
+                alpha_list = filter(lambda x:x in self.check_company_dict, alpha_list)
+                print alpha_list
+            if alpha_list :
+                company_list = sum(map(lambda x:self.check_company_dict[x], alpha_list), [])
+                print company_list
+                company_list = filter(lambda x:x.lower() in query.lower(), company_list)
+                print company_list
+        if company_list:
+            company_list = company_list[0]
+        else:
+            company_list = ""
+        print company_list
+        print "leaving inSpecialCase"
+        return company_list
+
+    def getsitelinklist(self, vlz):
+        sitelink = []
+        for each in vlz:
+            if isinstance(each["site_link"], dict):
+                sitelink.extend(each.values())
+            else:
+                sitelink.append(each.values())
+        return sitelink
+
+    def searchResults(self, query, original_query):
+        print "in searchResults"
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,
                    req_obj_iv = self.req_obj_iv ,
                    req_obj_discover = self.req_obj_discover)
         stage_1_list =  self.multitask_obj.job_submitter(query, req)
-        print "\t=-=-=-=stage1=-=-=-="
-        print json.dumps(stage_1_list, indent=4), type(stage_1_list)
+        # print "\t=-=-=-=stage1=-=-=-="
+        # print json.dumps(stage_1_list, indent=4), type(stage_1_list)
+        
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
         kable_iv = vascodafrog(kable_iv, input_list)
-        for each in range(len(kable_iv)):
-            kable_iv[each]["id"] = each
-            for keys in data_template:
-                if keys not in kable_iv[each]:
-                    kable_iv[each][keys] = ""
-        # print "\n\n\n"
-        # kable_iv
-        # print "\n\n\n"
-        # print "\t=-=-=-=-=-=-="
-        # temp_list = []
-        # for value in stage_1_list:
-        #     temp_list.extend(stage_1_list[value])
-        # print "\t=-=-=-=stage1=-=-=-=", temp_list
-        # stage_2_list = self.siteMerger(temp_list)
-        # stage_2_list = sorted(stage_2_list, key=lambda x:len(x["site_link"]), reverse=True)
-        # print "\t=-=-=-=stage1=-=-=-=", stage_2_list
+
         tmp_1 = filter(lambda each:each["stripped_name"].startswith(each["search_term"]),kable_iv)
         tmp_2 = filter(lambda each:not each["stripped_name"].startswith(each["search_term"]),kable_iv)
         tmp_3, tmp_4 = [],[]
@@ -200,6 +247,60 @@ class Runner(object):
             tmp_3 = filter(lambda each:each["stripped_name"].startswith(each["search_term"].split()[0]),tmp_2)
             tmp_4 = filter(lambda each:not each["stripped_name"].startswith(each["search_term"].split()[0]),tmp_2)
         kable_iv = tmp_1 + tmp_3 + tmp_4
+        valz = self.inSpecialCase(original_query)
+        if valz:
+            threshold = 80
+            if not filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, kable_iv):
+                print "low_threshold_special_case"
+                iv_value = filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, stage_1_list["iv"])
+                disco_value = filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, stage_1_list["discover"])
+                site_link_list = self.getsitelinklist(kable_iv)
+                if iv_value:
+                    print "adding iv_value", iv_value
+                    for each_dict in iv_value:
+                        if each_dict["site_link"] not in site_link_list:
+                            each_dict["site_link"] = dict(iv = each_dict["site_link"])
+                            for each_dict_disco in disco_value:
+                                if similarity_ratio(each_dict_disco["stripped_name"],each_dict["stripped_name"]) > threshold+0.1 :
+                                     each_dict["site_link"]["discover"] = each_dict_disco["sitelink"]
+                            kable_iv.append(each_dict)
+                elif disco_value:
+                    print "adding disco_value", disco_value
+                    for each_dict in disco_value:
+                        if each_dict["site_link"] not in site_link_list:
+                            each_dict["site_link"] = dict(discover = each_dict["site_link"])
+                            kable_iv.append(each_dict)
+                else:
+                    print "added additional value of empty"
+                    if valz in self.check_company_uk:
+                        country = "united kingdom"
+                        stripped_country = "UK"
+                    else:
+                        country = "united states of america"
+                        stripped_country = "US"
+                    valz = self.cln_obj.self.cln_obj.synonymsMatch(valz.lower(), True)
+                    tmp_dict_company = {
+                        "city": "", 
+                        "stripped_country": stripped_country, 
+                        "company_url": "", 
+                        "country": country, 
+                        "stripped_name": valz, 
+                        "stripped_url": "", 
+                        "company_name": valz, 
+                        "address": "", 
+                        "ticker": "",
+                        "site_link": dict(kable = "", iv = "", discover = "")
+                    }
+                    kable_iv.append(tmp_dict_company)
+        # this code is used to assign id to each company for verification in next iteration.
+        for each in range(len(kable_iv)):
+            kable_iv[each]["id"] = each
+            for keys in data_template:
+                if keys not in kable_iv[each]:
+                    kable_iv[each][keys] = ""
+            if not kable_iv[each]["ticker"]:
+                kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each][valz]) 
+        print "leaving searchResults"
         return kable_iv
 
     # def searchCaller(self, query, sitename):
@@ -213,6 +314,22 @@ class Runner(object):
     #         list_dictionary = ivCall(self.req_obj_iv, query)
     #         print "\tdone iv"
     #     return list_dictionary
+    
+    def tickerFinder(self, valz):
+        ticker = ""
+        try:
+            with open("helper/ticker/"+valz.strip()[0].upper()+".json") as comp_name_file:
+                comp_name_list = json.load(comp_name_file)
+        except Exception as file_not_found:
+            print file_not_found
+        else:
+            valz = self.cln_obj.self.cln_obj.synonymsMatch(valz.lower(), True)
+            filtered_match_list = map(lambda x: (similarity_ratio(self.cln_obj.self.cln_obj.synonymsMatch(x.lower(),True),valz), x), comp_name_list.keys())
+            highest_val = max(filtered_match_list,key = lambda x:x[0])
+            print "highest possible match in ticker json", highest_val
+            if highest_val[0] > 85:
+                ticker = ",".join(comp_name_list[highest_val[1]])
+        return ticker
 
     def siteMerger(self, stage_1_list):
         for dict_index in range(len(stage_1_list)):
@@ -229,7 +346,6 @@ class Runner(object):
         return stage_1_list
 
     def dictCompare(self, dict1 , dict2):
-
         cond1 = len(set(dict1.items()) & set(dict2.items())) >= 2
         cond2 = dict1["company_url"] == dict2["company_url"] and dict1["company_url"]
         cond3 = dict1["ticker"] == dict2["ticker"] and dict1["ticker"]

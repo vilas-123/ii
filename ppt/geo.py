@@ -16,7 +16,7 @@ class GeographicalMap():
             
     def getCountry(self, dict_of_countries):
         list_company_countries = []
-        dict_of_countries = json.loads(dict_of_countries)
+        # dict_of_countries = json.loads(dict_of_countries)
         for continent in dict_of_countries:
             list_company_countries.extend(dict_of_countries[continent])
         return list_company_countries
@@ -34,14 +34,14 @@ class GeographicalMap():
     
     def getColour(self, list_company_countries):
         colour_hex_value = random.sample(range(1,len(self.colour_hex["colours_code"])),len(list_company_countries))
-        print 
+        # print 
         return colour_hex_value
     
     def generateMap(self , dict_of_countries, img_path):
         plt.gcf().clear()
         # dict_of_countries = json.loads(dict_of_countries)
         ax = plt.axes(projection=ccrs.PlateCarree())
-        print dict_of_countries
+        # print dict_of_countries
         countries = self.plotMap(ax)
         list_company_countries = self.getCountry(dict_of_countries)
         colour_list = self.getColour(list_company_countries)

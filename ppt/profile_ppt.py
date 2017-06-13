@@ -39,7 +39,7 @@ class PersonProfile(object):
     
     def createFolders(self):
         cwd = os.getcwd()
-        print "Directory: ", cwd
+        # print "Directory: ", cwd
         if cwd.split('/')[-1] == 'tata':
             self.directory = "web/docs/profile_ppts/" + self.profile_data["company"]
         if cwd.split('/')[-1] == 'ppt':
@@ -53,7 +53,7 @@ class PersonProfile(object):
         
     def saveFile(self,prs):        
         file_path = self.directory + '/' + self.profile_data["info"]["profile"]["name"].replace(" ","_") + '.pptx'
-        print "save filepath >> ",file_path
+        # print "save filepath >> ",file_path
         prs.save(file_path)
         return file_path
     

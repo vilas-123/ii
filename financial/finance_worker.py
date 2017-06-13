@@ -183,7 +183,7 @@ class PriorityCallandCheck(object):
             company_json['company_name'] = ""
             company_json['pid'] = ""
             if "ticker" in company_dict[0] and company_dict[0]["ticker"]:
-                company_json['ticker'] = company_dict[0]["ticker"].split(",")[0].strip()
+                company_json['ticker'] = company_dict[0]["ticker"].split(",")
             if "company_name" in company_dict[0] and company_dict[0]["company_name"]:
                 company_json["company_name"] = company_dict[0]["company_name"]
             if "pid" in company_dict[0] and company_dict[0]["pid"]:

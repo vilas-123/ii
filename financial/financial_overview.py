@@ -69,49 +69,52 @@ class FinancialDetails(object):
         flag = False
         company_finance_data = {}
         company_id = company_json['ticker']
-        if not company_id:
-            #search in file
-            flag = True
-        if not flag:
-            company_name = company_json["company_name"]
-            company_url = "https://in.finance.yahoo.com/quote/" + company_id + "/financials?p=" + company_id
-            try:
-                data = yahoo_finance.yql.urlopen(company_url)
-                soup = BeautifulSoup(data.read(), "lxml")
-                #company_finance_data['currency'] = soup.find('span',{'data-reactid':'10'}).text.split(".")[-1].split()[-1].strip()
-                company_finance_data['currency'],company_finance_data['format'] = self.yahooCurrencyFormat(soup)
-                company_finance_data["yearly"] = self.getYahooTableData(soup)
-                if company_finance_data["yearly"]:
-                    try:
-                        # job_request = self.gm_client.submit_job("SELENIUM_YAHOO", company_url)
-                        # if job_request and job_request.complete:
-                        #     result = job_request.result
-                        
-                        display = Display(visible=0, size=(800, 600))
-                        display.start()
-                        driver = webdriver.Chrome()
-                        driver.get(company_url)
-                        wait = ui.WebDriverWait(driver,10)
-                        wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button'))
-                        driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button').click()
-                        time.sleep(2)
-                        html = str(driver.page_source)
-                        driver.quit()
-                        display.stop()
-                        
-                        soup = BeautifulSoup(html, "lxml")
-                        # soup = BeautifulSoup(result, "lxml")
-                        company_finance_data["quarterly"] = self.getYahooTableData(soup)
-                        if company_finance_data:
-                            company_finance_data["company_name"] = company_name
-                            self.dumpJson(company_finance_data, self.yahoo_path)
-                            company_finance_data=self.referencer.yahooFinance(company_finance_data)
-                            company_finance_data['source'] = 'yahoo'
-                            # print company_finance_data
-                    except Exception as e:
-                        print "Exception Selenium in getYahooFinance: " , e
-            except Exception as e:
-                print "No financial data in Yahoo" , e
+        for tick in company_json["ticker"]:
+            company_id = tick.strip()
+            if not company_id:
+                #search in file
+                flag = True
+            if not flag:
+                company_name = company_json["company_name"]
+                company_url = "https://in.finance.yahoo.com/quote/" + company_id + "/financials?p=" + company_id
+                try:
+                    data = yahoo_finance.yql.urlopen(company_url)
+                    soup = BeautifulSoup(data.read(), "lxml")
+                    #company_finance_data['currency'] = soup.find('span',{'data-reactid':'10'}).text.split(".")[-1].split()[-1].strip()
+                    company_finance_data['currency'],company_finance_data['format'] = self.yahooCurrencyFormat(soup)
+                    company_finance_data["yearly"] = self.getYahooTableData(soup)
+                    if company_finance_data["yearly"]:
+                        try:
+                            # job_request = self.gm_client.submit_job("SELENIUM_YAHOO", company_url)
+                            # if job_request and job_request.complete:
+                            #     result = job_request.result
+
+                            display = Display(visible=0, size=(800, 600))
+                            display.start()
+                            driver = webdriver.Chrome()
+                            driver.get(company_url)
+                            wait = ui.WebDriverWait(driver,10)
+                            wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button'))
+                            driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button').click()
+                            time.sleep(2)
+                            html = str(driver.page_source)
+                            driver.quit()
+                            display.stop()
+
+                            soup = BeautifulSoup(html, "lxml")
+                            # soup = BeautifulSoup(result, "lxml")
+                            company_finance_data["quarterly"] = self.getYahooTableData(soup)
+                            if company_finance_data:
+                                company_finance_data["company_name"] = company_name
+                                self.dumpJson(company_finance_data, self.yahoo_path)
+                                company_finance_data=self.referencer.yahooFinance(company_finance_data)
+                                company_finance_data['source'] = 'yahoo'
+                                # print company_finance_data
+                                break
+                        except Exception as e:
+                            print "Exception Selenium in getYahooFinance: " , e
+                except Exception as e:
+                    print "No financial data in Yahoo" , e
         return company_finance_data
 
     

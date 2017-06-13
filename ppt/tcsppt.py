@@ -21,7 +21,7 @@ class GenPPT(object):
     def __init__(self):
         self.dir_path = "./web/docs"
         self.all_dir = "./web/docs/All/"
-        self.path = "docs/All/"
+        self.path = "/docs/All/"
         self.dir_list=['overview','finance','swot','strategy','ict', "key_people", "recent_development","client_relation","geographic", 'All']
         with open("./web/config.json") as filename:
             self.config = json.load(filename)

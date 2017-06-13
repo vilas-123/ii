@@ -15,6 +15,7 @@ from socketIO_client import SocketIO
 import time
 import threading
 from time import sleep
+from common.bloombergCompanyInfo import BloombergCrawl
 from common.get_proxy import GetProxyClass
 import traceback
 reload(sys)
@@ -38,6 +39,7 @@ class OverviewSWOTCaller():
             self.worker_names = json.load(worker_names)
         # with open("./web/ui_config.json") as ui_file:
         #     self.ui_config = json.load(ui_file)
+        self.blmbrg_obj = BloombergCrawl()
         self.overview_obj = OverviewScrapper()
         self.swot_obj = SWOTScrapper()
         self.wiki_object = WikiSummary()
@@ -107,6 +109,8 @@ class OverviewSWOTCaller():
             node_name = ""
             summary_link = ""
             orginal_com_name = ""
+            ticker_list = [ ]
+            country_code = ""
             over_db = False
             
             if len(company_dict) >= 0:
@@ -114,6 +118,8 @@ class OverviewSWOTCaller():
                 if "search_term" in company_dict[0]: company = company_dict[0]["search_term"]
                 if "stripped_name" in company_dict[0]: mongo_compnay_name = company_dict[0]["stripped_name"]
                 if "stripped_url" in company_dict[0]: comp_url = company_dict[0]["stripped_url"]
+                if "stripped_country" in company_dict[0] : country_code = company_dict[0]["stripped_country"]
+                if "ticker" in company_dict[0] : ticker_list.extend(company_dict[0]["ticker"].split(","))
                      
             self.storeCompanyRedis(deepcopy(data_dict["timestamp"]), orginal_com_name)
             for cdict in company_dict:
@@ -145,6 +151,19 @@ class OverviewSWOTCaller():
 
                 kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
                 final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
+                
+                for ticker in ticker_list:
+                    try:
+                        blmbrg_data = self.blmbrg_obj.run(ticker , country_code , "company_overview")
+                        if blmbrg_data:
+                            if "overview" not in final_merged:
+                                final_merged["overview"] = {}
+                            for b_k, b_v in blmbrg_data.items():
+                                if b_k in final_merged["overview"] and not final_merged["overview"][b_k] and b_v:
+                                    final_merged["overview"][b_k] = b_v
+                            break
+                    except:
+                        print "Error in bloomberg!"
             else:
                 final_merged = mongo_result[self.config["overview_collection"]]
                 over_db = True

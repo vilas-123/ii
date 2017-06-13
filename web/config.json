@@ -3,7 +3,7 @@
     "gearmanip":"localhost",
     "gearmanport":"4730",
     "person_linkedin_ip":"52.35.148.13",
-    "serverip":"52.163.95.175",
+    "serverip":"localhost",
     "serverport":"7054",
     "kable_login":"kable_login",
     "discover_login":"discover_login",
@@ -21,6 +21,5 @@
     "strategy_collection" : "tata_strategy_collection",
     "company_search_list_collection" : "tata_company_search",
     "company_crawled_list" : "tata_company_crawled_list",
-    "people_name_collection" : "tata_people_name_collection",
-    "ppt_names_mongodb":"ppt_names_db"
+    "people_name_collection" : "tata_people_name_collection"
 }

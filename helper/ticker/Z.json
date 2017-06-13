@@ -2,6 +2,9 @@
     "Zonte Metals Inc": [
         "ZON.VN"
     ], 
+    "Zoe's Kitchen, Inc.": [
+        "ZOES"
+    ], 
     "ZONE 4 PLAY INC": [
         "ZFPI"
     ], 
@@ -26,8 +29,8 @@
     "Zaza Energy Corp": [
         "ZAZA"
     ], 
-    "Zazu Metals Corporation Warrant": [
-        "ZAZ-WT.TO"
+    "Zoomaway Travel Inc": [
+        "ZMA.VN"
     ], 
     "Zebra Technologies": [
         "ZBRA"
@@ -50,6 +53,9 @@
     "Zhone Technologies I": [
         "ZHNE"
     ], 
+    "Zendesk, Inc.": [
+        "ZEN"
+    ], 
     "ZENITH INDUSTIRES CORP": [
         "ZIN-P.VN"
     ], 
@@ -62,8 +68,8 @@
     "Zenitech Corp": [
         "ZNTH"
     ], 
-    "Zenyatta Ventures Ltd.": [
-        "ZEN.VN"
+    "Zoommed Inc.": [
+        "ZMD.VN"
     ], 
     "Zogenix Inc": [
         "ZGNX"
@@ -78,14 +84,19 @@
         "ZHNP"
     ], 
     "Zions Bancorporation": [
+        "ZB^H", 
         "ZION", 
-        "ZB-C", 
-        "ZB-F", 
+        "ZB^F.CL", 
+        "ZB^A", 
+        "ZBK", 
+        "ZB^G", 
+        "ZB-H", 
         "ZB-G", 
-        "ZB-H"
+        "ZB-F", 
+        "ZB-C"
     ], 
-    "ZZZ Capital Corp": [
-        "ZAP-H.VN"
+    "Zenyatta Ventures Ltd.": [
+        "ZEN.VN"
     ], 
     "ZIPGLOBAL HOLDINGS": [
         "ZIPG"
@@ -142,9 +153,6 @@
     "Zillow Group Cl C": [
         "Z"
     ], 
-    "Zoommed Inc.": [
-        "ZMD.VN"
-    ], 
     "Zone Resources Inc.": [
         "ZNR.VN"
     ], 
@@ -153,6 +161,9 @@
     ], 
     "Zion Bancorporation": [
         "ZBK"
+    ], 
+    "Zayo Group Holdings, Inc.": [
+        "ZAYO"
     ], 
     "Zinc One Resources Inc.": [
         "Z.VN"
@@ -173,6 +184,9 @@
     "ZULU ENERGY CORP": [
         "ZLUE"
     ], 
+    "Zhaopin Limited": [
+        "ZPIN"
+    ], 
     "ZONGSHEN PEM POWER SYSTEMS INC.": [
         "ZPP.VN"
     ], 
@@ -185,14 +199,17 @@
     "Zayo Group Holdings Inc": [
         "ZAYO"
     ], 
-    "Zoo Entertainment": [
-        "ZOOG"
+    "Zendesk Inc": [
+        "ZEN"
     ], 
     "Zodiac Exploration Inc.": [
         "ZEX.VN"
     ], 
     "Zargon Oil and Gas Ltd.": [
         "ZAR.TO"
+    ], 
+    "Zimmer Biomet Holdings, Inc.": [
+        "ZBH"
     ], 
     "Ziegler Strategic Income Fd Inst": [
         "ZLSIX"
@@ -202,8 +219,8 @@
         "CCCLX", 
         "CICLX"
     ], 
-    "Zoomaway Travel Inc": [
-        "ZMA.VN"
+    "Zazu Metals Corporation Warrant": [
+        "ZAZ-WT.TO"
     ], 
     "Zap": [
         "ZAAP"
@@ -250,8 +267,8 @@
     "Zarlink Semiconductor Inc Pfd": [
         "ZL-PA.TO"
     ], 
-    "Zendesk Inc": [
-        "ZEN"
+    "ZYMOGENETICS INC": [
+        "ZGEN"
     ], 
     "Zevenbergen Genea Fund - Investo": [
         "ZVGNX"
@@ -259,10 +276,11 @@
     "Zaxis Intl Inc": [
         "ZXSI"
     ], 
-    "Zion Oil & Gas Inc": [
-        "ZN", 
-        "HZD", 
-        "ZNWAW"
+    "ZAPPA RESOURCES LTD.": [
+        "ZPA.VN"
+    ], 
+    "Zoo Entertainment": [
+        "ZOOG"
     ], 
     "Zillow Grp Inc Cl A": [
         "ZG"
@@ -274,8 +292,8 @@
         "ZAZ.TO", 
         "ZAZ.VN"
     ], 
-    "Zippy Bags Inc": [
-        "ZPPB"
+    "Zoetis Inc.": [
+        "ZTS"
     ], 
     "ZEOX CORPORATION": [
         "ZOX.VN"
@@ -283,14 +301,16 @@
     "ZENITH NATL INS CP": [
         "ZNT"
     ], 
-    "Zymeworks Inc.": [
-        "ZYME"
-    ], 
     "ZINGO INC": [
         "ZNGO"
     ], 
-    "ZAPPA RESOURCES LTD.": [
-        "ZPA.VN"
+    "ZZZ Capital Corp": [
+        "ZAP-H.VN"
+    ], 
+    "Zion Oil & Gas Inc": [
+        "ZN", 
+        "HZD", 
+        "ZNWAW"
     ], 
     "Zhaopin Ltd": [
         "ZPIN"
@@ -334,23 +354,29 @@
     "Zevenbergen Growth Fund - Invest": [
         "ZVNBX"
     ], 
+    "Zippy Bags Inc": [
+        "ZPPB"
+    ], 
+    "ZAPATA ENERGY CORPORATION": [
+        "ZCO.VN"
+    ], 
     "Zynga Inc Cl A Cmn": [
         "ZNGA"
-    ], 
-    "ZYMOGENETICS INC": [
-        "ZGEN"
     ], 
     "Zephyr Minerals Ltd": [
         "ZFR.VN"
     ], 
-    "Zena Mining Corp.": [
-        "ZCC.VN"
+    "Zymeworks Inc.": [
+        "ZYME"
     ], 
     "Zions Bncrp Wts": [
         "ZIONW"
     ], 
     "Zeo Strategic Income Fund Class": [
         "ZEOIX"
+    ], 
+    "ZTO Express (Cayman) Inc.": [
+        "ZTO"
     ], 
     "Zions Bc Dp Shs A": [
         "ZB-A"
@@ -418,8 +444,8 @@
     "Zoolander Corp": [
         "ZOO.VN"
     ], 
-    "ZAPATA ENERGY CORPORATION": [
-        "ZCO.VN"
+    "Zena Mining Corp.": [
+        "ZCC.VN"
     ], 
     "Ziopharm Oncology In": [
         "ZIOP"

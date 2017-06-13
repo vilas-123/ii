@@ -45,6 +45,9 @@
     "Rbc Enterprise Fund Class C": [
         "TETCX"
     ], 
+    "RELX N.V.": [
+        "RENX"
+    ], 
     "Rydex Series Funds S&P Mid-Cap 4": [
         "RYAVX"
     ], 
@@ -61,6 +64,9 @@
     ], 
     "Rs Emerging Markets Fund Cl B": [
         "REMBX"
+    ], 
+    "Realty Income Corporation": [
+        "O"
     ], 
     "Rs Emerging Markets Fund Cl K": [
         "REMKX"
@@ -116,17 +122,24 @@
     "Russell Investment Companyrr Lif": [
         "RRLSX"
     ], 
-    "RBC Quant Emerg Mkts Eqt Leaders": [
-        "RXE-U.TO"
+    "Redhill Resources Corp": [
+        "RHR.VN"
+    ], 
+    "Royce Opportunity Fund Investmen": [
+        "RYPNX"
     ], 
     "Rydex Series Fds Banking Fund Cl": [
         "RYBKX"
     ], 
-    "Rising Sun Bcp [Md]": [
-        "RSAM"
+    "Rydex Series Fds Nasdaq-100 Fund": [
+        "RYATX", 
+        "RYCOX"
     ], 
     "Rba American Industrial Renaissa": [
         "AIRR"
+    ], 
+    "Riverpark/Wedgewood Fund Retail": [
+        "RWGFX"
     ], 
     "Rochdale Large Value Portfolio": [
         "RIMVX"
@@ -148,8 +161,8 @@
     "Rydex Srs Fds Global Managed Fut": [
         "GISQX"
     ], 
-    "Redline Communications G": [
-        "RDL.TO"
+    "Rockwell Collins, Inc.": [
+        "COL"
     ], 
     "Russell 2000 Divd Proshares ETF": [
         "SMDV"
@@ -208,19 +221,18 @@
     "Royal Bk Cda Montreal Que": [
         "RY-PX.TO"
     ], 
-    "ROYAL BK NASDQ-100 2": [
-        "RY-NT-M.TO"
+    "Rockridge Capital Corp.": [
+        "RRC.VN"
     ], 
-    "Royce Special Equity Fund - Cons": [
-        "RSQCX"
+    "Regional Management Corp.": [
+        "RM"
     ], 
     "Rollins Inc": [
         "ROL"
     ], 
-    "Rs Focused Growth Opportunity Fu": [
-        "RGOCX", 
-        "RGOYX", 
-        "RSFGX"
+    "Royce Micro-Cap Opportunity Fund": [
+        "ROSFX", 
+        "ROSSX"
     ], 
     "RIVERSOURCE STRATEGIC ALLOCATION": [
         "RSACX", 
@@ -230,6 +242,9 @@
         "RYEMX", 
         "RYETX", 
         "RYEWX"
+    ], 
+    "Rite Aid Corporation": [
+        "RAD"
     ], 
     "RBC Target 2023 Corp Bond Idx ET": [
         "RQK.TO"
@@ -261,11 +276,8 @@
     "Russell Investment Co  Life Poin": [
         "RJLDX"
     ], 
-    "Royce Micro Cap Pfd": [
-        "RMT-A"
-    ], 
-    "Royal Host Inc. 5.90 Debs": [
-        "RYL-DB-D.TO"
+    "Ryerson Holding Corporation": [
+        "RYI"
     ], 
     "Rs Value Fund Cl K": [
         "RSVKX"
@@ -287,8 +299,9 @@
     "REGEN BIOLOGICS INC": [
         "RGBI"
     ], 
-    "Rs High Yield Fund Cl K": [
-        "RHYKX"
+    "Redwood Alphafactor Tactical Cor": [
+        "RWTIX", 
+        "RWTNX"
     ], 
     "Ranaz Corporation": [
         "RNZ.VN"
@@ -296,8 +309,9 @@
     "Redhawk Resources Inc.": [
         "RDK.VN"
     ], 
-    "Ravenwood Bourne Ltd": [
-        "RVNW"
+    "Russell Moderate Strategy Fund -": [
+        "RMLUX", 
+        "RMLVX"
     ], 
     "Rems Real Estate Income 50/50 Fu": [
         "RREFX", 
@@ -339,10 +353,8 @@
         "MSTBX", 
         "RSTCX"
     ], 
-    "Rady Opportunistic Value Fund Cl": [
-        "ROVCX", 
-        "ROVIX", 
-        "ROVYX"
+    "Royal Bk Pharma Nt 1": [
+        "RY-NT-P.TO"
     ], 
     "Redknee Solutions Inc.": [
         "RKN.TO"
@@ -350,8 +362,11 @@
     "ROCKLAND SMALL CAP GROWTH FUND I": [
         "RKGRX"
     ], 
-    "Rodobo Intl Inc": [
-        "RDBO"
+    "RiverNorth/DoubleLine Strategic Opportunity Fund, Inc.": [
+        "OPP"
+    ], 
+    "Restaurant Brands International Inc.": [
+        "QSR"
     ], 
     "Rondure New World Fund Instl Cla": [
         "RNWIX"
@@ -393,6 +408,9 @@
     "Rydex Series Fds Transportation": [
         "RYPAX"
     ], 
+    "Rite Aid Corp": [
+        "RAD"
+    ], 
     "Russell 3000 Vanguard": [
         "VTHR"
     ], 
@@ -407,8 +425,8 @@
         "RUD-U.TO", 
         "RUD.TO"
     ], 
-    "Regenxbio Inc": [
-        "RGNX"
+    "Relentless Resources Ltd": [
+        "RRL.VN"
     ], 
     "RESERVE FD [THE] GOV PT. CLASS R": [
         "RFGXX"
@@ -421,6 +439,9 @@
     ], 
     "Rotation Minerals Ltd": [
         "ROT.VN"
+    ], 
+    "Riocan Reit Ser A Pr": [
+        "REI-PA.TO"
     ], 
     "REGENT COMMUNICATI": [
         "RGCI"
@@ -471,6 +492,10 @@
     "Red Star Capital Venture": [
         "RSM-H.VN"
     ], 
+    "Riversource S P 500 Index Fd Cl": [
+        "ADIDX", 
+        "ADIEX"
+    ], 
     "Rock Energy Inc.": [
         "RE.TO"
     ], 
@@ -510,17 +535,26 @@
     "Rogers Agriculture ETN Elements": [
         "RJA"
     ], 
-    "RS SMALLER COMPANY GROWTH FUND": [
-        "RSSGX"
+    "Ridgeworth Seix High Income Fund": [
+        "SAHIX", 
+        "STHIX", 
+        "STHTX", 
+        "STHZX"
     ], 
     "RESERVE YIELD PLUS CLASS 25": [
         "RYPYX"
     ], 
-    "Rydex Series Fds Leisure Fund Cl": [
-        "RYLSX"
+    "Royce Special Equity Fund Invest": [
+        "RYSEX"
+    ], 
+    "Royce Heritage Fund R Class": [
+        "RHFRX"
     ], 
     "Rydex Series Fds Small-Cap 600 P": [
         "RYSVX"
+    ], 
+    "Rockwell Automation, Inc.": [
+        "ROK"
     ], 
     "RESERVE FUND U.S. TREASURY FUND": [
         "RUTXX"
@@ -540,6 +574,9 @@
     ], 
     "Roughrider Exploration L": [
         "REL.VN"
+    ], 
+    "Royce Micro-Cap Trust, Inc.": [
+        "RMT"
     ], 
     "RMK MULTI SECTOR HIGH INCOME FUN": [
         "XRHYX"
@@ -578,6 +615,9 @@
     "Rogers Sugar Inc": [
         "RSI.TO"
     ], 
+    "Robbins & Myers": [
+        "RBN"
+    ], 
     "Redwood Managed Municipal Income": [
         "RWMIX", 
         "RWMNX"
@@ -601,8 +641,8 @@
         "RIF.VN", 
         "RIF-H.VN"
     ], 
-    "Rydex Biotechnology Fund - C Cla": [
-        "RYCFX"
+    "RTG VENTURES INC": [
+        "RTGV"
     ], 
     "Realty Income Corp": [
         "O", 
@@ -620,8 +660,10 @@
     "RESIN SYSTEMS INC": [
         "RSSYF"
     ], 
-    "Rx Fundamental Growth Fund Insti": [
-        "FMFGX"
+    "RYDEX SERIES FDS JAPAN 1.25X ST": [
+        "RYAJX", 
+        "RYCJX", 
+        "RYJPX"
     ], 
     "RESOLVE BUSINESS OUTSOURCING IN": [
         "RBO-UN.TO"
@@ -703,9 +745,6 @@
     "Royce Mid-Cap Fund - Service Cla": [
         "RMIDX"
     ], 
-    "Rydex Banking Fund - C Class": [
-        "RYKCX"
-    ], 
     "Red Moon Potash Inc": [
         "RMK.VN"
     ], 
@@ -750,12 +789,12 @@
     "Russell U.S.Value Fd Cl S": [
         "RSVSX"
     ], 
-    "RBS Rogers Enhanced Commodity E": [
-        "RGRC"
+    "Rmb Fund - A": [
+        "RMBHX"
     ], 
-    "Rydex Series Fds Energy Services": [
-        "RYESX", 
-        "RYVAX"
+    "Rexnord Corporation": [
+        "RXN", 
+        "RXN^A"
     ], 
     "RUBY CREEK RESOURCES": [
         "RBYCF"
@@ -772,11 +811,14 @@
     "Rx Non Traditional Fd Inst Cl": [
         "FMNRX"
     ], 
+    "Ryman Hospitality Properties, Inc.": [
+        "RHP"
+    ], 
     "RBC Quant US Equity Leaders CAD": [
         "RUEH.TO"
     ], 
-    "Royce Opportunity Fund Investmen": [
-        "RYPNX"
+    "RBC Quant Emerg Mkts Eqt Leaders": [
+        "RXE-U.TO"
     ], 
     "RESERVE CONNECTICUT TAX EXEMPT P": [
         "RCOXX"
@@ -799,10 +841,6 @@
     "Replicel Life Sciences I": [
         "RP.VN"
     ], 
-    "Rydex Series Fds Nasdaq-100 Fund": [
-        "RYATX", 
-        "RYCOX"
-    ], 
     "Rational Strategic Allocation Fu": [
         "HBAFX"
     ], 
@@ -819,12 +857,8 @@
         "RISCX", 
         "RESNX"
     ], 
-    "ROYAL BANK OF CANADA": [
-        "RY-NO-L.TO", 
-        "RY-NO-M.TO", 
-        "RY-NO-P.TO", 
-        "RY-NO-U.TO", 
-        "RY-NO-X.TO"
+    "Royce Premier Fund K Class": [
+        "RPRKX"
     ], 
     "RMR REAL ESTATE FUND": [
         "XRMRX"
@@ -840,6 +874,9 @@
     ], 
     "Retiresmart 2060 Fd Svc Cl": [
         "MMWGX"
+    ], 
+    "REX American Resources Corporation": [
+        "REX"
     ], 
     "Royce Small-Cap Value Fund - Ser": [
         "RYVFX"
@@ -867,11 +904,8 @@
     "Robert Half International Inc": [
         "RHI"
     ], 
-    "REX STORES CP": [
-        "RSC"
-    ], 
-    "Robbins & Myers": [
-        "RBN"
+    "RIVER CAPITAL GROUP": [
+        "RCGI"
     ], 
     "RIVERSOURCE RETIREMENT PLUS 2030": [
         "RSELX", 
@@ -889,8 +923,8 @@
     "RAPID SOLUTIONS CORP": [
         "RPD.VN"
     ], 
-    "Rydex Srs Fds All-Asset Agressiv": [
-        "RYGHX"
+    "Redline Communications G": [
+        "RDL.TO"
     ], 
     "Rx Dividend Income Fd Inst Cl": [
         "FMDVX"
@@ -903,9 +937,6 @@
     ], 
     "Ridgeworth Intermediate Bond Fun": [
         "IBLSX"
-    ], 
-    "Rugby Mining Limited": [
-        "RUG.VN"
     ], 
     "Raptor Technology Group Inc": [
         "RAPT"
@@ -942,6 +973,9 @@
     "RAINING DATA CORP": [
         "RDTA"
     ], 
+    "Raymond James Financial, Inc.": [
+        "RJF"
+    ], 
     "RIVERSOURCE LARGE CAP VALUE CLAS": [
         "RLVCX", 
         "RSLVX"
@@ -952,8 +986,8 @@
     "Relx N.V.": [
         "RENX"
     ], 
-    "RBC Canadian Preferred Share ETF": [
-        "RPF.TO"
+    "Royce Enterprise Select Fund Inv": [
+        "RMISX"
     ], 
     "Redfield Ventures": [
         "RFIE"
@@ -984,9 +1018,6 @@
     "Riversource Lasalle Internationa": [
         "XSLSX"
     ], 
-    "RIVER CAPITAL GROUP": [
-        "RCGI"
-    ], 
     "Regenicin Inc.": [
         "RGIN"
     ], 
@@ -1010,9 +1041,6 @@
     "Raytheon Company": [
         "RTN"
     ], 
-    "Rydex Series Trust Energy Servic": [
-        "RYVIX"
-    ], 
     "Rydex Series Trust - Precious Me": [
         "RYPMX"
     ], 
@@ -1022,8 +1050,8 @@
     "Renaissance IPO ETF": [
         "IPO"
     ], 
-    "Redhill Resources Corp": [
-        "RHR.VN"
+    "Reed Elsevier Nv": [
+        "ENL"
     ], 
     "RUB A DUB SOAP INC": [
         "RUBD"
@@ -1042,12 +1070,13 @@
     "RICHVIEW RESOURCES INC": [
         "RVR.TO"
     ], 
-    "RIVERSOURCE GROWTH CLASS R5": [
-        "RSWHX"
+    "Rbc Micro Cap Value Fund Class C": [
+        "TMVCX"
     ], 
-    "Royce Micro-Cap Opportunity Fund": [
-        "ROSFX", 
-        "ROSSX"
+    "Rs Focused Growth Opportunity Fu": [
+        "RGOCX", 
+        "RGOYX", 
+        "RSFGX"
     ], 
     "ROGERS SUGAR INCOME FUND TRUST": [
         "RSI-UN.TO"
@@ -1065,9 +1094,8 @@
     "Rock Creek Pharmaceuticals Inc.": [
         "RCPI"
     ], 
-    "Redwood Alphafactor Tactical Cor": [
-        "RWTIX", 
-        "RWTNX"
+    "Rs High Yield Fund Cl K": [
+        "RHYKX"
     ], 
     "Rydex Fds U S Govt Money Market": [
         "RYAXX"
@@ -1081,8 +1109,8 @@
     "Roberts Realty Investors": [
         "RPI"
     ], 
-    "Relentless Resources Ltd": [
-        "RRL.VN"
+    "Regenxbio Inc": [
+        "RGNX"
     ], 
     "Royal Bank Pfd": [
         "RBS-T"
@@ -1095,11 +1123,8 @@
     "Royal Ind-Asianleont": [
         "RY-NO-C.TO"
     ], 
-    "Ridgeworth Seix High Income Fund": [
-        "SAHIX", 
-        "STHIX", 
-        "STHTX", 
-        "STHZX"
+    "RS SMALLER COMPANY GROWTH FUND": [
+        "RSSGX"
     ], 
     "Riversource Precious Metals & Mi": [
         "RPMCX"
@@ -1107,8 +1132,8 @@
     "Reliance Resources Limit": [
         "RI.VN"
     ], 
-    "Rite Aid Corp": [
-        "RAD"
+    "Rtg Mining Inc Wts": [
+        "RTG-WT.TO"
     ], 
     "Rofin-Sinar Techs": [
         "RSTI"
@@ -1268,9 +1293,6 @@
     "RMR HOSPITALITY AND REAL ESTATE": [
         "XRHRX"
     ], 
-    "Riversource Balanced Fund Cl R2": [
-        "RVBRX"
-    ], 
     "Rf Monolithics": [
         "RFMI"
     ], 
@@ -1304,8 +1326,8 @@
     "Resort Savers": [
         "RSSV"
     ], 
-    "Rbc Cap Trucs 2011": [
-        "RYT-NT-P.TO"
+    "RUBICON FINANCL INC": [
+        "RBCF"
     ], 
     "ROYAL HOST 7.90% DEB": [
         "RYL-DB-A.TO"
@@ -1342,9 +1364,6 @@
     ], 
     "Ry Bk S&P500 Idxnt 5": [
         "RY-NT-Q.TO"
-    ], 
-    "RUSSELL INV CO. SPECIAL GROWTH": [
-        "RSPAX"
     ], 
     "Russell Investment Company 2030": [
         "RRLUX", 
@@ -1443,6 +1462,9 @@
     "Russell Global Equity Class E": [
         "RGEEX"
     ], 
+    "Renesola Ltd.": [
+        "SOL"
+    ], 
     "Rms Systems Inc.": [
         "RMS.VN"
     ], 
@@ -1481,8 +1503,8 @@
     "Rex Gold Hedged FTSE EM ETF": [
         "GHE"
     ], 
-    "Rt Minerals Corp": [
-        "RTM.VN"
+    "READY MIX INC.": [
+        "RMX"
     ], 
     "Rex Volmaxx Long VIX Weekly Futu": [
         "VMAX"
@@ -1509,15 +1531,17 @@
     "RBC Micro Cap Value Fund Class A": [
         "TMVAX"
     ], 
-    "Riverpark Long/Short Opportunity": [
-        "RLSFX", 
-        "RLSIX"
+    "Riversource Balanced Fund Cl R2": [
+        "RVBRX"
     ], 
     "REGIONS MORGAN KEEGAN SELECT BA": [
         "FPALX"
     ], 
     "Royal Host Inc": [
         "RYL.TO"
+    ], 
+    "Ruby Tuesday, Inc.": [
+        "RT"
     ], 
     "Rydex Dynamic Fds Inverse Dynami": [
         "RYCZX", 
@@ -1582,8 +1606,11 @@
         "RIQKX", 
         "RSQYX"
     ], 
-    "RUBICON FINANCL INC": [
-        "RBCF"
+    "Rbc Cap Trucs 2011": [
+        "RYT-NT-P.TO"
+    ], 
+    "Royce Special Equity Fund - Cons": [
+        "RSQCX"
     ], 
     "Rs Investors Fund Class C": [
         "RIVCX"
@@ -1650,15 +1677,11 @@
     "REDDI BRAKE SUPPLY": [
         "RDDI"
     ], 
-    "Russell Multi-Strategy Income Fu": [
-        "RMYAX", 
-        "RMYCX", 
-        "RMYEX", 
-        "RMYSX", 
-        "RMYYX"
+    "Rice Energy Inc.": [
+        "RICE"
     ], 
-    "RAM HOLDINGS LTD.": [
-        "RAMR"
+    "Rodobo Intl Inc": [
+        "RDBO"
     ], 
     "Rydex Series Fds Managed Futures": [
         "RYMFX", 
@@ -1700,6 +1723,9 @@
     ], 
     "Royal Bank  Pref Series": [
         "RY-PR-I.TO"
+    ], 
+    "Revlon, Inc.": [
+        "REV"
     ], 
     "Retail Properties of America": [
         "RPAI"
@@ -1798,6 +1824,10 @@
     "Retirement I 2045 Fund - I Class": [
         "TRPKX"
     ], 
+    "Retail Properties of America, Inc.": [
+        "RPAI", 
+        "RPAI^A"
+    ], 
     "Rydex Series Fds Telecommunicati": [
         "RYMAX", 
         "RYTLX"
@@ -1816,6 +1846,9 @@
     ], 
     "Royce Opportunity Fund - Institu": [
         "ROFIX"
+    ], 
+    "Radian Group Inc.": [
+        "RDN"
     ], 
     "Rambler Metals and Minin": [
         "RAB.VN"
@@ -1844,6 +1877,9 @@
     ], 
     "RODINA MINERALS": [
         "RDNAF"
+    ], 
+    "Red Lion Hotels Corporation": [
+        "RLH"
     ], 
     "Royal Gold J": [
         "RGL.TO"
@@ -1882,14 +1918,8 @@
     "RBS Rogers Enhanced Industrial": [
         "RGRI"
     ], 
-    "Rs Floating Rate Fund K": [
-        "RSFKX"
-    ], 
     "Riverfront US Dividend Adv ETF": [
         "RFDA"
-    ], 
-    "Rocky Mt Chocolate": [
-        "RMCF"
     ], 
     "Rockwell Automation Inc": [
         "ROK"
@@ -1919,8 +1949,8 @@
     "REAL LOGIC INC.": [
         "RLLC"
     ], 
-    "REDPOINT BIO CORP": [
-        "RPBC"
+    "Royal Host Inc. 5.90 Debs": [
+        "RYL-DB-D.TO"
     ], 
     "ROCK CANYON TRUST TOP FLIGHT FUN": [
         "TOPFX"
@@ -1969,14 +1999,17 @@
     "Rainearth Inc": [
         "RNER"
     ], 
+    "Rayonier Inc.": [
+        "RYN"
+    ], 
     "Ridgeworth Seix Limited Duration": [
         "SAMLX"
     ], 
     "Royal Gold Inc": [
         "RGLD"
     ], 
-    "RMR PREFERRED DIVIDEND FUND": [
-        "XRDRX"
+    "Rugby Mining Limited": [
+        "RUG.VN"
     ], 
     "RESERVE PRIMARY FUND CLASS 75": [
         "RSFXX"
@@ -2003,6 +2036,9 @@
     "Rs Value Fund Cl Y": [
         "RSVYX"
     ], 
+    "Royce Value Trust, Inc.": [
+        "RVT"
+    ], 
     "Rareview Longevity Income Genera": [
         "RLIGX", 
         "RVIGX"
@@ -2011,6 +2047,9 @@
         "ROBAX", 
         "ROBCX", 
         "ROBNX"
+    ], 
+    "RH": [
+        "RH"
     ], 
     "Revolution Resources Corp.": [
         "RV.TO"
@@ -2068,9 +2107,6 @@
     ], 
     "Rydex Series Funds Nova Fund Cla": [
         "RYANX"
-    ], 
-    "Rutter Inc.": [
-        "RUT.TO"
     ], 
     "Rlj Entertainment": [
         "RLJE", 
@@ -2135,6 +2171,11 @@
     "Ritter Pharmac. Com": [
         "RTTR"
     ], 
+    "Reinsurance Group of America, Incorporated": [
+        "RGA", 
+        "RZA", 
+        "RZB"
+    ], 
     "Rydex Srs Fds Inverse Emerging M": [
         "RYWWX", 
         "RYWYX", 
@@ -2152,9 +2193,6 @@
     ], 
     "Rose Rock Midstream L.P.": [
         "RRMS"
-    ], 
-    "Rtg Mining Inc Wts": [
-        "RTG-WT.TO"
     ], 
     "RAYTEC METALS CORP": [
         "RAY.VN"
@@ -2200,6 +2238,9 @@
     "RIVERSOURCE GROWTH FUND CL C": [
         "AXGCX"
     ], 
+    "RSI RETIREMENT TRUST - INTERNATI": [
+        "RSTEX"
+    ], 
     "Russell Strategic Bond Fund Clas": [
         "RFCSX", 
         "RFCCX", 
@@ -2222,8 +2263,8 @@
     "RIVERPARK SMALL CAP GROWTH FUND": [
         "RPSZX"
     ], 
-    "Royce Premier Fund K Class": [
-        "RPRKX"
+    "Rydex Banking Fund - C Class": [
+        "RYKCX"
     ], 
     "Rational Real Strategies Fund -": [
         "HRSAX", 
@@ -2251,8 +2292,10 @@
     "RAND A TECHNOLOGY CORPORATION": [
         "RND.TO"
     ], 
-    "Royal Bk Pharma Nt 1": [
-        "RY-NT-P.TO"
+    "Rady Opportunistic Value Fund Cl": [
+        "ROVCX", 
+        "ROVIX", 
+        "ROVYX"
     ], 
     "Recon Technology Lt": [
         "RCON"
@@ -2273,8 +2316,8 @@
     "Rentrak Corp": [
         "RENT"
     ], 
-    "Royce Enterprise Select Fund Inv": [
-        "RMISX"
+    "Resolute Forest Products Inc.": [
+        "RFP"
     ], 
     "Rydex Srs Fds Event Driven and D": [
         "RYDOX", 
@@ -2285,8 +2328,8 @@
     "RBC Non-Cum First Pr Shs": [
         "RY-PR-E.TO"
     ], 
-    "Reed Elsevier Nv": [
-        "ENL"
+    "Royce Micro Cap Pfd": [
+        "RMT-A"
     ], 
     "Royce Premier Fund Investment Cl": [
         "RYPRX"
@@ -2299,13 +2342,6 @@
     ], 
     "Rockefeller Core Taxable Bond Fu": [
         "RCFIX"
-    ], 
-    "Russell Midcap Ishares": [
-        "IWR"
-    ], 
-    "Rydex Series Fds Inverse Russell": [
-        "RYAFX", 
-        "RYCQX"
     ], 
     "Royal Bank ADR": [
         "RBS-Q"
@@ -2339,6 +2375,9 @@
     ], 
     "REPLIDYNE INC.": [
         "RDYN"
+    ], 
+    "RBC Bluebay Total Return Credit": [
+        "RBTRX"
     ], 
     "Russell Global Opportunistic Cre": [
         "RGCAX", 
@@ -2377,9 +2416,6 @@
     "RBC Quant Emerging Mkts": [
         "RXD-U.TO", 
         "RXD.TO"
-    ], 
-    "RUSSELL INVESTMENT CO DIVERSIFIE": [
-        "RDBCX"
     ], 
     "RPC Inc": [
         "RES"
@@ -2485,10 +2521,17 @@
     "Red Pine Exploration Inc": [
         "RPX.VN"
     ], 
+    "Ramco-Gershenson Properties Trust": [
+        "RPT", 
+        "RPT^D"
+    ], 
     "REGIONS MORGAN KEEGAN SELECT VAL": [
         "RMKVX", 
         "RVLAX", 
         "RVLIX"
+    ], 
+    "RMR PREFERRED DIVIDEND FUND": [
+        "XRDRX"
     ], 
     "Royce Global Select Long/Short F": [
         "RSFTX"
@@ -2496,8 +2539,8 @@
     "Rexahn Pharmaceuticals": [
         "RNN"
     ], 
-    "RBC Bluebay Total Return Credit": [
-        "RBTRX"
+    "Renren Inc.": [
+        "RENN"
     ], 
     "Rochester Medical Corp.": [
         "ROCM"
@@ -2508,6 +2551,9 @@
         "SLDRX", 
         "CRGIX", 
         "SLDTX"
+    ], 
+    "Rice Hall James Micro Cap Portfo": [
+        "RHJSX"
     ], 
     "Riversource Small Company Index": [
         "ISCYX"
@@ -2528,6 +2574,9 @@
     "Russell Strategic Bond Fund - Cl": [
         "RSBRX"
     ], 
+    "Republic Services, Inc.": [
+        "RSG"
+    ], 
     "Russell 3000 Growth Index Ishare": [
         "IWZ"
     ], 
@@ -2545,9 +2594,6 @@
     ], 
     "Roscan Minerals Corporat": [
         "ROS-H.VN"
-    ], 
-    "Rydex Series Fds Real Estate Cla": [
-        "RYCRX"
     ], 
     "Rogers Metal ETN Elements": [
         "RJZ"
@@ -2589,14 +2635,11 @@
     "Royce Premier Fund  Service Clas": [
         "RPFFX"
     ], 
-    "Rev Group Inc": [
-        "REVG"
-    ], 
     "REDENVELOPE": [
         "REDE"
     ], 
-    "Royce Select Fund": [
-        "RYSFX"
+    "Reach Messaging Holdings Inc.": [
+        "RCMH"
     ], 
     "Reitmans (Canada) Ltd.": [
         "RET-A.TO"
@@ -2612,11 +2655,6 @@
     ], 
     "Roper Industries": [
         "ROP"
-    ], 
-    "RYDEX SERIES FDS JAPAN 1.25X ST": [
-        "RYAJX", 
-        "RYCJX", 
-        "RYJPX"
     ], 
     "Riversource New York Tax-Exempt": [
         "RNTCX"
@@ -2635,6 +2673,9 @@
     ], 
     "Royce Heritage Fund K Class": [
         "RHFKX"
+    ], 
+    "Rydex Biotechnology Fund - C Cla": [
+        "RYCFX"
     ], 
     "Regency Gold Corp.": [
         "RAU-H.VN"
@@ -2660,8 +2701,10 @@
     "RESERVE FUNDS VIRGINIA TAX-EXEM": [
         "RVAXX"
     ], 
-    "Rehabcare Group": [
-        "RHB"
+    "Russell Investment Company Life": [
+        "RLLSX", 
+        "RRLEX", 
+        "RXLEX"
     ], 
     "Royce Low-Priced Stock Fund K Cl": [
         "RLPKX"
@@ -2675,9 +2718,6 @@
     "Ryerson Holding Corp": [
         "RYI"
     ], 
-    "Rs Growth Fund Class C": [
-        "RGWCX"
-    ], 
     "Rx Traditional Allocation Fund -": [
         "FMSQX", 
         "FMTSX", 
@@ -2689,8 +2729,8 @@
     "Royce Resources Corp.": [
         "ROY-H.VN"
     ], 
-    "Ridgewood CAD Invest Gra": [
-        "RIB-UN.TO"
+    "Royce Global Value Fd Consultant": [
+        "RGVHX"
     ], 
     "Regions Financial Corp": [
         "RF", 
@@ -2705,22 +2745,31 @@
     "Rb Energy Inc": [
         "RBI.TO"
     ], 
-    "Riversource Disciplined Small &": [
-        "RDSIX"
+    "Rmg Networks Holding": [
+        "RMGN"
     ], 
     "Royal Bank Of Canada": [
-        "RY-PA.TO", 
-        "RY-NO-S.TO", 
+        "RY-PY.TO", 
+        "RY^T", 
         "RY-NO-Z.TO", 
-        "RY-PN.TO", 
-        "RY-PY.TO"
+        "RY", 
+        "RY^S", 
+        "RY-NO-S.TO", 
+        "RY-PA.TO", 
+        "RY-PN.TO"
     ], 
     "Rlj Acquisition Inc": [
         "RLJA", 
         "RLJAU"
     ], 
+    "RESERVE YIELD PLUS FUND CLASS R": [
+        "RYPQX"
+    ], 
     "Rydex Series Fds Banking Fund H": [
         "RYKAX"
+    ], 
+    "Regis Corporation": [
+        "RGS"
     ], 
     "Russell U.S. Value Fd Cl E": [
         "RSVEX"
@@ -2736,9 +2785,6 @@
     ], 
     "Riversource Intermediate Tax Exe": [
         "INFBX"
-    ], 
-    "Rbc Micro Cap Value Fund Class C": [
-        "TMVCX"
     ], 
     "RIVERSOURCE 120/20 CONTRARIAN EQ": [
         "RCERX"
@@ -2756,8 +2802,9 @@
         "RYBAX", 
         "RYBMX"
     ], 
-    "Rxi Pharmaceuticals": [
-        "RXII"
+    "Rydex Series Fds Inverse Russell": [
+        "RYAFX", 
+        "RYCQX"
     ], 
     "Rbb Fund Inc. - Sansom Street Mo": [
         "SANXX"
@@ -2767,6 +2814,9 @@
     ], 
     "Ross Stores Inc": [
         "ROST"
+    ], 
+    "Red Hat, Inc.": [
+        "RHT"
     ], 
     "Reliance Resources Limited": [
         "RI.TO"
@@ -2894,6 +2944,9 @@
     "RMD TECHNOLOGIES INC": [
         "RMDT"
     ], 
+    "Ravenwood Bourne Ltd": [
+        "RVNW"
+    ], 
     "ROGERS SUGAR 6% DEB": [
         "RSI-DB-A.TO"
     ], 
@@ -2902,6 +2955,9 @@
     ], 
     "Ram Power Corp Wts Class": [
         "RPG-WT-A.TO"
+    ], 
+    "RLI Corp.": [
+        "RLI"
     ], 
     "Reata Pharma Cla  Cmn": [
         "RETA"
@@ -2998,11 +3054,21 @@
         "RYMEX", 
         "RYMJX"
     ], 
+    "ResMed Inc.": [
+        "RMD"
+    ], 
     "Roosevelt Multi-Cap Fd Inst Cl": [
         "BULRX"
     ], 
     "Royce Total Return Fund W Class": [
         "RTRWX"
+    ], 
+    "RIVERSOURCE INTERNATIONAL EQUITY": [
+        "AAICX", 
+        "APCBX"
+    ], 
+    "Rydex Srs Fds All-Asset Agressiv": [
+        "RYGHX"
     ], 
     "Rogers Sugar Inc. 5.70 D": [
         "RSI-DB-C.TO"
@@ -3016,8 +3082,13 @@
     "Royce Small-Cap Value Fund - Ins": [
         "RVFIX"
     ], 
-    "RBC Target 2014 Corp Bon": [
-        "RQB.TO"
+    "Ringcentral, Inc.": [
+        "RNG"
+    ], 
+    "Rydex Srs TR Japan 2X Strategy F": [
+        "RYJHX", 
+        "RYJSX", 
+        "RYJTX"
     ], 
     "Rdx Technologies Corpora": [
         "RDX.VN"
@@ -3038,6 +3109,14 @@
     ], 
     "Research In Motion Limited": [
         "RIMM"
+    ], 
+    "RAIT Financial Trust": [
+        "RAS", 
+        "RAS^A", 
+        "RAS^B", 
+        "RAS^C", 
+        "RFT", 
+        "RFTA"
     ], 
     "Rs High Yield Fund Class Y": [
         "RSYYX"
@@ -3087,6 +3166,10 @@
     "Romulus Resources Ltd.": [
         "ROM.VN"
     ], 
+    "Rockville Financial": [
+        "RCKB", 
+        "RCKBD"
+    ], 
     "RIO VISTA ENERGY PAR": [
         "RVEP"
     ], 
@@ -3106,8 +3189,14 @@
     "Ridgeworth Seix Ultra-Short Bond": [
         "SISSX"
     ], 
+    "Rxi Pharmaceuticals": [
+        "RXII"
+    ], 
     "RSX ENERGY INC": [
         "RSX.VN"
+    ], 
+    "Rogers Corporation": [
+        "ROG"
     ], 
     "Royal Bk D10 Leos N2": [
         "RY-NT-B.TO"
@@ -3147,22 +3236,14 @@
     "Rydex Series Trust Banking Fund": [
         "RYKIX"
     ], 
-    "Russell U.S. Core Equity Fund Cl": [
-        "REAYX", 
-        "RLISX"
-    ], 
     "Rve Hard Assets Producers Vaneck": [
         "HAP"
     ], 
-    "RIVERSOURCE INTERNATIONAL EQUITY": [
-        "AAICX", 
-        "APCBX"
+    "Rs Small Cap Core  Fund  Class": [
+        "GUCBX"
     ], 
     "Rs China Fund - Class Y": [
         "RCHYX"
-    ], 
-    "Rs Mid Cap Growth Fund - Class K": [
-        "RSMKX"
     ], 
     "Russell Top 50 Guggenheim": [
         "XLG"
@@ -3203,8 +3284,8 @@
         "RNX-WT.TO", 
         "RNX.TO"
     ], 
-    "RBC Quant Emerg Mkts Equity Lead": [
-        "RXE.TO"
+    "Rs Floating Rate Fund K": [
+        "RSFKX"
     ], 
     "Russell Investment Co  Lifepoint": [
         "RJLRX", 
@@ -3245,9 +3326,6 @@
     ], 
     "Rydex Basic Materials Fund - C C": [
         "RYBCX"
-    ], 
-    "Ruggedcom Inc. Com Npv": [
-        "RCM.TO"
     ], 
     "Red Eagle Mining Corp": [
         "R.TO", 
@@ -3298,6 +3376,11 @@
     "Rochester Resources Ltd.": [
         "RCT.VN"
     ], 
+    "Rational Dividend Capture Fund -": [
+        "HDCAX", 
+        "HDCTX", 
+        "HDCEX"
+    ], 
     "RECYCLENET CORP": [
         "GARM"
     ], 
@@ -3315,6 +3398,9 @@
     ], 
     "Red Lion Htls Cap TR": [
         "RLH-A"
+    ], 
+    "RiverNorth Opportunities Fund, Inc.": [
+        "RIV"
     ], 
     "REDCORP VENTURES LTD": [
         "RDV-NT.TO"
@@ -3393,14 +3479,14 @@
         "SFRAX", 
         "SFRCX"
     ], 
+    "RELX PLC": [
+        "RELX"
+    ], 
     "Russell Midcap Equal Weight Gugg": [
         "EWRM"
     ], 
     "RMR ASIA REAL ESTATE": [
         "RAF"
-    ], 
-    "Rs Small Cap Core  Fund  Class": [
-        "GUCBX"
     ], 
     "Route1 Inc.": [
         "ROI.VN"
@@ -3463,8 +3549,9 @@
     "Ramius Hedged Alpha Fund Class A": [
         "RDRAX"
     ], 
-    "Rs Large Cap Alpha Fund Class B": [
-        "GUPBX"
+    "Russell U.S. Core Equity Fund Cl": [
+        "REAYX", 
+        "RLISX"
     ], 
     "Rockefeller Hughes Corpo": [
         "RHC.VN"
@@ -3479,6 +3566,9 @@
         "REEAX", 
         "REEIX", 
         "RREMX"
+    ], 
+    "Rowan Companies plc": [
+        "RDC"
     ], 
     "Rc2 Corp.": [
         "RCRC"
@@ -3568,9 +3658,8 @@
     "Rainmaker Systems": [
         "RMKR"
     ], 
-    "REGIONS MORGAN KEEGAN SEL INTM T": [
-        "RTEIX", 
-        "RTESX"
+    "Royce Global Value Trust Inc": [
+        "RGT"
     ], 
     "Rx Premier Managers Fd Inst Cl": [
         "FMPMX"
@@ -3599,6 +3688,13 @@
     "Rxi Pharmaceuticals Corporation": [
         "RXIIW"
     ], 
+    "Russell Multi-Strategy Income Fu": [
+        "RMYAX", 
+        "RMYCX", 
+        "RMYEX", 
+        "RMYSX", 
+        "RMYYX"
+    ], 
     "Royce Smaller-Companies Growth F": [
         "RVPCX", 
         "RVPHX", 
@@ -3613,10 +3709,8 @@
     "Regency Ctr Sr 4 Pfd": [
         "REG-D"
     ], 
-    "Russell Investment Company Life": [
-        "RLLSX", 
-        "RRLEX", 
-        "RXLEX"
+    "Rehabcare Group": [
+        "RHB"
     ], 
     "ROCKGATE CAPITAL CORP.": [
         "RGT.VN"
@@ -3624,8 +3718,10 @@
     "Rio Novo Gold Inc": [
         "RN.TO"
     ], 
-    "Rice Hall James Micro Cap Portfo": [
-        "RHJSX"
+    "RenaissanceRe Holdings Ltd.": [
+        "RNR", 
+        "RNR^C", 
+        "RNR^E"
     ], 
     "RENAISSANCE ACQ CORP": [
         "RAK"
@@ -3633,8 +3729,8 @@
     "Rizal Resources Corporation": [
         "RZL.VN"
     ], 
-    "Rodinia Oil Corp.": [
-        "ROZ.VN"
+    "RAM HOLDINGS LTD.": [
+        "RAMR"
     ], 
     "Russell Microcap Ishares": [
         "IWC"
@@ -3648,8 +3744,8 @@
     "RBC First Pref. Sh. Series Av": [
         "RY-PR-X.TO"
     ], 
-    "Reach Messaging Holdings Inc.": [
-        "RCMH"
+    "Royce Select Fund": [
+        "RYSFX"
     ], 
     "Reshoot Prod Co": [
         "RSPO"
@@ -3696,6 +3792,9 @@
         "RCI-A.TO", 
         "RCI-B.TO"
     ], 
+    "Rondure Overseas Fund Inv Class": [
+        "ROSOX"
+    ], 
     "Russell Short Duration Bond Fund": [
         "RFBSX", 
         "RSBCX", 
@@ -3724,8 +3823,8 @@
     "Riocan Real Estate Inv T": [
         "REI-PR-A.TO"
     ], 
-    "Royce Global Value Fd Consultant": [
-        "RGVHX"
+    "Ridgewood CAD Invest Gra": [
+        "RIB-UN.TO"
     ], 
     "Radius Health Cmn": [
         "RDUS"
@@ -3754,13 +3853,11 @@
     "Royce Partners Fund Service Clas": [
         "RPTRX"
     ], 
-    "Radient Technologies Inc": [
-        "RTI.VN"
+    "RUSSELL INV CO. SPECIAL GROWTH": [
+        "RSPAX"
     ], 
-    "Rational Dividend Capture Fund -": [
-        "HDCAX", 
-        "HDCTX", 
-        "HDCEX"
+    "Rev Group Inc": [
+        "REVG"
     ], 
     "Rockwell Medical In": [
         "RMTI"
@@ -3771,8 +3868,8 @@
     "Renegade Petroleum Ltd.": [
         "RPL.VN"
     ], 
-    "RS LARGE CAP VALUE FUND CL K": [
-        "RLCKX"
+    "Royal Caribbean Cruises Ltd.": [
+        "RCL"
     ], 
     "RIVERSOURCE DISCIPLINED SMALL CA": [
         "RSDVX"
@@ -3814,6 +3911,10 @@
     ], 
     "Royal Sapphire Corp": [
         "RSL.VN"
+    ], 
+    "Rexford Industrial Realty, Inc.": [
+        "REXR", 
+        "REXR^A"
     ], 
     "Riversource International Select": [
         "AIGGX", 
@@ -3878,11 +3979,14 @@
     "ROCKY MTN MINERALS CV PFD": [
         "RMMIP"
     ], 
-    "Royce Global Value Trust Inc": [
-        "RGT"
+    "Range Resources Corporation": [
+        "RRC"
     ], 
-    "RS LARGE CAP VALUE FUND CL A": [
-        "RLCVX"
+    "RS LARGE CAP VALUE FUND CL K": [
+        "RLCKX"
+    ], 
+    "Ruggedcom Inc. Com Npv": [
+        "RCM.TO"
     ], 
     "RS LARGE CAP VALUE FUND CL B": [
         "RLVBX"
@@ -3918,6 +4022,9 @@
     "RESERVE YIELD PLUS FUND CLASS TT": [
         "RYPTX"
     ], 
+    "Roadrunner Transportation Systems, Inc": [
+        "RRTS"
+    ], 
     "ROYAL BK IDXGLBL NT4": [
         "RY-NT-T.TO"
     ], 
@@ -3948,6 +4055,9 @@
     "Regulus Therapeutics": [
         "RGLS"
     ], 
+    "Radient Technologies Inc": [
+        "RTI.VN"
+    ], 
     "Retirement I 2040 Fund - I Class": [
         "TRPDX"
     ], 
@@ -3969,8 +4079,8 @@
     "REDCLIFFE EXPLORATION INC CL A": [
         "RXI-A.VN"
     ], 
-    "REDCLIFFE EXPLORATION INC CL B": [
-        "RXI-B.VN"
+    "Rs Growth Fund Class C": [
+        "RGWCX"
     ], 
     "RAVEN BIOFUELS INTL": [
         "RVBF"
@@ -4008,6 +4118,9 @@
     ], 
     "Reis Inc": [
         "REIS"
+    ], 
+    "Resolute Energy Corporation": [
+        "REN"
     ], 
     "Rydex Series Fds Technology Fund": [
         "RYTAX", 
@@ -4051,11 +4164,11 @@
     "Rockwealth Resources Corp.": [
         "RWR.VN"
     ], 
-    "Russia Index MSCI Ishares": [
-        "ERUS"
-    ], 
     "Russell 2000 Value Ishares": [
         "IWN"
+    ], 
+    "REDCORP VENTURES LTD WTS": [
+        "RDV-WT.TO"
     ], 
     "Riversource Government Money Mar": [
         "SCBXX", 
@@ -4074,6 +4187,9 @@
     "Royal Standard Minrl": [
         "RYSMF"
     ], 
+    "Reliance Steel &amp; Aluminum Co.": [
+        "RS"
+    ], 
     "Rainer Balanced Fd Inst": [
         "RAIBX"
     ], 
@@ -4088,9 +4204,6 @@
     ], 
     "Royal Bank Of Canada Pfd G": [
         "RY-PG.TO"
-    ], 
-    "Rs Technology Fund Cl K": [
-        "RIFKX"
     ], 
     "RBC LIFE SCIENCES": [
         "RBCL"
@@ -4107,13 +4220,16 @@
     "Russia Bull 3X Direxion": [
         "RUSL"
     ], 
+    "RS LARGE CAP VALUE FUND CL A": [
+        "RLCVX"
+    ], 
     "Rs High Income Municipal Bond Fu": [
         "RHMYX", 
         "RSHCX", 
         "RSHMX"
     ], 
-    "Riverfront Global Growth Fund In": [
-        "RLTSX"
+    "Rs Technology Fund Cl K": [
+        "RIFKX"
     ], 
     "River Valley Bancorp": [
         "RIVR"
@@ -4139,6 +4255,9 @@
     ], 
     "Rochdale Mid/Small Growth Portfo": [
         "RIMQX"
+    ], 
+    "ROYALTECH CORP.": [
+        "RYTE"
     ], 
     "Royce Heritage Fund Service Clas": [
         "RGFAX"
@@ -4174,8 +4293,8 @@
         "RELUX", 
         "RELVX"
     ], 
-    "REMOTE DYNAMICS INC": [
-        "REDI"
+    "Rs Mid Cap Growth Fund - Class K": [
+        "RSMKX"
     ], 
     "Rio Cristal Resources Co": [
         "RCZ.VN"
@@ -4186,8 +4305,8 @@
     "Rs Mid Cap Growth Fund - Class A": [
         "RSMOX"
     ], 
-    "Royce Heritage Fund R Class": [
-        "RHFRX"
+    "Rs Mid Cap Growth Fund - Class C": [
+        "RMOCX"
     ], 
     "ROYAL QUANTUM GROUP": [
         "RYQG"
@@ -4290,6 +4409,9 @@
     "RESERVE U.S. TREASURY FUND [CLAS": [
         "RRTXX"
     ], 
+    "Rtg Mining Inc": [
+        "RTG.TO"
+    ], 
     "RBC Small Cap Core Fund - Class": [
         "RBRCX"
     ], 
@@ -4342,6 +4464,16 @@
     "Rydex  Series Fds Government Lon": [
         "RYCGX"
     ], 
+    "Ralph Lauren Corporation": [
+        "RL"
+    ], 
+    "ROYAL BANK OF CANADA": [
+        "RY-NO-L.TO", 
+        "RY-NO-M.TO", 
+        "RY-NO-P.TO", 
+        "RY-NO-U.TO", 
+        "RY-NO-X.TO"
+    ], 
     "Rs Large Cap Alpha Fund Cl K": [
         "RCEKX"
     ], 
@@ -4364,11 +4496,14 @@
     "Radview Software Ltd": [
         "RDVWF"
     ], 
-    "Royal Bank of Can. First": [
-        "RY-PR-C.TO"
+    "REDCLIFFE EXPLORATION INC CL B": [
+        "RXI-B.VN"
     ], 
     "Ralph Lauren Corp": [
         "RL"
+    ], 
+    "Ryder System, Inc.": [
+        "R"
     ], 
     "RENAISSANCE ACQ WTS": [
         "RAK.W"
@@ -4379,11 +4514,14 @@
     "Richmond Road Capital Corp": [
         "RRD-H.VN"
     ], 
-    "Riocan Reit Ser A Pr": [
-        "REI-PA.TO"
+    "Rocky Mt Chocolate": [
+        "RMCF"
     ], 
-    "Rockridge Capital Corp.": [
-        "RRC.VN"
+    "Rs Global Fund - Class Y": [
+        "RGGYX"
+    ], 
+    "ROYAL BK NASDQ-100 2": [
+        "RY-NT-M.TO"
     ], 
     "Rx Dynamic Total Return Fd Inst": [
         "FMTRX"
@@ -4458,6 +4596,9 @@
         "RDVAX", 
         "RCVIX"
     ], 
+    "RIVERSOURCE GROWTH CLASS R5": [
+        "RSWHX"
+    ], 
     "RESERVE U.S. TREASURY FUND CLASS": [
         "RTYXX", 
         "RUUXX"
@@ -4468,8 +4609,8 @@
     "RBS Series N Ads Pfd": [
         "RBS-N"
     ], 
-    "Rmb Fund - A": [
-        "RMBHX"
+    "RBS Rogers Enhanced Commodity E": [
+        "RGRC"
     ], 
     "Rmb Fund - C": [
         "RMBJX"
@@ -4508,8 +4649,8 @@
     "Retail Opp Invts Cp": [
         "ROIC"
     ], 
-    "Riverpark/Wedgewood Fund Retail": [
-        "RWGFX"
+    "Rydex Series Trust Energy Servic": [
+        "RYVIX"
     ], 
     "RBC Short Duration Fixed Income": [
         "RSDIX", 
@@ -4524,8 +4665,8 @@
     "Rs Growth Fund Cl Y": [
         "RGRYX"
     ], 
-    "Rara Terra Minerals Corp": [
-        "RTX.VN"
+    "Riversource Disciplined Small &": [
+        "RDSIX"
     ], 
     "Ramius Event Driven Equity Fund": [
         "REDAX", 
@@ -4540,6 +4681,12 @@
     "Russell Top 200 Ishares": [
         "IWL"
     ], 
+    "Rollins, Inc.": [
+        "ROL"
+    ], 
+    "Rx Fundamental Growth Fund Insti": [
+        "FMFGX"
+    ], 
     "Resonant Inc Cmn Stk": [
         "RESN"
     ], 
@@ -4552,11 +4699,8 @@
     "Run of River Power Inc.": [
         "ROR.VN"
     ], 
-    "Rs Small Cap Equity Fund - Class": [
-        "GPSCX", 
-        "RSCCX", 
-        "RSCKX", 
-        "RSCYX"
+    "RUSSELL INVESTMENT CO DIVERSIFIE": [
+        "RDBCX"
     ], 
     "Ridgeworth Fds Mid-Cap Value Equ": [
         "SMVFX", 
@@ -4586,8 +4730,8 @@
     "Riversource Retirement Plus 2015": [
         "RSFNX"
     ], 
-    "READY MIX INC.": [
-        "RMX"
+    "Rt Minerals Corp": [
+        "RTM.VN"
     ], 
     "Royce Special Equity Fund Instit": [
         "RSEIX"
@@ -4595,8 +4739,9 @@
     "Rio Bravo Oil Inc.": [
         "RIOB"
     ], 
-    "ROYALTECH CORP.": [
-        "RYTE"
+    "Riverpark Long/Short Opportunity": [
+        "RLSFX", 
+        "RLSIX"
     ], 
     "Reeds Inc": [
         "REED"
@@ -4649,11 +4794,17 @@
     "Russia Bear 3X Direxion": [
         "RUSS"
     ], 
+    "Roper Technologies, Inc.": [
+        "ROP"
+    ], 
     "RECLAMATION CONSULT": [
         "RCAA"
     ], 
     "Rydex Precious Metals - C Class": [
         "RYZCX"
+    ], 
+    "RE/MAX Holdings, Inc.": [
+        "RMAX"
     ], 
     "Royce Micro-Cap Discovery Fund S": [
         "RYDFX"
@@ -4666,8 +4817,8 @@
         "RSDWX", 
         "RSDRX"
     ], 
-    "RADIATION THERAPY SE": [
-        "RTSX"
+    "Rydex Series Fds Real Estate Cla": [
+        "RYCRX"
     ], 
     "Royal Sp/Tsx60Leos 2": [
         "RY-NO-T.TO"
@@ -4688,8 +4839,13 @@
     "Russell Investment Co Life Point": [
         "RLLEX"
     ], 
-    "Rx Tax Advantaged Fund Inst Cl": [
-        "FMRIX"
+    "Rydex Series Fds Energy Services": [
+        "RYESX", 
+        "RYVAX"
+    ], 
+    "REGIONS MORGAN KEEGAN SEL INTM T": [
+        "RTEIX", 
+        "RTESX"
     ], 
     "Raven Industries Inc": [
         "RAVN"
@@ -4733,8 +4889,8 @@
     "Ruckus Wireless Inc": [
         "RKUS"
     ], 
-    "RSI RETIREMENT TRUST - INTERNATI": [
-        "RSTEX"
+    "Russell Midcap Ishares": [
+        "IWR"
     ], 
     "Rudolph Technologies": [
         "RTEC"
@@ -4778,6 +4934,9 @@
     ], 
     "RMK STRATEGIC INC FD": [
         "RSF"
+    ], 
+    "RBC Quant Emerg Mkts Equity Lead": [
+        "RXE.TO"
     ], 
     "RBS US Largecap Trendpilot ETN": [
         "TRND"
@@ -4881,9 +5040,8 @@
     "Royal Bk Of Canada 1St Prf 24/2": [
         "RY-PE.TO"
     ], 
-    "Rockville Financial": [
-        "RCKB", 
-        "RCKBD"
+    "REV Group, Inc.": [
+        "REVG"
     ], 
     "Rady Contrarian Long/Short Fund": [
         "RADCX", 
@@ -4898,6 +5056,9 @@
         "RRETX", 
         "URREX", 
         "WRREX"
+    ], 
+    "Robert Half International Inc.": [
+        "RHI"
     ], 
     "Russell Tax-Managed Internationa": [
         "RTNAX", 
@@ -4939,6 +5100,9 @@
         "RLECX", 
         "RSCRX"
     ], 
+    "RPM International Inc.": [
+        "RPM"
+    ], 
     "Rome Resources Ltd": [
         "RMR-H.VN"
     ], 
@@ -4971,6 +5135,13 @@
     ], 
     "Redquest Capital Corporation Co": [
         "RQM-P.VN"
+    ], 
+    "Royal Bank Scotland plc (The)": [
+        "RBS", 
+        "RBS^F", 
+        "RBS^H", 
+        "RBS^L", 
+        "RBS^S"
     ], 
     "Rx High Income Fd Inst Cl": [
         "FMHRX"
@@ -5101,10 +5272,16 @@
         "REN", 
         "REN.W"
     ], 
+    "Reco International Group Inc.": [
+        "RGI.VN"
+    ], 
     "Rydex Srs Fds International Oppo": [
         "RYFHX", 
         "RYFRX", 
         "RYFWX"
+    ], 
+    "Redwood Trust, Inc.": [
+        "RWT"
     ], 
     "Richmont Mines": [
         "RIC", 
@@ -5116,8 +5293,11 @@
     "Richmond Road Capital Co": [
         "RRD-P.VN"
     ], 
-    "Reco International Group Inc.": [
-        "RGI.VN"
+    "Rs Small Cap Equity Fund - Class": [
+        "GPSCX", 
+        "RSCCX", 
+        "RSCKX", 
+        "RSCYX"
     ], 
     "Ripper Oil and Gas Inc": [
         "RYP-H.VN"
@@ -5131,6 +5311,9 @@
     "Royce Global Financial Services": [
         "RYFSX", 
         "RGFIX"
+    ], 
+    "Richmont Mines, Inc.": [
+        "RIC"
     ], 
     "Rs Growth Fund Cl K": [
         "RSGKX"
@@ -5178,8 +5361,8 @@
     "Republic Airways Holdings": [
         "RJET"
     ], 
-    "REDCORP VENTURES LTD WTS": [
-        "RDV-WT.TO"
+    "Rara Terra Minerals Corp": [
+        "RTX.VN"
     ], 
     "Responsible ESG U.S. Equity Port": [
         "RESGX"
@@ -5207,8 +5390,8 @@
     "RUSS BERRIE CO INC": [
         "RUS"
     ], 
-    "Royce Special Equity Fund Invest": [
-        "RYSEX"
+    "Rogers Communication, Inc.": [
+        "RCI"
     ], 
     "Rydex Series Fds Internet Fund C": [
         "RYINX"
@@ -5289,8 +5472,11 @@
     "Royce Pennsylvania Mutual Fund-C": [
         "RYPCX"
     ], 
-    "Royce Small-Cap Portfolio A Seri": [
-        "RCPFX"
+    "RBC Bluebay Emerging Market Unco": [
+        "RUFIX"
+    ], 
+    "Rs Large Cap Alpha Fund Class B": [
+        "GUPBX"
     ], 
     "Rydex Series Trust Technology Fu": [
         "RYTIX"
@@ -5298,10 +5484,17 @@
     "Royal Bk Of Canada 4.5%Non-Cum": [
         "RY-PD.TO"
     ], 
+    "Riverfront Global Growth Fund In": [
+        "RLTSX"
+    ], 
     "Rare Global Infrastructure Valu": [
         "RGAVX", 
         "RGIVX", 
         "RGSVX"
+    ], 
+    "Regency Centers Corporation": [
+        "REG", 
+        "REG^G"
     ], 
     "Ringcentral Inc": [
         "RNG"
@@ -5370,8 +5563,8 @@
     "Riversource Precious Metals Fund": [
         "INPMX"
     ], 
-    "Regenerx Biopharmaceuticals Inc": [
-        "RGRX"
+    "Russia Index MSCI Ishares": [
+        "ERUS"
     ], 
     "Riversource Disciplined Small An": [
         "RDSAX", 
@@ -5427,15 +5620,13 @@
     "Riocan REIT Pref Series": [
         "REI-PR-C.TO"
     ], 
+    "RSP Permian, Inc.": [
+        "RSPP"
+    ], 
     "Russell U.S. Core Equity  Fund C": [
         "REASX", 
         "REQSX", 
         "RSQAX"
-    ], 
-    "Rydex Srs TR Japan 2X Strategy F": [
-        "RYJHX", 
-        "RYJSX", 
-        "RYJTX"
     ], 
     "RMB/USD ETN Vaneck": [
         "CNY"
@@ -5456,8 +5647,8 @@
     "Reading Intl Cl B": [
         "RDIB"
     ], 
-    "RBC Bluebay Emerging Market Unco": [
-        "RUFIX"
+    "REDPOINT BIO CORP": [
+        "RPBC"
     ], 
     "Rydex Series Fds S&P 500 Fund A": [
         "RYSOX"
@@ -5481,6 +5672,9 @@
     "Rainmaker Entertainment Inc Rts": [
         "RNK-RT.TO"
     ], 
+    "Rising Sun Bcp [Md]": [
+        "RSAM"
+    ], 
     "Ryan Gold Corp.": [
         "RYG.VN"
     ], 
@@ -5500,8 +5694,9 @@
         "RMUIX", 
         "RSMLX"
     ], 
-    "RTG VENTURES INC": [
-        "RTGV"
+    "Royal Dutch Shell PLC": [
+        "RDS.A", 
+        "RDS.B"
     ], 
     "Rs Global Fund - Class C": [
         "RGGCX"
@@ -5518,8 +5713,11 @@
     "Ramco-Gershenson Properties Tru": [
         "RPT-D"
     ], 
-    "Rs Global Fund - Class Y": [
-        "RGGYX"
+    "RPC, Inc.": [
+        "RES"
+    ], 
+    "Rutter Inc.": [
+        "RUT.TO"
     ], 
     "Regions Fing Tr III": [
         "RF-Z"
@@ -5540,8 +5738,8 @@
         "CNCFX", 
         "SNCIX"
     ], 
-    "Rare Element Resources L": [
-        "RES.TO"
+    "REX STORES CP": [
+        "RSC"
     ], 
     "Riversource Balanced Class C": [
         "RVBCX"
@@ -5591,8 +5789,14 @@
     "Rayonier Inc REIT": [
         "RYN"
     ], 
-    "Rs Mid Cap Growth Fund - Class C": [
-        "RMOCX"
+    "Rydex Series Fds Leisure Fund Cl": [
+        "RYLSX"
+    ], 
+    "REMOTE DYNAMICS INC": [
+        "REDI"
+    ], 
+    "Royce Small-Cap Portfolio A Seri": [
+        "RCPFX"
     ], 
     "Rovi Corp Cmn": [
         "ROVI"
@@ -5803,8 +6007,14 @@
     "ROC PREF III CORP": [
         "RPB-PA.TO"
     ], 
-    "RESERVE YIELD PLUS FUND CLASS R": [
-        "RYPQX"
+    "R.R. Donnelley &amp; Sons Company": [
+        "RRD"
+    ], 
+    "RADIATION THERAPY SE": [
+        "RTSX"
+    ], 
+    "RLJ Lodging Trust": [
+        "RLJ"
     ], 
     "Riverpark Focused Value Fund Ret": [
         "RFVFX"
@@ -5958,9 +6168,8 @@
         "RDMCX", 
         "RDMIX"
     ], 
-    "Russell Moderate Strategy Fund -": [
-        "RMLUX", 
-        "RMLVX"
+    "Rx Tax Advantaged Fund Inst Cl": [
+        "FMRIX"
     ], 
     "Royce Low-Priced Stock Fund Inve": [
         "RLPHX"
@@ -5984,8 +6193,11 @@
         "REXR", 
         "REX-A"
     ], 
-    "Rondure Overseas Fund Inv Class": [
-        "ROSOX"
+    "Royal Bank of Can. First": [
+        "RY-PR-C.TO"
+    ], 
+    "Royce Global Value Trust, Inc.": [
+        "RGT"
     ], 
     "REALEX PROPERTIES CORP NV A": [
         "RLX-A.VN"
@@ -5997,10 +6209,18 @@
         "RTRX"
     ], 
     "Rayonier Advanced Materials Inc.": [
+        "RYAM^A", 
+        "RYAM", 
         "RYA-A"
     ], 
     "Ryan Labs Core Bond Fund": [
         "RLCBX"
+    ], 
+    "Resource Capital Corp.": [
+        "RSO", 
+        "RSO^A", 
+        "RSO^B", 
+        "RSO^C"
     ], 
     "RIVERSOURCE SELECT VALUE FD CL": [
         "RSSIX"
@@ -6016,6 +6236,9 @@
     "Russian Ruble": [
         "XRU"
     ], 
+    "Rodinia Oil Corp.": [
+        "ROZ.VN"
+    ], 
     "Russell Real Estate  Securities": [
         "RREAX"
     ], 
@@ -6030,9 +6253,6 @@
     ], 
     "Rydex Series Fds S&P 500 Fund H": [
         "RYSPX"
-    ], 
-    "Rmg Networks Holding": [
-        "RMGN"
     ], 
     "RUSSELL DIVERSIFIED BOND FD CL E": [
         "RDBEX"
@@ -6086,6 +6306,9 @@
     "Royce Total Return Fund - Consul": [
         "RYTCX"
     ], 
+    "Realogy Holdings Corp.": [
+        "RLGY"
+    ], 
     "Rydex Series Fds Inverse S&P 500": [
         "RYARX", 
         "RYUAX", 
@@ -6097,6 +6320,9 @@
     ], 
     "RBC Bluebay Global Convertible B": [
         "RGCBX"
+    ], 
+    "Ritchie Bros. Auctioneers Incorporated": [
+        "RBA"
     ], 
     "Russell Growth Strategy Fund - C": [
         "RALUX", 
@@ -6130,6 +6356,9 @@
     "Riverfront Unconstrained Income": [
         "RFUN"
     ], 
+    "Regal Beloit Corporation": [
+        "RBC"
+    ], 
     "Rex Energy Corporati": [
         "REXX"
     ], 
@@ -6140,8 +6369,14 @@
     "RAMTELECOM INC.": [
         "RTC.VN"
     ], 
+    "RBC Target 2014 Corp Bon": [
+        "RQB.TO"
+    ], 
     "Rennova Health Inc WT": [
         "RNVAZ"
+    ], 
+    "Rudolph Technologies, Inc.": [
+        "RTEC"
     ], 
     "Reality Divcon Dividend Defender": [
         "DFND"
@@ -6171,8 +6406,8 @@
     "Rush Entpr Cl A": [
         "RUSHA"
     ], 
-    "Rtg Mining Inc": [
-        "RTG.TO"
+    "Regenerx Biopharmaceuticals Inc": [
+        "RGRX"
     ], 
     "Ridgeworth Seix U.S. Mortgage Fd": [
         "SLMTX"
@@ -6188,7 +6423,10 @@
         "MMWDX"
     ], 
     "Regions Financial Corporation": [
-        "RF-B"
+        "RF-B", 
+        "RF", 
+        "RF^B", 
+        "RF^A"
     ], 
     "Regency Ctr Sr 3 Pfd": [
         "REG-C"
@@ -6204,9 +6442,8 @@
         "STGIX", 
         "STIGX"
     ], 
-    "Riversource S P 500 Index Fd Cl": [
-        "ADIDX", 
-        "ADIEX"
+    "RBC Canadian Preferred Share ETF": [
+        "RPF.TO"
     ], 
     "Rsp Permian Inc": [
         "RSPP"
@@ -6434,6 +6671,9 @@
     ], 
     "RESPONSE BIOMEDICAL CORP.": [
         "RBM.VN"
+    ], 
+    "Rare Element Resources L": [
+        "RES.TO"
     ], 
     "RUSSELL MULTI MANAGER PRINCIPAL": [
         "RMPAX", 

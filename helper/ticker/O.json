@@ -17,6 +17,9 @@
         "OCSVX", 
         "OISVX"
     ], 
+    "Och-Ziff Capital Management Group LLC": [
+        "OZM"
+    ], 
     "Olympia Financial Group Inc.": [
         "OLY.VN"
     ], 
@@ -26,11 +29,8 @@
     "Oregon Bancorp Inc": [
         "ORBN"
     ], 
-    "ON2 TECHNOLOGIES INC": [
-        "ONT"
-    ], 
-    "Orleans Energy Ltd He Co]": [
-        "OEX.TO"
+    "Oppenheimer Mid Cap Value Fund I": [
+        "QSCIX"
     ], 
     "OMEGA ADVISORS US CAP APPREC": [
         "OUS-A.TO"
@@ -63,8 +63,12 @@
     "Om Group": [
         "OMG"
     ], 
-    "OLD MUTUAL PROVIDENT MID-CAP GRO": [
-        "OIPMX"
+    "Oppenheimer Steelpath Panoramic": [
+        "EESAX", 
+        "EESCX", 
+        "EESIX", 
+        "EESRX", 
+        "EESYX"
     ], 
     "Ocular Therapeut Cmn": [
         "OCUL"
@@ -81,8 +85,8 @@
     "Omnitek Engineering Corp.": [
         "OMTK"
     ], 
-    "ORGANETIX INC": [
-        "OGTX"
+    "Ottawa Saving Bcp Il": [
+        "OTTW"
     ], 
     "Oppenheimer Principal Protected": [
         "OAPMX", 
@@ -103,14 +107,17 @@
         "ODVNX", 
         "ODVYX"
     ], 
+    "Oasis Petroleum Inc.": [
+        "OAS"
+    ], 
     "Oriental Financial Group Inc": [
         "OFG-D"
     ], 
     "One Choice 2020 Portfolio R6-R6": [
         "ARBDX"
     ], 
-    "Odyssey Petroleum Corp.": [
-        "ODE.VN"
+    "Ontario Solar Energy": [
+        "ONTRF"
     ], 
     "Old Mutual TS&W Mid-Cap Value Fu": [
         "OTMAX", 
@@ -123,12 +130,6 @@
     "OLD MUTUAL SELECT GROWTH FUND CL": [
         "OIGSX", 
         "ORGSX"
-    ], 
-    "Oppenheimer Rochester Virginia M": [
-        "ORVAX", 
-        "ORVBX", 
-        "ORVCX", 
-        "ORVYX"
     ], 
     "ORACLE HEALTH ACQ": [
         "OHAQ"
@@ -148,6 +149,9 @@
     ], 
     "Ourpets Company": [
         "OPCO"
+    ], 
+    "Oaktree Capital Group, LLC": [
+        "OAK"
     ], 
     "Omega Flex Inc": [
         "OFLX"
@@ -194,8 +198,8 @@
     "Oldwebsites.Com": [
         "OLDW"
     ], 
-    "Oculus Innovative SC": [
-        "OCLS"
+    "Oroandes Resources Corp.": [
+        "OAR.VN"
     ], 
     "Optelecom-Nkf Inc.": [
         "OPTC"
@@ -215,14 +219,8 @@
     "OPPENHEIMER BARING CHINA FUND Y": [
         "OBCYX"
     ], 
-    "OPPENHEIMER MIDCAP FUND CLASS Y": [
-        "OMDYX"
-    ], 
     "Oakmark Fund Cl I": [
         "OAKMX"
-    ], 
-    "Ormat Technologies": [
-        "ORA"
     ], 
     "Oando Energy Resources Inc Wts S": [
         "OER-WT-A.TO"
@@ -239,8 +237,8 @@
     "Oyster Oil and Gas Ltd": [
         "OY.VN"
     ], 
-    "Olympus Pacific Minl": [
-        "OLYMF"
+    "Orange": [
+        "ORAN"
     ], 
     "OPPENHEIMER BARING CHINA FUND C": [
         "OBCCX"
@@ -251,20 +249,14 @@
     "OPPENHEIMER BARING CHINA FUND A": [
         "OBCAX"
     ], 
-    "Optimum Large Cap Value Fund Cla": [
-        "OALVX", 
-        "OBLVX", 
-        "OCLVX", 
-        "OILVX"
+    "ONE Gas, Inc.": [
+        "OGS"
     ], 
     "Orchid Cellmark Inc.": [
         "ORCH"
     ], 
     "OPPENHEIMER MID CAP FD CLASS N": [
         "OMDNX"
-    ], 
-    "OTTER TAIL CORP": [
-        "OTTRP"
     ], 
     "OLD MUTUAL BARROW HANLEY VALUE F": [
         "OCFOX", 
@@ -363,10 +355,16 @@
     "OCTUS INC": [
         "OCTI"
     ], 
+    "OGE Energy Corporation": [
+        "OGE"
+    ], 
     "Oppenheimer Core Bond Fund Class": [
         "OPBNX", 
         "OPBYX", 
         "OPIGX"
+    ], 
+    "Ocwen Financial Corporation": [
+        "OCN"
     ], 
     "OLD MUTUAL SMALL CAP FUND CLASS": [
         "OICSX"
@@ -383,8 +381,8 @@
     "Outdoorpartner Media Corporatio": [
         "OPX-H.VN"
     ], 
-    "Omnicity Corp": [
-        "OMCYE"
+    "Osterweis Fund [Series of Profes": [
+        "OSTFX"
     ], 
     "Onvia Inc": [
         "ONVI"
@@ -444,6 +442,9 @@
         "OCDGX", 
         "ONDGX"
     ], 
+    "Oxford Lane 8.125 Pf": [
+        "OXLCN"
+    ], 
     "Orbite Aluminae Inc": [
         "ORT.TO"
     ], 
@@ -490,6 +491,9 @@
         "OSU.TO", 
         "OSU.VN"
     ], 
+    "Oshkosh Corporation": [
+        "OSK"
+    ], 
     "Orient-Express Hotels": [
         "OEH"
     ], 
@@ -514,9 +518,6 @@
     "Oculus Innovative Wt": [
         "OCLSW"
     ], 
-    "Ottawa Saving Bcp Il": [
-        "OTTW"
-    ], 
     "Oil Futures Contango ETN UBS E-T": [
         "OILZ"
     ], 
@@ -539,8 +540,11 @@
     "OIL SANDS SPLIT TR UNTS": [
         "OST-UN.TO"
     ], 
-    "OPPENHEIMER MIDCAP FUND CLASS C": [
-        "OMDCX"
+    "Oppenheimer Rochester Virginia M": [
+        "ORVAX", 
+        "ORVBX", 
+        "ORVCX", 
+        "ORVYX"
     ], 
     "Orion Oil & Gas Corp [The Co]": [
         "OIP.TO"
@@ -578,11 +582,14 @@
     "OPTICAL COMM PRODS": [
         "OCPI"
     ], 
-    "Old Mutual Analytic U.S. Long/Sh": [
-        "OISLX"
+    "Ominto Inc": [
+        "OMNT"
     ], 
     "Old Second Bancorp": [
         "OSBC"
+    ], 
+    "On Deck Capital, Inc.": [
+        "ONDK"
     ], 
     "Oppenheimer Transition 2015 Fund": [
         "OTBFX", 
@@ -594,8 +601,11 @@
     "ORLEANS HOMEBUILDERS": [
         "OHB"
     ], 
-    "Owens Realty Mortgage Inc": [
-        "ORM"
+    "Odyssey Resources Limited": [
+        "ODX.VN"
+    ], 
+    "Ojai Community Bk Ca": [
+        "OJCB"
     ], 
     "Ok2 Minerals Ltd": [
         "OK.VN"
@@ -611,6 +621,9 @@
     ], 
     "ORION ETHANOL INC": [
         "OEHL"
+    ], 
+    "Oceanus Resources Corp": [
+        "OCN.VN"
     ], 
     "Oil-Dri Corporation of America": [
         "ODC"
@@ -678,6 +691,9 @@
         "OFINX", 
         "OFIYX"
     ], 
+    "OAK VALLEY COM BK CA": [
+        "OVYB"
+    ], 
     "OLD MUTUAL CASH RESERVES FUND CL": [
         "OCAXX", 
         "OCCXX", 
@@ -685,9 +701,6 @@
     ], 
     "Oil Refiners Vaneck ETF": [
         "CRAK"
-    ], 
-    "Oxford Resources Inc": [
-        "OXI.VN"
     ], 
     "Oceanic Iron Ore Corp": [
         "FEO.VN"
@@ -711,8 +724,8 @@
     "Old Mutual Dwight Short Term Fix": [
         "OIDSX"
     ], 
-    "ORGANITECH USA INC": [
-        "ORGT"
+    "Orsus Xelent Technolgies": [
+        "ORS"
     ], 
     "Oxford Bank Corp": [
         "OXBC"
@@ -726,17 +739,14 @@
     "One Choice 2040 Portfolio R6-R6": [
         "ARDUX"
     ], 
-    "Ontario Solar Energy": [
-        "ONTRF"
-    ], 
     "OPPENHEIMER GROWTH CLASS A": [
         "OPPSX"
     ], 
     "Orestone Mining Corp": [
         "ORS.VN"
     ], 
-    "Old Westbury Non-U.S. Large Cap": [
-        "OWNUX"
+    "Ovivo Inc Class A": [
+        "OVI-A.TO"
     ], 
     "Ovivo Inc Class B": [
         "OVI-B.TO"
@@ -778,17 +788,14 @@
         "OEEDX", 
         "OEEIX"
     ], 
-    "Ovid Capital Ventures Inc": [
-        "OCA-P.VN"
-    ], 
     "Oracle Energy Corp": [
         "OEC.VN"
     ], 
     "Oncothyreon Inc": [
         "ONTY"
     ], 
-    "Orofino Minerals Inc": [
-        "ORR.VN"
+    "Oxford Lane Capital Corp": [
+        "OXLCP"
     ], 
     "Oppenheimer Steelpath MLP Select": [
         "MLPFX", 
@@ -834,11 +841,11 @@
     "OSG AMERICA LP": [
         "OSP"
     ], 
+    "Oil-Dri Corporation Of America": [
+        "ODC"
+    ], 
     "Old Mutual Dwight High Yield Fun": [
         "ODHYX"
-    ], 
-    "OROMIN EXPLORATIONS LTD": [
-        "OLE.VN"
     ], 
     "Ocm Gold Fund Advisor Class": [
         "OCMAX"
@@ -912,13 +919,6 @@
         "OYEIX", 
         "OEIIX"
     ], 
-    "Oppenheimer Steelpath Panoramic": [
-        "EESAX", 
-        "EESCX", 
-        "EESIX", 
-        "EESRX", 
-        "EESYX"
-    ], 
     "Owens Corning Inc": [
         "OC"
     ], 
@@ -930,6 +930,9 @@
     ], 
     "Orbite Aluminae Inc 8.0": [
         "ORT-DB.TO"
+    ], 
+    "OMNOVA Solutions Inc.": [
+        "OMN"
     ], 
     "Oppenheimer Equity Fund Y": [
         "OEQYX"
@@ -945,9 +948,6 @@
     ], 
     "Online Internet Net": [
         "ONIN"
-    ], 
-    "Orexigen Therapeutic": [
-        "OREX"
     ], 
     "Oppenheimer Transition 2040 Fund": [
         "OTIAX", 
@@ -975,8 +975,8 @@
     "Oppenheimer Equity Fund B": [
         "OEQBX"
     ], 
-    "On Assignment": [
-        "ASGN"
+    "Optical Cable Corp": [
+        "OCC"
     ], 
     "Oppenheimer Global Value Fund I": [
         "GLVIX"
@@ -1023,9 +1023,6 @@
         "OFSAX", 
         "OFSCX"
     ], 
-    "Owens & Minor": [
-        "OMI"
-    ], 
     "Orocobre Limited": [
         "ORL.TO"
     ], 
@@ -1053,8 +1050,8 @@
     "Omnova Solutions Inc": [
         "OMN"
     ], 
-    "Orsus Xelent Technolgies": [
-        "ORS"
+    "OTTER TAIL CORP": [
+        "OTTRP"
     ], 
     "ON THE GO HLTHCARE": [
         "OGOH", 
@@ -1064,9 +1061,6 @@
         "OMMAX", 
         "OMMCX", 
         "OMMIX"
-    ], 
-    "Osterweis Fund [Series of Profes": [
-        "OSTFX"
     ], 
     "Orinda Skyview Multi-Manager Hed": [
         "OHEAX", 
@@ -1078,8 +1072,8 @@
     "Osprey Gold Development Ltd.": [
         "OS.VN"
     ], 
-    "Oroandes Resources Corp.": [
-        "OAR.VN"
+    "Oculus Innovative SC": [
+        "OCLS"
     ], 
     "Ophthalix Inc": [
         "OPLI"
@@ -1114,8 +1108,13 @@
     "OMTOOL LTD": [
         "OMTL"
     ], 
-    "OUTBACK ENERGY CORP": [
-        "OUBE"
+    "Oppenheimer International Small-": [
+        "OSMAX", 
+        "OSMBX", 
+        "OSMCX", 
+        "OSMNX", 
+        "OSMYX", 
+        "OSCIX"
     ], 
     "Oakmark Fund Class II": [
         "OARMX"
@@ -1123,10 +1122,8 @@
     "OLD MUTUAL COPPER ROCK EMERGING": [
         "OMCRX"
     ], 
-    "Old Mutual International Equity": [
-        "OMXAX", 
-        "OMXIX", 
-        "OMXZX"
+    "Ormat Technologies": [
+        "ORA"
     ], 
     "ORIENTAL MINERALS INC.": [
         "OTL.VN"
@@ -1159,11 +1156,11 @@
     "Omagine Inc": [
         "OMAG"
     ], 
-    "Ominto Inc": [
-        "OMNT"
+    "Old Mutual Analytic U.S. Long/Sh": [
+        "OISLX"
     ], 
-    "Odyssey Resources Limited": [
-        "ODX.VN"
+    "Owens Realty Mortgage Inc": [
+        "ORM"
     ], 
     "OMNI FINANCIAL SERVI": [
         "OFSI"
@@ -1202,12 +1199,6 @@
         "OIBYX", 
         "OIBIX"
     ], 
-    "Ovivo Inc Class A": [
-        "OVI-A.TO"
-    ], 
-    "OPTION-NFA INC. [TIER1]": [
-        "OPN.VN"
-    ], 
     "Oppenheimer Rising Dividends Fun": [
         "OARDX", 
         "OBRDX", 
@@ -1233,6 +1224,13 @@
         "OSCNX", 
         "OSCYX", 
         "OSSIX"
+    ], 
+    "Oppenheimer Global Allocation Fu": [
+        "QGRBX", 
+        "QGRCX", 
+        "QGRNX", 
+        "QGRYX", 
+        "QVGIX"
     ], 
     "Oppenheimer Transition 2025 Fund": [
         "OTDAX", 
@@ -1262,20 +1260,11 @@
         "OCLGX", 
         "OILGX"
     ], 
-    "Oppenheimer Global Multi-Asset G": [
-        "QMGAX", 
-        "QMGCX", 
-        "QMGIX", 
-        "QMGRX", 
-        "QMGYX"
+    "Ovid Capital Ventures Inc": [
+        "OCA-P.VN"
     ], 
-    "Oppenheimer International Small-": [
-        "OSMAX", 
-        "OSMBX", 
-        "OSMCX", 
-        "OSMNX", 
-        "OSMYX", 
-        "OSCIX"
+    "Olin Corporation": [
+        "OLN"
     ], 
     "Ocwen Financial Corp": [
         "OCN"
@@ -1289,12 +1278,11 @@
     "Oci Resources LP": [
         "OCIR"
     ], 
-    "Oppenheimer Emerging Markets Loc": [
-        "OEMAX", 
-        "OEMCX", 
-        "OEMNX", 
-        "OEMYX", 
-        "OEMIX"
+    "Orexigen Therapeutic": [
+        "OREX"
+    ], 
+    "Old Westbury Non-U.S. Large Cap": [
+        "OWNUX"
     ], 
     "Oramed Pharma Cmn": [
         "ORMP"
@@ -1317,6 +1305,9 @@
         "OTKNX", 
         "OTKYX"
     ], 
+    "Ooma Inc": [
+        "OOMA"
+    ], 
     "OMNI ENERGY SVCS": [
         "OMNI"
     ], 
@@ -1332,8 +1323,8 @@
     "Online Resources Corp.": [
         "ORCC"
     ], 
-    "Oppenheimer Value Fund Class A": [
-        "CGRWX"
+    "Oxford Resources Inc": [
+        "OXI.VN"
     ], 
     "Onenergy Inc Cl A": [
         "OEG-A.VN"
@@ -1365,8 +1356,9 @@
     "Oro Gold Resources Ltd.": [
         "OGR.VN"
     ], 
-    "Oregon Gold Inc": [
-        "CTOP"
+    "Oneroof Energy Group Inc": [
+        "ON.VN", 
+        "ON-H.VN"
     ], 
     "Organic Garage Ltd": [
         "OG.VN"
@@ -1430,8 +1422,8 @@
     "Oconee Fed Fin Corp": [
         "OFED"
     ], 
-    "On Deck Capital Inc": [
-        "ONDK"
+    "Olympus Pacific Minl": [
+        "OLYMF"
     ], 
     "Origo Acquisition Corp": [
         "OACQ", 
@@ -1457,14 +1449,17 @@
     "OLD MUTUAL DWIGHT SHORT TERM FIX": [
         "ORDSX"
     ], 
-    "Old Mutual Asset Allocation Bala": [
-        "OMBZX"
+    "Optimum Large Cap Value Fund Cla": [
+        "OALVX", 
+        "OBLVX", 
+        "OCLVX", 
+        "OILVX"
     ], 
     "OMEGA VENTURES GROUP": [
         "OMGV"
     ], 
-    "ORACLE ENERGY CORP.": [
-        "OCL.VN"
+    "Oppenheimer Value Fund Class A": [
+        "CGRWX"
     ], 
     "Onstream Media Corp.": [
         "ONSM"
@@ -1476,11 +1471,14 @@
     "Ovid Therapeutics Inc.": [
         "OVID"
     ], 
+    "OLD MUTUAL FOCUSED FUND CLASS R": [
+        "ORFCX"
+    ], 
     "Oakseed Opportunity Fund - Insti": [
         "SEDEX"
     ], 
-    "Overtech": [
-        "OVET"
+    "Oxygen Biotherapeutics": [
+        "OXBT"
     ], 
     "Orbite Technologies Inc 5.0 Pct": [
         "ORT-DB-D.TO"
@@ -1511,17 +1509,25 @@
     "Om Asset Allocation Bal Ptf Cl I": [
         "OMBLX"
     ], 
+    "Old Mutual International Equity": [
+        "OMXAX", 
+        "OMXIX", 
+        "OMXZX"
+    ], 
     "ONE EXPLORATION INC CL A": [
         "OE-A.VN"
     ], 
     "ONE EXPLORATION INC CL B": [
         "OE-B.VN"
     ], 
-    "OCCULOGIX INC": [
-        "OC.TO"
+    "ORGANETIX INC": [
+        "OGTX"
     ], 
     "Otelco": [
         "OTT"
+    ], 
+    "OUTBACK ENERGY CORP": [
+        "OUBE"
     ], 
     "Oppenheimer Real Estate Fund I": [
         "OREIX"
@@ -1590,17 +1596,16 @@
     "ODYNE CORPORATION": [
         "ODYC"
     ], 
-    "Oban Mining Corporation": [
-        "OBM.TO", 
-        "OBM-WT.TO"
+    "ON2 TECHNOLOGIES INC": [
+        "ONT"
     ], 
     "Om Asset Allocation Gwth Ptf Cl": [
         "OMCGX", 
         "OMGAX", 
         "OMGIX"
     ], 
-    "Oil Hedged MLP Income ETF": [
-        "AMLX"
+    "Omnicity Corp": [
+        "OMCYE"
     ], 
     "Oil Optimization Inc": [
         "OOI.VN"
@@ -1627,9 +1632,6 @@
     "Oxford Immunotec": [
         "OXFD"
     ], 
-    "Orsa Ventures Corp.": [
-        "ORN.VN"
-    ], 
     "Orbite Technologies Inc 5.00 Pct": [
         "ORT-DB-C.TO", 
         "ORT-DB-F.TO"
@@ -1646,12 +1648,8 @@
         "OCPPX", 
         "ONPPX"
     ], 
-    "Oak Ridge International Small Ca": [
-        "ORIAX", 
-        "ORIIX"
-    ], 
-    "Osisko Gold Royalties Ltd": [
-        "OR"
+    "OPPENHEIMER MIDCAP FUND CLASS Y": [
+        "OMDYX"
     ], 
     "Odesia Group Inc.": [
         "ODS.VN"
@@ -1659,16 +1657,12 @@
     "Osterweis Emerging Opportunity F": [
         "OSTGX"
     ], 
-    "Otish Energy Inc": [
-        "OEI.VN"
-    ], 
     "OMNIRELIANT HOLDINGS": [
         "ORHI"
     ], 
-    "Oncobiologics Inc": [
-        "ONS", 
-        "ONSIW", 
-        "ONSIZ"
+    "OM Asset Management plc": [
+        "OMAA", 
+        "OMAM"
     ], 
     "Osterweis Strategic Investment F": [
         "OSTVX"
@@ -1690,16 +1684,12 @@
     "OSI GEOSPATIAL INC": [
         "OSIIF"
     ], 
-    "Oneroof Energy Group Inc": [
-        "ON.VN", 
-        "ON-H.VN"
+    "OPPENHEIMER MIDCAP FUND CLASS C": [
+        "OMDCX"
     ], 
     "Oberweis International Opportuni": [
         "OBIOX", 
         "OBIIX"
-    ], 
-    "OSCIENT PHARMACEUT": [
-        "OSCI"
     ], 
     "Omnicare": [
         "OCR"
@@ -1707,8 +1697,8 @@
     "OPTIUM CORPORATION": [
         "OPTM"
     ], 
-    "OILSANDS CANADA CORP": [
-        "OCF-WT.TO"
+    "Owens &amp; Minor, Inc.": [
+        "OMI"
     ], 
     "OCEANAUT INC": [
         "OKN", 
@@ -1728,14 +1718,17 @@
     "Oasis Petroleum Inc": [
         "OAS"
     ], 
-    "Optical Cable Corp.": [
-        "OCCF"
+    "Oregon Gold Inc": [
+        "CTOP"
     ], 
     "Open Ec Technologies Inc.": [
         "OCE.VN"
     ], 
     "Once Choice Portfolio Aggressive": [
         "AORYX"
+    ], 
+    "Old Republic International Corporation": [
+        "ORI"
     ], 
     "OVERLAND REALTY LIMITED": [
         "OVL.VN"
@@ -1755,16 +1748,17 @@
         "OMRIX", 
         "OMRZX"
     ], 
+    "Oxford Industries, Inc.": [
+        "OXM"
+    ], 
+    "Oncolytics Bio": [
+        "ONC.TO"
+    ], 
     "Omni Bio Pharm Inc": [
         "OMBP"
     ], 
-    "Oppenheimer Main Street Mid Cap": [
-        "OPMBX", 
-        "OPMCX", 
-        "OPMNX", 
-        "OPMSX", 
-        "OPMYX", 
-        "OPMIX"
+    "Osisko Gold Royalties Ltd": [
+        "OR"
     ], 
     "Organigram Holdings Inc Wts": [
         "OGI-WT.VN"
@@ -1833,8 +1827,11 @@
     "OPTIQUE SMALL CAP VALUE FUND": [
         "OPSCX"
     ], 
-    "One Choice 2015 Portfolio R6-R6": [
-        "ARNDX"
+    "Orofino Minerals Inc": [
+        "ORR.VN"
+    ], 
+    "Obseva Sa Ordinary Shares": [
+        "OBSV"
     ], 
     "OLD MUTUAL COLUMBUS CIRCLE TECHN": [
         "OATCX", 
@@ -1893,8 +1890,8 @@
     "Outerwall Inc": [
         "OUTR"
     ], 
-    "Oneok Partners LP": [
-        "OKS"
+    "Otish Energy Inc": [
+        "OEI.VN"
     ], 
     "OLD MUTUAL COLUMBUS CIRCLE TECHY": [
         "OICTX"
@@ -1914,9 +1911,6 @@
     "Oaktree High Yield Bond Fund - A": [
         "OHYDX"
     ], 
-    "Oppenheimer Mid Cap Value Fund I": [
-        "QSCIX"
-    ], 
     "Oppenheimer Rising Dividend Fd C": [
         "OIRDX"
     ], 
@@ -1930,6 +1924,9 @@
     ], 
     "ONCOLOGIX TECH INC": [
         "OCLG"
+    ], 
+    "Oneok Partners LP": [
+        "OKS"
     ], 
     "OLD MUTUAL LARGE CAP GROWTH FUND": [
         "OIGGX", 
@@ -1953,8 +1950,8 @@
     "Orefinders Resources Inc": [
         "ORX.VN"
     ], 
-    "OFI INCOME FUND": [
-        "OFB-UN.TO"
+    "OneMain Holdings, Inc.": [
+        "OMF"
     ], 
     "Officemax Inc.": [
         "OMX"
@@ -1965,8 +1962,15 @@
     "Old Westbury Large Cap Strategie": [
         "OWLSX"
     ], 
+    "OLD MUTUAL VA ASSET ALLOCATION C": [
+        "OVCIX", 
+        "OVCSX"
+    ], 
     "Ontrack Core Fund Advisor Class": [
         "OTRGX"
+    ], 
+    "OFI INCOME FUND": [
+        "OFB-UN.TO"
     ], 
     "Oppenheimer Rochester High Yield": [
         "ORNAX", 
@@ -1983,6 +1987,9 @@
     "Old Westbury All Cap Core Fund": [
         "OWACX"
     ], 
+    "Ocp Credit Strategy Fund": [
+        "OCS-UN.TO"
+    ], 
     "Oci Partners LP": [
         "OCIP"
     ], 
@@ -1998,6 +2005,14 @@
     "Orbit International Corp.": [
         "ORBT"
     ], 
+    "Oncobiologics Inc": [
+        "ONS", 
+        "ONSIW", 
+        "ONSIZ"
+    ], 
+    "Oracle Corporation": [
+        "ORCL"
+    ], 
     "Oppenheimer Limited-Term Bond Fu": [
         "OUSCX", 
         "OUSGX", 
@@ -2012,11 +2027,11 @@
     "Optimer Pharmaceuticals": [
         "OPTR"
     ], 
-    "OAK VALLEY COM BK CA": [
-        "OVYB"
+    "Oncogenex Pharma": [
+        "OGXI"
     ], 
-    "Old Mutual Analytic Fund Class A": [
-        "ANAEX"
+    "One Liberty Properties, Inc.": [
+        "OLP"
     ], 
     "ORTEC INTL INC": [
         "OTCI"
@@ -2027,8 +2042,8 @@
     "ORBIT E-COMMERCE INC": [
         "OECI"
     ], 
-    "Oilsands Canada Co Com Npv": [
-        "OCF.TO"
+    "Opel Technologies Inc.": [
+        "OPL.VN"
     ], 
     "Oryx Petroleum Corporati": [
         "OXC.TO"
@@ -2045,6 +2060,9 @@
     "OLD MUTUAL ANALYTIC GLOBAL DEFEN": [
         "ANGAX", 
         "ANGZX"
+    ], 
+    "Oromin Explorations": [
+        "OLEPF"
     ], 
     "Oppenheimer Discovery Fd Class A": [
         "OPOCX"
@@ -2077,21 +2095,20 @@
     "Open Bank": [
         "OPBK"
     ], 
-    "Oleary Brlc Plus Inc And Growth": [
-        "OBF-UN.TO", 
-        "OBF-WT.TO"
+    "Onebeacon Insurance Group": [
+        "OB"
     ], 
     "Opnet Technologies Inc.": [
         "OPNT"
     ], 
-    "Oakmark Select Fund Advisor Clas": [
-        "OAYLX"
+    "Owens & Minor": [
+        "OMI"
     ], 
-    "Ooma Inc": [
-        "OOMA"
+    "Orange 21 Inc.": [
+        "ORNG"
     ], 
-    "Ocp Credit Strategy Fund": [
-        "OCS-UN.TO"
+    "Ormat Technologies, Inc.": [
+        "ORA"
     ], 
     "Organic Sales & Mktg": [
         "OGSME"
@@ -2107,14 +2124,26 @@
         "OMNCX", 
         "OMNZX"
     ], 
-    "OLD MUTUAL FOCUSED FUND CLASS R": [
-        "ORFCX"
+    "Overtech": [
+        "OVET"
     ], 
     "OPPENHEIMER BARING JAPAN FUND C": [
         "OBJCX"
     ], 
+    "Ooma, Inc.": [
+        "OOMA"
+    ], 
+    "On Deck Capital Inc": [
+        "ONDK"
+    ], 
     "Optimumbank Hldgs": [
         "OPHC"
+    ], 
+    "Optimized Currency Carry ETN Ipa": [
+        "ICI"
+    ], 
+    "OCI Partners LP": [
+        "OCIP"
     ], 
     "Om Asset Alocation Conserative P": [
         "OMCAX"
@@ -2146,18 +2175,17 @@
     "Osage Exploration And Developmen": [
         "OEDV"
     ], 
-    "Oppenheimer Global Allocation Fu": [
-        "QGRBX", 
-        "QGRCX", 
-        "QGRNX", 
-        "QGRYX", 
-        "QVGIX"
+    "Orion Group Holdings, Inc.": [
+        "ORN"
     ], 
-    "ODYSSEY RE HLDG PR B": [
-        "ORH-B"
+    "Orsa Ventures Corp.": [
+        "ORN.VN"
     ], 
     "ORBITAL CORP LTD": [
         "OBTLY"
+    ], 
+    "ONEOK, Inc.": [
+        "OKE"
     ], 
     "Onesoft Solutions Inc": [
         "OSS.VN"
@@ -2165,8 +2193,11 @@
     "Once Choice Portfolio Very Conse": [
         "AORHX"
     ], 
-    "Ojai Community Bk Ca": [
-        "OJCB"
+    "Orchid Island Capital, Inc.": [
+        "ORC"
+    ], 
+    "Oakmark Equity and Income Fund A": [
+        "OAYBX"
     ], 
     "OAKLEY INC": [
         "OO"
@@ -2188,6 +2219,10 @@
         "XOSBX", 
         "XOSCX", 
         "XOSYX"
+    ], 
+    "Oakmark Equity and Income Fund C": [
+        "OAKBX", 
+        "OARBX"
     ], 
     "Oba Financial Services": [
         "OBAF"
@@ -2227,8 +2262,8 @@
     "Old Westbury Small & Mid Cap Fun": [
         "OWSMX"
     ], 
-    "Oromin Explorations": [
-        "OLEPF"
+    "Occidental Petroleum Corporation": [
+        "OXY"
     ], 
     "Oceanstone Fund": [
         "OSFDX"
@@ -2239,8 +2274,14 @@
     "Old Mutual Strategic Small Compa": [
         "OISSX"
     ], 
+    "Oil States International, Inc.": [
+        "OIS"
+    ], 
     "Oppenheimer Limited-Term Govt Fd": [
         "OLTYX"
+    ], 
+    "Orchid Island Capital Inc": [
+        "ORC"
     ], 
     "Oracle Mining Corp": [
         "OMN.TO"
@@ -2269,6 +2310,9 @@
     "Opawica Explorations Inc": [
         "OPW.VN"
     ], 
+    "Omega Healthcare Investors, Inc.": [
+        "OHI"
+    ], 
     "Ohio Legacy Corp.": [
         "OLCB"
     ], 
@@ -2284,8 +2328,8 @@
     "Old Second Bncp": [
         "OSBCP"
     ], 
-    "Opportunistic Fund Class C Share": [
-        "AACOX"
+    "Orleans Energy Ltd He Co]": [
+        "OEX.TO"
     ], 
     "Omeros Corporation": [
         "OMER"
@@ -2304,8 +2348,8 @@
     "Ovascience Cmn Stk": [
         "OVAS"
     ], 
-    "Oxford Lane Capital Corp": [
-        "OXLCP"
+    "Old Mutual Asset Allocation Bala": [
+        "OMBZX"
     ], 
     "Optibase Ltd": [
         "OBAS"
@@ -2313,8 +2357,11 @@
     "Oxbridge Warrants": [
         "OXBRW"
     ], 
-    "Oncogenex Pharma": [
-        "OGXI"
+    "ORACLE ENERGY CORP.": [
+        "OCL.VN"
+    ], 
+    "Old Mutual Asset Allocation Mode": [
+        "OMMZX"
     ], 
     "Oppenheimer Value Fd Cl I": [
         "OGRIX"
@@ -2331,8 +2378,8 @@
     "Omega Healthcr Pfd D": [
         "OHI-D"
     ], 
-    "Obseva Sa Ordinary Shares": [
-        "OBSV"
+    "On Assignment, Inc.": [
+        "ASGN"
     ], 
     "Open Text Cp": [
         "OTEX"
@@ -2347,9 +2394,8 @@
         "OVBIX", 
         "OVBSX"
     ], 
-    "OLD MUTUAL VA ASSET ALLOCATION C": [
-        "OVCIX", 
-        "OVCSX"
+    "Old Mutual Analytic Fund Class A": [
+        "ANAEX"
     ], 
     "Organic Treehouse": [
         "ORGL"
@@ -2413,8 +2459,12 @@
     "Otelco Cl A Cmn": [
         "OTEL"
     ], 
-    "OPPENHEIMER BARING JAPAN FUND N": [
-        "OBJNX"
+    "Oppenheimer Emerging Markets Loc": [
+        "OEMAX", 
+        "OEMCX", 
+        "OEMNX", 
+        "OEMYX", 
+        "OEMIX"
     ], 
     "OPPENHEIMER BARING JAPAN FUND A": [
         "OBJAX"
@@ -2430,6 +2480,16 @@
     ], 
     "OPTIO SOFTWARE INC": [
         "OPTO"
+    ], 
+    "Op-Tech Environmental Svcs": [
+        "OTES"
+    ], 
+    "OneBeacon Insurance Group, Ltd.": [
+        "OB"
+    ], 
+    "Oak Ridge International Small Ca": [
+        "ORIAX", 
+        "ORIIX"
     ], 
     "Oppenheimer  Equity Fund A": [
         "OEQAX"
@@ -2461,6 +2521,9 @@
     "Ophthalmic Imaging Sys Inc": [
         "OISI"
     ], 
+    "Opportunistic Fund Class C Share": [
+        "AACOX"
+    ], 
     "OLD MUTUAL LARGE CAP FUND CLASS": [
         "OILCX", 
         "ORLAX"
@@ -2468,11 +2531,8 @@
     "One Choice 2060 Portfolio - C Cl": [
         "ARGHX"
     ], 
-    "Opel Technologies Inc.": [
-        "OPL.VN"
-    ], 
-    "Oxygen Biotherapeutics": [
-        "OXBT"
+    "Oilsands Canada Co Com Npv": [
+        "OCF.TO"
     ], 
     "Oregon Pacific New": [
         "ORPB"
@@ -2489,6 +2549,9 @@
     "Onemain Holdings Inc": [
         "OMF"
     ], 
+    "ONEOK Partners, L.P.": [
+        "OKS"
+    ], 
     "Osta Biotechnologies Inc.": [
         "OBI.VN"
     ], 
@@ -2502,8 +2565,8 @@
         "OMSOX", 
         "OMSYX"
     ], 
-    "ODYSSEY RE HOLDINGS": [
-        "ORH"
+    "Oppenheimer Holdings, Inc.": [
+        "OPY"
     ], 
     "O'Shaughnessy Market Leaders Val": [
         "OFVIX"
@@ -2527,12 +2590,8 @@
     "Oil Sands And Energy Mega-Proje": [
         "OSM-UN.TO"
     ], 
-    "Oppenheimer Active Allocation Fu": [
-        "OAAAX", 
-        "OAABX", 
-        "OAACX", 
-        "OAANX", 
-        "OAAYX"
+    "Optical Cable Corp.": [
+        "OCCF"
     ], 
     "Oppenheimer Gold & Special Miner": [
         "OGMBX", 
@@ -2580,12 +2639,8 @@
         "OSVYX", 
         "OSVIX"
     ], 
-    "Oppenheimer Moderate Investor Fu": [
-        "OAMIX", 
-        "OBMIX", 
-        "OCMIX", 
-        "ONMIX", 
-        "OYMIX"
+    "ODYSSEY RE HOLDINGS": [
+        "ORH"
     ], 
     "Oppenheimer Rochester Short Term": [
         "ORSCX", 
@@ -2595,11 +2650,14 @@
     "Owens Corning Wt A11": [
         "OCWAW"
     ], 
+    "ORGANITECH USA INC": [
+        "ORGT"
+    ], 
     "OLD MUTUAL CLAYMORE LONG SHORT F": [
         "XOLAX"
     ], 
-    "Orthovita": [
-        "VITA"
+    "Oi S.A.": [
+        "OIBR.C"
     ], 
     "OIL SANDS SPLIT TR PFD A": [
         "OST-PA.TO"
@@ -2607,6 +2665,9 @@
     "Oppenheimer Global High Yield Fu": [
         "OGYIX", 
         "OGYNX"
+    ], 
+    "Owens-Illinois, Inc.": [
+        "OI"
     ], 
     "Oppenheimer Principal Prot Main": [
         "OAPRX", 
@@ -2630,6 +2691,9 @@
     ], 
     "OILEXCO INCORPORATED": [
         "OIL.TO"
+    ], 
+    "Overseas Shipholding Group, Inc.": [
+        "OSG"
     ], 
     "One Bio Corp": [
         "ONBI"
@@ -2657,9 +2721,6 @@
         "OTC.TO", 
         "OTEX.TO"
     ], 
-    "Overlord Capital Ltd": [
-        "OVD.VN"
-    ], 
     "OLD MUTUAL GROWTH FUND CLASS R": [
         "ORGHX"
     ], 
@@ -2675,20 +2736,26 @@
     "Otterburn Resources Corp.": [
         "OBN.VN"
     ], 
-    "Oncolytics Bio": [
-        "ONC.TO"
+    "OROMIN EXPLORATIONS LTD": [
+        "OLE.VN"
     ], 
-    "Oxford Lane 8.125 Pf": [
-        "OXLCN"
+    "ODYSSEY RE HLDG PR B": [
+        "ORH-B"
     ], 
     "Orchard Supply Hardware Stores": [
         "OSH"
     ], 
+    "Omega Protein Corporation": [
+        "OME"
+    ], 
+    "OLD MUTUAL PROVIDENT MID-CAP GRO": [
+        "OIPMX"
+    ], 
     "Orbit Garant Drilling In": [
         "OGD.TO"
     ], 
-    "Optical Cable Corp": [
-        "OCC"
+    "OPTION-NFA INC. [TIER1]": [
+        "OPN.VN"
     ], 
     "Oppenheimer Value Fund  Class B": [
         "CGRBX"
@@ -2717,6 +2784,13 @@
         "OETCX", 
         "OETNX", 
         "OETYX"
+    ], 
+    "Oppenheimer Active Allocation Fu": [
+        "OAAAX", 
+        "OAABX", 
+        "OAACX", 
+        "OAANX", 
+        "OAAYX"
     ], 
     "Oxigene Inc": [
         "OXGN"
@@ -2779,6 +2853,9 @@
     "Old Line Bancshs MD": [
         "OLBK"
     ], 
+    "OPPENHEIMER BARING JAPAN FUND N": [
+        "OBJNX"
+    ], 
     "OLD MUTUAL ANALYTIC U S LONG SHO": [
         "OCDEX"
     ], 
@@ -2791,6 +2868,9 @@
     "Optimizerx Corporation": [
         "OPRX"
     ], 
+    "Oceaneering International, Inc.": [
+        "OII"
+    ], 
     "Oak Ridge Global Equity Fund - C": [
         "OGESX"
     ], 
@@ -2800,8 +2880,12 @@
     "Oil Services Vaneck ETF": [
         "OIH"
     ], 
-    "Orchid Island Capital Inc": [
-        "ORC"
+    "Oleary Brlc Plus Inc And Growth": [
+        "OBF-UN.TO", 
+        "OBF-WT.TO"
+    ], 
+    "Omnicom Group Inc.": [
+        "OMC"
     ], 
     "Oclaro Inc": [
         "OCLR"
@@ -2813,8 +2897,8 @@
     "Omnicare Cap TR II": [
         "OCR-B"
     ], 
-    "Op-Tech Environmental Svcs": [
-        "OTES"
+    "OSCIENT PHARMACEUT": [
+        "OSCI"
     ], 
     "Old Republic International Corp": [
         "ORI"
@@ -2837,6 +2921,13 @@
     "One Gas Inc": [
         "OGS"
     ], 
+    "Oppenheimer Global Multi-Asset G": [
+        "QMGAX", 
+        "QMGCX", 
+        "QMGIX", 
+        "QMGRX", 
+        "QMGYX"
+    ], 
     "Oppenheimer Capital Income Fund": [
         "OCINX", 
         "OPEBX", 
@@ -2850,6 +2941,9 @@
         "OCHCX", 
         "OCHYX"
     ], 
+    "OUTFRONT Media Inc.": [
+        "OUT"
+    ], 
     "Opower Inc.": [
         "OPWR"
     ], 
@@ -2861,6 +2955,10 @@
     ], 
     "Orange County Bus Bk": [
         "OCBB"
+    ], 
+    "Oban Mining Corporation": [
+        "OBM.TO", 
+        "OBM-WT.TO"
     ], 
     "Oppenheimer Global High Yield Fd": [
         "OGYAX", 
@@ -2910,15 +3008,26 @@
     "Oakmark Equity and Income Fund I": [
         "OANBX"
     ], 
-    "Optimized Currency Carry ETN Ipa": [
-        "ICI"
+    "OILSANDS CANADA CORP": [
+        "OCF-WT.TO"
     ], 
-    "Oakmark Equity and Income Fund A": [
-        "OAYBX"
+    "Oppenheimer Moderate Investor Fu": [
+        "OAMIX", 
+        "OBMIX", 
+        "OCMIX", 
+        "ONMIX", 
+        "OYMIX"
     ], 
-    "Oakmark Equity and Income Fund C": [
-        "OAKBX", 
-        "OARBX"
+    "Oil & Gas Short Proshares": [
+        "DDG"
+    ], 
+    "Oppenheimer Main Street Mid Cap": [
+        "OPMBX", 
+        "OPMCX", 
+        "OPMNX", 
+        "OPMSX", 
+        "OPMYX", 
+        "OPMIX"
     ], 
     "Oppenheimer  Value Fund Class Y": [
         "CGRYX"
@@ -2943,6 +3052,9 @@
         "ORRWX", 
         "ORRYX"
     ], 
+    "Oil Hedged MLP Income ETF": [
+        "AMLX"
+    ], 
     "Oppenheimer Rochester New Jersey": [
         "ONJAX", 
         "ONJBX", 
@@ -2953,6 +3065,15 @@
         "OIMBX", 
         "OITCX", 
         "OPIYX"
+    ], 
+    "OFG Bancorp": [
+        "OFG", 
+        "OFG^A", 
+        "OFG^B", 
+        "OFG^D"
+    ], 
+    "On Assignment": [
+        "ASGN"
     ], 
     "Oromin Explorations Ltd.": [
         "OLE.TO"
@@ -2968,20 +3089,26 @@
         "OLCYX", 
         "LTBYX"
     ], 
-    "Onebeacon Insurance Group": [
-        "OB"
+    "One Choice 2015 Portfolio R6-R6": [
+        "ARNDX"
     ], 
-    "Oceanus Resources Corp": [
-        "OCN.VN"
+    "Oleary Adv Tact Glob Corp Bnd W": [
+        "OCB-WT.TO"
+    ], 
+    "Odyssey Petroleum Corp.": [
+        "ODE.VN"
     ], 
     "Oncomed Pharma": [
         "OMED"
     ], 
+    "OCCULOGIX INC": [
+        "OC.TO"
+    ], 
     "Orex Minerals Inc": [
         "REX.VN"
     ], 
-    "Old Mutual Asset Allocation Mode": [
-        "OMMZX"
+    "Oakmark Select Fund Advisor Clas": [
+        "OAYLX"
     ], 
     "OREZONE RESOURCES INC": [
         "OZN.TO"
@@ -2992,14 +3119,17 @@
     "Oritani Financial": [
         "ORIT"
     ], 
-    "Orange 21 Inc.": [
-        "ORNG"
+    "Overlord Capital Ltd": [
+        "OVD.VN"
     ], 
     "Onereit 5.50 Pct Debs": [
         "ONR-DB-C.TO"
     ], 
     "Oi Sa": [
         "OIB.C"
+    ], 
+    "Orbital ATK, Inc.": [
+        "OA"
     ], 
     "One Horizon Grp Cmn": [
         "OHGI"
@@ -3033,14 +3163,14 @@
     "ORACLE HEALTHCARE UT": [
         "OHAQU"
     ], 
-    "Oil & Gas Short Proshares": [
-        "DDG"
+    "Orion Engineered Carbons S.A": [
+        "OEC"
     ], 
     "Orion Energy Syst Cmn": [
         "OESX"
     ], 
-    "Oleary Adv Tact Glob Corp Bnd W": [
-        "OCB-WT.TO"
+    "Orthovita": [
+        "VITA"
     ], 
     "Osterweis Strategic Income Fund": [
         "OSTIX"

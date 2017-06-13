@@ -15,6 +15,9 @@ import pickle
 from getCompanyName import CompanyName
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
+from helper.cleaner import Cleaner
+from pymongo import MongoClient
+
 
 class Runner(object):
     def __init__(self):
@@ -29,6 +32,7 @@ class Runner(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
         self.sites_to_search = ["kable", "iv", "discover"]
+        self.cln_obj = Cleaner()
         # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.multitask_obj = Multitasker()
@@ -110,6 +114,20 @@ class Runner(object):
             print traceback.format_exc()
         return json.dumps(returnResult)
     
+    
+    def pptNameCreator(self,pptName):
+        pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
+        # pptName = re.sub(r'\s',r'',pptName)
+        return pptName
+    
+    def pptExistenceVerifier(self, comp_name_gen):
+        with open("ppt_files.json") as ppt_files:
+            ppt_files_json = json.load(ppt_files)
+            if comp_name_gen in ppt_files_json :
+                return True, ppt_files_json[comp_name_gen]
+            else:
+                return False, ""
+    
     def loadrunner(self, json_data):
         print "*****"*10
         print json_data
@@ -128,6 +146,12 @@ class Runner(object):
                         "channel":json_data["channel"],
                         "timestamp" : json_data["timestamp"]
                         }
+        comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
+        mongo_obj = MongoClient()
+        db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
+        if not db.find_one(dict(company_name = comp_name_gen)):
+            db.insert_one(dict(company_name = comp_name_gen, ppt_name = str(json_data["timestamp"]).replace(".","")))
+        mongo_obj.close()
         self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
@@ -256,6 +280,7 @@ class Runner(object):
                     else:
                         country = "united states of america"
                         stripped_country = "US"
+                    valz = self.cln_obj.synonymsMatch(valz.lower(), True)
                     tmp_dict_company = {
                         "city": "", 
                         "stripped_country": stripped_country, 
@@ -265,7 +290,7 @@ class Runner(object):
                         "stripped_url": "", 
                         "company_name": valz, 
                         "address": "", 
-                        "ticker": "", 
+                        "ticker": "",
                         "site_link": dict(kable = "", iv = "", discover = "")
                     }
                     kable_iv.append(tmp_dict_company)
@@ -275,6 +300,8 @@ class Runner(object):
             for keys in data_template:
                 if keys not in kable_iv[each]:
                     kable_iv[each][keys] = ""
+            if not kable_iv[each]["ticker"]:
+                kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each]["stripped_name"]) 
         print "leaving searchResults"
         return kable_iv
 
@@ -289,6 +316,22 @@ class Runner(object):
     #         list_dictionary = ivCall(self.req_obj_iv, query)
     #         print "\tdone iv"
     #     return list_dictionary
+    
+    def tickerFinder(self, valz):
+        ticker = ""
+        try:
+            with open("helper/ticker/"+valz.strip()[0].upper()+".json") as comp_name_file:
+                comp_name_list = json.load(comp_name_file)
+        except Exception as file_not_found:
+            print file_not_found
+        else:
+            valz = self.cln_obj.synonymsMatch(valz.lower(), True)
+            filtered_match_list = map(lambda x: (similarity_ratio(self.cln_obj.synonymsMatch(x.lower(),True),valz), x), comp_name_list.keys())
+            highest_val = max(filtered_match_list,key = lambda x:x[0])
+            print "highest possible match in ticker json", highest_val
+            if highest_val[0] > 85:
+                ticker = ",".join(comp_name_list[highest_val[1]])
+        return ticker
 
     def siteMerger(self, stage_1_list):
         for dict_index in range(len(stage_1_list)):

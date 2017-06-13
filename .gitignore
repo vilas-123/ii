@@ -7,6 +7,7 @@
 *cron.txt
 *.class
 *.pyc
+ppt_files.json
 web/config.json
 web/ui_config.json
 web/swot/*

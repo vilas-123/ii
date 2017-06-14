@@ -61,7 +61,9 @@ class OverviewSWOTCaller():
             req_obj_kable = pickle.loads(req_obj_kable)
     
             if summary_link:
-                summary_response = req_obj_kable.get(summary_link, proxies = self.proxy_dict).json()
+                resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict)
+                if resp:
+                    summary_response = resp.json()
             self.summary_dict = summary_response
 
         data_to_send = { "summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : socket_id, "company_dict" : company_dict, "mongo_result" : mongo_result, "channel": channel, "req_obj_dict" : req_obj_dict}

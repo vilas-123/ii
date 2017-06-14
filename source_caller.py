@@ -61,7 +61,7 @@ class OverviewSWOTCaller():
             req_obj_kable = pickle.loads(req_obj_kable)
     
             if summary_link:
-                resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict)
+                resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
                 if resp:
                     summary_response = resp.json()
             self.summary_dict = summary_response

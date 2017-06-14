@@ -120,6 +120,7 @@ class CrAndRdPpt(object):
                              "mobile_new","cdn", "voice_serv_esa_gr", "o_m", "mobile_core",
                              "broadcasting_solution", "media_mgmt", "cam"
                              ]
+        ft2 = [x for x in ft2 if x in data.keys()]
         ft2 = filter(lambda x : str(data[x]).replace("-","").strip(),ft2)
         if len(ft2) > 6: 
             ft1 = [ft2[:len(ft2)/2],ft2[len(ft2)/2+1:]]

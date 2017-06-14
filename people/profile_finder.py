@@ -106,6 +106,9 @@ class ProfileFinder(object):
             self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
             
             self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+            print "Current URL: ", self.driver.current_url
+            if self.driver.current_url == "https://www.linkedin.com/feed/":
+                print "Login successfull!"
         except Exception as e:
             print "LinkedIn Login Failed, Error : \n",traceback.format_exc()
 

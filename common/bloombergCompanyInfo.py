@@ -33,8 +33,8 @@ class BloombergCrawl(object):
                 # people_dict["info"] = {}
                 person_link = value['slug']
                 people_dict["link"] = person_link
-                # if person_link:
-                #     people_dict["info"] = self.bloomberg_people_info.getInfoByID(person_link)
+                if person_link:
+                    people_dict["info"] = self.bloomberg_people_info.getInfoByID(person_link)
                 key_people_executives.append(people_dict)
         return key_people_executives  #name,title(designation),link
 

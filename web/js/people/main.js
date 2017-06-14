@@ -245,9 +245,13 @@ function createChartData(experiance){
     var data = [];
     var category = [];
     for(var row in experiance){
-        var dur  = experiance[row].year.split('\u2013');
+		if (experiance[row].year.indexOf('\u2013') !== -1){
+			var dur  = experiance[row].year.split('\u2013');
+		}else{
+			var dur  = experiance[row].year.split('-');
+		}
         if(dur){
-           
+           //console.log("Splitted: " + dur)
             var from  = getDate(dur[0].trim());
             var to  = new Date();
             if(dur[1].trim().indexOf("Present") === -1)

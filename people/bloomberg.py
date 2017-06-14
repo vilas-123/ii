@@ -18,10 +18,36 @@ class Bloomberg(object):
 	def __init__(self):
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.cleaner_obj = Cleaner()
+		self.month_dict = {"1":"Jan","2":"Feb","3":"Mar","4":"Apr","5":"May","6":"Jun","7":"Jul","8":"Aug","9":"Sep","10":"Oct","11":"Nov","12":"Dec"}
 		# self.url = "https://www.bloomberg.com/asia"
 		# self.chrome_options = Options()
 		# self.chrome_options.add_argument('--dns-prefetch-disable')
 		# self.driver = Chrome()
+
+	def getInfoByID(self, id):
+		output = {}
+		user_info = {
+				"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
+				"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+				"education":[],
+				"experience":[],
+				"skills" : [],
+				"twitter_details": {},
+				"membership":[],
+				"publications": [],
+				"honors":[],
+				"company_overview": {},
+				"existing_customer": False
+			}
+		try:
+			if id.strip():
+				user_link = "https://www.bloomberg.com/profiles/people"+str(id)
+				user_info = self.get_info(user_link, user_info)
+			if self.resultExists(user_info):
+				output = user_info
+		except Exception:
+			print "Error in getInfoByID: \n", traceback.format_exc()
+		return output
 
 	def start(self, name, company, user_info):
 		print "inside bloomberg"
@@ -181,7 +207,8 @@ class Bloomberg(object):
 			exp["position"] = each.find("span").text.strip()
 			each.find("span").decompose()
 			exp_details = each.find("span").text.strip().split(",")
-			exp["year"] = " ".join([i for i in exp_details if re.search(r'(\b\d{4}\b|PRESENT)',i.strip())])
+			date_query = " ".join([i for i in exp_details if re.search(r'(\b\d{4}\b|PRESENT)',i.strip())])
+			exp["year"] = self.dateFormatChanger(date_query)
 			exp["company"] = ",".join([i for i in exp_details if not re.search(r'(\b\d{4}\b|PRESENT)',i.strip())])
 			exp["period"] = ""
 			if exp["year"]:
@@ -258,6 +285,24 @@ class Bloomberg(object):
 			user_info["publications"].append(pub)
 		return user_info
 
+	def dateFormatChanger(self, date_query):
+		output = ""
+		match = []
+		date_query = date_query.replace("-"," - ").replace("PRESENT", "Present")
+		final = []
+		dates = date_query.split(" - ")
+		if dates:
+			for date in dates:
+				if "/" in date:
+					match = date.split("/")
+					month_num = match[0].split("/")[0].strip()
+					date = re.sub(r'(.*)(?=\d{4})',self.month_dict[month_num] + " ", date)
+				final.append(date)
+		date_query = " - ".join(final)
+		if "-" in date_query:
+			output = date_query
+		return output
+
 	def check_exists_by_tag_name(self, tag_name):
 		try:
 			self.driver.find_element_by_tag_name(tag_name)
@@ -315,5 +360,7 @@ if __name__ == '__main__':
 	# 	name = raw_input("Name: ")
 	# 	company = raw_input("Company: ")
 	# 	res = {}
-	res = obj.start(name,company, default_output)
+	# res = obj.start(name,company, default_output)
+	# res = obj.dateFormatChanger("present")
+	res = obj.getInfoByID("/17617313-j-kevin-scott")
 	print json.dumps(res, indent=4)

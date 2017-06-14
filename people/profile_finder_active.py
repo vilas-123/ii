@@ -22,7 +22,7 @@ from ppt.profile_ppt import PersonProfile
 from common.get_proxy import GetProxyClass
 from pyvirtualdisplay import Display
 import socket
-
+from pymongo import MongoClient
 
 
 class SocketConnection(object):
@@ -219,6 +219,7 @@ class ProfileFinder(object):
             company = data_dict["company"]
             comp_strip_name = self.cln_obj.synonymsMatch(company, True)
         
+        
         company_overview =  {}
         if "company_overview" in data_dict and data_dict["company_overview"]:
             company_overview = data_dict["company_overview"]
@@ -229,14 +230,25 @@ class ProfileFinder(object):
         name = ""
         if "name" in data_dict and data_dict["name"]:
             name = data_dict["name"]
-        
-        
+
         data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:
             if name and company:
                 twitter_link = ""
-                data_to_send = self.getData(data_dict, name, company)
+                obj = MongoClient()
+                collection_person_info = obj["tata_company_data"]["bloomberg_person_data"]
+                person_info_dict = collection_person_info.find_one(dict(company_name = comp_strip_name, name = name))
+                obj.close()
+                if "person_info" in person_info_dict and person_info_dict["person_info"]:
+                    print "Found result from Bloomberg"
+                    result = person_info_dict["person_info"]
+                    if result:
+                        data_to_send['name'] = name
+                        data_to_send['company'] = company
+                        data_to_send['info'] = result
+                if not data_to_send:
+                    data_to_send = self.getData(data_dict, name, company)
                 if not data_to_send:
                     print "Data not found in DB"
                     if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
@@ -255,8 +267,8 @@ class ProfileFinder(object):
                                 "company" : company,
                                 "linkedIn_handle" : link
                                 }, default_output)
-                        # if not data_to_send:
-                        #     data_to_send = self.bloomberg_obj.start(name,company, default_output)
+                        if not data_to_send:
+                            data_to_send = self.bloomberg_obj.start(name,company, default_output)
                 # if data_to_send:
                 # print "DATA FOUND"
                 if "info" not in data_to_send:
@@ -324,8 +336,6 @@ class ProfileFinder(object):
                 socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO2.disconnect()
                 del socketIO2
-        
-        
         self.driver.get("https://www.linkedin.com/")
         time.sleep(2)
         return json.dumps(data_to_send)

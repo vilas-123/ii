@@ -48,7 +48,7 @@ class Cleaner(object):
 			comp_name = re.sub(r'\s+', ' ', comp_name)
 			comp_name = comp_name.strip()
 			# print "leaving syn match", comp_name
-		except:
+		except Exception:
 			import traceback
 			print traceback.format_exc()
 			print "synonyms func error"

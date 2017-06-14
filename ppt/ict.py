@@ -403,6 +403,7 @@ class Ict_Ppt(object):
         link = self.ict(ppt_data, self.save_ppt_path + ppt_name +'.pptx')
         if not save_in_other:
             self.deleteSlide(link, 0)
+        return link
             
 if __name__ == '__main__':
     ppt_name='ict'   

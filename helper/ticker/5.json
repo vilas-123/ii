@@ -1,8 +1,12 @@
 {
-    "500.com Limited": [
-        "WBAI"
+    "500com": [
+        [
+            "WBAI"
+        ]
     ], 
-    "58.com Inc.": [
-        "WUBA"
+    "58com": [
+        [
+            "WUBA"
+        ]
     ]
 }

@@ -1,8 +1,12 @@
 {
-    "3M Company": [
-        "MMM"
+    "3d systems": [
+        [
+            "DDD"
+        ]
     ], 
-    "3D Systems Corporation": [
-        "DDD"
+    "3m": [
+        [
+            "MMM"
+        ]
     ]
 }

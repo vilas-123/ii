@@ -111,8 +111,10 @@ class Swot_Ppt(object):
         
         #dt =["strengths", "weaknesses","opportunities","threats"]
         dt =["strengths_summarized", "weaknesses_summarized","opportunities_summarized","threats_summarized"]
+        dt = [x for x in dt if x in data.keys()]
+        
         i=0
-        for n in range(4):
+        for n in range(len(dt)):
             s  = [[d['Title'],d['Description'] ]for d in data[dt[i]]]
             width, height = Inches(6.1),Inches(2.7)
             left,top = Inches(0.5), Inches(1.4)

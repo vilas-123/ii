@@ -154,18 +154,19 @@ class OverviewSWOTCaller():
                 kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
                 final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
                 
-                for ticker in ticker_list:
-                    try:
-                        blmbrg_data = self.blmbrg_obj.run(ticker , country_code , "company_overview")
-                        if blmbrg_data:
-                            if "overview" not in final_merged:
-                                final_merged["overview"] = {}
-                            for b_k, b_v in blmbrg_data.items():
-                                if b_k in final_merged["overview"] and not final_merged["overview"][b_k] and b_v:
-                                    final_merged["overview"][b_k] = b_v
-                            break
-                    except:
-                        print "Error in bloomberg!"
+                if "us" in country_code.lower():
+                    for ticker in ticker_list:
+                        try:
+                            blmbrg_data = self.blmbrg_obj.run(ticker , "US" , "company_overview")
+                            if blmbrg_data:
+                                if "overview" not in final_merged:
+                                    final_merged["overview"] = {}
+                                for b_k, b_v in blmbrg_data.items():
+                                    if b_k in final_merged["overview"] and not final_merged["overview"][b_k] and b_v:
+                                        final_merged["overview"][b_k] = b_v
+                                break
+                        except:
+                            print "Error in bloomberg!"
             else:
                 final_merged = mongo_result[self.config["overview_collection"]]
                 over_db = True
@@ -255,6 +256,9 @@ class OverviewSWOTCaller():
             swot_db = True
             swot_json = mongo_result[self.config["swot_collection"]]
 
+        if all(len(value)==0 for value in swot_json["swot"].values()):
+           swot_json = {}
+
         data_for_ppt = {
                 "data" : swot_json,
                 "ppt_name" : data_dict["timestamp"],
@@ -267,7 +271,7 @@ class OverviewSWOTCaller():
                 }
         self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
-        if not all(len(value)==0 for value in swot_json["swot"].values()):
+        if swot_json and not all(len(value)==0 for value in swot_json["swot"].values()):
             if data_dict["channel"] not in ["SFB"]:
                 socketIO.emit('tata_swot', {'swot_data': swot_json, "sId" : socket_id})
             if not swot_db:

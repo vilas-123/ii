@@ -325,8 +325,9 @@ class Runner(object):
         except Exception as file_not_found:
             print file_not_found
         else:
+            func1 = similarity_ratio
             valz = self.cln_obj.synonymsMatch(valz.lower(), True)
-            filtered_match_list = map(lambda x: (similarity_ratio(self.cln_obj.synonymsMatch(x.lower(),True),valz), x), comp_name_list.keys())
+            filtered_match_list = map(lambda x: (func1(x.lower(),valz), x), comp_name_list.keys())
             highest_val = max(filtered_match_list,key = lambda x:x[0])
             print "highest possible match in ticker json", highest_val
             if highest_val[0] > 85:

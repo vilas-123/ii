@@ -331,7 +331,10 @@ class Runner(object):
             highest_val = max(filtered_match_list,key = lambda x:x[0])
             print "highest possible match in ticker json", highest_val
             if highest_val[0] > 85:
-                ticker = ",".join(comp_name_list[highest_val[1]])
+                try:
+                    ticker = ",".join(comp_name_list[highest_val[1]][0])
+                except Exception:
+                    ticker = ""
         return ticker
 
     def siteMerger(self, stage_1_list):

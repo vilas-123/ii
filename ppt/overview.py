@@ -106,7 +106,7 @@ class ComapanyOverview():
         text_frame = shapes.title.text_frame
         # overview_data = json.loads(overview_json)       
         data = {k: v for k, v in overview_data['overview'].items() if v}
-        first_topic=  ['summarized_description']
+        first_topic=  ['summarized_description', 'description']
         second_topic = ['website', 'founded', 'employees', 'headquarter', 'address', 'geographic_presence', 'class']
         text_frame = shapes.title.text_frame
         self.title_style(text_frame, "Company Overview")
@@ -120,10 +120,11 @@ class ComapanyOverview():
         if rows:
             prev_height = 0
             for topic in first_topic:
-                if topic in data.keys():
+                if topic in data.keys() and data[topic]:
                     total_number_of_words += len(data[topic].split())
+                    break
             for topic in first_topic:
-                if topic in data.keys():
+                if topic in data.keys() and data[topic]:
                     left = Inches(0.6)
                     top = Inches(1.9 + prev_height)
                     width = Inches(6)
@@ -144,6 +145,7 @@ class ComapanyOverview():
                     paragraph.alignment = PP_ALIGN.JUSTIFY
                     paragraph.font.bold = False
                     text_frame.word_wrap = True
+                    break
         rows = len(set(data.keys()) & set(second_topic))
         if rows:
             prev_height = 0

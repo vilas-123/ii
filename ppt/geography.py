@@ -187,14 +187,16 @@ class GeographyDesign():
         # cell.text_frame.word_wrap = True  
         
     def geographyMap(self,dict_of_countries,ppt_name):
+        if "sources" in dict_of_countries:
+            del dict_of_countries["sources"]
         # print "In Geography"
         self.addTitleSlide("Geographical Presence", self.path + ppt_name)
         slides, shapes = self.slideShapes(11)
         text_frame = shapes.title.text_frame
         self.titleStyle(text_frame, "Geographical Presence")
         shapes = slides.shapes
-        self.addGeographyTable(shapes, dict_of_countries,left_dim = 1.6, top_dim = 2.8, width_dim = 10, height_dim = 2.5)
-        self.addHeadQuarterTable(shapes, {"headquarter" : "New Delhi, India"},left_dim = 3.2, top_dim = 2, width_dim = 7, height_dim = 0.25)
+        self.addGeographyTable(shapes, dict_of_countries,left_dim = 1.6, top_dim = 2.2, width_dim = 10, height_dim = 2.5)
+        # self.addHeadQuarterTable(shapes, {"headquarter" : "New Delhi, India"},left_dim = 3.2, top_dim = 2, width_dim = 7, height_dim = 0.25)
         img_path = self.path + ppt_name + '.jpeg'
         self.geo_obj.generateMap(dict_of_countries, img_path)
         slides, shapes = self.slideShapes(11)        

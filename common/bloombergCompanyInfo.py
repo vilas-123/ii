@@ -69,7 +69,7 @@ class BloombergCrawl(object):
                     news_dict['tickers'] = value['tickers']
                     company_news.append(news_dict)
         except Exception, e:
-            print "Exception in companyNews: \n"#, traceback.format_exc()
+            print "Exception in blmbrg companyNews: \n", e#, traceback.format_exc()
         return company_news #headline,link,date,tickers
 
     def pressReleases(self,ticker,country_code):
@@ -154,4 +154,4 @@ class BloombergCrawl(object):
         
 if __name__ == '__main__':
     obj=BloombergCrawl()
-    print obj.run('nyse.orcl','US', type = "key_people_executives") #ORCL:US
+    print obj.run('nyse.orcl','US', type = "company_overview") #ORCL:US

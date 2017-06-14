@@ -105,10 +105,10 @@ class ProfileFinder(object):
     
     def seleniumLogin(self):
         try:
-            display = Display(visible=0, size=(1366, 768))
-            display.start()
-            # self.driver = webdriver.Chrome()
-            self.driver = webdriver.PhantomJS()
+            # display = Display(visible=0, size=(1366, 768))
+            # display.start()
+            self.driver = webdriver.Chrome()
+            # self.driver = webdriver.PhantomJS()
             self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
             self.driver.get("https://www.linkedin.com/")
             WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
@@ -119,6 +119,9 @@ class ProfileFinder(object):
             self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
             
             self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+            print "Current URL: ", self.driver.current_url
+            if self.driver.current_url == "https://www.linkedin.com/feed/":
+                print "Login successfull!"
         except Exception as e:
             print "LinkedIn Login Failed, Error : \n",traceback.format_exc()
 

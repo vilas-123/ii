@@ -302,6 +302,7 @@ class ProfileFinder(object):
                 print "socketError"
             if ip == "10.0.1.4":
                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+                # socketIO = SocketIO('52.163.95.175', 8054, transports=['websocket'])
                 socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO.disconnect()
                 del socketIO

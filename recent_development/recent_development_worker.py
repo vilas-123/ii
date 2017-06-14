@@ -63,15 +63,15 @@ class RecentDevelopment(object):
                 recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
                 recent_development = self.extract_source_obj.getSource(recent_development, mongo_company_name)
 
-                # if not recent_development and "us" in country_code.lower():
-                for news_type in ["press_releases", "company_news"]:
-                    
-                    for ticker in ticker_list:
-                        blmbrg_data = self.blmbrg_obj.run(ticker, "US", news_type)
-                        if blmbrg_data:
-                            recent_development = self.addBlmbrgData(blmbrg_data)
-                            break
-            
+                if not recent_development and "us" in country_code.lower():
+                    for news_type in ["press_releases", "company_news"]:
+                        
+                        for ticker in ticker_list:
+                            blmbrg_data = self.blmbrg_obj.run(ticker, "US", news_type)
+                            if blmbrg_data:
+                                recent_development = self.addBlmbrgData(blmbrg_data)
+                                break
+                
             else:
                 print "\n\t\t Data retreived from mongo."
                 recent_db = True

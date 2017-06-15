@@ -251,7 +251,7 @@ function createChartData(experiance){
 			var dur  = experiance[row].year.split('-');
 		}
         if(dur){
-            console.log("Splitted: " + dur)
+            console.log("Splitted: " , dur, typeof(dur))
             var from  = getDate(dur[0].trim());
             var to  = new Date();
             if(dur[1].trim().indexOf("Present") === -1)

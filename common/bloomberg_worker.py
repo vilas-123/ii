@@ -1,0 +1,25 @@
+from gearman import GearmanWorker
+import json
+from pymongo import MongoClient
+class bloomBurger():
+    def __init__(self):
+        self.bloom_obj = BloombergCrawl()
+        self.gm_worker = GearmanWorker(["localhost:4730"])
+        self.gm_worker.register_task("bloomberg_request",self.bloomer)
+    
+    def bloomer(self, job, gm_job):
+        data = json.loads(gm_job.data)
+        ticker = data["ticker_list"]
+        company_name = data["company_name"]
+        country_code = data["country_code"]
+        type = data["type"]
+        for each in ticker:
+            json_result = self.bloom_obj.run(company_name, each,  stripped_country, type)
+            if json_result:
+                print "data found in bloomberg"
+                break
+        return json.dumps(json_result)
+
+if __name__ == '__main__':
+    bBobj = bloomBurger()
+    bBobj.gm_worker.work()

@@ -155,18 +155,18 @@ class OverviewSWOTCaller():
                 final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
                 
                 if "us" in country_code.lower():
-                    for ticker in ticker_list:
-                        try:
-                            blmbrg_data = self.blmbrg_obj.run(ticker , "US" , "company_overview")
-                            if blmbrg_data:
-                                if "overview" not in final_merged:
-                                    final_merged["overview"] = {}
-                                for b_k, b_v in blmbrg_data.items():
-                                    if b_k in final_merged["overview"] and not final_merged["overview"][b_k] and b_v:
-                                        final_merged["overview"][b_k] = b_v
-                                break
-                        except:
-                            print "Error in bloomberg!"
+                    try:
+                        data_sent = dict(company_name = mongo_compnay_name, ticker_list = ticker_list, country_code = "US", type = "company_overview")
+                        blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
+                        blmbrg_data = self.blmbrg_obj.run(ticker , "US" , "company_overview")
+                        if blmbrg_data:
+                            if "overview" not in final_merged:
+                                final_merged["overview"] = {}
+                            for b_k, b_v in blmbrg_data.items():
+                                if b_k in final_merged["overview"] and not final_merged["overview"][b_k] and b_v:
+                                    final_merged["overview"][b_k] = b_v
+                    except:
+                        print "Error in bloomberg!"
             else:
                 final_merged = mongo_result[self.config["overview_collection"]]
                 over_db = True

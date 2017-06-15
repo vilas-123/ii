@@ -208,7 +208,7 @@ class KeyPeople(object):
 				# ---- generate profile start ---
 				if not company_overview:
 					company_overview = {}
-				self.genrateProfile(data_dict, result, company_name, company_overview)
+				# self.genrateProfile(data_dict, result, company_name, company_overview)
 				# ---- generate profile end ---
 		except Exception:
 			print traceback.format_exc()

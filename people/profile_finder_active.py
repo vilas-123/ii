@@ -107,8 +107,8 @@ class ProfileFinder(object):
         try:
             display = Display(visible=0, size=(1366, 768))
             display.start()
-            # self.driver = webdriver.Chrome()
-            self.driver = webdriver.PhantomJS(executable_path="people/phantomjs")
+            self.driver = webdriver.Chrome()
+            # self.driver = webdriver.PhantomJS(executable_path="people/phantomjs")
             self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
             self.driver.get("https://www.linkedin.com/")
             WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
@@ -120,6 +120,8 @@ class ProfileFinder(object):
             
             self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
             print "Current URL: ", self.driver.current_url
+            if "captcha" in self.driver.current_url:
+                print "\nCaptcha Challange thrown by LinkedIn !!!\n"
             if self.driver.current_url == "https://www.linkedin.com/feed/":
                 print "Login successfull!"
         except Exception as e:
@@ -326,19 +328,21 @@ class ProfileFinder(object):
                 ip = socket.gethostbyname(socket.gethostname())
             except:
                 print "socketError"
-            if ip == "10.0.1.4":
+            if ip == "10.0.1.4" or ip == "127.0.1.1":
+                print "emitting to :",ip
                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                 # socketIO = SocketIO('52.163.95.175', 8054, transports=['websocket'])
                 socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO.disconnect()
                 del socketIO
             else:
+                print "emitting to :",str(self.config['person_linkedin_ip'])
                 socketIO2 = SocketIO(str(self.config['person_linkedin_ip']), 8054, transports=['websocket'])
                 socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO2.disconnect()
                 del socketIO2
-        self.driver.get("https://www.linkedin.com/")
-        time.sleep(2)
+        # self.driver.get("https://www.linkedin.com/")
+        # time.sleep(2)
         return json.dumps(data_to_send)
         
         

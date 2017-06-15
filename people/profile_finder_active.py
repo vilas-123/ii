@@ -240,7 +240,7 @@ class ProfileFinder(object):
                 collection_person_info = obj["tata_company_data"]["bloomberg_person_data"]
                 person_info_dict = collection_person_info.find_one(dict(company_name = comp_strip_name, name = name))
                 obj.close()
-                if "person_info" in person_info_dict and person_info_dict["person_info"]:
+                if person_info_dict and "person_info" in person_info_dict and person_info_dict["person_info"]:
                     print "Found result from Bloomberg"
                     result = person_info_dict["person_info"]
                     if result:

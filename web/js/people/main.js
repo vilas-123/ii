@@ -238,7 +238,7 @@ console.log("jsdhfjksdhfjsdhf",data);
 
 function getDate(str){
     var new_str = str.split(" ")
-    if (len(new_str) === 2){
+    if (new_str.length === 2){
        str = new_str[0] + " 1 " + new_str[1]
     }
     var sdate =  new Date(Date.parse(str));

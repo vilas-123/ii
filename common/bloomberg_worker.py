@@ -9,11 +9,13 @@ class bloomBurger():
         self.gm_worker.register_task("bloomberg_request",self.bloomer)
     
     def bloomer(self, job, gm_job):
+        print "in bloomer call"
         data = json.loads(gm_job.data)
         ticker = data["ticker_list"]
         company_name = data["company_name"]
         country_code = data["country_code"]
         type = data["type"]
+        json_result = {}
         for each in ticker:
             json_result = self.bloom_obj.run(company_name, each,  stripped_country, type)
             if json_result:

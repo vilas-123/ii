@@ -237,6 +237,10 @@ console.log("jsdhfjksdhfjsdhf",data);
 }
 
 function getDate(str){
+    var new_str = str.split(" ")
+    if (len(new_str) === 2){
+       str = new_str[0] + " 1 " + new_str[1]
+    }
     var sdate =  new Date(Date.parse(str));
     return sdate;
 }
@@ -245,16 +249,17 @@ function createChartData(experiance){
     var data = [];
     var category = [];
     for(var row in experiance){
+        experiance[row].year = experiance[row].year.toLowerCase();
 		if (experiance[row].year.indexOf('\u2013') !== -1){
 			var dur  = experiance[row].year.split('\u2013');
 		}else{
 			var dur  = experiance[row].year.split('-');
 		}
-        if(dur){
+        if((dur) && (dur.indexOf("unknown") === -1)){
             console.log("Splitted: " , dur, typeof(dur))
             var from  = getDate(dur[0].trim());
             var to  = new Date();
-            if(dur[1].trim().indexOf("Present") === -1)
+            if(dur[1].trim().indexOf("present") === -1)
             {
                 to  = getDate(dur[1].trim());
             }

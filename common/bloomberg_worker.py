@@ -20,7 +20,7 @@ class bloomBurger():
             json_result = {}
             for each in ticker:
                 print (company_name, each,  stripped_country, type)
-                json_result = self.bloom_obj.run(company_name, each,  stripped_country, type)
+                json_result = self.bloom_obj.run(company_name, each,  country_code, type)
                 if json_result:
                     print "data found in bloomberg"
                     break

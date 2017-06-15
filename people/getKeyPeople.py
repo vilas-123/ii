@@ -134,7 +134,7 @@ class KeyPeople(object):
 			ticker_list = company_dict[0]["ticker"].split(",")
 			ticker_list = [i.strip() for i in ticker_list]
 			for ticker_name in ticker_list:
-				result = self.bloom_obj.run(ticker_name,company_dict[0]["stripped_country"],type = "key_people_executives")
+				result = self.bloom_obj.run(company_dict[0]["stripped_name"], ticker_name, company_dict[0]["stripped_country"],type = "key_people_executives")
 				if result:
 					print "data found from bloomberg"
 					data_source = "www.bloomberg.com"

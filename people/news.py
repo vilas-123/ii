@@ -23,7 +23,7 @@ class News():
 		# self.driver = webdriver.Chrome()
 		self.to_check_date = datetime.datetime.strftime(datetime.datetime.now() - timedelta(days = 365), "%Y-%m-%d")
 
-	def main(self, name, company, driver):
+	def main(self, driver, company, name = ""):
 		print "inside News"
 		self.driver = driver
 		output = []
@@ -31,7 +31,12 @@ class News():
 		name = re.sub(r'[^a-z]', ' ', name.lower())
 		name = " ".join([each for each in name.lower().strip().split() if len(each)>1])
 		print "Name: ",name,"\tCompany: ", company
-		guardian_news = self.sortByDate(self.callGuardian(name))
+		if name:
+			print "Getting news for Person"
+			guardian_news = self.sortByDate(self.callGuardian(name))
+		else:
+			print "Getting news for Company"
+			guardian_news = self.sortByDate(self.callGuardian(company))
 		yahoo_news = self.sortByDate(self.callYahoo(name,company))
 		ft_news = self.sortByDate(self.callFT(name, company))
 		news_dict = { "guardian_news" : guardian_news,
@@ -74,14 +79,26 @@ class News():
 		return output
 
 	def authenticate(self, name, company, heading, decription):
-		to_check = heading.lower().strip() + " " + decription.lower().strip()
-		to_check = re.sub(r"'s\b", ' ', to_check)
-		user_list = name.lower().strip().split()
-		company_list = company.lower().strip().split()
-		user_list.extend(company_list)
-		# print user_list, "\n", to_check
-		# raw_input('??')
-		flag = all(map(lambda x: x in to_check, user_list))
+		flag = False
+		if name and company:
+			# print "validating news for person name and company"
+			to_check = heading.lower().strip() + " " + decription.lower().strip()
+			to_check = to_check.strip()
+			to_check = re.sub(r"'s\b", ' ', to_check)
+			user_list = name.lower().strip().split()
+			company_list = company.lower().strip().split()
+			user_list.extend(company_list)
+			# print user_list, "\n", to_check
+			# raw_input('??')
+			flag = all(map(lambda x: x in to_check, user_list))
+		elif company:
+			# print "validating news for company"
+			to_check = heading.lower().strip()
+			to_check = to_check.strip()
+			to_check = re.sub(r"'s\b", ' ', to_check)
+			company_name = company.lower().strip()
+			if company_name in to_check:
+				flag = True
 		return flag
 
 	def farooNews(self, name, company):
@@ -205,7 +222,8 @@ class News():
 		try:
 			params = { 'apiKey' : 'pja48yvdk64nxu6584428sj3'}
 			headers = { 'Content-Type' : 'application/json' }
-			queryString = person_name + ' of ' + company_name
+			queryString = person_name + ' ' + company_name
+			queryString = queryString.strip()
 			body = {
 					"queryString" :  queryString + " AND lastPublishDateTime:>" + self.to_check_date + "T00:00:00Z",
 					"resultContext" : {
@@ -241,6 +259,7 @@ class News():
 		try:
 			url = "https://in.news.search.yahoo.com/search?p=%s"
 			to_search = person_name + ' ' + company_name
+			to_search = to_search.strip()
 			resp = requests.get(url % to_search, proxies = self.proxy_dict)
 			soup = BeautifulSoup(resp.content, 'lxml')
 			to_extract = soup.find_all('div', {'class': 'compTitle'})
@@ -311,13 +330,16 @@ class News():
 
 if __name__ == '__main__':
 	obj = News()
+
+	# print data
+	output ={}
 	while True:
 		print "---"*20
-		name = raw_input("Name: ")
+		# name = raw_input("Name: ")
 		company = raw_input("Company: ")
 		# name = "tim cook"
 		# company = "apple"
 		driver = ""
-		res = obj.main(name, company,driver)
+		res = obj.main(driver, company)
 		print json.dumps(res, indent=4)
-		print len(res)
+		# raw_input("????")

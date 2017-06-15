@@ -11,90 +11,147 @@ class BloombergCrawl(object):
         self.bloomberg_people_info = Bloomberg()
     
     def companyOverview(self,ticker,country_code):
+        print "in company overview"
         company_overview = {}
+        rsp_json = {}
         link = "https://www.bloomberg.com/markets/api/profile/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
-        rsp_json = response.json()
+        try:
+            rsp_json = response.json()
+        except Exception, e:
+            print "Exception in companyOverview: \n", traceback.format_exc()
         if rsp_json:
             company_overview = rsp_json
         return company_overview   #id(ticker),description,address(array-but one address separated by comma),phone,website
 
-    def keyPeopleExecutives(self,ticker,country_code):
+    def keyPeopleExecutives(self,ticker,country_code, company_name):
+        print "in key people executives"
+        obj = MongoClient()
+        rsp_json = {}
+        collection_info_person = obj["tata_company_data"]["bloomberg_person_data"]
         key_people_executives = []
         link = "https://www.bloomberg.com/markets/api/management/executives/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
-        rsp_json = response.json()
+        try:
+            rsp_json = response.json()
+        except Exception, e:
+            print "Exception in keyPeopleExecutives: \n", traceback.format_exc()
         if rsp_json and 'executives' in rsp_json and rsp_json['executives']:
             people = rsp_json['executives']
             for value in people:
-                people_dict = {}
-                people_dict['name'] = value['name']
-                people_dict['title'] = value['title']
-                # people_dict["info"] = {}
-                person_link = value['slug']
-                people_dict["link"] = person_link
+                people_dict = {'name':'','title':'','link':''}
+                if 'name' in value and value['name']:
+                    people_dict['name'] = value['name']
+                if 'title' in value and value['title']:
+                    people_dict['title'] = value['title']
+                if 'slug' in value and value['slug']:
+                    person_link = value['slug']
+                    people_dict["link"] = person_link
                 if person_link:
-                    people_dict["info"] = self.bloomberg_people_info.getInfoByID(person_link)
-                key_people_executives.append(people_dict)
+                    print person_link
+                    person_info = self.bloomberg_people_info.getInfoByID(person_link)
+                    if person_info:
+                        collection_info_person.insert_one(dict(person_info = person_info, company_name = company_name, name = people_dict['name']))
+                    key_people_executives.append(people_dict)
+        obj.close()
         return key_people_executives  #name,title(designation),link
 
     def keyPeopleBoard(self,ticker,country_code):
+        print "in key people board"
         key_people_board = []
+        rsp_json = {}     
         link = "https://www.bloomberg.com/markets/api/management/board/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
-        rsp_json = response.json()
+        try:
+            rsp_json = response.json()
+        except Exception, e:
+            print "Exception in keyPeopleBoard: \n", traceback.format_exc()
         if rsp_json and 'boardMembers' in rsp_json and rsp_json['boardMembers']:
             people = rsp_json['boardMembers']
             for value in people:
-                people_dict = {}
-                people_dict['name'] = value['company']['name']
-                people_dict['company'] = value['company']
-                people_dict['link'] = value['slug']
-                key_people_board.append(people_dict)
-            return key_people_board #name,company(id,name,slug),link
+                people_dict = {'name':'','company':'','link':''}
+                if 'company' in value and value['company'] and 'name' in value['company'] and value['company']['name']:
+                    people_dict['name'] = value['company']['name']
+                if 'company' in value and value['company']:
+                    people_dict['company'] = value['company']
+                if 'slug' in value and value['slug']:
+                    people_dict['link'] = value['slug']
+                if people_dict['name']:
+                    key_people_board.append(people_dict)
+        return key_people_board #name,company(id,name,slug),link
 
     def companyNews(self,ticker,country_code):
+        print "in company news"
+        rsp_json = {}
         company_news = []
+        company_news_final = []
         link = "https://www.bloomberg.com/markets/api/news/company-news/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
         try:
             rsp_json = response.json()
-            if rsp_json and 'news' in rsp_json and rsp_json['news']:
-                news = rsp_json['news']
-                for value in news:
-                    news_dict = {}
-                    news_dict['headline'] = value['headline']
-                    news_dict['link'] = value['url']
-                    news_dict['date'] = value['publishedAt']
-                    news_dict['tickers'] = value['tickers']
-                    company_news.append(news_dict)
         except Exception, e:
-            print "Exception in companyNews: \n"#, traceback.format_exc()
-        return company_news #headline,link,date,tickers
+            print "Exception in companyNews: \n", traceback.format_exc()
+        if rsp_json and 'news' in rsp_json and rsp_json['news']:
+            news = rsp_json['news']
+            for value in news:
+                news_dict = {'headline':'','link':'','date':'','tickers':''}
+                if 'headline' in value and value['headline']:        
+                    news_dict['headline'] = value['headline']
+                if 'url' in value and value['url']: 
+                    news_dict['link'] = value['url']
+                if 'publishedAt' in value and value['publishedAt']: 
+                    news_dict['date'] = value['publishedAt']
+                if 'tickers' in value and value['tickers']: 
+                    news_dict['tickers'] = value['tickers']
+                if news_dict['headline']:
+                    company_news.append(news_dict)
+        headlines = list(set([value['headline'].lower() for value in company_news]))
+        for headline in headlines:
+            for news in company_news:
+                if news['headline'].lower() == headline:
+                    company_news_final.append(news)
+        return company_news_final #headline,link,date,tickers
 
     def pressReleases(self,ticker,country_code):
+        print "in press releases"
+        rsp_json = {}
         press_releases = []
+        press_releases_final = []
         link = "https://www.bloomberg.com/markets/api/news/press-releases/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
         try:
             rsp_json = response.json()
-            if rsp_json and 'pressReleases' in rsp_json and rsp_json['pressReleases']:
-                releases = rsp_json['pressReleases']
-                for value in releases:
-                    news_dict = {}
-                    news_dict['headline'] = value['headline']
-                    news_dict['link'] = value['url']
-                    news_dict['date'] = value['publishedAt']
-                    press_releases.append(news_dict)
         except Exception, e:
-            print "Exception in pressReleases: \n", traceback.format_exc()        
-        return press_releases #headline, link, date
+            print "Exception in pressReleases: \n", traceback.format_exc()
+        if rsp_json and 'pressReleases' in rsp_json and rsp_json['pressReleases']:
+            releases = rsp_json['pressReleases']
+            for value in releases:
+                news_dict = {'headline':'','link':'','date':''}
+                if 'headline' in value and value['headline']: 
+                    news_dict['headline'] = value['headline']
+                if 'url' in value and value['url']: 
+                    news_dict['link'] = value['url']
+                if 'publishedAt' in value and value['publishedAt']: 
+                    news_dict['date'] = value['publishedAt']
+                if news_dict['headline']:
+                    press_releases.append(news_dict)
+        headlines = list(set([value['headline'].lower() for value in press_releases]))
+        for headline in headlines:
+            for news in press_releases:
+                if news['headline'].lower() == headline:
+                    press_releases_final.append(news)
+        return press_releases_final #headline, link, date
     
     def securityDetailed(self,ticker,country_code):
+        print "in security detailed"
         security_detailed_overview = {}
+        rsp_json = {}
         link = "https://www.bloomberg.com/markets/api/security/detailed/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
-        rsp_json = response.json()
+        try:
+            rsp_json = response.json()
+        except Exception, e:
+            print "Exception in securityDetailed: \n", traceback.format_exc()  
         if rsp_json:
             security_detailed_overview = rsp_json
         return security_detailed_overview
@@ -125,14 +182,16 @@ class BloombergCrawl(object):
     }
     '''
         
-    def run(self,ticker='G',country_code='US', type = "company_overview"):
+    def run(self, company_name, ticker='G',country_code='US', type = "company_overview"):
+        ticker = ticker.upper()
+        country_code = country_code.upper()
         obj = MongoClient()
         collection_info = obj["tata_company_data"]["bloomberg_company_data"]
         company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
         if not company_info:
             company_info = {}
             company_info['company_overview'] = self.companyOverview(ticker,country_code)
-            company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code)  
+            company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)  
             company_info['key_people_board'] = self.keyPeopleBoard(ticker,country_code)
             company_info['company_news'] = self.companyNews(ticker,country_code)
             company_info['press_releases'] = self.pressReleases(ticker,country_code)
@@ -140,18 +199,12 @@ class BloombergCrawl(object):
             company_info["country_code"] = country_code
             collection_info.insert_one(company_info)
         obj.close()
-        # company_info['security_detailed_overview'] = self.securityDetailed(ticker,country_code)
-        # print json.dumps(company_info,indent = 4)
-        # with open("./company_info.json","w") as f:
-        #     json.dump(company_info, f, indent = 4)
         if type == "all":
             return_value = company_info
         else:
             return_value = company_info[type]
         return return_value
-    
-    
         
 if __name__ == '__main__':
     obj=BloombergCrawl()
-    print obj.run('nyse.orcl','US', type = "key_people_executives") #ORCL:US
+    # print obj.run('honeywell','hon','US', type = "company_news") #ORCL:US

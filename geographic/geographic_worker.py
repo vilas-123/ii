@@ -82,6 +82,10 @@ class GeographicPresence(object):
                     geographic_presence["sources"].append("iv")
                 if excel_countries:
                     geographic_presence["sources"].append("excel file")
+                    
+                if not all(len(val)>0 for k, val in geographic_presence.iteritems()):
+                    geographic_presence = {}
+                
             else:
                 print "\n\t\t Data retreived from mongo."
                 geo_db = True
@@ -98,7 +102,7 @@ class GeographicPresence(object):
                 }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
-            if any(len(val)>0 for k, val in geographic_presence.iteritems()):
+            if geographic_presence and any(len(val)>0 for k, val in geographic_presence.iteritems()):
                 if channel in ["SFB"]:
                     return json.dumps(geographic_presence)
                 else:

@@ -14,12 +14,12 @@ class DummyPerson(object):
         
     def run(self):
         data_to_send = json.dumps({
-            "name" : "mark sunday",
-            "company" : "oracle",
+            "name" : "dieter zetsche",
+            "company" : "daimler",
             "linkedIn_handle" : ""
             # "linkedIn_handle" : "sachinbansal"
             })
-        res = self.gm_client.submit_job(str(self.worker_config['person']), data_to_send)
+        res = self.gm_client.submit_job(str(self.worker_config['person_2']), data_to_send)
         if res and res.complete:
             print "inside -----------------------"
             res = json.loads(res.result)

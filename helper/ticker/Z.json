@@ -1,466 +1,696 @@
 {
-    "Zonte Metals Inc": [
-        "ZON.VN"
+    "zappa resources": [
+        [
+            "ZPA.VN"
+        ]
     ], 
-    "Zoe's Kitchen, Inc.": [
+    "zungui haixi": [
+        [
+            "ZUN.VN"
+        ]
+    ], 
+    "zaxis intl": [
+        [
+            "ZAXS"
+        ], 
+        "ZXSI"
+    ], 
+    "zep": [
+        [
+            "ZEP"
+        ]
+    ], 
+    "zulily": [
+        [
+            "ZU"
+        ]
+    ], 
+    "zbb energy": [
+        [
+            "ZBB"
+        ]
+    ], 
+    "zone 4 play": [
+        [
+            "ZFPI"
+        ]
+    ], 
+    "zazu metals": [
+        [
+            "ZAZ.TO", 
+            "ZAZ.VN"
+        ]
+    ], 
+    "zargon oil gas": [
+        [
+            "ZOG-B.TO"
+        ], 
+        "ZAR.TO", 
+        "ZAR-UN.TO"
+    ], 
+    "zcl composites": [
+        [
+            "ZCL.TO"
+        ]
+    ], 
+    "zygo": [
+        [
+            "ZIGO"
+        ]
+    ], 
+    "zoom telephonics": [
+        [
+            "ZMTP"
+        ]
+    ], 
+    "zzz capital": [
+        [
+            "ZAP-H.VN"
+        ]
+    ], 
+    "zto express cayman": [
+        [
+            "ZTO"
+        ], 
+        "ZTO"
+    ], 
+    "zone resources": [
+        [
+            "ZNR.VN"
+        ]
+    ], 
+    "zevenbergen growth fund instit": [
+        [
+            "ZVNIX"
+        ]
+    ], 
+    "zanett": [
+        [
+            "ZANE"
+        ]
+    ], 
+    "ziegler etf nyse arc": [
+        [
+            "NXT"
+        ]
+    ], 
+    "zynga cl a cmn": [
+        [
+            "ZNGA"
+        ]
+    ], 
+    "zst digital networks": [
+        [
+            "ZSTN"
+        ]
+    ], 
+    "zoo entertainment": [
+        [
+            "ZOOG"
+        ]
+    ], 
+    "zaruma res": [
+        [
+            "ZMR-H.VN"
+        ]
+    ], 
+    "zimmer holdings": [
+        [
+            "ZMH"
+        ]
+    ], 
+    "zoran": [
+        [
+            "ZRAN"
+        ]
+    ], 
+    "zongshen pem pwr systems": [
+        [
+            "ZPP.TO"
+        ]
+    ], 
+    "zevenbergen genea fund investo": [
+        [
+            "ZVGNX"
+        ]
+    ], 
+    "zion bancorporation": [
+        [
+            "ZBK"
+        ]
+    ], 
+    "zi": [
+        [
+            "ZICA"
+        ]
+    ], 
+    "zareba systems": [
+        [
+            "ZRBA"
+        ]
+    ], 
+    "zones": [
+        [
+            "ZONS"
+        ]
+    ], 
+    "zoloto resources": [
+        [
+            "ZR.VN", 
+            "ZRSCF"
+        ]
+    ], 
+    "zevenbergen growth fund invest": [
+        [
+            "ZVNBX"
+        ]
+    ], 
+    "zymeworks": [
+        [
+            "ZYME.TO"
+        ], 
+        "ZYME"
+    ], 
+    "ziegler famco covered call fund": [
+        [
+            "CACLX", 
+            "CCCLX", 
+            "CICLX"
+        ]
+    ], 
+    "zenith energy": [
+        [
+            "ZEE.VN"
+        ]
+    ], 
+    "zentric": [
+        [
+            "ZNTR"
+        ]
+    ], 
+    "zinco mining": [
+        [
+            "ZIM.VN", 
+            "ZIM-H.VN"
+        ]
+    ], 
+    "zions cap tr b": [
+        [
+            "ZB-B"
+        ]
+    ], 
+    "zunicom": [
+        [
+            "ZNCM"
+        ]
+    ], 
+    "zargon oil gas 800 pct": [
+        [
+            "ZAR-DB-A.TO"
+        ]
+    ], 
+    "zenyatta ventures rts": [
+        [
+            "ZEN-RT.VN"
+        ]
+    ], 
+    "zoetis": [
+        [
+            "ZTS"
+        ]
+    ], 
+    "zs pharma": [
+        [
+            "ZSPH"
+        ]
+    ], 
+    "zinccorp resources": [
+        [
+            "ZN.VN"
+        ]
+    ], 
+    "ztest electronics": [
+        [
+            "ZTE.VN"
+        ]
+    ], 
+    "ziegler strategic income fd inst": [
+        [
+            "ZLSIX"
+        ]
+    ], 
+    "zymogenetics": [
+        [
+            "ZGEN"
+        ]
+    ], 
+    "zomedica pharmaceuticals": [
+        [
+            "ZOM.VN"
+        ]
+    ], 
+    "zipglobal holdings": [
+        [
+            "ZIPG"
+        ]
+    ], 
+    "zoomermedia": [
+        [
+            "ZUM.VN"
+        ]
+    ], 
+    "zazu metals warrant": [
+        [
+            "ZAZ-WT.TO"
+        ]
+    ], 
+    "zeo strategic income fund class": [
+        [
+            "ZEOIX"
+        ]
+    ], 
+    "zebra technologies": [
+        [
+            "ZBRA"
+        ]
+    ], 
+    "zuoan fashion american": [
+        [
+            "ZA"
+        ]
+    ], 
+    "zeltiq aesthetics": [
+        [
+            "ZLTQ"
+        ]
+    ], 
+    "zulu energy": [
+        [
+            "ZLUE"
+        ]
+    ], 
+    "zillow cl c": [
+        [
+            "Z"
+        ]
+    ], 
+    "zippy bags": [
+        [
+            "ZPPB"
+        ]
+    ], 
+    "zix": [
+        [
+            "ZIXI"
+        ]
+    ], 
+    "zoetis class a": [
+        [
+            "ZTS"
+        ]
+    ], 
+    "zevenbergen genea fund institu": [
+        [
+            "ZVGIX"
+        ]
+    ], 
+    "zap": [
+        [
+            "ZAAP"
+        ]
+    ], 
+    "zep wi": [
+        [
+            "ZEP-"
+        ]
+    ], 
+    "zedi": [
+        [
+            "ZED.VN"
+        ]
+    ], 
+    "zuri capital": [
+        [
+            "ZUR-P.VN"
+        ]
+    ], 
+    "zongshen pem power systems": [
+        [
+            "ZPP.VN"
+        ]
+    ], 
+    "zedge class b common stock": [
+        [
+            "ZDG-"
+        ]
+    ], 
+    "ziopharm oncology": [
+        [
+            "ZIOP"
+        ]
+    ], 
+    "zilog new": [
+        [
+            "ZILG"
+        ]
+    ], 
+    "zions bancorporation dep shs": [
+        [
+            "ZB-E"
+        ]
+    ], 
+    "zim": [
+        [
+            "ZIMCF"
+        ]
+    ], 
+    "zweig total return fund": [
+        [
+            "XZTRX"
+        ], 
+        "ZTR"
+    ], 
+    "zeox": [
+        [
+            "ZOX.VN"
+        ]
+    ], 
+    "zodiac exploration": [
+        [
+            "ZEX.VN"
+        ]
+    ], 
+    "zarlink semiconduc com npv": [
+        [
+            "ZL.TO"
+        ]
+    ], 
+    "zhongpin": [
+        [
+            "ZHNP"
+        ], 
+        "HOGS"
+    ], 
+    "zecotek photonics": [
+        [
+            "ZMS.VN"
+        ]
+    ], 
+    "zenn motor": [
+        [
+            "ZNN.VN"
+        ]
+    ], 
+    "zogenix": [
+        [
+            "ZGNX"
+        ]
+    ], 
+    "zoom technologies": [
+        [
+            "ZOOM"
+        ]
+    ], 
+    "zapata energy": [
+        [
+            "ZCO.VN"
+        ]
+    ], 
+    "zhone technologies": [
+        [
+            "ZHNE"
+        ]
+    ], 
+    "zynerba pharma cs": [
+        [
+            "ZYNE"
+        ]
+    ], 
+    "zynex medical hldgs": [
+        [
+            "ZYNX"
+        ]
+    ], 
+    "zions bncrp wts": [
+        [
+            "ZIONW"
+        ]
+    ], 
+    "zimtu capital": [
+        [
+            "ZC.VN"
+        ]
+    ], 
+    "zedge class b": [
+        [
+            "ZDGE"
+        ]
+    ], 
+    "ziegler strategic income fd inve": [
+        [
+            "ZLSCX"
+        ]
+    ], 
+    "zoes kitchen": [
+        [
+            "ZOES"
+        ], 
         "ZOES"
     ], 
-    "ZONE 4 PLAY INC": [
-        "ZFPI"
+    "zorro capital": [
+        [
+            "ZOR-P.VN"
+        ]
     ], 
-    "Zumiez Inc": [
-        "ZUMZ"
+    "zion oil gas": [
+        [
+            "ZN", 
+            "HZD", 
+            "ZNWAW"
+        ]
     ], 
-    "Zedge Inc Class B": [
-        "ZDGE"
+    "zweig fund": [
+        [
+            "ZF"
+        ]
     ], 
-    "Zions Cap TR B": [
-        "ZB-B"
+    "zila": [
+        [
+            "ZILA"
+        ]
     ], 
-    "Zenn Motor Company Inc.": [
-        "ZNN.VN"
+    "zincore metals": [
+        [
+            "ZNC-H.VN"
+        ], 
+        "ZNC.TO"
     ], 
-    "ZARGON OIL & GAS": [
-        "ZOG-B.TO"
+    "ziplocal": [
+        [
+            "ZIP-H.VN"
+        ], 
+        "ZIP.VN"
     ], 
-    "Zoran Corporation": [
-        "ZRAN"
+    "zillow grp cl a": [
+        [
+            "ZG"
+        ]
     ], 
-    "Zaza Energy Corp": [
-        "ZAZA"
+    "zarlink semiconductor pfd": [
+        [
+            "ZL-PA.TO"
+        ]
     ], 
-    "Zoomaway Travel Inc": [
-        "ZMA.VN"
+    "zephyr minerals": [
+        [
+            "ZFR.VN"
+        ]
     ], 
-    "Zebra Technologies": [
-        "ZBRA"
+    "zions bc dp shs a": [
+        [
+            "ZB-A"
+        ]
     ], 
-    "Zoro Mining Corp": [
-        "ZORM"
+    "zingo": [
+        [
+            "ZNGO"
+        ]
     ], 
-    "Ziplocal Inc.": [
-        "ZIP-H.VN"
+    "zumiez": [
+        [
+            "ZUMZ"
+        ]
     ], 
-    "Zeltiq Aesthetics": [
-        "ZLTQ"
+    "zapcom": [
+        [
+            "ZPCM"
+        ]
     ], 
-    "ZAPATA CP [NEW]": [
-        "ZAP"
+    "zupintra": [
+        [
+            "ZUPC"
+        ]
     ], 
-    "ZAREBA SYSTEMS INC": [
-        "ZRBA"
+    "zhaopin": [
+        [
+            "ZPIN"
+        ], 
+        "ZPIN"
     ], 
-    "Zhone Technologies I": [
-        "ZHNE"
+    "zions bancorporation": [
+        [
+            "ZB^H", 
+            "ZION", 
+            "ZB^F.CL", 
+            "ZB^A", 
+            "ZBK", 
+            "ZB^G", 
+            "ZB-H", 
+            "ZB-G", 
+            "ZB-F", 
+            "ZB-C"
+        ]
     ], 
-    "Zendesk, Inc.": [
-        "ZEN"
+    "zoolander": [
+        [
+            "ZOO.VN"
+        ]
     ], 
-    "ZENITH INDUSTIRES CORP": [
-        "ZIN-P.VN"
+    "zenith industires": [
+        [
+            "ZIN-P.VN"
+        ]
     ], 
-    "Zimmer Biomet Holdings": [
+    "zimmer biomet holdings": [
+        [
+            "ZBH"
+        ], 
         "ZBH"
     ], 
-    "Zoom Telephonics Inc.": [
-        "ZMTP"
+    "zoltek": [
+        [
+            "ZOLT"
+        ]
     ], 
-    "Zenitech Corp": [
-        "ZNTH"
-    ], 
-    "Zoommed Inc.": [
-        "ZMD.VN"
-    ], 
-    "Zogenix Inc": [
-        "ZGNX"
-    ], 
-    "Zimmer Holdings": [
-        "ZMH"
-    ], 
-    "Zymeworks Inc": [
-        "ZYME.TO"
-    ], 
-    "ZHONGPIN INC": [
-        "ZHNP"
-    ], 
-    "Zions Bancorporation": [
-        "ZB^H", 
-        "ZION", 
-        "ZB^F.CL", 
-        "ZB^A", 
-        "ZBK", 
-        "ZB^G", 
-        "ZB-H", 
-        "ZB-G", 
-        "ZB-F", 
-        "ZB-C"
-    ], 
-    "Zenyatta Ventures Ltd.": [
-        "ZEN.VN"
-    ], 
-    "ZIPGLOBAL HOLDINGS": [
-        "ZIPG"
-    ], 
-    "ZARUMA RESOURCES INC": [
-        "ZMR.TO"
-    ], 
-    "Zst Digital Networks": [
-        "ZSTN"
-    ], 
-    "Zedi Inc.": [
-        "ZED.VN"
-    ], 
-    "Zarlink Semiconduc Com Npv": [
-        "ZL.TO"
-    ], 
-    "Ziegler Floating Rate Fund - Cl": [
+    "ziegler floating rate fund": [
+        [
+            "ZFLIX"
+        ], 
         "ZFLAX", 
         "ZFLCX"
     ], 
-    "Zentric Inc": [
-        "ZNTR"
+    "zapata cp new": [
+        [
+            "ZAP"
+        ]
     ], 
-    "Zoll Medical Corporation": [
-        "ZOLL"
+    "zonte metals": [
+        [
+            "ZON.VN"
+        ]
     ], 
-    "ZI CORPORATION": [
-        "ZICA"
+    "zynex": [
+        [
+            "ZYXI"
+        ]
     ], 
-    "ZORO MINING CORP": [
+    "zalicus": [
+        [
+            "ZLCS"
+        ]
+    ], 
+    "zena mining": [
+        [
+            "ZCC.VN"
+        ]
+    ], 
+    "zoll medical": [
+        [
+            "ZOLL"
+        ]
+    ], 
+    "zoommed": [
+        [
+            "ZMD.VN"
+        ]
+    ], 
+    "zosano pharma cmn": [
+        [
+            "ZSAN"
+        ]
+    ], 
+    "zargon oil gas 6": [
+        [
+            "ZAR-DB.TO"
+        ]
+    ], 
+    "zarlink semiconductor": [
+        [
+            "ZL-DB.TO"
+        ]
+    ], 
+    "zenith natl ins cp": [
+        [
+            "ZNT"
+        ]
+    ], 
+    "zaza energy": [
+        [
+            "ZAZA"
+        ]
+    ], 
+    "zaruma resources": [
+        [
+            "ZMR.TO"
+        ]
+    ], 
+    "zinc one resources": [
+        [
+            "Z.VN"
+        ]
+    ], 
+    "zenitech": [
+        [
+            "ZNTH"
+        ]
+    ], 
+    "zoro mining": [
+        [
+            "ZORM"
+        ], 
         "ZORO"
     ], 
-    "Zincore Metals Inc": [
-        "ZNC-H.VN"
-    ], 
-    "ZEP INC WI": [
-        "ZEP-"
-    ], 
-    "Ziegler Strategic Income Fd Inve": [
-        "ZLSCX"
-    ], 
-    "Zbb Energy Corp": [
-        "ZBB"
-    ], 
-    "Zulily Inc": [
-        "ZU"
-    ], 
-    "Zincore Metals Inc.": [
-        "ZNC.TO"
-    ], 
-    "ZAP.COM CORP": [
-        "ZPCM"
-    ], 
-    "Zillow Group Cl C": [
-        "Z"
-    ], 
-    "Zone Resources Inc.": [
-        "ZNR.VN"
-    ], 
-    "ZUNICOM INC COM": [
-        "ZNCM"
-    ], 
-    "Zion Bancorporation": [
-        "ZBK"
-    ], 
-    "Zayo Group Holdings, Inc.": [
-        "ZAYO"
-    ], 
-    "Zinc One Resources Inc.": [
-        "Z.VN"
-    ], 
-    "Zuoan Fashion Limited American": [
-        "ZA"
-    ], 
-    "Zs Pharma Inc.": [
-        "ZSPH"
-    ], 
-    "Zinco Mining Corporation": [
-        "ZIM.VN", 
-        "ZIM-H.VN"
-    ], 
-    "Zcl Composites": [
-        "ZCL.TO"
-    ], 
-    "ZULU ENERGY CORP": [
-        "ZLUE"
-    ], 
-    "Zhaopin Limited": [
-        "ZPIN"
-    ], 
-    "ZONGSHEN PEM POWER SYSTEMS INC.": [
-        "ZPP.VN"
-    ], 
-    "Ziprealty": [
-        "ZIPR"
-    ], 
-    "Zhongpin Inc.": [
-        "HOGS"
-    ], 
-    "Zayo Group Holdings Inc": [
-        "ZAYO"
-    ], 
-    "Zendesk Inc": [
+    "zendesk": [
+        [
+            "ZEN"
+        ], 
         "ZEN"
     ], 
-    "Zodiac Exploration Inc.": [
-        "ZEX.VN"
-    ], 
-    "Zargon Oil and Gas Ltd.": [
-        "ZAR.TO"
-    ], 
-    "Zimmer Biomet Holdings, Inc.": [
-        "ZBH"
-    ], 
-    "Ziegler Strategic Income Fd Inst": [
-        "ZLSIX"
-    ], 
-    "Ziegler Famco Covered Call Fund": [
-        "CACLX", 
-        "CCCLX", 
-        "CICLX"
-    ], 
-    "Zazu Metals Corporation Warrant": [
-        "ZAZ-WT.TO"
-    ], 
-    "Zap": [
-        "ZAAP"
-    ], 
-    "Zoom Technologies": [
-        "ZOOM"
-    ], 
-    "ZYNEX MEDICAL HLDGS": [
-        "ZYNX"
-    ], 
-    "Zweig Fund": [
-        "ZF"
-    ], 
-    "Zions Bancorporation Dep Shs Re": [
-        "ZB-E"
-    ], 
-    "Zenith Energy Ltd": [
-        "ZEE.VN"
-    ], 
-    "Zto Express [Cayman] Inc": [
-        "ZTO"
-    ], 
-    "ZILA INC": [
-        "ZILA"
-    ], 
-    "Zorro Capital Inc": [
-        "ZOR-P.VN"
-    ], 
-    "ZAXIS INTL INC": [
-        "ZAXS"
-    ], 
-    "Zevenbergen Genea Fund - Institu": [
-        "ZVGIX"
-    ], 
-    "Zoltek Companies": [
-        "ZOLT"
-    ], 
-    "Zevenbergen Growth Fund - Instit": [
-        "ZVNIX"
-    ], 
-    "Zynex Inc": [
-        "ZYXI"
-    ], 
-    "Zarlink Semiconductor Inc Pfd": [
-        "ZL-PA.TO"
-    ], 
-    "ZYMOGENETICS INC": [
-        "ZGEN"
-    ], 
-    "Zevenbergen Genea Fund - Investo": [
-        "ZVGNX"
-    ], 
-    "Zaxis Intl Inc": [
-        "ZXSI"
-    ], 
-    "ZAPPA RESOURCES LTD.": [
-        "ZPA.VN"
-    ], 
-    "Zoo Entertainment": [
-        "ZOOG"
-    ], 
-    "Zillow Grp Inc Cl A": [
-        "ZG"
-    ], 
-    "ZONES INC": [
-        "ZONS"
-    ], 
-    "Zazu Metals Corporation": [
-        "ZAZ.TO", 
-        "ZAZ.VN"
-    ], 
-    "Zoetis Inc.": [
-        "ZTS"
-    ], 
-    "ZEOX CORPORATION": [
-        "ZOX.VN"
-    ], 
-    "ZENITH NATL INS CP": [
-        "ZNT"
-    ], 
-    "ZINGO INC": [
-        "ZNGO"
-    ], 
-    "ZZZ Capital Corp": [
-        "ZAP-H.VN"
-    ], 
-    "Zion Oil & Gas Inc": [
-        "ZN", 
-        "HZD", 
-        "ZNWAW"
-    ], 
-    "Zhaopin Ltd": [
-        "ZPIN"
-    ], 
-    "Zanett Inc.": [
-        "ZANE"
-    ], 
-    "ZIPLOCAL INC": [
-        "ZIP.VN"
-    ], 
-    "ZARLINK SEMICONDUCTO": [
-        "ZL"
-    ], 
-    "Ztest Electronics Inc": [
-        "ZTE.VN"
-    ], 
-    "Zarlink Semiconductor Inc": [
-        "ZL-DB.TO"
-    ], 
-    "ZIM CORP": [
-        "ZIMCF"
-    ], 
-    "Ziegler Floating Rate Fund - In": [
-        "ZFLIX"
-    ], 
-    "Zix Corp": [
-        "ZIXI"
-    ], 
-    "Zargon Oil and Gas Ltd 8.00 Pct": [
-        "ZAR-DB-A.TO"
-    ], 
-    "Zoomermedia Limited": [
-        "ZUM.VN"
-    ], 
-    "Zecotek Photonics Inc.": [
-        "ZMS.VN"
-    ], 
-    "Zosano Pharma Cmn": [
-        "ZSAN"
-    ], 
-    "Zevenbergen Growth Fund - Invest": [
-        "ZVNBX"
-    ], 
-    "Zippy Bags Inc": [
-        "ZPPB"
-    ], 
-    "ZAPATA ENERGY CORPORATION": [
-        "ZCO.VN"
-    ], 
-    "Zynga Inc Cl A Cmn": [
-        "ZNGA"
-    ], 
-    "Zephyr Minerals Ltd": [
-        "ZFR.VN"
-    ], 
-    "Zymeworks Inc.": [
-        "ZYME"
-    ], 
-    "Zions Bncrp Wts": [
-        "ZIONW"
-    ], 
-    "Zeo Strategic Income Fund Class": [
-        "ZEOIX"
-    ], 
-    "ZTO Express (Cayman) Inc.": [
-        "ZTO"
-    ], 
-    "Zions Bc Dp Shs A": [
-        "ZB-A"
-    ], 
-    "Zongshen Pem Pwr Systems Inc": [
-        "ZPP.TO"
-    ], 
-    "Zoe's Kitchen Inc": [
-        "ZOES"
-    ], 
-    "ZILOG INC NEW": [
-        "ZILG"
-    ], 
-    "Zygo Corporation": [
-        "ZIGO"
-    ], 
-    "Zoetis Inc Class A": [
-        "ZTS"
-    ], 
-    "Zinccorp Resources Inc.": [
-        "ZN.VN"
-    ], 
-    "Zargon Oil and Gas Ltd 6": [
-        "ZAR-DB.TO"
-    ], 
-    "Zaruma Res Inc": [
-        "ZMR-H.VN"
-    ], 
-    "Zedge Inc. Class B Common Stock": [
-        "ZDG-"
-    ], 
-    "ZARGON OIL & GAS LTD": [
-        "ZAR-UN.TO"
-    ], 
-    "Zomedica Pharmaceuticals Corp": [
-        "ZOM.VN"
-    ], 
-    "Zarlink Semiconducto": [
+    "zayo holdings": [
+        [
+            "ZAYO"
+        ], 
+        "ZAYO"
+    ], 
+    "zenyatta ventures": [
+        [
+            "ZEN.VN"
+        ]
+    ], 
+    "zarlink semiconducto": [
+        [
+            "ZL"
+        ], 
         "ZARLF"
     ], 
-    "Zalicus Inc.": [
-        "ZLCS"
+    "ziprealty": [
+        [
+            "ZIPR"
+        ]
     ], 
-    "ZIEGLER ETF NYSE ARC": [
-        "NXT"
-    ], 
-    "Zimtu Capital Corp.": [
-        "ZC.VN"
-    ], 
-    "Zenyatta Ventures Ltd RTS": [
-        "ZEN-RT.VN"
-    ], 
-    "Zweig Total Return Fund Inc.": [
-        "XZTRX"
-    ], 
-    "Zuri Capital Corp": [
-        "ZUR-P.VN"
-    ], 
-    "ZUPINTRA CORPORATION": [
-        "ZUPC"
-    ], 
-    "Zungui Haixi Corp": [
-        "ZUN.VN"
-    ], 
-    "Zoolander Corp": [
-        "ZOO.VN"
-    ], 
-    "Zena Mining Corp.": [
-        "ZCC.VN"
-    ], 
-    "Ziopharm Oncology In": [
-        "ZIOP"
-    ], 
-    "ZOLOTO RESOURCES LTD": [
-        "ZR.VN", 
-        "ZRSCF"
-    ], 
-    "Zynerba Pharma CS": [
-        "ZYNE"
-    ], 
-    "Zweig Total Return Fund": [
-        "ZTR"
-    ], 
-    "Zep Inc": [
-        "ZEP"
+    "zoomaway travel": [
+        [
+            "ZMA.VN"
+        ]
     ]
 }

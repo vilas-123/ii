@@ -43,7 +43,7 @@ class GenPPT(object):
             key_people = self.dummyKeyPPL
         )
         self.prs_default = "./ppt/default.pptx"
-        self.max_calls = 8
+        self.max_calls = 9
         
         self.util_func = dict(
             delete = StrategyPpt().deleteSlide,
@@ -113,8 +113,12 @@ class GenPPT(object):
         self.util_func["topic"](self.prs_default, company_name, self.all_dir + ppt_name + ".pptx")
         
         for label in ordered_labels:
+            if label == "key_people":#remove when key ppl function in integrated
+                continue
             if existing_labels[label]:
+                
                 link = self.functionCall[label]({"data":existing_labels[label],"company_name":""}, label, ppt_name, prs, save_in_other = True)
+        
         self.util_func["delete"](link, 0)
         print "Final ppt :: ", link 
         response = dict(
@@ -156,6 +160,7 @@ class GenPPT(object):
             client.close()
         except:
             pass
+        
         return item
         
 

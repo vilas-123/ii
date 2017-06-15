@@ -133,8 +133,10 @@ class KeyPeople(object):
                 company_name = company_dict[0]["company_name"]
             ticker_list = company_dict[0]["ticker"].split(",")
             ticker_list = [i.strip() for i in ticker_list]
-            data_sent = dict(company_name = company_dict[0]["stripped_name"],ticker_list = ticker_list, country_code = company_dict[0]["stripped_country"], type = "key_people_executives")
-            result = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
+            if company_dict[0]["stripped_country"] == "US":
+                data_sent = dict(company_name = company_dict[0]["stripped_name"],ticker_list = ticker_list, country_code = company_dict[0]["stripped_country"], type = "key_people_executives")
+                print "submitting request to bloomberg"
+                result = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
             if not result:
                 mongo_company_name = ""
                 if len(company_dict) >= 0:

@@ -15,7 +15,7 @@ from socketIO_client import SocketIO
 import time
 import threading
 from time import sleep
-from common.bloombergCompanyInfo import BloombergCrawl
+
 from common.get_proxy import GetProxyClass
 import traceback
 reload(sys)
@@ -39,7 +39,7 @@ class OverviewSWOTCaller():
             self.worker_names = json.load(worker_names)
         # with open("./web/ui_config.json") as ui_file:
         #     self.ui_config = json.load(ui_file)
-        self.blmbrg_obj = BloombergCrawl()
+        
         self.overview_obj = OverviewScrapper()
         self.swot_obj = SWOTScrapper()
         self.wiki_object = WikiSummary()
@@ -59,13 +59,13 @@ class OverviewSWOTCaller():
         summary_response = {}
         if not mongo_result[self.config["geographic_collection"]] or not mongo_result[self.config["recent_development_collection"]] or not self.config["overview_collection"]:
             req_obj_kable = pickle.loads(req_obj_kable)
-    
+        
             if summary_link:
                 resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
                 if resp:
                     summary_response = resp.json()
             self.summary_dict = summary_response
-
+        
         data_to_send = { "summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : socket_id, "company_dict" : company_dict, "mongo_result" : mongo_result, "channel": channel, "req_obj_dict" : req_obj_dict}
         self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background= True)
@@ -79,9 +79,9 @@ class OverviewSWOTCaller():
         self.thread_dict["iv"] = self.overview_obj.getOverview(pickle.loads(req_obj_iv), company_dict)
 
 
-    def wikiThread(self, company, comp_url, over_json):
+    def wikiThread(self, original_comp_name, company, comp_url, over_json):
         # print "\ninside wikiThread"
-        self.thread_dict["wiki"], over_json = self.wiki_object.update_main_json(company, comp_url, over_json, self.wiki_object.wikiLogin())
+        self.thread_dict["wiki"], over_json = self.wiki_object.update_main_json(original_comp_name, company, comp_url, over_json, self.wiki_object.wikiLogin())
 
     def storeCompanyRedis(self, timestamp, company_name):
         rkey = str(timestamp) + "_company_name"
@@ -133,10 +133,10 @@ class OverviewSWOTCaller():
             mongo_result = self.getDataFromMongo(mongo_compnay_name)
 
             if not mongo_result[self.config["overview_collection"]]:
-                print "\n\t\tThreads called for extractiion overview data from sources."
+                print "\n\t\tThreads called for extraction overview data from sources."
                 t1 = threading.Thread(target=self.kableThread, args=(req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict, ))
                 t2 = threading.Thread(target=self.ivThread, args=(pickle.dumps(req_obj_iv), company_dict,))
-                t3 = threading.Thread(target=self.wikiThread, args=(company, comp_url, {},))
+                t3 = threading.Thread(target=self.wikiThread, args=(orginal_com_name, company, comp_url, {},))
                 t1.daemon = True
                 t2.daemon = True
                 t3.daemon = True
@@ -146,19 +146,19 @@ class OverviewSWOTCaller():
                 t1.join()
                 t2.join()
                 t3.join()
-
-                if not self.thread_dict["kable"] :  self.thread_dict["kable"] = {}
-                if not self.thread_dict["iv"] :  self.thread_dict["iv"] = {}
-                if not self.thread_dict["wiki"] :  self.thread_dict["wiki"] = {}
+                
+                if "kable" in self.thread_dict and not self.thread_dict["kable"] :  self.thread_dict["kable"] = {}
+                if "iv" in self.thread_dict and not self.thread_dict["iv"] :  self.thread_dict["iv"] = {}
+                if "wiki" in self.thread_dict and not self.thread_dict["wiki"] :  self.thread_dict["wiki"] = {}
 
                 kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
-                final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged)
-                
+                final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged, comp_url, orginal_com_name)
+
                 if "us" in country_code.lower():
                     try:
                         data_sent = dict(company_name = mongo_compnay_name, ticker_list = ticker_list, country_code = "US", type = "company_overview")
                         blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
-                        blmbrg_data = self.blmbrg_obj.run(ticker , "US" , "company_overview")
+                        
                         if blmbrg_data:
                             if "overview" not in final_merged:
                                 final_merged["overview"] = {}
@@ -252,13 +252,14 @@ class OverviewSWOTCaller():
             print "\n\t\t Function called for extractiion swot data from sources."
             swot_json = self.swot_obj.scrapSWOTKable(self.summary_dict)
             swot_json = self.getSummerizedSwot(deepcopy(swot_json))
+            print "SWOT extraction is over"
         else:
             swot_db = True
             swot_json = mongo_result[self.config["swot_collection"]]
 
         if all(len(value)==0 for value in swot_json["swot"].values()):
            swot_json = {}
-
+    
         data_for_ppt = {
                 "data" : swot_json,
                 "ppt_name" : data_dict["timestamp"],

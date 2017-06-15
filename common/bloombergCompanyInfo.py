@@ -183,6 +183,7 @@ class BloombergCrawl(object):
     '''
         
     def run(self, company_name, ticker='G',country_code='US', type = "company_overview"):
+        print "attempting to get from bloomberg"
         ticker = ticker.upper()
         country_code = country_code.upper()
         obj = MongoClient()

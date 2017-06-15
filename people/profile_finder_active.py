@@ -296,7 +296,7 @@ class ProfileFinder(object):
                 #--------------add tweets end----------------
                 print "twitter_link----------",twitter_link
                 if "news" not in data_to_send["info"]:
-                    data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
+                    data_to_send["info"]["news"] = self.news_obj.main(self.driver, company, name)
                 if company_overview:
                     data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
                 if company.strip():

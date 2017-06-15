@@ -259,6 +259,8 @@ function createChartData(experiance){
                 to  = getDate(dur[1].trim());
             }
             data.push({'name':experiance[row].company,'intervals':[{ 'from':from,'to':to,'label':experiance[row].position}]});
+            console.log({'name':experiance[row].company,'intervals':[{ 'from':from,'to':to,'label':experiance[row].position}]});
+            console.log(experiance[row].company);
             category.push(experiance[row].company);
         }
         

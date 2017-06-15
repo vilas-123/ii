@@ -1,7 +1,7 @@
 from gearman import GearmanWorker
 import json
 from pymongo import MongoClient
-from common.bloombergCompanyInfo import 
+from common.bloombergCompanyInfo import BloombergCrawl
 import traceback
 class bloomBurger():
     def __init__(self):

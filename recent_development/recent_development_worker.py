@@ -63,7 +63,7 @@ class RecentDevelopment(object):
 
                 if not recent_development and "us" in country_code.lower():
                     for news_type in ["press_releases", "company_news"]:
-                        data_sent = dict(company_name = mongo_compnay_name, ticker_list = ticker_list, country_code = "US", type = news_type)
+                        data_sent = dict(company_name = mongo_company_name, ticker_list = ticker_list, country_code = "US", type = news_type)
                         blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request",json.dumps(data_sent)).result)
                         if blmbrg_data:
                             recent_development = self.addBlmbrgData(blmbrg_data)

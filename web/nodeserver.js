@@ -367,6 +367,17 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         socket_id = data.sId;
         delete data.sId;
         io.to(socket_id).emit("tata_profile_socket_to_ui", data);
+        console.log("got socket call to download person ppt..");
+        MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+                db.collection('person_ppt', function (err, collection) {
+                     collection.find({name:data.name, company:data.company}).toArray(function(err, items) {
+                        if(err) throw err;  
+                        console.log(items);
+                        io.to(socket_id).emit("tata_profile_download_link_to_ui",items.link);
+                    });
+                });
+        });
+        
     });
     
      

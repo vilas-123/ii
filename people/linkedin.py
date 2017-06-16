@@ -164,43 +164,45 @@ class Linkedin(object):
 			self.driver.get(link)
 			user_info = default_output
 			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
-
-			self.clickSeeMore('pv-contact-info')
-			self.clickSeeMore("pv-top-card-section__rich-content")
-
-			# self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
-			self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
-			self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
-			self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
-			self.driver.find_element_by_xpath('//body').send_keys(Keys.CONTROL+Keys.END)
-			time.sleep(4)
-
-			self.clickSeeMore("experience-section")
-			self.clickSeeMore("education-section")
-			self.clickSeeMore("pv-featured-skills-section")
-
-			if self.check_exists_by_class_name("pv-accomplishments-section"):
-				user_info = self.getAccomplishments(user_info)
-
-			# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
-			html = self.driver.page_source
-			html = html.encode("utf-8")
-			user_info = self.htmlParser(html, user_info)
-
-			if self.check_exists_by_class_name("pv-interests-section"):
-				user_info = self.getInterests(user_info)
-
-			# self.driver.quit()
-			# print json.dumps(user_info, indent=4)
-			if user_info["experience"]:
-				user_info["membership"].extend(self.getMembership(user_info["experience"]))
-			if self.resultExists(user_info):
-				output['name'] = name
-				if company:
-					output['company'] = company
-				else:
-					output['company'] = user_info["profile"]["company"]
-				output['info'] = user_info
+			current_url = self.driver.current_url
+			# print "Current url: ", current_url
+			if not re.search(r'\/unavailable\/', current_url):
+				self.clickSeeMore('pv-contact-info')
+				self.clickSeeMore("pv-top-card-section__rich-content")
+	
+				# self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+				self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
+				self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
+				self.driver.find_element_by_xpath('//body').send_keys(Keys.PAGE_DOWN)
+				self.driver.find_element_by_xpath('//body').send_keys(Keys.CONTROL+Keys.END)
+				time.sleep(4)
+	
+				self.clickSeeMore("experience-section")
+				self.clickSeeMore("education-section")
+				self.clickSeeMore("pv-featured-skills-section")
+	
+				if self.check_exists_by_class_name("pv-accomplishments-section"):
+					user_info = self.getAccomplishments(user_info)
+	
+				# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
+				html = self.driver.page_source
+				html = html.encode("utf-8")
+				user_info = self.htmlParser(html, user_info)
+	
+				if self.check_exists_by_class_name("pv-interests-section"):
+					user_info = self.getInterests(user_info)
+	
+				# self.driver.quit()
+				# print json.dumps(user_info, indent=4)
+				if user_info["experience"]:
+					user_info["membership"].extend(self.getMembership(user_info["experience"]))
+				if self.resultExists(user_info):
+					output['name'] = name
+					if company:
+						output['company'] = company
+					else:
+						output['company'] = user_info["profile"]["company"]
+					output['info'] = user_info
 		except Exception as e:
 			print "Error in Linkedin: \n", traceback.format_exc()
 		self.driver.get("https://www.linkedin.com/")

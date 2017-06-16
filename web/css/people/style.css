@@ -69,3 +69,14 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
     opacity: 1;
     /*display: none;*/
 }
+
+
+.dwnld-btn{
+    display: none;
+    position: fixed;
+    right: 3%;
+    bottom: 8%;
+    border-radius: 10px;
+    z-index: 10;
+
+}

@@ -376,7 +376,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
                     collection.find({name:name_value, company:company_value}).toArray(function(err, items) {
                         if(err) throw err;  
                         console.log(items);
-                        io.to(socket_id).emit("tata_profile_download_link_to_ui",items.link);
+                        io.to(socket_id).emit("tata_download_link_to_ui",items.link);
                     });
                 });
         });

@@ -753,10 +753,21 @@ socket.on('tata_profile_socket_to_ui', function(data) { //connected event
 });
 
 
+socket.on("tata_download_link_to_ui", function(link){
+    console.log("tata_download_link_to_ui .data::: ", link);
+     if(link){
+        createDownloadLink(link);
+    }
+});
 
 
-
-
+function createDownloadLink(link){
+    //link  = "images/bar-graph.png";
+    var btn = $('.dwnld-btn'); 
+    btn.show();
+    btn.prop('href',link);
+    
+}
 
 
 socket.on('ur_id', function(data) { //connected event

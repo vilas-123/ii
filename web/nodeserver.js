@@ -9,6 +9,7 @@ var serverPort = ui_config.serverport;
 var gearmanip = config.gearmanip;
 var gearmanport = config.gearmanport;
 var chat_worker = config.chat_worker;
+var MongoClient = require('mongodb').MongoClient;
 var bot_name = ui_config.bot_name;
 var profile_worker = worker_config.person_2;
 var send_to_aws = false;
@@ -151,6 +152,26 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
             socket.broadcast.emit('disc_count', {"stats": stats, "disconId": socket.id, "disconnectType": disconnectType});
         }
     });
+    
+    socket.on("download_ppt_person", function(data){
+        data = JSON.parse(data);
+        console.log("got socket call to download person ppt..");
+        MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+    
+                db.collection('person_ppt', function (err, collection) {
+                    console.log({name:data.name, company:data.company});
+                     collection.find({name:data.name, company:data.company}).toArray(function(err, items) {
+                        if(err) throw err;  
+                        console.log(items);
+                        socket.emit("download_link",items.link);
+                    });
+                    
+                });
+                        
+        });
+    });
+    
+    
     
     //Message Event
     socket.on('message', function(data){
@@ -346,6 +367,20 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         socket_id = data.sId;
         delete data.sId;
         io.to(socket_id).emit("tata_profile_socket_to_ui", data);
+        console.log("got socket call to download person ppt..");
+        MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+                db.collection('person_ppt', function (err, collection) {
+                    var name_value = data.profile_data.name.replace(/[^A-Za-z0-9 &-]/i, "_");
+                    var company_value = data.profile_data.company.replace(/[^A-Za-z0-9 &-]/i, "_");
+                    console.log(name_value, company_value);
+                    collection.find({name:name_value, company:company_value}).toArray(function(err, items) {
+                        if(err) throw err;  
+                        console.log(items);
+                        io.to(socket_id).emit("tata_profile_download_link_to_ui",items.link);
+                    });
+                });
+        });
+        
     });
     
      

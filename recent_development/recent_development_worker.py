@@ -14,7 +14,6 @@ from common.mongo_get_store import MongoGetStore
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from recent_development.extract_source import GetSource
-from common.bloombergCompanyInfo import BloombergCrawl
 from time import sleep
 reload(sys)
 sys.setdefaultencoding('utf-8')
@@ -27,7 +26,6 @@ class RecentDevelopment(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.iv_api_obj  = InsideViewApi()
-        self.blmbrg_obj = BloombergCrawl()
         self.mongo_obj = MongoGetStore()
         self.cleaner_obj = Cleaner()
         self.extract_source_obj = GetSource()
@@ -65,12 +63,11 @@ class RecentDevelopment(object):
 
                 if not recent_development and "us" in country_code.lower():
                     for news_type in ["press_releases", "company_news"]:
-                        
-                        for ticker in ticker_list:
-                            blmbrg_data = self.blmbrg_obj.run(ticker, "US", news_type)
-                            if blmbrg_data:
-                                recent_development = self.addBlmbrgData(blmbrg_data)
-                                break
+                        data_sent = dict(company_name = mongo_company_name, ticker_list = ticker_list, country_code = "US", type = news_type)
+                        blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request",json.dumps(data_sent)).result)
+                        if blmbrg_data:
+                            recent_development = self.addBlmbrgData(blmbrg_data)
+                            break                                    
                 
             else:
                 print "\n\t\t Data retreived from mongo."

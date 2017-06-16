@@ -265,12 +265,16 @@ class Runner(object):
                             for each_dict_disco in disco_value:
                                 if similarity_ratio(each_dict_disco["stripped_name"],each_dict["stripped_name"]) > threshold+0.1 :
                                      each_dict["site_link"]["discover"] = each_dict_disco["sitelink"]
+                            if "search_term" not in each_dict:
+                                each_dict["search_term"] = query
                             kable_iv.append(each_dict)
                 elif disco_value:
                     print "adding disco_value", disco_value
                     for each_dict in disco_value:
                         if each_dict["site_link"] not in site_link_list:
                             each_dict["site_link"] = dict(discover = each_dict["site_link"])
+                            if "search_term" not in each_dict:
+                                each_dict["search_term"] = query
                             kable_iv.append(each_dict)
                 else:
                     print "added additional value of empty"
@@ -291,6 +295,7 @@ class Runner(object):
                         "company_name": valz, 
                         "address": "", 
                         "ticker": "",
+                        "search_term":query,
                         "site_link": dict(kable = "", iv = "", discover = "")
                     }
                     kable_iv.append(tmp_dict_company)

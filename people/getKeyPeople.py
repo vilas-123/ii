@@ -24,223 +24,221 @@ class SocketConnection(object):
     def disconnect(self):
         socketIO.disconnect()
 class KeyPeople(object):
-	def __init__(self):
-		self.send_to_aws = False
-		self.traverse_tree_obj = TraverseTree()
-		self.obj_discover = KeyPeopleDiscover()
-		self.obj_kable = KeyPeopleKable()
-		self.obj_zauba = KeyPeopleZauba()
-		self.obj_insideview = InsideViewEmployees()
-		self.obj_iv_api = InsideViewApi()
-		with open("./web/config.json") as filename:
-			self.config = json.load(filename)
-		with open("./common/worker_name.config") as filename:
-			self.worker_config = json.load(filename)
-		self.mongo_obj = MongoGetStore()
-		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-		self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
-		self.bloom_obj = BloombergCrawl()
-	def genrateProfile(self, data_dict, result, company_name, company_overview):
-		# import pdb
-		# pdb.set_trace()
-		# comp_strip_name = company_name
-		# if "company_data" in data_dict and data_dict["company_data"] and "stripped_name" in data_dict["company_data"][0] and data_dict["company_data"][0]["stripped_name"]:
-		#         comp_strip_name = data_dict["company_data"][0]["stripped_name"]
-		data_for_profile = self.traverse_tree_obj.run(result)
-		# print json.dumps(data_for_profile,indent=4)
-		people_list = self.makePeopleList(data_for_profile)
-		self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
-		# data_for_profile = data_for_profile[-3:]
-		for emp in data_for_profile:
-			emp["company"] = company_name
-			# emp["comp_strip_name"] = comp_strip_name
-			# emp["company_overview"] = company_overview
-			emp["linkedIn_handle"] = ""
-			emp["channel"] = data_dict["channel"]
-			emp["socket_id"] = data_dict["socket_id"]
-			# print "request for ",json.dumps(emp, indent = 4),"\n"
-			if self.send_to_aws:
-				client = gearman.GearmanClient([ str(self.config["person_linkedin_ip"]) + ":" + str(self.config["gearmanport"]) ])
-				client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
-			else:
-				self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
-
-	def makePeopleList(self, data):
-		temp = data
-		people_list = []
-		for doc in temp:
-			if "name" in doc and doc["name"] and doc["name"] not in people_list:
-				name = re.sub('[^A-Za-z0-9 -]', '', doc["name"])
-				name = re.sub(' +',' ', name).strip()
-				people_list.append(name)
-		return people_list
-
-	def addRootCompany(self, emp_list, company_name):
-		final_output = [
-			{
-			  "reportsToId":  None, 
-			  "contact": "", 
-			  "image_url": "images/company1.jpg", 
-			  "title": "", 
-			  "department": "", 
-			  "fullName": company_name, 
-			  "address": "", 
-			  "children": [],
-			  # "id": 1, 
-			  "email": ""
-			} ]
-		for each in emp_list:
-			final_output[0]["children"].append(each)
-		return final_output
-
-	def format_modify_bloomberg(self, blommberg_res, company_name):
-		output = []
-		for each in blommberg_res:
-			temp = {}
-			temp["address"] = ""
-			temp["email"] =""
-			temp["image_url"] = "images/icon-person1.png"
-			temp["fullName"] = each["name"]
-			temp["title"] = each["title"]
-			temp["department"] = ""
-			temp["reportsToId"] = None
-			temp["address"] = ""
-			temp["children"] = []
-			temp["contact"] = ""
-			temp["joined"] = ""
-			output.append(temp)
-		if output:
-			output = self.addRootCompany(output, company_name)
-		return output
-
-	def getKeyPeople(self, gearman_job, job):
-		discover_url = ""
-		iv_url = ""
-		kable_url = ""
-		discover_session = ""
-		iv_session = ""
-		kable_session = ""
-		company_overview = ""
-		result = []
-		print "in getKeyPeople worker run"
-		data_dict = json.loads(job.data)
-		# print json.dumps(data_dict, indent = 4)
-		try:
-			company_dict = data_dict["company_data"]
-			company_name = ""
-			if company_dict and "company_name" in company_dict[0] and company_dict[0]["company_name"]:
-				company_name = company_dict[0]["company_name"]
-			ticker_list = company_dict[0]["ticker"].split(",")
-			ticker_list = [i.strip() for i in ticker_list]
-			for ticker_name in ticker_list:
-				result = self.bloom_obj.run(company_dict[0]["stripped_name"], ticker_name, company_dict[0]["stripped_country"],type = "key_people_executives")
-				if result:
-					print "data found from bloomberg"
-					data_source = "www.bloomberg.com"
-					break
-			if not result:
-				mongo_company_name = ""
-				if len(company_dict) >= 0:
-					if "stripped_name" in company_dict[0]:
-						mongo_company_name = company_dict[0]["stripped_name"]
-				result = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name})
-				company_overview = self.mongo_obj.getCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_company_name})
-				# print json.dumps(company_dict,indent=4)
-				if not result:
-					if company_dict:
-						if "discover" in company_dict[0]["site_link"]:
-							discover_url = company_dict[0]["site_link"]["discover"]
-						if "iv" in company_dict[0]["site_link"]:
-							iv_url = company_dict[0]["site_link"]["iv"]
-						if "kable" in company_dict[0]["site_link"]:
-							kable_url = company_dict[0]["site_link"]["kable"]
-					if "req_obj_discover" in data_dict:
-						discover_session = pickle.loads(data_dict["req_obj_discover"])
-					# if "req_obj_iv" in data_dict:
-					#     iv_session = pickle.loads(data_dict["req_obj_iv"])
-					if "req_obj_kable" in data_dict:
-						kable_session = pickle.loads(data_dict["req_obj_kable"])
-					data_source = ""
-					
-					if discover_url and discover_session:
-						print "inside discover"
-						result = self.obj_discover.start(discover_session, discover_url)
-						if result:
-							data_source = "https://discoverorg.com/"
-							result[0]["source"] = data_source
-					if not result:      # and iv_url and iv_session:
-						print "data not found from discover"
-						print "inside insideView"
-						# result = self.obj_insideview.start(iv_session, iv_url)
-						result = self.obj_iv_api.run(company_name)
-						if result:
-							data_source = "https://www.insideview.com/"
-					if not result and kable_url and kable_session:
-						print "data not found from insideView"
-						print "inside kable"
-						result = self.obj_kable.extractEmployee(kable_session, kable_url)
-						if result:
-							data_source = "http://www.kable.co.uk/"
-					if not result:
-						print "data not found from kable"
-						print "inside zauba"
-						result = self.obj_zauba.searchZauba(company_name)
-						if result:
-							data_source = "https://www.zaubacorp.com/"
-					
-					if data_source != "discoverorg.com" and result and "children" in result[0]:
-						result[0]["source"] = data_source
-						if len(result[0]["children"]) > 10:
-							result[0]["children"] = result[0]["children"][:10]
-					if result:
-						self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
-						# people_list = self.makePeopleList(result)
-						# self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
-						# print json.dumps(result, indent = 4)
-			else:
-				result = self.format_modify_bloomberg(result, company_name)
-				if data_source and result and "children" in result[0]:
-					result[0]["source"] = data_source
-					if len(result[0]["children"]) > 10:
-						result[0]["children"] = result[0]["children"][:10]
-			if result:        
-				# ---- generate profile start ---
-				if not company_overview:
-					company_overview = {}
-				self.genrateProfile(data_dict, result, company_name, company_overview)
-				# ---- generate profile end ---
-		except Exception:
-			print traceback.format_exc()
-		try:
-			data_for_ppt = {
-							"data" : result,
-							"ppt_name" : data_dict["timestamp"],
-							"tab_label" : "key_people",
-							"channel" : data_dict["channel"],
-							"socket_id" : data_dict["socket_id"],
-							"req_obj_kable" : data_dict["req_obj_kable"],
-							"req_obj_iv" : data_dict["req_obj_iv"],
-							"req_obj_discover" : data_dict["req_obj_discover"]
-							}
-			self.gm_client.submit_job(str(self.worker_config["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-		except Exception:
-			print traceback.format_exc()
-		# print json.dumps(result, indent = 2)
-		if data_dict["channel"] in ["SFB"]:
-			return json.dumps(result)
-		else:
-			if result:
-				web_source = ""
-				if "source" in result[0]:
-					web_source = result[0]["source"]
-				data_to_node = {'people_data': json.dumps(result), "source" : web_source, "sId" : data_dict["socket_id"]}
-			else:
-				data_to_node = {'people_data': json.dumps(result), "source" : "", "sId" : data_dict["socket_id"]}
-			print "key people found and sent to nodeserver"
-			# print json.dumps(result, indent = 4)
-			socketIO.emit('tata_people', data_to_node)
-		return json.dumps(result)
+    def __init__(self):
+        self.send_to_aws = False
+        self.traverse_tree_obj = TraverseTree()
+        self.obj_discover = KeyPeopleDiscover()
+        self.obj_kable = KeyPeopleKable()
+        self.obj_zauba = KeyPeopleZauba()
+        self.obj_insideview = InsideViewEmployees()
+        self.obj_iv_api = InsideViewApi()
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as filename:
+            self.worker_config = json.load(filename)
+        self.mongo_obj = MongoGetStore()
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
+        self.bloom_obj = BloombergCrawl()
+    def genrateProfile(self, data_dict, result, company_name, company_overview):
+        # import pdb
+        # pdb.set_trace()
+        # comp_strip_name = company_name
+        # if "company_data" in data_dict and data_dict["company_data"] and "stripped_name" in data_dict["company_data"][0] and data_dict["company_data"][0]["stripped_name"]:
+        #         comp_strip_name = data_dict["company_data"][0]["stripped_name"]
+        data_for_profile = self.traverse_tree_obj.run(result)
+        # print json.dumps(data_for_profile,indent=4)
+        people_list = self.makePeopleList(data_for_profile)
+        self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
+        # data_for_profile = data_for_profile[-3:]
+        for emp in data_for_profile:
+            emp["company"] = company_name
+            # emp["comp_strip_name"] = comp_strip_name
+            # emp["company_overview"] = company_overview
+            emp["linkedIn_handle"] = ""
+            emp["channel"] = data_dict["channel"]
+            emp["socket_id"] = data_dict["socket_id"]
+            # print "request for ",json.dumps(emp, indent = 4),"\n"
+            if self.send_to_aws:
+                client = gearman.GearmanClient([ str(self.config["person_linkedin_ip"]) + ":" + str(self.config["gearmanport"]) ])
+                client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
+            else:
+                self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
+    
+    def makePeopleList(self, data):
+        temp = data
+        people_list = []
+        for doc in temp:
+            if "name" in doc and doc["name"] and doc["name"] not in people_list:
+                name = re.sub('[^A-Za-z0-9 -]', '', doc["name"])
+                name = re.sub(' +',' ', name).strip()
+                people_list.append(name)
+        return people_list
+    
+    def addRootCompany(self, emp_list, company_name):
+        final_output = [
+            {
+              "reportsToId":  None, 
+              "contact": "", 
+              "image_url": "images/company1.jpg", 
+              "title": "", 
+              "department": "", 
+              "fullName": company_name, 
+              "address": "", 
+              "children": [],
+              # "id": 1, 
+              "email": ""
+            } ]
+        for each in emp_list:
+            final_output[0]["children"].append(each)
+        return final_output
+    
+    def format_modify_bloomberg(self, blommberg_res, company_name):
+        output = []
+        for each in blommberg_res:
+            temp = {}
+            temp["address"] = ""
+            temp["email"] =""
+            temp["image_url"] = "images/icon-person1.png"
+            temp["fullName"] = each["name"]
+            temp["title"] = each["title"]
+            temp["department"] = ""
+            temp["reportsToId"] = None
+            temp["address"] = ""
+            temp["children"] = []
+            temp["contact"] = ""
+            temp["joined"] = ""
+            output.append(temp)
+        if output:
+            output = self.addRootCompany(output, company_name)
+        return output
+    
+    def getKeyPeople(self, gearman_job, job):
+        discover_url = ""
+        iv_url = ""
+        kable_url = ""
+        discover_session = ""
+        iv_session = ""
+        kable_session = ""
+        company_overview = ""
+        result = []
+        print "in getKeyPeople worker run"
+        data_dict = json.loads(job.data)
+        # print json.dumps(data_dict, indent = 4)
+        try:
+            company_dict = data_dict["company_data"]
+            company_name = ""
+            if company_dict and "company_name" in company_dict[0] and company_dict[0]["company_name"]:
+                company_name = company_dict[0]["company_name"]
+            ticker_list = company_dict[0]["ticker"].split(",")
+            ticker_list = [i.strip() for i in ticker_list]
+            if company_dict[0]["stripped_country"] == "US":
+                data_sent = dict(company_name = company_dict[0]["stripped_name"],ticker_list = ticker_list, country_code = company_dict[0]["stripped_country"], type = "key_people_executives")
+                print "submitting request to bloomberg"
+                result = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
+            if not result:
+                mongo_company_name = ""
+                if len(company_dict) >= 0:
+                    if "stripped_name" in company_dict[0]:
+                        mongo_company_name = company_dict[0]["stripped_name"]
+                result = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name})
+                company_overview = self.mongo_obj.getCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_company_name})
+                # print json.dumps(company_dict,indent=4)
+                if not result:
+                    if company_dict:
+                        if "discover" in company_dict[0]["site_link"]:
+                            discover_url = company_dict[0]["site_link"]["discover"]
+                        if "iv" in company_dict[0]["site_link"]:
+                            iv_url = company_dict[0]["site_link"]["iv"]
+                        if "kable" in company_dict[0]["site_link"]:
+                            kable_url = company_dict[0]["site_link"]["kable"]
+                    if "req_obj_discover" in data_dict:
+                        discover_session = pickle.loads(data_dict["req_obj_discover"])
+                    # if "req_obj_iv" in data_dict:
+                    #     iv_session = pickle.loads(data_dict["req_obj_iv"])
+                    if "req_obj_kable" in data_dict:
+                        kable_session = pickle.loads(data_dict["req_obj_kable"])
+                    data_source = ""
+                    if discover_url and discover_session:
+                        print "inside discover"
+                        result = self.obj_discover.start(discover_session, discover_url)
+                        if result:
+                            data_source = "https://discoverorg.com/"
+                            result[0]["source"] = data_source
+                    if not result:      # and iv_url and iv_session:
+                        print "data not found from discover"
+                        print "inside insideView"
+                        # result = self.obj_insideview.start(iv_session, iv_url)
+                        result = self.obj_iv_api.run(company_name)
+                        if result:
+                            data_source = "https://www.insideview.com/"
+                    if not result and kable_url and kable_session:
+                        print "data not found from insideView"
+                        print "inside kable"
+                        result = self.obj_kable.extractEmployee(kable_session, kable_url)
+                        if result:
+                            data_source = "http://www.kable.co.uk/"
+                    if not result:
+                        print "data not found from kable"
+                        print "inside zauba"
+                        result = self.obj_zauba.searchZauba(company_name)
+                        if result:
+                            data_source = "https://www.zaubacorp.com/"
+                    if data_source != "discoverorg.com" and result and "children" in result[0]:
+                        result[0]["source"] = data_source
+                        if len(result[0]["children"]) > 10:
+                            result[0]["children"] = result[0]["children"][:10]
+                    if result:
+                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
+                        # people_list = self.makePeopleList(result)
+                        # self.mongo_obj.storePeopleData({ "collection_name" : self.config["people_name_collection"], "people_list" : people_list})
+                        # print json.dumps(result, indent = 4)
+            else:
+                print "data found from bloomberg"
+                data_source = "www.bloomberg.com"
+                result = self.format_modify_bloomberg(result, company_name)
+                if data_source and result and "children" in result[0]:
+                    result[0]["source"] = data_source
+                    if len(result[0]["children"]) > 10:
+                        result[0]["children"] = result[0]["children"][:10]
+            if result:
+                # ---- generate profile start ---
+                if not company_overview:
+                    company_overview = {}
+                # self.genrateProfile(data_dict, result, company_name, company_overview)
+                # ---- generate profile end ---
+        except Exception:
+            print traceback.format_exc()
+        try:
+            data_for_ppt = {
+                            "data" : result,
+                            "ppt_name" : data_dict["timestamp"],
+                            "tab_label" : "key_people",
+                            "channel" : data_dict["channel"],
+                            "socket_id" : data_dict["socket_id"],
+                            "req_obj_kable" : data_dict["req_obj_kable"],
+                            "req_obj_iv" : data_dict["req_obj_iv"],
+                            "req_obj_discover" : data_dict["req_obj_discover"]
+                            }
+            self.gm_client.submit_job(str(self.worker_config["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+        except Exception:
+            print traceback.format_exc()
+        # print json.dumps(result, indent = 2)
+        if data_dict["channel"] in ["SFB"]:
+            return json.dumps(result)
+        else:
+            if result:
+                web_source = ""
+                if "source" in result[0]:
+                    web_source = result[0]["source"]
+                data_to_node = {'people_data': json.dumps(result), "source" : web_source, "sId" : data_dict["socket_id"]}
+            else:
+                data_to_node = {'people_data': json.dumps(result), "source" : "", "sId" : data_dict["socket_id"]}
+            print "key people found and sent to nodeserver"
+            # print json.dumps(result, indent = 4)
+            socketIO.emit('tata_people', data_to_node)
+        return json.dumps(result)
 
 	# def loginDiscover(self,company_name):
 	# 	auth = {

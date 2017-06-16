@@ -5,6 +5,7 @@ import re
 import requests
 from search_company_name import check_company_name
 from common.get_proxy import GetProxyClass
+from helper.cleaner import Cleaner
 import traceback
 from copy import deepcopy
 # import pdb
@@ -14,6 +15,7 @@ class WikiSummary(object):
 
     def __init__(self):
         self.req_obj = ""
+        self.cln_obj = Cleaner()
         self.mapping_dict = {
                             # "area_served" : "geographic_presence",
                             "headquarters" : "headquarter",
@@ -40,13 +42,18 @@ class WikiSummary(object):
 
         result = {}
         try:
+            
             req_obj = self.wikiLogin()
             page = req_obj.get(site , proxies = self.proxy_dict)
-             
             soup = BeautifulSoup(page.content, 'lxml')
-            
+
             try:
+                caption_div = soup.find('caption', class_='fn org')
+                if caption_div:                    
+                    result["wiki_company_name"] = re.sub("\s+", " ",  str(caption_div.text.lower()))
+                    print 'result["wiki_company_name"]: ', result["wiki_company_name"]
                 div = soup.find('div', class_='mw-parser-output')
+                
                 if div:
                     para = div.find_all('p')
                     if para:
@@ -88,32 +95,43 @@ class WikiSummary(object):
 
         return overview_dict
     
-    def getFinalLink(self, query, comp_url):
+    def getFinalLink(self, original_comp_name, query, comp_url):
         wikiId = ""
         link = ""
-        # print "comp_url: ", comp_url
-        resultant = check_company_name(query)
-        if isinstance(resultant, list):
-            if len(resultant) > 0:
-                try:
-                    if comp_url:
-                        for res in resultant:
-                            if comp_url in res["companyurl"]:
-                                wikiId =   res["wikiId"]
-                    if not wikiId:
-                        wikiId = resultant[0]["wikiId"]
-                    # print "wikiId :: ", wikiId 
-                except Exception as e:
-                    print "Error in link : ", e
-        if wikiId:        
-            link = "http://en.wikipedia.org/?curid="+str(wikiId)
+        try:
+            # print "comp_url: ", comp_url
+            resultant = check_company_name(query)
             
+            if isinstance(resultant, list):
+                if len(resultant) > 0:
+                    try:
+                        if comp_url:
+                            for res in resultant:
+                                wiki_comp = re.sub("\s+", " ",  res["company_name"].lower())
+                                if comp_url in res["companyurl"] or (original_comp_name in  wiki_comp or wiki_comp in original_comp_name):
+                                    wikiId =   res["wikiId"]
+                        if not wikiId:
+                            wikiId = resultant[0]["wikiId"]
+                        # print "wikiId :: ", wikiId 
+                    except Exception as e:
+                        print "Error in link : ", e
+            if wikiId:
+                link = "http://en.wikipedia.org/?curid="+str(wikiId)
+        except:
+            print traceback.format_exc()
         return link
     
-    def wikiMerger(self, data, overview):
-        k_comp_url = overview["overview"]["website"].replace("www.", "").replace("http://", "").strip()
+    def wikiMerger(self, data, overview, comp_url, orginal_com_name):
+        website_flag = False
+        if "website" in data:
+            data["website"] = data["website"].replace("www.", "").replace("http://", "").strip()
+            website_flag = comp_url and data["website"] and comp_url == data["website"]
 
-        if "website" in data and overview["overview"]["website"] and data["website"] and (k_comp_url in data["website"] or data["website"].strip() in overview["overview"]["website"]): 
+        name_flag = "wiki_company_name" in data and data["wiki_company_name"] and orginal_com_name and orginal_com_name == data["wiki_company_name"] 
+        
+        # if "website" in data and overview["overview"]["website"] and data["website"] and (k_comp_url in data["website"] or data["website"].strip() in overview["overview"]["website"]):
+        if website_flag or name_flag:
+            print "company in wiki found! "
             for key in data.keys():
                         key = str(key)
                         if key == 'total_assets':
@@ -129,7 +147,6 @@ class WikiSummary(object):
             if overview.has_key("overview") and overview["overview"].has_key("description") and (not overview["overview"]["description"]):
                 overview["overview"]["description"] = data["overview"]
                 
-
             if overview.has_key("sources"):
                 overview["sources"].append("https://en.wikipedia.org/")
         
@@ -157,20 +174,14 @@ class WikiSummary(object):
 
         return overview
 
-    def update_main_json(self, company, comp_url, overview, req_obj):
+    def update_main_json(self, original_comp_name, company, comp_url, overview, req_obj):
 
         try:
             data = {}
             if company:
-                final_link = self.getFinalLink(company, comp_url)
+                final_link = self.getFinalLink(original_comp_name, company, comp_url)
                 print "final_link:  ", final_link
-                
-                # final_link = "https://en.wikipedia.org/wiki/Oracle_Corporation"
                 data = self.get_info(final_link)
-                # print final_link
-                # print "data: ", data
-
-            # overview = self.wikiMerger(data, overview)
                 
         except Exception as e:
             print e.message

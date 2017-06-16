@@ -10,6 +10,8 @@ from pptx.util import Inches, Pt, Mm
 from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
 from pptx.dml.color import ColorFormat, RGBColor
 from pptx.enum.text import PP_ALIGN
+from pymongo import MongoClient
+import re
 
 class PersonProfile(object):
     def __init__(self):       
@@ -653,24 +655,47 @@ class PersonProfile(object):
             self.placeSkillAndMembership(prs)
         except Exception, e:
             print 'createSlide4 :: ',e
+
+    def checkMongo(self, name, company):
+        mongo_obj = MongoClient()
+        coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
+        name = re.sub("[^A-Za-z0-9]","",name)
+        company = re.sub("[^A-Za-z0-9]","",company)
+        return_value = coll_obj.find_one(dict(name = name, company = company))
+        mongo_obj.close()
+        if return_value:
+            return return_value["link"]
+        else:
+            return ""    
+    
+    def saveMongo(self,name, company, link):
+        mongo_obj = MongoClient()
+        coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
+        name = re.sub("[^A-Za-z0-9]","",name)
+        company = re.sub("[^A-Za-z0-9]","",company)
+        coll_obj.insert_one(dict(name = name, company = company, link = link))
+        mongo_obj.close()
         
     def run(self, data):
-        print "generating powerpoint ...\n"
-        self.profile_data = data
-        prs = Presentation('ppt/profile_template.pptx')
-        self.createFolders()
-        try:
-            self.createSlide1(prs)
-            self.createSlide2(prs) 
-            #self.createSlide3(prs)
-            self.createSlide4(prs)
-            self.delete_slide(prs,0)
-            file_path = self.saveFile(prs)
-            print "powerpoint created ... \n"
-            link = file_path   #if any changes needed in link to be returned -=- do it here
-            return link
-        except Exception, e:
-            print "Exception in ppt : ", e
+        link = self.checkMongo(data["name"], data["company"])
+        if not link:
+            print "generating powerpoint ...\n"
+            self.profile_data = data
+            prs = Presentation('ppt/profile_template.pptx')
+            self.createFolders()
+            try:
+                self.createSlide1(prs)
+                self.createSlide2(prs) 
+                #self.createSlide3(prs)
+                self.createSlide4(prs)
+                self.delete_slide(prs,0)
+                file_path = self.saveFile(prs)
+                link = file_path   #if any changes needed in link to be returned -=- do it here
+                print "powerpoint created ... \n", link
+                self.saveMongo(data["name"], data["company"], link)
+            except Exception, e:
+                print "Exception in ppt : ", e
+        return link
             
     def placeExpIfSlide1Blank(self):
         try:

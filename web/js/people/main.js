@@ -237,6 +237,10 @@ console.log("jsdhfjksdhfjsdhf",data);
 }
 
 function getDate(str){
+    var new_str = str.split(" ")
+    if (new_str.length === 2){
+       str = new_str[0] + " 1 " + new_str[1]
+    }
     var sdate =  new Date(Date.parse(str));
     return sdate;
 }
@@ -245,20 +249,23 @@ function createChartData(experiance){
     var data = [];
     var category = [];
     for(var row in experiance){
+        experiance[row].year = experiance[row].year.toLowerCase();
 		if (experiance[row].year.indexOf('\u2013') !== -1){
 			var dur  = experiance[row].year.split('\u2013');
 		}else{
 			var dur  = experiance[row].year.split('-');
 		}
-        if(dur){
-           //console.log("Splitted: " + dur)
+        if((dur) && (dur.indexOf("unknown") === -1)){
+            console.log("Splitted: " , dur, typeof(dur))
             var from  = getDate(dur[0].trim());
             var to  = new Date();
-            if(dur[1].trim().indexOf("Present") === -1)
+            if(dur[1].trim().indexOf("present") === -1)
             {
                 to  = getDate(dur[1].trim());
             }
             data.push({'name':experiance[row].company,'intervals':[{ 'from':from,'to':to,'label':experiance[row].position}]});
+            console.log({'name':experiance[row].company,'intervals':[{ 'from':from,'to':to,'label':experiance[row].position}]});
+            console.log(experiance[row].company);
             category.push(experiance[row].company);
         }
         
@@ -746,10 +753,23 @@ socket.on('tata_profile_socket_to_ui', function(data) { //connected event
 });
 
 
+socket.on("tata_download_link_to_ui", function(link){
+    console.log("tata_download_link_to_ui .data::: ", link);
+     if(link){
+        createDownloadLink(link);
+    }
+});
 
 
-
-
+function createDownloadLink(link){
+    //link  = "images/bar-graph.png";
+    console.log(link);
+    link = link.replace("web/","");
+    var btn = $('.dwnld-btn'); 
+    btn.show();
+    btn.prop('href',link);
+    
+}
 
 
 socket.on('ur_id', function(data) { //connected event

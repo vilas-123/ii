@@ -234,9 +234,10 @@ class GetHandles(object):
 	def hitLinkedInSearch(self, search_phrase):
 		results = ""
 		try:
+			self.driver.get("https://www.linkedin.com/")
 			class_name = "nav-search-bar"
 				
-			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+			WebDriverWait(self.driver, 35).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
 			div_tag = self.driver.find_element_by_class_name(class_name)
 			
 			search_box = div_tag.find_element_by_tag_name("input")
@@ -269,7 +270,6 @@ class GetHandles(object):
 			results = self.hitLinkedInSearch(search_phrase)
 			# print "result :",results
 			if not results:
-				self.driver.get("https://www.linkedin.com/")
 				search_phrase = name + ' ' + comp_strip_name
 				print " LinkedIn search phrase 2 >>>>",search_phrase
 				wait_time = random.uniform(1.1,3.1)

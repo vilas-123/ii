@@ -113,7 +113,7 @@ class Linkedin(object):
 				print "found linkedIn handle going on linkedIn ..."
 				print "Opening... ", link
 				self.driver.get(link)
-				WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
+				WebDriverWait(self.driver, 100).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
 				self.clickSeeMore('pv-contact-info')
 				self.clickSeeMore("pv-top-card-section__rich-content")
 				

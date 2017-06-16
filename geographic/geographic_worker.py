@@ -53,7 +53,6 @@ class GeographicPresence(object):
             geographic_presence = data_dict["mongo_result"][self.config["geographic_collection"]]
             
             if not geographic_presence:
-                
                 print "\n\t\t Functions called for geographical data from sources."
                 self.getCompanyInfoIV(company_dict)
                 kable_countries = self.extractCountrykable(kable_json)

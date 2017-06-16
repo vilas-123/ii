@@ -120,6 +120,8 @@ class ProfileFinder(object):
             
             self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
             print "Current URL: ", self.driver.current_url
+            if "captcha" in self.driver.current_url:
+                print "\nCaptcha Challange thrown by LinkedIn !!!\n"
             if self.driver.current_url == "https://www.linkedin.com/feed/":
                 print "Login successfull!"
         except Exception as e:
@@ -241,7 +243,7 @@ class ProfileFinder(object):
                 collection_person_info = obj["tata_company_data"]["bloomberg_person_data"]
                 person_info_dict = collection_person_info.find_one(dict(company_name = comp_strip_name, name = name))
                 obj.close()
-                if "person_info" in person_info_dict and person_info_dict["person_info"]:
+                if person_info_dict and "person_info" in person_info_dict and person_info_dict["person_info"]:
                     print "Found result from Bloomberg"
                     result = person_info_dict["person_info"]
                     if result:
@@ -297,7 +299,7 @@ class ProfileFinder(object):
                 #--------------add tweets end----------------
                 print "twitter_link----------",twitter_link
                 if "news" not in data_to_send["info"]:
-                    data_to_send["info"]["news"] = self.news_obj.main(name, company, self.driver)
+                    data_to_send["info"]["news"] = self.news_obj.main(self.driver, company, name)
                 if company_overview:
                     data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
                 if company.strip():
@@ -327,25 +329,30 @@ class ProfileFinder(object):
                 ip = socket.gethostbyname(socket.gethostname())
             except:
                 print "socketError"
-            if ip == "10.0.1.4":
+            if ip == "10.0.1.4" or ip == "127.0.1.1":
+                print "emitting to :",ip
                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+                # socketIO = SocketIO('52.163.95.175', 8054, transports=['websocket'])
                 socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO.disconnect()
                 del socketIO
             else:
+                print "emitting to :",str(self.config['person_linkedin_ip'])
                 socketIO2 = SocketIO(str(self.config['person_linkedin_ip']), 8054, transports=['websocket'])
                 socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO2.disconnect()
                 del socketIO2
-        self.driver.get("https://www.linkedin.com/")
-        time.sleep(2)
+        # self.driver.get("https://www.linkedin.com/")
+        # time.sleep(2)
         return json.dumps(data_to_send)
         
         
 if __name__ == '__main__':
     try:
         # SocketConnection().connect()
-        ProfileFinder().gm_worker.work()
+        obj = ProfileFinder()
+        obj.gm_worker.work()
     except:
         print traceback.format_exc()
+        obj.driver.close()
         # SocketConnection().disconnect()

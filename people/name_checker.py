@@ -1,7 +1,7 @@
 import json
 import ngram
 import traceback
-from cleaner import Cleaner
+from helper.cleaner import Cleaner
 
 class GetCompany(object):
 	def __init__(self):

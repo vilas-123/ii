@@ -659,6 +659,7 @@ class PersonProfile(object):
     def checkMongo(self, name, company):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
+        name = re.sub("[^A-Za-z0-9]","",name)
         return_value = coll_obj.find_one(dict(name = name, company = company))
         mongo_obj.close()
         if return_value:
@@ -669,8 +670,10 @@ class PersonProfile(object):
     def saveMongo(self,name, company, link):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
+        name = re.sub("[^A-Za-z0-9]","",name)
         coll_obj.insert_one(dict(name = name, company = company, link = link))
         mongo_obj.close()
+        
     def run(self, data):
         link = self.checkMongo(data["name"], data["company"])
         if not link:

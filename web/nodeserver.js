@@ -159,7 +159,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
     
                 db.collection('person_ppt', function (err, collection) {
-                    
+                    console.log({name:data.name, company:data.company});
                      collection.find({name:data.name, company:data.company}).toArray(function(err, items) {
                         if(err) throw err;  
                         console.log(items);

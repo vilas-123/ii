@@ -33,6 +33,8 @@ class GetHandles(object):
 		self.session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
 		
 	def discoverSearch(self, name, company=""):
+		name = name.encode('utf-8')
+		company = company.encode('utf-8')
 		output = {
 			"name": name.title(),
 			"company": company.title(),
@@ -68,6 +70,7 @@ class GetHandles(object):
 		return flag
 
 	def discover(self, result_dict, name, company, output):
+		
 		for each in result_dict:
 			if each["entityType"] == 'PERSON':
 				disp_name = each["displayName"]
@@ -102,16 +105,16 @@ class GetHandles(object):
 		return output
 		
 	def crunchbase(self, name, company=""):
-		print "inside crunchbase"
-		company = company.lower().strip()
-		link = "https://api.crunchbase.com/v/3/odm-people?name={}&user_key=01dd73bcbbdfb9ae76af99f0e0a7a677".format(name)
 		output = {
-				"name": name.title(),
-				"company": company.title(),
-				"twitter": "", 
-				"linkedin": "",
-			}
+					"name": name.title(),
+					"company": company.title(),
+					"twitter": "", 
+					"linkedin": "",
+				}
 		try:
+			print "inside crunchbase"
+			company = company.lower().strip()
+			link = "https://api.crunchbase.com/v/3/odm-people?name={}&user_key=01dd73bcbbdfb9ae76af99f0e0a7a677".format(name.encode('utf-8'))
 			res = requests.get(link, proxies = self.proxy_dict)
 			data = res.json()["data"]["items"]
 			if data:
@@ -255,8 +258,8 @@ class GetHandles(object):
 		return results
 
 	def linkedinSearch(self, name, company, comp_strip_name):
-		print "-------",company
-		print "-------",comp_strip_name
+		# print "-------",company
+		# print "-------",comp_strip_name
 		output = {
 				"name": name.title(),
 				"company": company.title(),

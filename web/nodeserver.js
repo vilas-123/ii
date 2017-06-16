@@ -376,7 +376,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
                     collection.find({name:name_value, company:company_value}).toArray(function(err, items) {
                         if(err) throw err;  
                         console.log(items);
-                        my_link = items[0].link.replace("/web/","/")
+                        my_link = items[0].link.replace("web/","");
                         io.to(socket_id).emit("tata_download_link_to_ui",items[0].link);
                     });
                 });

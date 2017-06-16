@@ -763,7 +763,8 @@ socket.on("tata_download_link_to_ui", function(link){
 
 function createDownloadLink(link){
     //link  = "images/bar-graph.png";
-    console.log(link)
+    console.log(link);
+    link = link.replace("web/","");
     var btn = $('.dwnld-btn'); 
     btn.show();
     btn.prop('href',link);

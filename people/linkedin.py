@@ -178,12 +178,18 @@ class Linkedin(object):
 			self.clickSeeMore("experience-section")
 			self.clickSeeMore("education-section")
 			self.clickSeeMore("pv-featured-skills-section")
+
 			if self.check_exists_by_class_name("pv-accomplishments-section"):
 				user_info = self.getAccomplishments(user_info)
+
 			# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
 			html = self.driver.page_source
 			html = html.encode("utf-8")
 			user_info = self.htmlParser(html, user_info)
+
+			if self.check_exists_by_class_name("pv-interests-section"):
+				user_info = self.getInterests(user_info)
+
 			# self.driver.quit()
 			# print json.dumps(user_info, indent=4)
 			if user_info["experience"]:
@@ -210,7 +216,6 @@ class Linkedin(object):
 		experience = soup.find("section",{"class":"pv-profile-section experience-section ember-view"})
 		education = soup.find("section",{"class":"pv-profile-section education-section ember-view"})
 		skills = soup.find("section",{"class":"pv-profile-section artdeco-container-card pv-featured-skills-section ember-view"})
-		# publications = soup.find("section",{"class":"publications"})
 		image = soup.find("div",{"class":"pv-top-card-section__header"})
 		if profile:
 			print "in profile"
@@ -227,9 +232,6 @@ class Linkedin(object):
 		if skills:
 			print "in skills"
 			user_info = self.getSkills(skills, user_info)
-		# if publications:
-		# 	print "in publications"
-		# 	user_info = self.getPublications(publications, user_info)
 		if image:
 			img_details =image.find("img")
 			if img_details and img_details["src"].startswith("http"):
@@ -385,7 +387,44 @@ class Linkedin(object):
 				org_info.append(org)
 		user_info["membership"] = org_info
 		return user_info
-	
+
+	def getInterests(self, user_info):
+		try:
+			person_link = self.driver.current_url
+			interest_dict = {"influencers":"interests/influencers/",
+							 "companies":"interests/companies/",
+							 "groups":"interests/groups/",
+							 "schools":"interests/schools/"}
+			for key, val in interest_dict.iteritems():
+				interest_link = person_link + val
+				# print "Interest link ==>", interest_link
+				self.driver.get(interest_link)
+				WebDriverWait(self.driver, 5).until(EC.presence_of_element_located((By.XPATH,'//*[@id="artdeco-modal-outlet"]')))
+				dialog_box = ""
+				dialog_box = self.driver.find_element_by_xpath('//*[@id="artdeco-modal-outlet"]')
+				if dialog_box:
+					int_html = dialog_box.get_attribute('innerHTML')
+				int_info, interest_list = [], []
+				interest = BeautifulSoup(int_html, 'lxml')
+				interest_area = interest.find("ul", {"class":"entity-list row"})
+				if interest_area:
+					interest_list = interest_area.find_all("li")
+				if interest_list:
+					for each in interest_list:
+						int = {"name":"", "link":""}
+						int_name = each.find("span", {"class":"pv-entity__summary-title-text"})
+						int_link = each.find("a")
+						if int_link:
+							int["link"] = int_link["href"]
+						if int_name:
+							int["name"] = int_name.text.strip()
+							int_info.append(int)
+				user_info["interests"][key] = int_info
+				# print json.dumps(user_info["interests"], indent=4)
+		except Exception as e:
+			print "Error in getInterests"
+		self.driver.get(person_link)
+		return user_info
 
 	def getAccomplishments(self, user_info):
 		print "inside Accomplishments"
@@ -408,7 +447,7 @@ class Linkedin(object):
 				except:
 					print field, " not exist"
 		except Exception as e:
-			print "Error in getAccomplishments: ", e
+			print "Error in getAccomplishments"
 		return user_info
 	
 	def getPublications(self, pub_html, user_info):

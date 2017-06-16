@@ -198,7 +198,7 @@ class ProfileFinder(object):
                 "membership":[],
                 "publications": [],
                 "honors":[],
-                "interests":{"influencers":[],"companies":[],"groups":[],"schools":[]}
+                "interests":{"influencers":[],"companies":[],"groups":[],"schools":[]},
                 "company_overview": {},
                 "existing_customer": False
             }

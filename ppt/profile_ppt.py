@@ -11,7 +11,7 @@ from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
 from pptx.dml.color import ColorFormat, RGBColor
 from pptx.enum.text import PP_ALIGN
 from pymongo import MongoClient
-
+import re
 
 class PersonProfile(object):
     def __init__(self):       
@@ -659,15 +659,23 @@ class PersonProfile(object):
     def checkMongo(self, name, company):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
+        name = re.sub("[^A-Za-z0-9]","",name)
+        company = re.sub("[^A-Za-z0-9]","",company)
         return_value = coll_obj.find_one(dict(name = name, company = company))
         mongo_obj.close()
-        return return_value.get("link", "")
+        if return_value:
+            return return_value["link"]
+        else:
+            return ""    
     
     def saveMongo(self,name, company, link):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
+        name = re.sub("[^A-Za-z0-9]","",name)
+        company = re.sub("[^A-Za-z0-9]","",company)
         coll_obj.insert_one(dict(name = name, company = company, link = link))
         mongo_obj.close()
+        
     def run(self, data):
         link = self.checkMongo(data["name"], data["company"])
         if not link:

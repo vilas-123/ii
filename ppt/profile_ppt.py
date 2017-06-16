@@ -11,7 +11,7 @@ from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
 from pptx.dml.color import ColorFormat, RGBColor
 from pptx.enum.text import PP_ALIGN
 from pymongo import MongoClient
-
+import re
 
 class PersonProfile(object):
     def __init__(self):       

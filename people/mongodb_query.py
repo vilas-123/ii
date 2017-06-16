@@ -40,6 +40,20 @@ class DBQuery(object):
             server_db = True
         return server_db
     
+    def insertBlankProfile(self, data):
+        try:
+            name = data["name"]
+            company = data["company"]
+            data["info"] = {}
+            cursor = self.mongo_db[self.collection_blank].find({
+                                                            "name" : {'$regex': name,"$options":'i'},
+                                                            "company" : {'$regex': company,"$options":'i'}
+                                                        })
+            if not cursor.count():
+                self.mongo_db[self.collection_blank].insert(data)
+        except Exception:
+            print "ERROR in insertBlankProfile",traceback.format_exc()
+            
     def insert(self, data):
         try:
             if "info" in data and data["info"] and "profile" in data["info"] and data["info"]["profile"] and "name" in data["info"]["profile"] and data["info"]["profile"]["name"]:
@@ -64,9 +78,6 @@ class DBQuery(object):
                 else:
                     print "data not inserted due to duplicate data"
             else:
-                # data['info'] = {}
-                # print "data in mongo ---",json.dumps(data, indent = 4)
-                self.mongo_db[self.collection_blank].insert(data)
                 print "data not inserted due to inconsistency!!!\n added in blank collection ..."
         except Exception:
             print traceback.format_exc()

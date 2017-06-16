@@ -328,7 +328,7 @@ class ProfileFinder(object):
                 ip = socket.gethostbyname(socket.gethostname())
             except:
                 print "socketError"
-            if ip == "10.0.1.4" or ip == "127.0.1.1":
+            if ip in ["10.0.1.4", "127.0.1.1", "10.133.215.3"]:
                 print "emitting to :",ip
                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                 # socketIO = SocketIO('52.163.95.175', 8054, transports=['websocket'])

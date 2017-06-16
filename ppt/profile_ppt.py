@@ -43,8 +43,7 @@ class PersonProfile(object):
     def createFolders(self):
         cwd = os.getcwd()
         # print "Directory: ", cwd
-        if cwd.split('/')[-1] == 'tata':
-            self.directory = "web/docs/profile_ppts/" + self.profile_data["company"]
+        self.directory = "web/docs/profile_ppts/" + self.profile_data["company"]
         if cwd.split('/')[-1] == 'ppt':
             self.directory = "profile_ppts/" + self.profile_data["company"]
         if not os.path.exists(self.directory):

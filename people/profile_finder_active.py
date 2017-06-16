@@ -107,8 +107,8 @@ class ProfileFinder(object):
         try:
             display = Display(visible=0, size=(1366, 768))
             display.start()
-            self.driver = webdriver.Chrome()
-            # self.driver = webdriver.PhantomJS(executable_path="people/phantomjs")
+            # self.driver = webdriver.Chrome()
+            self.driver = webdriver.PhantomJS(executable_path="people/phantomjs")
             self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
             self.driver.get("https://www.linkedin.com/")
             WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))

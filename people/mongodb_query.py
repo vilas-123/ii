@@ -30,6 +30,7 @@ class DBQuery(object):
         self.mongo_client = pymongo.MongoClient("localhost", 27017)
         self.mongo_db = self.mongo_client[self.MONGO_DB]
         self.collection = "tata_people_profile"
+        self.collection_blank = "tata_people_profile_blank"
     
     def serverMongoCheck(self):
         server_db = False
@@ -56,14 +57,17 @@ class DBQuery(object):
                         server_db[self.collection].insert(data)
                         print "stopping remote server ..."
                         self.server.stop()
-                        print "stopp remote server ..."
+                        print "stopped remote server ..."
                     else:
                         self.mongo_db[self.collection].insert(data)
                     print "data inserted in Mongo DB for : ",name
                 else:
                     print "data not inserted due to duplicate data"
             else:
-                print "data not inserted due to inconsistency!!!"
+                # data['info'] = {}
+                # print "data in mongo ---",json.dumps(data, indent = 4)
+                self.mongo_db[self.collection_blank].insert(data)
+                print "data not inserted due to inconsistency!!!\n added in blank collection ..."
         except Exception:
             print traceback.format_exc()
             

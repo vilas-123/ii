@@ -661,7 +661,10 @@ class PersonProfile(object):
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
         return_value = coll_obj.find_one(dict(name = name, company = company))
         mongo_obj.close()
-        return return_value.get("link", "")
+        if return_value:
+            return return_value["link"]
+        else:
+            return ""    
     
     def saveMongo(self,name, company, link):
         mongo_obj = MongoClient()

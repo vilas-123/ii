@@ -371,7 +371,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
                 db.collection('person_ppt', function (err, collection) {
                     var name_value = data.profile_data.name.replace(/[^A-Za-z0-9]/g,"");
-                    var company_value = data.profile_data.company.replace(/[^A-Za-z0-9 &-]/g, "_");
+                    var company_value = data.profile_data.company.replace(/[^A-Za-z0-9]/g,"");
                     console.log(name_value, company_value);
                     collection.find({name:name_value, company:company_value}).toArray(function(err, items) {
                         if(err) throw err;  

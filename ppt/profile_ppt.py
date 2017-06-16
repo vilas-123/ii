@@ -660,6 +660,7 @@ class PersonProfile(object):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
         name = re.sub("[^A-Za-z0-9]","",name)
+        company = re.sub("[^A-Za-z0-9]","",company)
         return_value = coll_obj.find_one(dict(name = name, company = company))
         mongo_obj.close()
         if return_value:
@@ -671,6 +672,7 @@ class PersonProfile(object):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
         name = re.sub("[^A-Za-z0-9]","",name)
+        company = re.sub("[^A-Za-z0-9]","",company)
         coll_obj.insert_one(dict(name = name, company = company, link = link))
         mongo_obj.close()
         

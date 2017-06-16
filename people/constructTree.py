@@ -77,10 +77,10 @@ class ConstructTree(object):
             #level 5
             level_5, level_5_ids,chart = self.returnLevels(chart, level_4_ids)
 
-
-        level_4 = self.createData(level_4, level_5, no_of_children)
-        level_3 = self.createData(level_3, level_4, no_of_children)
-        level_2 = self.createData(level_2, level_3, no_of_children)
+        no_of_children_lower = 3
+        level_4 = self.createData(level_4, level_5, no_of_children_lower)
+        level_3 = self.createData(level_3, level_4, no_of_children_lower)
+        level_2 = self.createData(level_2, level_3, no_of_children_lower)
         level_1 = self.createData(level_1, level_2, no_of_children)
         
         return level_1

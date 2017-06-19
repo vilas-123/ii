@@ -51,6 +51,7 @@ class Bloomberg(object):
 
 	def start(self, name, company, user_info):
 		print "inside bloomberg"
+		mongo_company = company
 		output = {}
 		user_link = ""
 		query = name
@@ -76,7 +77,7 @@ class Bloomberg(object):
 				print "Not found any match"
 			if self.resultExists(user_info):
 				output['name'] = name
-				output['company'] = company
+				output['company'] = mongo_company
 				output['info'] = user_info
 		except Exception:
 			print "Error in bloomberg: \n", traceback.format_exc()

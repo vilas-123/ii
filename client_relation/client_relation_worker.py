@@ -54,6 +54,7 @@ class ClientRelation(object):
             data_dict =  json.loads(gdata.data)
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_data"]
+            ppt_found_flag = data_dict["ppt_found"]
             company_name = ""
             client_relation_dict = {}
         
@@ -68,18 +69,18 @@ class ClientRelation(object):
                         if key in ["annual_revenue_converted"]:
                             company_account[key] = str(company_account[key]) + " USD"
                         client_relation_dict[key] = company_account[key]
-            
-            data_for_ppt = {
-                        "data" : client_relation_dict,
-                        "ppt_name" : data_dict["timestamp"],
-                        "tab_label" : "client_relation",
-                        "channel" : data_dict["channel"],
-                        "socket_id" : data_dict["socket_id"],
-                        "req_obj_kable" : data_dict["req_obj_kable"],
-                        "req_obj_iv" : data_dict["req_obj_iv"],
-                        "req_obj_discover" : data_dict["req_obj_discover"]
-                        }
-            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            if not ppt_found_flag:
+                data_for_ppt = {
+                            "data" : client_relation_dict,
+                            "ppt_name" : data_dict["timestamp"],
+                            "tab_label" : "client_relation",
+                            "channel" : data_dict["channel"],
+                            "socket_id" : data_dict["socket_id"],
+                            "req_obj_kable" : data_dict["req_obj_kable"],
+                            "req_obj_iv" : data_dict["req_obj_iv"],
+                            "req_obj_discover" : data_dict["req_obj_discover"]
+                            }
+                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             print "client_relation_dict",client_relation_dict
             if any( val  for k, val in client_relation_dict.iteritems()):
                 if data_dict["channel"] in ["SFB"]:

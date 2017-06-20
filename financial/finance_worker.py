@@ -151,6 +151,7 @@ class PriorityCallandCheck(object):
         req_obj_iv_pkl = data_dict["req_obj_iv"]
         req_obj_kable_pkl = data_dict["req_obj_kable"]
         company_dict = data_dict["company_data"]
+        ppt_found_flag = data_dict["ppt_found"]
 
         mongo_company_name = ""
         if len(company_dict) >= 0:
@@ -237,18 +238,18 @@ class PriorityCallandCheck(object):
                 
         if data_to_send:
             data_to_send = self.generate_pattern_obj.startProcess(data_to_send)
-            
-        data_for_ppt = {
-                        "data" : data_to_send,
-                        "ppt_name" : data_dict["timestamp"],
-                        "tab_label" : "finance",
-                        "channel" : data_dict["channel"],
-                        "socket_id" : data_dict["socket_id"],
-                        "req_obj_kable" : data_dict["req_obj_kable"],
-                        "req_obj_iv" : data_dict["req_obj_iv"],
-                        "req_obj_discover" : data_dict["req_obj_discover"]
-                        }
-        self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+        if not ppt_found_flag:
+            data_for_ppt = {
+                            "data" : data_to_send,
+                            "ppt_name" : data_dict["timestamp"],
+                            "tab_label" : "finance",
+                            "channel" : data_dict["channel"],
+                            "socket_id" : data_dict["socket_id"],
+                            "req_obj_kable" : data_dict["req_obj_kable"],
+                            "req_obj_iv" : data_dict["req_obj_iv"],
+                            "req_obj_discover" : data_dict["req_obj_discover"]
+                            }
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
         
         if data_to_send:
             # data_to_send = self.generate_pattern_obj.startProcess(data_to_send)

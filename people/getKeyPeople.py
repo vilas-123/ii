@@ -128,6 +128,7 @@ class KeyPeople(object):
         # print json.dumps(data_dict, indent = 4)
         try:
             company_dict = data_dict["company_data"]
+            ppt_found_flag = data_dict["ppt_found"]
             company_name = ""
             if company_dict and "company_name" in company_dict[0] and company_dict[0]["company_name"]:
                 company_name = company_dict[0]["company_name"]
@@ -211,17 +212,18 @@ class KeyPeople(object):
         except Exception:
             print traceback.format_exc()
         try:
-            data_for_ppt = {
-                            "data" : result,
-                            "ppt_name" : data_dict["timestamp"],
-                            "tab_label" : "key_people",
-                            "channel" : data_dict["channel"],
-                            "socket_id" : data_dict["socket_id"],
-                            "req_obj_kable" : data_dict["req_obj_kable"],
-                            "req_obj_iv" : data_dict["req_obj_iv"],
-                            "req_obj_discover" : data_dict["req_obj_discover"]
-                            }
-            self.gm_client.submit_job(str(self.worker_config["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            if not ppt_found_flag:
+                data_for_ppt = {
+                                "data" : result,
+                                "ppt_name" : data_dict["timestamp"],
+                                "tab_label" : "key_people",
+                                "channel" : data_dict["channel"],
+                                "socket_id" : data_dict["socket_id"],
+                                "req_obj_kable" : data_dict["req_obj_kable"],
+                                "req_obj_iv" : data_dict["req_obj_iv"],
+                                "req_obj_discover" : data_dict["req_obj_discover"]
+                                }
+                self.gm_client.submit_job(str(self.worker_config["tata_ppt"]), json.dumps(data_for_ppt), background= True)
         except Exception:
             print traceback.format_exc()
         # print json.dumps(result, indent = 2)

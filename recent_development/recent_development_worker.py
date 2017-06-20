@@ -44,6 +44,7 @@ class RecentDevelopment(object):
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             req_obj_dict = data_dict["req_obj_dict"]
+            ppt_found_flag = req_obj_dict["ppt_found"]
             mongo_company_name = ""
             country_code = ""
             ticker_list = [ ]
@@ -72,18 +73,18 @@ class RecentDevelopment(object):
             else:
                 print "\n\t\t Data retreived from mongo."
                 recent_db = True
-
-            data_for_ppt = {
-                "data" : recent_development,
-                "ppt_name" : req_obj_dict["timestamp"],
-                "tab_label" : "recent_development",
-                "channel" : req_obj_dict["channel"],
-                "socket_id" : data_dict["socket_id"],
-                "req_obj_kable" : req_obj_dict["req_obj_kable"],
-                "req_obj_iv" : req_obj_dict["req_obj_iv"],
-                "req_obj_discover" : req_obj_dict["req_obj_discover"]
-                }
-            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            if not ppt_found_flag:
+                data_for_ppt = {
+                    "data" : recent_development,
+                    "ppt_name" : req_obj_dict["timestamp"],
+                    "tab_label" : "recent_development",
+                    "channel" : req_obj_dict["channel"],
+                    "socket_id" : data_dict["socket_id"],
+                    "req_obj_kable" : req_obj_dict["req_obj_kable"],
+                    "req_obj_iv" : req_obj_dict["req_obj_iv"],
+                    "req_obj_discover" : req_obj_dict["req_obj_discover"]
+                    }
+                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
             if any(len(val)>0  for k, val in recent_development.iteritems()):
                 if channel in ["SFB"]:

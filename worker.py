@@ -17,6 +17,7 @@ import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
 from helper.cleaner import Cleaner
 from pymongo import MongoClient
+from socketIO_client import SocketIO
 
 
 class Runner(object):
@@ -128,6 +129,25 @@ class Runner(object):
             else:
                 return False, ""
     
+    def checkPptInFolder(self, comp_data):
+        company_name = comp_data[0]["company_name"]
+        company_name = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
+        mongo_obj = MongoClient()
+        db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
+        mongo_doc = db.find_one({"company_name":company_name})
+        mongo_obj.close()
+        if mongo_doc:
+            return True, mongo_doc["ppt_name"]
+        else:
+            return False, ""
+        
+    def sendPptToUI(self, ppt_name, socketid):
+        ppt_path = "/docs/All/"
+        socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+        socketIO.emit("tata_ppt",dict(path = ppt_path + str(ppt_name) + ".pptx", sId = socketid))
+        socketIO.disconnect()
+        del socketIO
+        
     def loadrunner(self, json_data):
         print "*****"*10
         print json_data
@@ -137,6 +157,8 @@ class Runner(object):
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
+        found_flag, ppt_name = self.checkPptInFolder(comp_data)
+        print "ppt found in folder", found_flag, ppt_name
         data_to_send = {
                         "company_data" : comp_data,
                         "req_obj_kable" : req_obj_kable,
@@ -144,7 +166,8 @@ class Runner(object):
                         "req_obj_discover" : req_obj_discover,
                         "socket_id" : json_data["uId"],
                         "channel":json_data["channel"],
-                        "timestamp" : json_data["timestamp"]
+                        "timestamp" : json_data["timestamp"],
+                        "ppt_found" : found_flag
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
         mongo_obj = MongoClient()
@@ -158,6 +181,8 @@ class Runner(object):
         self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
+        if found_flag:
+            self.sendPptToUI(ppt_name, json_data["uId"])
         print json.dumps(comp_data, indent = 4)
         
         

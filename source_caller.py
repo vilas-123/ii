@@ -97,12 +97,15 @@ class OverviewSWOTCaller():
             company_dict = data_dict["company_data"]
             channel = data_dict["channel"]
             timestamp = data_dict["timestamp"]
+            ppt_found_flag = data_dict["ppt_found"]
             req_obj_dict = {
                         "req_obj_kable" : data_dict["req_obj_kable"],
                         "req_obj_iv" : data_dict["req_obj_iv"],
                         "req_obj_discover" : data_dict["req_obj_discover"],
                         "timestamp" : data_dict["timestamp"],
-                        "channel" : data_dict["channel"]
+                        "channel" : data_dict["channel"],
+                        "ppt_found" : data_dict["ppt_found"]
+
                 }
             socket_id = data_dict["socket_id"]
             company = ""
@@ -188,17 +191,19 @@ class OverviewSWOTCaller():
             overviewToPpt = deepcopy(final_merged)
             if empty_data:
                 overviewToPpt = {}
-            data_for_ppt = {
-                        "data" : overviewToPpt,
-                        "ppt_name" : data_dict["timestamp"],
-                        "tab_label" : "overview",
-                        "channel" : data_dict["channel"],
-                        "socket_id" : data_dict["socket_id"],
-                        "req_obj_kable" : data_dict["req_obj_kable"],
-                        "req_obj_iv" : data_dict["req_obj_iv"],
-                        "req_obj_discover" : data_dict["req_obj_discover"]
-                        }
-            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+
+            if not ppt_found_flag: 
+                data_for_ppt = {
+                            "data" : overviewToPpt,
+                            "ppt_name" : data_dict["timestamp"],
+                            "tab_label" : "overview",
+                            "channel" : data_dict["channel"],
+                            "socket_id" : data_dict["socket_id"],
+                            "req_obj_kable" : data_dict["req_obj_kable"],
+                            "req_obj_iv" : data_dict["req_obj_iv"],
+                            "req_obj_discover" : data_dict["req_obj_discover"]
+                            }
+                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
             if "overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values())):
                 if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
@@ -211,7 +216,7 @@ class OverviewSWOTCaller():
             elif data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
                 return json.dumps(final_merged)
 
-            swot_json = self.sendSWOT(mongo_result, socket_id, mongo_compnay_name, data_dict, req_obj_dict)
+            swot_json = self.sendSWOT(mongo_result, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag)
             if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot"]:
                 return json.dumps(swot_json)
 
@@ -245,7 +250,7 @@ class OverviewSWOTCaller():
         return swot_json
                 
         
-    def sendSWOT(self, mongo_result, socket_id, mongo_compnay_name, data_dict, req_obj_dict):
+    def sendSWOT(self, mongo_result, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag):
         swot_json = {}
         swot_db = False
         if not mongo_result[self.config["swot_collection"]]:
@@ -260,17 +265,18 @@ class OverviewSWOTCaller():
         if all(len(value)==0 for value in swot_json["swot"].values()):
            swot_json = {}
     
-        data_for_ppt = {
-                "data" : swot_json,
-                "ppt_name" : data_dict["timestamp"],
-                "tab_label" : "swot",
-                "channel" : req_obj_dict["channel"],
-                "socket_id" : socket_id,
-                "req_obj_kable" : req_obj_dict["req_obj_kable"],
-                "req_obj_iv" : req_obj_dict["req_obj_iv"],
-                "req_obj_discover" : req_obj_dict["req_obj_discover"]
-                }
-        self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+        if not ppt_found_flag: 
+            data_for_ppt = {
+                    "data" : swot_json,
+                    "ppt_name" : data_dict["timestamp"],
+                    "tab_label" : "swot",
+                    "channel" : req_obj_dict["channel"],
+                    "socket_id" : socket_id,
+                    "req_obj_kable" : req_obj_dict["req_obj_kable"],
+                    "req_obj_iv" : req_obj_dict["req_obj_iv"],
+                    "req_obj_discover" : req_obj_dict["req_obj_discover"]
+                    }
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
         if swot_json and not all(len(value)==0 for value in swot_json["swot"].values()):
             if data_dict["channel"] not in ["SFB"]:

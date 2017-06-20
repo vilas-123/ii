@@ -44,6 +44,7 @@ class GeographicPresence(object):
             channel = data_dict["channel"]
             kable_json = data_dict["summary_response"]
             req_obj_dict = data_dict["req_obj_dict"]
+            ppt_found_flag = req_obj_dict["ppt_found"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             kable_summary_link = data_dict["summary_link"]
@@ -89,17 +90,18 @@ class GeographicPresence(object):
                 print "\n\t\t Data retreived from mongo."
                 geo_db = True
                 
-            data_for_ppt = {
-                "data" : geographic_presence,
-                "ppt_name" : req_obj_dict["timestamp"],
-                "tab_label" : "geographic",
-                "channel" : req_obj_dict["channel"],
-                "socket_id" : data_dict["socket_id"],
-                "req_obj_kable" : req_obj_dict["req_obj_kable"],
-                "req_obj_iv" : req_obj_dict["req_obj_iv"],
-                "req_obj_discover" : req_obj_dict["req_obj_discover"]
-                }
-            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            if not ppt_found_flag:
+                data_for_ppt = {
+                    "data" : geographic_presence,
+                    "ppt_name" : req_obj_dict["timestamp"],
+                    "tab_label" : "geographic",
+                    "channel" : req_obj_dict["channel"],
+                    "socket_id" : data_dict["socket_id"],
+                    "req_obj_kable" : req_obj_dict["req_obj_kable"],
+                    "req_obj_iv" : req_obj_dict["req_obj_iv"],
+                    "req_obj_discover" : req_obj_dict["req_obj_discover"]
+                    }
+                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
             if geographic_presence and any(len(val)>0 for k, val in geographic_presence.iteritems()):
                 if channel in ["SFB"]:

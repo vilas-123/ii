@@ -4,6 +4,7 @@ from bs4 import BeautifulSoup
 import traceback
 from helper.cleaner import Cleaner
 from common.get_proxy import GetProxyClass
+from copy import deepcopy
 # from selenium import webdriver
 # from selenium.webdriver.common.keys import Keys
 # from selenium.webdriver.common.by import By
@@ -325,7 +326,10 @@ class Bloomberg(object):
 			return False
 		return True
 	
-	def resultExists(self, result):
+	def resultExists(self, final_result):
+		result = deepcopy(final_result)
+		result["profile"] = {key: result["profile"][key] for key in result["profile"] if key in ["exec_summary"]}
+		result["contact"] = {key: result["contact"][key] for key in result["contact"] if key in ["twitter_id"]}
 		flag = False
 		for topic in result:
 			if isinstance(result[topic], dict):
@@ -333,7 +337,8 @@ class Bloomberg(object):
 					if result[topic][each]:
 						flag = True
 						break
-				break
+				if flag:
+					break
 			else:
 				if result[topic]:
 					flag = True

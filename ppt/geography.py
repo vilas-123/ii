@@ -108,13 +108,13 @@ class GeographyDesign():
         full_name_country_dict = self.getCountryNameList(dict_of_countries)
         cell = table.rows[0].cells[0]
         paragraph = cell.text_frame.paragraphs[0]
-        paragraph.font.size = Pt(15)
+        paragraph.font.size = Pt(12)
         paragraph.alignment = PP_ALIGN.CENTER
         paragraph.font.bold = True
         cell.text_frame.word_wrap = True
         cell = table.rows[0].cells[1]
         paragraph = cell.text_frame.paragraphs[0]
-        paragraph.font.size = Pt(15)
+        paragraph.font.size = Pt(12)
         paragraph.alignment = PP_ALIGN.CENTER
         paragraph.font.bold = True
         cell.text_frame.word_wrap = True        
@@ -123,14 +123,14 @@ class GeographyDesign():
             table.cell(index + 1, 0).text = continent_name.title()
             cell = table.rows[index + 1].cells[0]
             paragraph = cell.text_frame.paragraphs[0]
-            paragraph.font.size = Pt(14)
+            paragraph.font.size = Pt(10)
             # paragraph.font.color.rgb = RGBColor(1, 1, 1)
             paragraph.alignment = PP_ALIGN.CENTER
         #country name
             table.cell(index + 1, 1).text = ", ".join(full_name_country_dict[continent_name]).title()
             cell = table.rows[index + 1].cells[1]
             paragraph = cell.text_frame.paragraphs[0]
-            paragraph.font.size = Pt(14)
+            paragraph.font.size = Pt(10)
             # paragraph.font.color.rgb = RGBColor(1, 1, 1)
             paragraph.alignment = PP_ALIGN.CENTER
 
@@ -195,16 +195,17 @@ class GeographyDesign():
         text_frame = shapes.title.text_frame
         self.titleStyle(text_frame, "Geographical Presence")
         shapes = slides.shapes
-        self.addGeographyTable(shapes, dict_of_countries,left_dim = 1.6, top_dim = 2.2, width_dim = 10, height_dim = 2.5)
+        self.addGeographyTable(shapes, dict_of_countries,left_dim = 0.5, top_dim = 2.8, width_dim = 5, height_dim = 2.5)
         # self.addHeadQuarterTable(shapes, {"headquarter" : "New Delhi, India"},left_dim = 3.2, top_dim = 2, width_dim = 7, height_dim = 0.25)
         img_path = self.path + ppt_name + '.jpeg'
         self.geo_obj.generateMap(dict_of_countries, img_path)
-        slides, shapes = self.slideShapes(11)        
-        text_frame = shapes.title.text_frame
-        self.titleStyle(text_frame, "Geographical Presence")
-        left = Inches(1.5)
-        top = Inches(2)
-        height = Inches(4)
+        # slides, shapes = self.slideShapes(11)        
+        # text_frame = shapes.title.text_frame
+        # self.titleStyle(text_frame, "Geographical Presence")
+        # left = Inches(1.5)
+        # top = Inches(2)
+        # height = Inches(4)
+        left, top, height  = Inches(5.6),Inches(2.8),Inches(2.9)
         pic = slides.shapes.add_picture(img_path, left, top, height=height)
         self.prs.save(self.path + ppt_name+'.pptx')
         return self.path + ppt_name+'.pptx'

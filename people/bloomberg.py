@@ -326,6 +326,8 @@ class Bloomberg(object):
 		return True
 	
 	def resultExists(self, result):
+		result["profile"] = {key: result["profile"][key] for key in result["profile"] if key in ["exec_summary"]}
+		result["contact"] = {key: result["contact"][key] for key in result["contact"] if key in ["twitter_id"]}
 		flag = False
 		for topic in result:
 			if isinstance(result[topic], dict):
@@ -333,7 +335,8 @@ class Bloomberg(object):
 					if result[topic][each]:
 						flag = True
 						break
-				break
+				if flag:
+					break
 			else:
 				if result[topic]:
 					flag = True

@@ -111,7 +111,7 @@ class ProfileFinder(object):
             self.driver = webdriver.PhantomJS(executable_path="people/phantomjs")
             self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
             self.driver.get("https://www.linkedin.com/")
-            WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
+            WebDriverWait(self.driver, 100).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
             # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
             # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
             
@@ -270,6 +270,19 @@ class ProfileFinder(object):
                                 "company" : company,
                                 "linkedIn_handle" : link
                                 }, default_output)
+                        #--------added becoz linkedin handle recevied from discover is sometimes wrong start---
+                        if not data_to_send and linkedin_data["source"] != "linkedin":
+                            print "searching again on linkedIn for linkedin Handle ..."
+                            linkedin_data = self.getlinkedin_obj.linkedinSearch(name, company, comp_strip_name)
+                            link = linkedin_data["linkedin"]
+                            if link.strip():
+                                data_to_send = self.hitLinkedin(name, company, {
+                                    "name" : name,
+                                    "company" : company,
+                                    "linkedIn_handle" : link
+                                    }, default_output)
+                        #--------added becoz linkedin handle recevied from discover is sometimes wrong end---
+                        
                         if not data_to_send:
                             data_to_send = self.bloomberg_obj.start(name,company, default_output)
                 # if data_to_send:
@@ -280,31 +293,35 @@ class ProfileFinder(object):
                     data_to_send["name"] = name
                 if "company" not in data_to_send:
                     data_to_send["company"] = company
-    
-                #--------------add tweets start----------------
-                if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
-                    print "Found twitter_link from linkedin.py"
-                    twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]           
-                    data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
-
-                if not data_to_send["info"]['twitter_details']:
-                    if twitter_link:
-                        print "Found twitter_link from get_linkedin.py"
+                if data_to_send["info"]["profile"]["name"]:
+                    #--------------add tweets start----------------
+                    if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
+                        print "Found twitter_link from linkedin.py"
+                        twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]           
                         data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
-                    else:
-                        twitter_link = self.obj_twitter_search.search_person(name, company)
+    
+                    if not data_to_send["info"]['twitter_details']:
                         if twitter_link:
-                            print "Found twitter_link from get_twitter.py"
+                            print "Found twitter_link from get_linkedin.py"
                             data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
-                #--------------add tweets end----------------
-                print "twitter_link----------",twitter_link
-                if "news" not in data_to_send["info"]:
-                    data_to_send["info"]["news"] = self.news_obj.main(self.driver, company, name)
-                if company_overview:
-                    data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
-                if company.strip():
-                    data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
-                self.mongo_obj.insert(data_to_send)
+                        else:
+                            twitter_link = self.obj_twitter_search.search_person(name, company)
+                            if twitter_link:
+                                print "Found twitter_link from get_twitter.py"
+                                data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
+                    #--------------add tweets end----------------
+                    print "twitter_link----------",twitter_link
+                    if "news" not in data_to_send["info"]:
+                        data_to_send["info"]["news"] = self.news_obj.main(self.driver, company, name)
+                    if company_overview:
+                        data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
+                    if company.strip():
+                        data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
+                    self.mongo_obj.insert(data_to_send)
+                else:
+                    print "no data found for :",name,",",company
+                    print "\nEntering data to blank collection in mongo"
+                    self.mongo_obj.insertBlankProfile(data_to_send)
                 if "_id" in data_to_send:
                     del data_to_send["_id"]
             

@@ -3,7 +3,7 @@ from tweepy.error import TweepError
 import json
 import re
 from unidecode import unidecode
-from datetime import datetime
+from datetime import datetime, timedelta
 from common.get_proxy import GetProxyClass
 
 class Twitter(object):
@@ -14,6 +14,7 @@ class Twitter(object):
 		self.access_token_secret =	"K8Gbb6RBRPAryZL2wqq4Sb7YiSSOzpp8IBzCPBA1amc4K"
 		self.consumer_key = "pDQivIDhjLk2M8dr5Aw13EArN"
 		self.consumer_secret = "rXlos1fdkLVcevM43iHarSGG9nntrgsvaPQx1kVvMrhVVZmlKK"
+		self.to_check_date = datetime.now() - timedelta(days = 365)
 
 	def get_all_tweets(self, twitter_link):
 		screen_name = ""
@@ -36,15 +37,16 @@ class Twitter(object):
 				alltweets = api.user_timeline(screen_name = screen_name,count=100)
 				if alltweets:
 					oldest = alltweets[-1].id - 1
-					tweets_list = [{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in alltweets if re.search(r'(#[^\s]+)', unidecode(tweet.text)) and not unidecode(tweet.text).startswith("RT")]
-					while len(tweets_list) <= 10:
+					oldest_tweet_time = alltweets[-1].created_at
+					tweets_list = [{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in alltweets if re.search(r'(#[^\s]+)', unidecode(tweet.text)) and not unidecode(tweet.text).startswith("RT") and tweet.created_at > self.to_check_date]
+					while len(tweets_list) <= 10 and oldest_tweet_time > self.to_check_date:
 						print "Hashtag not found, getting more tweets.."
 						check_id = alltweets[-1].id - 1
 						new_tweets = api.user_timeline(screen_name = screen_name,count=100,max_id=oldest)
 						alltweets.extend(new_tweets)
 						if new_tweets:
 							oldest = new_tweets[-1].id - 1
-							tweets_list.extend([{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in new_tweets if re.search(r'(#[^\s]+)', unidecode(tweet.text)) and not unidecode(tweet.text).startswith("RT")])
+							tweets_list.extend([{"time":str(tweet.created_at),"tweet": unidecode(tweet.text)} for tweet in new_tweets if re.search(r'(#[^\s]+)', unidecode(tweet.text)) and not unidecode(tweet.text).startswith("RT") and tweet.created_at > self.to_check_date])
 							if check_id == oldest:
 								break
 						else:
@@ -65,6 +67,6 @@ class Twitter(object):
 if __name__ == '__main__':
 	obj = Twitter()
 	a = datetime.now()
-	res = obj.get_all_tweets("sachin_rt")
+	res = obj.get_all_tweets("_sachinbansal")
 	print json.dumps(res, indent=4)
 	print "Time taken: ",datetime.now()-a

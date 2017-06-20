@@ -34,7 +34,7 @@ class KeyPeopleZauba():
                     company["company_name"] = str(each_div.text).strip()
                     company_info_list.append(company)
                 print json.dumps(company_info_list,indent=4)
-                if company_info_list and len(company_info_list)>1:
+                if company_info_list:
                     company_list = [str(each_company["company_name"]) for each_company in  company_info_list]
                     match_name = self.name_checker.getName( company_list, company_name)
                     print "Matched name in zauba: ", match_name
@@ -43,8 +43,8 @@ class KeyPeopleZauba():
                             if match_name.strip().lower() == each["company_name"].strip().lower():
                                 company_url = each["site_link"]
                                 break
-                elif company_info_list:
-                    company_url = company_info_list[0]["site_link"]
+                # elif company_info_list:
+                #     company_url = company_info_list[0]["site_link"]
                 if company_url:
                     output = self.extractInfoZ(company_url)
         except:

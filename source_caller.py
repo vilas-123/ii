@@ -71,7 +71,7 @@ class OverviewSWOTCaller():
         self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background= True)
 
         if not mongo_result[self.config["overview_collection"]]:
-            self.thread_dict["kable"] = self.overview_obj.scrapOverviewKable(summary_response)
+            self.thread_dict["kable"] = self.overview_obj.scrapOverviewKable(summary_response, summary_link)
 
 
     def ivThread(self, req_obj_iv, company_dict):
@@ -97,14 +97,14 @@ class OverviewSWOTCaller():
             company_dict = data_dict["company_data"]
             channel = data_dict["channel"]
             timestamp = data_dict["timestamp"]
-            ppt_found_flag = data_dict["ppt_found"]
+            ppt_found_flag = data_dict.get("ppt_found", False)
             req_obj_dict = {
                         "req_obj_kable" : data_dict["req_obj_kable"],
                         "req_obj_iv" : data_dict["req_obj_iv"],
                         "req_obj_discover" : data_dict["req_obj_discover"],
                         "timestamp" : data_dict["timestamp"],
                         "channel" : data_dict["channel"],
-                        "ppt_found" : data_dict["ppt_found"]
+                        "ppt_found" : ppt_found_flag
 
                 }
             socket_id = data_dict["socket_id"]
@@ -216,7 +216,7 @@ class OverviewSWOTCaller():
             elif data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
                 return json.dumps(final_merged)
 
-            swot_json = self.sendSWOT(mongo_result, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag)
+            swot_json = self.sendSWOT(summary_link, mongo_result, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag)
             if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot"]:
                 return json.dumps(swot_json)
 
@@ -250,12 +250,12 @@ class OverviewSWOTCaller():
         return swot_json
                 
         
-    def sendSWOT(self, mongo_result, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag):
+    def sendSWOT(self, summary_link, mongo_result, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag):
         swot_json = {}
         swot_db = False
         if not mongo_result[self.config["swot_collection"]]:
             print "\n\t\t Function called for extractiion swot data from sources."
-            swot_json = self.swot_obj.scrapSWOTKable(self.summary_dict)
+            swot_json = self.swot_obj.scrapSWOTKable(self.summary_dict, summary_link)
             swot_json = self.getSummerizedSwot(deepcopy(swot_json))
             print "SWOT extraction is over"
         else:

@@ -151,7 +151,7 @@ class PriorityCallandCheck(object):
         req_obj_iv_pkl = data_dict["req_obj_iv"]
         req_obj_kable_pkl = data_dict["req_obj_kable"]
         company_dict = data_dict["company_data"]
-        ppt_found_flag = data_dict["ppt_found"]
+        ppt_found_flag = data_dict.get("ppt_found", False)
 
         mongo_company_name = ""
         if len(company_dict) >= 0:

@@ -132,7 +132,7 @@ class ICTMain(object):
             company_name = ""
             data_Visualize_dict = {}
             json_data = json.loads(gearman_job.data)
-            ppt_found_flag = json_data["ppt_found"]
+            ppt_found_flag = json_data.get("ppt_found", False)
             # self.login()
 
             # {"results" : data_Visualize_dict}

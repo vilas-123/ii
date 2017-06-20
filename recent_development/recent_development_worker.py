@@ -41,6 +41,7 @@ class RecentDevelopment(object):
             recent_db = False
             channel = data_dict["channel"]
             kable_json = data_dict["summary_response"]
+            summary_link = data_dict["summary_link"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             req_obj_dict = data_dict["req_obj_dict"]
@@ -60,7 +61,7 @@ class RecentDevelopment(object):
                 recent_development_iv = {}
                 # recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
                 recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
-                recent_development = self.extract_source_obj.getSource(recent_development, mongo_company_name)
+                recent_development = self.extract_source_obj.getSource(recent_development, mongo_company_name, summary_link)
 
                 if not recent_development and "us" in country_code.lower():
                     for news_type in ["press_releases", "company_news"]:

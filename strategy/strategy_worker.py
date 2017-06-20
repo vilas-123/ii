@@ -47,7 +47,7 @@ class OverviewStrategyCaller():
             company_name = ""
             json_data = json.loads(gearman_data.data)
             mongo_company_name = ""
-            ppt_found_flag = json_data["ppt_found"]
+            ppt_found_flag = json_data.get("ppt_found", False)
             if len(json_data["company_data"]) >= 0:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
 

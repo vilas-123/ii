@@ -128,7 +128,7 @@ class KeyPeople(object):
         # print json.dumps(data_dict, indent = 4)
         try:
             company_dict = data_dict["company_data"]
-            ppt_found_flag = data_dict["ppt_found"]
+            ppt_found_flag = data_dict.get("ppt_found", False)
             company_name = ""
             if company_dict and "company_name" in company_dict[0] and company_dict[0]["company_name"]:
                 company_name = company_dict[0]["company_name"]

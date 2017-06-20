@@ -8,6 +8,7 @@ from ppt.strategy import StrategyPpt
 from ppt.ict import Ict_Ppt
 from ppt.financial_ppt import Financial_Ppt
 from ppt.swot_ppt import Swot_Ppt
+from ppt.ppl_ppt import KeyPeople 
 import os
 import redis
 import json
@@ -40,7 +41,7 @@ class GenPPT(object):
             geographic = GeographyDesign().main,
             strategy = StrategyPpt().strategyPpt,
             ict = Ict_Ppt().main,
-            key_people = self.dummyKeyPPL
+            key_people = KeyPeople().run
         )
         self.prs_default = "./ppt/default.pptx"
         self.max_calls = 9
@@ -113,8 +114,6 @@ class GenPPT(object):
         self.util_func["topic"](self.prs_default, company_name, self.all_dir + ppt_name + ".pptx")
         
         for label in ordered_labels:
-            if label == "key_people":#remove when key ppl function in integrated
-                continue
             if existing_labels[label]:
                 
                 link = self.functionCall[label]({"data":existing_labels[label],"company_name":""}, label, ppt_name, prs, save_in_other = True)

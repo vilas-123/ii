@@ -101,3 +101,57 @@ ii) Indexing mongo
     db.tata_recent_development_collection.ensureIndex({"company_name":1})
     db.tata_swot_collection.ensureIndex({"company_name":1})
 
+
+
+########################################################################################################
+		mongo collections data dump
+########################################################################################################
+tata_finance_collection
+tata_geographic_collection.json
+tata_ict_collection.json
+tata_overview_collection.json
+tata_people_collection.json
+tata_people_name_collection.json
+tata_recent_development_collection.json
+tata_strategy_collection.json
+tata_swot_collection.json
+
+
+mongoimport --db tata_company_data --collection tata_finance_collection --file tata_finance_collection.json
+mongoimport --db tata_company_data --collection tata_geographic_collection --file tata_geographic_collection.json 
+
+mongoimport --db tata_company_data --collection tata_ict_collection --file tata_ict_collection.json 
+
+mongoimport --db tata_company_data --collection tata_overview_collection --file tata_overview_collection.json 
+
+mongoimport --db tata_company_data --collection tata_people_collection --file tata_people_collection.json 
+
+mongoimport --db tata_company_data --collection tata_people_name_collection --file tata_people_name_collection.json 
+
+mongoimport --db tata_company_data --collection tata_recent_development_collection --file tata_recent_development_collection.json
+
+mongoimport --db tata_company_data --collection tata_strategy_collection --file tata_strategy_collection.json 
+
+mongoimport --db tata_company_data --collection tata_swot_collection --file tata_swot_collection.json
+
+
+
+mongoexport -h localhost:27017 --db tata_company_data --collection tata_finance_collection --out /home/azureuser/tata/tatabot/mongodata/tata_finance_collection.json
+
+mongoexport -h localhost:27017 --db tata_company_data --collection tata_geographic_collection --out /home/azureuser/tata/tatabot/mongodata/tata_geographic_collection.json
+
+mongoexport -h localhost:27017 --db tata_company_data --collection tata_ict_collection --out /home/azureuser/tata/tatabot/mongodata/tata_ict_collection.json
+
+mongoexport -h localhost:27017 --db tata_company_data --collection tata_overview_collection --out /home/azureuser/tata/tatabot/mongodata/tata_overview_collection.json
+
+mongoexport -h localhost:27017 --db tata_company_data --collection tata_people_collection --out /home/azureuser/tata/tatabot/mongodata/tata_people_collection.json
+
+mongoexport -h localhost:27017 --db tata_company_data --collection tata_people_name_collection --out /home/azureuser/tata/tatabot/mongodata/tata_people_name_collection.json
+
+mongoexport -h localhost:27017 --db tata_company_data --collection tata_recent_development_collection --out /home/azureuser/tata/tatabot/mongodata/tata_recent_development_collection.json
+
+mongoexport -h localhost:27017 --db tata_company_data --collection tata_strategy_collection --out /home/azureuser/tata/tatabot/mongodata/tata_strategy_collection.json
+
+mongoexport -h localhost:27017 --db tata_company_data --collection tata_swot_collection --out /home/azureuser/tata/tatabot/mongodata/tata_swot_collection.json
+
+

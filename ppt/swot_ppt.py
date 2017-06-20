@@ -23,14 +23,15 @@ class Swot_Ppt(object):
         self.save_ppt_path = directory+'/'
         # print self.title
         
-    def swot_bullet_style1(self,text_frame,title) :
+    def swot_bullet_style1(self,text_frame,title,font_size,k) :
         p = text_frame.add_paragraph()
+        p = text_frame.paragraphs[k]
         run = p.add_run()
         run.text = title.lstrip()
         font = run.font
         run.font.color.rgb = RGBColor(255, 255, 255)
         #font.name = self.font_name
-        font.size = Pt(10)
+        font.size = Pt(font_size)
         font.bold = False 
         font.italic  = False
         font.underline = False
@@ -39,14 +40,15 @@ class Swot_Ppt(object):
         #text_frame.word_wrap = True
         #text_frame.auto_size = MSO_AUTO_SIZE.SHAPE_TO_FIT_TEXT
         
-    def swot_bullet_style2(self,text_frame,title) :              
+    def swot_bullet_style2(self,text_frame,title,font_size,k) :
         p = text_frame.add_paragraph()
+        p = text_frame.paragraphs[k]
         run = p.add_run()
         run.text = title.lstrip()
         font = run.font
         run.font.color.rgb = RGBColor(255, 255, 255)
         #font.name = self.font_name
-        font.size = Pt(7)
+        font.size = Pt(font_size)
         font.bold = False 
         font.italic  = False
         font.underline = False
@@ -114,7 +116,24 @@ class Swot_Ppt(object):
         dt = [x for x in dt if x in data.keys()]
         
         i=0
-        for n in range(len(dt)):
+        size=[]
+        for n in range(4):
+            s  = [[d['Title'],d['Description'] ]for d in data[dt[i]]]
+            count=0
+            for element in s:
+                count += len(element[0]) + len(element[1])
+            size.append(count)           
+            i += 1
+
+        font_size1, font_size2 = 9,7
+        if  max(size) < 1000 : font_size1, font_size2 = 10,8
+        if  max(size) in range(601,800) : font_size1, font_size2 = 11,9
+        if  max(size) in range(401,601) : font_size1, font_size2 = 12,10
+        if  max(size) < 401 : font_size1, font_size2 = 14,12
+
+        
+        i=0
+        for n in range(4):
             s  = [[d['Title'],d['Description'] ]for d in data[dt[i]]]
             width, height = Inches(6.1),Inches(2.7)
             left,top = Inches(0.5), Inches(1.4)
@@ -133,16 +152,18 @@ class Swot_Ppt(object):
             tf.word_wrap = True
             #if n==1 or n==3 : tf.margin_left = shift
             #print dir(shapes.add_shape)
-            k=0
+            k = 0
+            l = 0
             top1 = top
-            for element in s[:2]:
+            for element in s:
                # top1 += Inches(1*k)
                # txt_box = shapes.add_textbox( left, top1, width-Inches(0.5), Inches(0.7))              
                # tf = txt_box.text_frame
-               self.swot_bullet_style1(tf,element[0])
-               self.swot_bullet_style2(tf,element[1])
+               self.swot_bullet_style1(tf,element[0],font_size1,l)
+               self.swot_bullet_style2(tf,element[1].rstrip('\n'),font_size2,l+1)
                k += 1
-               #txt_box.fill.background()
+               l += 2
+            #txt_box.fill.background()
                
                
             fill = box.fill

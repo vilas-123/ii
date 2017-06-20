@@ -40,28 +40,33 @@ class KeyPeopleKable():
 		try:
 			node_name = ""
 			summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+url
-			summary_response = session.get(summary_link, proxies = self.proxy_dict).json()
-			if "KeyEmployees" in summary_response.keys() and summary_response["KeyEmployees"]:
-				keyEmp = summary_response["KeyEmployees"]
-				for each in keyEmp:
-					details = {}
-					details["joined"] = ""
-					# details["id"] = each["Id"]
-					details["fullName"] = each["FullName"]
-					details["title"] = each["JobTitle"]
-					if each["Joined"] is not None:
-						details["joined"] = each["Joined"]
-					details["reportsToId"] = None
-					details["address"] = ""
-					details["image_url"] = "images/icon-person1.png"
-					details["department"] = ""
-					details["email"] = ""
-					details["contact"] = ""
-					details["children"] = []
-					result.append(details)
+			summary_response = session.get(summary_link, proxies = self.proxy_dict)
+			if summary_response.status_code == 200:
+				summary_response = summary_response.json()
+				if "KeyEmployees" in summary_response.keys() and summary_response["KeyEmployees"]:
+					keyEmp = summary_response["KeyEmployees"]
+					for each in keyEmp:
+						details = {}
+						details["joined"] = ""
+						# details["id"] = each["Id"]
+						details["fullName"] = each["FullName"]
+						details["title"] = each["JobTitle"]
+						if each["Joined"] is not None:
+							details["joined"] = each["Joined"]
+						details["reportsToId"] = None
+						details["address"] = ""
+						details["image_url"] = "images/icon-person1.png"
+						details["department"] = ""
+						details["email"] = ""
+						details["contact"] = ""
+						details["children"] = []
+						result.append(details)
+			else:
+				print "response code from kable : ",summary_response.status_code,":",summary_response.reason
+			
 			if result:
 				result = self.addRootCompany(result, summary_response)
-		except:	
+		except Exception:	
 			print traceback.format_exc()
 		return result
 

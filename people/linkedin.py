@@ -393,8 +393,10 @@ class Linkedin(object):
 	def getInterests(self, user_info):
 		try:
 			person_link = self.driver.current_url
-			if person_link.endswith("?ppe=1"):
-				person_link = person_link.replace("?ppe=1", "")
+			if re.search(r'\/\?(.+)', person_link):
+				person_link = re.sub(r'\/\?(.+)', '', person_link)
+			if not person_link.endswith("/"):
+				person_link = person_link + "/"
 			interest_dict = {"influencers":"interests/influencers/",
 							 "companies":"interests/companies/",
 							 "groups":"interests/groups/",

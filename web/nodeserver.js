@@ -368,7 +368,9 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         delete data.sId;
         io.to(socket_id).emit("tata_profile_socket_to_ui", data);
         console.log("got socket call to download person ppt..");
-        MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+        if (data && data.profile_data && data.profile_data.name) {
+            console.log(data.profile_data);
+            MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
                 db.collection('person_ppt', function (err, collection) {
                     var name_value = data.profile_data.name.replace(/[^A-Za-z0-9]/g,"");
                     var company_value = data.profile_data.company.replace(/[^A-Za-z0-9]/g,"");
@@ -382,7 +384,9 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
                         }
                     });
                 });
-        });
+            });
+        }
+        
         
     });
     

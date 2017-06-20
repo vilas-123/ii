@@ -99,7 +99,7 @@ class InsideViewApi(object):
             if len(data) < 6:
                 data = self.hitApi(company_name, True)
             output = self.processData(data)
-        except:
+        except Exception:
             print traceback.format_exc()
         return output
         # print json.dumps(data, indent = 4)

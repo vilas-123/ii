@@ -179,7 +179,7 @@ class KeyPeopleDiscover(object):
                 if tree:
                     output = tree
                 # print json.dumps(tree, indent = 4)
-        except:
+        except Exception:
             print traceback.format_exc()
         return output
         

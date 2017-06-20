@@ -24,6 +24,7 @@ from common.get_proxy import GetProxyClass
 
 from pyvirtualdisplay import Display
 import socket
+from pymongo import MongoClient
 
 class SocketConnection(object):
     def connect(self):
@@ -226,7 +227,19 @@ class ProfileFinder(object):
         try:
             if name and company:
                 twitter_link = ""
-                data_to_send = self.getData(data_dict, name, company)
+                obj = MongoClient()
+                collection_person_info = obj["tata_company_data"]["bloomberg_person_data"]
+                person_info_dict = collection_person_info.find_one(dict(company_name = comp_strip_name, name = name))
+                obj.close()
+                if person_info_dict and "person_info" in person_info_dict and person_info_dict["person_info"]:
+                    print "Found result from Bloomberg"
+                    result = person_info_dict["person_info"]
+                    if result:
+                        data_to_send['name'] = name
+                        data_to_send['company'] = company
+                        data_to_send['info'] = result
+                if not data_to_send:
+                    data_to_send = self.getData(data_dict, name, company)
                 if not data_to_send:
                     print "Data not found in DB"
                     if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:

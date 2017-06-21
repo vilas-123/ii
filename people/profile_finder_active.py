@@ -68,9 +68,8 @@ class ProfileFinder(object):
         print "Now ready ..."
     
     def botPPTgen(self, ppl_data, session_id, ppl_name):
-
+        ppl_data = json.loads(ppl_data)
         if ppl_data:
-            ppl_data = json.loads(ppl_data)
             ppl_data["company"] = "direct_person"
             ppl_data["name"] = ppl_name
             link = self.ppt_obj.run(ppl_data)

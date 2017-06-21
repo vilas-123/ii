@@ -54,7 +54,7 @@ class ClientRelation(object):
             data_dict =  json.loads(gdata.data)
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_data"]
-            ppt_found_flag = data_dict["ppt_found"]
+            ppt_found_flag = data_dict.get("ppt_found", False)
             company_name = ""
             client_relation_dict = {}
         

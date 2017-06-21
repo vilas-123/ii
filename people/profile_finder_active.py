@@ -58,25 +58,46 @@ class ProfileFinder(object):
         self.obj_twitter_search = TwitterSearch()
         self.companies_dict = self.getCompaniesJSON()
         
-        
-
-        
-
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
         self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
+        
         
         print "wait logging in LinkedIn"
         self.seleniumLogin()
         print "Now ready ..."
     
+    def botPPTgen(self, ppl_data, session_id, ppl_name):
+        ppl_data = json.loads(ppl_data)
+        if ppl_data:
+            ppl_data["company"] = "direct_person"
+            ppl_data["name"] = ppl_name
+            link = self.ppt_obj.run(ppl_data)
+            if link:
+                resp = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/docs/"+"".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
+            else:
+                resp = "Sorry, I couldn't find information for " + ppl_name  
+        else:
+            resp = "Sorry, I couldn't find information for " + ppl_name  
+        
+        socketIO = SocketIO('localhost', self.config["sfbbot_node_port"], transports=['websocket'])
+        socketIO.emit("send_prsn_ppt_to_ui", dict(response_text = resp, sId = session_id))
+        socketIO.disconnect()
+        del socketIO
+        
+    
     def personRunner(self, gearman_job, job):
         print "in PersonRunner"
+        return_value = {}
         data = json.loads(job.data)
         link = data["link"]
         name = data["name"]
         print link, name
         return_value = self.linkedin_obj.getKeyPoepleInfo(link, name , self.driver)
+        
+        if "background" in data:
+            self.botPPTgen(return_value, data["session_id"], name)
+        
         return return_value
     
     def serverMongoCheck(self):

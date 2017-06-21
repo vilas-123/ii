@@ -163,7 +163,7 @@ class Linkedin(object):
 			#-----------login ends -------------------
 			print "Opening... ", link
 			self.driver.get(link)
-			user_info = default_output
+			user_info = deepcopy(default_output)
 			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
 			current_url = self.driver.current_url
 			# print "Current url: ", current_url

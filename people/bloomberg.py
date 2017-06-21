@@ -50,11 +50,12 @@ class Bloomberg(object):
 			print "Error in getInfoByID: \n", traceback.format_exc()
 		return output
 
-	def start(self, name, company, user_info):
+	def start(self, name, company, default_output):
 		print "inside bloomberg"
 		mongo_company = company
 		output = {}
 		user_link = ""
+		user_info = deepcopy(default_output)
 		query = name
 		company =  self.cleaner_obj.synonymsMatch(company, True)
 		bloomberg_url = "https://search.bloomberg.com/lookup.json"

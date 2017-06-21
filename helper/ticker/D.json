@@ -1,8 +1,16 @@
 {
-    "dpl capital trust ii": [
+    "dreyfus global dynamic bond fund": [
         [
-            "MJT", 
-            "MJV"
+            "DGDAX", 
+            "DGDCX", 
+            "DGDIX", 
+            "DGDYX"
+        ]
+    ], 
+    "datalink": [
+        [
+            "DTLK", 
+            "DTL-"
         ]
     ], 
     "digipath": [
@@ -23,6 +31,14 @@
     "dynamic oil gas expl": [
         [
             "DME-H.VN"
+        ]
+    ], 
+    "dfa international value portfoli": [
+        [
+            "DFIVX", 
+            "DFVFX", 
+            "DFVIX", 
+            "DIVTX"
         ]
     ], 
     "depomed": [
@@ -63,9 +79,9 @@
             "DBMX"
         ]
     ], 
-    "discovery air 875 deb": [
+    "dreyfus founders mid cap growth": [
         [
-            "DA-DB.TO"
+            "FRSVX"
         ]
     ], 
     "dundas international equity grow": [
@@ -78,14 +94,19 @@
             "DGERX"
         ]
     ], 
-    "dj ubs energy tr sub idx etn ipa": [
+    "dlb small cap value fd": [
         [
-            "JJE"
+            "DSMVX"
         ]
     ], 
     "dean international fund class a": [
         [
             "DAIVX"
+        ]
+    ], 
+    "duff phelps utility corpor": [
+        [
+            "XDUCX"
         ]
     ], 
     "datex technologies": [
@@ -118,9 +139,9 @@
             "DPI-UN.TO"
         ]
     ], 
-    "diamonds north resources": [
+    "dreyfus insti csh plus fd insti": [
         [
-            "DDN.VN"
+            "DAVXX"
         ]
     ], 
     "direxion monthly 7 10 year treas": [
@@ -154,20 +175,15 @@
             "IFV"
         ]
     ], 
-    "datascope cp": [
-        [
-            "DSCP"
-        ]
-    ], 
     "delaware dividend income fund": [
         [
-            "DDDBX", 
-            "DDDRX", 
             "DDIAX", 
             "DDICX", 
-            "DDIIX"
-        ], 
-        "XDDFX"
+            "DDDRX", 
+            "DDIIX", 
+            "XDDFX", 
+            "DDDBX"
+        ]
     ], 
     "dreyfus premier balanced fund": [
         [
@@ -176,19 +192,14 @@
             "PRBAX"
         ]
     ], 
-    "dreamworks animation": [
-        [
-            "DWA"
-        ]
-    ], 
     "deutsche large cap value fund": [
         [
-            "KDCAX", 
             "KDCCX", 
             "KDCSX", 
+            "KDCAX", 
+            "KDCIX", 
             "KDCQX"
-        ], 
-        "KDCIX"
+        ]
     ], 
     "desjardins cdn short term bd idx": [
         [
@@ -231,9 +242,9 @@
             "DYPEX"
         ]
     ], 
-    "dynavox": [
+    "dynex power": [
         [
-            "DVOX"
+            "DNX.VN"
         ]
     ], 
     "drugstorecom": [
@@ -268,9 +279,9 @@
             "DCRD"
         ]
     ], 
-    "dreyfus founders mid cap growth": [
+    "discovery air 875 deb": [
         [
-            "FRSVX"
+            "DA-DB.TO"
         ]
     ], 
     "destra focused equity fund class": [
@@ -290,9 +301,9 @@
             "DYII"
         ]
     ], 
-    "dreyfus prem intl stk fd cl t": [
+    "datascope cp": [
         [
-            "DISTX"
+            "DSCP"
         ]
     ], 
     "db intl govt infl protected bond": [
@@ -328,6 +339,11 @@
     "dws advisor fds dws small cap": [
         [
             "SSDBX"
+        ]
+    ], 
+    "dfa california intermediate term": [
+        [
+            "DCIBX"
         ]
     ], 
     "dream industrial reit 5": [
@@ -448,13 +464,8 @@
     ], 
     "dragonwave": [
         [
+            "DRWI.TO", 
             "DWI.TO"
-        ], 
-        "DRWI.TO"
-    ], 
-    "dynamic basic materials powersha": [
-        [
-            "PYZ"
         ]
     ], 
     "dws advisor fds new york tax": [
@@ -507,9 +518,9 @@
             "DLTBX"
         ]
     ], 
-    "dlh holdings": [
+    "daybreak oil gas": [
         [
-            "DLHC"
+            "DBRM"
         ]
     ], 
     "dynamic canadian equity income f": [
@@ -522,9 +533,11 @@
             "DMCXX"
         ]
     ], 
-    "davenport balanced income fund": [
+    "dreyfus diversified global fund": [
         [
-            "DBALX"
+            "DDGAX", 
+            "DDGCX", 
+            "DDGIX"
         ]
     ], 
     "davis new york venture fd cl r": [
@@ -618,12 +631,9 @@
             "RETS"
         ]
     ], 
-    "dfa international value portfoli": [
+    "dynamic energy income fund class": [
         [
-            "DFIVX", 
-            "DFVFX", 
-            "DFVIX", 
-            "DIVTX"
+            "DWEIX"
         ]
     ], 
     "delaware asia select fund class": [
@@ -709,9 +719,9 @@
             "DSVCX"
         ]
     ], 
-    "dun bradstreet": [
+    "dreyfus small cap fund class a": [
         [
-            "DNB"
+            "DSVAX"
         ]
     ], 
     "direxion ftse china bull 3x": [
@@ -826,9 +836,9 @@
             "DPMZX"
         ]
     ], 
-    "dreyfus insti csh plus fd insti": [
+    "diamonds north resources": [
         [
-            "DAVXX"
+            "DDN.VN"
         ]
     ], 
     "dreyfus emerging markets debt u": [
@@ -945,9 +955,9 @@
     ], 
     "dreyfus technology growth fund": [
         [
+            "DTGBX", 
             "DTEYX"
-        ], 
-        "DTGBX"
+        ]
     ], 
     "delaware diversified floating ra": [
         [
@@ -978,8 +988,7 @@
     "dsw": [
         [
             "DSW"
-        ], 
-        "DSW"
+        ]
     ], 
     "deutsche world dividend fund c": [
         [
@@ -998,9 +1007,9 @@
     ], 
     "db commodity 2x etn powershares": [
         [
-            "DYY"
-        ], 
-        "DEE"
+            "DYY", 
+            "DEE"
+        ]
     ], 
     "discovery oil": [
         [
@@ -1037,9 +1046,9 @@
             "DBL"
         ]
     ], 
-    "dev mkts bull 3x direxion etf": [
+    "diamond hill select fd cl y": [
         [
-            "DZK"
+            "DHTYX"
         ]
     ], 
     "dream hard asset alterna": [
@@ -1047,9 +1056,9 @@
             "DRA-UN.TO"
         ]
     ], 
-    "dfa international small": [
+    "dow industrials spdr": [
         [
-            "DFISX"
+            "DIA"
         ]
     ], 
     "diamond hill corporate credit fu": [
@@ -1120,10 +1129,9 @@
             "JJP"
         ]
     ], 
-    "dreman contrarian small cap valu": [
+    "ds healthcare cmn": [
         [
-            "DRISX", 
-            "DRSVX"
+            "DSKX"
         ]
     ], 
     "dws rreef re ii": [
@@ -1138,14 +1146,8 @@
     ], 
     "dreyfus strategic municipals": [
         [
+            "XLEOX", 
             "LEO"
-        ], 
-        "LEO", 
-        "XLEOX"
-    ], 
-    "dynamics research": [
-        [
-            "DRCO"
         ]
     ], 
     "dj brookfield global proshares": [
@@ -1166,11 +1168,6 @@
     "diamond hill small cap fd cl c": [
         [
             "DHSMX"
-        ]
-    ], 
-    "dorsey wright focus 5 etf ft": [
-        [
-            "FV"
         ]
     ], 
     "double eagle a ords": [
@@ -1194,9 +1191,9 @@
     ], 
     "dune energy": [
         [
+            "DNE", 
             "DUNR"
-        ], 
-        "DNE"
+        ]
     ], 
     "dmd digital health conne": [
         [
@@ -1255,6 +1252,11 @@
             "DBTK"
         ]
     ], 
+    "db italian treas bond etn powers": [
+        [
+            "ITLY"
+        ]
+    ], 
     "dow jones ubs roll select ishare": [
         [
             "CMDT"
@@ -1263,13 +1265,13 @@
     "dreyfus premier international": [
         [
             "DIGRX", 
-            "DPITX"
-        ], 
-        "DSMAX", 
-        "DSMBX", 
-        "DSMCX", 
-        "DSMRX", 
-        "DSMTX"
+            "DSMCX", 
+            "DSMBX", 
+            "DSMAX", 
+            "DSMTX", 
+            "DPITX", 
+            "DSMRX"
+        ]
     ], 
     "dynamic consumer disc powershare": [
         [
@@ -1281,6 +1283,11 @@
             "AGA"
         ]
     ], 
+    "denarii resources": [
+        [
+            "DNRR"
+        ]
+    ], 
     "direxion fds mid cap bull 2 5x f": [
         [
             "DXMLX"
@@ -1289,8 +1296,7 @@
     "delek logistics partners lp": [
         [
             "DKL"
-        ], 
-        "DKL"
+        ]
     ], 
     "drako cap": [
         [
@@ -1319,8 +1325,7 @@
     "douglas dynamics": [
         [
             "PLOW"
-        ], 
-        "PLOW"
+        ]
     ], 
     "digicorp": [
         [
@@ -1354,19 +1359,11 @@
             "GAZ"
         ]
     ], 
-    "deutsche strategic high yield ta": [
-        [
-            "NOTAX", 
-            "NOTCX", 
-            "NOTIX", 
-            "SHYTX"
-        ]
-    ], 
     "dejour enterprises": [
         [
-            "DEJ"
-        ], 
-        "DEJ.VN"
+            "DEJ", 
+            "DEJ.VN"
+        ]
     ], 
     "dreyfuslaurel funds dre": [
         [
@@ -1378,19 +1375,14 @@
             "DAY-DB-D.TO"
         ]
     ], 
-    "delta tech hld wt": [
-        [
-            "DELTW"
-        ]
-    ], 
     "deutsche short duration fund ins": [
         [
             "PPILX"
         ]
     ], 
-    "dfa us core equity 2 portfolio": [
+    "duff amp phelps utility amp corporate bond trust": [
         [
-            "DFQTX"
+            "DUC"
         ]
     ], 
     "dex one": [
@@ -1405,13 +1397,12 @@
     ], 
     "deutsche bank": [
         [
+            "DTK", 
+            "BVT", 
             "DB", 
-            "BVL", 
-            "BVT"
-        ], 
-        "DB", 
-        "DTK", 
-        "DXB"
+            "DXB", 
+            "BVL"
+        ]
     ], 
     "dividend 15 split prf cad10": [
         [
@@ -1435,17 +1426,17 @@
     "dover": [
         [
             "DOV"
-        ], 
-        "DOV"
+        ]
     ], 
     "duluth metals": [
         [
             "DM.TO"
         ]
     ], 
-    "delaware pooled trust the real": [
+    "delaware enhanced global dividen": [
         [
-            "DPRTX"
+            "XDEWX", 
+            "DEX"
         ]
     ], 
     "dws blue chip fd dws blue chip": [
@@ -1480,9 +1471,9 @@
     ], 
     "dicks sporting goods": [
         [
-            "DKS-"
-        ], 
-        "DKS"
+            "DKS-", 
+            "DKS"
+        ]
     ], 
     "deutsche bk cap fdg tr viii 6": [
         [
@@ -1576,9 +1567,14 @@
             "SEOTX"
         ]
     ], 
-    "dreyfus government cash mgmt par": [
+    "dominion citrus prf 1413 cad2": [
         [
-            "DPGXX"
+            "DMN-PA.TO"
+        ]
+    ], 
+    "dreyfus florida municipal money": [
+        [
+            "DFMXX"
         ]
     ], 
     "dominion homes": [
@@ -1609,9 +1605,9 @@
             "DLHCX"
         ]
     ], 
-    "dehaier medical syst": [
+    "dws global small cap fund clas": [
         [
-            "DHRM"
+            "KGDBX"
         ]
     ], 
     "domini european social equity fu": [
@@ -1624,14 +1620,11 @@
             "DYPXX"
         ]
     ], 
-    "deutsche select alternative allo": [
+    "dunham floating rate bond fund c": [
         [
-            "SELAX", 
-            "SELEX", 
-            "SELIX", 
-            "SELSX", 
-            "SELRX", 
-            "SELUX"
+            "DAFRX", 
+            "DCFRX", 
+            "DNFRX"
         ]
     ], 
     "directcash payments": [
@@ -1652,6 +1645,11 @@
     "dundee prec metals cwts 2906": [
         [
             "DPM-WT.TO"
+        ]
+    ], 
+    "db agriculture 1x etn powershar": [
+        [
+            "ADZ"
         ]
     ], 
     "day hagan hedged strategy fund": [
@@ -1694,11 +1692,6 @@
             "DGFAX"
         ]
     ], 
-    "dreyfus cash mgmt plus admin": [
-        [
-            "DCAXX"
-        ]
-    ], 
     "davis global fund class y": [
         [
             "DGFYX"
@@ -1709,9 +1702,9 @@
             "PSMDX"
         ]
     ], 
-    "delaware trend fund class r": [
+    "demandtec": [
         [
-            "DETRX"
+            "DMAN"
         ]
     ], 
     "dreyfus maryland fund class c": [
@@ -1719,16 +1712,16 @@
             "PMDCX"
         ]
     ], 
-    "data communications mgmt": [
+    "dreyfus frounders discovery fun": [
         [
-            "DCM.TO"
+            "FDITX"
         ]
     ], 
     "delta oil gas": [
         [
-            "DLTA"
-        ], 
-        "DOIG"
+            "DLTA", 
+            "DOIG"
+        ]
     ], 
     "delaware reit fund c class": [
         [
@@ -1743,17 +1736,17 @@
             "DDIFX"
         ]
     ], 
-    "delaware core plus bond fund cla": [
+    "deutsche gnma fund class s": [
         [
-            "DEGBX", 
-            "DEGGX", 
-            "DUGCX", 
-            "DUGRX"
+            "SGINX"
         ]
     ], 
-    "domini euro pacific social equit": [
+    "dreyfus emerging markets debt lo": [
         [
-            "DUPFX"
+            "DDBAX", 
+            "DDBCX", 
+            "DDBIX", 
+            "DDBYX"
         ]
     ], 
     "drs technologies": [
@@ -1776,15 +1769,11 @@
             "DHLRX"
         ]
     ], 
-    "dynex capital": [
+    "delaware emerging markets fund": [
         [
-            "DX"
-        ], 
-        "DX-A", 
-        "DX-B", 
-        "DX", 
-        "DX^A", 
-        "DX^B"
+            "DEMIX", 
+            "DEMZX"
+        ]
     ], 
     "distinction": [
         [
@@ -1817,9 +1806,10 @@
             "DVHIX"
         ]
     ], 
-    "dodge cox stock fund": [
+    "dmh international": [
         [
-            "DODGX"
+            "DMHI", 
+            "DMHIE"
         ]
     ], 
     "db german bund etn powershares": [
@@ -1837,14 +1827,17 @@
             "MWN"
         ]
     ], 
-    "db xt invt grd bd intr rt hdg": [
+    "dreyfus prem intl stk fd cl t": [
         [
-            "IGIH"
+            "DISTX"
         ]
     ], 
-    "diguang intl dev": [
+    "deutsche global growth fund clas": [
         [
-            "DGNG"
+            "SCOBX", 
+            "SGQAX", 
+            "SGQCX", 
+            "SGQRX"
         ]
     ], 
     "defa wisdomtree": [
@@ -1904,6 +1897,11 @@
             "DHX.TO"
         ]
     ], 
+    "dorian lpg": [
+        [
+            "LPG"
+        ]
+    ], 
     "dealeradvance": [
         [
             "DLAV"
@@ -1947,12 +1945,6 @@
             "DEWM"
         ]
     ], 
-    "dreyfus emerging asia fund class": [
-        [
-            "DEAAX", 
-            "DEACX"
-        ]
-    ], 
     "devry": [
         [
             "DV"
@@ -1973,9 +1965,10 @@
             "YANG"
         ]
     ], 
-    "dj us healthcare provider ishare": [
+    "dreyfus premier systematic intl": [
         [
-            "IHF"
+            "SSYRX", 
+            "SSYTX"
         ]
     ], 
     "durata therapeutics": [
@@ -1998,9 +1991,9 @@
             "DAY-DB-C.TO"
         ]
     ], 
-    "doxa energy": [
+    "dws global high income fd cl b": [
         [
-            "DXA.VN"
+            "SGHBX"
         ]
     ], 
     "dws communications fd dws commu": [
@@ -2027,11 +2020,6 @@
             "DC-PR-A.TO"
         ]
     ], 
-    "dover downs gaming amp entertainment": [
-        [
-            "DDE"
-        ]
-    ], 
     "dws allocation srs dws lifecompa": [
         [
             "SPDBX", 
@@ -2052,9 +2040,9 @@
     ], 
     "disani capital": [
         [
-            "DSN.VN"
-        ], 
-        "DSN-H.VN"
+            "DSN.VN", 
+            "DSN-H.VN"
+        ]
     ], 
     "dhi": [
         [
@@ -2079,6 +2067,12 @@
     "darelle online solutions": [
         [
             "DAR.VN"
+        ]
+    ], 
+    "direxion daily pharmaceutical": [
+        [
+            "PILL", 
+            "PILS"
         ]
     ], 
     "delaware tax free usa fund a cla": [
@@ -2164,11 +2158,9 @@
             "DELPX"
         ]
     ], 
-    "davis real estate fund clas": [
+    "dfa global allocation 6040 ptf": [
         [
-            "DREBX", 
-            "DRECX", 
-            "DREYX"
+            "DFPRX"
         ]
     ], 
     "donegal cl b": [
@@ -2181,20 +2173,9 @@
             "DYEXX"
         ]
     ], 
-    "diamond hill long short fund cla": [
-        [
-            "DIAMX"
-        ]
-    ], 
     "devon energy": [
         [
             "DVN"
-        ], 
-        "DVN"
-    ], 
-    "direxion fds evolution large cap": [
-        [
-            "PEVLX"
         ]
     ], 
     "diamond discov intl": [
@@ -2202,14 +2183,22 @@
             "DMDD"
         ]
     ], 
+    "davenport core fund": [
+        [
+            "DAVPX"
+        ]
+    ], 
     "digitaltown": [
         [
             "DGTW"
         ]
     ], 
-    "dfa california short term munici": [
+    "dws securities tr dws small cap": [
         [
-            "DFCMX"
+            "SAAUX", 
+            "SABUX", 
+            "SACUX", 
+            "SCSUX"
         ]
     ], 
     "deutsche mid cap value fund inst": [
@@ -2251,8 +2240,7 @@
     "delek us holdings": [
         [
             "DK"
-        ], 
-        "DK"
+        ]
     ], 
     "dreyfus smallcap stock index fun": [
         [
@@ -2286,18 +2274,12 @@
     "danaher": [
         [
             "DHR"
-        ], 
-        "DHR"
+        ]
     ], 
     "dws enhanced commodity strategy": [
         [
             "SKBRX", 
             "SKMRX"
-        ]
-    ], 
-    "dtf tax free income": [
-        [
-            "XDTFX"
         ]
     ], 
     "dreyfus gnma fund class c": [
@@ -2401,17 +2383,6 @@
             "DUG.VN"
         ]
     ], 
-    "dreyfus new zealand dollar fund": [
-        [
-            "BNZ"
-        ]
-    ], 
-    "dmh international": [
-        [
-            "DMHI", 
-            "DMHIE"
-        ]
-    ], 
     "deutsche real estate income secu": [
         [
             "REFZX"
@@ -2433,14 +2404,14 @@
             "DLGBX"
         ]
     ], 
-    "dj internet index first trust": [
+    "dover downs gaming amp entertainment": [
         [
-            "FDN"
+            "DDE"
         ]
     ], 
-    "desjardins 1to5 yr lad cdn": [
+    "db xt dj hgd intl real estate": [
         [
-            "DCC.TO"
+            "DBRE"
         ]
     ], 
     "dunham large cap value fund clas": [
@@ -2483,21 +2454,26 @@
             "DTP-UN.TO"
         ]
     ], 
+    "document security systems": [
+        [
+            "DMC", 
+            "DSS"
+        ]
+    ], 
     "datinvest international": [
         [
             "DAI-H.VN"
         ]
     ], 
-    "dundee first pref s": [
+    "direxion latin america bear 3x s": [
         [
-            "DC-PR-B.TO"
+            "LHB"
         ]
     ], 
     "dril quip": [
         [
             "DRQ"
-        ], 
-        "DRQ"
+        ]
     ], 
     "db 3x inver jap gov bond etn pow": [
         [
@@ -2536,9 +2512,9 @@
             "DCAP"
         ]
     ], 
-    "dws rreef real estate fd ii dws": [
+    "dreyfus institutional mmd m": [
         [
-            "XSROX"
+            "DMSXX"
         ]
     ], 
     "delaware small cap growth fd": [
@@ -2635,13 +2611,9 @@
             "FVC"
         ]
     ], 
-    "deutsche ultra short duration fu": [
+    "dynamite resources wt17aug": [
         [
-            "MGSFX", 
-            "SDUAX", 
-            "SDUCX", 
-            "SDUSX", 
-            "SDURX"
+            "DNR-WT.VN"
         ]
     ], 
     "dekania units": [
@@ -2655,11 +2627,6 @@
             "DIBCX", 
             "DIBRX", 
             "DIBYX"
-        ]
-    ], 
-    "db xt msci all china eq": [
-        [
-            "CN"
         ]
     ], 
     "domini social bond fd": [
@@ -2725,11 +2692,12 @@
             "DFSTX"
         ]
     ], 
-    "day hagan tactical dividend fund": [
+    "dreyfus opportunistic midcap val": [
         [
-            "DHQAX", 
-            "DHQCX", 
-            "DHQIX"
+            "DMCVX", 
+            "DVLCX", 
+            "DVLIX", 
+            "DMCYX"
         ]
     ], 
     "dynamic contrarian advantage fun": [
@@ -2765,8 +2733,12 @@
     "dst systems": [
         [
             "DST"
-        ], 
-        "DST"
+        ]
+    ], 
+    "dreyfus premier balanced class b": [
+        [
+            "PRBBX"
+        ]
     ], 
     "deutsche unconstrained income fu": [
         [
@@ -2785,6 +2757,14 @@
     "db xt sp hgd global infrastruct": [
         [
             "DBIF"
+        ]
+    ], 
+    "davis financial fund class": [
+        [
+            "DFFCX", 
+            "DFIBX", 
+            "DVFYX", 
+            "RPFGX"
         ]
     ], 
     "db x canada hedged equity msci e": [
@@ -2814,8 +2794,7 @@
     "danaos": [
         [
             "DAC"
-        ], 
-        "DAC"
+        ]
     ], 
     "db xt msci japan hgd eq": [
         [
@@ -2827,11 +2806,13 @@
             "DPOXX"
         ]
     ], 
-    "dxc technology": [
+    "dreyfus tax managed growth fund": [
         [
-            "DXC"
-        ], 
-        "DXC"
+            "DPTAX", 
+            "DPTMX", 
+            "DPTRX", 
+            "DTMGX"
+        ]
     ], 
     "dow jones us financial svcs plus": [
         [
@@ -2867,9 +2848,9 @@
             "PROJ"
         ]
     ], 
-    "dreyfus us treasury money mark": [
+    "digital power": [
         [
-            "DUTXX"
+            "DPW"
         ]
     ], 
     "dreyfus muni cash mgmt plus": [
@@ -2892,11 +2873,6 @@
             "DUSA"
         ]
     ], 
-    "dreyfus municipal money market f": [
-        [
-            "DTEXX"
-        ]
-    ], 
     "dms baltic index fund class": [
         [
             "DBIAX"
@@ -2910,6 +2886,11 @@
     "dfa us targeted value ptf cla": [
         [
             "DFTVX"
+        ]
+    ], 
+    "delaware emerging markets fund c": [
+        [
+            "DEMCX"
         ]
     ], 
     "direxion monthly 30 year treasur": [
@@ -2997,6 +2978,14 @@
             "IYR"
         ]
     ], 
+    "dreyfus select managers longsho": [
+        [
+            "DBNAX", 
+            "DBNCX", 
+            "DBNIX", 
+            "DBNYX"
+        ]
+    ], 
     "dfa international small cap": [
         [
             "DISMX"
@@ -3038,16 +3027,16 @@
             "DLSNX"
         ]
     ], 
-    "diasense": [
+    "deutsche high income fund clas": [
         [
-            "DSNS"
+            "KHYQX"
         ]
     ], 
     "dorato resources": [
         [
+            "DRI.VN", 
             "DRI-H.VN"
-        ], 
-        "DRI.VN"
+        ]
     ], 
     "direxion mid cap bull 3x shares": [
         [
@@ -3067,11 +3056,6 @@
             "DXC-"
         ]
     ], 
-    "dittybase technologs": [
-        [
-            "DTTY"
-        ]
-    ], 
     "dj us medical devices ishares": [
         [
             "IHI"
@@ -3080,11 +3064,6 @@
     "delaware minnesota municipal": [
         [
             "XVMMX"
-        ]
-    ], 
-    "dreyfus appreciation fund invest": [
-        [
-            "DGAGX"
         ]
     ], 
     "db xt msci em mkts hgd eq": [
@@ -3096,6 +3075,11 @@
         [
             "BILDX", 
             "BILTX"
+        ]
+    ], 
+    "dj us healthcare provider ishare": [
+        [
+            "IHF"
         ]
     ], 
     "dreyfus mlp fund class a": [
@@ -3118,9 +3102,9 @@
             "DTCTX"
         ]
     ], 
-    "dundee class a wts": [
+    "dynamic basic materials powersha": [
         [
-            "DC-WT.TO"
+            "PYZ"
         ]
     ], 
     "dreyfus premier midcap stock fd": [
@@ -3158,9 +3142,9 @@
             "DIS.VN"
         ]
     ], 
-    "dorchester minls": [
+    "dynamics research": [
         [
-            "DMLP"
+            "DRCO"
         ]
     ], 
     "dreyfus sp stars fund class a": [
@@ -3178,9 +3162,9 @@
             "BSPCX"
         ]
     ], 
-    "digital music": [
+    "dreyfuslaurel fd dreyfus m": [
         [
-            "DMGI"
+            "DTMXX"
         ]
     ], 
     "davis appreciation income fu": [
@@ -3222,28 +3206,21 @@
         [
             "DDS", 
             "DDT"
-        ], 
-        "DDS", 
-        "DDT"
+        ]
     ], 
     "declan resources": [
         [
             "LAN.VN"
         ]
     ], 
-    "dow industrials spdr": [
+    "delaware core bond class c": [
         [
-            "DIA"
+            "DCBCX"
         ]
     ], 
-    "duff amp phelps utilities income": [
+    "diana containrshp": [
         [
-            "DNP"
-        ]
-    ], 
-    "document sciences cp": [
-        [
-            "DOCX"
+            "DCIX"
         ]
     ], 
     "dws climate change fund class s": [
@@ -3373,11 +3350,10 @@
             "DCFIX"
         ]
     ], 
-    "diageo": [
+    "delanco bancorp nj": [
         [
-            "DEO"
-        ], 
-        "DEO"
+            "DLNO"
+        ]
     ], 
     "dreyfus south african rand fund": [
         [
@@ -3500,19 +3476,6 @@
             "PMIZX"
         ]
     ], 
-    "dws securities tr dws small cap": [
-        [
-            "SAAUX", 
-            "SABUX", 
-            "SACUX", 
-            "SCSUX"
-        ]
-    ], 
-    "dialog": [
-        [
-            "DLGO"
-        ]
-    ], 
     "dravco mining": [
         [
             "DVCO"
@@ -3521,8 +3484,7 @@
     "delta air lines": [
         [
             "DAL"
-        ], 
-        "DAL"
+        ]
     ], 
     "dreyfus basic new york money": [
         [
@@ -3538,8 +3500,7 @@
     "dineequity": [
         [
             "DIN"
-        ], 
-        "DIN"
+        ]
     ], 
     "direxion large cap bear 3x share": [
         [
@@ -3576,9 +3537,9 @@
             "DGCAX"
         ]
     ], 
-    "dreyfus treasury cash managemen": [
+    "delphi energy": [
         [
-            "DTSXX"
+            "DEE.TO"
         ]
     ], 
     "driehaus international equity yi": [
@@ -3616,11 +3577,6 @@
             "DLHIX"
         ]
     ], 
-    "doral financial": [
-        [
-            "DRL"
-        ]
-    ], 
     "delaware foundation equity fund": [
         [
             "DFEAX", 
@@ -3639,9 +3595,9 @@
             "DGLTX"
         ]
     ], 
-    "discount dental": [
+    "data comm management rts": [
         [
-            "DDOO"
+            "DCM-RT.TO"
         ]
     ], 
     "dreyfus government cash mgmt ins": [
@@ -3686,9 +3642,9 @@
             "PTF"
         ]
     ], 
-    "dreyfus inst pref money mkt fd": [
+    "direxion fds sp 500 bear 1x fu": [
         [
-            "DPPXX"
+            "PSPSX"
         ]
     ], 
     "doubleline low duration emerging": [
@@ -3723,11 +3679,6 @@
             "IYZ"
         ]
     ], 
-    "driver passport": [
-        [
-            "DPSS"
-        ]
-    ], 
     "devonian health": [
         [
             "GSD.VN"
@@ -3743,9 +3694,9 @@
             "DNC.TO"
         ]
     ], 
-    "dinewise": [
+    "dover downs entertainment": [
         [
-            "DWIS"
+            "DVD"
         ]
     ], 
     "delaware value fund class b": [
@@ -3773,20 +3724,19 @@
             "DDVRX"
         ]
     ], 
-    "digital realty trust": [
+    "drive shack dspd": [
         [
-            "DLR"
-        ], 
-        "DLR", 
-        "DLR^G", 
-        "DLR^H", 
-        "DLR^I", 
-        "DLR-F", 
-        "DLR-G"
+            "DS-D"
+        ]
     ], 
     "dgt holding": [
         [
             "DGTC"
+        ]
+    ], 
+    "direxion technology bull 3x shar": [
+        [
+            "TYH"
         ]
     ], 
     "dbox technologies": [
@@ -3806,16 +3756,15 @@
             "DENT"
         ]
     ], 
-    "dionex": [
+    "dreamworks animation": [
         [
-            "DNEX"
+            "DWA"
         ]
     ], 
-    "dr pepper snapple": [
+    "dfa emerging markets core equit": [
         [
-            "DPS"
-        ], 
-        "DPS"
+            "DFCEX"
+        ]
     ], 
     "df dent midcap growth fund": [
         [
@@ -3825,11 +3774,6 @@
     "dfa us large portfolio": [
         [
             "DFUSX"
-        ]
-    ], 
-    "dreyfus institutional mmd m": [
-        [
-            "DMSXX"
         ]
     ], 
     "deutsche bk cap fdg tr ix gua": [
@@ -3842,15 +3786,9 @@
             "DPAXX"
         ]
     ], 
-    "doubleline shiller enhanced inte": [
+    "dryden money market fund class m": [
         [
-            "DLEUX", 
-            "DSEUX"
-        ]
-    ], 
-    "dynamic energy income fund class": [
-        [
-            "DWEIX"
+            "ABSXX"
         ]
     ], 
     "dunham international stock fund": [
@@ -3874,13 +3812,12 @@
     ], 
     "drive shack": [
         [
+            "DC", 
+            "DS^D", 
             "DS", 
-            "DS^B", 
             "DS^C", 
-            "DS^D"
-        ], 
-        "DS", 
-        "DC"
+            "DS^B"
+        ]
     ], 
     "dundee precious metals": [
         [
@@ -3934,11 +3871,6 @@
     "dryfus institutional reserves": [
         [
             "DHLXX"
-        ]
-    ], 
-    "dimeco": [
-        [
-            "DIMC"
         ]
     ], 
     "deveron resources": [
@@ -4013,11 +3945,10 @@
             "DVNNF"
         ]
     ], 
-    "dunham small cap value fund clas": [
+    "dreyfus premier yield advantage": [
         [
-            "DASVX", 
-            "DCSVX", 
-            "DNSVX"
+            "DPYBX", 
+            "DYADX"
         ]
     ], 
     "dj ubs platinum tr sub idx etn": [
@@ -4025,9 +3956,9 @@
             "PGM"
         ]
     ], 
-    "db agriculture 2x etn powershare": [
+    "dfa emerging markets value portf": [
         [
-            "DAG"
+            "DFEVX"
         ]
     ], 
     "development cap grou": [
@@ -4114,8 +4045,7 @@
     "deltic timber": [
         [
             "DEL"
-        ], 
-        "DEL"
+        ]
     ], 
     "diversified thermal": [
         [
@@ -4137,9 +4067,12 @@
             "DLM"
         ]
     ], 
-    "deutsche gnma fund class s": [
+    "delaware core plus bond fund cla": [
         [
-            "SGINX"
+            "DEGBX", 
+            "DEGGX", 
+            "DUGCX", 
+            "DUGRX"
         ]
     ], 
     "deutsche gnma fund class r": [
@@ -4175,24 +4108,16 @@
             "SUIBX"
         ]
     ], 
-    "deutsche global growth fund clas": [
+    "diguang intl dev": [
         [
-            "SCOBX", 
-            "SGQAX", 
-            "SGQCX", 
-            "SGQRX"
-        ]
-    ], 
-    "dominion citrus": [
-        [
-            "DMN-PR-A.TO"
+            "DGNG"
         ]
     ], 
     "delta mutual new": [
         [
+            "DLTZ", 
             "DLTM"
-        ], 
-        "DLTZ"
+        ]
     ], 
     "del toro silver": [
         [
@@ -4301,11 +4226,6 @@
             "DL.TO"
         ]
     ], 
-    "direxion sp biotech bull 3x": [
-        [
-            "LABU"
-        ]
-    ], 
     "ddj high yield fund": [
         [
             "HYB-UN.TO"
@@ -4315,18 +4235,11 @@
         [
             "DUK", 
             "DUKH"
-        ], 
-        "DUK", 
-        "DUKH"
+        ]
     ], 
     "dreyfus basic california municia": [
         [
             "DCLXX"
-        ]
-    ], 
-    "dld": [
-        [
-            "DLDG"
         ]
     ], 
     "dreyfusthe boston large": [
@@ -4356,9 +4269,9 @@
             "DGIT"
         ]
     ], 
-    "digital power": [
+    "dreyfus us treasury money mark": [
         [
-            "DPW"
+            "DUTXX"
         ]
     ], 
     "dover responsibility fund a shar": [
@@ -4378,11 +4291,11 @@
     ], 
     "dreyfus lifetime portfolios": [
         [
-            "DGIRX"
-        ], 
-        "DLGIX", 
-        "DLIIX", 
-        "DLIRX"
+            "DLGIX", 
+            "DGIRX", 
+            "DLIIX", 
+            "DLIRX"
+        ]
     ], 
     "dj select microcap first trust": [
         [
@@ -4404,13 +4317,13 @@
     ], 
     "dividend select 15": [
         [
-            "DS-RT.TO"
-        ], 
-        "DS.TO"
+            "DS-RT.TO", 
+            "DS.TO"
+        ]
     ], 
-    "dreyfus small cap fund class a": [
+    "dittybase technologs": [
         [
-            "DSVAX"
+            "DTTY"
         ]
     ], 
     "dollarama": [
@@ -4433,14 +4346,9 @@
             "DIEQX"
         ]
     ], 
-    "delaware core bond class c": [
+    "duff amp phelps utilities income": [
         [
-            "DCBCX"
-        ]
-    ], 
-    "defa equity income wisdomtree": [
-        [
-            "DTH"
+            "DNP"
         ]
     ], 
     "dfa intermediate term extended q": [
@@ -4463,8 +4371,7 @@
     "diplomat pharmacy": [
         [
             "DPLO"
-        ], 
-        "DPLO"
+        ]
     ], 
     "deutsche core equity fund class": [
         [
@@ -4484,10 +4391,9 @@
             "DWNVX"
         ]
     ], 
-    "dividend growth split": [
+    "direxion monthly dollar bull 2x": [
         [
-            "DGS.TO", 
-            "DGS-PR-A.TO"
+            "DXDBX"
         ]
     ], 
     "dj ubs tin tr sub idx etn ipath": [
@@ -4552,14 +4458,9 @@
             "DVMAX"
         ]
     ], 
-    "dynetek industries com npv": [
+    "db agriculture 2x etn powershare": [
         [
-            "DNK.TO"
-        ]
-    ], 
-    "dfa emerging markets value portf": [
-        [
-            "DFEVX"
+            "DAG"
         ]
     ], 
     "duke rlty dep": [
@@ -4572,16 +4473,15 @@
             "DRE-M"
         ]
     ], 
-    "delawaretax free colorado fund b": [
+    "dreyfus cash management plus": [
         [
-            "DVBTX"
+            "DSPXX", 
+            "DPSXX"
         ]
     ], 
-    "deutsche new york tax free incom": [
+    "driver passport": [
         [
-            "KNTAX", 
-            "KNTCX", 
-            "SNWYX"
+            "DPSS"
         ]
     ], 
     "dfa two year global fixed income": [
@@ -4597,9 +4497,9 @@
             "SEKIX"
         ]
     ], 
-    "driehaus event driven fund": [
+    "dfa tax managed us small cap": [
         [
-            "DEVDX"
+            "DFTSX"
         ]
     ], 
     "dreyfus global infrastructure fu": [
@@ -4634,9 +4534,9 @@
             "DXQLX"
         ]
     ], 
-    "digital development partners": [
+    "direxion sp biotech bull 3x": [
         [
-            "DGDM"
+            "LABU"
         ]
     ], 
     "decode genetics": [
@@ -4651,10 +4551,10 @@
     ], 
     "denison mines": [
         [
-            "DML.TO"
-        ], 
-        "DML-WT.TO", 
-        "DNN"
+            "DNN", 
+            "DML.TO", 
+            "DML-WT.TO"
+        ]
     ], 
     "destinations international equit": [
         [
@@ -4689,9 +4589,9 @@
             "DCBIX"
         ]
     ], 
-    "doubleline income solutions fun": [
+    "duke realty dep": [
         [
-            "DSL"
+            "DRE-N"
         ]
     ], 
     "deer valley": [
@@ -4757,17 +4657,17 @@
     ], 
     "deutsche us bond index fund": [
         [
-            "BTUSX"
-        ], 
-        "BONDX", 
-        "BONSX"
+            "BONSX", 
+            "BTUSX", 
+            "BONDX"
+        ]
     ], 
     "dws money market tr dws money": [
         [
+            "SCRXX", 
+            "SPMXX", 
             "ICAXX"
-        ], 
-        "SCRXX", 
-        "SPMXX"
+        ]
     ], 
     "domtar cum red pfd sr b": [
         [
@@ -4779,9 +4679,11 @@
             "KRFBX"
         ]
     ], 
-    "decourcy capital tier2": [
+    "dunham international opportunity": [
         [
-            "DCR-P.VN"
+            "DAIOX", 
+            "DCIOX", 
+            "DNIOX"
         ]
     ], 
     "deep south resources": [
@@ -4794,9 +4696,9 @@
             "DREGX"
         ]
     ], 
-    "dorel industries 55": [
+    "db xt msci italy hgd eq": [
         [
-            "DII-DB-U.TO"
+            "DBIT"
         ]
     ], 
     "dfa world ex us government fix": [
@@ -4806,12 +4708,12 @@
     ], 
     "delaware high yield opportunitie": [
         [
-            "DHOAX", 
-            "DHOBX", 
+            "DHIRX", 
             "DHOCX", 
+            "DHOBX", 
+            "DHOAX", 
             "DHOIX"
-        ], 
-        "DHIRX"
+        ]
     ], 
     "deutsche global high income fund": [
         [
@@ -4833,9 +4735,9 @@
             "DFSVX"
         ]
     ], 
-    "diversified institutional value": [
+    "direxion healthcare bear 3x": [
         [
-            "DIVLX"
+            "SICK"
         ]
     ], 
     "dreyfus founders international": [
@@ -4859,9 +4761,9 @@
             "DRLRX"
         ]
     ], 
-    "day4 energy he": [
+    "dreyfus premier cor value fd": [
         [
-            "DFE.TO"
+            "DCVTX"
         ]
     ], 
     "diversitrust stable income fd": [
@@ -4882,22 +4784,16 @@
             "DERM"
         ]
     ], 
-    "dreyfus opportunistic midcap val": [
+    "day hagan tactical dividend fund": [
         [
-            "DMCVX", 
-            "DVLCX", 
-            "DVLIX", 
-            "DMCYX"
+            "DHQAX", 
+            "DHQCX", 
+            "DHQIX"
         ]
     ], 
     "dynegy warrants": [
         [
             "DYN.W"
-        ]
-    ], 
-    "duoyuan printing": [
-        [
-            "DYP"
         ]
     ], 
     "deutsche short term municipal": [
@@ -4974,9 +4870,14 @@
             "JJN"
         ]
     ], 
-    "duff phelps utility corporat": [
+    "dynamic natural res": [
         [
-            "DUC"
+            "DYNI"
+        ]
+    ], 
+    "delaware us growth fund a clas": [
+        [
+            "DUGAX"
         ]
     ], 
     "deutsche strategic equity longs": [
@@ -5006,9 +4907,9 @@
             "DEIBX"
         ]
     ], 
-    "db 3x long 25 yr trsy bd etn po": [
+    "db crude oil 2x etn powershares": [
         [
-            "LBND"
+            "DTO"
         ]
     ], 
     "delias": [
@@ -5082,9 +4983,11 @@
             "EAGLU"
         ]
     ], 
-    "desjardins 1to5 yr lad cdn govt": [
+    "diamond hill core bond fund c": [
         [
-            "DCG.TO"
+            "DHRAX", 
+            "DHRIX", 
+            "DHRYX"
         ]
     ], 
     "dale jarrett racing": [
@@ -5104,10 +5007,9 @@
     ], 
     "drdgold": [
         [
-            "DROOY"
-        ], 
-        "DRD", 
-        "DRD"
+            "DROOY", 
+            "DRD"
+        ]
     ], 
     "dws high income opportunities fund": [
         [
@@ -5152,14 +5054,19 @@
             "DOB-P.VN"
         ]
     ], 
+    "diamond hill reseach opportuniti": [
+        [
+            "DHROX"
+        ]
+    ], 
     "delaware emerging markets fund a": [
         [
             "DEMAX"
         ]
     ], 
-    "delaware pooled trust the emergi": [
+    "doral financial": [
         [
-            "DPEMX"
+            "DRL"
         ]
     ], 
     "delaware emerging markets fund b": [
@@ -5197,14 +5104,6 @@
     "diversified stock fund class r6": [
         [
             "VDSRX"
-        ]
-    ], 
-    "deutsche diversified market neut": [
-        [
-            "DDMAX", 
-            "DDMCX", 
-            "DDMIX", 
-            "DDMSX"
         ]
     ], 
     "dreyfus greater china fund class": [
@@ -5278,6 +5177,11 @@
     "direxion zacks mlp high income e": [
         [
             "ZMLP"
+        ]
+    ], 
+    "digitalfx intl": [
+        [
+            "DXN"
         ]
     ], 
     "diabetic treatmt ctr": [
@@ -5355,21 +5259,12 @@
     ], 
     "ddr": [
         [
+            "DDR^A", 
             "DDR", 
+            "DDR^K", 
+            "DDR^J", 
             "DDR-J", 
             "DDR-K"
-        ], 
-        "DDR", 
-        "DDR^A", 
-        "DDR^J", 
-        "DDR^K"
-    ], 
-    "dreyfus tax managed growth fund": [
-        [
-            "DPTAX", 
-            "DPTMX", 
-            "DPTRX", 
-            "DTMGX"
         ]
     ], 
     "difference cap financial": [
@@ -5413,12 +5308,6 @@
             "DFTCX"
         ]
     ], 
-    "dreyfus premier systematic intl": [
-        [
-            "SSYRX", 
-            "SSYTX"
-        ]
-    ], 
     "deutsche global growth fund inst": [
         [
             "SGQIX"
@@ -5432,13 +5321,6 @@
     "dimensional 2040 target date ret": [
         [
             "DRIHX"
-        ]
-    ], 
-    "direxion longshort global curre": [
-        [
-            "DXAFX", 
-            "DXCFX", 
-            "DXIFX"
         ]
     ], 
     "digital river": [
@@ -5481,18 +5363,13 @@
     ], 
     "dryden money market fund class": [
         [
-            "AASXX"
-        ], 
-        "ASXXX"
+            "AASXX", 
+            "ASXXX"
+        ]
     ], 
     "davidstea cm stk": [
         [
             "DTEA"
-        ]
-    ], 
-    "direxion junior gold mine bull 3": [
-        [
-            "JNUG"
         ]
     ], 
     "direlion fds japan bull 2x fund": [
@@ -5601,8 +5478,7 @@
     "ducommun": [
         [
             "DCO"
-        ], 
-        "DCO"
+        ]
     ], 
     "deutsche enhanced global bond fu": [
         [
@@ -5666,9 +5542,9 @@
             "DBV.VN"
         ]
     ], 
-    "direxion healthcare bear 3x": [
+    "diversified institutional value": [
         [
-            "SICK"
+            "DIVLX"
         ]
     ], 
     "dark dynamite": [
@@ -5679,6 +5555,13 @@
     "dolat ventures": [
         [
             "DOLV"
+        ]
+    ], 
+    "dreyfus mid cap growth fund clas": [
+        [
+            "FRSDX", 
+            "FRSPX", 
+            "FRSRX"
         ]
     ], 
     "dynamic high yield explorer fund": [
@@ -5744,9 +5627,9 @@
             "DGAS"
         ]
     ], 
-    "direxion fds u s government": [
+    "day4 energy he": [
         [
-            "DXMXX"
+            "DFE.TO"
         ]
     ], 
     "direxion indexed cvt strategy": [
@@ -5783,10 +5666,9 @@
             "DCU"
         ]
     ], 
-    "dupree mutual funds north caroli": [
+    "dnp select income fund": [
         [
-            "NTFIX", 
-            "NTSMX"
+            "XDNPX"
         ]
     ], 
     "dreyfus global stock fund class": [
@@ -5797,9 +5679,14 @@
             "DGLYX"
         ]
     ], 
-    "diamond hill select fund class a": [
+    "dfa intermediate government fixe": [
         [
-            "DHTAX"
+            "DFIGX"
+        ]
+    ], 
+    "db 3x german bund etn powershare": [
+        [
+            "BUNT"
         ]
     ], 
     "db xt harvest csi 300 china a": [
@@ -5820,11 +5707,11 @@
     "dominion resources": [
         [
             "DCUD", 
-            "DRUA"
-        ], 
-        "DRU", 
-        "D", 
-        "DCUA"
+            "DRUA", 
+            "DRU", 
+            "D", 
+            "DCUA"
+        ]
     ], 
     "dj us energy ishares": [
         [
@@ -5856,12 +5743,6 @@
             "DMFFX"
         ]
     ], 
-    "dreyfus cash management plus": [
-        [
-            "DPSXX"
-        ], 
-        "DSPXX"
-    ], 
     "delaware invs large cap core fun": [
         [
             "DDCAX", 
@@ -5884,9 +5765,9 @@
             "JGBL"
         ]
     ], 
-    "dream industrial reit": [
+    "digitalglobe": [
         [
-            "DIR-UN.TO"
+            "DGI"
         ]
     ], 
     "dominion midstream partners lp": [
@@ -5894,10 +5775,9 @@
             "DM"
         ]
     ], 
-    "dorel industries c": [
+    "deluxe": [
         [
-            "DII-A.TO", 
-            "DII-B.TO"
+            "DLX"
         ]
     ], 
     "dreyfus cash mgmt plus instl": [
@@ -5905,17 +5785,15 @@
             "DCIXX"
         ]
     ], 
-    "dreyfus global dynamic bond fund": [
+    "dpl capital trust ii": [
         [
-            "DGDAX", 
-            "DGDCX", 
-            "DGDIX", 
-            "DGDYX"
+            "MJT", 
+            "MJV"
         ]
     ], 
-    "dlb small cap value fd": [
+    "dj ubs energy tr sub idx etn ipa": [
         [
-            "DSMVX"
+            "JJE"
         ]
     ], 
     "direxion ftse europe bull 3x": [
@@ -5938,6 +5816,11 @@
             "EMIH"
         ]
     ], 
+    "dj us basic materials ishares": [
+        [
+            "IYM"
+        ]
+    ], 
     "delaware inflation protected bon": [
         [
             "DIPAX", 
@@ -5956,12 +5839,16 @@
             "DRCIX"
         ]
     ], 
+    "defensive equity guggenheim": [
+        [
+            "DEF"
+        ]
+    ], 
     "dynagas lng partners lp": [
         [
-            "DLNG"
-        ], 
-        "DLNG", 
-        "DLNG^A"
+            "DLNG", 
+            "DLNG^A"
+        ]
     ], 
     "deutsche enhanced commodity str": [
         [
@@ -5976,6 +5863,11 @@
     "dynatronics cp": [
         [
             "DYNT"
+        ]
+    ], 
+    "deutsche world dividend fund ins": [
+        [
+            "SERNX"
         ]
     ], 
     "delaware corporate bond fund ins": [
@@ -5998,9 +5890,9 @@
             "DVEBX"
         ]
     ], 
-    "dividend income fd": [
+    "dorsey wright focus 5 etf ft": [
         [
-            "XDNIX"
+            "FV"
         ]
     ], 
     "db us dollar bearish powershares": [
@@ -6023,22 +5915,18 @@
             "PXJ"
         ]
     ], 
-    "dreyfus short intermediate munic": [
+    "davis select financial etf": [
         [
-            "DSBBX", 
-            "DIMIX", 
-            "DMYBX"
-        ], 
-        "DSIBX", 
-        "DMBAX"
+            "DFNL"
+        ]
     ], 
     "delaware mid cap value fund clas": [
         [
+            "DLMCX", 
+            "DLMRX", 
             "DLMAX", 
             "DLMIX"
-        ], 
-        "DLMCX", 
-        "DLMRX"
+        ]
     ], 
     "direxion fds dow 30 bull 125x": [
         [
@@ -6065,9 +5953,9 @@
             "DTMBX"
         ]
     ], 
-    "duff amp phelps utility amp corporate bond trust": [
+    "dfa us core equity 2 portfolio": [
         [
-            "DUC"
+            "DFQTX"
         ]
     ], 
     "db xt russell 2000 factor e": [
@@ -6081,9 +5969,9 @@
             "DJSW"
         ]
     ], 
-    "dreyfus core equity fund class b": [
+    "db xt msci uk hedged equity": [
         [
-            "DPEBX"
+            "DBUK"
         ]
     ], 
     "doubleline equities growth fund": [
@@ -6105,6 +5993,11 @@
             "DHFSX"
         ]
     ], 
+    "dimensional 2035 target date ret": [
+        [
+            "DRIGX"
+        ]
+    ], 
     "devstudios international": [
         [
             "DVE.VN"
@@ -6120,11 +6013,14 @@
             "DDRT"
         ]
     ], 
-    "dunham floating rate bond fund c": [
+    "deutsche select alternative allo": [
         [
-            "DAFRX", 
-            "DCFRX", 
-            "DNFRX"
+            "SELAX", 
+            "SELEX", 
+            "SELIX", 
+            "SELSX", 
+            "SELRX", 
+            "SELUX"
         ]
     ], 
     "diversified institutional total": [
@@ -6132,12 +6028,14 @@
             "DITRX"
         ]
     ], 
-    "dreyfus premier enterprise fund": [
+    "deutsche alternative asset alloc": [
         [
-            "DMCCX", 
-            "DMCGX", 
-            "DMCTX", 
-            "DPMGX"
+            "AAAAX", 
+            "AAAPX", 
+            "AAASX", 
+            "AAAZX", 
+            "AAAQX", 
+            "AAAVX"
         ]
     ], 
     "dreyfus small cap equity fund": [
@@ -6155,11 +6053,14 @@
             "DDJRX"
         ]
     ], 
-    "delaware emerging markets fund": [
+    "dynex capital": [
         [
-            "DEMIX"
-        ], 
-        "DEMZX"
+            "DX^B", 
+            "DX^A", 
+            "DX-A", 
+            "DX", 
+            "DX-B"
+        ]
     ], 
     "dreyfus strategic beta emerging": [
         [
@@ -6209,9 +6110,9 @@
             "SKSRX"
         ]
     ], 
-    "dfa ltip portfolio": [
+    "dreyfus minnesota fund class a": [
         [
-            "DRXIX"
+            "PSMNX"
         ]
     ], 
     "diversified real asset income": [
@@ -6219,19 +6120,9 @@
             "DRA"
         ]
     ], 
-    "dreyfus us treasury investor": [
+    "dws ultra short duration fund": [
         [
-            "DUIXX"
-        ]
-    ], 
-    "dreyfus minnesota fund class c": [
-        [
-            "PMNCX"
-        ]
-    ], 
-    "db us deflation etn powershares": [
-        [
-            "DEFL"
+            "SDUBX"
         ]
     ], 
     "dana small cap equity fund insti": [
@@ -6257,8 +6148,7 @@
     "donaldson": [
         [
             "DCI"
-        ], 
-        "DCI"
+        ]
     ], 
     "deutsche gnma fund institutional": [
         [
@@ -6280,9 +6170,9 @@
             "IBLN"
         ]
     ], 
-    "delaware arizona muni": [
+    "dws rreef real estate fd ii dws": [
         [
-            "VAZ"
+            "XSROX"
         ]
     ], 
     "dreyfus basic us mortgage securi": [
@@ -6290,10 +6180,9 @@
             "DIGFX"
         ]
     ], 
-    "deutsche ultra short investment": [
+    "dds wireless international": [
         [
-            "DUSNX", 
-            "DUSVX"
+            "DD.TO"
         ]
     ], 
     "direxion daily gold bull 3x sha": [
@@ -6316,19 +6205,14 @@
             "DHLTX"
         ]
     ], 
-    "dms india midcap index fd inv": [
-        [
-            "DIIMX"
-        ]
-    ], 
     "dfa tax managed us targeted": [
         [
             "DTMVX"
         ]
     ], 
-    "dreyfus international value fd c": [
+    "dsm small mid cap growth fd inst": [
         [
-            "DVLAX"
+            "DSMMX"
         ]
     ], 
     "dms india bank index fund invest": [
@@ -6338,9 +6222,9 @@
     ], 
     "daystar technologies": [
         [
-            "DSTIZ"
-        ], 
-        "DSTI"
+            "DSTIZ", 
+            "DSTI"
+        ]
     ], 
     "diversiyield income fund": [
         [
@@ -6359,9 +6243,9 @@
             "DILRX"
         ]
     ], 
-    "defensive equity guggenheim": [
+    "dreyfus appreciation fund invest": [
         [
-            "DEF"
+            "DGAGX"
         ]
     ], 
     "dreyfus inflation adjusted secur": [
@@ -6376,9 +6260,9 @@
             "DGVCX"
         ]
     ], 
-    "duran ventures": [
+    "darling ingredients": [
         [
-            "DRV.VN"
+            "DAR"
         ]
     ], 
     "direxionwilshire dynamic fund c": [
@@ -6386,9 +6270,9 @@
             "DXDWX"
         ]
     ], 
-    "diamond hill select fd cl y": [
+    "dev mkts bull 3x direxion etf": [
         [
-            "DHTYX"
+            "DZK"
         ]
     ], 
     "dhx media varbl vtg": [
@@ -6411,9 +6295,9 @@
             "DGE.VN"
         ]
     ], 
-    "delanco bancorp nj": [
+    "diageo": [
         [
-            "DLNO"
+            "DEO"
         ]
     ], 
     "dj ubs ind metals tr sub idx etn": [
@@ -6488,6 +6372,12 @@
             "BGU"
         ]
     ], 
+    "duff phelps global utility": [
+        [
+            "DPG", 
+            "XDPGX"
+        ]
+    ], 
     "dyntek": [
         [
             "DYNK"
@@ -6522,12 +6412,6 @@
             "DFFIX"
         ]
     ], 
-    "deluxe": [
-        [
-            "DLX"
-        ], 
-        "DLX"
-    ], 
     "dk sinopharma": [
         [
             "DKSP"
@@ -6538,11 +6422,9 @@
             "DPF-WT.TO"
         ]
     ], 
-    "dreyfus founders balanced fund": [
+    "dreyfus lifetime port growth": [
         [
-            "FRIBX", 
-            "FRIDX", 
-            "FRIUX"
+            "DGIIX"
         ]
     ], 
     "dreyfuslaurel fds dreyfus premi": [
@@ -6560,14 +6442,9 @@
             "SUIRX"
         ]
     ], 
-    "demandtec": [
+    "delaware pooled trust emerging": [
         [
-            "DMAN"
-        ]
-    ], 
-    "digerati technologies": [
-        [
-            "DTGI"
+            "DPEGX"
         ]
     ], 
     "domtar canada paper": [
@@ -6590,14 +6467,14 @@
             "DISH"
         ]
     ], 
-    "delaware us growth fund a clas": [
+    "duff phelps utility corporat": [
         [
-            "DUGAX"
+            "DUC"
         ]
     ], 
-    "dfa california intermediate term": [
+    "delawaretax free colorado fund b": [
         [
-            "DCIBX"
+            "DVBTX"
         ]
     ], 
     "domini pacasia social equity fun": [
@@ -6613,9 +6490,9 @@
             "DEQYX"
         ]
     ], 
-    "dfa tax managed us small cap": [
+    "driehaus event driven fund": [
         [
-            "DFTSX"
+            "DEVDX"
         ]
     ], 
     "distinction incthe": [
@@ -6623,9 +6500,9 @@
             "GD-WT.TO"
         ]
     ], 
-    "duke realty dep": [
+    "doubleline income solutions fun": [
         [
-            "DRE-N"
+            "DSL"
         ]
     ], 
     "dws high income opportunities fu": [
@@ -6663,9 +6540,9 @@
             "DLR-E"
         ]
     ], 
-    "dreyfus lifetime portfolios gro": [
+    "direxion fds evolution large cap": [
         [
-            "DLGRX"
+            "PEVLX"
         ]
     ], 
     "destination xl grp": [
@@ -6676,8 +6553,7 @@
     "darden restaurants": [
         [
             "DRI"
-        ], 
-        "DRI"
+        ]
     ], 
     "driehaus micro cap growth fund": [
         [
@@ -6695,6 +6571,15 @@
             "SDDSX"
         ]
     ], 
+    "dupont fabros technology": [
+        [
+            "DFT", 
+            "DFT^C", 
+            "DFT-A", 
+            "DFT-B", 
+            "DFT-C"
+        ]
+    ], 
     "dreyfus bond market index fund b": [
         [
             "DBIRX"
@@ -6705,9 +6590,12 @@
             "ADK-RT.VN"
         ]
     ], 
-    "direxion monthly dollar bull 2x": [
+    "deutsche diversified market neut": [
         [
-            "DXDBX"
+            "DDMAX", 
+            "DDMCX", 
+            "DDMIX", 
+            "DDMSX"
         ]
     ], 
     "digimarc": [
@@ -6741,9 +6629,9 @@
             "DFEOX"
         ]
     ], 
-    "deutsche world dividend fund ins": [
+    "dreyfus us treasury investor": [
         [
-            "SERNX"
+            "DUIXX"
         ]
     ], 
     "dws international fd dws latin a": [
@@ -6751,18 +6639,12 @@
             "SLAOX"
         ]
     ], 
-    "delaware extended duration bond": [
+    "deutsche large cap focus growth": [
         [
-            "DEEAX", 
-            "DEEBX", 
-            "DEECX", 
-            "DEEIX", 
-            "DEZRX"
-        ]
-    ], 
-    "dreyfus premier cor value fd": [
-        [
-            "DCVTX"
+            "SCQGX", 
+            "SGGAX", 
+            "SGGCX", 
+            "SGGIX"
         ]
     ], 
     "dreyfus institutional reserves t": [
@@ -6772,10 +6654,9 @@
     ], 
     "domtar": [
         [
-            "UFS"
-        ], 
-        "UFS", 
-        "UFS.TO"
+            "UFS", 
+            "UFS.TO"
+        ]
     ], 
     "dws disciplined longshort growt": [
         [
@@ -6833,9 +6714,9 @@
     ], 
     "db gold 2x etn powershares": [
         [
-            "DGP"
-        ], 
-        "DZZ"
+            "DGP", 
+            "DZZ"
+        ]
     ], 
     "deutsche strategic government": [
         [
@@ -6850,9 +6731,9 @@
             "DCIN"
         ]
     ], 
-    "datascension": [
+    "deltathree": [
         [
-            "DSEN"
+            "DDDC"
         ]
     ], 
     "dekania": [
@@ -6911,19 +6792,19 @@
             "DGICX"
         ]
     ], 
-    "design within reach": [
+    "db xt msci europe hgd eq": [
         [
-            "DWRI"
+            "DBEU"
         ]
     ], 
-    "diamond exploration": [
+    "dms india midcap index fd inv": [
         [
-            "DIX.VN"
+            "DIIMX"
         ]
     ], 
-    "dsm small mid cap growth fd inst": [
+    "dreyfus international value fd c": [
         [
-            "DSMMX"
+            "DVLAX"
         ]
     ], 
     "dow jones industrial average fun": [
@@ -6958,9 +6839,11 @@
             "BLND"
         ]
     ], 
-    "dreyfus lifetime port growth": [
+    "dreyfus founders balanced fund": [
         [
-            "DGIIX"
+            "FRIBX", 
+            "FRIDX", 
+            "FRIUX"
         ]
     ], 
     "dealnet capital": [
@@ -6994,12 +6877,13 @@
             "SERCX"
         ]
     ], 
-    "deutsche large cap focus growth": [
+    "delaware extended duration bond": [
         [
-            "SCQGX", 
-            "SGGAX", 
-            "SGGCX", 
-            "SGGIX"
+            "DEEAX", 
+            "DEEBX", 
+            "DEECX", 
+            "DEEIX", 
+            "DEZRX"
         ]
     ], 
     "dreyfus core equity fund class": [
@@ -7023,9 +6907,9 @@
             "DSE"
         ]
     ], 
-    "db xt msci europe hgd eq": [
+    "design within reach": [
         [
-            "DBEU"
+            "DWRI"
         ]
     ], 
     "dynamic materials": [
@@ -7033,11 +6917,9 @@
             "BOOM"
         ]
     ], 
-    "diamond hill core bond fund c": [
+    "desjardins 1to5 yr lad cdn govt": [
         [
-            "DHRAX", 
-            "DHRIX", 
-            "DHRYX"
+            "DCG.TO"
         ]
     ], 
     "dividend income fund": [
@@ -7080,11 +6962,6 @@
     "destinations low duration fixed": [
         [
             "DLDFX"
-        ]
-    ], 
-    "drive shack dspd": [
-        [
-            "DS-D"
         ]
     ], 
     "dreyfus liquid assets": [
@@ -7151,8 +7028,7 @@
     "dana": [
         [
             "DAN"
-        ], 
-        "DAN"
+        ]
     ], 
     "dreyfus premier term": [
         [
@@ -7162,6 +7038,11 @@
     "demand media": [
         [
             "DMD"
+        ]
+    ], 
+    "delaware arizona muni": [
+        [
+            "VAZ"
         ]
     ], 
     "db base metals etn powershares": [
@@ -7234,14 +7115,6 @@
     "dongsheng pharma": [
         [
             "DNGH"
-        ]
-    ], 
-    "dreyfus diversified emerging": [
-        [
-            "SBCEX", 
-            "DBEAX", 
-            "DBECX", 
-            "SBYEX"
         ]
     ], 
     "dyn ishares active pref shares e": [
@@ -7337,9 +7210,9 @@
             "DFS"
         ]
     ], 
-    "deloro resources": [
+    "dws investment tr dws micro cap": [
         [
-            "DLL.VN"
+            "SMFSX"
         ]
     ], 
     "dreyfus premier opportunity fund": [
@@ -7352,6 +7225,11 @@
             "KCTAX", 
             "KCTCX", 
             "SDCSX"
+        ]
+    ], 
+    "deutsche high income fund instit": [
+        [
+            "KHYIX"
         ]
     ], 
     "destra flaherty crumrine prefe": [
@@ -7376,9 +7254,9 @@
             "DM-B"
         ]
     ], 
-    "dayton superior": [
+    "dj emerging markets composite ti": [
         [
-            "DSUP"
+            "EEG"
         ]
     ], 
     "dreyfus basic us government": [
@@ -7415,9 +7293,9 @@
     ], 
     "dfa tax managed us marketwide": [
         [
+            "DFMVX", 
             "DTMMX"
-        ], 
-        "DFMVX"
+        ]
     ], 
     "dreyfus premier emerging mkts fd": [
         [
@@ -7427,11 +7305,6 @@
     "delaware income fds": [
         [
             "DETIX"
-        ]
-    ], 
-    "driehaus global growth fund": [
-        [
-            "DRGGX"
         ]
     ], 
     "dms baltic index fund cl a": [
@@ -7450,10 +7323,10 @@
     "dreyfus municipal cash mgmt plus": [
         [
             "DAMXX", 
+            "DVMXX", 
+            "DMPXX", 
             "DIMXX"
-        ], 
-        "DMPXX", 
-        "DVMXX"
+        ]
     ], 
     "db silver powershares": [
         [
@@ -7468,8 +7341,7 @@
     "dct industrial trust": [
         [
             "DCT"
-        ], 
-        "DCT"
+        ]
     ], 
     "digital ally": [
         [
@@ -7481,9 +7353,9 @@
             "XRAY"
         ]
     ], 
-    "dreyfus insti csh adv investor": [
+    "diversitrust income fund": [
         [
-            "DIAXX"
+            "DTF-UN.TO"
         ]
     ], 
     "dia bras exploration": [
@@ -7538,9 +7410,9 @@
             "DXMIX"
         ]
     ], 
-    "delaware emerging markets fund c": [
+    "delaware pooled trust the emergi": [
         [
-            "DEMCX"
+            "DPEMX"
         ]
     ], 
     "deer park total return credit fu": [
@@ -7570,11 +7442,10 @@
             "DAL.VN"
         ]
     ], 
-    "dorian lpg": [
+    "dorchester minls": [
         [
-            "LPG"
-        ], 
-        "LPG"
+            "DMLP"
+        ]
     ], 
     "dynamic asset allocation class a": [
         [
@@ -7672,12 +7543,9 @@
             "DODLX"
         ]
     ], 
-    "delaware minnesota high yield": [
+    "dreyfus basic nj muni mm fund": [
         [
-            "DVMHX", 
-            "DVMMX", 
-            "DVMYX", 
-            "DMHIX"
+            "DBJXX"
         ]
     ], 
     "dws global commodities stk fd dw": [
@@ -7752,16 +7620,10 @@
             "DHF"
         ]
     ], 
-    "dreyfus international equity fu": [
-        [
-            "DIECX"
-        ]
-    ], 
     "diamond offshore drilling": [
         [
             "DO"
-        ], 
-        "DO"
+        ]
     ], 
     "dresser rand": [
         [
@@ -7776,8 +7638,7 @@
     "dollar general": [
         [
             "DG"
-        ], 
-        "DG"
+        ]
     ], 
     "delaware tax free idaho fund b c": [
         [
@@ -7791,11 +7652,23 @@
     ], 
     "dividend 15 split": [
         [
-            "DF.TO", 
+            "DFN.TO", 
             "DF-PR-A.TO", 
+            "DF.TO", 
             "DFN-PR-A.TO"
-        ], 
-        "DFN.TO"
+        ]
+    ], 
+    "deutsche new york tax free incom": [
+        [
+            "KNTAX", 
+            "KNTCX", 
+            "SNWYX"
+        ]
+    ], 
+    "dundee class a wts": [
+        [
+            "DC-WT.TO"
+        ]
     ], 
     "dundarave resources": [
         [
@@ -7809,19 +7682,19 @@
     ], 
     "dreyfus large cap equity fund": [
         [
+            "DLQIX", 
             "DEYCX", 
             "DLQAX", 
-            "DLQIX"
-        ], 
-        "DLACX"
+            "DLACX"
+        ]
     ], 
     "dreyfus large cap growth fund": [
         [
+            "DGTCX", 
             "DAPAX", 
-            "DAPIX", 
-            "DGTCX"
-        ], 
-        "DLCGX"
+            "DLCGX", 
+            "DAPIX"
+        ]
     ], 
     "delmar bancorp": [
         [
@@ -7853,9 +7726,9 @@
             "DIMN"
         ]
     ], 
-    "dynex power": [
+    "dynavox": [
         [
-            "DNX.VN"
+            "DVOX"
         ]
     ], 
     "dw fixed income allocation etf s": [
@@ -7909,9 +7782,14 @@
             "DSFIX"
         ]
     ], 
-    "dimensional 2035 target date ret": [
+    "dxc technology": [
         [
-            "DRIGX"
+            "DXC"
+        ]
+    ], 
+    "dun bradstreet": [
+        [
+            "DNB"
         ]
     ], 
     "dfa selectively hedged global eq": [
@@ -7919,9 +7797,9 @@
             "DSHGX"
         ]
     ], 
-    "digi intl": [
+    "driehaus global growth fund": [
         [
-            "DGII"
+            "DRGGX"
         ]
     ], 
     "delaware small cap value fund a": [
@@ -7931,9 +7809,9 @@
     ], 
     "digger resources": [
         [
+            "DIG-H.VN", 
             "DIG.VN"
-        ], 
-        "DIG-H.VN"
+        ]
     ], 
     "delaware small cap value fund c": [
         [
@@ -8016,9 +7894,12 @@
             "DZR.TO"
         ]
     ], 
-    "dte energy 750": [
+    "deutsche mlp energy infrastruc": [
         [
-            "DTE-C"
+            "DMPAX", 
+            "DMPCX", 
+            "DMPIX", 
+            "DMPSX"
         ]
     ], 
     "dividnd growth split": [
@@ -8037,9 +7918,9 @@
             "DIMCX"
         ]
     ], 
-    "dreyfus satellite alpha fd cl a": [
+    "dyn ishares act crossover bond e": [
         [
-            "DSAAX"
+            "DXO.TO"
         ]
     ], 
     "dj ubs commodity idx tr etn ipat": [
@@ -8052,14 +7933,19 @@
             "DCA"
         ]
     ], 
-    "dreyfus florida municipal money": [
+    "dreyfus emerging markets fund c": [
         [
-            "DFMXX"
+            "DBPEX"
         ]
     ], 
-    "dws global small cap fund clas": [
+    "dreyfus government cash mgmt par": [
         [
-            "KGDBX"
+            "DPGXX"
+        ]
+    ], 
+    "dehaier medical syst": [
+        [
+            "DHRM"
         ]
     ], 
     "dimensional retirement fixed": [
@@ -8067,9 +7953,9 @@
             "DRFIX"
         ]
     ], 
-    "dreyfus premier balanced class b": [
+    "direxion junior gold mine bull 3": [
         [
-            "PRBBX"
+            "JNUG"
         ]
     ], 
     "dreyfus founders discovery fund": [
@@ -8086,12 +7972,9 @@
             "DVC-H.VN"
         ]
     ], 
-    "dreyfus emerging markets debt lo": [
+    "domini euro pacific social equit": [
         [
-            "DDBAX", 
-            "DDBCX", 
-            "DDBIX", 
-            "DDBYX"
+            "DUPFX"
         ]
     ], 
     "dendreon": [
@@ -8099,9 +7982,9 @@
             "DNDN"
         ]
     ], 
-    "dfa us social core equity 2 po": [
+    "difference capital finan": [
         [
-            "DFUEX"
+            "DCF.TO"
         ]
     ], 
     "donnybrook energy": [
@@ -8136,21 +8019,23 @@
             "TISHX"
         ]
     ], 
-    "dreyfus sp 500 index": [
+    "destiny media technologies": [
         [
-            "PEOPX"
+            "DSNY"
         ]
     ], 
-    "dfa global allocation 6040 ptf": [
+    "davis real estate fund clas": [
         [
-            "DFPRX"
+            "DREBX", 
+            "DRECX", 
+            "DREYX"
         ]
     ], 
     "daylight energy": [
         [
-            "DAY.TO"
-        ], 
-        "DAY-UN.TO"
+            "DAY.TO", 
+            "DAY-UN.TO"
+        ]
     ], 
     "deep down": [
         [
@@ -8167,9 +8052,9 @@
             "SGQBX"
         ]
     ], 
-    "dynamic natural res": [
+    "desjardins 1to5 yr lad cdn": [
         [
-            "DYNI"
+            "DCC.TO"
         ]
     ], 
     "direxion daily msci mexico bull": [
@@ -8177,9 +8062,9 @@
             "MEXX"
         ]
     ], 
-    "direxion latin america bear 3x s": [
+    "dundee first pref s": [
         [
-            "LHB"
+            "DC-PR-B.TO"
         ]
     ], 
     "dreyfus strategic municipal bond fund": [
@@ -8197,9 +8082,13 @@
             "DLN-A"
         ]
     ], 
-    "dynamite resources wt17aug": [
+    "deutsche ultra short duration fu": [
         [
-            "DNR-WT.VN"
+            "MGSFX", 
+            "SDUAX", 
+            "SDUCX", 
+            "SDUSX", 
+            "SDURX"
         ]
     ], 
     "direxion natural gas related bul": [
@@ -8267,6 +8156,11 @@
             "BRIL"
         ]
     ], 
+    "dfa california short term munici": [
+        [
+            "DFCMX"
+        ]
+    ], 
     "digirad": [
         [
             "DRAD"
@@ -8287,14 +8181,14 @@
             "DPRBX"
         ]
     ], 
-    "deutsche equity 500 index fund c": [
+    "dxp enterprise": [
         [
-            "BTIEX"
+            "DXPE"
         ]
     ], 
-    "dreyfuslaurel fd dreyfus m": [
+    "digital music": [
         [
-            "DTMXX"
+            "DMGI"
         ]
     ], 
     "dreyfus founders equity growth": [
@@ -8307,9 +8201,9 @@
             "DEMG"
         ]
     ], 
-    "diana containrshp": [
+    "document sciences cp": [
         [
-            "DCIX"
+            "DOCX"
         ]
     ], 
     "dynamic largecap value powershar": [
@@ -8347,9 +8241,9 @@
             "DR"
         ]
     ], 
-    "dj us financial services ishares": [
+    "dialog": [
         [
-            "IYG"
+            "DLGO"
         ]
     ], 
     "discovery ventures": [
@@ -8372,9 +8266,9 @@
             "DFEL"
         ]
     ], 
-    "data comm management rts": [
+    "discount dental": [
         [
-            "DCM-RT.TO"
+            "DDOO"
         ]
     ], 
     "doubleline total return bond fun": [
@@ -8388,9 +8282,9 @@
             "DPTXX"
         ]
     ], 
-    "dover downs entertainment": [
+    "dinewise": [
         [
-            "DVD"
+            "DWIS"
         ]
     ], 
     "direxion natural gas bear 3x": [
@@ -8403,9 +8297,10 @@
             "ASCXX"
         ]
     ], 
-    "dryden money market fund class m": [
+    "doubleline shiller enhanced inte": [
         [
-            "ABSXX"
+            "DLEUX", 
+            "DSEUX"
         ]
     ], 
     "dynamex": [
@@ -8495,9 +8390,9 @@
     ], 
     "deutsche small cap growth fund": [
         [
+            "SSDIX", 
             "SSDZX"
-        ], 
-        "SSDIX"
+        ]
     ], 
     "dreyfus research longshort equi": [
         [
@@ -8507,9 +8402,9 @@
             "DLYYX"
         ]
     ], 
-    "duff phelps utility corpor": [
+    "duoyuan printing": [
         [
-            "XDUCX"
+            "DYP"
         ]
     ], 
     "desjardins cda multifactor ctrl": [
@@ -8571,13 +8466,11 @@
     ], 
     "diana shipping": [
         [
-            "DSX", 
+            "DSX-B", 
             "DSX^B", 
-            "DSXN"
-        ], 
-        "DSX", 
-        "DSXN", 
-        "DSX-B"
+            "DSXN", 
+            "DSX"
+        ]
     ], 
     "dfa one year fixed income": [
         [
@@ -8605,19 +8498,14 @@
             "DOW"
         ]
     ], 
-    "dupont fabros technology": [
+    "dimeco": [
         [
-            "DFT", 
-            "DFT^C"
-        ], 
-        "DFT", 
-        "DFT-A", 
-        "DFT-B", 
-        "DFT-C"
+            "DIMC"
+        ]
     ], 
-    "dreyfus emerging markets fund c": [
+    "digital development partners": [
         [
-            "DBPEX"
+            "DGDM"
         ]
     ], 
     "direxion fds hy bear fund inves": [
@@ -8648,19 +8536,15 @@
             "PMR"
         ]
     ], 
-    "dnp select income fund": [
+    "dupree mutual funds north caroli": [
         [
-            "XDNPX"
+            "NTFIX", 
+            "NTSMX"
         ]
     ], 
     "dreyfus treasury cash mgmt part": [
         [
             "DTPXX"
-        ]
-    ], 
-    "db xt dj hgd intl real estate": [
-        [
-            "DBRE"
         ]
     ], 
     "decisionpoint system": [
@@ -8697,9 +8581,11 @@
             "DABQX"
         ]
     ], 
-    "df dent small cap growth fund": [
+    "direxion longshort global curre": [
         [
-            "DFDSX"
+            "DXAFX", 
+            "DXCFX", 
+            "DXIFX"
         ]
     ], 
     "dws investment tr dws short term": [
@@ -8718,14 +8604,9 @@
             "DRG-UN.TO"
         ]
     ], 
-    "dj emerging markets composite ti": [
+    "dfa ltip portfolio": [
         [
-            "EEG"
-        ]
-    ], 
-    "dreyfus minnesota fund class a": [
-        [
-            "PSMNX"
+            "DRXIX"
         ]
     ], 
     "ddi": [
@@ -8733,9 +8614,9 @@
             "DDIC"
         ]
     ], 
-    "dws ultra short duration fund": [
+    "dreyfus minnesota fund class c": [
         [
-            "SDUBX"
+            "PMNCX"
         ]
     ], 
     "dreyfus minnesota fund class b": [
@@ -8748,9 +8629,10 @@
             "DAIBX"
         ]
     ], 
-    "dds wireless international": [
+    "deutsche ultra short investment": [
         [
-            "DD.TO"
+            "DUSNX", 
+            "DUSVX"
         ]
     ], 
     "desjardins cdn universe bond": [
@@ -8768,9 +8650,9 @@
             "DMAXX"
         ]
     ], 
-    "darling ingredients": [
+    "duran ventures": [
         [
-            "DAR"
+            "DRV.VN"
         ]
     ], 
     "deutsche global inflation fund": [
@@ -8795,9 +8677,20 @@
             "XKSTX"
         ]
     ], 
+    "dj internet index first trust": [
+        [
+            "FDN"
+        ]
+    ], 
     "darford intl": [
         [
             "WUF.VN"
+        ]
+    ], 
+    "dreyfus money market instruments": [
+        [
+            "DMIXX", 
+            "DMMXX"
         ]
     ], 
     "dreyfus new jersey municipal bon": [
@@ -8841,11 +8734,10 @@
             "LQTXX"
         ]
     ], 
-    "diebold nixdorf": [
+    "diamond hill long short fund cla": [
         [
-            "DBD"
-        ], 
-        "DBD"
+            "DIAMX"
+        ]
     ], 
     "dynegy 700 tangible equi": [
         [
@@ -8919,14 +8811,9 @@
             "LABD"
         ]
     ], 
-    "dreyfus inst pref money market f": [
+    "dreyfus insti csh adv investor": [
         [
-            "DRSXX"
-        ]
-    ], 
-    "diversitrust income fund": [
-        [
-            "DTF-UN.TO"
+            "DIAXX"
         ]
     ], 
     "discovery enterpri": [
@@ -8964,9 +8851,9 @@
             "RDY"
         ]
     ], 
-    "denarii resources": [
+    "defa equity income wisdomtree": [
         [
-            "DNRR"
+            "DTH"
         ]
     ], 
     "dundee energy rts": [
@@ -8988,13 +8875,13 @@
     ], 
     "delaware term diversifie": [
         [
-            "DTIBX", 
-            "DTICX", 
-            "DTINX", 
             "DTRIX", 
-            "DLTZX"
-        ], 
-        "DLTRX"
+            "DLTZX", 
+            "DLTRX", 
+            "DTINX", 
+            "DTICX", 
+            "DTIBX"
+        ]
     ], 
     "dreyfus small cap fund class": [
         [
@@ -9021,12 +8908,9 @@
             "DEBS"
         ]
     ], 
-    "deutsche mlp energy infrastruc": [
+    "dte energy 750": [
         [
-            "DMPAX", 
-            "DMPCX", 
-            "DMPIX", 
-            "DMPSX"
+            "DTE-C"
         ]
     ], 
     "dealertrack holdings": [
@@ -9043,9 +8927,9 @@
             "DCUSX"
         ]
     ], 
-    "dyn ishares act crossover bond e": [
+    "dreyfus satellite alpha fd cl a": [
         [
-            "DXO.TO"
+            "DSAAX"
         ]
     ], 
     "direxion daily ftse developed m": [
@@ -9060,15 +8944,15 @@
     ], 
     "delaware tax free minnesota inte": [
         [
-            "DVSBX", 
+            "DMIIX", 
             "DVSCX", 
-            "DMIIX"
-        ], 
-        "DXCCX"
+            "DVSBX", 
+            "DXCCX"
+        ]
     ], 
-    "difference capital finan": [
+    "dfa us social core equity 2 po": [
         [
-            "DCF.TO"
+            "DFUEX"
         ]
     ], 
     "dodge cox income fund": [
@@ -9169,9 +9053,9 @@
     ], 
     "diamond ranch foods": [
         [
+            "DFDR", 
             "DRFO"
-        ], 
-        "DFDR"
+        ]
     ], 
     "dws target fd dws target 2014 fu": [
         [
@@ -9216,8 +9100,7 @@
     "dominion diamond": [
         [
             "DDC"
-        ], 
-        "DDC"
+        ]
     ], 
     "dreyfus premier growth incom": [
         [
@@ -9236,13 +9119,14 @@
     ], 
     "dragonfly capital": [
         [
+            "DRC-H.VN", 
             "DRC-P.VN"
-        ], 
-        "DRC-H.VN"
+        ]
     ], 
-    "digiliti money": [
+    "dgse": [
         [
-            "DGLT"
+            "DGC", 
+            "DGSE"
         ]
     ], 
     "data income trust units": [
@@ -9261,11 +9145,10 @@
             "DABIX"
         ]
     ], 
-    "dgse": [
+    "digiliti money": [
         [
-            "DGSE"
-        ], 
-        "DGC"
+            "DGLT"
+        ]
     ], 
     "dreyfus massachusetts fund class": [
         [
@@ -9273,6 +9156,11 @@
             "PCMAX", 
             "PMAZX", 
             "PSMAX"
+        ]
+    ], 
+    "db agriculture etn powershares": [
+        [
+            "AGF"
         ]
     ], 
     "dividend capital strategic globa": [
@@ -9360,6 +9248,17 @@
             "KTCSX"
         ]
     ], 
+    "dispatch auto parts": [
+        [
+            "DPPT", 
+            "EVEH"
+        ]
+    ], 
+    "dasan zhone solutions": [
+        [
+            "DZSI"
+        ]
+    ], 
     "delaware small cap growth fund c": [
         [
             "DSCCX", 
@@ -9369,6 +9268,11 @@
     "dreyfus founders passport fd": [
         [
             "FPSSX"
+        ]
+    ], 
+    "dreyfus maryland fund class b": [
+        [
+            "PMDBX"
         ]
     ], 
     "dfa commodity strategy portfolio": [
@@ -9393,11 +9297,6 @@
             "TOLLX", 
             "TOLSX", 
             "TOLZX"
-        ]
-    ], 
-    "driehaus select credit fund": [
-        [
-            "DRSLX"
         ]
     ], 
     "direxion bric bear 2x shares": [
@@ -9462,6 +9361,11 @@
     "denali fund": [
         [
             "XDNYX"
+        ]
+    ], 
+    "digi intl": [
+        [
+            "DGII"
         ]
     ], 
     "dynamite resources": [
@@ -9551,9 +9455,9 @@
             "DCP.TO"
         ]
     ], 
-    "dws strategic high yield tax fre": [
+    "dfa global allocation 2575 ptf": [
         [
-            "NOTBX"
+            "DFGPX"
         ]
     ], 
     "dreyfus premier state bond fund": [
@@ -9581,8 +9485,7 @@
     "deckers outdoor": [
         [
             "DECK"
-        ], 
-        "DECK"
+        ]
     ], 
     "db xt msci brazil hgd eq": [
         [
@@ -9599,11 +9502,10 @@
             "XKSMX"
         ]
     ], 
-    "duff phelps global utility": [
+    "dominion citrus": [
         [
-            "XDPGX"
-        ], 
-        "DPG"
+            "DMN-PR-A.TO"
+        ]
     ], 
     "dime bncp lit tr w": [
         [
@@ -9669,13 +9571,13 @@
     ], 
     "deutsche global small cap fund": [
         [
-            "KGDIX"
-        ], 
-        "KGDZX"
+            "KGDIX", 
+            "KGDZX"
+        ]
     ], 
-    "dusolo fertilizers": [
+    "delaware small cap value fund": [
         [
-            "DSF.VN"
+            "DEVIX"
         ]
     ], 
     "dreman mid cap quantitative fund": [
@@ -9695,22 +9597,19 @@
             "DXDDX"
         ]
     ], 
-    "daybreak oil gas": [
+    "dlh holdings": [
         [
-            "DBRM"
+            "DLHC"
         ]
     ], 
     "dycom industries": [
         [
             "DY"
-        ], 
-        "DY"
+        ]
     ], 
-    "dreyfus diversified global fund": [
+    "davenport balanced income fund": [
         [
-            "DDGAX", 
-            "DDGCX", 
-            "DDGIX"
+            "DBALX"
         ]
     ], 
     "darnley bay resources": [
@@ -9725,9 +9624,9 @@
     ], 
     "dreyfus midcap index fund": [
         [
+            "PESPX", 
             "DMIDX"
-        ], 
-        "PESPX"
+        ]
     ], 
     "db 3x japan gov bond etn powersh": [
         [
@@ -9759,9 +9658,14 @@
             "SXPBX"
         ]
     ], 
-    "dreyfus premier balanced fd cl t": [
+    "dtf tax free income": [
         [
-            "DBFTX"
+            "XDTFX"
+        ]
+    ], 
+    "dreyfus lifetime portfolios gro": [
+        [
+            "DLGRX"
         ]
     ], 
     "digital angel": [
@@ -9809,20 +9713,23 @@
             "DML-WT-A.TO"
         ]
     ], 
-    "ds healthcare cmn": [
+    "dreman contrarian small cap valu": [
         [
-            "DSKX"
+            "DRISX", 
+            "DRSVX"
         ]
     ], 
     "denbury resources": [
         [
             "DNR"
-        ], 
-        "DNR"
+        ]
     ], 
-    "direxion junior gold mine bear 3": [
+    "deutsche strategic high yield ta": [
         [
-            "JDST"
+            "NOTAX", 
+            "NOTCX", 
+            "NOTIX", 
+            "SHYTX"
         ]
     ], 
     "dt asia unit": [
@@ -9843,26 +9750,25 @@
             "DBOYX"
         ]
     ], 
-    "delaware enhanced global dividen": [
+    "delaware pooled trust the real": [
         [
-            "XDEWX", 
-            "DEX"
+            "DPRTX"
         ]
     ], 
     "delaware small cap core fund": [
         [
+            "DCZRX", 
             "DCCAX"
-        ], 
-        "DCZRX"
+        ]
     ], 
     "dividend achievers powershares": [
         [
             "PFM"
         ]
     ], 
-    "dominion citrus prf 1413 cad2": [
+    "dynetek industries com npv": [
         [
-            "DMN-PA.TO"
+            "DNK.TO"
         ]
     ], 
     "dynamic financials powershares": [
@@ -9893,16 +9799,9 @@
             "DAGXX"
         ]
     ], 
-    "dow jones us health care plus fd": [
+    "data communications mgmt": [
         [
-            "NDJAX", 
-            "NDJBX", 
-            "NDJCX"
-        ]
-    ], 
-    "dreyfus frounders discovery fun": [
-        [
-            "FDITX"
+            "DCM.TO"
         ]
     ], 
     "db x 2010 target date etf": [
@@ -9915,42 +9814,42 @@
             "DGMIX"
         ]
     ], 
-    "dj us basic materials ishares": [
+    "dodge cox stock fund": [
         [
-            "IYM"
+            "DODGX"
         ]
     ], 
     "delphi automotive": [
         [
             "DLPH"
-        ], 
-        "DLPH"
+        ]
     ], 
     "dataram": [
         [
             "DRAM"
         ]
     ], 
-    "delphi energy": [
+    "dreyfus emerging asia fund class": [
         [
-            "DEE.TO"
+            "DEAAX", 
+            "DEACX"
         ]
     ], 
     "dalradian resources": [
         [
-            "DNA.TO"
-        ], 
-        "DNA-WT.TO", 
-        "DNA-WT-A.TO"
+            "DNA-WT-A.TO", 
+            "DNA.TO", 
+            "DNA-WT.TO"
+        ]
     ], 
     "direxion monthly sp 500 bull 2x": [
         [
             "DXSLX"
         ]
     ], 
-    "dws global high income fd cl b": [
+    "doxa energy": [
         [
-            "SGHBX"
+            "DXA.VN"
         ]
     ], 
     "deutsche latin american equity f": [
@@ -9963,9 +9862,9 @@
             "PBE"
         ]
     ], 
-    "delaware balanced fund instituti": [
+    "delphi energy 10 pct notes": [
         [
-            "DEICX"
+            "DEE-NT.TO"
         ]
     ], 
     "dj ubs coffee tr sub idx etn ipa": [
@@ -10000,11 +9899,6 @@
     "delaware tax free usa fund i cla": [
         [
             "DTFIX"
-        ]
-    ], 
-    "dream unlimited": [
-        [
-            "DRM.TO"
         ]
     ], 
     "dimensional 2030 target date ret": [
@@ -10093,9 +9987,9 @@
             "DPWAX"
         ]
     ], 
-    "deutsche high income fund clas": [
+    "diasense": [
         [
-            "KHYQX"
+            "DSNS"
         ]
     ], 
     "dreyfus treasury cash mgmt admi": [
@@ -10110,11 +10004,11 @@
     ], 
     "dreyfus tax exempt cash mgmt fds": [
         [
+            "DEVXX", 
+            "DEIXX", 
             "DEPXX", 
-            "DEVXX"
-        ], 
-        "DEAXX", 
-        "DEIXX"
+            "DEAXX"
+        ]
     ], 
     "dynamic health prods": [
         [
@@ -10171,14 +10065,9 @@
             "GRRGX"
         ]
     ], 
-    "direxion technology bull 3x shar": [
+    "dreyfus treasury cash managemen": [
         [
-            "TYH"
-        ]
-    ], 
-    "dreyfus gnma fund class": [
-        [
-            "GPNIX"
+            "DTSXX"
         ]
     ], 
     "desjardins dev xus xcda mltifact": [
@@ -10196,9 +10085,9 @@
             "SGGBX"
         ]
     ], 
-    "dreyfus maryland fund class b": [
+    "delaware trend fund class r": [
         [
-            "PMDBX"
+            "DETRX"
         ]
     ], 
     "dws rreef securities tr dws rree": [
@@ -10206,9 +10095,9 @@
             "RRRBX"
         ]
     ], 
-    "direxion fds sp 500 bear 1x fu": [
+    "dreyfus inst pref money mkt fd": [
         [
-            "PSPSX"
+            "DPPXX"
         ]
     ], 
     "dj 2x select dividend etn": [
@@ -10235,9 +10124,9 @@
             "DVO-P.VN"
         ]
     ], 
-    "dfa emerging markets core equit": [
+    "dr pepper snapple": [
         [
-            "DFCEX"
+            "DPS"
         ]
     ], 
     "diversicare healthca": [
@@ -10260,9 +10149,9 @@
             "DGEIX"
         ]
     ], 
-    "dws advisor fds iii dws lifecycl": [
+    "durect": [
         [
-            "BTILX"
+            "DRRX"
         ]
     ], 
     "dpl": [
@@ -10281,17 +10170,17 @@
             "DNYFF"
         ]
     ], 
-    "dreyfus premier yield advantage": [
+    "dunham small cap value fund clas": [
         [
-            "DPYBX", 
-            "DYADX"
+            "DASVX", 
+            "DCSVX", 
+            "DNSVX"
         ]
     ], 
     "douglas emmett": [
         [
             "DEI"
-        ], 
-        "DEI"
+        ]
     ], 
     "dupree mutual funds alabama tax": [
         [
@@ -10313,16 +10202,14 @@
             "DPSBX"
         ]
     ], 
-    "dasan zhone solutions": [
+    "delta tech hld wt": [
         [
-            "DZSI"
+            "DELTW"
         ]
     ], 
-    "direxion hilton tactical income": [
+    "dld": [
         [
-            "HCYAX", 
-            "HCYIX", 
-            "HCYCX"
+            "DLDG"
         ]
     ], 
     "duluth hldg cl b cmn": [
@@ -10335,11 +10222,10 @@
             "DGVXX"
         ]
     ], 
-    "dreyfus mid cap growth fund clas": [
+    "dividend growth split": [
         [
-            "FRSDX", 
-            "FRSPX", 
-            "FRSRX"
+            "DGS.TO", 
+            "DGS-PR-A.TO"
         ]
     ], 
     "daleco resources cp": [
@@ -10354,9 +10240,9 @@
             "DHMIX"
         ]
     ], 
-    "dfa intermediate government fixe": [
+    "dreyfus cash mgmt plus admin": [
         [
-            "DFIGX"
+            "DCAXX"
         ]
     ], 
     "dj ubs commodity idx tr etn ubs": [
@@ -10372,16 +10258,14 @@
             "SDGRX"
         ]
     ], 
-    "dunham international opportunity": [
+    "decourcy capital tier2": [
         [
-            "DAIOX", 
-            "DCIOX", 
-            "DNIOX"
+            "DCR-P.VN"
         ]
     ], 
-    "db xt msci italy hgd eq": [
+    "dorel industries 55": [
         [
-            "DBIT"
+            "DII-DB-U.TO"
         ]
     ], 
     "dgm minerals": [
@@ -10404,9 +10288,9 @@
             "DEATX"
         ]
     ], 
-    "db crude oil 2x etn powershares": [
+    "db 3x long 25 yr trsy bd etn po": [
         [
-            "DTO"
+            "LBND"
         ]
     ], 
     "delaware national municipal inco": [
@@ -10424,23 +10308,14 @@
             "DRPIX"
         ]
     ], 
-    "dreyfusthe boston small": [
+    "driehaus select credit fund": [
         [
-            "SDSCX", 
-            "SSETX", 
-            "STSVX", 
-            "DBMAX", 
-            "DBMCX", 
-            "DBMYX", 
-            "SSYGX", 
-            "BOSCX", 
-            "BOSYX", 
-            "RUDAX"
+            "DRSLX"
         ]
     ], 
-    "diamond hill reseach opportuniti": [
+    "db xt msci all china eq": [
         [
-            "DHROX"
+            "CN"
         ]
     ], 
     "dreyfus diversified large cap fu": [
@@ -10462,9 +10337,9 @@
     ], 
     "delrand resources": [
         [
+            "DRN-H.VN", 
             "DRN.TO"
-        ], 
-        "DRN-H.VN"
+        ]
     ], 
     "delaware tax free pennsylvania f": [
         [
@@ -10538,6 +10413,11 @@
             "DMB"
         ]
     ], 
+    "diamondhead casino": [
+        [
+            "DHCC"
+        ]
+    ], 
     "domini europacific social equity": [
         [
             "DUPPX"
@@ -10553,9 +10433,9 @@
             "DICXX"
         ]
     ], 
-    "db 3x german bund etn powershare": [
+    "diamond hill select fund class a": [
         [
-            "BUNT"
+            "DHTAX"
         ]
     ], 
     "deutsche small cap core fund": [
@@ -10569,11 +10449,10 @@
             "DHTCX"
         ]
     ], 
-    "digitalglobe": [
+    "dream industrial reit": [
         [
-            "DGI"
-        ], 
-        "DGI"
+            "DIR-UN.TO"
+        ]
     ], 
     "direxion longshort global ipo f": [
         [
@@ -10596,10 +10475,9 @@
             "DLENX"
         ]
     ], 
-    "dispatch auto parts": [
+    "dividend income fd": [
         [
-            "DPPT", 
-            "EVEH"
+            "XDNIX"
         ]
     ], 
     "dfa short term municipal bond po": [
@@ -10612,9 +10490,13 @@
             "JJG"
         ]
     ], 
-    "davis select financial etf": [
+    "dreyfus short intermediate munic": [
         [
-            "DFNL"
+            "DSBBX", 
+            "DIMIX", 
+            "DMYBX", 
+            "DMBAX", 
+            "DSIBX"
         ]
     ], 
     "dreyfus core equity fund class a": [
@@ -10632,9 +10514,9 @@
             "DPECX"
         ]
     ], 
-    "db xt msci uk hedged equity": [
+    "dreyfus core equity fund class b": [
         [
-            "DBUK"
+            "DPEBX"
         ]
     ], 
     "deer consumer products": [
@@ -10642,14 +10524,12 @@
             "DEER"
         ]
     ], 
-    "deutsche alternative asset alloc": [
+    "dreyfus premier enterprise fund": [
         [
-            "AAAAX", 
-            "AAAPX", 
-            "AAASX", 
-            "AAAZX", 
-            "AAAQX", 
-            "AAAVX"
+            "DMCCX", 
+            "DMCGX", 
+            "DMCTX", 
+            "DPMGX"
         ]
     ], 
     "db xt msci spain hedged equity e": [
@@ -10675,6 +10555,14 @@
     "dundee 5 first prf": [
         [
             "DC-PA.TO"
+        ]
+    ], 
+    "delaware international bond fd c": [
+        [
+            "DPIFX", 
+            "DCIFX", 
+            "DIIFX", 
+            "DRIFX"
         ]
     ], 
     "dot resources": [
@@ -10715,9 +10603,9 @@
             "DEQIX"
         ]
     ], 
-    "delaware pooled trust emerging": [
+    "digerati technologies": [
         [
-            "DPEGX"
+            "DTGI"
         ]
     ], 
     "dev mkts ex us small cap alphade": [
@@ -10730,6 +10618,11 @@
             "DRDAX", 
             "DRDCX", 
             "DRDIX"
+        ]
+    ], 
+    "direxion fds u s government": [
+        [
+            "DXMXX"
         ]
     ], 
     "dominion res": [
@@ -10752,9 +10645,9 @@
             "DDD.TO"
         ]
     ], 
-    "deltathree": [
+    "datascension": [
         [
-            "DDDC"
+            "DSEN"
         ]
     ], 
     "dejour energy": [
@@ -10762,10 +10655,9 @@
             "DEJ.TO"
         ]
     ], 
-    "dreyfus money market instruments": [
+    "diamond exploration": [
         [
-            "DMIXX", 
-            "DMMXX"
+            "DIX.VN"
         ]
     ], 
     "dj global real estate etf spdr": [
@@ -10796,8 +10688,12 @@
     "duke realty": [
         [
             "DRE"
-        ], 
-        "DRE"
+        ]
+    ], 
+    "dfa international small": [
+        [
+            "DFISX"
+        ]
     ], 
     "dimensional 2010 target date ret": [
         [
@@ -10824,9 +10720,12 @@
             "DEK.W"
         ]
     ], 
-    "dj euro stoxx 50 idx": [
+    "dreyfus diversified emerging": [
         [
-            "DBX"
+            "SBCEX", 
+            "DBEAX", 
+            "DBECX", 
+            "SBYEX"
         ]
     ], 
     "dws money market prime series dw": [
@@ -10837,9 +10736,9 @@
             "DOSXX"
         ]
     ], 
-    "dws investment tr dws micro cap": [
+    "deloro resources": [
         [
-            "SMFSX"
+            "DLL.VN"
         ]
     ], 
     "direxion funds etf": [
@@ -10852,14 +10751,14 @@
             "DPDFX"
         ]
     ], 
-    "deutsche high income fund instit": [
+    "dj us financial services ishares": [
         [
-            "KHYIX"
+            "IYG"
         ]
     ], 
-    "digitalfx intl": [
+    "dayton superior": [
         [
-            "DXN"
+            "DSUP"
         ]
     ], 
     "dave busters ente": [
@@ -10894,9 +10793,17 @@
             "DPS-UN.TO"
         ]
     ], 
-    "dreyfus basic nj muni mm fund": [
+    "demandware": [
         [
-            "DBJXX"
+            "DWRE"
+        ]
+    ], 
+    "delaware minnesota high yield": [
+        [
+            "DVMHX", 
+            "DVMMX", 
+            "DVMYX", 
+            "DMHIX"
         ]
     ], 
     "dreyfus founders passport fund": [
@@ -10918,9 +10825,9 @@
             "DSPIX"
         ]
     ], 
-    "davenport core fund": [
+    "dreyfus international equity fu": [
         [
-            "DAVPX"
+            "DIECX"
         ]
     ], 
     "deq systems": [
@@ -10950,11 +10857,11 @@
     ], 
     "delaware tax free usa intermedia": [
         [
-            "DMUSX", 
             "DUIBX", 
-            "DUICX"
-        ], 
-        "DUSIX"
+            "DUICX", 
+            "DUSIX", 
+            "DMUSX"
+        ]
     ], 
     "db 3x long us dollar fut etn pow": [
         [
@@ -11017,9 +10924,9 @@
             "DEX"
         ]
     ], 
-    "destiny media technologies": [
+    "dreyfus sp 500 index": [
         [
-            "DSNY"
+            "PEOPX"
         ]
     ], 
     "deutsche global equity fund clas": [
@@ -11030,20 +10937,21 @@
             "DBIVX"
         ]
     ], 
-    "db xt msci eurozone high div yld": [
+    "deutsche lifecompass 2015 fund c": [
         [
-            "HDEZ"
+            "SPBAX", 
+            "SPDAX", 
+            "SPDCX"
         ]
     ], 
     "dht holdings": [
         [
             "DHT"
-        ], 
-        "DHT"
+        ]
     ], 
-    "dxp enterprise": [
+    "deutsche equity 500 index fund c": [
         [
-            "DXPE"
+            "BTIEX"
         ]
     ], 
     "db 3x short 25 yr trsy bd etn": [
@@ -11054,6 +10962,11 @@
     "direxion longshort global ipo c": [
         [
             "DXGCX"
+        ]
+    ], 
+    "db xt invt grd bd intr rt hdg": [
+        [
+            "IGIH"
         ]
     ], 
     "delaware pooled tr smid cap gwth": [
@@ -11068,10 +10981,9 @@
             "DYN", 
             "DYN.A", 
             "DYNC", 
-            "DYN.WS"
-        ], 
-        "DYN", 
-        "DYN-A"
+            "DYN.WS", 
+            "DYN-A"
+        ]
     ], 
     "dolphin digitl media": [
         [
@@ -11088,14 +11000,19 @@
             "DEUCX"
         ]
     ], 
+    "dj euro stoxx 50 idx": [
+        [
+            "DBX"
+        ]
+    ], 
     "dynamic networking powershares": [
         [
             "PXQ"
         ]
     ], 
-    "db agriculture etn powershares": [
+    "dreyfus new zealand dollar fund": [
         [
-            "AGF"
+            "BNZ"
         ]
     ], 
     "duff phelps": [
@@ -11126,8 +11043,7 @@
     "deutsch bk contingent cap tr v": [
         [
             "DKT"
-        ], 
-        "DKT"
+        ]
     ], 
     "db base metals 1x etn powershar": [
         [
@@ -11154,9 +11070,9 @@
             "DCIU"
         ]
     ], 
-    "dianor resources": [
+    "dreyfus inst pref money market f": [
         [
-            "DOR.VN"
+            "DRSXX"
         ]
     ], 
     "db xt msci eafe hgd eq": [
@@ -11164,20 +11080,24 @@
             "DBEF"
         ]
     ], 
-    "direxion daily pharmaceutical": [
+    "digital realty trust": [
         [
-            "PILL", 
-            "PILS"
+            "DLR", 
+            "DLR-F", 
+            "DLR-G", 
+            "DLR^I", 
+            "DLR^H", 
+            "DLR^G"
         ]
     ], 
     "deutsche small cap value fund": [
         [
-            "KDSAX", 
             "KDSCX", 
-            "KDSSX"
-        ], 
-        "KDSZX", 
-        "KDSIX"
+            "KDSSX", 
+            "KDSAX", 
+            "KDSIX", 
+            "KDSZX"
+        ]
     ], 
     "depositary shares each represe": [
         [
@@ -11234,6 +11154,20 @@
             "DXWCX"
         ]
     ], 
+    "dreyfusthe boston small": [
+        [
+            "SDSCX", 
+            "SSETX", 
+            "STSVX", 
+            "DBMAX", 
+            "DBMCX", 
+            "DBMYX", 
+            "SSYGX", 
+            "BOSCX", 
+            "BOSYX", 
+            "RUDAX"
+        ]
+    ], 
     "dreyfus premier midcap stock fun": [
         [
             "DDMRX", 
@@ -11261,6 +11195,11 @@
             "DORB"
         ]
     ], 
+    "diebold nixdorf": [
+        [
+            "DBD"
+        ]
+    ], 
     "ditech networks": [
         [
             "DITC"
@@ -11271,9 +11210,9 @@
             "PJP"
         ]
     ], 
-    "dfa global allocation 2575 ptf": [
+    "dws strategic high yield tax fre": [
         [
-            "DFGPX"
+            "NOTBX"
         ]
     ], 
     "diamond hill long short fd cl y": [
@@ -11291,9 +11230,9 @@
             "ASHS"
         ]
     ], 
-    "delaware small cap value fund": [
+    "dusolo fertilizers": [
         [
-            "DEVIX"
+            "DSF.VN"
         ]
     ], 
     "diamond hill large cap fund clas": [
@@ -11326,12 +11265,11 @@
             "PCALX"
         ]
     ], 
-    "dreyfus select managers longsho": [
+    "dow jones us health care plus fd": [
         [
-            "DBNAX", 
-            "DBNCX", 
-            "DBNIX", 
-            "DBNYX"
+            "NDJAX", 
+            "NDJBX", 
+            "NDJCX"
         ]
     ], 
     "du pont e i 450 pfd": [
@@ -11344,9 +11282,9 @@
             "SERBX"
         ]
     ], 
-    "delphi energy 10 pct notes": [
+    "delaware balanced fund instituti": [
         [
-            "DEE-NT.TO"
+            "DEICX"
         ]
     ], 
     "dreyfus high yield municipal bon": [
@@ -11368,9 +11306,9 @@
             "SCALX"
         ]
     ], 
-    "db agriculture 1x etn powershar": [
+    "dream unlimited": [
         [
-            "ADZ"
+            "DRM.TO"
         ]
     ], 
     "decade resources": [
@@ -11386,6 +11324,17 @@
     "dj select dividend index ishares": [
         [
             "DVY"
+        ]
+    ], 
+    "dividend growth tr rising divid": [
+        [
+            "ICRDX", 
+            "ICRGX"
+        ]
+    ], 
+    "dreyfus premier balanced fd cl t": [
+        [
+            "DBFTX"
         ]
     ], 
     "dax germany etf": [
@@ -11405,9 +11354,9 @@
             "PSFLX"
         ]
     ], 
-    "db italian treas bond etn powers": [
+    "dreyfus gnma fund class": [
         [
-            "ITLY"
+            "GPNIX"
         ]
     ], 
     "direxion smallcap bull": [
@@ -11415,9 +11364,9 @@
             "SMLL"
         ]
     ], 
-    "durect": [
+    "dws advisor fds iii dws lifecycl": [
         [
-            "DRRX"
+            "BTILX"
         ]
     ], 
     "diversified investors value fund": [
@@ -11425,17 +11374,16 @@
             "DVVLX"
         ]
     ], 
-    "diamondhead casino": [
+    "direxion hilton tactical income": [
         [
-            "DHCC"
+            "HCYAX", 
+            "HCYIX", 
+            "HCYCX"
         ]
     ], 
-    "delaware international bond fd c": [
+    "dionex": [
         [
-            "DPIFX", 
-            "DCIFX", 
-            "DIIFX", 
-            "DRIFX"
+            "DNEX"
         ]
     ], 
     "dfa short duration real return": [
@@ -11453,11 +11401,10 @@
             "DDY.VN"
         ]
     ], 
-    "datalink": [
+    "dreyfus municipal money market f": [
         [
-            "DTLK"
-        ], 
-        "DTL-"
+            "DTEXX"
+        ]
     ], 
     "db x trackers regulated utiliti": [
         [
@@ -11473,8 +11420,7 @@
     "dcp midstream lp": [
         [
             "DCP"
-        ], 
-        "DCP"
+        ]
     ], 
     "deutsche tele ag ads": [
         [
@@ -11493,9 +11439,9 @@
     ], 
     "devonshire resources": [
         [
+            "DSHRF", 
             "DSH.VN"
-        ], 
-        "DSHRF"
+        ]
     ], 
     "daytona energy": [
         [
@@ -11517,22 +11463,20 @@
             "DFEQX"
         ]
     ], 
-    "demandware": [
+    "direxion junior gold mine bear 3": [
         [
-            "DWRE"
+            "JDST"
         ]
     ], 
     "doubleline income solutions fund": [
         [
-            "DSL"
-        ], 
-        "XDSLX"
+            "DSL", 
+            "XDSLX"
+        ]
     ], 
-    "deutsche lifecompass 2015 fund c": [
+    "db xt msci eurozone high div yld": [
         [
-            "SPBAX", 
-            "SPDAX", 
-            "SPDCX"
+            "HDEZ"
         ]
     ], 
     "dba chubb new": [
@@ -11540,10 +11484,9 @@
             "CB"
         ]
     ], 
-    "document security systems": [
+    "dianor resources": [
         [
-            "DMC", 
-            "DSS"
+            "DOR.VN"
         ]
     ], 
     "delaware florida insured muni": [
@@ -11561,23 +11504,26 @@
             "DDR-G"
         ]
     ], 
-    "dodge cox balanced fund": [
+    "delta entmt": [
         [
-            "DODBX"
+            "DENG", 
+            "DENGE"
         ]
     ], 
-    "davis financial fund class": [
+    "db us deflation etn powershares": [
         [
-            "DFFCX", 
-            "DFIBX", 
-            "DVFYX", 
-            "RPFGX"
+            "DEFL"
         ]
     ], 
-    "dividend growth tr rising divid": [
+    "df dent small cap growth fund": [
         [
-            "ICRDX", 
-            "ICRGX"
+            "DFDSX"
+        ]
+    ], 
+    "dorel industries c": [
+        [
+            "DII-A.TO", 
+            "DII-B.TO"
         ]
     ], 
     "dreyfus india fd cl a": [
@@ -11602,17 +11548,13 @@
     ], 
     "dte energy": [
         [
-            "DTE", 
             "DTJ", 
+            "DTE", 
+            "DTZ", 
+            "DTY", 
             "DTQ", 
-            "DTV", 
-            "DTY"
-        ], 
-        "DTV", 
-        "DTQ", 
-        "DTZ", 
-        "DTY", 
-        "DTE"
+            "DTV"
+        ]
     ], 
     "damon capital": [
         [
@@ -11620,16 +11562,15 @@
             "DAM-H.VN"
         ]
     ], 
-    "delta entmt": [
+    "dodge cox balanced fund": [
         [
-            "DENG", 
-            "DENGE"
+            "DODBX"
         ]
     ], 
     "divestco": [
         [
-            "DVT.VN"
-        ], 
-        "DVT.TO"
+            "DVT.VN", 
+            "DVT.TO"
+        ]
     ]
 }

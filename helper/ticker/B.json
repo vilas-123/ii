@@ -9,9 +9,9 @@
             "BKR.VN"
         ]
     ], 
-    "biolargo": [
+    "blandings capital": [
         [
-            "BLGO"
+            "BDC-P.VN"
         ]
     ], 
     "bac cap tr iii": [
@@ -49,6 +49,11 @@
             "BXS-DB-B.TO"
         ]
     ], 
+    "brown advisory opportunity inves": [
+        [
+            "BIAOX"
+        ]
+    ], 
     "blackrock cori 2023 fund institu": [
         [
             "BCZIX"
@@ -71,10 +76,10 @@
     ], 
     "blackrock new york muni trust": [
         [
+            "RNY", 
+            "BNY", 
             "BQH"
-        ], 
-        "RNY", 
-        "BNY"
+        ]
     ], 
     "black birch capital acq iii": [
         [
@@ -86,21 +91,20 @@
             "BCOSX"
         ]
     ], 
-    "biotechnology index nyse etf": [
+    "biltomore index enhancing fund c": [
         [
-            "FBT"
-        ]
-    ], 
-    "blackrock lifepath index 2030 po": [
-        [
-            "LINAX", 
-            "LINIX", 
-            "LINKX"
+            "BLTAX"
         ]
     ], 
     "bacterin intl hldgs": [
         [
             "BONE"
+        ]
+    ], 
+    "battle mountain gold": [
+        [
+            "BMGX", 
+            "BMG.VN"
         ]
     ], 
     "banc of america retirement 2020": [
@@ -187,15 +191,10 @@
     ], 
     "bb t national tax free money": [
         [
+            "BNIXX", 
             "BBBXX", 
+            "BNAXX", 
             "BNCXX"
-        ], 
-        "BNAXX", 
-        "BNIXX"
-    ], 
-    "blandings capital": [
-        [
-            "BDC-P.VN"
         ]
     ], 
     "bmo global national res fd cl a": [
@@ -235,9 +234,9 @@
             "BNS-PP.TO"
         ]
     ], 
-    "blackrock internat val r": [
+    "blackrock liq fds temp fd bear s": [
         [
-            "MRIVX"
+            "BTVXX"
         ]
     ], 
     "bushido capital longshort fd": [
@@ -255,9 +254,11 @@
             "BGFV"
         ]
     ], 
-    "bk of montreal bnon cum prf s": [
+    "brandes global opportunities val": [
         [
-            "BMO-PH.TO"
+            "BGOAX", 
+            "BGOCX", 
+            "BGOIX"
         ]
     ], 
     "bretton fund": [
@@ -287,11 +288,9 @@
     ], 
     "bhp billiton": [
         [
+            "BHP", 
             "BBL"
-        ], 
-        "BBL", 
-        "BHP", 
-        "BHP"
+        ]
     ], 
     "bristol myers squibb": [
         [
@@ -308,11 +307,9 @@
             "BRC.VN"
         ]
     ], 
-    "bmo cl b pref shares ser": [
+    "baron discovery fund r6 shs": [
         [
-            "BMO-PR-R.TO", 
-            "BMO-PR-S.TO", 
-            "BMO-PR-W.TO"
+            "BDFUX"
         ]
     ], 
     "bmc stock holdings": [
@@ -332,80 +329,79 @@
     ], 
     "bank of america": [
         [
+            "MKF", 
+            "SMY", 
             "ACK", 
+            "SMU", 
+            "BAC^A", 
+            "BAC^I", 
+            "BAC^C", 
+            "MHM", 
+            "BAC^E", 
+            "BAC", 
+            "SVW", 
             "CVF", 
-            "LMZ", 
-            "MQC", 
-            "SBA", 
             "SKL", 
             "SKN", 
-            "ADF", 
-            "IKJ", 
-            "IKL", 
-            "IKM", 
-            "IKR", 
-            "SCT", 
-            "ADJ", 
-            "BSQ", 
-            "CGQ", 
-            "LDX", 
+            "MSC", 
+            "BAC^L", 
             "MBL", 
-            "MGJ", 
-            "MKF", 
-            "MLA", 
-            "MMY", 
-            "MPD", 
-            "MPE", 
-            "MZW", 
-            "RIH", 
-            "SMY", 
-            "SNK", 
+            "IKR", 
+            "MQC", 
+            "BAC^W", 
+            "BSQ", 
+            "SZE", 
+            "BAC^Y", 
             "SOS", 
-            "SVW", 
-            "SZE"
-        ], 
-        "MMF", 
-        "SMU", 
-        "BAC", 
-        "BAC-W", 
-        "MSC", 
-        "SDA", 
-        "DFF", 
-        "MHM", 
-        "MHW", 
-        "SHN", 
-        "BML^L", 
-        "BML^J", 
-        "BML^H", 
-        "BAC^W", 
-        "BML^I", 
-        "BAC^Y", 
-        "BML^G", 
-        "BAC-C", 
-        "BAC^A", 
-        "BAC-Y", 
-        "BAC^C", 
-        "BAC^E", 
-        "BAC^D", 
-        "BAC-A", 
-        "BAC^I", 
-        "BAC.WS.A", 
-        "BAC.WS.B", 
-        "BAC^L", 
-        "BAC", 
-        "SYO"
+            "RIH", 
+            "BAC-A", 
+            "CGQ", 
+            "SCT", 
+            "BAC.WS.B", 
+            "LDX", 
+            "IKM", 
+            "IKL", 
+            "BML^L", 
+            "MLA", 
+            "BML^J", 
+            "BML^H", 
+            "BML^I", 
+            "BML^G", 
+            "BAC-C", 
+            "LMZ", 
+            "ADF", 
+            "BAC-Y", 
+            "MPE", 
+            "IKJ", 
+            "MHW", 
+            "DFF", 
+            "ADJ", 
+            "SHN", 
+            "BAC-W", 
+            "MPD", 
+            "MZW", 
+            "MMY", 
+            "MGJ", 
+            "SYO", 
+            "SNK", 
+            "SBA", 
+            "SDA", 
+            "BAC.WS.A", 
+            "MMF", 
+            "BAC^D"
+        ]
     ], 
-    "bmo covered call canadia": [
+    "blackrock fds nc muni mm insti c": [
         [
-            "ZWB.TO"
+            "PNCXX"
         ]
     ], 
     "blackrock midcap index fund": [
         [
-            "BRMIX"
-        ], 
-        "BRMAX", 
-        "BRMKX"
+            "BRMIX", 
+            "BRMAX", 
+            "BRMKX"
+        ]
     ], 
     "bce 1st cum red prf sery": [
         [
@@ -430,6 +426,11 @@
     "brookfield office properties c": [
         [
             "BOXC"
+        ]
+    ], 
+    "biostar pharmaceutic": [
+        [
+            "BSPM"
         ]
     ], 
     "bear stearns cos bearlinx aler": [
@@ -498,16 +499,10 @@
             "BODY"
         ]
     ], 
-    "brascan soundvest preferred uni": [
-        [
-            "BSD-PA.TO"
-        ]
-    ], 
     "banco santander brasil": [
         [
             "BSBR"
-        ], 
-        "BSBR"
+        ]
     ], 
     "biorem": [
         [
@@ -591,9 +586,10 @@
             "BSC-PR-C.TO"
         ]
     ], 
-    "burlingtn n sante fe": [
+    "bmo small cap value fund class r": [
         [
-            "BNI"
+            "BSVDX", 
+            "BSVGX"
         ]
     ], 
     "blue cove capital": [
@@ -627,11 +623,10 @@
             "BBB.VN"
         ]
     ], 
-    "bright horizons family solutions": [
+    "baidu": [
         [
-            "BFAM"
-        ], 
-        "BFAM"
+            "BIDU"
+        ]
     ], 
     "baron asset fund inst shs": [
         [
@@ -653,6 +648,17 @@
             "BNA-PD.TO"
         ]
     ], 
+    "blackrock ca ins mun": [
+        [
+            "BCK"
+        ]
+    ], 
+    "blackrock impact bond fund inv": [
+        [
+            "BIAAX", 
+            "BIACX"
+        ]
+    ], 
     "bank of nova scotia 5 yr": [
         [
             "BNS-PR-Y.TO"
@@ -663,9 +669,9 @@
             "BBMEE"
         ]
     ], 
-    "blackbird energy wts": [
+    "bmo small cap value fund class y": [
         [
-            "BBI-WT.VN"
+            "MRSYX"
         ]
     ], 
     "bny mellon small cap multi strat": [
@@ -705,11 +711,6 @@
             "BGE.VN"
         ]
     ], 
-    "blackrock muniyield quality fund ii": [
-        [
-            "MQT"
-        ]
-    ], 
     "blueocean nutrasciences": [
         [
             "BOC.VN"
@@ -734,20 +735,9 @@
             "BTRYX"
         ]
     ], 
-    "bns ncp 30": [
+    "bancorpsouth": [
         [
-            "BNS-PY.TO"
-        ]
-    ], 
-    "big mojo capital com npv": [
-        [
-            "MJJ-P.VN"
-        ]
-    ], 
-    "bmo disciplined international eq": [
-        [
-            "BDAQX", 
-            "BDIQX"
+            "BXS"
         ]
     ], 
     "blackrock muniyield pennsylvania": [
@@ -766,17 +756,20 @@
             "BBP.VN"
         ]
     ], 
+    "blackrock muni new york intermediate duration fund": [
+        [
+            "MNE"
+        ]
+    ], 
     "bitauto holdings": [
         [
             "BITA"
-        ], 
-        "BITA"
+        ]
     ], 
     "baker hughes": [
         [
             "BHI"
-        ], 
-        "BHI"
+        ]
     ], 
     "biota pharmaceuticals": [
         [
@@ -813,6 +806,16 @@
             "BKIBX"
         ]
     ], 
+    "bmo eql wgt us bank hdgd": [
+        [
+            "ZUB.TO"
+        ]
+    ], 
+    "bank amer dep r": [
+        [
+            "BAC-E"
+        ]
+    ], 
     "blackrock muniyield arizona fd": [
         [
             "XMZAX"
@@ -828,9 +831,9 @@
             "BSD"
         ]
     ], 
-    "barrow longshort opportunity fu": [
+    "bank of the ozarks": [
         [
-            "BFSLX"
+            "OZRK"
         ]
     ], 
     "bridgeway blue chip 35 index fun": [
@@ -859,9 +862,9 @@
             "BMSN"
         ]
     ], 
-    "bronco drilling": [
+    "bmo inter tax free fd cl a": [
         [
-            "BRNC"
+            "BITAX"
         ]
     ], 
     "brown advisory flexible equity f": [
@@ -873,15 +876,19 @@
     ], 
     "boston properties": [
         [
-            "BXP-B"
-        ], 
-        "BXP", 
-        "BXP", 
-        "BXP^B"
+            "BXP", 
+            "BXP-B", 
+            "BXP^B"
+        ]
     ], 
     "blackrock muniyield investment qualityfund": [
         [
             "MFT"
+        ]
+    ], 
+    "blackrock govt incm ptf class r": [
+        [
+            "BGIRX"
         ]
     ], 
     "blackrock fds managed income por": [
@@ -902,15 +909,13 @@
     "burlington stores": [
         [
             "BURL"
-        ], 
-        "BURL"
+        ]
     ], 
     "barclays": [
         [
-            "BCS", 
-            "BCS^D"
-        ], 
-        "BCS"
+            "BCS^D", 
+            "BCS"
+        ]
     ], 
     "bre properties": [
         [
@@ -982,9 +987,9 @@
             "BRSMX"
         ]
     ], 
-    "boe finl svcs of": [
+    "blackrock new york muni income t": [
         [
-            "BSXT"
+            "BSE"
         ]
     ], 
     "bmo growth allocation r3": [
@@ -1012,10 +1017,11 @@
             "BPEV"
         ]
     ], 
-    "blackrock summit cash reserves f": [
+    "blackrock lifepath index 2050 po": [
         [
-            "MSAXX", 
-            "MSBXX"
+            "LIPAX", 
+            "LIPIX", 
+            "LIPKX"
         ]
     ], 
     "blackrock florida muni 2020 trus": [
@@ -1043,9 +1049,10 @@
             "BPBXX"
         ]
     ], 
-    "boston common us equity fd": [
+    "blackrock pennsylvania strategic": [
         [
-            "BCAMX"
+            "XBPSX", 
+            "BPS"
         ]
     ], 
     "bce 1st red cum sers": [
@@ -1069,6 +1076,19 @@
             "BCIFX"
         ]
     ], 
+    "blackstonegso strategic credit": [
+        [
+            "XBGBX"
+        ]
+    ], 
+    "banro": [
+        [
+            "BAA-WT.TO", 
+            "BAA", 
+            "BAA.W", 
+            "BAA.TO"
+        ]
+    ], 
     "banc of america retirement 2035": [
         [
             "BAGCX", 
@@ -1082,9 +1102,10 @@
             "BAC-UN.TO"
         ]
     ], 
-    "boston trust small cap fund": [
+    "blackrock lifecycle prepared por": [
         [
-            "BOSOX"
+            "BIPAX", 
+            "BRPAX"
         ]
     ], 
     "banc of america retirement 2030": [
@@ -1094,9 +1115,9 @@
             "BFFZX"
         ]
     ], 
-    "bank america dep g": [
+    "blackrock amt free mun bd c": [
         [
-            "BML-G"
+            "BTICX"
         ]
     ], 
     "blackrock fds iii blackrock russ": [
@@ -1104,11 +1125,6 @@
             "BRGAX", 
             "BRGKX", 
             "BRGNX"
-        ]
-    ], 
-    "blue parrot energy": [
-        [
-            "BPA.VN"
         ]
     ], 
     "biopack enviromental": [
@@ -1129,11 +1145,10 @@
     ], 
     "barrick gold": [
         [
-            "ABX"
-        ], 
-        "ABX", 
-        "ABX.TO", 
-        "HCX.TO"
+            "ABX", 
+            "HCX.TO", 
+            "ABX.TO"
+        ]
     ], 
     "bank of nova scotia non": [
         [
@@ -1157,9 +1172,11 @@
             "BBFX"
         ]
     ], 
-    "blackrock muniholdings quality fund ii": [
+    "blackrock science technology o": [
         [
-            "MUE"
+            "BGSIX", 
+            "BSTSX", 
+            "BGSRX"
         ]
     ], 
     "barclays glob inv fds treas mm f": [
@@ -1188,9 +1205,9 @@
             "BAI-UN.TO"
         ]
     ], 
-    "bank america dep h": [
+    "blackrock apex municipal fd": [
         [
-            "BML-H"
+            "XAPEX"
         ]
     ], 
     "blackrock hlthsc op svc": [
@@ -1236,15 +1253,9 @@
             "BRDR"
         ]
     ], 
-    "brown advisory emerging markets": [
+    "bmo ultra short term bond etf": [
         [
-            "BIANX", 
-            "BAFNX"
-        ]
-    ], 
-    "bearlybullish fd investor": [
-        [
-            "BRBLX"
+            "ZST-L.TO"
         ]
     ], 
     "bns preferred series 32": [
@@ -1255,11 +1266,6 @@
     "biofuels power": [
         [
             "BFLS"
-        ]
-    ], 
-    "bonanza gold": [
-        [
-            "BNZAD"
         ]
     ], 
     "berwyn fund": [
@@ -1297,10 +1303,10 @@
             "BE-PA.TO"
         ]
     ], 
-    "bny mellon tax sensitive large c": [
+    "blackrock defined opportunity": [
         [
-            "MTSIX", 
-            "MTSMX"
+            "BHL", 
+            "XBHLX"
         ]
     ], 
     "berkshire hathaway": [
@@ -1415,9 +1421,9 @@
             "BCYXX"
         ]
     ], 
-    "bmo mortgage income fd": [
+    "bear state": [
         [
-            "MGIIX"
+            "BSF"
         ]
     ], 
     "bombardier prf ser 3 adj ra": [
@@ -1427,9 +1433,9 @@
     ], 
     "black bull resources": [
         [
+            "BBS-H.VN", 
             "BBS.VN"
-        ], 
-        "BBS-H.VN"
+        ]
     ], 
     "brookfield renewable pow": [
         [
@@ -1481,9 +1487,9 @@
             "BER.VN"
         ]
     ], 
-    "blackrock new york muni 2018 tru": [
+    "bucking horse energy": [
         [
-            "BLH"
+            "BUC.TO"
         ]
     ], 
     "beckman coulter": [
@@ -1505,8 +1511,7 @@
     "badger meter": [
         [
             "BMI"
-        ], 
-        "BMI"
+        ]
     ], 
     "brookfld asset pr 28": [
         [
@@ -1532,10 +1537,10 @@
     ], 
     "blackrock corealpha bond fund": [
         [
-            "BCRKX"
-        ], 
-        "BCRAX", 
-        "BCRCX"
+            "BCRKX", 
+            "BCRCX", 
+            "BCRAX"
+        ]
     ], 
     "blackrock multi sector income": [
         [
@@ -1547,9 +1552,9 @@
             "BZIC"
         ]
     ], 
-    "blackrock california muni trust": [
+    "birks mayors": [
         [
-            "BFZ"
+            "BMJ"
         ]
     ], 
     "blackrock hy muni fd": [
@@ -1637,6 +1642,11 @@
             "BSML"
         ]
     ], 
+    "bofa fds srs tr bofa money mark": [
+        [
+            "NRIXX"
+        ]
+    ], 
     "blackrock lifepath index 2055 po": [
         [
             "LIVAX", 
@@ -1644,19 +1654,15 @@
             "LIVKX"
         ]
     ], 
-    "bear state": [
-        [
-            "BSF"
-        ]
-    ], 
     "blackrock california municipal income trust": [
         [
             "BFZ"
         ]
     ], 
-    "blue sky uranium": [
+    "blackrock usa size factor index": [
         [
-            "BSK.VN"
+            "BISFX", 
+            "BKSFX"
         ]
     ], 
     "bancfirst": [
@@ -1669,15 +1675,9 @@
             "BRE-D"
         ]
     ], 
-    "bond laboratories": [
+    "bk of nova scotia non cum prf s": [
         [
-            "BNDB"
-        ], 
-        "BNLB"
-    ], 
-    "black mountain captl": [
-        [
-            "BMMUF"
+            "BNS-PJ.TO"
         ]
     ], 
     "bbh intermediate municipal bond": [
@@ -1694,8 +1694,7 @@
     "bill barrett": [
         [
             "BBG"
-        ], 
-        "BBG"
+        ]
     ], 
     "brown advisory wmc strategic eu": [
         [
@@ -1704,9 +1703,10 @@
             "BIAHX"
         ]
     ], 
-    "blackrock smallmid cap growth": [
+    "bny mellon asset allocation fund": [
         [
-            "SSPRX"
+            "MIBLX", 
+            "MPBLX"
         ]
     ], 
     "birks": [
@@ -1714,15 +1714,9 @@
             "BGI"
         ]
     ], 
-    "builders fixed income fund": [
+    "blackrock enhanced": [
         [
-            "PRLNX"
-        ]
-    ], 
-    "boyd income fund 5": [
-        [
-            "BYD-DB.TO", 
-            "BYD-DB-A.TO"
+            "ECV"
         ]
     ], 
     "bmo low volatility equity fd": [
@@ -1739,16 +1733,14 @@
             "BIICX"
         ]
     ], 
-    "bmo us put write hedged to cad e": [
+    "bgc partners": [
         [
-            "ZPH.TO"
+            "BGCA"
         ]
     ], 
-    "brandes global opportunities val": [
+    "bk of montreal bnon cum prf s": [
         [
-            "BGOAX", 
-            "BGOCX", 
-            "BGOIX"
+            "BMO-PH.TO"
         ]
     ], 
     "bonnetts energy": [
@@ -1862,8 +1854,7 @@
     "blackrock": [
         [
             "BLK"
-        ], 
-        "BLK"
+        ]
     ], 
     "bell aliant regional comm f": [
         [
@@ -1888,15 +1879,14 @@
     ], 
     "beazer homes": [
         [
-            "BZMD"
-        ], 
-        "BZH", 
-        "BZH", 
-        "BZU"
+            "BZU", 
+            "BZMD", 
+            "BZH"
+        ]
     ], 
-    "buyback achievers powershares": [
+    "blackstone gso strategic cre": [
         [
-            "PKW"
+            "BGB"
         ]
     ], 
     "bloomin brands": [
@@ -1909,9 +1899,10 @@
             "BWE.TO"
         ]
     ], 
-    "belzberg technolog com npv": [
+    "blackrock income trust": [
         [
-            "BLZ.TO"
+            "BKT", 
+            "XBKTX"
         ]
     ], 
     "blackstone gso senior floating rate term fund": [
@@ -1937,6 +1928,11 @@
     "blackrock core bond port blackro": [
         [
             "CCBBX"
+        ]
+    ], 
+    "baeta": [
+        [
+            "BAEA"
         ]
     ], 
     "blackrock eurofund b": [
@@ -1979,9 +1975,9 @@
             "BEAV"
         ]
     ], 
-    "boston finl hldg": [
+    "bravo brio restauran": [
         [
-            "BPFH"
+            "BBRG"
         ]
     ], 
     "blackrock lg cap value r": [
@@ -2009,13 +2005,9 @@
             "BSCFX"
         ]
     ], 
-    "blackrock california municipal o": [
+    "beaufield resources": [
         [
-            "MACMX", 
-            "MCCMX", 
-            "MDCMX", 
-            "MECMX", 
-            "MFCMX"
+            "BFD.VN"
         ]
     ], 
     "bldrs asia 50 fd": [
@@ -2071,10 +2063,10 @@
     ], 
     "bny mellon massachusetts interme": [
         [
-            "MMBPX"
-        ], 
-        "MMBIX", 
-        "MMBMX"
+            "MMBPX", 
+            "MMBIX", 
+            "MMBMX"
+        ]
     ], 
     "brixton energy": [
         [
@@ -2105,24 +2097,24 @@
     ], 
     "bank of the jame fnl": [
         [
+            "BOJF", 
             "BOTJ"
-        ], 
-        "BOJF"
+        ]
     ], 
     "blackrock core trust": [
         [
             "BHK"
         ]
     ], 
-    "buffalo coal": [
+    "bmo europe high div cc c": [
         [
-            "BUF.VN", 
-            "BUF.TO"
+            "ZWE.TO"
         ]
     ], 
-    "bk of n s ser 12": [
+    "banco bradesco": [
         [
-            "BNS-PR-J.TO"
+            "BBD", 
+            "BBDO"
         ]
     ], 
     "bow valley energy": [
@@ -2150,9 +2142,9 @@
             "BBPCX"
         ]
     ], 
-    "brookfield dtla": [
+    "bdca venture": [
         [
-            "DTLA^"
+            "BDCV"
         ]
     ], 
     "bank of utica": [
@@ -2162,9 +2154,9 @@
     ], 
     "boise": [
         [
-            "BZ.W"
-        ], 
-        "BZ"
+            "BZ.W", 
+            "BZ"
+        ]
     ], 
     "banc of america retirement 2040": [
         [
@@ -2233,6 +2225,11 @@
             "BBPXX"
         ]
     ], 
+    "baird large cap fd institutional": [
+        [
+            "BHGIX"
+        ]
+    ], 
     "bce 1st prf serrcad25": [
         [
             "BCE-PR.TO"
@@ -2241,11 +2238,6 @@
     "bldrs em mkts 50": [
         [
             "ADRE"
-        ]
-    ], 
-    "biopure cp wt dw new": [
-        [
-            "BPREL"
         ]
     ], 
     "bancinsurance cp": [
@@ -2274,19 +2266,14 @@
             "BNS-PR-C.TO"
         ]
     ], 
-    "band rep mgmt": [
+    "bancorp rhode island": [
         [
-            "BNRM"
+            "BARI"
         ]
     ], 
-    "bluegate": [
+    "bmo low vol emerg mkt equity etf": [
         [
-            "BGAT"
-        ]
-    ], 
-    "brookfield soundvest equ": [
-        [
-            "BSE-UN.TO"
+            "ZLE.TO"
         ]
     ], 
     "bns non cum pref series": [
@@ -2328,6 +2315,11 @@
     "black iron": [
         [
             "BKI.TO"
+        ]
+    ], 
+    "bea systems": [
+        [
+            "BEAS"
         ]
     ], 
     "blackrock gnma portfolio investo": [
@@ -2396,8 +2388,7 @@
     "black knight financial services": [
         [
             "BKFS"
-        ], 
-        "BKFS"
+        ]
     ], 
     "blackrock fds small cap value e": [
         [
@@ -2429,9 +2420,14 @@
     ], 
     "beanstalk capital": [
         [
-            "BEG-P.VN"
-        ], 
-        "BCL-P.VN"
+            "BEG-P.VN", 
+            "BCL-P.VN"
+        ]
+    ], 
+    "bunge pfd": [
+        [
+            "BGEPF"
+        ]
     ], 
     "bldrs dev mkts 100": [
         [
@@ -2443,12 +2439,9 @@
             "BEAT"
         ]
     ], 
-    "blackrock capital appreciation": [
+    "biostage cmn stk": [
         [
-            "SRLAX", 
-            "SRLCX", 
-            "SRLPX", 
-            "SRLSX"
+            "BSTG"
         ]
     ], 
     "bbooth": [
@@ -2481,9 +2474,9 @@
             "BBT-B"
         ]
     ], 
-    "berkley w r cp": [
+    "btb reit 85 pct debs": [
         [
-            "BER"
+            "BTB-DB-B.TO"
         ]
     ], 
     "blackstone gso long short credit income fund": [
@@ -2499,11 +2492,6 @@
     "bofa fds srs tr bofa municipal": [
         [
             "NMSXX"
-        ]
-    ], 
-    "blackrock global opportunities e": [
-        [
-            "XBOEX"
         ]
     ], 
     "blackrock national muni c1": [
@@ -2537,9 +2525,9 @@
             "BCE-PR-L.TO"
         ]
     ], 
-    "blackrock science technology trust": [
+    "big lots": [
         [
-            "BST"
+            "BIG"
         ]
     ], 
     "blackrock pacific fund": [
@@ -2559,14 +2547,8 @@
     ], 
     "biofuel energy": [
         [
-            "BIOF"
-        ], 
-        "BIOFR"
-    ], 
-    "banc of america retirement 2015": [
-        [
-            "BFCRX", 
-            "BFCZX"
+            "BIOF", 
+            "BIOFR"
         ]
     ], 
     "bluefire renewables": [
@@ -2581,20 +2563,13 @@
     ], 
     "boulder growth income fund": [
         [
+            "BIF", 
             "XBIFX"
-        ], 
-        "BIF"
-    ], 
-    "barclays global investors lifepa": [
-        [
-            "STLBX"
         ]
     ], 
-    "blackrock aurora ptf investor": [
+    "bioptix": [
         [
-            "SSRAX", 
-            "SSRDX", 
-            "SSRPX"
+            "BIOP"
         ]
     ], 
     "bmo short federal bond index etf": [
@@ -2618,14 +2593,19 @@
             "MNE"
         ]
     ], 
-    "bioverativ": [
+    "blackrock global opportunities e": [
         [
-            "BIVV"
+            "XBOEX"
         ]
     ], 
     "biolife solutions cmn": [
         [
             "BLFS"
+        ]
+    ], 
+    "bright scholar education holding": [
+        [
+            "BEDU"
         ]
     ], 
     "balanced fund class c shares": [
@@ -2689,10 +2669,10 @@
     ], 
     "burcon nutrascience": [
         [
-            "BU.TO"
-        ], 
-        "BUR", 
-        "BU.VN"
+            "BUR", 
+            "BU.TO", 
+            "BU.VN"
+        ]
     ], 
     "blackrock eurofund class a": [
         [
@@ -2722,10 +2702,10 @@
     ], 
     "blackrock investment grade bond": [
         [
-            "BLDIX"
-        ], 
-        "BLADX", 
-        "BLDRX"
+            "BLDIX", 
+            "BLDRX", 
+            "BLADX"
+        ]
     ], 
     "blackrock fds managed incm portf": [
         [
@@ -2742,27 +2722,24 @@
             "BTT"
         ]
     ], 
-    "bishop street dividend value fun": [
+    "bats global markets": [
         [
-            "BSLIX"
+            "BATS"
         ]
     ], 
     "bonanza creek energy": [
         [
             "BCEI"
-        ], 
-        "BCEI"
+        ]
     ], 
     "bucyrus international": [
         [
             "BUCY"
         ]
     ], 
-    "blackrock lifepath index 2045 po": [
+    "bofa cash reserve fund capital c": [
         [
-            "LIHAX", 
-            "LIHIX", 
-            "LIHKX"
+            "CPMXX"
         ]
     ], 
     "bancroft uranium": [
@@ -2774,12 +2751,6 @@
         [
             "BVR.VN"
         ]
-    ], 
-    "bwx technologies": [
-        [
-            "BWXT"
-        ], 
-        "BWXT"
     ], 
     "bmo short federal bond": [
         [
@@ -2824,11 +2795,6 @@
             "EGF"
         ]
     ], 
-    "bioneutra global": [
-        [
-            "BGA.VN"
-        ]
-    ], 
     "blackrock sp 500 stock fund ser": [
         [
             "BSPSX"
@@ -2846,9 +2812,9 @@
             "CXGXX"
         ]
     ], 
-    "buffalo small cap fund": [
+    "broadmark tactical plus fund": [
         [
-            "BUFSX"
+            "BTPNX"
         ]
     ], 
     "big 8 split pr a": [
@@ -2886,9 +2852,9 @@
             "BSK-WT.VN"
         ]
     ], 
-    "bellatrix exploration 675": [
+    "baltimore gas amp electric": [
         [
-            "BXE-DB.TO"
+            "BGE^B"
         ]
     ], 
     "blackrock muni income trust ii": [
@@ -2899,8 +2865,7 @@
     "bankunited": [
         [
             "BKU"
-        ], 
-        "BKU"
+        ]
     ], 
     "big north graphite": [
         [
@@ -2939,10 +2904,9 @@
     ], 
     "blackrock munivest fund ii": [
         [
+            "XMVTX", 
             "MVT"
-        ], 
-        "XMVTX", 
-        "MVT"
+        ]
     ], 
     "blackrock focus value r": [
         [
@@ -2974,9 +2938,9 @@
             "BPMCX"
         ]
     ], 
-    "bellhaven copper gol": [
+    "blackrock florida municipal 2020 term trust": [
         [
-            "BHV.VN"
+            "BFO"
         ]
     ], 
     "bright mountain acquisition": [
@@ -2994,15 +2958,14 @@
             "BA"
         ]
     ], 
-    "blackrock core bond port svc": [
+    "blackrock california municipal 2018 term trust": [
         [
-            "CMCBX"
+            "BJZ"
         ]
     ], 
-    "blackrock ultra short obligation": [
+    "british american tobacco industr": [
         [
-            "BBUSX", 
-            "BIUSX"
+            "BTI"
         ]
     ], 
     "blackrock fds municipal mm port": [
@@ -3020,21 +2983,30 @@
             "BFSB"
         ]
     ], 
-    "baird midcap fd investor": [
+    "bmo djia hedged to cad": [
         [
-            "BMDSX"
+            "ZDJ.TO"
+        ]
+    ], 
+    "buzz telecommunications services": [
+        [
+            "BZZ.VN"
         ]
     ], 
     "brookfield business partners lp": [
         [
-            "BBU"
-        ], 
-        "BBU", 
-        "BBU-UN.TO"
+            "BBU", 
+            "BBU-UN.TO"
+        ]
     ], 
     "bny hamilton money fund hamilton": [
         [
             "BNHXX"
+        ]
+    ], 
+    "blackrock global alloc b": [
+        [
+            "MBLOX"
         ]
     ], 
     "brooke credit cp ut": [
@@ -3073,6 +3045,11 @@
             "BJZ"
         ]
     ], 
+    "bulldog resources": [
+        [
+            "BD.TO"
+        ]
+    ], 
     "btu international": [
         [
             "BTUI"
@@ -3106,11 +3083,6 @@
             "BIREX"
         ]
     ], 
-    "blackrock strategic dividend ach": [
-        [
-            "BDT"
-        ]
-    ], 
     "business dev geil nt": [
         [
             "BDB-NT-M.TO"
@@ -3121,9 +3093,9 @@
             "BTMKX"
         ]
     ], 
-    "bowne": [
+    "blackrock glbl sm cap r": [
         [
-            "BNE"
+            "MRGSX"
         ]
     ], 
     "bmo global infrastructur": [
@@ -3131,19 +3103,19 @@
             "ZGI.TO"
         ]
     ], 
-    "bullion river gold": [
+    "brookfield residential": [
         [
-            "BLRV"
+            "BRP.TO"
         ]
     ], 
-    "becker milk": [
+    "bear st cap tr iii": [
         [
-            "BEK-B.TO"
+            "BSC-X"
         ]
     ], 
-    "brascan adjustbale rate trust": [
+    "baringtonhilco rgts": [
         [
-            "BAO-UN.TO"
+            "BHACR"
         ]
     ], 
     "brownstone energy": [
@@ -3156,11 +3128,11 @@
             "BCAXX"
         ]
     ], 
-    "brown capital management interna": [
+    "brown advisory wmc japan alpha": [
         [
-            "BCIIX", 
-            "BCSFX", 
-            "BCSVX"
+            "BAFJX", 
+            "BAJAX", 
+            "BIAJX"
         ]
     ], 
     "blackrock corporate yield fund": [
@@ -3219,9 +3191,9 @@
             "BMBYX"
         ]
     ], 
-    "bridge capital holdings": [
+    "bannerman resources": [
         [
-            "BBNK"
+            "BAN.TO"
         ]
     ], 
     "baytex energy sub r": [
@@ -3273,9 +3245,9 @@
             "BBIEX"
         ]
     ], 
-    "brookfield property partners": [
+    "brunswick": [
         [
-            "BPY"
+            "BC"
         ]
     ], 
     "blackrock international fund cla": [
@@ -3313,30 +3285,30 @@
             "MASWX"
         ]
     ], 
-    "buffalo growth fund": [
-        [
-            "BUFGX"
-        ]
-    ], 
     "blackrock investment quality municipal trust the": [
         [
             "BKN"
         ]
     ], 
-    "bridge builder large cap growth": [
+    "balmoral resources": [
         [
-            "BBGLX"
+            "BAR.VN", 
+            "BAR.TO"
         ]
     ], 
     "booz allen hamilton holding": [
         [
             "BAH"
-        ], 
-        "BAH"
+        ]
     ], 
     "bnn split pfd a": [
         [
             "BNA-PA.TO"
+        ]
+    ], 
+    "bread butter fund": [
+        [
+            "BABFX"
         ]
     ], 
     "bk of montreal prf 25022016 c": [
@@ -3349,11 +3321,10 @@
             "BEIPX"
         ]
     ], 
-    "big sky petroleum": [
+    "baron global advantage fd retail": [
         [
-            "BSP.VN"
-        ], 
-        "BSP-H.VN"
+            "BGAFX"
+        ]
     ], 
     "btx holdings new": [
         [
@@ -3365,20 +3336,15 @@
             "BWPCE"
         ]
     ], 
-    "blackrock fds oh municipal": [
+    "bioshares biotech products": [
         [
-            "COHXX"
+            "BBP"
         ]
     ], 
     "bank america dep": [
         [
-            "BML-I"
-        ], 
-        "BML-L"
-    ], 
-    "black box cp": [
-        [
-            "BBOX"
+            "BML-I", 
+            "BML-L"
         ]
     ], 
     "bqe water": [
@@ -3391,9 +3357,9 @@
             "MDBAX"
         ]
     ], 
-    "berens energy": [
+    "blackrock basic value b": [
         [
-            "BEN.TO"
+            "MBBAX"
         ]
     ], 
     "blackrock basic value c": [
@@ -3411,9 +3377,9 @@
             "BKICX"
         ]
     ], 
-    "blackrock fds mm portf insti": [
+    "boston pizza royalties": [
         [
-            "PNIXX"
+            "BPF-UN.TO"
         ]
     ], 
     "baird short term bond fd inv": [
@@ -3421,9 +3387,9 @@
             "BSBSX"
         ]
     ], 
-    "blackrock intern index": [
+    "blackrock latin americ c": [
         [
-            "MAIIX"
+            "MCLTX"
         ]
     ], 
     "bluestar financial": [
@@ -3431,9 +3397,9 @@
             "YCNG"
         ]
     ], 
-    "blackrock fds international": [
+    "blackrock st bond fd b": [
         [
-            "CINSX"
+            "MBDUX"
         ]
     ], 
     "blackrock st bond fd c": [
@@ -3442,9 +3408,9 @@
             "MFDUX"
         ]
     ], 
-    "banks island gold": [
+    "blackrock st bond fd a": [
         [
-            "BOZ.VN"
+            "MDDUX"
         ]
     ], 
     "blackrock basic value r": [
@@ -3463,19 +3429,9 @@
             "BRGO"
         ]
     ], 
-    "broadmark tactical plus fund": [
-        [
-            "BTPNX"
-        ]
-    ], 
     "blackrock st bond fd r": [
         [
             "MRDUX"
-        ]
-    ], 
-    "bmo international divide": [
-        [
-            "ZDI.TO"
         ]
     ], 
     "babson emerging markets debt ble": [
@@ -3496,9 +3452,9 @@
             "BSF-UN.TO"
         ]
     ], 
-    "bmo msci all cntry wrld": [
+    "ben franklin financl": [
         [
-            "ZGQ.TO"
+            "BFFI"
         ]
     ], 
     "barclays advantage equal": [
@@ -3509,17 +3465,16 @@
     "basic energy services": [
         [
             "BAS"
-        ], 
-        "BAS"
-    ], 
-    "bmo in retirement fund class": [
-        [
-            "BTRIX"
         ]
     ], 
-    "blackrock muni insured b": [
+    "bank of montreal b pref": [
         [
-            "MBMIX"
+            "BMO-PR-Q.TO"
+        ]
+    ], 
+    "blackrock lifepath portfolio cla": [
+        [
+            "LPJRX"
         ]
     ], 
     "blackrock liquidity funds treas": [
@@ -3534,9 +3489,9 @@
             "AV-WT.TO"
         ]
     ], 
-    "bank of granite": [
+    "buckingham explr": [
         [
-            "GRAN"
+            "BUKX"
         ]
     ], 
     "burke mills": [
@@ -3570,8 +3525,7 @@
     "blackrock debt strategies fund": [
         [
             "DSU"
-        ], 
-        "DSU"
+        ]
     ], 
     "blackrock ga enhanced equity fun": [
         [
@@ -3583,16 +3537,10 @@
             "MDSWX"
         ]
     ], 
-    "blackrock commodity strategies f": [
+    "blackrock sm cap gr ii c": [
         [
-            "MACDX", 
-            "MBCDX", 
-            "MCCDX", 
-            "MDCDX"
-        ], 
-        "BCSAX", 
-        "BCSCX", 
-        "BICSX"
+            "MCSWX"
+        ]
     ], 
     "blackrock sm cap gr ii b": [
         [
@@ -3642,6 +3590,11 @@
             "XFRBX"
         ]
     ], 
+    "black panther mining cor": [
+        [
+            "BPC.VN"
+        ]
+    ], 
     "blackrock floating rate income t": [
         [
             "XBGTX"
@@ -3680,9 +3633,9 @@
             "BCLI"
         ]
     ], 
-    "bull profund service": [
+    "btb reit 725 pct debs": [
         [
-            "BLPSX"
+            "BTB-DB-D.TO"
         ]
     ], 
     "barclays ads": [
@@ -3690,9 +3643,9 @@
             "BCS-A"
         ]
     ], 
-    "baeta": [
+    "brompton lifeco sp 525 prf 30": [
         [
-            "BAEA"
+            "LCS-PA.TO"
         ]
     ], 
     "bob evans farms": [
@@ -3725,9 +3678,9 @@
             "BIR-WT.TO"
         ]
     ], 
-    "baltimore gas amp electric": [
+    "bellatrix exploration 675": [
         [
-            "BGE^B"
+            "BXE-DB.TO"
         ]
     ], 
     "bayshore petroleum": [
@@ -3738,6 +3691,11 @@
     "blackrock healthcare r": [
         [
             "MRHCX"
+        ]
+    ], 
+    "brazil resources": [
+        [
+            "BRI.VN"
         ]
     ], 
     "bruce fund": [
@@ -3795,9 +3753,9 @@
         [
             "BAM-PR.TO", 
             "BAM-PO.TO", 
-            "BAM"
-        ], 
-        "BAM-PT.TO"
+            "BAM", 
+            "BAM-PT.TO"
+        ]
     ], 
     "brazil minerals": [
         [
@@ -3809,9 +3767,9 @@
             "BCWAX"
         ]
     ], 
-    "buka ventures": [
+    "blackrock basic val pp c": [
         [
-            "BUKA"
+            "MCPVX"
         ]
     ], 
     "blackbaud": [
@@ -3827,20 +3785,20 @@
             "BEMRX"
         ]
     ], 
-    "blackrock insti fds munifd ptf": [
+    "blackrock basic val pp b": [
         [
-            "BIAXX"
+            "MBPVX"
         ]
     ], 
     "ballyliffin capital": [
         [
-            "BLL-H.VN"
-        ], 
-        "BLL-P.VN"
+            "BLL-H.VN", 
+            "BLL-P.VN"
+        ]
     ], 
-    "bear market plus bas": [
+    "bny mellon corporate bond fund c": [
         [
-            "HPM"
+            "BYMMX"
         ]
     ], 
     "base oil gas": [
@@ -3850,9 +3808,9 @@
     ], 
     "brigus gold": [
         [
-            "BRD"
-        ], 
-        "BRD.TO"
+            "BRD", 
+            "BRD.TO"
+        ]
     ], 
     "bmo junior oil index etf": [
         [
@@ -3867,8 +3825,7 @@
     "berkshire hills bancorp": [
         [
             "BHLB"
-        ], 
-        "BHLB"
+        ]
     ], 
     "bpv wealth preservation fd adv": [
         [
@@ -3890,10 +3847,20 @@
             "BARZ"
         ]
     ], 
+    "brookfield real estate svcs": [
+        [
+            "BRE-UN.TO"
+        ]
+    ], 
     "brown advisory intermediate inco": [
         [
             "BIAIX", 
             "BAIAX"
+        ]
+    ], 
+    "business": [
+        [
+            "BVNI"
         ]
     ], 
     "blackrock resources commoditie": [
@@ -3974,11 +3941,6 @@
             "BLDP.TO"
         ]
     ], 
-    "bts hedged income fund class a": [
-        [
-            "BDIAX"
-        ]
-    ], 
     "berkshire bancorp": [
         [
             "BERK"
@@ -3998,8 +3960,7 @@
     "box": [
         [
             "BOX"
-        ], 
-        "BOX"
+        ]
     ], 
     "black tusk minerals": [
         [
@@ -4029,11 +3990,6 @@
     "boston wts": [
         [
             "BPFHW"
-        ]
-    ], 
-    "brandes institutional internati": [
-        [
-            "BIISX"
         ]
     ], 
     "biosolar": [
@@ -4076,9 +4032,9 @@
             "BYN.VN"
         ]
     ], 
-    "blackrock florida municipal 2020 term trust": [
+    "bellhaven copper gol": [
         [
-            "BFO"
+            "BHV.VN"
         ]
     ], 
     "bbh global core select class n": [
@@ -4086,9 +4042,9 @@
             "BBGNX"
         ]
     ], 
-    "brookfield asset m 55 prf 30": [
+    "beyond commerce": [
         [
-            "BAM-PI.TO"
+            "BYOC"
         ]
     ], 
     "buckeye ventures": [
@@ -4110,9 +4066,9 @@
     ], 
     "brookfield renewable": [
         [
-            "BEP"
-        ], 
-        "BRF-PR-A.TO"
+            "BEP", 
+            "BRF-PR-A.TO"
+        ]
     ], 
     "biotech vaneck etf": [
         [
@@ -4140,19 +4096,14 @@
             "BVSN"
         ]
     ], 
-    "brenham oil gas": [
+    "bmo international divide": [
         [
-            "BRHM"
+            "ZDI.TO"
         ]
     ], 
     "braintech": [
         [
             "BRHI"
-        ]
-    ], 
-    "blackrock california municipal 2018 term trust": [
-        [
-            "BJZ"
         ]
     ], 
     "biondo growth fund shareholder c": [
@@ -4192,6 +4143,11 @@
             "BGAIX"
         ]
     ], 
+    "baxter international": [
+        [
+            "BAX"
+        ]
+    ], 
     "blackrock world b": [
         [
             "MBWIX"
@@ -4227,9 +4183,9 @@
             "BSOG"
         ]
     ], 
-    "buzz telecommunications services": [
+    "baird midcap fd investor": [
         [
-            "BZZ.VN"
+            "BMDSX"
         ]
     ], 
     "bce 4502 prf 11111": [
@@ -4257,9 +4213,11 @@
             "BASFX"
         ]
     ], 
-    "bmo balanced allocation fund": [
+    "bell aliant preferred eq": [
         [
-            "BGRHX"
+            "BAF-PR-A.TO", 
+            "BAF-PR-C.TO", 
+            "BAF-PR-E.TO"
         ]
     ], 
     "bmo short tax free fd cl y": [
@@ -4330,20 +4288,14 @@
             "MMSPX"
         ]
     ], 
-    "balmoral resources": [
-        [
-            "BAR.VN", 
-            "BAR.TO"
-        ]
-    ], 
     "buckeye technologies": [
         [
             "BKI"
         ]
     ], 
-    "branchez vous": [
+    "bmo long fed bond index": [
         [
-            "BZV.VN"
+            "ZFL.TO"
         ]
     ], 
     "blackrock muniyield california f": [
@@ -4352,9 +4304,11 @@
             "MYC"
         ]
     ], 
-    "blackrock national muni a": [
+    "bpo properties preferred ser": [
         [
-            "MDNLX"
+            "BPP-PR-G.VN", 
+            "BPP-PR-J.VN", 
+            "BPP-PR-M.VN"
         ]
     ], 
     "blackrock muni insured": [
@@ -4367,9 +4321,9 @@
             "BPO.TO"
         ]
     ], 
-    "blackrock capital income str": [
+    "barclays 1 10 year tips spdr": [
         [
-            "CII"
+            "TIPX"
         ]
     ], 
     "bbh money market fund insti shs": [
@@ -4400,8 +4354,7 @@
     "bbva banco frances": [
         [
             "BFR"
-        ], 
-        "BFR"
+        ]
     ], 
     "blackrock bal capital a": [
         [
@@ -4416,11 +4369,6 @@
     "blackrock bal capital c": [
         [
             "MCCPX"
-        ]
-    ], 
-    "brightpoint": [
-        [
-            "CELL"
         ]
     ], 
     "befut international": [
@@ -4443,9 +4391,9 @@
             "BNX"
         ]
     ], 
-    "blackrock bal capital r": [
+    "blackrock core bond port svc": [
         [
-            "MRBPX"
+            "CMCBX"
         ]
     ], 
     "blackrock impact us equity fun": [
@@ -4479,10 +4427,9 @@
     ], 
     "bioamber": [
         [
+            "BIOA", 
             "BIOA.TO"
-        ], 
-        "BIOA", 
-        "BIOA"
+        ]
     ], 
     "bmo aggressive stock fund cl r": [
         [
@@ -4637,9 +4584,9 @@
             "BLSP"
         ]
     ], 
-    "bmo 2013 bond target mat": [
+    "bank utica ny": [
         [
-            "ZXA.TO"
+            "BKUT"
         ]
     ], 
     "baltic trading": [
@@ -4700,9 +4647,9 @@
             "PPIXX"
         ]
     ], 
-    "boston partners emerging markets": [
+    "bny hamilton muni enhanced yield": [
         [
-            "BELSX"
+            "BEYIX"
         ]
     ], 
     "bofa fds srs tr bofa money marke": [
@@ -4716,9 +4663,9 @@
             "BEAC"
         ]
     ], 
-    "blackrock muni money market": [
+    "blue parrot energy": [
         [
-            "BMHXX"
+            "BPA.VN"
         ]
     ], 
     "basic services": [
@@ -4740,17 +4687,16 @@
     "bancolombia": [
         [
             "CIB"
-        ], 
-        "CIB"
-    ], 
-    "blackrock sp 500 index a": [
-        [
-            "MDSRX"
         ]
     ], 
-    "blackrock glbl sm cap r": [
+    "bbt capital trust v": [
         [
-            "MRGSX"
+            "BBT-C"
+        ]
+    ], 
+    "bowne": [
+        [
+            "BNE"
         ]
     ], 
     "bam split cl a ser 1": [
@@ -4758,12 +4704,9 @@
             "BNA-PR-B.TO"
         ]
     ], 
-    "brookfield global listed real": [
+    "brompton stable income fd": [
         [
-            "BLRAX", 
-            "BLRCX", 
-            "BLRIX", 
-            "BLRYX"
+            "BSR-UN.TO"
         ]
     ], 
     "banctrust financial": [
@@ -4812,9 +4755,9 @@
             "MELMX"
         ]
     ], 
-    "brookfield residential": [
+    "bright mountain holdings": [
         [
-            "BRP.TO"
+            "BMHI"
         ]
     ], 
     "botetourt bankshares": [
@@ -4852,9 +4795,9 @@
             "BOW.VN"
         ]
     ], 
-    "baringtonhilco rgts": [
+    "brascan adjustbale rate trust": [
         [
-            "BHACR"
+            "BAO-UN.TO"
         ]
     ], 
     "bioshaft water tech": [
@@ -4862,11 +4805,9 @@
             "BSHF"
         ]
     ], 
-    "bmo pyrford international stock": [
+    "blackrock technology fd cl b": [
         [
-            "MISNX", 
-            "MISYX", 
-            "BISBX"
+            "MBGTX"
         ]
     ], 
     "bmo ultra short tax free class y": [
@@ -4954,11 +4895,11 @@
             "BESRX"
         ]
     ], 
-    "brown advisory wmc japan alpha": [
+    "brown capital management interna": [
         [
-            "BAFJX", 
-            "BAJAX", 
-            "BIAJX"
+            "BCIIX", 
+            "BCSFX", 
+            "BCSVX"
         ]
     ], 
     "blackhawk network holdings": [
@@ -4986,9 +4927,9 @@
             "BATPX"
         ]
     ], 
-    "brazilian gold": [
+    "bridge builder core bond fund": [
         [
-            "BGC.VN"
+            "BBTBX"
         ]
     ], 
     "bce preferred shares series": [
@@ -5001,14 +4942,10 @@
             "BRXX"
         ]
     ], 
-    "bmo ultra short term bond etf": [
+    "brown advisory emerging markets": [
         [
-            "ZST-L.TO"
-        ]
-    ], 
-    "biostage cmn stk": [
-        [
-            "BSTG"
+            "BIANX", 
+            "BAFNX"
         ]
     ], 
     "blackrock cash fds prime institu": [
@@ -5018,13 +4955,19 @@
     ], 
     "broadcom": [
         [
-            "AVGO"
-        ], 
-        "BRCM"
+            "AVGO", 
+            "BRCM"
+        ]
     ], 
     "business dev giln 5": [
         [
             "BDB-NT-H.TO"
+        ]
+    ], 
+    "broome capital": [
+        [
+            "BCP-H.VN", 
+            "BCP.VN"
         ]
     ], 
     "blackrock s term muni fd a1": [
@@ -5044,24 +4987,23 @@
     ], 
     "bank of nova scotia non cum prf": [
         [
+            "BNS-PT.TO", 
             "BNS-PO.TO"
-        ], 
-        "BNS-PT.TO"
+        ]
     ], 
     "bishop street short duration": [
         [
             "BSSDX"
         ]
     ], 
-    "blackrock usa size factor index": [
+    "blue sky uranium": [
         [
-            "BISFX", 
-            "BKSFX"
+            "BSK.VN"
         ]
     ], 
-    "bank of the ozarks": [
+    "barrow longshort opportunity fu": [
         [
-            "OZRK"
+            "BFSLX"
         ]
     ], 
     "blackrock eco solutions investme": [
@@ -5085,16 +5027,15 @@
             "BAM-PF-I.TO"
         ]
     ], 
-    "bway holding": [
+    "biox": [
         [
-            "BWY"
+            "BX.TO"
         ]
     ], 
-    "brady": [
+    "brookfield renewable lp pref ser": [
         [
-            "BRC"
-        ], 
-        "BRC"
+            "BEP-PR-K.TO"
+        ]
     ], 
     "blackrock international bond bla": [
         [
@@ -5104,6 +5045,11 @@
     "bidzcom": [
         [
             "BIDZ"
+        ]
+    ], 
+    "bell alliant preferred eqty": [
+        [
+            "BAF-PA.TO"
         ]
     ], 
     "bny hamilton intermediate govt f": [
@@ -5117,9 +5063,14 @@
             "MRLRX"
         ]
     ], 
-    "bdca venture": [
+    "build america investment": [
         [
-            "BDCV"
+            "BAB-UN.TO"
+        ]
+    ], 
+    "brookfield dtla": [
+        [
+            "DTLA^"
         ]
     ], 
     "bofa tax exempt reserves trust c": [
@@ -5129,10 +5080,10 @@
     ], 
     "birchcliff energy": [
         [
-            "BIR-PR-A.TO", 
-            "BIR-PR-C.TO"
-        ], 
-        "BIR.TO"
+            "BIR-PR-C.TO", 
+            "BIR.TO", 
+            "BIR-PR-A.TO"
+        ]
     ], 
     "blackrock lg cap core a": [
         [
@@ -5160,19 +5111,19 @@
             "BKW"
         ]
     ], 
-    "bofa fds srs tr bofa money mark": [
+    "biopure cp wt dw new": [
         [
-            "NRIXX"
+            "BPREL"
         ]
     ], 
-    "braver tactical opportunity fd c": [
+    "brandes institutional internati": [
         [
-            "BRAVX"
+            "BIISX"
         ]
     ], 
-    "blackrock hy muni fd a": [
+    "brookfield soundvest equ": [
         [
-            "MDYHX"
+            "BSE-UN.TO"
         ]
     ], 
     "buffalo mid cap fund": [
@@ -5195,9 +5146,9 @@
             "ZJG.TO"
         ]
     ], 
-    "bravada gold": [
+    "blackrock hy muni fd c": [
         [
-            "BVA.VN"
+            "MCYHX"
         ]
     ], 
     "blackrock cal mun ii": [
@@ -5205,9 +5156,9 @@
             "BCL"
         ]
     ], 
-    "bogle investment mgmt small cap": [
+    "btl": [
         [
-            "BOGIX"
+            "BTL.VN"
         ]
     ], 
     "bridgeway managed volatility fun": [
@@ -5220,9 +5171,9 @@
             "BIOR"
         ]
     ], 
-    "bny cap v tr pfd f": [
+    "berry global": [
         [
-            "BK-F"
+            "BERY"
         ]
     ], 
     "bluefly": [
@@ -5230,14 +5181,11 @@
             "BFLY"
         ]
     ], 
-    "benchmark banksh": [
+    "blackrock aurora ptf investor": [
         [
-            "BMBN"
-        ]
-    ], 
-    "bpo properties": [
-        [
-            "BPP.TO"
+            "SSRAX", 
+            "SSRDX", 
+            "SSRPX"
         ]
     ], 
     "bion environmental technologies": [
@@ -5293,11 +5241,6 @@
             "BCBRX"
         ]
     ], 
-    "bmo inter tax free fd cl a": [
-        [
-            "BITAX"
-        ]
-    ], 
     "bjs restaurants": [
         [
             "BJRI"
@@ -5316,9 +5259,9 @@
             "BCBAX"
         ]
     ], 
-    "bannerman resources": [
+    "bridge capital holdings": [
         [
-            "BAN.TO"
+            "BBNK"
         ]
     ], 
     "blackrock core bond port c": [
@@ -5346,9 +5289,9 @@
             "BBL-A.TO"
         ]
     ], 
-    "bullmark latam select etf": [
+    "blackstone gso senior loan spdr": [
         [
-            "BMLA"
+            "SRLN"
         ]
     ], 
     "blackrock ishares alternative": [
@@ -5359,9 +5302,9 @@
     ], 
     "bny hamilton intermediate ny tx": [
         [
+            "BNNIX", 
             "BNNYX"
-        ], 
-        "BNNIX"
+        ]
     ], 
     "blackrock emerging markets long": [
         [
@@ -5376,9 +5319,9 @@
             "BPSIX"
         ]
     ], 
-    "brookfield residential propert": [
+    "black box cp": [
         [
-            "BRP"
+            "BBOX"
         ]
     ], 
     "blueprint medi cm": [
@@ -5432,9 +5375,9 @@
     "besra gold": [
         [
             "BSRAF", 
-            "BSRAE"
-        ], 
-        "BEZ.TO"
+            "BSRAE", 
+            "BEZ.TO"
+        ]
     ], 
     "blackrock 8020 target allocatio": [
         [
@@ -5464,16 +5407,6 @@
             "AOCXX", 
             "BGIXX", 
             "BGLXX"
-        ]
-    ], 
-    "brookfield renewable lp pref ser": [
-        [
-            "BEP-PR-K.TO"
-        ]
-    ], 
-    "blackrock munienhanced fd": [
-        [
-            "XMENX"
         ]
     ], 
     "bny hamilton fds large cap value": [
@@ -5561,9 +5494,9 @@
             "ZSP.TO"
         ]
     ], 
-    "bmo long fed bond index": [
+    "branchez vous": [
         [
-            "ZFL.TO"
+            "BZV.VN"
         ]
     ], 
     "brown advisory multi strategy fu": [
@@ -5576,12 +5509,10 @@
             "BNK.TO"
         ]
     ], 
-    "bmo target retirement 2055 fund": [
+    "blackrock muniassets fund": [
         [
-            "BRTRX", 
-            "BRTSX", 
-            "BRTTX", 
-            "BRTUX"
+            "XMUAX", 
+            "MUA"
         ]
     ], 
     "blue coat systems": [
@@ -5599,9 +5530,12 @@
             "BITXX"
         ]
     ], 
-    "brompton stable income fd": [
+    "brookfield global listed real": [
         [
-            "BSR-UN.TO"
+            "BLRAX", 
+            "BLRCX", 
+            "BLRIX", 
+            "BLRYX"
         ]
     ], 
     "blackrock broad": [
@@ -5653,8 +5587,7 @@
     "boardwalk pipeline partners lp": [
         [
             "BWP"
-        ], 
-        "BWP"
+        ]
     ], 
     "business obj sa": [
         [
@@ -5666,9 +5599,9 @@
             "BIEIX"
         ]
     ], 
-    "blackrock mdcp val opp r": [
+    "benchmark banksh": [
         [
-            "MRRFX"
+            "BMBN"
         ]
     ], 
     "baringtonhilco uts": [
@@ -5676,9 +5609,9 @@
             "BHACU"
         ]
     ], 
-    "baird core plus bond fund instit": [
+    "bsquare": [
         [
-            "BCOIX"
+            "BSQR"
         ]
     ], 
     "biomerica": [
@@ -5686,31 +5619,14 @@
             "BMRA"
         ]
     ], 
-    "bionovo": [
-        [
-            "BNVI"
-        ]
-    ], 
     "blackrock basic value fund": [
         [
             "MBVKX"
         ]
     ], 
-    "big 8 split": [
-        [
-            "BIG-A.TO"
-        ], 
-        "BIG-PC.TO"
-    ], 
     "bb t prime money market fd cl c": [
         [
             "BBCXX"
-        ]
-    ], 
-    "brown advisory growth equity fd": [
-        [
-            "BIAGX", 
-            "BAFGX"
         ]
     ], 
     "brionor resources": [
@@ -5734,19 +5650,18 @@
             "BYLK"
         ]
     ], 
-    "boldface": [
+    "blackrock global opportunities": [
         [
-            "BLBK"
+            "BROAX", 
+            "BROBX", 
+            "BROCX", 
+            "BROIX", 
+            "BGORX"
         ]
     ], 
     "bio reference laboratories": [
         [
             "BRLI"
-        ]
-    ], 
-    "bofa cash reserve fund capital c": [
-        [
-            "CPMXX"
         ]
     ], 
     "balter event driven fund institu": [
@@ -5778,9 +5693,9 @@
             "MKLRX"
         ]
     ], 
-    "blackrock glbl fin ser c": [
+    "boston trust asset management f": [
         [
-            "MCFNX"
+            "BTBFX"
         ]
     ], 
     "blackrock california investment": [
@@ -5798,16 +5713,6 @@
             "WFSPX"
         ]
     ], 
-    "bbt": [
-        [
-            "MSDXP"
-        ], 
-        "BBT", 
-        "BBT-D", 
-        "BBT-E", 
-        "BBT-F", 
-        "BBT-H"
-    ], 
     "blackrock lifepath 2035 portfoli": [
         [
             "LPJAX", 
@@ -5816,13 +5721,9 @@
             "LPJKX"
         ]
     ], 
-    "blackrock lifepath retirement po": [
+    "boulder brands": [
         [
-            "LPRAX", 
-            "STLAX", 
-            "LPCRX", 
-            "LPRRX", 
-            "LPSAX"
+            "BDBD"
         ]
     ], 
     "blackrock disciplined internatio": [
@@ -5832,9 +5733,12 @@
             "BDNAX"
         ]
     ], 
-    "biosyntech": [
+    "blackrock lifepath smart beta 20": [
         [
-            "BSY.TO"
+            "BAPAX", 
+            "BAPRX", 
+            "BIEGX", 
+            "BKJKX"
         ]
     ], 
     "baozun ads": [
@@ -5847,12 +5751,6 @@
             "BXV.VN"
         ]
     ], 
-    "biomira": [
-        [
-            "BIOM", 
-            "BRA.TO"
-        ]
-    ], 
     "blackrock fds govt incm portf": [
         [
             "PNGBX"
@@ -5863,9 +5761,9 @@
             "BF.A"
         ]
     ], 
-    "blackrock muni income quality": [
+    "bullion monarch": [
         [
-            "BYM"
+            "BULM"
         ]
     ], 
     "brown forman b": [
@@ -5906,9 +5804,9 @@
             "BUPXX"
         ]
     ], 
-    "bigstring": [
+    "blackrock flexible equity fd ser": [
         [
-            "BSGC"
+            "CMVSX"
         ]
     ], 
     "brazos midcap portfolio class n": [
@@ -5916,19 +5814,9 @@
             "BMCNX"
         ]
     ], 
-    "blackrock ca ins muni b": [
+    "blue current global dividend fun": [
         [
-            "MBCMX"
-        ]
-    ], 
-    "blackrock pacific fund r": [
-        [
-            "MRPCX"
-        ]
-    ], 
-    "bny cap iv 675 e": [
-        [
-            "BK-E"
+            "BCGDX"
         ]
     ], 
     "blackrock total factor fund": [
@@ -5940,13 +5828,6 @@
         [
             "ZLU-U.TO", 
             "ZLU.TO"
-        ]
-    ], 
-    "blackrock investment quality mun": [
-        [
-            "XBKNX", 
-            "XRFAX", 
-            "BKN"
         ]
     ], 
     "banks ultrasector profund servic": [
@@ -5969,9 +5850,10 @@
             "ZUH.TO"
         ]
     ], 
-    "baron global advantage fd retail": [
+    "big sky petroleum": [
         [
-            "BGAFX"
+            "BSP-H.VN", 
+            "BSP.VN"
         ]
     ], 
     "barclays bank fixed income n": [
@@ -6037,13 +5919,8 @@
     ], 
     "blackrock liquidity funds tempca": [
         [
+            "TCDXX", 
             "TMCXX"
-        ], 
-        "TCDXX"
-    ], 
-    "bright mountain holdings": [
-        [
-            "BMHI"
         ]
     ], 
     "blacksteel energy": [
@@ -6056,17 +5933,16 @@
             "BKMPX"
         ]
     ], 
-    "brf brasil foods": [
+    "blackrock enhanced income ptf": [
         [
-            "BRFS"
+            "BRISX", 
+            "BRIVX", 
+            "BRIIX"
         ]
     ], 
-    "blackrock lifepath smart beta 20": [
+    "biosyntech": [
         [
-            "BAPAX", 
-            "BAPRX", 
-            "BIEGX", 
-            "BKJKX"
+            "BSY.TO"
         ]
     ], 
     "bmo alternative strategies fd": [
@@ -6083,55 +5959,44 @@
     "boyd gaming": [
         [
             "BYD"
-        ], 
-        "BYD"
+        ]
     ], 
     "birch lake energy": [
         [
             "BLK.VN"
         ]
     ], 
-    "bell inds": [
+    "blackrock pacific fund b": [
         [
-            "BI"
+            "MBPCX"
         ]
     ], 
     "brookfield asset mgmt": [
         [
+            "BAM-PR-B.TO", 
+            "BAM-PR-E.TO", 
+            "BAM-PR-T.TO", 
+            "BAM-PP.TO", 
+            "BAM-PR-C.TO", 
+            "BAM-PR-M.TO", 
+            "BAM-PR-G.TO", 
+            "BAM-PR-N.TO", 
+            "BAM-PF-E.TO", 
+            "BAM-PR-P.TO", 
+            "BAM-PR-K.TO", 
+            "BAM-PR-R.TO", 
             "BAM-PF-A.TO", 
             "BAM-PF-B.TO", 
-            "BAM-PF-C.TO", 
-            "BAM-PR-B.TO", 
-            "BAM-PR-C.TO", 
-            "BAM-PR-E.TO", 
-            "BAM-PR-G.TO", 
-            "BAM-PR-K.TO", 
-            "BAM-PR-M.TO", 
-            "BAM-PR-P.TO", 
-            "BAM-PR-Z.TO", 
             "BAM-PF-D.TO", 
-            "BAM-PF-F.TO", 
-            "BAM-PF-G.TO"
-        ], 
-        "BAM-PR-N.TO", 
-        "BAM-PR-R.TO", 
-        "BAM-PR-T.TO", 
-        "BAM-PF-E.TO", 
-        "BAM-PP.TO"
+            "BAM-PF-G.TO", 
+            "BAM-PR-Z.TO", 
+            "BAM-PF-C.TO", 
+            "BAM-PF-F.TO"
+        ]
     ], 
     "berry petroleum": [
         [
             "BRY"
-        ]
-    ], 
-    "blackrock muniyield quality fun": [
-        [
-            "XMYIX"
-        ]
-    ], 
-    "bankers store": [
-        [
-            "BSTR"
         ]
     ], 
     "bmo growth allocation y": [
@@ -6154,9 +6019,10 @@
             "BATCX"
         ]
     ], 
-    "blackrock strategic dividend tru": [
+    "bbh duration fund class": [
         [
-            "XBDTX"
+            "BBBMX", 
+            "BBBIX"
         ]
     ], 
     "blackrock 2080 target allocati": [
@@ -6181,10 +6047,10 @@
     ], 
     "baja mining": [
         [
-            "BAJ.TO"
-        ], 
-        "BAJ-WT.TO", 
-        "BAJ.VN"
+            "BAJ.VN", 
+            "BAJ.TO", 
+            "BAJ-WT.TO"
+        ]
     ], 
     "bull profund investor class": [
         [
@@ -6224,9 +6090,9 @@
             "BYV.VN"
         ]
     ], 
-    "bullion monarch": [
+    "blackrock muni income quality": [
         [
-            "BULM"
+            "BYM"
         ]
     ], 
     "blackdog resources": [
@@ -6289,9 +6155,9 @@
             "BMIYX"
         ]
     ], 
-    "blackrock value opps": [
+    "blackrock strategic muni trust": [
         [
-            "MASPX"
+            "BSD"
         ]
     ], 
     "bally technologies": [
@@ -6314,14 +6180,14 @@
             "BJMIX"
         ]
     ], 
-    "blackrock basic value b": [
+    "berens energy": [
         [
-            "MBBAX"
+            "BEN.TO"
         ]
     ], 
-    "baron opportunity fund inst shs": [
+    "broadsoft": [
         [
-            "BIOIX"
+            "BSFT"
         ]
     ], 
     "blackrock muniholdings quality fund": [
@@ -6345,9 +6211,9 @@
             "BMVSX"
         ]
     ], 
-    "bmo st us ig bond h": [
+    "boston therapeutics": [
         [
-            "ZSU.TO"
+            "BTHE"
         ]
     ], 
     "blackrock funds money market po": [
@@ -6366,9 +6232,9 @@
             "BPMAX"
         ]
     ], 
-    "boston pizza royalties": [
+    "baron opportunity fund inst shs": [
         [
-            "BPF-UN.TO"
+            "BIOIX"
         ]
     ], 
     "bny hamilton sp 500 index fd": [
@@ -6391,9 +6257,9 @@
             "BGNIX"
         ]
     ], 
-    "barnes noble education c": [
+    "basic materials gems etf egshare": [
         [
-            "BNED"
+            "LGEM"
         ]
     ], 
     "boss power": [
@@ -6406,21 +6272,15 @@
             "MREIX"
         ]
     ], 
-    "blackrock lifepath index 2050 po": [
+    "blackrock summit cash reserves f": [
         [
-            "LIPAX", 
-            "LIPIX", 
-            "LIPKX"
+            "MSAXX", 
+            "MSBXX"
         ]
     ], 
     "banyan rail svcs": [
         [
             "BARA"
-        ]
-    ], 
-    "bmo 2025 bond targe": [
-        [
-            "ZXD.TO"
         ]
     ], 
     "bbt small cap fund institutiona": [
@@ -6443,14 +6303,15 @@
             "BNXIX"
         ]
     ], 
-    "blackrock st bond fd b": [
+    "bpv core diversification fund": [
         [
-            "MBDUX"
+            "BPADX", 
+            "BPVDX"
         ]
     ], 
-    "bear market plus based inverse": [
+    "banco santander central hispano": [
         [
-            "RDP"
+            "SAN-I"
         ]
     ], 
     "blackrock funds small cap growth": [
@@ -6485,12 +6346,11 @@
     "brixmor property": [
         [
             "BRX"
-        ], 
-        "BRX"
+        ]
     ], 
-    "blackrock st bond fd a": [
+    "banks island gold": [
         [
-            "MDDUX"
+            "BOZ.VN"
         ]
     ], 
     "blackrock cori 2015 fund institu": [
@@ -6503,21 +6363,31 @@
             "WIL"
         ]
     ], 
+    "baytex energy": [
+        [
+            "BTE", 
+            "BTE.TO"
+        ]
+    ], 
     "blackrock muniyield quality fund": [
         [
-            "MQY"
-        ], 
-        "XMQTX", 
-        "XMQYX", 
-        "MQT", 
-        "MQY", 
-        "MYI"
+            "MQY", 
+            "MYI", 
+            "XMQYX", 
+            "MQT", 
+            "XMQTX"
+        ]
+    ], 
+    "baird small cap fund investor": [
+        [
+            "BSMSX"
+        ]
     ], 
     "black diamond": [
         [
-            "BDE"
-        ], 
-        "BDI.TO"
+            "BDE", 
+            "BDI.TO"
+        ]
     ], 
     "barnes amp noble education": [
         [
@@ -6531,9 +6401,9 @@
     ], 
     "bradmer pharmaceuticals": [
         [
+            "BMR.TO", 
             "BMR-H.VN"
-        ], 
-        "BMR.TO"
+        ]
     ], 
     "blackrock capital appreciation f": [
         [
@@ -6581,6 +6451,11 @@
             "MAHIX"
         ]
     ], 
+    "bojangles cs": [
+        [
+            "BOJA"
+        ]
+    ], 
     "biotonix 2010": [
         [
             "BTX.VN"
@@ -6602,11 +6477,6 @@
     "bridge builder smallmid cap gro": [
         [
             "BBGSX"
-        ]
-    ], 
-    "bcgold": [
-        [
-            "BCG.VN"
         ]
     ], 
     "blackberry": [
@@ -6660,13 +6530,6 @@
             "BNS"
         ]
     ], 
-    "bbt international equity fund c": [
-        [
-            "BIQAX", 
-            "BIQBX", 
-            "BIQCX"
-        ]
-    ], 
     "bright scholar education holdings": [
         [
             "BEDU"
@@ -6677,6 +6540,11 @@
             "BNG.TO"
         ]
     ], 
+    "boston common us equity fd": [
+        [
+            "BCAMX"
+        ]
+    ], 
     "burke herbert bk": [
         [
             "BHRB"
@@ -6684,11 +6552,10 @@
     ], 
     "bio rad laboratories": [
         [
-            "BIO"
-        ], 
-        "BIO", 
-        "BIO.B", 
-        "BIO.W"
+            "BIO", 
+            "BIO.W", 
+            "BIO.B"
+        ]
     ], 
     "bmo sp tsx eql weight": [
         [
@@ -6705,11 +6572,6 @@
             "SMARX"
         ]
     ], 
-    "bmo us pref share hgd to cad idx": [
-        [
-            "ZHP.TO"
-        ]
-    ], 
     "bpv wealth preservation fund": [
         [
             "BPVPX"
@@ -6720,9 +6582,9 @@
             "BANFP"
         ]
     ], 
-    "ben franklin financl": [
+    "bmo msci all cntry wrld": [
         [
-            "BFFI"
+            "ZGQ.TO"
         ]
     ], 
     "bmont split pfd cl a": [
@@ -6732,19 +6594,19 @@
     ], 
     "bbt us treasury money market": [
         [
-            "BTUXX"
-        ], 
-        "BUSXX"
+            "BTUXX", 
+            "BUSXX"
+        ]
     ], 
     "banc of california": [
         [
             "BOCA", 
-            "BAN-E"
-        ], 
-        "BANC", 
-        "BANC^C", 
-        "BANC^D", 
-        "BANC^E"
+            "BAN-E", 
+            "BANC", 
+            "BANC^D", 
+            "BANC^E", 
+            "BANC^C"
+        ]
     ], 
     "blackrock multi asset income por": [
         [
@@ -6757,11 +6619,6 @@
             "BGSBX", 
             "BGSCX", 
             "XBSTX"
-        ]
-    ], 
-    "blackrock strategic muni trust": [
-        [
-            "BSD"
         ]
     ], 
     "boulder spec brnd wt": [
@@ -6796,29 +6653,18 @@
     ], 
     "blackrock muniyield fund": [
         [
+            "MYD", 
             "XMYDX"
-        ], 
-        "MYD", 
-        "MYD"
+        ]
     ], 
     "blackrock glbl fin ser": [
         [
             "MAFNX"
         ]
     ], 
-    "blue tree wireless data": [
-        [
-            "BTW.VN"
-        ]
-    ], 
     "bank of commerce": [
         [
             "BONC"
-        ]
-    ], 
-    "blackrock florida municipal 2020": [
-        [
-            "XBFOX"
         ]
     ], 
     "blackrock strategic bond trust": [
@@ -6834,11 +6680,6 @@
             "PNIGX", 
             "BGBRX", 
             "BIGEX"
-        ]
-    ], 
-    "barclays 1 10 year tips spdr": [
-        [
-            "TIPX"
         ]
     ], 
     "blackrock strategic global bond": [
@@ -6880,9 +6721,9 @@
             "PSY"
         ]
     ], 
-    "bank of montreal b pref": [
+    "bmo in retirement fund class": [
         [
-            "BMO-PR-Q.TO"
+            "BTRIX"
         ]
     ], 
     "blackrock funds index equity por": [
@@ -6902,20 +6743,15 @@
             "PNPXX"
         ]
     ], 
-    "blackrock lifepath portfolio cla": [
-        [
-            "LPJRX"
-        ]
-    ], 
     "bny mellon international equity": [
         [
             "MLIIX", 
             "MLIMX"
         ]
     ], 
-    "brazilian diamonds tie": [
+    "brs resources": [
         [
-            "BZD.VN"
+            "BRS.VN"
         ]
     ], 
     "blackrock fds nj municipal mm": [
@@ -6923,27 +6759,27 @@
             "CNJXX"
         ]
     ], 
-    "biosphere medical": [
+    "blackrock global longshort cre": [
         [
-            "BSMD"
+            "BDMKX"
         ]
     ], 
-    "buckingham explr": [
+    "bank of granite": [
         [
-            "BUKX"
+            "GRAN"
         ]
     ], 
-    "bofa ny tax exempt reserves g t": [
+    "becker small cap value equity": [
         [
-            "CYGXX"
+            "BVESX"
         ]
     ], 
     "bmo non cumulative cl b": [
         [
+            "BMO-PR-L.TO", 
             "BMO-PR-K.TO", 
-            "BMO-PR-L.TO"
-        ], 
-        "BMO-PR-P.TO"
+            "BMO-PR-P.TO"
+        ]
     ], 
     "blackrock muniyield new jersey f": [
         [
@@ -6953,10 +6789,10 @@
     ], 
     "blackrock fds energy resources": [
         [
+            "SSGDX", 
+            "SSGRX", 
             "SGLSX"
-        ], 
-        "SSGDX", 
-        "SSGRX"
+        ]
     ], 
     "blackrock funds ii strategic": [
         [
@@ -6977,9 +6813,9 @@
     ], 
     "bancroft fund": [
         [
+            "BCV-A", 
             "XBCVX"
-        ], 
-        "BCV-A"
+        ]
     ], 
     "blackrock ishares dynamic fixed": [
         [
@@ -6997,14 +6833,14 @@
             "BLU.TO"
         ]
     ], 
-    "bold stroke ventures": [
+    "blackrock eq dividend c": [
         [
-            "BSV-H.VN"
+            "MCDVX"
         ]
     ], 
-    "baird aggregate bond fd investor": [
+    "bennett growth fund class a": [
         [
-            "BAGSX"
+            "BFOAX"
         ]
     ], 
     "brookfield glbl infras s": [
@@ -7012,11 +6848,9 @@
             "BGI-UN.TO"
         ]
     ], 
-    "bns preferred shares ser": [
+    "brandywine rly pfd d": [
         [
-            "BNS-PR-A.TO", 
-            "BNS-PR-B.TO", 
-            "BNS-PR-D.TO"
+            "BDN-D"
         ]
     ], 
     "barksdale capital": [
@@ -7024,13 +6858,9 @@
             "BRO-H.VN"
         ]
     ], 
-    "blackrock high yield bond portfo": [
+    "bmo covered call utiliti": [
         [
-            "BHYAX", 
-            "BHYBX", 
-            "BHYCX", 
-            "BHYSX", 
-            "BRHYX"
+            "ZWU.TO"
         ]
     ], 
     "blackrock preferred corporat": [
@@ -7045,9 +6875,9 @@
     ], 
     "biovail": [
         [
-            "BVF.TO"
-        ], 
-        "BVF"
+            "BVF.TO", 
+            "BVF"
+        ]
     ], 
     "baron real estate fund r6 shares": [
         [
@@ -7105,9 +6935,15 @@
             "BVDAX"
         ]
     ], 
-    "blackrock sm cap gr ii c": [
+    "blackrock commodity strategies f": [
         [
-            "MCSWX"
+            "BCSAX", 
+            "MCCDX", 
+            "MACDX", 
+            "MDCDX", 
+            "BICSX", 
+            "BCSCX", 
+            "MBCDX"
         ]
     ], 
     "birch mtn res": [
@@ -7266,9 +7102,9 @@
             "BCRX"
         ]
     ], 
-    "blackrock liq fds temp fd bear s": [
+    "blackrock internat val r": [
         [
-            "BTVXX"
+            "MRIVX"
         ]
     ], 
     "bny hamilton international eq fd": [
@@ -7281,19 +7117,14 @@
             "BBAXX"
         ]
     ], 
-    "badger daylighting": [
-        [
-            "BAD.TO"
-        ]
-    ], 
     "bernstein small cap core portfol": [
         [
             "SCRSX"
         ]
     ], 
-    "blackrock fds nc muni mm insti c": [
+    "bmo covered call canadia": [
         [
-            "PNCXX"
+            "ZWB.TO"
         ]
     ], 
     "bank of montreal 5yr cl b s16": [
@@ -7313,11 +7144,6 @@
             "NCTXX"
         ]
     ], 
-    "blackrock fds ii floating rate": [
-        [
-            "BFRPX"
-        ]
-    ], 
     "blackrock government incm portf": [
         [
             "BGIBX"
@@ -7333,14 +7159,14 @@
             "BAM-PK.TO"
         ]
     ], 
-    "bmo agriculture commodities inde": [
+    "bmo cl b pref shares ser 18": [
         [
-            "ZCA.TO"
+            "BMO-PR-N.TO"
         ]
     ], 
-    "baidu": [
+    "bright horizons family solutions": [
         [
-            "BIDU"
+            "BFAM"
         ]
     ], 
     "blackrock usa momentum factor": [
@@ -7356,21 +7182,19 @@
     ], 
     "bmo non cum cl b prf sha": [
         [
-            "BMO-PR-T.TO"
-        ], 
-        "BMO-PR-J.TO"
+            "BMO-PR-T.TO", 
+            "BMO-PR-J.TO"
+        ]
     ], 
     "black diamond hldgs": [
         [
             "BDMHF"
         ]
     ], 
-    "blackrock enhanced income ptf": [
+    "brf brasil foods": [
         [
-            "BRISX"
-        ], 
-        "BRIIX", 
-        "BRIVX"
+            "BRFS"
+        ]
     ], 
     "blackrock gnma portfolio service": [
         [
@@ -7388,9 +7212,11 @@
             "BQLIX"
         ]
     ], 
-    "brompton lifeco sp 525 prf 30": [
+    "bbt international equity fund c": [
         [
-            "LCS-PA.TO"
+            "BIQAX", 
+            "BIQBX", 
+            "BIQCX"
         ]
     ], 
     "bancorpsouth cp tr": [
@@ -7408,10 +7234,9 @@
             "BFGIX"
         ]
     ], 
-    "blackrock pennsylvania strategic": [
+    "big mojo capital com npv": [
         [
-            "XBPSX", 
-            "BPS"
+            "MJJ-P.VN"
         ]
     ], 
     "blackrock impact bond fund ins": [
@@ -7419,33 +7244,37 @@
             "BIIIX"
         ]
     ], 
-    "barrett business s": [
+    "babson global high yield fund": [
         [
-            "BBSI"
+            "BXGAX", 
+            "BXGCX", 
+            "BXGIX", 
+            "BXGYX"
         ]
     ], 
-    "blackrock lifecycle prepared por": [
+    "boston trust small cap fund": [
         [
-            "BIPAX", 
-            "BRPAX"
+            "BOSOX"
         ]
     ], 
-    "blackrock impact bond fund inv": [
+    "brascan soundvest preferred uni": [
         [
-            "BIAAX", 
-            "BIACX"
+            "BSD-PA.TO"
         ]
     ], 
-    "blackrock govt incm ptf class b": [
+    "baden technologies": [
         [
-            "BGIDX"
+            "BDZ.VN"
         ]
     ], 
-    "blackrock science technology o": [
+    "barrett growth fund": [
         [
-            "BGSIX", 
-            "BSTSX", 
-            "BGSRX"
+            "BGRWX"
+        ]
+    ], 
+    "blackrock muniholdings quality fund ii": [
+        [
+            "MUE"
         ]
     ], 
     "bampg foods": [
@@ -7456,11 +7285,6 @@
     "bottomline tech": [
         [
             "EPAY"
-        ]
-    ], 
-    "blue current global dividend fun": [
-        [
-            "BCGDX"
         ]
     ], 
     "blackrock small cap value equity": [
@@ -7512,24 +7336,20 @@
             "INF"
         ]
     ], 
-    "bny hamilton trea money fd hamil": [
-        [
-            "BHTXX"
-        ]
-    ], 
     "blueknight srs a uts": [
         [
             "BKEPP"
         ]
     ], 
-    "baird large cap fd institutional": [
+    "blackrock ca ins muni b": [
         [
-            "BHGIX"
+            "MBCMX"
         ]
     ], 
-    "bk of nova scotia non cum prf s": [
+    "bond laboratories": [
         [
-            "BNS-PJ.TO"
+            "BNDB", 
+            "BNLB"
         ]
     ], 
     "bns capital": [
@@ -7547,11 +7367,10 @@
             "BDY"
         ]
     ], 
-    "bgc partners": [
+    "bmo us put write hedged to cad e": [
         [
-            "BGCA"
-        ], 
-        "BGCA"
+            "ZPH.TO"
+        ]
     ], 
     "blackrock muniholdings quality f": [
         [
@@ -7580,11 +7399,10 @@
             "BLM.VN"
         ]
     ], 
-    "blackrock income trust": [
+    "belzberg technolog com npv": [
         [
-            "BKT"
-        ], 
-        "XBKTX"
+            "BLZ.TO"
+        ]
     ], 
     "bel fuse cl a": [
         [
@@ -7603,12 +7421,12 @@
     ], 
     "blackrock mid cap growth equity": [
         [
+            "BMGCX", 
+            "BMGAX", 
             "BMRRX", 
+            "BMGBX", 
             "BMGKX"
-        ], 
-        "BMGAX", 
-        "BMGBX", 
-        "BMGCX"
+        ]
     ], 
     "brookfiield prop srs n": [
         [
@@ -7623,8 +7441,12 @@
     "borgwarner": [
         [
             "BWA"
-        ], 
-        "BWA"
+        ]
+    ], 
+    "belgium index msci ishares": [
+        [
+            "EWK"
+        ]
     ], 
     "bmo pref shares series 26": [
         [
@@ -7643,13 +7465,19 @@
     ], 
     "bok financial": [
         [
-            "BOKF"
-        ], 
-        "BOKFL"
+            "BOKF", 
+            "BOKFL"
+        ]
     ], 
     "bluearc multi strategy fund": [
         [
             "XBLCX"
+        ]
+    ], 
+    "blackrock liquidity funds munica": [
+        [
+            "MCSXX", 
+            "MCDXX"
         ]
     ], 
     "bekem metals": [
@@ -7677,29 +7505,22 @@
             "BNCIX"
         ]
     ], 
-    "bny mellon asset allocation fund": [
-        [
-            "MIBLX", 
-            "MPBLX"
-        ]
-    ], 
     "blackrock international": [
         [
+            "BGY", 
             "MAILX"
-        ], 
-        "BGY", 
-        "BGY"
+        ]
     ], 
     "blackrock new york municipal": [
         [
-            "XBSEX"
-        ], 
-        "XBFYX", 
-        "XBNYX"
+            "XBSEX", 
+            "XBNYX", 
+            "XBFYX"
+        ]
     ], 
-    "bristow pfd": [
+    "blackrock fndmtl gr pp a": [
         [
-            "BRS-"
+            "MDPUX"
         ]
     ], 
     "bank of montreal bmo elkhorn dwa": [
@@ -7737,9 +7558,9 @@
             "BPT-UN.TO"
         ]
     ], 
-    "bioptix": [
+    "barclays global investors lifepa": [
         [
-            "BIOP"
+            "STLBX"
         ]
     ], 
     "biolase technology": [
@@ -7750,12 +7571,12 @@
     "bunge": [
         [
             "BG"
-        ], 
-        "BG"
+        ]
     ], 
-    "bank amer dep r": [
+    "boyd income fund 5": [
         [
-            "BAC-E"
+            "BYD-DB.TO", 
+            "BYD-DB-A.TO"
         ]
     ], 
     "blackrock new jersey municipal b": [
@@ -7763,14 +7584,16 @@
             "XBLJX"
         ]
     ], 
-    "bats global markets": [
+    "bishop street dividend value fun": [
         [
-            "BATS"
+            "BSLIX"
         ]
     ], 
-    "berwyn income fund": [
+    "blackrock lifepath index 2045 po": [
         [
-            "BERIX"
+            "LIHAX", 
+            "LIHIX", 
+            "LIHKX"
         ]
     ], 
     "blackrock national municipal fun": [
@@ -7795,9 +7618,9 @@
             "MUDXX"
         ]
     ], 
-    "brio gold": [
+    "biomerge industries": [
         [
-            "BRIO.TO"
+            "BIL-H.VN"
         ]
     ], 
     "blackrock hlthsc op a": [
@@ -7805,9 +7628,10 @@
             "SHSAX"
         ]
     ], 
-    "blackrock hlthsc op b": [
+    "blackrock ultra short obligation": [
         [
-            "SHSPX"
+            "BBUSX", 
+            "BIUSX"
         ]
     ], 
     "blackrock hlthsc op c": [
@@ -7820,20 +7644,19 @@
             "BLR.VN"
         ]
     ], 
-    "blackrock florida insured muni 2": [
+    "bradner ventures": [
         [
-            "XBRFX"
+            "BNVLF"
         ]
     ], 
-    "brunswick": [
+    "brookfield property partners": [
         [
-            "BC"
-        ], 
-        "BC"
+            "BPY"
+        ]
     ], 
-    "british pound sterling trust": [
+    "bridge builder large cap growth": [
         [
-            "FXB"
+            "BBGLX"
         ]
     ], 
     "blackrock municipal income quali": [
@@ -7862,18 +7685,17 @@
             "MCMIX"
         ]
     ], 
-    "blackrock liquidity funds munica": [
+    "blackrock muni insured b": [
         [
-            "MCSXX"
-        ], 
-        "MCDXX"
+            "MBMIX"
+        ]
     ], 
     "blackrock liquidity funds ca mon": [
         [
-            "MUCXX"
-        ], 
-        "BCBXX", 
-        "BCCXX"
+            "MUCXX", 
+            "BCBXX", 
+            "BCCXX"
+        ]
     ], 
     "blackrock emerging market local": [
         [
@@ -7915,6 +7737,12 @@
             "BBHXX"
         ]
     ], 
+    "blackrock nj muni bnd a": [
+        [
+            "MDNJX", 
+            "MENJX"
+        ]
+    ], 
     "bank reale wa": [
         [
             "BKRL"
@@ -7925,20 +7753,14 @@
             "BRI-WT.VN"
         ]
     ], 
-    "bmo low vol emerg mkt equity etf": [
-        [
-            "ZLE.TO"
-        ]
-    ], 
     "biosyent": [
         [
             "RX.VN"
         ]
     ], 
-    "brompton lifeco split": [
+    "bridge builder municipal bond fu": [
         [
-            "LCS.TO", 
-            "LCS-PR-A.TO"
+            "BBMUX"
         ]
     ], 
     "bmo lgm emerging markets equity": [
@@ -7952,14 +7774,14 @@
             "BNGOF"
         ]
     ], 
-    "blackrock global longshort equ": [
+    "blackrock bal capital": [
         [
-            "BGCKX"
+            "MACPX"
         ]
     ], 
-    "beyond commerce": [
+    "brookfield asset m 55 prf 30": [
         [
-            "BYOC"
+            "BAM-PI.TO"
         ]
     ], 
     "bns split ii pfd cl a": [
@@ -7972,13 +7794,9 @@
             "BIG-PR-D.TO"
         ]
     ], 
-    "blackrock fds all cap energy r": [
+    "banco de": [
         [
-            "BACAX", 
-            "BACBX", 
-            "BACCX", 
-            "BACIX", 
-            "BACSX"
+            "BCH"
         ]
     ], 
     "bpi energy hldgs": [
@@ -8004,12 +7822,11 @@
     "brinker international": [
         [
             "EAT"
-        ], 
-        "EAT"
+        ]
     ], 
-    "bay commercial bk": [
+    "bmo balanced allocation fund": [
         [
-            "BCML"
+            "BGRHX"
         ]
     ], 
     "blackrock enhanced dividend achi": [
@@ -8025,18 +7842,15 @@
             "BDOKX"
         ]
     ], 
-    "bpo properties preferred ser": [
+    "blackrock national muni a": [
         [
-            "BPP-PR-G.VN", 
-            "BPP-PR-J.VN", 
-            "BPP-PR-M.VN"
+            "MDNLX"
         ]
     ], 
-    "baxter international": [
+    "blackrock capital income str": [
         [
-            "BAX"
-        ], 
-        "BAX"
+            "CII"
+        ]
     ], 
     "blackrock national muni c": [
         [
@@ -8046,15 +7860,6 @@
     "blackrock build america bond tru": [
         [
             "XBBNX"
-        ]
-    ], 
-    "blackrock global opportunities": [
-        [
-            "BROAX", 
-            "BROBX", 
-            "BROCX", 
-            "BROIX", 
-            "BGORX"
         ]
     ], 
     "bmo pyrford global strategic ret": [
@@ -8069,15 +7874,15 @@
             "BLV.VN"
         ]
     ], 
-    "blackrock enhanced government fd": [
-        [
-            "XEGFX"
-        ]
-    ], 
     "bofa fds srs tr bofa cash reserv": [
         [
             "NCIXX", 
             "NRSXX"
+        ]
+    ], 
+    "brenham oil gas": [
+        [
+            "BRHM"
         ]
     ], 
     "black mountain capital corporat": [
@@ -8107,9 +7912,11 @@
             "MCGTX"
         ]
     ], 
-    "blackrock technology fd cl b": [
+    "bmo pyrford international stock": [
         [
-            "MBGTX"
+            "MISNX", 
+            "MISYX", 
+            "BISBX"
         ]
     ], 
     "bed bath beyond": [
@@ -8122,9 +7929,9 @@
             "BGMD"
         ]
     ], 
-    "bridge builder core bond fund": [
+    "brazilian gold": [
         [
-            "BBTBX"
+            "BGC.VN"
         ]
     ], 
     "bmo mid cap value fund class r 3": [
@@ -8142,10 +7949,9 @@
             "BMVGX"
         ]
     ], 
-    "blackrock nj muni bnd a": [
+    "brady": [
         [
-            "MDNJX", 
-            "MENJX"
+            "BRC"
         ]
     ], 
     "blackrock nj muni bnd b": [
@@ -8170,11 +7976,10 @@
             "ZFM.TO"
         ]
     ], 
-    "berry global": [
+    "bny cap v tr pfd f": [
         [
-            "BERY"
-        ], 
-        "BERY"
+            "BK-F"
+        ]
     ], 
     "blackrock nj muni bnd s": [
         [
@@ -8193,16 +7998,21 @@
     ], 
     "blackrock liquidity funds fedfun": [
         [
+            "TDDXX", 
+            "BFRXX", 
+            "BFBXX", 
+            "BLFXX", 
             "TFDXX"
-        ], 
-        "BFBXX", 
-        "BFRXX", 
-        "BLFXX", 
-        "TDDXX"
+        ]
     ], 
-    "brazil resources": [
+    "brookfield residential propert": [
         [
-            "BRI.VN"
+            "BRP"
+        ]
+    ], 
+    "better biodiesel": [
+        [
+            "BBDS"
         ]
     ], 
     "bmo mid provincial bond": [
@@ -8215,14 +8025,9 @@
             "ORPN"
         ]
     ], 
-    "blackrock enhanced": [
+    "blackrock munienhanced fd": [
         [
-            "ECV"
-        ]
-    ], 
-    "bpv low volatility fund": [
-        [
-            "BPVLX"
+            "XMENX"
         ]
     ], 
     "barnes noble": [
@@ -8265,9 +8070,10 @@
             "BMPEX"
         ]
     ], 
-    "blackrock healthcare c": [
+    "big 8 split": [
         [
-            "MCHCX"
+            "BIG-PC.TO", 
+            "BIG-A.TO"
         ]
     ], 
     "blackrock high fd c": [
@@ -8285,9 +8091,9 @@
             "MBFNX"
         ]
     ], 
-    "boston trust asset management f": [
+    "blackrock glbl fin ser c": [
         [
-            "BTBFX"
+            "MCFNX"
         ]
     ], 
     "bewhere holdings": [
@@ -8295,9 +8101,13 @@
             "BEW.VN"
         ]
     ], 
-    "boulder brands": [
+    "blackrock lifepath retirement po": [
         [
-            "BDBD"
+            "LPRAX", 
+            "STLAX", 
+            "LPCRX", 
+            "LPRRX", 
+            "LPSAX"
         ]
     ], 
     "bradesco latin american hard cur": [
@@ -8306,19 +8116,19 @@
             "BHCRX"
         ]
     ], 
-    "bmo us put write etf": [
+    "bmo small cap value fund class": [
         [
-            "ZPW.TO"
+            "MRSNX"
         ]
     ], 
-    "blackrock flexible equity fd ser": [
+    "bigstring": [
         [
-            "CMVSX"
+            "BSGC"
         ]
     ], 
-    "bb t mid cap growth fund cla": [
+    "blackrock pacific fund r": [
         [
-            "OVMBX"
+            "MRPCX"
         ]
     ], 
     "blackeagle development c": [
@@ -8346,9 +8156,9 @@
             "MDPCX"
         ]
     ], 
-    "blackrock pacific fund b": [
+    "bell inds": [
         [
-            "MBPCX"
+            "BI"
         ]
     ], 
     "blackrock pacific fund c": [
@@ -8359,8 +8169,7 @@
     "boise cascade": [
         [
             "BCC"
-        ], 
-        "BCC"
+        ]
     ], 
     "brendan technologies": [
         [
@@ -8407,11 +8216,6 @@
             "BCON"
         ]
     ], 
-    "bmo large cap growth fund r6": [
-        [
-            "BLGRX"
-        ]
-    ], 
     "builders capital mortgag": [
         [
             "BCF.VN"
@@ -8430,13 +8234,6 @@
     "bravo venture": [
         [
             "BVG.VN"
-        ]
-    ], 
-    "bell aliant preferred eq": [
-        [
-            "BAF-PR-A.TO", 
-            "BAF-PR-C.TO", 
-            "BAF-PR-E.TO"
         ]
     ], 
     "bny mellon intermediate us gov": [
@@ -8470,16 +8267,20 @@
             "BAL-H.VN"
         ]
     ], 
+    "blackrock total return fund serv": [
+        [
+            "MSHQX"
+        ]
+    ], 
     "blackrock lg cap value": [
         [
             "MALVX"
         ]
     ], 
-    "barracuda networks": [
+    "biosphere medical": [
         [
-            "CUDA"
-        ], 
-        "CUDA"
+            "BSMD"
+        ]
     ], 
     "bny mellon money market fund cla": [
         [
@@ -8491,9 +8292,13 @@
             "BRGIX"
         ]
     ], 
-    "bmo covered call utiliti": [
+    "blackrock high yield bond portfo": [
         [
-            "ZWU.TO"
+            "BHYAX", 
+            "BHYBX", 
+            "BHYCX", 
+            "BHYSX", 
+            "BRHYX"
         ]
     ], 
     "blackrock glbl sm cap": [
@@ -8503,9 +8308,9 @@
     ], 
     "brigadier gold": [
         [
-            "BRG.VN"
-        ], 
-        "BRG-H.VN"
+            "BRG.VN", 
+            "BRG-H.VN"
+        ]
     ], 
     "beverly natl": [
         [
@@ -8540,6 +8345,12 @@
             "BRUCX", 
             "BRUIX", 
             "BRUYX"
+        ]
+    ], 
+    "blackrock liquidity funds federa": [
+        [
+            "TFFXX", 
+            "TSDXX"
         ]
     ], 
     "bmo equal weight utiliti": [
@@ -8578,10 +8389,9 @@
     ], 
     "black hills": [
         [
-            "BKH"
-        ], 
-        "BKHU", 
-        "BKH"
+            "BKH", 
+            "BKHU"
+        ]
     ], 
     "brown advisory value equity inve": [
         [
@@ -8609,9 +8419,9 @@
             "BCX-A.TO"
         ]
     ], 
-    "blackrock lg cap grwth": [
+    "bny cap iv 675 e": [
         [
-            "MALHX"
+            "BK-E"
         ]
     ], 
     "blackrock muniyield michigan qua": [
@@ -8621,14 +8431,14 @@
             "MYM"
         ]
     ], 
-    "biomerge industries": [
+    "brio gold": [
         [
-            "BIL-H.VN"
+            "BRIO.TO"
         ]
     ], 
-    "bradner ventures": [
+    "blackrock florida insured muni 2": [
         [
-            "BNVLF"
+            "XBRFX"
         ]
     ], 
     "bmo 2020 bond targe": [
@@ -8638,9 +8448,9 @@
     ], 
     "blackrock california municipal": [
         [
-            "XBFZX"
-        ], 
-        "XBCLX"
+            "XBFZX", 
+            "XBCLX"
+        ]
     ], 
     "bny hamilton small cap core equi": [
         [
@@ -8665,9 +8475,14 @@
             "BIABX"
         ]
     ], 
-    "broadsoft": [
+    "braver tactical opportunity fd c": [
         [
-            "BSFT"
+            "BRAVX"
+        ]
+    ], 
+    "blackrock floating rate income": [
+        [
+            "BFRKX"
         ]
     ], 
     "blackberry 375 pct debs": [
@@ -8675,14 +8490,14 @@
             "BB-DB-V.TO"
         ]
     ], 
-    "bns pref shares series 26": [
+    "brookfield asset m prf 31314": [
         [
-            "BNS-PR-T.TO"
+            "BAM-PJ.TO"
         ]
     ], 
-    "bmo small cap value fund class": [
+    "bmo us put write etf": [
         [
-            "MRSNX"
+            "ZPW.TO"
         ]
     ], 
     "bridge bancorp": [
@@ -8713,15 +8528,15 @@
     ], 
     "bri chem": [
         [
-            "BRY.TO"
-        ], 
-        "BRY.VN"
+            "BRY.TO", 
+            "BRY.VN"
+        ]
     ], 
     "bonaparte cap": [
         [
+            "BON-P.VN", 
             "BON.VN"
-        ], 
-        "BON-P.VN"
+        ]
     ], 
     "boyuan construction grou": [
         [
@@ -8819,19 +8634,20 @@
     ], 
     "bi optic ventures": [
         [
-            "BOV-H.VN"
-        ], 
-        "OP-H.VN", 
-        "BOVKF"
+            "BOV-H.VN", 
+            "BOVKF", 
+            "OP-H.VN"
+        ]
     ], 
     "buffalo flexible income fund": [
         [
             "BUFBX"
         ]
     ], 
-    "blackrock focus value": [
+    "brown advisory growth equity fd": [
         [
-            "MAPNX"
+            "BIAGX", 
+            "BAFGX"
         ]
     ], 
     "biomedical technology solutions": [
@@ -8844,9 +8660,9 @@
             "BNS-PR-K.TO"
         ]
     ], 
-    "blackrock fds pa muni mm portf s": [
+    "bmo mortgage income fd": [
         [
-            "PNSXX"
+            "MGIIX"
         ]
     ], 
     "barclays ofi steelpath mlp etn": [
@@ -8877,11 +8693,6 @@
             "BNJXX"
         ]
     ], 
-    "boardwalk real estate": [
-        [
-            "BEI-UN.TO"
-        ]
-    ], 
     "berkeley capital ii tier2": [
         [
             "BIZ-P.VN"
@@ -8895,14 +8706,9 @@
             "BXLYX"
         ]
     ], 
-    "baylin technologies": [
+    "bevo agro": [
         [
-            "BYL.TO"
-        ]
-    ], 
-    "bmo mtg income fd cl a": [
-        [
-            "BMTAX"
+            "BVO.VN"
         ]
     ], 
     "blackrock eurofund": [
@@ -8912,9 +8718,9 @@
     ], 
     "bny mellon international fund": [
         [
-            "MIINX"
-        ], 
-        "MPITX"
+            "MIINX", 
+            "MPITX"
+        ]
     ], 
     "brand leaders plus incom": [
         [
@@ -8932,9 +8738,10 @@
             "BMNM"
         ]
     ], 
-    "biondvax pharma ads": [
+    "blackrock s t muni fd": [
         [
-            "BVXV"
+            "MALMX", 
+            "MPLMX"
         ]
     ], 
     "big rock brewery income": [
@@ -8942,9 +8749,19 @@
             "BR-UN.TO"
         ]
     ], 
+    "bullfrog gold": [
+        [
+            "BFGC"
+        ]
+    ], 
     "bmo glb banks hgd to cad etf": [
         [
             "BANK.TO"
+        ]
+    ], 
+    "blackrock mdcp val opp r": [
+        [
+            "MRRFX"
         ]
     ], 
     "blind creek resources": [
@@ -8954,19 +8771,19 @@
     ], 
     "blackrock liquidity funds tempfu": [
         [
+            "BTBXX", 
             "BRTXX", 
-            "BTBXX"
-        ], 
-        "BTMXX"
+            "BTMXX"
+        ]
     ], 
     "brazil fast foods": [
         [
             "BOBS"
         ]
     ], 
-    "breakwater resources": [
+    "benda pharmaceutical": [
         [
-            "BWR-WT-A.TO"
+            "BPMA"
         ]
     ], 
     "bearclaw capital": [
@@ -8999,12 +8816,10 @@
             "BCBIX"
         ]
     ], 
-    "blackrock liquidity funds ny mon": [
+    "bmo large cap growth fund r6": [
         [
-            "BIBXX", 
-            "BPDXX"
-        ], 
-        "MUNXX"
+            "BLGRX"
+        ]
     ], 
     "bonavista energy corpora": [
         [
@@ -9022,9 +8837,9 @@
             "BSD-PR-A.TO"
         ]
     ], 
-    "blckrock global grwth c": [
+    "blackrock muniyield quality fun": [
         [
-            "MCGGX"
+            "XMYIX"
         ]
     ], 
     "bayhorse silver": [
@@ -9032,9 +8847,9 @@
             "BHS.VN"
         ]
     ], 
-    "blackbird energy": [
+    "bioneutra global": [
         [
-            "BBI.VN"
+            "BGA.VN"
         ]
     ], 
     "bonavista 675 deb": [
@@ -9079,9 +8894,15 @@
             "BCYP"
         ]
     ], 
-    "bio key intl": [
+    "blue note mining": [
         [
-            "BKYI"
+            "BNT.VN", 
+            "BN.VN"
+        ]
+    ], 
+    "baron emerging markets fund r6 s": [
+        [
+            "BEXUX"
         ]
     ], 
     "bmo tch core plus bond fund clas": [
@@ -9118,8 +8939,7 @@
     "bridgepoint education": [
         [
             "BPI"
-        ], 
-        "BPI"
+        ]
     ], 
     "big bank big oil split c": [
         [
@@ -9137,6 +8957,18 @@
             "XRNYX"
         ]
     ], 
+    "blackrock liquidity funds ny mon": [
+        [
+            "BIBXX", 
+            "BPDXX", 
+            "MUNXX"
+        ]
+    ], 
+    "bullion river gold": [
+        [
+            "BLRV"
+        ]
+    ], 
     "blackrock funds managed income": [
         [
             "PNMIX"
@@ -9149,13 +8981,12 @@
     ], 
     "bank of montreal": [
         [
+            "BMO-PK.TO", 
+            "BMO.TO", 
+            "BMO-PL.TO", 
             "BMO", 
-            "BMO.TO"
-        ], 
-        "BMO-PK.TO", 
-        "BMO-PP.TO", 
-        "BMO", 
-        "BMO-PL.TO"
+            "BMO-PP.TO"
+        ]
     ], 
     "bofa cash reserves fund class z": [
         [
@@ -9232,12 +9063,11 @@
     "boston scientific": [
         [
             "BSX"
-        ], 
-        "BSX"
+        ]
     ], 
-    "bk new canaan": [
+    "brightpoint": [
         [
-            "BCAN"
+            "CELL"
         ]
     ], 
     "bridgeway omni tax managed small": [
@@ -9252,10 +9082,10 @@
     ], 
     "blackrock macro themes fund": [
         [
+            "BTHIX", 
             "BTHAX", 
             "BTHCX"
-        ], 
-        "BTHIX"
+        ]
     ], 
     "baird large cap fd investor": [
         [
@@ -9270,11 +9100,6 @@
     "bio extraction": [
         [
             "BXI.VN"
-        ]
-    ], 
-    "bos better online": [
-        [
-            "BOSC"
         ]
     ], 
     "biondo growth fund investor clas": [
@@ -9302,16 +9127,16 @@
             "BIG-PR-B.TO"
         ]
     ], 
-    "bookham": [
+    "blackrock focus value": [
         [
-            "BKHM"
+            "MAPNX"
         ]
     ], 
     "bny mellon short term us gover": [
         [
-            "MISTX"
-        ], 
-        "MPSUX"
+            "MISTX", 
+            "MPSUX"
+        ]
     ], 
     "bbh money market fund": [
         [
@@ -9340,9 +9165,9 @@
             "MPPIX"
         ]
     ], 
-    "bam split pfd": [
+    "blackrock fds pa muni mm portf s": [
         [
-            "BNA-PE.TO"
+            "PNSXX"
         ]
     ], 
     "boardwalk bancorp": [
@@ -9369,9 +9194,9 @@
             "BIRMX"
         ]
     ], 
-    "boulder total return fund": [
+    "bb t mid cap growth fund cla": [
         [
-            "BTF"
+            "OVMBX"
         ]
     ], 
     "bmo glb consumer disc hgd to cad": [
@@ -9409,9 +9234,9 @@
             "CRAXX"
         ]
     ], 
-    "berwyn cornerstone fund srs of": [
+    "benchmark electronics": [
         [
-            "BERCX"
+            "BHE"
         ]
     ], 
     "brown advisory total return fund": [
@@ -9428,9 +9253,9 @@
     ], 
     "baron fifth avenue growth fund": [
         [
+            "BFTHX", 
             "BFTIX"
-        ], 
-        "BFTHX"
+        ]
     ], 
     "bnccorp": [
         [
@@ -9439,9 +9264,9 @@
     ], 
     "blackrock liquidity fds tempfund": [
         [
-            "TDOXX"
-        ], 
-        "TMPXX"
+            "TDOXX", 
+            "TMPXX"
+        ]
     ], 
     "bearing lithium": [
         [
@@ -9533,9 +9358,9 @@
             "BLX-DB-A.TO"
         ]
     ], 
-    "baron emerging markets fund r6 s": [
+    "biolargo": [
         [
-            "BEXUX"
+            "BLGO"
         ]
     ], 
     "beacon roofing suppl": [
@@ -9571,12 +9396,13 @@
     "bemis": [
         [
             "BMS"
-        ], 
-        "BMS"
+        ]
     ], 
-    "baron discovery fund r6 shs": [
+    "bmo cl b pref shares ser": [
         [
-            "BDFUX"
+            "BMO-PR-R.TO", 
+            "BMO-PR-S.TO", 
+            "BMO-PR-W.TO"
         ]
     ], 
     "bill the butcher": [
@@ -9616,10 +9442,9 @@
             "PNBIX"
         ]
     ], 
-    "bmo small cap value fund class r": [
+    "burlingtn n sante fe": [
         [
-            "BSVDX", 
-            "BSVGX"
+            "BNI"
         ]
     ], 
     "bmc software": [
@@ -9632,26 +9457,25 @@
             "BHACW"
         ]
     ], 
-    "bmo small cap value fund class y": [
+    "blackbird energy wts": [
         [
-            "MRSYX"
+            "BBI-WT.VN"
         ]
     ], 
     "belmond": [
         [
             "BEL"
-        ], 
-        "BEL"
+        ]
     ], 
-    "bancorpsouth": [
+    "bmo disciplined international eq": [
         [
-            "BXS"
-        ], 
-        "BXS"
+            "BDAQX", 
+            "BDIQX"
+        ]
     ], 
-    "bmo intl div cad hedge e": [
+    "baird aggregate bond fd investor": [
         [
-            "ZDH.TO"
+            "BAGSX"
         ]
     ], 
     "banco latinoamericano de comercio exterior": [
@@ -9659,11 +9483,10 @@
             "BLX"
         ]
     ], 
-    "barnes": [
+    "bronco drilling": [
         [
-            "B"
-        ], 
-        "B"
+            "BRNC"
+        ]
     ], 
     "blue wolf mongolia holdings cor": [
         [
@@ -9707,9 +9530,9 @@
             "BTC.VN"
         ]
     ], 
-    "blackrock amt free mun bd c": [
+    "bank america dep g": [
         [
-            "BTICX"
+            "BML-G"
         ]
     ], 
     "blackrock amt free mun bd b": [
@@ -9732,9 +9555,9 @@
             "BML-J"
         ]
     ], 
-    "blackrock apex municipal fd": [
+    "bank america dep h": [
         [
-            "XAPEX"
+            "BML-H"
         ]
     ], 
     "bank america dep o": [
@@ -9762,9 +9585,10 @@
             "BML-Q"
         ]
     ], 
-    "blackstonegso strategic credit": [
+    "buffalo coal": [
         [
-            "XBGBX"
+            "BUF.VN", 
+            "BUF.TO"
         ]
     ], 
     "bengal energy rts": [
@@ -9793,14 +9617,14 @@
             "PNGXX"
         ]
     ], 
-    "bucking horse energy": [
+    "blackrock new york muni 2018 tru": [
         [
-            "BUC.TO"
+            "BLH"
         ]
     ], 
-    "birks mayors": [
+    "blackrock california muni trust": [
         [
-            "BMJ"
+            "BFZ"
         ]
     ], 
     "bjurman barry micro cap growth f": [
@@ -9835,16 +9659,15 @@
             "BIP"
         ]
     ], 
-    "blackstone gso strategic cre": [
+    "buyback achievers powershares": [
         [
-            "BGB"
+            "PKW"
         ]
     ], 
     "bankrate": [
         [
             "RATE"
-        ], 
-        "RATE"
+        ]
     ], 
     "blackrock funds new jersey munic": [
         [
@@ -9872,9 +9695,13 @@
             "BHTCX"
         ]
     ], 
-    "beaufield resources": [
+    "blackrock california municipal o": [
         [
-            "BFD.VN"
+            "MACMX", 
+            "MCCMX", 
+            "MDCMX", 
+            "MECMX", 
+            "MFCMX"
         ]
     ], 
     "big five capital": [
@@ -9882,9 +9709,9 @@
             "BGF-P.VN"
         ]
     ], 
-    "bigsky productions": [
+    "bearlybullish fd investor": [
         [
-            "BGSI"
+            "BRBLX"
         ]
     ], 
     "bmo emg mkt bond hdgd": [
@@ -9892,21 +9719,19 @@
             "ZEF.TO"
         ]
     ], 
-    "banco bradesco": [
+    "bk of n s ser 12": [
         [
-            "BBDO"
-        ], 
-        "BBD", 
-        "BBDO"
+            "BNS-PR-J.TO"
+        ]
     ], 
     "botaneco": [
         [
             "BOT.VN"
         ]
     ], 
-    "buccaneer gold": [
+    "blackrock fds govt income portf": [
         [
-            "BGG.VN"
+            "CCGAX"
         ]
     ], 
     "blackstone gso long short credit": [
@@ -9916,23 +9741,21 @@
     ], 
     "bns pref shares series": [
         [
-            "BNS-PR-N.TO", 
-            "BNS-PR-O.TO"
-        ], 
-        "BNS-PR-Q.TO"
+            "BNS-PR-O.TO", 
+            "BNS-PR-Q.TO", 
+            "BNS-PR-N.TO"
+        ]
     ], 
-    "blackrock multi manager alternat": [
+    "bluegate": [
         [
-            "BMMAX", 
-            "BMMCX", 
-            "BMMNX"
+            "BGAT"
         ]
     ], 
     "blue chip value fund": [
         [
+            "BLU", 
             "XBLUX"
-        ], 
-        "BLU"
+        ]
     ], 
     "barings corporate investors": [
         [
@@ -9994,14 +9817,14 @@
             "BLDZ"
         ]
     ], 
-    "bulldog resources": [
+    "barnes": [
         [
-            "BD.TO"
+            "B"
         ]
     ], 
-    "bear st cap tr iii": [
+    "becker milk": [
         [
-            "BSC-X"
+            "BEK-B.TO"
         ]
     ], 
     "brown advisory equity income fd": [
@@ -10027,14 +9850,19 @@
             "BIG-D.TO"
         ]
     ], 
+    "blackrock corporate high yield fund": [
+        [
+            "HYT"
+        ]
+    ], 
     "bmo large cap value fd cl": [
         [
             "MLVIX"
         ]
     ], 
-    "blackrock latin americ c": [
+    "blackrock intern index": [
         [
-            "MCLTX"
+            "MAIIX"
         ]
     ], 
     "blackrock latin americ b": [
@@ -10047,9 +9875,9 @@
             "MDLTX"
         ]
     ], 
-    "bright scholar education holding": [
+    "badger daylighting": [
         [
-            "BEDU"
+            "BAD.TO"
         ]
     ], 
     "bce ser s": [
@@ -10083,14 +9911,14 @@
             "BRCO"
         ]
     ], 
-    "blackrock basic val pp c": [
+    "buka ventures": [
         [
-            "MCPVX"
+            "BUKA"
         ]
     ], 
-    "blackrock basic val pp b": [
+    "blackrock insti fds munifd ptf": [
         [
-            "MBPVX"
+            "BIAXX"
         ]
     ], 
     "blackrock basic val pp a": [
@@ -10121,24 +9949,21 @@
             "BCM"
         ]
     ], 
-    "brookfield asset m prf class a": [
+    "bmo mtg income fd cl a": [
         [
-            "BAM-PC.TO", 
-            "BAM-PG.TO", 
-            "BAM-PN.TO"
+            "BMTAX"
         ]
     ], 
-    "big stick media": [
+    "bts hedged income fund class a": [
         [
-            "BSM.VN"
+            "BDIAX"
         ]
     ], 
     "bp": [
         [
+            "BP-U.TO", 
             "BP"
-        ], 
-        "BP-U.TO", 
-        "BP"
+        ]
     ], 
     "blackrock term": [
         [
@@ -10170,9 +9995,14 @@
             "BMXI"
         ]
     ], 
-    "brookline bancorp": [
+    "bpv large cap value fund class": [
         [
-            "BRKL"
+            "BPCAX"
+        ]
+    ], 
+    "banco santander sa 650 non": [
+        [
+            "SAN-C"
         ]
     ], 
     "balanced allocation fund insti": [
@@ -10188,8 +10018,7 @@
     "banco bilbao viscaya argentaria": [
         [
             "BBVA"
-        ], 
-        "BBVA"
+        ]
     ], 
     "barclays schiller cape etn": [
         [
@@ -10201,24 +10030,19 @@
             "GRLZ"
         ]
     ], 
-    "big bar resources corpor": [
-        [
-            "BBR-H.VN"
-        ]
-    ], 
     "burnstone ventures": [
         [
             "BVE.VN"
         ]
     ], 
-    "bam split 435 prf 1001": [
+    "bny hamilton new york tax free m": [
         [
-            "BNA-PC.TO"
+            "BTPXX"
         ]
     ], 
-    "bank utica ny": [
+    "bmo 2013 bond target mat": [
         [
-            "BKUT"
+            "ZXA.TO"
         ]
     ], 
     "blackrock new york municipal bond trust": [
@@ -10226,9 +10050,9 @@
             "BQH"
         ]
     ], 
-    "bny hamilton muni enhanced yield": [
+    "boston partners emerging markets": [
         [
-            "BEYIX"
+            "BELSX"
         ]
     ], 
     "bmo covered call djia": [
@@ -10244,6 +10068,11 @@
     "brookfield infrastructure partners lp": [
         [
             "BIP"
+        ]
+    ], 
+    "big stick media": [
+        [
+            "BSM.VN"
         ]
     ], 
     "bb t u s treasury money market f": [
@@ -10277,9 +10106,9 @@
             "IMU.VN"
         ]
     ], 
-    "biox": [
+    "bway holding": [
         [
-            "BX.TO"
+            "BWY"
         ]
     ], 
     "beasley brdcst": [
@@ -10294,14 +10123,14 @@
             "BKIPX"
         ]
     ], 
-    "breakwater resources wts": [
+    "blackrock hy muni fd a": [
         [
-            "BWR-WT.TO"
+            "MDYHX"
         ]
     ], 
-    "blackrock hy muni fd c": [
+    "bravada gold": [
         [
-            "MCYHX"
+            "BVA.VN"
         ]
     ], 
     "bombardier 2": [
@@ -10339,9 +10168,9 @@
             "BRN-PA.VN"
         ]
     ], 
-    "blackrock corporate high yield fund": [
+    "bny hamilton trea money fd hamil": [
         [
-            "HYT"
+            "BHTXX"
         ]
     ], 
     "blackrock virginia muni trust": [
@@ -10371,12 +10200,13 @@
             "MRGTX"
         ]
     ], 
-    "blackrock muniassets fund": [
+    "bmo target retirement 2055 fund": [
         [
-            "XMUAX"
-        ], 
-        "MUA", 
-        "MUA"
+            "BRTRX", 
+            "BRTSX", 
+            "BRTTX", 
+            "BRTUX"
+        ]
     ], 
     "bandera gold": [
         [
@@ -10388,14 +10218,14 @@
             "BMM.VN"
         ]
     ], 
-    "bsquare": [
+    "baird core plus bond fund instit": [
         [
-            "BSQR"
+            "BCOIX"
         ]
     ], 
-    "buffalo international fund": [
+    "bionovo": [
         [
-            "BUFIX"
+            "BNVI"
         ]
     ], 
     "brookfield asset mgt pref": [
@@ -10408,16 +10238,10 @@
             "BOYAX"
         ]
     ], 
-    "bennett growth fund class a": [
+    "boldface": [
         [
-            "BFOAX"
+            "BLBK"
         ]
-    ], 
-    "broome capital": [
-        [
-            "BCP.VN"
-        ], 
-        "BCP-H.VN"
     ], 
     "basin water": [
         [
@@ -10450,6 +10274,11 @@
             "XRNJX"
         ]
     ], 
+    "blackbird energy": [
+        [
+            "BBI.VN"
+        ]
+    ], 
     "blackrock municipal income quality trust": [
         [
             "BYM"
@@ -10457,15 +10286,14 @@
     ], 
     "biotime": [
         [
-            "BTIM"
-        ], 
-        "BTX"
+            "BTIM", 
+            "BTX"
+        ]
     ], 
-    "bbh duration fund class": [
+    "blackrock strategic dividend tru": [
         [
-            "BBBMX"
-        ], 
-        "BBBIX"
+            "XBDTX"
+        ]
     ], 
     "bnk petroleum": [
         [
@@ -10477,9 +10305,9 @@
             "QBCME"
         ]
     ], 
-    "bancorp of new": [
+    "blackrock muni intermediate duration fund": [
         [
-            "BKJ"
+            "MUI"
         ]
     ], 
     "bio amd": [
@@ -10492,9 +10320,9 @@
             "BPHX"
         ]
     ], 
-    "barrow all cap core fund inves": [
+    "blackrock value opps": [
         [
-            "BALAX"
+            "MASPX"
         ]
     ], 
     "blackrock money market portfolio": [
@@ -10502,9 +10330,9 @@
             "BHLXX"
         ]
     ], 
-    "boston therapeutics": [
+    "bmo st us ig bond h": [
         [
-            "BTHE"
+            "ZSU.TO"
         ]
     ], 
     "blackrock money mkt portfolio": [
@@ -10522,17 +10350,9 @@
             "BGEAX"
         ]
     ], 
-    "banco santander central hispano": [
+    "bear market plus based inverse": [
         [
-            "SAN-I"
-        ]
-    ], 
-    "bmo target retirement fund 2040": [
-        [
-            "BTRMX", 
-            "BTRNX", 
-            "BTRPX", 
-            "BTRQX"
+            "RDP"
         ]
     ], 
     "blackrock 4060 target allocatio": [
@@ -10556,8 +10376,7 @@
     "blackrock resources": [
         [
             "BCX"
-        ], 
-        "BCX"
+        ]
     ], 
     "big bank big oil split": [
         [
@@ -10583,10 +10402,9 @@
             "BHBC"
         ]
     ], 
-    "baymount": [
+    "blackrock florida municipal 2020": [
         [
-            "BYM.VN", 
-            "BYM-H.VN"
+            "XBFOX"
         ]
     ], 
     "bce first preferred": [
@@ -10611,14 +10429,9 @@
             "BGIIX"
         ]
     ], 
-    "brs resources": [
+    "brazilian diamonds tie": [
         [
-            "BRS.VN"
-        ]
-    ], 
-    "bbt capital trust v enhanced t": [
-        [
-            "BBT-A"
+            "BZD.VN"
         ]
     ], 
     "balckrock build america trust": [
@@ -10653,15 +10466,8 @@
     ], 
     "brand leaders plus income etf": [
         [
+            "HBF-U.TO", 
             "HBF.TO"
-        ], 
-        "HBF-U.TO"
-    ], 
-    "brandes global equity fund class": [
-        [
-            "BGVEX", 
-            "BGVIX", 
-            "BGVCX"
         ]
     ], 
     "bny mellon us core equity 130": [
@@ -10670,9 +10476,9 @@
             "MUCMX"
         ]
     ], 
-    "bmo cl b pref shares ser 18": [
+    "bmo agriculture commodities inde": [
         [
-            "BMO-PR-N.TO"
+            "ZCA.TO"
         ]
     ], 
     "blackrock funds low duration por": [
@@ -10686,10 +10492,9 @@
             "BYT.TO"
         ]
     ], 
-    "blackrock liquidity funds federa": [
+    "bwx technologies": [
         [
-            "TFFXX", 
-            "TSDXX"
+            "BWXT"
         ]
     ], 
     "bard ventures": [
@@ -10707,9 +10512,9 @@
             "MCPUX"
         ]
     ], 
-    "blackrock fndmtl gr pp a": [
+    "bristow pfd": [
         [
-            "MDPUX"
+            "BRS-"
         ]
     ], 
     "brasilagro cia brasileira de propriedades agricolas": [
@@ -10757,14 +10562,24 @@
             "BLIN"
         ]
     ], 
-    "bridge builder municipal bond fu": [
+    "brompton lifeco split": [
         [
-            "BBMUX"
+            "LCS.TO", 
+            "LCS-PR-A.TO"
         ]
     ], 
-    "banco de": [
+    "blackrock fds all cap energy r": [
         [
-            "BCH"
+            "BACAX", 
+            "BACBX", 
+            "BACCX", 
+            "BACIX", 
+            "BACSX"
+        ]
+    ], 
+    "bluedrop performance learning": [
+        [
+            "BPLI.VN"
         ]
     ], 
     "blackrock insured municipal term": [
@@ -10787,12 +10602,9 @@
             "BHNN"
         ]
     ], 
-    "blackrock 2080 target allocatio": [
+    "brookwater ventures": [
         [
-            "BACPX", 
-            "BCCPX", 
-            "BICPX", 
-            "BRCPX"
+            "BW.VN"
         ]
     ], 
     "bmo us high dividend cov": [
@@ -10811,9 +10623,14 @@
             "BLC-P.VN"
         ]
     ], 
-    "bmo us dividend etf usd": [
+    "bonanza gold": [
         [
-            "ZDY-U.TO"
+            "BNZAD"
+        ]
+    ], 
+    "breakwater resources wts": [
+        [
+            "BWR-WT.TO"
         ]
     ], 
     "bmo msci eu hq hcad idx": [
@@ -10821,9 +10638,9 @@
             "ZEQ.TO"
         ]
     ], 
-    "blackrock st bond fd": [
+    "barracuda networks": [
         [
-            "MADUX"
+            "CUDA"
         ]
     ], 
     "blackrock liquidity funds t fund": [
@@ -10849,11 +10666,6 @@
             "XBTZX", 
             "XPSWX", 
             "XPSYX"
-        ]
-    ], 
-    "blackrock cori 2021 fund investo": [
-        [
-            "BCYAX"
         ]
     ], 
     "bio solutions mfg": [
@@ -10906,14 +10718,22 @@
             "OVMCX"
         ]
     ], 
-    "business": [
+    "bos better online": [
         [
-            "BVNI"
+            "BOSC"
         ]
     ], 
-    "blackrock muni 2020 trust": [
+    "blckrock global grwth c": [
         [
-            "BKK"
+            "MCGGX"
+        ]
+    ], 
+    "blackrock capital appreciation": [
+        [
+            "SRLAX", 
+            "SRLCX", 
+            "SRLPX", 
+            "SRLSX"
         ]
     ], 
     "baron focused growth fund retail": [
@@ -10923,11 +10743,9 @@
     ], 
     "becton dickinson": [
         [
-            "BDX"
-        ], 
-        "BDXA", 
-        "BDX", 
-        "BDXA"
+            "BDX", 
+            "BDXA"
+        ]
     ], 
     "broadview opportunity fund": [
         [
@@ -10968,11 +10786,10 @@
             "BOGSX"
         ]
     ], 
-    "benchmark electronics": [
+    "berwyn cornerstone fund srs of": [
         [
-            "BHE"
-        ], 
-        "BHE"
+            "BERCX"
+        ]
     ], 
     "biomarin pharmaceut": [
         [
@@ -11008,9 +10825,16 @@
             "EEF"
         ]
     ], 
-    "blackstone alternative multi man": [
+    "british pound sterling trust": [
         [
-            "BXMMX"
+            "FXB"
+        ]
+    ], 
+    "blackrock investment quality mun": [
+        [
+            "XBKNX", 
+            "XRFAX", 
+            "BKN"
         ]
     ], 
     "bce prf serac 1308 cad2": [
@@ -11049,8 +10873,7 @@
     "build a bear workshop": [
         [
             "BBW"
-        ], 
-        "BBW"
+        ]
     ], 
     "bioshares biotech clinical trial": [
         [
@@ -11110,9 +10933,9 @@
             "MRVIX"
         ]
     ], 
-    "banco santander sa 650 non": [
+    "brookline bancorp": [
         [
-            "SAN-C"
+            "BRKL"
         ]
     ], 
     "business parks": [
@@ -11120,9 +10943,9 @@
             "PSB"
         ]
     ], 
-    "bny hamilton new york tax free m": [
+    "bam split 435 prf 1001": [
         [
-            "BTPXX"
+            "BNA-PC.TO"
         ]
     ], 
     "barclays bank nti 10": [
@@ -11157,8 +10980,12 @@
     "brookdale senior living": [
         [
             "BKD"
-        ], 
-        "BKD"
+        ]
+    ], 
+    "blackrock muni 2020 trust": [
+        [
+            "BKK"
+        ]
     ], 
     "blackrock defined opportunity credit trust": [
         [
@@ -11246,14 +11073,9 @@
             "BCE-PB.TO"
         ]
     ], 
-    "bravo brio restauran": [
+    "big rock brewery": [
         [
-            "BBRG"
-        ]
-    ], 
-    "breeze eastern": [
-        [
-            "BZC"
+            "BR.TO"
         ]
     ], 
     "bankatlantic bancorp": [
@@ -11302,9 +11124,11 @@
             "BZNE"
         ]
     ], 
-    "blackrock liq fds ny mny fd bear": [
+    "brandes global equity fund class": [
         [
-            "BYPXX"
+            "BGVEX", 
+            "BGVIX", 
+            "BGVCX"
         ]
     ], 
     "brown brown": [
@@ -11325,9 +11149,14 @@
             "MFMTX"
         ]
     ], 
-    "big rock brewery": [
+    "brilliant resources": [
         [
-            "BR.TO"
+            "BLT.VN"
+        ]
+    ], 
+    "breeze eastern": [
+        [
+            "BZC"
         ]
     ], 
     "brick 12 deb": [
@@ -11350,6 +11179,11 @@
             "BLPG"
         ]
     ], 
+    "blackrock liq fds ny mny fd bear": [
+        [
+            "BYPXX"
+        ]
+    ], 
     "blackrock new york municipal 2018 term trust": [
         [
             "BLH"
@@ -11358,8 +11192,7 @@
     "blackrock muniholdings fund": [
         [
             "MHD"
-        ], 
-        "MHD"
+        ]
     ], 
     "blackrock nat resource a": [
         [
@@ -11391,6 +11224,11 @@
             "BCM-WT.VN"
         ]
     ], 
+    "blackrock us government bond fd": [
+        [
+            "BIGHX"
+        ]
+    ], 
     "bmo target retirement 2045 fund": [
         [
             "BRTMX", 
@@ -11404,9 +11242,9 @@
             "BDICX"
         ]
     ], 
-    "bmo msci usa high qualit": [
+    "blackrock strategic dividend ach": [
         [
-            "ZUQ.TO"
+            "BDT"
         ]
     ], 
     "bce first pr shares seri": [
@@ -11419,9 +11257,9 @@
             "BUNRX"
         ]
     ], 
-    "bioteq environmental tec": [
+    "blackrock fds international": [
         [
-            "BQE.TO"
+            "CINSX"
         ]
     ], 
     "benacquista gallerie": [
@@ -11480,9 +11318,9 @@
             "BOGLX"
         ]
     ], 
-    "brookfield select opport": [
+    "blackrock cori 2021 fund investo": [
         [
-            "BSO-UN.TO"
+            "BCYAX"
         ]
     ], 
     "basic materials short proshares": [
@@ -11495,6 +11333,11 @@
             "BIOC"
         ]
     ], 
+    "blackrock municipal income investment trust": [
+        [
+            "BBF"
+        ]
+    ], 
     "bny mellon international appreci": [
         [
             "MARIX", 
@@ -11503,9 +11346,9 @@
     ], 
     "beacon acquisition partners": [
         [
+            "BAP-P.VN", 
             "BAP.VN"
-        ], 
-        "BAP-P.VN"
+        ]
     ], 
     "blackrock muniyield investment f": [
         [
@@ -11516,6 +11359,11 @@
     "bmo aggregate bond fund class y": [
         [
             "MABYX"
+        ]
+    ], 
+    "blackrock lg cap grwth": [
+        [
+            "MALHX"
         ]
     ], 
     "bmo canadian high dividend cover": [
@@ -11543,12 +11391,6 @@
     "blackrock munienhanced fund": [
         [
             "MEN"
-        ], 
-        "MEN"
-    ], 
-    "bioshares biotech products": [
-        [
-            "BBP"
         ]
     ], 
     "black springs capital": [
@@ -11561,6 +11403,11 @@
             "BPAX"
         ]
     ], 
+    "blackstone alternative multi man": [
+        [
+            "BXMMX"
+        ]
+    ], 
     "blackrock muniholdings investmen": [
         [
             "XMFLX", 
@@ -11570,8 +11417,7 @@
     "biohaven pharmaceutical holding": [
         [
             "BHVN"
-        ], 
-        "BHVN"
+        ]
     ], 
     "bluegreen": [
         [
@@ -11613,6 +11459,11 @@
             "BIPH"
         ]
     ], 
+    "balsam ventures": [
+        [
+            "BLSV"
+        ]
+    ], 
     "belvedere resources": [
         [
             "BEL.VN"
@@ -11621,8 +11472,7 @@
     "broadridge financial solutions": [
         [
             "BR"
-        ], 
-        "BR"
+        ]
     ], 
     "bsd medical": [
         [
@@ -11645,9 +11495,9 @@
             "BXI.TO"
         ]
     ], 
-    "barclays bank": [
+    "bowlin travel center": [
         [
-            "BCS-D"
+            "BWTL"
         ]
     ], 
     "blackrock duration incom": [
@@ -11686,6 +11536,11 @@
             "BNS-PR-L.TO"
         ]
     ], 
+    "buffalo high yield fund": [
+        [
+            "BUFHX"
+        ]
+    ], 
     "border petroleum": [
         [
             "BOR.VN"
@@ -11693,13 +11548,13 @@
     ], 
     "bowater": [
         [
-            "BWX.TO"
-        ], 
-        "BOW"
+            "BWX.TO", 
+            "BOW"
+        ]
     ], 
-    "bmo long provincial bond": [
+    "buffalo growth fund": [
         [
-            "ZPL.TO"
+            "BUFGX"
         ]
     ], 
     "banks ultrasector profund invest": [
@@ -11707,9 +11562,9 @@
             "BKPIX"
         ]
     ], 
-    "biopure cp cl a": [
+    "bankers store": [
         [
-            "BPUR"
+            "BSTR"
         ]
     ], 
     "bridgeway small cap growth fd": [
@@ -11772,6 +11627,13 @@
             "MRVEX"
         ]
     ], 
+    "brookfield asset m prf class a": [
+        [
+            "BAM-PC.TO", 
+            "BAM-PG.TO", 
+            "BAM-PN.TO"
+        ]
+    ], 
     "boots cootsint well": [
         [
             "WEL"
@@ -11782,14 +11644,14 @@
             "BPGIX"
         ]
     ], 
-    "blackrock health sciences oppor": [
+    "bmo intl div cad hedge e": [
         [
-            "SHSKX"
+            "ZDH.TO"
         ]
     ], 
-    "blackrock ny muni bnd b": [
+    "bmo msci usa high qualit": [
         [
-            "MBNKX"
+            "ZUQ.TO"
         ]
     ], 
     "blackrock fl muni bnd c": [
@@ -11804,9 +11666,9 @@
             "BVTXX"
         ]
     ], 
-    "brown advisory opportunity inves": [
+    "blackrock muniyield quality fund ii": [
         [
-            "BIAOX"
+            "MQT"
         ]
     ], 
     "blackrock managed volatility por": [
@@ -11814,9 +11676,9 @@
             "BRBCX"
         ]
     ], 
-    "biltomore index enhancing fund c": [
+    "biotechnology index nyse etf": [
         [
-            "BLTAX"
+            "FBT"
         ]
     ], 
     "blackrock muniholdings california quality fund": [
@@ -11845,9 +11707,9 @@
             "BMO-PR-C.TO"
         ]
     ], 
-    "blackrock ca ins mun": [
+    "boardwalk real estate": [
         [
-            "BCK"
+            "BEI-UN.TO"
         ]
     ], 
     "babcock": [
@@ -11858,6 +11720,11 @@
     "biomed realty trust": [
         [
             "BMR"
+        ]
+    ], 
+    "blackrock govt incm ptf class 1": [
+        [
+            "BGIEX"
         ]
     ], 
     "bfs entertainment multim": [
@@ -11873,8 +11740,7 @@
     "buckeye partners lp": [
         [
             "BPL"
-        ], 
-        "BPL"
+        ]
     ], 
     "bny mellon focused equity opport": [
         [
@@ -11882,10 +11748,9 @@
             "MFOMX"
         ]
     ], 
-    "bpv core diversification fund": [
+    "bmo us dividend etf usd": [
         [
-            "BPADX", 
-            "BPVDX"
+            "ZDY-U.TO"
         ]
     ], 
     "biodelivery sci intl": [
@@ -11915,14 +11780,15 @@
             "BISOX"
         ]
     ], 
-    "bmo djia hedged to cad": [
+    "biomira": [
         [
-            "ZDJ.TO"
+            "BIOM", 
+            "BRA.TO"
         ]
     ], 
-    "bmo eql wgt us bank hdgd": [
+    "bioteq environmental tec": [
         [
-            "ZUB.TO"
+            "BQE.TO"
         ]
     ], 
     "bmo intermediate tax free fd": [
@@ -11935,14 +11801,9 @@
             "BDBKX"
         ]
     ], 
-    "buckle": [
+    "bank brokerage etf market": [
         [
-            "BKE"
-        ]
-    ], 
-    "blackrock market advantage fd a": [
-        [
-            "BSTAX"
+            "RKH"
         ]
     ], 
     "barclays bank 4 ads": [
@@ -11955,9 +11816,9 @@
             "BOUT"
         ]
     ], 
-    "blackrock new york muni income t": [
+    "boe finl svcs of": [
         [
-            "BSE"
+            "BSXT"
         ]
     ], 
     "brown amp brown": [
@@ -11991,20 +11852,24 @@
             "BMPSX"
         ]
     ], 
-    "blackrock defined opportunity": [
+    "bny mellon tax sensitive large c": [
         [
-            "BHL"
-        ], 
-        "XBHLX"
+            "MTSIX", 
+            "MTSMX"
+        ]
     ], 
     "blackrock muniyield california insured fund": [
         [
             "MCA"
         ]
     ], 
-    "briggs amp stratton": [
+    "blackrock small cap core equity": [
         [
-            "BGG"
+            "BSQAX", 
+            "BSQBX", 
+            "BSQCX", 
+            "BSQIX", 
+            "BSQSX"
         ]
     ], 
     "blackrock mdcp val opp": [
@@ -12022,10 +11887,9 @@
             "BWNYX"
         ]
     ], 
-    "bny mellon emerging markets fund": [
+    "blackrock eq dividend": [
         [
-            "MEMKX", 
-            "MIEGX"
+            "MADVX"
         ]
     ], 
     "blackrock cal mun": [
@@ -12033,17 +11897,16 @@
             "BZA"
         ]
     ], 
-    "blackrock muniholdings new jersey insured fund": [
+    "blackrock insured municipal 2008": [
         [
-            "MUJ"
+            "XBRMX"
         ]
     ], 
     "blackrock muniholdings fund ii": [
         [
-            "MUH"
-        ], 
-        "XMUHX", 
-        "MUH"
+            "MUH", 
+            "XMUHX"
+        ]
     ], 
     "babson global credit income oppo": [
         [
@@ -12053,14 +11916,14 @@
             "BXIYX"
         ]
     ], 
-    "british american tobacco industr": [
+    "blackrock smallmid cap growth": [
         [
-            "BTI"
+            "SSPRX"
         ]
     ], 
-    "biostar pharmaceutic": [
+    "builders fixed income fund": [
         [
-            "BSPM"
+            "PRLNX"
         ]
     ], 
     "blackrock liq fd fed fd bear ste": [
@@ -12114,14 +11977,14 @@
             "BVBC"
         ]
     ], 
-    "bombardier cl a": [
+    "blackrock dividend achievers tru": [
         [
-            "BBD-A.TO"
+            "BDV"
         ]
     ], 
-    "bell alliant preferred eqty": [
+    "boston finl hldg": [
         [
-            "BAF-PA.TO"
+            "BPFH"
         ]
     ], 
     "brazauro resources": [
@@ -12154,9 +12017,9 @@
             "CHBD"
         ]
     ], 
-    "bancorp rhode island": [
+    "band rep mgmt": [
         [
-            "BARI"
+            "BNRM"
         ]
     ], 
     "bone biologics": [
@@ -12209,16 +12072,15 @@
             "BBI"
         ]
     ], 
-    "btb reit 85 pct debs": [
+    "berkley w r cp": [
         [
-            "BTB-DB-B.TO"
+            "BER"
         ]
     ], 
-    "big lots": [
+    "blackrock science technology trust": [
         [
-            "BIG"
-        ], 
-        "BIG"
+            "BST"
+        ]
     ], 
     "blackrock multifactor internatio": [
         [
@@ -12236,9 +12098,9 @@
             "BRIXX"
         ]
     ], 
-    "baron discovery fund institution": [
+    "barclays top 100 equal weighted": [
         [
-            "BDFIX"
+            "BTH-UN.TO"
         ]
     ], 
     "bonavista energy trust": [
@@ -12252,19 +12114,19 @@
             "BIAWX"
         ]
     ], 
-    "balsam ventures": [
+    "buffalo small cap fund": [
         [
-            "BLSV"
+            "BUFSX"
         ]
     ], 
-    "bmo sptsx eql wgt glb": [
+    "bay banks of virgini": [
         [
-            "ZMT.TO"
+            "BAYK"
         ]
     ], 
-    "brookfield real estate svcs": [
+    "brookfield select opport": [
         [
-            "BRE-UN.TO"
+            "BSO-UN.TO"
         ]
     ], 
     "blackrock global": [
@@ -12306,9 +12168,9 @@
             "RNJ"
         ]
     ], 
-    "belgium index msci ishares": [
+    "blackrock fds oh municipal": [
         [
-            "EWK"
+            "COHXX"
         ]
     ], 
     "blue hills bancorp": [
@@ -12342,24 +12204,24 @@
             "MSLRX"
         ]
     ], 
-    "black panther mining cor": [
+    "blackrock hlthsc op b": [
         [
-            "BPC.VN"
+            "SHSPX"
         ]
     ], 
-    "btb reit 725 pct debs": [
+    "bull profund service": [
         [
-            "BTB-DB-D.TO"
+            "BLPSX"
         ]
     ], 
     "blackrock liquidity funds munifu": [
         [
-            "MFTXX"
-        ], 
-        "BCMXX", 
-        "BLSXX", 
-        "BMBXX", 
-        "MFDXX"
+            "BLSXX", 
+            "MFTXX", 
+            "MFDXX", 
+            "BMBXX", 
+            "BCMXX"
+        ]
     ], 
     "bmo target retirement 2025 fund": [
         [
@@ -12396,15 +12258,15 @@
     ], 
     "blackrock emerging markets fund": [
         [
-            "MCDCX"
-        ], 
-        "MADCX", 
-        "MBDCX", 
-        "MDDCX"
+            "MDDCX", 
+            "MBDCX", 
+            "MCDCX", 
+            "MADCX"
+        ]
     ], 
-    "bny mellon corporate bond fund c": [
+    "bear market plus bas": [
         [
-            "BYMMX"
+            "HPM"
         ]
     ], 
     "blackrock muniyield investment q": [
@@ -12506,12 +12368,6 @@
             "BEAM"
         ]
     ], 
-    "belo sun mining": [
-        [
-            "BSX.TO"
-        ], 
-        "BSX.VN"
-    ], 
     "blackrock int muni fd b": [
         [
             "MBMTX"
@@ -12533,14 +12389,19 @@
             "BSAXX"
         ]
     ], 
-    "blackrock global longshort cre": [
+    "buffalo international fund": [
         [
-            "BDMKX"
+            "BUFIX"
         ]
     ], 
-    "bbt capital trust v": [
+    "blackrock st bond fd": [
         [
-            "BBT-C"
+            "MADUX"
+        ]
+    ], 
+    "blackrock sp 500 index a": [
+        [
+            "MDSRX"
         ]
     ], 
     "bioject medical technologies": [
@@ -12578,17 +12439,17 @@
             "BUKS"
         ]
     ], 
-    "blueharbor bank": [
+    "bon ton stores the": [
         [
-            "BLHK"
+            "BONT"
         ]
     ], 
     "blackrock municipal income trust": [
         [
-            "BFK"
-        ], 
-        "XBFKX", 
-        "XBLEX"
+            "BFK", 
+            "XBLEX", 
+            "XBFKX"
+        ]
     ], 
     "blackrock income inv quality tru": [
         [
@@ -12600,9 +12461,9 @@
             "BBTRX"
         ]
     ], 
-    "build america investment": [
+    "bpv low volatility fund": [
         [
-            "BAB-UN.TO"
+            "BPVLX"
         ]
     ], 
     "blackrock oh muni bd svc": [
@@ -12610,9 +12471,9 @@
             "COHSX"
         ]
     ], 
-    "btl": [
+    "bogle investment mgmt small cap": [
         [
-            "BTL.VN"
+            "BOGIX"
         ]
     ], 
     "bmo cl b pref shares series 21": [
@@ -12625,9 +12486,9 @@
             "BLX-R.TO"
         ]
     ], 
-    "blackstone gso senior loan spdr": [
+    "bullmark latam select etf": [
         [
-            "SRLN"
+            "BMLA"
         ]
     ], 
     "brs ventures": [
@@ -12640,9 +12501,19 @@
             "BTSMX"
         ]
     ], 
+    "bookham": [
+        [
+            "BKHM"
+        ]
+    ], 
     "buchans minerals": [
         [
             "BMC.VN"
+        ]
+    ], 
+    "blackrock bal capital r": [
+        [
+            "MRBPX"
         ]
     ], 
     "blackrock total stock market": [
@@ -12689,10 +12560,9 @@
     ], 
     "biglari holdings": [
         [
-            "BH"
-        ], 
-        "BH", 
-        "BH.W"
+            "BH", 
+            "BH.W"
+        ]
     ], 
     "bridge builder large cap value f": [
         [
@@ -12704,9 +12574,11 @@
             "MALRX"
         ]
     ], 
-    "blackrock muniyield investment": [
+    "blackrock lifepath index 2030 po": [
         [
-            "XMFTX"
+            "LINAX", 
+            "LINIX", 
+            "LINKX"
         ]
     ], 
     "bny hamilton sm cap growth fd": [
@@ -12727,10 +12599,10 @@
     "bmo aggressive allocation fund": [
         [
             "BDSHX", 
-            "BDSQX", 
-            "BDSYX"
-        ], 
-        "BDSRX"
+            "BDSRX", 
+            "BDSYX", 
+            "BDSQX"
+        ]
     ], 
     "brompton adv tracker fd": [
         [
@@ -12745,6 +12617,11 @@
     "btb reit 715 pct debs": [
         [
             "BTB-DB-F.TO"
+        ]
+    ], 
+    "bcx split pfd cl a": [
+        [
+            "BCX-PA.TO"
         ]
     ], 
     "blackrock fl muni bnd": [
@@ -12776,12 +12653,6 @@
     "bank of hawaii": [
         [
             "BOH"
-        ], 
-        "BOH"
-    ], 
-    "bmo europe high div cc c": [
-        [
-            "ZWE.TO"
         ]
     ], 
     "blackrock us opportunities por": [
@@ -12808,16 +12679,16 @@
             "BSC-F"
         ]
     ], 
-    "basic materials gems etf egshare": [
+    "barnes noble education c": [
         [
-            "LGEM"
+            "BNED"
         ]
     ], 
     "bellatrix exploration": [
         [
-            "BXE"
-        ], 
-        "BXE.TO"
+            "BXE", 
+            "BXE.TO"
+        ]
     ], 
     "biotechnology ultrasector profun": [
         [
@@ -12834,9 +12705,9 @@
             "BVL.TO"
         ]
     ], 
-    "bluedrop performance learning": [
+    "bbt capital trust v enhanced t": [
         [
-            "BPLI.VN"
+            "BBT-A"
         ]
     ], 
     "blackpool exploration": [
@@ -12883,9 +12754,9 @@
             "BMUAX"
         ]
     ], 
-    "becker small cap value equity": [
+    "bofa ny tax exempt reserves g t": [
         [
-            "BVESX"
+            "CYGXX"
         ]
     ], 
     "blackrock flexible equity fd": [
@@ -12896,9 +12767,14 @@
             "BMCRX"
         ]
     ], 
-    "blackrock govt incm ptf class 1": [
+    "bbt": [
         [
-            "BGIEX"
+            "BBT-H", 
+            "MSDXP", 
+            "BBT-F", 
+            "BBT-D", 
+            "BBT-E", 
+            "BBT"
         ]
     ], 
     "blackrock eq dividend b": [
@@ -12906,14 +12782,16 @@
             "MBDVX"
         ]
     ], 
-    "blackrock eq dividend c": [
+    "bold stroke ventures": [
         [
-            "MCDVX"
+            "BSV-H.VN"
         ]
     ], 
-    "brandywine rly pfd d": [
+    "bns preferred shares ser": [
         [
-            "BDN-D"
+            "BNS-PR-A.TO", 
+            "BNS-PR-B.TO", 
+            "BNS-PR-D.TO"
         ]
     ], 
     "blackrock eq dividend a": [
@@ -12951,6 +12829,11 @@
             "BABHX"
         ]
     ], 
+    "bam split pfd": [
+        [
+            "BNA-PE.TO"
+        ]
+    ], 
     "broadview press": [
         [
             "BDP.VN"
@@ -12961,9 +12844,14 @@
             "BCPC"
         ]
     ], 
-    "blackrock global alloc b": [
+    "barrow all cap core fund inves": [
         [
-            "MBLOX"
+            "BALAX"
+        ]
+    ], 
+    "blackrock fds ii floating rate": [
+        [
+            "BFRPX"
         ]
     ], 
     "broadwind energy": [
@@ -12976,17 +12864,14 @@
             "BBTEX"
         ]
     ], 
-    "babson global high yield fund": [
+    "barrett business s": [
         [
-            "BXGAX", 
-            "BXGCX", 
-            "BXGIX", 
-            "BXGYX"
+            "BBSI"
         ]
     ], 
-    "baden technologies": [
+    "blackrock govt incm ptf class b": [
         [
-            "BDZ.VN"
+            "BGIDX"
         ]
     ], 
     "bruker": [
@@ -13004,9 +12889,9 @@
             "BPAAX"
         ]
     ], 
-    "blackrock govt incm ptf class r": [
+    "bmo 2025 bond targe": [
         [
-            "BGIRX"
+            "ZXD.TO"
         ]
     ], 
     "blackrock nat resource": [
@@ -13055,9 +12940,9 @@
             "MDIIX"
         ]
     ], 
-    "blackrock bal capital": [
+    "blackrock global longshort equ": [
         [
-            "MACPX"
+            "BGCKX"
         ]
     ], 
     "bny mellon large cap stock fund": [
@@ -13066,9 +12951,9 @@
             "MPLCX"
         ]
     ], 
-    "better biodiesel": [
+    "bay commercial bk": [
         [
-            "BBDS"
+            "BCML"
         ]
     ], 
     "blackrock lifepath 2030 portfoli": [
@@ -13110,9 +12995,9 @@
             "BDB-NT-A.TO"
         ]
     ], 
-    "blackrock muni new york intermediate duration fund": [
+    "black mountain captl": [
         [
-            "MNE"
+            "BMMUF"
         ]
     ], 
     "blackhawk bancorp": [
@@ -13123,12 +13008,11 @@
     "black stone minerals lp": [
         [
             "BSM"
-        ], 
-        "BSM"
+        ]
     ], 
-    "blackrock total return fund serv": [
+    "blackrock muniholdings new jersey insured fund": [
         [
-            "MSHQX"
+            "MUJ"
         ]
     ], 
     "blue sky energy": [
@@ -13139,8 +13023,12 @@
     "ball": [
         [
             "BLL"
-        ], 
-        "BLL"
+        ]
+    ], 
+    "berwyn income fund": [
+        [
+            "BERIX"
+        ]
     ], 
     "braveheart resources": [
         [
@@ -13160,19 +13048,24 @@
             "BXDYX"
         ]
     ], 
+    "bvr systems": [
+        [
+            "BVRSF"
+        ]
+    ], 
     "bmo us dividend hedged t": [
         [
             "ZUD.TO"
         ]
     ], 
-    "blackrock floating rate income": [
+    "blackrock fds mm portf insti": [
         [
-            "BFRKX"
+            "PNIXX"
         ]
     ], 
-    "brookfield asset m prf 31314": [
+    "bns pref shares series 26": [
         [
-            "BAM-PJ.TO"
+            "BNS-PR-T.TO"
         ]
     ], 
     "bofi hld sub not": [
@@ -13185,18 +13078,15 @@
             "BPMX"
         ]
     ], 
-    "blackrock lg cap grwth c": [
+    "bank of america pfd": [
         [
-            "MCLHX"
+            "BAC-J"
         ]
     ], 
-    "banro": [
+    "boulder total return fund": [
         [
-            "BAA.TO"
-        ], 
-        "BAA", 
-        "BAA.W", 
-        "BAA-WT.TO"
+            "BTF"
+        ]
     ], 
     "blackrock maryland municipal bon": [
         [
@@ -13219,9 +13109,9 @@
             "BUFOX"
         ]
     ], 
-    "bevo agro": [
+    "baylin technologies": [
         [
-            "BVO.VN"
+            "BYL.TO"
         ]
     ], 
     "blackline safety": [
@@ -13229,26 +13119,28 @@
             "BLN.VN"
         ]
     ], 
-    "blackrock s t muni fd": [
+    "biondvax pharma ads": [
         [
-            "MPLMX"
-        ], 
-        "MALMX"
+            "BVXV"
+        ]
     ], 
-    "benda pharmaceutical": [
+    "breakwater resources": [
         [
-            "BPMA"
+            "BWR-WT-A.TO"
         ]
     ], 
     "brookfield properties": [
         [
+            "BPO-PL.TO", 
             "BPO"
-        ], 
-        "BPO-PL.TO"
+        ]
     ], 
-    "bullfrog gold": [
+    "bmo target retirement fund 2040": [
         [
-            "BFGC"
+            "BTRMX", 
+            "BTRNX", 
+            "BTRPX", 
+            "BTRQX"
         ]
     ], 
     "blackrock multi sector income trust": [
@@ -13256,11 +13148,10 @@
             "BIT"
         ]
     ], 
-    "blue note mining": [
+    "bio key intl": [
         [
-            "BN.VN"
-        ], 
-        "BNT.VN"
+            "BKYI"
+        ]
     ], 
     "bny hamilton fds multi cap eq fd": [
         [
@@ -13295,11 +13186,11 @@
             "SSRCX"
         ]
     ], 
-    "baytex energy": [
+    "banc of america retirement 2015": [
         [
-            "BTE.TO"
-        ], 
-        "BTE"
+            "BFCRX", 
+            "BFCZX"
+        ]
     ], 
     "banc of america retirement 2010": [
         [
@@ -13344,9 +13235,9 @@
             "BPRRX"
         ]
     ], 
-    "barclays top 100 equal weighted": [
+    "blackrock enhanced government fd": [
         [
-            "BTH-UN.TO"
+            "XEGFX"
         ]
     ], 
     "bmo small cap growth fund clas": [
@@ -13372,19 +13263,18 @@
     "bluelinx holdings": [
         [
             "BXC"
-        ], 
-        "BXC"
+        ]
     ], 
-    "bns preferred shares series 36": [
+    "blackrock lg cap grwth s": [
         [
-            "BNS-PR-G.TO"
+            "MSLHX"
         ]
     ], 
     "baron energy resources fd": [
         [
+            "BENIX", 
             "BENFX"
-        ], 
-        "BENIX"
+        ]
     ], 
     "bcm resources corporatio": [
         [
@@ -13403,14 +13293,14 @@
             "BAM-PR-X.TO"
         ]
     ], 
+    "blackrock lg cap grwth r": [
+        [
+            "MRLHX"
+        ]
+    ], 
     "blckrock glbl fin ser a": [
         [
             "MDFNX"
-        ]
-    ], 
-    "brookwater ventures": [
-        [
-            "BW.VN"
         ]
     ], 
     "blackheath resources": [
@@ -13433,9 +13323,9 @@
             "PINXX"
         ]
     ], 
-    "blackrock fds govt income portf": [
+    "buccaneer gold": [
         [
-            "CCGAX"
+            "BGG.VN"
         ]
     ], 
     "burzynski research": [
@@ -13484,17 +13374,19 @@
             "BIM.TO"
         ]
     ], 
-    "bpv large cap value fund class": [
+    "bmo long provincial bond": [
         [
-            "BPCAX"
+            "ZPL.TO"
         ]
     ], 
-    "blackrock 6040 target allocatio": [
+    "big bar resources corpor": [
         [
-            "BAGPX", 
-            "BCGPX", 
-            "BIGPX", 
-            "BRGPX"
+            "BBR-H.VN"
+        ]
+    ], 
+    "bk new canaan": [
+        [
+            "BCAN"
         ]
     ], 
     "blackrock ecosolutions investmen": [
@@ -13523,9 +13415,9 @@
             "MUI"
         ]
     ], 
-    "blackrock muni intermediate duration fund": [
+    "bancorp of new": [
         [
-            "MUI"
+            "BKJ"
         ]
     ], 
     "bimini capital management": [
@@ -13533,11 +13425,11 @@
             "BMN"
         ]
     ], 
-    "battle mountain gold": [
+    "baymount": [
         [
-            "BMG.VN"
-        ], 
-        "BMGX"
+            "BYM.VN", 
+            "BYM-H.VN"
+        ]
     ], 
     "blackrock municipal 2020 term": [
         [
@@ -13554,9 +13446,9 @@
             "BVT.VN"
         ]
     ], 
-    "bea systems": [
+    "bmo us pref share hgd to cad idx": [
         [
-            "BEAS"
+            "ZHP.TO"
         ]
     ], 
     "blackrock world investment trust": [
@@ -13564,14 +13456,22 @@
             "XBWCX"
         ]
     ], 
-    "bunge pfd": [
+    "blackrock 2080 target allocatio": [
         [
-            "BGEPF"
+            "BACPX", 
+            "BCCPX", 
+            "BICPX", 
+            "BRCPX"
         ]
     ], 
-    "bridgeport ventures wts": [
+    "biopure cp cl a": [
         [
-            "BPV-WT.TO"
+            "BPUR"
+        ]
+    ], 
+    "bioverativ": [
+        [
+            "BIVV"
         ]
     ], 
     "blackrock global grwth": [
@@ -13581,14 +13481,16 @@
     ], 
     "bny mellon national intermediate": [
         [
-            "MNMBX"
-        ], 
-        "MINMX", 
-        "MPNIX"
+            "MNMBX", 
+            "MINMX", 
+            "MPNIX"
+        ]
     ], 
-    "bojangles cs": [
+    "blackrock multi manager alternat": [
         [
-            "BOJA"
+            "BMMAX", 
+            "BMMCX", 
+            "BMMNX"
         ]
     ], 
     "blackrock fds oh muni mm portf s": [
@@ -13623,15 +13525,25 @@
     ], 
     "blackrock equity dividend fund": [
         [
+            "BEDCX", 
             "MKDVX"
-        ], 
-        "BEDCX"
+        ]
+    ], 
+    "blackrock healthcare c": [
+        [
+            "MCHCX"
+        ]
     ], 
     "blackrock dynamic high income po": [
         [
             "BDHAX", 
             "BDHCX", 
             "BDHIX"
+        ]
+    ], 
+    "blackrock muniyield investment": [
+        [
+            "XMFTX"
         ]
     ], 
     "bmo sp 500 hedged cad": [
@@ -13651,9 +13563,14 @@
     ], 
     "bell copper": [
         [
-            "BCU.VN"
-        ], 
-        "BCU-H.VN"
+            "BCU.VN", 
+            "BCU-H.VN"
+        ]
+    ], 
+    "bridgeport ventures wts": [
+        [
+            "BPV-WT.TO"
+        ]
     ], 
     "blackrock new jersey muni income": [
         [
@@ -13670,20 +13587,14 @@
             "BAC-D"
         ]
     ], 
-    "boot barn holdings": [
-        [
-            "BOOT"
-        ], 
-        "BOOT"
-    ], 
     "benetton s a": [
         [
             "BNG"
         ]
     ], 
-    "bowlin travel center": [
+    "barclays bank": [
         [
-            "BWTL"
+            "BCS-D"
         ]
     ], 
     "bank of the carolinas": [
@@ -13698,13 +13609,13 @@
     ], 
     "brookemont capital": [
         [
-            "BKT.VN"
-        ], 
-        "BKT-P.VN"
+            "BKT.VN", 
+            "BKT-P.VN"
+        ]
     ], 
-    "blackrock us government bond fd": [
+    "bns ncp 30": [
         [
-            "BIGHX"
+            "BNS-PY.TO"
         ]
     ], 
     "buffalo discovery fund": [
@@ -13729,10 +13640,10 @@
     ], 
     "brown advisory small cap growth": [
         [
-            "BASAX", 
-            "BAFSX"
-        ], 
-        "BIASX"
+            "BIASX", 
+            "BAFSX", 
+            "BASAX"
+        ]
     ], 
     "blackrock lifepath 2025 portfoli": [
         [
@@ -13752,9 +13663,9 @@
             "MREGX"
         ]
     ], 
-    "bank brokerage etf market": [
+    "buckle": [
         [
-            "RKH"
+            "BKE"
         ]
     ], 
     "bassline productions": [
@@ -13772,34 +13683,31 @@
             "STESX"
         ]
     ], 
-    "blackrock small cap core equity": [
+    "briggs amp stratton": [
         [
-            "BSQAX", 
-            "BSQBX", 
-            "BSQCX", 
-            "BSQIX", 
-            "BSQSX"
+            "BGG"
         ]
     ], 
-    "blackrock eq dividend": [
+    "bny mellon emerging markets fund": [
         [
-            "MADVX"
+            "MEMKX", 
+            "MIEGX"
         ]
     ], 
     "bolt technology": [
         [
+            "BOLT", 
             "BTJ"
-        ], 
-        "BOLT"
+        ]
     ], 
     "blue buffalo pet cmn": [
         [
             "BUFF"
         ]
     ], 
-    "blackrock dividend achievers tru": [
+    "bombardier cl a": [
         [
-            "BDV"
+            "BBD-A.TO"
         ]
     ], 
     "bombardier cl b": [
@@ -13822,26 +13730,26 @@
             "MPISX"
         ]
     ], 
-    "buffalo high yield fund": [
+    "baron discovery fund institution": [
         [
-            "BUFHX"
+            "BDFIX"
         ]
     ], 
-    "blackrock insured municipal 2008": [
+    "bpo properties": [
         [
-            "XBRMX"
+            "BPP.TO"
         ]
     ], 
-    "bay banks of virgini": [
+    "bmo sptsx eql wgt glb": [
         [
-            "BAYK"
+            "ZMT.TO"
         ]
     ], 
     "bitumen capital": [
         [
+            "BTM-H.VN", 
             "BTM-P.VN"
-        ], 
-        "BTM-H.VN"
+        ]
     ], 
     "bmo conservative allocation fund": [
         [
@@ -13868,15 +13776,14 @@
     ], 
     "banco santander": [
         [
-            "STD"
-        ], 
-        "SAN", 
-        "SAN", 
-        "SAN^A", 
-        "SAN^B", 
-        "SAN^C", 
-        "SAN^I", 
-        "BSAC"
+            "STD", 
+            "SAN^A", 
+            "SAN^C", 
+            "SAN^B", 
+            "SAN", 
+            "SAN^I", 
+            "BSAC"
+        ]
     ], 
     "breaker energy": [
         [
@@ -13904,9 +13811,9 @@
             "BSTCX"
         ]
     ], 
-    "bon ton stores the": [
+    "blueharbor bank": [
         [
-            "BONT"
+            "BLHK"
         ]
     ], 
     "becker gold mines com npv": [
@@ -13927,11 +13834,10 @@
     ], 
     "bce": [
         [
-            "BCE"
-        ], 
-        "BCE.TO", 
-        "BCE", 
-        "BCE-PD.TO"
+            "BCE", 
+            "BCE.TO", 
+            "BCE-PD.TO"
+        ]
     ], 
     "blackrock municipal bond investm": [
         [
@@ -13979,8 +13885,7 @@
     "best buy": [
         [
             "BBY"
-        ], 
-        "BBY"
+        ]
     ], 
     "brompton equal weight income fd": [
         [
@@ -14002,14 +13907,14 @@
             "BGM.VN"
         ]
     ], 
-    "bvr systems": [
+    "blackrock market advantage fd a": [
         [
-            "BVRSF"
+            "BSTAX"
         ]
     ], 
-    "bank of america pfd": [
+    "blackrock lg cap grwth c": [
         [
-            "BAC-J"
+            "MCLHX"
         ]
     ], 
     "blackrock lg cap grwth b": [
@@ -14027,9 +13932,9 @@
             "BSTXX"
         ]
     ], 
-    "blackrock municipal income investment trust": [
+    "blue tree wireless data": [
         [
-            "BBF"
+            "BTW.VN"
         ]
     ], 
     "bns preferred shares series 33": [
@@ -14047,14 +13952,14 @@
             "ZLC.TO"
         ]
     ], 
-    "blackrock lg cap grwth s": [
+    "bns preferred shares series 36": [
         [
-            "MSLHX"
+            "BNS-PR-G.TO"
         ]
     ], 
-    "blackrock lg cap grwth r": [
+    "blackrock health sciences oppor": [
         [
-            "MRLHX"
+            "SHSKX"
         ]
     ], 
     "bns preferred shares series 34": [
@@ -14072,9 +13977,17 @@
             "BNS-PR-H.TO"
         ]
     ], 
-    "bread butter fund": [
+    "blackrock ny muni bnd b": [
         [
-            "BABFX"
+            "MBNKX"
+        ]
+    ], 
+    "blackrock 6040 target allocatio": [
+        [
+            "BAGPX", 
+            "BCGPX", 
+            "BIGPX", 
+            "BRGPX"
         ]
     ], 
     "bmo sp tsx capped": [
@@ -14103,9 +14016,9 @@
             "MRMSX"
         ]
     ], 
-    "bcx split pfd cl a": [
+    "blackrock muni money market": [
         [
-            "BCX-PA.TO"
+            "BMHXX"
         ]
     ], 
     "baywood sociallyresponsible fund": [
@@ -14119,14 +14032,14 @@
             "BOVA"
         ]
     ], 
-    "bmo micro cap fd cl y": [
+    "boot barn holdings": [
         [
-            "BMMYX"
+            "BOOT"
         ]
     ], 
-    "barrett growth fund": [
+    "bcgold": [
         [
-            "BGRWX"
+            "BCG.VN"
         ]
     ], 
     "blackrock muniyield pennsylvania quality fund": [
@@ -14137,6 +14050,11 @@
     "blackrock cori 2017 fund institu": [
         [
             "BCWIX"
+        ]
+    ], 
+    "bigsky productions": [
+        [
+            "BGSI"
         ]
     ], 
     "bmo micro cap fd cl a": [
@@ -14154,9 +14072,10 @@
             "BCDS"
         ]
     ], 
-    "brilliant resources": [
+    "belo sun mining": [
         [
-            "BLT.VN"
+            "BSX.VN", 
+            "BSX.TO"
         ]
     ], 
     "barisan gold": [
@@ -14174,9 +14093,9 @@
             "BNS-PZ.TO"
         ]
     ], 
-    "baird small cap fund investor": [
+    "bmo micro cap fd cl y": [
         [
-            "BSMSX"
+            "BMMYX"
         ]
     ], 
     "boston trust midcap fund": [

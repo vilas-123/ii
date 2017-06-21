@@ -2,8 +2,12 @@
     "xylem": [
         [
             "XYL"
-        ], 
-        "XYL"
+        ]
+    ], 
+    "xeno transplants cp": [
+        [
+            "XENO"
+        ]
     ], 
     "xenia hotels resorts": [
         [
@@ -12,9 +16,9 @@
     ], 
     "xenonics holdings": [
         [
-            "XNNH"
-        ], 
-        "XNN"
+            "XNNH", 
+            "XNN"
+        ]
     ], 
     "xeta technologies": [
         [
@@ -191,9 +195,9 @@
             "XRM.VN"
         ]
     ], 
-    "xeno transplants cp": [
+    "ximen mining": [
         [
-            "XENO"
+            "XIM.VN"
         ]
     ], 
     "xenos grp": [
@@ -204,11 +208,6 @@
     "xtera commun cmn stk": [
         [
             "XCOM"
-        ]
-    ], 
-    "ximen mining": [
-        [
-            "XIM.VN"
         ]
     ], 
     "xiom": [
@@ -261,9 +260,9 @@
             "XEL.VN"
         ]
     ], 
-    "xtierra": [
+    "xpention genetics": [
         [
-            "XAG.VN"
+            "XPNG"
         ]
     ], 
     "xoxo": [
@@ -298,10 +297,9 @@
     ], 
     "xerox": [
         [
+            "XRX-", 
             "XRX"
-        ], 
-        "XRX-", 
-        "XRX"
+        ]
     ], 
     "xinhua": [
         [
@@ -371,8 +369,7 @@
     "xerium technologies": [
         [
             "XRM"
-        ], 
-        "XRM"
+        ]
     ], 
     "xfone": [
         [
@@ -444,11 +441,10 @@
             "XIA.VN"
         ]
     ], 
-    "xebec adsorption": [
+    "xpel technologies": [
         [
-            "XBC.TO"
-        ], 
-        "XBC.VN"
+            "DAP-U.VN"
+        ]
     ], 
     "xinyinhai technology": [
         [
@@ -465,9 +461,9 @@
             "XTNT"
         ]
     ], 
-    "xpention genetics": [
+    "xtierra": [
         [
-            "XPNG"
+            "XAG.VN"
         ]
     ], 
     "xcerra cmn stk": [
@@ -501,9 +497,10 @@
             "XSC-UN.VN"
         ]
     ], 
-    "xpel technologies": [
+    "xebec adsorption": [
         [
-            "DAP-U.VN"
+            "XBC.TO", 
+            "XBC.VN"
         ]
     ], 
     "xstream bev ntwk new": [

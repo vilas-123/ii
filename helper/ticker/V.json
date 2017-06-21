@@ -4,9 +4,12 @@
             "VLEQX"
         ]
     ], 
-    "vogogo": [
+    "voya russell large cap index por": [
         [
-            "VGO.VN"
+            "IIRLX", 
+            "IRLCX", 
+            "IRLIX", 
+            "IRLUX"
         ]
     ], 
     "valeritas holdings": [
@@ -31,10 +34,11 @@
             "VCSLX"
         ]
     ], 
-    "vanguard long term investment": [
+    "victory cemp market neutral inco": [
         [
-            "VWESX", 
-            "VWETX"
+            "CBHAX", 
+            "CBHCX", 
+            "CBHIX"
         ]
     ], 
     "vanguard reserve prime mm fd ins": [
@@ -76,6 +80,11 @@
     "vois": [
         [
             "VOIS"
+        ]
+    ], 
+    "velocity asset mgmt": [
+        [
+            "JVI"
         ]
     ], 
     "vantagepoint milestone 2025 fund": [
@@ -121,9 +130,9 @@
             "VPCSX"
         ]
     ], 
-    "virtus bond fund class": [
+    "vanguard 500 index fund institu": [
         [
-            "SAVYX"
+            "VFFSX"
         ]
     ], 
     "vms ventures": [
@@ -148,9 +157,9 @@
             "VAAPX"
         ]
     ], 
-    "valic i global strategy": [
+    "vitalhub": [
         [
-            "VGLSX"
+            "VHI.VN"
         ]
     ], 
     "virtus multi sector uncstd bond": [
@@ -172,9 +181,10 @@
             "MAIRX"
         ]
     ], 
-    "vantagepoint equity income fd t": [
+    "vanguard sp 500 index": [
         [
-            "VQEIX"
+            "VFV.TO", 
+            "VSP.TO"
         ]
     ], 
     "virage logic": [
@@ -261,16 +271,9 @@
             "ACFYX"
         ]
     ], 
-    "victory cemp market neutral inco": [
+    "value line premier growth fund": [
         [
-            "CBHAX", 
-            "CBHCX", 
-            "CBHIX"
-        ]
-    ], 
-    "victory ohio municipal bond fund": [
-        [
-            "SOHTX"
+            "VALSX"
         ]
     ], 
     "vanguard international high divi": [
@@ -294,9 +297,9 @@
     ], 
     "vanguard tax managed small cap f": [
         [
-            "VTSIX"
-        ], 
-        "VTMSX"
+            "VTSIX", 
+            "VTMSX"
+        ]
     ], 
     "valic ii socially respon": [
         [
@@ -333,9 +336,9 @@
     ], 
     "vanguard small cap index fund": [
         [
-            "VSISX"
-        ], 
-        "VSCPX"
+            "VSISX", 
+            "VSCPX"
+        ]
     ], 
     "vanguard russell 2000 index fd": [
         [
@@ -401,12 +404,12 @@
     ], 
     "vy columbia small cap value ii": [
         [
-            "VYRDX"
-        ], 
-        "ICISX", 
-        "ICSAX", 
-        "ICSSX", 
-        "ICVPX"
+            "ICVPX", 
+            "VYRDX", 
+            "ICSSX", 
+            "ICISX", 
+            "ICSAX"
+        ]
     ], 
     "voya money market fund class w": [
         [
@@ -439,12 +442,6 @@
     "van kampen global franchise fund": [
         [
             "VGFBX"
-        ]
-    ], 
-    "value line small cap opportuniti": [
-        [
-            "VLEOX", 
-            "VLEIX"
         ]
     ], 
     "voya money market fund class o": [
@@ -532,10 +529,9 @@
             "ITRIX"
         ]
     ], 
-    "vanguard st government bond inde": [
+    "virginia energy resource": [
         [
-            "VSBIX", 
-            "VSBSX"
+            "VUI.VN"
         ]
     ], 
     "virtus herzfeld fd cl a": [
@@ -858,9 +854,9 @@
             "IMCVX"
         ]
     ], 
-    "velcera": [
+    "virginia energy resources": [
         [
-            "VLCR"
+            "VAE.VN"
         ]
     ], 
     "voya target retirement 2055 fd c": [
@@ -877,14 +873,15 @@
     "vanguard large cap index fund": [
         [
             "VLACX", 
-            "VLISX"
-        ], 
-        "VLCAX", 
-        "VLCSX"
+            "VLISX", 
+            "VLCAX", 
+            "VLCSX"
+        ]
     ], 
-    "vistacare cl a": [
+    "vanguard insured long term tax e": [
         [
-            "VSTA"
+            "VILPX", 
+            "VILQX"
         ]
     ], 
     "vy pimco high yield portfolio s2": [
@@ -894,10 +891,10 @@
     ], 
     "virtus alternatives diversifier": [
         [
-            "PDPCX"
-        ], 
-        "PDPAX", 
-        "VADIX"
+            "PDPCX", 
+            "PDPAX", 
+            "VADIX"
+        ]
     ], 
     "vy fmr diversified mid cap portf": [
         [
@@ -949,9 +946,9 @@
             "VFFVX"
         ]
     ], 
-    "virtus high yield fund class c": [
+    "vanguard target retirement 2050": [
         [
-            "PGHCX"
+            "VFIFX"
         ]
     ], 
     "virtus high yield fund class b": [
@@ -1030,9 +1027,9 @@
             "VTUS"
         ]
     ], 
-    "vitalhub": [
+    "valic i global strategy": [
         [
-            "VHI.VN"
+            "VGLSX"
         ]
     ], 
     "voya index solution 2060 portfol": [
@@ -1050,9 +1047,11 @@
             "PLCIX"
         ]
     ], 
-    "vega gold": [
+    "victory expedition emerging mark": [
         [
-            "VGG.VN"
+            "VAEMX", 
+            "VCEMX", 
+            "VIEMX"
         ]
     ], 
     "victory strategic allocation fun": [
@@ -1087,11 +1086,6 @@
     "virtus total return fund": [
         [
             "XDCAX"
-        ]
-    ], 
-    "van kampen utility fd cl c": [
-        [
-            "VKUCX"
         ]
     ], 
     "vostok minerals": [
@@ -1158,8 +1152,7 @@
     "vtti energy partners lp": [
         [
             "VTTI"
-        ], 
-        "VTTI"
+        ]
     ], 
     "vornado realty trust": [
         [
@@ -1178,19 +1171,19 @@
             "VRYAF"
         ]
     ], 
+    "voya solution 2055 portfolio ser": [
+        [
+            "ISSPX"
+        ]
+    ], 
     "vlov": [
         [
             "VLOV"
         ]
     ], 
-    "voya index solution income portf": [
+    "voya global bond portfolio advis": [
         [
-            "IIIPX", 
-            "ISKAX", 
-            "ISKIX", 
-            "ISKSX", 
-            "ISKTX", 
-            "VSZJX"
+            "IOSAX"
         ]
     ], 
     "vyta": [
@@ -1242,11 +1235,10 @@
             "VCB.TO"
         ]
     ], 
-    "voya largecap value portfolio": [
+    "volcanic gold mines": [
         [
-            "IPEIX"
-        ], 
-        "IPESX"
+            "VG.VN"
+        ]
     ], 
     "vanguard institutional target r": [
         [
@@ -1264,11 +1256,6 @@
             "VLTR"
         ]
     ], 
-    "voya securitized credit fund": [
-        [
-            "VSCFX"
-        ]
-    ], 
     "vina concha y toro": [
         [
             "VCO"
@@ -1276,9 +1263,9 @@
     ], 
     "vanguard high yield corporate fu": [
         [
-            "VWEAX"
-        ], 
-        "VWEHX"
+            "VWEAX", 
+            "VWEHX"
+        ]
     ], 
     "valverde capital": [
         [
@@ -1319,9 +1306,9 @@
             "VAAIX"
         ]
     ], 
-    "valic i blue chip growth": [
+    "varian": [
         [
-            "VCBCX"
+            "VARI"
         ]
     ], 
     "valic i science techno": [
@@ -1346,11 +1333,11 @@
     ], 
     "voya index solution 2060 port": [
         [
-            "VISPX", 
+            "VPSSX", 
             "VPISX", 
-            "VPSSX"
-        ], 
-        "VPSAX"
+            "VPSAX", 
+            "VISPX"
+        ]
     ], 
     "voya international high dividend": [
         [
@@ -1362,9 +1349,9 @@
             "ILCDX"
         ]
     ], 
-    "virtra systems": [
+    "virtus wealth masters fd cl a": [
         [
-            "VTSI"
+            "VWMAX"
         ]
     ], 
     "van wagoner fds growth opps": [
@@ -1390,9 +1377,9 @@
             "VAMIX"
         ]
     ], 
-    "versabank pref series 1": [
+    "vornado realty trust preferred": [
         [
-            "VB-PR-A.TO"
+            "VNO-A"
         ]
     ], 
     "vanal hill fd tax free money": [
@@ -1400,10 +1387,9 @@
             "ACPXX"
         ]
     ], 
-    "vivaldi orinda macro opportuniti": [
+    "vogogo": [
         [
-            "OMOAX", 
-            "OMOIX"
+            "VGO.VN"
         ]
     ], 
     "versabank pref series 3": [
@@ -1426,14 +1412,14 @@
             "VFIIX"
         ]
     ], 
-    "vanguard 500 index fund institu": [
+    "virtus bond fund class": [
         [
-            "VFFSX"
+            "SAVYX"
         ]
     ], 
-    "vy franklin income portfolio ini": [
+    "vantagepoint overseas equity": [
         [
-            "IIFIX"
+            "VQOIX"
         ]
     ], 
     "vident core us bond strategy f": [
@@ -1441,9 +1427,9 @@
             "VBND"
         ]
     ], 
-    "value line premier growth fund": [
+    "victory ohio municipal bond fund": [
         [
-            "VALSX"
+            "SOHTX"
         ]
     ], 
     "voya strategic allocation conser": [
@@ -1469,14 +1455,6 @@
             "VTFCX"
         ]
     ], 
-    "vy jpmorgan emerging markets equ": [
-        [
-            "IJPIX", 
-            "IJPTX", 
-            "IJEAX", 
-            "IJEMX"
-        ]
-    ], 
     "vyteris": [
         [
             "VYTR"
@@ -1487,10 +1465,9 @@
             "ISPDX"
         ]
     ], 
-    "vanguard index trust small cap": [
+    "velocity vix tail risk": [
         [
-            "NAESX", 
-            "VSCIX"
+            "BSWN"
         ]
     ], 
     "vimpelcom ads": [
@@ -1503,9 +1480,12 @@
             "VMCAX"
         ]
     ], 
-    "virtus sector trend fund class c": [
+    "voya us stock index portfolio": [
         [
-            "PWBCX"
+            "INGIX", 
+            "ISIPX", 
+            "ISIVX", 
+            "ISJBX"
         ]
     ], 
     "vy t rowe price diversified mi": [
@@ -1518,18 +1498,14 @@
             "XIGAX"
         ]
     ], 
-    "vantiv": [
+    "vanguard florida long trm tx ex": [
         [
-            "VNTV"
+            "VFLRX"
         ]
     ], 
-    "van kampen international growth": [
+    "virtus wealth masters fd cl": [
         [
-            "VIFAX", 
-            "VIFBX", 
-            "VIFCX", 
-            "VIFIX", 
-            "VIFRX"
+            "VWMIX"
         ]
     ], 
     "victory value fund class i share": [
@@ -1639,9 +1615,9 @@
             "VRTS"
         ]
     ], 
-    "vantagepoint overseas equity": [
+    "vy franklin income portfolio ini": [
         [
-            "VQOIX"
+            "IIFIX"
         ]
     ], 
     "voya intermediate bond fund w": [
@@ -1656,29 +1632,20 @@
             "VEACW"
         ]
     ], 
-    "vendetta mining": [
-        [
-            "VTT.VN"
-        ]
-    ], 
     "vanguard lifestrategy growth fun": [
         [
             "VASGX"
         ]
     ], 
-    "veridien": [
+    "vivaldi merger arbitrage fund": [
         [
-            "VRDE"
+            "VARAX", 
+            "VARBX"
         ]
     ], 
     "voya solution 2030 portfolio ini": [
         [
             "ISNGX"
-        ]
-    ], 
-    "vanguard florida long trm tx ex": [
-        [
-            "VFLRX"
         ]
     ], 
     "voya global natural resources fu": [
@@ -1714,13 +1681,6 @@
             "VPAAX"
         ]
     ], 
-    "vy franklin templeton founding s": [
-        [
-            "ITFAX", 
-            "ITFIX", 
-            "ITFSX"
-        ]
-    ], 
     "vy morgan stanley global franchi": [
         [
             "IGFAX", 
@@ -1733,19 +1693,14 @@
             "HGRZX"
         ]
     ], 
-    "vanguard bond index fund interme": [
+    "vankampen california insured tax": [
         [
-            "VBIIX"
+            "VCIIX"
         ]
     ], 
     "voya balanced portfolio initial": [
         [
             "IBPIX"
-        ]
-    ], 
-    "vankampen california insured tax": [
-        [
-            "VCIIX"
         ]
     ], 
     "voya asia pacific high dividend": [
@@ -1783,6 +1738,12 @@
             "ICRPX"
         ]
     ], 
+    "vermilion energy": [
+        [
+            "VET.TO", 
+            "VET"
+        ]
+    ], 
     "vantagepoint model portf savings": [
         [
             "VPSOX"
@@ -1809,9 +1770,14 @@
             "VIAIX"
         ]
     ], 
-    "vanguard nt rs pfd c": [
+    "virtus tactical allocationfund c": [
         [
-            "VNRCP"
+            "NAINX"
+        ]
+    ], 
+    "vanguard mid cap value index fun": [
+        [
+            "VMVIX"
         ]
     ], 
     "vanguard tax managed capital app": [
@@ -1902,9 +1868,9 @@
     ], 
     "voya liquid assets portfolio": [
         [
-            "IPLXX"
-        ], 
-        "ISPXX"
+            "IPLXX", 
+            "ISPXX"
+        ]
     ], 
     "vanguard short term inflation": [
         [
@@ -1988,14 +1954,14 @@
             "VIGTX"
         ]
     ], 
-    "vanguard long term treasury fund": [
+    "varian semiconductor equipment": [
         [
-            "VUSTX"
+            "VSEA"
         ]
     ], 
-    "vistaprint nv": [
+    "visicu": [
         [
-            "VPRT"
+            "EICU"
         ]
     ], 
     "valic i global equity fu": [
@@ -2008,6 +1974,11 @@
             "VIMCX"
         ]
     ], 
+    "vantiv": [
+        [
+            "VNTV"
+        ]
+    ], 
     "vectrus": [
         [
             "VEC"
@@ -2018,9 +1989,9 @@
             "VIXM"
         ]
     ], 
-    "vanguard index trust value index": [
+    "vyteris holdings nv": [
         [
-            "VIVAX"
+            "VYHN"
         ]
     ], 
     "vs 3x inv gold": [
@@ -2064,10 +2035,12 @@
             "VAGRX"
         ]
     ], 
-    "vantagepoint model portfolio glo": [
+    "vanguard specialized portfolios": [
         [
-            "VPAGX", 
-            "VQAGX"
+            "VDIGX", 
+            "VGENX", 
+            "VGHCX", 
+            "VGSIX"
         ]
     ], 
     "velocity vix variable long short": [
@@ -2097,23 +2070,19 @@
     ], 
     "van eck emerging markets fund": [
         [
-            "EMRIX"
-        ], 
-        "GBFAX", 
-        "EMRYX"
-    ], 
-    "vy american century small mid": [
-        [
-            "IACIX", 
-            "IASAX", 
-            "IASSX", 
-            "ISMSX"
+            "EMRIX", 
+            "GBFAX", 
+            "EMRYX"
         ]
     ], 
-    "vy fidelity vip equity income po": [
+    "valic ii conservative": [
         [
-            "VPEAX", 
-            "VPESX"
+            "VCGLX"
+        ]
+    ], 
+    "valley high mining": [
+        [
+            "VHMC"
         ]
     ], 
     "voya global perspectives portfol": [
@@ -2138,11 +2107,9 @@
             "VIRT"
         ]
     ], 
-    "victory cemp commodity volatilit": [
+    "vineyard nat banc d": [
         [
-            "CCOAX", 
-            "CCOIX", 
-            "CCOCX"
+            "VXC-D"
         ]
     ], 
     "vanguard glob momentum factor": [
@@ -2185,15 +2152,15 @@
     ], 
     "valeura energy": [
         [
+            "VLE.VN", 
             "VLE.TO"
-        ], 
-        "VLE.VN"
+        ]
     ], 
     "virtus growth income fund": [
         [
+            "PGICX", 
             "PBGIX"
-        ], 
-        "PGICX"
+        ]
     ], 
     "vanguard index trust extended": [
         [
@@ -2246,9 +2213,11 @@
             "VELPM"
         ]
     ], 
-    "viper energy lp cmn": [
+    "vy franklin templeton founding s": [
         [
-            "VNOM"
+            "ITFAX", 
+            "ITFIX", 
+            "ITFSX"
         ]
     ], 
     "vsb bancorp ny": [
@@ -2261,9 +2230,12 @@
             "VQRJX"
         ]
     ], 
-    "velocity am srs a": [
+    "vanguard intermediate term bond": [
         [
-            "JVI-"
+            "VBILX", 
+            "VIBSX", 
+            "VBIUX", 
+            "VBIMX"
         ]
     ], 
     "voya global resources portfolio": [
@@ -2321,9 +2293,9 @@
             "IBPSX"
         ]
     ], 
-    "voya money market portfolio ini": [
+    "vanguard mega cap 300 growth": [
         [
-            "IVMXX"
+            "VMGAX"
         ]
     ], 
     "voya international value portfol": [
@@ -2370,11 +2342,11 @@
     ], 
     "virtus international small cap f": [
         [
+            "VISAX", 
+            "VCISX", 
+            "VIISX", 
             "VRISX"
-        ], 
-        "VCISX", 
-        "VIISX", 
-        "VISAX"
+        ]
     ], 
     "vanguard institutional total bon": [
         [
@@ -2470,10 +2442,10 @@
     ], 
     "vy dfa world equity portfolio": [
         [
-            "IFPIX"
-        ], 
-        "IFPAX", 
-        "IFFSX"
+            "IFPIX", 
+            "IFFSX", 
+            "IFPAX"
+        ]
     ], 
     "voya target retirement 2025 fund": [
         [
@@ -2606,9 +2578,14 @@
             "IFCWX"
         ]
     ], 
-    "victory us largecap hi div vol w": [
+    "vitreous glass": [
         [
-            "CDL"
+            "VCI.VN"
+        ]
+    ], 
+    "valley high ventures": [
+        [
+            "VHV.VN"
         ]
     ], 
     "virtus international real estate": [
@@ -2707,9 +2684,10 @@
             "VVL-P.VN"
         ]
     ], 
-    "vanguard institutional intermedi": [
+    "victory cemp multi asset balance": [
         [
-            "VIITX"
+            "CTMAX", 
+            "CTMCX"
         ]
     ], 
     "van kampen emerging markets fund": [
@@ -2764,9 +2742,9 @@
             "IGBRX"
         ]
     ], 
-    "vendome capital ii": [
+    "vanguard bond index fund interme": [
         [
-            "VCT-P.VN"
+            "VBIIX"
         ]
     ], 
     "viveve medical": [
@@ -2789,12 +2767,9 @@
             "VQHYX"
         ]
     ], 
-    "voya russell mid cap growth inde": [
+    "voip new": [
         [
-            "IRGAX", 
-            "IRGJX", 
-            "IRGUX", 
-            "IRGVX"
+            "VOIC"
         ]
     ], 
     "vringo warrants 5 years": [
@@ -2820,9 +2795,9 @@
     ], 
     "virtual universe": [
         [
-            "VRX.VN"
-        ], 
-        "VU.VN"
+            "VRX.VN", 
+            "VU.VN"
+        ]
     ], 
     "verb exchange": [
         [
@@ -2921,9 +2896,9 @@
             "VRSFX"
         ]
     ], 
-    "viewtran": [
+    "vital images": [
         [
-            "VIEW"
+            "VTAL"
         ]
     ], 
     "voya solution 2025 portfolio s2": [
@@ -2939,14 +2914,6 @@
     "voya solution 2040 portfolio adv": [
         [
             "ISNKX"
-        ]
-    ], 
-    "voya russell large cap index por": [
-        [
-            "IIRLX", 
-            "IRLCX", 
-            "IRLIX", 
-            "IRLUX"
         ]
     ], 
     "velocityshares emerging asia dr": [
@@ -3034,11 +3001,6 @@
             "VVDL"
         ]
     ], 
-    "voya hang seng index portfolio s": [
-        [
-            "IHPSX"
-        ]
-    ], 
     "virtus international equity fund": [
         [
             "VIEAX", 
@@ -3061,10 +3023,9 @@
             "VMCT"
         ]
     ], 
-    "vanguard sp 500 index": [
+    "vantagepoint equity income fd t": [
         [
-            "VFV.TO", 
-            "VSP.TO"
+            "VQEIX"
         ]
     ], 
     "victory cemp us 500 volatility w": [
@@ -3135,11 +3096,10 @@
             "ISRIX"
         ]
     ], 
-    "vr interactive": [
+    "voya solution 2020 portfolio ser": [
         [
-            "VRI-H.VN"
-        ], 
-        "VRI.VN"
+            "ISNCX"
+        ]
     ], 
     "vanguard pennsylvania tax exempt": [
         [
@@ -3153,18 +3113,18 @@
     ], 
     "vuzix": [
         [
-            "VZX.VN"
-        ], 
-        "VZX-WT.VN"
+            "VZX.VN", 
+            "VZX-WT.VN"
+        ]
     ], 
     "vanguard sp 500 growth index fd": [
         [
             "VSPGX"
         ]
     ], 
-    "vantagepoint equity income fund": [
+    "valener pref series": [
         [
-            "VPEIX"
+            "VNR-PR-A.TO"
         ]
     ], 
     "vanal hill cash management fund": [
@@ -3178,16 +3138,20 @@
             "VLCXX"
         ]
     ], 
-    "vanadium one energy": [
+    "voya smallcap opportunities port": [
         [
-            "VONE.VN"
+            "ISCTX", 
+            "ISOPX", 
+            "IVPOX", 
+            "IVSOX", 
+            "VRSCX"
         ]
     ], 
     "voya money market fund class": [
         [
+            "AMCXX", 
             "ATNXX"
-        ], 
-        "AMCXX"
+        ]
     ], 
     "vanguard russell 1000 value inde": [
         [
@@ -3215,11 +3179,10 @@
             "VVC"
         ]
     ], 
-    "vanguard insured long term tax e": [
+    "vistacare cl a": [
         [
-            "VILPX"
-        ], 
-        "VILQX"
+            "VSTA"
+        ]
     ], 
     "vgs seismic": [
         [
@@ -3282,9 +3245,9 @@
             "VFINX"
         ]
     ], 
-    "varian semiconductor equipment": [
+    "vanguard long term treasury fund": [
         [
-            "VSEA"
+            "VUSTX"
         ]
     ], 
     "virtus dfa 2015 target date reti": [
@@ -3304,9 +3267,9 @@
             "RMORX"
         ]
     ], 
-    "visicu": [
+    "vistaprint nv": [
         [
-            "EICU"
+            "VPRT"
         ]
     ], 
     "victory incore fund for income c": [
@@ -3368,14 +3331,15 @@
             "VSN-R.TO"
         ]
     ], 
-    "valley high mining": [
+    "vy fidelity vip equity income po": [
         [
-            "VHMC"
+            "VPEAX", 
+            "VPESX"
         ]
     ], 
-    "voya largecap value portfolio s2": [
+    "voya target retirement 2040 fund": [
         [
-            "IPETX"
+            "IRSOX"
         ]
     ], 
     "vantagepoint funds 500 stock": [
@@ -3383,9 +3347,11 @@
             "VPSKX"
         ]
     ], 
-    "vantagepoint milestone 2010 fund": [
+    "vy franklin mutual shares portfo": [
         [
-            "VPRQX"
+            "IFMAX", 
+            "IFMIX", 
+            "IFMSX"
         ]
     ], 
     "voya solution conservative portf": [
@@ -3401,9 +3367,14 @@
             "VECO"
         ]
     ], 
-    "valley high ventures": [
+    "viper energy lp cmn": [
         [
-            "VHV.VN"
+            "VNOM"
+        ]
+    ], 
+    "vantagepoint discovery fd t shs": [
+        [
+            "VQDSX"
         ]
     ], 
     "voya intermediate bond portfolio": [
@@ -3532,9 +3503,9 @@
     ], 
     "voya floating rate fund class": [
         [
-            "IFRPX"
-        ], 
-        "IFRIX"
+            "IFRPX", 
+            "IFRIX"
+        ]
     ], 
     "vanguard structured large cap eq": [
         [
@@ -3601,9 +3572,12 @@
             "IGBZX"
         ]
     ], 
-    "voya solution 2015 portfolio adv": [
+    "vy jpmorgan emerging markets equ": [
         [
-            "ISOAX"
+            "IJPIX", 
+            "IJPTX", 
+            "IJEAX", 
+            "IJEMX"
         ]
     ], 
     "voc energy trust": [
@@ -3645,6 +3619,11 @@
     "vineyard natl bcp": [
         [
             "VNBC"
+        ]
+    ], 
+    "voya solution 2015 portfolio adv": [
+        [
+            "ISOAX"
         ]
     ], 
     "victory munder mid cap core grow": [
@@ -3755,10 +3734,10 @@
     ], 
     "vantage drilling": [
         [
-            "VTG", 
-            "VTG.U"
-        ], 
-        "VTG.W"
+            "VTG.W", 
+            "VTG.U", 
+            "VTG"
+        ]
     ], 
     "vanguard long term bond index fd": [
         [
@@ -3780,12 +3759,10 @@
             "XVGIX"
         ]
     ], 
-    "vanguard specialized portfolios": [
+    "vantagepoint model portfolio glo": [
         [
-            "VDIGX", 
-            "VGENX", 
-            "VGHCX", 
-            "VGSIX"
+            "VPAGX", 
+            "VQAGX"
         ]
     ], 
     "vanguard cdn aggregate b": [
@@ -3793,19 +3770,15 @@
             "VAB.TO"
         ]
     ], 
-    "vs 3x silver": [
+    "vanguard total bond market index": [
         [
-            "USLV"
+            "VBTLX", 
+            "VBTSX"
         ]
     ], 
     "viropharma": [
         [
             "VPHM"
-        ]
-    ], 
-    "vanguard mega cap 300 growth": [
-        [
-            "VMGAX"
         ]
     ], 
     "vystar": [
@@ -3857,11 +3830,6 @@
         [
             "VPIPX", 
             "VQIPX"
-        ]
-    ], 
-    "video display": [
-        [
-            "VIDE"
         ]
     ], 
     "voya solution aggressive portfol": [
@@ -3933,9 +3901,9 @@
             "FVI"
         ]
     ], 
-    "victory value fund cl c": [
+    "voya solution 2025 portfolio ser": [
         [
-            "VVFCX"
+            "ISZSX"
         ]
     ], 
     "verint systems": [
@@ -3954,11 +3922,6 @@
     "versailles financial": [
         [
             "VERF"
-        ]
-    ], 
-    "vix mid term futures etn ipath": [
-        [
-            "VXZ"
         ]
     ], 
     "vanguard admiral fund treasury m": [
@@ -4016,9 +3979,10 @@
             "IFVMX"
         ]
     ], 
-    "virtus equity trend fund class r": [
+    "victory integrity smallmid cap": [
         [
-            "VRPAX"
+            "MAISX", 
+            "MYISX"
         ]
     ], 
     "voya strategic allocation modera": [
@@ -4056,9 +4020,12 @@
             "VMEM"
         ]
     ], 
-    "valic ii conservative": [
+    "vy american century small mid": [
         [
-            "VCGLX"
+            "IACIX", 
+            "IASAX", 
+            "IASSX", 
+            "ISMSX"
         ]
     ], 
     "vital energy": [
@@ -4066,9 +4033,9 @@
             "VUX.VN"
         ]
     ], 
-    "ventas": [
+    "voya solution 2050 portfolio t": [
         [
-            "VTR"
+            "ISNTX"
         ]
     ], 
     "vanguard lt corporate bond index": [
@@ -4105,10 +4072,10 @@
     ], 
     "vy invesco comstock portfolio": [
         [
-            "IVKIX"
-        ], 
-        "IVKAX", 
-        "IVKSX"
+            "IVKSX", 
+            "IVKIX", 
+            "IVKAX"
+        ]
     ], 
     "voyager petroleum": [
         [
@@ -4136,9 +4103,9 @@
             "VPCGX"
         ]
     ], 
-    "vanguard 500 index fund signal s": [
+    "vanguard primecap core fund inve": [
         [
-            "VIFSX"
+            "VPCCX"
         ]
     ], 
     "viper gold": [
@@ -4182,9 +4149,10 @@
             "CHIP"
         ]
     ], 
-    "vanguard target retirement 2020": [
+    "victory integrity mid cap value": [
         [
-            "VTWNX"
+            "MAIMX", 
+            "MYIMX"
         ]
     ], 
     "voya emerging markets corporate": [
@@ -4192,9 +4160,9 @@
             "IMCDX"
         ]
     ], 
-    "vical": [
+    "visiphor": [
         [
-            "VICL"
+            "VISRF"
         ]
     ], 
     "virtus greater european opportun": [
@@ -4301,9 +4269,11 @@
             "VNO-G"
         ]
     ], 
-    "vineyard nat banc d": [
+    "victory cemp commodity volatilit": [
         [
-            "VXC-D"
+            "CCOAX", 
+            "CCOIX", 
+            "CCOCX"
         ]
     ], 
     "vanguard explorer fund admiral s": [
@@ -4390,6 +4360,16 @@
             "VELT"
         ]
     ], 
+    "virtus multi sector short term b": [
+        [
+            "PSTCX", 
+            "VMSSX", 
+            "NARAX", 
+            "PBARX", 
+            "PIMSX", 
+            "PMSTX"
+        ]
+    ], 
     "voya growth income portfolio": [
         [
             "IAVGX", 
@@ -4415,18 +4395,19 @@
     ], 
     "vcg holding": [
         [
+            "VCGH", 
             "PTT"
-        ], 
-        "VCGH"
+        ]
     ], 
     "virtus value equity fund cl c": [
         [
             "PIQCX"
         ]
     ], 
-    "value line tax exempt fund": [
+    "vanguard long term investment": [
         [
-            "VLHYX"
+            "VWESX", 
+            "VWETX"
         ]
     ], 
     "vertical communicatn": [
@@ -4446,19 +4427,18 @@
     ], 
     "vanguard cdn short term": [
         [
-            "VSB.TO"
-        ], 
-        "VSC.TO"
+            "VSB.TO", 
+            "VSC.TO"
+        ]
     ], 
     "vanguard balanced index fd admir": [
         [
             "VBIAX"
         ]
     ], 
-    "vanguard total bond market index": [
+    "vs 3x silver": [
         [
-            "VBTLX", 
-            "VBTSX"
+            "USLV"
         ]
     ], 
     "viacell": [
@@ -4492,9 +4472,10 @@
             "VTSNX"
         ]
     ], 
-    "virginia energy resource": [
+    "vanguard st government bond inde": [
         [
-            "VUI.VN"
+            "VSBIX", 
+            "VSBSX"
         ]
     ], 
     "voya liquid assets portfolio s2": [
@@ -4599,9 +4580,9 @@
             "LEINX"
         ]
     ], 
-    "varian": [
+    "valic i blue chip growth": [
         [
-            "VARI"
+            "VCBCX"
         ]
     ], 
     "valic i mid cap index fu": [
@@ -4624,17 +4605,14 @@
             "PWBAX"
         ]
     ], 
-    "velocity vix tail risk": [
+    "van kampen utility fd cl c": [
         [
-            "BSWN"
+            "VKUCX"
         ]
     ], 
-    "voya us stock index portfolio": [
+    "virtus sector trend fund class c": [
         [
-            "INGIX", 
-            "ISIPX", 
-            "ISIVX", 
-            "ISJBX"
+            "PWBCX"
         ]
     ], 
     "vanguard explorer fd": [
@@ -4672,9 +4650,9 @@
             "VASFX"
         ]
     ], 
-    "vanguard mid cap value index fun": [
+    "vanguard nt rs pfd c": [
         [
-            "VMVIX"
+            "VNRCP"
         ]
     ], 
     "vanguard nt rs pfd a": [
@@ -4682,9 +4660,9 @@
             "VNRAP"
         ]
     ], 
-    "vyteris holdings nv": [
+    "vanguard index trust value index": [
         [
-            "VYHN"
+            "VIVAX"
         ]
     ], 
     "vecta energy": [
@@ -4768,10 +4746,9 @@
             "VDGYX"
         ]
     ], 
-    "victory cemp multi asset balance": [
+    "vanguard institutional intermedi": [
         [
-            "CTMAX", 
-            "CTMCX"
+            "VIITX"
         ]
     ], 
     "vopia": [
@@ -4796,9 +4773,9 @@
     ], 
     "vanguard pennsylvania long term": [
         [
-            "VPAIX"
-        ], 
-        "VPALX"
+            "VPAIX", 
+            "VPALX"
+        ]
     ], 
     "voya international index portfol": [
         [
@@ -4811,11 +4788,6 @@
     "valgold resources": [
         [
             "VAL.VN"
-        ]
-    ], 
-    "valmont industries": [
-        [
-            "VMI"
         ]
     ], 
     "victory cemp international enhan": [
@@ -4865,13 +4837,9 @@
             "VBISX"
         ]
     ], 
-    "voya smallcap opportunities port": [
+    "vanadium one energy": [
         [
-            "ISCTX", 
-            "ISOPX", 
-            "IVPOX", 
-            "IVSOX", 
-            "VRSCX"
+            "VONE.VN"
         ]
     ], 
     "voya emerging markets hard curre": [
@@ -4894,9 +4862,9 @@
             "CFA"
         ]
     ], 
-    "voya target retirement 2040 fund": [
+    "voya largecap value portfolio s2": [
         [
-            "IRSOX"
+            "IPETX"
         ]
     ], 
     "voya solution conservative port": [
@@ -5005,9 +4973,9 @@
             "ISNHX"
         ]
     ], 
-    "voya solution 2025 portfolio ser": [
+    "victory value fund cl c": [
         [
-            "ISZSX"
+            "VVFCX"
         ]
     ], 
     "value line dividend idx first": [
@@ -5134,9 +5102,9 @@
             "VMATX"
         ]
     ], 
-    "virtus tactical allocationfund c": [
+    "voya securitized credit fund": [
         [
-            "NAINX"
+            "VSCFX"
         ]
     ], 
     "velocityshares 1x long vstoxx fu": [
@@ -5149,9 +5117,9 @@
             "VMCRX"
         ]
     ], 
-    "vanguard horizon fund vanguard c": [
+    "voya solution 2045 portfolio t": [
         [
-            "VHCOX"
+            "ISRTX"
         ]
     ], 
     "vantagepoint discovery fund inv": [
@@ -5191,9 +5159,9 @@
             "VSPMX"
         ]
     ], 
-    "voya solution 2045 portfolio t": [
+    "vanguard horizon fund vanguard c": [
         [
-            "ISRTX"
+            "VHCOX"
         ]
     ], 
     "vanguard horizon fund vanguard g": [
@@ -5278,14 +5246,19 @@
             "VYRNX"
         ]
     ], 
+    "value line tax exempt fund": [
+        [
+            "VLHYX"
+        ]
+    ], 
     "vp defensive strategy fd cl ii": [
         [
             "SVPNX"
         ]
     ], 
-    "vulcan minerals": [
+    "vonage holdings": [
         [
-            "VUL.VN"
+            "VG"
         ]
     ], 
     "vyrex de new": [
@@ -5442,10 +5415,10 @@
     ], 
     "voya small portfolio": [
         [
-            "IASCX"
-        ], 
-        "IVCSX", 
-        "IVPSX"
+            "IVCSX", 
+            "IASCX", 
+            "IVPSX"
+        ]
     ], 
     "virginia equity fund a class sha": [
         [
@@ -5454,18 +5427,19 @@
     ], 
     "virtus ca tax exempt bond fund c": [
         [
+            "CTESX", 
             "CTXEX"
-        ], 
-        "CTESX"
+        ]
     ], 
     "vanguard florida long term tax": [
         [
             "VFLTX"
         ]
     ], 
-    "vertex pharmaceutic": [
+    "vantex resources": [
         [
-            "VRTX"
+            "VTX.VN", 
+            "VAX.VN"
         ]
     ], 
     "vista outdoor": [
@@ -5483,9 +5457,14 @@
             "VSZCX"
         ]
     ], 
-    "virginia energy resources": [
+    "voya global bond fund class w": [
         [
-            "VAE.VN"
+            "IGBWX"
+        ]
+    ], 
+    "velcera": [
+        [
+            "VLCR"
         ]
     ], 
     "van kampen estate securities": [
@@ -5502,6 +5481,11 @@
     "virgin mobile": [
         [
             "VM"
+        ]
+    ], 
+    "vanguard total stock market": [
+        [
+            "VSTSX"
         ]
     ], 
     "vantagepoint growth income fd": [
@@ -5638,9 +5622,14 @@
     ], 
     "validus holdings": [
         [
-            "VR"
-        ], 
-        "VR-A"
+            "VR", 
+            "VR-A"
+        ]
+    ], 
+    "veridien": [
+        [
+            "VRDE"
+        ]
     ], 
     "voya large cap growth fund r6": [
         [
@@ -5658,9 +5647,9 @@
             "VNMYX"
         ]
     ], 
-    "van kampen technology fund cl": [
+    "vanguard global liquidity factor": [
         [
-            "VTFIX"
+            "VLQ.TO"
         ]
     ], 
     "vy t rowe price diversified mid": [
@@ -5681,11 +5670,9 @@
             "VDU.TO"
         ]
     ], 
-    "virtus dfa 2035 target date reti": [
+    "valmont industries": [
         [
-            "VRRTX", 
-            "VRTAX", 
-            "VTDIX"
+            "VMI"
         ]
     ], 
     "voya solution 2045 portfolio adv": [
@@ -5707,6 +5694,12 @@
     "vocaltec communicati": [
         [
             "VOCL"
+        ]
+    ], 
+    "vivaldi orinda macro opportuniti": [
+        [
+            "OMOAX", 
+            "OMOIX"
         ]
     ], 
     "van eck funds global hard asse": [
@@ -5814,9 +5807,9 @@
     ], 
     "varex imaging": [
         [
+            "VREX", 
             "VREXV"
-        ], 
-        "VREX"
+        ]
     ], 
     "victory cemp international volat": [
         [
@@ -5867,9 +5860,9 @@
     ], 
     "virnetx holding": [
         [
+            "VNXH", 
             "VHC"
-        ], 
-        "VNXH"
+        ]
     ], 
     "voya index plus largecap portfol": [
         [
@@ -5910,18 +5903,11 @@
             "VMCTX"
         ]
     ], 
-    "victory cemp emerging market vol": [
-        [
-            "CMKAX", 
-            "CMKCX", 
-            "CMKIX"
-        ]
-    ], 
     "voya global bond fund class": [
         [
-            "IGBPX"
-        ], 
-        "IGBIX"
+            "IGBPX", 
+            "IGBIX"
+        ]
     ], 
     "virexx medical": [
         [
@@ -5950,9 +5936,9 @@
             "VNJUX"
         ]
     ], 
-    "virtus wealth masters fd cl a": [
+    "virtra systems": [
         [
-            "VWMAX"
+            "VTSI"
         ]
     ], 
     "velocity minerls he": [
@@ -5986,11 +5972,6 @@
             "VSICX"
         ]
     ], 
-    "voya high yield bond class r6": [
-        [
-            "VHYRX"
-        ]
-    ], 
     "vuance": [
         [
             "VUNC"
@@ -6006,9 +5987,13 @@
             "VUR.VN"
         ]
     ], 
-    "vantagepoint discovery fd t shs": [
+    "van kampen international growth": [
         [
-            "VQDSX"
+            "VIFAX", 
+            "VIFBX", 
+            "VIFCX", 
+            "VIFIX", 
+            "VIFRX"
         ]
     ], 
     "vanity events": [
@@ -6079,9 +6064,9 @@
             "VPINX"
         ]
     ], 
-    "vanguard target retirement 2050": [
+    "virtus high yield fund class c": [
         [
-            "VFIFX"
+            "PGHCX"
         ]
     ], 
     "vanguard tax exempt money market": [
@@ -6139,29 +6124,24 @@
     "vaughan foods": [
         [
             "FOOD", 
-            "FOODZ"
-        ], 
-        "FOODW"
+            "FOODZ", 
+            "FOODW"
+        ]
     ], 
-    "virtus multi sector short term b": [
+    "voya high yield bond class r6": [
         [
-            "NARAX", 
-            "PBARX", 
-            "PSTCX", 
-            "PIMSX", 
-            "VMSSX"
-        ], 
-        "PMSTX"
+            "VHYRX"
+        ]
     ], 
     "vitran": [
         [
+            "VTNC", 
             "VTN.TO"
-        ], 
-        "VTNC"
+        ]
     ], 
-    "voya solution 2050 portfolio t": [
+    "ventas": [
         [
-            "ISNTX"
+            "VTR"
         ]
     ], 
     "vertex energy cmn": [
@@ -6187,9 +6167,9 @@
             "PIPTX"
         ]
     ], 
-    "vanguard short term federal fund": [
+    "vnus medical technol": [
         [
-            "VSGBX"
+            "VNUS"
         ]
     ], 
     "vicwest 600 pct db": [
@@ -6202,9 +6182,10 @@
             "RUDR"
         ]
     ], 
-    "voya solution 2020 portfolio ser": [
+    "vr interactive": [
         [
-            "ISNCX"
+            "VRI.VN", 
+            "VRI-H.VN"
         ]
     ], 
     "viking tax free fund for montana": [
@@ -6213,9 +6194,9 @@
             "VMTTX"
         ]
     ], 
-    "valener pref series": [
+    "vantagepoint equity income fund": [
         [
-            "VNR-PR-A.TO"
+            "VPEIX"
         ]
     ], 
     "victory tax free obligations fun": [
@@ -6298,9 +6279,9 @@
     ], 
     "vanguard intermediate term tax e": [
         [
+            "VWIUX", 
             "VWITX"
-        ], 
-        "VWIUX"
+        ]
     ], 
     "vornado rt 675 sr h": [
         [
@@ -6528,9 +6509,9 @@
     ], 
     "verona development": [
         [
-            "VDC.VN"
-        ], 
-        "VDC-H.VN"
+            "VDC.VN", 
+            "VDC-H.VN"
+        ]
     ], 
     "voya real estate fund class a": [
         [
@@ -6552,9 +6533,9 @@
             "IDROX"
         ]
     ], 
-    "van kampen hi yield fd cl b": [
+    "voya solution 2035 portfolio adv": [
         [
-            "ACHZX"
+            "ISQAX"
         ]
     ], 
     "vantagepoint diversifying strate": [
@@ -6596,11 +6577,9 @@
             "UWT"
         ]
     ], 
-    "victory expedition emerging mark": [
+    "vega gold": [
         [
-            "VAEMX", 
-            "VCEMX", 
-            "VIEMX"
+            "VGG.VN"
         ]
     ], 
     "value line larger focu": [
@@ -6609,9 +6588,9 @@
             "VLLIX"
         ]
     ], 
-    "vonage holdings": [
+    "vulcan minerals": [
         [
-            "VG"
+            "VUL.VN"
         ]
     ], 
     "vuzix cmn stk": [
@@ -6784,9 +6763,9 @@
             "VSPC"
         ]
     ], 
-    "vnus medical technol": [
+    "vanguard short term federal fund": [
         [
-            "VNUS"
+            "VSGBX"
         ]
     ], 
     "viterra": [
@@ -6832,9 +6811,10 @@
             "IRSJX"
         ]
     ], 
-    "valic ii small cap growt": [
+    "vantagepoint inflation focused f": [
         [
-            "VASMX"
+            "VPTSX", 
+            "VQTSX"
         ]
     ], 
     "voya real estate fund class": [
@@ -6844,9 +6824,9 @@
     ], 
     "vanguard growth income fund": [
         [
+            "VQNPX", 
             "VGIAX"
-        ], 
-        "VQNPX"
+        ]
     ], 
     "voya global bond portfolio servi": [
         [
@@ -6883,21 +6863,17 @@
             "VASO"
         ]
     ], 
-    "vanguard ftse all world ex us": [
+    "vatic ventures": [
         [
-            "VFWIX", 
-            "VFWSX", 
-            "VFWAX"
-        ], 
-        "VFWPX", 
-        "VFSNX", 
-        "VFSVX"
+            "VCV.VN", 
+            "VCV-H.VN"
+        ]
     ], 
     "valor ventures": [
         [
+            "VLR-H.VN", 
             "VLR-P.VN"
-        ], 
-        "VLR-H.VN"
+        ]
     ], 
     "viq solutions": [
         [
@@ -6912,9 +6888,9 @@
             "VSVGX"
         ]
     ], 
-    "vanguard primecap core fund inve": [
+    "vanguard 500 index fund signal s": [
         [
-            "VPCCX"
+            "VIFSX"
         ]
     ], 
     "verisk analytics": [
@@ -6974,11 +6950,11 @@
     ], 
     "virtus quality small cap fund": [
         [
-            "PQSAX", 
+            "VQSRX", 
             "PQSCX", 
-            "PXQSX"
-        ], 
-        "VQSRX"
+            "PXQSX", 
+            "PQSAX"
+        ]
     ], 
     "virtus bond fund class c": [
         [
@@ -7019,21 +6995,25 @@
     ], 
     "vanguard short term bond index f": [
         [
-            "VBSSX"
-        ], 
-        "VBIRX", 
-        "VBIPX", 
-        "VBITX"
+            "VBITX", 
+            "VBSSX", 
+            "VBIPX", 
+            "VBIRX"
+        ]
     ], 
-    "vantex resources": [
+    "vertex pharmaceutic": [
         [
-            "VAX.VN"
-        ], 
-        "VTX.VN"
+            "VRTX"
+        ]
     ], 
     "valic i money market i f": [
         [
             "VCIXX"
+        ]
+    ], 
+    "vycor medical": [
+        [
+            "VYCO"
         ]
     ], 
     "vision 2000 exploration t": [
@@ -7068,10 +7048,9 @@
             "VQCIX"
         ]
     ], 
-    "victory integrity mid cap value": [
+    "vanguard target retirement 2020": [
         [
-            "MAIMX", 
-            "MYIMX"
+            "VTWNX"
         ]
     ], 
     "valic i asset allocation": [
@@ -7117,9 +7096,9 @@
             "VRRDX"
         ]
     ], 
-    "visiphor": [
+    "vical": [
         [
-            "VISRF"
+            "VICL"
         ]
     ], 
     "vanstar mining resources": [
@@ -7173,9 +7152,9 @@
             "VNG-DB.TO"
         ]
     ], 
-    "voya solution 2055 portfolio ser": [
+    "vendetta mining": [
         [
-            "ISSPX"
+            "VTT.VN"
         ]
     ], 
     "vanguard it government bond inde": [
@@ -7186,9 +7165,9 @@
     ], 
     "vanguard term tax exempt": [
         [
+            "VMLTX", 
             "VMLUX"
-        ], 
-        "VMLTX"
+        ]
     ], 
     "vermont pure hldgs": [
         [
@@ -7243,9 +7222,9 @@
             "VMVRX"
         ]
     ], 
-    "voya global bond fund class w": [
+    "vendome capital ii": [
         [
-            "IGBWX"
+            "VCT-P.VN"
         ]
     ], 
     "virtus high yield fd cl": [
@@ -7258,6 +7237,12 @@
             "CUHAX", 
             "CUHCX", 
             "CUHIX"
+        ]
+    ], 
+    "voya small fund class": [
+        [
+            "AESGX", 
+            "VSMRX"
         ]
     ], 
     "vicwest 525 pct deb": [
@@ -7281,9 +7266,14 @@
             "VANC.VN"
         ]
     ], 
-    "voya global bond portfolio advis": [
+    "voya index solution income portf": [
         [
-            "IOSAX"
+            "IIIPX", 
+            "ISKAX", 
+            "ISKIX", 
+            "ISKSX", 
+            "ISKTX", 
+            "VSZJX"
         ]
     ], 
     "verde potash": [
@@ -7321,9 +7311,12 @@
             "VLO"
         ]
     ], 
-    "voip new": [
+    "voya russell mid cap growth inde": [
         [
-            "VOIC"
+            "IRGAX", 
+            "IRGJX", 
+            "IRGUX", 
+            "IRGVX"
         ]
     ], 
     "victory divide": [
@@ -7346,26 +7339,20 @@
             "EMRCX"
         ]
     ], 
-    "vivaldi merger arbitrage fund": [
-        [
-            "VARAX", 
-            "VARBX"
-        ]
-    ], 
     "vicwest": [
         [
+            "VIC-UN.TO", 
             "VIC.TO"
-        ], 
-        "VIC-UN.TO"
+        ]
     ], 
     "valero energy partners lp": [
         [
             "VLP"
         ]
     ], 
-    "vornado realty trust preferred": [
+    "versabank pref series 1": [
         [
-            "VNO-A"
+            "VB-PR-A.TO"
         ]
     ], 
     "vantagepoint milestone 2010 fd t": [
@@ -7390,9 +7377,9 @@
             "VASC"
         ]
     ], 
-    "virtus wealth masters fd cl": [
+    "video display": [
         [
-            "VWMIX"
+            "VIDE"
         ]
     ], 
     "ventura county bk": [
@@ -7422,9 +7409,9 @@
     ], 
     "vanguard total international": [
         [
+            "VSIBX", 
             "VTISX"
-        ], 
-        "VSIBX"
+        ]
     ], 
     "via pharmaceuticals": [
         [
@@ -7509,13 +7496,10 @@
             "VERA"
         ]
     ], 
-    "vanguard intermediate term bond": [
+    "velocity am srs a": [
         [
-            "VIBSX"
-        ], 
-        "VBILX", 
-        "VBIMX", 
-        "VBIUX"
+            "JVI-"
+        ]
     ], 
     "voya solution 2040 portfolio ini": [
         [
@@ -7529,17 +7513,14 @@
     ], 
     "virtus small cap sustainable gro": [
         [
-            "PSGCX"
-        ], 
-        "PSGAX", 
-        "PXSGX"
+            "PSGAX", 
+            "PSGCX", 
+            "PXSGX"
+        ]
     ], 
-    "vy t rowe price growth equity": [
+    "voya money market portfolio ini": [
         [
-            "IGEAX", 
-            "ITGIX", 
-            "ITGSX", 
-            "ITRGX"
+            "IVMXX"
         ]
     ], 
     "voya target retirement 2055 fund": [
@@ -7547,9 +7528,10 @@
             "IRSVX"
         ]
     ], 
-    "volcanic gold mines": [
+    "voya largecap value portfolio": [
         [
-            "VG.VN"
+            "IPESX", 
+            "IPEIX"
         ]
     ], 
     "vontobel international equity": [
@@ -7585,9 +7567,9 @@
             "INIVX"
         ]
     ], 
-    "vitreous glass": [
+    "victory us largecap hi div vol w": [
         [
-            "VCI.VN"
+            "CDL"
         ]
     ], 
     "victhom bionique humaine": [
@@ -7605,9 +7587,9 @@
             "VGFAX"
         ]
     ], 
-    "vital images": [
+    "viewtran": [
         [
-            "VTAL"
+            "VIEW"
         ]
     ], 
     "viking thera cmn": [
@@ -7690,11 +7672,9 @@
             "VSZEX"
         ]
     ], 
-    "vy franklin mutual shares portfo": [
+    "vantagepoint milestone 2010 fund": [
         [
-            "IFMAX", 
-            "IFMIX", 
-            "IFMSX"
+            "VPRQX"
         ]
     ], 
     "vantagepoint milestone 2015 fd t": [
@@ -7705,6 +7685,11 @@
     "vanguard institutional index": [
         [
             "VINIX"
+        ]
+    ], 
+    "vantagepoint international fd t": [
+        [
+            "VQINX"
         ]
     ], 
     "vident core us equity": [
@@ -7784,10 +7769,9 @@
             "IMOZX"
         ]
     ], 
-    "victory integrity smallmid cap": [
+    "virtus equity trend fund class r": [
         [
-            "MAISX", 
-            "MYISX"
+            "VRPAX"
         ]
     ], 
     "virtus tax exempt bond class c": [
@@ -7807,9 +7791,9 @@
     ], 
     "valencia ventures": [
         [
+            "VVI-H.VN", 
             "VVI.VN"
-        ], 
-        "VVI-H.VN"
+        ]
     ], 
     "vanguard target retirement incom": [
         [
@@ -7938,6 +7922,12 @@
             "VIIC"
         ]
     ], 
+    "vanguard index trust small cap": [
+        [
+            "NAESX", 
+            "VSCIX"
+        ]
+    ], 
     "virtus cumberland municipal bond": [
         [
             "CUMB"
@@ -8062,9 +8052,11 @@
             "VTCAX"
         ]
     ], 
-    "vanguard total stock market": [
+    "victory cemp emerging market vol": [
         [
-            "VSTSX"
+            "CMKAX", 
+            "CMKCX", 
+            "CMKIX"
         ]
     ], 
     "vanguard whitehall funds selecte": [
@@ -8104,20 +8096,20 @@
             "AVBTX"
         ]
     ], 
-    "vanguard global liquidity factor": [
+    "van kampen technology fund cl": [
         [
-            "VLQ.TO"
+            "VTFIX"
         ]
     ], 
-    "velocity asset mgmt": [
+    "value line small cap opportuniti": [
         [
-            "JVI"
+            "VLEOX", 
+            "VLEIX"
         ]
     ], 
-    "vermilion energy": [
+    "voya hang seng index portfolio s": [
         [
-            "VET.TO", 
-            "VET"
+            "IHPSX"
         ]
     ], 
     "vanguard nt rs 7625": [
@@ -8237,9 +8229,9 @@
             "VPBMX"
         ]
     ], 
-    "voya solution 2035 portfolio adv": [
+    "van kampen hi yield fd cl b": [
         [
-            "ISQAX"
+            "ACHZX"
         ]
     ], 
     "value fund investor class": [
@@ -8275,10 +8267,10 @@
     "vanguard structured large cap": [
         [
             "VSEVX", 
-            "VSLVX"
-        ], 
-        "VSGPX", 
-        "VSTLX"
+            "VSLVX", 
+            "VSTLX", 
+            "VSGPX"
+        ]
     ], 
     "virtus disciplined equity style": [
         [
@@ -8303,10 +8295,9 @@
             "VKTXW"
         ]
     ], 
-    "vantagepoint inflation focused f": [
+    "valic ii small cap growt": [
         [
-            "VPTSX", 
-            "VQTSX"
+            "VASMX"
         ]
     ], 
     "voya global value advantage port": [
@@ -8318,15 +8309,19 @@
             "VGVTX"
         ]
     ], 
-    "vatic ventures": [
+    "vanguard ftse all world ex us": [
         [
-            "VCV.VN", 
-            "VCV-H.VN"
+            "VFSNX", 
+            "VFWAX", 
+            "VFWIX", 
+            "VFWSX", 
+            "VFSVX", 
+            "VFWPX"
         ]
     ], 
-    "vycor medical": [
+    "vix mid term futures etn ipath": [
         [
-            "VYCO"
+            "VXZ"
         ]
     ], 
     "van eck mid cap value fund": [
@@ -8356,11 +8351,13 @@
             "VLVIX"
         ]
     ], 
-    "voya small fund class": [
+    "vy t rowe price growth equity": [
         [
-            "VSMRX"
-        ], 
-        "AESGX"
+            "IGEAX", 
+            "ITGIX", 
+            "ITGSX", 
+            "ITRGX"
+        ]
     ], 
     "vanguard us total market": [
         [
@@ -8478,16 +8475,16 @@
     ], 
     "vy pimco high yield portfolio": [
         [
-            "IPIMX"
-        ], 
-        "IPHYX", 
-        "IPYAX"
+            "IPIMX", 
+            "IPHYX", 
+            "IPYAX"
+        ]
     ], 
     "viking systems": [
         [
+            "VKSYE", 
             "VKNG"
-        ], 
-        "VKSYE"
+        ]
     ], 
     "vanguard international value fun": [
         [
@@ -8523,14 +8520,16 @@
             "VIGN"
         ]
     ], 
-    "vantagepoint international fd t": [
+    "virtus dfa 2035 target date reti": [
         [
-            "VQINX"
+            "VRRTX", 
+            "VRTAX", 
+            "VTDIX"
         ]
     ], 
-    "victory intl hi div vol wtd etf": [
+    "visualmed clincl sol": [
         [
-            "CID"
+            "VMCS"
         ]
     ], 
     "van kampen insured txfr incm": [
@@ -8600,9 +8599,9 @@
             "CHLIX"
         ]
     ], 
-    "visualmed clincl sol": [
+    "victory intl hi div vol wtd etf": [
         [
-            "VMCS"
+            "CID"
         ]
     ], 
     "victory financial reserves fund": [

@@ -20,6 +20,11 @@
             "TUF.VN"
         ]
     ], 
+    "hall tees": [
+        [
+            "HTEE"
+        ]
+    ], 
     "hemosol": [
         [
             "HML.TO"
@@ -40,11 +45,9 @@
             "HFTFX"
         ]
     ], 
-    "hartford equity income fund cl r": [
+    "hennessy focus 30 fund instituti": [
         [
-            "HQIRX", 
-            "HQISX", 
-            "HQITX"
+            "HIFTX"
         ]
     ], 
     "hotchkis wiley diversified v": [
@@ -76,9 +79,9 @@
     ], 
     "huntington income equity fd inv": [
         [
-            "HUIEX"
-        ], 
-        "HUINX"
+            "HUIEX", 
+            "HUINX"
+        ]
     ], 
     "hc capital tr the real estate": [
         [
@@ -91,20 +94,18 @@
             "HEC.VN"
         ]
     ], 
-    "hancock horizon diversified inco": [
+    "hc capital trust the fixed inxco": [
         [
-            "HHIAX", 
-            "HHICX", 
-            "HHIIX"
+            "HCFPX"
         ]
     ], 
     "highmark cognitive value fund": [
         [
-            "HCLAX", 
             "HCLCX", 
-            "HCLMX"
-        ], 
-        "HCLFX"
+            "HCLMX", 
+            "HCLFX", 
+            "HCLAX"
+        ]
     ], 
     "hennssy cp aq ii cmn": [
         [
@@ -197,9 +198,9 @@
             "HMGCX"
         ]
     ], 
-    "holloway lodging corpora": [
+    "harbor global growth fund reti": [
         [
-            "HLC.TO"
+            "HNGIX"
         ]
     ], 
     "henderson us focus fund class": [
@@ -272,8 +273,7 @@
     "healthcare realty trust": [
         [
             "HR"
-        ], 
-        "HR"
+        ]
     ], 
     "home inns hotels management": [
         [
@@ -312,10 +312,9 @@
             "HVI.TO"
         ]
     ], 
-    "horizons betapro nasdaq1": [
+    "hancock horizon growth fund inst": [
         [
-            "HQD.TO", 
-            "HQU.TO"
+            "HHRTX"
         ]
     ], 
     "hub a": [
@@ -397,9 +396,9 @@
             "HFIN"
         ]
     ], 
-    "hartford stock fund cl r5": [
+    "hong kong index msci ishares": [
         [
-            "HASTX"
+            "EWH"
         ]
     ], 
     "hartford stock fund cl r4": [
@@ -424,10 +423,9 @@
     ], 
     "hilltop holdings": [
         [
-            "HTH-A"
-        ], 
-        "HTH", 
-        "HTH"
+            "HTH-A", 
+            "HTH"
+        ]
     ], 
     "hartford income allocation fund": [
         [
@@ -454,8 +452,7 @@
     "hubspot": [
         [
             "HUBS"
-        ], 
-        "HUBS"
+        ]
     ], 
     "hartford multi asset income fund": [
         [
@@ -474,9 +471,11 @@
             "HNH"
         ]
     ], 
-    "hennessy focus 30 fund instituti": [
+    "hartford equity income fund cl r": [
         [
-            "HIFTX"
+            "HQIRX", 
+            "HQISX", 
+            "HQITX"
         ]
     ], 
     "hersha hospitality trust": [
@@ -508,6 +507,13 @@
     "hyperion strategic mortgage fund": [
         [
             "HSM"
+        ]
+    ], 
+    "hydrocarb energy": [
+        [
+            "HECC", 
+            "HECCQ", 
+            "HECQE"
         ]
     ], 
     "henderson strategic income fd": [
@@ -616,8 +622,7 @@
     "hexcel": [
         [
             "HXL"
-        ], 
-        "HXL"
+        ]
     ], 
     "hi tech wealth": [
         [
@@ -627,8 +632,7 @@
     "hormel foods": [
         [
             "HRL"
-        ], 
-        "HRL"
+        ]
     ], 
     "helicos biosciences": [
         [
@@ -638,12 +642,16 @@
     "hanesbrands": [
         [
             "HBI"
-        ], 
-        "HBI"
+        ]
     ], 
     "hrpt ppty pfd c": [
         [
             "HRP-C"
+        ]
+    ], 
+    "hartford global technology hls f": [
+        [
+            "HIATX"
         ]
     ], 
     "hercules capital": [
@@ -658,14 +666,14 @@
             "HUS-H"
         ]
     ], 
-    "hillshire brands": [
+    "horizon technology finance cor": [
         [
-            "HSH"
+            "HTF"
         ]
     ], 
-    "hartford high yield fd cl y": [
+    "hennessy large cap financial fd": [
         [
-            "HAHYX"
+            "HLFNX"
         ]
     ], 
     "highmore managed volatility fund": [
@@ -701,9 +709,14 @@
             "HMLF"
         ]
     ], 
-    "highland u s equity cl r": [
+    "hicks acquisition wt": [
         [
-            "HUERX"
+            "TOH.W"
+        ]
+    ], 
+    "highmark value fd fiduciary shs": [
+        [
+            "HMVMX"
         ]
     ], 
     "huntington preferred capital": [
@@ -787,9 +800,10 @@
             "HWD-UN.TO"
         ]
     ], 
-    "horizons global risk parity etf": [
+    "hsbc emerging markets debt fd": [
         [
-            "HRA.TO"
+            "HBESX", 
+            "HCGAX"
         ]
     ], 
     "horizons us 7 to 10 yr t": [
@@ -805,9 +819,9 @@
     ], 
     "huntington florida tax free mone": [
         [
+            "HFLXX", 
             "HFTXX"
-        ], 
-        "HFLXX"
+        ]
     ], 
     "highmark tactical growth incom": [
         [
@@ -845,26 +859,24 @@
             "HHP"
         ]
     ], 
-    "huntmountain resourc": [
+    "haemonetics": [
         [
-            "HNTM"
+            "HAE"
         ]
     ], 
     "hyatt hotels": [
         [
             "H"
-        ], 
-        "H"
+        ]
     ], 
     "hartford midcap value hls fund c": [
         [
             "HMVIX"
         ]
     ], 
-    "highmark natl intermediate tax f": [
+    "hsbc bond fd cl c shs": [
         [
-            "HMNFX", 
-            "HMNTX"
+            "HBFCX"
         ]
     ], 
     "healthcare reit pf f": [
@@ -877,9 +889,9 @@
             "HST-E"
         ]
     ], 
-    "hunt mining": [
+    "hodges small cap fund institutio": [
         [
-            "HMX.VN"
+            "HDSIX"
         ]
     ], 
     "hc capital trust the internation": [
@@ -910,9 +922,9 @@
             "HHQ"
         ]
     ], 
-    "hostess brands": [
+    "hovnanian entr dep a": [
         [
-            "TWNK"
+            "HOVNP"
         ]
     ], 
     "hartford core equity fund class": [
@@ -938,19 +950,18 @@
     "hyster yale materials handling": [
         [
             "HY"
-        ], 
-        "HY"
+        ]
     ], 
-    "hsbc growth fund class a shs": [
+    "highmark balanced fd cl b": [
         [
-            "HOTAX"
+            "HMBBX"
         ]
     ], 
     "homeland energy": [
         [
+            "HEG-H.VN", 
             "HEG.TO"
-        ], 
-        "HEG-H.VN"
+        ]
     ], 
     "hershey the": [
         [
@@ -959,10 +970,9 @@
     ], 
     "haverty furniture": [
         [
-            "HVT", 
-            "HVT.A"
-        ], 
-        "HVT"
+            "HVT.A", 
+            "HVT"
+        ]
     ], 
     "household finance": [
         [
@@ -1009,9 +1019,9 @@
             "HBIO"
         ]
     ], 
-    "horizons sp tsx 60 index": [
+    "huntington world income fund": [
         [
-            "HXT-U.TO"
+            "HWICX"
         ]
     ], 
     "hays us opportunity fund class a": [
@@ -1022,8 +1032,7 @@
     "hewlett packard enterprise": [
         [
             "HPE"
-        ], 
-        "HPE"
+        ]
     ], 
     "hartford conservative allocation": [
         [
@@ -1077,37 +1086,35 @@
             "HRIAX"
         ]
     ], 
-    "harbor short duration fund inst": [
+    "hartville": [
         [
-            "HASDX"
+            "HTVL", 
+            "HVLL"
         ]
     ], 
     "hardwoods distribution": [
         [
-            "HWD.TO"
-        ], 
-        "HWD-R.TO"
+            "HWD.TO", 
+            "HWD-R.TO"
+        ]
     ], 
-    "hydrocarb energy": [
+    "hillsborough resources": [
         [
-            "HECC", 
-            "HECCQ", 
-            "HECQE"
+            "HLB.TO"
         ]
     ], 
     "highmark enhanced growth fund": [
         [
+            "HEHAX", 
+            "HEGMX", 
+            "HEGCX", 
             "HEGFX"
-        ], 
-        "HEGCX", 
-        "HEGMX", 
-        "HEHAX"
+        ]
     ], 
     "hrg": [
         [
             "HRG"
-        ], 
-        "HRG"
+        ]
     ], 
     "hatteras alpha hedged strategies": [
         [
@@ -1164,9 +1171,9 @@
             "HCR-UN.TO"
         ]
     ], 
-    "harbor global growth fund reti": [
+    "holloway lodging corpora": [
         [
-            "HNGIX"
+            "HLC.TO"
         ]
     ], 
     "hancock holding": [
@@ -1210,9 +1217,9 @@
             "HND.TO"
         ]
     ], 
-    "harman international industries": [
+    "hartcourt cos": [
         [
-            "HAR"
+            "HRCT"
         ]
     ], 
     "hecla mining": [
@@ -1275,9 +1282,9 @@
     ], 
     "hillenbrand": [
         [
-            "HB"
-        ], 
-        "HI"
+            "HB", 
+            "HI"
+        ]
     ], 
     "hartford growth fund cl r3": [
         [
@@ -1297,11 +1304,6 @@
     "hartford growth fund cl r4": [
         [
             "HGWSX"
-        ]
-    ], 
-    "hydrogen hybrid tech": [
-        [
-            "HYHY"
         ]
     ], 
     "horizon bancorptn fl": [
@@ -1447,9 +1449,10 @@
             "HIMGX"
         ]
     ], 
-    "highmark equity income fund fidu": [
+    "heritage financial": [
         [
-            "NJPFX"
+            "HFWA", 
+            "HBOS"
         ]
     ], 
     "hartford small cap growth hls fu": [
@@ -1508,9 +1511,9 @@
             "HOTT"
         ]
     ], 
-    "hls systems intl": [
+    "hearst argyle": [
         [
-            "HLSYE"
+            "HTV"
         ]
     ], 
     "hodges equity income fund retail": [
@@ -1523,9 +1526,9 @@
             "HSB-PE.TO"
         ]
     ], 
-    "hbp long crude short nat gas sp": [
+    "hawkeye gold diamo nd": [
         [
-            "HON.TO"
+            "HKO.VN"
         ]
     ], 
     "hartford select midcap value fun": [
@@ -1545,11 +1548,6 @@
             "IHGIX"
         ]
     ], 
-    "houston american energy": [
-        [
-            "HUSA"
-        ]
-    ], 
     "harbor target retirement 2045 fu": [
         [
             "HACCX", 
@@ -1559,10 +1557,10 @@
     ], 
     "huntington international equity": [
         [
-            "HUIBX"
-        ], 
-        "HIEAX", 
-        "HIETX"
+            "HIEAX", 
+            "HUIBX", 
+            "HIETX"
+        ]
     ], 
     "high desert gold": [
         [
@@ -1595,9 +1593,9 @@
     ], 
     "hydrogenics": [
         [
-            "HYGS"
-        ], 
-        "HYG.TO"
+            "HYGS", 
+            "HYG.TO"
+        ]
     ], 
     "harbor target retirement 2020 fu": [
         [
@@ -1606,9 +1604,9 @@
             "HARLX"
         ]
     ], 
-    "hodges small cap fund institutio": [
+    "hunt mining": [
         [
-            "HDSIX"
+            "HMX.VN"
         ]
     ], 
     "highmark balanced fd cl c": [
@@ -1616,9 +1614,9 @@
             "HMBCX"
         ]
     ], 
-    "highmark balanced fd cl b": [
+    "hsbc growth fund class a shs": [
         [
-            "HMBBX"
+            "HOTAX"
         ]
     ], 
     "highmark ca tax free money marke": [
@@ -1641,11 +1639,9 @@
             "HMH"
         ]
     ], 
-    "hsbc rmb fixed income fund class": [
+    "hortonworks cmn": [
         [
-            "HRMBX", 
-            "HRMRX", 
-            "HRMSX"
+            "HDP"
         ]
     ], 
     "horizons betapro nymex crude": [
@@ -1658,10 +1654,9 @@
             "HAUBX"
         ]
     ], 
-    "huber capital equity income fd": [
+    "high yld short proshares": [
         [
-            "HULIX", 
-            "HULEX"
+            "SJB"
         ]
     ], 
     "healthtalk live": [
@@ -1674,9 +1669,9 @@
             "HWKR"
         ]
     ], 
-    "hartcourt cos": [
+    "harman international industries": [
         [
-            "HRCT"
+            "HAR"
         ]
     ], 
     "hydra ind acq cp uts": [
@@ -1793,11 +1788,6 @@
             "HAV"
         ]
     ], 
-    "hartford money market fd cl c": [
-        [
-            "HRCXX"
-        ]
-    ], 
     "highland energy mlp fund class a": [
         [
             "HEFAX"
@@ -1816,8 +1806,7 @@
     "herbalife": [
         [
             "HLF"
-        ], 
-        "HLF"
+        ]
     ], 
     "highland energy mlp fund class r": [
         [
@@ -1849,16 +1838,16 @@
             "HSI-UN.TO"
         ]
     ], 
-    "hancock horizon growth fund inst": [
+    "horizons betapro nasdaq1": [
         [
-            "HHRTX"
+            "HQD.TO", 
+            "HQU.TO"
         ]
     ], 
     "herc holdings": [
         [
             "HRI"
-        ], 
-        "HRI"
+        ]
     ], 
     "healthshares cardio": [
         [
@@ -1870,9 +1859,9 @@
             "HEM.TO"
         ]
     ], 
-    "harbor real return fund administ": [
+    "hundredfold select alternative f": [
         [
-            "HRRRX"
+            "HFSAX"
         ]
     ], 
     "hotchkis wiley high yield fund": [
@@ -1880,9 +1869,9 @@
             "HWHCX"
         ]
     ], 
-    "huntington growth fd investment": [
+    "highground capital": [
         [
-            "HUGBX"
+            "HCC.VN"
         ]
     ], 
     "high yld interest rate proshares": [
@@ -2011,9 +2000,9 @@
             "HDIX"
         ]
     ], 
-    "hancock horizon core bond fd ins": [
+    "high liner": [
         [
-            "HHBTX"
+            "HLF.TO"
         ]
     ], 
     "hartford small cap growth fund c": [
@@ -2045,9 +2034,9 @@
     ], 
     "huntington mid america fd": [
         [
+            "HUMIX", 
             "HMABX"
-        ], 
-        "HUMIX"
+        ]
     ], 
     "hays tactical multi asset fund c": [
         [
@@ -2079,9 +2068,14 @@
             "HNSOX"
         ]
     ], 
-    "harbor mid cap value fund insti": [
+    "highmark small cap core fund a": [
         [
-            "HAMVX"
+            "HSAAX"
+        ]
+    ], 
+    "hyduke energy services": [
+        [
+            "HYD.TO"
         ]
     ], 
     "hartford small cap core fund cla": [
@@ -2127,9 +2121,9 @@
             "HUT.TO"
         ]
     ], 
-    "hussman strategic international": [
+    "highmark core equity fd cl b": [
         [
-            "HSIEX"
+            "HCEBX"
         ]
     ], 
     "hartford balanced hls fund class": [
@@ -2165,8 +2159,7 @@
     "horace mann educators": [
         [
             "HMN"
-        ], 
-        "HMN"
+        ]
     ], 
     "hollywood media": [
         [
@@ -2223,8 +2216,7 @@
     "healthsouth": [
         [
             "HLS"
-        ], 
-        "HLS"
+        ]
     ], 
     "harte gold 2": [
         [
@@ -2270,9 +2262,9 @@
     ], 
     "htn": [
         [
-            "HET.VN"
-        ], 
-        "HET-H.VN"
+            "HET.VN", 
+            "HET-H.VN"
+        ]
     ], 
     "histogenics cp cmn": [
         [
@@ -2295,15 +2287,14 @@
             "HFJCX"
         ]
     ], 
-    "harvest banks buildings": [
+    "harbin electric": [
         [
-            "HBB-WT.TO"
-        ], 
-        "HBB-UN.TO"
+            "HRBN"
+        ]
     ], 
-    "hong kong index msci ishares": [
+    "hartford stock fund cl r5": [
         [
-            "EWH"
+            "HASTX"
         ]
     ], 
     "harbor global growth fund inst": [
@@ -2333,11 +2324,11 @@
     ], 
     "henderson strategic income fund": [
         [
-            "HFAAX", 
+            "HFARX", 
+            "HFACX", 
             "HFABX", 
-            "HFARX"
-        ], 
-        "HFACX"
+            "HFAAX"
+        ]
     ], 
     "homestead small stock fu": [
         [
@@ -2427,11 +2418,6 @@
             "HARZX"
         ]
     ], 
-    "hi crush partners lp": [
-        [
-            "HCLP"
-        ]
-    ], 
     "horizon north logistics": [
         [
             "HNL.TO"
@@ -2467,8 +2453,7 @@
     "halyard health": [
         [
             "HYH"
-        ], 
-        "HYH"
+        ]
     ], 
     "harbor small cap value fund inve": [
         [
@@ -2485,9 +2470,9 @@
             "HNT-DB.TO"
         ]
     ], 
-    "hubei minkang pharmaceutical": [
+    "hsbc investor fixed income fund": [
         [
-            "HBMK"
+            "RFXIX"
         ]
     ], 
     "hsbc usa pfd f": [
@@ -2496,10 +2481,11 @@
             "HUS-F"
         ]
     ], 
-    "horizons auspice managed": [
+    "highmark tactical capital growth": [
         [
-            "HMF-A.TO", 
-            "HMF.TO"
+            "HGAFX", 
+            "HMAAX", 
+            "HMACX"
         ]
     ], 
     "high north resources": [
@@ -2509,9 +2495,9 @@
     ], 
     "helios high income fund": [
         [
+            "HIH", 
             "XHIHX"
-        ], 
-        "HIH"
+        ]
     ], 
     "hemispherx biopharma": [
         [
@@ -2588,11 +2574,10 @@
             "DLR.TO"
         ]
     ], 
-    "harsco": [
+    "heartland value plus fund invest": [
         [
-            "HSC"
-        ], 
-        "HSC"
+            "HRVIX"
+        ]
     ], 
     "hcm income plus fund investor": [
         [
@@ -2611,9 +2596,14 @@
             "HBSVX"
         ]
     ], 
-    "heska": [
+    "hartford schroders income builde": [
         [
-            "HSKA"
+            "HBBCX", 
+            "HBBFX", 
+            "HBBRX", 
+            "HBBSX", 
+            "HBBTX", 
+            "HBBYX"
         ]
     ], 
     "hsbc overseas equity fd cl b shs": [
@@ -2653,9 +2643,10 @@
             "HFMDX"
         ]
     ], 
-    "hybrid fuels": [
+    "hotchkis wiley small cap val": [
         [
-            "HRID"
+            "HWSAX", 
+            "HWSIX"
         ]
     ], 
     "horizons na value etf adv": [
@@ -2663,9 +2654,9 @@
             "HAV-A.TO"
         ]
     ], 
-    "hundredfold select alternative f": [
+    "harbor real return fund administ": [
         [
-            "HFSAX"
+            "HRRRX"
         ]
     ], 
     "hamlin bk tr": [
@@ -2683,14 +2674,19 @@
             "HLN"
         ]
     ], 
+    "horizons bp sp tsx energ": [
+        [
+            "HED.TO"
+        ]
+    ], 
     "harmony gold": [
         [
             "H.VN"
         ]
     ], 
-    "highground capital": [
+    "huntington growth fd investment": [
         [
-            "HCC.VN"
+            "HUGBX"
         ]
     ], 
     "highland floating rate advantage": [
@@ -2713,9 +2709,9 @@
     ], 
     "hti ventures": [
         [
+            "HTI-H.VN", 
             "HTX-H.VN"
-        ], 
-        "HTI-H.VN"
+        ]
     ], 
     "heartland oil gas": [
         [
@@ -2793,10 +2789,10 @@
     ], 
     "hood river small cap growth fund": [
         [
+            "HRSRX", 
             "HRSMX", 
-            "HRSRX"
-        ], 
-        "HRSIX"
+            "HRSIX"
+        ]
     ], 
     "huaxing machinery": [
         [
@@ -2850,10 +2846,9 @@
     ], 
     "hcp": [
         [
-            "HCP-E"
-        ], 
-        "HCP", 
-        "HCP"
+            "HCP-E", 
+            "HCP"
+        ]
     ], 
     "home loan servicing solutions": [
         [
@@ -2862,9 +2857,9 @@
     ], 
     "halo resources": [
         [
+            "HLO.VN", 
             "HLOSF"
-        ], 
-        "HLO.VN"
+        ]
     ], 
     "hartford high yield fund cl r5": [
         [
@@ -2886,9 +2881,9 @@
             "HCI"
         ]
     ], 
-    "hearst argyle": [
+    "harbor real return fund institut": [
         [
-            "HTV"
+            "HARRX"
         ]
     ], 
     "harding loevner frontier emergin": [
@@ -2924,9 +2919,10 @@
             "HEA-A.TO"
         ]
     ], 
-    "high income long short fund": [
+    "hermes financial": [
         [
-            "FSD"
+            "HFI.VN", 
+            "HFI-P.VN"
         ]
     ], 
     "hsbc growth fund class i shs": [
@@ -2944,9 +2940,9 @@
             "HOHBX"
         ]
     ], 
-    "hicks acquisition wt": [
+    "hillshire brands": [
         [
-            "TOH.W"
+            "HSH"
         ]
     ], 
     "hamptons luxury home": [
@@ -2979,9 +2975,9 @@
             "HCBPW"
         ]
     ], 
-    "hsbc opportunity fd cl b shs": [
+    "hawk cp cl a": [
         [
-            "HOPBX"
+            "HWK"
         ]
     ], 
     "harbor large cap value fund inve": [
@@ -3020,9 +3016,9 @@
             "HWY.VN"
         ]
     ], 
-    "hit technologies": [
+    "houston american energy": [
         [
-            "HIT.VN"
+            "HUSA"
         ]
     ], 
     "hfx holding": [
@@ -3030,9 +3026,10 @@
             "HXC.VN"
         ]
     ], 
-    "high yld short proshares": [
+    "huber capital equity income fd": [
         [
-            "SJB"
+            "HULIX", 
+            "HULEX"
         ]
     ], 
     "hartford unconstrained bond fund": [
@@ -3048,8 +3045,7 @@
     "helix energy solutions": [
         [
             "HLX"
-        ], 
-        "HLX"
+        ]
     ], 
     "hampden bancorp": [
         [
@@ -3070,8 +3066,7 @@
     "hff": [
         [
             "HF"
-        ], 
-        "HF"
+        ]
     ], 
     "hartford growth allocation fund": [
         [
@@ -3103,14 +3098,17 @@
             "HYC"
         ]
     ], 
-    "helmerich amp payne": [
+    "hartford target retirement 2020": [
         [
-            "HP"
+            "HTWRX", 
+            "HTWSX", 
+            "HTWTX"
         ]
     ], 
-    "harbin electric": [
+    "harvest banks buildings": [
         [
-            "HRBN"
+            "HBB-UN.TO", 
+            "HBB-WT.TO"
         ]
     ], 
     "hickory tech": [
@@ -3133,14 +3131,14 @@
             "HIPLX"
         ]
     ], 
-    "high liner": [
+    "hancock horizon core bond fd ins": [
         [
-            "HLF.TO"
+            "HHBTX"
         ]
     ], 
-    "hawaiian tax free trust class a": [
+    "hotchkis wiley international v": [
         [
-            "HULAX"
+            "HWNIX"
         ]
     ], 
     "hgk equity value fund": [
@@ -3180,9 +3178,9 @@
             "HOIL.VN"
         ]
     ], 
-    "hennessy gas utility fund inst": [
+    "horizons managed global": [
         [
-            "HGASX"
+            "HGM.TO"
         ]
     ], 
     "hennessy select sparx japan fund": [
@@ -3227,12 +3225,6 @@
             "HAYZ"
         ]
     ], 
-    "huntington ohio tax free fund": [
-        [
-            "HOHFX"
-        ], 
-        "HOHTX"
-    ], 
     "hancock horizon international": [
         [
             "HICCX", 
@@ -3262,10 +3254,10 @@
     ], 
     "heckmann": [
         [
-            "HEK.W"
-        ], 
-        "HEK", 
-        "HEK.U"
+            "HEK.W", 
+            "HEK.U", 
+            "HEK"
+        ]
     ], 
     "hancock horizon quantitative lon": [
         [
@@ -3277,8 +3269,7 @@
     "honeywell international": [
         [
             "HON"
-        ], 
-        "HON"
+        ]
     ], 
     "hannon armstrong sustainable": [
         [
@@ -3305,9 +3296,9 @@
     ], 
     "huntington macro 100 fund invest": [
         [
-            "HMBNX"
-        ], 
-        "HMALX"
+            "HMBNX", 
+            "HMALX"
+        ]
     ], 
     "horizons copper a un": [
         [
@@ -3321,9 +3312,9 @@
     ], 
     "horizons crude oil yield etf": [
         [
+            "HOY-A.TO", 
             "HOY.TO"
-        ], 
-        "HOY-A.TO"
+        ]
     ], 
     "hst global": [
         [
@@ -3393,17 +3384,9 @@
             "HTWR"
         ]
     ], 
-    "hartford global impact fund clas": [
+    "huntington rotating mkts fd trus": [
         [
-            "HGXAX", 
-            "HGXCX", 
-            "HGXFX", 
-            "HGXIX", 
-            "HGXRX", 
-            "HGXSX", 
-            "HGXTX", 
-            "HGXVX", 
-            "HGXYX"
+            "HRITX"
         ]
     ], 
     "horizons cdn high dividend index": [
@@ -3467,14 +3450,14 @@
             "HTMZX"
         ]
     ], 
-    "hancock horizon value fund inst": [
+    "heitman reit fund class a": [
         [
-            "HHGTX"
+            "OARTX"
         ]
     ], 
-    "hartford target retirement 2045": [
+    "hartford mid cap value hls fund": [
         [
-            "HTNZX"
+            "HBMVX"
         ]
     ], 
     "healthscreen solutions incorpor": [
@@ -3540,8 +3523,7 @@
     "harris": [
         [
             "HRS"
-        ], 
-        "HRS"
+        ]
     ], 
     "healthcare providers": [
         [
@@ -3573,9 +3555,9 @@
             "HKACW"
         ]
     ], 
-    "hyduke energy services": [
+    "harbor mid cap value fund insti": [
         [
-            "HYD.TO"
+            "HAMVX"
         ]
     ], 
     "hartford midcap fund class y": [
@@ -3617,11 +3599,6 @@
             "HRJ"
         ]
     ], 
-    "hallmark fin svc": [
-        [
-            "HALL"
-        ]
-    ], 
     "human pheromone sciences": [
         [
             "EROX"
@@ -3629,9 +3606,9 @@
     ], 
     "harvest one capital": [
         [
+            "WON-P.VN", 
             "WON-H.VN"
-        ], 
-        "WON-P.VN"
+        ]
     ], 
     "harvey electronics": [
         [
@@ -3679,6 +3656,13 @@
             "HED"
         ]
     ], 
+    "hsbc asia ex japan smaller": [
+        [
+            "HAJAX", 
+            "HAJIX", 
+            "HAJSX"
+        ]
+    ], 
     "hq global ed": [
         [
             "HQGE"
@@ -3686,9 +3670,9 @@
     ], 
     "horizons betapro sp 500": [
         [
-            "HIU.TO"
-        ], 
-        "HSU.TO"
+            "HIU.TO", 
+            "HSU.TO"
+        ]
     ], 
     "hooper holmes": [
         [
@@ -3731,9 +3715,9 @@
             "HMP.VN"
         ]
     ], 
-    "highlands state bknj": [
+    "heritage oaks bancp": [
         [
-            "HSBK"
+            "HEOP"
         ]
     ], 
     "hodgins auctioneers": [
@@ -3746,9 +3730,9 @@
             "HPGS"
         ]
     ], 
-    "horizon bancorp": [
+    "harbor acq wts": [
         [
-            "HBNC"
+            "HAC.W"
         ]
     ], 
     "hsbc us treasury money market": [
@@ -3772,8 +3756,7 @@
     "harley davidson": [
         [
             "HOG"
-        ], 
-        "HOG"
+        ]
     ], 
     "hybrid coating technologies": [
         [
@@ -3809,8 +3792,7 @@
     "healthcare trust of america": [
         [
             "HTA"
-        ], 
-        "HTA"
+        ]
     ], 
     "horizons natural gas yie": [
         [
@@ -3844,9 +3826,9 @@
             "HFCVX"
         ]
     ], 
-    "huntington rotating mkts fd trus": [
+    "horizon industries": [
         [
-            "HRITX"
+            "HRZ.VN"
         ]
     ], 
     "hansberger emerging markets fund": [
@@ -3872,9 +3854,9 @@
             "HGPCX"
         ]
     ], 
-    "hartford global technology hls f": [
+    "highmark california tax free mon": [
         [
-            "HIATX"
+            "HCSXX"
         ]
     ], 
     "heartland select value fund inst": [
@@ -3934,10 +3916,9 @@
     ], 
     "hudson pacific properties": [
         [
+            "HPP-B", 
             "HPP"
-        ], 
-        "HPP-B", 
-        "HPP"
+        ]
     ], 
     "hcm freedom fund svc": [
         [
@@ -3954,9 +3935,9 @@
             "YMLI"
         ]
     ], 
-    "highmark small cap core fund a": [
+    "harvest energy trust": [
         [
-            "HSAAX"
+            "HTE"
         ]
     ], 
     "hartford floating rate fund clas": [
@@ -3980,6 +3961,11 @@
     "hartmarx cp": [
         [
             "HMX"
+        ]
+    ], 
+    "huntington world income fd a shs": [
+        [
+            "HWAFX"
         ]
     ], 
     "howard bancorp": [
@@ -4007,9 +3993,9 @@
             "HG-P.VN"
         ]
     ], 
-    "helmer directional": [
+    "hca healthcare": [
         [
-            "EXLA"
+            "HCA"
         ]
     ], 
     "hersha hospitality trust 650": [
@@ -4037,9 +4023,11 @@
             "HSPX"
         ]
     ], 
-    "hc capital trust the fixed inxco": [
+    "hancock horizon diversified inco": [
         [
-            "HCFPX"
+            "HHIAX", 
+            "HHICX", 
+            "HHIIX"
         ]
     ], 
     "highland longshort equity fund": [
@@ -4101,9 +4089,9 @@
             "HTEC"
         ]
     ], 
-    "highmark value fd fiduciary shs": [
+    "highland u s equity cl r": [
         [
-            "HMVMX"
+            "HUERX"
         ]
     ], 
     "hartford municipal income fund c": [
@@ -4155,9 +4143,9 @@
             "HRBSX"
         ]
     ], 
-    "hyperion exploration cor": [
+    "hartford global financial svcs": [
         [
-            "HYX.VN"
+            "HBGFX"
         ]
     ], 
     "hcsb financial": [
@@ -4189,9 +4177,9 @@
             "RMYXX"
         ]
     ], 
-    "hennessy large cap financial fd": [
+    "hartford high yield fd cl y": [
         [
-            "HLFNX"
+            "HAHYX"
         ]
     ], 
     "houghton mifflin har": [
@@ -4226,9 +4214,10 @@
             "HSVRX"
         ]
     ], 
-    "hsbc bond fd cl c shs": [
+    "highmark natl intermediate tax f": [
         [
-            "HBFCX"
+            "HMNFX", 
+            "HMNTX"
         ]
     ], 
     "hitachi": [
@@ -4252,9 +4241,9 @@
             "HIVVX"
         ]
     ], 
-    "hovnanian entr dep a": [
+    "hostess brands": [
         [
-            "HOVNP"
+            "TWNK"
         ]
     ], 
     "horizons north american value": [
@@ -4282,8 +4271,7 @@
     "heritage insurance holdings": [
         [
             "HRTG"
-        ], 
-        "HRTG"
+        ]
     ], 
     "health insurance inn": [
         [
@@ -4301,6 +4289,11 @@
     "huntingdon rest i com npv": [
         [
             "HNT-UN.TO"
+        ]
+    ], 
+    "hartford money market fund clas": [
+        [
+            "HAYXX"
         ]
     ], 
     "hemis": [
@@ -4357,9 +4350,9 @@
             "HMNY"
         ]
     ], 
-    "heitman reit fund class a": [
+    "hancock horizon value fund inst": [
         [
-            "OARTX"
+            "HHGTX"
         ]
     ], 
     "hellenic tele ads": [
@@ -4367,9 +4360,9 @@
             "OTE"
         ]
     ], 
-    "hartford mid cap value hls fund": [
+    "hartford target retirement 2045": [
         [
-            "HBMVX"
+            "HTNZX"
         ]
     ], 
     "hawthorne gold": [
@@ -4385,11 +4378,6 @@
     "hemobiotech": [
         [
             "HMBT"
-        ]
-    ], 
-    "harbor mid cap growth fund ret": [
-        [
-            "HNMGX"
         ]
     ], 
     "hsbc opportunity fund class a": [
@@ -4425,10 +4413,9 @@
     ], 
     "hawaiian electric industries": [
         [
-            "HE", 
-            "HE^U"
-        ], 
-        "HE"
+            "HE^U", 
+            "HE"
+        ]
     ], 
     "harbor diversified international": [
         [
@@ -4446,6 +4433,11 @@
     "hamilton thorne": [
         [
             "HTL.VN"
+        ]
+    ], 
+    "hussman strategic international": [
+        [
+            "HSIEX"
         ]
     ], 
     "hireright": [
@@ -4488,17 +4480,15 @@
             "HPF-PB.TO"
         ]
     ], 
-    "hotchkis wiley small cap val": [
+    "hybrid fuels": [
         [
-            "HWSAX", 
-            "HWSIX"
+            "HRID"
         ]
     ], 
     "hoegh lng partners lp": [
         [
             "HMLP"
-        ], 
-        "HMLP"
+        ]
     ], 
     "huntington growth fund trust s": [
         [
@@ -4547,14 +4537,14 @@
     ], 
     "hudson valley holding": [
         [
-            "HUVL"
-        ], 
-        "HVB"
+            "HUVL", 
+            "HVB"
+        ]
     ], 
-    "homburg invest": [
+    "horizons nasdaq 100 index etf": [
         [
-            "HII-A.TO", 
-            "HII-B.TO"
+            "HXQ.TO", 
+            "HXQ-U.TO"
         ]
     ], 
     "hemagen diag": [
@@ -4562,9 +4552,9 @@
             "HMGN"
         ]
     ], 
-    "highland trend following fd": [
+    "horizon beta pro nymex c": [
         [
-            "HTFYX"
+            "HOD.TO"
         ]
     ], 
     "hsbc euro high yield bond fund c": [
@@ -4583,9 +4573,9 @@
             "HOC.TO"
         ]
     ], 
-    "hawk cp cl a": [
+    "hsbc opportunity fd cl b shs": [
         [
-            "HWK"
+            "HOPBX"
         ]
     ], 
     "harmony merger cmn": [
@@ -4595,10 +4585,10 @@
     ], 
     "huntington mortgage securities f": [
         [
-            "HMTGX", 
-            "HUMSX"
-        ], 
-        "HMBGX"
+            "HUMSX", 
+            "HMBGX", 
+            "HMTGX"
+        ]
     ], 
     "hc capital trust the inflation": [
         [
@@ -4606,9 +4596,11 @@
             "HCPBX"
         ]
     ], 
-    "homeland sec cap new": [
+    "huntington fixed income securiti": [
         [
-            "HOMS"
+            "HFISX", 
+            "HFIBX", 
+            "HFIIX"
         ]
     ], 
     "huntiongton situs small cap fd": [
@@ -4621,11 +4613,9 @@
             "HRN.VN"
         ]
     ], 
-    "hartford target retirement 2020": [
+    "helmerich amp payne": [
         [
-            "HTWRX", 
-            "HTWSX", 
-            "HTWTX"
+            "HP"
         ]
     ], 
     "hartford target retirement 2025": [
@@ -4633,9 +4623,9 @@
             "HTKYX"
         ]
     ], 
-    "hotchkis wiley international v": [
+    "hawaiian tax free trust class a": [
         [
-            "HWNIX"
+            "HULAX"
         ]
     ], 
     "hawaiian tax free trust class c": [
@@ -4673,11 +4663,6 @@
             "HSNI"
         ]
     ], 
-    "horizon technology finance cor": [
-        [
-            "HTF"
-        ]
-    ], 
     "hpc acquisitions": [
         [
             "HPCQ"
@@ -4701,11 +4686,10 @@
     "hudbay minerals": [
         [
             "HBM", 
+            "HBM.TO", 
+            "HBM.WS", 
             "HBM.W"
-        ], 
-        "HBM", 
-        "HBM.TO", 
-        "HBM.WS"
+        ]
     ], 
     "heritage cash trust a": [
         [
@@ -4759,6 +4743,11 @@
             "HCACW"
         ]
     ], 
+    "hansberger international core fu": [
+        [
+            "HICFX"
+        ]
+    ], 
     "hawaiian telcom hold": [
         [
             "HCOM"
@@ -4794,9 +4783,9 @@
             "HBKA"
         ]
     ], 
-    "hca healthcare": [
+    "helmer directional": [
         [
-            "HCA"
+            "EXLA"
         ]
     ], 
     "hc capital trust the esg growt": [
@@ -4816,10 +4805,9 @@
             "HIABX"
         ]
     ], 
-    "hsbc emerging markets debt fd": [
+    "horizons global risk parity etf": [
         [
-            "HBESX", 
-            "HCGAX"
+            "HRA.TO"
         ]
     ], 
     "harbor global value fund adminis": [
@@ -4858,17 +4846,16 @@
     ], 
     "hsbc investor new york tax free": [
         [
-            "RNYCX"
-        ], 
-        "HNYXX", 
-        "RNTXX", 
-        "RYYXX"
+            "RNTXX", 
+            "RNYCX", 
+            "HNYXX", 
+            "RYYXX"
+        ]
     ], 
     "hdfc bank": [
         [
             "HDB"
-        ], 
-        "HDB"
+        ]
     ], 
     "huttig bldg products": [
         [
@@ -4936,15 +4923,20 @@
             "HEQ-UN.TO"
         ]
     ], 
+    "hertz global holdings": [
+        [
+            "HTZ"
+        ]
+    ], 
     "highmark treasury plus money": [
         [
             "HMFXX", 
             "HMPXX"
         ]
     ], 
-    "hs eu med prod dev": [
+    "hi crush partners lp": [
         [
-            "HHT"
+            "HCLP"
         ]
     ], 
     "helios strategic income fund": [
@@ -4982,9 +4974,9 @@
             "HIVBX"
         ]
     ], 
-    "hmz metals": [
+    "hsbc investor value fund class c": [
         [
-            "HMZ.TO"
+            "HIVCX"
         ]
     ], 
     "hsbc investor value fund class a": [
@@ -5025,6 +5017,11 @@
             "HIMDX"
         ]
     ], 
+    "hs eu med prod dev": [
+        [
+            "HHT"
+        ]
+    ], 
     "huntington shortinterm fixed": [
         [
             "HSIFX"
@@ -5050,10 +5047,10 @@
             "NJPAX"
         ]
     ], 
-    "hsbc world selection aggressive": [
+    "horizons morningstar hdg": [
         [
-            "HBAGX", 
-            "HCAGX"
+            "HHF-A.TO", 
+            "HHF.TO"
         ]
     ], 
     "hotchkis wiley value opportuni": [
@@ -5079,9 +5076,9 @@
     ], 
     "hatteras longshort equity fd": [
         [
-            "HLSAX"
-        ], 
-        "HLSIX"
+            "HLSAX", 
+            "HLSIX"
+        ]
     ], 
     "hotchkis wiley global value fu": [
         [
@@ -5194,10 +5191,9 @@
     ], 
     "heico": [
         [
-            "HEI", 
-            "HEI.A"
-        ], 
-        "HEI"
+            "HEI.A", 
+            "HEI"
+        ]
     ], 
     "hsbc usa 28575 pfd": [
         [
@@ -5215,9 +5211,9 @@
             "HRP-B"
         ]
     ], 
-    "hrpt pptys tr pfd d": [
+    "health net": [
         [
-            "HRP-D"
+            "HNT"
         ]
     ], 
     "hartford target retirement 2030": [
@@ -5287,8 +5283,7 @@
     "honda motor": [
         [
             "HMC"
-        ], 
-        "HMC"
+        ]
     ], 
     "hovnanian enterprises": [
         [
@@ -5314,8 +5309,7 @@
     "hc2 holdings": [
         [
             "HCHC"
-        ], 
-        "HCHC"
+        ]
     ], 
     "harbor emerging markets equity f": [
         [
@@ -5325,16 +5319,15 @@
             "HNEMX"
         ]
     ], 
-    "hsbc investor value fund class c": [
+    "hmz metals": [
         [
-            "HIVCX"
+            "HMZ.TO"
         ]
     ], 
     "highwoods properties": [
         [
             "HIW"
-        ], 
-        "HIW"
+        ]
     ], 
     "hooker furniture": [
         [
@@ -5408,16 +5401,15 @@
             "HHBCX"
         ]
     ], 
-    "horizons betapro nymex nat gas": [
+    "hicks acquisition cp": [
         [
-            "HIN.TO"
+            "TOH"
         ]
     ], 
     "houlihan lokey": [
         [
             "HLI"
-        ], 
-        "HLI"
+        ]
     ], 
     "highmark 100 us treasury mone": [
         [
@@ -5490,6 +5482,11 @@
     "henry schein": [
         [
             "HSIC"
+        ]
+    ], 
+    "hyde park acq wt": [
+        [
+            "HYDQW"
         ]
     ], 
     "hartford value hls fund class ia": [
@@ -5693,12 +5690,11 @@
     "harte hanks": [
         [
             "HHS"
-        ], 
-        "HHS"
+        ]
     ], 
-    "hearusa": [
+    "high ridge resources": [
         [
-            "EAR"
+            "HRR.VN"
         ]
     ], 
     "hercules technology growth capi": [
@@ -5728,10 +5724,9 @@
     ], 
     "hill international": [
         [
+            "HIL", 
             "HINT"
-        ], 
-        "HIL", 
-        "HIL"
+        ]
     ], 
     "hartford international equity fu": [
         [
@@ -5808,11 +5803,9 @@
             "HNTCX"
         ]
     ], 
-    "hsbc asia ex japan smaller": [
+    "harbor mid cap growth fund ret": [
         [
-            "HAJAX", 
-            "HAJIX", 
-            "HAJSX"
+            "HNMGX"
         ]
     ], 
     "harbor large cap value fund inst": [
@@ -5835,9 +5828,9 @@
             "HIW-B"
         ]
     ], 
-    "huntington world income fd a shs": [
+    "health fitness": [
         [
-            "HWAFX"
+            "HFIT"
         ]
     ], 
     "hc capital trust the intermediat": [
@@ -5894,12 +5887,6 @@
     "handheld entertain": [
         [
             "ZVUEW"
-        ]
-    ], 
-    "horizons active cdn divi": [
-        [
-            "HAL.TO", 
-            "HAL-A.TO"
         ]
     ], 
     "hartford money market hls fd cla": [
@@ -6016,11 +6003,6 @@
             "HSY"
         ]
     ], 
-    "horizon active income fund cl": [
-        [
-            "AIRIX"
-        ]
-    ], 
     "hartford retirement income fund": [
         [
             "HTRRX", 
@@ -6054,11 +6036,6 @@
             "ITSBX"
         ]
     ], 
-    "highmark core equity fd cl b": [
-        [
-            "HCEBX"
-        ]
-    ], 
     "harbor mid cap growth fund admin": [
         [
             "HRMGX"
@@ -6071,10 +6048,10 @@
     ], 
     "henderson european focus fund": [
         [
-            "HFEIX"
-        ], 
-        "HFECX", 
-        "HFERX"
+            "HFERX", 
+            "HFEIX", 
+            "HFECX"
+        ]
     ], 
     "harbor target retirement 2015 fu": [
         [
@@ -6336,9 +6313,9 @@
             "HLP-UN.TO"
         ]
     ], 
-    "hartford global financial svcs": [
+    "hyperion exploration cor": [
         [
-            "HBGFX"
+            "HYX.VN"
         ]
     ], 
     "horizons medical marijuana life": [
@@ -6356,11 +6333,10 @@
             "HKOR"
         ]
     ], 
-    "highmark tactical capital growth": [
+    "horizons auspice managed": [
         [
-            "HGAFX", 
-            "HMAAX", 
-            "HMACX"
+            "HMF-A.TO", 
+            "HMF.TO"
         ]
     ], 
     "hunter bay minerals": [
@@ -6399,26 +6375,24 @@
             "HDP.W"
         ]
     ], 
-    "huntington fixed income securiti": [
+    "homeland sec cap new": [
         [
-            "HFIIX", 
-            "HFISX"
-        ], 
-        "HFIBX"
+            "HOMS"
+        ]
     ], 
     "huiheng medical": [
         [
             "HHGM"
         ]
     ], 
-    "huntington world income fund": [
+    "horizons sp tsx 60 index": [
         [
-            "HWICX"
+            "HXT-U.TO"
         ]
     ], 
-    "heritage oaks bancp": [
+    "highlands state bknj": [
         [
-            "HEOP"
+            "HSBK"
         ]
     ], 
     "hangover joes holding": [
@@ -6429,6 +6403,19 @@
     "huntingdon real estate investmen": [
         [
             "HNT-DB-C.TO"
+        ]
+    ], 
+    "hartford global impact fund clas": [
+        [
+            "HGXAX", 
+            "HGXCX", 
+            "HGXFX", 
+            "HGXIX", 
+            "HGXRX", 
+            "HGXSX", 
+            "HGXTX", 
+            "HGXVX", 
+            "HGXYX"
         ]
     ], 
     "hays us opportunity fund class c": [
@@ -6486,17 +6473,16 @@
     "hollyfrontier": [
         [
             "HFC"
-        ], 
-        "HFC"
+        ]
     ], 
     "highland u s equity fd cl c": [
         [
             "HUECX"
         ]
     ], 
-    "harbor acq wts": [
+    "horizon bancorp": [
         [
-            "HAC.W"
+            "HBNC"
         ]
     ], 
     "hartford mortgage securities hls": [
@@ -6549,9 +6535,9 @@
             "HOPCX"
         ]
     ], 
-    "hicks acquisition cp": [
+    "horizons betapro nymex nat gas": [
         [
-            "TOH"
+            "HIN.TO"
         ]
     ], 
     "harmony merger unit": [
@@ -6622,8 +6608,7 @@
     "harmony gold mining": [
         [
             "HMY"
-        ], 
-        "HMY"
+        ]
     ], 
     "hecla mining pfd b": [
         [
@@ -6650,9 +6635,9 @@
     ], 
     "highmark short term bond fund": [
         [
-            "HMSAX"
-        ], 
-        "HMSFX"
+            "HMSAX", 
+            "HMSFX"
+        ]
     ], 
     "haverty furn cl a": [
         [
@@ -6729,11 +6714,6 @@
             "HARC.TO"
         ]
     ], 
-    "hillsborough resources": [
-        [
-            "HLB.TO"
-        ]
-    ], 
     "horizons enhanced us equity": [
         [
             "HES.TO"
@@ -6782,14 +6762,19 @@
             "HNR"
         ]
     ], 
-    "health net": [
+    "hrpt pptys tr pfd d": [
         [
-            "HNT"
+            "HRP-D"
         ]
     ], 
     "hxt hldgs": [
         [
             "HXTH"
+        ]
+    ], 
+    "high river gold mines": [
+        [
+            "HRG-WT.TO"
         ]
     ], 
     "horizonte minerals": [
@@ -6837,11 +6822,6 @@
         [
             "HSFAX", 
             "HSFIX"
-        ]
-    ], 
-    "harvest energy trust": [
-        [
-            "HTE"
         ]
     ], 
     "harbor international fund insti": [
@@ -6898,9 +6878,9 @@
             "HAX.TO"
         ]
     ], 
-    "heartland value plus fund invest": [
+    "harsco": [
         [
-            "HRVIX"
+            "HSC"
         ]
     ], 
     "healthshares patient": [
@@ -6910,11 +6890,11 @@
     ], 
     "highmark wisconsin tax exempt fu": [
         [
+            "WTEFX", 
             "WTEBX", 
             "WTECX", 
-            "WTEFX"
-        ], 
-        "PWTEX"
+            "PWTEX"
+        ]
     ], 
     "harbor international small cap f": [
         [
@@ -6934,14 +6914,9 @@
             "HMSY"
         ]
     ], 
-    "hartford schroders income builde": [
+    "heska": [
         [
-            "HBBCX", 
-            "HBBFX", 
-            "HBBRX", 
-            "HBBSX", 
-            "HBBTX", 
-            "HBBYX"
+            "HSKA"
         ]
     ], 
     "healthequity cmn stk": [
@@ -7000,9 +6975,10 @@
             "HINTW"
         ]
     ], 
-    "hammond power solutions": [
+    "huntington ohio tax free fund": [
         [
-            "HPS-A.TO"
+            "HOHTX", 
+            "HOHFX"
         ]
     ], 
     "hc capital trust the short term": [
@@ -7042,18 +7018,13 @@
             "HXE.TO"
         ]
     ], 
-    "highmark california tax free mon": [
-        [
-            "HCSXX"
-        ]
-    ], 
     "highmark large cap value fund": [
         [
-            "HMIEX"
-        ], 
-        "HIEBX", 
-        "HIECX", 
-        "HMERX"
+            "HMIEX", 
+            "HMERX", 
+            "HIEBX", 
+            "HIECX"
+        ]
     ], 
     "hollis eden pharm": [
         [
@@ -7086,8 +7057,7 @@
     "huntington ingalls industries": [
         [
             "HII"
-        ], 
-        "HII"
+        ]
     ], 
     "harvest operations 725 con": [
         [
@@ -7143,8 +7113,7 @@
     "holly energy partners lp": [
         [
             "HEP"
-        ], 
-        "HEP"
+        ]
     ], 
     "harding loevner global equity po": [
         [
@@ -7211,19 +7180,9 @@
             "HYD"
         ]
     ], 
-    "horizon industries": [
+    "huntmountain resourc": [
         [
-            "HRZ.VN"
-        ]
-    ], 
-    "health fitness": [
-        [
-            "HFIT"
-        ]
-    ], 
-    "haemonetics": [
-        [
-            "HAE"
+            "HNTM"
         ]
     ], 
     "hf financial": [
@@ -7243,10 +7202,9 @@
             "HARWX"
         ]
     ], 
-    "hartville": [
+    "harbor short duration fund inst": [
         [
-            "HTVL", 
-            "HVLL"
+            "HASDX"
         ]
     ], 
     "hydra ind acq rts": [
@@ -7321,11 +7279,10 @@
             "HCBIX"
         ]
     ], 
-    "heritage financial": [
+    "highmark equity income fund fidu": [
         [
-            "HFWA"
-        ], 
-        "HBOS"
+            "NJPFX"
+        ]
     ], 
     "holbrook income fund class": [
         [
@@ -7337,9 +7294,9 @@
             "PAY-PA.TO"
         ]
     ], 
-    "hawkeye gold diamo nd": [
+    "hbp long crude short nat gas sp": [
         [
-            "HKO.VN"
+            "HON.TO"
         ]
     ], 
     "harbor unconstrained bond fd adm": [
@@ -7347,9 +7304,11 @@
             "HRUBX"
         ]
     ], 
-    "hortonworks cmn": [
+    "hsbc rmb fixed income fund class": [
         [
-            "HDP"
+            "HRMBX", 
+            "HRMRX", 
+            "HRMSX"
         ]
     ], 
     "htr total return fd": [
@@ -7362,9 +7321,9 @@
             "HFXXX"
         ]
     ], 
-    "hyde park acq wt": [
+    "hartford money market fd cl c": [
         [
-            "HYDQW"
+            "HRCXX"
         ]
     ], 
     "highbury projects": [
@@ -7487,19 +7446,19 @@
     ], 
     "hancock horizon microcap fund": [
         [
+            "HMIIX", 
             "HMIAX", 
             "HMICX"
-        ], 
-        "HMIIX"
+        ]
     ], 
     "henderson international equity f": [
         [
             "HIEIX"
         ]
     ], 
-    "hsbc investor fixed income fund": [
+    "hubei minkang pharmaceutical": [
         [
-            "RFXIX"
+            "HBMK"
         ]
     ], 
     "horizons alphapro plus fd": [
@@ -7524,9 +7483,9 @@
             "HKY.TO"
         ]
     ], 
-    "handheld entertainmt": [
+    "healthshares enablin": [
         [
-            "ZVUE"
+            "HHV"
         ]
     ], 
     "hifn": [
@@ -7565,11 +7524,10 @@
             "ZINC"
         ]
     ], 
-    "hermes financial": [
+    "high income long short fund": [
         [
-            "HFI.VN"
-        ], 
-        "HFI-P.VN"
+            "FSD"
+        ]
     ], 
     "horizons gold yield etf": [
         [
@@ -7591,9 +7549,9 @@
             "HCMZX"
         ]
     ], 
-    "hall tees": [
+    "hit technologies": [
         [
-            "HTEE"
+            "HIT.VN"
         ]
     ], 
     "henderson dividend income bui": [
@@ -7606,8 +7564,7 @@
     "humana": [
         [
             "HUM"
-        ], 
-        "HUM"
+        ]
     ], 
     "hartford moderate allocation fun": [
         [
@@ -7638,9 +7595,9 @@
             "HJSIX"
         ]
     ], 
-    "horizons managed global": [
+    "hennessy gas utility fund inst": [
         [
-            "HGM.TO"
+            "HGASX"
         ]
     ], 
     "healthaxis": [
@@ -7692,9 +7649,9 @@
             "HVGBX"
         ]
     ], 
-    "high river gold mines": [
+    "horizon active income fund cl": [
         [
-            "HRG-WT.TO"
+            "AIRIX"
         ]
     ], 
     "hellix ventures": [
@@ -7778,11 +7735,6 @@
             "HCPSX"
         ]
     ], 
-    "harbor real return fund institut": [
-        [
-            "HARRX"
-        ]
-    ], 
     "homeq": [
         [
             "HEQ.TO"
@@ -7832,15 +7784,15 @@
             "HMCTX"
         ]
     ], 
-    "horizons nasdaq 100 index etf": [
+    "homburg invest": [
         [
-            "HXQ.TO"
-        ], 
-        "HXQ-U.TO"
+            "HII-A.TO", 
+            "HII-B.TO"
+        ]
     ], 
-    "horizon beta pro nymex c": [
+    "highland trend following fd": [
         [
-            "HOD.TO"
+            "HTFYX"
         ]
     ], 
     "huntsman mnd": [
@@ -7886,29 +7838,28 @@
     "huntsman": [
         [
             "HUN"
-        ], 
-        "HUN"
+        ]
     ], 
     "homeowners choice": [
         [
-            "HCJ"
-        ], 
-        "HCIIP", 
-        "HCII", 
-        "HCIIW", 
-        "HCI"
+            "HCJ", 
+            "HCIIW", 
+            "HCI", 
+            "HCII", 
+            "HCIIP"
+        ]
     ], 
-    "hodges small cap fund": [
+    "hudson highland": [
         [
-            "HDPSX"
+            "HHGP"
         ]
     ], 
     "horizons enhd income": [
         [
-            "HEA-U.TO", 
-            "HEA.TO"
-        ], 
-        "HEF-A.TO"
+            "HEA.TO", 
+            "HEF-A.TO", 
+            "HEA-U.TO"
+        ]
     ], 
     "home properties": [
         [
@@ -7920,11 +7871,10 @@
             "HBH-M.TO"
         ]
     ], 
-    "hertz global holdings": [
+    "hydrogen hybrid tech": [
         [
-            "HTZ"
-        ], 
-        "HTZ"
+            "HYHY"
+        ]
     ], 
     "highlands bankshs wv": [
         [
@@ -7941,10 +7891,10 @@
             "HNINX"
         ]
     ], 
-    "horizons morningstar hdg": [
+    "hsbc world selection aggressive": [
         [
-            "HHF-A.TO", 
-            "HHF.TO"
+            "HBAGX", 
+            "HCAGX"
         ]
     ], 
     "highmark bond fund retail class": [
@@ -7957,9 +7907,9 @@
             "HTBK"
         ]
     ], 
-    "hartford money market fund clas": [
+    "hallmark fin svc": [
         [
-            "HAYXX"
+            "HALL"
         ]
     ], 
     "hartford floating rate fund cl r": [
@@ -7971,11 +7921,10 @@
     ], 
     "hess": [
         [
-            "HES"
-        ], 
-        "HES^A", 
-        "HES-A", 
-        "HES"
+            "HES^A", 
+            "HES", 
+            "HES-A"
+        ]
     ], 
     "homeaway": [
         [
@@ -7997,9 +7946,9 @@
             "HTGM"
         ]
     ], 
-    "high ridge resources": [
+    "hearusa": [
         [
-            "HRR.VN"
+            "EAR"
         ]
     ], 
     "highland small cap equity fund c": [
@@ -8035,9 +7984,10 @@
             "HIDC"
         ]
     ], 
-    "hansberger international core fu": [
+    "horizons active cdn divi": [
         [
-            "HICFX"
+            "HAL.TO", 
+            "HAL-A.TO"
         ]
     ], 
     "hc innovations": [
@@ -8066,9 +8016,9 @@
             "HMGIX"
         ]
     ], 
-    "horizons bp sp tsx energ": [
+    "hammond power solutions": [
         [
-            "HED.TO"
+            "HPS-A.TO"
         ]
     ], 
     "hsbc world selectionmoderate str": [
@@ -8154,6 +8104,11 @@
             "ITDGX"
         ]
     ], 
+    "hsbc opportunity fund class": [
+        [
+            "RESCX"
+        ]
+    ], 
     "hybrid dynamics new": [
         [
             "HBDY"
@@ -8167,8 +8122,7 @@
     "hilton grand vacations": [
         [
             "HGV"
-        ], 
-        "HGV"
+        ]
     ], 
     "high river gold j": [
         [
@@ -8260,9 +8214,9 @@
     ], 
     "halmont properties": [
         [
-            "HMT.VN"
-        ], 
-        "HHC.VN"
+            "HMT.VN", 
+            "HHC.VN"
+        ]
     ], 
     "hp": [
         [
@@ -8274,9 +8228,9 @@
             "HAYN"
         ]
     ], 
-    "healthshares enablin": [
+    "handheld entertainmt": [
         [
-            "HHV"
+            "ZVUE"
         ]
     ], 
     "harborone bancorp": [
@@ -8320,16 +8274,15 @@
     ], 
     "hsbc holdings": [
         [
-            "HSBC", 
+            "HCS", 
+            "HCS-B", 
             "HSBC^A", 
+            "HSB-A", 
             "HSEA", 
-            "HSEB"
-        ], 
-        "HBC", 
-        "HCS", 
-        "HCS-B", 
-        "HSB-A", 
-        "HSBC"
+            "HSEB", 
+            "HBC", 
+            "HSBC"
+        ]
     ], 
     "hudsons grill intl a": [
         [
@@ -8346,9 +8299,9 @@
             "HCP-F"
         ]
     ], 
-    "hartford global advisers hls fd": [
+    "hardinge": [
         [
-            "HGABX"
+            "HDNG"
         ]
     ], 
     "henssler equity fd insi": [
@@ -8356,19 +8309,14 @@
             "HEQCX"
         ]
     ], 
-    "hudson highland": [
+    "hodges small cap fund": [
         [
-            "HHGP"
+            "HDPSX"
         ]
     ], 
     "heartland bridge cap": [
         [
             "HLBC"
-        ]
-    ], 
-    "highland tax exempt fund class c": [
-        [
-            "HTXCX"
         ]
     ], 
     "hennessy japan fd inst": [
@@ -8420,9 +8368,9 @@
             "HLSUE"
         ]
     ], 
-    "hardinge": [
+    "hartford global advisers hls fd": [
         [
-            "HDNG"
+            "HGABX"
         ]
     ], 
     "highland tax exempt fund class y": [
@@ -8430,9 +8378,9 @@
             "HTXYX"
         ]
     ], 
-    "hsbc opportunity fund class": [
+    "highland tax exempt fund class c": [
         [
-            "RESCX"
+            "HTXCX"
         ]
     ], 
     "hsbc global high yield bond fund": [
@@ -8454,6 +8402,11 @@
     "hsf capital": [
         [
             "HSF-P.VN"
+        ]
+    ], 
+    "hls systems intl": [
+        [
+            "HLSYE"
         ]
     ]
 }

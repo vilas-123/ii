@@ -16,11 +16,10 @@
     ], 
     "tri continental": [
         [
+            "XTYCX", 
+            "TY^", 
             "TY"
-        ], 
-        "TY", 
-        "TY^", 
-        "XTYCX"
+        ]
     ], 
     "templeton global total return fu": [
         [
@@ -28,11 +27,6 @@
             "TTRZX", 
             "FTTRX", 
             "FRRGX"
-        ]
-    ], 
-    "touchstone health care biote": [
-        [
-            "THBFX"
         ]
     ], 
     "t rowe price 2050 retirement fu": [
@@ -109,8 +103,7 @@
     "tower international": [
         [
             "TOWR"
-        ], 
-        "TOWR"
+        ]
     ], 
     "tuttle mgmt multi strategy incom": [
         [
@@ -122,9 +115,9 @@
             "TMA.TO"
         ]
     ], 
-    "trafalgar energy": [
+    "taxmasters": [
         [
-            "TFL.TO"
+            "TAXS"
         ]
     ], 
     "trowe price 2005 retirement fun": [
@@ -188,16 +181,6 @@
             "USGFX"
         ]
     ], 
-    "target 2015 fund i class": [
-        [
-            "TTRTX"
-        ]
-    ], 
-    "turbodyne techs": [
-        [
-            "TRBD"
-        ]
-    ], 
     "tech solutions capital": [
         [
             "UCM.VN"
@@ -220,8 +203,7 @@
     "triumph": [
         [
             "TGI"
-        ], 
-        "TGI"
+        ]
     ], 
     "tactical defensive fd": [
         [
@@ -246,15 +228,6 @@
     "turner quantitative large cap": [
         [
             "TLVEX"
-        ]
-    ], 
-    "the long term global growth equi": [
-        [
-            "BGLFX", 
-            "BGLNX", 
-            "BGLTX", 
-            "BGLKX", 
-            "BSGLX"
         ]
     ], 
     "tocqueville select fund": [
@@ -330,11 +303,6 @@
             "TRLG"
         ]
     ], 
-    "torrent capital": [
-        [
-            "TORR.VN"
-        ]
-    ], 
     "tc x calibur new": [
         [
             "TCXB"
@@ -345,9 +313,9 @@
             "THCX.VN"
         ]
     ], 
-    "temple hotels 775": [
+    "tiaa cref growth income fund r": [
         [
-            "TPH-DB-D.TO"
+            "TRGIX"
         ]
     ], 
     "teletech hldgs": [
@@ -378,8 +346,7 @@
     "tpg specialty lending": [
         [
             "TSLX"
-        ], 
-        "TSLX"
+        ]
     ], 
     "the bank of nova scotia": [
         [
@@ -417,9 +384,17 @@
             "TCL-PR-D.TO"
         ]
     ], 
-    "touchstone resources": [
+    "thornburg developing world fund": [
         [
-            "TCH-U.VN"
+            "THDAX", 
+            "THDCX", 
+            "THDIX", 
+            "TDWRX"
+        ]
+    ], 
+    "thornburg value fund a shares": [
+        [
+            "TVAFX"
         ]
     ], 
     "trend technology": [
@@ -429,9 +404,9 @@
     ], 
     "t rowe price real estate fund": [
         [
-            "TRREX"
-        ], 
-        "TIRRX"
+            "TRREX", 
+            "TIRRX"
+        ]
     ], 
     "the hartford retirement income f": [
         [
@@ -446,9 +421,14 @@
             "TRVRX"
         ]
     ], 
-    "touchstone small cap fund instit": [
+    "the hartford municipal real retu": [
         [
-            "TSFIX"
+            "HTNAX", 
+            "HTNBX", 
+            "HTNCX", 
+            "HTNIX", 
+            "HTNYX", 
+            "HTNFX"
         ]
     ], 
     "tcw global bond fund class n": [
@@ -485,9 +465,9 @@
     "transamerica international bond": [
         [
             "TABCX", 
+            "TABAX", 
             "TABIX"
-        ], 
-        "TABAX"
+        ]
     ], 
     "the emerging markets fund clas": [
         [
@@ -569,11 +549,6 @@
             "TVI.VN"
         ]
     ], 
-    "true product": [
-        [
-            "TPDI"
-        ]
-    ], 
     "tri valley bank": [
         [
             "TRVB"
@@ -589,21 +564,14 @@
             "TCW.W"
         ]
     ], 
-    "tiaa cref social choice equity": [
-        [
-            "TISCX"
-        ]
-    ], 
     "touchstone midcap fund class y": [
         [
             "TMCPX"
         ]
     ], 
-    "ta idex pimco real return tips c": [
+    "touchstone health care biote": [
         [
-            "IRRAX", 
-            "IRRBX", 
-            "IRRLX"
+            "THBFX"
         ]
     ], 
     "tvi pacific j": [
@@ -613,9 +581,9 @@
     ], 
     "t rowe price new income fund": [
         [
-            "PRXEX"
-        ], 
-        "PANIX"
+            "PRXEX", 
+            "PANIX"
+        ]
     ], 
     "targeted medical": [
         [
@@ -637,9 +605,9 @@
             "TNS"
         ]
     ], 
-    "tcwgargoyle dynamic 500 fund": [
+    "terra nova energy": [
         [
-            "TFDIX"
+            "TGC.VN"
         ]
     ], 
     "terrestar": [
@@ -677,6 +645,11 @@
             "TEI"
         ]
     ], 
+    "torch river res": [
+        [
+            "TCR.VN"
+        ]
+    ], 
     "titan energy worldwd": [
         [
             "TEWI"
@@ -688,9 +661,9 @@
             "TXEQ.TO"
         ]
     ], 
-    "top 10 split trust": [
+    "the fx strategy fund class a": [
         [
-            "TXT-UN.TO"
+            "FXFAX"
         ]
     ], 
     "ta idex american century lrg": [
@@ -701,9 +674,9 @@
     ], 
     "titanium": [
         [
+            "TIC.VN", 
             "TTNUF"
-        ], 
-        "TIC.VN"
+        ]
     ], 
     "tcw emerging markets multi asset": [
         [
@@ -719,12 +692,6 @@
     "tax free money market fd institu": [
         [
             "TFSXX"
-        ]
-    ], 
-    "trillium therapeutics": [
-        [
-            "TR.TO", 
-            "TRIL.TO"
         ]
     ], 
     "tri contl cp 250": [
@@ -797,49 +764,15 @@
     ], 
     "transatlantic petroleum": [
         [
+            "TAT", 
+            "TNP.TO", 
             "TNP-U.TO"
-        ], 
-        "TNP.TO", 
-        "TAT"
+        ]
     ], 
-    "transamerica asset allocation": [
+    "telesta therapeutics": [
         [
-            "IGWRX", 
-            "TAGIX", 
-            "TAGTX", 
-            "TAGVX"
-        ], 
-        "TACIX", 
-        "TACQX", 
-        "TACVX", 
-        "IAAAX", 
-        "IAABX", 
-        "IAALX", 
-        "ICLAX", 
-        "ICLBX", 
-        "ICLLX", 
-        "ICVRX", 
-        "IMLAX", 
-        "IMLBX", 
-        "IMLLX", 
-        "IMOAX", 
-        "IMOBX", 
-        "IMOLX", 
-        "IMDRX", 
-        "IMGRX", 
-        "TMGIX", 
-        "TMMIX", 
-        "TMGQX", 
-        "TMGUX", 
-        "TMMTX", 
-        "TMMVX", 
-        "DVMSX", 
-        "TAAFX", 
-        "TAARX", 
-        "DVSIX", 
-        "TSHFX", 
-        "TSHRX", 
-        "DVASX"
+            "TST.TO"
+        ]
     ], 
     "the covered bridge fund class": [
         [
@@ -864,8 +797,7 @@
     "tejon ranch": [
         [
             "TRC"
-        ], 
-        "TRC"
+        ]
     ], 
     "the dixie": [
         [
@@ -878,12 +810,12 @@
             "TGPNX"
         ]
     ], 
-    "tag oil": [
+    "thrivent large cap stock fund": [
         [
-            "TAO.VN"
-        ], 
-        "TAGOF", 
-        "TAO.TO"
+            "BBLGX", 
+            "IILGX", 
+            "AALGX"
+        ]
     ], 
     "trunkbow international holdings": [
         [
@@ -892,13 +824,13 @@
     ], 
     "thrivent large cap value fund": [
         [
-            "AAUTX"
-        ], 
-        "BBEIX"
+            "AAUTX", 
+            "BBEIX"
+        ]
     ], 
-    "the thai capital fund": [
+    "twin butte energy": [
         [
-            "XXTFX"
+            "TBE.TO"
         ]
     ], 
     "town country finl": [
@@ -909,8 +841,7 @@
     "travelport worldwide": [
         [
             "TVPT"
-        ], 
-        "TVPT"
+        ]
     ], 
     "terrace ventures new": [
         [
@@ -930,15 +861,15 @@
     ], 
     "tegal": [
         [
+            "TGAL", 
             "CLRX"
-        ], 
-        "TGAL"
+        ]
     ], 
     "thornburg mortgage": [
         [
-            "TMA-E"
-        ], 
-        "TMA-F"
+            "TMA-E", 
+            "TMA-F"
+        ]
     ], 
     "t rowe price emerging markets": [
         [
@@ -948,9 +879,9 @@
     ], 
     "tekmira pharmaceuticals": [
         [
+            "TKM.TO", 
             "TKMR"
-        ], 
-        "TKM.TO"
+        ]
     ], 
     "timothy plan strategic growth fu": [
         [
@@ -958,11 +889,9 @@
             "TSGCX"
         ]
     ], 
-    "t rowe price retirement 2060 fu": [
+    "talison lithium": [
         [
-            "TRRLX", 
-            "TRRYX", 
-            "TRRZX"
+            "TLH.TO"
         ]
     ], 
     "the canadian bioceutical": [
@@ -972,20 +901,20 @@
     ], 
     "tiaa cref small cap equity fund": [
         [
+            "TCSEX", 
             "TSRPX", 
-            "TSCHX"
-        ], 
-        "TCSEX", 
-        "TISEX", 
-        "TRSEX"
+            "TSCHX", 
+            "TISEX", 
+            "TRSEX"
+        ]
     ], 
     "tiaa cref lifestyle growth fd": [
         [
+            "TSGRX", 
             "TSGLX", 
-            "TSGRX"
-        ], 
-        "TSGPX", 
-        "TSGGX"
+            "TSGGX", 
+            "TSGPX"
+        ]
     ], 
     "trulite": [
         [
@@ -1018,19 +947,9 @@
             "GRX"
         ]
     ], 
-    "timbercreek financial": [
+    "tiaa cref lifecycle 2035 retire": [
         [
-            "TF.TO"
-        ]
-    ], 
-    "technoconcepts": [
-        [
-            "TCPS"
-        ]
-    ], 
-    "telvue": [
-        [
-            "TEVE"
+            "TCLRX"
         ]
     ], 
     "tiaa cref enhanced large cap gro": [
@@ -1043,9 +962,15 @@
             "TFSCX"
         ]
     ], 
-    "terrex energy": [
+    "teryl resources": [
         [
-            "TER.VN"
+            "TRC.VN"
+        ]
+    ], 
+    "tiaa cref short term bond fd ret": [
+        [
+            "TCTRX", 
+            "TISRX"
         ]
     ], 
     "transamerican partners small gro": [
@@ -1058,9 +983,9 @@
             "TOT-DB.TO"
         ]
     ], 
-    "tradeshow products": [
+    "t rowe price institutional fron": [
         [
-            "TSPD"
+            "PRFFX"
         ]
     ], 
     "tech application": [
@@ -1068,9 +993,9 @@
             "NUUU"
         ]
     ], 
-    "timberline res": [
+    "texas industries": [
         [
-            "TBLC"
+            "TXI"
         ]
     ], 
     "tekla healthcare opportunities f": [
@@ -1078,9 +1003,9 @@
             "XTHQX"
         ]
     ], 
-    "tubemogul cmn": [
+    "total energy services": [
         [
-            "TUBE"
+            "TOT.TO"
         ]
     ], 
     "td bank cl a first pre": [
@@ -1093,24 +1018,24 @@
             "TZR-DB.VN"
         ]
     ], 
-    "transact energy": [
+    "terravest fd trust units": [
         [
-            "TEGY"
+            "TI-UN.TO"
         ]
     ], 
-    "tdam money market portfolio inv": [
+    "t rowe price personal strategy": [
         [
-            "WTOXX"
+            "PRSIX", 
+            "TRPBX", 
+            "TRSGX", 
+            "PPIPX", 
+            "TGIPX", 
+            "TPPAX"
         ]
     ], 
-    "tactical offensive equity fd": [
+    "tintina resources": [
         [
-            "TCOEX"
-        ]
-    ], 
-    "trowe price institutional small": [
-        [
-            "TRSSX"
+            "TAU.VN"
         ]
     ], 
     "tcw short term bond fund class": [
@@ -1123,9 +1048,9 @@
             "TUTT"
         ]
     ], 
-    "thai fund": [
+    "transamerica dynamic income advi": [
         [
-            "TTF"
+            "IGTVX"
         ]
     ], 
     "tournigan energy": [
@@ -1168,9 +1093,9 @@
             "TFSMX"
         ]
     ], 
-    "taranis resources": [
+    "turbodyne techs": [
         [
-            "TRO.VN"
+            "TRBD"
         ]
     ], 
     "tdam california municipal money": [
@@ -1181,24 +1106,22 @@
     ], 
     "tiaa cref inflation linked bond": [
         [
+            "TIKPX", 
+            "TIIHX", 
+            "TIKRX", 
             "TCILX", 
             "TIILX"
-        ], 
-        "TIKRX", 
-        "TIKPX", 
-        "TIIHX"
+        ]
     ], 
-    "transamerica mid cap value oppor": [
+    "the ab portfolios ab conservat": [
         [
-            "MCVAX", 
-            "MCVCX", 
-            "MVTIX", 
-            "MVTRX", 
-            "TAMOX", 
-            "MVTTX", 
-            "TOTFX", 
-            "TOTRX", 
-            "TOTTX"
+            "ABPAX", 
+            "ABPBX", 
+            "ABPCX", 
+            "ABPYX", 
+            "APPRX", 
+            "APWIX", 
+            "APWKX"
         ]
     ], 
     "turnkey capital": [
@@ -1253,6 +1176,11 @@
     "touchstone diversified growth fu": [
         [
             "PTDGX"
+        ]
+    ], 
+    "tupperware": [
+        [
+            "TUP"
         ]
     ], 
     "t rowe price global growth stoc": [
@@ -1317,31 +1245,26 @@
             "XTTFX"
         ]
     ], 
-    "terravest fd trust units": [
+    "thinkpath": [
         [
-            "TI-UN.TO"
-        ]
-    ], 
-    "templeton global opportunities t": [
-        [
-            "TEGOX"
-        ]
-    ], 
-    "tributary small fund ins": [
-        [
-            "FOSBX"
+            "THPHF"
         ]
     ], 
     "triangle petroleum": [
         [
-            "TPLM"
-        ], 
-        "TPO.VN"
+            "TPLM", 
+            "TPO.VN"
+        ]
     ], 
     "thornburg low duration municipal": [
         [
             "TLMAX", 
             "TLMIX"
+        ]
+    ], 
+    "tortoise energy independence fund": [
+        [
+            "NDP"
         ]
     ], 
     "the hartford inflation plus fund": [
@@ -1352,11 +1275,6 @@
             "HIPIX", 
             "HIPYX", 
             "HIPFX"
-        ]
-    ], 
-    "telular": [
-        [
-            "WRLS"
         ]
     ], 
     "turbo power systems": [
@@ -1374,9 +1292,9 @@
             "TBC-P.VN"
         ]
     ], 
-    "the hartford world bond fd cl r5": [
+    "transamerica global real estate": [
         [
-            "HWDTX"
+            "TRSIX"
         ]
     ], 
     "tcw equities fund i class": [
@@ -1384,9 +1302,13 @@
             "TGLVX"
         ]
     ], 
-    "thirty five split": [
+    "the cash management tr of americ": [
         [
-            "TFS.TO"
+            "CKAXX", 
+            "CKBXX", 
+            "CKCXX", 
+            "CKEXX", 
+            "CKFXX"
         ]
     ], 
     "trevali mining wts": [
@@ -1421,9 +1343,12 @@
             "QGLCX"
         ]
     ], 
-    "transeuro energy": [
+    "tiaa cref lifecycle index 2060 f": [
         [
-            "TSU.VN"
+            "TVIHX", 
+            "TVIIX", 
+            "TVIPX", 
+            "TVITX"
         ]
     ], 
     "thrivent aggressive allocation f": [
@@ -1442,10 +1367,9 @@
             "NAGS"
         ]
     ], 
-    "thomson horstmann bryant micro": [
+    "transalta power lp": [
         [
-            "THBIX", 
-            "THBVX"
+            "TPW-UN.TO"
         ]
     ], 
     "t rowe price short term bond fd": [
@@ -1463,9 +1387,9 @@
             "TUO.VN"
         ]
     ], 
-    "transcommunity finl": [
+    "tektronix": [
         [
-            "TCYF"
+            "TEK"
         ]
     ], 
     "the ab portfolios ab wealth ap": [
@@ -1518,15 +1442,20 @@
             "TFXTX"
         ]
     ], 
+    "t rowe price tax free income fd": [
+        [
+            "PRTAX"
+        ]
+    ], 
     "test symbol": [
         [
-            "ZYSEE", 
-            "ZYYZZ"
-        ], 
-        "MYZ-A.TO", 
-        "ZYZ-A.TO", 
-        "AYQ-A.VN", 
-        "AYQ-H.VN"
+            "AYQ-A.VN", 
+            "MYZ-A.TO", 
+            "AYQ-H.VN", 
+            "ZYZ-A.TO", 
+            "ZYYZZ", 
+            "ZYSEE"
+        ]
     ], 
     "torstar cl b nv": [
         [
@@ -1546,9 +1475,9 @@
     ], 
     "toro oil gas": [
         [
-            "TOO-WT.VN"
-        ], 
-        "TOO.VN"
+            "TOO-WT.VN", 
+            "TOO.VN"
+        ]
     ], 
     "thunder mountain gold": [
         [
@@ -1607,8 +1536,7 @@
     "target": [
         [
             "TGT"
-        ], 
-        "TGT"
+        ]
     ], 
     "turner titan ii fund instituti": [
         [
@@ -1625,15 +1553,18 @@
     "te connectivity": [
         [
             "TEL"
-        ], 
-        "TEL"
+        ]
     ], 
     "trex": [
         [
-            "TREX"
-        ], 
-        "TREX", 
-        "TWP"
+            "TREX", 
+            "TWP"
+        ]
+    ], 
+    "the latin american discovery fun": [
+        [
+            "XLDFX"
+        ]
     ], 
     "third avenue value fund insti": [
         [
@@ -1654,10 +1585,10 @@
     ], 
     "touchstone ohio tax free bond fu": [
         [
+            "TOHYX", 
             "TOHIX", 
-            "TOHYX"
-        ], 
-        "TOHCX"
+            "TOHCX"
+        ]
     ], 
     "treas obligations fd ic shrs": [
         [
@@ -1707,11 +1638,6 @@
             "TNT.TO"
         ]
     ], 
-    "the malaysia fund": [
-        [
-            "XMAYX"
-        ]
-    ], 
     "t rowe price intl growth": [
         [
             "TRTIX"
@@ -1720,17 +1646,16 @@
     "titan international": [
         [
             "TWI"
-        ], 
-        "TWI"
+        ]
     ], 
     "tiaa cref mid cap value fund a": [
         [
             "TRVHX"
         ]
     ], 
-    "thrivent high yield fund class a": [
+    "tti team telecom": [
         [
-            "LBHYX"
+            "TTIL"
         ]
     ], 
     "tasker products": [
@@ -1790,8 +1715,7 @@
     "trinity industries": [
         [
             "TRN"
-        ], 
-        "TRN"
+        ]
     ], 
     "taylor morrison home": [
         [
@@ -1816,18 +1740,27 @@
             "TLF"
         ]
     ], 
-    "tiaa cref lifecycle 2030 fund": [
+    "the international equity fund": [
         [
-            "TCHPX"
-        ], 
-        "TCHHX", 
-        "TCRIX"
+            "BGIFX", 
+            "BGIOX", 
+            "BGITX", 
+            "BGIVX", 
+            "BGIKX", 
+            "BINSX"
+        ]
     ], 
-    "tronox": [
+    "ta idex templeton transamerica g": [
         [
-            "TROX"
-        ], 
-        "TROX"
+            "IGLBX", 
+            "IGLLX", 
+            "IGLWX"
+        ]
+    ], 
+    "t rowe price intl equity index": [
+        [
+            "PIEQX"
+        ]
     ], 
     "triangle capital coproration": [
         [
@@ -1836,21 +1769,20 @@
     ], 
     "turquoise hill resources": [
         [
-            "TRQ"
-        ], 
-        "TRQ.TO", 
-        "TRQ"
+            "TRQ", 
+            "TRQ.TO"
+        ]
     ], 
-    "tiaa cref insti sm cap gwth inde": [
+    "telecomunicacoes de sao paulo s": [
         [
-            "TRCGX"
+            "VIV", 
+            "TSP"
         ]
     ], 
     "tremor video": [
         [
             "TRMR"
-        ], 
-        "TRMR"
+        ]
     ], 
     "the jamestown tax exempt virgini": [
         [
@@ -1864,12 +1796,11 @@
     ], 
     "torchmark": [
         [
+            "TMK-B", 
             "TMK", 
-            "TMK-B"
-        ], 
-        "TMK", 
-        "TMK^B", 
-        "TMK^C"
+            "TMK^C", 
+            "TMK^B"
+        ]
     ], 
     "the hartford midcap fund class f": [
         [
@@ -1879,8 +1810,7 @@
     "tootsie roll industries": [
         [
             "TR"
-        ], 
-        "TR"
+        ]
     ], 
     "tdam institutional municipal mon": [
         [
@@ -1917,20 +1847,24 @@
             "TEMWX"
         ]
     ], 
-    "the hartford world bond fd cl c": [
+    "td mortgage investments hy": [
         [
-            "HWDCX"
+            "TDB-M.TO"
+        ]
+    ], 
+    "trimetals mining": [
+        [
+            "TMI.TO"
         ]
     ], 
     "tailored brands": [
         [
             "TLRD"
-        ], 
-        "TLRD"
+        ]
     ], 
-    "the alger fds alger capital appr": [
+    "templeton instl fds foreig": [
         [
-            "ACAZX"
+            "TFEQX"
         ]
     ], 
     "tuckamore cap mgmt 3624 pct": [
@@ -2025,8 +1959,13 @@
     "toll": [
         [
             "TOL"
-        ], 
-        "TOL"
+        ]
+    ], 
+    "the hillman focused advantage fu": [
+        [
+            "HCFAX", 
+            "HCFCX"
+        ]
     ], 
     "tcw global equities fund n class": [
         [
@@ -2051,20 +1990,22 @@
             "PO-P.VN"
         ]
     ], 
-    "tad mineral exploration": [
+    "t rowe price us high yield fu": [
         [
-            "TJ.VN"
+            "TUHAX", 
+            "TUHIX", 
+            "TUHYX"
         ]
     ], 
     "thunderstruck resources": [
         [
+            "AWE.VN", 
             "AWE-P.VN"
-        ], 
-        "AWE.VN"
+        ]
     ], 
-    "tiaa cref bond fd retail class": [
+    "tilson focus fund": [
         [
-            "TIORX"
+            "TILFX"
         ]
     ], 
     "transamerica capital growth clas": [
@@ -2121,11 +2062,6 @@
             "TCBHX"
         ]
     ], 
-    "talend": [
-        [
-            "TLND"
-        ]
-    ], 
     "taiwan fund": [
         [
             "TWN"
@@ -2141,9 +2077,11 @@
             "TOCA"
         ]
     ], 
-    "terra inds": [
+    "t rowe price overseas stock fun": [
         [
-            "TRA"
+            "TROSX", 
+            "PAEIX", 
+            "TROIX"
         ]
     ], 
     "the gdl fund series b cumulativ": [
@@ -2156,9 +2094,9 @@
             "TCGD"
         ]
     ], 
-    "technology value fund a series o": [
+    "ticc capital 650 notes d": [
         [
-            "TVFQX"
+            "TICCL"
         ]
     ], 
     "transamerica global equity class": [
@@ -2197,9 +2135,9 @@
             "FNEFX"
         ]
     ], 
-    "the toronto dominion bk non cum": [
+    "tamerlane ventures": [
         [
-            "TD-PC.TO"
+            "TAM.VN"
         ]
     ], 
     "t rowe price new income fund r": [
@@ -2226,14 +2164,12 @@
     "teradyne": [
         [
             "TER"
-        ], 
-        "TER"
+        ]
     ], 
     "targa resources": [
         [
             "TRGP"
-        ], 
-        "TRGP"
+        ]
     ], 
     "the brick": [
         [
@@ -2272,23 +2208,21 @@
     ], 
     "t rowe price balanced fund": [
         [
+            "RPBAX", 
             "RBAIX"
-        ], 
-        "RPBAX"
+        ]
     ], 
-    "touchstone merger arbitrage fd c": [
+    "tsx health care index": [
         [
-            "TMGAX", 
-            "TMGCX", 
-            "TMGYX"
+            "ITT-HH-C.TO"
         ]
     ], 
     "thrivent large cap growth fund c": [
         [
             "AAAGX", 
-            "THLCX"
-        ], 
-        "BBAGX"
+            "THLCX", 
+            "BBAGX"
+        ]
     ], 
     "tikcro technologies": [
         [
@@ -2354,8 +2288,7 @@
     "townsquare media": [
         [
             "TSQ"
-        ], 
-        "TSQ"
+        ]
     ], 
     "thornburg strategic municipal": [
         [
@@ -2421,10 +2354,10 @@
     ], 
     "thrivent maturity bond f": [
         [
-            "TLMBX"
-        ], 
-        "LBLAX", 
-        "THLIX"
+            "TLMBX", 
+            "LBLAX", 
+            "THLIX"
+        ]
     ], 
     "touchstone capital growth fd ins": [
         [
@@ -2441,6 +2374,12 @@
             "TOFC"
         ]
     ], 
+    "tcw emerging markets equities fu": [
+        [
+            "TGMIX", 
+            "TGMMX"
+        ]
+    ], 
     "turner midcap growth insti": [
         [
             "TMGEX"
@@ -2449,11 +2388,6 @@
     "thrivent technology fund class": [
         [
             "THTIX"
-        ]
-    ], 
-    "travelzoo": [
-        [
-            "TZOO"
         ]
     ], 
     "turner titan fd insti": [
@@ -2520,15 +2454,13 @@
     "thl credit": [
         [
             "TCRX", 
-            "TCRZ"
-        ], 
-        "TCRD", 
-        "TCRX", 
-        "TCRZ"
+            "TCRZ", 
+            "TCRD"
+        ]
     ], 
-    "thornburg mtg pfd c": [
+    "transnatl auto grp": [
         [
-            "TMA-C"
+            "TAMG"
         ]
     ], 
     "texalta petroleum cl a": [
@@ -2543,11 +2475,16 @@
     ], 
     "touchstone emerging growth fd": [
         [
-            "TGFLX"
-        ], 
-        "TGFAX", 
-        "TGFCX", 
-        "TGFYX"
+            "TGFAX", 
+            "TGFYX", 
+            "TGFLX", 
+            "TGFCX"
+        ]
+    ], 
+    "tactical air defense": [
+        [
+            "TADF"
+        ]
     ], 
     "transamerica global bond i shs": [
         [
@@ -2627,17 +2564,17 @@
             "TD-PF-E.TO"
         ]
     ], 
-    "tank sports": [
+    "total world stock index etf vang": [
         [
-            "TNSP"
+            "VT"
         ]
     ], 
     "tiaa cref growth income fund": [
         [
-            "TIGRX"
-        ], 
-        "TRPGX", 
-        "TGIHX"
+            "TIGRX", 
+            "TGIHX", 
+            "TRPGX"
+        ]
     ], 
     "the ab portfolios ab tax manag": [
         [
@@ -2667,9 +2604,21 @@
             "LTMIX"
         ]
     ], 
+    "tapimmune": [
+        [
+            "TPIVE", 
+            "TPIV", 
+            "TPIM"
+        ]
+    ], 
     "terraform pwr cla cmn": [
         [
             "TERP"
+        ]
+    ], 
+    "third point reinsurance": [
+        [
+            "TPRE"
         ]
     ], 
     "target 2025 fund i class": [
@@ -2677,11 +2626,11 @@
             "TRVVX"
         ]
     ], 
-    "tembec": [
+    "thomson horstmann bryant micro": [
         [
-            "TMB.TO"
-        ], 
-        "TMB-WT.TO"
+            "THBIX", 
+            "THBVX"
+        ]
     ], 
     "thrivent mid cap index fund inst": [
         [
@@ -2757,9 +2706,9 @@
             "TMNC"
         ]
     ], 
-    "tcg ultra money market fund": [
+    "the california funds california": [
         [
-            "GUIXX"
+            "CAXXX"
         ]
     ], 
     "tanzania minerals": [
@@ -2782,9 +2731,9 @@
             "TNDM"
         ]
     ], 
-    "thornburg value fund a shares": [
+    "touchstone resources": [
         [
-            "TVAFX"
+            "TCH-U.VN"
         ]
     ], 
     "tributary income fund institutio": [
@@ -2841,14 +2790,19 @@
             "TDNXX"
         ]
     ], 
+    "temex resources": [
+        [
+            "TME.VN"
+        ]
+    ], 
     "toyota motor ord": [
         [
             "TM"
         ]
     ], 
-    "trez capital mortgage": [
+    "trackx holdings": [
         [
-            "TZZ.TO"
+            "TKX.VN"
         ]
     ], 
     "the hillman focused advantage f": [
@@ -2859,17 +2813,15 @@
     "tim participacoes": [
         [
             "TSU"
-        ], 
-        "TSU"
+        ]
     ], 
     "taubman centers": [
         [
-            "TCO"
-        ], 
-        "TCO-K", 
-        "TCO", 
-        "TCO^J", 
-        "TCO^K"
+            "TCO", 
+            "TCO-K", 
+            "TCO^K", 
+            "TCO^J"
+        ]
     ], 
     "tcw core fixed income cl n": [
         [
@@ -2898,9 +2850,9 @@
             "TRNC"
         ]
     ], 
-    "triausmin": [
+    "touchstone value fd cl c": [
         [
-            "TOR.TO"
+            "TVLCX"
         ]
     ], 
     "turner large cap value fund": [
@@ -2936,6 +2888,11 @@
             "AEMQX"
         ]
     ], 
+    "the hartford us governement": [
+        [
+            "HUSYX"
+        ]
+    ], 
     "transparent value large cap defe": [
         [
             "TVDAX", 
@@ -2965,10 +2922,10 @@
     "touchstone flexible income fd": [
         [
             "FFSAX", 
-            "FRACX", 
-            "MXIIX"
-        ], 
-        "TFSLX"
+            "MXIIX", 
+            "TFSLX", 
+            "FRACX"
+        ]
     ], 
     "transamerica partners high yield": [
         [
@@ -2990,14 +2947,9 @@
             "TRGFX"
         ]
     ], 
-    "tronox cmn cl b": [
+    "texada ventures new": [
         [
-            "TRX.B"
-        ]
-    ], 
-    "the giralda fund manager": [
-        [
-            "GDAMX"
+            "TXVN"
         ]
     ], 
     "the hartford equity growth alloc": [
@@ -3018,6 +2970,12 @@
     "thorium power": [
         [
             "THPW"
+        ]
+    ], 
+    "tcw developing markets equity fu": [
+        [
+            "TGDMX", 
+            "TGDPX"
         ]
     ], 
     "transamerica tactical allocation": [
@@ -3063,14 +3021,9 @@
             "TBET"
         ]
     ], 
-    "the cushing mlp total return fund": [
+    "telvue": [
         [
-            "SRV"
-        ]
-    ], 
-    "total energy services": [
-        [
-            "TOT.TO"
+            "TEVE"
         ]
     ], 
     "tocqueville opportunity fd cl a": [
@@ -3099,9 +3052,11 @@
             "THU.TO"
         ]
     ], 
-    "tcw concentrated value fund i c": [
+    "tamarack valley energy": [
         [
-            "TGFFX"
+            "TVE.VN", 
+            "TVE-R.VN", 
+            "TVE.TO"
         ]
     ], 
     "tcw asia pacific equity fund i c": [
@@ -3136,12 +3091,6 @@
             "RIGP"
         ]
     ], 
-    "the western investment of cda": [
-        [
-            "WI-P.VN", 
-            "WI.VN"
-        ]
-    ], 
     "ta idex transamerica value balan": [
         [
             "ITABX", 
@@ -3167,9 +3116,10 @@
             "TBL.TO"
         ]
     ], 
-    "tt sprint targets": [
+    "tcw emerging markets local curre": [
         [
-            "TSR"
+            "TGWIX", 
+            "TGWNX"
         ]
     ], 
     "the manufacturers life insuranc": [
@@ -3191,9 +3141,7 @@
         [
             "TSN", 
             "TSNU"
-        ], 
-        "TSN", 
-        "TSNU"
+        ]
     ], 
     "taylor xplor managed futures str": [
         [
@@ -3208,18 +3156,14 @@
             "TYGGX"
         ]
     ], 
-    "ticc capital": [
+    "tpln foreign fund cl r6": [
         [
-            "TICC"
+            "FTFGX"
         ]
     ], 
-    "the hartford short duration fund": [
+    "thundermin j": [
         [
-            "HSDAX", 
-            "HSDBX", 
-            "HSDCX", 
-            "HSDYX", 
-            "HSDFX"
+            "THR.TO"
         ]
     ], 
     "tiers s 2002 19": [
@@ -3237,9 +3181,9 @@
             "XTEIX"
         ]
     ], 
-    "tjx the": [
+    "tanzanian royalty explor": [
         [
-            "TJX"
+            "TNX.TO"
         ]
     ], 
     "transact tech": [
@@ -3247,11 +3191,10 @@
             "TACT"
         ]
     ], 
-    "trueblue": [
+    "transalta prfd seri": [
         [
-            "TBI"
-        ], 
-        "TBI"
+            "TA-PR-D.TO"
+        ]
     ], 
     "tembo gold": [
         [
@@ -3263,12 +3206,10 @@
             "BBSVX"
         ]
     ], 
-    "transalta": [
+    "transcanada sub receipts": [
         [
-            "TAC"
-        ], 
-        "TA.TO", 
-        "TAC"
+            "TRP-R.TO"
+        ]
     ], 
     "t rowe price us large cap cor": [
         [
@@ -3334,11 +3275,6 @@
             "TWPG"
         ]
     ], 
-    "taminco common stoc": [
-        [
-            "TAM"
-        ]
-    ], 
     "the bank of novia scotia": [
         [
             "BNS-PR.TO"
@@ -3354,9 +3290,11 @@
             "MJMJ"
         ]
     ], 
-    "tejas": [
+    "the arbitrage credit opportuniti": [
         [
-            "TEJS"
+            "ACFIX", 
+            "ARCCX", 
+            "ARCFX"
         ]
     ], 
     "tribune": [
@@ -3419,9 +3357,9 @@
     ], 
     "tiaa cref large cap value fund": [
         [
+            "TRLHX", 
             "TRCPX"
-        ], 
-        "TRLHX"
+        ]
     ], 
     "thrivent large cap value fund c": [
         [
@@ -3437,9 +3375,9 @@
             "TSYYX"
         ]
     ], 
-    "tcw strategic": [
+    "tcw growth fund class n": [
         [
-            "TSI"
+            "TGGYX"
         ]
     ], 
     "teknik digital arts": [
@@ -3452,29 +3390,15 @@
             "TASR"
         ]
     ], 
-    "trilogy metals": [
-        [
-            "TRI-H.VN"
-        ], 
-        "TMQ", 
-        "TMQ.TO"
-    ], 
-    "tcw balanced fund class n": [
-        [
-            "TGBNX"
-        ]
-    ], 
     "transamerica partners small core": [
         [
             "DVPEX"
         ]
     ], 
-    "the gabelli healthcare welln": [
+    "titanium metals": [
         [
-            "GGO-A"
-        ], 
-        "GRX-A", 
-        "GRX-B"
+            "TIE"
+        ]
     ], 
     "transamerica institutional asse": [
         [
@@ -3493,34 +3417,14 @@
             "TRIGX"
         ]
     ], 
-    "titanium metals": [
+    "tucows cl a cmn": [
         [
-            "TIE"
-        ]
-    ], 
-    "transbotics": [
-        [
-            "TNSB"
-        ]
-    ], 
-    "trowe price emerging europe fun": [
-        [
-            "TREMX"
+            "TCX"
         ]
     ], 
     "trowe price africa middle eas": [
         [
             "TRAMX"
-        ]
-    ], 
-    "tor minerals intl": [
-        [
-            "TORM"
-        ]
-    ], 
-    "trimol": [
-        [
-            "TMOL"
         ]
     ], 
     "transamerica event driven advi": [
@@ -3546,9 +3450,10 @@
             "TAEPX"
         ]
     ], 
-    "terra energy res": [
+    "t rowe price diversified mid": [
         [
-            "TEGR"
+            "PRDMX", 
+            "RPTTX"
         ]
     ], 
     "thrivent mid cap growth fund ins": [
@@ -3591,12 +3496,9 @@
             "TTIHX"
         ]
     ], 
-    "touchstone emerging markets equi": [
+    "terra nova acq": [
         [
-            "TEFCX", 
-            "TEMAX", 
-            "TEMYX", 
-            "TMEIX"
+            "CPBR"
         ]
     ], 
     "the castle": [
@@ -3604,16 +3506,16 @@
             "CAGU"
         ]
     ], 
-    "trimble navigation": [
+    "turbo capital": [
         [
-            "TRMB"
+            "TBO.VN"
         ]
     ], 
     "thrivent natural resources fd": [
         [
+            "TREIX", 
             "TREFX"
-        ], 
-        "TREIX"
+        ]
     ], 
     "t rowe price media telecommun": [
         [
@@ -3622,23 +3524,23 @@
     ], 
     "transamerica dividend focused": [
         [
-            "TDFAX", 
-            "TDFCX", 
-            "TDFIX", 
             "TADFX", 
+            "TDFCX", 
+            "TADVX", 
+            "TDFIX", 
             "TRDIX", 
-            "TADTX"
-        ], 
-        "TADVX"
+            "TADTX", 
+            "TDFAX"
+        ]
     ], 
     "tesla": [
         [
             "TSLA"
         ]
     ], 
-    "truett hurst cl a": [
+    "touchstone us gvt money market f": [
         [
-            "THST"
+            "TSGXX"
         ]
     ], 
     "true north apartment reit units": [
@@ -3646,9 +3548,9 @@
             "TN-UN.VN"
         ]
     ], 
-    "thornburg longshort equity fund": [
+    "trincan capital": [
         [
-            "THLSX"
+            "TRN.VN"
         ]
     ], 
     "trek mining wts": [
@@ -3686,13 +3588,6 @@
             "TRP-PA.TO"
         ]
     ], 
-    "the aes": [
-        [
-            "AES"
-        ], 
-        "AES", 
-        "AES^C.CL"
-    ], 
     "tix": [
         [
             "TIXC"
@@ -3718,14 +3613,9 @@
             "THQ"
         ]
     ], 
-    "thermodynetics": [
+    "technology research": [
         [
-            "TDYT"
-        ]
-    ], 
-    "trowe price developing technolo": [
-        [
-            "PRDTX"
+            "TRCI"
         ]
     ], 
     "thrivent moderate allocation fun": [
@@ -3734,16 +3624,16 @@
             "TMAIX"
         ]
     ], 
-    "templeton russia fund": [
+    "troy resources": [
         [
-            "TRF"
+            "TRY.TO"
         ]
     ], 
     "the market opportunities fund": [
         [
-            "KMKAX"
-        ], 
-        "KMKNX"
+            "KMKAX", 
+            "KMKNX"
+        ]
     ], 
     "t rowe price global technology": [
         [
@@ -3781,21 +3671,9 @@
             "TD-PR-C.TO"
         ]
     ], 
-    "trustco bank ny": [
-        [
-            "TRST"
-        ]
-    ], 
     "tributary nebraska tax free fund": [
         [
             "FONPX"
-        ]
-    ], 
-    "timothy plan israel common value": [
-        [
-            "TPAIX", 
-            "TPCIX", 
-            "TICIX"
         ]
     ], 
     "tortoise north america energy": [
@@ -3830,9 +3708,9 @@
     ], 
     "tri river ventures": [
         [
-            "TVR.VN"
-        ], 
-        "TVR-H.VN"
+            "TVR.VN", 
+            "TVR-H.VN"
+        ]
     ], 
     "telkwa gold": [
         [
@@ -3854,12 +3732,11 @@
             "TSL-DB.TO"
         ]
     ], 
-    "transparent value large cap core": [
+    "tiaa cref lifecycle 2035 fund": [
         [
-            "TVBIX", 
-            "TVBAX", 
-            "TVBCX", 
-            "TVFBX"
+            "TCYPX", 
+            "TCIIX", 
+            "TCYHX"
         ]
     ], 
     "teranga gold": [
@@ -3867,17 +3744,15 @@
             "TGZ.TO"
         ]
     ], 
-    "telefonica": [
+    "taipan resources": [
         [
-            "TEF"
-        ], 
-        "TEF"
+            "TPN.VN"
+        ]
     ], 
     "time": [
         [
             "TIME"
-        ], 
-        "TIME"
+        ]
     ], 
     "the joint cmn": [
         [
@@ -3898,16 +3773,6 @@
         [
             "TUSYX"
         ]
-    ], 
-    "teekay offshore partners lp": [
-        [
-            "TOO", 
-            "TOO^A", 
-            "TOO^B"
-        ], 
-        "TOO", 
-        "TOO-A", 
-        "TOO-B"
     ], 
     "topturn oneeighty fund": [
         [
@@ -3937,11 +3802,6 @@
     "the intertain 50": [
         [
             "ITX-DB.TO"
-        ]
-    ], 
-    "texada ventures new": [
-        [
-            "TXVN"
         ]
     ], 
     "the fx strategy fund class": [
@@ -4013,15 +3873,19 @@
             "HALYX"
         ]
     ], 
-    "tortoise vip mlp pipeline port": [
+    "touchstone high yield fund class": [
         [
-            "TVPTX"
+            "THYYX"
         ]
     ], 
-    "tricon capital": [
+    "terex": [
         [
-            "TCN.TO", 
-            "TCN-DB-A.TO"
+            "TEX"
+        ]
+    ], 
+    "tween brands": [
+        [
+            "TWB"
         ]
     ], 
     "tiaa cref mid cap value fund pre": [
@@ -4029,9 +3893,9 @@
             "TRVPX"
         ]
     ], 
-    "titanium rts": [
+    "torrent capital": [
         [
-            "TIC-RT.VN"
+            "TORR.VN"
         ]
     ], 
     "thrivent moderately conservative": [
@@ -4088,22 +3952,16 @@
             "TWDAX"
         ]
     ], 
-    "toronto dominion clsaprf 311": [
-        [
-            "TD-PM.TO"
-        ]
-    ], 
     "team": [
         [
             "TISI"
-        ], 
-        "TISI"
+        ]
     ], 
     "trust for credit unions ultra": [
         [
-            "TCUUX"
-        ], 
-        "TCUYX"
+            "TCUUX", 
+            "TCUYX"
+        ]
     ], 
     "tajiri resources": [
         [
@@ -4128,6 +3986,11 @@
     "trinity bank na tx": [
         [
             "TYBT"
+        ]
+    ], 
+    "t rowe price high yield fund": [
+        [
+            "PRHIX"
         ]
     ], 
     "the weitz funds hickory fund": [
@@ -4158,6 +4021,11 @@
             "TLR.VN"
         ]
     ], 
+    "t rowe price new era fund i c": [
+        [
+            "TRNEX"
+        ]
+    ], 
     "target logistics": [
         [
             "TLG"
@@ -4168,14 +4036,9 @@
             "TZT.VN"
         ]
     ], 
-    "the connecticut bank trust": [
+    "trowe price institutional core": [
         [
-            "CTBC"
-        ]
-    ], 
-    "the gabelli go anywhere trust": [
-        [
-            "XGGOX"
+            "TICPX"
         ]
     ], 
     "tenneco": [
@@ -4188,9 +4051,9 @@
             "TIK"
         ]
     ], 
-    "tpln foreign fund cl r6": [
+    "ticc capital": [
         [
-            "FTFGX"
+            "TICC"
         ]
     ], 
     "t rowe price qm us value equi": [
@@ -4205,14 +4068,23 @@
             "TORCX"
         ]
     ], 
-    "top tankers": [
+    "the hartford short duration fund": [
         [
-            "TOPT"
+            "HSDAX", 
+            "HSDBX", 
+            "HSDCX", 
+            "HSDYX", 
+            "HSDFX"
         ]
     ], 
     "texada capital": [
         [
             "TXC-P.VN"
+        ]
+    ], 
+    "tiaa cref enhanced international": [
+        [
+            "TEIEX"
         ]
     ], 
     "tenax therapeutics": [
@@ -4238,12 +4110,12 @@
     ], 
     "the bond fund of america class": [
         [
+            "CFACX", 
+            "CFAAX", 
             "BFFAX", 
             "RBEBX", 
             "RBFHX"
-        ], 
-        "CFAAX", 
-        "CFACX"
+        ]
     ], 
     "tree island steel": [
         [
@@ -4260,17 +4132,9 @@
             "TTFRX"
         ]
     ], 
-    "tanzanian royalty explor": [
+    "tjx the": [
         [
-            "TNX.TO"
-        ]
-    ], 
-    "the hartford healthcare fund cla": [
-        [
-            "HGHAX", 
-            "HGHBX", 
-            "HGHIX", 
-            "HGHFX"
+            "TJX"
         ]
     ], 
     "thornburg new york intermediate": [
@@ -4284,9 +4148,9 @@
             "TFR"
         ]
     ], 
-    "transamerica partners stock inde": [
+    "the eafe choice fund instituti": [
         [
-            "DSKIX"
+            "BGCSX"
         ]
     ], 
     "transatlantic holdings": [
@@ -4301,9 +4165,9 @@
     ], 
     "tomotherapy": [
         [
+            "TTPY", 
             "TOMO"
-        ], 
-        "TTPY"
+        ]
     ], 
     "tornado technologies": [
         [
@@ -4321,18 +4185,17 @@
             "TIIPX"
         ]
     ], 
-    "transamerica premier growth oppt": [
+    "torrayresolute smallmid cap gro": [
         [
-            "TPSCX"
+            "TRSDX", 
+            "TRSMX"
         ]
     ], 
     "triplepoint venture growth bdc": [
         [
-            "TPVG", 
-            "TPVZ"
-        ], 
-        "TPVG", 
-        "TPVZ"
+            "TPVZ", 
+            "TPVG"
+        ]
     ], 
     "titan oil gas": [
         [
@@ -4341,10 +4204,10 @@
     ], 
     "touchstone exploration": [
         [
-            "TXP.TO"
-        ], 
-        "TAB.VN", 
-        "TAB-U.VN"
+            "TAB-U.VN", 
+            "TXP.TO", 
+            "TAB.VN"
+        ]
     ], 
     "the new economy fund cl r 6": [
         [
@@ -4378,11 +4241,15 @@
             "FIFAX"
         ]
     ], 
+    "tao minerals": [
+        [
+            "TAOL"
+        ]
+    ], 
     "thermon holdings": [
         [
             "THR"
-        ], 
-        "THR"
+        ]
     ], 
     "thescore": [
         [
@@ -4396,9 +4263,10 @@
             "TDEYX"
         ]
     ], 
-    "transcanada sub receipts": [
+    "transalta": [
         [
-            "TRP-R.TO"
+            "TAC", 
+            "TA.TO"
         ]
     ], 
     "tcw high yield bond fd n": [
@@ -4470,28 +4338,16 @@
             "TCLNX"
         ]
     ], 
-    "touchstone large cap relative": [
-        [
-            "TRVAX", 
-            "TRVCX", 
-            "TRVIX"
-        ]
-    ], 
     "td bank pref series": [
         [
-            "TD-PR-E.TO"
-        ], 
-        "TD-PR-G.TO", 
-        "TD-PR-I.TO"
+            "TD-PR-E.TO", 
+            "TD-PR-G.TO", 
+            "TD-PR-I.TO"
+        ]
     ], 
     "tianan pharmaceutic": [
         [
             "TNPH"
-        ]
-    ], 
-    "tintina mines": [
-        [
-            "TTS.VN"
         ]
     ], 
     "texas instruments": [
@@ -4527,8 +4383,7 @@
     "tallgrass energy lp": [
         [
             "TEGP"
-        ], 
-        "TEGP"
+        ]
     ], 
     "thestreetcom": [
         [
@@ -4649,8 +4504,7 @@
     "turning point brands": [
         [
             "TPB"
-        ], 
-        "TPB"
+        ]
     ], 
     "tonga cap": [
         [
@@ -4716,11 +4570,10 @@
             "TSGEX"
         ]
     ], 
-    "tahoe resources": [
+    "torque energy": [
         [
-            "TAHO"
-        ], 
-        "THO.TO"
+            "TQE.VN"
+        ]
     ], 
     "true north energy cp": [
         [
@@ -4758,11 +4611,6 @@
             "TUR.VN"
         ]
     ], 
-    "think partnership": [
-        [
-            "THK"
-        ]
-    ], 
     "target international equity ptf": [
         [
             "TEQRX"
@@ -4781,25 +4629,13 @@
     "triangle capital": [
         [
             "TCAP", 
+            "TCCB", 
             "TCCA"
-        ], 
-        "TCAP", 
-        "TCCB", 
-        "TCCA"
-    ], 
-    "trillium therapeutic": [
-        [
-            "TRIL"
         ]
     ], 
     "tangoe": [
         [
             "TNGO"
-        ]
-    ], 
-    "thundermin j": [
-        [
-            "THR.TO"
         ]
     ], 
     "the merger fund vl": [
@@ -4820,8 +4656,7 @@
     "triton international": [
         [
             "TRTN"
-        ], 
-        "TRTN"
+        ]
     ], 
     "tcwgargoyle hedged value fund": [
         [
@@ -4854,6 +4689,12 @@
             "TFOAX"
         ]
     ], 
+    "the hartford growth allocation f": [
+        [
+            "HRAIX", 
+            "HRAFX"
+        ]
+    ], 
     "the meet": [
         [
             "MEET"
@@ -4864,16 +4705,49 @@
             "TMT-H.VN"
         ]
     ], 
-    "telesta therapeutics": [
+    "transamerica asset allocation": [
         [
-            "TST.TO"
+            "TACVX", 
+            "ICVRX", 
+            "TSHFX", 
+            "IMGRX", 
+            "IGWRX", 
+            "TAARX", 
+            "TAGVX", 
+            "TAGTX", 
+            "DVMSX", 
+            "TAGIX", 
+            "IAAAX", 
+            "IMLAX", 
+            "TMMIX", 
+            "IMLBX", 
+            "TMGUX", 
+            "IMLLX", 
+            "IMOBX", 
+            "ICLAX", 
+            "IAALX", 
+            "TMGIX", 
+            "DVSIX", 
+            "TSHRX", 
+            "TMMTX", 
+            "IAABX", 
+            "IMDRX", 
+            "TMGQX", 
+            "IMOLX", 
+            "ICLLX", 
+            "TACIX", 
+            "DVASX", 
+            "IMOAX", 
+            "TAAFX", 
+            "ICLBX", 
+            "TMMVX", 
+            "TACQX"
         ]
     ], 
     "textron": [
         [
             "TXT"
-        ], 
-        "TXT"
+        ]
     ], 
     "touchstone focused fd cl y": [
         [
@@ -4892,11 +4766,9 @@
             "TJNTX"
         ]
     ], 
-    "the arbitrage credit opportuniti": [
+    "tejas": [
         [
-            "ACFIX", 
-            "ARCCX", 
-            "ARCFX"
+            "TEJS"
         ]
     ], 
     "tsx completion index": [
@@ -4904,18 +4776,9 @@
             "TXFO.TO"
         ]
     ], 
-    "tasca resources": [
+    "touchstone mid cap growth class": [
         [
-            "TAC.VN"
-        ]
-    ], 
-    "the hartford midcap value fund c": [
-        [
-            "HMVJX", 
-            "HMVRX", 
-            "HMVSX", 
-            "HMVTX", 
-            "HMVFX"
+            "TEGYX"
         ]
     ], 
     "total dividend wisdomtree": [
@@ -4990,6 +4853,12 @@
             "TEDTX"
         ]
     ], 
+    "templeton international smaller": [
+        [
+            "FTSAX", 
+            "FTSMX"
+        ]
+    ], 
     "tcf capital": [
         [
             "TCB-A"
@@ -5005,19 +4874,14 @@
             "TQ-P.VN"
         ]
     ], 
-    "the cushing mlp infrastructure f": [
+    "thunder mountn gold": [
         [
-            "XMLPX"
+            "THMG"
         ]
     ], 
     "tercica": [
         [
             "TRCA"
-        ]
-    ], 
-    "tanqueray resources": [
-        [
-            "TQY.VN"
         ]
     ], 
     "transat at class": [
@@ -5030,9 +4894,11 @@
             "TOC.TO"
         ]
     ], 
-    "transition metals": [
+    "ta idex transamerica convertible": [
         [
-            "XTM.VN"
+            "ICVAX", 
+            "ICVBX", 
+            "ICVLX"
         ]
     ], 
     "target 2035 fund i class": [
@@ -5052,11 +4918,6 @@
             "LCGIX"
         ]
     ], 
-    "transalta pref series b": [
-        [
-            "TA-PR-E.TO"
-        ]
-    ], 
     "tuscany intl drilling wts": [
         [
             "TID-WT.TO"
@@ -5064,12 +4925,12 @@
     ], 
     "touchstone diversified small cap": [
         [
+            "TCSVX", 
+            "TDSCX", 
             "TCSAX", 
-            "TCSVX"
-        ], 
-        "TDSAX", 
-        "TDSCX", 
-        "TDSIX"
+            "TDSAX", 
+            "TDSIX"
+        ]
     ], 
     "transamerica small cap value a": [
         [
@@ -5092,12 +4953,6 @@
             "SRV"
         ]
     ], 
-    "two harbors investments": [
-        [
-            "TWO^A", 
-            "TWO"
-        ]
-    ], 
     "templeton russia east europe": [
         [
             "XTRFX"
@@ -5111,16 +4966,20 @@
     ], 
     "tiaa cref large cap growth index": [
         [
+            "TRIRX", 
+            "TILIX", 
             "TRIHX"
-        ], 
-        "TILIX", 
-        "TRIRX"
+        ]
     ], 
     "terra nitrogen lp": [
         [
             "TNH"
-        ], 
-        "TNH"
+        ]
+    ], 
+    "toews hedged core frontier fund": [
+        [
+            "THEMX"
+        ]
     ], 
     "telik": [
         [
@@ -5137,9 +4996,9 @@
             "TMRCX"
         ]
     ], 
-    "tektronix": [
+    "terrapin 3 acq cp ut": [
         [
-            "TEK"
+            "TRTLU"
         ]
     ], 
     "templeton foreign fund advisor": [
@@ -5160,11 +5019,6 @@
     "toreador core fd retail class": [
         [
             "TORLX"
-        ]
-    ], 
-    "timken": [
-        [
-            "TKR"
         ]
     ], 
     "touchstone short duration fixed": [
@@ -5202,6 +5056,11 @@
             "TGPIX"
         ]
     ], 
+    "tomagold": [
+        [
+            "LOT.VN"
+        ]
+    ], 
     "the weitz fds research fund": [
         [
             "WRESX"
@@ -5210,8 +5069,7 @@
     "tanger factory outlet centers": [
         [
             "SKT"
-        ], 
-        "SKT"
+        ]
     ], 
     "times three wireless": [
         [
@@ -5247,9 +5105,9 @@
     ], 
     "telus": [
         [
-            "TU"
-        ], 
-        "T.TO"
+            "TU", 
+            "T.TO"
+        ]
     ], 
     "the hartford tax free new york f": [
         [
@@ -5260,11 +5118,9 @@
     ], 
     "the hanover insurance": [
         [
-            "THG"
-        ], 
-        "THG", 
-        "THGA", 
-        "THGA"
+            "THG", 
+            "THGA"
+        ]
     ], 
     "the victory value fund cl r": [
         [
@@ -5286,9 +5142,9 @@
             "TAMGX"
         ]
     ], 
-    "the hartford financial service": [
+    "transcommunity finl": [
         [
-            "HIG-A"
+            "TCYF"
         ]
     ], 
     "tcw global bond fund class": [
@@ -5299,14 +5155,6 @@
     "tiger oil energy": [
         [
             "TGRO"
-        ]
-    ], 
-    "touchstone global equity fund": [
-        [
-            "TGEAX", 
-            "TGECX", 
-            "TGEYX", 
-            "TGFIX"
         ]
     ], 
     "tamarack quality income fd cl c": [
@@ -5322,6 +5170,14 @@
     "the bancorp": [
         [
             "TBBK"
+        ]
+    ], 
+    "t rowe price institutional glob": [
+        [
+            "TRGSX", 
+            "RPIGX", 
+            "PRIGX", 
+            "RPGMX"
         ]
     ], 
     "thomson the fltg rate": [
@@ -5350,11 +5206,10 @@
             "XGCHX"
         ]
     ], 
-    "telecomunicacoes de sao paulo s": [
+    "tiaa cref insti sm cap gwth inde": [
         [
-            "VIV"
-        ], 
-        "TSP"
+            "TRCGX"
+        ]
     ], 
     "tosca resources": [
         [
@@ -5394,8 +5249,7 @@
     "triple s management": [
         [
             "GTS"
-        ], 
-        "GTS"
+        ]
     ], 
     "tiaa cref lifestyle moderate fd": [
         [
@@ -5405,10 +5259,10 @@
             "TSMTX"
         ]
     ], 
-    "the quantum": [
+    "themac resources": [
         [
-            "QGP", 
-            "QGP.U"
+            "MAC.VN", 
+            "MAC-H.VN"
         ]
     ], 
     "touchstone diversified value fd": [
@@ -5492,11 +5346,6 @@
             "XPNNX"
         ]
     ], 
-    "trimtabs float shrink etf": [
-        [
-            "TTAC"
-        ]
-    ], 
     "tiaa cref lifecycle 2060 fund": [
         [
             "TLXHX", 
@@ -5513,22 +5362,16 @@
     "treehouse foods": [
         [
             "THS"
-        ], 
-        "THS"
+        ]
     ], 
-    "terrane metals wt a ex 16ap": [
+    "travelzoo": [
         [
-            "TRX-WT-A.VN"
+            "TZOO"
         ]
     ], 
     "toews hedged growth allocation f": [
         [
             "THGWX"
-        ]
-    ], 
-    "transat": [
-        [
-            "TRZ.TO"
         ]
     ], 
     "t rowe price gnma fd": [
@@ -5538,9 +5381,9 @@
     ], 
     "thrivent mid cap growth fund cla": [
         [
+            "LBMGX", 
             "LUGBX"
-        ], 
-        "LBMGX"
+        ]
     ], 
     "taylor ngl 585 deb": [
         [
@@ -5559,10 +5402,10 @@
     ], 
     "tiaa cref lifecycle 2040 fund": [
         [
-            "TCZHX"
-        ], 
-        "TCOIX", 
-        "TCZPX"
+            "TCOIX", 
+            "TCZHX", 
+            "TCZPX"
+        ]
     ], 
     "tiger ethanol intl": [
         [
@@ -5574,14 +5417,9 @@
             "TOU-R.TO"
         ]
     ], 
-    "tetridyn solutions": [
+    "trowe price emerging europe fun": [
         [
-            "TDYS"
-        ]
-    ], 
-    "tucows cl a cmn": [
-        [
-            "TCX"
+            "TREMX"
         ]
     ], 
     "tornier nv": [
@@ -5617,32 +5455,9 @@
             "TYN"
         ]
     ], 
-    "t rowe price target retirement": [
+    "tiaa cref social choice equity": [
         [
-            "PAERX", 
-            "PAFFX", 
-            "PAFTX", 
-            "PAHHX", 
-            "PAHRX", 
-            "PAIRX", 
-            "PAJRX", 
-            "PAKRX", 
-            "PANRX", 
-            "PAOFX", 
-            "PATVX", 
-            "RPGRX", 
-            "RPTFX", 
-            "TRARX", 
-            "TRFFX", 
-            "TRFOX", 
-            "TRHRX", 
-            "TRROX", 
-            "TRRTX", 
-            "TRRUX", 
-            "TRRVX", 
-            "TRRWX", 
-            "TRTFX", 
-            "TRTGX"
+            "TISCX"
         ]
     ], 
     "ta idex marsico growth class a": [
@@ -5692,14 +5507,23 @@
             "TPH-DB-B.TO"
         ]
     ], 
-    "tsb financial": [
+    "teton westwood balanced fund cla": [
         [
-            "TSBC"
+            "WBCCX", 
+            "WEBAX", 
+            "WEBCX", 
+            "WBBIX"
         ]
     ], 
-    "the bank of kentucky financial": [
+    "tag oil wts": [
         [
-            "BKYF"
+            "TAO-WT.VN", 
+            "TAO-WT.TO"
+        ]
+    ], 
+    "tamarock treasury plus money": [
+        [
+            "TTPXX"
         ]
     ], 
     "the gabelli global": [
@@ -5707,9 +5531,9 @@
             "GDL-A"
         ]
     ], 
-    "turbo capital": [
+    "trimble navigation": [
         [
-            "TBO.VN"
+            "TRMB"
         ]
     ], 
     "tcw lifeplan aggressive fund i c": [
@@ -5723,9 +5547,9 @@
             "TDG-UN.TO"
         ]
     ], 
-    "technology research": [
+    "thermodynetics": [
         [
-            "TRCI"
+            "TDYT"
         ]
     ], 
     "the european equity fund": [
@@ -5771,28 +5595,21 @@
     "transunion": [
         [
             "TRU"
-        ], 
-        "TRU"
+        ]
     ], 
     "the blackrock dividend acheivers": [
         [
             "XBDVX"
         ]
     ], 
-    "t rowe price diversified mid": [
+    "terra energy res": [
         [
-            "PRDMX", 
-            "RPTTX"
+            "TEGR"
         ]
     ], 
     "tsx gold index": [
         [
             "ITT-GG-D.TO"
-        ]
-    ], 
-    "transmeta": [
-        [
-            "TMTA"
         ]
     ], 
     "treasure state bk": [
@@ -5805,14 +5622,14 @@
             "TEK.VN"
         ]
     ], 
-    "trowe price institutional core": [
+    "timken": [
         [
-            "TICPX"
+            "TKR"
         ]
     ], 
-    "timothy plan largemidcap value": [
+    "thompson designs": [
         [
-            "TLVCX"
+            "TPND"
         ]
     ], 
     "tech solutions": [
@@ -5840,12 +5657,9 @@
             "TXTR"
         ]
     ], 
-    "touchstone mid cap value fund": [
+    "tigris uranium": [
         [
-            "TCVAX", 
-            "TCVIX", 
-            "TCVYX", 
-            "TMFCX"
+            "TU.VN"
         ]
     ], 
     "the hartford us government secu": [
@@ -5853,10 +5667,9 @@
             "FIUAX"
         ]
     ], 
-    "torrayresolute smallmid cap gro": [
+    "taminco common stoc": [
         [
-            "TRSDX", 
-            "TRSMX"
+            "TAM"
         ]
     ], 
     "tiger international reso": [
@@ -5864,9 +5677,9 @@
             "TGR.VN"
         ]
     ], 
-    "terabeam": [
+    "tiaa cref insti sm cap val index": [
         [
-            "PRXM"
+            "TRSVX"
         ]
     ], 
     "texas capital": [
@@ -5881,15 +5694,15 @@
     ], 
     "timothy plan fixed income fund c": [
         [
+            "TFIAX", 
             "TFICX"
-        ], 
-        "TFIAX"
+        ]
     ], 
     "twyford ventures": [
         [
+            "TWY-P.VN", 
             "TWY.VN"
-        ], 
-        "TWY-P.VN"
+        ]
     ], 
     "trelawney resources": [
         [
@@ -5903,12 +5716,12 @@
     ], 
     "touchstone small cap growth fund": [
         [
-            "THSIX"
-        ], 
-        "MXAIX", 
-        "MXCAX", 
-        "MXCSX", 
-        "MXCIX"
+            "MXCIX", 
+            "THSIX", 
+            "MXAIX", 
+            "MXCAX", 
+            "MXCSX"
+        ]
     ], 
     "texstar oil": [
         [
@@ -5986,13 +5799,18 @@
     ], 
     "the gabelli equity trust": [
         [
+            "GAB-G", 
             "XGABX"
-        ], 
-        "GAB-G"
+        ]
     ], 
-    "transcat": [
+    "the canadian shield fund": [
         [
-            "TRNS"
+            "MSP-UN.TO"
+        ]
+    ], 
+    "trackpower": [
+        [
+            "TPWR"
         ]
     ], 
     "tax free money market fund rbc": [
@@ -6007,10 +5825,9 @@
             "TOPZ"
         ]
     ], 
-    "tlo capital": [
+    "terrane metals wt a ex 16ap": [
         [
-            "TEE-P.VN", 
-            "TEE-H.VN"
+            "TRX-WT-A.VN"
         ]
     ], 
     "the dreyfuslaurel fds drey": [
@@ -6018,14 +5835,9 @@
             "DMBXX"
         ]
     ], 
-    "tessco tech": [
+    "tetridyn solutions": [
         [
-            "TESS"
-        ]
-    ], 
-    "taomee holdings": [
-        [
-            "TAOM"
+            "TDYS"
         ]
     ], 
     "talon metals": [
@@ -6038,62 +5850,58 @@
             "TCLIX"
         ]
     ], 
-    "t rowe price us bond enhanced": [
-        [
-            "PBDIX"
-        ]
-    ], 
     "td bank ser y": [
         [
             "TD-PR-Y.TO"
         ]
     ], 
-    "thescore wts": [
+    "templeton global balanced fund c": [
         [
-            "SCR-WT.VN"
+            "TCINX", 
+            "TINCX", 
+            "FCGBX", 
+            "TAGBX"
         ]
     ], 
     "tegna": [
         [
-            "TGNA"
-        ], 
-        "TGN-", 
-        "GCI", 
-        "TGNA"
+            "TGNA", 
+            "GCI", 
+            "TGN-"
+        ]
     ], 
     "tsx energy trust index": [
         [
-            "IRT-EE-N.TO"
-        ], 
-        "RTEN.TO"
+            "IRT-EE-N.TO", 
+            "RTEN.TO"
+        ]
     ], 
     "td bank ser s": [
         [
             "TD-PR-S.TO"
         ]
     ], 
-    "trackpower": [
+    "transcat": [
         [
-            "TPWR"
+            "TRNS"
         ]
     ], 
     "the gdl fund": [
         [
+            "XGDLX", 
+            "GDLXR", 
             "GDL", 
             "GDL^B"
-        ], 
-        "XGDLX", 
-        "GDL", 
-        "GDLXR"
+        ]
     ], 
     "the hartford global financial fd": [
         [
             "HGFYX"
         ]
     ], 
-    "tpln global smaller cl r6": [
+    "the profit fund": [
         [
-            "FBOGX"
+            "PVALX"
         ]
     ], 
     "track data cp": [
@@ -6121,9 +5929,12 @@
             "TLMR"
         ]
     ], 
-    "tactical multi purpose fund": [
+    "the hartford healthcare fund cla": [
         [
-            "TMPFX"
+            "HGHAX", 
+            "HGHBX", 
+            "HGHIX", 
+            "HGHFX"
         ]
     ], 
     "tiaa cref lifecycle index 2040 f": [
@@ -6134,9 +5945,9 @@
             "TLZHX"
         ]
     ], 
-    "treasury hedged vaneck etf": [
+    "targets trust xxv": [
         [
-            "THHY"
+            "TGM"
         ]
     ], 
     "tenth avenue petroleum c": [
@@ -6161,11 +5972,6 @@
             "TBZ.VN"
         ]
     ], 
-    "the eafe fund class k": [
-        [
-            "BGEKX"
-        ]
-    ], 
     "test zwzzt": [
         [
             "ZWZZT"
@@ -6183,9 +5989,9 @@
     ], 
     "tpg pace energy holdings": [
         [
-            "TPGE.U"
-        ], 
-        "TPG.U"
+            "TPGE.U", 
+            "TPG.U"
+        ]
     ], 
     "tactex controls": [
         [
@@ -6225,20 +6031,18 @@
             "TOOT"
         ]
     ], 
-    "third avenue focused credit fund": [
+    "transtech svc ptnrs": [
         [
-            "TFCIX", 
-            "TFCVX"
+            "TTSPU"
         ]
     ], 
     "the charles schwab": [
         [
             "SCHW", 
-            "SCHW^B", 
+            "SCHW^D", 
             "SCHW^C", 
-            "SCHW^D"
-        ], 
-        "SCHW"
+            "SCHW^B"
+        ]
     ], 
     "tamarack tax free income fund": [
         [
@@ -6284,16 +6088,17 @@
             "TTHI"
         ]
     ], 
-    "the hartford tax free california": [
+    "tanqueray resources": [
         [
-            "HTFBX"
+            "TQY.VN"
         ]
     ], 
-    "t rowe price overseas stock fun": [
+    "thornburg international growth f": [
         [
-            "TROSX", 
-            "PAEIX", 
-            "TROIX"
+            "TIGAX", 
+            "TIGCX", 
+            "TINGX", 
+            "TIGVX"
         ]
     ], 
     "the boston small cap val": [
@@ -6306,15 +6111,15 @@
             "TPFIX"
         ]
     ], 
-    "thrivent growth income plus": [
+    "treasury hedged vaneck etf": [
         [
-            "TEIAX", 
-            "TEIIX"
+            "THHY"
         ]
     ], 
-    "t rowe price high yield fund": [
+    "the western investment of cda": [
         [
-            "PRHIX"
+            "WI-P.VN", 
+            "WI.VN"
         ]
     ], 
     "t rowe price science technolo": [
@@ -6322,11 +6127,9 @@
             "PASTX"
         ]
     ], 
-    "t rowe price retirement balance": [
+    "the carlyle": [
         [
-            "PARIX", 
-            "RRTIX", 
-            "TRRIX"
+            "CG"
         ]
     ], 
     "transamerica inflation protected": [
@@ -6352,20 +6155,14 @@
             "TVLYX"
         ]
     ], 
-    "time warner": [
-        [
-            "TWX"
-        ], 
-        "TWX"
-    ], 
     "t rowe price retirement 2040 fu": [
         [
             "TRRDX"
         ]
     ], 
-    "touchstone us gvt money market f": [
+    "truett hurst cl a": [
         [
-            "TSGXX"
+            "THST"
         ]
     ], 
     "touchstone value fd cl a": [
@@ -6373,14 +6170,18 @@
             "TVLAX"
         ]
     ], 
-    "touchstone value fd cl c": [
+    "teekay offshore partners lp": [
         [
-            "TVLCX"
+            "TOO^A", 
+            "TOO-A", 
+            "TOO-B", 
+            "TOO^B", 
+            "TOO"
         ]
     ], 
-    "t rowe price retirement 2005 fu": [
+    "the hartford midcap fund class": [
         [
-            "TRRFX"
+            "HFMIX"
         ]
     ], 
     "test zvzzt": [
@@ -6388,20 +6189,15 @@
             "ZVZZT"
         ]
     ], 
-    "t rowe price institutional fron": [
+    "tradeshow products": [
         [
-            "PRFFX"
+            "TSPD"
         ]
     ], 
     "t rowe price retirement 2040 fd": [
         [
             "PARDX", 
             "RRTDX"
-        ]
-    ], 
-    "trust for credit unions money": [
-        [
-            "TCUXX"
         ]
     ], 
     "telemig celular": [
@@ -6439,9 +6235,19 @@
             "IRT-RT-E.TO"
         ]
     ], 
-    "the bond fund of america class c": [
+    "tracon pharma cmn": [
         [
-            "BFACX"
+            "TCON"
+        ]
+    ], 
+    "tutogen medical": [
+        [
+            "TTG"
+        ]
+    ], 
+    "tac capital": [
+        [
+            "TAC-P.VN"
         ]
     ], 
     "trinity valley energy": [
@@ -6474,19 +6280,9 @@
             "TCT-UN.TO"
         ]
     ], 
-    "targets trust xxv": [
-        [
-            "TGM"
-        ]
-    ], 
     "tactical high yield etf ft": [
         [
             "HYLS"
-        ]
-    ], 
-    "transamerica high yield bond a": [
-        [
-            "TAHDX"
         ]
     ], 
     "textron 208": [
@@ -6570,13 +6366,6 @@
             "TRTL"
         ]
     ], 
-    "tortoise select opportunity fund": [
-        [
-            "TOPCX", 
-            "TOPIX", 
-            "TOPTX"
-        ]
-    ], 
     "taiwan greater china fund": [
         [
             "TFC"
@@ -6587,14 +6376,19 @@
             "TOCQX"
         ]
     ], 
-    "t rowe price retirement 2035 fu": [
+    "tms international": [
         [
-            "TRRJX"
+            "TMS"
         ]
     ], 
-    "toro the": [
+    "tdam money market portfolio inv": [
         [
-            "TTC"
+            "WTOXX"
+        ]
+    ], 
+    "templeton world cl r6": [
+        [
+            "FTWRX"
         ]
     ], 
     "tatmar ventures": [
@@ -6617,14 +6411,24 @@
             "TARO"
         ]
     ], 
+    "thornburg international value fu": [
+        [
+            "TGVAX", 
+            "TGVIX", 
+            "TGVRX", 
+            "THGBX", 
+            "THVRX", 
+            "TIVRX"
+        ]
+    ], 
     "touchstone clover core fixed": [
         [
             "TCFIX"
         ]
     ], 
-    "tiaa cref bond plus fd instituti": [
+    "teton westwood income fd class": [
         [
-            "TIBFX"
+            "WESIX"
         ]
     ], 
     "treasury obligations fund is sha": [
@@ -6644,14 +6448,15 @@
             "TIGR"
         ]
     ], 
-    "tdam 1 to 5 year corporate bond": [
-        [
-            "TDFPX"
-        ]
-    ], 
     "tdam new york municipal money m": [
         [
             "TDYXX"
+        ]
+    ], 
+    "tesco": [
+        [
+            "TESO", 
+            "TEO.TO"
         ]
     ], 
     "the hartford healthcare hls fund": [
@@ -6660,9 +6465,9 @@
             "HIAHX"
         ]
     ], 
-    "transamerica dynamic income advi": [
+    "thai fund": [
         [
-            "IGTVX"
+            "TTF"
         ]
     ], 
     "terraco gold": [
@@ -6688,15 +6493,13 @@
     "transmontaigne partners lp": [
         [
             "TLP"
-        ], 
-        "TLP"
+        ]
     ], 
     "tal education": [
         [
-            "TAL"
-        ], 
-        "TAL", 
-        "XRS"
+            "TAL", 
+            "XRS"
+        ]
     ], 
     "town sports internat": [
         [
@@ -6819,13 +6622,47 @@
     ], 
     "tiaa cref lifecycle 2050 fund": [
         [
+            "TCLPX", 
             "TFTHX"
-        ], 
-        "TCLPX"
+        ]
     ], 
     "torvec": [
         [
             "TOVC"
+        ]
+    ], 
+    "the hartford target retirement 2": [
+        [
+            "HTKRX", 
+            "HTTYX", 
+            "HTJTX", 
+            "HTHCX", 
+            "HTWBX", 
+            "HTMTX", 
+            "HTHAX", 
+            "HTJRX", 
+            "HTKTX", 
+            "HTNRX", 
+            "HTLTX", 
+            "HTWYX", 
+            "HTTCX", 
+            "HTMSX", 
+            "HTTAX", 
+            "HTPSX", 
+            "HTLRX", 
+            "HTPTX", 
+            "HTKSX", 
+            "HTHYX", 
+            "HTHBX", 
+            "HTWCX", 
+            "HTWAX", 
+            "HTJSX", 
+            "HTNSX", 
+            "HTLSX", 
+            "HTNTX", 
+            "HTMRX", 
+            "HTTBX", 
+            "HTPRX"
         ]
     ], 
     "target asset allocation fds targ": [
@@ -6896,9 +6733,9 @@
             "TTFXX"
         ]
     ], 
-    "talecris biotherapeutics holding": [
+    "toro resources": [
         [
-            "TLCR"
+            "TRK.VN"
         ]
     ], 
     "third avenue small cap value fun": [
@@ -6927,17 +6764,19 @@
             "TFIXX"
         ]
     ], 
-    "tesoro petroleum": [
+    "touchstone large cap relative": [
         [
-            "TSO"
+            "TRVAX", 
+            "TRVCX", 
+            "TRVIX"
         ]
     ], 
     "tiaa cref lifecycle 2025 fund": [
         [
-            "TCQHX"
-        ], 
-        "TCYIX", 
-        "TCQPX"
+            "TCQHX", 
+            "TCYIX", 
+            "TCQPX"
+        ]
     ], 
     "till cap res vt shrs": [
         [
@@ -6979,6 +6818,11 @@
             "GDAIX"
         ]
     ], 
+    "the cushing royalty income fun": [
+        [
+            "SRF"
+        ]
+    ], 
     "the boston international": [
         [
             "SDISX"
@@ -6999,6 +6843,11 @@
             "TTN-B.TO"
         ]
     ], 
+    "thornburg value fund class i sha": [
+        [
+            "TVIFX"
+        ]
+    ], 
     "touchstone global real estate fu": [
         [
             "TGAAX", 
@@ -7009,35 +6858,37 @@
     ], 
     "tiaa cref mid cap growth fund": [
         [
-            "TRGPX"
-        ], 
-        "TRPWX", 
-        "TCMGX", 
-        "TRGMX", 
-        "TCMHX"
+            "TRGPX", 
+            "TCMGX", 
+            "TRGMX", 
+            "TCMHX", 
+            "TRPWX"
+        ]
     ], 
     "treasury obligations fund ss sha": [
         [
             "TOSXX"
         ]
     ], 
-    "the ab portfolios ab conservat": [
+    "transamerica mid cap value oppor": [
         [
-            "ABPAX", 
-            "ABPBX", 
-            "ABPCX", 
-            "ABPYX", 
-            "APPRX", 
-            "APWIX", 
-            "APWKX"
+            "MCVAX", 
+            "MCVCX", 
+            "MVTIX", 
+            "MVTRX", 
+            "TAMOX", 
+            "MVTTX", 
+            "TOTFX", 
+            "TOTRX", 
+            "TOTTX"
         ]
     ], 
     "thrivent diversified income plus": [
         [
-            "BBHYX"
-        ], 
-        "AAHYX", 
-        "THYFX"
+            "BBHYX", 
+            "AAHYX", 
+            "THYFX"
+        ]
     ], 
     "tiaa cref social choice bond fd": [
         [
@@ -7057,9 +6908,9 @@
             "THCT"
         ]
     ], 
-    "the dreyfus third century fund": [
+    "teck cominco 3 exchg d": [
         [
-            "DTCYX"
+            "TCK-DB.TO"
         ]
     ], 
     "transeastern power trust": [
@@ -7068,16 +6919,15 @@
             "TEP-UN.VN"
         ]
     ], 
+    "the connecticut bank trust": [
+        [
+            "CTBC"
+        ]
+    ], 
     "tcw enhanced commmodity strategy": [
         [
             "TGGWX"
         ]
-    ], 
-    "tetra technologies": [
-        [
-            "TTI"
-        ], 
-        "TTI"
     ], 
     "tucows": [
         [
@@ -7099,33 +6949,11 @@
             "EWT"
         ]
     ], 
-    "t rowe price new income fd": [
-        [
-            "PRCIX"
-        ]
-    ], 
-    "transalta power lp": [
-        [
-            "TPW-UN.TO"
-        ]
-    ], 
     "tortoise energy capital": [
         [
+            "TYY-A", 
             "TYY"
-        ], 
-        "TYY-A"
-    ], 
-    "templeton developing markets tru": [
-        [
-            "TDADX", 
-            "TEDMX"
         ]
-    ], 
-    "the rubicon project": [
-        [
-            "RUBI"
-        ], 
-        "RUBI"
     ], 
     "tibco software": [
         [
@@ -7139,25 +6967,9 @@
             "TLRRX"
         ]
     ], 
-    "the westaim": [
-        [
-            "WED.VN"
-        ]
-    ], 
     "tribune debs 29": [
         [
             "TXA"
-        ]
-    ], 
-    "the hartford growth opportunitie": [
-        [
-            "FGRWX", 
-            "HGOAX", 
-            "HGOBX", 
-            "HGOCX", 
-            "HGOIX", 
-            "HGOYX", 
-            "HGOFX"
         ]
     ], 
     "torchmark cap tr iii": [
@@ -7174,11 +6986,6 @@
     "the data income fund": [
         [
             "DGI-DB.TO"
-        ]
-    ], 
-    "trico bancshares": [
-        [
-            "TCBK"
         ]
     ], 
     "taiwan semiconductor manufacturing": [
@@ -7231,40 +7038,38 @@
             "PRSUX"
         ]
     ], 
+    "taomee holdings": [
+        [
+            "TAOM"
+        ]
+    ], 
     "the toronto dominion bank": [
         [
-            "TD-PP.TO"
-        ], 
-        "TD-PI.TO", 
-        "TD-PR.TO", 
-        "TD-PS.TO", 
-        "TD-PY.TO"
+            "TD-PR.TO", 
+            "TD-PI.TO", 
+            "TD-PP.TO", 
+            "TD-PY.TO", 
+            "TD-PS.TO"
+        ]
     ], 
     "templeton growth fund class r": [
         [
             "TEGRX"
         ]
     ], 
-    "thrivent municipal bond fund cla": [
-        [
-            "TMBBX"
-        ], 
-        "TMBIX"
-    ], 
     "topbuild": [
         [
             "BLD"
-        ], 
-        "BLD"
+        ]
     ], 
     "tripos": [
         [
             "TRPS"
         ]
     ], 
-    "the fairholme focused income fun": [
+    "toro the": [
         [
-            "FOCIX"
+            "TTC"
         ]
     ], 
     "tcp international holdings": [
@@ -7361,8 +7166,7 @@
     "teva pharmaceutical industries": [
         [
             "TEVA"
-        ], 
-        "TEVA"
+        ]
     ], 
     "trintech grp adr": [
         [
@@ -7377,11 +7181,6 @@
     "trans india acq wts": [
         [
             "TIL.W"
-        ]
-    ], 
-    "tamerlane ventures": [
-        [
-            "TAM.VN"
         ]
     ], 
     "tcg primary liquidity money mark": [
@@ -7399,12 +7198,13 @@
             "TOL.VN"
         ]
     ], 
-    "tiaa cref lifecycle 2035 fund": [
+    "transparent value large cap core": [
         [
-            "TCIIX"
-        ], 
-        "TCYPX", 
-        "TCYHX"
+            "TVBIX", 
+            "TVBAX", 
+            "TVBCX", 
+            "TVFBX"
+        ]
     ], 
     "trez capital senior mort": [
         [
@@ -7436,14 +7236,9 @@
             "IIVLX"
         ]
     ], 
-    "the us government fixed income": [
+    "telefonica": [
         [
-            "HCUSX"
-        ]
-    ], 
-    "taipan resources": [
-        [
-            "TPN.VN"
+            "TEF"
         ]
     ], 
     "tirex resources": [
@@ -7476,11 +7271,9 @@
     ], 
     "telecom italia spa": [
         [
-            "TI", 
-            "TI.A"
-        ], 
-        "TI", 
-        "TI.A"
+            "TI.A", 
+            "TI"
+        ]
     ], 
     "tekfen holding": [
         [
@@ -7533,11 +7326,6 @@
             "WEEIX"
         ]
     ], 
-    "the global alpha equity fund c": [
-        [
-            "BGAKX"
-        ]
-    ], 
     "tcw value added fund n class": [
         [
             "TGSSX"
@@ -7586,14 +7374,6 @@
     "true gold mining": [
         [
             "TGM.VN"
-        ]
-    ], 
-    "templeton global balanced fund c": [
-        [
-            "TCINX", 
-            "TINCX", 
-            "FCGBX", 
-            "TAGBX"
         ]
     ], 
     "thornburg intermediate municipal": [
@@ -7658,9 +7438,16 @@
             "BSGPX"
         ]
     ], 
-    "tiaa cref growth income fund r": [
+    "temple hotels 775": [
         [
-            "TRGIX"
+            "TPH-DB-D.TO"
+        ]
+    ], 
+    "ta idex pimco real return tips c": [
+        [
+            "IRRAX", 
+            "IRRBX", 
+            "IRRLX"
         ]
     ], 
     "tri valley": [
@@ -7685,28 +7472,18 @@
     ], 
     "two oaks diversified growth": [
         [
+            "TWOAX", 
             "TWOCX"
-        ], 
-        "TWOAX"
+        ]
     ], 
-    "the hartford municipal real retu": [
+    "touchstone small cap fund instit": [
         [
-            "HTNAX", 
-            "HTNBX", 
-            "HTNCX", 
-            "HTNIX", 
-            "HTNYX", 
-            "HTNFX"
+            "TSFIX"
         ]
     ], 
     "the fresh market": [
         [
             "TFM"
-        ]
-    ], 
-    "tile shop hldgs cmn": [
-        [
-            "TTS"
         ]
     ], 
     "tiaa cref global natural resourc": [
@@ -7735,9 +7512,11 @@
             "TITRX"
         ]
     ], 
-    "thompson bond fund": [
+    "t rowe price qm us small mi": [
         [
-            "THOPX"
+            "TQSAX", 
+            "TQSIX", 
+            "TQSMX"
         ]
     ], 
     "templeton foreign smaller": [
@@ -7747,10 +7526,9 @@
             "FTFAX"
         ]
     ], 
-    "transcontinental c": [
+    "trowe 2015 retirement fund advi": [
         [
-            "TCL-A.TO", 
-            "TCL-B.TO"
+            "PARHX"
         ]
     ], 
     "tessera technologies": [
@@ -7774,19 +7552,19 @@
             "TPSAX"
         ]
     ], 
-    "tiaa cref lifecycle 2035 retire": [
+    "timbercreek financial": [
         [
-            "TCLRX"
+            "TF.TO"
         ]
     ], 
-    "texas industries": [
+    "timberline res": [
         [
-            "TXI"
+            "TBLC"
         ]
     ], 
-    "tamarock treasury plus money": [
+    "transact energy": [
         [
-            "TTPXX"
+            "TEGY"
         ]
     ], 
     "toreador explorer fund instituti": [
@@ -7822,29 +7600,32 @@
     ], 
     "transcanada": [
         [
+            "TRP", 
+            "TRP-PC.TO", 
             "TRP.TO"
-        ], 
-        "TRP-PC.TO", 
-        "TRP"
+        ]
     ], 
     "teleplus world": [
         [
             "TLPE"
         ]
     ], 
-    "tangelo games": [
+    "the community fin cp": [
         [
-            "GEL.VN"
+            "TCFC"
         ]
     ], 
-    "the international equity fund": [
+    "transparent value large cap valu": [
         [
-            "BGIFX", 
-            "BGIOX", 
-            "BGITX", 
-            "BGIVX", 
-            "BGIKX", 
-            "BINSX"
+            "TVVIX", 
+            "TVVAX", 
+            "TVVCX", 
+            "TVVFX"
+        ]
+    ], 
+    "telular": [
+        [
+            "WRLS"
         ]
     ], 
     "transparent value large cap mark": [
@@ -7865,9 +7646,9 @@
             "TYFG"
         ]
     ], 
-    "timberland": [
+    "trans america industries": [
         [
-            "TBL"
+            "TSA.VN"
         ]
     ], 
     "tiaa cref enhanced large cap val": [
@@ -7881,12 +7662,16 @@
             "BGNOX"
         ]
     ], 
+    "top image systems": [
+        [
+            "TISA"
+        ]
+    ], 
     "terreno realty": [
         [
-            "TRNO", 
-            "TRNO^A"
-        ], 
-        "TRNO"
+            "TRNO^A", 
+            "TRNO"
+        ]
     ], 
     "tcw relative value large cap fun": [
         [
@@ -7966,6 +7751,12 @@
             "TWQTX"
         ]
     ], 
+    "tcwgargoyle dynamic 500 market": [
+        [
+            "TFMNX", 
+            "TFMSX"
+        ]
+    ], 
     "tapestry resource": [
         [
             "TPR-H.VN"
@@ -7981,18 +7772,25 @@
             "DGIFX"
         ]
     ], 
-    "thermoceramix corporatio": [
+    "the hartford global all asset fu": [
         [
-            "TCX.VN"
+            "HLAAX", 
+            "HLACX", 
+            "HLAIX", 
+            "HLARX", 
+            "HLASX", 
+            "HLATX", 
+            "HLAYX", 
+            "HLAFX"
         ]
     ], 
     "tortoise energy infrastructure": [
         [
-            "TYG-A", 
             "TYG-B", 
-            "TYG-C"
-        ], 
-        "TYG"
+            "TYG-C", 
+            "TYG-A", 
+            "TYG"
+        ]
     ], 
     "tableau software class a": [
         [
@@ -8029,6 +7827,11 @@
             "TIO.TO"
         ]
     ], 
+    "time lending califrn": [
+        [
+            "TIML"
+        ]
+    ], 
     "total energy services trust": [
         [
             "TOT-UN.TO"
@@ -8051,21 +7854,21 @@
             "HEAR"
         ]
     ], 
-    "teryl resources": [
+    "tronox cmn cl b": [
         [
-            "TRC.VN"
+            "TRX.B"
         ]
     ], 
-    "the ibero america fund": [
+    "terra firma resources": [
         [
-            "XSNFX"
+            "TFR.VN"
         ]
     ], 
     "teck resources cl b": [
         [
-            "TECK.B.TO"
-        ], 
-        "TECK-B.TO"
+            "TECK.B.TO", 
+            "TECK-B.TO"
+        ]
     ], 
     "tableau software": [
         [
@@ -8074,20 +7877,18 @@
     ], 
     "teck resources cl a": [
         [
-            "TECK.A.TO"
-        ], 
-        "TECK-A.TO"
+            "TECK.A.TO", 
+            "TECK-A.TO"
+        ]
     ], 
     "the asia tigers fund": [
         [
             "XGRRX"
         ]
     ], 
-    "tamarack valley energy": [
+    "tcw concentrated value fund i c": [
         [
-            "TVE.VN", 
-            "TVE-R.VN", 
-            "TVE.TO"
+            "TGFFX"
         ]
     ], 
     "the american funds income srs u": [
@@ -8098,10 +7899,9 @@
             "CGTEX"
         ]
     ], 
-    "tcw emerging markets local curre": [
+    "tt sprint targets": [
         [
-            "TGWIX", 
-            "TGWNX"
+            "TSR"
         ]
     ], 
     "trans lux cp": [
@@ -8114,9 +7914,9 @@
             "TQNT"
         ]
     ], 
-    "transalta prfd seri": [
+    "trueblue": [
         [
-            "TA-PR-D.TO"
+            "TBI"
         ]
     ], 
     "trigon metals": [
@@ -8134,19 +7934,16 @@
             "WEIMX"
         ]
     ], 
-    "toews tactical defensive alpha f": [
+    "tsakos energy navigation limit": [
         [
-            "TTDAX"
+            "TNP-B", 
+            "TNP-C", 
+            "TNP-D"
         ]
     ], 
     "twl": [
         [
             "TWLP"
-        ]
-    ], 
-    "the whitewave foods": [
-        [
-            "WWAV"
         ]
     ], 
     "tcm small mid cap growth": [
@@ -8165,6 +7962,11 @@
         [
             "EXBD", 
             "CEB"
+        ]
+    ], 
+    "turner market neutral fd insti c": [
+        [
+            "TMNEX"
         ]
     ], 
     "tiaa cref tax exempt bond fd ret": [
@@ -8280,8 +8082,7 @@
     "teledyne technologies": [
         [
             "TDY"
-        ], 
-        "TDY"
+        ]
     ], 
     "trinidad drilling": [
         [
@@ -8333,14 +8134,18 @@
             "TPN-P.VN"
         ]
     ], 
-    "thrivent mid cap stock fund clas": [
+    "the hartford world bond fd cl": [
         [
-            "TMSIX"
+            "HWDIX"
         ]
     ], 
-    "trans world entert": [
+    "touchstone international equity": [
         [
-            "TWMC"
+            "TIEAX", 
+            "TIEYX", 
+            "TIECX", 
+            "PTIEX", 
+            "TIELX"
         ]
     ], 
     "the gabelli healthcare amp wellness trust": [
@@ -8353,8 +8158,7 @@
     "tillys": [
         [
             "TLYS"
-        ], 
-        "TLYS"
+        ]
     ], 
     "the gamco global opportunity fd": [
         [
@@ -8369,8 +8173,7 @@
     "turkcell iletisim hizmetleri": [
         [
             "TKC"
-        ], 
-        "TKC"
+        ]
     ], 
     "the hartford high yield fund": [
         [
@@ -8400,19 +8203,26 @@
             "TTP"
         ]
     ], 
-    "torque energy": [
+    "tahoe resources": [
         [
-            "TQE.VN"
+            "THO.TO", 
+            "TAHO"
         ]
     ], 
-    "tactile systems technology": [
+    "the hartford conservative alloca": [
         [
-            "TCMD"
+            "HCVIX", 
+            "HCVFX"
         ]
     ], 
     "ts telecom": [
         [
             "TOM-H.VN"
+        ]
+    ], 
+    "t2 biosystems cs": [
+        [
+            "TTOO"
         ]
     ], 
     "trowe price 2035 retirement fun": [
@@ -8421,21 +8231,14 @@
             "RRTPX"
         ]
     ], 
-    "tx holdings": [
+    "the american fds income srs u": [
         [
-            "TXHG"
+            "RGVGX"
         ]
     ], 
-    "touchstone mid cap growth class": [
+    "tasca resources": [
         [
-            "TEGYX"
-        ]
-    ], 
-    "the global alpha equity fund s": [
-        [
-            "BGAEX", 
-            "BGATX", 
-            "BGAOX"
+            "TAC.VN"
         ]
     ], 
     "t rowe price floating rate fund": [
@@ -8467,12 +8270,12 @@
     ], 
     "transamerica money market class": [
         [
+            "IATXX", 
             "IBTXX", 
             "IMLXX", 
-            "TAMXX", 
-            "TAPXX"
-        ], 
-        "IATXX"
+            "TAPXX", 
+            "TAMXX"
+        ]
     ], 
     "t rowe price mid cap value fund": [
         [
@@ -8518,15 +8321,19 @@
             "TCLTX"
         ]
     ], 
-    "tag oil wts": [
+    "tsb financial": [
         [
-            "TAO-WT.VN", 
-            "TAO-WT.TO"
+            "TSBC"
         ]
     ], 
-    "transamerica event driven class": [
+    "the tax exempt bond fund of amer": [
         [
-            "TENIX"
+            "TFEBX"
+        ]
+    ], 
+    "team fincl": [
+        [
+            "TFIN"
         ]
     ], 
     "transamerica partners core bond": [
@@ -8534,14 +8341,17 @@
             "DVGCX"
         ]
     ], 
-    "thompson designs": [
+    "timothy plan largemidcap value": [
         [
-            "TPND"
+            "TLVCX"
         ]
     ], 
-    "tigris uranium": [
+    "touchstone mid cap value fund": [
         [
-            "TU.VN"
+            "TCVAX", 
+            "TCVIX", 
+            "TCVYX", 
+            "TMFCX"
         ]
     ], 
     "terra tech": [
@@ -8552,6 +8362,11 @@
     "transenterix": [
         [
             "TRXC"
+        ]
+    ], 
+    "touchstone mid cap growth insti": [
+        [
+            "TEGIX"
         ]
     ], 
     "threadneedle global equity incom": [
@@ -8565,21 +8380,16 @@
             "TORZX"
         ]
     ], 
-    "tellurian new": [
-        [
-            "TELL"
-        ]
-    ], 
     "t rowe price growth stock fund": [
         [
+            "PRUFX", 
+            "TRSAX", 
             "RRGSX"
-        ], 
-        "TRSAX", 
-        "PRUFX"
+        ]
     ], 
-    "the profit fund": [
+    "tpln global smaller cl r6": [
         [
-            "PVALX"
+            "FBOGX"
         ]
     ], 
     "trilogy international partners": [
@@ -8603,6 +8413,11 @@
             "RBFGX"
         ]
     ], 
+    "tamm oil gas cp": [
+        [
+            "TAMO"
+        ]
+    ], 
     "transamerica partners large core": [
         [
             "DVGIX"
@@ -8613,27 +8428,20 @@
             "BFAFX"
         ]
     ], 
-    "tailwind financial": [
-        [
-            "TNF", 
-            "TNF.U", 
-            "TNF.W"
-        ]
-    ], 
     "t rowe price small cap value fd": [
         [
+            "PRSVX", 
             "PASVX"
-        ], 
-        "PRSVX"
+        ]
     ], 
     "the bond fund of america class b": [
         [
             "BFABX"
         ]
     ], 
-    "tracon pharma cmn": [
+    "the bond fund of america class c": [
         [
-            "TCON"
+            "BFACX"
         ]
     ], 
     "trovagene": [
@@ -8641,9 +8449,12 @@
             "TROV"
         ]
     ], 
-    "telava networks": [
+    "touchstone emerging markets equi": [
         [
-            "TLVA"
+            "TEFCX", 
+            "TEMAX", 
+            "TEMYX", 
+            "TMEIX"
         ]
     ], 
     "test aazst": [
@@ -8671,9 +8482,13 @@
             "TEQHX"
         ]
     ], 
-    "toba industries": [
+    "the long term global growth equi": [
         [
-            "TBG-H.VN"
+            "BGLFX", 
+            "BGLNX", 
+            "BGLTX", 
+            "BGLKX", 
+            "BSGLX"
         ]
     ], 
     "true north commercial": [
@@ -8691,8 +8506,12 @@
     "teleflex": [
         [
             "TFX"
-        ], 
-        "TFX"
+        ]
+    ], 
+    "transcanada cumul redeem": [
+        [
+            "TRP-PR-C.TO"
+        ]
     ], 
     "technical olympic": [
         [
@@ -8721,9 +8540,9 @@
             "PGARX"
         ]
     ], 
-    "toro resources": [
+    "talecris biotherapeutics holding": [
         [
-            "TRK.VN"
+            "TLCR"
         ]
     ], 
     "t rowe price total equity marke": [
@@ -8741,9 +8560,9 @@
             "TCAR"
         ]
     ], 
-    "teck cominco 3 exchg d": [
+    "the dreyfus third century fund": [
         [
-            "TCK-DB.TO"
+            "DTCYX"
         ]
     ], 
     "tundra semiconductor": [
@@ -8771,9 +8590,9 @@
             "PNC-Q"
         ]
     ], 
-    "torrential energy": [
+    "the fairholme focused income fun": [
         [
-            "TNL.VN"
+            "FOCIX"
         ]
     ], 
     "transcanada pref series 15": [
@@ -8836,17 +8655,20 @@
             "TSGHX"
         ]
     ], 
-    "thornburg value fund class i sha": [
+    "the hartford growth opportunitie": [
         [
-            "TVIFX"
+            "FGRWX", 
+            "HGOAX", 
+            "HGOBX", 
+            "HGOCX", 
+            "HGOIX", 
+            "HGOYX", 
+            "HGOFX"
         ]
     ], 
-    "teton westwood balanced fund cla": [
+    "the global alpha equity fund c": [
         [
-            "WBCCX", 
-            "WEBAX", 
-            "WEBCX", 
-            "WBBIX"
+            "BGAKX"
         ]
     ], 
     "tiaa cref lifecycle index 2020 f": [
@@ -8867,16 +8689,14 @@
             "BBFBX"
         ]
     ], 
-    "timken steel cmn": [
+    "tile shop hldgs cmn": [
         [
-            "TMST"
+            "TTS"
         ]
     ], 
-    "t rowe price qm us small mi": [
+    "thompson bond fund": [
         [
-            "TQSAX", 
-            "TQSIX", 
-            "TQSMX"
+            "THOPX"
         ]
     ], 
     "tiaa cref lifecycle fd 2055 inst": [
@@ -8884,9 +8704,10 @@
             "TTRIX"
         ]
     ], 
-    "trowe 2015 retirement fund advi": [
+    "transcontinental c": [
         [
-            "PARHX"
+            "TCL-A.TO", 
+            "TCL-B.TO"
         ]
     ], 
     "total return tactical etf spdr": [
@@ -8900,19 +8721,21 @@
             "TFIFX"
         ]
     ], 
-    "tdam short term bond fund": [
+    "trinity bio adr": [
         [
-            "TDSBX"
+            "TRIB"
         ]
     ], 
-    "the bond fund of america class a": [
+    "the global alpha equity fund s": [
         [
-            "ABNDX"
+            "BGAEX", 
+            "BGATX", 
+            "BGAOX"
         ]
     ], 
-    "the community fin cp": [
+    "tangelo games": [
         [
-            "TCFC"
+            "GEL.VN"
         ]
     ], 
     "t rowe price institutional long": [
@@ -8925,10 +8748,9 @@
             "TGADX"
         ]
     ], 
-    "t rowe price intermediate tax f": [
+    "technology leaders fund a series": [
         [
-            "PRAHX", 
-            "PRIHX"
+            "TLFQX"
         ]
     ], 
     "tcw global flexible allocation f": [
@@ -8937,9 +8759,9 @@
             "TGPLX"
         ]
     ], 
-    "tutogen medical": [
+    "trustco bank ny": [
         [
-            "TTG"
+            "TRST"
         ]
     ], 
     "timeline": [
@@ -8980,19 +8802,15 @@
             "TSAGX"
         ]
     ], 
-    "tsakos energy navigation limit": [
+    "toews tactical defensive alpha f": [
         [
-            "TNP-B", 
-            "TNP-C", 
-            "TNP-D"
+            "TTDAX"
         ]
     ], 
-    "timothy plan small cap value fun": [
+    "the whitewave foods": [
         [
-            "TPLNX", 
-            "TPVIX"
-        ], 
-        "TSVCX"
+            "WWAV"
+        ]
     ], 
     "td bank pref series 14": [
         [
@@ -9030,10 +8848,9 @@
             "TLB.TO"
         ]
     ], 
-    "the hartford conservative alloca": [
+    "tactile systems technology": [
         [
-            "HCVIX", 
-            "HCVFX"
+            "TCMD"
         ]
     ], 
     "trowe price retirement 2045 fun": [
@@ -9041,9 +8858,10 @@
             "TRRKX"
         ]
     ], 
-    "tac capital": [
+    "tembec": [
         [
-            "TAC-P.VN"
+            "TMB.TO", 
+            "TMB-WT.TO"
         ]
     ], 
     "tamarack value fund": [
@@ -9086,18 +8904,18 @@
             "XTYYX"
         ]
     ], 
-    "touchstone healthcare biotechn": [
+    "tdam insti us government fun": [
         [
-            "THBCX"
+            "TDHXX"
         ]
     ], 
     "touchstone small cap value fd": [
         [
-            "TVOIX"
-        ], 
-        "TVOAX", 
-        "TVOCX", 
-        "TVOYX"
+            "TVOAX", 
+            "TVOYX", 
+            "TVOIX", 
+            "TVOCX"
+        ]
     ], 
     "trinity pl hldgs": [
         [
@@ -9114,14 +8932,16 @@
             "TYRIA"
         ]
     ], 
-    "trinity bio adr": [
+    "tdam short term bond fund": [
         [
-            "TRIB"
+            "TDSBX"
         ]
     ], 
-    "teton westwood mighty mites fund": [
+    "tiaa cref institutional money": [
         [
-            "WEMMX"
+            "TIRXX", 
+            "TCIXX", 
+            "TIEXX"
         ]
     ], 
     "the hartford international growt": [
@@ -9132,6 +8952,11 @@
             "HNCJX", 
             "HNCYX", 
             "HNCFX"
+        ]
+    ], 
+    "tcm small cap growth fund a seri": [
+        [
+            "TCMSX"
         ]
     ], 
     "tcw international small cap fd c": [
@@ -9159,9 +8984,9 @@
             "FOSCX"
         ]
     ], 
-    "tahera diamond": [
+    "tantech holdings cmn": [
         [
-            "TAH.TO"
+            "TANH"
         ]
     ], 
     "turner large growth fund insti c": [
@@ -9189,9 +9014,9 @@
             "TIHPX"
         ]
     ], 
-    "trecora resources": [
+    "transglobe apartment reit": [
         [
-            "TREC"
+            "TGA-UN.TO"
         ]
     ], 
     "trenchant capital": [
@@ -9199,9 +9024,10 @@
             "TCC-H.VN"
         ]
     ], 
-    "tokai pharma cmn": [
+    "tower semiconductor": [
         [
-            "TKAI"
+            "TSEM", 
+            "TSEMG"
         ]
     ], 
     "tivo": [
@@ -9214,9 +9040,13 @@
             "TDTFX"
         ]
     ], 
-    "tcw emerging markets income fun": [
+    "tiaa cref social choice internat": [
         [
-            "TGEIX"
+            "TSOEX", 
+            "TSOHX", 
+            "TSONX", 
+            "TSOPX", 
+            "TSORX"
         ]
     ], 
     "tcw smid cap growth fund i class": [
@@ -9233,15 +9063,14 @@
             "TCSWX"
         ]
     ], 
-    "terreno resources": [
+    "tinkerine studios": [
         [
-            "TNO.VN", 
-            "TNO-H.VN"
+            "TTD.VN"
         ]
     ], 
-    "thompson largecap fund": [
+    "totally hip technologies": [
         [
-            "THPGX"
+            "THP.VN"
         ]
     ], 
     "top 10 split trust prf": [
@@ -9263,9 +9092,14 @@
     ], 
     "titan medical": [
         [
+            "TMD.VN", 
             "TMD.TO"
-        ], 
-        "TMD.VN"
+        ]
+    ], 
+    "tweed marijuana": [
+        [
+            "TWD.VN"
+        ]
     ], 
     "teal exploration mi ning": [
         [
@@ -9277,11 +9111,12 @@
             "RTIUX"
         ]
     ], 
-    "thrivent small cap stock fund": [
+    "tiaa cref lifecycle 2020 fund": [
         [
-            "BBSMX"
-        ], 
-        "TSCSX"
+            "TCWIX", 
+            "TCWHX", 
+            "TCWPX"
+        ]
     ], 
     "tax exempt high yield bond fund": [
         [
@@ -9297,9 +9132,9 @@
     ], 
     "templeton global income fund": [
         [
+            "GIM", 
             "XGIMX"
-        ], 
-        "GIM"
+        ]
     ], 
     "transamerica mlp energy income": [
         [
@@ -9346,6 +9181,11 @@
             "AGRYX"
         ]
     ], 
+    "toba industries": [
+        [
+            "TBG-H.VN"
+        ]
+    ], 
     "triad guaranty": [
         [
             "TGIC"
@@ -9379,9 +9219,14 @@
             "TML.TO"
         ]
     ], 
-    "transamerica focus class": [
+    "telson resources": [
         [
-            "TAFPX"
+            "TSN.VN"
+        ]
+    ], 
+    "tank sports": [
+        [
+            "TNSP"
         ]
     ], 
     "the hartford municipal opportun": [
@@ -9397,10 +9242,9 @@
             "MERIX"
         ]
     ], 
-    "turner global opportunities fund": [
+    "transamerica high yield bond a": [
         [
-            "TGLBX", 
-            "TGLPX"
+            "TAHDX"
         ]
     ], 
     "torrent energy": [
@@ -9428,11 +9272,15 @@
             "PAHIX"
         ]
     ], 
+    "the hartford value fd cl b": [
+        [
+            "HVFBX"
+        ]
+    ], 
     "the blackstone lp": [
         [
             "BX"
-        ], 
-        "BX"
+        ]
     ], 
     "tarku resources": [
         [
@@ -9486,21 +9334,21 @@
             "TPCG"
         ]
     ], 
-    "tarragon": [
+    "templeton global bond 529 port c": [
         [
-            "TARR"
+            "TGLCX"
         ]
     ], 
     "titan medical wts": [
         [
-            "TMD-WT.VN"
-        ], 
-        "TMD-WT-A.TO", 
-        "TMD-WT-B.TO", 
-        "TMD-WT-C.TO", 
-        "TMD-WT-D.TO", 
-        "TMD-WT-E.TO", 
-        "TMD-WT.TO"
+            "TMD-WT.TO", 
+            "TMD-WT.VN", 
+            "TMD-WT-C.TO", 
+            "TMD-WT-B.TO", 
+            "TMD-WT-D.TO", 
+            "TMD-WT-A.TO", 
+            "TMD-WT-E.TO"
+        ]
     ], 
     "trico marine sv wt b": [
         [
@@ -9517,11 +9365,6 @@
             "TEMGX", 
             "TESGX", 
             "TGSAX"
-        ]
-    ], 
-    "typhoon exploration": [
-        [
-            "TYP.VN"
         ]
     ], 
     "teton westwood intermediate bond": [
@@ -9567,10 +9410,10 @@
     ], 
     "toronto dominion bank": [
         [
-            "TD-PO.TO", 
-            "TD.TO"
-        ], 
-        "TD"
+            "TD.TO", 
+            "TD", 
+            "TD-PO.TO"
+        ]
     ], 
     "thomas": [
         [
@@ -9580,8 +9423,7 @@
     "teekay tankers": [
         [
             "TNK"
-        ], 
-        "TNK"
+        ]
     ], 
     "torray institutional fund": [
         [
@@ -9593,11 +9435,9 @@
             "XTD.TO"
         ]
     ], 
-    "touchstone market neutral equity": [
+    "tiaa cref high yield fd retail c": [
         [
-            "TSEAX", 
-            "TSECX", 
-            "TSEYX"
+            "TIYRX"
         ]
     ], 
     "transamerica partners inflation": [
@@ -9700,9 +9540,9 @@
             "ISMTX"
         ]
     ], 
-    "trade desk": [
+    "titan uranium wt a ex 21oct0": [
         [
-            "TTD"
+            "TUE-WT-A.VN"
         ]
     ], 
     "t rowe price ultra short term b": [
@@ -9724,13 +9564,8 @@
     ], 
     "tiaa cref short term bond fund": [
         [
+            "TSTPX", 
             "TCTHX"
-        ], 
-        "TSTPX"
-    ], 
-    "tigertel communications": [
-        [
-            "TTL.VN"
         ]
     ], 
     "the eafe choice fund class k": [
@@ -9765,20 +9600,13 @@
     ], 
     "teekay lng partners lp": [
         [
-            "TGP"
-        ], 
-        "TGP", 
-        "TGP^A"
+            "TGP", 
+            "TGP^A"
+        ]
     ], 
-    "transparent value directional": [
+    "the brown capital management mid": [
         [
-            "TVFRX", 
-            "TVRAX", 
-            "TVRCX", 
-            "TVRIX", 
-            "TVPLX", 
-            "TVPMX", 
-            "TVPNX"
+            "BCMVX"
         ]
     ], 
     "top 20 us dividend trust": [
@@ -9786,9 +9614,9 @@
             "TUT-UN.TO"
         ]
     ], 
-    "the bank of new york mellon": [
+    "the hartford check balances": [
         [
-            "BK-C"
+            "HCKIX"
         ]
     ], 
     "thallion pharma in com npv": [
@@ -9839,9 +9667,17 @@
             "TLC.TO"
         ]
     ], 
-    "turner mid cap equity fund inves": [
+    "transamerica small cap growth": [
         [
-            "TMCFX"
+            "TASPX", 
+            "TSPFX", 
+            "CSGTX", 
+            "TSPRX", 
+            "TSPTX", 
+            "RTSGX", 
+            "ASGTX", 
+            "RTSTX", 
+            "ISCGX"
         ]
     ], 
     "technologies scan": [
@@ -9883,13 +9719,8 @@
     ], 
     "t rowe price new asia fund": [
         [
+            "PNSIX", 
             "PRASX"
-        ], 
-        "PNSIX"
-    ], 
-    "the hartford world bond fd cl y": [
-        [
-            "HWDYX"
         ]
     ], 
     "thornburg california ter": [
@@ -9921,13 +9752,13 @@
     ], 
     "tcw relative value small cap fun": [
         [
+            "TGOIX", 
             "TGOKX"
-        ], 
-        "TGOIX"
+        ]
     ], 
-    "trius investments": [
+    "triausmin": [
         [
-            "TRU.VN"
+            "TOR.TO"
         ]
     ], 
     "temoris resources": [
@@ -9955,12 +9786,10 @@
             "THOR"
         ]
     ], 
-    "the allstate": [
+    "trimtabs float shrink etf": [
         [
-            "ALL-C"
-        ], 
-        "ALL-E", 
-        "ALL-F"
+            "TTAC"
+        ]
     ], 
     "true north commercial reit": [
         [
@@ -9992,14 +9821,14 @@
             "TTOIX"
         ]
     ], 
+    "targacept": [
+        [
+            "TRGT"
+        ]
+    ], 
     "t rowe price european stock fd": [
         [
             "PRESX"
-        ]
-    ], 
-    "tiaa cref bond fund inst": [
-        [
-            "TIBDX"
         ]
     ], 
     "tdam insti us government fund": [
@@ -10033,10 +9862,16 @@
             "TYG"
         ]
     ], 
-    "tdam global low volatility equit": [
+    "tcw spectrum fund i": [
         [
-            "TDGVX", 
-            "TDLVX"
+            "TGLIX"
+        ]
+    ], 
+    "tiaa cref lifecycle 2030 fund": [
+        [
+            "TCHPX", 
+            "TCHHX", 
+            "TCRIX"
         ]
     ], 
     "tiaa cref high yield fund advi": [
@@ -10053,10 +9888,10 @@
     ], 
     "thompson creek metals": [
         [
+            "TC-T", 
+            "TCM.TO", 
             "TC"
-        ], 
-        "TC-T", 
-        "TCM.TO"
+        ]
     ], 
     "tethys petroleum": [
         [
@@ -10092,22 +9927,30 @@
             "THGIX"
         ]
     ], 
-    "thornburg international growth f": [
+    "thrivent municipal bond fund cla": [
         [
-            "TIGAX", 
-            "TIGCX", 
-            "TINGX", 
-            "TIGVX"
+            "TMBIX", 
+            "TMBBX"
         ]
     ], 
-    "telefonica brasil": [
+    "tigertel communications": [
         [
-            "VIV"
+            "TTL.VN"
         ]
     ], 
-    "thrivent money market fund insti": [
+    "the cushing mlp total return fund": [
         [
-            "AALXX"
+            "SRV"
+        ]
+    ], 
+    "texas roadhouse": [
+        [
+            "TXRH"
+        ]
+    ], 
+    "the bond fund of america class a": [
+        [
+            "ABNDX"
         ]
     ], 
     "transamerica equity class t": [
@@ -10130,9 +9973,9 @@
             "TMACX"
         ]
     ], 
-    "tintina resources": [
+    "trowe price institutional small": [
         [
-            "TAU.VN"
+            "TRSSX"
         ]
     ], 
     "target 2055 fund i class": [
@@ -10156,9 +9999,9 @@
             "TSOYX"
         ]
     ], 
-    "territorial bancorp": [
+    "tierra xp latin america real": [
         [
-            "TBNK"
+            "LARE"
         ]
     ], 
     "t rowe price us treasury long": [
@@ -10176,9 +10019,9 @@
             "TGCFX"
         ]
     ], 
-    "trudy": [
+    "torchlight energy": [
         [
-            "TRDY"
+            "TRCH"
         ]
     ], 
     "tianyin pharmaceutical": [
@@ -10202,9 +10045,10 @@
             "TRSCX"
         ]
     ], 
-    "trio tech international": [
+    "transtech svcs prtnr": [
         [
-            "TRT"
+            "TTSP", 
+            "TTSPW"
         ]
     ], 
     "tiaa cref large cap growth fund": [
@@ -10224,15 +10068,14 @@
             "TGUSX"
         ]
     ], 
-    "taxmasters": [
+    "trafalgar energy": [
         [
-            "TAXS"
+            "TFL.TO"
         ]
     ], 
-    "tcw emerging markets equities fu": [
+    "time warner": [
         [
-            "TGMIX", 
-            "TGMMX"
+            "TWX"
         ]
     ], 
     "tierone finl cp": [
@@ -10243,6 +10086,11 @@
     "the gabelli value 25 fund c": [
         [
             "GVCAX"
+        ]
+    ], 
+    "the staffing": [
+        [
+            "TSGL"
         ]
     ], 
     "trek mining": [
@@ -10262,26 +10110,28 @@
     ], 
     "tiaa cref lifestyle income fd": [
         [
-            "TSITX"
-        ], 
-        "TLSRX", 
-        "TSILX", 
-        "TSIPX"
+            "TSIPX", 
+            "TLSRX", 
+            "TSITX", 
+            "TSILX"
+        ]
     ], 
     "trimax": [
         [
             "TMXO"
         ]
     ], 
-    "trowe price 2045 retirement fun": [
+    "the weitz funds short intermedia": [
         [
-            "PARLX", 
-            "RRTRX"
+            "WEFIX"
         ]
     ], 
-    "tamarack tex free income fund": [
+    "touchstone global equity fund": [
         [
-            "TTRSX"
+            "TGEAX", 
+            "TGECX", 
+            "TGEYX", 
+            "TGFIX"
         ]
     ], 
     "touchstone mid cap value opportu": [
@@ -10292,14 +10142,21 @@
             "TMOYX"
         ]
     ], 
-    "terra nova energy": [
+    "tax free obligations fund is sha": [
         [
-            "TGC.VN"
+            "TBIXX"
         ]
     ], 
-    "torch river res": [
+    "tcwgargoyle dynamic 500 fund": [
         [
-            "TCR.VN"
+            "TFDIX"
+        ]
+    ], 
+    "timothy plan small cap value fun": [
+        [
+            "TPVIX", 
+            "TSVCX", 
+            "TPLNX"
         ]
     ], 
     "transamerica high yield muni": [
@@ -10319,9 +10176,9 @@
             "TGLKX"
         ]
     ], 
-    "twin butte energy": [
+    "the thai capital fund": [
         [
-            "TBE.TO"
+            "XXTFX"
         ]
     ], 
     "terra firma capital": [
@@ -10345,15 +10202,19 @@
             "TORQ.VN"
         ]
     ], 
-    "tiaa cref short term bond fd ret": [
+    "tfshedged futures fund": [
         [
-            "TCTRX", 
-            "TISRX"
+            "TFSHX"
         ]
     ], 
-    "tsx health care index": [
+    "terrex energy": [
         [
-            "ITT-HH-C.TO"
+            "TER.VN"
+        ]
+    ], 
+    "tubemogul cmn": [
+        [
+            "TUBE"
         ]
     ], 
     "talbots": [
@@ -10362,36 +10223,31 @@
             "TLB.W"
         ]
     ], 
-    "t rowe price personal strategy": [
+    "tactical offensive equity fd": [
         [
-            "PRSIX", 
-            "TRPBX", 
-            "TRSGX", 
-            "PPIPX", 
-            "TGIPX", 
-            "TPPAX"
+            "TCOEX"
         ]
     ], 
     "triumph gold": [
         [
-            "TIG.VN"
-        ], 
-        "AUCU.VN"
+            "TIG.VN", 
+            "AUCU.VN"
+        ]
     ], 
     "tyler technologies": [
         [
             "TYL"
-        ], 
-        "TYL"
+        ]
     ], 
     "tdam short term bond fund adviso": [
         [
             "TDSHX"
         ]
     ], 
-    "t rowe price institutional high": [
+    "t rowe price equity income fund": [
         [
-            "TRHYX"
+            "RRFDX", 
+            "REIPX"
         ]
     ], 
     "t rowe price growth income fu": [
@@ -10401,19 +10257,20 @@
     ], 
     "tiaa cref lifecycle 2015 fund": [
         [
-            "TCNIX"
-        ], 
-        "TCNHX", 
-        "TCFPX"
+            "TCFPX", 
+            "TCNIX", 
+            "TCNHX"
+        ]
     ], 
     "tanqueray exploration": [
         [
             "TQY-H.VN"
         ]
     ], 
-    "tupperware": [
+    "thrivent growth income plus": [
         [
-            "TUP"
+            "TEIAX", 
+            "TEIIX"
         ]
     ], 
     "tnr technical": [
@@ -10426,36 +10283,34 @@
             "TEM-WT.VN"
         ]
     ], 
-    "thinkpath": [
+    "tsx real estate index": [
         [
-            "THPHF"
+            "ITT-RT-E.TO"
         ]
     ], 
-    "tortoise energy independence fund": [
+    "templeton global opportunities t": [
         [
-            "NDP"
+            "TEGOX"
         ]
     ], 
-    "transamerica global real estate": [
+    "transamerica focus class": [
         [
-            "TRSIX"
+            "TAFPX"
         ]
     ], 
-    "the cash management tr of americ": [
+    "the hartford world bond fd cl r5": [
         [
-            "CKAXX", 
-            "CKBXX", 
-            "CKCXX", 
-            "CKEXX", 
-            "CKFXX"
+            "HWDTX"
         ]
     ], 
-    "tiaa cref lifecycle index 2060 f": [
+    "thirty five split": [
         [
-            "TVIHX", 
-            "TVIIX", 
-            "TVIPX", 
-            "TVITX"
+            "TFS.TO"
+        ]
+    ], 
+    "transeuro energy": [
+        [
+            "TSU.VN"
         ]
     ], 
     "the hartford world bond fd cl r3": [
@@ -10486,10 +10341,9 @@
             "GBCIX"
         ]
     ], 
-    "tcw global real estate fund clas": [
+    "takara resources": [
         [
-            "TGREX", 
-            "TGRYX"
+            "TKK.VN"
         ]
     ], 
     "tissera": [
@@ -10502,14 +10356,9 @@
             "GSPT"
         ]
     ], 
-    "tudor gold": [
+    "tor minerals intl": [
         [
-            "TUD.VN"
-        ]
-    ], 
-    "the enlightened gourmet": [
-        [
-            "ENLG"
+            "TORM"
         ]
     ], 
     "touchstone merger arbitrage fd": [
@@ -10517,9 +10366,9 @@
             "TMGLX"
         ]
     ], 
-    "t rowe price intl equity index": [
+    "tronox": [
         [
-            "PIEQX"
+            "TROX"
         ]
     ], 
     "the guardian asset allocation f": [
@@ -10532,14 +10381,19 @@
             "THWI"
         ]
     ], 
-    "templeton instl fds foreig": [
+    "the alger fds alger capital appr": [
         [
-            "TFEQX"
+            "ACAZX"
         ]
     ], 
     "trust for professional managers": [
         [
             "AGPLX"
+        ]
+    ], 
+    "trx": [
+        [
+            "TRXI"
         ]
     ], 
     "towers watson": [
@@ -10606,9 +10460,15 @@
             "TAU-RT.VN"
         ]
     ], 
-    "total world stock index etf vang": [
+    "turner global opportunities fund": [
         [
-            "VT"
+            "TGLBX", 
+            "TGLPX"
+        ]
+    ], 
+    "tiaa cref lifecycle 2045 fd inst": [
+        [
+            "TTFIX"
         ]
     ], 
     "tcw international growth fd cl": [
@@ -10621,9 +10481,9 @@
             "TD-PE.TO"
         ]
     ], 
-    "transnatl auto grp": [
+    "thornburg mtg pfd c": [
         [
-            "TAMG"
+            "TMA-C"
         ]
     ], 
     "telenav": [
@@ -10698,9 +10558,11 @@
             "TISGX"
         ]
     ], 
-    "tamm oil gas cp": [
+    "trilogy metals": [
         [
-            "TAMO"
+            "TMQ", 
+            "TMQ.TO", 
+            "TRI-H.VN"
         ]
     ], 
     "the hartford global growth fund": [
@@ -10708,11 +10570,16 @@
             "HGLBX"
         ]
     ], 
+    "tsx venture index": [
+        [
+            "JX.TO"
+        ]
+    ], 
     "tiaa cref lifecycle 2045 fund": [
         [
-            "TTFHX"
-        ], 
-        "TTFPX"
+            "TTFHX", 
+            "TTFPX"
+        ]
     ], 
     "touchstone sands capital insti g": [
         [
@@ -10769,9 +10636,10 @@
             "TOHXX"
         ]
     ], 
-    "tax free money market fund rbc r": [
+    "thornburg strategic income fd": [
         [
-            "TMRXX"
+            "TSIRX", 
+            "TSRRX"
         ]
     ], 
     "transamerica floating rate class": [
@@ -10794,11 +10662,9 @@
             "TCP"
         ]
     ], 
-    "t rowe price global high income": [
+    "tufco technologies": [
         [
-            "PAIHX", 
-            "RPIHX", 
-            "RPOIX"
+            "TFCO"
         ]
     ], 
     "typhoon touch techs": [
@@ -10806,14 +10672,23 @@
             "TYPT"
         ]
     ], 
-    "terra nova acq": [
+    "t rowe price new income fd": [
         [
-            "CPBR"
+            "PRCIX"
         ]
     ], 
-    "trincan capital": [
+    "thornburg longshort equity fund": [
         [
-            "TRN.VN"
+            "THLSX"
+        ]
+    ], 
+    "thornburg strategic income fund": [
+        [
+            "TSIAX", 
+            "TSICX", 
+            "TSIIX", 
+            "TSRIX", 
+            "TSRSX"
         ]
     ], 
     "thrivent partner small cap value": [
@@ -10822,9 +10697,10 @@
             "TPSIX"
         ]
     ], 
-    "tactical air defense": [
+    "the aes": [
         [
-            "TADF"
+            "AES", 
+            "AES^C.CL"
         ]
     ], 
     "teucrium wti crude oil": [
@@ -10839,9 +10715,9 @@
     ], 
     "taseko mines": [
         [
+            "TGB", 
             "TKO.TO"
-        ], 
-        "TGB"
+        ]
     ], 
     "t rowe price spectrum growth fd": [
         [
@@ -10861,24 +10737,24 @@
     ], 
     "twoco petroleums": [
         [
-            "TWO-H.VN"
-        ], 
-        "TWO.VN"
+            "TWO-H.VN", 
+            "TWO.VN"
+        ]
     ], 
     "tcg premier money market fund": [
         [
             "GRIXX"
         ]
     ], 
-    "terex": [
+    "tricon capital": [
         [
-            "TEX"
-        ], 
-        "TEX"
+            "TCN.TO", 
+            "TCN-DB-A.TO"
+        ]
     ], 
-    "t2 biosystems cs": [
+    "titanium rts": [
         [
-            "TTOO"
+            "TIC-RT.VN"
         ]
     ], 
     "target international equity port": [
@@ -10900,17 +10776,16 @@
     "teradata": [
         [
             "TDC"
-        ], 
-        "TDC"
+        ]
     ], 
     "touchmark bancshares": [
         [
             "TMAK"
         ]
     ], 
-    "tristate capital hld": [
+    "thornburg value fund class r4": [
         [
-            "TSC"
+            "TVIRX"
         ]
     ], 
     "the hartford smallcap growth fun": [
@@ -10946,6 +10821,11 @@
     "the gamco global telecommunicati": [
         [
             "GTTIX"
+        ]
+    ], 
+    "transax intl": [
+        [
+            "TNSX"
         ]
     ], 
     "thrivent municipal bond fund": [
@@ -10996,6 +10876,11 @@
             "TCWCX"
         ]
     ], 
+    "thescore wts": [
+        [
+            "SCR-WT.VN"
+        ]
+    ], 
     "tropic intl": [
         [
             "TRPO"
@@ -11031,14 +10916,18 @@
             "RNNEX"
         ]
     ], 
-    "transakt": [
+    "the hartford midcap value fund c": [
         [
-            "TAKDF"
+            "HMVJX", 
+            "HMVRX", 
+            "HMVSX", 
+            "HMVTX", 
+            "HMVFX"
         ]
     ], 
-    "tiaa cref large cap value inst c": [
+    "transmeta": [
         [
-            "TRLIX"
+            "TMTA"
         ]
     ], 
     "tasty baking": [
@@ -11051,18 +10940,9 @@
             "LSIXX"
         ]
     ], 
-    "ta idex transamerica convertible": [
+    "transition metals": [
         [
-            "ICVAX", 
-            "ICVBX", 
-            "ICVLX"
-        ]
-    ], 
-    "ta idex templeton transamerica g": [
-        [
-            "IGLBX", 
-            "IGLLX", 
-            "IGLWX"
+            "XTM.VN"
         ]
     ], 
     "tarkio fund": [
@@ -11138,19 +11018,42 @@
             "TBMIX"
         ]
     ], 
-    "tapestry pharma": [
+    "t rowe price target retirement": [
         [
-            "TPPH"
+            "PAERX", 
+            "PAFFX", 
+            "PAFTX", 
+            "PAHHX", 
+            "PAHRX", 
+            "PAIRX", 
+            "PAJRX", 
+            "PAKRX", 
+            "PANRX", 
+            "PAOFX", 
+            "PATVX", 
+            "RPGRX", 
+            "RPTFX", 
+            "TRARX", 
+            "TRFFX", 
+            "TRFOX", 
+            "TRHRX", 
+            "TRROX", 
+            "TRRTX", 
+            "TRRUX", 
+            "TRRVX", 
+            "TRRWX", 
+            "TRTFX", 
+            "TRTGX"
         ]
     ], 
-    "taylor frigon core growth fund": [
+    "transat": [
         [
-            "TFCGX"
+            "TRZ.TO"
         ]
     ], 
-    "templeton world cl r6": [
+    "the bank of kentucky financial": [
         [
-            "FTWRX"
+            "BKYF"
         ]
     ], 
     "tri gold resources": [
@@ -11175,9 +11078,9 @@
     ], 
     "t rowe price real assets fund": [
         [
+            "PRAFX", 
             "PRIKX"
-        ], 
-        "PRAFX"
+        ]
     ], 
     "touchstone active bond fund clas": [
         [
@@ -11205,11 +11108,6 @@
         [
             "GVTAX", 
             "GVTIX"
-        ]
-    ], 
-    "the brown capital management int": [
-        [
-            "BCISX"
         ]
     ], 
     "tiaa cref lifecycle index 2030 f": [
@@ -11255,9 +11153,9 @@
             "TSP-DB.VN"
         ]
     ], 
-    "the hartford growth fd cl c": [
+    "transalta pref series b": [
         [
-            "HGWCX"
+            "TA-PR-E.TO"
         ]
     ], 
     "the toronto dom bank non cum": [
@@ -11265,15 +11163,9 @@
             "TD-PK.TO"
         ]
     ], 
-    "the hartford global alpha fund c": [
+    "the eafe fund class k": [
         [
-            "HAPAX", 
-            "HAPCX", 
-            "HAPIX", 
-            "HAPRX", 
-            "HAPSX", 
-            "HAPTX", 
-            "HAPYX"
+            "BGEKX"
         ]
     ], 
     "the hartford quality bond fund c": [
@@ -11303,9 +11195,9 @@
             "TRT.VN"
         ]
     ], 
-    "the hartford midcap fund class": [
+    "t rowe price retirement 2005 fu": [
         [
-            "HFMIX"
+            "TRRFX"
         ]
     ], 
     "touchstone large cap value fund": [
@@ -11314,9 +11206,12 @@
             "TVCCX"
         ]
     ], 
-    "tpi composites": [
+    "transparent value small cap fund": [
         [
-            "TPIC"
+            "TVSAX", 
+            "TVSCX", 
+            "TVSFX", 
+            "TVSIX"
         ]
     ], 
     "tamarack institutional tax free": [
@@ -11364,9 +11259,9 @@
             "TWAIX"
         ]
     ], 
-    "toews hedged core frontier fund": [
+    "the giralda fund manager": [
         [
-            "THEMX"
+            "GDAMX"
         ]
     ], 
     "transforma wts": [
@@ -11374,20 +11269,19 @@
             "TAQ.W"
         ]
     ], 
-    "teton westwood income fd class": [
+    "tiaa cref bond plus fd instituti": [
         [
-            "WESIX"
+            "TIBFX"
         ]
     ], 
-    "tesco": [
+    "tesoro petroleum": [
         [
-            "TESO"
-        ], 
-        "TEO.TO"
+            "TSO"
+        ]
     ], 
-    "telson resources": [
+    "the malaysia fund": [
         [
-            "TSN.VN"
+            "XMAYX"
         ]
     ], 
     "tax optimized return income": [
@@ -11395,14 +11289,9 @@
             "TO-A.TO"
         ]
     ], 
-    "temex resources": [
+    "think partnership": [
         [
-            "TME.VN"
-        ]
-    ], 
-    "templeton foreign fund class c": [
-        [
-            "TEFTX"
+            "THK"
         ]
     ], 
     "the cushing renaissance fund": [
@@ -11411,9 +11300,9 @@
             "SZC"
         ]
     ], 
-    "tyco international": [
+    "tamarack valley energy sub r": [
         [
-            "TYC"
+            "TVE-R.TO"
         ]
     ], 
     "turkish investment fund the": [
@@ -11456,9 +11345,9 @@
             "EXCAX"
         ]
     ], 
-    "tidewater midstream": [
+    "the enlightened gourmet": [
         [
-            "TWM.VN"
+            "ENLG"
         ]
     ], 
     "transamerica small cap value cla": [
@@ -11514,14 +11403,14 @@
             "TTR.VN"
         ]
     ], 
-    "trans america industries": [
+    "timberland": [
         [
-            "TSA.VN"
+            "TBL"
         ]
     ], 
-    "top image systems": [
+    "tessco tech": [
         [
-            "TISA"
+            "TESS"
         ]
     ], 
     "target large capitalization grow": [
@@ -11540,16 +11429,9 @@
             "GLBL"
         ]
     ], 
-    "the hartford global all asset fu": [
+    "thermoceramix corporatio": [
         [
-            "HLAAX", 
-            "HLACX", 
-            "HLAIX", 
-            "HLARX", 
-            "HLASX", 
-            "HLATX", 
-            "HLAYX", 
-            "HLAFX"
+            "TCX.VN"
         ]
     ], 
     "thermo fisher scientific": [
@@ -11557,14 +11439,14 @@
             "TMO"
         ]
     ], 
-    "terra firma resources": [
+    "the ibero america fund": [
         [
-            "TFR.VN"
+            "XSNFX"
         ]
     ], 
-    "turner market neutral fd insti c": [
+    "transbotics": [
         [
-            "TMNEX"
+            "TNSB"
         ]
     ], 
     "tiaa cref tax exempt bond fd ins": [
@@ -11580,9 +11462,9 @@
     ], 
     "triangle industries": [
         [
-            "TIA-H.VN"
-        ], 
-        "TIA.VN"
+            "TIA-H.VN", 
+            "TIA.VN"
+        ]
     ], 
     "tiptree fncl cl a cmn": [
         [
@@ -11594,9 +11476,9 @@
             "TDCBX"
         ]
     ], 
-    "the hartford world bond fd cl": [
+    "thrivent mid cap stock fund clas": [
         [
-            "HWDIX"
+            "TMSIX"
         ]
     ], 
     "tech leaders income fund": [
@@ -11609,11 +11491,6 @@
             "OINK"
         ]
     ], 
-    "trimetals mining": [
-        [
-            "TMI.TO"
-        ]
-    ], 
     "trevena": [
         [
             "TRVN"
@@ -11624,9 +11501,9 @@
             "TTRHX"
         ]
     ], 
-    "the tax exempt bond fund of amer": [
+    "tapestry pharma": [
         [
-            "TFEBX"
+            "TPPH"
         ]
     ], 
     "touchstone premium yield equity": [
@@ -11636,9 +11513,11 @@
             "TPYYX"
         ]
     ], 
-    "tcm small cap growth fund a seri": [
+    "tailwind financial": [
         [
-            "TCMSX"
+            "TNF", 
+            "TNF.U", 
+            "TNF.W"
         ]
     ], 
     "transamerica high yield bond cla": [
@@ -11671,39 +11550,43 @@
     "trc": [
         [
             "TRR"
-        ], 
-        "TRR"
-    ], 
-    "templeton international smaller": [
-        [
-            "FTSAX", 
-            "FTSMX"
         ]
     ], 
-    "trx": [
+    "torrential energy": [
         [
-            "TRXI"
+            "TNL.VN"
+        ]
+    ], 
+    "the rubicon project": [
+        [
+            "RUBI"
         ]
     ], 
     "transocean": [
         [
             "RIG"
-        ], 
-        "RIG"
-    ], 
-    "touchstone focused equity instit": [
-        [
-            "TFEIX"
         ]
     ], 
-    "tsx real estate index": [
+    "timken steel cmn": [
         [
-            "ITT-RT-E.TO"
+            "TMST"
         ]
     ], 
-    "tantech holdings cmn": [
+    "tributary small fund ins": [
         [
-            "TANH"
+            "FOSBX"
+        ]
+    ], 
+    "the gabelli healthcare welln": [
+        [
+            "GRX-B", 
+            "GRX-A", 
+            "GGO-A"
+        ]
+    ], 
+    "tahera diamond": [
+        [
+            "TAH.TO"
         ]
     ], 
     "t rowe price retirement 2020 fu": [
@@ -11711,16 +11594,15 @@
             "TRRBX"
         ]
     ], 
-    "transglobe apartment reit": [
+    "trecora resources": [
         [
-            "TGA-UN.TO"
+            "TREC"
         ]
     ], 
-    "tower semiconductor": [
+    "tokai pharma cmn": [
         [
-            "TSEMG"
-        ], 
-        "TSEM"
+            "TKAI"
+        ]
     ], 
     "trane": [
         [
@@ -11732,12 +11614,11 @@
             "TYS.VN"
         ]
     ], 
-    "tiaa cref lifecycle 2020 fund": [
+    "thrivent small cap stock fund": [
         [
-            "TCWPX"
-        ], 
-        "TCWIX", 
-        "TCWHX"
+            "BBSMX", 
+            "TSCSX"
+        ]
     ], 
     "times telecom": [
         [
@@ -11787,14 +11668,19 @@
             "CTMPX"
         ]
     ], 
-    "templeton global bond 529 port c": [
+    "the hartford financial service": [
         [
-            "TGLCX"
+            "HIG-A"
         ]
     ], 
-    "t rowe price spectrum income fd": [
+    "tarragon": [
         [
-            "RPSIX"
+            "TARR"
+        ]
+    ], 
+    "typhoon exploration": [
+        [
+            "TYP.VN"
         ]
     ], 
     "tiaa cref lifecycle index 2045 f": [
@@ -11815,9 +11701,15 @@
             "TGLOX"
         ]
     ], 
-    "the brown capital management mid": [
+    "transparent value directional": [
         [
-            "BCMVX"
+            "TVFRX", 
+            "TVRAX", 
+            "TVRCX", 
+            "TVRIX", 
+            "TVPLX", 
+            "TVPMX", 
+            "TVPNX"
         ]
     ], 
     "timothy plan emerging markets fu": [
@@ -11830,22 +11722,14 @@
             "TRIS"
         ]
     ], 
-    "transamerica small cap growth": [
+    "turner mid cap equity fund inves": [
         [
-            "ASGTX", 
-            "CSGTX", 
-            "ISCGX", 
-            "RTSGX", 
-            "RTSTX", 
-            "TSPFX", 
-            "TSPRX", 
-            "TSPTX"
-        ], 
-        "TASPX"
+            "TMCFX"
+        ]
     ], 
-    "tributary core equity fund insti": [
+    "trius investments": [
         [
-            "FOEPX"
+            "TRU.VN"
         ]
     ], 
     "timbercreek financial 635": [
@@ -11879,9 +11763,9 @@
             "TEO"
         ]
     ], 
-    "tierra xp latin america real": [
+    "territorial bancorp": [
         [
-            "LARE"
+            "TBNK"
         ]
     ], 
     "touchstone mid cap fund class z": [
@@ -11899,9 +11783,10 @@
             "IBALX"
         ]
     ], 
-    "the weitz funds short intermedia": [
+    "trowe price 2045 retirement fun": [
         [
-            "WEFIX"
+            "PARLX", 
+            "RRTRX"
         ]
     ], 
     "the hartford healthcare fd cl c": [
@@ -11921,12 +11806,12 @@
     ], 
     "the intertain": [
         [
-            "IT-DB-A.TO"
-        ], 
-        "ITX.TO", 
-        "IT-DB.TO", 
-        "IT-WT.TO", 
-        "IT.TO"
+            "IT-DB-A.TO", 
+            "ITX.TO", 
+            "IT.TO", 
+            "IT-WT.TO", 
+            "IT-DB.TO"
+        ]
     ], 
     "the hartford healthcare fd cl y": [
         [
@@ -11938,15 +11823,14 @@
             "GCIEX"
         ]
     ], 
-    "tcw developing markets equity fu": [
+    "talend": [
         [
-            "TGDMX", 
-            "TGDPX"
+            "TLND"
         ]
     ], 
-    "the hartford check balances": [
+    "tidewater midstream": [
         [
-            "HCKIX"
+            "TWM.VN"
         ]
     ], 
     "t rowe price global allocation": [
@@ -11956,14 +11840,18 @@
             "TGAFX"
         ]
     ], 
-    "takara resources": [
+    "tcw global real estate fund clas": [
         [
-            "TKK.VN"
+            "TGREX", 
+            "TGRYX"
         ]
     ], 
-    "theratechnologies wt": [
+    "tiaa cref lifecycle index 2035 f": [
         [
-            "TH-WT.TO"
+            "TLYIX", 
+            "TLYPX", 
+            "TLYRX", 
+            "TLYHX"
         ]
     ], 
     "t rowe price emerging markets s": [
@@ -12000,9 +11888,15 @@
             "TBSXX"
         ]
     ], 
-    "tsx venture index": [
+    "the hartford global alpha fund c": [
         [
-            "JX.TO"
+            "HAPAX", 
+            "HAPCX", 
+            "HAPIX", 
+            "HAPRX", 
+            "HAPSX", 
+            "HAPTX", 
+            "HAPYX"
         ]
     ], 
     "the zweig fund": [
@@ -12012,9 +11906,9 @@
     ], 
     "tsx composite index": [
         [
+            "TXCX.TO", 
             "TSXC.TO"
-        ], 
-        "TXCX.TO"
+        ]
     ], 
     "thornburg value fund class r 5": [
         [
@@ -12059,8 +11953,7 @@
     "teladoc": [
         [
             "TDOC"
-        ], 
-        "TDOC"
+        ]
     ], 
     "the hartford world bond fd cl r4": [
         [
@@ -12069,28 +11962,27 @@
     ], 
     "tcf financial": [
         [
-            "TCB", 
+            "TCF.WS", 
+            "TCF^C", 
+            "TCF^B", 
             "TCB.W", 
-            "TCB-B", 
-            "TCB-C", 
-            "TCF", 
-            "TCF-B", 
+            "TCF.W", 
             "TCF-C", 
-            "TCF.W"
-        ], 
-        "TCF", 
-        "TCF.WS", 
-        "TCF^B", 
-        "TCF^C"
+            "TCF-B", 
+            "TCB-C", 
+            "TCB-B", 
+            "TCF", 
+            "TCB"
+        ]
     ], 
     "tree top industries": [
         [
             "TTII"
         ]
     ], 
-    "toro": [
+    "turner market meutral fd cl c": [
         [
-            "TTC"
+            "TMNCX"
         ]
     ], 
     "tortoise north american energy": [
@@ -12118,9 +12010,9 @@
     ], 
     "two harbors investment": [
         [
+            "TWO-A", 
             "TWO.W"
-        ], 
-        "TWO-A"
+        ]
     ], 
     "transcanada pref series 6": [
         [
@@ -12132,6 +12024,11 @@
             "TESAX"
         ]
     ], 
+    "tudor gold": [
+        [
+            "TUD.VN"
+        ]
+    ], 
     "tdam money market portfolio pre": [
         [
             "NPLXX"
@@ -12140,14 +12037,6 @@
     "threadneedle global equity inco": [
         [
             "CTGIX"
-        ]
-    ], 
-    "touchstone international small c": [
-        [
-            "TNSAX", 
-            "TNSCX", 
-            "TNSIX", 
-            "TNSYX"
         ]
     ], 
     "trivalence mining": [
@@ -12168,8 +12057,7 @@
     "technipfmc": [
         [
             "FTI"
-        ], 
-        "FTI"
+        ]
     ], 
     "the emerging markets fund sha": [
         [
@@ -12180,12 +12068,11 @@
     "thor industries": [
         [
             "THO"
-        ], 
-        "THO"
+        ]
     ], 
-    "tax free obligations fund is sha": [
+    "t rowe price spectrum income fd": [
         [
-            "TBIXX"
+            "RPSIX"
         ]
     ], 
     "tanganyika oil": [
@@ -12208,9 +12095,10 @@
             "TISIX"
         ]
     ], 
-    "turner market meutral fd cl c": [
+    "templeton developing markets tru": [
         [
-            "TMNCX"
+            "TDADX", 
+            "TEDMX"
         ]
     ], 
     "the mp 63 fund": [
@@ -12218,12 +12106,9 @@
             "DRIPX"
         ]
     ], 
-    "transparent value large cap valu": [
+    "toronto dominion clsaprf 311": [
         [
-            "TVVIX", 
-            "TVVAX", 
-            "TVVCX", 
-            "TVVFX"
+            "TD-PM.TO"
         ]
     ], 
     "t rowe price new america growth": [
@@ -12233,9 +12118,9 @@
             "PNAIX"
         ]
     ], 
-    "transportadora de gas sa ord b": [
+    "trust for credit unions money": [
         [
-            "TGS"
+            "TCUXX"
         ]
     ], 
     "total market bear 1x direxion": [
@@ -12243,25 +12128,28 @@
             "TOTS"
         ]
     ], 
-    "trans energy": [
+    "touchstone international small c": [
         [
-            "TENG"
+            "TNSAX", 
+            "TNSCX", 
+            "TNSIX", 
+            "TNSYX"
         ]
     ], 
-    "td bank preferred shares": [
+    "target 2015 fund i class": [
         [
-            "TD-PR-R.TO"
+            "TTRTX"
         ]
     ], 
     "the gabelli global utility": [
         [
+            "GLU-A", 
             "XGLUX"
-        ], 
-        "GLU-A"
+        ]
     ], 
-    "time lending califrn": [
+    "transportadora de gas sa ord b": [
         [
-            "TIML"
+            "TGS"
         ]
     ], 
     "trivago nv": [
@@ -12299,26 +12187,26 @@
             "THTI"
         ]
     ], 
-    "tawsho mining": [
+    "trans energy": [
         [
-            "TAW.VN"
+            "TENG"
         ]
     ], 
     "tiaa cref small cap blend index": [
         [
-            "TRHBX"
-        ], 
-        "TISBX", 
-        "TRBIX"
+            "TRHBX", 
+            "TRBIX", 
+            "TISBX"
+        ]
     ], 
     "toreador explorer fund investor": [
         [
             "TMRLX"
         ]
     ], 
-    "taro pharm inds": [
+    "td bank preferred shares": [
         [
-            "TARO"
+            "TD-PR-R.TO"
         ]
     ], 
     "tcw emerging markets income fund": [
@@ -12367,6 +12255,12 @@
             "CNGEX"
         ]
     ], 
+    "tortoise pipeline energy fund": [
+        [
+            "TTP", 
+            "XTTPX"
+        ]
+    ], 
     "texola energy": [
         [
             "TXLA"
@@ -12396,8 +12290,7 @@
     "the travelers": [
         [
             "TRV"
-        ], 
-        "TRV"
+        ]
     ], 
     "tiaa cref lifecycle 2040 retir": [
         [
@@ -12487,10 +12380,9 @@
     ], 
     "templeton dragon fund": [
         [
-            "TDF"
-        ], 
-        "XTDFX", 
-        "TDF"
+            "TDF", 
+            "XTDFX"
+        ]
     ], 
     "t rowe price retirement 2010 fu": [
         [
@@ -12509,9 +12401,9 @@
     ], 
     "talisman energy": [
         [
-            "TLM.TO"
-        ], 
-        "TLM"
+            "TLM.TO", 
+            "TLM"
+        ]
     ], 
     "t rowe price corporate income f": [
         [
@@ -12519,9 +12411,10 @@
             "TICCX"
         ]
     ], 
-    "t rowe price institutional emer": [
+    "tc pipelines lp": [
         [
-            "TREBX"
+            "TCP", 
+            "TCLP"
         ]
     ], 
     "t rowe price retirement 2010 fd": [
@@ -12535,14 +12428,24 @@
             "THIDX"
         ]
     ], 
+    "trakopolis": [
+        [
+            "TRAK.VN"
+        ]
+    ], 
     "tcg cash reserve money market fu": [
         [
             "CRIXX"
         ]
     ], 
-    "the management network": [
+    "toews hedged high yield bond fun": [
         [
-            "TMNG"
+            "THHYX"
+        ]
+    ], 
+    "tawsho mining": [
+        [
+            "TAW.VN"
         ]
     ], 
     "tsodilo resources": [
@@ -12573,8 +12476,7 @@
     "tutor perini": [
         [
             "TPC"
-        ], 
-        "TPC"
+        ]
     ], 
     "t rowe price international disc": [
         [
@@ -12582,9 +12484,9 @@
             "TIDDX"
         ]
     ], 
-    "the empire life insurance pre": [
+    "tellurian new": [
         [
-            "EML-PR-A.TO"
+            "TELL"
         ]
     ], 
     "telecom argentina stet": [
@@ -12599,9 +12501,14 @@
     ], 
     "transamerica flexible income": [
         [
-            "IFLLX"
-        ], 
-        "IDITX"
+            "IFLLX", 
+            "IDITX"
+        ]
+    ], 
+    "taro pharm inds": [
+        [
+            "TARO"
+        ]
     ], 
     "top 20 dividend trust": [
         [
@@ -12618,6 +12525,11 @@
     "texada ventures": [
         [
             "TXDV"
+        ]
+    ], 
+    "taranis resources": [
+        [
+            "TRO.VN"
         ]
     ], 
     "touchstone high yield fd cl a": [
@@ -12646,16 +12558,16 @@
             "TRT.TO"
         ]
     ], 
-    "tcw lifeplan aggressive fund n c": [
+    "transamerica premier cash reseve": [
         [
-            "TGPGX"
+            "TPCXX"
         ]
     ], 
     "tri state 1st banc": [
         [
+            "TSOH", 
             "TSEO"
-        ], 
-        "TSOH"
+        ]
     ], 
     "transamerica growth class r6": [
         [
@@ -12704,9 +12616,9 @@
     ], 
     "thrivent large cap index fund": [
         [
-            "AALCX"
-        ], 
-        "IILCX"
+            "AALCX", 
+            "IILCX"
+        ]
     ], 
     "templeton emerging markets": [
         [
@@ -12721,8 +12633,7 @@
     "tier reit": [
         [
             "TIER"
-        ], 
-        "TIER"
+        ]
     ], 
     "t rowe price institutional floa": [
         [
@@ -12769,9 +12680,9 @@
     ], 
     "tso3": [
         [
+            "TOS.TO", 
             "TOS-WT.TO"
-        ], 
-        "TOS.TO"
+        ]
     ], 
     "thrivent money market fund class": [
         [
@@ -12795,18 +12706,24 @@
     ], 
     "theia resources": [
         [
+            "THH.VN", 
             "THH-P.VN"
-        ], 
-        "THH.VN"
+        ]
     ], 
     "tolima gold": [
         [
             "TOM.VN"
         ]
     ], 
-    "tiaa cref lifecycle 2045 fd inst": [
+    "true product": [
         [
-            "TTFIX"
+            "TPDI"
+        ]
+    ], 
+    "the catholic sri growth portfoli": [
+        [
+            "HCSRX", 
+            "HCSVX"
         ]
     ], 
     "touchstone tax exempt bond fund": [
@@ -12819,9 +12736,9 @@
             "TASTX"
         ]
     ], 
-    "the fx strategy fund class a": [
+    "top 10 split trust": [
         [
-            "FXFAX"
+            "TXT-UN.TO"
         ]
     ], 
     "tecnoglass": [
@@ -12834,23 +12751,23 @@
             "TOUR"
         ]
     ], 
-    "tweed marijuana": [
+    "t rowe price us bond enhanced": [
         [
-            "TWD.VN"
+            "PBDIX"
         ]
     ], 
     "transamerica multi cap growth": [
         [
-            "TGPTX"
-        ], 
-        "TAMHX"
+            "TGPTX", 
+            "TAMHX"
+        ]
     ], 
-    "thrivent large cap stock fund": [
+    "tag oil": [
         [
-            "AALGX", 
-            "IILGX"
-        ], 
-        "BBLGX"
+            "TAO.TO", 
+            "TAO.VN", 
+            "TAGOF"
+        ]
     ], 
     "transcanada cum pfd ser 3": [
         [
@@ -12868,9 +12785,11 @@
             "TILGX"
         ]
     ], 
-    "talison lithium": [
+    "t rowe price retirement 2060 fu": [
         [
-            "TLH.TO"
+            "TRRLX", 
+            "TRRYX", 
+            "TRRZX"
         ]
     ], 
     "tellabs": [
@@ -12908,6 +12827,11 @@
             "TGLDX"
         ]
     ], 
+    "the hartford growth fd cl c": [
+        [
+            "HGWCX"
+        ]
+    ], 
     "tax exempt bond vanguard": [
         [
             "VTEB"
@@ -12933,6 +12857,11 @@
             "TRH-UN.TO"
         ]
     ], 
+    "target portfolio trust internati": [
+        [
+            "TIBPX"
+        ]
+    ], 
     "teekay shipping": [
         [
             "TK"
@@ -12948,9 +12877,9 @@
             "TD-PR-Q.TO"
         ]
     ], 
-    "tao minerals": [
+    "tiaa cref bond fund inst": [
         [
-            "TAOL"
+            "TIBDX"
         ]
     ], 
     "tcwgargoyle dynamic 500 collar": [
@@ -12991,9 +12920,9 @@
             "TSPT"
         ]
     ], 
-    "the ensign": [
+    "the hartford world bond fd cl y": [
         [
-            "ENSG"
+            "HWDYX"
         ]
     ], 
     "thrivent high yield fund class b": [
@@ -13001,9 +12930,9 @@
             "LUHBX"
         ]
     ], 
-    "tti team telecom": [
+    "thrivent high yield fund class a": [
         [
-            "TTIL"
+            "LBHYX"
         ]
     ], 
     "the hartford small cap core fd c": [
@@ -13023,12 +12952,9 @@
             "TTEK"
         ]
     ], 
-    "t rowe price institutional glob": [
+    "tactical multi purpose fund": [
         [
-            "TRGSX", 
-            "RPIGX", 
-            "PRIGX", 
-            "RPGMX"
+            "TMPFX"
         ]
     ], 
     "timminco": [
@@ -13041,10 +12967,9 @@
             "LBHIX"
         ]
     ], 
-    "the hillman focused advantage fu": [
+    "the hartford world bond fd cl c": [
         [
-            "HCFAX", 
-            "HCFCX"
+            "HWDCX"
         ]
     ], 
     "the hartford world bond fd cl a": [
@@ -13067,11 +12992,9 @@
             "TMY"
         ]
     ], 
-    "t rowe price us high yield fu": [
+    "tad mineral exploration": [
         [
-            "TUHAX", 
-            "TUHIX", 
-            "TUHYX"
+            "TJ.VN"
         ]
     ], 
     "turquoise select opportunity fu": [
@@ -13079,24 +13002,24 @@
             "TURQX"
         ]
     ], 
-    "tilson focus fund": [
+    "tiaa cref bond fd retail class": [
         [
-            "TILFX"
+            "TIORX"
         ]
     ], 
-    "titan medical wts cl c": [
+    "totalfinaelf": [
         [
-            "TMD-WT-C.VN"
+            "TOT"
         ]
     ], 
-    "ticc capital 650 notes d": [
+    "technology value fund a series o": [
         [
-            "TICCL"
+            "TVFQX"
         ]
     ], 
-    "tcw spectrum fund i": [
+    "telava networks": [
         [
-            "TGLIX"
+            "TLVA"
         ]
     ], 
     "tcw spectrum fund n": [
@@ -13106,13 +13029,20 @@
     ], 
     "terrace resources": [
         [
+            "TZR-P.VN", 
             "TER-P.VN"
-        ], 
-        "TZR-P.VN"
+        ]
     ], 
-    "terrax minerals": [
+    "touchstone merger arbitrage fd c": [
         [
-            "TXR.VN"
+            "TMGAX", 
+            "TMGCX", 
+            "TMGYX"
+        ]
+    ], 
+    "tdam high yield bond fund adviso": [
+        [
+            "TDHYX"
         ]
     ], 
     "touchstone capital appreciation": [
@@ -13126,6 +13056,11 @@
     "transamerica premier focus fd": [
         [
             "TPAGX"
+        ]
+    ], 
+    "taylor frigon core growth fund": [
+        [
+            "TFCGX"
         ]
     ], 
     "tcw value added fund cl": [
@@ -13160,16 +13095,14 @@
             "HGFBX"
         ]
     ], 
-    "tapimmune": [
+    "terra inds": [
         [
-            "TPIM"
-        ], 
-        "TPIV", 
-        "TPIVE"
+            "TRA"
+        ]
     ], 
-    "tfshedged futures fund": [
+    "the bank of new york mellon": [
         [
-            "TFSHX"
+            "BK-C"
         ]
     ], 
     "the princeton review": [
@@ -13177,25 +13110,25 @@
             "REVU"
         ]
     ], 
-    "the california funds california": [
+    "tcg ultra money market fund": [
         [
-            "CAXXX"
+            "GUIXX"
         ]
     ], 
     "transamerica income shares": [
         [
-            "TAI"
-        ], 
-        "XTAIX"
+            "TAI", 
+            "XTAIX"
+        ]
     ], 
     "tiaa cref bond fund advisor": [
         [
             "TIBHX"
         ]
     ], 
-    "trackx holdings": [
+    "trez capital mortgage": [
         [
-            "TKX.VN"
+            "TZZ.TO"
         ]
     ], 
     "tdam insti money market fd inst": [
@@ -13203,30 +13136,25 @@
             "TDMXX"
         ]
     ], 
-    "targacept": [
+    "tetra technologies": [
         [
-            "TRGT"
+            "TTI"
         ]
     ], 
-    "the hartford us governement": [
+    "tributary core equity fund insti": [
         [
-            "HUSYX"
+            "FOEPX"
         ]
     ], 
     "telephone data systems": [
         [
-            "TDA", 
-            "TDE", 
-            "TDI", 
             "TDJ", 
+            "TDI", 
+            "TDA", 
+            "TDS.S", 
+            "TDE", 
             "TDS"
-        ], 
-        "TDS", 
-        "TDI", 
-        "TDE", 
-        "TDA", 
-        "TDJ", 
-        "TDS.S"
+        ]
     ], 
     "t rowe price equity index fund": [
         [
@@ -13238,9 +13166,9 @@
             "TX-DB-A.TO"
         ]
     ], 
-    "transcend services": [
+    "total system services": [
         [
-            "TRCR"
+            "TSS"
         ]
     ], 
     "the wet seal": [
@@ -13255,9 +13183,9 @@
     ], 
     "tim hortons": [
         [
-            "THI.TO"
-        ], 
-        "THI"
+            "THI.TO", 
+            "THI"
+        ]
     ], 
     "triplecrown acq cmn": [
         [
@@ -13301,9 +13229,9 @@
             "TF"
         ]
     ], 
-    "tcw growth fund class n": [
+    "tcw strategic": [
         [
-            "TGGYX"
+            "TSI"
         ]
     ], 
     "t rowe price international stoc": [
@@ -13329,9 +13257,9 @@
             "TEZ.VN"
         ]
     ], 
-    "troy resources": [
+    "templeton russia fund": [
         [
-            "TRY.TO"
+            "TRF"
         ]
     ], 
     "temecula valley": [
@@ -13344,15 +13272,20 @@
             "TTDS"
         ]
     ], 
-    "touchstone high yield fund class": [
+    "tortoise vip mlp pipeline port": [
         [
-            "THYYX"
+            "TVPTX"
         ]
     ], 
     "ta idex transamerica science t": [
         [
             "IGTBX", 
             "IGTLX"
+        ]
+    ], 
+    "tiaa cref large cap value inst c": [
+        [
+            "TRLIX"
         ]
     ], 
     "teton westwood income fund class": [
@@ -13381,9 +13314,9 @@
             "PRTEX"
         ]
     ], 
-    "the eafe choice fund instituti": [
+    "transamerica partners stock inde": [
         [
-            "BGCSX"
+            "DSKIX"
         ]
     ], 
     "the ram smallmid cap fund": [
@@ -13391,9 +13324,9 @@
             "SMBOX"
         ]
     ], 
-    "the canadian shield fund": [
+    "transamerica premier growth oppt": [
         [
-            "MSP-UN.TO"
+            "TPSCX"
         ]
     ], 
     "templeton growth fund class b": [
@@ -13404,9 +13337,9 @@
     "timmins gold": [
         [
             "TMM.TO", 
+            "TMM.VN", 
             "TGD"
-        ], 
-        "TMM.VN"
+        ]
     ], 
     "the freedom bank of virginia": [
         [
@@ -13428,6 +13361,11 @@
             "LUIBX"
         ]
     ], 
+    "the toronto dominion bk non cum": [
+        [
+            "TD-PC.TO"
+        ]
+    ], 
     "tigenix nv": [
         [
             "TIG"
@@ -13446,8 +13384,7 @@
     "twilio": [
         [
             "TWLO"
-        ], 
-        "TWLO"
+        ]
     ], 
     "thrivent income fund class s": [
         [
@@ -13475,6 +13412,11 @@
             "TFIIX"
         ]
     ], 
+    "terrax minerals": [
+        [
+            "TXR.VN"
+        ]
+    ], 
     "toreador select fund investor": [
         [
             "TOSLX"
@@ -13485,9 +13427,9 @@
             "TKAT"
         ]
     ], 
-    "thunder mountn gold": [
+    "the cushing mlp infrastructure f": [
         [
-            "THMG"
+            "XMLPX"
         ]
     ], 
     "tdam target return fund advisor": [
@@ -13495,9 +13437,11 @@
             "TDTRX"
         ]
     ], 
-    "tomagold": [
+    "tortoise select opportunity fund": [
         [
-            "LOT.VN"
+            "TOPCX", 
+            "TOPIX", 
+            "TOPTX"
         ]
     ], 
     "the hillman advantage equity fun": [
@@ -13518,17 +13462,11 @@
             "HCKFX"
         ]
     ], 
-    "transamerica intermediate muni c": [
+    "the quantum": [
         [
-            "TIMTX", 
-            "TAMTX"
+            "QGP", 
+            "QGP.U"
         ]
-    ], 
-    "themac resources": [
-        [
-            "MAC-H.VN"
-        ], 
-        "MAC.VN"
     ], 
     "technical commctn cp": [
         [
@@ -13555,9 +13493,10 @@
             "TRIT"
         ]
     ], 
-    "tecton": [
+    "trillium therapeutics": [
         [
-            "TEON"
+            "TR.TO", 
+            "TRIL.TO"
         ]
     ], 
     "the texas fund class": [
@@ -13565,9 +13504,9 @@
             "BIGTX"
         ]
     ], 
-    "tiaa cref insti sm cap val index": [
+    "terabeam": [
         [
-            "TRSVX"
+            "PRXM"
         ]
     ], 
     "tarena intl adr": [
@@ -13590,10 +13529,10 @@
             "TNGN"
         ]
     ], 
-    "the catholic sri growth portfoli": [
+    "tlo capital": [
         [
-            "HCSRX", 
-            "HCSVX"
+            "TEE-P.VN", 
+            "TEE-H.VN"
         ]
     ], 
     "t rowe price institutional core": [
@@ -13617,9 +13556,10 @@
             "TEG-H.VN"
         ]
     ], 
-    "transtech svc ptnrs": [
+    "third avenue focused credit fund": [
         [
-            "TTSPU"
+            "TFCIX", 
+            "TFCVX"
         ]
     ], 
     "thestreet": [
@@ -13632,9 +13572,11 @@
             "THC.VN"
         ]
     ], 
-    "the carlyle": [
+    "t rowe price retirement balance": [
         [
-            "CG"
+            "PARIX", 
+            "RRTIX", 
+            "TRRIX"
         ]
     ], 
     "turner emerging growth fund inve": [
@@ -13680,21 +13622,16 @@
             "CUQ-DB.TO"
         ]
     ], 
-    "thornburg international value fu": [
+    "toro": [
         [
-            "TGVAX", 
-            "TGVIX", 
-            "TGVRX", 
-            "THGBX", 
-            "THVRX", 
-            "TIVRX"
+            "TTC"
         ]
     ], 
     "telkonet": [
         [
+            "TKO", 
             "TKOI"
-        ], 
-        "TKO"
+        ]
     ], 
     "thrust energy": [
         [
@@ -13726,9 +13663,12 @@
             "TRPX"
         ]
     ], 
-    "toronto dominion 46 prf sern": [
+    "tiaa cref lifecycle index 2050 f": [
         [
-            "TD-PN.TO"
+            "TLLIX", 
+            "TLLPX", 
+            "TLLRX", 
+            "TLLHX"
         ]
     ], 
     "t rowe price new era fd": [
@@ -13787,9 +13727,9 @@
             "TTGT"
         ]
     ], 
-    "the cushing royalty income fun": [
+    "templeton foreign fund class c": [
         [
-            "SRF"
+            "TEFTX"
         ]
     ], 
     "templeton foreign fund class b": [
@@ -13821,12 +13761,9 @@
             "TFVSX"
         ]
     ], 
-    "thornburg developing world fund": [
+    "the us government fixed income": [
         [
-            "THDAX", 
-            "THDCX", 
-            "THDIX", 
-            "TDWRX"
+            "HCUSX"
         ]
     ], 
     "telestone technologies": [
@@ -13850,9 +13787,11 @@
             "TOBC"
         ]
     ], 
-    "the hartford value fd cl b": [
+    "the allstate": [
         [
-            "HVFBX"
+            "ALL-F", 
+            "ALL-E", 
+            "ALL-C"
         ]
     ], 
     "torex gold resources warrant": [
@@ -13885,8 +13824,7 @@
     "tenet healthcare": [
         [
             "THC"
-        ], 
-        "THC"
+        ]
     ], 
     "transparent value large cap aggr": [
         [
@@ -13921,13 +13859,9 @@
             "JEN-H.VN"
         ]
     ], 
-    "thornburg strategic income fund": [
+    "trillium therapeutic": [
         [
-            "TSIAX", 
-            "TSICX", 
-            "TSIIX", 
-            "TSRIX", 
-            "TSRSX"
+            "TRIL"
         ]
     ], 
     "tcw small cap growth fund i": [
@@ -13978,31 +13912,32 @@
             "TETYX"
         ]
     ], 
-    "touchstone international equity": [
+    "trans world entert": [
         [
-            "PTIEX"
-        ], 
-        "TIEAX", 
-        "TIECX", 
-        "TIELX", 
-        "TIEYX"
+            "TWMC"
+        ]
+    ], 
+    "the hartford tax free california": [
+        [
+            "HTFBX"
+        ]
     ], 
     "touchstone small cap fund class": [
         [
-            "PTMFX"
-        ], 
-        "TSFAX", 
-        "TSFCX", 
-        "TSFYX"
+            "PTMFX", 
+            "TSFCX", 
+            "TSFAX", 
+            "TSFYX"
+        ]
     ], 
     "tri origin exploration": [
         [
             "TOE.VN"
         ]
     ], 
-    "the american fds income srs u": [
+    "tx holdings": [
         [
-            "RGVGX"
+            "TXHG"
         ]
     ], 
     "tax free money fund reserve clas": [
@@ -14010,9 +13945,9 @@
             "LBTXX"
         ]
     ], 
-    "team fincl": [
+    "transamerica event driven class": [
         [
-            "TFIN"
+            "TENIX"
         ]
     ], 
     "the container store": [
@@ -14020,9 +13955,9 @@
             "TCS"
         ]
     ], 
-    "touchstone mid cap growth insti": [
+    "tintina mines": [
         [
-            "TEGIX"
+            "TTS.VN"
         ]
     ], 
     "timothy plan aggressive growth f": [
@@ -14055,9 +13990,9 @@
             "PRJPX"
         ]
     ], 
-    "the toro": [
+    "tetragenex pharma": [
         [
-            "TD-PG.TO"
+            "TTRX"
         ]
     ], 
     "the ladenburg thalmann gaming": [
@@ -14070,9 +14005,10 @@
             "PRNHX"
         ]
     ], 
-    "technology leaders fund a series": [
+    "t rowe price intermediate tax f": [
         [
-            "TLFQX"
+            "PRAHX", 
+            "PRIHX"
         ]
     ], 
     "thrivent low volatility equity f": [
@@ -14118,9 +14054,9 @@
             "TQAAX"
         ]
     ], 
-    "tdam insti us government fun": [
+    "touchstone healthcare biotechn": [
         [
-            "TDHXX"
+            "THBCX"
         ]
     ], 
     "transalta renewables": [
@@ -14128,35 +14064,30 @@
             "RNW.TO"
         ]
     ], 
-    "tiaa cref institutional money": [
+    "teton westwood mighty mites fund": [
         [
-            "TIEXX", 
-            "TIRXX"
-        ], 
-        "TCIXX"
+            "WEMMX"
+        ]
     ], 
     "t rowe price emerging europe fu": [
         [
             "TTEEX"
         ]
     ], 
-    "tiaa cref social choice internat": [
+    "tcw emerging markets income fun": [
         [
-            "TSOEX", 
-            "TSOHX", 
-            "TSONX", 
-            "TSOPX", 
-            "TSORX"
+            "TGEIX"
         ]
     ], 
-    "tinkerine studios": [
+    "terreno resources": [
         [
-            "TTD.VN"
+            "TNO.VN", 
+            "TNO-H.VN"
         ]
     ], 
-    "totally hip technologies": [
+    "thompson largecap fund": [
         [
-            "THP.VN"
+            "THPGX"
         ]
     ], 
     "the brick wts": [
@@ -14207,14 +14138,16 @@
             "OARGX"
         ]
     ], 
-    "tiaa cref high yield fd retail c": [
+    "touchstone market neutral equity": [
         [
-            "TIYRX"
+            "TSEAX", 
+            "TSECX", 
+            "TSEYX"
         ]
     ], 
-    "t rowe price tax free income fd": [
+    "trimol": [
         [
-            "PRTAX"
+            "TMOL"
         ]
     ], 
     "tio networks": [
@@ -14227,25 +14160,24 @@
             "TTP.TO"
         ]
     ], 
-    "titan uranium wt a ex 21oct0": [
+    "trade desk": [
         [
-            "TUE-WT-A.VN"
+            "TTD"
         ]
     ], 
     "tallgrass energy partners lp": [
         [
             "TEP"
-        ], 
-        "TEP"
+        ]
     ], 
     "transamerica partners internatio": [
         [
             "DVIEX"
         ]
     ], 
-    "transax intl": [
+    "transakt": [
         [
-            "TNSX"
+            "TAKDF"
         ]
     ], 
     "tjx": [
@@ -14258,10 +14190,9 @@
             "TIL.VN"
         ]
     ], 
-    "tortoise pipeline energy fund": [
+    "t rowe price retirement 2035 fu": [
         [
-            "TTP", 
-            "XTTPX"
+            "TRRJX"
         ]
     ], 
     "trustcash holdings": [
@@ -14279,20 +14210,19 @@
             "MSG"
         ]
     ], 
-    "texas roadhouse": [
+    "thrivent money market fund insti": [
         [
-            "TXRH"
+            "AALXX"
         ]
     ], 
-    "torchlight energy": [
+    "trudy": [
         [
-            "TRCH"
+            "TRDY"
         ]
     ], 
-    "transtech svcs prtnr": [
+    "trio tech international": [
         [
-            "TTSP", 
-            "TTSPW"
+            "TRT"
         ]
     ], 
     "teberg fund": [
@@ -14300,9 +14230,10 @@
             "TEBRX"
         ]
     ], 
-    "the staffing": [
+    "tdam global low volatility equit": [
         [
-            "TSGL"
+            "TDGVX", 
+            "TDLVX"
         ]
     ], 
     "timberwest forest units 1": [
@@ -14315,10 +14246,9 @@
             "TSL.VN"
         ]
     ], 
-    "t rowe price equity income fund": [
+    "t rowe price institutional high": [
         [
-            "RRFDX", 
-            "REIPX"
+            "TRHYX"
         ]
     ], 
     "tcw value opportunities fund k c": [
@@ -14326,20 +14256,21 @@
             "TGVKX"
         ]
     ], 
-    "tredegar": [
+    "tiaa cref lifecycle 2010 fund": [
         [
-            "TG"
-        ], 
-        "TG"
+            "TCTPX", 
+            "TCTIX", 
+            "TCLHX"
+        ]
     ], 
     "transforce trust units": [
         [
             "TIF-UN.TO"
         ]
     ], 
-    "transcanada cumul redeem": [
+    "the westaim": [
         [
-            "TRP-PR-C.TO"
+            "WED.VN"
         ]
     ], 
     "td intl equity cad hedge index e": [
@@ -14352,15 +14283,14 @@
             "GDG.VN"
         ]
     ], 
-    "tc pipelines lp": [
+    "t rowe price institutional emer": [
         [
-            "TCLP"
-        ], 
-        "TCP"
+            "TREBX"
+        ]
     ], 
-    "trakopolis": [
+    "tcw balanced fund class n": [
         [
-            "TRAK.VN"
+            "TGBNX"
         ]
     ], 
     "timken steel": [
@@ -14373,15 +14303,16 @@
             "TMKXX"
         ]
     ], 
-    "thornburg strategic income fd": [
+    "tax free money market fund rbc r": [
         [
-            "TSIRX", 
-            "TSRRX"
+            "TMRXX"
         ]
     ], 
-    "tufco technologies": [
+    "t rowe price global high income": [
         [
-            "TFCO"
+            "PAIHX", 
+            "RPIHX", 
+            "RPOIX"
         ]
     ], 
     "thornburg value fund class r3": [
@@ -14394,9 +14325,9 @@
             "TSRO"
         ]
     ], 
-    "thornburg value fund class r4": [
+    "tristate capital hld": [
         [
-            "TVIRX"
+            "TSC"
         ]
     ], 
     "theragenics": [
@@ -14418,8 +14349,7 @@
     "twitter": [
         [
             "TWTR"
-        ], 
-        "TWTR"
+        ]
     ], 
     "touchstone family heritage fund": [
         [
@@ -14440,10 +14370,9 @@
             "TTRPX"
         ]
     ], 
-    "the hartford growth allocation f": [
+    "the brown capital management int": [
         [
-            "HRAIX", 
-            "HRAFX"
+            "BCISX"
         ]
     ], 
     "transamerica partners balanced": [
@@ -14456,12 +14385,9 @@
             "TLCIX"
         ]
     ], 
-    "transparent value small cap fund": [
+    "tpi composites": [
         [
-            "TVSAX", 
-            "TVSCX", 
-            "TVSFX", 
-            "TVSIX"
+            "TPIC"
         ]
     ], 
     "trevali mining corporati": [
@@ -14474,9 +14400,9 @@
             "TEEMX"
         ]
     ], 
-    "tamarack valley energy sub r": [
+    "tyco international": [
         [
-            "TVE-R.TO"
+            "TYC"
         ]
     ], 
     "trowe institutional us struct": [
@@ -14509,9 +14435,9 @@
             "TFRRX"
         ]
     ], 
-    "transamerica large cap value r6": [
+    "tdam core bond fund institutio": [
         [
-            "TALCX"
+            "TDBFX"
         ]
     ], 
     "tcw select equities fund k class": [
@@ -14524,11 +14450,16 @@
             "TFLO"
         ]
     ], 
+    "tecton": [
+        [
+            "TEON"
+        ]
+    ], 
     "touchdown capital": [
         [
+            "TDW-P.VN", 
             "TDW.VN"
-        ], 
-        "TDW-P.VN"
+        ]
     ], 
     "turner mid cap equity fund insti": [
         [
@@ -14566,20 +14497,16 @@
     "tidewater": [
         [
             "TDW"
-        ], 
-        "TDW"
+        ]
     ], 
     "tenfold": [
         [
             "TENF"
         ]
     ], 
-    "tiaa cref lifecycle index 2035 f": [
+    "theratechnologies wt": [
         [
-            "TLYIX", 
-            "TLYPX", 
-            "TLYRX", 
-            "TLYHX"
+            "TH-WT.TO"
         ]
     ], 
     "turner small cap equity fund ins": [
@@ -14592,39 +14519,10 @@
             "VTI"
         ]
     ], 
-    "the hartford target retirement 2": [
+    "technoconcepts": [
         [
-            "HTHBX", 
-            "HTHCX", 
-            "HTTBX", 
-            "HTTCX", 
-            "HTWBX", 
-            "HTWCX"
-        ], 
-        "HTHAX", 
-        "HTHYX", 
-        "HTTAX", 
-        "HTTYX", 
-        "HTWAX", 
-        "HTWYX", 
-        "HTJRX", 
-        "HTJSX", 
-        "HTJTX", 
-        "HTKRX", 
-        "HTKSX", 
-        "HTKTX", 
-        "HTLRX", 
-        "HTLSX", 
-        "HTLTX", 
-        "HTMRX", 
-        "HTMSX", 
-        "HTMTX", 
-        "HTNRX", 
-        "HTNSX", 
-        "HTNTX", 
-        "HTPRX", 
-        "HTPSX", 
-        "HTPTX"
+            "TCPS"
+        ]
     ], 
     "tsx 60 13030 strategy index": [
         [
@@ -14634,8 +14532,7 @@
     "trinet": [
         [
             "TNET"
-        ], 
-        "TNET"
+        ]
     ], 
     "total bond market bear 1x direx": [
         [
@@ -14665,28 +14562,33 @@
     ], 
     "tasman metals": [
         [
-            "TSM.VN"
-        ], 
-        "TAS"
+            "TSM.VN", 
+            "TAS"
+        ]
     ], 
     "tcw total return bond fund cl": [
         [
             "TGLMX"
         ]
     ], 
-    "tween brands": [
+    "telefonica brasil": [
         [
-            "TWB"
+            "VIV"
+        ]
+    ], 
+    "the ensign": [
+        [
+            "ENSG"
         ]
     ], 
     "touchstone growth opportunities": [
         [
-            "TGVBX"
-        ], 
-        "TGVCX", 
-        "TGVFX", 
-        "TGVVX", 
-        "TGVYX"
+            "TGVBX", 
+            "TGVFX", 
+            "TGVVX", 
+            "TGVYX", 
+            "TGVCX"
+        ]
     ], 
     "the core fund class": [
         [
@@ -14708,20 +14610,19 @@
             "TRA.VN"
         ]
     ], 
-    "toews hedged high yield bond fun": [
+    "the management network": [
         [
-            "THHYX"
+            "TMNG"
         ]
     ], 
-    "third point reinsurance": [
+    "the gabelli go anywhere trust": [
         [
-            "TPRE"
-        ], 
-        "TPRE"
+            "XGGOX"
+        ]
     ], 
-    "tdam high yield bond fund adviso": [
+    "the empire life insurance pre": [
         [
-            "TDHYX"
+            "EML-PR-A.TO"
         ]
     ], 
     "the gabelli small cap growth fun": [
@@ -14736,9 +14637,9 @@
             "TFMAX"
         ]
     ], 
-    "transamerica premier cash reseve": [
+    "tcw lifeplan aggressive fund n c": [
         [
-            "TPCXX"
+            "TGPGX"
         ]
     ], 
     "t rowe price institutional inte": [
@@ -14761,9 +14662,9 @@
             "AIEMX"
         ]
     ], 
-    "t rowe price new era fund i c": [
+    "trowe price developing technolo": [
         [
-            "TRNEX"
+            "PRDTX"
         ]
     ], 
     "the eafe choice fund share cla": [
@@ -14817,9 +14718,9 @@
             "TMD-WT-B.VN"
         ]
     ], 
-    "totalfinaelf": [
+    "titan medical wts cl c": [
         [
-            "TOT"
+            "TMD-WT-C.VN"
         ]
     ], 
     "titan medical wts cl a": [
@@ -14832,9 +14733,9 @@
             "TRII"
         ]
     ], 
-    "td mortgage investments hy": [
+    "touchstone focused equity instit": [
         [
-            "TDB-M.TO"
+            "TFEIX"
         ]
     ], 
     "tanzanian royalty exploration": [
@@ -14845,16 +14746,14 @@
     ], 
     "tortoise mlp fund": [
         [
+            "XNTGX", 
             "NTG"
-        ], 
-        "NTG", 
-        "XNTGX"
+        ]
     ], 
-    "total system services": [
+    "transcend services": [
         [
-            "TSS"
-        ], 
-        "TSS"
+            "TRCR"
+        ]
     ], 
     "tcw relative value small cap fd": [
         [
@@ -14884,8 +14783,7 @@
     "transdigm": [
         [
             "TDG"
-        ], 
-        "TDG"
+        ]
     ], 
     "tiger cat energy": [
         [
@@ -14907,14 +14805,20 @@
             "HMDCX"
         ]
     ], 
+    "tamarack tex free income fund": [
+        [
+            "TTRSX"
+        ]
+    ], 
     "tiaa cref bond plus fd retail": [
         [
             "TCBPX"
         ]
     ], 
-    "the latin american discovery fun": [
+    "transamerica intermediate muni c": [
         [
-            "XLDFX"
+            "TIMTX", 
+            "TAMTX"
         ]
     ], 
     "trilogy energy": [
@@ -14935,21 +14839,18 @@
     ], 
     "the us equity growth fund": [
         [
-            "BGGKX"
-        ], 
-        "BGGSX"
-    ], 
-    "target portfolio trust internati": [
-        [
-            "TIBPX"
+            "BGGKX", 
+            "BGGSX"
         ]
     ], 
-    "tiaa cref lifecycle index 2050 f": [
+    "trico bancshares": [
         [
-            "TLLIX", 
-            "TLLPX", 
-            "TLLRX", 
-            "TLLHX"
+            "TCBK"
+        ]
+    ], 
+    "toronto dominion 46 prf sern": [
+        [
+            "TD-PN.TO"
         ]
     ], 
     "terrenex acquisition corporatio": [
@@ -14957,17 +14858,19 @@
             "TXA.VN"
         ]
     ], 
-    "tiaa cref enhanced international": [
+    "timothy plan israel common value": [
         [
-            "TEIEX"
+            "TPAIX", 
+            "TPCIX", 
+            "TICIX"
         ]
     ], 
     "tiaa cref large cap value index": [
         [
+            "TILVX", 
+            "TRCVX", 
             "THCVX"
-        ], 
-        "TILVX", 
-        "TRCVX"
+        ]
     ], 
     "transition therapeutics": [
         [
@@ -14999,9 +14902,9 @@
             "TBIO"
         ]
     ], 
-    "tetragenex pharma": [
+    "the toro": [
         [
-            "TTRX"
+            "TD-PG.TO"
         ]
     ], 
     "true north": [
@@ -15045,17 +14948,15 @@
     ], 
     "t rowe price tax free short int": [
         [
-            "PRFSX"
-        ], 
-        "PATIX", 
-        "TTSIX"
+            "PATIX", 
+            "PRFSX", 
+            "TTSIX"
+        ]
     ], 
-    "tiaa cref lifecycle 2010 fund": [
+    "tredegar": [
         [
-            "TCTPX"
-        ], 
-        "TCLHX", 
-        "TCTIX"
+            "TG"
+        ]
     ], 
     "the investment of americ": [
         [
@@ -15082,9 +14983,9 @@
             "PRSNX"
         ]
     ], 
-    "tdam core bond fund institutio": [
+    "transamerica large cap value r6": [
         [
-            "TDBFX"
+            "TALCX"
         ]
     ], 
     "tollgrade communications": [
@@ -15127,12 +15028,11 @@
     "textainer holdings": [
         [
             "TGH"
-        ], 
-        "TGH"
+        ]
     ], 
-    "tms international": [
+    "tdam 1 to 5 year corporate bond": [
         [
-            "TMS"
+            "TDFPX"
         ]
     ], 
     "tumbleweed commun": [
@@ -15168,12 +15068,11 @@
     "tribune media": [
         [
             "TRCO"
-        ], 
-        "TRCO"
+        ]
     ], 
-    "terrapin 3 acq cp ut": [
+    "top tankers": [
         [
-            "TRTLU"
+            "TOPT"
         ]
     ], 
     "transamerica institutional asset": [
@@ -15184,10 +15083,10 @@
             "DISHX"
         ]
     ], 
-    "tcwgargoyle dynamic 500 market": [
+    "two harbors investments": [
         [
-            "TFMNX", 
-            "TFMSX"
+            "TWO^A", 
+            "TWO"
         ]
     ]
 }

@@ -9,9 +9,9 @@
             "RIMKX"
         ]
     ], 
-    "rbc bluebay diversified credit f": [
+    "rev": [
         [
-            "RBDRX"
+            "REVG"
         ]
     ], 
     "rosetta genomics": [
@@ -32,8 +32,7 @@
     "rlj lodging trust": [
         [
             "RLJ"
-        ], 
-        "RLJ"
+        ]
     ], 
     "rbc target 2018 bon": [
         [
@@ -106,9 +105,9 @@
     ], 
     "regent ventures": [
         [
-            "REV-H.VN"
-        ], 
-        "REV.VN"
+            "REV-H.VN", 
+            "REV.VN"
+        ]
     ], 
     "riversource s 500 index fd": [
         [
@@ -121,6 +120,11 @@
             "ROFRX"
         ]
     ], 
+    "red robin gourm": [
+        [
+            "RRGB"
+        ]
+    ], 
     "rs international fund class y": [
         [
             "RSIGX"
@@ -128,10 +132,9 @@
     ], 
     "royce value trust": [
         [
+            "XRVTX", 
             "RVT"
-        ], 
-        "XRVTX", 
-        "RVT"
+        ]
     ], 
     "rs international fund class c": [
         [
@@ -160,11 +163,11 @@
     ], 
     "russell investment life poin": [
         [
-            "RJLDX"
-        ], 
-        "RLLDX", 
-        "RRLDX", 
-        "RXLDX"
+            "RJLDX", 
+            "RLLDX", 
+            "RXLDX", 
+            "RRLDX"
+        ]
     ], 
     "royce small cap value fund ins": [
         [
@@ -244,11 +247,11 @@
     ], 
     "riversource disciplined small": [
         [
+            "RSDVX", 
+            "RCVIX", 
+            "RDVAX", 
             "RDSIX"
-        ], 
-        "RSDVX", 
-        "RDVAX", 
-        "RCVIX"
+        ]
     ], 
     "rs small cap growth fund class": [
         [
@@ -323,9 +326,9 @@
     ], 
     "rxi pharmaceuticals": [
         [
+            "RXIIW", 
             "RXII"
-        ], 
-        "RXIIW"
+        ]
     ], 
     "retrocom midmarket real estate": [
         [
@@ -334,14 +337,18 @@
     ], 
     "resolute forest products": [
         [
+            "RFP.TO", 
             "RFP"
-        ], 
-        "RFP", 
-        "RFP.TO"
+        ]
     ], 
     "rydex srs fd us government mon": [
         [
             "RYIXX"
+        ]
+    ], 
+    "repligen cp": [
+        [
+            "RGEN"
         ]
     ], 
     "rs investors fund cl k": [
@@ -351,9 +358,9 @@
     ], 
     "raging river exploration": [
         [
-            "RRX.VN"
-        ], 
-        "RRX.TO"
+            "RRX.VN", 
+            "RRX.TO"
+        ]
     ], 
     "rs investors fund cl y": [
         [
@@ -373,9 +380,9 @@
     ], 
     "rbc pref shares series": [
         [
+            "RY-PR-P.TO", 
             "RY-PR-R.TO"
-        ], 
-        "RY-PR-P.TO"
+        ]
     ], 
     "real time measurements rt e": [
         [
@@ -392,24 +399,15 @@
             "RBMVX"
         ]
     ], 
-    "rayonier advanced materials": [
+    "reg technologies": [
         [
-            "RYAM"
-        ], 
-        "RYAM^A", 
-        "RYAM", 
-        "RYA-A"
+            "RRE.VN", 
+            "REGRF"
+        ]
     ], 
     "royal bank of canada exchange t": [
         [
             "YGRO"
-        ]
-    ], 
-    "russell us core equity fund c": [
-        [
-            "REASX", 
-            "REQSX", 
-            "RSQAX"
         ]
     ], 
     "randolph bancorp": [
@@ -459,11 +457,9 @@
             "RYEIX"
         ]
     ], 
-    "riversource income builder enhan": [
+    "royce value tr pfd": [
         [
-            "REIVX", 
-            "RIECX", 
-            "RSBAX"
+            "RVT-B"
         ]
     ], 
     "rockford": [
@@ -476,20 +472,14 @@
             "RHY"
         ]
     ], 
-    "rydex series trust precious": [
+    "rbs rogers enhanced agriculture": [
         [
-            "RYPMX"
+            "RGRA"
         ]
     ], 
-    "rmr asia pacific real estate fun": [
+    "rydex series trust consumer prod": [
         [
-            "XRAPX", 
-            "RAP"
-        ]
-    ], 
-    "reliance bancshares": [
-        [
-            "RLBS"
+            "RYCIX"
         ]
     ], 
     "royal bank of can first": [
@@ -507,14 +497,14 @@
             "RENS"
         ]
     ], 
-    "rochdale large growth portfolio": [
-        [
-            "RIMGX"
-        ]
-    ], 
     "royce small cap leaders fund k": [
         [
             "ROHKX"
+        ]
+    ], 
+    "rjd green": [
+        [
+            "RJDG"
         ]
     ], 
     "royce small cap leaders fund r": [
@@ -543,9 +533,9 @@
             "RKUS"
         ]
     ], 
-    "rs large cap alpha fund cl k": [
+    "rs investors fund class c": [
         [
-            "RCEKX"
+            "RIVCX"
         ]
     ], 
     "riverparkwedgewood fund institu": [
@@ -560,10 +550,9 @@
     ], 
     "ritchie auctioneers": [
         [
+            "RBA.TO", 
             "RBA"
-        ], 
-        "RBA.TO", 
-        "RBA"
+        ]
     ], 
     "retiresmart 2060 fd cl a": [
         [
@@ -586,11 +575,6 @@
             "ENL"
         ]
     ], 
-    "receptos": [
-        [
-            "RCPT"
-        ]
-    ], 
     "renaissance oil wts": [
         [
             "ROE-WT.VN"
@@ -608,20 +592,20 @@
     ], 
     "redhawk resources": [
         [
+            "RDK.TO", 
             "RDK.VN"
-        ], 
-        "RDK.TO"
+        ]
     ], 
     "riversource balanced fund class": [
         [
             "IDMBX", 
-            "INMUX"
-        ], 
-        "IDMYX"
+            "INMUX", 
+            "IDMYX"
+        ]
     ], 
-    "rogers energy etn elements": [
+    "roper industries": [
         [
-            "RJN"
+            "ROP"
         ]
     ], 
     "rosetta stone": [
@@ -639,9 +623,9 @@
             "RVA.VN"
         ]
     ], 
-    "roomlinx": [
+    "royce small cap leaders fund": [
         [
-            "RMLX"
+            "ROHHX"
         ]
     ], 
     "roosevelt strategic income fund": [
@@ -666,20 +650,19 @@
     ], 
     "rexnord": [
         [
+            "RXN^A", 
             "RXN", 
             "RXN-A"
-        ], 
-        "RXN", 
-        "RXN^A"
+        ]
     ], 
     "reserve tax exempt trust new j": [
         [
             "RNJXX"
         ]
     ], 
-    "ravensource fund": [
+    "rock energy": [
         [
-            "RAV-UN.TO"
+            "RE.TO"
         ]
     ], 
     "rogers sugar": [
@@ -800,11 +783,6 @@
             "RHYAX"
         ]
     ], 
-    "remote dynamics": [
-        [
-            "REDI"
-        ]
-    ], 
     "renaissance capital growth": [
         [
             "RCG"
@@ -820,14 +798,19 @@
             "RHC.VN"
         ]
     ], 
+    "rainy mountain royalty rts": [
+        [
+            "RMO-RT.VN"
+        ]
+    ], 
     "riverfront dyn europe etf ft": [
         [
             "RFEU"
         ]
     ], 
-    "real asset income": [
+    "rh": [
         [
-            "RAI-UN.TO"
+            "RH"
         ]
     ], 
     "riversource portfolio builder": [
@@ -874,9 +857,9 @@
             "FMTCX"
         ]
     ], 
-    "rock oak core growth fund": [
+    "renaissance capital greenwich fu": [
         [
-            "RCKSX"
+            "IPOS"
         ]
     ], 
     "rydex series trust us government": [
@@ -886,16 +869,15 @@
     ], 
     "russell breweries": [
         [
-            "RB-H.VN"
-        ], 
-        "RB.VN"
+            "RB-H.VN", 
+            "RB.VN"
+        ]
     ], 
     "raymond james financial": [
         [
-            "RJF"
-        ], 
-        "RJF", 
-        "RJD"
+            "RJF", 
+            "RJD"
+        ]
     ], 
     "ridgeworth fds conservative allo": [
         [
@@ -929,11 +911,9 @@
             "RIM.TO"
         ]
     ], 
-    "riversource select value fund": [
+    "rydex series trust precious": [
         [
-            "ACSVX", 
-            "AXVAX", 
-            "AXVBX"
+            "RYPMX"
         ]
     ], 
     "regen biologics": [
@@ -992,9 +972,9 @@
             "RYURX"
         ]
     ], 
-    "rbc 490 ser w": [
+    "revlon": [
         [
-            "RY-PR-W.TO"
+            "REV"
         ]
     ], 
     "rs sp 500 index fund classa": [
@@ -1062,9 +1042,9 @@
             "GARD"
         ]
     ], 
-    "rs floating rate fund k": [
+    "riverstone resources": [
         [
-            "RSFKX"
+            "RVS.VN"
         ]
     ], 
     "regions morgan keegan select cor": [
@@ -1106,23 +1086,20 @@
             "MGMCX"
         ]
     ], 
-    "rx mar tactical growth fd cl a": [
+    "royce total return fund r class": [
         [
-            "MGMAX"
+            "RTRRX"
         ]
     ], 
-    "rydex series fds inverse nasdaq": [
+    "republic first bcp": [
         [
-            "RYAAX", 
-            "RYACX", 
-            "RYAIX", 
-            "RYAPX"
+            "FRBK"
         ]
     ], 
-    "regions morgan keegan select mon": [
+    "riversource large cap value clas": [
         [
-            "MAGXX", 
-            "MIVXX"
+            "RLVCX", 
+            "RSLVX"
         ]
     ], 
     "rydex dynamic fds dow 2x strateg": [
@@ -1151,11 +1128,6 @@
             "RLD"
         ]
     ], 
-    "raimount energy rt": [
-        [
-            "RMT-RT.VN"
-        ]
-    ], 
     "rydex srs tr strategies allocati": [
         [
             "RYFOX"
@@ -1167,9 +1139,9 @@
             "RMMCX"
         ]
     ], 
-    "richelieu hardware": [
+    "redhill biophrma adr": [
         [
-            "RCH.TO"
+            "RDHL"
         ]
     ], 
     "rg glbl lifestyls": [
@@ -1177,17 +1149,17 @@
             "RGBL"
         ]
     ], 
-    "real logic": [
+    "rice midstream partners lp": [
         [
-            "RLLC"
+            "RMP"
         ]
     ], 
     "repros therapeutics": [
         [
             "RPRXW", 
+            "RPRX", 
             "RPRXZ"
-        ], 
-        "RPRX"
+        ]
     ], 
     "retirement i 2040 fund i class": [
         [
@@ -1197,6 +1169,13 @@
     "royce mid cap fund service cla": [
         [
             "RMIDX"
+        ]
+    ], 
+    "regions morgan keegan select fix": [
+        [
+            "RFIFX", 
+            "RFIIX", 
+            "RMKFX"
         ]
     ], 
     "rexahn pharmaceuticals": [
@@ -1209,9 +1188,9 @@
             "TRPAX"
         ]
     ], 
-    "royal bk of canada 49 prf 24": [
+    "rs floating rate fund y": [
         [
-            "RY-PW.TO"
+            "RSFYX"
         ]
     ], 
     "russell investment special": [
@@ -1227,8 +1206,7 @@
     "rogers": [
         [
             "ROG"
-        ], 
-        "ROG"
+        ]
     ], 
     "rmk adv income fund": [
         [
@@ -1239,11 +1217,6 @@
         [
             "RR.VN", 
             "RR.TO"
-        ]
-    ], 
-    "rewardstream solutions": [
-        [
-            "REW.VN"
         ]
     ], 
     "rs low duration bond fund cl a": [
@@ -1311,11 +1284,10 @@
             "RDM.VN"
         ]
     ], 
-    "replicel life sciences": [
+    "randsburg international": [
         [
-            "RP.VN"
-        ], 
-        "REPCF"
+            "RGZ.VN"
+        ]
     ], 
     "resource amer cl a": [
         [
@@ -1344,13 +1316,13 @@
     ], 
     "red rock energy": [
         [
+            "RRK-H.VN", 
             "RRK.VN"
-        ], 
-        "RRK-H.VN"
+        ]
     ], 
-    "rio2": [
+    "rs global fund class a": [
         [
-            "RIO.VN"
+            "RSGGX"
         ]
     ], 
     "rbc quant cdn dividend": [
@@ -1433,12 +1405,11 @@
     ], 
     "renaissancere holdings": [
         [
+            "RNR^E", 
             "RNR", 
             "RNR^C", 
-            "RNR^E"
-        ], 
-        "RNR", 
-        "RNR-E"
+            "RNR-E"
+        ]
     ], 
     "rx dynamic stock fund class c": [
         [
@@ -1480,11 +1451,6 @@
             "RST-H.VN"
         ]
     ], 
-    "rmk strategic income fund": [
-        [
-            "XRSFX"
-        ]
-    ], 
     "rugby mining": [
         [
             "RUG.VN"
@@ -1510,9 +1476,12 @@
             "XLG"
         ]
     ], 
-    "royal coal": [
+    "rs small cap equity fund class": [
         [
-            "RDA.VN"
+            "GPSCX", 
+            "RSCCX", 
+            "RSCKX", 
+            "RSCYX"
         ]
     ], 
     "rotech healthcare": [
@@ -1554,6 +1523,16 @@
             "RYQTX"
         ]
     ], 
+    "remington resources": [
+        [
+            "RGM.VN"
+        ]
+    ], 
+    "rubicon technology": [
+        [
+            "RBCN"
+        ]
+    ], 
     "red hill energy": [
         [
             "RH.VN"
@@ -1593,14 +1572,12 @@
     "rogers communication": [
         [
             "RCI"
-        ], 
-        "RCI"
+        ]
     ], 
-    "remax holdings": [
+    "rmk strategic income fund": [
         [
-            "RMAX"
-        ], 
-        "RMAX"
+            "XRSFX"
+        ]
     ], 
     "rbs rogers enhanced commodity e": [
         [
@@ -1614,11 +1591,10 @@
     ], 
     "retail properties of america": [
         [
-            "RPAI"
-        ], 
-        "RPA-A", 
-        "RPAI", 
-        "RPAI^A"
+            "RPA-A", 
+            "RPAI", 
+            "RPAI^A"
+        ]
     ], 
     "rio tinto ads": [
         [
@@ -1630,9 +1606,11 @@
             "RY-NT-L.TO"
         ]
     ], 
-    "rbc microcap value": [
+    "rational dividend capture fund": [
         [
-            "RMVIX"
+            "HDCAX", 
+            "HDCTX", 
+            "HDCEX"
         ]
     ], 
     "ridgeworth fds short term us t": [
@@ -1641,10 +1619,9 @@
             "SUSTX"
         ]
     ], 
-    "red rock capital": [
+    "rainier mid cap equity fd inst c": [
         [
-            "RCC-P.VN", 
-            "RCC-H.VN"
+            "RAIMX"
         ]
     ], 
     "rit tech wt exp 2018": [
@@ -1657,15 +1634,14 @@
             "ROFKX"
         ]
     ], 
-    "rsp permian": [
+    "rio2": [
         [
-            "RSPP"
-        ], 
-        "RSPP"
+            "RIO.VN"
+        ]
     ], 
-    "rs global fund class a": [
+    "rome bancorp": [
         [
-            "RSGGX"
+            "ROME"
         ]
     ], 
     "ross stores": [
@@ -1759,9 +1735,9 @@
             "ROSEW"
         ]
     ], 
-    "roper industries": [
+    "rogers energy etn elements": [
         [
-            "ROP"
+            "RJN"
         ]
     ], 
     "rockport natl bancp": [
@@ -1914,18 +1890,16 @@
             "RIG.TO"
         ]
     ], 
-    "russell inv lifepoints 2010 s": [
+    "rewalk roboti ord": [
         [
-            "RJLAX", 
-            "RJLEX", 
-            "RJLSX"
+            "RWLK"
         ]
     ], 
     "reading intl cl b": [
         [
+            "RDIB", 
             "RDI.B"
-        ], 
-        "RDIB"
+        ]
     ], 
     "reading intl cl a": [
         [
@@ -1958,14 +1932,14 @@
             "RY-PR-T.TO"
         ]
     ], 
-    "renaissance learning": [
+    "rbc micro cap value fund class a": [
         [
-            "RLRN"
+            "TMVAX"
         ]
     ], 
-    "russia bull 3x direxion": [
+    "rbc micro cap value fund class c": [
         [
-            "RUSL"
+            "TMVCX"
         ]
     ], 
     "royce international premier fund": [
@@ -2014,9 +1988,9 @@
     ], 
     "real goods solar": [
         [
+            "RSOL", 
             "RGSE"
-        ], 
-        "RSOL"
+        ]
     ], 
     "retrocom reit 675 deb a": [
         [
@@ -2066,9 +2040,9 @@
             "REQTX"
         ]
     ], 
-    "royal bk of canada 45non cum": [
+    "rmr preferred dividend fund": [
         [
-            "RY-PD.TO"
+            "XRDRX"
         ]
     ], 
     "rex stores cp": [
@@ -2097,26 +2071,25 @@
             "RWLVX"
         ]
     ], 
-    "rocky mountain liquor": [
+    "russell investment 2040": [
         [
-            "RUM.VN", 
-            "RUM-DB.VN"
+            "RXLUX", 
+            "RXLVX"
         ]
     ], 
     "renesola": [
         [
             "SOL"
-        ], 
-        "SOL"
+        ]
     ], 
     "rs international growth fund cla": [
         [
             "GBGBX"
         ]
     ], 
-    "rivernorthmanning napier divi": [
+    "riversource intermediate tax ex": [
         [
-            "RNMNX"
+            "INFAX"
         ]
     ], 
     "regency centers pfd": [
@@ -2124,17 +2097,17 @@
             "REG-G"
         ]
     ], 
-    "rxelite": [
+    "rmr real estate fund": [
         [
-            "RXEI"
+            "XRMRX"
         ]
     ], 
     "riversource 12020 contrarian eq": [
         [
             "RCEAX", 
+            "RCERX", 
             "RECCX"
-        ], 
-        "RCERX"
+        ]
     ], 
     "rainer balanced fd inst": [
         [
@@ -2143,25 +2116,22 @@
     ], 
     "rait financial trust": [
         [
-            "RAS", 
-            "RAS^A", 
-            "RAS^B", 
-            "RAS^C", 
             "RFT", 
-            "RFTA"
-        ], 
-        "RAS", 
-        "RFT", 
-        "RFTA"
+            "RFTA", 
+            "RAS^A", 
+            "RAS^C", 
+            "RAS^B", 
+            "RAS"
+        ]
     ], 
     "rsi international system": [
         [
             "RSY.VN"
         ]
     ], 
-    "rydex series fdstransporatation": [
+    "rmk advantage income fund": [
         [
-            "RYTSX"
+            "XRMAX"
         ]
     ], 
     "rbs china trendpilot etn": [
@@ -2174,21 +2144,15 @@
             "SAMLX"
         ]
     ], 
-    "recon nq 100 covered call etf": [
+    "regi": [
         [
-            "QYLD"
+            "RGUS"
         ]
     ], 
     "rubicon minerals": [
         [
-            "RMX.TO"
-        ], 
-        "RBY"
-    ], 
-    "riverpark longshort opportunity": [
-        [
-            "RLSFX", 
-            "RLSIX"
+            "RMX.TO", 
+            "RBY"
         ]
     ], 
     "rbb fund sansom street": [
@@ -2212,8 +2176,7 @@
     "relx": [
         [
             "RELX"
-        ], 
-        "RELX"
+        ]
     ], 
     "radview software": [
         [
@@ -2236,18 +2199,18 @@
             "RIVEX"
         ]
     ], 
-    "roc pref pfd shr": [
+    "retrophin": [
         [
-            "PRF-PA.TO"
+            "RTRX"
         ]
     ], 
     "russell emerging markets fund": [
         [
-            "REMEX", 
             "REMSX", 
-            "REMYX"
-        ], 
-        "REGRX"
+            "REMYX", 
+            "REGRX", 
+            "REMEX"
+        ]
     ], 
     "resource capital corp825": [
         [
@@ -2296,19 +2259,14 @@
             "RY-PR-Z.TO"
         ]
     ], 
-    "randsburg international": [
-        [
-            "RGZ.VN"
-        ]
-    ], 
     "remo resources": [
         [
             "RER.VN"
         ]
     ], 
-    "robeco wpg core bond fund insti": [
+    "rainy mountain royalty c": [
         [
-            "WPGCX"
+            "RMO.VN"
         ]
     ], 
     "rydex series fds energy services": [
@@ -2324,9 +2282,9 @@
     ], 
     "rochester resources": [
         [
-            "RCT.VN"
-        ], 
-        "RCTFF"
+            "RCT.VN", 
+            "RCTFF"
+        ]
     ], 
     "reuters grp adr": [
         [
@@ -2343,9 +2301,9 @@
             "RGCI"
         ]
     ], 
-    "roadking travel centres": [
+    "royce premier fund w class": [
         [
-            "RKG-H.VN"
+            "RPRWX"
         ]
     ], 
     "roscan minerals corporat": [
@@ -2356,11 +2314,6 @@
     "rock tech lithium": [
         [
             "RCK.VN"
-        ]
-    ], 
-    "rbc mid cap growth fund class s": [
-        [
-            "TMCSX"
         ]
     ], 
     "royal bank of scotland": [
@@ -2390,8 +2343,7 @@
     "rollins": [
         [
             "ROL"
-        ], 
-        "ROL"
+        ]
     ], 
     "rocap marketing": [
         [
@@ -2416,8 +2368,7 @@
     "rockwell collins": [
         [
             "COL"
-        ], 
-        "COL"
+        ]
     ], 
     "rhapsody acquistn ut": [
         [
@@ -2440,8 +2391,7 @@
     "relx nv": [
         [
             "RENX"
-        ], 
-        "RENX"
+        ]
     ], 
     "rydex dynamic fds inverse sp 50": [
         [
@@ -2504,11 +2454,16 @@
             "RCS"
         ]
     ], 
+    "rogers commodity etn elements": [
+        [
+            "RJI"
+        ]
+    ], 
     "ross river minerals": [
         [
+            "RRM.VN", 
             "RRM-H.VN"
-        ], 
-        "RRM.VN"
+        ]
     ], 
     "raystar capital": [
         [
@@ -2549,6 +2504,11 @@
             "RXHN"
         ]
     ], 
+    "reserve california tax exempt fu": [
+        [
+            "RCTXX"
+        ]
+    ], 
     "rs value fund class c": [
         [
             "RVACX"
@@ -2581,31 +2541,39 @@
             "RPSD"
         ]
     ], 
-    "rydex 2x s midcap": [
+    "riversource retirement plus 2020": [
         [
-            "RMM"
+            "RSNFX", 
+            "RSMTX", 
+            "RSUCX", 
+            "RSEPX"
         ]
     ], 
     "rainmaker entertainment": [
         [
-            "RNK.VN"
-        ], 
-        "RNK.TO"
+            "RNK.VN", 
+            "RNK.TO"
+        ]
     ], 
     "rmb mendon financial services fu": [
         [
             "RMBLX"
         ]
     ], 
-    "rydex series trust consumer prod": [
+    "reliance bancshares": [
         [
-            "RYCIX"
+            "RLBS"
         ]
     ], 
-    "russell investment 2040": [
+    "restaurant aq pt ut": [
         [
-            "RXLUX", 
-            "RXLVX"
+            "RAQPU"
+        ]
+    ], 
+    "rocky mountain liquor": [
+        [
+            "RUM.VN", 
+            "RUM-DB.VN"
         ]
     ], 
     "robex resources": [
@@ -2634,14 +2602,16 @@
             "RSOYX"
         ]
     ], 
-    "robbins myers": [
+    "royal bncsh of": [
         [
-            "RBN"
+            "RBPAA"
         ]
     ], 
-    "red mile capital": [
+    "rising rates opportunity 10 prof": [
         [
-            "RDM-P.VN"
+            "RTPQX", 
+            "RTPIX", 
+            "RTPSX"
         ]
     ], 
     "royal cdn mint cdn silve": [
@@ -2703,9 +2673,9 @@
             "RMFD"
         ]
     ], 
-    "riversource intermediate tax ex": [
+    "rivernorthmanning napier divi": [
         [
-            "INFAX"
+            "RNMNX"
         ]
     ], 
     "rydex series trust financial ser": [
@@ -2745,14 +2715,9 @@
             "RVV.VN"
         ]
     ], 
-    "royal ind japleo us1": [
+    "rydex technology fund c class": [
         [
-            "RY-NO-V.TO"
-        ]
-    ], 
-    "russell strategic bond fund": [
-        [
-            "RSBRX"
+            "RYCHX"
         ]
     ], 
     "rydex series fds small cap 600": [
@@ -2830,9 +2795,14 @@
             "RMKR"
         ]
     ], 
-    "rmr real estate fund": [
+    "rxelite": [
         [
-            "XRMRX"
+            "RXEI"
+        ]
+    ], 
+    "riversource balanaced fund cl r5": [
+        [
+            "RVBSX"
         ]
     ], 
     "rainier high yield fd inst": [
@@ -2865,6 +2835,11 @@
             "RYSBX", 
             "RYSDX", 
             "RYSJX"
+        ]
+    ], 
+    "riversource income builder mode": [
+        [
+            "RSMBX"
         ]
     ], 
     "richmond minerals": [
@@ -2958,9 +2933,9 @@
             "RBMAX"
         ]
     ], 
-    "russell 1000 equal weight guggen": [
+    "rvplus": [
         [
-            "EWRI"
+            "RVPL"
         ]
     ], 
     "rocky mountain dealership": [
@@ -2991,8 +2966,7 @@
     "realogy holdings": [
         [
             "RLGY"
-        ], 
-        "RLGY"
+        ]
     ], 
     "rockland small cap growth fund": [
         [
@@ -3053,9 +3027,9 @@
             "RTEAX"
         ]
     ], 
-    "rwn3 conservative allocation fun": [
+    "russell 2000 value vanguard": [
         [
-            "RWNCX"
+            "VTWV"
         ]
     ], 
     "real return fund class y": [
@@ -3109,9 +3083,9 @@
             "RNDY"
         ]
     ], 
-    "rmk advantage income fund": [
+    "rydex series fdstransporatation": [
         [
-            "XRMAX"
+            "RYTSX"
         ]
     ], 
     "rainier mid cap equity fd orgina": [
@@ -3146,13 +3120,10 @@
     ], 
     "reinsurance of america": [
         [
-            "RZA", 
-            "RZB"
-        ], 
-        "RGA", 
-        "RZA", 
-        "RZB", 
-        "RGA"
+            "RGA", 
+            "RZB", 
+            "RZA"
+        ]
     ], 
     "rvue holdings": [
         [
@@ -3243,13 +3214,8 @@
     ], 
     "royal bk of canada non cum 1st": [
         [
+            "RY-PC.TO", 
             "RY-PF.TO"
-        ], 
-        "RY-PC.TO"
-    ], 
-    "russell 1000 growth vanguard": [
-        [
-            "VONG"
         ]
     ], 
     "rs china fund class k": [
@@ -3354,18 +3320,15 @@
             "IWB"
         ]
     ], 
-    "rbc quant us div leaders": [
+    "renoworks software": [
         [
-            "RHU.TO", 
-            "RUD-U.TO", 
-            "RUD.TO"
+            "RW.VN"
         ]
     ], 
     "rli": [
         [
             "RLI"
-        ], 
-        "RLI"
+        ]
     ], 
     "ridgeworth seix ultra short bond": [
         [
@@ -3487,9 +3450,9 @@
             "RLLVX"
         ]
     ], 
-    "retrophin": [
+    "roc pref pfd shr": [
         [
-            "RTRX"
+            "PRF-PA.TO"
         ]
     ], 
     "radius health cmn": [
@@ -3508,9 +3471,9 @@
             "RWCB"
         ]
     ], 
-    "riverstone resources": [
+    "rs floating rate fund k": [
         [
-            "RVS.VN"
+            "RSFKX"
         ]
     ], 
     "rofin sinar techs": [
@@ -3538,9 +3501,9 @@
             "EMSAX"
         ]
     ], 
-    "rs floating rate fund y": [
+    "royal bk of canada 49 prf 24": [
         [
-            "RSFYX"
+            "RY-PW.TO"
         ]
     ], 
     "rtg mining": [
@@ -3558,12 +3521,9 @@
             "RAEM"
         ]
     ], 
-    "rs small cap equity fund class": [
+    "royal coal": [
         [
-            "GPSCX", 
-            "RSCCX", 
-            "RSCKX", 
-            "RSCYX"
+            "RDA.VN"
         ]
     ], 
     "rvs portfoio builders total equi": [
@@ -3574,6 +3534,11 @@
     "russia vaneck etf": [
         [
             "RSX"
+        ]
+    ], 
+    "raven biofuels intl": [
+        [
+            "RVBF"
         ]
     ], 
     "regions morgan keegan sel intm t": [
@@ -3594,9 +3559,9 @@
             "O-E"
         ]
     ], 
-    "rs large cap alpha fund class b": [
+    "resolve business outsourcing": [
         [
-            "GUPBX"
+            "RBO-UN.TO"
         ]
     ], 
     "rmr hospitality real estate": [
@@ -3619,9 +3584,9 @@
             "RFFC"
         ]
     ], 
-    "rj sb 1 equity guggenheim etf": [
+    "rs large cap alpha fund class a": [
         [
-            "RYJ"
+            "GPAFX"
         ]
     ], 
     "reko intl": [
@@ -3634,9 +3599,11 @@
             "RTL.TO"
         ]
     ], 
-    "rewalk roboti ord": [
+    "russell inv lifepoints 2010 s": [
         [
-            "RWLK"
+            "RJLAX", 
+            "RJLEX", 
+            "RJLSX"
         ]
     ], 
     "ridgeworth fds large cap quanti": [
@@ -3657,8 +3624,7 @@
     "ruby tuesday": [
         [
             "RT"
-        ], 
-        "RT"
+        ]
     ], 
     "russel metals 775": [
         [
@@ -3672,9 +3638,9 @@
     ], 
     "ram energy resources": [
         [
+            "RAME", 
             "RAMEW"
-        ], 
-        "RAME"
+        ]
     ], 
     "rae systems": [
         [
@@ -3686,9 +3652,14 @@
             "RXLSX"
         ]
     ], 
-    "rainy mountain royalty c": [
+    "rosita mining corporatio": [
         [
-            "RMO.VN"
+            "RST.VN"
+        ]
+    ], 
+    "robeco wpg core bond fund insti": [
+        [
+            "WPGCX"
         ]
     ], 
     "royal gold j": [
@@ -3709,9 +3680,9 @@
             "RLCBX"
         ]
     ], 
-    "rocky mountain resources": [
+    "recyclenet": [
         [
-            "RKY.VN"
+            "GARM"
         ]
     ], 
     "rbc first pref sh series av": [
@@ -3745,9 +3716,12 @@
             "RYFFX"
         ]
     ], 
-    "redcliffe exploration cl a": [
+    "rydex srs fds event driven d": [
         [
-            "RXI-A.VN"
+            "RYDOX", 
+            "RYDQX", 
+            "RYDSX", 
+            "RYDTX"
         ]
     ], 
     "redmont resolute fd i cl": [
@@ -3755,9 +3729,9 @@
             "RMREX"
         ]
     ], 
-    "redcliffe exploration cl b": [
+    "resmed": [
         [
-            "RXI-B.VN"
+            "RMD"
         ]
     ], 
     "redknee solutions": [
@@ -3777,12 +3751,12 @@
     ], 
     "riverfront global growth fund": [
         [
-            "RLTSX"
-        ], 
-        "RLFIX", 
-        "RLTAX", 
-        "RLTCX", 
-        "RLTIX"
+            "RLTAX", 
+            "RLTIX", 
+            "RLTSX", 
+            "RLTCX", 
+            "RLFIX"
+        ]
     ], 
     "rydex series fds biotechnology f": [
         [
@@ -3800,19 +3774,29 @@
             "TWTI"
         ]
     ], 
-    "rbc target 2023 bond idx": [
+    "russell investment lifep": [
         [
-            "RQK.TO"
+            "RALAX", 
+            "RALCX", 
+            "RALEX", 
+            "RALSX", 
+            "RBLAX", 
+            "RBLCX", 
+            "RBLEX", 
+            "RBLSX", 
+            "RCLAX", 
+            "RCLEX", 
+            "REAAX", 
+            "RELEX", 
+            "RELSX", 
+            "RMLAX", 
+            "RMLCX", 
+            "RMLEX"
         ]
     ], 
     "rubicon financl": [
         [
             "RBCF"
-        ]
-    ], 
-    "russell 1000 momentum focus etf": [
-        [
-            "ONEO"
         ]
     ], 
     "rs money market fund cl a": [
@@ -3832,10 +3816,10 @@
     ], 
     "rising rates opportunity profund": [
         [
-            "RRPQX"
-        ], 
-        "RRPIX", 
-        "RRPSX"
+            "RRPSX", 
+            "RRPQX", 
+            "RRPIX"
+        ]
     ], 
     "risk managed dividend growth fun": [
         [
@@ -3869,16 +3853,16 @@
             "RN-WT.TO"
         ]
     ], 
-    "revonergy": [
+    "renren": [
         [
-            "RNRG"
+            "RENN"
         ]
     ], 
     "riversource intermediate tax exe": [
         [
-            "INFBX"
-        ], 
-        "RTICX"
+            "INFBX", 
+            "RTICX"
+        ]
     ], 
     "reserve liquid performance money": [
         [
@@ -3936,14 +3920,12 @@
             "RREIX"
         ]
     ], 
-    "regions morgan keegan select": [
+    "ridgeworth fds large cap value e": [
         [
-            "FPALX"
-        ], 
-        "RLMGX", 
-        "RLMIX", 
-        "RMKLX", 
-        "FITXX"
+            "STVTX", 
+            "SVIFX", 
+            "SVIIX"
+        ]
     ], 
     "rmr asia real estate": [
         [
@@ -3964,8 +3946,7 @@
     "restaurant brands international": [
         [
             "QSR"
-        ], 
-        "QSR"
+        ]
     ], 
     "royce special equity fund invest": [
         [
@@ -3977,11 +3958,9 @@
             "ROCM"
         ]
     ], 
-    "riverfront global allocation fun": [
+    "russell global equity fund class": [
         [
-            "RMGAX", 
-            "RMGCX", 
-            "RMGIX"
+            "RLGYX"
         ]
     ], 
     "rival energy": [
@@ -3991,9 +3970,9 @@
     ], 
     "richco investors": [
         [
+            "RII-K.VN", 
             "RII-H.VN"
-        ], 
-        "RII-K.VN"
+        ]
     ], 
     "ram power wts": [
         [
@@ -4034,14 +4013,6 @@
     "redwood trust": [
         [
             "RWT"
-        ], 
-        "RWT"
-    ], 
-    "ridgeworth fds large cap value e": [
-        [
-            "STVTX", 
-            "SVIFX", 
-            "SVIIX"
         ]
     ], 
     "rbs series n ads pfd": [
@@ -4098,9 +4069,9 @@
     ], 
     "risk george inds a": [
         [
+            "RSKIA", 
             "RISKA"
-        ], 
-        "RSKIA"
+        ]
     ], 
     "rbc quant eafe equity ldrs": [
         [
@@ -4122,9 +4093,9 @@
             "FMDVX"
         ]
     ], 
-    "rydex dynamic fds inverse dow 2x": [
+    "raven gold new": [
         [
-            "RYCWX"
+            "RVNG"
         ]
     ], 
     "rhyolite resources": [
@@ -4190,16 +4161,17 @@
             "RIDH.TO"
         ]
     ], 
-    "rand a technology": [
+    "rare global infrastructure valu": [
         [
-            "RND.TO"
+            "RGAVX", 
+            "RGIVX", 
+            "RGSVX"
         ]
     ], 
     "range resources": [
         [
             "RRC"
-        ], 
-        "RRC"
+        ]
     ], 
     "royce smid cap value fund servic": [
         [
@@ -4231,11 +4203,9 @@
             "ROVI"
         ]
     ], 
-    "russell investment life": [
+    "root9b technologies": [
         [
-            "RLLSX", 
-            "RRLEX", 
-            "RXLEX"
+            "RTNB"
         ]
     ], 
     "redwood alphafactor tactical cor": [
@@ -4257,6 +4227,11 @@
     "rr donnelley amp sons": [
         [
             "RRD"
+        ]
+    ], 
+    "regulus resources": [
+        [
+            "REG.VN"
         ]
     ], 
     "riversource 13030 us equity f": [
@@ -4300,14 +4275,14 @@
     ], 
     "riversource short duration u s": [
         [
-            "AXFCX", 
-            "ISHOX"
-        ], 
-        "IFINX"
+            "ISHOX", 
+            "IFINX", 
+            "AXFCX"
+        ]
     ], 
-    "rondure overseas fund instl clas": [
+    "rmbusd etn vaneck": [
         [
-            "ROSIX"
+            "CNY"
         ]
     ], 
     "rydex series fds energy fund cla": [
@@ -4341,26 +4316,24 @@
             "ROY-H.VN"
         ]
     ], 
-    "rit technolgies": [
+    "russell investment companyrr lif": [
         [
-            "RITT"
+            "RRLSX"
         ]
     ], 
-    "rpx": [
+    "royce select fund ii investment": [
         [
-            "RPXC"
+            "RSFDX"
         ]
     ], 
-    "revolutionary conc": [
+    "renewal fuels": [
         [
-            "REVO"
+            "RNWF"
         ]
     ], 
-    "regions morgan keegan select fix": [
+    "ross": [
         [
-            "RFIFX", 
-            "RFIIX", 
-            "RMKFX"
+            "RGP"
         ]
     ], 
     "renovacare": [
@@ -4371,24 +4344,22 @@
     "regis": [
         [
             "RGS"
-        ], 
-        "RGS"
+        ]
     ], 
     "rush entpr cl b": [
         [
             "RUSHB"
         ]
     ], 
-    "rs emerging markets small cap fu": [
+    "rush entpr cl a": [
         [
-            "RSMYX", 
-            "RSMGX", 
-            "RSMSX"
+            "RUSHA"
         ]
     ], 
-    "reservoir capital": [
+    "richmont mines": [
         [
-            "REO.VN"
+            "RIC.TO", 
+            "RIC"
         ]
     ], 
     "rational real strategies fund c": [
@@ -4431,8 +4402,7 @@
     "ringcentral": [
         [
             "RNG"
-        ], 
-        "RNG"
+        ]
     ], 
     "royal standard minrl": [
         [
@@ -4478,11 +4448,6 @@
     "rydex series trust energy servic": [
         [
             "RYVIX"
-        ]
-    ], 
-    "royal bank of canada 550 non": [
-        [
-            "RY-S"
         ]
     ], 
     "rydex srs fds all asset conserva": [
@@ -4549,11 +4514,6 @@
             "RWR.VN"
         ]
     ], 
-    "royal standard mnrls": [
-        [
-            "RSM.VN"
-        ]
-    ], 
     "riley resources": [
         [
             "RLY-P.VN", 
@@ -4615,9 +4575,9 @@
     ], 
     "rockgate capital": [
         [
-            "RGT.VN"
-        ], 
-        "RGT.TO"
+            "RGT.VN", 
+            "RGT.TO"
+        ]
     ], 
     "rs mid cap growth fund class k": [
         [
@@ -4672,15 +4632,15 @@
     "riversource retirement plus 2010": [
         [
             "RSPRX", 
-            "RSRPX"
-        ], 
-        "RSSPX"
+            "RSRPX", 
+            "RSSPX"
+        ]
     ], 
     "riversource retirement plus 2015": [
         [
+            "RSFNX", 
             "RSCUX"
-        ], 
-        "RSFNX"
+        ]
     ], 
     "royal bk of canada 1st prf 242": [
         [
@@ -4779,6 +4739,11 @@
             "TRND"
         ]
     ], 
+    "rediffcom india ads": [
+        [
+            "REDF"
+        ]
+    ], 
     "ridgeworth fds select large cap": [
         [
             "STTAX", 
@@ -4872,11 +4837,6 @@
             "ROP"
         ]
     ], 
-    "rbc target 2015 bon": [
-        [
-            "RQC.TO"
-        ]
-    ], 
     "rona pref series 7": [
         [
             "RON-PR-B.TO"
@@ -4885,11 +4845,11 @@
     "royal bank scotland": [
         [
             "RBS-L", 
+            "RBS", 
             "RBS-P", 
-            "RBS-R", 
-            "RBS-S"
-        ], 
-        "RBS"
+            "RBS-S", 
+            "RBS-R"
+        ]
     ], 
     "redwater energy": [
         [
@@ -4905,11 +4865,6 @@
         [
             "RAGCX", 
             "RSASX"
-        ]
-    ], 
-    "rs select growth fund class c": [
-        [
-            "RSGFX"
         ]
     ], 
     "rydex series funds real estate f": [
@@ -4969,11 +4924,12 @@
             "REE.VN"
         ]
     ], 
-    "reg technologies": [
+    "rayonier advanced materials": [
         [
-            "RRE.VN"
-        ], 
-        "REGRF"
+            "RYAM^A", 
+            "RYAM", 
+            "RYA-A"
+        ]
     ], 
     "rs investment quality bond vip s": [
         [
@@ -5010,9 +4966,9 @@
             "FMDNX"
         ]
     ], 
-    "royce small cap leaders fund": [
+    "roomlinx": [
         [
-            "ROHHX"
+            "RMLX"
         ]
     ], 
     "reco international": [
@@ -5020,9 +4976,9 @@
             "RGI.VN"
         ]
     ], 
-    "rbb fd free market international": [
+    "rs high yield fund class y": [
         [
-            "FMNEX"
+            "RSYYX"
         ]
     ], 
     "royce micro cap opportunity fund": [
@@ -5036,9 +4992,9 @@
             "RTRIX"
         ]
     ], 
-    "retirement i 2060 fund i class": [
+    "rouge resources": [
         [
-            "TRPLX"
+            "ROU.VN"
         ]
     ], 
     "rio silver": [
@@ -5046,29 +5002,9 @@
             "RYO.VN"
         ]
     ], 
-    "rh": [
+    "real asset income": [
         [
-            "RH"
-        ]
-    ], 
-    "russell investment lifep": [
-        [
-            "RALAX", 
-            "RALCX", 
-            "RALEX", 
-            "RALSX", 
-            "RBLAX", 
-            "RBLCX", 
-            "RBLEX", 
-            "RBLSX", 
-            "RCLAX", 
-            "RCLEX", 
-            "REAAX", 
-            "RELEX", 
-            "RELSX", 
-            "RMLAX", 
-            "RMLCX", 
-            "RMLEX"
+            "RAI-UN.TO"
         ]
     ], 
     "russell investment diversifie": [
@@ -5081,9 +5017,9 @@
             "RNGC"
         ]
     ], 
-    "rebornne": [
+    "rosa capital": [
         [
-            "RBOR"
+            "RSA-P.VN"
         ]
     ], 
     "richfield ventures": [
@@ -5096,9 +5032,9 @@
             "RYAAY"
         ]
     ], 
-    "red robin gourm": [
+    "rock oak core growth fund": [
         [
-            "RRGB"
+            "RCKSX"
         ]
     ], 
     "riverpark structural alpha fund": [
@@ -5112,11 +5048,10 @@
             "RGC.VN"
         ]
     ], 
-    "revlon": [
+    "rbc 490 ser w": [
         [
-            "REV"
-        ], 
-        "REV"
+            "RY-PR-W.TO"
+        ]
     ], 
     "rh donnelley new": [
         [
@@ -5160,12 +5095,11 @@
     "regal beloit": [
         [
             "RBC"
-        ], 
-        "RBC"
+        ]
     ], 
-    "raining data": [
+    "rona 525 pfd": [
         [
-            "RDTA"
+            "RON-PA.TO"
         ]
     ], 
     "rs smaller growth fund": [
@@ -5183,11 +5117,15 @@
             "RY-PH.TO"
         ]
     ], 
-    "rational dividend capture fund": [
+    "reitmans": [
         [
-            "HDCAX", 
-            "HDCTX", 
-            "HDCEX"
+            "RET-A.TO", 
+            "RET.TO"
+        ]
+    ], 
+    "rbc microcap value": [
+        [
+            "RMVIX"
         ]
     ], 
     "rydex retailing c class": [
@@ -5197,10 +5135,9 @@
     ], 
     "rivernorth opportunities fund": [
         [
-            "RIV"
-        ], 
-        "XRIVX", 
-        "RIV"
+            "RIV", 
+            "XRIVX"
+        ]
     ], 
     "research frontiers": [
         [
@@ -5333,9 +5270,9 @@
             "SALE"
         ]
     ], 
-    "rigel u s equity large cap growt": [
+    "robeco wpg core bond fund retire": [
         [
-            "RGLLX"
+            "WPGIX"
         ]
     ], 
     "rbc quant emerg mkts equity lead": [
@@ -5345,28 +5282,25 @@
     ], 
     "riversource retirement plus 2025": [
         [
-            "RSMPX", 
+            "RSURX", 
+            "RSMEX", 
             "RSPLX", 
-            "RSURX"
-        ], 
-        "RSMEX"
+            "RSMPX"
+        ]
     ], 
-    "riversource retirement plus 2020": [
+    "rydex 2x s midcap": [
         [
-            "RSNFX"
-        ], 
-        "RSEPX", 
-        "RSMTX", 
-        "RSUCX"
+            "RMM"
+        ]
     ], 
     "rs sp 500 index fund cl k": [
         [
             "RSPIX"
         ]
     ], 
-    "royal bncsh of": [
+    "robbins myers": [
         [
-            "RBPAA"
+            "RBN"
         ]
     ], 
     "rs sp 500 index fund cl b": [
@@ -5397,8 +5331,7 @@
     "red hat": [
         [
             "RHT"
-        ], 
-        "RHT"
+        ]
     ], 
     "rydex series trust electronics f": [
         [
@@ -5408,12 +5341,11 @@
     "ryder system": [
         [
             "R"
-        ], 
-        "R"
+        ]
     ], 
-    "rvplus": [
+    "russell 1000 equal weight guggen": [
         [
-            "RVPL"
+            "EWRI"
         ]
     ], 
     "robeco boston ptners large cap v": [
@@ -5429,17 +5361,17 @@
     ], 
     "russell us dynamic equity fund": [
         [
+            "RSGEX", 
+            "RSGCX", 
+            "RSGIX", 
+            "RSGAX", 
+            "RSGTX", 
             "RSGSX"
-        ], 
-        "RSGAX", 
-        "RSGCX", 
-        "RSGEX", 
-        "RSGIX", 
-        "RSGTX"
+        ]
     ], 
-    "rx mar tactical growth fd inst c": [
+    "rydex series fdsweakening dollar": [
         [
-            "MGMIX"
+            "RYWJX"
         ]
     ], 
     "reserve fd the new york tax ex": [
@@ -5459,9 +5391,9 @@
             "RSFGX"
         ]
     ], 
-    "riverpark focused value fund ret": [
+    "rex volmaxx long vix weekly futu": [
         [
-            "RFVFX"
+            "VMAX"
         ]
     ], 
     "raimount energy": [
@@ -5472,23 +5404,11 @@
     "republic services": [
         [
             "RSG"
-        ], 
-        "RSG"
+        ]
     ], 
     "rd rock rsrts cla cmn": [
         [
             "RRR"
-        ]
-    ], 
-    "renaissance capital greenwich fu": [
-        [
-            "IPOS"
-        ]
-    ], 
-    "regions morgan keegan select int": [
-        [
-            "RIBCX", 
-            "RIBIX"
         ]
     ], 
     "rbc cap trucs 2011": [
@@ -5504,6 +5424,11 @@
     "renewable energy res": [
         [
             "RENW"
+        ]
+    ], 
+    "reach messaging holdings": [
+        [
+            "RCMH"
         ]
     ], 
     "royal bank pref series": [
@@ -5582,9 +5507,9 @@
             "RS"
         ]
     ], 
-    "republic airways holdings": [
+    "rockridge capital": [
         [
-            "RJET"
+            "RRC.VN"
         ]
     ], 
     "return energy": [
@@ -5632,9 +5557,11 @@
             "RCNI"
         ]
     ], 
-    "russell global equity fund class": [
+    "riverfront global allocation fun": [
         [
-            "RLGYX"
+            "RMGAX", 
+            "RMGCX", 
+            "RMGIX"
         ]
     ], 
     "rogers sugar 59 db": [
@@ -5687,9 +5614,9 @@
     ], 
     "raytheon": [
         [
+            "RTN.W", 
             "RTN"
-        ], 
-        "RTN.W"
+        ]
     ], 
     "rx tactical rotation fund clas": [
         [
@@ -5747,19 +5674,14 @@
             "RXLAX"
         ]
     ], 
-    "rare global infrastructure valu": [
+    "rand a technology": [
         [
-            "RGAVX", 
-            "RGIVX", 
-            "RGSVX"
+            "RND.TO"
         ]
     ], 
-    "rs capital appreciation fund cla": [
+    "rs asset allocation fund cl k": [
         [
-            "RCACX", 
-            "RCAKX", 
-            "RCAPX", 
-            "RCAYX"
+            "RAAKX"
         ]
     ], 
     "royal ind asianleont": [
@@ -5772,9 +5694,9 @@
             "GUHYX"
         ]
     ], 
-    "rosita mining corporatio": [
+    "richardson electrncs": [
         [
-            "RST.VN"
+            "RELL"
         ]
     ], 
     "resolute oncology": [
@@ -5792,37 +5714,36 @@
             "RNR-C"
         ]
     ], 
-    "rs high yield fund class y": [
+    "rbb fd free market international": [
         [
-            "RSYYX"
+            "FMNEX"
         ]
     ], 
     "rbc quant eafe equity leaders": [
         [
+            "RIEH.TO", 
             "RIE-U.TO"
-        ], 
-        "RIEH.TO"
+        ]
     ], 
     "royal bank of": [
         [
+            "RY-NO-S.TO", 
+            "RY-PR.TO", 
+            "RY-PY.TO", 
+            "RY^T", 
+            "RY-NO-Z.TO", 
             "RY", 
+            "RY-NO-M.TO", 
+            "RY-NO-X.TO", 
+            "RY-T", 
+            "RY^S", 
+            "RY-NO-U.TO", 
+            "RY-NO-L.TO", 
+            "RY-NO-P.TO", 
             "RY.TO", 
-            "RY-T"
-        ], 
-        "RY-PY.TO", 
-        "RY^T", 
-        "RY-NO-Z.TO", 
-        "RY", 
-        "RY^S", 
-        "RY-NO-S.TO", 
-        "RY-PA.TO", 
-        "RY-PN.TO", 
-        "RY-PR.TO", 
-        "RY-NO-L.TO", 
-        "RY-NO-M.TO", 
-        "RY-NO-P.TO", 
-        "RY-NO-U.TO", 
-        "RY-NO-X.TO"
+            "RY-PA.TO", 
+            "RY-PN.TO"
+        ]
     ], 
     "royce micro cap pfd": [
         [
@@ -5906,9 +5827,9 @@
             "RYFCX"
         ]
     ], 
-    "richardson electrncs": [
+    "royal ind japleo us1": [
         [
-            "RELL"
+            "RY-NO-V.TO"
         ]
     ], 
     "royal bk cda montreal que": [
@@ -6002,9 +5923,9 @@
     ], 
     "radius gold": [
         [
+            "RDU.VN", 
             "RDUFF"
-        ], 
-        "RDU.VN"
+        ]
     ], 
     "rs growth fund class a": [
         [
@@ -6028,9 +5949,9 @@
     ], 
     "resinco capital partners": [
         [
+            "RIN.VN", 
             "RIN.TO"
-        ], 
-        "RIN.VN"
+        ]
     ], 
     "rocky peak small cap value fund": [
         [
@@ -6099,9 +6020,9 @@
             "RSUSX"
         ]
     ], 
-    "raven biofuels intl": [
+    "rbc mid cap growth fund class s": [
         [
-            "RVBF"
+            "TMCSX"
         ]
     ], 
     "regenicin": [
@@ -6140,9 +6061,9 @@
             "RDNAF"
         ]
     ], 
-    "retail opp invts cp": [
+    "russell usvalue fd cl s": [
         [
-            "ROIC"
+            "RSVSX"
         ]
     ], 
     "royal host 790 deb": [
@@ -6155,11 +6076,10 @@
             "RPTP"
         ]
     ], 
-    "rydex series funds sp small cap": [
+    "riverfront tactical balanced gro": [
         [
-            "RYWAX"
-        ], 
-        "RYYCX"
+            "PAO"
+        ]
     ], 
     "rbc enterprise fund class c": [
         [
@@ -6192,20 +6112,25 @@
             "RHFRX"
         ]
     ], 
-    "rite aid": [
+    "royalty north partners wts": [
         [
-            "RAD"
-        ], 
-        "RAD"
+            "RNP-WT.VN"
+        ]
     ], 
     "retrocom reit units": [
         [
             "RMM-UN.TO"
         ]
     ], 
-    "region morgan keegan select inte": [
+    "richelieu hardware": [
         [
-            "MKIBX"
+            "RCH.TO"
+        ]
+    ], 
+    "rbc bluebay absolute return fund": [
+        [
+            "RABAX", 
+            "RBCRX"
         ]
     ], 
     "rtw": [
@@ -6256,11 +6181,6 @@
     "russian ruble": [
         [
             "XRU"
-        ]
-    ], 
-    "rome bancorp": [
-        [
-            "ROME"
         ]
     ], 
     "rydex dynamic fds inverse russel": [
@@ -6318,9 +6238,9 @@
             "RFVIX"
         ]
     ], 
-    "rupert resources": [
+    "rbc quant european div leaders e": [
         [
-            "RUP.VN"
+            "RPDH.TO"
         ]
     ], 
     "remac zinc": [
@@ -6358,9 +6278,9 @@
             "WPGBX"
         ]
     ], 
-    "rainier large cap equity fd inst": [
+    "rbc target 2017 bon": [
         [
-            "RAIEX"
+            "RQE.TO"
         ]
     ], 
     "riversourcetax exempt high incom": [
@@ -6369,9 +6289,9 @@
             "IHYBX"
         ]
     ], 
-    "rmbusd etn vaneck": [
+    "rondure overseas fund instl clas": [
         [
-            "CNY"
+            "ROSIX"
         ]
     ], 
     "renegy holdings": [
@@ -6397,9 +6317,9 @@
     ], 
     "rome resources": [
         [
-            "RMR.VN"
-        ], 
-        "RMR-H.VN"
+            "RMR.VN", 
+            "RMR-H.VN"
+        ]
     ], 
     "rs tax exempt fund class y": [
         [
@@ -6424,15 +6344,13 @@
     ], 
     "royal dutch shell": [
         [
+            "RDS.B", 
             "RDS.A"
-        ], 
-        "RDS.B", 
-        "RDS.A", 
-        "RDS.B"
+        ]
     ], 
-    "russell 2000 growth ishares": [
+    "rich pharmaceuticals": [
         [
-            "IWO"
+            "RCHA"
         ]
     ], 
     "rs high yield fund cl k": [
@@ -6476,9 +6394,9 @@
     ], 
     "rbc smid cap growth fund class": [
         [
-            "RSMRX"
-        ], 
-        "TMCIX"
+            "RSMRX", 
+            "TMCIX"
+        ]
     ], 
     "riverfront strategic income fund": [
         [
@@ -6512,16 +6430,14 @@
     ], 
     "resolute energy": [
         [
+            "REN.W", 
             "REN"
-        ], 
-        "REN", 
-        "REN.W"
+        ]
     ], 
     "royal caribbean cruises": [
         [
             "RCL"
-        ], 
-        "RCL"
+        ]
     ], 
     "rena hld 66 pfd d": [
         [
@@ -6543,11 +6459,10 @@
             "RYHIX"
         ]
     ], 
-    "riversource small index": [
+    "rit technolgies": [
         [
-            "ISCYX"
-        ], 
-        "ISIBX"
+            "RITT"
+        ]
     ], 
     "richards oil gas imited": [
         [
@@ -6580,11 +6495,6 @@
             "RLG-A"
         ]
     ], 
-    "rbc enterprise fund cl s": [
-        [
-            "TETSX"
-        ]
-    ], 
     "rio vista energy par": [
         [
             "RVEP"
@@ -6610,9 +6520,9 @@
             "RS"
         ]
     ], 
-    "ross": [
+    "russell 2000 growth ishares": [
         [
-            "RGP"
+            "IWO"
         ]
     ], 
     "rs value fund cl k": [
@@ -6627,14 +6537,15 @@
     ], 
     "rbc enterprise small cap fund": [
         [
-            "TEECX", 
-            "TEESX"
-        ], 
-        "TEEAX"
+            "TEEAX", 
+            "TEESX", 
+            "TEECX"
+        ]
     ], 
-    "rbs rogers enhanced agriculture": [
+    "rmr asia pacific real estate fun": [
         [
-            "RGRA"
+            "XRAPX", 
+            "RAP"
         ]
     ], 
     "ridgeworth seix north carolina t": [
@@ -6648,16 +6559,14 @@
             "RSVYX"
         ]
     ], 
-    "royce total return fund r class": [
+    "rx mar tactical growth fd cl a": [
         [
-            "RTRRX"
+            "MGMAX"
         ]
     ], 
-    "regions morgan keegan select gro": [
+    "research in motion": [
         [
-            "RGRAX", 
-            "RGRIX", 
-            "RMKGX"
+            "RIMM"
         ]
     ], 
     "rydex series fds weakening dolla": [
@@ -6674,9 +6583,9 @@
     ], 
     "redquest capital": [
         [
-            "RQM-H.VN"
-        ], 
-        "RQM-P.VN"
+            "RQM-H.VN", 
+            "RQM-P.VN"
+        ]
     ], 
     "redwood alphafactor core equity": [
         [
@@ -6696,9 +6605,12 @@
             "REI"
         ]
     ], 
-    "republic first bcp": [
+    "rydex series fds inverse nasdaq": [
         [
-            "FRBK"
+            "RYAAX", 
+            "RYACX", 
+            "RYAIX", 
+            "RYAPX"
         ]
     ], 
     "ryman hospitality properties": [
@@ -6706,15 +6618,10 @@
             "RHP"
         ]
     ], 
-    "rmr preferred dividend fund": [
+    "regions morgan keegan select mon": [
         [
-            "XRDRX"
-        ]
-    ], 
-    "riversource large cap value clas": [
-        [
-            "RLVCX", 
-            "RSLVX"
+            "MAGXX", 
+            "MIVXX"
         ]
     ], 
     "royce dividend value fd inst": [
@@ -6776,11 +6683,11 @@
     ], 
     "riversource retirement plus 2045": [
         [
+            "RRPYX", 
             "RSRUX", 
+            "RSNNX", 
             "RSUPX"
-        ], 
-        "RRPYX", 
-        "RSNNX"
+        ]
     ], 
     "riversource retirement plus 2040": [
         [
@@ -6789,9 +6696,11 @@
             "RSRCX"
         ]
     ], 
-    "rush entpr cl a": [
+    "rs emerging markets small cap fu": [
         [
-            "RUSHA"
+            "RSMYX", 
+            "RSMGX", 
+            "RSMSX"
         ]
     ], 
     "renaissance oil": [
@@ -6885,13 +6794,8 @@
     ], 
     "riversource new york tax exempt": [
         [
+            "RNTCX", 
             "INYKX"
-        ], 
-        "RNTCX"
-    ], 
-    "russell investment companyrr lif": [
-        [
-            "RRLSX"
         ]
     ], 
     "riversource precious metals fund": [
@@ -6934,24 +6838,19 @@
             "RGCYX"
         ]
     ], 
-    "rbc micro cap value fund class a": [
+    "renaissance learning": [
         [
-            "TMVAX"
+            "RLRN"
         ]
     ], 
-    "rbc micro cap value fund class c": [
+    "russia bull 3x direxion": [
         [
-            "TMVCX"
+            "RUSL"
         ]
     ], 
     "rydex basic materials fund c c": [
         [
             "RYBCX"
-        ]
-    ], 
-    "redhill biophrma adr": [
-        [
-            "RDHL"
         ]
     ], 
     "richo investors cl a": [
@@ -6986,29 +6885,29 @@
     ], 
     "russell investment lifepoint": [
         [
-            "RALRX", 
-            "RALTX", 
-            "RBLDX", 
-            "RBLRX", 
-            "RBLTX", 
-            "RCLDX", 
+            "RLLRX", 
+            "RMLDX", 
+            "RRLTX", 
+            "RLLTX", 
+            "RELRX", 
             "RCLRX", 
             "RCLTX", 
-            "RELDX", 
-            "RELRX", 
+            "RALRX", 
             "RELTX", 
-            "RLLRX", 
-            "RLLTX", 
-            "RMLDX", 
-            "RMLRX", 
-            "RMLTX", 
+            "RCLDX", 
+            "RELDX", 
+            "RBLTX", 
+            "RBLRX", 
+            "RBLDX", 
             "RRLRX", 
-            "RRLTX", 
+            "RXLTX", 
+            "RALTX", 
             "RXLRX", 
-            "RXLTX"
-        ], 
-        "RJLRX", 
-        "RJLTX"
+            "RJLTX", 
+            "RMLRX", 
+            "RJLRX", 
+            "RMLTX"
+        ]
     ], 
     "rems international real estate v": [
         [
@@ -7020,9 +6919,9 @@
             "RUTH"
         ]
     ], 
-    "rice midstream partners lp": [
+    "real logic": [
         [
-            "RMP"
+            "RLLC"
         ]
     ], 
     "roi canadian high income mtg fun": [
@@ -7038,8 +6937,7 @@
     "ryerson holding": [
         [
             "RYI"
-        ], 
-        "RYI"
+        ]
     ], 
     "rational strategic allocation fu": [
         [
@@ -7102,6 +7000,13 @@
             "FMAPX"
         ]
     ], 
+    "riversource select value fund": [
+        [
+            "ACSVX", 
+            "AXVAX", 
+            "AXVBX"
+        ]
+    ], 
     "robinson opportunistic income fu": [
         [
             "RBNAX", 
@@ -7138,8 +7043,7 @@
     "rpm international": [
         [
             "RPM"
-        ], 
-        "RPM"
+        ]
     ], 
     "rs strategic income fund k": [
         [
@@ -7188,9 +7092,9 @@
     ], 
     "romulus resources": [
         [
+            "ROM-H.VN", 
             "ROM.VN"
-        ], 
-        "ROM-H.VN"
+        ]
     ], 
     "rydex series fds leisure fund h": [
         [
@@ -7214,10 +7118,10 @@
     ], 
     "ridgeworth fds mid cap value equ": [
         [
+            "SMVTX", 
+            "SMVFX", 
             "SAMVX"
-        ], 
-        "SMVFX", 
-        "SMVTX"
+        ]
     ], 
     "rydex us government money": [
         [
@@ -7244,17 +7148,14 @@
             "RURL"
         ]
     ], 
-    "riverfront tactical balanced gro": [
+    "rbc target 2015 bon": [
         [
-            "PAO"
+            "RQC.TO"
         ]
     ], 
-    "russell tax managed us mid s": [
+    "rochdale midsmall growth portfo": [
         [
-            "RTSCX", 
-            "RTSEX", 
-            "RTSSX", 
-            "RTSAX"
+            "RIMQX"
         ]
     ], 
     "rydex series fds health care fun": [
@@ -7310,9 +7211,9 @@
             "RL.VN"
         ]
     ], 
-    "ryan labs long credit fund": [
+    "rochdale large growth portfolio": [
         [
-            "RLLCX"
+            "RIMGX"
         ]
     ], 
     "rf industries": [
@@ -7395,14 +7296,13 @@
     ], 
     "royce micro cap trust": [
         [
+            "XOTCX", 
             "RMT"
-        ], 
-        "RMT", 
-        "XOTCX"
+        ]
     ], 
-    "ralcorp holdings": [
+    "regency ctr sr 4 pfd": [
         [
-            "RAH"
+            "REG-D"
         ]
     ], 
     "rbc non cum first prefer": [
@@ -7441,11 +7341,6 @@
             "RHFKX"
         ]
     ], 
-    "royalty north partners wts": [
-        [
-            "RNP-WT.VN"
-        ]
-    ], 
     "roughrider exploration": [
         [
             "REL.VN"
@@ -7468,10 +7363,10 @@
     ], 
     "rockwell diamonds": [
         [
-            "RDI.TO"
-        ], 
-        "RDI.VN", 
-        "RDIAF"
+            "RDI.VN", 
+            "RDI.TO", 
+            "RDIAF"
+        ]
     ], 
     "russell international securities": [
         [
@@ -7484,9 +7379,9 @@
             "RKR.VN"
         ]
     ], 
-    "rona 525 pfd": [
+    "raining data": [
         [
-            "RON-PA.TO"
+            "RDTA"
         ]
     ], 
     "rainier balanced fd original": [
@@ -7499,20 +7394,19 @@
             "RY-NT-T.TO"
         ]
     ], 
-    "reitmans": [
+    "rs select growth fund class c": [
         [
-            "RET-A.TO"
-        ], 
-        "RET.TO"
+            "RSGFX"
+        ]
     ], 
     "ryland oil corpora com npv": [
         [
             "RYD.VN"
         ]
     ], 
-    "royal bank of canada pfd g": [
+    "roxbury small cap growth fund": [
         [
-            "RY-PG.TO"
+            "RSCNX"
         ]
     ], 
     "reostar energy": [
@@ -7534,9 +7428,9 @@
             "RDRAX"
         ]
     ], 
-    "robeco wpg core bond fund retire": [
+    "rigel u s equity large cap growt": [
         [
-            "WPGIX"
+            "RGLLX"
         ]
     ], 
     "riocan real estate inv t": [
@@ -7555,15 +7449,16 @@
             "RAIFX"
         ]
     ], 
-    "reserve us treasury fund class": [
+    "riversource real estate fund": [
         [
-            "RTYXX", 
-            "RUUXX"
+            "ARLAX", 
+            "RRECX"
         ]
     ], 
-    "reach messaging holdings": [
+    "replicel life sciences": [
         [
-            "RCMH"
+            "REPCF", 
+            "RP.VN"
         ]
     ], 
     "rs technology fund cl y": [
@@ -7604,6 +7499,13 @@
             "RSPKX"
         ]
     ], 
+    "rydex sers fds inverse high yiel": [
+        [
+            "RYIHX", 
+            "RYILX", 
+            "RYIYX"
+        ]
+    ], 
     "rambus": [
         [
             "RMBS"
@@ -7623,6 +7525,12 @@
         [
             "RCI-A.TO", 
             "RCI-B.TO"
+        ]
+    ], 
+    "rydex series funds sp small cap": [
+        [
+            "RYWAX", 
+            "RYYCX"
         ]
     ], 
     "rona class a preferr": [
@@ -7670,9 +7578,14 @@
             "RFCEX"
         ]
     ], 
-    "regulus resources": [
+    "rbc target 2023 bond idx": [
         [
-            "REG.VN"
+            "RQK.TO"
+        ]
+    ], 
+    "rewardstream solutions": [
+        [
+            "REW.VN"
         ]
     ], 
     "regal total return fund class": [
@@ -7708,10 +7621,9 @@
             "STHZX"
         ]
     ], 
-    "rbc bluebay absolute return fund": [
+    "region morgan keegan select inte": [
         [
-            "RABAX", 
-            "RBCRX"
+            "MKIBX"
         ]
     ], 
     "ridgewood cad invest gra": [
@@ -7719,9 +7631,9 @@
             "RIB-UN.TO"
         ]
     ], 
-    "rbc target 2017 bon": [
+    "rainier large cap equity fd inst": [
         [
-            "RQE.TO"
+            "RAIEX"
         ]
     ], 
     "roadrunner capital": [
@@ -7729,10 +7641,9 @@
             "RRC-P.VN"
         ]
     ], 
-    "ridgeworth seix us mortgage fu": [
+    "russell 2000 growth vanguard": [
         [
-            "SCLFX", 
-            "SLTMX"
+            "VTWG"
         ]
     ], 
     "reserve fd the primary pt cla": [
@@ -7774,9 +7685,11 @@
             "RKTI"
         ]
     ], 
-    "research in motion": [
+    "regions morgan keegan select gro": [
         [
-            "RIMM"
+            "RGRAX", 
+            "RGRIX", 
+            "RMKGX"
         ]
     ], 
     "ranger quest for income growth": [
@@ -7879,9 +7792,12 @@
             "REDKX"
         ]
     ], 
-    "rochdale midsmall growth portfo": [
+    "russell tax managed us mid s": [
         [
-            "RIMQX"
+            "RTSCX", 
+            "RTSEX", 
+            "RTSSX", 
+            "RTSAX"
         ]
     ], 
     "rational risk managed emerging m": [
@@ -7892,22 +7808,21 @@
     ], 
     "resource capital": [
         [
-            "RSO"
-        ], 
-        "RSO-A", 
-        "RSO", 
-        "RSO^A", 
-        "RSO^B", 
-        "RSO^C"
+            "RSO", 
+            "RSO^C", 
+            "RSO-A", 
+            "RSO^A", 
+            "RSO^B"
+        ]
     ], 
     "rs equity dividend fd y": [
         [
             "REDYX"
         ]
     ], 
-    "rogers commodity etn elements": [
+    "ryan labs long credit fund": [
         [
-            "RJI"
+            "RLLCX"
         ]
     ], 
     "radient technologies": [
@@ -7927,9 +7842,9 @@
             "RNVS"
         ]
     ], 
-    "regency ctr sr 4 pfd": [
+    "ralcorp holdings": [
         [
-            "REG-D"
+            "RAH"
         ]
     ], 
     "rydex 2x russell 200": [
@@ -7979,11 +7894,11 @@
             "CHRVX"
         ]
     ], 
-    "riversource real estate fund": [
+    "reserve us treasury fund class": [
         [
-            "RRECX"
-        ], 
-        "ARLAX"
+            "RTYXX", 
+            "RUUXX"
+        ]
     ], 
     "russell multi manager principal": [
         [
@@ -8015,8 +7930,7 @@
     "ralph lauren": [
         [
             "RL"
-        ], 
-        "RL"
+        ]
     ], 
     "roca mines": [
         [
@@ -8075,10 +7989,9 @@
     ], 
     "royce global value trust": [
         [
+            "XRGTX", 
             "RGT"
-        ], 
-        "XRGTX", 
-        "RGT"
+        ]
     ], 
     "russell midcap ishares": [
         [
@@ -8187,9 +8100,10 @@
             "STIGX"
         ]
     ], 
-    "royal host 600 debs": [
+    "riverpark longshort opportunity": [
         [
-            "RYL-DB-B.TO"
+            "RLSFX", 
+            "RLSIX"
         ]
     ], 
     "rydex srs fds long short inter": [
@@ -8199,10 +8113,10 @@
     ], 
     "riversource california tax exemp": [
         [
-            "ACABX", 
-            "ICALX"
-        ], 
-        "RCTCX"
+            "ICALX", 
+            "RCTCX", 
+            "ACABX"
+        ]
     ], 
     "royal quantum": [
         [
@@ -8234,12 +8148,6 @@
         [
             "RNHIX", 
             "RNOTX"
-        ]
-    ], 
-    "red oak mining": [
-        [
-            "ROC.VN", 
-            "ROC-H.VN"
         ]
     ], 
     "rydex sers fds high yield strate": [
@@ -8341,9 +8249,9 @@
             "RGIYX"
         ]
     ], 
-    "royce global value fd r": [
+    "receptos": [
         [
-            "RGVRX"
+            "RCPT"
         ]
     ], 
     "russell us mid cap equity fd c": [
@@ -8426,9 +8334,9 @@
     ], 
     "ruby creek resources": [
         [
-            "RBYC"
-        ], 
-        "RBYCF"
+            "RBYC", 
+            "RBYCF"
+        ]
     ], 
     "resource capital gold": [
         [
@@ -8452,11 +8360,10 @@
             "ROIAK"
         ]
     ], 
-    "rev": [
+    "rbc bluebay diversified credit f": [
         [
-            "REVG"
-        ], 
-        "REVG"
+            "RBDRX"
+        ]
     ], 
     "red eagle mining": [
         [
@@ -8516,9 +8423,11 @@
             "RCEYX"
         ]
     ], 
-    "royce value tr pfd": [
+    "riversource income builder enhan": [
         [
-            "RVT-B"
+            "REIVX", 
+            "RIECX", 
+            "RSBAX"
         ]
     ], 
     "ridgeworth fds small cap growth": [
@@ -8533,9 +8442,9 @@
             "RDR.VN"
         ]
     ], 
-    "rs investors fund class c": [
+    "rs large cap alpha fund cl k": [
         [
-            "RIVCX"
+            "RCEKX"
         ]
     ], 
     "rs investors fund class a": [
@@ -8569,9 +8478,9 @@
             "RCLVX"
         ]
     ], 
-    "rock energy": [
+    "ravensource fund": [
         [
-            "RE.TO"
+            "RAV-UN.TO"
         ]
     ], 
     "rx non traditional fd adv": [
@@ -8632,14 +8541,20 @@
     ], 
     "response biomedical": [
         [
-            "RPBIF"
-        ], 
-        "RBM.TO", 
-        "RBM.VN"
+            "RPBIF", 
+            "RBM.TO", 
+            "RBM.VN"
+        ]
     ], 
     "regions fing tr iii": [
         [
             "RF-Z"
+        ]
+    ], 
+    "realty income": [
+        [
+            "O-F", 
+            "O"
         ]
     ], 
     "rimfire minerals": [
@@ -8662,9 +8577,9 @@
             "RRI"
         ]
     ], 
-    "remington resources": [
+    "royal bank of canada 550 non": [
         [
-            "RGM.VN"
+            "RY-S"
         ]
     ], 
     "rockcliff resources": [
@@ -8672,9 +8587,10 @@
             "RCR.VN"
         ]
     ], 
-    "rainier mid cap equity fd inst c": [
+    "red rock capital": [
         [
-            "RAIMX"
+            "RCC-P.VN", 
+            "RCC-H.VN"
         ]
     ], 
     "roge partners fund": [
@@ -8718,6 +8634,13 @@
             "RRS.VN"
         ]
     ], 
+    "rbc emerging markets equity fund": [
+        [
+            "REEAX", 
+            "REEIX", 
+            "RREMX"
+        ]
+    ], 
     "roadrunner transportation systems": [
         [
             "RRTS"
@@ -8740,9 +8663,9 @@
             "RSRFX"
         ]
     ], 
-    "rydex fds u s govt money market": [
+    "royal bk of canada 45non cum": [
         [
-            "RYAXX"
+            "RY-PD.TO"
         ]
     ], 
     "rydex series funds nova fund cla": [
@@ -8750,12 +8673,10 @@
             "RYANX"
         ]
     ], 
-    "realty income": [
+    "raimount energy rt": [
         [
-            "O"
-        ], 
-        "O", 
-        "O-F"
+            "RMT-RT.VN"
+        ]
     ], 
     "rbc non cum first pr shs": [
         [
@@ -8767,9 +8688,9 @@
             "RVL.VN"
         ]
     ], 
-    "regi": [
+    "recon nq 100 covered call etf": [
         [
-            "RGUS"
+            "QYLD"
         ]
     ], 
     "rx mar tactical moderate growth": [
@@ -8801,9 +8722,9 @@
             "LEAD"
         ]
     ], 
-    "royce premier fund w class": [
+    "roadking travel centres": [
         [
-            "RPRWX"
+            "RKG-H.VN"
         ]
     ], 
     "revenueshares navellier overall": [
@@ -8822,9 +8743,9 @@
             "HRSTX"
         ]
     ], 
-    "reserve california tax exempt fu": [
+    "royal host 600 debs": [
         [
-            "RCTXX"
+            "RYL-DB-B.TO"
         ]
     ], 
     "riversource absolute return curr": [
@@ -8837,12 +8758,10 @@
             "RYCFX"
         ]
     ], 
-    "rising rates opportunity 10 prof": [
+    "red mile capital": [
         [
-            "RTPIX", 
-            "RTPSX"
-        ], 
-        "RTPQX"
+            "RDM-P.VN"
+        ]
     ], 
     "royal bank scotland the": [
         [
@@ -8863,9 +8782,9 @@
             "RDIRX"
         ]
     ], 
-    "rydex technology fund c class": [
+    "russell strategic bond fund": [
         [
-            "RYCHX"
+            "RSBRX"
         ]
     ], 
     "reserve yield plus class 25": [
@@ -8888,9 +8807,9 @@
             "SIGVX"
         ]
     ], 
-    "riversource income builder mode": [
+    "rbc enterprise fund cl s": [
         [
-            "RSMBX"
+            "TETSX"
         ]
     ], 
     "royal bank pref series b": [
@@ -8917,13 +8836,13 @@
     ], 
     "ripper oil gas": [
         [
-            "RYP-H.VN"
-        ], 
-        "RIP.VN"
+            "RYP-H.VN", 
+            "RIP.VN"
+        ]
     ], 
-    "russell 2000 value vanguard": [
+    "rwn3 conservative allocation fun": [
         [
-            "VTWV"
+            "RWNCX"
         ]
     ], 
     "royal dj eurostoxx50": [
@@ -8963,9 +8882,11 @@
             "RTTR"
         ]
     ], 
-    "renoworks software": [
+    "rbc quant us div leaders": [
         [
-            "RW.VN"
+            "RHU.TO", 
+            "RUD-U.TO", 
+            "RUD.TO"
         ]
     ], 
     "rent a center": [
@@ -8998,9 +8919,9 @@
             "ROT.VN"
         ]
     ], 
-    "resolve business outsourcing": [
+    "rs large cap alpha fund class b": [
         [
-            "RBO-UN.TO"
+            "GUPBX"
         ]
     ], 
     "retail etf vaneck": [
@@ -9008,9 +8929,9 @@
             "RTH"
         ]
     ], 
-    "rs large cap alpha fund class a": [
+    "rj sb 1 equity guggenheim etf": [
         [
-            "GPAFX"
+            "RYJ"
         ]
     ], 
     "rbc bluebay emerging market sele": [
@@ -9031,9 +8952,9 @@
             "RCSSX"
         ]
     ], 
-    "recyclenet": [
+    "rocky mountain resources": [
         [
-            "GARM"
+            "RKY.VN"
         ]
     ], 
     "riva gold": [
@@ -9054,33 +8975,23 @@
     "rowan": [
         [
             "RDC"
-        ], 
-        "RDC"
-    ], 
-    "rydex srs fds event driven d": [
-        [
-            "RYDOX", 
-            "RYDQX", 
-            "RYDSX", 
-            "RYDTX"
         ]
     ], 
-    "resmed": [
+    "redcliffe exploration cl a": [
         [
-            "RMD"
-        ], 
-        "RMD"
+            "RXI-A.VN"
+        ]
     ], 
-    "roxbury small cap growth fund": [
+    "redcliffe exploration cl b": [
         [
-            "RSCNX"
+            "RXI-B.VN"
         ]
     ], 
     "roxgold": [
         [
-            "ROXG.TO"
-        ], 
-        "ROG.VN"
+            "ROXG.TO", 
+            "ROG.VN"
+        ]
     ], 
     "regal entertainment": [
         [
@@ -9098,11 +9009,10 @@
             "RMH"
         ]
     ], 
-    "renren": [
+    "revonergy": [
         [
-            "RENN"
-        ], 
-        "RENN"
+            "RNRG"
+        ]
     ], 
     "rydex series trust basic materia": [
         [
@@ -9128,6 +9038,11 @@
     "revett mining": [
         [
             "RVM.TO"
+        ]
+    ], 
+    "roc pref ii": [
+        [
+            "RPA-PA.TO"
         ]
     ], 
     "rydex series fds consumer produc": [
@@ -9156,9 +9071,9 @@
             "RXE.VN"
         ]
     ], 
-    "raven gold new": [
+    "rydex dynamic fds inverse dow 2x": [
         [
-            "RVNG"
+            "RYCWX"
         ]
     ], 
     "restoration hardware holdings": [
@@ -9181,9 +9096,11 @@
             "FZRXX"
         ]
     ], 
-    "root9b technologies": [
+    "russell investment life": [
         [
-            "RTNB"
+            "RLLSX", 
+            "RRLEX", 
+            "RXLEX"
         ]
     ], 
     "rainbow resources": [
@@ -9207,33 +9124,30 @@
             "REN.VN"
         ]
     ], 
-    "royce select fund ii investment": [
+    "rpx": [
         [
-            "RSFDX"
+            "RPXC"
         ]
     ], 
-    "renewal fuels": [
+    "revolutionary conc": [
         [
-            "RNWF"
+            "REVO"
         ]
     ], 
-    "richmont mines": [
+    "reservoir capital": [
         [
-            "RIC", 
-            "RIC.TO"
-        ], 
-        "RIC"
+            "REO.VN"
+        ]
     ], 
-    "rubicon technology": [
+    "royal standard mnrls": [
         [
-            "RBCN"
+            "RSM.VN"
         ]
     ], 
     "rpc": [
         [
             "RES"
-        ], 
-        "RES"
+        ]
     ], 
     "revive therapeutics rts": [
         [
@@ -9249,9 +9163,9 @@
     ], 
     "razor resources": [
         [
+            "RZRR", 
             "RZOR"
-        ], 
-        "RZRR"
+        ]
     ], 
     "royce pennsylvania mutual fund s": [
         [
@@ -9280,15 +9194,15 @@
     ], 
     "rydex series fds sp 500 pure": [
         [
+            "RYVVX", 
+            "RYLGX", 
             "RYLVX", 
-            "RYVVX"
-        ], 
-        "RYAWX", 
-        "RYLGX"
+            "RYAWX"
+        ]
     ], 
-    "rainy mountain royalty rts": [
+    "remote dynamics": [
         [
-            "RMO-RT.VN"
+            "REDI"
         ]
     ], 
     "royce pennsylvania mutual fund c": [
@@ -9321,14 +9235,14 @@
             "RMDIX"
         ]
     ], 
-    "rouge resources": [
+    "retirement i 2060 fund i class": [
         [
-            "ROU.VN"
+            "TRPLX"
         ]
     ], 
-    "rosa capital": [
+    "rebornne": [
         [
-            "RSA-P.VN"
+            "RBOR"
         ]
     ], 
     "russell us core equity fd clas": [
@@ -9355,9 +9269,11 @@
             "OFF"
         ]
     ], 
-    "riversource balanaced fund cl r5": [
+    "russell us core equity fund c": [
         [
-            "RVBSX"
+            "REASX", 
+            "REQSX", 
+            "RSQAX"
         ]
     ], 
     "russell 1000 value vanguard": [
@@ -9375,9 +9291,9 @@
             "ROC.TO"
         ]
     ], 
-    "rydex series fdsweakening dollar": [
+    "rx mar tactical growth fd inst c": [
         [
-            "RYWJX"
+            "MGMIX"
         ]
     ], 
     "rivernorth core opportunity fund": [
@@ -9386,14 +9302,20 @@
             "RNCIX"
         ]
     ], 
-    "rex volmaxx long vix weekly futu": [
+    "riverpark focused value fund ret": [
         [
-            "VMAX"
+            "RFVFX"
         ]
     ], 
-    "repligen cp": [
+    "rydex fds u s govt money market": [
         [
-            "RGEN"
+            "RYAXX"
+        ]
+    ], 
+    "regions morgan keegan select int": [
+        [
+            "RIBCX", 
+            "RIBIX"
         ]
     ], 
     "resort savers": [
@@ -9401,9 +9323,9 @@
             "RSSV"
         ]
     ], 
-    "rockridge capital": [
+    "republic airways holdings": [
         [
-            "RRC.VN"
+            "RJET"
         ]
     ], 
     "royce international micro cap fd": [
@@ -9421,9 +9343,12 @@
             "RYNCX"
         ]
     ], 
-    "rs asset allocation fund cl k": [
+    "rs capital appreciation fund cla": [
         [
-            "RAAKX"
+            "RCACX", 
+            "RCAKX", 
+            "RCAPX", 
+            "RCAYX"
         ]
     ], 
     "rs asset allocation fund cl c": [
@@ -9471,19 +9396,19 @@
             "RAU-H.VN"
         ]
     ], 
-    "russell usvalue fd cl s": [
+    "retail opp invts cp": [
         [
-            "RSVSX"
+            "ROIC"
         ]
     ], 
-    "roc pref ii": [
+    "rite aid": [
         [
-            "RPA-PA.TO"
+            "RAD"
         ]
     ], 
-    "rbc quant european div leaders e": [
+    "rupert resources": [
         [
-            "RPDH.TO"
+            "RUP.VN"
         ]
     ], 
     "real estate bear 3x direxion": [
@@ -9504,9 +9429,10 @@
             "RYJUX"
         ]
     ], 
-    "rich pharmaceuticals": [
+    "red oak mining": [
         [
-            "RCHA"
+            "ROC.VN", 
+            "ROC-H.VN"
         ]
     ], 
     "rs emerging markets fund cl k": [
@@ -9532,8 +9458,7 @@
     "rice energy": [
         [
             "RICE"
-        ], 
-        "RICE"
+        ]
     ], 
     "russell quantitative equity fd c": [
         [
@@ -9545,16 +9470,16 @@
             "RUBD"
         ]
     ], 
-    "royal bk japan nt 2": [
+    "rx high income fd adv": [
         [
-            "RY-NT-K.TO"
+            "FMHIX"
         ]
     ], 
     "redcorp ventures": [
         [
+            "RDV-NT.TO", 
             "RDV.TO"
-        ], 
-        "RDV-NT.TO"
+        ]
     ], 
     "repeatseat": [
         [
@@ -9638,14 +9563,23 @@
             "SMMAX"
         ]
     ], 
-    "rbc non com 5 year srs a": [
+    "restore medical": [
         [
-            "RY-PR-L.TO"
+            "REST"
         ]
     ], 
     "rbb fund mm pt bedford": [
         [
             "BDMXX"
+        ]
+    ], 
+    "regions morgan keegan select": [
+        [
+            "FITXX", 
+            "RMKLX", 
+            "RLMIX", 
+            "FPALX", 
+            "RLMGX"
         ]
     ], 
     "russell 2000 value ishares": [
@@ -9661,8 +9595,7 @@
     "rockwell automation": [
         [
             "ROK"
-        ], 
-        "ROK"
+        ]
     ], 
     "rex american resources": [
         [
@@ -9672,8 +9605,7 @@
     "robert half international": [
         [
             "RHI"
-        ], 
-        "RHI"
+        ]
     ], 
     "russell 2000 etf spdr": [
         [
@@ -9685,9 +9617,9 @@
             "REAL.TO"
         ]
     ], 
-    "rediffcom india ads": [
+    "royal bank of canada pfd g": [
         [
-            "REDF"
+            "RY-PG.TO"
         ]
     ], 
     "riverside resources": [
@@ -9695,23 +9627,14 @@
             "RRI.VN"
         ]
     ], 
+    "remax holdings": [
+        [
+            "RMAX"
+        ]
+    ], 
     "riverpark small cap growth fund": [
         [
             "RPSZX"
-        ]
-    ], 
-    "rydex sers fds inverse high yiel": [
-        [
-            "RYIHX", 
-            "RYILX", 
-            "RYIYX"
-        ]
-    ], 
-    "rbc emerging markets equity fund": [
-        [
-            "REEAX", 
-            "REEIX", 
-            "RREMX"
         ]
     ], 
     "replidyne": [
@@ -9729,9 +9652,9 @@
             "RCFIX"
         ]
     ], 
-    "respironics": [
+    "ryu apparel": [
         [
-            "RESP"
+            "RYU.VN"
         ]
     ], 
     "riversource prtns intl select": [
@@ -9739,9 +9662,10 @@
             "RISRX"
         ]
     ], 
-    "russell 2000 growth vanguard": [
+    "ridgeworth seix us mortgage fu": [
         [
-            "VTWG"
+            "SCLFX", 
+            "SLTMX"
         ]
     ], 
     "ridley": [
@@ -9769,6 +9693,12 @@
             "RPRKX"
         ]
     ], 
+    "riversource small index": [
+        [
+            "ISCYX", 
+            "ISIBX"
+        ]
+    ], 
     "radware": [
         [
             "RDWR"
@@ -9787,6 +9717,11 @@
     "renovo holdings": [
         [
             "RNVO"
+        ]
+    ], 
+    "royce global value fd r": [
+        [
+            "RGVRX"
         ]
     ], 
     "realnetworks": [
@@ -9824,9 +9759,9 @@
             "RSX.VN"
         ]
     ], 
-    "restaurant aq pt ut": [
+    "russell 1000 momentum focus etf": [
         [
-            "RAQPU"
+            "ONEO"
         ]
     ], 
     "rbc bluebay global convertible b": [
@@ -9874,9 +9809,9 @@
             "RSDRX"
         ]
     ], 
-    "rjd green": [
+    "russell 1000 growth vanguard": [
         [
-            "RJDG"
+            "VONG"
         ]
     ], 
     "rainier international discovery": [
@@ -9887,11 +9822,10 @@
     ], 
     "rexford industrial realty": [
         [
+            "REXR^A", 
             "REXR", 
             "REX-A"
-        ], 
-        "REXR", 
-        "REXR^A"
+        ]
     ], 
     "reserve us treasury fund clas": [
         [
@@ -9916,9 +9850,9 @@
     ], 
     "richmond road capital": [
         [
-            "RRD-H.VN"
-        ], 
-        "RRD-P.VN"
+            "RRD-H.VN", 
+            "RRD-P.VN"
+        ]
     ], 
     "rockville financial": [
         [
@@ -9943,13 +9877,12 @@
     ], 
     "regions financial": [
         [
+            "RF-B", 
             "RF", 
-            "RF-A"
-        ], 
-        "RF-B", 
-        "RF", 
-        "RF^B", 
-        "RF^A"
+            "RF^B", 
+            "RF-A", 
+            "RF^A"
+        ]
     ], 
     "royal mines minerl": [
         [
@@ -9959,8 +9892,7 @@
     "rudolph technologies": [
         [
             "RTEC"
-        ], 
-        "RTEC"
+        ]
     ], 
     "royal entergy res": [
         [
@@ -9974,9 +9906,9 @@
     ], 
     "rare element resources": [
         [
-            "RES.VN"
-        ], 
-        "RES.TO"
+            "RES.VN", 
+            "RES.TO"
+        ]
     ], 
     "ridgeworth fds mid cap core equi": [
         [
@@ -10005,9 +9937,9 @@
             "DIVY"
         ]
     ], 
-    "rx high income fd adv": [
+    "royal bk japan nt 2": [
         [
-            "FMHIX"
+            "RY-NT-K.TO"
         ]
     ], 
     "rs select growth fund cl k": [
@@ -10020,9 +9952,9 @@
             "RWM"
         ]
     ], 
-    "restore medical": [
+    "rbc non com 5 year srs a": [
         [
-            "REST"
+            "RY-PR-L.TO"
         ]
     ], 
     "rbc 1 to 5 yr laddered c": [
@@ -10035,9 +9967,9 @@
             "RSDGX"
         ]
     ], 
-    "ryu apparel": [
+    "respironics": [
         [
-            "RYU.VN"
+            "RESP"
         ]
     ], 
     "rs emerging markets fund class a": [
@@ -10050,6 +9982,11 @@
             "RYRLX", 
             "RYRSX", 
             "RYRUX"
+        ]
+    ], 
+    "rsp permian": [
+        [
+            "RSPP"
         ]
     ], 
     "rs emerging markets fund class y": [
@@ -10094,11 +10031,10 @@
     ], 
     "regency centers": [
         [
+            "REG^G", 
             "REG", 
             "REG-F"
-        ], 
-        "REG", 
-        "REG^G"
+        ]
     ], 
     "rydex series fds sp 500 fund h": [
         [

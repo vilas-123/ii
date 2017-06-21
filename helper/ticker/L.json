@@ -1,10 +1,4 @@
 {
-    "larkin point equity preservation": [
-        [
-            "LPAUX", 
-            "LPIUX"
-        ]
-    ], 
     "lord abbett core fixed income fu": [
         [
             "LCRAX", 
@@ -16,14 +10,14 @@
             "LCRVX"
         ]
     ], 
-    "long dollar gold trust spdr": [
-        [
-            "GLDW"
-        ]
-    ], 
     "lehman prime reserve": [
         [
             "LBRXX"
+        ]
+    ], 
+    "lead pure beta etn ipath": [
+        [
+            "LEDD"
         ]
     ], 
     "lord abbett securities trust a": [
@@ -32,9 +26,9 @@
             "ALFBX"
         ]
     ], 
-    "lion biotechnologies": [
+    "leader total return fd cl c": [
         [
-            "LBIO"
+            "LCCTX"
         ]
     ], 
     "lazard global strategic equity": [
@@ -76,9 +70,20 @@
             "LCRRX"
         ]
     ], 
+    "lapolla industries": [
+        [
+            "LPA", 
+            "LPAD"
+        ]
+    ], 
     "lehman insti liquidity fd": [
         [
             "LBIXX"
+        ]
+    ], 
+    "laurentian bank of cda n cum": [
+        [
+            "LB-PR-D.TO"
         ]
     ], 
     "lightpath tech": [
@@ -101,6 +106,11 @@
             "LISRX", 
             "LSCBX", 
             "LSRRX"
+        ]
+    ], 
+    "liquid holdings": [
+        [
+            "LIQD"
         ]
     ], 
     "lord abbett tax fr fd ha": [
@@ -148,9 +158,9 @@
             "LCUT"
         ]
     ], 
-    "left behind games": [
+    "legg mason partners global inco": [
         [
-            "LFBG"
+            "LMNBX"
         ]
     ], 
     "legend gold": [
@@ -163,29 +173,14 @@
             "LPCN"
         ]
     ], 
-    "lord abbett developing local": [
+    "liquidity services": [
         [
-            "LDMAX", 
-            "LDMBX", 
-            "LDMCX", 
-            "LDMPX", 
-            "LDMYX"
-        ]
-    ], 
-    "lithium energy products": [
-        [
-            "LEP.VN"
+            "LQDT"
         ]
     ], 
     "ltc properties": [
         [
             "LTC"
-        ], 
-        "LTC"
-    ], 
-    "lattice biologics": [
-        [
-            "LBL.VN"
         ]
     ], 
     "lord abbett investment trust hig": [
@@ -201,19 +196,18 @@
     ], 
     "lkq": [
         [
-            "LKQX"
-        ], 
-        "LKQ"
+            "LKQX", 
+            "LKQ"
+        ]
     ], 
     "legumex walker": [
         [
             "LWP.TO"
         ]
     ], 
-    "lsv us managed volatility fund": [
+    "lifepath active 2050 portfolio": [
         [
-            "LSVMX", 
-            "LVAMX"
+            "BLKIX"
         ]
     ], 
     "longhai steel": [
@@ -248,11 +242,10 @@
             "TREE"
         ]
     ], 
-    "lowes": [
+    "legg mason shortintermediate u": [
         [
-            "LOW"
-        ], 
-        "LOW"
+            "SUSCX"
+        ]
     ], 
     "legg mason us small cap val tr": [
         [
@@ -269,11 +262,6 @@
             "LYO"
         ]
     ], 
-    "luminex": [
-        [
-            "LMNX"
-        ]
-    ], 
     "lehman br 1st": [
         [
             "LBC"
@@ -284,10 +272,9 @@
             "GLBIX"
         ]
     ], 
-    "loeb king alternative strategies": [
+    "lumber liquidators holdings": [
         [
-            "LKAIX", 
-            "LKASX"
+            "LL"
         ]
     ], 
     "lazard emerging markets equity": [
@@ -297,10 +284,9 @@
             "RLEMX"
         ]
     ], 
-    "loomis sayles growth fund class": [
+    "lero gold": [
         [
-            "LGRBX", 
-            "LGRCX"
+            "LER.VN"
         ]
     ], 
     "lion one metals": [
@@ -332,27 +318,22 @@
             "LRSRX"
         ]
     ], 
-    "lkcm aquinas growth fund": [
+    "leuthold global fund": [
         [
-            "AQEGX"
+            "GLBLX"
         ]
     ], 
     "lord abbett securities trust": [
         [
+            "ALFCX", 
             "LINYX"
-        ], 
-        "ALFCX"
+        ]
     ], 
     "lord abbett bond debenture fd": [
         [
             "LBDFX", 
             "LBNQX", 
             "LBNRX"
-        ]
-    ], 
-    "lpl financial hld cmn": [
-        [
-            "LPLA"
         ]
     ], 
     "lord abbett research fund small": [
@@ -362,35 +343,35 @@
     ], 
     "lehman inst liq fds": [
         [
+            "LBVXX", 
             "LHKXX", 
-            "LHNXX", 
+            "LBKXX", 
+            "LBBXX", 
             "LHPXX", 
+            "LBGXX", 
+            "LHSXX", 
+            "LBSXX", 
+            "LBJXX", 
+            "LBQXX", 
+            "LHNXX", 
+            "LBFXX", 
             "LHRXX", 
-            "LHSXX"
-        ], 
-        "LBBXX", 
-        "LBDXX", 
-        "LBFXX", 
-        "LBGXX", 
-        "LBHXX", 
-        "LBJXX", 
-        "LBKXX", 
-        "LBLXX", 
-        "LBQXX", 
-        "LBSXX", 
-        "LBVXX", 
-        "LBWXX", 
-        "LBYXX", 
-        "LBZXX"
+            "LBYXX", 
+            "LBWXX", 
+            "LBZXX", 
+            "LBLXX", 
+            "LBDXX", 
+            "LBHXX"
+        ]
     ], 
     "loomis sayles core disciplined a": [
         [
             "LSABX"
         ]
     ], 
-    "light touch vein": [
+    "lord abbett affiliated fd c": [
         [
-            "LTVL"
+            "LAFPX"
         ]
     ], 
     "lightspace wt 100": [
@@ -409,11 +390,9 @@
             "NELBX"
         ]
     ], 
-    "lord abbett developing local mkt": [
+    "legg mason partners new york mun": [
         [
-            "LDMFX", 
-            "LDMQX", 
-            "LDMRX"
+            "MBNXX"
         ]
     ], 
     "leadfx": [
@@ -443,9 +422,9 @@
     ], 
     "liberty expedia holdings": [
         [
-            "LEXEA"
-        ], 
-        "LEXEB"
+            "LEXEA", 
+            "LEXEB"
+        ]
     ], 
     "lord abbett income fund class r6": [
         [
@@ -478,9 +457,9 @@
             "LIWA"
         ]
     ], 
-    "linamar": [
+    "lantheus holdings cmn": [
         [
-            "LNR.TO"
+            "LNTH"
         ]
     ], 
     "lng energy": [
@@ -513,14 +492,9 @@
             "LUCB"
         ]
     ], 
-    "lord abbett tax free income tr": [
+    "liberty media f1 series a": [
         [
-            "LAGAX"
-        ]
-    ], 
-    "laserlock techs": [
-        [
-            "LLTI"
+            "FWONA"
         ]
     ], 
     "laudus rosenberg us large capita": [
@@ -541,6 +515,11 @@
     "labrador iron ore trust units": [
         [
             "LIF-UN.TO"
+        ]
+    ], 
+    "lund enterprises": [
+        [
+            "LEN.VN"
         ]
     ], 
     "lifecore biomedica": [
@@ -585,22 +564,21 @@
     ], 
     "lincoln national": [
         [
-            "LNC-"
-        ], 
-        "LNC", 
-        "LNC.WS", 
-        "LNC", 
-        "LNC.W"
+            "LNC.WS", 
+            "LNC-", 
+            "LNC", 
+            "LNC.W"
+        ]
     ], 
     "lyondellbasell industries nv": [
         [
             "LYB"
-        ], 
-        "LYB"
+        ]
     ], 
-    "lightscape techs": [
+    "loomis sayles intermediate durat": [
         [
-            "LTSC"
+            "LSDIX", 
+            "LSCDX"
         ]
     ], 
     "loblaw": [
@@ -626,26 +604,29 @@
     ], 
     "lululemon athletica": [
         [
+            "LULU", 
             "LLL.TO"
-        ], 
-        "LULU"
+        ]
     ], 
-    "lazard us strategic equity portf": [
+    "latam smallcap index etf market": [
         [
-            "LZUOX", 
-            "LZUSX", 
-            "RLUSX"
+            "LATM"
+        ]
+    ], 
+    "lionbridge tech": [
+        [
+            "LIOX"
         ]
     ], 
     "lone pine resources": [
         [
+            "LPR.TO", 
             "LPR"
-        ], 
-        "LPR.TO"
+        ]
     ], 
-    "lexaria": [
+    "luiri gold": [
         [
-            "LXRA"
+            "LGL.VN"
         ]
     ], 
     "lkcm balanced fund": [
@@ -653,11 +634,15 @@
             "LKBAX"
         ]
     ], 
+    "lexicon united": [
+        [
+            "LXUN"
+        ]
+    ], 
     "luxoft holding": [
         [
             "LXFT"
-        ], 
-        "LXFT"
+        ]
     ], 
     "laurentian bnk cda non cum cla": [
         [
@@ -669,6 +654,11 @@
             "LDRH"
         ]
     ], 
+    "loomis sayles global bond fd": [
+        [
+            "LSGNX"
+        ]
+    ], 
     "life banc split": [
         [
             "LBS.TO", 
@@ -678,16 +668,15 @@
     "luxottica spa": [
         [
             "LUX"
-        ], 
-        "LUX"
+        ]
     ], 
     "loomis sayles funds strategic": [
         [
-            "NEFZX", 
             "NEZBX", 
-            "NEZYX"
-        ], 
-        "NECZX"
+            "NEZYX", 
+            "NEFZX", 
+            "NECZX"
+        ]
     ], 
     "lazard emerging markets debt por": [
         [
@@ -722,14 +711,9 @@
             "LLNW"
         ]
     ], 
-    "lrr energy lp": [
+    "legg mason esemplia emerging": [
         [
-            "LRE"
-        ]
-    ], 
-    "litman gregory masters internat": [
-        [
-            "MNILX"
+            "SBEYX"
         ]
     ], 
     "lite access technologies": [
@@ -764,9 +748,9 @@
             "LSOFX"
         ]
     ], 
-    "liberty biopharma": [
+    "leadis technology": [
         [
-            "LTY.VN"
+            "LDIS"
         ]
     ], 
     "loomis sayles small cap value": [
@@ -784,9 +768,14 @@
             "LIXT"
         ]
     ], 
-    "lord abbett smallcap blend fd": [
+    "laporte bancorp": [
         [
-            "LSBAX"
+            "LPSB"
+        ]
+    ], 
+    "lithium energy products": [
+        [
+            "LEP.VN"
         ]
     ], 
     "leader short term bond fd cl a": [
@@ -804,25 +793,14 @@
             "LGN"
         ]
     ], 
-    "lmp real estate": [
+    "lightbridge": [
         [
-            "RIT"
+            "LTBR"
         ]
     ], 
-    "lord abbett emerging market loca": [
+    "lm funding wt": [
         [
-            "LEMKX", 
-            "LEMTX", 
-            "LEMVX"
-        ]
-    ], 
-    "lord abbett securities tr lord a": [
-        [
-            "LVOAX", 
-            "LVOBX", 
-            "LVOCX", 
-            "LVOPX", 
-            "LVOYX"
+            "LMFAW"
         ]
     ], 
     "lazard managed equity volatility": [
@@ -831,17 +809,11 @@
             "MEVOX"
         ]
     ], 
-    "lifepoints fds 2017 retirement d": [
-        [
-            "RRDAX", 
-            "RRDSX"
-        ]
-    ], 
     "lovitt resources": [
         [
+            "LRC.VN", 
             "LRC-H.VN"
-        ], 
-        "LRC.VN"
+        ]
     ], 
     "lumenpulse": [
         [
@@ -853,9 +825,9 @@
             "LBTG"
         ]
     ], 
-    "loomis sayles funds high inco": [
+    "lkcm aquinas value fund": [
         [
-            "NEHBX"
+            "AQEIX"
         ]
     ], 
     "lord abbett calibrated large cap": [
@@ -874,40 +846,34 @@
     ], 
     "liberty mines": [
         [
+            "LBE.VN", 
             "LBE.TO"
-        ], 
-        "LBE.VN"
-    ], 
-    "lord abbett total return fd": [
-        [
-            "LTRFX", 
-            "LTRQX", 
-            "LTRRX"
         ]
     ], 
-    "ladybug resource grp": [
+    "leonovus": [
         [
-            "LBRG"
+            "LTV.VN"
         ]
     ], 
-    "lexington realty tru": [
+    "lazard global realty equity port": [
         [
-            "LXP-C"
+            "LITIX", 
+            "LITOX"
         ]
     ], 
-    "lindblad expd wt": [
+    "li ion motors": [
         [
-            "LINDW"
+            "LMCO"
+        ]
+    ], 
+    "lakeview hotel rea sbi npv": [
+        [
+            "LHR-UN.VN"
         ]
     ], 
     "liquor stores na 470 pct": [
         [
             "LIQ-DB-B.TO"
-        ]
-    ], 
-    "laurent venture capital corpora": [
-        [
-            "LAU-P.VN"
         ]
     ], 
     "landrys restaurants": [
@@ -935,14 +901,19 @@
             "LMC-R.VN"
         ]
     ], 
+    "lyons bancorp": [
+        [
+            "LYBC"
+        ]
+    ], 
     "labor smart": [
         [
             "LTNC"
         ]
     ], 
-    "lollipop": [
+    "legacy resrvs sr b": [
         [
-            "LOLI"
+            "LGCYO"
         ]
     ], 
     "lehman 567 d": [
@@ -955,14 +926,15 @@
             "LES.VN"
         ]
     ], 
-    "lender processing services": [
+    "lsb financial": [
         [
-            "LPS"
+            "LSBI"
         ]
     ], 
-    "loomis sayles investment grade f": [
+    "leagold mining": [
         [
-            "LSIGX"
+            "LMC-H.VN", 
+            "LMC.VN"
         ]
     ], 
     "lazard global dynamic multi ass": [
@@ -993,11 +965,6 @@
             "LAUYX"
         ]
     ], 
-    "lakeview hotel rea sbi npv": [
-        [
-            "LHR-UN.VN"
-        ]
-    ], 
     "longboard managed futures strate": [
         [
             "WAVEX", 
@@ -1021,9 +988,9 @@
             "NEZNX"
         ]
     ], 
-    "liquidity services": [
+    "lifepath active 2020 portfolio": [
         [
-            "LQDT"
+            "BLBIX"
         ]
     ], 
     "lake sunapee bk": [
@@ -1031,11 +998,21 @@
             "LSBG"
         ]
     ], 
+    "livedeal": [
+        [
+            "LVDL"
+        ]
+    ], 
     "lord abbett inflation focused fu": [
         [
             "LIFKX", 
             "LIFTX", 
             "LIFVX"
+        ]
+    ], 
+    "line": [
+        [
+            "LN"
         ]
     ], 
     "lord abbett core plus bond fund": [
@@ -1051,15 +1028,14 @@
             "LPLFX"
         ]
     ], 
+    "loblaw pfd ser a": [
+        [
+            "L-PA.TO"
+        ]
+    ], 
     "lithium americas wts": [
         [
             "LAC-WT.TO"
-        ]
-    ], 
-    "lord abbett small cap blend fund": [
-        [
-            "LSBPX", 
-            "LSBYX"
         ]
     ], 
     "lifepath active retirement portf": [
@@ -1075,19 +1051,19 @@
             "LTDH"
         ]
     ], 
-    "lord abbett taxfree fd m": [
+    "leader floating rate fund invest": [
         [
-            "LAMOX"
+            "LFVFX"
         ]
     ], 
-    "leisure direct": [
+    "lysander minerals": [
         [
-            "LDTI"
+            "LYM.VN"
         ]
     ], 
-    "lingo media new": [
+    "large cap core portfolio instl s": [
         [
-            "LMDCF"
+            "GTLIX"
         ]
     ], 
     "lazard fundamental longshort po": [
@@ -1096,16 +1072,17 @@
             "LLSOX"
         ]
     ], 
-    "layne christensen": [
+    "loomis sayles funds term g": [
         [
-            "LAYN"
+            "NECLX", 
+            "NEFLX", 
+            "NELYX"
         ]
     ], 
     "lazard": [
         [
             "LAZ"
-        ], 
-        "LAZ"
+        ]
     ], 
     "liniu technology": [
         [
@@ -1144,9 +1121,9 @@
     ], 
     "liberty all star equity fund": [
         [
-            "XUSAX"
-        ], 
-        "USA"
+            "XUSAX", 
+            "USA"
+        ]
     ], 
     "lord abbett developing growth fd": [
         [
@@ -1170,11 +1147,16 @@
             "LTRPB"
         ]
     ], 
+    "logan capital longshort fund": [
+        [
+            "LGNLX"
+        ]
+    ], 
     "liberty star uranium": [
         [
-            "LBSU"
-        ], 
-        "LBSR"
+            "LBSU", 
+            "LBSR"
+        ]
     ], 
     "long term govt bond vanguard": [
         [
@@ -1186,14 +1168,14 @@
             "LOR"
         ]
     ], 
-    "lord abbett affiliated fd c": [
+    "lamar advertis a": [
         [
-            "LAFPX"
+            "LAMR"
         ]
     ], 
-    "loomis sayles bond fd cl n trus": [
+    "lord abbett tax free income tr": [
         [
-            "LSBNX"
+            "LAGAX"
         ]
     ], 
     "life exchange": [
@@ -1213,14 +1195,14 @@
             "LADVX"
         ]
     ], 
-    "lamar advertis a": [
+    "lehman t h": [
         [
-            "LAMR"
+            "THLM"
         ]
     ], 
-    "lkcm aquinas value fund": [
+    "lehman pfd c": [
         [
-            "AQEIX"
+            "LEH-C"
         ]
     ], 
     "lions petroleum": [
@@ -1235,9 +1217,9 @@
     ], 
     "lucas energy": [
         [
-            "LUCE"
-        ], 
-        "LEI"
+            "LUCE", 
+            "LEI"
+        ]
     ], 
     "lasalle hotl 8375 b": [
         [
@@ -1269,14 +1251,8 @@
     ], 
     "liberty all star growth fund": [
         [
+            "XASGX", 
             "ASG"
-        ], 
-        "ASG", 
-        "XASGX"
-    ], 
-    "loews cp": [
-        [
-            "LTR"
         ]
     ], 
     "lucara diamond": [
@@ -1311,9 +1287,9 @@
             "FLQG"
         ]
     ], 
-    "lysander minerals": [
+    "leisure direct": [
         [
-            "LYM.VN"
+            "LDTI"
         ]
     ], 
     "lehman abs 7625 vz": [
@@ -1347,9 +1323,9 @@
             "LINE"
         ]
     ], 
-    "lam research": [
+    "lincoln elec hldg": [
         [
-            "LRCX"
+            "LECO"
         ]
     ], 
     "legg em div core etf": [
@@ -1370,6 +1346,13 @@
     "lifeway foods": [
         [
             "LWAY"
+        ]
+    ], 
+    "lord abbett div equity strategy": [
+        [
+            "LDSFX", 
+            "LDSQX", 
+            "LDSRX"
         ]
     ], 
     "legg mason bw diversified large": [
@@ -1394,19 +1377,23 @@
             "LOKAF"
         ]
     ], 
-    "longwei petroleum investment hol": [
-        [
-            "LPH"
-        ]
-    ], 
     "lms medical systems": [
         [
             "LMZ.TO"
         ]
     ], 
-    "laurentian bank of cda pr ser 15": [
+    "lord abbett short duration core": [
         [
-            "LB-PR-J.TO"
+            "LDCAX", 
+            "LDCCX", 
+            "LDCFX", 
+            "LDCRX", 
+            "LDCVX", 
+            "LSCIX", 
+            "LSCOX", 
+            "LSCQX", 
+            "LSCSX", 
+            "LSCUX"
         ]
     ], 
     "lord abbett pennsylvania series": [
@@ -1419,10 +1406,9 @@
             "LAT.VN"
         ]
     ], 
-    "lazard international equity sele": [
+    "liberty lilac cl a": [
         [
-            "LZESX", 
-            "LZSIX"
+            "LILA"
         ]
     ], 
     "liberty lilac cl c": [
@@ -1466,11 +1452,6 @@
             "LCAHW"
         ]
     ], 
-    "longs drug strs": [
-        [
-            "LDG"
-        ]
-    ], 
     "ligand pharm cmn": [
         [
             "LGND"
@@ -1481,25 +1462,22 @@
             "LAHFX"
         ]
     ], 
-    "lord abbett intermediate tax fre": [
+    "lazard us strategic equity portf": [
         [
-            "LISAX", 
-            "LISBX", 
-            "LISCX", 
-            "LISFX", 
-            "LISPX"
-        ], 
-        "LOISX"
+            "LZUOX", 
+            "LZUSX", 
+            "RLUSX"
+        ]
     ], 
     "lone mtn mines": [
         [
             "CVCT"
         ]
     ], 
-    "duration inflation focus": [
+    "lord abbett small cap blend fund": [
         [
-            "TRBFX", 
-            "TRLDX"
+            "LSBPX", 
+            "LSBYX"
         ]
     ], 
     "ladenburg growth fund class c": [
@@ -1507,9 +1485,11 @@
             "LGWCX"
         ]
     ], 
-    "lord abbett tax free income": [
+    "legg mason bw global flexible": [
         [
-            "FLLAX"
+            "LFLAX", 
+            "LFLIX", 
+            "LFLSX"
         ]
     ], 
     "ladenburg growth fund class a": [
@@ -1520,16 +1500,6 @@
     "lifevantage cp cmn": [
         [
             "LFVN"
-        ]
-    ], 
-    "luiri gold": [
-        [
-            "LGL.VN"
-        ]
-    ], 
-    "longleaf partners international": [
-        [
-            "LLINX"
         ]
     ], 
     "lassonde industries": [
@@ -1552,11 +1522,9 @@
             "LCCMX"
         ]
     ], 
-    "lifepath active 2035 portfolio c": [
+    "lions bay capital": [
         [
-            "BAPGX", 
-            "BIPGX", 
-            "BRPGX"
+            "LBI-H.VN"
         ]
     ], 
     "loomis sayles value fund class c": [
@@ -1619,9 +1587,9 @@
             "LGCYX"
         ]
     ], 
-    "lord abbett us govt sec mm fd": [
+    "lord abbett investment trust tot": [
         [
-            "LABXX"
+            "LTRYX"
         ]
     ], 
     "lhc": [
@@ -1636,10 +1604,10 @@
     ], 
     "loncor resources": [
         [
-            "LN.VN"
-        ], 
-        "LON", 
-        "LN.TO"
+            "LN.VN", 
+            "LON", 
+            "LN.TO"
+        ]
     ], 
     "lord abbett global core equity c": [
         [
@@ -1668,19 +1636,9 @@
             "LQMT"
         ]
     ], 
-    "lsb financial": [
-        [
-            "LSBI"
-        ]
-    ], 
     "logan international": [
         [
             "LII.TO"
-        ]
-    ], 
-    "lord abbett alpha strategy class": [
-        [
-            "ALFOX"
         ]
     ], 
     "lightwave logic": [
@@ -1699,15 +1657,9 @@
             "LSSCX"
         ]
     ], 
-    "laudus rosenberg us lrg mid cap": [
+    "landmark bancorp": [
         [
-            "RMNIX"
-        ]
-    ], 
-    "lyrical us hedged value fund": [
-        [
-            "LYRDX", 
-            "LYRHX"
+            "LARK"
         ]
     ], 
     "las vegas ry express": [
@@ -1723,8 +1675,7 @@
     "lindsay": [
         [
             "LNN"
-        ], 
-        "LNN"
+        ]
     ], 
     "legacy bancorp": [
         [
@@ -1761,14 +1712,9 @@
             "BWG"
         ]
     ], 
-    "liberty lilac cl a": [
+    "lwasdfa us high book to marke": [
         [
-            "LILA"
-        ]
-    ], 
-    "lord abbett small cap value clas": [
-        [
-            "LRSOX"
+            "DFBMX"
         ]
     ], 
     "lincoln natl pfd g": [
@@ -1791,19 +1737,9 @@
             "LIMCX"
         ]
     ], 
-    "landamerica finl grp": [
-        [
-            "LFG"
-        ]
-    ], 
     "lincoln bancorp": [
         [
             "LNCB"
-        ]
-    ], 
-    "lightbridge": [
-        [
-            "LTBR"
         ]
     ], 
     "largecap revenue etf oppenheimer": [
@@ -1836,6 +1772,11 @@
             "LRG-WT.VN"
         ]
     ], 
+    "life sciences institute": [
+        [
+            "LSN.VN"
+        ]
+    ], 
     "landcadia holdings": [
         [
             "LCA"
@@ -1862,9 +1803,9 @@
             "LEG"
         ]
     ], 
-    "laudus growth investors us lar": [
+    "ltc pptys pfd e": [
         [
-            "LGILX"
+            "LTC-E"
         ]
     ], 
     "landbank new": [
@@ -1872,9 +1813,9 @@
             "LBAN"
         ]
     ], 
-    "liberty braves cs c": [
+    "loomis sayles bond fd cl n trus": [
         [
-            "BATRK"
+            "LSBNX"
         ]
     ], 
     "lmp 13030 us large cap equity f": [
@@ -1894,18 +1835,6 @@
             "LSBQX", 
             "LSSRX"
         ]
-    ], 
-    "legg mason western asset core": [
-        [
-            "LMPCX", 
-            "MGVBX", 
-            "SHMGX", 
-            "SMGLX", 
-            "SMGYX"
-        ], 
-        "LMPTX", 
-        "SBTLX", 
-        "TRBAX"
     ], 
     "lumina copper": [
         [
@@ -1951,16 +1880,9 @@
             "LB-PR-E.TO"
         ]
     ], 
-    "loomis sayles funds term g": [
+    "ls theta fund institutional clas": [
         [
-            "NECLX", 
-            "NEFLX", 
-            "NELYX"
-        ]
-    ], 
-    "landec cp": [
-        [
-            "LNDC"
+            "LQTIX"
         ]
     ], 
     "lord abbett short duration tax f": [
@@ -1972,14 +1894,9 @@
             "LSDOX"
         ]
     ], 
-    "lord abbett investment trust": [
+    "legg mason clearbridge diversifi": [
         [
-            "LAGVX", 
-            "LAUFX", 
-            "LAUSX", 
-            "LAVBX", 
-            "LAUQX", 
-            "LAURX"
+            "CLCBX"
         ]
     ], 
     "lka international": [
@@ -1996,8 +1913,7 @@
     "lithia motors": [
         [
             "LAD"
-        ], 
-        "LAD"
+        ]
     ], 
     "ltx cp": [
         [
@@ -2012,6 +1928,11 @@
     "loomis sayles institutional high": [
         [
             "LSHIX"
+        ]
+    ], 
+    "lord abbett income class f3": [
+        [
+            "LOGVX"
         ]
     ], 
     "loblaw 2nd": [
@@ -2029,9 +1950,11 @@
             "LNDG"
         ]
     ], 
-    "leeward capital": [
+    "loomis sayles funds bond fund": [
         [
-            "LWC.VN"
+            "LBFAX", 
+            "LSBDX", 
+            "LSBRX"
         ]
     ], 
     "leland thomson reuters venture c": [
@@ -2039,6 +1962,11 @@
             "LDVAX", 
             "LDVCX", 
             "LDVIX"
+        ]
+    ], 
+    "legacy reserves lp": [
+        [
+            "LGCY"
         ]
     ], 
     "lincoln educational": [
@@ -2067,20 +1995,9 @@
             "LMCOX"
         ]
     ], 
-    "lord abbett securities trust mic": [
-        [
-            "LMIYX", 
-            "LMVYX"
-        ]
-    ], 
     "lightspace uts": [
         [
             "LGTSU"
-        ]
-    ], 
-    "life banc split 525 prf cad": [
-        [
-            "LBS-PA.TO"
         ]
     ], 
     "locorr spectrum income fund cl a": [
@@ -2091,11 +2008,6 @@
     "lindblad expd hld cmn": [
         [
             "LIND"
-        ]
-    ], 
-    "large cap value equity fundis": [
-        [
-            "STVZX"
         ]
     ], 
     "liberty braves c rts": [
@@ -2113,9 +2025,14 @@
             "LVPSX"
         ]
     ], 
-    "laudus mondrian international": [
+    "liquidation world com npv": [
         [
-            "LIFSX"
+            "LQW.TO"
+        ]
+    ], 
+    "lucid": [
+        [
+            "LCDX"
         ]
     ], 
     "lago dourado minerals": [
@@ -2137,9 +2054,9 @@
             "LINRX"
         ]
     ], 
-    "lasalle hotel 8pfd": [
+    "lord abbett small cap value clas": [
         [
-            "LHO-E"
+            "LRSOX"
         ]
     ], 
     "lord abbett large cap value fd": [
@@ -2147,6 +2064,11 @@
             "LCVFX", 
             "LLCQX", 
             "LLCRX"
+        ]
+    ], 
+    "loomis sayles funds growth fu": [
+        [
+            "LSGRX"
         ]
     ], 
     "leucrotta exploration": [
@@ -2165,19 +2087,14 @@
             "FTA"
         ]
     ], 
-    "loeb king asia fund investor c": [
+    "lx ventures": [
         [
-            "LKPAX"
+            "LXV.VN"
         ]
     ], 
     "long platinum tr etn ubs e tracs": [
         [
             "PTM"
-        ]
-    ], 
-    "ladenburg income fund class c": [
-        [
-            "LNCCX"
         ]
     ], 
     "limoneira": [
@@ -2193,23 +2110,21 @@
     "leju holdings": [
         [
             "LEJU"
-        ], 
-        "LEJU"
+        ]
     ], 
     "lubys": [
         [
             "LUB"
-        ], 
-        "LUB"
-    ], 
-    "livingston intl incm fd units": [
-        [
-            "LIV-UN.TO"
         ]
     ], 
-    "looksmart": [
+    "liposcience": [
         [
-            "LOOK"
+            "LPDX"
+        ]
+    ], 
+    "laurent venture capital corpora": [
+        [
+            "LAU-P.VN"
         ]
     ], 
     "leuthold global industries fund": [
@@ -2233,20 +2148,9 @@
             "LAKE"
         ]
     ], 
-    "litman gregory masters equity fu": [
-        [
-            "MSEFX", 
-            "MSENX"
-        ]
-    ], 
     "lsv conservative core equity fun": [
         [
             "LSVPX"
-        ]
-    ], 
-    "loomis sayles value fund admin c": [
-        [
-            "LSAVX"
         ]
     ], 
     "ltc pptys pfd f": [
@@ -2279,15 +2183,14 @@
             "LEBOX"
         ]
     ], 
-    "lehigh gas partners lp": [
+    "laudus rosenberg us lrg capitali": [
         [
-            "LGP"
+            "AXLIX"
         ]
     ], 
-    "lifepoints fds 2017 accelerated": [
+    "lord abbett missouri tax free": [
         [
-            "RADAX", 
-            "RADSX"
+            "LMIFX"
         ]
     ], 
     "long term care etf": [
@@ -2302,9 +2205,10 @@
             "LRSVX"
         ]
     ], 
-    "lee financial tactical fund": [
+    "leuthold asset allocation fund": [
         [
-            "LOVIX"
+            "LAAIX", 
+            "LAALX"
         ]
     ], 
     "lehman br cap tr iv": [
@@ -2317,10 +2221,9 @@
             "LGCC"
         ]
     ], 
-    "laudus rosenberg us discovery fd": [
+    "lrr energy lp": [
         [
-            "RDISX", 
-            "RDIVX"
+            "LRE"
         ]
     ], 
     "lord abbett developing growth": [
@@ -2333,25 +2236,37 @@
             "LIZ"
         ]
     ], 
+    "lifeco split prf cl c 31": [
+        [
+            "LSC-PC.TO"
+        ]
+    ], 
+    "landauer": [
+        [
+            "LDR"
+        ]
+    ], 
     "lingo media": [
         [
-            "LM.VN"
-        ], 
-        "LNGMF"
-    ], 
-    "low volatility cdn equit": [
-        [
-            "LOW-UN.TO"
+            "LM.VN", 
+            "LNGMF"
         ]
     ], 
-    "lifepath active 2050 portfolio": [
+    "laurentian bank sub receipts": [
         [
-            "BLKIX"
+            "LB-N.TO"
         ]
     ], 
-    "leader floating rate fund instit": [
+    "lsv us managed volatility fund": [
         [
-            "LFIFX"
+            "LSVMX", 
+            "LVAMX"
+        ]
+    ], 
+    "leader energy services": [
+        [
+            "LEA.VN", 
+            "LEE.VN"
         ]
     ], 
     "loud technologs": [
@@ -2361,9 +2276,14 @@
     ], 
     "lorus therapeutics": [
         [
+            "LRP", 
             "LOR.TO"
-        ], 
-        "LRP"
+        ]
+    ], 
+    "ladenburg income fund class a": [
+        [
+            "LNCAX"
+        ]
     ], 
     "louisiana bancorp": [
         [
@@ -2422,9 +2342,11 @@
             "ROGS"
         ]
     ], 
-    "lm funding wt": [
+    "lord abbett emerging market loca": [
         [
-            "LMFAW"
+            "LEMKX", 
+            "LEMTX", 
+            "LEMVX"
         ]
     ], 
     "lord abbett corporate bond fund": [
@@ -2441,9 +2363,9 @@
             "LRCBX"
         ]
     ], 
-    "laurentian bank of cda sub rcpts": [
+    "little squaw gold": [
         [
-            "LB-R.TO"
+            "LITS"
         ]
     ], 
     "loomis sayles value fund class y": [
@@ -2451,14 +2373,9 @@
             "LSGIX"
         ]
     ], 
-    "leuthold global fund": [
+    "lollipop": [
         [
-            "GLBLX"
-        ]
-    ], 
-    "legacy resrvs sr b": [
-        [
-            "LGCYO"
+            "LOLI"
         ]
     ], 
     "legacy resrvs sr a": [
@@ -2468,9 +2385,9 @@
     ], 
     "linear metals": [
         [
-            "LRM.VN"
-        ], 
-        "LRM.TO"
+            "LRM.VN", 
+            "LRM.TO"
+        ]
     ], 
     "lord abbett multi asset income f": [
         [
@@ -2492,14 +2409,14 @@
             "LZSCX"
         ]
     ], 
-    "leader floating rate fund invest": [
+    "lord abbett taxfree fd m": [
         [
-            "LFVFX"
+            "LAMOX"
         ]
     ], 
-    "lord abbett multi asset income c": [
+    "layne christensen": [
         [
-            "ISFOX"
+            "LAYN"
         ]
     ], 
     "lord abbett total return class f": [
@@ -2509,33 +2426,30 @@
     ], 
     "lifepath active 2025 portfolio": [
         [
-            "BRPDX"
-        ], 
-        "BLCIX"
-    ], 
-    "lord abbett classic stock fund c": [
-        [
-            "LARBX", 
-            "LARYX", 
-            "LLRCX", 
-            "LRLCX", 
-            "LRLFX", 
-            "LRLPX", 
-            "LRLQX", 
-            "LRLRX"
+            "BRPDX", 
+            "BLCIX"
         ]
     ], 
-    "lord abbett large cap value fd c": [
+    "lord abbett short duration incom": [
         [
-            "LALAX", 
-            "LALPX", 
-            "LLCBX", 
-            "LLCCX"
+            "LDLKX", 
+            "LDLTX", 
+            "LDLVX", 
+            "LOLDX"
         ]
     ], 
-    "logansport finl cp": [
+    "loeb king asia fund institutio": [
         [
-            "LOGN"
+            "LKPIX"
+        ]
+    ], 
+    "lord abbett securities tr lord a": [
+        [
+            "LVOAX", 
+            "LVOBX", 
+            "LVOCX", 
+            "LVOPX", 
+            "LVOYX"
         ]
     ], 
     "lasalle hotel proper": [
@@ -2543,10 +2457,9 @@
             "LHO-G"
         ]
     ], 
-    "lord abbett research fd lor": [
+    "lord abbett tax free income": [
         [
-            "LMGBX", 
-            "LMGCX"
+            "FLLAX"
         ]
     ], 
     "landcadia holding un": [
@@ -2554,14 +2467,9 @@
             "LCAHU"
         ]
     ], 
-    "ltc pptys pfd e": [
+    "loomis sayles value fund class b": [
         [
-            "LTC-E"
-        ]
-    ], 
-    "lions bay capital": [
-        [
-            "LBI-H.VN"
+            "LSVBX"
         ]
     ], 
     "logan copper": [
@@ -2569,9 +2477,9 @@
             "LC.VN"
         ]
     ], 
-    "lord abbett investment trust tot": [
+    "lord abbett us govt sec mm fd": [
         [
-            "LTRYX"
+            "LABXX"
         ]
     ], 
     "leap therapeutics": [
@@ -2579,19 +2487,14 @@
             "LPTX"
         ]
     ], 
-    "liberty srs xm cs c": [
+    "lumera": [
         [
-            "LSXMK"
+            "LMRA"
         ]
     ], 
     "lga holdings": [
         [
             "LGAH"
-        ]
-    ], 
-    "learning tree international": [
-        [
-            "LTRE"
         ]
     ], 
     "legend power systems": [
@@ -2604,9 +2507,10 @@
             "LCCIX"
         ]
     ], 
-    "lombard medical ord": [
+    "lord abbett research fd lor": [
         [
-            "EVAR"
+            "LMGBX", 
+            "LMGCX"
         ]
     ], 
     "lithium exploration": [
@@ -2616,9 +2520,9 @@
     ], 
     "liberty gold": [
         [
+            "LBGO", 
             "LGD.TO"
-        ], 
-        "LBGO"
+        ]
     ], 
     "livestock pure beta ipath etn": [
         [
@@ -2631,11 +2535,6 @@
             "ALFQX"
         ]
     ], 
-    "lord abbett connecticut tax free": [
-        [
-            "LCOFX"
-        ]
-    ], 
     "legg mason partners small cap": [
         [
             "SBDBX", 
@@ -2643,47 +2542,41 @@
             "SBDSX"
         ]
     ], 
-    "laudus rosenberg large capitaliz": [
-        [
-            "LCVJX", 
-            "LLCVX"
-        ]
-    ], 
-    "leap technology": [
-        [
-            "LPTC"
-        ]
-    ], 
     "lundin mining corporatio": [
         [
             "LUN-R.TO"
         ]
     ], 
-    "lazard uts": [
+    "lattice biologics": [
         [
-            "LDZ"
+            "LBL.VN"
         ]
     ], 
-    "linux gold": [
+    "loeb king asia fund investor c": [
         [
-            "LNXGF"
+            "LKPAX"
         ]
     ], 
     "lord abbett research fund": [
         [
-            "LMGAX"
-        ], 
-        "LRSBX", 
-        "LRSCX"
-    ], 
-    "laudus rosenberg us lrg capitali": [
-        [
-            "AXLIX"
+            "LMGAX", 
+            "LRSCX", 
+            "LRSBX"
         ]
     ], 
-    "laurentian bank sub receipts": [
+    "laudus mondrian international go": [
         [
-            "LB-N.TO"
+            "LIFNX"
+        ]
+    ], 
+    "lehigh gas partners lp": [
+        [
+            "LGP"
+        ]
+    ], 
+    "low volatility cdn equit": [
+        [
+            "LOW-UN.TO"
         ]
     ], 
     "lodgian new wt b": [
@@ -2701,14 +2594,9 @@
             "LLSCX"
         ]
     ], 
-    "little squaw gold": [
+    "laurentian bank of cda sub rcpts": [
         [
-            "LITS"
-        ]
-    ], 
-    "lincoln elec hldg": [
-        [
-            "LECO"
+            "LB-R.TO"
         ]
     ], 
     "liberty srs xm cs a": [
@@ -2716,9 +2604,9 @@
             "LSXMA"
         ]
     ], 
-    "lumera": [
+    "liberty srs xm cs c": [
         [
-            "LMRA"
+            "LSXMK"
         ]
     ], 
     "liberty srs xm cs b": [
@@ -2726,15 +2614,10 @@
             "LSXMB"
         ]
     ], 
-    "laudus rosenberg us small cap": [
+    "laudus rosenberg large capitaliz": [
         [
-            "LIFUX"
-        ], 
-        "BRSCX"
-    ], 
-    "live oak health sciences fund": [
-        [
-            "LOGSX"
+            "LCVJX", 
+            "LLCVX"
         ]
     ], 
     "laudus mondrian emerging fd inst": [
@@ -2747,20 +2630,22 @@
             "LFDG"
         ]
     ], 
-    "ludin mining": [
+    "live oak health sciences fund": [
         [
-            "LMC"
+            "LOGSX"
         ]
     ], 
-    "lyrtech": [
+    "lord abbett international core e": [
         [
-            "LYT.VN"
-        ], 
-        "LTK.VN"
-    ], 
-    "loomis sayles value fd cl n": [
-        [
-            "LSVNX"
+            "LICAX", 
+            "LICBX", 
+            "LICCX", 
+            "LICPX", 
+            "LICYX", 
+            "LICSX", 
+            "LICTX", 
+            "LICVX", 
+            "LICOX"
         ]
     ], 
     "lord abbett convertible fd": [
@@ -2773,19 +2658,11 @@
     "lsc communications": [
         [
             "LKSD"
-        ], 
-        "LKSD"
-    ], 
-    "lifepath active 2030 portfolio c": [
-        [
-            "BAPEX", 
-            "BIPEX", 
-            "BRPEX"
         ]
     ], 
-    "labstyle innovati wt": [
+    "lachlan star": [
         [
-            "DRIOW"
+            "LSA.TO"
         ]
     ], 
     "language access ntwk": [
@@ -2832,9 +2709,48 @@
             "AQBLX"
         ]
     ], 
-    "lawson products": [
+    "lehman abs": [
         [
-            "LAWS"
+            "KNO", 
+            "HYK", 
+            "HYL", 
+            "HYM", 
+            "JZL", 
+            "JBO", 
+            "JZK", 
+            "JBK", 
+            "JBJ", 
+            "KSK", 
+            "XKO", 
+            "XFH", 
+            "CYP", 
+            "KNR", 
+            "XFD", 
+            "CVB-", 
+            "XFP", 
+            "XFR", 
+            "XKK", 
+            "CWZ", 
+            "XKN", 
+            "JZJ", 
+            "JZH", 
+            "KTP", 
+            "KTV", 
+            "JZC", 
+            "XKE", 
+            "KRJ", 
+            "KTN", 
+            "KTH", 
+            "JZV", 
+            "JZT", 
+            "JZS", 
+            "XVG", 
+            "KVF", 
+            "KCC", 
+            "KCW", 
+            "KVR", 
+            "CVB", 
+            "KTX"
         ]
     ], 
     "liberty property trust": [
@@ -2848,19 +2764,33 @@
             "LXP-D"
         ]
     ], 
+    "laboratory of america holdings": [
+        [
+            "LH"
+        ]
+    ], 
+    "lasalle hotel properties": [
+        [
+            "LHO", 
+            "LHO-I", 
+            "LHO^J", 
+            "LHO-J", 
+            "LHO^I"
+        ]
+    ], 
     "limco piedmont": [
         [
             "LIMC"
         ]
     ], 
-    "liberty tripadv a cmn": [
+    "lowes": [
         [
-            "LTRPA"
+            "LOW"
         ]
     ], 
-    "ludvik capital": [
+    "lpl financial hld cmn": [
         [
-            "SAVW"
+            "LPLA"
         ]
     ], 
     "lkcm international fund": [
@@ -2868,11 +2798,10 @@
             "LKINX"
         ]
     ], 
-    "live nation entertainment": [
+    "liberty braves cs c": [
         [
-            "LYV"
-        ], 
-        "LYV"
+            "BATRK"
+        ]
     ], 
     "lonestar resources": [
         [
@@ -2892,9 +2821,9 @@
             "LDPIX"
         ]
     ], 
-    "legg mason canada hldgs": [
+    "lexington real pfd b": [
         [
-            "LMI.TO"
+            "LXP-B"
         ]
     ], 
     "lakeside minerals": [
@@ -2906,8 +2835,7 @@
     "lsb industries": [
         [
             "LXU"
-        ], 
-        "LXU"
+        ]
     ], 
     "legg mason manager select large": [
         [
@@ -2918,6 +2846,14 @@
         [
             "LXP^C", 
             "LXP"
+        ]
+    ], 
+    "loomis sayles emerging markets o": [
+        [
+            "LEOAX", 
+            "LEOCX", 
+            "LEONX", 
+            "LEOYX"
         ]
     ], 
     "lincoln park bancorp": [
@@ -2941,16 +2877,21 @@
             "LIQ-UN.TO"
         ]
     ], 
-    "lasercard": [
+    "lord abbett smallcap blend fd": [
         [
-            "LCRD"
+            "LSBAX"
         ]
     ], 
-    "lord abbett floating rate fund c": [
+    "legg mason western asset core": [
         [
-            "LRRKX", 
-            "LRRTX", 
-            "LRRVX"
+            "LMPTX", 
+            "SMGYX", 
+            "SHMGX", 
+            "SMGLX", 
+            "SBTLX", 
+            "TRBAX", 
+            "LMPCX", 
+            "MGVBX"
         ]
     ], 
     "lsv global value fund investor": [
@@ -2958,9 +2899,9 @@
             "LVAGX"
         ]
     ], 
-    "lifelock": [
+    "life banc split 525 prf cad": [
         [
-            "LOCK"
+            "LBS-PA.TO"
         ]
     ], 
     "lilis energy": [
@@ -2973,9 +2914,9 @@
             "XLBCX"
         ]
     ], 
-    "liberte investors": [
+    "loomis sayles inv grd bd fd clas": [
         [
-            "FAC"
+            "LIGJX"
         ]
     ], 
     "loomis sayles core plus bond fd": [
@@ -3019,9 +2960,10 @@
             "SCILX"
         ]
     ], 
-    "lynden energy": [
+    "laudus mondrian emerging markets": [
         [
-            "LVL.VN"
+            "LEMIX", 
+            "LEMSX"
         ]
     ], 
     "lord abbett diversified equity s": [
@@ -3030,11 +2972,6 @@
             "LDSTX", 
             "LDSVX", 
             "LDSOX"
-        ]
-    ], 
-    "lord abbett georgia series": [
-        [
-            "LGAFX"
         ]
     ], 
     "loomis sayles investment grade b": [
@@ -3050,15 +2987,19 @@
             "LSR"
         ]
     ], 
-    "lazard emerging markets equity b": [
+    "longs drug strs": [
         [
-            "EMBIX", 
-            "EMBOX"
+            "LDG"
         ]
     ], 
-    "lescarden": [
+    "lord abbett multi asset income c": [
         [
-            "LCAR"
+            "ISFOX"
+        ]
+    ], 
+    "loomis sayles investment grade f": [
+        [
+            "LSIGX"
         ]
     ], 
     "lazard emerging markets equity a": [
@@ -3069,16 +3010,22 @@
     ], 
     "latam airlines": [
         [
+            "LFL", 
             "LTM"
-        ], 
-        "LFL", 
-        "LTM"
+        ]
     ], 
     "loomis sayles multi asset real r": [
         [
             "MARAX", 
             "MARCX", 
             "MARYX"
+        ]
+    ], 
+    "levy acquisition": [
+        [
+            "LEVYW", 
+            "LEVYU", 
+            "LEVY"
         ]
     ], 
     "lord abbett investment trust cor": [
@@ -3105,16 +3052,6 @@
             "SMCLX"
         ]
     ], 
-    "loxo oncology cs": [
-        [
-            "LOXO"
-        ]
-    ], 
-    "lord abbett inflation focused": [
-        [
-            "LIFOX"
-        ]
-    ], 
     "lilm": [
         [
             "LILM"
@@ -3131,9 +3068,10 @@
             "LDMOX"
         ]
     ], 
-    "leisure": [
+    "lyrical us hedged value fund": [
         [
-            "LCN.VN"
+            "LYRDX", 
+            "LYRHX"
         ]
     ], 
     "loomis sayles strategic alpha fu": [
@@ -3197,8 +3135,7 @@
     "leidos holdings": [
         [
             "LDOS"
-        ], 
-        "LDOS"
+        ]
     ], 
     "lipari energy": [
         [
@@ -3210,14 +3147,16 @@
             "MSSFX"
         ]
     ], 
+    "lord abbett growth leaders fund": [
+        [
+            "LGLSX", 
+            "LGLUX", 
+            "LGLVX"
+        ]
+    ], 
     "large cap growth stock fund is s": [
         [
             "STCZX"
-        ]
-    ], 
-    "logiq asset mgmt 700 pct": [
-        [
-            "LGQ-DB-A.TO"
         ]
     ], 
     "lyon william homes": [
@@ -3259,14 +3198,26 @@
             "RLCIX"
         ]
     ], 
-    "long term bond index etf vanguar": [
+    "loomis sayles inflation protecte": [
         [
-            "BLV"
+            "LSGSX", 
+            "LIPRX", 
+            "LIPNX"
         ]
     ], 
-    "lone star gold": [
+    "logan resources": [
         [
-            "LSTG"
+            "LGR.VN"
+        ]
+    ], 
+    "lojack": [
+        [
+            "LOJN"
+        ]
+    ], 
+    "luxell tech": [
+        [
+            "LUX.TO"
         ]
     ], 
     "labrador iron mines hold": [
@@ -3275,9 +3226,10 @@
             "LIM-WT.TO"
         ]
     ], 
-    "lancaster colony cor": [
+    "laudus rosenberg us small cap": [
         [
-            "LANC"
+            "BRSCX", 
+            "LIFUX"
         ]
     ], 
     "long reserve life resource fund": [
@@ -3290,19 +3242,11 @@
             "FLQE"
         ]
     ], 
-    "locorr spectrum income fund cl c": [
+    "leland international advantage f": [
         [
-            "LSPCX"
-        ]
-    ], 
-    "landmark bancorp": [
-        [
-            "LARK"
-        ]
-    ], 
-    "ls theta fund institutional clas": [
-        [
-            "LQTIX"
+            "LDAAX", 
+            "LDACX", 
+            "LDAIX"
         ]
     ], 
     "ligand pharma": [
@@ -3353,27 +3297,24 @@
             "LMCK"
         ]
     ], 
-    "lecg": [
-        [
-            "XPRT"
-        ]
-    ], 
     "liberty media cs a": [
         [
             "LMCA"
         ]
     ], 
-    "loomis sayles global equity": [
+    "liberty tripadv a cmn": [
         [
-            "LGMAX", 
-            "LGMCX", 
-            "LSWWX", 
-            "LGMNX"
+            "LTRPA"
         ]
     ], 
     "lightspace wt 125": [
         [
             "LGTSZ"
+        ]
+    ], 
+    "legg mason clearbridge capital f": [
+        [
+            "SACPX"
         ]
     ], 
     "lsv small cap value fund": [
@@ -3396,9 +3337,12 @@
             "LMOS"
         ]
     ], 
-    "lyrical u s value equity fund": [
+    "lord abbett large cap value fd c": [
         [
-            "LYRBX"
+            "LALAX", 
+            "LALPX", 
+            "LLCBX", 
+            "LLCCX"
         ]
     ], 
     "lico energy metals": [
@@ -3406,9 +3350,9 @@
             "LIC.VN"
         ]
     ], 
-    "loomis sayles term govt": [
+    "ludvik capital": [
         [
-            "LGANX"
+            "SAVW"
         ]
     ], 
     "leader total return fd cl a": [
@@ -3416,9 +3360,14 @@
             "LCATX"
         ]
     ], 
-    "leader total return fd cl c": [
+    "loomis sayles high income fund c": [
         [
-            "LCCTX"
+            "LSHNX"
+        ]
+    ], 
+    "lion biotechnologies": [
+        [
+            "LBIO"
         ]
     ], 
     "long term bond etf spdr": [
@@ -3434,13 +3383,22 @@
     "lydall": [
         [
             "LDL"
-        ], 
-        "LDL"
+        ]
     ], 
     "litman gregory masters alternati": [
         [
             "MASFX", 
             "MASNX"
+        ]
+    ], 
+    "lord abbett inv tr lord abbett f": [
+        [
+            "LARCX", 
+            "LFRAX", 
+            "LFRFX", 
+            "LFRIX", 
+            "LFRRX", 
+            "LRRRX"
         ]
     ], 
     "legg mason partners global incom": [
@@ -3459,14 +3417,10 @@
             "FWK.VN"
         ]
     ], 
-    "lero gold": [
+    "loomis sayles growth fund class": [
         [
-            "LER.VN"
-        ]
-    ], 
-    "liberty bell bk nj": [
-        [
-            "LBBB"
+            "LGRBX", 
+            "LGRCX"
         ]
     ], 
     "li3 energy": [
@@ -3524,12 +3478,6 @@
             "LKEQX"
         ]
     ], 
-    "leagold mining": [
-        [
-            "LMC-H.VN", 
-            "LMC.VN"
-        ]
-    ], 
     "lgc capital": [
         [
             "QBA.VN"
@@ -3540,9 +3488,9 @@
             "LEH"
         ]
     ], 
-    "laporte bancorp": [
+    "live nation entertainment": [
         [
-            "LPSB"
+            "LYV"
         ]
     ], 
     "lifequest world cp": [
@@ -3575,9 +3523,9 @@
             "LGVN"
         ]
     ], 
-    "le chateau cl a": [
+    "lender processing services": [
         [
-            "CTU-A.TO"
+            "LPS"
         ]
     ], 
     "lazard enhanced opportunities po": [
@@ -3608,13 +3556,13 @@
     ], 
     "levon resources": [
         [
-            "LVN.TO"
-        ], 
-        "LVN.VN"
+            "LVN.TO", 
+            "LVN.VN"
+        ]
     ], 
-    "longshort equity etf ft": [
+    "leap technology": [
         [
-            "FTLS"
+            "LPTC"
         ]
     ], 
     "local": [
@@ -3627,9 +3575,9 @@
             "LOCN"
         ]
     ], 
-    "leader capital": [
+    "learning tree international": [
         [
-            "LDR.VN"
+            "LTRE"
         ]
     ], 
     "landstar system": [
@@ -3662,9 +3610,14 @@
             "LMBS"
         ]
     ], 
-    "lord abbett fundamental equity c": [
+    "lord abbett intermediate tax fre": [
         [
-            "LDFOX"
+            "LISCX", 
+            "LISBX", 
+            "LISAX", 
+            "LISFX", 
+            "LISPX", 
+            "LOISX"
         ]
     ], 
     "legend oil gas": [
@@ -3672,14 +3625,14 @@
             "LOGL"
         ]
     ], 
-    "long island iced tea": [
+    "lirn nikkei 225": [
         [
-            "LTEA"
+            "LERA"
         ]
     ], 
-    "lectec": [
+    "leisure": [
         [
-            "LECT"
+            "LCN.VN"
         ]
     ], 
     "lord abbett fundamental equity f": [
@@ -3697,32 +3650,33 @@
             "LAVVX"
         ]
     ], 
-    "linear gold": [
+    "labrador iron mines hlds": [
         [
-            "LRR.TO"
+            "LIR-WT.TO", 
+            "LIR.TO"
         ]
     ], 
     "lamb weston holdings": [
         [
             "LW"
-        ], 
-        "LW"
+        ]
     ], 
     "lord abbett new jersey tax free": [
         [
+            "LONJX", 
             "LNJFX"
-        ], 
-        "LONJX"
+        ]
     ], 
     "lendingclub": [
         [
             "LC"
-        ], 
-        "LC"
+        ]
     ], 
-    "lyons bancorp": [
+    "lord abbett floating rate fund c": [
         [
-            "LYBC"
+            "LRRKX", 
+            "LRRTX", 
+            "LRRVX"
         ]
     ], 
     "lord abbett emerging market": [
@@ -3732,15 +3686,10 @@
             "LCDVX"
         ]
     ], 
-    "lapolla industries": [
+    "litman gregory masters equity fu": [
         [
-            "LPA"
-        ], 
-        "LPAD"
-    ], 
-    "liandi clean tech": [
-        [
-            "LNDT"
+            "MSEFX", 
+            "MSENX"
         ]
     ], 
     "laudus rosenberg intl eq fd inst": [
@@ -3763,9 +3712,9 @@
             "AID"
         ]
     ], 
-    "legg mason clearbridge capital f": [
+    "leeward capital": [
         [
-            "SACPX"
+            "LWC.VN"
         ]
     ], 
     "laramide resources": [
@@ -3785,6 +3734,12 @@
             "LGWIX"
         ]
     ], 
+    "liberty silver": [
+        [
+            "LSL.TO", 
+            "LBSV"
+        ]
+    ], 
     "lattice real estate strategy etf": [
         [
             "RORE"
@@ -3792,13 +3747,8 @@
     ], 
     "lake shore gold": [
         [
-            "LSG"
-        ], 
-        "LSG.TO"
-    ], 
-    "lion capital hldgs": [
-        [
-            "LCHL"
+            "LSG", 
+            "LSG.TO"
         ]
     ], 
     "levitt cl a": [
@@ -3808,9 +3758,9 @@
     ], 
     "leuthold core investment fund": [
         [
-            "LCORX"
-        ], 
-        "LCRIX"
+            "LCORX", 
+            "LCRIX"
+        ]
     ], 
     "lazard us short duration fixed": [
         [
@@ -3826,30 +3776,28 @@
     "lord abbett national tax free": [
         [
             "LANFX", 
-            "LTNIX"
-        ], 
-        "LONSX"
+            "LTNIX", 
+            "LONSX"
+        ]
     ], 
     "level 3 communications": [
         [
             "LVLT"
-        ], 
-        "LVLT"
+        ]
     ], 
     "leucadia national": [
         [
             "LUK"
-        ], 
-        "LUK"
+        ]
     ], 
     "loma oil gas": [
         [
             "LOG.VN"
         ]
     ], 
-    "legg masonwestern asset core bon": [
+    "lorne park capital partn": [
         [
-            "TRBBX"
+            "LPC.VN"
         ]
     ], 
     "legg mason barrett financial ser": [
@@ -3857,14 +3805,14 @@
             "SBFBX"
         ]
     ], 
-    "lakeland bancorp": [
+    "litewave": [
         [
-            "LBAI"
+            "LTWV"
         ]
     ], 
-    "lattice": [
+    "lam research": [
         [
-            "LTTC"
+            "LRCX"
         ]
     ], 
     "lifeco split clacapital": [
@@ -3872,20 +3820,19 @@
             "LSC.TO"
         ]
     ], 
-    "lord abbett muni incm tr lord": [
+    "lsv small cap value fund inves": [
         [
-            "HYMIX"
+            "LVAQX"
         ]
     ], 
-    "lexington real pfd b": [
+    "legg mason canada hldgs": [
         [
-            "LXP-B"
+            "LMI.TO"
         ]
     ], 
-    "lazard explorer total return por": [
+    "largecap value wisdomtree": [
         [
-            "LETIX", 
-            "LETOX"
+            "EZY"
         ]
     ], 
     "lion": [
@@ -3893,19 +3840,21 @@
             "LINN"
         ]
     ], 
-    "lions gate entertainment": [
+    "laudus growth investors us lar": [
         [
-            "LGF"
-        ], 
-        "LGF.A", 
-        "LGF.B", 
-        "LGF.A", 
-        "LGF.B"
+            "LGILX"
+        ]
     ], 
-    "laudus mondrian emerging markets": [
+    "laudus mondrian global equity fu": [
         [
-            "LEMIX", 
-            "LEMSX"
+            "LGEQX", 
+            "LGESX", 
+            "LGEVX"
+        ]
+    ], 
+    "lynden energy": [
+        [
+            "LVL.VN"
         ]
     ], 
     "lightlake therapeutics": [
@@ -3916,14 +3865,19 @@
     "lord abbett california tax free": [
         [
             "LCFFX", 
+            "CAILX", 
             "LCFIX", 
-            "CAILX"
-        ], 
-        "LCFOX"
+            "LCFOX"
+        ]
     ], 
     "luminor medical technologies": [
         [
             "LMT.VN"
+        ]
+    ], 
+    "luxor industrial corpora": [
+        [
+            "LRL.VN"
         ]
     ], 
     "lehman cp iii 6375k": [
@@ -3931,21 +3885,19 @@
             "LEH-K"
         ]
     ], 
-    "lifepath active 2025 portfolio c": [
+    "lehman abs 8375 mot": [
         [
-            "BAPDX", 
-            "BIPDX"
+            "XFJ"
         ]
     ], 
-    "lojack": [
+    "lone star gold": [
         [
-            "LOJN"
+            "LSTG"
         ]
     ], 
-    "liberty one lithium": [
+    "lord abbett u s govt govt spo": [
         [
-            "LBY-H.VN", 
-            "LBY.VN"
+            "LACXX"
         ]
     ], 
     "logan capital longshort fd inv": [
@@ -3956,18 +3908,6 @@
     "little harbor multistrategy": [
         [
             "LHMSX"
-        ]
-    ], 
-    "legg mason bw global flexible": [
-        [
-            "LFLAX", 
-            "LFLIX", 
-            "LFLSX"
-        ]
-    ], 
-    "loomis sayles value fund class b": [
-        [
-            "LSVBX"
         ]
     ], 
     "lihir gold adr": [
@@ -4013,10 +3953,9 @@
             "LUBYX"
         ]
     ], 
-    "labrador iron mines hlds": [
+    "linear gold": [
         [
-            "LIR-WT.TO", 
-            "LIR.TO"
+            "LRR.TO"
         ]
     ], 
     "lantronix": [
@@ -4029,9 +3968,10 @@
             "LMGGX"
         ]
     ], 
-    "lazard us realty equity port ins": [
+    "lifepoints fds 2017 retirement d": [
         [
-            "LREIX"
+            "RRDAX", 
+            "RRDSX"
         ]
     ], 
     "letho resources": [
@@ -4039,25 +3979,31 @@
             "LET.VN"
         ]
     ], 
-    "lateegra gold": [
+    "lakeland bancorp": [
         [
-            "LRG.VN"
+            "LBAI"
         ]
     ], 
-    "lord abbett high yield fd cl r": [
+    "lexaria": [
         [
-            "LHYQX", 
-            "LHYRX"
+            "LXRA"
         ]
     ], 
-    "liberty int qvc sr a": [
+    "longboard longshort fund clas": [
         [
-            "QVCA"
+            "LONGX", 
+            "LONAX"
         ]
     ], 
-    "lord abbett u s govt govt spo": [
+    "liberty one lithium": [
         [
-            "LACXX"
+            "LBY-H.VN", 
+            "LBY.VN"
+        ]
+    ], 
+    "lockheed martin": [
+        [
+            "LMT"
         ]
     ], 
     "leons furniture": [
@@ -4065,24 +4011,24 @@
             "LNF.TO"
         ]
     ], 
-    "legg mason bw global high yield": [
+    "longleaf partners international": [
         [
-            "LMYIX", 
-            "LMZIX", 
-            "LBHAX", 
-            "LBHFX", 
-            "LBHRX", 
-            "LBHCX"
+            "LLINX"
         ]
     ], 
-    "laurentian goldfields": [
+    "lifelock": [
         [
-            "LGF.VN"
+            "LOCK"
         ]
     ], 
     "landmark global financial corpo": [
         [
             "LST-H.VN"
+        ]
+    ], 
+    "lazard us realty equity port ins": [
+        [
+            "LREIX"
         ]
     ], 
     "lk balanced fund inst": [
@@ -4101,9 +4047,9 @@
             "LHYCX"
         ]
     ], 
-    "lord abbett high yield fd cl b": [
+    "lecg": [
         [
-            "LHYBX"
+            "XPRT"
         ]
     ], 
     "lifepath active 2045 portfolio": [
@@ -4142,9 +4088,14 @@
             "EMMOX"
         ]
     ], 
-    "lifestyle medical network": [
+    "liberty vntrs srs a": [
         [
-            "LMNKE"
+            "LVNTA"
+        ]
+    ], 
+    "lexagene holdings": [
+        [
+            "LXG.VN"
         ]
     ], 
     "lord abbett large cap value fund": [
@@ -4157,31 +4108,24 @@
             "LCTRX"
         ]
     ], 
-    "liberty int qvc sr b": [
-        [
-            "QVCB"
-        ]
-    ], 
     "lyfe communications": [
         [
             "LYFE"
         ]
     ], 
-    "lexington resources": [
+    "laserlock techs": [
         [
-            "LXRS"
+            "LLTI"
         ]
     ], 
-    "leader total return fund institu": [
+    "laudus mondrian global governmen": [
         [
-            "LCTIX"
+            "LMGDX"
         ]
     ], 
-    "lazard us equity concentrated po": [
+    "linux gold": [
         [
-            "LEVIX", 
-            "LEVOX", 
-            "RLUEX"
+            "LNXGF"
         ]
     ], 
     "labstyle innovat cmn": [
@@ -4194,25 +4138,27 @@
             "LOPLX"
         ]
     ], 
+    "lehman dep pfd g": [
+        [
+            "LEH-G"
+        ]
+    ], 
     "legg mason": [
         [
+            "LMI", 
             "LM", 
             "LMHA", 
             "LMHB"
-        ], 
-        "LMI", 
-        "LM", 
-        "LMHA", 
-        "LMHB"
+        ]
     ], 
     "lord abbett core fixed income": [
         [
             "LCROX"
         ]
     ], 
-    "lyrical us value equity fund": [
+    "lord abbett high yield fd cl b": [
         [
-            "LYRIX"
+            "LHYBX"
         ]
     ], 
     "laudus rosenberg us large mid": [
@@ -4220,9 +4166,9 @@
             "SSMNX"
         ]
     ], 
-    "la z boy": [
+    "live ventures cmn": [
         [
-            "LZB"
+            "LIVE"
         ]
     ], 
     "los andes copper": [
@@ -4245,10 +4191,14 @@
             "BXUC"
         ]
     ], 
-    "loomis sayles funds investment": [
+    "lyrical us value equity fund": [
         [
-            "LIGRX", 
-            "LSIIX"
+            "LYRIX"
+        ]
+    ], 
+    "lifestyle medical network": [
+        [
+            "LMNKE"
         ]
     ], 
     "laurentian bank": [
@@ -4261,9 +4211,9 @@
             "LBRDK"
         ]
     ], 
-    "lord abbett income class f3": [
+    "loomis sayles value fund admin c": [
         [
-            "LOGVX"
+            "LSAVX"
         ]
     ], 
     "lithium x energy": [
@@ -4276,9 +4226,14 @@
             "LVPIX"
         ]
     ], 
-    "laudus mondrian insti emerging m": [
+    "legg mason western asset massach": [
         [
-            "LIEMX"
+            "SMABX"
+        ]
+    ], 
+    "longshort equity etf ft": [
+        [
+            "FTLS"
         ]
     ], 
     "long harbour capital": [
@@ -4291,9 +4246,9 @@
             "ROAM"
         ]
     ], 
-    "lsv global value fund institut": [
+    "lasercard": [
         [
-            "LSVGX"
+            "LCRD"
         ]
     ], 
     "landmark inf prf": [
@@ -4304,11 +4259,6 @@
     "lattice semicond": [
         [
             "LSCC"
-        ]
-    ], 
-    "long b leveraged sp 500 tr etn": [
-        [
-            "BXUB"
         ]
     ], 
     "lmp corporate loan fund": [
@@ -4334,18 +4284,20 @@
     ], 
     "liberty media": [
         [
-            "LMCB"
-        ], 
-        "LCAPA", 
-        "LCAPB", 
-        "LINTA", 
-        "LINTB", 
-        "LSTZA", 
-        "LSTZB"
+            "LCAPA", 
+            "LCAPB", 
+            "LINTA", 
+            "LINTB", 
+            "LMCB", 
+            "LSTZB", 
+            "LSTZA"
+        ]
     ], 
-    "laudus us marketmasters fund inv": [
+    "lifepath active 2035 portfolio c": [
         [
-            "SWOGX"
+            "BAPGX", 
+            "BIPGX", 
+            "BRPGX"
         ]
     ], 
     "legg mason investment grade": [
@@ -4359,6 +4311,12 @@
             "LSEQX"
         ]
     ], 
+    "lmcg global market neutral fd": [
+        [
+            "GMNIX", 
+            "GMNRX"
+        ]
+    ], 
     "lazard international equity port": [
         [
             "LZIEX", 
@@ -4366,24 +4324,19 @@
             "RLIEX"
         ]
     ], 
-    "liberty vntrs srs b": [
-        [
-            "LVNTB"
-        ]
-    ], 
     "libbey": [
         [
             "LBY"
         ]
     ], 
-    "lazard us realty income port ins": [
+    "leader floating rate fund instit": [
         [
-            "LRIIX"
+            "LFIFX"
         ]
     ], 
-    "legg global infrastructure etf": [
+    "loxo oncology cs": [
         [
-            "INFR"
+            "LOXO"
         ]
     ], 
     "lgx oil gas": [
@@ -4393,11 +4346,11 @@
     ], 
     "look communications": [
         [
-            "LOK-A.VN"
-        ], 
-        "LOK-K.VN", 
-        "LOK-H.VN", 
-        "LOK.VN"
+            "LOK-A.VN", 
+            "LOK-K.VN", 
+            "LOK-H.VN", 
+            "LOK.VN"
+        ]
     ], 
     "large cap growth fund class y": [
         [
@@ -4414,9 +4367,9 @@
             "LFUI"
         ]
     ], 
-    "latin america equity fund": [
+    "legg mason classic valuation fd": [
         [
-            "LAQ"
+            "LMCVX"
         ]
     ], 
     "lodgenet interactive": [
@@ -4429,9 +4382,9 @@
             "LAYXX"
         ]
     ], 
-    "lumex capital": [
+    "labrador iron ore royalt": [
         [
-            "LMX-P.VN"
+            "LIF.TO"
         ]
     ], 
     "loomis sayles smallmid cap grow": [
@@ -4445,9 +4398,16 @@
             "LHVIX"
         ]
     ], 
-    "life banc split wt": [
+    "lord abbett bond debenture fund": [
         [
-            "LBS-WT-A.TO"
+            "BDLAX", 
+            "LBNSX", 
+            "LBNDX", 
+            "LBNPX", 
+            "LBNYX", 
+            "LBNVX", 
+            "LBNTX", 
+            "LBNBX"
         ]
     ], 
     "low vol em dividend etf egshares": [
@@ -4465,12 +4425,9 @@
             "LYSB"
         ]
     ], 
-    "lord abbett short duration incom": [
+    "latin america equity fund": [
         [
-            "LDLKX", 
-            "LDLTX", 
-            "LDLVX", 
-            "LOLDX"
+            "LAQ"
         ]
     ], 
     "lumenis": [
@@ -4493,14 +4450,9 @@
             "LIFRX"
         ]
     ], 
-    "legg mason partners global inco": [
+    "left behind games": [
         [
-            "LMNBX"
-        ]
-    ], 
-    "luminent mtg cap": [
-        [
-            "LUM"
+            "LFBG"
         ]
     ], 
     "lord abbett multi asset growth f": [
@@ -4550,9 +4502,9 @@
             "LKY.VN"
         ]
     ], 
-    "lantheus holdings cmn": [
+    "linamar": [
         [
-            "LNTH"
+            "LNR.TO"
         ]
     ], 
     "lochaird capital": [
@@ -4566,14 +4518,9 @@
             "LGO.TO"
         ]
     ], 
-    "leapfrog enterprises": [
+    "lexington resources": [
         [
-            "LF"
-        ]
-    ], 
-    "liberty media f1 series a": [
-        [
-            "FWONA"
+            "LXRS"
         ]
     ], 
     "lord abbett emerging markets loc": [
@@ -4597,53 +4544,45 @@
             "LO"
         ]
     ], 
-    "luxor industrial corpora": [
+    "lazard emerging markets equity b": [
         [
-            "LRL.VN"
+            "EMBIX", 
+            "EMBOX"
         ]
     ], 
-    "legg mason esemplia emerging": [
+    "legg mason bw global high yield": [
         [
-            "SBEYX"
+            "LMYIX", 
+            "LMZIX", 
+            "LBHAX", 
+            "LBHFX", 
+            "LBHRX", 
+            "LBHCX"
         ]
     ], 
-    "ljm preservation growth fd": [
+    "litman gregory masters internat": [
         [
-            "LJMAX", 
-            "LJMIX", 
-            "LJMCX"
+            "MNILX"
         ]
     ], 
-    "leadis technology": [
+    "lord abbett fundamental equity c": [
         [
-            "LDIS"
+            "LDFOX"
         ]
     ], 
-    "landauer": [
+    "liberty biopharma": [
         [
-            "LDR"
-        ], 
-        "LDR"
-    ], 
-    "lachlan star": [
-        [
-            "LSA.TO"
+            "LTY.VN"
         ]
     ], 
-    "lmp capital income fund": [
+    "lmp real estate": [
         [
-            "SCD"
-        ], 
-        "SCD"
+            "RIT"
+        ]
     ], 
-    "lord abbett inv tr lord abbett f": [
+    "lescarden": [
         [
-            "LARCX", 
-            "LFRAX", 
-            "LFRFX", 
-            "LFRIX", 
-            "LFRRX", 
-            "LRRRX"
+            "LCAR"
         ]
     ], 
     "lord abbett developing growthfd": [
@@ -4694,9 +4633,9 @@
             "LSLTX"
         ]
     ], 
-    "lehman pfd c": [
+    "lectec": [
         [
-            "LEH-C"
+            "LECT"
         ]
     ], 
     "lithic resources": [
@@ -4704,9 +4643,9 @@
             "LTH.VN"
         ]
     ], 
-    "labrador technologies": [
+    "ladenburg income fund class c": [
         [
-            "LTX.VN"
+            "LNCCX"
         ]
     ], 
     "lifepath active 2035 portfolio": [
@@ -4714,9 +4653,10 @@
             "BLGIX"
         ]
     ], 
-    "ladenburg income fund class a": [
+    "lord abbett securities trust mic": [
         [
-            "LNCAX"
+            "LMIYX", 
+            "LMVYX"
         ]
     ], 
     "lazard us realty equity port ope": [
@@ -4729,9 +4669,14 @@
             "LBIX"
         ]
     ], 
-    "lehman dep pfd g": [
+    "luminex": [
         [
-            "LEH-G"
+            "LMNX"
+        ]
+    ], 
+    "le chateau cl a": [
+        [
+            "CTU-A.TO"
         ]
     ], 
     "lingas resources": [
@@ -4747,6 +4692,11 @@
     "lord abbett tax free income fd t": [
         [
             "LATIX"
+        ]
+    ], 
+    "lithion energy": [
+        [
+            "LNC.VN"
         ]
     ], 
     "lord abbett growth opportunities": [
@@ -4780,19 +4730,19 @@
             "LGOAX"
         ]
     ], 
-    "lomiko metals": [
-        [
-            "LMR.VN"
-        ]
-    ], 
     "lehman trikes": [
         [
             "LHT.VN"
         ]
     ], 
-    "legg mason clearbridge diversifi": [
+    "lord abbett investment trust": [
         [
-            "CLCBX"
+            "LAGVX", 
+            "LAUFX", 
+            "LAUSX", 
+            "LAVBX", 
+            "LAUQX", 
+            "LAURX"
         ]
     ], 
     "laredo petroleum": [
@@ -4805,16 +4755,19 @@
             "LTUM"
         ]
     ], 
-    "liquidation world com npv": [
+    "lmp capital income fund": [
         [
-            "LQW.TO"
+            "SCD"
         ]
     ], 
-    "leland international advantage f": [
+    "liberty global ord b": [
         [
-            "LDAAX", 
-            "LDACX", 
-            "LDAIX"
+            "LBTYB"
+        ]
+    ], 
+    "leader capital": [
+        [
+            "LDR.VN"
         ]
     ], 
     "loblaw 2n": [
@@ -4822,14 +4775,20 @@
             "L-PR-A.TO"
         ]
     ], 
+    "lihir gold": [
+        [
+            "LGG.TO"
+        ]
+    ], 
     "liberty us low volatility etf": [
         [
             "FLLV"
         ]
     ], 
-    "lord abbett missouri tax free": [
+    "lifepoints fds 2017 accelerated": [
         [
-            "LMIFX"
+            "RADAX", 
+            "RADSX"
         ]
     ], 
     "lands end": [
@@ -4837,11 +4796,12 @@
             "LE"
         ]
     ], 
-    "leader energy services": [
+    "lions gate entertainment": [
         [
-            "LEA.VN"
-        ], 
-        "LEE.VN"
+            "LGF", 
+            "LGF.A", 
+            "LGF.B"
+        ]
     ], 
     "lord abbett stock appreciation f": [
         [
@@ -4870,9 +4830,15 @@
             "LZX-P.VN"
         ]
     ], 
-    "lkcm small mid cap equity fd ins": [
+    "duration inflation focus": [
         [
-            "LKSMX"
+            "TRBFX", 
+            "TRLDX"
+        ]
+    ], 
+    "lord abbett ny tax free income c": [
+        [
+            "NYLIX"
         ]
     ], 
     "lazard international equity adva": [
@@ -4896,27 +4862,24 @@
             "LAN-P.VN"
         ]
     ], 
-    "laudus mondrian global equity fu": [
+    "libero mining": [
         [
-            "LGEQX", 
-            "LGESX", 
-            "LGEVX"
+            "LBC.VN"
         ]
     ], 
-    "logility": [
+    "labstyle innovati wt": [
         [
-            "LGTY"
+            "DRIOW"
         ]
     ], 
-    "lockheed martin": [
+    "landamerica finl grp": [
         [
-            "LMT"
-        ], 
-        "LMT"
+            "LFG"
+        ]
     ], 
-    "live ventures cmn": [
+    "legg mason capital mgmt researc": [
         [
-            "LIVE"
+            "LGMIX"
         ]
     ], 
     "lid hair studio intl": [
@@ -4929,19 +4892,20 @@
             "LTA-H.VN"
         ]
     ], 
-    "lasalle hotel properties": [
+    "ladybug resource grp": [
         [
-            "LHO", 
-            "LHO-I", 
-            "LHO-J"
-        ], 
-        "LHO", 
-        "LHO^I", 
-        "LHO^J"
+            "LBRG"
+        ]
     ], 
     "lakewood mining": [
         [
             "LKW.VN"
+        ]
+    ], 
+    "lyrtech": [
+        [
+            "LYT.VN", 
+            "LTK.VN"
         ]
     ], 
     "laredo petroleum holdings": [
@@ -4954,22 +4918,26 @@
             "LIIEX"
         ]
     ], 
-    "loomis sayles funds bond fund": [
+    "large cap value equity fundis": [
         [
-            "LBFAX", 
-            "LSBDX", 
-            "LSBRX"
-        ]
-    ], 
-    "life sciences institute": [
-        [
-            "LSN.VN"
+            "STVZX"
         ]
     ], 
     "laurentian bank of cda": [
         [
             "LB-PR-F.TO", 
             "LB-PR-H.TO"
+        ]
+    ], 
+    "lord abbett affiliated fund": [
+        [
+            "LAFSX", 
+            "LAFFX", 
+            "LAFTX", 
+            "LAFCX", 
+            "LAFBX", 
+            "LAFVX", 
+            "LAFYX"
         ]
     ], 
     "landmark infrastructure partners": [
@@ -4985,28 +4953,21 @@
     "las vegas sands": [
         [
             "LVS"
-        ], 
-        "LVS"
+        ]
     ], 
     "lin": [
         [
             "TVL"
         ]
     ], 
-    "lord abbett affiliated fund": [
+    "longwei petroleum investment hol": [
         [
-            "LAFSX", 
-            "LAFTX", 
-            "LAFVX"
-        ], 
-        "LAFBX", 
-        "LAFCX", 
-        "LAFFX", 
-        "LAFYX"
+            "LPH"
+        ]
     ], 
-    "lydian international": [
+    "lehman abs cp 7857": [
         [
-            "LYD.TO"
+            "JBI"
         ]
     ], 
     "lehman abs 675 at t": [
@@ -5036,33 +4997,37 @@
             "DFCFX"
         ]
     ], 
-    "liberty silver": [
+    "laudus mondrian insti emerging m": [
         [
-            "LSL.TO"
-        ], 
-        "LBSV"
+            "LIEMX"
+        ]
     ], 
     "life partners holdings": [
         [
             "LPHI"
         ]
     ], 
-    "largecap value wisdomtree": [
+    "led medical diagnostics": [
         [
-            "EZY"
+            "LMD.VN"
+        ]
+    ], 
+    "lazard explorer total return por": [
+        [
+            "LETIX", 
+            "LETOX"
         ]
     ], 
     "lennar": [
         [
-            "LEN", 
-            "LEN.B"
-        ], 
-        "LEN", 
-        "LEN.B"
+            "LEN.B", 
+            "LEN"
+        ]
     ], 
-    "lehman abs 8375 mot": [
+    "lifepath active 2025 portfolio c": [
         [
-            "XFJ"
+            "BAPDX", 
+            "BIPDX"
         ]
     ], 
     "liberty global dividend": [
@@ -5118,24 +5083,29 @@
             "LAS"
         ]
     ], 
-    "logan capital longshort fund": [
+    "laurentian bank of cda pr ser 15": [
         [
-            "LGNLX"
+            "LB-PR-J.TO"
         ]
     ], 
-    "legg developed ex us div core": [
+    "la z boy": [
         [
-            "DDBI"
+            "LZB"
         ]
     ], 
-    "lyons small cap fund class c": [
+    "linktone": [
         [
-            "LFSCX"
+            "LTON"
         ]
     ], 
-    "leisureworld sr care cor": [
+    "lattice": [
         [
-            "LW-DB.TO"
+            "LTTC"
+        ]
+    ], 
+    "lsv global value fund institut": [
+        [
+            "LSVGX"
         ]
     ], 
     "lazard us mid cap equity portfol": [
@@ -5149,17 +5119,10 @@
             "LPNT"
         ]
     ], 
-    "lord abbett bond debenture fund": [
+    "logiq asset mgmt 700 pct": [
         [
-            "LBNPX"
-        ], 
-        "LBNDX", 
-        "LBNSX", 
-        "LBNTX", 
-        "LBNVX", 
-        "BDLAX", 
-        "LBNBX", 
-        "LBNYX"
+            "LGQ-DB-A.TO"
+        ]
     ], 
     "liberty broadbd a cmn": [
         [
@@ -5171,15 +5134,20 @@
             "SVAYX"
         ]
     ], 
-    "longboard longshort fund clas": [
+    "logility": [
         [
-            "LONGX", 
-            "LONAX"
+            "LGTY"
         ]
     ], 
     "leons furniture 30 pct debs": [
         [
             "LNF-DB.TO"
+        ]
+    ], 
+    "listed equity plus fd": [
+        [
+            "LPEAX", 
+            "LPECX"
         ]
     ], 
     "lumina gold": [
@@ -5197,9 +5165,9 @@
             "LAPAX"
         ]
     ], 
-    "li ion motors": [
+    "lomiko metals": [
         [
-            "LMCO"
+            "LMR.VN"
         ]
     ], 
     "legacy oil gas": [
@@ -5207,9 +5175,9 @@
             "LEG.TO"
         ]
     ], 
-    "lcnb": [
+    "duration bond fund cl a": [
         [
-            "LCNB"
+            "SLDBX"
         ]
     ], 
     "lingxian capital": [
@@ -5225,8 +5193,7 @@
     "lightinthebox holding": [
         [
             "LITB"
-        ], 
-        "LITB"
+        ]
     ], 
     "levcor intl": [
         [
@@ -5242,9 +5209,14 @@
             "HYMQX"
         ]
     ], 
-    "lehman abs cp 7857": [
+    "lydian international": [
         [
-            "JBI"
+            "LYD.TO"
+        ]
+    ], 
+    "laurentian goldfields": [
+        [
+            "LGF.VN"
         ]
     ], 
     "liberator medical hl": [
@@ -5257,9 +5229,11 @@
             "LODMX"
         ]
     ], 
-    "led medical diagnostics": [
+    "lazard us equity concentrated po": [
         [
-            "LMD.VN"
+            "LEVIX", 
+            "LEVOX", 
+            "RLUEX"
         ]
     ], 
     "longbow resources": [
@@ -5285,9 +5259,9 @@
             "SCX"
         ]
     ], 
-    "loblaw pfd ser a": [
+    "loomis sayles funds high inco": [
         [
-            "L-PA.TO"
+            "NEHBX"
         ]
     ], 
     "legg us diversified core etf": [
@@ -5310,16 +5284,21 @@
             "LEG"
         ]
     ], 
-    "livedeal": [
+    "lexmark international": [
         [
-            "LVDL"
+            "LXK"
+        ]
+    ], 
+    "lateegra gold": [
+        [
+            "LRG.VN"
         ]
     ], 
     "lighting science grp": [
         [
-            "LSCG"
-        ], 
-        "LSGP"
+            "LSCG", 
+            "LSGP"
+        ]
     ], 
     "low volatility us equity": [
         [
@@ -5341,25 +5320,14 @@
             "LOY.VN"
         ]
     ], 
-    "litewave": [
+    "locorr spectrum income fund cl c": [
         [
-            "LTWV"
+            "LSPCX"
         ]
     ], 
-    "loeb king asia fund institutio": [
+    "liandi clean tech": [
         [
-            "LKPIX"
-        ]
-    ], 
-    "lord abbett growth leaders fd": [
-        [
-            "GLABX", 
-            "LGLAX", 
-            "LGLCX", 
-            "LGLFX", 
-            "LGLIX", 
-            "LGLQX", 
-            "LGLRX"
+            "LNDT"
         ]
     ], 
     "lehmanabs 625altria": [
@@ -5395,17 +5363,6 @@
     "longcap value fund": [
         [
             "LCAPX"
-        ]
-    ], 
-    "luxfer holdings": [
-        [
-            "LXFR"
-        ], 
-        "LXFR"
-    ], 
-    "laclede cp tr i 770": [
-        [
-            "LG-A"
         ]
     ], 
     "lazard capital allocator opportu": [
@@ -5487,21 +5444,19 @@
             "GLIFX"
         ]
     ], 
-    "legg mason western asset global": [
+    "lightyear network": [
         [
-            "SBGLX", 
-            "SBUFX"
+            "LYNS"
+        ]
+    ], 
+    "lord abbett connecticut tax free": [
+        [
+            "LCOFX"
         ]
     ], 
     "latigo capital": [
         [
             "LTG-P.VN"
-        ]
-    ], 
-    "lazard global realty equity port": [
-        [
-            "LITIX", 
-            "LITOX"
         ]
     ], 
     "logic devices": [
@@ -5522,26 +5477,27 @@
             "LQTVX"
         ]
     ], 
-    "ladish": [
+    "lord abbett developing local mkt": [
         [
-            "LDSH"
+            "LDMFX", 
+            "LDMQX", 
+            "LDMRX"
         ]
     ], 
     "lear": [
         [
-            "LEA"
-        ], 
-        "LEA", 
-        "LEACW"
+            "LEA", 
+            "LEACW"
+        ]
     ], 
     "lattice developed markets ex": [
         [
             "RODM"
         ]
     ], 
-    "leonovus": [
+    "lindblad expd wt": [
         [
-            "LTV.VN"
+            "LINDW"
         ]
     ], 
     "legg low vol hi div etf": [
@@ -5549,15 +5505,15 @@
             "LVHD"
         ]
     ], 
-    "lumber liquidators holdings": [
+    "loeb king alternative strategies": [
         [
-            "LL"
-        ], 
-        "LL"
+            "LKAIX", 
+            "LKASX"
+        ]
     ], 
-    "legg mason shortintermediate u": [
+    "lkcm aquinas growth fund": [
         [
-            "SUSCX"
+            "AQEGX"
         ]
     ], 
     "lnb bancorp": [
@@ -5565,9 +5521,9 @@
             "LNBB"
         ]
     ], 
-    "lucid": [
+    "ladish": [
         [
-            "LCDX"
+            "LDSH"
         ]
     ], 
     "legend intl hldgs": [
@@ -5575,17 +5531,16 @@
             "LGDI"
         ]
     ], 
-    "loomis sayles emerging markets o": [
+    "ljm preservation growth fd": [
         [
-            "LEOAX", 
-            "LEOCX", 
-            "LEONX", 
-            "LEOYX"
+            "LJMAX", 
+            "LJMIX", 
+            "LJMCX"
         ]
     ], 
-    "lexagene holdings": [
+    "long b leveraged sp 500 tr etn": [
         [
-            "LXG.VN"
+            "BXUB"
         ]
     ], 
     "lifepath active 2050 portfolio c": [
@@ -5605,21 +5560,27 @@
             "LBYE"
         ]
     ], 
+    "lord abbett high yield fd cl r": [
+        [
+            "LHYQX", 
+            "LHYRX"
+        ]
+    ], 
     "legg mason partners real estate": [
         [
             "XRITX"
         ]
     ], 
-    "legg mason partners new york mun": [
+    "lightscape techs": [
         [
-            "MBNXX"
+            "LTSC"
         ]
     ], 
     "ladenburg thalmann financial": [
         [
-            "LTS"
-        ], 
-        "LTS-A"
+            "LTS", 
+            "LTS-A"
+        ]
     ], 
     "lincoln mining corporati": [
         [
@@ -5634,17 +5595,16 @@
     "life storage": [
         [
             "LSI"
-        ], 
-        "LSI"
+        ]
     ], 
     "lignol energy": [
         [
             "LEC.VN"
         ]
     ], 
-    "lionbridge tech": [
+    "lasalle hotel 8pfd": [
         [
-            "LIOX"
+            "LHO-E"
         ]
     ], 
     "loomis sayles senior floating ra": [
@@ -5671,21 +5631,10 @@
             "LQD.VN"
         ]
     ], 
-    "lord abbett invest tr lord abbet": [
+    "lexington realty tru": [
         [
-            "ISFPX"
+            "LXP-C"
         ]
-    ], 
-    "lord abbett tax free income fund": [
-        [
-            "LANBX", 
-            "NYLAX"
-        ], 
-        "LACTX", 
-        "CALAX", 
-        "LANJX", 
-        "LANSX", 
-        "LANYX"
     ], 
     "location based techs": [
         [
@@ -5697,9 +5646,9 @@
             "LFGR"
         ]
     ], 
-    "lwasdfa us high book to marke": [
+    "lord abbett invest tr lord abbet": [
         [
-            "DFBMX"
+            "ISFPX"
         ]
     ], 
     "lord abbett mid cap stock fund": [
@@ -5715,9 +5664,9 @@
             "ISMRX"
         ]
     ], 
-    "loomis sayles internatediate dur": [
+    "lev pharmaceuticals": [
         [
-            "LSDRX"
+            "LEVP"
         ]
     ], 
     "lord abbett affiliated class f3": [
@@ -5753,14 +5702,19 @@
             "LGD.VN"
         ]
     ], 
-    "loomis sayles high income fund c": [
+    "loews cp": [
         [
-            "LSHNX"
+            "LTR"
         ]
     ], 
     "lord abbett growth leaders class": [
         [
             "LGLOX"
+        ]
+    ], 
+    "lazard uts": [
+        [
+            "LDZ"
         ]
     ], 
     "lwasdfa international high book": [
@@ -5773,18 +5727,9 @@
             "GAIT"
         ]
     ], 
-    "lord abbett short duration core": [
+    "luminent mtg cap": [
         [
-            "LDCAX", 
-            "LDCCX", 
-            "LDCFX", 
-            "LDCRX", 
-            "LDCVX", 
-            "LSCIX", 
-            "LSCOX", 
-            "LSCQX", 
-            "LSCSX", 
-            "LSCUX"
+            "LUM"
         ]
     ], 
     "laredo resources": [
@@ -5802,32 +5747,29 @@
             "VCLT"
         ]
     ], 
-    "loomis sayles intermediate durat": [
+    "laudus us marketmasters fund inv": [
         [
-            "LSDIX", 
-            "LSCDX"
+            "SWOGX"
         ]
     ], 
     "lci industries": [
         [
             "LCII"
-        ], 
-        "LCII"
+        ]
     ], 
     "lmcg global multicap fund invest": [
         [
             "GMCRX"
         ]
     ], 
-    "lund enterprises": [
+    "laudus mondrian international": [
         [
-            "LEN.VN"
+            "LIFSX"
         ]
     ], 
-    "lmcg global market neutral fd": [
+    "long dollar gold trust spdr": [
         [
-            "GMNIX", 
-            "GMNRX"
+            "GLDW"
         ]
     ], 
     "lehman bro cap v 60": [
@@ -5840,14 +5782,9 @@
             "GTILX"
         ]
     ], 
-    "lx ventures": [
+    "laudus rosenberg us lrg mid cap": [
         [
-            "LXV.VN"
-        ]
-    ], 
-    "latam smallcap index etf market": [
-        [
-            "LATM"
+            "RMNIX"
         ]
     ], 
     "liberator": [
@@ -5863,6 +5800,11 @@
     "lanoptics ord": [
         [
             "LNOP"
+        ]
+    ], 
+    "longreach oil gas": [
+        [
+            "LOI.VN"
         ]
     ], 
     "last mile logistics": [
@@ -5903,9 +5845,9 @@
             "LS.VN"
         ]
     ], 
-    "lightyear network": [
+    "laclede cp tr i 770": [
         [
-            "LYNS"
+            "LG-A"
         ]
     ], 
     "large cap fund class y": [
@@ -5931,11 +5873,11 @@
     ], 
     "lifepath active 2055 portfolio": [
         [
+            "BLLIX", 
             "BIPLX", 
-            "BLLIX"
-        ], 
-        "BAPLX", 
-        "BRPLX"
+            "BAPLX", 
+            "BRPLX"
+        ]
     ], 
     "legg mason etf investment trust": [
         [
@@ -5949,9 +5891,11 @@
             "LW-N.TO"
         ]
     ], 
-    "loomis sayles global bond fd": [
+    "lord abbett total return fd": [
         [
-            "LSGNX"
+            "LTRFX", 
+            "LTRQX", 
+            "LTRRX"
         ]
     ], 
     "lazard world dividend income f": [
@@ -5959,9 +5903,9 @@
             "XLORX"
         ]
     ], 
-    "liposcience": [
+    "livingston intl incm fd units": [
         [
-            "LPDX"
+            "LIV-UN.TO"
         ]
     ], 
     "lamperd less lethal": [
@@ -5969,22 +5913,20 @@
             "LLLI"
         ]
     ], 
-    "leuthold asset allocation fund": [
+    "lee financial tactical fund": [
         [
-            "LAAIX"
-        ], 
-        "LAALX"
-    ], 
-    "lord abbett div equity strategy": [
-        [
-            "LDSFX", 
-            "LDSQX", 
-            "LDSRX"
+            "LOVIX"
         ]
     ], 
-    "lexmark international": [
+    "loomis sayles funds investment": [
         [
-            "LXK"
+            "LIGRX", 
+            "LSIIX"
+        ]
+    ], 
+    "logansport finl cp": [
+        [
+            "LOGN"
         ]
     ], 
     "lincoln natl cap": [
@@ -5995,8 +5937,7 @@
     "louisiana pacific": [
         [
             "LPX"
-        ], 
-        "LPX"
+        ]
     ], 
     "laudus u s marketmasters fund": [
         [
@@ -6009,9 +5950,9 @@
             "LCNOX"
         ]
     ], 
-    "laudus mondrian international go": [
+    "leader total return fund institu": [
         [
-            "LIFNX"
+            "LCTIX"
         ]
     ], 
     "lkcm small cap equity fund advis": [
@@ -6029,17 +5970,17 @@
             "LKFIX"
         ]
     ], 
-    "labrador iron ore royalt": [
+    "lord abbett classic stock fund c": [
         [
-            "LIF.TO"
+            "LARBX", 
+            "LARYX", 
+            "LLRCX", 
+            "LRLCX", 
+            "LRLFX", 
+            "LRLPX", 
+            "LRLQX", 
+            "LRLRX"
         ]
-    ], 
-    "levy acquisition": [
-        [
-            "LEVYU"
-        ], 
-        "LEVY", 
-        "LEVYW"
     ], 
     "loncar cancer immunotherapy etf": [
         [
@@ -6053,23 +5994,20 @@
             "LHR.VN"
         ]
     ], 
+    "lancaster colony cor": [
+        [
+            "LANC"
+        ]
+    ], 
     "term tax exempt bond fun": [
         [
             "LTEFX", 
             "FLTEX"
         ]
     ], 
-    "lord abbett international core e": [
+    "loomis sayles value fd cl n": [
         [
-            "LICAX", 
-            "LICBX", 
-            "LICCX", 
-            "LICPX", 
-            "LICYX", 
-            "LICSX", 
-            "LICTX", 
-            "LICVX", 
-            "LICOX"
+            "LSVNX"
         ]
     ], 
     "lord abbett high yield fund clas": [
@@ -6087,63 +6025,20 @@
             "LLTBX"
         ]
     ], 
-    "lehman abs": [
+    "lawson products": [
         [
-            "HYK", 
-            "HYM", 
-            "JBO", 
-            "JZC", 
-            "JZH", 
-            "JZK", 
-            "JZL", 
-            "JZS", 
-            "JZV", 
-            "KCW", 
-            "KNO", 
-            "KNR", 
-            "KRJ", 
-            "KSK", 
-            "KTV", 
-            "KTX", 
-            "KVF", 
-            "KVR", 
-            "XFD", 
-            "XFH", 
-            "XFP", 
-            "XFR", 
-            "XKK", 
-            "XKN", 
-            "XKO"
-        ], 
-        "JBK", 
-        "KTH", 
-        "KTN", 
-        "KTP", 
-        "XKE", 
-        "CVB", 
-        "CWZ", 
-        "HYL", 
-        "JBJ", 
-        "JBK", 
-        "JZJ", 
-        "JZT", 
-        "KCC", 
-        "KTH", 
-        "KTN", 
-        "KTP", 
-        "XKE", 
-        "XVG", 
-        "CVB-", 
-        "CYP"
+            "LAWS"
+        ]
     ], 
     "liberty global ord c": [
         [
             "LBTYK"
         ]
     ], 
-    "liberty global ord b": [
+    "laudus rosenberg us discovery fd": [
         [
-            "LBTYB"
+            "RDISX", 
+            "RDIVX"
         ]
     ], 
     "liberty global ord a": [
@@ -6151,19 +6046,20 @@
             "LBTYA"
         ]
     ], 
-    "lincare holdings": [
+    "light touch vein": [
         [
-            "LNCR"
+            "LTVL"
         ]
     ], 
-    "lihir gold": [
+    "larkin point equity preservation": [
         [
-            "LGG.TO"
+            "LPAUX", 
+            "LPIUX"
         ]
     ], 
-    "loomis sayles inv grd bd fd clas": [
+    "liberte investors": [
         [
-            "LIGJX"
+            "FAC"
         ]
     ], 
     "lanesborough reit 90 pc": [
@@ -6171,9 +6067,9 @@
             "LRT-NT-A.TO"
         ]
     ], 
-    "leuthold undervalued unloved f": [
+    "landec cp": [
         [
-            "UGLYX"
+            "LNDC"
         ]
     ], 
     "liberty acq hdg uts": [
@@ -6192,9 +6088,9 @@
             "LIS.VN"
         ]
     ], 
-    "large cap core portfolio instl s": [
+    "lord abbett inflation focused": [
         [
-            "GTLIX"
+            "LIFOX"
         ]
     ], 
     "lonestar west": [
@@ -6205,12 +6101,16 @@
     "lennox international": [
         [
             "LII"
-        ], 
-        "LII"
+        ]
     ], 
-    "luxell tech": [
+    "legg mason us small capitaliza": [
         [
-            "LUX.TO"
+            "LMSVX"
+        ]
+    ], 
+    "looksmart": [
+        [
+            "LOOK"
         ]
     ], 
     "lannett": [
@@ -6225,10 +6125,10 @@
     ], 
     "loon energy": [
         [
-            "LEY.VN"
-        ], 
-        "LNE.VN", 
-        "LNE-H.VN"
+            "LNE.VN", 
+            "LEY.VN", 
+            "LNE-H.VN"
+        ]
     ], 
     "lazard international small cap e": [
         [
@@ -6236,14 +6136,16 @@
             "LZSMX"
         ]
     ], 
-    "laurentian bank of cda n cum": [
+    "lifepath active 2030 portfolio c": [
         [
-            "LB-PR-D.TO"
+            "BAPEX", 
+            "BIPEX", 
+            "BRPEX"
         ]
     ], 
-    "legg mason partners corporate lo": [
+    "lkcm small mid cap equity fd ins": [
         [
-            "XTLIX"
+            "LKSMX"
         ]
     ], 
     "latin america bull 3x direxion": [
@@ -6251,11 +6153,15 @@
             "LBJ"
         ]
     ], 
-    "line": [
+    "lifecell cp": [
         [
-            "LN"
-        ], 
-        "LN"
+            "LIFC"
+        ]
+    ], 
+    "lingo media new": [
+        [
+            "LMDCF"
+        ]
     ], 
     "lamelee iron ore": [
         [
@@ -6268,18 +6174,18 @@
             "LSGLX"
         ]
     ], 
-    "lord abbett growth leaders fund": [
+    "leuthold undervalued unloved f": [
         [
-            "LGLSX", 
-            "LGLUX", 
-            "LGLVX"
+            "UGLYX"
         ]
     ], 
-    "ladenburg growth income clas": [
+    "lord abbett developing local": [
         [
-            "LOWAX", 
-            "LOWCX", 
-            "LOWIX"
+            "LDMAX", 
+            "LDMBX", 
+            "LDMCX", 
+            "LDMPX", 
+            "LDMYX"
         ]
     ], 
     "lake victoria mining": [
@@ -6287,14 +6193,14 @@
             "LVCA"
         ]
     ], 
-    "lirn nikkei 225": [
+    "long island iced tea": [
         [
-            "LERA"
+            "LTEA"
         ]
     ], 
-    "loomis sayles funds growth fu": [
+    "lazard us realty income port ins": [
         [
-            "LSGRX"
+            "LRIIX"
         ]
     ], 
     "lord abbett total return fund": [
@@ -6311,8 +6217,7 @@
     "loews": [
         [
             "L"
-        ], 
-        "L"
+        ]
     ], 
     "laudus mondrian international eq": [
         [
@@ -6321,9 +6226,9 @@
             "LIEQX"
         ]
     ], 
-    "lead pure beta etn ipath": [
+    "legg global infrastructure etf": [
         [
-            "LEDD"
+            "INFR"
         ]
     ], 
     "lord abbett inv tr short duratio": [
@@ -6332,26 +6237,31 @@
             "LDLRX"
         ]
     ], 
-    "lorne park capital partn": [
+    "legg masonwestern asset core bon": [
         [
-            "LPC.VN"
+            "TRBBX"
         ]
     ], 
-    "lsv small cap value fund inves": [
+    "lord abbett muni incm tr lord": [
         [
-            "LVAQX"
+            "HYMIX"
         ]
     ], 
     "lime energy": [
         [
+            "LMEC", 
             "LIME"
-        ], 
-        "LMEC"
+        ]
     ], 
     "laudus international marketmaste": [
         [
             "SWMIX", 
             "SWOIX"
+        ]
+    ], 
+    "lombard medical ord": [
+        [
+            "EVAR"
         ]
     ], 
     "lrad": [
@@ -6361,23 +6271,13 @@
     ], 
     "lazard global total return": [
         [
+            "LGI", 
             "XLGIX"
-        ], 
-        "LGI"
-    ], 
-    "lifeco split prf cl c 31": [
-        [
-            "LSC-PC.TO"
         ]
     ], 
-    "liquid holdings": [
+    "lincare holdings": [
         [
-            "LIQD"
-        ]
-    ], 
-    "lazard us realty income port ope": [
-        [
-            "LRIOX"
+            "LNCR"
         ]
     ], 
     "ladder capital": [
@@ -6385,9 +6285,24 @@
             "LADR"
         ]
     ], 
-    "legg mason western asset massach": [
+    "liberty bell bk nj": [
         [
-            "SMABX"
+            "LBBB"
+        ]
+    ], 
+    "lazard us realty income port ope": [
+        [
+            "LRIOX"
+        ]
+    ], 
+    "lord abbett georgia series": [
+        [
+            "LGAFX"
+        ]
+    ], 
+    "leapfrog enterprises": [
+        [
+            "LF"
         ]
     ], 
     "leading edge materials": [
@@ -6398,6 +6313,17 @@
     "loomis sayles fixed income fund": [
         [
             "LSFIX"
+        ]
+    ], 
+    "lord abbett tax free income fund": [
+        [
+            "LANJX", 
+            "NYLAX", 
+            "CALAX", 
+            "LACTX", 
+            "LANSX", 
+            "LANYX", 
+            "LANBX"
         ]
     ], 
     "locorr longshort commodities": [
@@ -6412,9 +6338,9 @@
             "LIPD"
         ]
     ], 
-    "laboratory of america holdings": [
+    "lumex capital": [
         [
-            "LH"
+            "LMX-P.VN"
         ]
     ], 
     "liquor stores na 5": [
@@ -6422,9 +6348,14 @@
             "LIQ-DB-A.TO"
         ]
     ], 
-    "longreach oil gas": [
+    "liberty bancorp": [
         [
-            "LOI.VN"
+            "LBCP"
+        ]
+    ], 
+    "leisureworld sr care cor": [
+        [
+            "LW-DB.TO"
         ]
     ], 
     "la quinta holdings": [
@@ -6449,11 +6380,6 @@
             "LV.TO"
         ]
     ], 
-    "long enhanced sp 500 vix mid te": [
-        [
-            "VZZ"
-        ]
-    ], 
     "loomis sayles ma tax free fd": [
         [
             "NEFMX", 
@@ -6475,9 +6401,9 @@
             "LDK"
         ]
     ], 
-    "legg mason classic valuation fd": [
+    "lgi homes": [
         [
-            "LMCVX"
+            "LGIH"
         ]
     ], 
     "lsc lithium": [
@@ -6492,18 +6418,18 @@
     ], 
     "legg mason capital management": [
         [
+            "LGAMX", 
+            "SPBBX", 
+            "SPBLX", 
             "LMGOX", 
             "SPAAX", 
-            "SPBBX", 
-            "SPBLX"
-        ], 
-        "LGAMX", 
-        "LMALX", 
-        "LGAAX"
+            "LGAAX", 
+            "LMALX"
+        ]
     ], 
-    "lev pharmaceuticals": [
+    "liberty int qvc sr a": [
         [
-            "LEVP"
+            "QVCA"
         ]
     ], 
     "lgl": [
@@ -6511,9 +6437,9 @@
             "LGL"
         ]
     ], 
-    "lehman t h": [
+    "liberty int qvc sr b": [
         [
-            "THLM"
+            "QVCB"
         ]
     ], 
     "lehman abs 800 ford": [
@@ -6539,12 +6465,19 @@
     "lee enterprises": [
         [
             "LEE"
-        ], 
-        "LEE"
+        ]
     ], 
-    "libero mining": [
+    "lyons small cap fund class c": [
         [
-            "LBC.VN"
+            "LFSCX"
+        ]
+    ], 
+    "loomis sayles global equity": [
+        [
+            "LGMAX", 
+            "LGMCX", 
+            "LSWWX", 
+            "LGMNX"
         ]
     ], 
     "lord abbett securities trust int": [
@@ -6566,14 +6499,14 @@
             "LPCYX"
         ]
     ], 
-    "duration bond fund cl a": [
+    "lcnb": [
         [
-            "SLDBX"
+            "LCNB"
         ]
     ], 
-    "linktone": [
+    "lord abbett alpha strategy class": [
         [
-            "LTON"
+            "ALFOX"
         ]
     ], 
     "locorr longshort equity fund": [
@@ -6604,15 +6537,19 @@
             "LGNHX"
         ]
     ], 
-    "listed equity plus fd": [
+    "long enhanced sp 500 vix mid te": [
         [
-            "LPEAX"
-        ], 
-        "LPECX"
+            "VZZ"
+        ]
     ], 
     "largecap etf vanguard": [
         [
             "VV"
+        ]
+    ], 
+    "legg developed ex us div core": [
+        [
+            "DDBI"
         ]
     ], 
     "lifetime achievement fund": [
@@ -6620,11 +6557,9 @@
             "LFTAX"
         ]
     ], 
-    "loomis sayles inflation protecte": [
+    "lion capital hldgs": [
         [
-            "LSGSX", 
-            "LIPRX", 
-            "LIPNX"
+            "LCHL"
         ]
     ], 
     "large cap growth profund investo": [
@@ -6632,9 +6567,9 @@
             "LGPIX"
         ]
     ], 
-    "lgi homes": [
+    "legg mason partners corporate lo": [
         [
-            "LGIH"
+            "XTLIX"
         ]
     ], 
     "low beta income etf ft": [
@@ -6647,19 +6582,19 @@
             "AAB.W"
         ]
     ], 
-    "liberty vntrs srs a": [
+    "loomis sayles internatediate dur": [
         [
-            "LVNTA"
+            "LSDRX"
         ]
     ], 
-    "legacy reserves lp": [
+    "long term bond index etf vanguar": [
         [
-            "LGCY"
+            "BLV"
         ]
     ], 
-    "lord abbett ny tax free income c": [
+    "liberty vntrs srs b": [
         [
-            "NYLIX"
+            "LVNTB"
         ]
     ], 
     "brands": [
@@ -6670,6 +6605,17 @@
     "lizhan environmental": [
         [
             "LZEN"
+        ]
+    ], 
+    "lord abbett growth leaders fd": [
+        [
+            "GLABX", 
+            "LGLAX", 
+            "LGLCX", 
+            "LGLFX", 
+            "LGLIX", 
+            "LGLQX", 
+            "LGLRX"
         ]
     ], 
     "legg mason partners shortinterm": [
@@ -6693,60 +6639,64 @@
             "LMINX"
         ]
     ], 
-    "legg mason us small capitaliza": [
+    "ladenburg growth income clas": [
         [
-            "LMSVX"
+            "LOWAX", 
+            "LOWCX", 
+            "LOWIX"
         ]
     ], 
-    "lifecell cp": [
+    "labrador technologies": [
         [
-            "LIFC"
+            "LTX.VN"
         ]
     ], 
-    "logan resources": [
+    "luxfer holdings": [
         [
-            "LGR.VN"
+            "LXFR"
         ]
     ], 
-    "lithion energy": [
+    "lyrical u s value equity fund": [
         [
-            "LNC.VN"
+            "LYRBX"
         ]
     ], 
-    "legg mason capital mgmt researc": [
+    "ludin mining": [
         [
-            "LGMIX"
+            "LMC"
         ]
     ], 
-    "lexicon united": [
+    "legg mason western asset global": [
         [
-            "LXUN"
+            "SBGLX", 
+            "SBUFX"
         ]
     ], 
-    "liberty bancorp": [
+    "lazard international equity sele": [
         [
-            "LBCP"
+            "LZESX", 
+            "LZSIX"
         ]
     ], 
-    "laudus mondrian global governmen": [
+    "life banc split wt": [
         [
-            "LMGDX"
+            "LBS-WT-A.TO"
         ]
     ], 
     "lord abbett new york tax free": [
         [
+            "LONYX", 
             "LNYFX"
-        ], 
-        "LONYX"
+        ]
     ], 
     "lux dig pict": [
         [
             "LUXD"
         ]
     ], 
-    "lifepath active 2020 portfolio": [
+    "loomis sayles term govt": [
         [
-            "BLBIX"
+            "LGANX"
         ]
     ], 
     "lord abbett small cap blend fd c": [

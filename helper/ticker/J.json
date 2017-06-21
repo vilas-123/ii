@@ -6,11 +6,11 @@
     ], 
     "john hancock small cap equity fu": [
         [
-            "SPVAX", 
+            "SPVCX", 
             "SPVBX", 
-            "SPVCX"
-        ], 
-        "SPVRX"
+            "SPVRX", 
+            "SPVAX"
+        ]
     ], 
     "john hancock trust international": [
         [
@@ -80,6 +80,11 @@
             "VFPXX"
         ]
     ], 
+    "jda software": [
+        [
+            "JDAS"
+        ]
+    ], 
     "jamestown international equity f": [
         [
             "JAMIX"
@@ -131,10 +136,10 @@
     ], 
     "jiulian resources": [
         [
+            "JLR.VN", 
+            "JLR-P.VN", 
             "JLR-H.VN"
-        ], 
-        "JLR.VN", 
-        "JLR-P.VN"
+        ]
     ], 
     "jpmorgan small cap value fund b": [
         [
@@ -253,28 +258,23 @@
             "JRT"
         ]
     ], 
-    "john hancock esg core bond fund": [
+    "janus research core fund d share": [
         [
-            "JBOAX", 
-            "JBOIX", 
-            "JBORX"
+            "JNRCX"
         ]
     ], 
     "javelle capital": [
         [
+            "JVL-H.VN", 
             "JVL-P.VN"
-        ], 
-        "JVL-H.VN"
+        ]
     ], 
     "jmp": [
         [
             "JMP", 
-            "JMPB", 
-            "JMPC"
-        ], 
-        "JMP", 
-        "JMPB", 
-        "JMPC"
+            "JMPC", 
+            "JMPB"
+        ]
     ], 
     "jp morgan core bond 529 port z": [
         [
@@ -326,9 +326,9 @@
     ], 
     "john hancock funds ii core bond": [
         [
-            "JHCDX"
-        ], 
-        "JICDX"
+            "JHCDX", 
+            "JICDX"
+        ]
     ], 
     "janus asia equity fd i shs": [
         [
@@ -342,11 +342,11 @@
     ], 
     "john hancock fds ii strategic": [
         [
-            "JIPAX", 
             "JIPCX", 
-            "JIPIX"
-        ], 
-        "JHSEX"
+            "JIPIX", 
+            "JHSEX", 
+            "JIPAX"
+        ]
     ], 
     "jpmorgan smart retirement 2010 f": [
         [
@@ -540,9 +540,10 @@
             "JCPPX"
         ]
     ], 
-    "janus high yield t shs": [
+    "john hancock funds iii small": [
         [
-            "JAHYX"
+            "JCSPX", 
+            "JCSWX"
         ]
     ], 
     "jh healthcare multifactor etf": [
@@ -582,10 +583,15 @@
     ], 
     "jwc acquisition": [
         [
-            "JWCAW"
-        ], 
-        "JWCA", 
-        "JWCAU"
+            "JWCAW", 
+            "JWCAU", 
+            "JWCA"
+        ]
+    ], 
+    "janus forty t shs": [
+        [
+            "JACTX"
+        ]
     ], 
     "john hancock preferred income fu": [
         [
@@ -608,6 +614,11 @@
     "jasper explorations": [
         [
             "JPEX"
+        ]
+    ], 
+    "jpmorgan intrepid value r5": [
+        [
+            "JIVRX"
         ]
     ], 
     "jpmorgan bond fd a shs": [
@@ -639,14 +650,16 @@
             "JEEEX"
         ]
     ], 
-    "janus aspen forty fund instituti": [
+    "jpmorgan arizona municipal bond": [
         [
-            "JACAX"
+            "JCAMX", 
+            "OAMAX", 
+            "OAMBX"
         ]
     ], 
-    "janus high yield fund class i": [
+    "john hancock fds ii internation": [
         [
-            "JHYFX"
+            "JHATX"
         ]
     ], 
     "janus high yield fund class c": [
@@ -692,9 +705,9 @@
             "JAPGX"
         ]
     ], 
-    "jpmorgan tax aware equity fd sel": [
+    "james hardie industries": [
         [
-            "JPESX"
+            "JHX"
         ]
     ], 
     "juniata valley finl": [
@@ -759,8 +772,7 @@
     "janus henderson": [
         [
             "JHG"
-        ], 
-        "JHG"
+        ]
     ], 
     "john hancock fds small cap intri": [
         [
@@ -775,8 +787,7 @@
     "jupai holdings": [
         [
             "JP"
-        ], 
-        "JP"
+        ]
     ], 
     "jackson perspective index 5 fund": [
         [
@@ -791,10 +802,10 @@
     ], 
     "john hancock funds ii all cap": [
         [
-            "JICVX"
-        ], 
-        "JHCGX", 
-        "JHCVX"
+            "JICVX", 
+            "JHCVX", 
+            "JHCGX"
+        ]
     ], 
     "janus forty a shs": [
         [
@@ -881,11 +892,11 @@
     ], 
     "john hancock funds ii spectrum": [
         [
+            "JHSTX", 
+            "JHSIX", 
             "JHSRX", 
-            "JHSIX"
-        ], 
-        "JHSTX", 
-        "JISTX"
+            "JISTX"
+        ]
     ], 
     "jefferson sec bk wva": [
         [
@@ -942,9 +953,9 @@
             "HLLVX"
         ]
     ], 
-    "jmg exploration": [
+    "john hancock trust global real e": [
         [
-            "JMG"
+            "JGRAX"
         ]
     ], 
     "john hancock var ins trust all c": [
@@ -957,10 +968,9 @@
             "JDIAX"
         ]
     ], 
-    "john hancock tr mutual shares": [
+    "jpmorgan diversified a": [
         [
-            "JMSAX", 
-            "JMSUX"
+            "JDVAX"
         ]
     ], 
     "jpmorgan diversified b": [
@@ -968,9 +978,9 @@
             "JDVBX"
         ]
     ], 
-    "jpmorgan diversified c": [
+    "jpmorgan prime money market fd r": [
         [
-            "JDVCX"
+            "JRVXX"
         ]
     ], 
     "jason industries wt": [
@@ -993,11 +1003,9 @@
             "SMESX"
         ]
     ], 
-    "john hancock fds global opportun": [
+    "jpm dvsd rtns europe currency he": [
         [
-            "JGPAX", 
-            "JGPBX", 
-            "JGPNX"
+            "JPEH"
         ]
     ], 
     "jpmorgan us research equity plus": [
@@ -1009,9 +1017,10 @@
             "JEPZX"
         ]
     ], 
-    "jpmorgan government bond fund r2": [
+    "john hancock fds ii global timbe": [
         [
-            "JGBZX"
+            "JWDAX", 
+            "JWDIX"
         ]
     ], 
     "jpmorgan india c": [
@@ -1024,6 +1033,13 @@
             "GOUCX", 
             "GOVBX", 
             "GOVRX"
+        ]
+    ], 
+    "john hancock international class": [
+        [
+            "JHFAX", 
+            "JHFBX", 
+            "JHFDX"
         ]
     ], 
     "jpmorgan india r": [
@@ -1095,8 +1111,7 @@
     "jernigan capital": [
         [
             "JCAP"
-        ], 
-        "JCAP"
+        ]
     ], 
     "jpmorgan us equity fund r4": [
         [
@@ -1156,11 +1171,11 @@
     ], 
     "john hancock funds ii small": [
         [
+            "JHSVX", 
+            "JISNX", 
+            "JHSNX", 
             "JISRX"
-        ], 
-        "JHSNX", 
-        "JISNX", 
-        "JHSVX"
+        ]
     ], 
     "jpmorgan smart retirement 2045 f": [
         [
@@ -1169,12 +1184,12 @@
     ], 
     "john hancock sovereign investors": [
         [
+            "SOVCX", 
+            "SOVIX", 
+            "SOVBX", 
+            "SOIIX", 
             "SVIRX"
-        ], 
-        "SOIIX", 
-        "SOVBX", 
-        "SOVCX", 
-        "SOVIX"
+        ]
     ], 
     "jpmorgan us equity fund rb": [
         [
@@ -1198,11 +1213,11 @@
     ], 
     "jpmorgan global allocation fund": [
         [
-            "GAOAX", 
-            "GAONX"
-        ], 
-        "GAOCX", 
-        "GAOSX"
+            "GAONX", 
+            "GAOSX", 
+            "GAOCX", 
+            "GAOAX"
+        ]
     ], 
     "jpmorgan mid cap value fund r2": [
         [
@@ -1234,10 +1249,9 @@
             "OIEIX"
         ]
     ], 
-    "janus global research fund t sha": [
+    "jpmorgan equity income fund b": [
         [
-            "JARFX", 
-            "JAWWX"
+            "OGIBX"
         ]
     ], 
     "janus research fund class a shs": [
@@ -1247,69 +1261,69 @@
     ], 
     "john hancock funds ii lifestyle": [
         [
+            "JALGX", 
+            "JBLAX", 
+            "JCLMX", 
+            "JTBIX", 
+            "JALAX", 
+            "JTMIX", 
+            "JTLGX", 
+            "JBLMX", 
+            "JULMX", 
+            "JSLBX", 
+            "JTOIX", 
+            "JILBX", 
+            "JQLMX", 
+            "JIIOX", 
+            "JLGSX", 
+            "JCLGX", 
+            "JTGIX", 
             "JCLBX", 
-            "JILAX"
-        ], 
-        "JALAX", 
-        "JALBX", 
-        "JALGX", 
-        "JALMX", 
-        "JALRX", 
-        "JBLAX", 
-        "JBLBX", 
-        "JBLCX", 
-        "JBLGX", 
-        "JBLMX", 
-        "JCLAX", 
-        "JCLCX", 
-        "JCLGX", 
-        "JCLMX", 
-        "JHLGX", 
-        "JHLMX", 
-        "JIIOX", 
-        "JILBX", 
-        "JILCX", 
-        "JILGX", 
-        "JILMX", 
-        "JQLAX", 
-        "JQLBX", 
-        "JQLCX", 
-        "JQLGX", 
-        "JQLMX", 
-        "JRLAX", 
-        "JRLBX", 
-        "JRLCX", 
-        "JRLGX", 
-        "JRLMX", 
-        "JSLAX", 
-        "JSLBX", 
-        "JSLCX", 
-        "JSLGX", 
-        "JSLMX", 
-        "JTLAX", 
-        "JTLGX", 
-        "JTLMX", 
-        "JTLRX", 
-        "JTSBX", 
-        "JULAX", 
-        "JULBX", 
-        "JULCX", 
-        "JULGX", 
-        "JULMX", 
-        "JIBOX", 
-        "JIBRX", 
-        "JIIRX", 
-        "JLCGX", 
-        "JLCSX", 
-        "JLGOX", 
-        "JLGSX", 
-        "JLMOX", 
-        "JLMRX", 
-        "JTAIX", 
-        "JTBIX", 
-        "JTGIX", 
-        "JTMIX", 
-        "JTOIX"
+            "JALMX", 
+            "JHLMX", 
+            "JTLMX", 
+            "JILCX", 
+            "JSLAX", 
+            "JBLGX", 
+            "JTLRX", 
+            "JTSBX", 
+            "JRLBX", 
+            "JLMRX", 
+            "JLGOX", 
+            "JTLAX", 
+            "JLCSX", 
+            "JBLCX", 
+            "JALRX", 
+            "JRLMX", 
+            "JBLBX", 
+            "JIBRX", 
+            "JILGX", 
+            "JALBX", 
+            "JSLGX", 
+            "JULCX", 
+            "JILAX", 
+            "JLCGX", 
+            "JLMOX", 
+            "JHLGX", 
+            "JSLCX", 
+            "JULGX", 
+            "JILMX", 
+            "JRLGX", 
+            "JTAIX", 
+            "JCLCX", 
+            "JRLCX", 
+            "JCLAX", 
+            "JQLCX", 
+            "JQLGX", 
+            "JIBOX", 
+            "JQLBX", 
+            "JRLAX", 
+            "JSLMX", 
+            "JQLAX", 
+            "JULBX", 
+            "JULAX", 
+            "JIIRX"
+        ]
     ], 
     "johcm emerging markets opportuni": [
         [
@@ -1340,9 +1354,9 @@
             "JGBSX"
         ]
     ], 
-    "janus research fund d shares": [
+    "jovian capital": [
         [
-            "JNRFX"
+            "JOV.TO"
         ]
     ], 
     "jet gold": [
@@ -1429,9 +1443,9 @@
     "jpmorgan small cap growth fund r": [
         [
             "JGSMX", 
-            "JSGZX"
-        ], 
-        "JGSVX"
+            "JSGZX", 
+            "JGSVX"
+        ]
     ], 
     "jpmorgan equity index fund a": [
         [
@@ -1443,9 +1457,9 @@
             "OGEIX"
         ]
     ], 
-    "jpmorgan intrepid value r5": [
+    "jerico explorations": [
         [
-            "JIVRX"
+            "JRC.VN"
         ]
     ], 
     "jpmorgan us dynamic plus selec": [
@@ -1540,10 +1554,10 @@
     "jpmorgan growth advantage fund r": [
         [
             "JGVRX", 
-            "JGVVX"
-        ], 
-        "JGTTX", 
-        "JGTUX"
+            "JGVVX", 
+            "JGTTX", 
+            "JGTUX"
+        ]
     ], 
     "janus global bond fund c shares": [
         [
@@ -1552,13 +1566,13 @@
     ], 
     "john hancock us global leaders g": [
         [
-            "USLBX", 
+            "UGLSX", 
+            "UGLRX", 
             "USLCX", 
             "USLIX", 
-            "UGLSX", 
+            "USLBX", 
             "USLYX"
-        ], 
-        "UGLRX"
+        ]
     ], 
     "jpmorgan intrepid america r5": [
         [
@@ -1630,13 +1644,13 @@
     "jpmorgan international equity": [
         [
             "JEIAX", 
-            "JEICX", 
-            "JEIRX", 
             "JEISX", 
             "JGEZX", 
-            "JIEFX"
-        ], 
-        "JIECX"
+            "JIEFX", 
+            "JEIRX", 
+            "JIECX", 
+            "JEICX"
+        ]
     ], 
     "janus aspen global research port": [
         [
@@ -1717,11 +1731,11 @@
     ], 
     "jpmorgan smartretirement 2040": [
         [
+            "SMTSX", 
+            "SMTCX", 
             "SMTAX", 
-            "SMTCX"
-        ], 
-        "SMTIX", 
-        "SMTSX"
+            "SMTIX"
+        ]
     ], 
     "john hancock tr american growth": [
         [
@@ -1729,9 +1743,10 @@
             "JARHX"
         ]
     ], 
-    "jda software": [
+    "jpmorgan market neutral fund cla": [
         [
-            "JDAS"
+            "HSKAX", 
+            "HSKCX"
         ]
     ], 
     "jpmorgan ohio municipal bond fun": [
@@ -1904,9 +1919,9 @@
             "RRNNX"
         ]
     ], 
-    "jpmorgan mid casp core fund r2": [
+    "james aggressive allocation fund": [
         [
-            "JMRZX"
+            "JAVAX"
         ]
     ], 
     "james alpha managed risk emergin": [
@@ -1923,9 +1938,10 @@
             "SRJQX"
         ]
     ], 
-    "johnson outdoors": [
+    "javo beverage": [
         [
-            "JOUT"
+            "JAVO", 
+            "JAVOQ"
         ]
     ], 
     "janus enterprise r shs": [
@@ -1958,18 +1974,9 @@
             "JCBUX"
         ]
     ], 
-    "john hancock fundamental large c": [
+    "janus research fund t shares": [
         [
-            "JHLVX", 
-            "JLVIX", 
-            "TAGRX", 
-            "TSGWX", 
-            "JLCFX", 
-            "JLCHX", 
-            "JLCRX", 
-            "JLCVX", 
-            "JLCWX", 
-            "JLCYX"
+            "JAMRX"
         ]
     ], 
     "jpmorgan mid cap core fd cl r6": [
@@ -2195,113 +2202,6 @@
             "JFRSX"
         ]
     ], 
-    "john hancock funds ii retirement": [
-        [
-            "JLAEX", 
-            "JLDEX", 
-            "JLEEX", 
-            "JLFEX", 
-            "JLHEX", 
-            "JLIEX", 
-            "JLJEX", 
-            "JRLSX", 
-            "JHREX", 
-            "JLAIX", 
-            "JLBJX", 
-            "JLBKX", 
-            "JLDIX", 
-            "JLEIX", 
-            "JLFIX", 
-            "JLHIX", 
-            "JLIIX", 
-            "JLJIX", 
-            "JLKAX", 
-            "JLKDX", 
-            "JLKEX", 
-            "JLKFX", 
-            "JLKGX", 
-            "JLKHX", 
-            "JLKRX", 
-            "JREQX", 
-            "JRERX", 
-            "JRESX", 
-            "JRFNX", 
-            "JRFQX", 
-            "JRFSX", 
-            "JRHQX", 
-            "JRHRX", 
-            "JRHSX", 
-            "JRINX", 
-            "JRIQX", 
-            "JRISX", 
-            "JRRQX", 
-            "JRRRX", 
-            "JRRSX", 
-            "JRTQX", 
-            "JRTRX", 
-            "JRTSX", 
-            "JRVQX", 
-            "JRVRX", 
-            "JRVSX", 
-            "JRWQX", 
-            "JRWRX", 
-            "JRWSX", 
-            "JRYQX", 
-            "JRYRX", 
-            "JRYSX", 
-            "JLKLX", 
-            "JLKMX", 
-            "JLKNX", 
-            "JLKPX", 
-            "JLKQX", 
-            "JLKSX", 
-            "JLKTX", 
-            "JLKUX", 
-            "JLKVX", 
-            "JLKYX", 
-            "JLKZX", 
-            "JRITX", 
-            "JRIUX", 
-            "JRIVX", 
-            "JRIWX", 
-            "JRIYX", 
-            "JRLDX", 
-            "JRLEX", 
-            "JRLHX", 
-            "JRLIX", 
-            "JRLJX", 
-            "JRLLX", 
-            "JRLNX", 
-            "JRLOX", 
-            "JRLQX", 
-            "JRLVX", 
-            "JRLWX", 
-            "JRLYX", 
-            "JRLZX", 
-            "JRTAX", 
-            "JRTBX", 
-            "JRTCX", 
-            "JRTFX", 
-            "JRTGX", 
-            "JRTHX", 
-            "JRTJX", 
-            "JRTKX", 
-            "JRTLX", 
-            "JRTNX", 
-            "JRTTX", 
-            "JRTUX", 
-            "JRTWX", 
-            "JHRDX", 
-            "JHRGX", 
-            "JHRLX", 
-            "JHRMX", 
-            "JHRNX", 
-            "JHROX", 
-            "JHRPX", 
-            "JHRTX", 
-            "JHRVX"
-        ]
-    ], 
     "johnson opportunity fund": [
         [
             "JOPPX"
@@ -2407,9 +2307,9 @@
             "JGTCX"
         ]
     ], 
-    "janus longshort fund class a": [
+    "jaguar acq cp wt": [
         [
-            "JALSX"
+            "JGACW"
         ]
     ], 
     "jpmorgan dynamic small cap growt": [
@@ -2473,12 +2373,9 @@
             "JBGRX"
         ]
     ], 
-    "jp morgan smart retirement 2045": [
+    "janus protected series global d": [
         [
-            "JSAAX", 
-            "JSACX", 
-            "JSAIX", 
-            "JSASX"
+            "JGGDX"
         ]
     ], 
     "jpmorgan china region c": [
@@ -2508,12 +2405,11 @@
             "JCI-P.VN"
         ]
     ], 
-    "john hancock fds small cap intr": [
+    "jpmorgan intrepid growth fund": [
         [
-            "JCIBX", 
-            "JHIAX", 
-            "JHIIX", 
-            "JSICX"
+            "JIGAX", 
+            "JGISX", 
+            "JCICX"
         ]
     ], 
     "john hancock trust american bond": [
@@ -2557,10 +2453,10 @@
     "john hancock funds ii blue chip": [
         [
             "JBGCX", 
-            "JIBCX", 
-            "JBGAX"
-        ], 
-        "JHBCX"
+            "JHBCX", 
+            "JBGAX", 
+            "JIBCX"
+        ]
     ], 
     "john hancock var ins trust small": [
         [
@@ -2607,9 +2503,9 @@
             "OVBBX"
         ]
     ], 
-    "janus research core t shares": [
+    "john hancock funds ii us growt": [
         [
-            "JAEIX"
+            "JUSEX"
         ]
     ], 
     "johnson institutional intermedia": [
@@ -2863,9 +2759,9 @@
             "JASRX"
         ]
     ], 
-    "jubilee gold exploration": [
+    "janus flexible bond a shs": [
         [
-            "JUB.VN"
+            "JDFAX"
         ]
     ], 
     "jh technology multifactor etf": [
@@ -2898,10 +2794,10 @@
     ], 
     "james alpha global real estate": [
         [
+            "JARIX", 
             "JAREX", 
-            "JARIX"
-        ], 
-        "JACRX"
+            "JACRX"
+        ]
     ], 
     "jpmorgan smart retirement 2030 f": [
         [
@@ -2989,18 +2885,18 @@
     ], 
     "john hancock fds ii lifestyle": [
         [
-            "JNLMX"
-        ], 
-        "JNLBX", 
-        "JNLCX", 
-        "JNLAX", 
-        "JPLMX", 
-        "JNLGX", 
-        "JHLAX", 
-        "JPLBX", 
-        "JPLCX", 
-        "JPLAX", 
-        "JPLGX"
+            "JPLMX", 
+            "JNLAX", 
+            "JPLGX", 
+            "JNLGX", 
+            "JPLBX", 
+            "JPLCX", 
+            "JNLMX", 
+            "JNLCX", 
+            "JPLAX", 
+            "JHLAX", 
+            "JNLBX"
+        ]
     ], 
     "jpmorgan investor balanced fund": [
         [
@@ -3031,8 +2927,7 @@
     "jeld wen holding": [
         [
             "JELD"
-        ], 
-        "JELD"
+        ]
     ], 
     "jpmorgan small cap value fund r3": [
         [
@@ -3108,16 +3003,10 @@
             "JIEOX"
         ]
     ], 
-    "john hancock funds ii mid cap": [
+    "jpmorgan core bond fund select": [
         [
-            "JHMSX"
-        ], 
-        "JVINX", 
-        "JMGNX", 
-        "JIMSX", 
-        "JVIOX", 
-        "JHMVX", 
-        "JIMVX"
+            "WOBDX"
+        ]
     ], 
     "janus balanced fund d shares": [
         [
@@ -3131,59 +3020,59 @@
     ], 
     "john hancock fds ii retirement": [
         [
-            "JRHOX", 
+            "JLEFX", 
+            "JLHOX", 
+            "JLDDX", 
+            "JLJGX", 
+            "JLDHX", 
+            "JLHAX", 
+            "JLEDX", 
+            "JLIOX", 
+            "JLJAX", 
+            "JLBDX", 
+            "JLDAX", 
+            "JLBFX", 
+            "JLFAX", 
+            "JLFFX", 
+            "JLBOX", 
+            "JLIAX", 
+            "JLHGX", 
+            "JLJOX", 
+            "JLDGX", 
+            "JLIGX", 
+            "JLAFX", 
             "JRYOX", 
-            "JRRPX"
-        ], 
-        "JLAAX", 
-        "JLADX", 
-        "JLAFX", 
-        "JLAGX", 
-        "JLAHX", 
-        "JLAOX", 
-        "JLBAX", 
-        "JLBDX", 
-        "JLBFX", 
-        "JLBGX", 
-        "JLBHX", 
-        "JLBOX", 
-        "JLDAX", 
-        "JLDDX", 
-        "JLDFX", 
-        "JLDGX", 
-        "JLDHX", 
-        "JLDOX", 
-        "JLEAX", 
-        "JLEDX", 
-        "JLEFX", 
-        "JLEGX", 
-        "JLEHX", 
-        "JLEOX", 
-        "JLFAX", 
-        "JLFDX", 
-        "JLFFX", 
-        "JLFGX", 
-        "JLFHX", 
-        "JLFOX", 
-        "JLHAX", 
-        "JLHDX", 
-        "JLHFX", 
-        "JLHGX", 
-        "JLHHX", 
-        "JLHOX", 
-        "JLIAX", 
-        "JLIDX", 
-        "JLIFX", 
-        "JLIGX", 
-        "JLIHX", 
-        "JLIOX", 
-        "JLJAX", 
-        "JLJDX", 
-        "JLJFX", 
-        "JLJGX", 
-        "JLJHX", 
-        "JLJOX", 
-        "JLKOX"
+            "JRHOX", 
+            "JLADX", 
+            "JLKOX", 
+            "JLFOX", 
+            "JLIHX", 
+            "JLHHX", 
+            "JLEGX", 
+            "JLBAX", 
+            "JRRPX", 
+            "JLBGX", 
+            "JLJDX", 
+            "JLEAX", 
+            "JLDOX", 
+            "JLFGX", 
+            "JLAHX", 
+            "JLJFX", 
+            "JLEOX", 
+            "JLBHX", 
+            "JLAOX", 
+            "JLHDX", 
+            "JLHFX", 
+            "JLFDX", 
+            "JLIFX", 
+            "JLDFX", 
+            "JLEHX", 
+            "JLAAX", 
+            "JLIDX", 
+            "JLJHX", 
+            "JLAGX", 
+            "JLFHX"
+        ]
     ], 
     "jetcom": [
         [
@@ -3272,12 +3161,10 @@
             "JKA"
         ]
     ], 
-    "john hancock new york tax free": [
+    "jp morgan us small a": [
         [
-            "JHNYX", 
-            "JNTRX"
-        ], 
-        "JNYCX"
+            "JTUAX"
+        ]
     ], 
     "john hancock income fund class a": [
         [
@@ -3322,12 +3209,111 @@
             "JVTNX"
         ]
     ], 
-    "jp morgan us large cap value": [
+    "john hancock funds ii retirement": [
         [
-            "JTVAX", 
-            "JTVCX", 
-            "JTVRX", 
-            "JTVSX"
+            "JLAEX", 
+            "JLDEX", 
+            "JLEEX", 
+            "JLFEX", 
+            "JLHEX", 
+            "JLIEX", 
+            "JLJEX", 
+            "JRLSX", 
+            "JHREX", 
+            "JLAIX", 
+            "JLBJX", 
+            "JLBKX", 
+            "JLDIX", 
+            "JLEIX", 
+            "JLFIX", 
+            "JLHIX", 
+            "JLIIX", 
+            "JLJIX", 
+            "JLKAX", 
+            "JLKDX", 
+            "JLKEX", 
+            "JLKFX", 
+            "JLKGX", 
+            "JLKHX", 
+            "JLKRX", 
+            "JREQX", 
+            "JRERX", 
+            "JRESX", 
+            "JRFNX", 
+            "JRFQX", 
+            "JRFSX", 
+            "JRHQX", 
+            "JRHRX", 
+            "JRHSX", 
+            "JRINX", 
+            "JRIQX", 
+            "JRISX", 
+            "JRRQX", 
+            "JRRRX", 
+            "JRRSX", 
+            "JRTQX", 
+            "JRTRX", 
+            "JRTSX", 
+            "JRVQX", 
+            "JRVRX", 
+            "JRVSX", 
+            "JRWQX", 
+            "JRWRX", 
+            "JRWSX", 
+            "JRYQX", 
+            "JRYRX", 
+            "JRYSX", 
+            "JLKLX", 
+            "JLKMX", 
+            "JLKNX", 
+            "JLKPX", 
+            "JLKQX", 
+            "JLKSX", 
+            "JLKTX", 
+            "JLKUX", 
+            "JLKVX", 
+            "JLKYX", 
+            "JLKZX", 
+            "JRITX", 
+            "JRIUX", 
+            "JRIVX", 
+            "JRIWX", 
+            "JRIYX", 
+            "JRLDX", 
+            "JRLEX", 
+            "JRLHX", 
+            "JRLIX", 
+            "JRLJX", 
+            "JRLLX", 
+            "JRLNX", 
+            "JRLOX", 
+            "JRLQX", 
+            "JRLVX", 
+            "JRLWX", 
+            "JRLYX", 
+            "JRLZX", 
+            "JRTAX", 
+            "JRTBX", 
+            "JRTCX", 
+            "JRTFX", 
+            "JRTGX", 
+            "JRTHX", 
+            "JRTJX", 
+            "JRTKX", 
+            "JRTLX", 
+            "JRTNX", 
+            "JRTTX", 
+            "JRTUX", 
+            "JRTWX", 
+            "JHRDX", 
+            "JHRGX", 
+            "JHRLX", 
+            "JHRMX", 
+            "JHRNX", 
+            "JHROX", 
+            "JHRPX", 
+            "JHRTX", 
+            "JHRVX"
         ]
     ], 
     "jpmorgan prime mm fund morgan s": [
@@ -3342,10 +3328,10 @@
     ], 
     "john hancock funds ii natural": [
         [
+            "JRNRX", 
             "JINRX", 
-            "JRNRX"
-        ], 
-        "JHNRX"
+            "JHNRX"
+        ]
     ], 
     "jpmorgan tax free mm fund agency": [
         [
@@ -3399,9 +3385,9 @@
             "JFGIX"
         ]
     ], 
-    "janus flexible bond a shs": [
+    "jubilee gold exploration": [
         [
-            "JDFAX"
+            "JUB.VN"
         ]
     ], 
     "janus research s shs": [
@@ -3454,20 +3440,21 @@
             "JCT.TO"
         ]
     ], 
-    "javo beverage": [
+    "johnson outdoors": [
         [
-            "JAVO"
-        ], 
-        "JAVOQ"
+            "JOUT"
+        ]
     ], 
     "jp morgan us small c": [
         [
             "JTUCX"
         ]
     ], 
-    "jp morgan us small a": [
+    "john hancock new york tax free": [
         [
-            "JTUAX"
+            "JHNYX", 
+            "JNYCX", 
+            "JNTRX"
         ]
     ], 
     "jaguar mining": [
@@ -3574,13 +3561,9 @@
             "JHFT"
         ]
     ], 
-    "jpmorgan short intermediate muni": [
+    "janus emerging market fund t sha": [
         [
-            "OSTAX", 
-            "OSTBX", 
-            "PGUIX", 
-            "STMCX", 
-            "JIMIX"
+            "JMFTX"
         ]
     ], 
     "jag large cap growth fd cl c": [
@@ -3588,9 +3571,9 @@
             "JLGCX"
         ]
     ], 
-    "john hancock fds ii global infra": [
+    "jag large cap growth fd cl a": [
         [
-            "JBRIX"
+            "JLGAX"
         ]
     ], 
     "janus growth income fund d s": [
@@ -3598,9 +3581,9 @@
             "JNGIX"
         ]
     ], 
-    "john hancock trust real estate e": [
+    "jpmorgan global research enhance": [
         [
-            "JREEX"
+            "JEITX"
         ]
     ], 
     "jpmorgan ohio municipal bond cla": [
@@ -3639,9 +3622,18 @@
             "PJTXX"
         ]
     ], 
-    "janus research fund t shares": [
+    "john hancock fundamental large c": [
         [
-            "JAMRX"
+            "JHLVX", 
+            "JLVIX", 
+            "TAGRX", 
+            "TSGWX", 
+            "JLCFX", 
+            "JLCHX", 
+            "JLCRX", 
+            "JLCVX", 
+            "JLCWX", 
+            "JLCYX"
         ]
     ], 
     "john hancock var ins trust value": [
@@ -3689,9 +3681,9 @@
             "JCI-H.VN"
         ]
     ], 
-    "janus research fund class r shs": [
+    "juma technology": [
         [
-            "JDQRX"
+            "JUMT"
         ]
     ], 
     "jpm dvsd rtns global equity": [
@@ -3699,16 +3691,14 @@
             "JPGE"
         ]
     ], 
-    "john hancock tr disciplined dive": [
+    "jpmorgan hedged equity fund r6": [
         [
-            "JGBNX", 
-            "JGBOX", 
-            "JGBTX"
+            "JHQRX"
         ]
     ], 
-    "jpmorgan floating rate income fu": [
+    "jpmorgan hedged equity fund r5": [
         [
-            "JPHRX"
+            "JHQPX"
         ]
     ], 
     "john hancock fds ii real estate": [
@@ -3776,11 +3766,9 @@
             "JSFZX"
         ]
     ], 
-    "james alpha yorkville mlp portfo": [
+    "john hancock fds iii u s core": [
         [
-            "MLPCX", 
-            "JAMLX", 
-            "JMLPX"
+            "GOCGX"
         ]
     ], 
     "janus global real estate fund d": [
@@ -3803,9 +3791,9 @@
             "JGMCX"
         ]
     ], 
-    "john hancock funds ii u s high": [
+    "john hancock fds ii core fundame": [
         [
-            "JHHLX"
+            "JAFOX"
         ]
     ], 
     "janus global real estate fund s": [
@@ -3914,9 +3902,10 @@
             "JIVZX"
         ]
     ], 
-    "janus forty i shs": [
+    "john hancock funds iii global": [
         [
-            "JCAPX"
+            "JGRSX", 
+            "JGSRX"
         ]
     ], 
     "janus protected growth fd t shs": [
@@ -3960,9 +3949,10 @@
             "JRGCX"
         ]
     ], 
-    "janus triton fund class a shares": [
+    "jack in the box": [
         [
-            "JGMAX"
+            "JACK", 
+            "JBX"
         ]
     ], 
     "jpmorgan disciplined equity fund": [
@@ -4030,13 +4020,12 @@
             "SEEGX"
         ]
     ], 
-    "jpmorgan large cap growth fund r": [
+    "john hancock funds iii growth op": [
         [
-            "JLGPX", 
-            "JLGQX"
-        ], 
-        "JLGMX", 
-        "JLGZX"
+            "GMPCX", 
+            "GOSBX", 
+            "GOSIX"
+        ]
     ], 
     "jpmorgan large cap growth fund u": [
         [
@@ -4048,14 +4037,19 @@
             "JWWFX"
         ]
     ], 
-    "jakes trucking intl": [
+    "janus fund i shs": [
         [
-            "JKTI"
+            "JGROX"
         ]
     ], 
     "jm global holdin wt": [
         [
             "WYIGW"
+        ]
+    ], 
+    "john hancock tax advantaged dividend income fund": [
+        [
+            "HTD"
         ]
     ], 
     "john hancock tr smaller": [
@@ -4119,9 +4113,9 @@
             "PECAX"
         ]
     ], 
-    "janus forty t shs": [
+    "john hancock fds ii global infra": [
         [
-            "JACTX"
+            "JBRIX"
         ]
     ], 
     "jensen quality growth fund cla": [
@@ -4171,10 +4165,10 @@
     ], 
     "jpmorgan us government money": [
         [
+            "IJGXX", 
             "MJGXX", 
             "RJGXX"
-        ], 
-        "IJGXX"
+        ]
     ], 
     "jp morgan strategic income oppor": [
         [
@@ -4198,11 +4192,14 @@
             "JSTIX"
         ]
     ], 
-    "john hancock fds income fund cla": [
+    "jpmorgan growth advantage class": [
         [
-            "JSNFX", 
-            "JSNHX", 
-            "JSNVX"
+            "JGACX"
+        ]
+    ], 
+    "john hancock trust real estate e": [
+        [
+            "JREEX"
         ]
     ], 
     "jpmorgan equity index fund cl c": [
@@ -4215,9 +4212,9 @@
             "JXCXX"
         ]
     ], 
-    "jemi fibre": [
+    "janus asia equity fd s shs": [
         [
-            "JFI.VN"
+            "JAQSX"
         ]
     ], 
     "janus global research fund r sha": [
@@ -4232,11 +4229,11 @@
     ], 
     "jpmorgan systematic alpha fund": [
         [
-            "JALPX", 
             "JSYAX", 
-            "SSALX"
-        ], 
-        "JSALX"
+            "JALPX", 
+            "SSALX", 
+            "JSALX"
+        ]
     ], 
     "j alexanders holdings": [
         [
@@ -4246,8 +4243,7 @@
     "jagged peak energy": [
         [
             "JAG"
-        ], 
-        "JAG"
+        ]
     ], 
     "juniper content wt z": [
         [
@@ -4286,19 +4282,21 @@
             "CJPMX"
         ]
     ], 
-    "japan smallcap dividend wisdomtr": [
-        [
-            "DFJ"
-        ]
-    ], 
     "john hancock var ins trust scien": [
         [
             "JESTX"
         ]
     ], 
-    "jp morgan strategic small cap": [
+    "john hancock fds global opportun": [
         [
-            "JPMRX"
+            "JGPAX", 
+            "JGPBX", 
+            "JGPNX"
+        ]
+    ], 
+    "jpmorgan tax aware real return a": [
+        [
+            "TXRAX"
         ]
     ], 
     "janus balanced s shares": [
@@ -4318,19 +4316,18 @@
     ], 
     "journey resources": [
         [
-            "JNYRF"
-        ], 
-        "JNY.VN"
+            "JNYRF", 
+            "JNY.VN"
+        ]
     ], 
     "johnson institutional short dura": [
         [
             "JIBDX"
         ]
     ], 
-    "john hancock funds iii small": [
+    "janus high yield t shs": [
         [
-            "JCSPX", 
-            "JCSWX"
+            "JAHYX"
         ]
     ], 
     "john hancock funds ii china emer": [
@@ -4460,9 +4457,9 @@
     ], 
     "john hancock funds ii investment": [
         [
+            "JHQBX", 
             "JIQBX"
-        ], 
-        "JHQBX"
+        ]
     ], 
     "jpmorgan international realty": [
         [
@@ -4472,18 +4469,18 @@
     "jpmorgan prime money market fd": [
         [
             "JMDXX", 
-            "JPIXX", 
-            "JPSXX"
-        ], 
-        "JINXX"
+            "JPSXX", 
+            "JINXX", 
+            "JPIXX"
+        ]
     ], 
     "john hancock fds ii absolute ret": [
         [
-            "JHAEX", 
             "JHAFX", 
+            "JHAEX", 
+            "JCUAX", 
             "JHAGX"
-        ], 
-        "JCUAX"
+        ]
     ], 
     "janus institutional money market": [
         [
@@ -4529,6 +4526,11 @@
             "JAHTX"
         ]
     ], 
+    "jpmorgan equity income fund r6": [
+        [
+            "OIEJX"
+        ]
+    ], 
     "john hancock tr core strategy": [
         [
             "JIANX", 
@@ -4540,9 +4542,9 @@
             "JBDCX"
         ]
     ], 
-    "jerico explorations": [
+    "janus longshort fund class a": [
         [
-            "JRC.VN"
+            "JALSX"
         ]
     ], 
     "janus global research a shs": [
@@ -4562,16 +4564,14 @@
             "JAZ.U"
         ]
     ], 
-    "jpmorgan arizona municipal bond": [
+    "janus aspen forty fund instituti": [
         [
-            "JCAMX", 
-            "OAMAX", 
-            "OAMBX"
+            "JACAX"
         ]
     ], 
-    "john hancock fds ii internation": [
+    "janus high yield fund class i": [
         [
-            "JHATX"
+            "JHYFX"
         ]
     ], 
     "jpmorgan emerging markets local": [
@@ -4598,11 +4598,11 @@
     ], 
     "jpmorgan mortgage backed securit": [
         [
+            "OMBAX", 
+            "JMBUX", 
+            "OMBIX", 
             "OBBCX"
-        ], 
-        "JMBUX", 
-        "OMBAX", 
-        "OMBIX"
+        ]
     ], 
     "javelina resources": [
         [
@@ -4719,12 +4719,6 @@
             "JBS"
         ]
     ], 
-    "jpmorgan market neutral fund cla": [
-        [
-            "HSKAX", 
-            "HSKCX"
-        ]
-    ], 
     "john hancock trust short term go": [
         [
             "JSTDX", 
@@ -4735,6 +4729,14 @@
     "janus institutional cash mgmt fd": [
         [
             "JIPXX"
+        ]
+    ], 
+    "jp morgan us large cap value": [
+        [
+            "JTVAX", 
+            "JTVCX", 
+            "JTVRX", 
+            "JTVSX"
         ]
     ], 
     "juniper pharm": [
@@ -4829,13 +4831,6 @@
             "JAMTX"
         ]
     ], 
-    "john hancock regional bank fund": [
-        [
-            "FRBAX", 
-            "FRBFX", 
-            "JRBFX"
-        ]
-    ], 
     "janina resources": [
         [
             "JAN.VN"
@@ -4846,9 +4841,13 @@
             "JAMPX"
         ]
     ], 
-    "janus emerging market fund t sha": [
+    "jpmorgan short intermediate muni": [
         [
-            "JMFTX"
+            "OSTAX", 
+            "OSTBX", 
+            "PGUIX", 
+            "STMCX", 
+            "JIMIX"
         ]
     ], 
     "janus world allocation fund i": [
@@ -4875,11 +4874,11 @@
     ], 
     "john hancock funds ii strategic": [
         [
+            "JIPPX", 
+            "JIPRX", 
+            "JISBX", 
             "JHSBX"
-        ], 
-        "JIPPX", 
-        "JIPRX", 
-        "JISBX"
+        ]
     ], 
     "jp morgan smart retirement 2025": [
         [
@@ -4894,10 +4893,9 @@
             "JATAX"
         ]
     ], 
-    "john hancock funds iii global": [
+    "janus forty i shs": [
         [
-            "JGRSX", 
-            "JGSRX"
+            "JCAPX"
         ]
     ], 
     "jpmorgan short term bond fund ii": [
@@ -4922,13 +4920,13 @@
     ], 
     "jpmorgan chase": [
         [
-            "JPM-E"
-        ], 
-        "JPM-H"
+            "JPM-E", 
+            "JPM-H"
+        ]
     ], 
-    "john hancock fds ii value fd cla": [
+    "japan alphadex fund ft": [
         [
-            "JVFNX"
+            "FJP"
         ]
     ], 
     "jardincap": [
@@ -4989,9 +4987,9 @@
     ], 
     "john hancock funds ii global bon": [
         [
+            "JIGDX", 
             "JHGDX"
-        ], 
-        "JIGDX"
+        ]
     ], 
     "jameson stanford res": [
         [
@@ -5051,9 +5049,9 @@
     ], 
     "john hancock funds ii active bon": [
         [
+            "JHADX", 
             "JIADX"
-        ], 
-        "JHADX"
+        ]
     ], 
     "jpmorgan russia a": [
         [
@@ -5085,9 +5083,11 @@
             "JRURX"
         ]
     ], 
-    "jaclyn": [
+    "jpmorgan investor growth incom": [
         [
-            "JLN"
+            "ONEBX", 
+            "ONGFX", 
+            "ONGIX"
         ]
     ], 
     "janus global allocation fund m": [
@@ -5144,12 +5144,6 @@
     "jumei international holding": [
         [
             "JMEI"
-        ], 
-        "JMEI"
-    ], 
-    "jpmorgan hedged equity fund r6": [
-        [
-            "JHQRX"
         ]
     ], 
     "jpmorgan international unconstra": [
@@ -5162,9 +5156,9 @@
             "IUESX"
         ]
     ], 
-    "jpmorgan hedged equity fund r5": [
+    "jpmorgan floating rate income fu": [
         [
-            "JHQPX"
+            "JPHRX"
         ]
     ], 
     "john hancock fds iii leveraged c": [
@@ -5223,17 +5217,17 @@
     ], 
     "john hancock funds ii internatio": [
         [
+            "JHVIX", 
+            "JIIMX", 
+            "JHISX", 
+            "JIVIX", 
+            "JISDX", 
+            "JSCIX", 
+            "JISAX", 
             "JHIOX", 
-            "JHISX"
-        ], 
-        "JHVIX", 
-        "JIIMX", 
-        "JIVIX", 
-        "JSCIX", 
-        "JISAX", 
-        "JTIGX", 
-        "JTIIX", 
-        "JISDX"
+            "JTIIX", 
+            "JTIGX"
+        ]
     ], 
     "jpmorgan international realty r5": [
         [
@@ -5266,11 +5260,6 @@
             "JIRBX", 
             "JITKX", 
             "JITLX"
-        ]
-    ], 
-    "jag large cap growth fd cl a": [
-        [
-            "JLGAX"
         ]
     ], 
     "jpmorgan small cap core fund s": [
@@ -5319,11 +5308,6 @@
             "JDBAX"
         ]
     ], 
-    "jpmorgan growth advantage class": [
-        [
-            "JGACX"
-        ]
-    ], 
     "janus emerging market fund a sha": [
         [
             "JMFAX"
@@ -5367,9 +5351,13 @@
             "CBFVX"
         ]
     ], 
-    "jackpot digital wts": [
+    "john hancock classic value fund": [
         [
-            "JP-WT.VN"
+            "JCVBX", 
+            "JCVCX", 
+            "JCVIX", 
+            "JCVRX", 
+            "PZFVX"
         ]
     ], 
     "jpmorgan equity index portfolio": [
@@ -5377,9 +5365,14 @@
             "HLEIX"
         ]
     ], 
-    "john hancock fds ii core fundame": [
+    "jpmorgan bond fund institutional": [
         [
-            "JAFOX"
+            "JMIBX"
+        ]
+    ], 
+    "john hancock funds ii u s high": [
+        [
+            "JHHLX"
         ]
     ], 
     "janus aspen global technology po": [
@@ -5459,12 +5452,13 @@
     "jinkosolar holding": [
         [
             "JKS"
-        ], 
-        "JKS"
+        ]
     ], 
-    "johnsonfamily international valu": [
+    "john hancock regional bank fund": [
         [
-            "JFIEX"
+            "FRBAX", 
+            "FRBFX", 
+            "JRBFX"
         ]
     ], 
     "jpmorgan investor conservative g": [
@@ -5485,11 +5479,9 @@
             "JASPX"
         ]
     ], 
-    "john hancock international class": [
+    "janus overseas fund class r shs": [
         [
-            "JHFAX", 
-            "JHFBX", 
-            "JHFDX"
+            "JDIRX"
         ]
     ], 
     "jpmorgan intermediate bond fund": [
@@ -5541,14 +5533,29 @@
             "JAENX"
         ]
     ], 
-    "jpmorgan equity income fund r3": [
+    "jpmorgan international value s": [
         [
-            "OIEPX"
+            "JIESX"
         ]
     ], 
-    "jpmorgan equity income fund r6": [
+    "john hancock variable insurance": [
         [
-            "OIEJX"
+            "JEFSX", 
+            "JELBX", 
+            "JELCX", 
+            "JELGX", 
+            "JELMX", 
+            "JEQAX", 
+            "JESGX", 
+            "JHCIX", 
+            "JHVTX", 
+            "JFIVX", 
+            "JIEQX", 
+            "JTBMX", 
+            "JHBPX", 
+            "JHGPX", 
+            "JHMPX", 
+            "JEMTX"
         ]
     ], 
     "john hancock bank thrift fun": [
@@ -5580,33 +5587,39 @@
             "JPSE"
         ]
     ], 
-    "johnson disciplined mid cap fund": [
+    "jpmorgan international value fun": [
         [
-            "JMIDX"
+            "JNVMX", 
+            "JPVZX", 
+            "JPVRX"
         ]
     ], 
     "jones energy": [
         [
             "JONE"
-        ], 
-        "JONE"
+        ]
     ], 
     "jones lang lasalle": [
         [
             "JLL"
-        ], 
-        "JLL"
+        ]
     ], 
-    "japan alphadex fund ft": [
+    "john hancock fds ii value fd cla": [
         [
-            "FJP"
+            "JVFNX"
+        ]
+    ], 
+    "john hancock fds ii multi sector": [
+        [
+            "JMBAX", 
+            "JMBIX"
         ]
     ], 
     "jaguar financial": [
         [
+            "JFI.TO", 
             "JFC.VN"
-        ], 
-        "JFI.TO"
+        ]
     ], 
     "jm smucker the": [
         [
@@ -5634,6 +5647,13 @@
     "journey energy": [
         [
             "JOY.TO"
+        ]
+    ], 
+    "john hancock tr disciplined dive": [
+        [
+            "JGBNX", 
+            "JGBOX", 
+            "JGBTX"
         ]
     ], 
     "jpm chase cap xxvi": [
@@ -5784,11 +5804,6 @@
             "OGHCX"
         ]
     ], 
-    "jpmorgan global research enhance": [
-        [
-            "JEITX"
-        ]
-    ], 
     "jpmorgan capital growth fund cla": [
         [
             "VCAGX", 
@@ -5892,19 +5907,14 @@
     ], 
     "john hancock massachusetts tax f": [
         [
+            "JHMBX", 
             "JHMAX", 
-            "JHMBX"
-        ], 
-        "JMACX"
+            "JMACX"
+        ]
     ], 
     "jive software": [
         [
             "JIVE"
-        ]
-    ], 
-    "jaguar acq cp wt": [
-        [
-            "JGACW"
         ]
     ], 
     "janus federal tax exempt fund": [
@@ -5917,9 +5927,9 @@
             "OSVCX"
         ]
     ], 
-    "james aggressive allocation fund": [
+    "jpmorgan mid casp core fund r2": [
         [
-            "JAVAX"
+            "JMRZX"
         ]
     ], 
     "jpmorgan emerging markets equity": [
@@ -5948,11 +5958,11 @@
     ], 
     "jpmorgan u s government money": [
         [
-            "OGAXX", 
             "OGSXX", 
-            "SJGXX"
-        ], 
-        "OGVXX"
+            "OGAXX", 
+            "SJGXX", 
+            "OGVXX"
+        ]
     ], 
     "jpmorgan new york municipal mone": [
         [
@@ -5968,8 +5978,7 @@
     "jacobs engineering": [
         [
             "JEC"
-        ], 
-        "JEC"
+        ]
     ], 
     "jpmorgan equity income fund sele": [
         [
@@ -6027,9 +6036,12 @@
             "JGSAX"
         ]
     ], 
-    "janus protected series global d": [
+    "jp morgan smart retirement 2045": [
         [
-            "JGGDX"
+            "JSAAX", 
+            "JSACX", 
+            "JSAIX", 
+            "JSASX"
         ]
     ], 
     "janus protected series global s": [
@@ -6050,8 +6062,7 @@
     "juniper networks": [
         [
             "JNPR"
-        ], 
-        "JNPR"
+        ]
     ], 
     "jpmorgan us equity fund insti": [
         [
@@ -6126,12 +6137,17 @@
     "john bean technologies": [
         [
             "JBT"
-        ], 
-        "JBT"
+        ]
     ], 
-    "jpmorgan core bond fund select": [
+    "john hancock funds ii mid cap": [
         [
-            "WOBDX"
+            "JMGNX", 
+            "JHMSX", 
+            "JVIOX", 
+            "JVINX", 
+            "JHMVX", 
+            "JIMVX", 
+            "JIMSX"
         ]
     ], 
     "john hancock tr american interna": [
@@ -6266,13 +6282,13 @@
     ], 
     "john hancock funds ii small cap": [
         [
+            "JISPX", 
+            "JSCCX", 
             "JHSPX", 
-            "JISPX"
-        ], 
-        "JISOX", 
-        "JSCAX", 
-        "JSCCX", 
-        "JSCBX"
+            "JSCBX", 
+            "JISOX", 
+            "JSCAX"
+        ]
     ], 
     "john hancock esg international e": [
         [
@@ -6289,19 +6305,19 @@
     ], 
     "jpmorgan tax free money market f": [
         [
-            "RTJXX"
-        ], 
-        "JTFXX", 
-        "JTEXX"
+            "RTJXX", 
+            "JTFXX", 
+            "JTEXX"
+        ]
     ], 
     "jpmorgan tax aware real return f": [
         [
             "TXRRX"
         ]
     ], 
-    "jpmorgan tax aware real return a": [
+    "jp morgan strategic small cap": [
         [
-            "TXRAX"
+            "JPMRX"
         ]
     ], 
     "jpmorgan tax aware real return c": [
@@ -6411,9 +6427,9 @@
             "JMCVX"
         ]
     ], 
-    "john hancock trust global real e": [
+    "jmg exploration": [
         [
-            "JGRAX"
+            "JMG"
         ]
     ], 
     "john hancock funds ii floating r": [
@@ -6441,9 +6457,11 @@
             "JNVIX"
         ]
     ], 
-    "janus global research d shares": [
+    "john hancock fds ii technical op": [
         [
-            "JANGX"
+            "JTCIX", 
+            "JTCNX", 
+            "JTCAX"
         ]
     ], 
     "john hancock pfd income fund ii": [
@@ -6461,9 +6479,10 @@
             "JOF"
         ]
     ], 
-    "jpmorgan diversified a": [
+    "john hancock tr mutual shares": [
         [
-            "JDVAX"
+            "JMSAX", 
+            "JMSUX"
         ]
     ], 
     "j jill": [
@@ -6478,9 +6497,9 @@
             "JTASX"
         ]
     ], 
-    "jpmorgan prime money market fd r": [
+    "jpmorgan diversified c": [
         [
-            "JRVXX"
+            "JDVCX"
         ]
     ], 
     "jiangbo pharmaceuticals": [
@@ -6495,10 +6514,10 @@
     ], 
     "john hancock funds ii quantitati": [
         [
+            "JHQVX", 
+            "JIQVX", 
             "JIQMX"
-        ], 
-        "JHQVX", 
-        "JIQVX"
+        ]
     ], 
     "jp morgan smart retirement 2050": [
         [
@@ -6510,11 +6529,11 @@
     ], 
     "jpmorgan smartretirement 2020": [
         [
-            "JTTSX"
-        ], 
-        "JTTAX", 
-        "JTTCX", 
-        "JTTIX"
+            "JTTAX", 
+            "JTTIX", 
+            "JTTSX", 
+            "JTTCX"
+        ]
     ], 
     "john hancock hedged equity": [
         [
@@ -6584,23 +6603,23 @@
             "JURRX"
         ]
     ], 
-    "jpmorgan intrepid growth fund": [
+    "john hancock fds small cap intr": [
         [
-            "JCICX", 
-            "JIGAX"
-        ], 
-        "JGISX"
+            "JCIBX", 
+            "JHIAX", 
+            "JHIIX", 
+            "JSICX"
+        ]
     ], 
     "jpm disp hi yld etf": [
         [
             "JPHY"
         ]
     ], 
-    "jack in the box": [
+    "janus triton fund class a shares": [
         [
-            "JBX"
-        ], 
-        "JACK"
+            "JGMAX"
+        ]
     ], 
     "john hancock trust core balanced": [
         [
@@ -6616,11 +6635,6 @@
             "JDNRX", 
             "JGICX", 
             "JGINX"
-        ]
-    ], 
-    "jpm dvsd rtns europe currency he": [
-        [
-            "JPEH"
         ]
     ], 
     "jpmorgan mid cap growth fund r3": [
@@ -6661,10 +6675,10 @@
     ], 
     "jpmorgan investor growth fund": [
         [
+            "OGIGX", 
+            "ONGAX", 
             "ONIFX"
-        ], 
-        "OGIGX", 
-        "ONGAX"
+        ]
     ], 
     "janus forty r shs": [
         [
@@ -6693,10 +6707,10 @@
     ], 
     "jpmorgan treasury agency fund": [
         [
+            "OTABX", 
+            "ONTBX", 
             "OGTFX"
-        ], 
-        "ONTBX", 
-        "OTABX"
+        ]
     ], 
     "jackpot digital rts": [
         [
@@ -6720,9 +6734,9 @@
     ], 
     "janus global select fund class": [
         [
-            "JORFX"
-        ], 
-        "JORAX"
+            "JORFX", 
+            "JORAX"
+        ]
     ], 
     "jpmorgan us small fund": [
         [
@@ -6772,24 +6786,20 @@
     ], 
     "jpmorgan new york tax free bond": [
         [
-            "VINTX"
-        ], 
-        "JCNTX", 
-        "VANTX", 
-        "VBNTX"
+            "JCNTX", 
+            "VINTX", 
+            "VANTX", 
+            "VBNTX"
+        ]
     ], 
     "janus global select fund class d": [
         [
             "JANRX"
         ]
     ], 
-    "john hancock classic value fund": [
+    "jackpot digital wts": [
         [
-            "JCVBX", 
-            "JCVCX", 
-            "JCVIX", 
-            "JCVRX", 
-            "PZFVX"
+            "JP-WT.VN"
         ]
     ], 
     "jpmorgan small cap equity fund c": [
@@ -6806,10 +6816,10 @@
     ], 
     "jpmorgan small cap equity fund r": [
         [
-            "JSEPX", 
-            "JSEQX"
-        ], 
-        "JSEZX"
+            "JSEQX", 
+            "JSEZX", 
+            "JSEPX"
+        ]
     ], 
     "jpmorgan smartretirement blend 2": [
         [
@@ -6911,11 +6921,12 @@
             "JKA.W"
         ]
     ], 
-    "john hancock funds iii growth op": [
+    "jpmorgan large cap growth fund r": [
         [
-            "GMPCX", 
-            "GOSBX", 
-            "GOSIX"
+            "JLGQX", 
+            "JLGPX", 
+            "JLGZX", 
+            "JLGMX"
         ]
     ], 
     "jackson square large cap growth": [
@@ -6969,9 +6980,11 @@
             "JURTX"
         ]
     ], 
-    "janus research core fund d share": [
+    "john hancock esg core bond fund": [
         [
-            "JNRCX"
+            "JBOAX", 
+            "JBOIX", 
+            "JBORX"
         ]
     ], 
     "janus overseas fund t shares": [
@@ -7007,13 +7020,13 @@
     ], 
     "john hancock fds ii floating rat": [
         [
-            "JFIAX", 
-            "JFIBX", 
+            "JFIIX", 
+            "JFIDX", 
             "JFIGX", 
+            "JFIAX", 
             "JFIHX", 
-            "JFIIX"
-        ], 
-        "JFIDX"
+            "JFIBX"
+        ]
     ], 
     "jpmorgan income builder fund a": [
         [
@@ -7025,11 +7038,10 @@
             "JNBCX"
         ]
     ], 
-    "james hardie industries": [
+    "jpmorgan tax aware equity fd sel": [
         [
-            "JHX"
-        ], 
-        "JHX"
+            "JPESX"
+        ]
     ], 
     "jamestown equity fund the wi": [
         [
@@ -7043,9 +7055,9 @@
     ], 
     "joy global": [
         [
+            "JOY", 
             "JOYG"
-        ], 
-        "JOY"
+        ]
     ], 
     "jpmorgan equity income fd r2": [
         [
@@ -7106,19 +7118,18 @@
             "OGGPX"
         ]
     ], 
-    "john hancock fds ii global timbe": [
+    "jpmorgan government bond fund r2": [
         [
-            "JWDAX", 
-            "JWDIX"
+            "JGBZX"
         ]
     ], 
     "jpmorgan smartretirement 2030": [
         [
-            "JSMIX"
-        ], 
-        "JSMSX", 
-        "JSMAX", 
-        "JSMCX"
+            "JSMIX", 
+            "JSMAX", 
+            "JSMSX", 
+            "JSMCX"
+        ]
     ], 
     "john hancock tr america blue chi": [
         [
@@ -7132,9 +7143,9 @@
     ], 
     "jds uniphase": [
         [
+            "JDU.TO", 
             "JDSU"
-        ], 
-        "JDU.TO"
+        ]
     ], 
     "jpm global bond opportunities": [
         [
@@ -7177,12 +7188,11 @@
     ], 
     "just energy": [
         [
+            "JE^A", 
             "JE", 
-            "JE^A"
-        ], 
-        "JE.TO", 
-        "JE", 
-        "JE-A"
+            "JE-A", 
+            "JE.TO"
+        ]
     ], 
     "janus asia equity fd t shs": [
         [
@@ -7206,11 +7216,11 @@
     ], 
     "jpmorgan ohio municipal money": [
         [
+            "HOIXX", 
             "JOMXX", 
             "OGOXX", 
             "JOSXX"
-        ], 
-        "HOIXX"
+        ]
     ], 
     "japan minimum vola ishares etf": [
         [
@@ -7267,6 +7277,11 @@
             "JSMTX"
         ]
     ], 
+    "janus research fund class r shs": [
+        [
+            "JDQRX"
+        ]
+    ], 
     "jpmorgan growth longshort fund": [
         [
             "JGLAX", 
@@ -7287,9 +7302,9 @@
             "OGNIX"
         ]
     ], 
-    "john hancock funds ii us growt": [
+    "janus research core t shares": [
         [
-            "JUSEX"
+            "JAEIX"
         ]
     ], 
     "jpmorgan total return fund c": [
@@ -7319,18 +7334,18 @@
     ], 
     "john hancock funds ii fundamenta": [
         [
-            "JFLCX", 
-            "JHFLX", 
-            "JFCCX", 
-            "JFVCX", 
-            "JFACX", 
-            "JFAIX", 
+            "JIFVX", 
             "JFARX", 
             "JFLRX", 
+            "JFAIX", 
+            "JFLCX", 
             "JFLVX", 
-            "JFGFX"
-        ], 
-        "JIFVX"
+            "JFACX", 
+            "JFVCX", 
+            "JFCCX", 
+            "JFGFX", 
+            "JHFLX"
+        ]
     ], 
     "jpmorgan asia equity select": [
         [
@@ -7442,9 +7457,9 @@
             "JFS-UN.TO"
         ]
     ], 
-    "john hancock tax advantaged dividend income fund": [
+    "johnsonfamily international valu": [
         [
-            "HTD"
+            "JFIEX"
         ]
     ], 
     "jpm dvsd rtns europe equity etf": [
@@ -7467,9 +7482,11 @@
             "JUPM"
         ]
     ], 
-    "john hancock fds iii u s core": [
+    "james alpha yorkville mlp portfo": [
         [
-            "GOCGX"
+            "MLPCX", 
+            "JAMLX", 
+            "JMLPX"
         ]
     ], 
     "jpmorgan small cap growth fund": [
@@ -7499,9 +7516,9 @@
             "JAG-NT.TO"
         ]
     ], 
-    "janus fund i shs": [
+    "jakes trucking intl": [
         [
-            "JGROX"
+            "JKTI"
         ]
     ], 
     "josephine mining": [
@@ -7519,9 +7536,9 @@
             "JMC-P.VN"
         ]
     ], 
-    "janus overseas fund class r shs": [
+    "japan smallcap dividend wisdomtr": [
         [
-            "JDIRX"
+            "DFJ"
         ]
     ], 
     "jpm dvsd rtns us equity etf": [
@@ -7664,36 +7681,14 @@
             "TSMXX"
         ]
     ], 
-    "jpmorgan investor growth incom": [
+    "jaclyn": [
         [
-            "ONEBX", 
-            "ONGFX", 
-            "ONGIX"
+            "JLN"
         ]
     ], 
     "jpmorgan cap xxiv": [
         [
             "JPM-W"
-        ]
-    ], 
-    "john hancock variable insurance": [
-        [
-            "JEFSX", 
-            "JELBX", 
-            "JELCX", 
-            "JELGX", 
-            "JELMX", 
-            "JEQAX", 
-            "JESGX", 
-            "JHCIX", 
-            "JHVTX", 
-            "JFIVX", 
-            "JIEQX", 
-            "JTBMX", 
-            "JHBPX", 
-            "JHGPX", 
-            "JHMPX", 
-            "JEMTX"
         ]
     ], 
     "jpmorgan smart retirement 2020 f": [
@@ -7740,9 +7735,9 @@
             "JMIH"
         ]
     ], 
-    "jpmorgan realty income r5": [
+    "jpmorgan access growth fund a": [
         [
-            "JRIRX"
+            "JXGAX"
         ]
     ], 
     "john hancock trust american blue": [
@@ -7769,10 +7764,10 @@
     ], 
     "jpmorgan large cap value fund": [
         [
-            "HLQVX"
-        ], 
-        "OLVAX", 
-        "OLVBX"
+            "OLVBX", 
+            "HLQVX", 
+            "OLVAX"
+        ]
     ], 
     "janus longshort t shs": [
         [
@@ -7792,18 +7787,19 @@
     ], 
     "jones soda": [
         [
-            "JSD.VN"
-        ], 
-        "JSDA"
+            "JSD.VN", 
+            "JSDA"
+        ]
     ], 
     "juhl wind": [
         [
             "JUHL"
         ]
     ], 
-    "jpmorgan equity income fund b": [
+    "janus global research fund t sha": [
         [
-            "OGIBX"
+            "JARFX", 
+            "JAWWX"
         ]
     ], 
     "june 2021 investment grade bond": [
@@ -7830,10 +7826,10 @@
     ], 
     "jp morgan tax aware us equity fu": [
         [
+            "JTECX", 
             "JTEBX", 
-            "JTECX"
-        ], 
-        "JTEAX"
+            "JTEAX"
+        ]
     ], 
     "john hancock trust core global d": [
         [
@@ -7868,12 +7864,10 @@
             "JCVWX"
         ]
     ], 
-    "john hancock fds ii technical op": [
+    "janus global research d shares": [
         [
-            "JTCNX"
-        ], 
-        "JTCAX", 
-        "JTCIX"
+            "JANGX"
+        ]
     ], 
     "jpmorgan global bond opportuniti": [
         [
@@ -7916,11 +7910,6 @@
             "JKHY"
         ]
     ], 
-    "juma technology": [
-        [
-            "JUMT"
-        ]
-    ], 
     "janus aspen enterprise portfolio": [
         [
             "JAAGX"
@@ -7932,14 +7921,9 @@
             "JXFCX"
         ]
     ], 
-    "jpmorgan international value s": [
+    "jpmorgan equity income fund r3": [
         [
-            "JIESX"
-        ]
-    ], 
-    "jh utilities multifactor etf": [
-        [
-            "JHMU"
+            "OIEPX"
         ]
     ], 
     "janus balanced r shs": [
@@ -7962,10 +7946,13 @@
             "JIHDX"
         ]
     ], 
-    "john hancock fds ii multi sector": [
+    "jpmorgan international research": [
         [
-            "JMBAX", 
-            "JMBIX"
+            "OEIAX", 
+            "OGEBX", 
+            "OIEAX", 
+            "OIICX", 
+            "JEIZX"
         ]
     ], 
     "john hancock large cap select fu": [
@@ -8022,13 +8009,11 @@
             "JHIRX"
         ]
     ], 
-    "jpmorgan international research": [
+    "john hancock fds income fund cla": [
         [
-            "OEIAX", 
-            "OGEBX", 
-            "OIEAX", 
-            "OIICX", 
-            "JEIZX"
+            "JSNFX", 
+            "JSNHX", 
+            "JSNVX"
         ]
     ], 
     "janus protected growth fd i shs": [
@@ -8061,11 +8046,9 @@
             "JEQIX"
         ]
     ], 
-    "jpmorgan international value fun": [
+    "johnson disciplined mid cap fund": [
         [
-            "JNVMX", 
-            "JPVZX", 
-            "JPVRX"
+            "JMIDX"
         ]
     ], 
     "jensyn acq cp ut": [
@@ -8095,19 +8078,19 @@
             "JXGCX"
         ]
     ], 
-    "jpmorgan access growth fund a": [
+    "jpmorgan realty income r5": [
         [
-            "JXGAX"
+            "JRIRX"
         ]
     ], 
-    "janus asia equity fd s shs": [
+    "jemi fibre": [
         [
-            "JAQSX"
+            "JFI.VN"
         ]
     ], 
-    "jovian capital": [
+    "janus research fund d shares": [
         [
-            "JOV.TO"
+            "JNRFX"
         ]
     ], 
     "janus resources": [
@@ -8141,9 +8124,9 @@
             "JFLEX"
         ]
     ], 
-    "jpmorgan bond fund institutional": [
+    "jh utilities multifactor etf": [
         [
-            "JMIBX"
+            "JHMU"
         ]
     ], 
     "jpmorgan tax aware high income f": [
@@ -8182,18 +8165,18 @@
     ], 
     "jpmorgan smartretirement 2015": [
         [
-            "JSFIX"
-        ], 
-        "JSFAX", 
-        "JSFCX", 
-        "JSFSX"
+            "JSFSX", 
+            "JSFIX", 
+            "JSFCX", 
+            "JSFAX"
+        ]
     ], 
     "jpmorgan smartretirement 2010": [
         [
-            "JSWAX", 
-            "JSWCX"
-        ], 
-        "JSWSX", 
-        "JSWIX"
+            "JSWCX", 
+            "JSWSX", 
+            "JSWIX", 
+            "JSWAX"
+        ]
     ]
 }

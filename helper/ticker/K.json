@@ -9,23 +9,28 @@
             "KYPH"
         ]
     ], 
+    "kelso technologies": [
+        [
+            "KLS.VN", 
+            "KIQ", 
+            "KLS.TO"
+        ]
+    ], 
     "kopernik global all cap fund": [
         [
+            "KGGIX", 
             "KGGAX"
-        ], 
-        "KGGIX"
+        ]
     ], 
     "knight transportation": [
         [
             "KNX"
-        ], 
-        "KNX"
+        ]
     ], 
     "kyocera": [
         [
             "KYO"
-        ], 
-        "KYO"
+        ]
     ], 
     "kbw regional banking powershares": [
         [
@@ -91,9 +96,9 @@
     ], 
     "knights of columbus core bond": [
         [
+            "KCCVX", 
             "KCCIX"
-        ], 
-        "KCCVX"
+        ]
     ], 
     "kellner event fund investor": [
         [
@@ -151,9 +156,9 @@
             "KMPR"
         ]
     ], 
-    "kandi techs grp cmn": [
+    "koninklijke philips electronics": [
         [
-            "KNDI"
+            "PHG"
         ]
     ], 
     "kelmoore strategy eagle fund cla": [
@@ -218,9 +223,9 @@
     ], 
     "kaizen capital": [
         [
-            "KZN-P.VN"
-        ], 
-        "KZN-H.VN"
+            "KZN-P.VN", 
+            "KZN-H.VN"
+        ]
     ], 
     "krispy kreme doughnuts": [
         [
@@ -230,12 +235,11 @@
     "kkr real estate finance trust": [
         [
             "KREF"
-        ], 
-        "KREF"
+        ]
     ], 
-    "kgic": [
+    "kayak software": [
         [
-            "LRN.VN"
+            "KYAK"
         ]
     ], 
     "kensington real estate securitie": [
@@ -258,10 +262,9 @@
         [
             "KRC", 
             "KRC-G", 
-            "KRC-H"
-        ], 
-        "KRC", 
-        "KRC^H"
+            "KRC-H", 
+            "KRC^H"
+        ]
     ], 
     "kbl healthcare wts": [
         [
@@ -271,9 +274,9 @@
     "kirkland lake gold": [
         [
             "KGI.TO", 
-            "KLG.TO"
-        ], 
-        "KL.TO"
+            "KLG.TO", 
+            "KL.TO"
+        ]
     ], 
     "kinetics mutual funds the m": [
         [
@@ -385,17 +388,15 @@
             "KSK-WT.VN"
         ]
     ], 
-    "kar auction services": [
+    "kinder morgan wi": [
         [
-            "KAR"
-        ], 
-        "KAR"
+            "KMI.W"
+        ]
     ], 
     "knoll": [
         [
             "KNL"
-        ], 
-        "KNL"
+        ]
     ], 
     "kinaxis": [
         [
@@ -405,8 +406,7 @@
     "kcg holdings": [
         [
             "KCG"
-        ], 
-        "KCG"
+        ]
     ], 
     "knbt bancorp": [
         [
@@ -420,15 +420,14 @@
     ], 
     "kayne anderson mlp investment": [
         [
+            "KYN", 
+            "KYN^F", 
             "XKYNX", 
-            "KYN"
-        ], 
-        "KYN", 
-        "KYN^F", 
-        "KYN-D", 
-        "KYN-E", 
-        "KYN-F", 
-        "KYN-G"
+            "KYN-D", 
+            "KYN-E", 
+            "KYN-F", 
+            "KYN-G"
+        ]
     ], 
     "kirkland lake gold 7": [
         [
@@ -517,11 +516,6 @@
             "KCMTX"
         ]
     ], 
-    "kneatcom": [
-        [
-            "KSI.VN"
-        ]
-    ], 
     "kofax": [
         [
             "KFX"
@@ -553,9 +547,10 @@
             "KITD"
         ]
     ], 
-    "kalobios pharmaceuticals": [
+    "kelmoore strategy liberty fund c": [
         [
-            "KBIO"
+            "KSLAX", 
+            "KSLCX"
         ]
     ], 
     "keystone consolidatd": [
@@ -602,9 +597,9 @@
             "KNA-UN.TO"
         ]
     ], 
-    "kimball electrnc cmn": [
+    "keek": [
         [
-            "KE"
+            "KEK.VN"
         ]
     ], 
     "kma global solutions": [
@@ -617,9 +612,11 @@
             "KEC-RT.VN"
         ]
     ], 
-    "kik technology intl": [
+    "kayne anderson acquisition": [
         [
-            "KKTI"
+            "KAACU", 
+            "KAACW", 
+            "KAAC"
         ]
     ], 
     "kbw insurance powershares": [
@@ -701,8 +698,7 @@
     "kennametal": [
         [
             "KMT"
-        ], 
-        "KMT"
+        ]
     ], 
     "kana software": [
         [
@@ -716,10 +712,9 @@
     ], 
     "kmg chemicals": [
         [
-            "KMG"
-        ], 
-        "KMG", 
-        "KMGB"
+            "KMG", 
+            "KMGB"
+        ]
     ], 
     "knol resources": [
         [
@@ -751,8 +746,7 @@
     "kbr": [
         [
             "KBR"
-        ], 
-        "KBR"
+        ]
     ], 
     "kbw": [
         [
@@ -788,11 +782,6 @@
     "kayne anderson midstream energy fund": [
         [
             "KMF"
-        ]
-    ], 
-    "kilroy realty pfd e": [
-        [
-            "KRC-E"
         ]
     ], 
     "kilkenny capital": [
@@ -871,17 +860,14 @@
             "KTHN"
         ]
     ], 
+    "kinetics mutual fds internet fun": [
+        [
+            "KINCX"
+        ]
+    ], 
     "kp international equity fund": [
         [
             "KPIEX"
-        ]
-    ], 
-    "kensington global real estate fu": [
-        [
-            "KGFAX", 
-            "KGFBX", 
-            "KGFCX", 
-            "KGFYX"
         ]
     ], 
     "keycorp cap v tr pfd": [
@@ -889,11 +875,9 @@
             "KEY-A"
         ]
     ], 
-    "kayne anderson acquisition": [
+    "kik technology intl": [
         [
-            "KAACU", 
-            "KAACW", 
-            "KAAC"
+            "KKTI"
         ]
     ], 
     "knight resources": [
@@ -916,9 +900,12 @@
             "KHK"
         ]
     ], 
-    "kp retirement path 2055 fund": [
+    "kensington global real estate fu": [
         [
-            "KPRIX"
+            "KGFAX", 
+            "KGFBX", 
+            "KGFCX", 
+            "KGFYX"
         ]
     ], 
     "kadmon holdings": [
@@ -953,9 +940,9 @@
     ], 
     "kik polymers": [
         [
-            "KPI.VN"
-        ], 
-        "KPI-H.VN"
+            "KPI.VN", 
+            "KPI-H.VN"
+        ]
     ], 
     "kornferry international": [
         [
@@ -972,9 +959,9 @@
             "KNXA"
         ]
     ], 
-    "kootenay silver wts": [
+    "keysight technologies comm": [
         [
-            "KTN-WT.VN"
+            "KEYS"
         ]
     ], 
     "kolorfusion intl": [
@@ -987,9 +974,9 @@
             "KEN"
         ]
     ], 
-    "keek": [
+    "kimball electrnc cmn": [
         [
-            "KEK.VN"
+            "KE"
         ]
     ], 
     "kapstone paper wt": [
@@ -1010,12 +997,11 @@
     ], 
     "kimco realty": [
         [
-            "KIM", 
-            "KIM^I", 
             "KIM^J", 
-            "KIM^K"
-        ], 
-        "KIM"
+            "KIM^K", 
+            "KIM", 
+            "KIM^I"
+        ]
     ], 
     "kf griffin blue chip covered": [
         [
@@ -1026,10 +1012,9 @@
     ], 
     "kinross gold": [
         [
+            "K.TO", 
             "KGC"
-        ], 
-        "KGC", 
-        "K.TO"
+        ]
     ], 
     "kkr income opportunities fund": [
         [
@@ -1060,11 +1045,6 @@
     "keryx biopharm": [
         [
             "KERX"
-        ]
-    ], 
-    "kelt exploration 50 pct deb": [
-        [
-            "KEL-DB.TO"
         ]
     ], 
     "kazax minerals": [
@@ -1143,9 +1123,14 @@
             "KMR"
         ]
     ], 
-    "kp retirement path 2040 fund": [
+    "kid brands": [
         [
-            "KPRFX"
+            "KID"
+        ]
+    ], 
+    "keeley small cap value fund clas": [
+        [
+            "KSCIX"
         ]
     ], 
     "kimball intl cl b": [
@@ -1173,14 +1158,14 @@
             "KWEB"
         ]
     ], 
-    "kewaunee scientifi": [
+    "kent exploration": [
         [
-            "KEQU"
+            "KEX.VN"
         ]
     ], 
-    "kinetics mutual fds the par": [
+    "key tronic cp": [
         [
-            "KNPYX"
+            "KTCC"
         ]
     ], 
     "kayne anderson energy development": [
@@ -1193,18 +1178,12 @@
             "GAKAX"
         ]
     ], 
-    "karoo exploration": [
-        [
-            "KE.VN", 
-            "KE-H.VN"
-        ]
-    ], 
     "kkr financial holdings": [
         [
-            "KFN^"
-        ], 
-        "KFH", 
-        "KFI"
+            "KFN^", 
+            "KFH", 
+            "KFI"
+        ]
     ], 
     "kcc capital": [
         [
@@ -1221,14 +1200,12 @@
     "kingsway financial services": [
         [
             "KFS"
-        ], 
-        "KFS"
+        ]
     ], 
     "key energy services": [
         [
             "KEG"
-        ], 
-        "KEG"
+        ]
     ], 
     "keyreit": [
         [
@@ -1279,8 +1256,7 @@
     "kemet": [
         [
             "KEM"
-        ], 
-        "KEM"
+        ]
     ], 
     "knightscove media sub vtg": [
         [
@@ -1314,9 +1290,9 @@
     ], 
     "kongzhong": [
         [
-            "KZ"
-        ], 
-        "KONG"
+            "KZ", 
+            "KONG"
+        ]
     ], 
     "killbuck bancsh oh": [
         [
@@ -1354,9 +1330,9 @@
             "KEYS"
         ]
     ], 
-    "kinder morgan wi": [
+    "kar auction services": [
         [
-            "KMI.W"
+            "KAR"
         ]
     ], 
     "kilkenny capital corpora": [
@@ -1369,9 +1345,9 @@
             "K-WT-C.TO"
         ]
     ], 
-    "kayak software": [
+    "kgic": [
         [
-            "KYAK"
+            "LRN.VN"
         ]
     ], 
     "key hospitality wt": [
@@ -1413,8 +1389,7 @@
     "knot offshore partners lp": [
         [
             "KNOP"
-        ], 
-        "KNOP"
+        ]
     ], 
     "kallo": [
         [
@@ -1445,6 +1420,11 @@
         [
             "XKMFX", 
             "KMF"
+        ]
+    ], 
+    "kforce": [
+        [
+            "KFRC"
         ]
     ], 
     "keeley mid cap dividend value fd": [
@@ -1483,14 +1463,14 @@
             "MMG-P.VN"
         ]
     ], 
-    "kent exploration": [
+    "kewaunee scientifi": [
         [
-            "KEX.VN"
+            "KEQU"
         ]
     ], 
-    "key tronic cp": [
+    "kinetics mutual fds the par": [
         [
-            "KTCC"
+            "KNPYX"
         ]
     ], 
     "killam properties 65 conv uns": [
@@ -1513,14 +1493,15 @@
             "KBALB"
         ]
     ], 
-    "kentucky usa energy": [
+    "kkm us equity armor fund class": [
         [
-            "KYUS"
+            "UMRAX", 
+            "UMRIX"
         ]
     ], 
-    "kayne anderson energy developmen": [
+    "kelly svcs cl a": [
         [
-            "KED"
+            "KELYA"
         ]
     ], 
     "kure technologies": [
@@ -1592,9 +1573,9 @@
             "PHG"
         ]
     ], 
-    "kid brands": [
+    "kp retirement path 2040 fund": [
         [
-            "KID"
+            "KPRFX"
         ]
     ], 
     "keithley instruments": [
@@ -1607,16 +1588,17 @@
             "KKRI"
         ]
     ], 
-    "kalvista pharmaceuticals": [
+    "keeley alternative value fund": [
         [
-            "KALV"
+            "KALIX", 
+            "KALVX"
         ]
     ], 
     "kingsway arms retirement": [
         [
-            "KWA.VN"
-        ], 
-        "KWA-P.VN"
+            "KWA.VN", 
+            "KWA-P.VN"
+        ]
     ], 
     "ku6 media": [
         [
@@ -1664,6 +1646,12 @@
             "KYS-H.VN"
         ]
     ], 
+    "kirkcaldy capital": [
+        [
+            "KRK-H.VN", 
+            "KRK-P.VN"
+        ]
+    ], 
     "kitov pharamceut ads": [
         [
             "KTOV"
@@ -1677,8 +1665,7 @@
     "korea equity fund": [
         [
             "KEF"
-        ], 
-        "KEF"
+        ]
     ], 
     "kkr alternative corporate oppor": [
         [
@@ -1727,11 +1714,6 @@
             "KIOR"
         ]
     ], 
-    "kenna resources": [
-        [
-            "KNA.VN"
-        ]
-    ], 
     "kramer capital": [
         [
             "KRM-P.VN", 
@@ -1766,8 +1748,7 @@
     "kindred healthcare": [
         [
             "KND"
-        ], 
-        "KND"
+        ]
     ], 
     "kelman technologies": [
         [
@@ -1817,8 +1798,7 @@
     "kcap financial": [
         [
             "KAP"
-        ], 
-        "KAP"
+        ]
     ], 
     "kempharm": [
         [
@@ -1847,15 +1827,14 @@
     ], 
     "keegan resources": [
         [
-            "KGN", 
-            "KGN.TO"
-        ], 
-        "KGN.VN"
+            "KGN.VN", 
+            "KGN.TO", 
+            "KGN"
+        ]
     ], 
-    "kelmoore strategy liberty fund c": [
+    "kalobios pharmaceuticals": [
         [
-            "KSLAX", 
-            "KSLCX"
+            "KBIO"
         ]
     ], 
     "knightscove media mul vtg": [
@@ -1868,9 +1847,9 @@
             "KFS.TO"
         ]
     ], 
-    "karyopharm therapeut": [
+    "kelt exploration 50 pct deb": [
         [
-            "KPTI"
+            "KEL-DB.TO"
         ]
     ], 
     "keycorp pfd ser a": [
@@ -1880,9 +1859,9 @@
     ], 
     "knighthawk": [
         [
-            "KHA.VN"
-        ], 
-        "KHA-H.VN"
+            "KHA.VN", 
+            "KHA-H.VN"
+        ]
     ], 
     "keeley small mid cap value fund": [
         [
@@ -1899,9 +1878,9 @@
             "KOPN"
         ]
     ], 
-    "keeley small cap value fund clas": [
+    "kenna resources": [
         [
-            "KSCIX"
+            "KNA.VN"
         ]
     ], 
     "kirklands": [
@@ -1929,16 +1908,15 @@
             "KKV.VN"
         ]
     ], 
-    "kopernik international fund clas": [
+    "kensington court ventures c": [
         [
-            "KGIIX"
+            "KCT-P.VN"
         ]
     ], 
     "koppers holdings": [
         [
             "KOP"
-        ], 
-        "KOP"
+        ]
     ], 
     "kite realty trust": [
         [
@@ -1966,9 +1944,11 @@
             "KTEC"
         ]
     ], 
-    "kmg america": [
+    "kkr amp lp": [
         [
-            "KMA"
+            "KKR", 
+            "KKR^A", 
+            "KKR^B"
         ]
     ], 
     "kb home": [
@@ -1984,18 +1964,18 @@
     ], 
     "kraft foods": [
         [
-            "KFT"
-        ], 
-        "KRFT"
+            "KFT", 
+            "KRFT"
+        ]
     ], 
     "kinross gold 07 wt a": [
         [
             "K-WT-A.TO"
         ]
     ], 
-    "kelly svcs cl a": [
+    "kayne anderson energy developmen": [
         [
-            "KELYA"
+            "KED"
         ]
     ], 
     "keeley small mid cap value fd": [
@@ -2003,10 +1983,9 @@
             "KSMIX"
         ]
     ], 
-    "keeley alternative value fund": [
+    "kalvista pharmaceuticals": [
         [
-            "KALIX", 
-            "KALVX"
+            "KALV"
         ]
     ], 
     "kootenay silver": [
@@ -2054,11 +2033,10 @@
             "KG.VN"
         ]
     ], 
-    "kirby": [
+    "karyopharm therapeut": [
         [
-            "KEX"
-        ], 
-        "KEX"
+            "KPTI"
+        ]
     ], 
     "kidsfutures": [
         [
@@ -2070,9 +2048,9 @@
             "KAR.VN"
         ]
     ], 
-    "kensington court ventures c": [
+    "kopernik international fund clas": [
         [
-            "KCT-P.VN"
+            "KGIIX"
         ]
     ], 
     "kellogg": [
@@ -2095,11 +2073,10 @@
             "KLE.VN"
         ]
     ], 
-    "kaman": [
+    "keeley mid cap value fund cl a": [
         [
-            "KAMN"
-        ], 
-        "KAMN"
+            "KMCVX"
+        ]
     ], 
     "kensington court ventures": [
         [
@@ -2128,10 +2105,9 @@
     ], 
     "keycorp": [
         [
-            "KEY"
-        ], 
-        "KEY", 
-        "KEY^I"
+            "KEY", 
+            "KEY^I"
+        ]
     ], 
     "knight therapeutics": [
         [
@@ -2181,11 +2157,11 @@
     ], 
     "knights of columbus large cap": [
         [
-            "KCVIX", 
-            "KCVSX"
-        ], 
-        "KCGIX", 
-        "KCGSX"
+            "KCGIX", 
+            "KCVSX", 
+            "KCGSX", 
+            "KCVIX"
+        ]
     ], 
     "keg royalties income fun": [
         [
@@ -2197,16 +2173,14 @@
             "KPRBX"
         ]
     ], 
-    "kelso technologies": [
+    "kneatcom": [
         [
-            "KIQ"
-        ], 
-        "KLS.TO", 
-        "KLS.VN"
+            "KSI.VN"
+        ]
     ], 
-    "koninklijke philips electronics": [
+    "kandi techs grp cmn": [
         [
-            "PHG"
+            "KNDI"
         ]
     ], 
     "kenai resources": [
@@ -2236,9 +2210,9 @@
     ], 
     "kam ronson media": [
         [
-            "KMG.VN"
-        ], 
-        "KME.VN"
+            "KMG.VN", 
+            "KME.VN"
+        ]
     ], 
     "kootenay energy": [
         [
@@ -2293,9 +2267,7 @@
         [
             "KW", 
             "KWN"
-        ], 
-        "KW", 
-        "KWN"
+        ]
     ], 
     "kranes bosera msci china a": [
         [
@@ -2337,9 +2309,9 @@
             "KT.VN"
         ]
     ], 
-    "keysight technologies comm": [
+    "kootenay silver wts": [
         [
-            "KEYS"
+            "KTN-WT.VN"
         ]
     ], 
     "knowledge machine international": [
@@ -2369,11 +2341,10 @@
     ], 
     "kinder morgan": [
         [
-            "KMI-A"
-        ], 
-        "KMI", 
-        "KMI", 
-        "KMI^A"
+            "KMI-A", 
+            "KMI", 
+            "KMI^A"
+        ]
     ], 
     "kansas municipal fund the": [
         [
@@ -2383,8 +2354,7 @@
     "kosmos energy": [
         [
             "KOS"
-        ], 
-        "KOS"
+        ]
     ], 
     "kansas cty sthn 4": [
         [
@@ -2409,8 +2379,7 @@
     "kohls": [
         [
             "KSS"
-        ], 
-        "KSS"
+        ]
     ], 
     "kereko energy": [
         [
@@ -2427,10 +2396,14 @@
             "KBWX"
         ]
     ], 
-    "kkm us equity armor fund class": [
+    "kimberly clark": [
         [
-            "UMRAX", 
-            "UMRIX"
+            "KMB"
+        ]
+    ], 
+    "kentucky usa energy": [
+        [
+            "KYUS"
         ]
     ], 
     "kbw prop casuality insur power": [
@@ -2443,9 +2416,9 @@
             "KRI-WT.TO"
         ]
     ], 
-    "kronos advanced tech": [
+    "kmt hansa": [
         [
-            "KNOS"
+            "KMC-H.VN"
         ]
     ], 
     "kendle international": [
@@ -2488,22 +2461,20 @@
             "KIA.VN"
         ]
     ], 
-    "konami": [
+    "knight capital": [
         [
-            "KNM"
+            "NITE"
         ]
     ], 
     "klondex mines": [
         [
-            "KLDX"
-        ], 
-        "KDX.TO"
+            "KLDX", 
+            "KDX.TO"
+        ]
     ], 
-    "kkr amp lp": [
+    "kmg america": [
         [
-            "KKR", 
-            "KKR^A", 
-            "KKR^B"
+            "KMA"
         ]
     ], 
     "knightsbridge tankers": [
@@ -2521,14 +2492,15 @@
             "KCO-DB.TO"
         ]
     ], 
-    "kinetics mutual fds internet fun": [
+    "karoo exploration": [
         [
-            "KINCX"
+            "KE.VN", 
+            "KE-H.VN"
         ]
     ], 
-    "keeley mid cap value fund cl a": [
+    "kaman": [
         [
-            "KMCVX"
+            "KAMN"
         ]
     ], 
     "kalahari resources": [
@@ -2549,8 +2521,7 @@
     "korea electric power": [
         [
             "KEP"
-        ], 
-        "KEP"
+        ]
     ], 
     "kingsway financial": [
         [
@@ -2568,37 +2539,34 @@
             "KLG-DB.TO"
         ]
     ], 
-    "kforce": [
+    "kp retirement path 2055 fund": [
         [
-            "KFRC"
+            "KPRIX"
         ]
     ], 
-    "kimberly clark": [
+    "kirby": [
         [
-            "KMB"
-        ], 
-        "KMB"
-    ], 
-    "kmt hansa": [
-        [
-            "KMC-H.VN"
+            "KEX"
         ]
     ], 
-    "knight capital": [
+    "kronos advanced tech": [
         [
-            "NITE"
+            "KNOS"
         ]
     ], 
-    "kirkcaldy capital": [
+    "konami": [
         [
-            "KRK-H.VN", 
-            "KRK-P.VN"
+            "KNM"
+        ]
+    ], 
+    "kilroy realty pfd e": [
+        [
+            "KRC-E"
         ]
     ], 
     "keane": [
         [
             "FRAC"
-        ], 
-        "FRAC"
+        ]
     ]
 }

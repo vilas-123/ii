@@ -9,9 +9,9 @@
             "IGC.VN"
         ]
     ], 
-    "invesco vi equity income fun": [
+    "ivy balanced fund class a": [
         [
-            "UEIIX"
+            "IBNAX"
         ]
     ], 
     "independent bancshar": [
@@ -22,6 +22,11 @@
     "immuron": [
         [
             "IMRN"
+        ]
+    ], 
+    "ishares us small cap": [
+        [
+            "XSU.TO"
         ]
     ], 
     "icahn enterprises lp rights": [
@@ -85,10 +90,9 @@
             "IAG-PR-C.TO"
         ]
     ], 
-    "intrinsic4d": [
+    "ipc the hospitalist": [
         [
-            "IFD.VN", 
-            "IFD-H.VN"
+            "IPCM"
         ]
     ], 
     "invesco high yield fund class r5": [
@@ -161,6 +165,16 @@
             "IAE"
         ]
     ], 
+    "invesco corporate bond fund clas": [
+        [
+            "ACCBX", 
+            "ACCDX", 
+            "ACCEX", 
+            "ACCHX", 
+            "ACCWX", 
+            "ACCZX"
+        ]
+    ], 
     "idcentrix": [
         [
             "IDCX"
@@ -180,9 +194,9 @@
             "IFSYX"
         ]
     ], 
-    "iq global oil smallcap etf": [
+    "ipass": [
         [
-            "IOIL"
+            "IPAS"
         ]
     ], 
     "infosmart": [
@@ -230,6 +244,11 @@
             "IW.TO"
         ]
     ], 
+    "iridex cp": [
+        [
+            "IRIX"
+        ]
+    ], 
     "ishares intl high yld currency h": [
         [
             "HHYX"
@@ -251,9 +270,11 @@
             "IBG-DB-C.TO"
         ]
     ], 
-    "ishares utilities multifactor": [
+    "innealta capital country rotatio": [
         [
-            "UTLF"
+            "ICCIX", 
+            "ICCNX", 
+            "COUAX"
         ]
     ], 
     "id watchdog": [
@@ -264,11 +285,6 @@
     "inotek pharma cmn": [
         [
             "ITEK"
-        ]
-    ], 
-    "insignia macro fund class a": [
-        [
-            "IGMFX"
         ]
     ], 
     "intelgenx technologs": [
@@ -286,6 +302,11 @@
             "ID.VN"
         ]
     ], 
+    "invesco global real estate fund": [
+        [
+            "ARGYX"
+        ]
+    ], 
     "ing lord abbett affiliated ptf": [
         [
             "ISLIX"
@@ -296,9 +317,9 @@
             "TDTT"
         ]
     ], 
-    "invict oil gas": [
+    "ideaedge": [
         [
-            "IGG.VN"
+            "IDED"
         ]
     ], 
     "ivy proshares russell 2000 divid": [
@@ -320,9 +341,9 @@
             "ESGU"
         ]
     ], 
-    "invesco summit fund class r5": [
+    "inca one gold": [
         [
-            "SMITX"
+            "IO.VN"
         ]
     ], 
     "invesco greater china fund cl a": [
@@ -347,15 +368,15 @@
     ], 
     "ivy science technology fund": [
         [
-            "ISTEX", 
+            "ISTNX", 
+            "WSTYX", 
+            "WSTRX", 
+            "WSTAX", 
+            "WSTCX", 
             "ISTIX", 
-            "WSTRX"
-        ], 
-        "WSTAX", 
-        "WSTBX", 
-        "WSTCX", 
-        "WSTYX", 
-        "ISTNX"
+            "WSTBX", 
+            "ISTEX"
+        ]
     ], 
     "invesco greater china fund cl y": [
         [
@@ -365,6 +386,11 @@
     "intl samuel exploration": [
         [
             "SAZ.VN"
+        ]
+    ], 
+    "isign media solutions": [
+        [
+            "ISD.VN"
         ]
     ], 
     "ivy value fund class r6": [
@@ -386,13 +412,13 @@
     ], 
     "integrys energy": [
         [
-            "IEH"
-        ], 
-        "TEG"
+            "IEH", 
+            "TEG"
+        ]
     ], 
-    "interpublic of": [
+    "ivy bond fund class e": [
         [
-            "IPG"
+            "IVBEX"
         ]
     ], 
     "ivy bond fund class c": [
@@ -410,9 +436,9 @@
             "IBOAX"
         ]
     ], 
-    "itus cmn": [
+    "isramco": [
         [
-            "ITUS"
+            "ISRL"
         ]
     ], 
     "implantable vision": [
@@ -435,24 +461,19 @@
             "INLX"
         ]
     ], 
-    "industrial alliance pref": [
+    "international chs res": [
         [
-            "IAG-PR-E.TO", 
-            "IAG-PR-G.TO"
+            "ICJ-H.VN"
         ]
     ], 
-    "ing strategic allocation growth": [
+    "icon fund class s": [
         [
-            "AAFBX", 
-            "AAFCX", 
-            "ASCEX", 
-            "ATAAX", 
-            "IDSGX"
+            "ICNZX"
         ]
     ], 
-    "ishares acwi ex us currency hedg": [
+    "inteliquent cmn": [
         [
-            "HAWX"
+            "IQNT"
         ]
     ], 
     "india consumer egshares": [
@@ -465,9 +486,9 @@
             "ICNAX"
         ]
     ], 
-    "icon fund class c": [
+    "ing marsico growth fund a class": [
         [
-            "ICNCX"
+            "IMGAX"
         ]
     ], 
     "ing principal protection fund x": [
@@ -475,9 +496,9 @@
             "IPXBX"
         ]
     ], 
-    "intergroup cp the": [
+    "iq us real estate smallcap etf": [
         [
-            "INTG"
+            "ROOF"
         ]
     ], 
     "ing fundamental research fund": [
@@ -598,9 +619,9 @@
             "PODD"
         ]
     ], 
-    "interact holding grp": [
+    "interpharm hldgs": [
         [
-            "IHGR"
+            "IPA"
         ]
     ], 
     "ing index plus small cap fund": [
@@ -620,9 +641,9 @@
             "ICCC"
         ]
     ], 
-    "infor acquisition w": [
+    "ing ubs us large cap equity port": [
         [
-            "IAC-WT.TO"
+            "IMRIX"
         ]
     ], 
     "icm small portfolio inst": [
@@ -690,11 +711,6 @@
             "ICGE"
         ]
     ], 
-    "ibio": [
-        [
-            "IBIO"
-        ]
-    ], 
     "iron strategic income fund inves": [
         [
             "IRNIX"
@@ -710,9 +726,9 @@
             "RX"
         ]
     ], 
-    "ihs": [
+    "inv metals": [
         [
-            "IHS"
+            "INV.TO"
         ]
     ], 
     "ivanhoe mines ltdca": [
@@ -725,9 +741,10 @@
             "INSW"
         ]
     ], 
-    "intrinsyc technologies c": [
+    "interoil": [
         [
-            "ITC.TO"
+            "IOL.TO", 
+            "IOC"
         ]
     ], 
     "ise global platinum index first": [
@@ -763,6 +780,11 @@
             "IWCAX"
         ]
     ], 
+    "invesco dividend income fd cl a": [
+        [
+            "IAUTX"
+        ]
+    ], 
     "immunogen": [
         [
             "IMGN"
@@ -794,14 +816,9 @@
             "ICE"
         ]
     ], 
-    "itron": [
+    "invesco income fund investor cla": [
         [
-            "ITRI"
-        ]
-    ], 
-    "inzon": [
-        [
-            "IZON"
+            "AIIVX"
         ]
     ], 
     "ing mfs total return fund a clas": [
@@ -856,11 +873,6 @@
             "ISH-"
         ]
     ], 
-    "immunicon": [
-        [
-            "IMMC"
-        ]
-    ], 
     "interactive brokers": [
         [
             "IBKR"
@@ -894,11 +906,6 @@
     "insignia energy": [
         [
             "ISN.TO"
-        ]
-    ], 
-    "inphi": [
-        [
-            "IPHI"
         ]
     ], 
     "imperial holdings": [
@@ -952,11 +959,9 @@
             "SUS-P.VN"
         ]
     ], 
-    "innealta capital risk based oppo": [
+    "iteris cmn stk": [
         [
-            "ROMAX", 
-            "ROMIX", 
-            "ROMNX"
+            "ITI"
         ]
     ], 
     "ishares min vol global currency": [
@@ -974,9 +979,9 @@
             "IVEXX"
         ]
     ], 
-    "ivy money market fund class b": [
+    "ishares growth core port": [
         [
-            "WRBXX"
+            "XGR.TO"
         ]
     ], 
     "ivy money market fund class c": [
@@ -1019,19 +1024,14 @@
             "VUSSX"
         ]
     ], 
-    "intech emerging markets managed": [
+    "invesco strategic income fund": [
         [
-            "JOLAX", 
-            "JOLCX", 
-            "JOLDX", 
-            "JOLIX", 
-            "JOLSX", 
-            "JOLTX"
-        ]
-    ], 
-    "ishares intl momentum factor etf": [
-        [
-            "IMTM"
+            "SIZAX", 
+            "SIZCX", 
+            "SIZFX", 
+            "SIZRX", 
+            "SIZSX", 
+            "SIZYX"
         ]
     ], 
     "isi managed municipal fund class": [
@@ -1049,14 +1049,9 @@
             "EGINX"
         ]
     ], 
-    "iowa telecom svcs": [
+    "insightful": [
         [
-            "IWA"
-        ]
-    ], 
-    "ing blackrock large cap value": [
-        [
-            "IBLVX"
+            "IFUL"
         ]
     ], 
     "interphase": [
@@ -1075,9 +1070,9 @@
             "IIASX"
         ]
     ], 
-    "interlink us network": [
+    "invesco us smallmid cap valu": [
         [
-            "IUSN"
+            "MSMQX"
         ]
     ], 
     "independence energy": [
@@ -1095,14 +1090,9 @@
             "IBX.VN"
         ]
     ], 
-    "invesco technology fd cl c shs": [
+    "industrial svcs": [
         [
-            "ITHCX"
-        ]
-    ], 
-    "ivy targeted return bd fd cl a": [
-        [
-            "IRBAX"
+            "IDSA"
         ]
     ], 
     "ishares core sp tsx": [
@@ -1110,9 +1100,9 @@
             "XEI.TO"
         ]
     ], 
-    "intreorg systems": [
+    "investment grade floating rate v": [
         [
-            "IORG"
+            "FLTR"
         ]
     ], 
     "invesco basic balanced fund inve": [
@@ -1177,9 +1167,10 @@
             "HGI"
         ]
     ], 
-    "ishares dec 2021 term muni bond": [
+    "ivy small cap value fund class r": [
         [
-            "IBMJ"
+            "IYSMX", 
+            "ISPVX"
         ]
     ], 
     "ing marsico growth fund s 2 clas": [
@@ -1190,11 +1181,6 @@
     "international equity portfolio": [
         [
             "HLINX"
-        ]
-    ], 
-    "ivany nguyen": [
-        [
-            "IVNG"
         ]
     ], 
     "invesco endeavor fund class a": [
@@ -1212,9 +1198,9 @@
             "ATDBX"
         ]
     ], 
-    "ishares fallen angels usd bond": [
+    "ing emerging countries qualified": [
         [
-            "FALN"
+            "NACQX"
         ]
     ], 
     "ing disciplined international": [
@@ -1257,9 +1243,9 @@
             "IGFVX"
         ]
     ], 
-    "industrial alliance 59": [
+    "international energy": [
         [
-            "IAG-PR-F.TO"
+            "IENI"
         ]
     ], 
     "ishares intl fundamental": [
@@ -1361,9 +1347,9 @@
             "INVA"
         ]
     ], 
-    "innovive pharmaceutl": [
+    "ivy small cap value fund class e": [
         [
-            "IVPH"
+            "IYVIX"
         ]
     ], 
     "invesco high yield municipal cla": [
@@ -1373,12 +1359,12 @@
     ], 
     "ishares sp tsx capped": [
         [
-            "XIT.TO"
-        ], 
-        "XRE.TO", 
-        "XFN.TO", 
-        "XMA.TO", 
-        "XST.TO"
+            "XMA.TO", 
+            "XRE.TO", 
+            "XST.TO", 
+            "XIT.TO", 
+            "XFN.TO"
+        ]
     ], 
     "israel growth ut b": [
         [
@@ -1398,11 +1384,6 @@
     "intl royalty": [
         [
             "IRC.TO"
-        ]
-    ], 
-    "ivy balanced fund class b": [
-        [
-            "IBNBX"
         ]
     ], 
     "ing wells fargo mid cap discipli": [
@@ -1451,9 +1432,9 @@
             "ITH.TO"
         ]
     ], 
-    "intersil cla": [
+    "interm bond vanguard": [
         [
-            "ISIL"
+            "VCIT"
         ]
     ], 
     "intrepid capital fund insti clas": [
@@ -1482,11 +1463,6 @@
             "VVR"
         ]
     ], 
-    "ing direct index plus small cap": [
-        [
-            "IDSOX"
-        ]
-    ], 
     "invesco high income municipal fu": [
         [
             "AHMBX", 
@@ -1511,9 +1487,9 @@
     ], 
     "inception mining": [
         [
-            "IMIIE"
-        ], 
-        "IMII"
+            "IMIIE", 
+            "IMII"
+        ]
     ], 
     "invesco high income municipal fd": [
         [
@@ -1565,6 +1541,11 @@
             "CROP"
         ]
     ], 
+    "ilinc comm": [
+        [
+            "ILC"
+        ]
+    ], 
     "ivy mid cap income opportunities": [
         [
             "IVOAX", 
@@ -1589,10 +1570,9 @@
             "GTDFX"
         ]
     ], 
-    "ipath us treasury steepener etn": [
+    "ishares dec 2025 term etf": [
         [
-            "SST-U.TO", 
-            "SST.TO"
+            "IBDQ"
         ]
     ], 
     "ironwood pharmaceuti": [
@@ -1626,9 +1606,9 @@
             "IRSB"
         ]
     ], 
-    "inmet": [
+    "invested conservative portfolio": [
         [
-            "IMN.TO"
+            "WICAX"
         ]
     ], 
     "ishares intl devp real estate": [
@@ -1667,14 +1647,19 @@
             "IMOIX"
         ]
     ], 
-    "index call warrants linked": [
+    "ibbotson aggressive growth etf a": [
         [
-            "NKI.W"
+            "AGTFX"
         ]
     ], 
     "inventiv health": [
         [
             "VTIV"
+        ]
+    ], 
+    "ivy energy fund class r6": [
+        [
+            "IENRX"
         ]
     ], 
     "ivax diagnostics": [
@@ -1754,14 +1739,14 @@
             "IBDB"
         ]
     ], 
-    "iron tank resources": [
+    "icon healthcare fund class s": [
         [
-            "TNK.VN"
+            "ICHCX"
         ]
     ], 
-    "icon core equity fund class": [
+    "ikona gear intl": [
         [
-            "ICNIX"
+            "IKGI"
         ]
     ], 
     "intl quantitative valueshares": [
@@ -1799,9 +1784,9 @@
             "JRCNX"
         ]
     ], 
-    "intrepid potash": [
+    "ing high income floating": [
         [
-            "IPI"
+            "IHL-UN.TO"
         ]
     ], 
     "intl x chequer resources": [
@@ -1824,9 +1809,9 @@
             "INCT"
         ]
     ], 
-    "imperial metals": [
+    "ivy targeted return bd fd cl a": [
         [
-            "III.TO"
+            "IRBAX"
         ]
     ], 
     "invesco short term bond fund cla": [
@@ -1847,14 +1832,19 @@
             "INHIU"
         ]
     ], 
-    "ibsg intl": [
+    "invacare": [
         [
-            "IBIN"
+            "IVC"
         ]
     ], 
     "ihs markit": [
         [
             "INFO"
+        ]
+    ], 
+    "immunosyn corporatin": [
+        [
+            "IMYN"
         ]
     ], 
     "inksure technologies": [
@@ -1870,11 +1860,6 @@
     "ing global technology fund s 2 c": [
         [
             "IGSTX"
-        ]
-    ], 
-    "inlet resources": [
-        [
-            "INL.VN"
         ]
     ], 
     "ipath long enhcd msci em index e": [
@@ -1907,13 +1892,18 @@
             "VGIT"
         ]
     ], 
+    "ing ser fd balanced fund class o": [
+        [
+            "IDBAX"
+        ]
+    ], 
     "industrial alliance ins": [
         [
+            "IAG.TO", 
+            "IAG-PR-A.TO", 
+            "IAG-PC.TO", 
             "IAG-PF.TO"
-        ], 
-        "IAG-PC.TO", 
-        "IAG.TO", 
-        "IAG-PR-A.TO"
+        ]
     ], 
     "invesco capital development fund": [
         [
@@ -1922,14 +1912,15 @@
             "ACDVX"
         ]
     ], 
-    "ing alternative beta fund": [
+    "invesco advantage muni income": [
         [
-            "IIABX"
+            "XVKIX", 
+            "VKI"
         ]
     ], 
-    "invesco basic value fund class a": [
+    "isco intl": [
         [
-            "GTVLX"
+            "ISO"
         ]
     ], 
     "invesco global infrastructure fu": [
@@ -2002,9 +1993,9 @@
             "VKLCX"
         ]
     ], 
-    "invesco basic value fund class y": [
+    "ivy energy fund class": [
         [
-            "GTVYX"
+            "IVEIX"
         ]
     ], 
     "isi total return us treasury f": [
@@ -2022,18 +2013,23 @@
             "IDXX"
         ]
     ], 
-    "intact financial sub receip": [
+    "ing pioneer mid cap value portfo": [
         [
-            "IFC-R.TO"
+            "IPMCX"
+        ]
+    ], 
+    "innuity": [
+        [
+            "INNU"
         ]
     ], 
     "invesco financial services fd": [
         [
-            "FSFSX"
-        ], 
-        "IFSAX", 
-        "IFSBX", 
-        "IFSCX"
+            "IFSCX", 
+            "FSFSX", 
+            "IFSAX", 
+            "IFSBX"
+        ]
     ], 
     "invesco value ii fund class b": [
         [
@@ -2051,9 +2047,14 @@
             "IDFIX"
         ]
     ], 
-    "iq 50 hedged ftse": [
+    "intervoice": [
         [
-            "HFXJ"
+            "INTV"
+        ]
+    ], 
+    "invesco basic value fund class r": [
+        [
+            "GTVRX"
         ]
     ], 
     "invictus financial": [
@@ -2061,9 +2062,14 @@
             "IVF-H.VN"
         ]
     ], 
-    "industrial svcs": [
+    "invesco gold precious metals f": [
         [
-            "IDSA"
+            "FGLDX", 
+            "IGDAX", 
+            "IGDBX", 
+            "IGDCX", 
+            "IGDYX", 
+            "IGDSX"
         ]
     ], 
     "icahn enterprises": [
@@ -2100,26 +2106,14 @@
             "IDTOX"
         ]
     ], 
-    "ivy crossover credit fund cl e": [
+    "iberiabank dp sh b": [
         [
-            "ICKEX"
-        ]
-    ], 
-    "iq real return etf": [
-        [
-            "CPI"
+            "IBKCP"
         ]
     ], 
     "ing international value fund": [
         [
             "IIVWX"
-        ]
-    ], 
-    "invesco small cap discovery fund": [
-        [
-            "VISCX", 
-            "VESCX", 
-            "VFSCX"
         ]
     ], 
     "integrity high income fund class": [
@@ -2170,6 +2164,11 @@
             "ACSHX"
         ]
     ], 
+    "inplay oil": [
+        [
+            "IPO.TO"
+        ]
+    ], 
     "ishares premium money market etf": [
         [
             "CMR-A.TO"
@@ -2216,11 +2215,6 @@
     "ing international portfolio fund": [
         [
             "IIPSX"
-        ]
-    ], 
-    "ishares intl aggregate bond fund": [
-        [
-            "IAGG"
         ]
     ], 
     "investools": [
@@ -2302,11 +2296,6 @@
             "AMLSX"
         ]
     ], 
-    "ing index plus large cap fund c": [
-        [
-            "AELIX"
-        ]
-    ], 
     "interm term bond etf vanguard": [
         [
             "BIV"
@@ -2342,11 +2331,6 @@
             "ILOG"
         ]
     ], 
-    "invesco floating rate fund cl r6": [
-        [
-            "AFRFX"
-        ]
-    ], 
     "ict": [
         [
             "ICTG"
@@ -2357,9 +2341,12 @@
             "ROY"
         ]
     ], 
-    "innvest reit trust units": [
+    "ishares russell 3000 etf 529 por": [
         [
-            "INN-UN.TO"
+            "IRDAX", 
+            "IRDCX", 
+            "IRDEX", 
+            "CIEUX"
         ]
     ], 
     "itonis": [
@@ -2384,19 +2371,19 @@
     ], 
     "inland real estate": [
         [
-            "IRC", 
-            "IRC-A"
-        ], 
-        "IRC-B"
+            "IRC-A", 
+            "IRC-B", 
+            "IRC"
+        ]
     ], 
     "iq leaders gtaa tracker etf": [
         [
             "QGTA"
         ]
     ], 
-    "iporussia": [
+    "invesco moderate growth alloctio": [
         [
-            "IPOR"
+            "ACMGX"
         ]
     ], 
     "iq hedge market neutral tracker": [
@@ -2404,9 +2391,9 @@
             "QMN"
         ]
     ], 
-    "inventure foods": [
+    "intermune": [
         [
-            "SNAK"
+            "ITMN"
         ]
     ], 
     "invesco pennsylvania tax free": [
@@ -2428,11 +2415,10 @@
             "NILIX"
         ]
     ], 
-    "igm financial": [
+    "ishares sp tsx smallcap": [
         [
-            "IGM-PB.TO"
-        ], 
-        "IGM.TO"
+            "XCS.TO"
+        ]
     ], 
     "ing mfs utilities portfolio adv": [
         [
@@ -2446,19 +2432,19 @@
     ], 
     "ivy dividend opportunities fund": [
         [
-            "IVDCX"
-        ], 
-        "IDIEX", 
-        "IVDAX", 
-        "IVDBX", 
-        "IVDIX", 
-        "IVDYX", 
-        "IYDVX", 
-        "IDOTX"
+            "IVDCX", 
+            "IVDAX", 
+            "IYDVX", 
+            "IVDYX", 
+            "IDIEX", 
+            "IDOTX", 
+            "IVDBX", 
+            "IVDIX"
+        ]
     ], 
-    "intl isotopes": [
+    "integrated biopharma": [
         [
-            "INIS"
+            "INBP"
         ]
     ], 
     "invo bioscience": [
@@ -2466,9 +2452,9 @@
             "IVOB"
         ]
     ], 
-    "ironbridge large cap fund": [
+    "ibis technology cp": [
         [
-            "IBLCX"
+            "IBIS"
         ]
     ], 
     "invesco floating rate fund class": [
@@ -2555,23 +2541,18 @@
     ], 
     "ivanhoe energy": [
         [
-            "IVAN"
-        ], 
-        "IE.TO"
+            "IVAN", 
+            "IE.TO"
+        ]
     ], 
     "ishares core msci all": [
         [
             "XAW.TO"
         ]
     ], 
-    "installed building products": [
+    "intl high yield bond etf vaneck": [
         [
-            "IBP"
-        ]
-    ], 
-    "ishares canada currency hedged": [
-        [
-            "HEWC"
+            "IHY"
         ]
     ], 
     "irish investment fund": [
@@ -2579,9 +2560,11 @@
             "IRL"
         ]
     ], 
-    "ishares int rate hedged em bond": [
+    "ishares tips bond etf 529 portfo": [
         [
-            "EMBH"
+            "IBTAX", 
+            "IBTCX", 
+            "IBTEX"
         ]
     ], 
     "in touch survey systems": [
@@ -2594,20 +2577,10 @@
             "IPCR"
         ]
     ], 
-    "ing get fund u s core portfolio": [
+    "invesco dividend income fd inv c": [
         [
-            "IGUAX", 
-            "IGUDX", 
-            "IGUEX", 
-            "IGUFX"
-        ], 
-        "IGUCX", 
-        "IGUBX", 
-        "IGUGX", 
-        "IGUHX", 
-        "IGUIX", 
-        "IGUJX", 
-        "IGUKX"
+            "FSTUX"
+        ]
     ], 
     "ivernia": [
         [
@@ -2619,14 +2592,14 @@
             "ICOPW"
         ]
     ], 
-    "ing legg mason value fund a clas": [
+    "ishares us fixed income balan": [
         [
-            "ILVVX"
+            "INC"
         ]
     ], 
-    "icon energy fund class c": [
+    "intersearch": [
         [
-            "ICEEX"
+            "IGO"
         ]
     ], 
     "invesco income fund institutiona": [
@@ -2634,9 +2607,9 @@
             "AIIRX"
         ]
     ], 
-    "ishares msci em": [
+    "innvest re investment trust 6": [
         [
-            "EEML"
+            "INN-DB-B.TO"
         ]
     ], 
     "inhibiton therapeutc": [
@@ -2695,25 +2668,19 @@
             "ACERX"
         ]
     ], 
-    "invesco american franchise fund": [
+    "invesco growth income fund": [
         [
-            "VAFAX", 
-            "VAFBX", 
-            "VAFCX", 
-            "VAFIX", 
-            "VAFNX", 
-            "VAFFX", 
-            "VAFRX"
+            "ACGKX"
         ]
     ], 
-    "ing principal protection funds v": [
+    "inmedica development": [
         [
-            "INIBX"
+            "IMDD"
         ]
     ], 
-    "illini il new": [
+    "ishares intl smallcap multifacto": [
         [
-            "ILII"
+            "ISCF"
         ]
     ], 
     "ing fmr mid cap growth fund s 2": [
@@ -2768,9 +2735,9 @@
             "PI"
         ]
     ], 
-    "ivy capital appreciation fund": [
+    "intl krl resources": [
         [
-            "IVAIX"
+            "IRK.VN"
         ]
     ], 
     "international equity fund c cla": [
@@ -2778,9 +2745,16 @@
             "FIECX"
         ]
     ], 
-    "ishares brazil smallcap etf": [
+    "invesco international core equit": [
         [
-            "EWZS"
+            "IBVAX", 
+            "IBVBX", 
+            "IBVCX", 
+            "IBVIX", 
+            "IIBCX", 
+            "IIBRX", 
+            "IBVYX", 
+            "IBVFX"
         ]
     ], 
     "ivy real estate securities fund": [
@@ -2798,6 +2772,11 @@
     "ishares convertible bond etf": [
         [
             "ICVT"
+        ]
+    ], 
+    "ing value choice fund class": [
+        [
+            "PAVIX"
         ]
     ], 
     "ing lifestyle growth fund s 1": [
@@ -2860,11 +2839,6 @@
             "IMMCX"
         ]
     ], 
-    "ing alternative beta fund w": [
-        [
-            "IABWX"
-        ]
-    ], 
     "ivy managed europeanpacific fun": [
         [
             "IVMAX", 
@@ -2900,9 +2874,9 @@
             "IDSY"
         ]
     ], 
-    "invesco dividend income fd cl a": [
+    "ishares diversified mont": [
         [
-            "IAUTX"
+            "XTR.TO"
         ]
     ], 
     "ista pharmaceuticals": [
@@ -2951,11 +2925,6 @@
             "IXC-U.VN"
         ]
     ], 
-    "isramco": [
-        [
-            "ISRL"
-        ]
-    ], 
     "ing fmr earnings growth portfol": [
         [
             "FEGJX", 
@@ -2993,15 +2962,21 @@
             "ICEQX"
         ]
     ], 
+    "ing get u s core portfolio seri": [
+        [
+            "IGULX", 
+            "IGUMX"
+        ]
+    ], 
     "integrity energized dividend fu": [
         [
             "NRGDX", 
             "NRGUX"
         ]
     ], 
-    "inter atlantic finl": [
+    "inlet resources": [
         [
-            "IAN"
+            "INL.VN"
         ]
     ], 
     "immunocellular therapeutics warr": [
@@ -3014,9 +2989,9 @@
             "NSP.W"
         ]
     ], 
-    "ivy bond fund class e": [
+    "interpublic of": [
         [
-            "IVBEX"
+            "IPG"
         ]
     ], 
     "ingevity": [
@@ -3029,9 +3004,9 @@
             "FTPIX"
         ]
     ], 
-    "ionatron cv pfd": [
+    "ivy core equity fund class y": [
         [
-            "IOTNP"
+            "WCEYX"
         ]
     ], 
     "institutional advisors largecap": [
@@ -3059,15 +3034,9 @@
             "SCIF"
         ]
     ], 
-    "ivy asset strategy new opportuni": [
+    "itus cmn": [
         [
-            "INOAX", 
-            "INOBX", 
-            "INOCX", 
-            "INOEX", 
-            "INOIX", 
-            "INORX", 
-            "INOYX"
+            "ITUS"
         ]
     ], 
     "icon consumer staples fund class": [
@@ -3091,9 +3060,10 @@
             "ACHJX"
         ]
     ], 
-    "informatica": [
+    "institutional fiduciary trust": [
         [
-            "INFA"
+            "INRXX", 
+            "INFXX"
         ]
     ], 
     "istar financial 7875 pre": [
@@ -3101,9 +3071,9 @@
             "STA-E"
         ]
     ], 
-    "integrated environmt": [
+    "ivy core equity fund class r": [
         [
-            "IEVM"
+            "IYCEX"
         ]
     ], 
     "ing tactical asset allocation fu": [
@@ -3167,21 +3137,20 @@
             "ICNN"
         ]
     ], 
-    "india globalization capital": [
+    "ing principal protection fund xi": [
         [
-            "IGC.U"
-        ], 
-        "IGC", 
-        "IGC.W"
-    ], 
-    "invesco constellation fund insti": [
-        [
-            "CSITX"
+            "IXIAX", 
+            "IXICX"
         ]
     ], 
-    "invesco moderate growth alloctio": [
+    "research a cmn": [
         [
-            "ACMGX"
+            "INCR"
+        ]
+    ], 
+    "iporussia": [
+        [
+            "IPOR"
         ]
     ], 
     "ita corpbanca": [
@@ -3189,9 +3158,9 @@
             "ITCB"
         ]
     ], 
-    "intermune": [
+    "inventure foods": [
         [
-            "ITMN"
+            "SNAK"
         ]
     ], 
     "innovative solsup": [
@@ -3201,9 +3170,9 @@
     ], 
     "insite vision": [
         [
-            "ISV"
-        ], 
-        "INSV"
+            "ISV", 
+            "INSV"
+        ]
     ], 
     "icrystal": [
         [
@@ -3231,9 +3200,10 @@
             "IDN"
         ]
     ], 
-    "international chs res": [
+    "industrial alliance pref": [
         [
-            "ICJ-H.VN"
+            "IAG-PR-E.TO", 
+            "IAG-PR-G.TO"
         ]
     ], 
     "innodata": [
@@ -3251,9 +3221,13 @@
             "IOLIX"
         ]
     ], 
-    "icon fund class s": [
+    "ing strategic allocation growth": [
         [
-            "ICNZX"
+            "AAFBX", 
+            "AAFCX", 
+            "ASCEX", 
+            "ATAAX", 
+            "IDSGX"
         ]
     ], 
     "isis pharmaceuticals": [
@@ -3291,9 +3265,9 @@
             "IOBCX"
         ]
     ], 
-    "inteliquent cmn": [
+    "ishares acwi ex us currency hedg": [
         [
-            "IQNT"
+            "HAWX"
         ]
     ], 
     "international basic materials": [
@@ -3309,11 +3283,6 @@
     "intest": [
         [
             "INTT"
-        ]
-    ], 
-    "ivy crossover credit fund cl y": [
-        [
-            "ICKYX"
         ]
     ], 
     "ic isaacs": [
@@ -3338,29 +3307,29 @@
     ], 
     "imris": [
         [
-            "IM.TO"
-        ], 
-        "IMRS"
+            "IM.TO", 
+            "IMRS"
+        ]
     ], 
-    "ing lord abbett affiliated portf": [
+    "ishares msci multifactor em etf": [
         [
-            "ISLSX"
+            "EMGF"
         ]
     ], 
     "ibi": [
         [
-            "IBI.VN"
-        ], 
-        "IBG.TO"
+            "IBI.VN", 
+            "IBG.TO"
+        ]
     ], 
     "ing international value fund cla": [
         [
-            "NQGVX"
-        ], 
-        "NIIVX", 
-        "NIVAX", 
-        "NIVBX", 
-        "NIVCX"
+            "NIVBX", 
+            "NQGVX", 
+            "NIVCX", 
+            "NIVAX", 
+            "NIIVX"
+        ]
     ], 
     "ituran location": [
         [
@@ -3405,9 +3374,14 @@
             "ICLK"
         ]
     ], 
-    "ing marsico growth fund a class": [
+    "icon fund class c": [
         [
-            "IMGAX"
+            "ICNCX"
+        ]
+    ], 
+    "iweb": [
+        [
+            "IWB.VN"
         ]
     ], 
     "invesco america value fund class": [
@@ -3420,14 +3394,15 @@
             "IBH.VN"
         ]
     ], 
-    "ishares sp tsx smallcap": [
+    "igm financial": [
         [
-            "XCS.TO"
+            "IGM-PB.TO", 
+            "IGM.TO"
         ]
     ], 
-    "inform exploration": [
+    "inv growth floating rate etf spd": [
         [
-            "IX.VN"
+            "FLRN"
         ]
     ], 
     "immunovaccine": [
@@ -3485,9 +3460,9 @@
             "ACEHX"
         ]
     ], 
-    "invesco dynamics fd cl b shs": [
+    "intl lott totl sys": [
         [
-            "IDYBX"
+            "ITSI"
         ]
     ], 
     "ishares min vol em currency hedg": [
@@ -3566,9 +3541,9 @@
             "IBN"
         ]
     ], 
-    "ing international fund class a": [
+    "integral systems": [
         [
-            "LEXIX"
+            "ISYS"
         ]
     ], 
     "inka productions": [
@@ -3586,24 +3561,14 @@
             "IPA.VN"
         ]
     ], 
-    "ibis technology cp": [
+    "ironbridge large cap fund": [
         [
-            "IBIS"
+            "IBLCX"
         ]
     ], 
     "ishares em esg select etf": [
         [
             "ESGE"
-        ]
-    ], 
-    "invesco gold precious metals f": [
-        [
-            "FGLDX", 
-            "IGDAX", 
-            "IGDBX", 
-            "IGDCX", 
-            "IGDYX", 
-            "IGDSX"
         ]
     ], 
     "iq enhanced core plus bond": [
@@ -3669,9 +3634,9 @@
     ], 
     "ics copper systems": [
         [
-            "ICX.VN"
-        ], 
-        "ICX-WT.VN"
+            "ICX.VN", 
+            "ICX-WT.VN"
+        ]
     ], 
     "ing magnacap fund class m": [
         [
@@ -3757,14 +3722,14 @@
             "ISH-A"
         ]
     ], 
-    "independent nickel": [
+    "ishares intl momentum factor etf": [
         [
-            "INI.TO"
+            "IMTM"
         ]
     ], 
-    "invesco dynamics fund class r": [
+    "invesco core bond fund class a": [
         [
-            "IDYRX"
+            "TBRAX"
         ]
     ], 
     "industrials sector bond ishares": [
@@ -3775,11 +3740,6 @@
     "international enexco": [
         [
             "IEC.VN"
-        ]
-    ], 
-    "income opportunity realty trust": [
-        [
-            "IOT"
         ]
     ], 
     "invesco multi asset inflation fu": [
@@ -3819,9 +3779,9 @@
             "IMARX"
         ]
     ], 
-    "iq hedge event driven tracker": [
+    "ivy balanced fund class b": [
         [
-            "QED"
+            "IBNBX"
         ]
     ], 
     "ivy balanced fund class c": [
@@ -3829,9 +3789,9 @@
             "IBNCX"
         ]
     ], 
-    "ivy balanced fund class a": [
+    "invesco vi equity income fun": [
         [
-            "IBNAX"
+            "UEIIX"
         ]
     ], 
     "invesco endeavor fund class r s": [
@@ -3882,6 +3842,11 @@
     "intralinks holdings": [
         [
             "IL"
+        ]
+    ], 
+    "investors cash tr treasury ptf": [
+        [
+            "ITVXX"
         ]
     ], 
     "ishares 1 10yr ladder go": [
@@ -3935,9 +3900,9 @@
             "INQ.TO"
         ]
     ], 
-    "ivy global bond fund class r": [
+    "ivany nguyen": [
         [
-            "IYGOX"
+            "IVNG"
         ]
     ], 
     "ivy global bond fund class y": [
@@ -3955,14 +3920,9 @@
             "XVTAX"
         ]
     ], 
-    "invesco strategic income fund": [
+    "invesco comstock fund": [
         [
-            "SIZAX", 
-            "SIZCX", 
-            "SIZFX", 
-            "SIZRX", 
-            "SIZSX", 
-            "SIZYX"
+            "ICSFX"
         ]
     ], 
     "invesco sp 500 index fund class": [
@@ -3974,9 +3934,9 @@
             "SPISX"
         ]
     ], 
-    "index funds sp 500 equal weight": [
+    "invesco vi american value fund s": [
         [
-            "INDEX"
+            "UMCVX"
         ]
     ], 
     "invesco global core equity fund": [
@@ -3995,14 +3955,14 @@
             "IFB-UN.TO"
         ]
     ], 
-    "ing value choice fund class": [
+    "intermolecular": [
         [
-            "PAVIX"
+            "IMI"
         ]
     ], 
-    "ivy municipal bond fund class b": [
+    "inphi": [
         [
-            "WMBBX"
+            "IPHI"
         ]
     ], 
     "ishares sp tsx venture": [
@@ -4016,9 +3976,11 @@
             "CVD.TO"
         ]
     ], 
-    "iteris cmn stk": [
+    "innealta capital risk based oppo": [
         [
-            "ITI"
+            "ROMAX", 
+            "ROMIX", 
+            "ROMNX"
         ]
     ], 
     "ivy mid cap growth fund class r6": [
@@ -4059,9 +4021,9 @@
             "CITPX"
         ]
     ], 
-    "investment grade floating rate v": [
+    "intreorg systems": [
         [
-            "FLTR"
+            "IORG"
         ]
     ], 
     "imperial ginseng products": [
@@ -4074,10 +4036,9 @@
             "ILSYX"
         ]
     ], 
-    "ivy small cap value fund class r": [
+    "ishares dec 2021 term muni bond": [
         [
-            "IYSMX", 
-            "ISPVX"
+            "IBMJ"
         ]
     ], 
     "ivy small cap value fund class y": [
@@ -4085,14 +4046,19 @@
             "IYSYX"
         ]
     ], 
+    "invesco dynamics fund investor c": [
+        [
+            "FIDYX"
+        ]
+    ], 
     "ithaka acq uts": [
         [
             "ALUSU"
         ]
     ], 
-    "international energy": [
+    "industrial alliance 59": [
         [
-            "IENI"
+            "IAG-PR-F.TO"
         ]
     ], 
     "ifli acquisition": [
@@ -4117,9 +4083,9 @@
             "IMICX"
         ]
     ], 
-    "ivy small cap value fund class e": [
+    "innovive pharmaceutl": [
         [
-            "IYVIX"
+            "IVPH"
         ]
     ], 
     "invesco american value fund clas": [
@@ -4137,9 +4103,9 @@
             "IENYX"
         ]
     ], 
-    "immtech pharm": [
+    "ing classic money market fund": [
         [
-            "IMM"
+            "IMMXX"
         ]
     ], 
     "ing legg mason partners large": [
@@ -4168,9 +4134,9 @@
             "IOFB"
         ]
     ], 
-    "ishares nasdaq 100 index": [
+    "infor acquisition c": [
         [
-            "XQQ.TO"
+            "IAC-A.TO"
         ]
     ], 
     "invesco commodoties strategy fu": [
@@ -4194,11 +4160,6 @@
             "CYH.TO"
         ]
     ], 
-    "ipath lead subindex tr etn": [
-        [
-            "LD"
-        ]
-    ], 
     "ing smallcap value choice fund c": [
         [
             "SAABX"
@@ -4210,19 +4171,19 @@
             "IFC-PR-C.TO"
         ]
     ], 
-    "icon healthcare fund class s": [
+    "iron tank resources": [
         [
-            "ICHCX"
+            "TNK.VN"
         ]
     ], 
-    "ing high income floating": [
+    "intrepid potash": [
         [
-            "IHL-UN.TO"
+            "IPI"
         ]
     ], 
-    "invacare": [
+    "ibsg intl": [
         [
-            "IVC"
+            "IBIN"
         ]
     ], 
     "invesco municipal fund class b": [
@@ -4246,19 +4207,14 @@
             "ICHEX"
         ]
     ], 
-    "invesco municipal fund class c": [
-        [
-            "IMUHX"
-        ]
-    ], 
     "international millennium mining": [
         [
             "IMI.VN"
         ]
     ], 
-    "intl high yield bond etf vaneck": [
+    "ishares canada currency hedged": [
         [
-            "IHY"
+            "HEWC"
         ]
     ], 
     "investment grade managed": [
@@ -4314,11 +4270,9 @@
             "ILA.VN"
         ]
     ], 
-    "ishares tips bond etf 529 portfo": [
+    "ishares int rate hedged em bond": [
         [
-            "IBTAX", 
-            "IBTCX", 
-            "IBTEX"
+            "EMBH"
         ]
     ], 
     "income fin un": [
@@ -4326,9 +4280,9 @@
             "INC-UN.TO"
         ]
     ], 
-    "intl sec exchange": [
+    "ishares core total international": [
         [
-            "ISE"
+            "IXUS"
         ]
     ], 
     "issachar fund class n": [
@@ -4346,9 +4300,9 @@
             "INN-DB-F.TO"
         ]
     ], 
-    "intema solutions": [
+    "ing marketstyle growth portfoli": [
         [
-            "ITM.VN"
+            "IGPTX"
         ]
     ], 
     "icon": [
@@ -4362,9 +4316,9 @@
             "CLF.TO"
         ]
     ], 
-    "innvest re investment trust 6": [
+    "ishares msci em": [
         [
-            "INN-DB-B.TO"
+            "EEML"
         ]
     ], 
     "ishares dec 2026 term etf": [
@@ -4372,19 +4326,34 @@
             "IBDR"
         ]
     ], 
+    "innophos hldngs": [
+        [
+            "IPHS"
+        ]
+    ], 
     "investor cash tr treasury ptf dw": [
         [
             "IUSXX"
         ]
     ], 
-    "invesco dividend income fd inv c": [
+    "ing get fund u s core portfolio": [
         [
-            "FSTUX"
+            "IGUIX", 
+            "IGUKX", 
+            "IGUJX", 
+            "IGUDX", 
+            "IGUEX", 
+            "IGUGX", 
+            "IGUFX", 
+            "IGUAX", 
+            "IGUHX", 
+            "IGUCX", 
+            "IGUBX"
         ]
     ], 
-    "intl krl resources": [
+    "ivy capital appreciation fund": [
         [
-            "IRK.VN"
+            "IVAIX"
         ]
     ], 
     "invesco equity weighted sp 500": [
@@ -4397,9 +4366,14 @@
             "INGN"
         ]
     ], 
-    "inv growth floating rate etf spd": [
+    "inomin mines": [
         [
-            "FLRN"
+            "MINE.VN"
+        ]
+    ], 
+    "inform exploration": [
+        [
+            "IX.VN"
         ]
     ], 
     "invesco dividend income fd cl b": [
@@ -4477,6 +4451,11 @@
     "innergex renew rec": [
         [
             "INE-R.TO"
+        ]
+    ], 
+    "indymac bancorp uts": [
+        [
+            "IMB-"
         ]
     ], 
     "icon utilities fund class s": [
@@ -4572,9 +4551,9 @@
             "GTZ-S.VN"
         ]
     ], 
-    "ishares us fixed income balan": [
+    "index funds sp 500 equal weight": [
         [
-            "INC"
+            "INDEX"
         ]
     ], 
     "invesco global opportunities fun": [
@@ -4616,9 +4595,9 @@
             "IILG"
         ]
     ], 
-    "isharesbond 2016 ishares": [
+    "invesco municipal fund class c": [
         [
-            "IBDA"
+            "IMUHX"
         ]
     ], 
     "invesco van kampen high yield f": [
@@ -4681,9 +4660,9 @@
             "IPSAX"
         ]
     ], 
-    "independent bank": [
+    "isharesbond 2016 ishares": [
         [
-            "IBCPO"
+            "IBDA"
         ]
     ], 
     "icf international": [
@@ -4694,6 +4673,16 @@
     "invesco high yld muni cl a": [
         [
             "ACTHX"
+        ]
+    ], 
+    "ing vp index plus international": [
+        [
+            "IVPPX"
+        ]
+    ], 
+    "ing legg mason value fund a clas": [
+        [
+            "ILVVX"
         ]
     ], 
     "international risk managed divid": [
@@ -4779,12 +4768,6 @@
             "ZVV"
         ]
     ], 
-    "ing international equity dividen": [
-        [
-            "IDFBX", 
-            "IDFCX"
-        ]
-    ], 
     "izea": [
         [
             "IZEA"
@@ -4852,9 +4835,9 @@
             "IOTN"
         ]
     ], 
-    "imx resources": [
+    "ishares mar 2023 term etf": [
         [
-            "IXR.TO"
+            "IBDD"
         ]
     ], 
     "investors title": [
@@ -4907,14 +4890,9 @@
             "IXI.VN"
         ]
     ], 
-    "ishares adv shrt dur hi": [
+    "ing pioneer mid cap value fund": [
         [
-            "CSD-A.TO"
-        ]
-    ], 
-    "isotis": [
-        [
-            "ISOT"
+            "IPVIX"
         ]
     ], 
     "immunotec": [
@@ -4959,19 +4937,19 @@
     ], 
     "intl monetry sys": [
         [
-            "INLM"
-        ], 
-        "ITNM"
+            "INLM", 
+            "ITNM"
+        ]
     ], 
     "ivy european opportunities fd": [
         [
+            "IEOBX", 
             "IEOVX"
-        ], 
-        "IEOBX"
+        ]
     ], 
-    "ishares core cdn": [
+    "inner systems": [
         [
-            "XSH.TO"
+            "ISYM"
         ]
     ], 
     "innvest reit 675 pct": [
@@ -4979,11 +4957,9 @@
             "INN-DB-D.TO"
         ]
     ], 
-    "invesco small cap discovery fd c": [
+    "ivy global bond fund class": [
         [
-            "VASCX", 
-            "VBSCX", 
-            "VCSCX"
+            "IVSIX"
         ]
     ], 
     "imex systems": [
@@ -5005,6 +4981,11 @@
     "intec pharma ord shr": [
         [
             "NTEC"
+        ]
+    ], 
+    "ivy municipal bond fund class b": [
+        [
+            "WMBBX"
         ]
     ], 
     "isilon systems": [
@@ -5034,11 +5015,10 @@
             "ICCEX"
         ]
     ], 
-    "intertape polymer": [
+    "informedix hldgs": [
         [
-            "ITP"
-        ], 
-        "ITP.TO"
+            "IFMX"
+        ]
     ], 
     "ishares eafe smallcap etf": [
         [
@@ -5055,14 +5035,9 @@
             "IDOI"
         ]
     ], 
-    "inv metals": [
+    "intermetro communica": [
         [
-            "INV.TO"
-        ]
-    ], 
-    "intech u s core fd i shs": [
-        [
-            "JRMCX"
+            "IMTOE"
         ]
     ], 
     "international montoro": [
@@ -5075,14 +5050,20 @@
             "INNO"
         ]
     ], 
-    "ing balanced fund class b": [
+    "ishares msci eurozone etf": [
         [
-            "ABFBX"
+            "EZU"
         ]
     ], 
-    "invesco growth income fund": [
+    "invesco american franchise fund": [
         [
-            "ACGKX"
+            "VAFAX", 
+            "VAFBX", 
+            "VAFCX", 
+            "VAFIX", 
+            "VAFNX", 
+            "VAFFX", 
+            "VAFRX"
         ]
     ], 
     "international fixed income fund": [
@@ -5095,9 +5076,9 @@
             "ESI"
         ]
     ], 
-    "inmedica development": [
+    "ing principal protection funds v": [
         [
-            "IMDD"
+            "INIBX"
         ]
     ], 
     "insight select income fund": [
@@ -5167,9 +5148,9 @@
             "HEWY"
         ]
     ], 
-    "ishares intl smallcap multifacto": [
+    "illini il new": [
         [
-            "ISCF"
+            "ILII"
         ]
     ], 
     "invesco global fund class a shar": [
@@ -5232,9 +5213,9 @@
             "IEX-H.VN"
         ]
     ], 
-    "ivy energy fund class e": [
+    "ing risk managed natural resourc": [
         [
-            "IVEEX"
+            "IRR"
         ]
     ], 
     "intuitivo capital": [
@@ -5269,18 +5250,13 @@
     ], 
     "invesco small cap growth fund": [
         [
-            "GTSAX", 
-            "GTSBX", 
-            "GTSRX", 
-            "GTSVX", 
             "GTSYX", 
+            "GTSBX", 
+            "GTSAX", 
+            "GTSVX", 
+            "GTSIX", 
+            "GTSRX", 
             "GTSFX"
-        ], 
-        "GTSIX"
-    ], 
-    "invesco muni opportunity trust": [
-        [
-            "VMO"
         ]
     ], 
     "ivy global growth fund class r6": [
@@ -5338,9 +5314,12 @@
             "ILC.VN"
         ]
     ], 
-    "ishares sep 2020 term muni bond": [
+    "ivy pinebridge high yield fund c": [
         [
-            "IBMI"
+            "IPNAX", 
+            "IPNIX", 
+            "IPNNX", 
+            "IPNRX"
         ]
     ], 
     "indigo sky capital": [
@@ -5348,9 +5327,9 @@
             "IDS.VN"
         ]
     ], 
-    "internet america": [
+    "ing oppenheimer strategic income": [
         [
-            "GEEK"
+            "IOSTX"
         ]
     ], 
     "ishares balanced growth": [
@@ -5482,9 +5461,9 @@
     ], 
     "ing clarion global real estate": [
         [
-            "IGR"
-        ], 
-        "XIGRX"
+            "IGR", 
+            "XIGRX"
+        ]
     ], 
     "intl quantitative momentum etf": [
         [
@@ -5661,9 +5640,9 @@
             "WASCX"
         ]
     ], 
-    "intequest": [
+    "ivy asset strategy fund class b": [
         [
-            "IQC.VN"
+            "WASBX"
         ]
     ], 
     "ivy asset strategy fund class e": [
@@ -5787,14 +5766,14 @@
             "IN"
         ]
     ], 
-    "innovative card tech": [
-        [
-            "INVC"
-        ]
-    ], 
     "intrepid mines": [
         [
             "IAU.TO"
+        ]
+    ], 
+    "invesco municipal income opportu": [
+        [
+            "XOIAX"
         ]
     ], 
     "international forest products": [
@@ -5810,11 +5789,6 @@
     "intech u s core fd c shares": [
         [
             "JLCCX"
-        ]
-    ], 
-    "ivy asset strategy fund class b": [
-        [
-            "WASBX"
         ]
     ], 
     "information technology etf vangu": [
@@ -5870,21 +5844,22 @@
             "IXSBF"
         ]
     ], 
-    "imation": [
+    "iq 50 hedged ftse europe": [
         [
-            "IMN"
+            "HFXE"
         ]
     ], 
-    "ipc the hospitalist": [
+    "intrinsic4d": [
         [
-            "IPCM"
+            "IFD.VN", 
+            "IFD-H.VN"
         ]
     ], 
     "invesco short term bond fund": [
         [
-            "STBCX"
-        ], 
-        "ISTFX"
+            "STBCX", 
+            "ISTFX"
+        ]
     ], 
     "innovator ibd 50 fund etf": [
         [
@@ -5928,9 +5903,9 @@
             "CHTYX"
         ]
     ], 
-    "invesco charter fund class s": [
+    "immunicon": [
         [
-            "CHRSX"
+            "IMMC"
         ]
     ], 
     "invesco charter fund class r": [
@@ -5978,9 +5953,9 @@
             "XWD.TO"
         ]
     ], 
-    "iq us real estate smallcap etf": [
+    "intergroup cp the": [
         [
-            "ROOF"
+            "INTG"
         ]
     ], 
     "infoblox": [
@@ -5993,14 +5968,14 @@
             "ICTRX"
         ]
     ], 
-    "isectors post mpt growth etf": [
+    "india smallcap index fund msci": [
         [
-            "PMPT"
+            "SMIN"
         ]
     ], 
-    "interpharm hldgs": [
+    "interact holding grp": [
         [
-            "IPA"
+            "IHGR"
         ]
     ], 
     "inter atlantic fin w": [
@@ -6038,9 +6013,9 @@
             "IBMK"
         ]
     ], 
-    "ing pioneer mid cap value fund": [
+    "ishares adv shrt dur hi": [
         [
-            "IPVIX"
+            "CSD-A.TO"
         ]
     ], 
     "ishares sp global water": [
@@ -6074,9 +6049,9 @@
             "ACFJX"
         ]
     ], 
-    "invesco us smallmid cap valu": [
+    "interlink us network": [
         [
-            "MSMQX"
+            "IUSN"
         ]
     ], 
     "international frontier r": [
@@ -6151,10 +6126,9 @@
             "IBKCO"
         ]
     ], 
-    "ishares us high div equi": [
+    "ishares core sp 500 idx": [
         [
-            "XHD.TO", 
-            "XHU.TO"
+            "XSP.TO"
         ]
     ], 
     "ironbridge horizon fund": [
@@ -6162,9 +6136,9 @@
             "IBHZX"
         ]
     ], 
-    "invested conservative portfolio": [
+    "inmet": [
         [
-            "WICAX"
+            "IMN.TO"
         ]
     ], 
     "imaging3": [
@@ -6175,11 +6149,6 @@
     "iledor exploration": [
         [
             "ILE.VN"
-        ]
-    ], 
-    "ishares jpx nikkei 400 etf": [
-        [
-            "JPXN"
         ]
     ], 
     "ivy value fund class": [
@@ -6236,9 +6205,9 @@
             "GTVBX"
         ]
     ], 
-    "isco intl": [
+    "invesco basic value fund class a": [
         [
-            "ISO"
+            "GTVLX"
         ]
     ], 
     "ikonics": [
@@ -6251,14 +6220,14 @@
             "IXIBX"
         ]
     ], 
-    "ivy energy fund class": [
+    "invesco basic value fund class y": [
         [
-            "IVEIX"
+            "GTVYX"
         ]
     ], 
-    "ing pioneer mid cap value portfo": [
+    "intact financial sub receip": [
         [
-            "IPMCX"
+            "IFC-R.TO"
         ]
     ], 
     "ing pioneer midcap value ptf adv": [
@@ -6271,9 +6240,9 @@
             "MCRO"
         ]
     ], 
-    "invesco basic value fund class r": [
+    "iq 50 hedged ftse": [
         [
-            "GTVRX"
+            "HFXJ"
         ]
     ], 
     "iron south mining": [
@@ -6291,9 +6260,9 @@
             "IDFSX"
         ]
     ], 
-    "innerworkings": [
+    "ishares intl aggregate bond fund": [
         [
-            "INWK"
+            "IAGG"
         ]
     ], 
     "independence gold": [
@@ -6311,20 +6280,20 @@
             "IRD.TO"
         ]
     ], 
-    "invesco technology fund class y": [
+    "ishares canadian growth": [
         [
-            "ITYYX"
+            "XCG.TO"
         ]
     ], 
     "insmed": [
         [
-            "INSMD"
-        ], 
-        "INSM"
+            "INSMD", 
+            "INSM"
+        ]
     ], 
-    "ing clarion reif": [
+    "ing large cap value fd cl b": [
         [
-            "IIA"
+            "IVLBX"
         ]
     ], 
     "ing global technology fund s cla": [
@@ -6344,9 +6313,9 @@
     ], 
     "israel growth cl a": [
         [
+            "IGPAA", 
             "IGPAW"
-        ], 
-        "IGPAA"
+        ]
     ], 
     "invesco global small mid cap g": [
         [
@@ -6369,14 +6338,9 @@
             "IMOSX"
         ]
     ], 
-    "ishares diversified mont": [
+    "intl isotopes": [
         [
-            "XTR.TO"
-        ]
-    ], 
-    "integrated biopharma": [
-        [
-            "INBP"
+            "INIS"
         ]
     ], 
     "invesco select opportunities fd": [
@@ -6418,9 +6382,9 @@
             "IZIYX"
         ]
     ], 
-    "intersearch": [
+    "icon energy fund class c": [
         [
-            "IGO"
+            "ICEEX"
         ]
     ], 
     "idaho independent bk": [
@@ -6483,9 +6447,15 @@
             "IKI.VN"
         ]
     ], 
-    "innuity": [
+    "ivy asset strategy new opportuni": [
         [
-            "INNU"
+            "INOAX", 
+            "INOBX", 
+            "INOCX", 
+            "INOEX", 
+            "INOIX", 
+            "INORX", 
+            "INOYX"
         ]
     ], 
     "ing legg mason value fund i clas": [
@@ -6498,19 +6468,14 @@
             "ITW"
         ]
     ], 
-    "intermetro communica": [
-        [
-            "IMTOE"
-        ]
-    ], 
     "ivy european opportunites fd c": [
         [
             "IEOCX"
         ]
     ], 
-    "ishares dec 2025 term etf": [
+    "invesco constellation fund insti": [
         [
-            "IBDQ"
+            "CSITX"
         ]
     ], 
     "ing large cap growth fund class": [
@@ -6560,14 +6525,10 @@
             "DOL"
         ]
     ], 
-    "ing emerging countries qualified": [
+    "ing international equity dividen": [
         [
-            "NACQX"
-        ]
-    ], 
-    "intl lott totl sys": [
-        [
-            "ITSI"
+            "IDFBX", 
+            "IDFCX"
         ]
     ], 
     "invesco core bond fund class y": [
@@ -6589,9 +6550,11 @@
             "IAFSX"
         ]
     ], 
-    "innocom tech hldgs": [
+    "ing blackrock science techno": [
         [
-            "INCM"
+            "IBGSX", 
+            "IBSIX", 
+            "ISBRX"
         ]
     ], 
     "invesco dynamics fund class y": [
@@ -6604,9 +6567,9 @@
             "TBRDX"
         ]
     ], 
-    "invesco core bond fund class a": [
+    "invesco dynamics fund class r": [
         [
-            "TBRAX"
+            "IDYRX"
         ]
     ], 
     "ishares min vol usa smallcap etf": [
@@ -6654,14 +6617,9 @@
             "WBLAX"
         ]
     ], 
-    "intermolecular": [
+    "immtech pharm": [
         [
-            "IMI"
-        ]
-    ], 
-    "ing classic money market fund": [
-        [
-            "IMMXX"
+            "IMM"
         ]
     ], 
     "intl dividend achievers powersha": [
@@ -6684,9 +6642,9 @@
             "ACRJX"
         ]
     ], 
-    "ing marketstyle growth portfoli": [
+    "intema solutions": [
         [
-            "IGPTX"
+            "ITM.VN"
         ]
     ], 
     "ishares canadian univers": [
@@ -6742,11 +6700,6 @@
             "IGM-PA.TO"
         ]
     ], 
-    "industry concept holdings": [
-        [
-            "INHL"
-        ]
-    ], 
     "integrity all seasons fund class": [
         [
             "IASFX"
@@ -6757,9 +6710,9 @@
             "ITCB"
         ]
     ], 
-    "ishares growth core port": [
+    "ivy money market fund class b": [
         [
-            "XGR.TO"
+            "WRBXX"
         ]
     ], 
     "invesco van kampen leaders fund": [
@@ -6787,9 +6740,9 @@
             "AETAX"
         ]
     ], 
-    "ishares msci eurozone etf": [
+    "ing balanced fund class b": [
         [
-            "EZU"
+            "ABFBX"
         ]
     ], 
     "ing balanced fund class c": [
@@ -6797,17 +6750,19 @@
             "ACBLX"
         ]
     ], 
+    "inter atlantic finl": [
+        [
+            "IAN"
+        ]
+    ], 
     "impart media": [
         [
             "IMMG"
         ]
     ], 
-    "ivy pinebridge high yield fund c": [
+    "ishares sep 2020 term muni bond": [
         [
-            "IPNAX", 
-            "IPNIX", 
-            "IPNNX", 
-            "IPNRX"
+            "IBMI"
         ]
     ], 
     "ishares global reit etf": [
@@ -6830,9 +6785,9 @@
             "INVU"
         ]
     ], 
-    "ishares phlx semiconductor etf": [
+    "iwg technologies": [
         [
-            "SOXX"
+            "IWG.VN"
         ]
     ], 
     "imperial tobac adssc": [
@@ -6842,11 +6797,11 @@
     ], 
     "invesco large cap growth fund": [
         [
+            "LCGYX", 
             "LCGBX", 
             "LCRGX", 
-            "LCGYX"
-        ], 
-        "LCIGX"
+            "LCIGX"
+        ]
     ], 
     "ironstone new": [
         [
@@ -6898,11 +6853,14 @@
             "HEWP"
         ]
     ], 
-    "ing fundamental research portfol": [
+    "intl devenviro hldg": [
         [
-            "IDIAX", 
-            "IDIIX", 
-            "IDISX"
+            "IDEH"
+        ]
+    ], 
+    "invesco senior loan fund class b": [
+        [
+            "VSLBX"
         ]
     ], 
     "investors premier money market s": [
@@ -6915,12 +6873,9 @@
             "FIG-UN.TO"
         ]
     ], 
-    "ing artio foreign portfolio clas": [
+    "intigold mines": [
         [
-            "IJBPX", 
-            "IJBSX", 
-            "IJBTX", 
-            "IJFAX"
+            "IGD.VN"
         ]
     ], 
     "invesco global fund class b shar": [
@@ -6935,10 +6890,10 @@
     ], 
     "istar financial": [
         [
-            "STAR^I"
-        ], 
-        "STAR", 
-        "SFI"
+            "STAR", 
+            "STAR^I", 
+            "SFI"
+        ]
     ], 
     "interim capital tier2": [
         [
@@ -6952,9 +6907,9 @@
     ], 
     "ivory energy": [
         [
+            "IV-WT.VN", 
             "IV.VN"
-        ], 
-        "IV-WT.VN"
+        ]
     ], 
     "iboxx high yield corporate": [
         [
@@ -6986,18 +6941,19 @@
             "IAG-PA.TO"
         ]
     ], 
-    "ivy apollo strategic income fd c": [
+    "iec electronics": [
         [
-            "IAPOX", 
-            "ICPOX", 
-            "IIPOX", 
-            "IRPOX", 
-            "IYPOX"
+            "IEC"
         ]
     ], 
-    "invesco comstock fund": [
+    "intech emerging markets managed": [
         [
-            "ICSFX"
+            "JOLAX", 
+            "JOLCX", 
+            "JOLDX", 
+            "JOLIX", 
+            "JOLSX", 
+            "JOLTX"
         ]
     ], 
     "interm term treasury etf spdr": [
@@ -7015,9 +6971,9 @@
             "IVIQX"
         ]
     ], 
-    "invesco vi global core equity": [
+    "infinite": [
         [
-            "UGEPX"
+            "IMCI"
         ]
     ], 
     "imperial petroleum": [
@@ -7079,13 +7035,13 @@
     ], 
     "imperial oil": [
         [
+            "IMO.TO", 
             "IMO"
-        ], 
-        "IMO.TO"
+        ]
     ], 
-    "icon equity income fd cl": [
+    "iq micro": [
         [
-            "IOEIX"
+            "IQMC"
         ]
     ], 
     "ing index plus largecap equity f": [
@@ -7100,21 +7056,22 @@
             "PIIBX"
         ]
     ], 
-    "informedix hldgs": [
+    "intertape polymer": [
         [
-            "IFMX"
+            "ITP.TO", 
+            "ITP"
         ]
     ], 
     "ing goldman sachs commodity stra": [
         [
-            "IBGMX"
-        ], 
-        "IAGMX", 
-        "ISGMX"
+            "ISGMX", 
+            "IBGMX", 
+            "IAGMX"
+        ]
     ], 
-    "iq micro": [
+    "icon equity income fd cl": [
         [
-            "IQMC"
+            "IOEIX"
         ]
     ], 
     "india smallcap egshares": [
@@ -7147,16 +7104,6 @@
         [
             "IGP.VN", 
             "IGP-PR-A.VN"
-        ]
-    ], 
-    "research a cmn": [
-        [
-            "INCR"
-        ]
-    ], 
-    "ivy high income fund class b": [
-        [
-            "WHIBX"
         ]
     ], 
     "iboxx 5yr target dur tips etf fl": [
@@ -7209,11 +7156,6 @@
             "IOT.VN"
         ]
     ], 
-    "insightful": [
-        [
-            "IFUL"
-        ]
-    ], 
     "ibc advanced alloys": [
         [
             "IB.VN"
@@ -7222,8 +7164,7 @@
     "itau unibanco banco holding": [
         [
             "ITUB"
-        ], 
-        "ITUB"
+        ]
     ], 
     "invesco mid cap core equity fund": [
         [
@@ -7251,9 +7192,10 @@
             "IQN"
         ]
     ], 
-    "ing risk managed natural resourc": [
+    "investors real estate trust": [
         [
-            "IRR"
+            "IRETP", 
+            "IRET"
         ]
     ], 
     "infosys": [
@@ -7276,9 +7218,9 @@
             "ITT.VN"
         ]
     ], 
-    "ing large cap value cl": [
+    "input capital": [
         [
-            "IVLIX"
+            "INP.VN"
         ]
     ], 
     "invesco balanced risk allocation": [
@@ -7295,11 +7237,6 @@
     "intl bio recovery": [
         [
             "IBR.VN"
-        ]
-    ], 
-    "ivy high income fund class e": [
-        [
-            "IVHEX"
         ]
     ], 
     "iva international fund class a": [
@@ -7320,16 +7257,6 @@
     "invesco dynamics fund cl r6": [
         [
             "IDYFX"
-        ]
-    ], 
-    "ishares latin america": [
-        [
-            "XLA.TO"
-        ]
-    ], 
-    "ibasis": [
-        [
-            "IBAS"
         ]
     ], 
     "ing legg mason partners aggressi": [
@@ -7354,9 +7281,9 @@
             "WHIAX"
         ]
     ], 
-    "invesco mlp fund class y": [
+    "ivy high income fund class b": [
         [
-            "ILPYX"
+            "WHIBX"
         ]
     ], 
     "ivy high income fund class c": [
@@ -7367,6 +7294,11 @@
     "ing principal protection fund": [
         [
             "INIAX"
+        ]
+    ], 
+    "innsuites hospitality trust": [
+        [
+            "IHT"
         ]
     ], 
     "invesco libor alpha fund class a": [
@@ -7464,11 +7396,6 @@
             "DLBS"
         ]
     ], 
-    "ivy balanced fund class r6": [
-        [
-            "IBARX"
-        ]
-    ], 
     "ichor": [
         [
             "ICHR"
@@ -7487,11 +7414,6 @@
     "invesco quality municipal income": [
         [
             "XIQIX"
-        ]
-    ], 
-    "infrastructure devs": [
-        [
-            "IDVC"
         ]
     ], 
     "ieh": [
@@ -7667,6 +7589,11 @@
             "IDA"
         ]
     ], 
+    "intellia thera cs": [
+        [
+            "NTLA"
+        ]
+    ], 
     "ing american funds global growth": [
         [
             "IAGPX"
@@ -7717,19 +7644,24 @@
             "NECVX"
         ]
     ], 
-    "ixis value fund class a": [
+    "isotis": [
         [
-            "NEFVX"
+            "ISOT"
         ]
     ], 
-    "inter pipeline sub receipts": [
+    "ishares latin america": [
         [
-            "IPL-R.TO"
+            "XLA.TO"
         ]
     ], 
     "intech us growth fd s shs": [
         [
             "JCGIX"
+        ]
+    ], 
+    "invest grade bd index etf": [
+        [
+            "CORP"
         ]
     ], 
     "intech us growth fd t shs": [
@@ -7772,9 +7704,9 @@
     ], 
     "interface": [
         [
-            "TILE"
-        ], 
-        "IFSIA"
+            "TILE", 
+            "IFSIA"
+        ]
     ], 
     "infinity pharmaceuti": [
         [
@@ -7851,13 +7783,9 @@
             "IVC.VN"
         ]
     ], 
-    "ivy ig international small cap f": [
+    "installed building products": [
         [
-            "IVJAX", 
-            "IVJCX", 
-            "IVJIX", 
-            "IVJRX", 
-            "IVJYX"
+            "IBP"
         ]
     ], 
     "innicor subsurface technologies": [
@@ -7875,6 +7803,11 @@
             "IAERX", 
             "IBERX", 
             "IIERX"
+        ]
+    ], 
+    "invesco dynamics fd cl b shs": [
+        [
+            "IDYBX"
         ]
     ], 
     "ing principal protection fd v": [
@@ -7924,6 +7857,11 @@
             "IPC.VN"
         ]
     ], 
+    "inter pipeline fd 10 cv ext s": [
+        [
+            "IPL-DB.TO"
+        ]
+    ], 
     "imax": [
         [
             "IMAX", 
@@ -7950,14 +7888,14 @@
             "HYGH"
         ]
     ], 
-    "ing lifestyle moderate growth fu": [
+    "ishares sp global indust": [
         [
-            "ILMSX"
+            "XGI.TO"
         ]
     ], 
-    "ipass": [
+    "iq global oil smallcap etf": [
         [
-            "IPAS"
+            "IOIL"
         ]
     ], 
     "ishares cdn hybrid": [
@@ -8007,6 +7945,16 @@
             "ICTXX"
         ]
     ], 
+    "ivy global bond fund class r": [
+        [
+            "IYGOX"
+        ]
+    ], 
+    "infinito gold": [
+        [
+            "IG.VN"
+        ]
+    ], 
     "ielement": [
         [
             "IELM"
@@ -8037,9 +7985,9 @@
             "IUR-DB-V.TO"
         ]
     ], 
-    "invesco income fund investor cla": [
+    "itron": [
         [
-            "AIIVX"
+            "ITRI"
         ]
     ], 
     "iq hedge long short tracker etf": [
@@ -8061,6 +8009,11 @@
     "invesco small cap value fund": [
         [
             "SMVSX"
+        ]
+    ], 
+    "ivy energy fund class e": [
+        [
+            "IVEEX"
         ]
     ], 
     "intech international managed vol": [
@@ -8089,9 +8042,9 @@
             "MUNIX"
         ]
     ], 
-    "iweb": [
+    "ishares fallen angels usd bond": [
         [
-            "IWB.VN"
+            "FALN"
         ]
     ], 
     "invesco developing markets fd": [
@@ -8124,9 +8077,9 @@
             "CMR.TO"
         ]
     ], 
-    "interm bond vanguard": [
+    "intersil cla": [
         [
-            "VCIT"
+            "ISIL"
         ]
     ], 
     "invesco us mid cap value fund": [
@@ -8168,9 +8121,9 @@
             "MDVVX"
         ]
     ], 
-    "interactive intg grp": [
+    "invesco insured muni income trus": [
         [
-            "ININ"
+            "IIM"
         ]
     ], 
     "ivy capital appreciation class y": [
@@ -8193,9 +8146,9 @@
             "INPX"
         ]
     ], 
-    "ikona gear intl": [
+    "icon core equity fund class": [
         [
-            "IKGI"
+            "ICNIX"
         ]
     ], 
     "intercloud sys wrnt": [
@@ -8213,10 +8166,9 @@
             "WMEAX"
         ]
     ], 
-    "invesco advantage muni income": [
+    "ing alternative beta fund": [
         [
-            "XVKIX", 
-            "VKI"
+            "IIABX"
         ]
     ], 
     "invesco high yield securities fu": [
@@ -8290,9 +8242,9 @@
             "INTC"
         ]
     ], 
-    "invesco muni trust": [
+    "intrepid disciplined value fund": [
         [
-            "VKQ"
+            "ICMCX"
         ]
     ], 
     "international rectifier": [
@@ -8318,12 +8270,9 @@
             "IMHYX"
         ]
     ], 
-    "ishares russell 3000 etf 529 por": [
+    "innvest reit trust units": [
         [
-            "IRDAX", 
-            "IRDCX", 
-            "IRDEX", 
-            "CIEUX"
+            "INN-UN.TO"
         ]
     ], 
     "invesco growth income fund c": [
@@ -8360,14 +8309,9 @@
             "IDSM"
         ]
     ], 
-    "ing ser fd balanced fund class o": [
+    "ishares nasdaq 100 index": [
         [
-            "IDBAX"
-        ]
-    ], 
-    "ishares dec 2023 term etf": [
-        [
-            "IBDO"
+            "XQQ.TO"
         ]
     ], 
     "ivi communications": [
@@ -8390,31 +8334,14 @@
             "SCIZX"
         ]
     ], 
-    "invesco international core equit": [
+    "ishares brazil smallcap etf": [
         [
-            "IBVAX", 
-            "IBVBX", 
-            "IBVCX", 
-            "IBVIX", 
-            "IIBCX", 
-            "IIBRX", 
-            "IBVYX", 
-            "IBVFX"
+            "EWZS"
         ]
     ], 
     "invesco quality muni securities": [
         [
             "IQM"
-        ]
-    ], 
-    "invesco macro international equi": [
-        [
-            "VZMAX", 
-            "VZMCX", 
-            "VZMFX", 
-            "VZMRX", 
-            "VZMSX", 
-            "VZMYX"
         ]
     ], 
     "ing blackrock large cap growth": [
@@ -8450,10 +8377,9 @@
             "KROO"
         ]
     ], 
-    "ing get u s core portfolio seri": [
+    "invesco mlp fund class y": [
         [
-            "IGULX", 
-            "IGUMX"
+            "ILPYX"
         ]
     ], 
     "insituform technologies": [
@@ -8461,9 +8387,9 @@
             "INSU"
         ]
     ], 
-    "ivy core equity fund class y": [
+    "ionatron cv pfd": [
         [
-            "WCEYX"
+            "IOTNP"
         ]
     ], 
     "invesco global low volatility eq": [
@@ -8477,9 +8403,9 @@
             "GNDSX"
         ]
     ], 
-    "invesco libor alpha fund institi": [
+    "ing index plus large cap fund c": [
         [
-            "IAESX"
+            "AELIX"
         ]
     ], 
     "ing jpmorgan value opportunities": [
@@ -8489,15 +8415,14 @@
             "IJVTX"
         ]
     ], 
-    "institutional fiduciary trust": [
+    "informatica": [
         [
-            "INFXX"
-        ], 
-        "INRXX"
+            "INFA"
+        ]
     ], 
-    "ivy core equity fund class r": [
+    "integrated environmt": [
         [
-            "IYCEX"
+            "IEVM"
         ]
     ], 
     "ibo listing market nyse amex": [
@@ -8510,15 +8435,16 @@
             "CXIXX"
         ]
     ], 
-    "invesco libor alpha fund class c": [
+    "ivy high income fund class e": [
         [
-            "CESBX"
+            "IVHEX"
         ]
     ], 
-    "ing principal protection fund xi": [
+    "india globalization capital": [
         [
-            "IXIAX", 
-            "IXICX"
+            "IGC.U", 
+            "IGC.W", 
+            "IGC"
         ]
     ], 
     "iq canada smallcap etf": [
@@ -8571,9 +8497,9 @@
             "IEYBX"
         ]
     ], 
-    "ishares msci multifactor em etf": [
+    "ing lord abbett affiliated portf": [
         [
-            "EMGF"
+            "ISLSX"
         ]
     ], 
     "ivy high income fund class y": [
@@ -8581,12 +8507,17 @@
             "WHIYX"
         ]
     ], 
+    "ishares europe developed": [
+        [
+            "IFEU"
+        ]
+    ], 
     "idt": [
         [
-            "IDT"
-        ], 
-        "IDT-", 
-        "IDT.C"
+            "IDT.C", 
+            "IDT", 
+            "IDT-"
+        ]
     ], 
     "ing value choice fund o": [
         [
@@ -8621,9 +8552,9 @@
             "IOU.VN"
         ]
     ], 
-    "integral systems": [
+    "ing international fund class a": [
         [
-            "ISYS"
+            "LEXIX"
         ]
     ], 
     "iroc systems": [
@@ -8646,11 +8577,12 @@
             "QAT"
         ]
     ], 
-    "ibex technologies": [
+    "invesco small cap discovery fund": [
         [
-            "IBT.TO"
-        ], 
-        "IBT.VN"
+            "VISCX", 
+            "VESCX", 
+            "VFSCX"
+        ]
     ], 
     "interxion holding nv": [
         [
@@ -8713,9 +8645,9 @@
             "IGFIX"
         ]
     ], 
-    "ishares core total international": [
+    "intl sec exchange": [
         [
-            "IXUS"
+            "ISE"
         ]
     ], 
     "ili technologies 2002": [
@@ -8748,6 +8680,11 @@
             "VGRRX"
         ]
     ], 
+    "independent bank": [
+        [
+            "IBCPO"
+        ]
+    ], 
     "ing smallcap opportunities fd": [
         [
             "NSPQX"
@@ -8764,18 +8701,17 @@
             "IGFRX"
         ]
     ], 
-    "ipath pure beta industrial metal": [
+    "icon risk managed equity fund": [
         [
-            "HEVY"
+            "IOCAX", 
+            "IOCCX", 
+            "IOCIX", 
+            "IOCZX"
         ]
     ], 
-    "invesco term muni fu": [
+    "imperus technologies cor": [
         [
-            "AITFX", 
-            "ATFAX", 
-            "ATFIX", 
-            "ATFYX", 
-            "ATFCX"
+            "LAB.VN"
         ]
     ], 
     "insight hlth svc hld": [
@@ -8798,9 +8734,9 @@
             "IMSCX"
         ]
     ], 
-    "ishares mar 2023 term etf": [
+    "imx resources": [
         [
-            "IBDD"
+            "IXR.TO"
         ]
     ], 
     "ing legg mason value fund s clas": [
@@ -8831,18 +8767,20 @@
     ], 
     "ishares factorselect msci eafe": [
         [
-            "XFI.TO"
-        ], 
-        "XFF.TO"
+            "XFI.TO", 
+            "XFF.TO"
+        ]
     ], 
     "ishares 2018 sp amt free munic": [
         [
             "MUAG"
         ]
     ], 
-    "ivy global bond fund class": [
+    "invesco small cap discovery fd c": [
         [
-            "IVSIX"
+            "VASCX", 
+            "VBSCX", 
+            "VCSCX"
         ]
     ], 
     "icon bond fund class s": [
@@ -8865,14 +8803,19 @@
             "INOC"
         ]
     ], 
+    "invesco charter fund class s": [
+        [
+            "CHRSX"
+        ]
+    ], 
     "icon bond fund class a": [
         [
             "IOBAX"
         ]
     ], 
-    "ing oppenheimer strategic income": [
+    "internet america": [
         [
-            "IOSTX"
+            "GEEK"
         ]
     ], 
     "icad cmn stk": [
@@ -8917,11 +8860,6 @@
             "ISGI"
         ]
     ], 
-    "internap cmn": [
-        [
-            "INAP"
-        ]
-    ], 
     "ishares conv shr trm stra fxd": [
         [
             "XSC.TO"
@@ -8946,10 +8884,10 @@
     ], 
     "imaging dynamics": [
         [
-            "IDL.TO"
-        ], 
-        "IDL-H.VN", 
-        "IDL.VN"
+            "IDL.TO", 
+            "IDL.VN", 
+            "IDL-H.VN"
+        ]
     ], 
     "infracap mlp etf": [
         [
@@ -8966,9 +8904,9 @@
             "ICH"
         ]
     ], 
-    "intl imaging sys new": [
+    "interval leisure": [
         [
-            "IIMG"
+            "IILGV"
         ]
     ], 
     "intl wayside gold mines": [
@@ -8983,9 +8921,9 @@
             "ANTLX"
         ]
     ], 
-    "ivy energy fund class r6": [
+    "internap cmn": [
         [
-            "IENRX"
+            "INAP"
         ]
     ], 
     "invesco large cap relative valu": [
@@ -8999,9 +8937,9 @@
             "WCEAX"
         ]
     ], 
-    "india smallcap index fund msci": [
+    "isectors post mpt growth etf": [
         [
-            "SMIN"
+            "PMPT"
         ]
     ], 
     "innovative designs": [
@@ -9034,9 +8972,10 @@
             "IPCC"
         ]
     ], 
-    "ishares core sp 500 idx": [
+    "ishares us high div equi": [
         [
-            "XSP.TO"
+            "XHD.TO", 
+            "XHU.TO"
         ]
     ], 
     "ixi mobile wt": [
@@ -9044,14 +8983,14 @@
             "IXMOW"
         ]
     ], 
-    "ishares europe developed": [
+    "innerworkings": [
         [
-            "IFEU"
+            "INWK"
         ]
     ], 
-    "ishares canadian growth": [
+    "invesco technology fund class y": [
         [
-            "XCG.TO"
+            "ITYYX"
         ]
     ], 
     "irhythm technologies": [
@@ -9063,6 +9002,11 @@
         [
             "CBD-A.TO", 
             "CBD.TO"
+        ]
+    ], 
+    "intech u s core fd i shs": [
+        [
+            "JRMCX"
         ]
     ], 
     "ignition point technologies cor": [
@@ -9141,9 +9085,13 @@
             "IBCA"
         ]
     ], 
-    "iec electronics": [
+    "ivy apollo strategic income fd c": [
         [
-            "IEC"
+            "IAPOX", 
+            "ICPOX", 
+            "IIPOX", 
+            "IRPOX", 
+            "IYPOX"
         ]
     ], 
     "ivy targeted return bd fd cl r6": [
@@ -9171,25 +9119,20 @@
             "IVWIX"
         ]
     ], 
-    "invesco trust for insured munici": [
-        [
-            "VIM"
-        ]
-    ], 
     "international minerals": [
         [
+            "IMZ-WT.TO", 
             "IMZ-DB.TO"
-        ], 
-        "IMZ-WT.TO"
+        ]
     ], 
     "ishares china a etf": [
         [
             "CNYA"
         ]
     ], 
-    "infrastructure matrl": [
+    "ibasis": [
         [
-            "IFAM"
+            "IBAS"
         ]
     ], 
     "invesco municipal income fd cl c": [
@@ -9252,9 +9195,9 @@
             "IDSLX"
         ]
     ], 
-    "invesco municipal income opportu": [
+    "ibio": [
         [
-            "XOIAX"
+            "IBIO"
         ]
     ], 
     "infousa": [
@@ -9278,9 +9221,9 @@
             "IHFIX"
         ]
     ], 
-    "inter pipeline fd 10 cv ext s": [
+    "invesco floating rate fund cl r6": [
         [
-            "IPL-DB.TO"
+            "AFRFX"
         ]
     ], 
     "intl treasury bond etf spdr": [
@@ -9318,6 +9261,11 @@
             "IHIFX"
         ]
     ], 
+    "iesi bfc": [
+        [
+            "BIN"
+        ]
+    ], 
     "ing small cap value choice fund": [
         [
             "SAIIX"
@@ -9325,25 +9273,30 @@
     ], 
     "ivy global natural resources fun": [
         [
-            "IGNVX"
-        ], 
-        "IGNAX", 
-        "IGNBX", 
-        "IGNCX", 
-        "IGNEX", 
-        "IGNIX", 
-        "IGNRX", 
-        "IGNYX", 
-        "INRSX"
+            "INRSX", 
+            "IGNIX", 
+            "IGNRX", 
+            "IGNAX", 
+            "IGNVX", 
+            "IGNYX", 
+            "IGNBX", 
+            "IGNCX", 
+            "IGNEX"
+        ]
+    ], 
+    "intl technologies": [
+        [
+            "ITI.VN"
+        ]
     ], 
     "india infrastructure egshares": [
         [
             "INXX"
         ]
     ], 
-    "invesco global real estate fund": [
+    "ivy crossover credit fund cl e": [
         [
-            "ARGYX"
+            "ICKEX"
         ]
     ], 
     "ivy crossover credit fund cl a": [
@@ -9368,9 +9321,9 @@
             "ICKNX"
         ]
     ], 
-    "intrepid disciplined value fund": [
+    "invesco muni trust": [
         [
-            "ICMCX"
+            "VKQ"
         ]
     ], 
     "ivy crossover credit fund cl r": [
@@ -9383,9 +9336,9 @@
             "IDH-H.VN"
         ]
     ], 
-    "immunosyn corporatin": [
+    "ivy crossover credit fund cl y": [
         [
-            "IMYN"
+            "ICKYX"
         ]
     ], 
     "ibbotson alternative completion": [
@@ -9393,11 +9346,10 @@
             "PTO"
         ]
     ], 
-    "interoil": [
+    "intrinsyc technologies c": [
         [
-            "IOL.TO"
-        ], 
-        "IOC"
+            "ITC.TO"
+        ]
     ], 
     "ise solid state drive etn ubs e": [
         [
@@ -9429,9 +9381,13 @@
             "IAN.U"
         ]
     ], 
-    "imperus technologies cor": [
+    "invesco term muni fu": [
         [
-            "LAB.VN"
+            "AITFX", 
+            "ATFAX", 
+            "ATFIX", 
+            "ATFYX", 
+            "ATFCX"
         ]
     ], 
     "ishares sptsx global g": [
@@ -9487,9 +9443,9 @@
     ], 
     "isee3d": [
         [
+            "ICT.VN", 
             "ICT-H.VN"
-        ], 
-        "ICT.VN"
+        ]
     ], 
     "interactive brand dv": [
         [
@@ -9554,9 +9510,9 @@
             "RXDX"
         ]
     ], 
-    "intervoice": [
+    "iowa telecom svcs": [
         [
-            "INTV"
+            "IWA"
         ]
     ], 
     "isi strategy fund incclass a": [
@@ -9579,11 +9535,6 @@
             "IQC"
         ]
     ], 
-    "icron technologies": [
-        [
-            "IT.VN"
-        ]
-    ], 
     "indonesia index etf vaneck": [
         [
             "IDX"
@@ -9591,11 +9542,11 @@
     ], 
     "invesco municipal income fund": [
         [
-            "VMIBX", 
             "VMIIX", 
-            "VKMSX"
-        ], 
-        "VMINX"
+            "VMINX", 
+            "VKMSX", 
+            "VMIBX"
+        ]
     ], 
     "ivy lasalle global real estate f": [
         [
@@ -9607,9 +9558,9 @@
             "IREYX"
         ]
     ], 
-    "iwi holding": [
+    "ipath lead subindex tr etn": [
         [
-            "IWIHF"
+            "LD"
         ]
     ], 
     "invesco select equity fund class": [
@@ -9630,9 +9581,9 @@
             "ITLI"
         ]
     ], 
-    "inx warrants": [
+    "insignia macro fund class a": [
         [
-            "INXIW"
+            "IGMFX"
         ]
     ], 
     "immediatek": [
@@ -9667,15 +9618,15 @@
     ], 
     "ivy term bond fund class": [
         [
-            "ILMDX"
-        ], 
-        "ILTIX", 
-        "IVLEX", 
-        "WLBCX", 
-        "WLTAX", 
-        "WLTBX", 
-        "WLTYX", 
-        "IYLTX"
+            "WLTYX", 
+            "IYLTX", 
+            "WLBCX", 
+            "ILMDX", 
+            "WLTBX", 
+            "IVLEX", 
+            "ILTIX", 
+            "WLTAX"
+        ]
     ], 
     "infinity resources holdings": [
         [
@@ -9784,6 +9735,12 @@
             "IFEMX"
         ]
     ], 
+    "ibex technologies": [
+        [
+            "IBT.VN", 
+            "IBT.TO"
+        ]
+    ], 
     "ing groep nv": [
         [
             "INZ-"
@@ -9849,11 +9806,6 @@
             "IVGN"
         ]
     ], 
-    "ing magna cap fund cl": [
-        [
-            "PMIGX"
-        ]
-    ], 
     "iq hedge multi strategy tracker": [
         [
             "QAI"
@@ -9869,9 +9821,23 @@
             "DLS"
         ]
     ], 
+    "invesco libor alpha fund class c": [
+        [
+            "CESBX"
+        ]
+    ], 
     "invesco american value class r": [
         [
             "MSARX"
+        ]
+    ], 
+    "invesco premium income fund clas": [
+        [
+            "IPNFX", 
+            "PIAFX", 
+            "PICFX", 
+            "PIRFX", 
+            "PIYFX"
         ]
     ], 
     "ishares russell 2000 etf 529 por": [
@@ -9914,14 +9880,14 @@
             "IQLT"
         ]
     ], 
-    "ideaedge": [
+    "invict oil gas": [
         [
-            "IDED"
+            "IGG.VN"
         ]
     ], 
-    "inca one gold": [
+    "invesco summit fund class r5": [
         [
-            "IO.VN"
+            "SMITX"
         ]
     ], 
     "information services cor": [
@@ -9939,9 +9905,9 @@
             "MSAFX"
         ]
     ], 
-    "infor acquisition c": [
+    "invesco muni opportunity trust": [
         [
-            "IAC-A.TO"
+            "VMO"
         ]
     ], 
     "ing marsico growth fund i class": [
@@ -9974,9 +9940,9 @@
             "INDY"
         ]
     ], 
-    "ing ubs us large cap equity port": [
+    "infor acquisition w": [
         [
-            "IMRIX"
+            "IAC-WT.TO"
         ]
     ], 
     "ing american international portf": [
@@ -9999,9 +9965,9 @@
             "GRES"
         ]
     ], 
-    "innophos hldngs": [
+    "ihs": [
         [
-            "IPHS"
+            "IHS"
         ]
     ], 
     "ivy mortgage securities fund cla": [
@@ -10024,9 +9990,9 @@
             "IFVCX"
         ]
     ], 
-    "intercontinental res": [
+    "iwi holding": [
         [
-            "INCL"
+            "IWIHF"
         ]
     ], 
     "ishares jpx nikkei 400 currency": [
@@ -10064,9 +10030,9 @@
             "IRT"
         ]
     ], 
-    "intl devenviro hldg": [
+    "ing blackrock large cap value": [
         [
-            "IDEH"
+            "IBLVX"
         ]
     ], 
     "ishares cdn fin mthly": [
@@ -10085,13 +10051,9 @@
             "EIRL"
         ]
     ], 
-    "invesco premium income fund clas": [
+    "inzon": [
         [
-            "IPNFX", 
-            "PIAFX", 
-            "PICFX", 
-            "PIRFX", 
-            "PIYFX"
+            "IZON"
         ]
     ], 
     "invesco senior loan fund class": [
@@ -10126,6 +10088,12 @@
             "IFX"
         ]
     ], 
+    "ipath us treasury steepener etn": [
+        [
+            "SST-U.TO", 
+            "SST.TO"
+        ]
+    ], 
     "idle media": [
         [
             "IDLM"
@@ -10156,9 +10124,9 @@
             "HEWW"
         ]
     ], 
-    "ilinc comm": [
+    "ishares dec 2023 term etf": [
         [
-            "ILC"
+            "IBDO"
         ]
     ], 
     "ivy funds energy fund class y": [
@@ -10172,9 +10140,9 @@
             "CDZ.TO"
         ]
     ], 
-    "ibbotson aggressive growth etf a": [
+    "index call warrants linked": [
         [
-            "AGTFX"
+            "NKI.W"
         ]
     ], 
     "invesco us government fund inv": [
@@ -10190,6 +10158,11 @@
     "invesco growth allocation fund": [
         [
             "AADAX"
+        ]
+    ], 
+    "intercontinental res": [
+        [
+            "INCL"
         ]
     ], 
     "ishares emg mkts fundame": [
@@ -10222,6 +10195,11 @@
     "inspira financial 400 pct d": [
         [
             "LND-DB.VN"
+        ]
+    ], 
+    "invesco technology fd cl c shs": [
+        [
+            "ITHCX"
         ]
     ], 
     "ivy targeted return bd fd cl": [
@@ -10271,14 +10249,19 @@
             "LEQNX"
         ]
     ], 
-    "iberiabank dp sh b": [
+    "iq real return etf": [
         [
-            "IBKCP"
+            "CPI"
         ]
     ], 
     "interdigital": [
         [
             "IDCC"
+        ]
+    ], 
+    "inx warrants": [
+        [
+            "INXIW"
         ]
     ], 
     "ing financial services fund clas": [
@@ -10303,9 +10286,9 @@
             "ILIAX"
         ]
     ], 
-    "igen networks": [
+    "indl distributn grp": [
         [
-            "IGEN"
+            "IDGR"
         ]
     ], 
     "icon information technology fund": [
@@ -10355,9 +10338,9 @@
             "IFF"
         ]
     ], 
-    "intellia thera cs": [
+    "icron technologies": [
         [
-            "NTLA"
+            "IT.VN"
         ]
     ], 
     "imagin molecular cp": [
@@ -10374,12 +10357,6 @@
             "LCEVX", 
             "LCEYX", 
             "LCEFX"
-        ]
-    ], 
-    "ic potash": [
-        [
-            "ICP.VN", 
-            "ICP.TO"
         ]
     ], 
     "invesco japan fund class y": [
@@ -10412,9 +10389,9 @@
             "XVKQX"
         ]
     ], 
-    "intl technologies": [
+    "infrastructure devs": [
         [
-            "ITI.VN"
+            "IDVC"
         ]
     ], 
     "iberian minerals": [
@@ -10432,9 +10409,9 @@
             "IZZI"
         ]
     ], 
-    "invest grade bd index etf": [
+    "income opportunity realty trust": [
         [
-            "CORP"
+            "IOT"
         ]
     ], 
     "immureboost": [
@@ -10489,9 +10466,9 @@
             "IGMLX"
         ]
     ], 
-    "index lasers nik 225": [
+    "ivy balanced fund class r6": [
         [
-            "ILY"
+            "IBARX"
         ]
     ], 
     "invesco global opportunities fd": [
@@ -10508,11 +10485,14 @@
             "IMR.VN"
         ]
     ], 
-    "innealta capital country rotatio": [
+    "ixis value fund class a": [
         [
-            "ICCIX", 
-            "ICCNX", 
-            "COUAX"
+            "NEFVX"
+        ]
+    ], 
+    "ishares utilities multifactor": [
+        [
+            "UTLF"
         ]
     ], 
     "ishares switzerland currency hed": [
@@ -10531,16 +10511,16 @@
             "IGK"
         ]
     ], 
-    "investors cash tr treasury ptf": [
+    "inter pipeline sub receipts": [
         [
-            "ITVXX"
+            "IPL-R.TO"
         ]
     ], 
     "iatra life sciences": [
         [
-            "IAT.VN"
-        ], 
-        "IAT-H.VN"
+            "IAT.VN", 
+            "IAT-H.VN"
+        ]
     ], 
     "iron mountain": [
         [
@@ -10552,9 +10532,9 @@
             "STQ.TO"
         ]
     ], 
-    "invesco vi american value fund s": [
+    "ing direct index plus small cap": [
         [
-            "UMCVX"
+            "IDSOX"
         ]
     ], 
     "interfor": [
@@ -10607,9 +10587,9 @@
             "ICMBX"
         ]
     ], 
-    "indymac bancorp uts": [
+    "intequest": [
         [
-            "IMB-"
+            "IQC.VN"
         ]
     ], 
     "innovex": [
@@ -10704,9 +10684,9 @@
             "VTJ"
         ]
     ], 
-    "inner systems": [
+    "ishares core cdn": [
         [
-            "ISYM"
+            "XSH.TO"
         ]
     ], 
     "invesco us smallmid cap vaue": [
@@ -10739,9 +10719,9 @@
             "GTVVX"
         ]
     ], 
-    "integral technlgs": [
+    "invesco vi american value fd srs": [
         [
-            "ITKG"
+            "UMCCX"
         ]
     ], 
     "invesco american value fund cla": [
@@ -10758,6 +10738,11 @@
     "ishares global infrastructure": [
         [
             "IGF"
+        ]
+    ], 
+    "infrastructure matrl": [
+        [
+            "IFAM"
         ]
     ], 
     "intech global income managed vol": [
@@ -10782,16 +10767,16 @@
     ], 
     "ivy cundill global value fund": [
         [
-            "ICDAX", 
-            "ICDBX", 
+            "ICVEX", 
+            "ICNGX", 
+            "ICVIX", 
             "ICDCX", 
             "ICDYX", 
-            "ICVEX", 
-            "ICVIX", 
-            "IYCUX", 
-            "ICNGX"
-        ], 
-        "ICDVX"
+            "ICDVX", 
+            "ICDBX", 
+            "ICDAX", 
+            "IYCUX"
+        ]
     ], 
     "inrad optics": [
         [
@@ -10859,9 +10844,9 @@
             "TCHF"
         ]
     ], 
-    "iq 50 hedged ftse europe": [
+    "imation": [
         [
-            "HFXE"
+            "IMN"
         ]
     ], 
     "invesco conservatve allocation f": [
@@ -10894,9 +10879,9 @@
             "VXZ.TO"
         ]
     ], 
-    "ing get us core portflio serie": [
+    "intl smart source wt": [
         [
-            "IGFNX"
+            "ISSGW"
         ]
     ], 
     "income financial trust r": [
@@ -10927,9 +10912,9 @@
             "IVRYX"
         ]
     ], 
-    "ing large cap value fd cl b": [
+    "ing clarion reif": [
         [
-            "IVLBX"
+            "IIA"
         ]
     ], 
     "ing large cap value fd cl c": [
@@ -10988,11 +10973,9 @@
             "IMS.VN"
         ]
     ], 
-    "ing blackrock science techno": [
+    "innocom tech hldgs": [
         [
-            "IBGSX", 
-            "IBSIX", 
-            "ISBRX"
+            "INCM"
         ]
     ], 
     "icon equity income fund class s": [
@@ -11027,18 +11010,18 @@
     ], 
     "international equity fund class": [
         [
-            "FTITX"
-        ], 
-        "SEFCX"
+            "FTITX", 
+            "SEFCX"
+        ]
     ], 
     "intl starteck industries": [
         [
             "IDE.VN"
         ]
     ], 
-    "iwg technologies": [
+    "ishares phlx semiconductor etf": [
         [
-            "IWG.VN"
+            "SOXX"
         ]
     ], 
     "intl midcap dividend wisdomtree": [
@@ -11051,9 +11034,11 @@
             "INNL"
         ]
     ], 
-    "invesco senior loan fund class b": [
+    "ing fundamental research portfol": [
         [
-            "VSLBX"
+            "IDIAX", 
+            "IDIIX", 
+            "IDISX"
         ]
     ], 
     "invesco senior loan fund class c": [
@@ -11066,9 +11051,12 @@
             "VSLAX"
         ]
     ], 
-    "intigold mines": [
+    "ing artio foreign portfolio clas": [
         [
-            "IGD.VN"
+            "IJBPX", 
+            "IJBSX", 
+            "IJBTX", 
+            "IJFAX"
         ]
     ], 
     "ivy crossover credit fund cl": [
@@ -11082,9 +11070,14 @@
             "IALTX"
         ]
     ], 
-    "infinite": [
+    "invesco vi global core equity": [
         [
-            "IMCI"
+            "UGEPX"
+        ]
+    ], 
+    "invesco global growth fund cl r6": [
+        [
+            "AGGFX"
         ]
     ], 
     "ing index plus small cap r": [
@@ -11102,15 +11095,15 @@
             "JDRAX"
         ]
     ], 
-    "investors real estate trust": [
+    "ic potash": [
         [
-            "IRETP", 
-            "IRET"
+            "ICP.VN", 
+            "ICP.TO"
         ]
     ], 
-    "input capital": [
+    "ing large cap value cl": [
         [
-            "INP.VN"
+            "IVLIX"
         ]
     ], 
     "india powershares": [
@@ -11153,9 +11146,13 @@
             "INO"
         ]
     ], 
-    "innsuites hospitality trust": [
+    "ivy ig international small cap f": [
         [
-            "IHT"
+            "IVJAX", 
+            "IVJCX", 
+            "IVJIX", 
+            "IVJRX", 
+            "IVJYX"
         ]
     ], 
     "inverness med innova": [
@@ -11193,9 +11190,9 @@
             "XDV.TO"
         ]
     ], 
-    "ishares sp global indust": [
+    "ing lifestyle moderate growth fu": [
         [
-            "XGI.TO"
+            "ILMSX"
         ]
     ], 
     "interconnect ventures": [
@@ -11216,9 +11213,9 @@
             "EWI"
         ]
     ], 
-    "invesco insured muni income trus": [
+    "interactive intg grp": [
         [
-            "IIM"
+            "ININ"
         ]
     ], 
     "ishares core sp us total": [
@@ -11247,9 +11244,14 @@
             "VCV"
         ]
     ], 
-    "inomin mines": [
+    "invesco macro international equi": [
         [
-            "MINE.VN"
+            "VZMAX", 
+            "VZMCX", 
+            "VZMFX", 
+            "VZMRX", 
+            "VZMSX", 
+            "VZMYX"
         ]
     ], 
     "infologix": [
@@ -11257,9 +11259,9 @@
             "IFLG"
         ]
     ], 
-    "ing vp index plus international": [
+    "invesco libor alpha fund institi": [
         [
-            "IVPPX"
+            "IAESX"
         ]
     ], 
     "ivanhoe energy 575": [
@@ -11282,9 +11284,9 @@
             "IMB"
         ]
     ], 
-    "infinito gold": [
+    "ing magna cap fund cl": [
         [
-            "IG.VN"
+            "PMIGX"
         ]
     ], 
     "intrepid nustar exch": [
@@ -11304,9 +11306,9 @@
             "IGOV"
         ]
     ], 
-    "iridex cp": [
+    "innovative card tech": [
         [
-            "IRIX"
+            "INVC"
         ]
     ], 
     "invesco core bond fund class c s": [
@@ -11314,9 +11316,14 @@
             "TBRCX"
         ]
     ], 
-    "isign media solutions": [
+    "industry concept holdings": [
         [
-            "ISD.VN"
+            "INHL"
+        ]
+    ], 
+    "index lasers nik 225": [
+        [
+            "ILY"
         ]
     ], 
     "igm financial 590": [
@@ -11324,12 +11331,9 @@
             "IGM-PR-B.TO"
         ]
     ], 
-    "icon risk managed equity fund": [
+    "ipath pure beta industrial metal": [
         [
-            "IOCAX", 
-            "IOCCX", 
-            "IOCIX", 
-            "IOCZX"
+            "HEVY"
         ]
     ], 
     "intl fcstone": [
@@ -11362,9 +11366,9 @@
             "IFON"
         ]
     ], 
-    "interval leisure": [
+    "intl imaging sys new": [
         [
-            "IILGV"
+            "IIMG"
         ]
     ], 
     "intech us growth fd c shares": [
@@ -11397,9 +11401,9 @@
             "HEZU"
         ]
     ], 
-    "inplay oil": [
+    "independent nickel": [
         [
-            "IPO.TO"
+            "INI.TO"
         ]
     ], 
     "ing mfs utilities fund s class": [
@@ -11424,11 +11428,6 @@
     "ivy capital apprdciation class b": [
         [
             "WMEBX"
-        ]
-    ], 
-    "inergy midstream lp": [
-        [
-            "NRGM"
         ]
     ], 
     "ias communications a": [
@@ -11528,14 +11527,9 @@
             "PPR"
         ]
     ], 
-    "invesco corporate bond fund clas": [
+    "invesco trust for insured munici": [
         [
-            "ACCBX", 
-            "ACCDX", 
-            "ACCEX", 
-            "ACCHX", 
-            "ACCWX", 
-            "ACCZX"
+            "VIM"
         ]
     ], 
     "independent bk": [
@@ -11574,9 +11568,9 @@
             "XID.TO"
         ]
     ], 
-    "indl distributn grp": [
+    "igen networks": [
         [
-            "IDGR"
+            "IGEN"
         ]
     ], 
     "ishares msci eafe min vo": [
@@ -11644,9 +11638,9 @@
             "STA-F"
         ]
     ], 
-    "invesco vi american value fd srs": [
+    "integral technlgs": [
         [
-            "UMCCX"
+            "ITKG"
         ]
     ], 
     "invesco new york tax free income": [
@@ -11688,9 +11682,9 @@
             "BCRXX"
         ]
     ], 
-    "intl smart source wt": [
+    "ing get us core portflio serie": [
         [
-            "ISSGW"
+            "IGFNX"
         ]
     ], 
     "inverse nasdaq 100 strategy fund": [
@@ -11703,30 +11697,35 @@
             "EPI"
         ]
     ], 
-    "ishares us small cap": [
+    "ing alternative beta fund w": [
         [
-            "XSU.TO"
+            "IABWX"
         ]
     ], 
     "ing": [
         [
+            "IIC.TO", 
             "VOYA"
-        ], 
-        "IIC.TO"
+        ]
     ], 
     "imarx therapeutics": [
         [
             "IMRX"
         ]
     ], 
-    "invesco global growth fund cl r6": [
+    "imperial metals": [
         [
-            "AGGFX"
+            "III.TO"
         ]
     ], 
     "ishares core sp 500 inde": [
         [
             "XUS.TO"
+        ]
+    ], 
+    "ipcs": [
+        [
+            "IPCS"
         ]
     ], 
     "india index msci ishares": [
@@ -11760,9 +11759,9 @@
             "IAPPX"
         ]
     ], 
-    "invesco dynamics fund investor c": [
+    "ishares jpx nikkei 400 etf": [
         [
-            "FIDYX"
+            "JPXN"
         ]
     ], 
     "ivy large cap growth fund class": [
@@ -11782,9 +11781,9 @@
             "IFM.VN"
         ]
     ], 
-    "iesi bfc": [
+    "inergy midstream lp": [
         [
-            "BIN"
+            "NRGM"
         ]
     ], 
     "ing emerging countries fund clas": [
@@ -11834,9 +11833,9 @@
             "IMFSX"
         ]
     ], 
-    "ipcs": [
+    "iq hedge event driven tracker": [
         [
-            "IPCS"
+            "QED"
         ]
     ], 
     "ing glob science tech fd": [

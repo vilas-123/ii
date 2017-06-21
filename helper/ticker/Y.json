@@ -9,9 +9,14 @@
             "YNG-WT.TO"
         ]
     ], 
-    "yayi international": [
+    "young shannon gold mines limit": [
         [
-            "YYIN"
+            "GYS.VN"
+        ]
+    ], 
+    "yield10 bioscience": [
+        [
+            "YTEN"
         ]
     ], 
     "yesdtc holdings": [
@@ -50,11 +55,6 @@
             "YVI.VN"
         ]
     ], 
-    "you on demand cmn": [
-        [
-            "YOD"
-        ]
-    ], 
     "yuma energy 925 series": [
         [
             "YUM-A"
@@ -88,9 +88,10 @@
             "YO.VN"
         ]
     ], 
-    "yodlee": [
+    "yieldquest total return bond fun": [
         [
-            "YDLE"
+            "YQTRX", 
+            "YTRIX"
         ]
     ], 
     "yorktown small cap fund class": [
@@ -119,9 +120,14 @@
             "YJK.VN"
         ]
     ], 
-    "yieldplus income fund": [
+    "youblast global": [
         [
-            "YP-UN.TO"
+            "YBLT"
+        ]
+    ], 
+    "yodlee": [
+        [
+            "YDLE"
         ]
     ], 
     "yellow pages": [
@@ -142,8 +148,7 @@
     "yum brands": [
         [
             "YUM"
-        ], 
-        "YUM"
+        ]
     ], 
     "yulong eco mtls ord": [
         [
@@ -155,21 +160,24 @@
             "YLO-WT.TO"
         ]
     ], 
-    "yirendai": [
+    "yuan bond guggenheim": [
         [
-            "YRD"
-        ], 
-        "YRD"
+            "RMB"
+        ]
     ], 
     "yingli green energy holding": [
         [
             "YGE"
-        ], 
-        "YGE"
+        ]
     ], 
     "yuhe international": [
         [
             "YUII"
+        ]
+    ], 
+    "yatra online ordinary share": [
+        [
+            "YTRA"
         ]
     ], 
     "yorktown mid cap fund class": [
@@ -187,20 +195,15 @@
             "BYLD"
         ]
     ], 
-    "yuan bond guggenheim": [
+    "yongsheng capital": [
         [
-            "RMB"
+            "YSC-P.VN", 
+            "YSC-H.VN"
         ]
     ], 
-    "yieldquest total return bond fun": [
+    "yirendai": [
         [
-            "YQTRX", 
-            "YTRIX"
-        ]
-    ], 
-    "yieldquest low duration tax exem": [
-        [
-            "YQSMX"
+            "YRD"
         ]
     ], 
     "yellowhead mining": [
@@ -212,23 +215,17 @@
     "yume": [
         [
             "YUME"
-        ], 
-        "YUME"
+        ]
     ], 
-    "york water": [
+    "yieldquest tax exempt bond fund": [
         [
-            "YORW"
+            "YQTEX", 
+            "YTEIX"
         ]
     ], 
     "yext": [
         [
             "YEXT"
-        ], 
-        "YEXT"
-    ], 
-    "yamana gold": [
-        [
-            "AUY"
         ]
     ], 
     "yield advantage income t": [
@@ -251,10 +248,9 @@
             "YY"
         ]
     ], 
-    "yukon gold": [
+    "yayi international": [
         [
-            "YK.TO", 
-            "YGDC"
+            "YYIN"
         ]
     ], 
     "yuma energy": [
@@ -262,9 +258,9 @@
             "YUMA"
         ]
     ], 
-    "yield10 bioscience": [
+    "yamana gold": [
         [
-            "YTEN"
+            "AUY"
         ]
     ], 
     "yp digital media sol": [
@@ -308,16 +304,15 @@
             "YTU-UN.TO"
         ]
     ], 
+    "yelp": [
+        [
+            "YELP"
+        ]
+    ], 
     "yukon zinc": [
         [
             "YZC.VN"
         ]
-    ], 
-    "yelp": [
-        [
-            "YELP"
-        ], 
-        "YELP"
     ], 
     "yongye international": [
         [
@@ -332,24 +327,23 @@
     "ypf sociedad anonima": [
         [
             "YPF"
-        ], 
-        "YPF"
+        ]
     ], 
     "ym biosciences": [
         [
+            "YMI", 
             "YM.TO"
-        ], 
-        "YMI"
+        ]
     ], 
     "yrc worldwide": [
         [
             "YRCW"
         ]
     ], 
-    "yongsheng capital": [
+    "yukon gold": [
         [
-            "YSC-P.VN", 
-            "YSC-H.VN"
+            "YK.TO", 
+            "YGDC"
         ]
     ], 
     "ydreams global interactive tech": [
@@ -357,14 +351,14 @@
             "YD.VN"
         ]
     ], 
-    "youblast global": [
+    "yieldplus income fund": [
         [
-            "YBLT"
+            "YP-UN.TO"
         ]
     ], 
-    "young shannon gold mines limit": [
+    "yieldquest low duration tax exem": [
         [
-            "GYS.VN"
+            "YQSMX"
         ]
     ], 
     "youkucom": [
@@ -372,15 +366,9 @@
             "YOKU"
         ]
     ], 
-    "yieldquest tax exempt bond fund": [
+    "york water": [
         [
-            "YQTEX", 
-            "YTEIX"
-        ]
-    ], 
-    "yatra online ordinary share": [
-        [
-            "YTRA"
+            "YORW"
         ]
     ], 
     "youbetcom": [
@@ -391,8 +379,12 @@
     "yum china holdings": [
         [
             "YUMC"
-        ], 
-        "YUMC"
+        ]
+    ], 
+    "you on demand cmn": [
+        [
+            "YOD"
+        ]
     ], 
     "yieldshares high income etf": [
         [

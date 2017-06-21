@@ -163,7 +163,7 @@ class Linkedin(object):
 			#-----------login ends -------------------
 			print "Opening... ", link
 			self.driver.get(link)
-			user_info = default_output
+			user_info = deepcopy(default_output)
 			WebDriverWait(self.driver, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="profile-content"]/div')))
 			current_url = self.driver.current_url
 			# print "Current url: ", current_url
@@ -560,7 +560,7 @@ if __name__ == '__main__':
 	a = time.time()
 	default_output = {
 			"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin":""},
 			"education":[],
 			"experience":[],
 			"skills" : [],

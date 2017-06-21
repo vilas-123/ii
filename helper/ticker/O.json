@@ -24,9 +24,9 @@
             "OPBK"
         ]
     ], 
-    "odyne": [
+    "obesity etf": [
         [
-            "ODYC"
+            "SLIM"
         ]
     ], 
     "oppenheimer enterprise fd class": [
@@ -52,17 +52,15 @@
     ], 
     "old mutual analytic us longsh": [
         [
+            "ORLSX", 
             "OISLX"
-        ], 
-        "ORLSX"
+        ]
     ], 
     "om asset management": [
         [
+            "OMAM", 
             "OMAA"
-        ], 
-        "OMAM", 
-        "OMAA", 
-        "OMAM"
+        ]
     ], 
     "orca exploration cl a": [
         [
@@ -97,12 +95,17 @@
     "old republic international": [
         [
             "ORI"
-        ], 
-        "ORI"
+        ]
     ], 
-    "old mutual analytic fund class z": [
+    "ocz technology": [
         [
-            "ANDEX"
+            "OCZ"
+        ]
+    ], 
+    "oceanus resources": [
+        [
+            "OCN.VN", 
+            "OCN-P.VN"
         ]
     ], 
     "om asset allocation moderate gwt": [
@@ -117,9 +120,14 @@
             "OLV.VN"
         ]
     ], 
-    "one choice 2060 portfolio r6 r": [
+    "oasis petroleum": [
         [
-            "ARGDX"
+            "OAS"
+        ]
+    ], 
+    "oil futures contango etn ubs e t": [
+        [
+            "OILZ"
         ]
     ], 
     "oil sands energy mega proje": [
@@ -132,17 +140,14 @@
             "ARGNX"
         ]
     ], 
-    "old mutual columbus circle techn": [
+    "oak value fund": [
         [
-            "OATCX", 
-            "OBTCX", 
-            "ORCTX", 
-            "OTECX"
+            "OAKVX"
         ]
     ], 
-    "omnireliant holdings": [
+    "organigram holdings wts": [
         [
-            "ORHI"
+            "OGI-WT.VN"
         ]
     ], 
     "old westbury small mid cap fun": [
@@ -150,30 +155,21 @@
             "OWSMX"
         ]
     ], 
-    "otelco dep sec1 cla": [
-        [
-            "OTT-UN.TO"
-        ]
-    ], 
     "oxford investments h": [
         [
             "OXIHF"
         ]
     ], 
-    "obesity etf": [
+    "oppenheimer global high yield fu": [
         [
-            "SLIM"
+            "OGYIX", 
+            "OGYNX"
         ]
     ], 
     "opal energy": [
         [
+            "OPA-H.VN", 
             "OPA.VN"
-        ], 
-        "OPA-H.VN"
-    ], 
-    "on2 technologies": [
-        [
-            "ONT"
         ]
     ], 
     "oakhurst defined risk fund insti": [
@@ -181,23 +177,26 @@
             "OAKDX"
         ]
     ], 
-    "oppenheimer main street opportun": [
+    "oppenheimer international bond f": [
         [
-            "OMOBX", 
-            "OMSCX", 
-            "OMSNX", 
-            "OMSOX", 
-            "OMSYX"
+            "OIBAX", 
+            "OIBBX", 
+            "OIBCX", 
+            "OIBNX", 
+            "OIBYX", 
+            "OIBIX"
         ]
     ], 
-    "osprey gold development": [
+    "ovid capital ventures": [
         [
-            "OS.VN"
+            "OCA-P.VN"
         ]
     ], 
-    "opmedic": [
+    "oppenheimer global high yield fd": [
         [
-            "OMG.TO"
+            "OGYAX", 
+            "OGYCX", 
+            "OGYYX"
         ]
     ], 
     "one choice 2055 portfolio r6 r6": [
@@ -210,9 +209,9 @@
             "OFS"
         ]
     ], 
-    "oleary adv tact glob bnd w": [
+    "om asset allocation bal ptf cl": [
         [
-            "OCB-WT.TO"
+            "OMBLX"
         ]
     ], 
     "oppenheimer mid cap value fund y": [
@@ -257,9 +256,13 @@
             "OSTE"
         ]
     ], 
-    "oppenheimer baring japan fund a": [
+    "oppenheimer emerging markets inn": [
         [
-            "OBJAX"
+            "EMIAX", 
+            "EMIRX", 
+            "EMIYX", 
+            "EMVCX", 
+            "EMVIX"
         ]
     ], 
     "oando energy resources": [
@@ -297,9 +300,9 @@
             "AORVX"
         ]
     ], 
-    "oppenheimer baring japan fund b": [
+    "oakmark select fund the cl": [
         [
-            "OBJBX"
+            "OAKLX"
         ]
     ], 
     "old westbury global small cap fu": [
@@ -307,14 +310,24 @@
             "OWSCX"
         ]
     ], 
-    "old mutual columbus circle techy": [
+    "onemain holdings": [
         [
-            "OICTX"
+            "OMF"
+        ]
+    ], 
+    "oleary canadian diversif": [
+        [
+            "ODI-UN.TO"
         ]
     ], 
     "ope holdings tier2": [
         [
             "OPE.VN"
+        ]
+    ], 
+    "ocean park ventures": [
+        [
+            "OCP.VN"
         ]
     ], 
     "oakridge holdings": [
@@ -337,9 +350,18 @@
             "OSK"
         ]
     ], 
-    "old westbury non us large cap": [
+    "old mutual adv fds ii old mutua": [
         [
-            "OWNUX"
+            "OACVX", 
+            "OAFCX", 
+            "OBCPX", 
+            "OBFJX", 
+            "OBFVX", 
+            "OCIRX", 
+            "OIRAX", 
+            "OIRCX", 
+            "OSSAX", 
+            "OSSCX"
         ]
     ], 
     "oxbridge ord shrs": [
@@ -363,13 +385,9 @@
             "OPBL"
         ]
     ], 
-    "oppenheimer emerging markets loc": [
+    "oakhurst defined risk fund advis": [
         [
-            "OEMAX", 
-            "OEMCX", 
-            "OEMNX", 
-            "OEMYX", 
-            "OEMIX"
+            "OAKRX"
         ]
     ], 
     "oppenheimer sma international": [
@@ -382,14 +400,9 @@
             "OFED"
         ]
     ], 
-    "ovascience cmn stk": [
+    "optimizerx": [
         [
-            "OVAS"
-        ]
-    ], 
-    "oil sands split tr pfd a": [
-        [
-            "OST-PA.TO"
+            "OPRX"
         ]
     ], 
     "onconova therapeutics": [
@@ -400,8 +413,7 @@
     "ormat technologies": [
         [
             "ORA"
-        ], 
-        "ORA"
+        ]
     ], 
     "oakseed opportunity fund insti": [
         [
@@ -417,9 +429,9 @@
             "OYAIX"
         ]
     ], 
-    "organitech": [
+    "one choice 2040 portfolio r6 r6": [
         [
-            "ORGT"
+            "ARDUX"
         ]
     ], 
     "orbotech": [
@@ -427,14 +439,14 @@
             "ORBK"
         ]
     ], 
-    "ocean shore holding": [
+    "opensky cap mngd prt": [
         [
-            "OSHC"
+            "OMP-UN.TO"
         ]
     ], 
-    "oleary adv tact glob bnd f": [
+    "ohio legacy": [
         [
-            "OCB-UN.TO"
+            "OLCB"
         ]
     ], 
     "oxysure systems": [
@@ -450,9 +462,9 @@
             "OPCYX"
         ]
     ], 
-    "ohio valley banc cp": [
+    "oak ridge micro ener": [
         [
-            "OVBC"
+            "OKME"
         ]
     ], 
     "oakmark select fund advisor clas": [
@@ -468,6 +480,11 @@
     "ok2 minerals": [
         [
             "OK.VN"
+        ]
+    ], 
+    "odesia": [
+        [
+            "ODS.VN"
         ]
     ], 
     "optique large cap value fund": [
@@ -516,24 +533,17 @@
             "OUY-UN.TO"
         ]
     ], 
-    "oppenheimer rochester te": [
+    "optical cable": [
         [
-            "LTBBX", 
-            "LTNCX", 
-            "LTNYX", 
-            "OLCAX", 
-            "OLCBX", 
-            "OLCCX", 
-            "OPITX", 
-            "OLCYX", 
-            "LTBYX"
+            "OCCF", 
+            "OCC"
         ]
     ], 
     "oracle energy": [
         [
-            "OEC.VN"
-        ], 
-        "OCL.VN"
+            "OEC.VN", 
+            "OCL.VN"
+        ]
     ], 
     "old westbury mid cap equity fund": [
         [
@@ -576,31 +586,21 @@
     "omega healthcare investors": [
         [
             "OHI"
-        ], 
-        "OHI"
+        ]
     ], 
     "oppenheimer holdings": [
         [
             "OPY"
-        ], 
-        "OPY"
-    ], 
-    "opko health": [
-        [
-            "OPK"
         ]
     ], 
-    "oppenheimer principal prot main": [
+    "odyssey re hldg pr b": [
         [
-            "OAPRX", 
-            "OBPRX", 
-            "OCPRX", 
-            "ONPRX"
+            "ORH-B"
         ]
     ], 
-    "orbite technologies 50 pct": [
+    "oppenheimer midcp fund cl a": [
         [
-            "ORT-DB-D.TO"
+            "OMDAX"
         ]
     ], 
     "online vacation ctr": [
@@ -634,11 +634,6 @@
             "AHG.VN"
         ]
     ], 
-    "oppenheimer value fund class c": [
-        [
-            "CGRCX"
-        ]
-    ], 
     "orrstown finl svcs": [
         [
             "ORRF"
@@ -647,6 +642,11 @@
     "one choice 2050 portfolio r6 r6": [
         [
             "ARFEX"
+        ]
+    ], 
+    "online energy": [
+        [
+            "ONL.VN"
         ]
     ], 
     "ossen innovation": [
@@ -732,8 +732,7 @@
     "on assignment": [
         [
             "ASGN"
-        ], 
-        "ASGN"
+        ]
     ], 
     "oppenheimer term governm": [
         [
@@ -751,14 +750,14 @@
     ], 
     "oppenheimer principal protected": [
         [
+            "OCPPX", 
+            "OBPPX", 
+            "ONPPX", 
             "OAPMX", 
             "OBPMX", 
-            "OCPMX"
-        ], 
-        "OAPPX", 
-        "OBPPX", 
-        "OCPPX", 
-        "ONPPX"
+            "OCPMX", 
+            "OAPPX"
+        ]
     ], 
     "opexa therapeutics": [
         [
@@ -777,15 +776,15 @@
     ], 
     "owens corning": [
         [
+            "OC.B", 
             "OC"
-        ], 
-        "OC.B"
+        ]
     ], 
     "outdoorpartner media corporatio": [
         [
-            "OPX-H.VN"
-        ], 
-        "OPX.VN"
+            "OPX-H.VN", 
+            "OPX.VN"
+        ]
     ], 
     "once choice portfolio conservati": [
         [
@@ -799,14 +798,19 @@
     ], 
     "osisko gold royalties": [
         [
-            "OR"
-        ], 
-        "OR.TO", 
-        "OR-WT.TO"
+            "OR", 
+            "OR-WT.TO", 
+            "OR.TO"
+        ]
     ], 
     "old mutual advantage growth fund": [
         [
             "OAGIX"
+        ]
+    ], 
+    "ohana pacific bk hi": [
+        [
+            "OHPB"
         ]
     ], 
     "old mutual focused fund class r": [
@@ -819,29 +823,18 @@
             "OBSV"
         ]
     ], 
-    "oritani financial": [
+    "oilexco": [
         [
-            "ORIT"
+            "OIL.TO"
         ]
     ], 
-    "oci partners lp": [
+    "oppenheimer transition 2020 fund": [
         [
-            "OCIP"
-        ], 
-        "OCIP"
-    ], 
-    "oppenheimer global multi alterna": [
-        [
-            "ODAAX", 
-            "ODACX", 
-            "ODAIX", 
-            "ODANX", 
-            "ODAYX"
-        ]
-    ], 
-    "orchids paper products": [
-        [
-            "TIS"
+            "OTWAX", 
+            "OTWBX", 
+            "OTWCX", 
+            "OTWNX", 
+            "OTWYX"
         ]
     ], 
     "oak hill": [
@@ -874,62 +867,57 @@
     ], 
     "old mutual adv fds ii old mutual": [
         [
+            "OBHEX", 
+            "OSMVX", 
+            "OBHGX", 
+            "OCRTX", 
+            "OBMEX", 
+            "OCCAX", 
             "OILLX", 
+            "OLLLX", 
+            "OBLWX", 
+            "OCEGX", 
+            "OCFCX", 
+            "OZZAX", 
+            "OALHX", 
+            "OAMJX", 
+            "OSCMX", 
+            "OAHGX", 
+            "OCCVX", 
+            "OCCPX", 
+            "OAHEX", 
+            "OBSSX", 
+            "OBCXX", 
             "OLCPX", 
+            "OAEGX", 
+            "OCLHX", 
+            "OBHLX", 
+            "OCSSX", 
             "OLGBX", 
-            "OSMVX"
-        ], 
-        "OAEGX", 
-        "OAHEX", 
-        "OAHGX", 
-        "OALHX", 
-        "OAMJX", 
-        "OBCXX", 
-        "OBHEX", 
-        "OBHGX", 
-        "OBHLX", 
-        "OBLWX", 
-        "OBMEX", 
-        "OBSSX", 
-        "OBSWX", 
-        "OCCAX", 
-        "OCCPX", 
-        "OCCVX", 
-        "OCEGX", 
-        "OCFCX", 
-        "OCHEX", 
-        "OCHGX", 
-        "OCLAX", 
-        "OCLHX", 
-        "OCRTX", 
-        "OCSSX", 
-        "OLCVX", 
-        "OLLLX", 
-        "OSAMX", 
-        "OSCMX", 
-        "OZZAX"
-    ], 
-    "optical comm prods": [
-        [
-            "OCPI"
+            "OCHGX", 
+            "OCLAX", 
+            "OSAMX", 
+            "OCHEX", 
+            "OBSWX", 
+            "OLCVX"
         ]
     ], 
-    "ocz technology": [
+    "one choice 2020 portfolio r6 r6": [
         [
-            "OCZ"
+            "ARBDX"
         ]
     ], 
-    "oppenheimer mid cap value fund c": [
+    "optimum international equity fun": [
         [
-            "QSCBX", 
-            "QSCCX", 
-            "QSCNX", 
-            "QVSCX"
+            "OAIEX", 
+            "OBIEX", 
+            "OCIEX", 
+            "OIIEX"
         ]
     ], 
-    "optimal": [
+    "oppenheimer discovery fund cl": [
         [
-            "OPMR"
+            "ODIIX"
         ]
     ], 
     "orbite aluminae": [
@@ -937,24 +925,25 @@
             "ORT.TO"
         ]
     ], 
-    "ohio power 450": [
+    "oberweis china opportunities fun": [
         [
-            "OHIPM"
+            "OBCHX", 
+            "OCHIX"
         ]
     ], 
-    "owens illinois a": [
+    "oppenheimer mid cap fd class n": [
         [
-            "OI-A"
+            "OMDNX"
         ]
     ], 
     "old mutual barrow hanley value f": [
         [
+            "ORBHX", 
+            "OIBHX", 
             "OCFOX", 
-            "ORBHX"
-        ], 
-        "OAFOX", 
-        "OBFOX", 
-        "OIBHX"
+            "OAFOX", 
+            "OBFOX"
+        ]
     ], 
     "old mutual asset allocation bala": [
         [
@@ -996,9 +985,9 @@
             "OSCIX"
         ]
     ], 
-    "old line bancshs": [
+    "oil bull sp 500 bear factorshar": [
         [
-            "OLBK"
+            "FOL"
         ]
     ], 
     "once choice portfolio aggressive": [
@@ -1011,9 +1000,14 @@
             "OMX"
         ]
     ], 
-    "omnimmune holdings": [
+    "oppenheimer capital income fund": [
         [
-            "OMMH"
+            "OCINX", 
+            "OPEBX", 
+            "OPECX", 
+            "OPPEX", 
+            "OCIYX", 
+            "OCIIX"
         ]
     ], 
     "organic resources management": [
@@ -1026,6 +1020,12 @@
             "ORIG"
         ]
     ], 
+    "odyssey resources": [
+        [
+            "ODX.VN", 
+            "ODX-H.VN"
+        ]
+    ], 
     "organovo holdings": [
         [
             "ONVO"
@@ -1034,8 +1034,7 @@
     "orchid island capital": [
         [
             "ORC"
-        ], 
-        "ORC"
+        ]
     ], 
     "onenergy": [
         [
@@ -1064,11 +1063,6 @@
             "OPIGX"
         ]
     ], 
-    "ontrack core fund advisor class": [
-        [
-            "OTRGX"
-        ]
-    ], 
     "orestone mining": [
         [
             "ORS.VN"
@@ -1077,11 +1071,6 @@
     "ohio power 440": [
         [
             "OHIPN"
-        ]
-    ], 
-    "odyssey healthcare": [
-        [
-            "ODSY"
         ]
     ], 
     "om asset allocation gwth ptf": [
@@ -1093,18 +1082,18 @@
     ], 
     "old mutual strategic small": [
         [
+            "ORSSX", 
             "OISSX"
-        ], 
-        "ORSSX"
+        ]
     ], 
     "orosur mining": [
         [
             "OMI.TO"
         ]
     ], 
-    "oil futures contango etn ubs e t": [
+    "one choice 2060 portfolio r6 r": [
         [
-            "OILZ"
+            "ARGDX"
         ]
     ], 
     "onenergy cl a": [
@@ -1112,9 +1101,9 @@
             "OEG-A.VN"
         ]
     ], 
-    "ocean power tech": [
+    "oculus innovative wt": [
         [
-            "OPTT"
+            "OCLSW"
         ]
     ], 
     "om asset allocation conservative": [
@@ -1134,19 +1123,14 @@
             "OSPPX"
         ]
     ], 
-    "oppenheimer discovery fd class a": [
-        [
-            "OPOCX"
-        ]
-    ], 
     "opta minerals": [
         [
             "OPM.TO"
         ]
     ], 
-    "one choice 2020 portfolio r6 r6": [
+    "optical comm prods": [
         [
-            "ARBDX"
+            "OCPI"
         ]
     ], 
     "old westbury large cap core fund": [
@@ -1182,12 +1166,14 @@
             "CRAK"
         ]
     ], 
-    "old mutual clay finlay emerging": [
+    "om asset allocation balanced ptf": [
         [
-            "OMRAX", 
-            "OMRCX", 
-            "OMRIX", 
-            "OMRZX"
+            "OMBCX"
+        ]
+    ], 
+    "obalon therapeutics": [
+        [
+            "OBLN"
         ]
     ], 
     "orange": [
@@ -1195,14 +1181,9 @@
             "ORAN"
         ]
     ], 
-    "oak value fund": [
+    "omnireliant holdings": [
         [
-            "OAKVX"
-        ]
-    ], 
-    "organigram holdings wts": [
-        [
-            "OGI-WT.VN"
+            "ORHI"
         ]
     ], 
     "orezone gold": [
@@ -1230,22 +1211,16 @@
             "OXGN"
         ]
     ], 
-    "oppenheimer rochester new": [
+    "otter tail": [
         [
-            "ONJAX", 
-            "ONJBX", 
-            "ONJCX", 
-            "ONJYX"
+            "OTTRP", 
+            "OTTR", 
+            "OTTRO"
         ]
     ], 
-    "oppenheimer discovery fund cl": [
+    "optimal": [
         [
-            "ODIIX"
-        ]
-    ], 
-    "oppenheimer baring japan fund n": [
-        [
-            "OBJNX"
+            "OPMR"
         ]
     ], 
     "outlook resources": [
@@ -1253,20 +1228,24 @@
             "OLR.VN"
         ]
     ], 
+    "oaktree high yield bond fund a": [
+        [
+            "OHYDX"
+        ]
+    ], 
     "oil dri of america": [
         [
             "ODC"
-        ], 
-        "ODC"
+        ]
     ], 
     "oro gold resources": [
         [
             "OGR.VN"
         ]
     ], 
-    "ocp credit strategy fund": [
+    "oil hedged mlp income etf": [
         [
-            "OCS-UN.TO"
+            "AMLX"
         ]
     ], 
     "ominto": [
@@ -1289,14 +1268,9 @@
             "OARMX"
         ]
     ], 
-    "oppenheimer international divers": [
+    "oakridge global energy solutions": [
         [
-            "OIDAX", 
-            "OIDBX", 
-            "OIDCX", 
-            "OIDIX", 
-            "OIDNX", 
-            "OIDYX"
+            "OGES"
         ]
     ], 
     "old mutual adv fds ii emerging g": [
@@ -1319,11 +1293,6 @@
             "OWLSX"
         ]
     ], 
-    "old second bncp": [
-        [
-            "OSBCP"
-        ]
-    ], 
     "olie": [
         [
             "OLIE"
@@ -1339,17 +1308,14 @@
             "OEX.TO"
         ]
     ], 
-    "oppenheimer balanced fund class": [
+    "oriental finl pfd b": [
         [
-            "OASBX", 
-            "OASCX", 
-            "OASNX", 
-            "OPASX"
+            "OFG-B"
         ]
     ], 
-    "one bio": [
+    "ollies bargain cs": [
         [
-            "ONBI"
+            "OLLI"
         ]
     ], 
     "ohio municipal income fund for": [
@@ -1357,14 +1323,9 @@
             "OMIFX"
         ]
     ], 
-    "oppenheimer fundamental alternat": [
+    "oil sands split tr pfd a": [
         [
-            "QOPBX", 
-            "QOPCX", 
-            "QOPNX", 
-            "QOPYX", 
-            "QVOPX", 
-            "QOPIX"
+            "OST-PA.TO"
         ]
     ], 
     "oppenheimer steelpath panoramic": [
@@ -1391,25 +1352,30 @@
     "oceaneering international": [
         [
             "OII"
-        ], 
-        "OII"
-    ], 
-    "overlord capital": [
-        [
-            "OVD.VN"
         ]
     ], 
-    "oppenheimer mid cap fd class n": [
+    "oceanfirst finl": [
         [
-            "OMDNX"
+            "OCFC"
         ]
     ], 
-    "oppenheimer rochester ohio munic": [
+    "oppenheimer transition 2050 fund": [
         [
-            "OROBX", 
-            "OROCX", 
-            "OROHX", 
-            "OROYX"
+            "OTKAX", 
+            "OTKBX", 
+            "OTKCX", 
+            "OTKNX", 
+            "OTKYX"
+        ]
+    ], 
+    "owens illinois a": [
+        [
+            "OI-A"
+        ]
+    ], 
+    "oppenheimer midcap fund cl b": [
+        [
+            "OMDBX"
         ]
     ], 
     "one choice in retirement portfol": [
@@ -1422,19 +1388,29 @@
             "OKN.U"
         ]
     ], 
+    "oakham capital": [
+        [
+            "OKM-P.VN", 
+            "OKM-H.VN"
+        ]
+    ], 
+    "oppenheimer emerging technologie": [
+        [
+            "OETAX", 
+            "OETBX", 
+            "OETCX", 
+            "OETNX", 
+            "OETYX"
+        ]
+    ], 
     "octant energy": [
         [
             "OEL.VN"
         ]
     ], 
-    "ovid capital ventures": [
+    "orbcomm": [
         [
-            "OCA-P.VN"
-        ]
-    ], 
-    "oppenheimer baring sma internati": [
-        [
-            "OSMGX"
+            "ORBC"
         ]
     ], 
     "optigenex": [
@@ -1459,11 +1435,6 @@
             "ANIEX"
         ]
     ], 
-    "oppenheimer baring japan fund c": [
-        [
-            "OBJCX"
-        ]
-    ], 
     "onereit 545 pct debs": [
         [
             "ONR-DB-B.TO"
@@ -1484,11 +1455,9 @@
             "OSTFX"
         ]
     ], 
-    "oppenheimer global high yield fd": [
+    "opmedic": [
         [
-            "OGYAX", 
-            "OGYCX", 
-            "OGYYX"
+            "OMG.TO"
         ]
     ], 
     "orex minerals": [
@@ -1512,9 +1481,9 @@
             "OAYWX"
         ]
     ], 
-    "oak ridge micro ener": [
+    "ohio valley banc cp": [
         [
-            "OKME"
+            "OVBC"
         ]
     ], 
     "olstein all cap value fund advis": [
@@ -1537,18 +1506,9 @@
             "OCOMX"
         ]
     ], 
-    "omeros": [
+    "orchids paper products": [
         [
-            "OMER"
-        ]
-    ], 
-    "oppenheimer transition 2020 fund": [
-        [
-            "OTWAX", 
-            "OTWBX", 
-            "OTWCX", 
-            "OTWNX", 
-            "OTWYX"
+            "TIS"
         ]
     ], 
     "oaktree high yield bond fund": [
@@ -1561,11 +1521,6 @@
             "QSCIX"
         ]
     ], 
-    "orchard supply hardware stores": [
-        [
-            "OSH"
-        ]
-    ], 
     "olympus pacific minl": [
         [
             "OLYMF"
@@ -1573,21 +1528,18 @@
     ], 
     "occulogix": [
         [
+            "OC.TO", 
             "OCCX"
-        ], 
-        "OC.TO"
+        ]
     ], 
     "oakmark global fund class i a": [
         [
             "OAKGX"
         ]
     ], 
-    "oppenheimer corporate bond fund": [
+    "oculus visiontech": [
         [
-            "OFIAX", 
-            "OFICX", 
-            "OFINX", 
-            "OFIYX"
+            "OVT.VN"
         ]
     ], 
     "ohio municipal cash trust insti": [
@@ -1610,9 +1562,12 @@
             "OMTK"
         ]
     ], 
-    "om asset allocation balanced ptf": [
+    "old mutual clay finlay emerging": [
         [
-            "OMBCX"
+            "OMRAX", 
+            "OMRCX", 
+            "OMRIX", 
+            "OMRZX"
         ]
     ], 
     "old mutual mid cap fund class": [
@@ -1630,9 +1585,9 @@
             "ORNC"
         ]
     ], 
-    "old westbury all cap core fund": [
+    "ontario solar energy": [
         [
-            "OWACX"
+            "ONTRF"
         ]
     ], 
     "oppenheimer global opportunities": [
@@ -1650,9 +1605,12 @@
             "ONR-DB-C.TO"
         ]
     ], 
-    "oppenheimer midcap fund cl b": [
+    "oppenheimer rochester ohio munic": [
         [
-            "OMDBX"
+            "OROBX", 
+            "OROCX", 
+            "OROHX", 
+            "OROYX"
         ]
     ], 
     "oppenheimer midcap fund class c": [
@@ -1703,16 +1661,16 @@
             "OTL.VN"
         ]
     ], 
-    "oremex silver": [
+    "oncobiologics unit": [
         [
-            "OAG.VN"
+            "ONSIU"
         ]
     ], 
     "oriental financial": [
         [
-            "OFG-D"
-        ], 
-        "OFG"
+            "OFG-D", 
+            "OFG"
+        ]
     ], 
     "open range energy com npv": [
         [
@@ -1729,12 +1687,18 @@
             "ONXX"
         ]
     ], 
+    "oppenheimer global value fund c": [
+        [
+            "GLVBX", 
+            "GVLNX"
+        ]
+    ], 
     "oromin explorations": [
         [
+            "OLE.TO", 
+            "OLEPF", 
             "OLE.VN"
-        ], 
-        "OLEPF", 
-        "OLE.TO"
+        ]
     ], 
     "onvia": [
         [
@@ -1749,6 +1713,11 @@
     "one choice 2035 portfolio r6 r6": [
         [
             "ARLDX"
+        ]
+    ], 
+    "oakmark global fund advisor clas": [
+        [
+            "OAYGX"
         ]
     ], 
     "old mutual asset allocation cons": [
@@ -1771,9 +1740,9 @@
             "ANAEX"
         ]
     ], 
-    "orionmonetta intermediate bond": [
+    "orocobre": [
         [
-            "MIBFX"
+            "ORL.TO"
         ]
     ], 
     "oppenheimer rochester michigan m": [
@@ -1828,12 +1797,6 @@
             "OJCB"
         ]
     ], 
-    "oppenheimer global high yield fu": [
-        [
-            "OGYIX", 
-            "OGYNX"
-        ]
-    ], 
     "o2diesel": [
         [
             "OTD"
@@ -1844,14 +1807,9 @@
             "OCBN"
         ]
     ], 
-    "oppenheimer capital income fund": [
+    "omnimmune holdings": [
         [
-            "OCINX", 
-            "OPEBX", 
-            "OPECX", 
-            "OPPEX", 
-            "OCIYX", 
-            "OCIIX"
+            "OMMH"
         ]
     ], 
     "oi cp": [
@@ -1867,6 +1825,11 @@
     "orckit communications": [
         [
             "ORCT"
+        ]
+    ], 
+    "osterweis total return fund": [
+        [
+            "OSTRX"
         ]
     ], 
     "open ec technologies": [
@@ -1895,28 +1858,14 @@
             "OISI"
         ]
     ], 
-    "old mutual adv fds ii old mutua": [
-        [
-            "OACVX", 
-            "OAFCX", 
-            "OBCPX", 
-            "OBFJX", 
-            "OBFVX", 
-            "OCIRX", 
-            "OIRAX", 
-            "OIRCX", 
-            "OSSAX", 
-            "OSSCX"
-        ]
-    ], 
     "oppenheimer global value fund": [
         [
-            "GLVIX"
-        ], 
-        "GLVAX", 
-        "GLVCX", 
-        "GLVNX", 
-        "GLVYX"
+            "GLVCX", 
+            "GLVIX", 
+            "GLVYX", 
+            "GLVNX", 
+            "GLVAX"
+        ]
     ], 
     "oxis intl": [
         [
@@ -1936,9 +1885,9 @@
             "TRKK"
         ]
     ], 
-    "orion engineered carbons": [
+    "old second bncp": [
         [
-            "OEC"
+            "OSBCP"
         ]
     ], 
     "ovid therapeutics": [
@@ -1954,15 +1903,6 @@
     "open energy": [
         [
             "OEGY"
-        ]
-    ], 
-    "oppenheimer transition 2010 fund": [
-        [
-            "OTTAX", 
-            "OTTBX", 
-            "OTTCX", 
-            "OTTNX", 
-            "OTTYX"
         ]
     ], 
     "oppenheimer rising dividends fun": [
@@ -1987,9 +1927,9 @@
             "OYCIX"
         ]
     ], 
-    "orange ads": [
+    "oyo geospace": [
         [
-            "ORAN"
+            "OYOG"
         ]
     ], 
     "orion oil gas the": [
@@ -2008,9 +1948,9 @@
             "QRAIX"
         ]
     ], 
-    "old mutual asset allocation mode": [
+    "oando energy resources wts": [
         [
-            "OMMZX"
+            "OER-WT.TO"
         ]
     ], 
     "old westbury fixed income fund": [
@@ -2018,11 +1958,13 @@
             "OWFIX"
         ]
     ], 
-    "omnicom": [
+    "oppenheimer mid cap value fund c": [
         [
-            "OMC"
-        ], 
-        "OMC"
+            "QSCBX", 
+            "QSCCX", 
+            "QSCNX", 
+            "QVSCX"
+        ]
     ], 
     "oando energy resources wts s": [
         [
@@ -2034,9 +1976,10 @@
             "OPTO"
         ]
     ], 
-    "oncolytics biotech wts": [
+    "overseas shipholding": [
         [
-            "ONC-WT.TO"
+            "OSGB", 
+            "OSG"
         ]
     ], 
     "optique small cap value fund": [
@@ -2082,35 +2025,22 @@
             "OFSI"
         ]
     ], 
-    "oppenheimer main street mid cap": [
+    "oppenheimer rochester maryland m": [
         [
-            "OPMBX", 
-            "OPMCX", 
-            "OPMNX", 
-            "OPMSX", 
-            "OPMYX", 
-            "OPMIX"
-        ]
-    ], 
-    "omnivision technologies": [
-        [
-            "OVTI"
+            "ORMDX", 
+            "ORYBX", 
+            "ORYCX", 
+            "ORYYX"
         ]
     ], 
     "one liberty properties": [
         [
             "OLP"
-        ], 
-        "OLP"
+        ]
     ], 
     "oi sa ads": [
         [
             "OIBR"
-        ]
-    ], 
-    "orofino minerals": [
-        [
-            "ORR.VN"
         ]
     ], 
     "oneida financial": [
@@ -2128,9 +2058,9 @@
             "ODP"
         ]
     ], 
-    "opgen cmn stk": [
+    "oppenheimer global fund class c": [
         [
-            "OPGN"
+            "OGLCX"
         ]
     ], 
     "oil gas ultrasector profund": [
@@ -2201,6 +2131,11 @@
             "BKOR"
         ]
     ], 
+    "omega advisors us cap apprec": [
+        [
+            "OUS-A.TO"
+        ]
+    ], 
     "orient express hotels": [
         [
             "OEH"
@@ -2211,9 +2146,9 @@
             "OSTVX"
         ]
     ], 
-    "oppenheimer growth fund class b": [
+    "oci partners lp": [
         [
-            "OPSBX"
+            "OCIP"
         ]
     ], 
     "orion healthcorp": [
@@ -2228,10 +2163,10 @@
     ], 
     "oragenics": [
         [
-            "ONI"
-        ], 
-        "ORNI", 
-        "OGEN"
+            "ONI", 
+            "ORNI", 
+            "OGEN"
+        ]
     ], 
     "oppenheimer dividend opportunity": [
         [
@@ -2255,9 +2190,9 @@
     ], 
     "old mutual dwight short term fix": [
         [
-            "OIDSX"
-        ], 
-        "ORDSX"
+            "OIDSX", 
+            "ORDSX"
+        ]
     ], 
     "orbital sciences": [
         [
@@ -2274,12 +2209,6 @@
             "ODGIX"
         ]
     ], 
-    "onemain holdings": [
-        [
-            "OMF"
-        ], 
-        "OMF"
-    ], 
     "oppenheimer global multi strateg": [
         [
             "OARAX", 
@@ -2293,37 +2222,30 @@
             "OMGV"
         ]
     ], 
-    "oppenheimer transition 2050 fund": [
+    "oppenheimer baring japan fund n": [
         [
-            "OTKAX", 
-            "OTKBX", 
-            "OTKCX", 
-            "OTKNX", 
-            "OTKYX"
+            "OBJNX"
         ]
     ], 
-    "oppenheimer emerging markets inn": [
+    "oppenheimer baring japan fund a": [
         [
-            "EMIAX", 
-            "EMIRX", 
-            "EMIYX", 
-            "EMVCX", 
-            "EMVIX"
+            "OBJAX"
         ]
     ], 
-    "ohio state bancsh": [
+    "oppenheimer ultra short duration": [
         [
-            "OSBI"
+            "OSDYX", 
+            "OSDIX"
         ]
     ], 
-    "orix ads": [
+    "oppenheimer baring japan fund c": [
         [
-            "IX"
+            "OBJCX"
         ]
     ], 
-    "oakmark select fund the cl": [
+    "oppenheimer baring japan fund b": [
         [
-            "OAKLX"
+            "OBJBX"
         ]
     ], 
     "oberweis international opportuni": [
@@ -2367,39 +2289,31 @@
             "ODHYX"
         ]
     ], 
-    "oge energy": [
+    "old mutual analytic fund class z": [
         [
-            "OGE"
-        ], 
-        "OGE"
+            "ANDEX"
+        ]
     ], 
     "outfront media": [
         [
             "OUT"
-        ], 
-        "OUT"
+        ]
     ], 
     "old mutual heitman reit fund cla": [
         [
-            "ORHRX"
-        ], 
-        "OIHRX"
+            "ORHRX", 
+            "OIHRX"
+        ]
     ], 
-    "oppenheimer midcp fund cl a": [
+    "orbite technologies 50 pct": [
         [
-            "OMDAX"
+            "ORT-DB-D.TO"
         ]
     ], 
     "omega flex": [
         [
             "OFLX"
         ]
-    ], 
-    "oxford lane capital": [
-        [
-            "OXLC"
-        ], 
-        "OXLCP"
     ], 
     "orefinders resources": [
         [
@@ -2411,10 +2325,9 @@
             "OPIFX"
         ]
     ], 
-    "oberweis china opportunities fun": [
+    "ohio power 450": [
         [
-            "OBCHX", 
-            "OCHIX"
+            "OHIPM"
         ]
     ], 
     "ocm gold fund advisor class": [
@@ -2425,23 +2338,24 @@
     "one gas": [
         [
             "OGS"
-        ], 
-        "OGS"
+        ]
     ], 
-    "optimumbank hldgs": [
+    "oppenheimer rochester fund munic": [
         [
-            "OPHC"
+            "RMUBX", 
+            "RMUCX", 
+            "RMUNX", 
+            "RMUYX"
         ]
     ], 
     "oil states international": [
         [
             "OIS"
-        ], 
-        "OIS"
+        ]
     ], 
-    "oceanstone fund": [
+    "oyster oil gas": [
         [
-            "OSFDX"
+            "OY.VN"
         ]
     ], 
     "onex": [
@@ -2490,12 +2404,9 @@
             "ORC-B.VN"
         ]
     ], 
-    "origo acquisition": [
+    "old harbor bk fl": [
         [
-            "OACQ", 
-            "OACQR", 
-            "OACQU", 
-            "OACQW"
+            "OHBK"
         ]
     ], 
     "once choice portfolio very conse": [
@@ -2518,9 +2429,9 @@
             "ARNDX"
         ]
     ], 
-    "old national bncp cmn": [
+    "old westbury non us large cap": [
         [
-            "ONB"
+            "OWNUX"
         ]
     ], 
     "oneroof energy": [
@@ -2529,9 +2440,9 @@
             "ON-H.VN"
         ]
     ], 
-    "organa gardens intl": [
+    "omeros": [
         [
-            "OGNG"
+            "OMER"
         ]
     ], 
     "old mutual analytic fd class c": [
@@ -2539,19 +2450,25 @@
             "ANCEX"
         ]
     ], 
+    "oncovista innovative therapies": [
+        [
+            "OVIT"
+        ]
+    ], 
     "oceanic iron ore wts b": [
         [
             "FEO-WT-B.VN"
         ]
     ], 
-    "oceanic iron ore wts a": [
+    "oxford lane capital": [
         [
-            "FEO-WT-A.VN"
+            "OXLCP", 
+            "OXLC"
         ]
     ], 
-    "ocean park ventures": [
+    "oppenheimer discovery fd class a": [
         [
-            "OCP.VN"
+            "OPOCX"
         ]
     ], 
     "one choice 2045 portfolio r6 r6": [
@@ -2593,12 +2510,9 @@
             "ORLAX"
         ]
     ], 
-    "oppenheimer rochester maryland m": [
+    "omnivision technologies": [
         [
-            "ORMDX", 
-            "ORYBX", 
-            "ORYCX", 
-            "ORYYX"
+            "OVTI"
         ]
     ], 
     "opentable": [
@@ -2611,21 +2525,24 @@
             "OHIPO"
         ]
     ], 
+    "old westbury global opportunitie": [
+        [
+            "OWGOX"
+        ]
+    ], 
     "old westbury fund old westbu": [
         [
             "OWEIX"
         ]
     ], 
-    "opnext": [
+    "otelco cl a cmn": [
         [
-            "OPXT"
+            "OTEL"
         ]
     ], 
-    "oppenheimer rochester intermedia": [
+    "otelco dep sec1 cla": [
         [
-            "ORRCX", 
-            "ORRWX", 
-            "ORRYX"
+            "OTT-UN.TO"
         ]
     ], 
     "oxford lane cap 75": [
@@ -2636,11 +2553,6 @@
     "obagi medical products": [
         [
             "OMPI"
-        ]
-    ], 
-    "origen financial": [
-        [
-            "ORGN"
         ]
     ], 
     "oppenheimer sma core bond fund c": [
@@ -2677,15 +2589,14 @@
             "OPOF"
         ]
     ], 
-    "orion holdings": [
+    "oncolytics biotech wts": [
         [
-            "ORN"
-        ], 
-        "ORN"
+            "ONC-WT.TO"
+        ]
     ], 
-    "oyster oil gas": [
+    "oceanstone fund": [
         [
-            "OY.VN"
+            "OSFDX"
         ]
     ], 
     "okta class a": [
@@ -2693,9 +2604,9 @@
             "OKTA"
         ]
     ], 
-    "oncolytics biotech": [
+    "overlord capital": [
         [
-            "ONCY"
+            "OVD.VN"
         ]
     ], 
     "oxbridge warrants": [
@@ -2703,9 +2614,19 @@
             "OXBRW"
         ]
     ], 
-    "organic resource mgmt": [
+    "old westbury municipal bond fund": [
         [
-            "ORI.TO"
+            "OWMBX"
+        ]
+    ], 
+    "oppenheimer main street mid cap": [
+        [
+            "OPMBX", 
+            "OPMCX", 
+            "OPMNX", 
+            "OPMSX", 
+            "OPMYX", 
+            "OPMIX"
         ]
     ], 
     "osler": [
@@ -2716,23 +2637,21 @@
     "occidental petroleum": [
         [
             "OXY"
-        ], 
-        "OXY"
+        ]
     ], 
     "ooma": [
         [
             "OOMA"
-        ], 
-        "OOMA"
+        ]
     ], 
     "orasure tech": [
         [
             "OSUR"
         ]
     ], 
-    "obalon therapeutics": [
+    "origen financial": [
         [
-            "OBLN"
+            "ORGN"
         ]
     ], 
     "oakmark global fund institutiona": [
@@ -2740,9 +2659,13 @@
             "OANGX"
         ]
     ], 
-    "outfitter fund": [
+    "oppenheimer global multi alterna": [
         [
-            "OTFTX"
+            "ODAAX", 
+            "ODACX", 
+            "ODAIX", 
+            "ODANX", 
+            "ODAYX"
         ]
     ], 
     "oncobiologics": [
@@ -2752,9 +2675,14 @@
             "ONSIZ"
         ]
     ], 
-    "osteologix": [
+    "outfitter fund": [
         [
-            "OLGX"
+            "OTFTX"
+        ]
+    ], 
+    "ojsc rostelecom ads": [
+        [
+            "ROS"
         ]
     ], 
     "omni bio pharm": [
@@ -2790,11 +2718,15 @@
             "OILVX"
         ]
     ], 
+    "otelco": [
+        [
+            "OTT"
+        ]
+    ], 
     "onebeacon insurance": [
         [
             "OB"
-        ], 
-        "OB"
+        ]
     ], 
     "omnicare": [
         [
@@ -2823,15 +2755,10 @@
     ], 
     "old mutual cash reserves fund": [
         [
-            "OCAXX", 
+            "OCIXX", 
             "OCCXX", 
-            "OCRXX"
-        ], 
-        "OCIXX"
-    ], 
-    "olympic steel": [
-        [
-            "ZEUS"
+            "OCRXX", 
+            "OCAXX"
         ]
     ], 
     "oracle health acq": [
@@ -2849,13 +2776,11 @@
             "OEGIX"
         ]
     ], 
-    "oppenheimer emerging technologie": [
+    "oppenheimer rochester intermedia": [
         [
-            "OETAX", 
-            "OETBX", 
-            "OETCX", 
-            "OETNX", 
-            "OETYX"
+            "ORRCX", 
+            "ORRWX", 
+            "ORRYX"
         ]
     ], 
     "ocm gold fund investor class": [
@@ -2882,9 +2807,9 @@
             "ONDGX"
         ]
     ], 
-    "optimizerx": [
+    "outback energy": [
         [
-            "OPRX"
+            "OUBE"
         ]
     ], 
     "orthologic cp": [
@@ -2910,9 +2835,9 @@
             "OMT.VN"
         ]
     ], 
-    "orion ethanol": [
+    "osteologix": [
         [
-            "OEHL"
+            "OLGX"
         ]
     ], 
     "old mutual ts w small cap valu": [
@@ -2947,11 +2872,11 @@
     ], 
     "old mutual tsw mid cap value fu": [
         [
-            "OTMAX", 
             "OTMIX", 
-            "OTMZX"
-        ], 
-        "OTMCX"
+            "OTMAX", 
+            "OTMZX", 
+            "OTMCX"
+        ]
     ], 
     "orletto capital": [
         [
@@ -2963,9 +2888,9 @@
             "OBAOX"
         ]
     ], 
-    "oleary canadian diversif": [
+    "orion engineered carbons": [
         [
-            "ODI-UN.TO"
+            "OEC"
         ]
     ], 
     "oculus ventures": [
@@ -2985,16 +2910,6 @@
             "OCMIX", 
             "ONMIX", 
             "OYMIX"
-        ]
-    ], 
-    "oppenheimer developing markets f": [
-        [
-            "ODMAX", 
-            "ODVBX", 
-            "ODVCX", 
-            "ODVIX", 
-            "ODVNX", 
-            "ODVYX"
         ]
     ], 
     "opgen warrant": [
@@ -3039,10 +2954,10 @@
     ], 
     "oilsands quest": [
         [
-            "BQI.W"
-        ], 
-        "BQI", 
-        "BQI.A"
+            "BQI.A", 
+            "BQI.W", 
+            "BQI"
+        ]
     ], 
     "owens corning wt a11": [
         [
@@ -3056,9 +2971,9 @@
     ], 
     "opsens": [
         [
-            "OPS.VN"
-        ], 
-        "OPS.TO"
+            "OPS.VN", 
+            "OPS.TO"
+        ]
     ], 
     "oramed pharma cmn": [
         [
@@ -3084,27 +2999,39 @@
             "OBF-WT.TO"
         ]
     ], 
-    "old westbury municipal bond fund": [
+    "odyne": [
         [
-            "OWMBX"
+            "ODYC"
         ]
     ], 
     "old mutual international equity": [
         [
-            "OMXAX", 
+            "OMXZX", 
+            "OMXCX", 
             "OMXIX", 
-            "OMXZX"
-        ], 
-        "OMXCX"
-    ], 
-    "orchid cellmark": [
-        [
-            "ORCH"
+            "OMXAX"
         ]
     ], 
-    "omega navigation enterprises": [
+    "oppenheimer transition 2010 fund": [
         [
-            "ONAV"
+            "OTTAX", 
+            "OTTBX", 
+            "OTTCX", 
+            "OTTNX", 
+            "OTTYX"
+        ]
+    ], 
+    "orion holdings": [
+        [
+            "ORN"
+        ]
+    ], 
+    "old mutual columbus circle techn": [
+        [
+            "OATCX", 
+            "OBTCX", 
+            "ORCTX", 
+            "OTECX"
         ]
     ], 
     "opus bank cmn stk": [
@@ -3112,19 +3039,9 @@
             "OPB"
         ]
     ], 
-    "odesia": [
+    "on2 technologies": [
         [
-            "ODS.VN"
-        ]
-    ], 
-    "oculus visiontech": [
-        [
-            "OVT.VN"
-        ]
-    ], 
-    "oak valley com bk": [
-        [
-            "OVYB"
+            "ONT"
         ]
     ], 
     "oppenheimer rochester high yield": [
@@ -3135,10 +3052,9 @@
             "ORNYX"
         ]
     ], 
-    "olstein strategic opportunities": [
+    "old mutual columbus circle techy": [
         [
-            "OFSAX", 
-            "OFSCX"
+            "OICTX"
         ]
     ], 
     "oppenheimer term govt fd": [
@@ -3146,24 +3062,28 @@
             "OLTYX"
         ]
     ], 
-    "oakhurst defined risk fund advis": [
+    "oppenheimer emerging markets loc": [
         [
-            "OAKRX"
+            "OEMAX", 
+            "OEMCX", 
+            "OEMNX", 
+            "OEMYX", 
+            "OEMIX"
         ]
     ], 
-    "opportunities fund of funds clas": [
+    "odyssey healthcare": [
         [
-            "FLTSX"
+            "ODSY"
         ]
     ], 
-    "one choice 2040 portfolio r6 r6": [
+    "organitech": [
         [
-            "ARDUX"
+            "ORGT"
         ]
     ], 
-    "opensky cap mngd prt": [
+    "ocean shore holding": [
         [
-            "OMP-UN.TO"
+            "OSHC"
         ]
     ], 
     "oppenheimer term bond fu": [
@@ -3210,14 +3130,14 @@
             "OENYX"
         ]
     ], 
-    "odyssey re hldg pr b": [
+    "opko health": [
         [
-            "ORH-B"
+            "OPK"
         ]
     ], 
-    "omega advisors us cap apprec": [
+    "oak valley com bk": [
         [
-            "OUS-A.TO"
+            "OVYB"
         ]
     ], 
     "oppenheimer champion income fd c": [
@@ -3240,9 +3160,9 @@
             "OTCI"
         ]
     ], 
-    "oilexco": [
+    "oritani financial": [
         [
-            "OIL.TO"
+            "ORIT"
         ]
     ], 
     "oha investmnt cp cmn": [
@@ -3252,19 +3172,19 @@
     ], 
     "orbital": [
         [
-            "OBTLY"
-        ], 
-        "OBTMY", 
-        "OBT"
+            "OBTLY", 
+            "OBT", 
+            "OBTMY"
+        ]
     ], 
     "orbitz worldwide": [
         [
             "OWW"
         ]
     ], 
-    "oil bull sp 500 bear factorshar": [
+    "old line bancshs": [
         [
-            "FOL"
+            "OLBK"
         ]
     ], 
     "odyssey petroleum": [
@@ -3290,9 +3210,9 @@
             "OPTR"
         ]
     ], 
-    "oculus innovative wt": [
+    "ocean power tech": [
         [
-            "OCLSW"
+            "OPTT"
         ]
     ], 
     "oppenheimer equity income fund c": [
@@ -3303,11 +3223,6 @@
             "ONEIX", 
             "OYEIX", 
             "OEIIX"
-        ]
-    ], 
-    "old westbury strategic opportuni": [
-        [
-            "OWSOX"
         ]
     ], 
     "oroandes resources": [
@@ -3333,38 +3248,39 @@
     ], 
     "oncothyreon": [
         [
-            "ONTY"
-        ], 
-        "ONY.TO"
-    ], 
-    "otelco cl a cmn": [
-        [
-            "OTEL"
+            "ONTY", 
+            "ONY.TO"
         ]
     ], 
-    "ollies bargain cs": [
+    "olstein strategic opportunities": [
         [
-            "OLLI"
+            "OFSAX", 
+            "OFSCX"
         ]
     ], 
-    "overland realty": [
+    "one bio": [
         [
-            "OVL.VN"
+            "ONBI"
+        ]
+    ], 
+    "oracle mutual fund class a": [
+        [
+            "ORGAX"
         ]
     ], 
     "oppenheimer international value": [
         [
+            "QIVBX", 
+            "QIVAX", 
+            "QIVYX", 
+            "QIVNX", 
             "OIVAX", 
             "OIVBX", 
             "OIVCX", 
-            "OIVNX"
-        ], 
-        "QIVAX", 
-        "QIVBX", 
-        "QIVCX", 
-        "QIVNX", 
-        "QIVYX", 
-        "QIVIX"
+            "QIVCX", 
+            "OIVNX", 
+            "QIVIX"
+        ]
     ], 
     "omega finl cp": [
         [
@@ -3374,26 +3290,25 @@
     "oneok": [
         [
             "OKE"
-        ], 
-        "OKE"
+        ]
     ], 
     "oppenheimer senior floating rate": [
         [
+            "OSFAX", 
             "XOSAX", 
+            "OOSAX", 
+            "OOSCX", 
+            "OOSBX", 
             "XOSBX", 
             "XOSCX", 
-            "XOSYX"
-        ], 
-        "OOSAX", 
-        "OOSBX", 
-        "OOSCX", 
-        "OOSYX", 
-        "OOSIX", 
-        "OOSNX", 
-        "OSFAX", 
-        "OSFCX", 
-        "OSFIX", 
-        "OSFYX"
+            "OOSYX", 
+            "OOSNX", 
+            "OSFCX", 
+            "OSFYX", 
+            "XOSYX", 
+            "OSFIX", 
+            "OOSIX"
+        ]
     ], 
     "oberweis emerging growth fund po": [
         [
@@ -3405,11 +3320,10 @@
             "OPHT"
         ]
     ], 
-    "odyssey resources": [
+    "oncolytics biotech": [
         [
-            "ODX-H.VN"
-        ], 
-        "ODX.VN"
+            "ONCY"
+        ]
     ], 
     "omclaymore s fund": [
         [
@@ -3431,14 +3345,14 @@
             "OMSIX"
         ]
     ], 
-    "oncobiologics unit": [
+    "oremex silver": [
         [
-            "ONSIU"
+            "OAG.VN"
         ]
     ], 
-    "oakmark global fund advisor clas": [
+    "orofino minerals": [
         [
-            "OAYGX"
+            "ORR.VN"
         ]
     ], 
     "omnicare cap tr ii": [
@@ -3446,14 +3360,14 @@
             "OCR-B"
         ]
     ], 
-    "orocobre": [
+    "orionmonetta intermediate bond": [
         [
-            "ORL.TO"
+            "MIBFX"
         ]
     ], 
-    "oak ridge technology insights fu": [
+    "oppenheimer global fund a": [
         [
-            "ORTHX"
+            "OPPAX"
         ]
     ], 
     "oberweis micro cap portfolio": [
@@ -3478,9 +3392,9 @@
             "OPBIX"
         ]
     ], 
-    "oando energy resources wts": [
+    "old mutual asset allocation mode": [
         [
-            "OER-WT.TO"
+            "OMMZX"
         ]
     ], 
     "oppenheimer discovery fund class": [
@@ -3496,9 +3410,9 @@
             "OEI.VN"
         ]
     ], 
-    "oppenheimer global fund class c": [
+    "opgen cmn stk": [
         [
-            "OGLCX"
+            "OPGN"
         ]
     ], 
     "oppenheimer global fund class b": [
@@ -3508,11 +3422,11 @@
     ], 
     "old mutual copper rock emerging": [
         [
-            "OMCRX"
-        ], 
-        "OMARX", 
-        "OMIRX", 
-        "OMZRX"
+            "OMZRX", 
+            "OMCRX", 
+            "OMARX", 
+            "OMIRX"
+        ]
     ], 
     "old mutual clay finlay china fun": [
         [
@@ -3527,10 +3441,10 @@
             "ONCS"
         ]
     ], 
-    "old mutual large cap growth fund": [
+    "old mutual analytic u s long": [
         [
-            "OIGGX", 
-            "ORGGX"
+            "OADEX", 
+            "OBDEX"
         ]
     ], 
     "ophthalix": [
@@ -3543,10 +3457,9 @@
             "OIFCX"
         ]
     ], 
-    "oppenheimer ultra short duration": [
+    "ohio state bancsh": [
         [
-            "OSDYX", 
-            "OSDIX"
+            "OSBI"
         ]
     ], 
     "oba financial services": [
@@ -3571,16 +3484,13 @@
     ], 
     "opawica explorations": [
         [
-            "OPW.TO"
-        ], 
-        "OPW.VN"
+            "OPW.TO", 
+            "OPW.VN"
+        ]
     ], 
-    "oppenheimer rochester fund munic": [
+    "optimumbank hldgs": [
         [
-            "RMUBX", 
-            "RMUCX", 
-            "RMUNX", 
-            "RMUYX"
+            "OPHC"
         ]
     ], 
     "opexa therap warrant": [
@@ -3593,9 +3503,12 @@
             "OWOO"
         ]
     ], 
-    "old harbor bk fl": [
+    "origo acquisition": [
         [
-            "OHBK"
+            "OACQ", 
+            "OACQR", 
+            "OACQU", 
+            "OACQW"
         ]
     ], 
     "orsa ventures": [
@@ -3616,8 +3529,7 @@
     "omega protein": [
         [
             "OME"
-        ], 
-        "OME"
+        ]
     ], 
     "osta biotechnologies": [
         [
@@ -3629,14 +3541,14 @@
             "OPXI"
         ]
     ], 
-    "oncomed pharma": [
+    "ovivo class b": [
         [
-            "OMED"
+            "OVI-B.TO"
         ]
     ], 
-    "ojsc rostelecom ads": [
+    "oge energy": [
         [
-            "ROS"
+            "OGE"
         ]
     ], 
     "omniture": [
@@ -3649,9 +3561,9 @@
             "OESX"
         ]
     ], 
-    "oppenheimer value fund class r": [
+    "oppenheimer baring china fund n": [
         [
-            "CGRNX"
+            "OBCNX"
         ]
     ], 
     "oriental fin mips a": [
@@ -3663,6 +3575,11 @@
         [
             "OWI.VN", 
             "OWI-H.VN"
+        ]
+    ], 
+    "oceanic iron ore wts a": [
+        [
+            "FEO-WT-A.VN"
         ]
     ], 
     "orion engineered carbons sa r": [
@@ -3682,21 +3599,14 @@
     ], 
     "on semiconductor": [
         [
+            "ON", 
             "ONNN"
-        ], 
-        "ON"
+        ]
     ], 
     "old mutual asset allocation grow": [
         [
             "OMGZX"
         ]
-    ], 
-    "overseas shipholding": [
-        [
-            "OSG"
-        ], 
-        "OSG", 
-        "OSGB"
     ], 
     "oakhurst strategic defined risk": [
         [
@@ -3721,17 +3631,20 @@
             "OAYEX"
         ]
     ], 
-    "oakham capital": [
+    "olympic steel": [
         [
-            "OKM-P.VN", 
-            "OKM-H.VN"
+            "ZEUS"
         ]
     ], 
     "ocwen financial": [
         [
             "OCN"
-        ], 
-        "OCN"
+        ]
+    ], 
+    "orion ethanol": [
+        [
+            "OEHL"
+        ]
     ], 
     "ocean bio chem": [
         [
@@ -3741,8 +3654,7 @@
     "owens illinois": [
         [
             "OI"
-        ], 
-        "OI"
+        ]
     ], 
     "oppenheimer rochester arizona": [
         [
@@ -3752,9 +3664,9 @@
             "ORYZX"
         ]
     ], 
-    "oil hedged mlp income etf": [
+    "old national bncp cmn": [
         [
-            "AMLX"
+            "ONB"
         ]
     ], 
     "oberweis small cap opportunities": [
@@ -3771,12 +3683,11 @@
     "oxford industries": [
         [
             "OXM"
-        ], 
-        "OXM"
+        ]
     ], 
-    "oppenheimer value fund class y": [
+    "optibase": [
         [
-            "CGRYX"
+            "OBAS"
         ]
     ], 
     "otterburn resources": [
@@ -3784,9 +3695,14 @@
             "OBN.VN"
         ]
     ], 
-    "one choice 2060 portfolio inve": [
+    "oppenheimer developing markets f": [
         [
-            "ARGVX"
+            "ODMAX", 
+            "ODVBX", 
+            "ODVCX", 
+            "ODVIX", 
+            "ODVNX", 
+            "ODVYX"
         ]
     ], 
     "octillion new": [
@@ -3828,19 +3744,30 @@
             "OTRFX"
         ]
     ], 
-    "otonomy": [
-        [
-            "OTIC"
-        ]
-    ], 
     "oakmark fund cl": [
         [
             "OAKMX"
         ]
     ], 
+    "opnext": [
+        [
+            "OPXT"
+        ]
+    ], 
+    "old mutual select growth fund": [
+        [
+            "OIGSX", 
+            "ORGSX"
+        ]
+    ], 
     "oakmark international fund advis": [
         [
             "OAYIX"
+        ]
+    ], 
+    "orchid cellmark": [
+        [
+            "ORCH"
         ]
     ], 
     "oakridge energy": [
@@ -3860,45 +3787,37 @@
     ], 
     "olympia financial": [
         [
-            "OLY.VN"
-        ], 
-        "OLY.TO"
-    ], 
-    "oppenheimer capital appreciation": [
-        [
-            "OPTFX", 
-            "OPTIX", 
-            "OTCNX", 
-            "OTCYX", 
-            "OTFCX", 
-            "OTGBX"
+            "OLY.VN", 
+            "OLY.TO"
         ]
     ], 
-    "oceanus resources": [
+    "one choice 2025 portfolio r6 r6": [
         [
-            "OCN-P.VN"
-        ], 
-        "OCN.VN"
+            "ARWDX"
+        ]
     ], 
-    "oasis petroleum": [
+    "omnicom": [
         [
-            "OAS"
-        ], 
-        "OAS"
+            "OMC"
+        ]
+    ], 
+    "osprey gold development": [
+        [
+            "OS.VN"
+        ]
     ], 
     "o2 secure wireless": [
         [
             "OTOW"
         ]
     ], 
-    "oppenheimer international bond f": [
+    "oppenheimer main street opportun": [
         [
-            "OIBAX", 
-            "OIBBX", 
-            "OIBCX", 
-            "OIBNX", 
-            "OIBYX", 
-            "OIBIX"
+            "OMOBX", 
+            "OMSCX", 
+            "OMSNX", 
+            "OMSOX", 
+            "OMSYX"
         ]
     ], 
     "offsetters climate solut": [
@@ -3906,16 +3825,15 @@
             "COO.VN"
         ]
     ], 
-    "om asset allocation bal ptf cl": [
+    "oleary adv tact glob bnd w": [
         [
-            "OMBLX"
+            "OCB-WT.TO"
         ]
     ], 
     "on deck capital": [
         [
             "ONDK"
-        ], 
-        "ONDK"
+        ]
     ], 
     "oxford bank": [
         [
@@ -3928,6 +3846,11 @@
             "ORT-DB-F.TO"
         ]
     ], 
+    "omega navigation enterprises": [
+        [
+            "ONAV"
+        ]
+    ], 
     "oncologix tech": [
         [
             "OCLG"
@@ -3938,9 +3861,9 @@
             "OSTEX"
         ]
     ], 
-    "online energy": [
+    "ovascience cmn stk": [
         [
-            "ONL.VN"
+            "OVAS"
         ]
     ], 
     "odin mining explorat": [
@@ -3948,9 +3871,9 @@
             "ODN.VN"
         ]
     ], 
-    "ohio legacy": [
+    "oleary adv tact glob bnd f": [
         [
-            "OLCB"
+            "OCB-UN.TO"
         ]
     ], 
     "oppenheimer real estate fund cla": [
@@ -3972,11 +3895,18 @@
             "OPL.VN"
         ]
     ], 
-    "optical cable": [
+    "oppenheimer rochester te": [
         [
-            "OCC"
-        ], 
-        "OCCF"
+            "LTBBX", 
+            "LTNCX", 
+            "LTNYX", 
+            "OLCAX", 
+            "OLCBX", 
+            "OLCCX", 
+            "OPITX", 
+            "OLCYX", 
+            "LTBYX"
+        ]
     ], 
     "oberweis micro cap fund institut": [
         [
@@ -3986,6 +3916,11 @@
     "opower": [
         [
             "OPWR"
+        ]
+    ], 
+    "ocular therapeut cmn": [
+        [
+            "OCUL"
         ]
     ], 
     "oriana resources": [
@@ -4000,9 +3935,9 @@
     ], 
     "oi": [
         [
+            "OIB.C", 
             "OIBR.C"
-        ], 
-        "OIB.C"
+        ]
     ], 
     "oppenheimer small cap value fund": [
         [
@@ -4053,10 +3988,9 @@
             "OVET"
         ]
     ], 
-    "old mutual select growth fund": [
+    "orix ads": [
         [
-            "OIGSX", 
-            "ORGSX"
+            "IX"
         ]
     ], 
     "owens realty mortgage": [
@@ -4074,9 +4008,9 @@
             "OIRDX"
         ]
     ], 
-    "oncovista innovative therapies": [
+    "ontrack core fund advisor class": [
         [
-            "OVIT"
+            "OTRGX"
         ]
     ], 
     "old mutual international bond fu": [
@@ -4096,14 +4030,19 @@
             "OVCSX"
         ]
     ], 
-    "omagine": [
+    "one choice 2060 portfolio inve": [
         [
-            "OMAG"
+            "ARGVX"
         ]
     ], 
     "optimum general": [
         [
             "OGI-A.TO"
+        ]
+    ], 
+    "organic resource mgmt": [
+        [
+            "ORI.TO"
         ]
     ], 
     "old mutual va asset allocation m": [
@@ -4112,12 +4051,13 @@
             "OVMSX"
         ]
     ], 
-    "otter tail": [
+    "oppenheimer rochester new": [
         [
-            "OTTRP"
-        ], 
-        "OTTR", 
-        "OTTRO"
+            "ONJAX", 
+            "ONJBX", 
+            "ONJCX", 
+            "ONJYX"
+        ]
     ], 
     "old mutual insurance srs fd old": [
         [
@@ -4130,9 +4070,9 @@
             "OSVLX"
         ]
     ], 
-    "outback energy": [
+    "ocp credit strategy fund": [
         [
-            "OUBE"
+            "OCS-UN.TO"
         ]
     ], 
     "oppenheimer currency opportunit": [
@@ -4140,26 +4080,33 @@
             "OCOIX"
         ]
     ], 
-    "oakridge global energy solutions": [
+    "oppenheimer international divers": [
         [
-            "OGES"
+            "OIDAX", 
+            "OIDBX", 
+            "OIDCX", 
+            "OIDIX", 
+            "OIDNX", 
+            "OIDYX"
         ]
     ], 
-    "oriental finl pfd b": [
+    "oppenheimer balanced fund class": [
         [
-            "OFG-B"
+            "OASBX", 
+            "OASCX", 
+            "OASNX", 
+            "OPASX"
         ]
     ], 
-    "orbcomm": [
+    "oppenheimer baring sma internati": [
         [
-            "ORBC"
+            "OSMGX"
         ]
     ], 
     "och ziff capital management": [
         [
             "OZM"
-        ], 
-        "OZM"
+        ]
     ], 
     "onemove technologies": [
         [
@@ -4171,14 +4118,17 @@
             "OVI-A.TO"
         ]
     ], 
-    "ovivo class b": [
+    "oppenheimer corporate bond fund": [
         [
-            "OVI-B.TO"
+            "OFIAX", 
+            "OFICX", 
+            "OFINX", 
+            "OFIYX"
         ]
     ], 
-    "ontario solar energy": [
+    "old westbury all cap core fund": [
         [
-            "ONTRF"
+            "OWACX"
         ]
     ], 
     "old mutual growth fund class r": [
@@ -4189,22 +4139,31 @@
     "oaktree capital": [
         [
             "OAK"
-        ], 
-        "OAK"
+        ]
     ], 
     "oryx petroleum corporati": [
         [
             "OXC.TO"
         ]
     ], 
-    "oceanfirst finl": [
+    "orchard supply hardware stores": [
         [
-            "OCFC"
+            "OSH"
         ]
     ], 
-    "osterweis total return fund": [
+    "oppenheimer baring china fund c": [
         [
-            "OSTRX"
+            "OBCCX"
+        ]
+    ], 
+    "oppenheimer fundamental alternat": [
+        [
+            "QOPBX", 
+            "QOPCX", 
+            "QOPNX", 
+            "QOPYX", 
+            "QVOPX", 
+            "QOPIX"
         ]
     ], 
     "oncocyte": [
@@ -4217,9 +4176,9 @@
             "KSSH"
         ]
     ], 
-    "oyo geospace": [
+    "orange ads": [
         [
-            "OYOG"
+            "ORAN"
         ]
     ], 
     "oakmark fund advisor class": [
@@ -4241,8 +4200,7 @@
     "oneok partners lp": [
         [
             "OKS"
-        ], 
-        "OKS"
+        ]
     ], 
     "o2micro intl": [
         [
@@ -4288,11 +4246,6 @@
             "OXI.VN"
         ]
     ], 
-    "oracle mutual fund class a": [
-        [
-            "ORGAX"
-        ]
-    ], 
     "osterweis emerging opportunity f": [
         [
             "OSTGX"
@@ -4312,8 +4265,7 @@
     "orbital atk": [
         [
             "OA"
-        ], 
-        "OA"
+        ]
     ], 
     "oxford resource partners lp": [
         [
@@ -4323,8 +4275,7 @@
     "omnova solutions": [
         [
             "OMN"
-        ], 
-        "OMN"
+        ]
     ], 
     "oppenheimer commodity strategy t": [
         [
@@ -4335,9 +4286,9 @@
             "QRAYX"
         ]
     ], 
-    "oroco resource": [
+    "otonomy": [
         [
-            "OCO.VN"
+            "OTIC"
         ]
     ], 
     "oak ridge dividend growth fund": [
@@ -4356,9 +4307,9 @@
             "OHAQW"
         ]
     ], 
-    "otelco": [
+    "opportunities fund of funds clas": [
         [
-            "OTT"
+            "FLTSX"
         ]
     ], 
     "oppenheimer active allocation fu": [
@@ -4414,9 +4365,9 @@
             "QMGYX"
         ]
     ], 
-    "ocular therapeut cmn": [
+    "oncomed pharma": [
         [
-            "OCUL"
+            "OMED"
         ]
     ], 
     "osprey gold": [
@@ -4424,10 +4375,9 @@
             "GLLA"
         ]
     ], 
-    "oppenheimer global value fund c": [
+    "overland realty": [
         [
-            "GLVBX", 
-            "GVLNX"
+            "OVL.VN"
         ]
     ], 
     "oshkosh truck": [
@@ -4437,13 +4387,13 @@
     ], 
     "osi geospatial": [
         [
+            "OSI.VN", 
             "OSIIF"
-        ], 
-        "OSI.VN"
+        ]
     ], 
-    "onconova therapeutic": [
+    "oppenheimer growth fund class b": [
         [
-            "ONTX"
+            "OPSBX"
         ]
     ], 
     "oakmark international fund insti": [
@@ -4461,14 +4411,6 @@
             "OAYBX"
         ]
     ], 
-    "optimum international equity fun": [
-        [
-            "OAIEX", 
-            "OBIEX", 
-            "OCIEX", 
-            "OIIEX"
-        ]
-    ], 
     "osiris therapeutics": [
         [
             "OSIR"
@@ -4484,14 +4426,14 @@
             "CGRBX"
         ]
     ], 
-    "ohana pacific bk hi": [
+    "oppenheimer value fund class c": [
         [
-            "OHPB"
+            "CGRCX"
         ]
     ], 
-    "oppenheimer global fund a": [
+    "oak ridge technology insights fu": [
         [
-            "OPPAX"
+            "ORTHX"
         ]
     ], 
     "oppenheimer value fund class a": [
@@ -4499,10 +4441,15 @@
             "CGRWX"
         ]
     ], 
-    "old mutual analytic u s long": [
+    "omagine": [
         [
-            "OADEX", 
-            "OBDEX"
+            "OMAG"
+        ]
+    ], 
+    "old mutual large cap growth fund": [
+        [
+            "OIGGX", 
+            "ORGGX"
         ]
     ], 
     "oscient pharmaceut": [
@@ -4531,9 +4478,9 @@
             "OYFAX"
         ]
     ], 
-    "oppenheimer baring china fund n": [
+    "oppenheimer value fund class r": [
         [
-            "OBCNX"
+            "CGRNX"
         ]
     ], 
     "obscene jeans": [
@@ -4551,9 +4498,9 @@
             "OBCBX"
         ]
     ], 
-    "oppenheimer baring china fund c": [
+    "organa gardens intl": [
         [
-            "OBCCX"
+            "OGNG"
         ]
     ], 
     "oaktree emerging markets equity": [
@@ -4567,14 +4514,19 @@
             "OBCAX"
         ]
     ], 
-    "optibase": [
+    "oroco resource": [
         [
-            "OBAS"
+            "OCO.VN"
         ]
     ], 
-    "oaktree high yield bond fund a": [
+    "oppenheimer value fund class y": [
         [
-            "OHYDX"
+            "CGRYX"
+        ]
+    ], 
+    "old westbury strategic opportuni": [
+        [
+            "OWSOX"
         ]
     ], 
     "oakmark fund institutional class": [
@@ -4582,9 +4534,14 @@
             "OANMX"
         ]
     ], 
-    "one choice 2025 portfolio r6 r6": [
+    "oppenheimer capital appreciation": [
         [
-            "ARWDX"
+            "OPTFX", 
+            "OPTIX", 
+            "OTCNX", 
+            "OTCYX", 
+            "OTFCX", 
+            "OTGBX"
         ]
     ], 
     "osage exploration developmen": [
@@ -4617,6 +4574,11 @@
             "OPN.VN"
         ]
     ], 
+    "onconova therapeutic": [
+        [
+            "ONTX"
+        ]
+    ], 
     "orexigen therapeutic": [
         [
             "OREX"
@@ -4632,16 +4594,18 @@
             "OCR-A"
         ]
     ], 
-    "old westbury global opportunitie": [
+    "oppenheimer principal prot main": [
         [
-            "OWGOX"
+            "OAPRX", 
+            "OBPRX", 
+            "OCPRX", 
+            "ONPRX"
         ]
     ], 
     "olin": [
         [
             "OLN"
-        ], 
-        "OLN"
+        ]
     ], 
     "optimized currency carry etn ipa": [
         [
@@ -4656,8 +4620,7 @@
     "oracle": [
         [
             "ORCL"
-        ], 
-        "ORCL"
+        ]
     ], 
     "osi pharmaceutic": [
         [

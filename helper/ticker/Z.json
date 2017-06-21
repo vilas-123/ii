@@ -11,9 +11,9 @@
     ], 
     "zaxis intl": [
         [
-            "ZAXS"
-        ], 
-        "ZXSI"
+            "ZAXS", 
+            "ZXSI"
+        ]
     ], 
     "zep": [
         [
@@ -41,12 +41,17 @@
             "ZAZ.VN"
         ]
     ], 
+    "zoommed": [
+        [
+            "ZMD.VN"
+        ]
+    ], 
     "zargon oil gas": [
         [
-            "ZOG-B.TO"
-        ], 
-        "ZAR.TO", 
-        "ZAR-UN.TO"
+            "ZOG-B.TO", 
+            "ZAR.TO", 
+            "ZAR-UN.TO"
+        ]
     ], 
     "zcl composites": [
         [
@@ -71,8 +76,7 @@
     "zto express cayman": [
         [
             "ZTO"
-        ], 
-        "ZTO"
+        ]
     ], 
     "zone resources": [
         [
@@ -84,19 +88,9 @@
             "ZVNIX"
         ]
     ], 
-    "zanett": [
-        [
-            "ZANE"
-        ]
-    ], 
     "ziegler etf nyse arc": [
         [
             "NXT"
-        ]
-    ], 
-    "zynga cl a cmn": [
-        [
-            "ZNGA"
         ]
     ], 
     "zst digital networks": [
@@ -139,9 +133,9 @@
             "ZBK"
         ]
     ], 
-    "zi": [
+    "zynga cl a cmn": [
         [
-            "ZICA"
+            "ZNGA"
         ]
     ], 
     "zareba systems": [
@@ -167,9 +161,9 @@
     ], 
     "zymeworks": [
         [
+            "ZYME", 
             "ZYME.TO"
-        ], 
-        "ZYME"
+        ]
     ], 
     "ziegler famco covered call fund": [
         [
@@ -244,9 +238,9 @@
             "ZGEN"
         ]
     ], 
-    "zomedica pharmaceuticals": [
+    "zuri capital": [
         [
-            "ZOM.VN"
+            "ZUR-P.VN"
         ]
     ], 
     "zipglobal holdings": [
@@ -289,14 +283,21 @@
             "ZLUE"
         ]
     ], 
+    "zep wi": [
+        [
+            "ZEP-"
+        ]
+    ], 
     "zillow cl c": [
         [
             "Z"
         ]
     ], 
-    "zippy bags": [
+    "zion oil gas": [
         [
-            "ZPPB"
+            "ZN", 
+            "HZD", 
+            "ZNWAW"
         ]
     ], 
     "zix": [
@@ -319,19 +320,19 @@
             "ZAAP"
         ]
     ], 
-    "zep wi": [
+    "zi": [
         [
-            "ZEP-"
+            "ZICA"
         ]
     ], 
-    "zedi": [
+    "zanett": [
         [
-            "ZED.VN"
+            "ZANE"
         ]
     ], 
-    "zuri capital": [
+    "zomedica pharmaceuticals": [
         [
-            "ZUR-P.VN"
+            "ZOM.VN"
         ]
     ], 
     "zongshen pem power systems": [
@@ -366,13 +367,8 @@
     ], 
     "zweig total return fund": [
         [
-            "XZTRX"
-        ], 
-        "ZTR"
-    ], 
-    "zeox": [
-        [
-            "ZOX.VN"
+            "XZTRX", 
+            "ZTR"
         ]
     ], 
     "zodiac exploration": [
@@ -385,15 +381,9 @@
             "ZL.TO"
         ]
     ], 
-    "zhongpin": [
+    "zaza energy": [
         [
-            "ZHNP"
-        ], 
-        "HOGS"
-    ], 
-    "zecotek photonics": [
-        [
-            "ZMS.VN"
+            "ZAZA"
         ]
     ], 
     "zenn motor": [
@@ -454,24 +444,26 @@
     "zoes kitchen": [
         [
             "ZOES"
-        ], 
-        "ZOES"
+        ]
     ], 
     "zorro capital": [
         [
             "ZOR-P.VN"
         ]
     ], 
-    "zion oil gas": [
+    "zippy bags": [
         [
-            "ZN", 
-            "HZD", 
-            "ZNWAW"
+            "ZPPB"
         ]
     ], 
     "zweig fund": [
         [
             "ZF"
+        ]
+    ], 
+    "zedi": [
+        [
+            "ZED.VN"
         ]
     ], 
     "zila": [
@@ -481,15 +473,15 @@
     ], 
     "zincore metals": [
         [
+            "ZNC.TO", 
             "ZNC-H.VN"
-        ], 
-        "ZNC.TO"
+        ]
     ], 
     "ziplocal": [
         [
-            "ZIP-H.VN"
-        ], 
-        "ZIP.VN"
+            "ZIP-H.VN", 
+            "ZIP.VN"
+        ]
     ], 
     "zillow grp cl a": [
         [
@@ -504,6 +496,11 @@
     "zephyr minerals": [
         [
             "ZFR.VN"
+        ]
+    ], 
+    "zenith industires": [
+        [
+            "ZIN-P.VN"
         ]
     ], 
     "zions bc dp shs a": [
@@ -534,8 +531,7 @@
     "zhaopin": [
         [
             "ZPIN"
-        ], 
-        "ZPIN"
+        ]
     ], 
     "zions bancorporation": [
         [
@@ -556,28 +552,26 @@
             "ZOO.VN"
         ]
     ], 
-    "zenith industires": [
+    "zhongpin": [
         [
-            "ZIN-P.VN"
+            "ZHNP", 
+            "HOGS"
         ]
     ], 
     "zimmer biomet holdings": [
         [
             "ZBH"
-        ], 
-        "ZBH"
+        ]
     ], 
     "zoltek": [
         [
             "ZOLT"
         ]
     ], 
-    "ziegler floating rate fund": [
+    "zendesk": [
         [
-            "ZFLIX"
-        ], 
-        "ZFLAX", 
-        "ZFLCX"
+            "ZEN"
+        ]
     ], 
     "zapata cp new": [
         [
@@ -609,9 +603,9 @@
             "ZOLL"
         ]
     ], 
-    "zoommed": [
+    "zeox": [
         [
-            "ZMD.VN"
+            "ZOX.VN"
         ]
     ], 
     "zosano pharma cmn": [
@@ -634,9 +628,9 @@
             "ZNT"
         ]
     ], 
-    "zaza energy": [
+    "zecotek photonics": [
         [
-            "ZAZA"
+            "ZMS.VN"
         ]
     ], 
     "zaruma resources": [
@@ -656,21 +650,21 @@
     ], 
     "zoro mining": [
         [
+            "ZORO", 
             "ZORM"
-        ], 
-        "ZORO"
+        ]
     ], 
-    "zendesk": [
+    "ziegler floating rate fund": [
         [
-            "ZEN"
-        ], 
-        "ZEN"
+            "ZFLCX", 
+            "ZFLIX", 
+            "ZFLAX"
+        ]
     ], 
     "zayo holdings": [
         [
             "ZAYO"
-        ], 
-        "ZAYO"
+        ]
     ], 
     "zenyatta ventures": [
         [
@@ -679,9 +673,9 @@
     ], 
     "zarlink semiconducto": [
         [
-            "ZL"
-        ], 
-        "ZARLF"
+            "ZL", 
+            "ZARLF"
+        ]
     ], 
     "ziprealty": [
         [

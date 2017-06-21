@@ -29,7 +29,7 @@ class Bloomberg(object):
 		output = {}
 		user_info = {
 				"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-				"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+				"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin":""},
 				"education":[],
 				"experience":[],
 				"skills" : [],
@@ -50,11 +50,12 @@ class Bloomberg(object):
 			print "Error in getInfoByID: \n", traceback.format_exc()
 		return output
 
-	def start(self, name, company, user_info):
+	def start(self, name, company, default_output):
 		print "inside bloomberg"
 		mongo_company = company
 		output = {}
 		user_link = ""
+		user_info = deepcopy(default_output)
 		query = name
 		company =  self.cleaner_obj.synonymsMatch(company, True)
 		bloomberg_url = "https://search.bloomberg.com/lookup.json"
@@ -351,7 +352,7 @@ if __name__ == '__main__':
 	company = "daimler"
 	default_output = {
 			"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin":""},
 			"education":[],
 			"experience":[],
 			"skills" : [],

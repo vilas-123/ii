@@ -1,39 +1,30 @@
 {
-    "qmc quantum minerals cor": [
+    "qs bfm us large cap equity fun": [
         [
-            "QMC.VN"
-        ]
-    ], 
-    "quantum mri": [
-        [
-            "QTMR"
+            "LMISX", 
+            "LMTIX", 
+            "LMUSX"
         ]
     ], 
     "quadro resources": [
         [
+            "QRO.VN", 
             "QRO-H.VN"
-        ], 
-        "QRO.VN"
-    ], 
-    "qs lm target retirement 2040 c": [
-        [
-            "LMHCX"
         ]
     ], 
     "quest diagnostics": [
         [
             "DGX"
-        ], 
-        "DGX"
+        ]
     ], 
     "quinpario acq2": [
         [
             "QPAC"
         ]
     ], 
-    "qs lm target retirement 2040 a": [
+    "qs lm target retirement fund r": [
         [
-            "LMYAX"
+            "LMERX"
         ]
     ], 
     "quaker global tactical allocatio": [
@@ -43,14 +34,14 @@
             "QTRIX"
         ]
     ], 
-    "quicksilver resources": [
+    "quantified stf fund advisor": [
         [
-            "KWK"
+            "QSTAX"
         ]
     ], 
-    "qtec first trust etf": [
+    "quest cap": [
         [
-            "QABA"
+            "QCC"
         ]
     ], 
     "quaker capital opportunities cla": [
@@ -58,9 +49,9 @@
             "QCOIX"
         ]
     ], 
-    "quikbyte softwar new": [
+    "qep resources": [
         [
-            "QBYT"
+            "QEP"
         ]
     ], 
     "qustream": [
@@ -71,8 +62,7 @@
     "qts realty trust": [
         [
             "QTS"
-        ], 
-        "QTS"
+        ]
     ], 
     "qs lm target retirement 2020 r": [
         [
@@ -90,9 +80,9 @@
             "QUAGX"
         ]
     ], 
-    "qyou media": [
+    "quadra mining wrts": [
         [
-            "QYOU.VN"
+            "QUA-WT.TO"
         ]
     ], 
     "qs bfm international equity fund": [
@@ -120,11 +110,6 @@
             "QLGC"
         ]
     ], 
-    "qqq short proshares": [
-        [
-            "PSQ"
-        ]
-    ], 
     "quadtech intl": [
         [
             "QTII"
@@ -137,28 +122,28 @@
     ], 
     "qs lm target retirement 2015": [
         [
-            "LMMFX"
-        ], 
-        "LMFIX"
+            "LMMFX", 
+            "LMFIX"
+        ]
     ], 
     "qwest": [
         [
             "CTU", 
             "CTV", 
             "CTW", 
+            "CTQ", 
             "CTAA", 
             "CTX", 
             "CTY", 
             "CTZ", 
             "CTBB", 
             "CTDD"
-        ], 
-        "CTU", 
-        "CTX", 
-        "CTQ", 
-        "CTW", 
-        "CTY", 
-        "CTBB"
+        ]
+    ], 
+    "quaker akros absolute return fun": [
+        [
+            "QASDX"
+        ]
     ], 
     "quartz mountain re com npv": [
         [
@@ -172,9 +157,9 @@
     ], 
     "quantified all cap equity fund": [
         [
+            "QACFX", 
             "QACAX"
-        ], 
-        "QACFX"
+        ]
     ], 
     "quartet resources": [
         [
@@ -225,19 +210,29 @@
             "QNST"
         ]
     ], 
+    "quipp": [
+        [
+            "QUIP"
+        ]
+    ], 
+    "quicklogic": [
+        [
+            "QUIK"
+        ]
+    ], 
     "qs lm target retirement 2035 c": [
         [
             "LMTCX"
         ]
     ], 
-    "quicksilver gas": [
+    "qs lm target retirement 2035 a": [
         [
-            "KGS"
+            "LMNAX"
         ]
     ], 
-    "qs lm target retirement fund a": [
+    "qs lm target retirement 2040 r": [
         [
-            "LMPAX"
+            "LMYRX"
         ]
     ], 
     "quebecor clb": [
@@ -245,9 +240,9 @@
             "QBR-B.TO"
         ]
     ], 
-    "quantx dynamic beta us equity": [
+    "quebecor cla": [
         [
-            "XUSA"
+            "QBR-A.TO"
         ]
     ], 
     "quintiles transitional holdings": [
@@ -255,14 +250,19 @@
             "Q"
         ]
     ], 
-    "quest resource": [
+    "quaker small cap value class c": [
         [
-            "QRCP"
+            "QSVCX"
         ]
     ], 
     "quartz mountain resource": [
         [
             "QZM.VN"
+        ]
+    ], 
+    "quadra realty": [
+        [
+            "QRR"
         ]
     ], 
     "qs lm target retirement 2035 r": [
@@ -287,9 +287,9 @@
             "CRANX"
         ]
     ], 
-    "quantshrs enh core cdn equity": [
+    "quattro exploration": [
         [
-            "QCD.TO"
+            "QXP.VN"
         ]
     ], 
     "quaker small cap value instl fun": [
@@ -314,9 +314,9 @@
     ], 
     "qs lm target retirement fund": [
         [
+            "LMIMX", 
             "LMRPX"
-        ], 
-        "LMIMX"
+        ]
     ], 
     "quest intl": [
         [
@@ -333,17 +333,16 @@
             "QTN-H.VN"
         ]
     ], 
-    "qs lm target retirement 2035 a": [
+    "quicksilver gas": [
         [
-            "LMNAX"
+            "KGS"
         ]
     ], 
     "quantum": [
         [
+            "QNTM", 
             "QTM"
-        ], 
-        "QNTM", 
-        "QTM"
+        ]
     ], 
     "quanta resources": [
         [
@@ -366,6 +365,16 @@
             "QTWO"
         ]
     ], 
+    "qs bfm us small cap equity fun": [
+        [
+            "LGSCX", 
+            "LMSIX", 
+            "LMBAX", 
+            "LMBCX", 
+            "LMBMX", 
+            "LUSAX"
+        ]
+    ], 
     "quantum energy": [
         [
             "QEGY"
@@ -376,11 +385,10 @@
             "QPCI"
         ]
     ], 
-    "qs lm target retirement 2045": [
+    "quikbyte softwar new": [
         [
-            "LMKIX"
-        ], 
-        "LMKFX"
+            "QBYT"
+        ]
     ], 
     "questcor pharmaceuticals": [
         [
@@ -392,9 +400,14 @@
             "QRVO"
         ]
     ], 
-    "qualcomm": [
+    "quaker small cap growth class a": [
         [
-            "QCOM"
+            "QSGAX"
+        ]
+    ], 
+    "quaker core equity fund class c": [
+        [
+            "QCECX"
         ]
     ], 
     "quia resources": [
@@ -407,14 +420,20 @@
             "DIVA"
         ]
     ], 
-    "quebecor cla": [
+    "quantx dynamic beta us equity": [
         [
-            "QBR-A.TO"
+            "XUSA"
         ]
     ], 
-    "quaker small cap growth class c": [
+    "qs lm target retirement 2020": [
         [
-            "QSGCX"
+            "LMWIX", 
+            "LMWFX"
+        ]
+    ], 
+    "qmc quantum minerals cor": [
+        [
+            "QMC.VN"
         ]
     ], 
     "queenston mng com npv": [
@@ -444,13 +463,13 @@
     ], 
     "quaterra resources": [
         [
-            "QTA.VN"
-        ], 
-        "QMM"
+            "QTA.VN", 
+            "QMM"
+        ]
     ], 
-    "quality dividend fund instituti": [
+    "quantshrs global equity rotation": [
         [
-            "QDVIX"
+            "QGL.TO"
         ]
     ], 
     "quality systems": [
@@ -458,24 +477,24 @@
             "QSII"
         ]
     ], 
-    "quebecor world 690 cum": [
-        [
-            "IQW-PC.TO"
-        ]
-    ], 
-    "quattro exploration": [
-        [
-            "QXP.VN"
-        ]
-    ], 
     "questerre energy": [
         [
             "QEC.TO"
         ]
     ], 
-    "quantx risk managed growth etf e": [
+    "quadra fnx mining wts": [
         [
-            "QXGG"
+            "QUX-WT.TO"
+        ]
+    ], 
+    "questrade rus us mc grwt": [
+        [
+            "QMG.TO"
+        ]
+    ], 
+    "questor pharmaceutcl": [
+        [
+            "QSC"
         ]
     ], 
     "quantum rare earth developments": [
@@ -483,55 +502,28 @@
             "QRE.VN"
         ]
     ], 
-    "quinto real capital": [
+    "quantified managed income fund": [
         [
-            "QIT-P.VN"
-        ], 
-        "QIT.VN"
-    ], 
-    "questrade rus us mc grwt": [
-        [
-            "QMG.TO"
+            "QBDAX", 
+            "QBDSX"
         ]
     ], 
-    "quartet merger": [
+    "quantified market leaders fund": [
         [
-            "QTETU"
-        ], 
-        "QTETR"
-    ], 
-    "quality care properties": [
-        [
-            "QCP"
-        ], 
-        "QCP"
-    ], 
-    "qs legg mason defensive growth f": [
-        [
-            "SBCBX", 
-            "SBCLX", 
-            "SBCPX", 
-            "LMGIX", 
-            "LWLAX", 
-            "LMLRX"
+            "QMLFX", 
+            "QMLAX"
         ]
     ], 
     "quaker capital opportunities fd": [
         [
-            "QCOBX"
-        ], 
-        "QCOCX"
-    ], 
-    "qsgi": [
-        [
-            "QSGI"
+            "QCOBX", 
+            "QCOCX"
         ]
     ], 
     "quotient technology": [
         [
             "QUOT"
-        ], 
-        "QUOT"
+        ]
     ], 
     "quinto mining": [
         [
@@ -543,9 +535,9 @@
             "CRATX"
         ]
     ], 
-    "qsound labs": [
+    "quick med technolog": [
         [
-            "QSND"
+            "QMDT"
         ]
     ], 
     "quaker mid cap value class b": [
@@ -573,9 +565,15 @@
             "QRS.VN"
         ]
     ], 
-    "quebecor world pfd d": [
+    "qmx gold": [
         [
-            "IQW-PD.TO"
+            "QMX.TO", 
+            "QMX.VN"
+        ]
+    ], 
+    "qs lm target retirement 2015 c": [
+        [
+            "LMFCX"
         ]
     ], 
     "questfire energy": [
@@ -587,11 +585,6 @@
     "quantshrs enh core intl equity e": [
         [
             "QIE.TO"
-        ]
-    ], 
-    "qwest 675 notes du": [
-        [
-            "CTDD"
         ]
     ], 
     "qs lm strategic real return fund": [
@@ -607,11 +600,6 @@
         [
             "QLSAX", 
             "QLSIX"
-        ]
-    ], 
-    "quaker small cap value fund clas": [
-        [
-            "QUSVX"
         ]
     ], 
     "qualified investment fund cra c": [
@@ -654,24 +642,19 @@
             "QCA.VN"
         ]
     ], 
-    "qnb": [
+    "quality care properties": [
         [
-            "QNBC"
+            "QCP"
         ]
     ], 
-    "questar assessment": [
+    "quantified stf fund investor c": [
         [
-            "QUSA"
+            "QSTFX"
         ]
     ], 
-    "quantshrs enh core us equity etf": [
+    "qyou media": [
         [
-            "QUS.TO"
-        ]
-    ], 
-    "quadra mining wrts": [
-        [
-            "QUA-WT.TO"
+            "QYOU.VN"
         ]
     ], 
     "qs global market neutral fund": [
@@ -681,9 +664,9 @@
             "LQNIX"
         ]
     ], 
-    "quadra fnx mining": [
+    "quaker core equity fund class b": [
         [
-            "QUX.TO"
+            "QCEBX"
         ]
     ], 
     "quaker akros absolute return fu": [
@@ -694,9 +677,9 @@
     ], 
     "quorum health": [
         [
+            "QHC", 
             "QHC-"
-        ], 
-        "QHC"
+        ]
     ], 
     "quest management": [
         [
@@ -705,9 +688,9 @@
     ], 
     "quintana maritime": [
         [
-            "QMARW"
-        ], 
-        "QMAR"
+            "QMARW", 
+            "QMAR"
+        ]
     ], 
     "qs lm target retirement 2030 c": [
         [
@@ -719,9 +702,9 @@
             "LMVAX"
         ]
     ], 
-    "quaker small cap value class c": [
+    "quest resource": [
         [
-            "QSVCX"
+            "QRCP"
         ]
     ], 
     "quaker small cap value class b": [
@@ -729,14 +712,9 @@
             "QSVBX"
         ]
     ], 
-    "qs bfm us small cap equity fun": [
+    "quantshrs enh core cdn equity": [
         [
-            "LGSCX", 
-            "LMSIX", 
-            "LMBAX", 
-            "LMBCX", 
-            "LMBMX", 
-            "LUSAX"
+            "QCD.TO"
         ]
     ], 
     "queens road small cap value fund": [
@@ -766,14 +744,15 @@
             "QDVAX"
         ]
     ], 
-    "quadra fnx mining wts": [
+    "quinto real capital": [
         [
-            "QUX-WT.TO"
+            "QIT.VN", 
+            "QIT-P.VN"
         ]
     ], 
-    "quick med technolog": [
+    "qsound labs": [
         [
-            "QMDT"
+            "QSND"
         ]
     ], 
     "quaker core equity fund class": [
@@ -781,14 +760,14 @@
             "QCEIX"
         ]
     ], 
-    "quipp": [
+    "qwest 675 notes du": [
         [
-            "QUIP"
+            "CTDD"
         ]
     ], 
-    "quadra realty": [
+    "quantx risk managed growth etf e": [
         [
-            "QRR"
+            "QXGG"
         ]
     ], 
     "quizam media": [
@@ -808,9 +787,9 @@
     ], 
     "qs lm target retirement 2050": [
         [
-            "LMJFX"
-        ], 
-        "LMJIX"
+            "LMJFX", 
+            "LMJIX"
+        ]
     ], 
     "quest rare minerals": [
         [
@@ -820,14 +799,9 @@
             "QRM-WT.TO"
         ]
     ], 
-    "qunar cayman isl ads": [
+    "quaker chemical": [
         [
-            "QUNR"
-        ]
-    ], 
-    "quantitative momentum etf": [
-        [
-            "QMOM"
+            "KWR"
         ]
     ], 
     "qs lm target retirement 2045 r": [
@@ -871,22 +845,19 @@
             "LMKAX"
         ]
     ], 
-    "qs international equity fund a2": [
+    "quicksilver resources": [
         [
-            "LIATX"
+            "KWK"
         ]
     ], 
     "quad graphics": [
         [
             "QUAD"
-        ], 
-        "QUAD"
+        ]
     ], 
-    "qs bfm us large cap equity fun": [
+    "quantum mri": [
         [
-            "LMISX", 
-            "LMTIX", 
-            "LMUSX"
+            "QTMR"
         ]
     ], 
     "questair technologies": [
@@ -949,18 +920,15 @@
             "QUA.TO"
         ]
     ], 
-    "qs legg mason growth fund class": [
+    "qs lm target retirement 2045": [
         [
-            "SCHAX", 
-            "SCHBX", 
-            "SCHCX", 
-            "LANIX", 
-            "LLLRX"
+            "LMKIX", 
+            "LMKFX"
         ]
     ], 
-    "quaker small cap growth class a": [
+    "qualcomm": [
         [
-            "QSGAX"
+            "QCOM"
         ]
     ], 
     "quaker small cap growth class b": [
@@ -968,16 +936,16 @@
             "QSGBX"
         ]
     ], 
-    "quest cap": [
+    "quaker small cap growth class c": [
         [
-            "QCC"
+            "QSGCX"
         ]
     ], 
     "qs lm target retirement 2040": [
         [
+            "LMNRX", 
             "LMYFX"
-        ], 
-        "LMNRX"
+        ]
     ], 
     "quaker event arbitrage fund clas": [
         [
@@ -986,11 +954,15 @@
             "QEAIX"
         ]
     ], 
-    "quantified managed income fund": [
+    "qs legg mason defensive growth f": [
         [
-            "QBDSX"
-        ], 
-        "QBDAX"
+            "SBCBX", 
+            "SBCLX", 
+            "SBCPX", 
+            "LMGIX", 
+            "LWLAX", 
+            "LMLRX"
+        ]
     ], 
     "questor technology": [
         [
@@ -1006,6 +978,11 @@
             "LLMRX"
         ]
     ], 
+    "quaker strategic growth fund ins": [
+        [
+            "QAGIX"
+        ]
+    ], 
     "quest resource cmn": [
         [
             "QRHC"
@@ -1017,9 +994,9 @@
             "SBSPX"
         ]
     ], 
-    "quantified stf fund investor c": [
+    "quantshrs enh core us equity etf": [
         [
-            "QSTFX"
+            "QUS.TO"
         ]
     ], 
     "questrade rus us mc val": [
@@ -1044,11 +1021,10 @@
             "QRE"
         ]
     ], 
-    "quaker chemical": [
+    "qunar cayman isl ads": [
         [
-            "KWR"
-        ], 
-        "KWR"
+            "QUNR"
+        ]
     ], 
     "qualmark cp": [
         [
@@ -1060,9 +1036,14 @@
             "Q"
         ]
     ], 
-    "quaker small cap growth insti": [
+    "qnb": [
         [
-            "QSGIX"
+            "QNBC"
+        ]
+    ], 
+    "qqq short proshares": [
+        [
+            "PSQ"
         ]
     ], 
     "quantex fund": [
@@ -1072,13 +1053,17 @@
     ], 
     "quetzal energy": [
         [
+            "QEI.VN", 
             "SMQ.VN"
-        ], 
-        "QEI.VN"
+        ]
     ], 
-    "qualys": [
+    "qs legg mason growth fund class": [
         [
-            "QLYS"
+            "SCHAX", 
+            "SCHBX", 
+            "SCHCX", 
+            "LANIX", 
+            "LLLRX"
         ]
     ], 
     "quadra projects": [
@@ -1106,42 +1091,41 @@
             "QTEK"
         ]
     ], 
-    "quinpario acq 2 unit": [
+    "qs lm target retirement 2040 c": [
         [
-            "QPACU"
+            "LMHCX"
         ]
     ], 
-    "qs lm target retirement fund r": [
+    "qs lm target retirement 2040 a": [
         [
-            "LMERX"
+            "LMYAX"
         ]
     ], 
     "qs lm target retirement 2030": [
         [
+            "LMQFX", 
             "LMVIX"
-        ], 
-        "LMQFX"
+        ]
     ], 
-    "qs lm target retirement 2020": [
+    "qualys": [
         [
-            "LMWIX"
-        ], 
-        "LMWFX"
+            "QLYS"
+        ]
     ], 
     "qs lm target retirement 2035": [
         [
-            "LMEFX"
-        ], 
-        "LMNIX"
+            "LMEFX", 
+            "LMNIX"
+        ]
     ], 
     "qs lm target retirement 2025 r": [
         [
             "LMXRX"
         ]
     ], 
-    "quaker akros absolute return fun": [
+    "questar assessment": [
         [
-            "QASDX"
+            "QUSA"
         ]
     ], 
     "quality dividend fund class c": [
@@ -1154,9 +1138,9 @@
             "QNC.VN"
         ]
     ], 
-    "qs lm target retirement 2040 r": [
+    "qs lm target retirement fund a": [
         [
-            "LMYRX"
+            "LMPAX"
         ]
     ], 
     "qs lm target retirement fund c": [
@@ -1189,9 +1173,14 @@
             "QBAK"
         ]
     ], 
-    "quantshrs global equity rotation": [
+    "quinpario acq 2 unit": [
         [
-            "QGL.TO"
+            "QPACU"
+        ]
+    ], 
+    "quality dividend fund instituti": [
+        [
+            "QDVIX"
         ]
     ], 
     "qiwi adr": [
@@ -1199,9 +1188,10 @@
             "QIWI"
         ]
     ], 
-    "questor pharmaceutcl": [
+    "quartet merger": [
         [
-            "QSC"
+            "QTETR", 
+            "QTETU"
         ]
     ], 
     "qs lm target retirement 2015 a": [
@@ -1214,9 +1204,9 @@
             "QPT.VN"
         ]
     ], 
-    "qs lm target retirement 2015 c": [
+    "quebecor world pfd d": [
         [
-            "LMFCX"
+            "IQW-PD.TO"
         ]
     ], 
     "quaker core equity fund class a": [
@@ -1229,24 +1219,24 @@
             "LMDRX"
         ]
     ], 
-    "quaker core equity fund class c": [
+    "quebecor world 690 cum": [
         [
-            "QCECX"
+            "IQW-PC.TO"
         ]
     ], 
-    "quaker core equity fund class b": [
+    "quadra fnx mining": [
         [
-            "QCEBX"
+            "QUX.TO"
         ]
     ], 
-    "quaker strategic growth fund ins": [
+    "quaker small cap value fund clas": [
         [
-            "QAGIX"
+            "QUSVX"
         ]
     ], 
-    "quantified stf fund advisor": [
+    "quaker small cap growth insti": [
         [
-            "QSTAX"
+            "QSGIX"
         ]
     ], 
     "qs batterymarch global equity fu": [
@@ -1260,8 +1250,7 @@
     "quanta services": [
         [
             "PWR"
-        ], 
-        "PWR"
+        ]
     ], 
     "quaker small cap growth tactical": [
         [
@@ -1270,9 +1259,9 @@
             "QGISX"
         ]
     ], 
-    "qep resources": [
+    "qtec first trust etf": [
         [
-            "QEP"
+            "QABA"
         ]
     ], 
     "quorum": [
@@ -1311,34 +1300,31 @@
             "QMCI"
         ]
     ], 
-    "quicklogic": [
+    "quantitative momentum etf": [
         [
-            "QUIK"
+            "QMOM"
         ]
     ], 
     "quanex building products": [
         [
             "NX"
-        ], 
-        "NX"
+        ]
     ], 
     "qs lm target retirement 2025": [
         [
-            "LMXFX"
-        ], 
-        "LMXIX"
-    ], 
-    "qmx gold": [
-        [
-            "QMX.TO", 
-            "QMX.VN"
+            "LMXFX", 
+            "LMXIX"
         ]
     ], 
-    "quantified market leaders fund": [
+    "qsgi": [
         [
-            "QMLAX"
-        ], 
-        "QMLFX"
+            "QSGI"
+        ]
+    ], 
+    "qs international equity fund a2": [
+        [
+            "LIATX"
+        ]
     ], 
     "quaker core value fund": [
         [

@@ -1,18 +1,18 @@
 {
     "uruguay mineral exploration": [
         [
+            "UME.VN", 
             "OMI.VN"
-        ], 
-        "UME.VN"
+        ]
     ], 
     "unica": [
         [
             "UNCA"
         ]
     ], 
-    "ubs select tax free institutiona": [
+    "united bncp": [
         [
-            "STFXX"
+            "UBCP"
         ]
     ], 
     "universal prop devl": [
@@ -35,14 +35,15 @@
             "CROC"
         ]
     ], 
+    "united states cellular corpora": [
+        [
+            "UZB", 
+            "UZC"
+        ]
+    ], 
     "ubs pfd fndg tr iv": [
         [
             "UBS-D"
-        ]
-    ], 
-    "united sec bancshs": [
-        [
-            "USBI"
         ]
     ], 
     "us intl multi asset div income": [
@@ -60,6 +61,11 @@
             "UUL.VN"
         ]
     ], 
+    "utek": [
+        [
+            "UTK"
+        ]
+    ], 
     "ultrainternational profund inves": [
         [
             "UNPIX"
@@ -68,6 +74,11 @@
     "ultra dj ubs crude oil proshares": [
         [
             "UCO"
+        ]
+    ], 
+    "ucm short duration fund investor": [
+        [
+            "UCMRX"
         ]
     ], 
     "ubs sp 500 index fund class c": [
@@ -95,9 +106,9 @@
             "UBHI"
         ]
     ], 
-    "ultrashort ftse europe proshares": [
+    "us global investors funds": [
         [
-            "EPV"
+            "USCOX"
         ]
     ], 
     "ubiquiti networks": [
@@ -105,10 +116,9 @@
             "UBNT"
         ]
     ], 
-    "usaa intermediate term bond fund": [
+    "ucore rare metals": [
         [
-            "UITBX", 
-            "URIBX"
+            "UCU.VN"
         ]
     ], 
     "ultra dow 30 profund investor": [
@@ -158,10 +168,10 @@
     ], 
     "usa technologies": [
         [
-            "USATZ"
-        ], 
-        "USATW", 
-        "USAT"
+            "USATW", 
+            "USATZ", 
+            "USAT"
+        ]
     ], 
     "ultrapro dow 30 proshares": [
         [
@@ -188,9 +198,9 @@
             "UCOI"
         ]
     ], 
-    "union el 400 10": [
+    "ultrashort msci eafe proshares": [
         [
-            "UEP-C"
+            "EFU"
         ]
     ], 
     "ultrashort natural gas proshares": [
@@ -201,11 +211,6 @@
     "umpqua holdings": [
         [
             "UMPQ"
-        ]
-    ], 
-    "us small cap equity fund class": [
-        [
-            "RUNTX"
         ]
     ], 
     "us commodity index": [
@@ -238,9 +243,9 @@
             "UVT"
         ]
     ], 
-    "usaa growth income fund adv": [
+    "ultrashort real estate proshares": [
         [
-            "USGIX"
+            "SRS"
         ]
     ], 
     "unisync class a": [
@@ -265,33 +270,24 @@
     ], 
     "usaa government securities fd": [
         [
+            "USGNX", 
             "UAGNX"
-        ], 
-        "USGNX"
+        ]
     ], 
     "united security bcsh": [
         [
             "UBFO"
         ]
     ], 
-    "unr hldgs": [
+    "under armour class c comm": [
         [
-            "UNRH"
-        ]
-    ], 
-    "ultra dj ubs commodity proshares": [
-        [
-            "UCD"
+            "UA.C", 
+            "UA"
         ]
     ], 
     "utopia core fund": [
         [
             "UTCRX"
-        ]
-    ], 
-    "ultrashort real estate proshares": [
-        [
-            "SRS"
         ]
     ], 
     "universal infrastructure": [
@@ -329,11 +325,6 @@
             "UNE.VN"
         ]
     ], 
-    "ultra bear profund investor shar": [
-        [
-            "URPIX"
-        ]
-    ], 
     "universal elect": [
         [
             "UEIC"
@@ -352,6 +343,11 @@
     "univec": [
         [
             "UNVC"
+        ]
+    ], 
+    "uschina channel": [
+        [
+            "USCC"
         ]
     ], 
     "us precious metals": [
@@ -390,11 +386,6 @@
             "PEVBX"
         ]
     ], 
-    "usaa emerging markets fd insti s": [
-        [
-            "UIEMX"
-        ]
-    ], 
     "ultrashort russell 3000 proshare": [
         [
             "TWQ"
@@ -405,19 +396,14 @@
             "USMT"
         ]
     ], 
-    "ultrashort emerging markets serv": [
+    "ubs global bond fd class c": [
         [
-            "UVPSX"
+            "BNDCX"
         ]
     ], 
     "utopia growth fund": [
         [
             "UTGRX"
-        ]
-    ], 
-    "us large cap equity fund class": [
-        [
-            "AACEX"
         ]
     ], 
     "ubs us defensive equity fd": [
@@ -437,9 +423,9 @@
             "FRAK"
         ]
     ], 
-    "usaa global equity income fund s": [
+    "ursa major mineral com npv": [
         [
-            "UGEIX"
+            "UMJ.TO"
         ]
     ], 
     "ubs select prime preferred fd": [
@@ -467,9 +453,9 @@
             "KLD"
         ]
     ], 
-    "upstream biosciences": [
+    "us value fund mkt neutral etf qu": [
         [
-            "UPBS"
+            "CHEP"
         ]
     ], 
     "ultrashort 20 year treasury pro": [
@@ -497,9 +483,9 @@
             "PRUUX"
         ]
     ], 
-    "usa compression partners lp": [
+    "universal institutional fd value": [
         [
-            "USAC"
+            "UVAPX"
         ]
     ], 
     "uranerze energy": [
@@ -517,11 +503,6 @@
             "UNC-PA.TO"
         ]
     ], 
-    "utilities alphadex first trust": [
-        [
-            "FXU"
-        ]
-    ], 
     "ultra ftse china 25 proshares": [
         [
             "XPP"
@@ -537,16 +518,6 @@
             "RCAXX"
         ]
     ], 
-    "universal institutional fund g": [
-        [
-            "UGIIX"
-        ]
-    ], 
-    "united bncp": [
-        [
-            "UBCP"
-        ]
-    ], 
     "urbanfund": [
         [
             "UFC.VN"
@@ -555,11 +526,6 @@
     "ultra msci mexico proshares": [
         [
             "UMX"
-        ]
-    ], 
-    "us global investors funds": [
-        [
-            "USCOX"
         ]
     ], 
     "unwall international": [
@@ -582,9 +548,9 @@
             "USERX"
         ]
     ], 
-    "uscorp": [
+    "udr 675 cum red": [
         [
-            "USCS"
+            "UDR-G"
         ]
     ], 
     "ultra russell 1000 growth prosha": [
@@ -637,9 +603,9 @@
             "SDOW"
         ]
     ], 
-    "us gasoline": [
+    "ubs us bond fd class b": [
         [
-            "UGA"
+            "BNOBX"
         ]
     ], 
     "us anti beta fund mkt neutral qu": [
@@ -677,6 +643,16 @@
             "USCRX"
         ]
     ], 
+    "ultrashort russell 2000 value": [
+        [
+            "SJH"
+        ]
+    ], 
+    "usb holdings": [
+        [
+            "UBH"
+        ]
+    ], 
     "ulta salon cosmetic": [
         [
             "ULTA"
@@ -692,14 +668,19 @@
             "DEEPX"
         ]
     ], 
+    "ultra 20 year treasury proshare": [
+        [
+            "UBT"
+        ]
+    ], 
     "universal insti fds core plus": [
         [
             "UCFIX"
         ]
     ], 
-    "unicorp new": [
+    "ultra russell 2000 proshares": [
         [
-            "UCPI"
+            "UWM"
         ]
     ], 
     "usa mutuals takeover targets fun": [
@@ -738,15 +719,15 @@
     ], 
     "urastar energy": [
         [
-            "URS.VN"
-        ], 
-        "URS-P.VN"
+            "URS.VN", 
+            "URS-P.VN"
+        ]
     ], 
     "universal detection": [
         [
-            "UNDT"
-        ], 
-        "UDTT"
+            "UNDT", 
+            "UDTT"
+        ]
     ], 
     "ultragenyx pharmaceu": [
         [
@@ -758,9 +739,9 @@
             "UGEM"
         ]
     ], 
-    "usaa mutual fds tr growth fd": [
+    "us small cap equity fund class": [
         [
-            "USAAX"
+            "RUNTX"
         ]
     ], 
     "ultra ftse europe proshares": [
@@ -833,6 +814,11 @@
             "TQQQ"
         ]
     ], 
+    "ultra small cap profund investor": [
+        [
+            "UAPIX"
+        ]
+    ], 
     "usfs funds tactical asset alloca": [
         [
             "USFSX"
@@ -859,19 +845,19 @@
             "UN.VN"
         ]
     ], 
-    "ubs pace large val eq inv fd": [
+    "united mining": [
         [
-            "PCPBX"
+            "UMG.TO"
         ]
     ], 
-    "ultrashort russell mcap growth": [
+    "ultra short china profund servic": [
         [
-            "SDK"
+            "UHPSX"
         ]
     ], 
-    "ultrashort euro proshares": [
+    "united american petroleum": [
         [
-            "EUO"
+            "UAPC"
         ]
     ], 
     "upsnap": [
@@ -889,14 +875,14 @@
             "USLDX"
         ]
     ], 
-    "unique broadband systems": [
+    "ubs us large cap growth fd": [
         [
-            "UBS-H.VN"
+            "BNLGX"
         ]
     ], 
-    "usaa aggressive growth fd insti": [
+    "united bancorp mi": [
         [
-            "UIAGX"
+            "UBMI"
         ]
     ], 
     "utopia core conservative": [
@@ -943,9 +929,9 @@
             "FTU-PA.TO"
         ]
     ], 
-    "united china int entr grp": [
+    "ultra gold miners proshares": [
         [
-            "UCG-U.VN"
+            "GDXX"
         ]
     ], 
     "us dry cleaning wt": [
@@ -953,19 +939,14 @@
             "UDRYW"
         ]
     ], 
-    "us oil sands rights": [
-        [
-            "USO-RT.VN"
-        ]
-    ], 
     "ultra japan profund service clas": [
         [
             "UJPSX"
         ]
     ], 
-    "us agency mortgage backe": [
+    "ultra investment grade pros": [
         [
-            "USM-UN.TO"
+            "IGU"
         ]
     ], 
     "united technologies": [
@@ -979,9 +960,9 @@
             "DLESX"
         ]
     ], 
-    "usaa new york bond fund adv shs": [
+    "ubs multi asset income fund cl c": [
         [
-            "UNYBX"
+            "MAIDX"
         ]
     ], 
     "ultra high yield proshares": [
@@ -1009,9 +990,9 @@
             "SPIXX"
         ]
     ], 
-    "utopia yield income fund": [
+    "usb capital vii": [
         [
-            "UTYIX"
+            "USB-F"
         ]
     ], 
     "ubs multi asset income fund cl y": [
@@ -1024,19 +1005,9 @@
             "UCL.VN"
         ]
     ], 
-    "unilife": [
-        [
-            "UNIS"
-        ]
-    ], 
     "ubs pace intl emerging mkts eq": [
         [
             "PWEBX"
-        ]
-    ], 
-    "usaa california bond fund adv": [
-        [
-            "UXABX"
         ]
     ], 
     "utstarcom holdings c": [
@@ -1059,9 +1030,9 @@
             "BNWCX"
         ]
     ], 
-    "usaa mutual fds tr science tec": [
+    "ultrashort russell 2000 growth": [
         [
-            "USSCX"
+            "SKK"
         ]
     ], 
     "usa mutuals generation wave grow": [
@@ -1116,9 +1087,9 @@
             "UBP-G"
         ]
     ], 
-    "us momentum mkt neutral etf quan": [
+    "us capital micro term fixed": [
         [
-            "MOM"
+            "ULQ"
         ]
     ], 
     "ultra short japan profunds inves": [
@@ -1161,6 +1132,11 @@
             "UBNKD"
         ]
     ], 
+    "universal wing technologies": [
+        [
+            "UAV.VN"
+        ]
+    ], 
     "universal solar tech": [
         [
             "UNSS"
@@ -1176,9 +1152,9 @@
             "UTYW"
         ]
     ], 
-    "us equity rotation strategy etf": [
+    "ultra real estate proshares": [
         [
-            "HUSE"
+            "URE"
         ]
     ], 
     "us global investors world prec": [
@@ -1199,9 +1175,9 @@
     ], 
     "usaa mutual fds tr california": [
         [
-            "USCBX"
-        ], 
-        "UCAXX"
+            "USCBX", 
+            "UCAXX"
+        ]
     ], 
     "undiscovered managers small cap": [
         [
@@ -1211,6 +1187,11 @@
     "us fixed income fund class y": [
         [
             "SUSWX"
+        ]
+    ], 
+    "us global jets etf": [
+        [
+            "JETS"
         ]
     ], 
     "us uranium": [
@@ -1329,9 +1310,14 @@
             "RUCTX"
         ]
     ], 
-    "usaa tax exempt short term fund": [
+    "us silica holdings": [
         [
-            "UTESX"
+            "SLCA"
+        ]
+    ], 
+    "usa video interactive crp": [
+        [
+            "US.VN"
         ]
     ], 
     "urbanimmersive technolog": [
@@ -1342,11 +1328,6 @@
     "ultrashort dow 30 proshares": [
         [
             "DXD"
-        ]
-    ], 
-    "usaa capital growth fund institu": [
-        [
-            "UICGX"
         ]
     ], 
     "ultra euro proshares": [
@@ -1384,14 +1365,24 @@
             "TLL"
         ]
     ], 
+    "ubs global bond fd cl y": [
+        [
+            "BPGBX"
+        ]
+    ], 
+    "union elec 430": [
+        [
+            "UEPCP"
+        ]
+    ], 
     "us gold com usd010": [
         [
             "UXG.TO"
         ]
     ], 
-    "ultra investment grade pros": [
+    "us agency mortgage backe": [
         [
-            "IGU"
+            "USM-UN.TO"
         ]
     ], 
     "uts energy": [
@@ -1399,9 +1390,10 @@
             "UTS.TO"
         ]
     ], 
-    "usec": [
+    "universal institutional emerging": [
         [
-            "USU"
+            "UEDBX", 
+            "UEMBX"
         ]
     ], 
     "ultra sun": [
@@ -1420,9 +1412,9 @@
             "SJF"
         ]
     ], 
-    "ultra gold miners proshares": [
+    "usaa growth income fund adv": [
         [
-            "GDXX"
+            "USGIX"
         ]
     ], 
     "universal institutional us real": [
@@ -1432,9 +1424,9 @@
     ], 
     "urbana": [
         [
+            "URB.TO", 
             "URB-WT-A.TO"
-        ], 
-        "URB.TO"
+        ]
     ], 
     "united western banc": [
         [
@@ -1446,14 +1438,14 @@
             "URB-WT.TO"
         ]
     ], 
-    "usa qlty mix msci etf spdr": [
+    "ubs global equity fund class c": [
         [
-            "QUS"
+            "BNECX"
         ]
     ], 
-    "ubs multi asset income fund cl c": [
+    "usaa new york bond fund adv shs": [
         [
-            "MAIDX"
+            "UNYBX"
         ]
     ], 
     "uravan minerals": [
@@ -1471,11 +1463,6 @@
             "PCEXX"
         ]
     ], 
-    "ultra midcap 400 proshares": [
-        [
-            "MVV"
-        ]
-    ], 
     "us global investors funds world": [
         [
             "UNWPX"
@@ -1491,9 +1478,14 @@
             "QID"
         ]
     ], 
-    "ubs global bond fd class c": [
+    "ultrashort emerging markets serv": [
         [
-            "BNDCX"
+            "UVPSX"
+        ]
+    ], 
+    "ultrapro short crude oil proshar": [
+        [
+            "OILD"
         ]
     ], 
     "ubs ag ordinary shares when iss": [
@@ -1516,11 +1508,6 @@
             "FKU"
         ]
     ], 
-    "utility split trust clas": [
-        [
-            "UST-PR-B.TO"
-        ]
-    ], 
     "ultrapro short sp 500 proshares": [
         [
             "SPXU"
@@ -1533,19 +1520,24 @@
     ], 
     "us geothermal": [
         [
-            "GTH.TO"
-        ], 
-        "UGTH", 
-        "HTM"
+            "UGTH", 
+            "GTH.TO", 
+            "HTM"
+        ]
     ], 
     "ubs municipal bond fund class a": [
         [
             "UMBAX"
         ]
     ], 
-    "ubs us bond fd class b": [
+    "us gasoline": [
         [
-            "BNOBX"
+            "UGA"
+        ]
+    ], 
+    "ubs select tax free institutiona": [
+        [
+            "STFXX"
         ]
     ], 
     "usaa government securities fund": [
@@ -1559,9 +1551,9 @@
             "UATXX"
         ]
     ], 
-    "ultra russell 2000 proshares": [
+    "unicorp new": [
         [
-            "UWM"
+            "UCPI"
         ]
     ], 
     "ultralatin america profund ser": [
@@ -1569,14 +1561,14 @@
             "UBPSX"
         ]
     ], 
-    "usaa mutual fds tr emerging mark": [
+    "us financials income fun": [
         [
-            "USEMX"
+            "USF-UN.TO"
         ]
     ], 
-    "usb capital vii": [
+    "utopia yield income fund": [
         [
-            "USB-F"
+            "UTYIX"
         ]
     ], 
     "usaa managed allocation fund": [
@@ -1589,14 +1581,14 @@
             "PUB-UN.TO"
         ]
     ], 
-    "united mining": [
+    "ubs pace large val eq inv fd": [
         [
-            "UMG.TO"
+            "PCPBX"
         ]
     ], 
-    "united bancorp mi": [
+    "usaa aggressive growth fd insti": [
         [
-            "UBMI"
+            "UIAGX"
         ]
     ], 
     "usd emrg mkts bond ishares": [
@@ -1639,6 +1631,11 @@
             "UBSH"
         ]
     ], 
+    "united refining energy": [
+        [
+            "URX.U"
+        ]
+    ], 
     "usaa mutual fds tr extended mark": [
         [
             "USMIX"
@@ -1669,19 +1666,14 @@
             "UCEQX"
         ]
     ], 
-    "usaa cornerstone moderately cons": [
-        [
-            "UCMCX"
-        ]
-    ], 
     "ubs pace intermediate fixed": [
         [
             "PIFBX"
         ]
     ], 
-    "us financials income fun": [
+    "usaa mutual fds tr emerging mark": [
         [
-            "USF-UN.TO"
+            "USEMX"
         ]
     ], 
     "ultrashort 3 7 year treasury pro": [
@@ -1689,15 +1681,9 @@
             "TBZ"
         ]
     ], 
-    "us dataworks new": [
+    "united association s 500 index": [
         [
-            "UDW"
-        ], 
-        "UDWK"
-    ], 
-    "uni pixel": [
-        [
-            "UNXL"
+            "UAIIX"
         ]
     ], 
     "uti worldwide": [
@@ -1705,11 +1691,9 @@
             "UTIW"
         ]
     ], 
-    "ubs us small cap growth fund c": [
+    "unico american cp": [
         [
-            "BISCX", 
-            "BNMCX", 
-            "BNSCX"
+            "UNAM"
         ]
     ], 
     "uomo media": [
@@ -1722,9 +1706,11 @@
             "USGRX"
         ]
     ], 
-    "unico american cp": [
+    "ubs us small cap growth fund c": [
         [
-            "UNAM"
+            "BISCX", 
+            "BNMCX", 
+            "BNSCX"
         ]
     ], 
     "ultra basic materials proshares": [
@@ -1774,9 +1760,9 @@
             "BPEQX"
         ]
     ], 
-    "united amer healthcr": [
+    "upper canada gold": [
         [
-            "UAHC"
+            "UCC.VN"
         ]
     ], 
     "ubs dynamic alpha fund class": [
@@ -1800,9 +1786,9 @@
             "UOPIX"
         ]
     ], 
-    "universal bioenergy": [
+    "unr hldgs": [
         [
-            "UBRG"
+            "UNRH"
         ]
     ], 
     "unigene labs": [
@@ -1818,11 +1804,6 @@
     "united tenn bankshs": [
         [
             "UNTN"
-        ]
-    ], 
-    "universal institutional fund s": [
-        [
-            "USIIX"
         ]
     ], 
     "universial insti fds capita": [
@@ -1843,16 +1824,6 @@
     "us govt securities fund class": [
         [
             "CAUKX"
-        ]
-    ], 
-    "ultra short japan profunds servi": [
-        [
-            "UKPSX"
-        ]
-    ], 
-    "urstadt biddle prf d": [
-        [
-            "UBP-D"
         ]
     ], 
     "ultra silver proshares": [
@@ -1887,9 +1858,9 @@
             "UJPIX"
         ]
     ], 
-    "ultrashort russell 2000 value": [
+    "us large cap equity fund class": [
         [
-            "SJH"
+            "AACEX"
         ]
     ], 
     "uranerz energy": [
@@ -1902,9 +1873,9 @@
             "UVPIX"
         ]
     ], 
-    "usaa small cap stock fd insti": [
+    "ultra msci eafe proshares": [
         [
-            "UISCX"
+            "EFO"
         ]
     ], 
     "united cannabis": [
@@ -1922,9 +1893,9 @@
             "UCAGX"
         ]
     ], 
-    "united commerce bncp": [
+    "united retail": [
         [
-            "UCBN"
+            "URGI"
         ]
     ], 
     "usana health sciences": [
@@ -1957,14 +1928,14 @@
             "RUSTX"
         ]
     ], 
-    "usaa mutual fds tr new york bond": [
+    "urban outfitters": [
         [
-            "USNYX"
+            "URBN"
         ]
     ], 
-    "usaa mutual fds tr growth ta": [
+    "ubs asset growth fund cl c": [
         [
-            "USBLX"
+            "BGFCX"
         ]
     ], 
     "unilava": [
@@ -1994,31 +1965,35 @@
     ], 
     "u3o8": [
         [
-            "UWE.TO"
-        ], 
-        "UWE.VN"
+            "UWE.TO", 
+            "UWE.VN"
+        ]
     ], 
     "uwharrie cap": [
         [
             "UWHR"
         ]
     ], 
-    "ubs fixed income opportunities f": [
+    "ubs pace alternatives strategies": [
         [
-            "FNOAX", 
-            "FNOCX", 
-            "FNOYX"
+            "PASNX"
         ]
     ], 
     "ultraemerging markets profund": [
         [
-            "UUPIX"
-        ], 
-        "UUPSX"
+            "UUPIX", 
+            "UUPSX"
+        ]
     ], 
-    "ultra short term fixed income fd": [
+    "urban one": [
         [
-            "TSDUX"
+            "UONE", 
+            "UONEK"
+        ]
+    ], 
+    "ubs total return bond fund clas": [
+        [
+            "UTBPX"
         ]
     ], 
     "usa superior energy": [
@@ -2026,26 +2001,24 @@
             "USSU"
         ]
     ], 
-    "ubs equity long short multi stra": [
-        [
-            "BMNAX", 
-            "BMNCX", 
-            "BMNYX"
-        ]
-    ], 
     "united dominion realty trust": [
         [
             "UDR"
         ]
     ], 
-    "usb holdings": [
+    "ubs us small cap growth fd class": [
         [
-            "UBH"
+            "BNMBX"
         ]
     ], 
-    "ubs municipal bond fund class": [
+    "universal bioenergy": [
         [
-            "UMBPX"
+            "UBRG"
+        ]
+    ], 
+    "ultrashort dj ubs crude oil pros": [
+        [
+            "SCO"
         ]
     ], 
     "university bncp mich": [
@@ -2053,9 +2026,9 @@
             "UNIB"
         ]
     ], 
-    "united retail": [
+    "ultra mid cap profund investor": [
         [
-            "URGI"
+            "UMPIX"
         ]
     ], 
     "ubiquity broadcasting": [
@@ -2095,9 +2068,9 @@
     ], 
     "ur energy": [
         [
+            "URG", 
             "URE.TO"
-        ], 
-        "URG"
+        ]
     ], 
     "ultra gold proshares": [
         [
@@ -2109,14 +2082,14 @@
             "USIFX"
         ]
     ], 
+    "ultra industrials proshares": [
+        [
+            "UXI"
+        ]
+    ], 
     "unity energy": [
         [
             "UTY.VN"
-        ]
-    ], 
-    "ubs pace intl eq inv fd cl b": [
-        [
-            "PWGBX"
         ]
     ], 
     "urs": [
@@ -2127,11 +2100,6 @@
     "ultrashort basic materials prosh": [
         [
             "SMN"
-        ]
-    ], 
-    "ultra technology proshares": [
-        [
-            "ROM"
         ]
     ], 
     "ultrashort russell 1000 growth": [
@@ -2159,9 +2127,9 @@
             "UAIFX"
         ]
     ], 
-    "us copper": [
+    "usaa flexible income fund shs": [
         [
-            "CPER"
+            "USFIX"
         ]
     ], 
     "usaa emerging market fund adv": [
@@ -2172,11 +2140,6 @@
     "united insurance wt": [
         [
             "UIHCW"
-        ]
-    ], 
-    "utility split trus 6 prf cad10": [
-        [
-            "UST-PA.TO"
         ]
     ], 
     "ultrainternational profund servi": [
@@ -2190,11 +2153,10 @@
             "SOP"
         ]
     ], 
-    "under armour class c comm": [
+    "ultra dj ubs commodity proshares": [
         [
-            "UA"
-        ], 
-        "UA.C"
+            "UCD"
+        ]
     ], 
     "united association sp 500 index": [
         [
@@ -2211,19 +2173,19 @@
             "URX.VN"
         ]
     ], 
-    "us value fund mkt neutral etf qu": [
+    "upstream biosciences": [
         [
-            "CHEP"
+            "UPBS"
         ]
     ], 
-    "ubs total return bond fund clas": [
+    "usa compression partners lp": [
         [
-            "UTBPX"
+            "USAC"
         ]
     ], 
-    "umb scout growth fund": [
+    "utilities alphadex first trust": [
         [
-            "UMBOX"
+            "FXU"
         ]
     ], 
     "ultra dow 30 proshares": [
@@ -2236,9 +2198,9 @@
             "UAA"
         ]
     ], 
-    "unigold": [
+    "utility wts": [
         [
-            "UGD.VN"
+            "UTC-WT.TO"
         ]
     ], 
     "united insurance hld": [
@@ -2246,17 +2208,12 @@
             "UIHC"
         ]
     ], 
-    "ultra dow 30 profund service cla": [
-        [
-            "UDPSX"
-        ]
-    ], 
     "united states cellular": [
         [
-            "UZV"
-        ], 
-        "USM", 
-        "UZA"
+            "UZV", 
+            "USM", 
+            "UZA"
+        ]
     ], 
     "ultra lithium": [
         [
@@ -2268,9 +2225,9 @@
             "USBE"
         ]
     ], 
-    "ucm short duration fund investor": [
+    "ultrashort russell mcap growth": [
         [
-            "UCMRX"
+            "SDK"
         ]
     ], 
     "united continental holdings": [
@@ -2278,14 +2235,14 @@
             "UAL"
         ]
     ], 
-    "ubs us large cap growth fd": [
+    "unique broadband systems": [
         [
-            "BNLGX"
+            "UBS-H.VN"
         ]
     ], 
-    "usa technologies pfd": [
+    "ultra bear profund investor shar": [
         [
-            "USATP"
+            "URPIX"
         ]
     ], 
     "ucbh holdings": [
@@ -2310,6 +2267,11 @@
             "BNUEX"
         ]
     ], 
+    "uonlive": [
+        [
+            "UOLI"
+        ]
+    ], 
     "universal insti fds internation": [
         [
             "UIETX"
@@ -2320,9 +2282,9 @@
             "USAU"
         ]
     ], 
-    "ultra real estate proshares": [
+    "us equity rotation strategy etf": [
         [
-            "URE"
+            "HUSE"
         ]
     ], 
     "ubs select tax free investor fd": [
@@ -2335,14 +2297,14 @@
             "GDJJ"
         ]
     ], 
-    "ultra small cap profund investor": [
+    "ultra technology proshares": [
         [
-            "UAPIX"
+            "ROM"
         ]
     ], 
-    "usa video interactive crp": [
+    "usaa tax exempt short term fund": [
         [
-            "US.VN"
+            "UTESX"
         ]
     ], 
     "usaa mutual fds tr new york mone": [
@@ -2352,18 +2314,18 @@
     ], 
     "universal power": [
         [
-            "UNX.VN"
-        ], 
-        "UPG"
+            "UNX.VN", 
+            "UPG"
+        ]
     ], 
     "usaa world growth fund adv shs": [
         [
             "USWGX"
         ]
     ], 
-    "ultra 20 year treasury proshare": [
+    "usa qlty mix msci etf spdr": [
         [
-            "UBT"
+            "QUS"
         ]
     ], 
     "ultrashort international profund": [
@@ -2382,9 +2344,9 @@
             "UBPS"
         ]
     ], 
-    "uqm technologies": [
+    "ultra midcap 400 proshares": [
         [
-            "UQM"
+            "MVV"
         ]
     ], 
     "us finl 15 split 2012": [
@@ -2423,16 +2385,16 @@
             "ULTI"
         ]
     ], 
-    "uschina channel": [
+    "usa technologies pfd": [
         [
-            "USCC"
+            "USATP"
         ]
     ], 
     "unilens vision": [
         [
+            "UVI.VN", 
             "UVICF"
-        ], 
-        "UVI.VN"
+        ]
     ], 
     "universal travel": [
         [
@@ -2449,15 +2411,19 @@
             "USDF"
         ]
     ], 
+    "universal truckload services": [
+        [
+            "UACL"
+        ]
+    ], 
     "ultrapar participacoes": [
         [
             "UGP"
         ]
     ], 
-    "urban one": [
+    "ultra short term fixed income fd": [
         [
-            "UONE", 
-            "UONEK"
+            "TSDUX"
         ]
     ], 
     "us global investors funds us glo": [
@@ -2500,14 +2466,24 @@
             "SMK"
         ]
     ], 
+    "usaa high income fd adv shs": [
+        [
+            "UHYOX"
+        ]
+    ], 
+    "universal stainles": [
+        [
+            "USAP"
+        ]
+    ], 
     "ultrashort gold proshares": [
         [
             "GLL"
         ]
     ], 
-    "utility wts": [
+    "unigold": [
         [
-            "UTC-WT.TO"
+            "UGD.VN"
         ]
     ], 
     "us government plus profunds c": [
@@ -2520,9 +2496,9 @@
             "UNTK"
         ]
     ], 
-    "ultrapro short crude oil proshar": [
+    "utility split trus 6 prf cad10": [
         [
-            "OILD"
+            "UST-PA.TO"
         ]
     ], 
     "ucm short duration fund institut": [
@@ -2567,12 +2543,6 @@
             "UBAB"
         ]
     ], 
-    "umh properties": [
-        [
-            "UMH-B"
-        ], 
-        "UMH"
-    ], 
     "united hunter oil": [
         [
             "UHO.VN"
@@ -2591,6 +2561,11 @@
     "united uranium": [
         [
             "UUC.VN"
+        ]
+    ], 
+    "ultrapro biotechnology proshares": [
+        [
+            "UBIO"
         ]
     ], 
     "ultrapro short russell 2000 pros": [
@@ -2616,6 +2591,11 @@
     "ultrashort consumer services pro": [
         [
             "SCC"
+        ]
+    ], 
+    "unilever": [
+        [
+            "UL"
         ]
     ], 
     "unbridled energy cor": [
@@ -2658,9 +2638,9 @@
             "UXE.TO"
         ]
     ], 
-    "ultra dj ubs natural gas proshar": [
+    "usaa california bond fund adv": [
         [
-            "BOIL"
+            "UXABX"
         ]
     ], 
     "ultrashort msci pacific ex": [
@@ -2671,6 +2651,11 @@
     "ucp": [
         [
             "UCP"
+        ]
+    ], 
+    "universal fog": [
+        [
+            "UFOG"
         ]
     ], 
     "ultra russell 1000 value proshar": [
@@ -2691,11 +2676,6 @@
     "ucn": [
         [
             "UCNN"
-        ]
-    ], 
-    "usaa high income fd inst shs": [
-        [
-            "UIHIX"
         ]
     ], 
     "ubs u s mid cap growth equity": [
@@ -2725,14 +2705,9 @@
             "URHIX"
         ]
     ], 
-    "ultrashort msci eafe proshares": [
+    "ultra oil gas proshares": [
         [
-            "EFU"
-        ]
-    ], 
-    "ultra msci eafe proshares": [
-        [
-            "EFO"
+            "DIG"
         ]
     ], 
     "usaa mutual fds tr florida tax f": [
@@ -2771,14 +2746,9 @@
             "U.TO"
         ]
     ], 
-    "us concrete": [
+    "usaa mutual fds tr growth ta": [
         [
-            "RMIX"
-        ]
-    ], 
-    "urban communications": [
-        [
-            "UBN.VN"
+            "USBLX"
         ]
     ], 
     "usaa target retirement 2040 fund": [
@@ -2820,9 +2790,10 @@
             "UIINX"
         ]
     ], 
-    "ucore rare metals": [
+    "usaa intermediate term bond fund": [
         [
-            "UCU.VN"
+            "UITBX", 
+            "URIBX"
         ]
     ], 
     "union pacific": [
@@ -2840,11 +2811,11 @@
             "SAA"
         ]
     ], 
-    "unify": [
+    "us dataworks new": [
         [
-            "UNFY"
-        ], 
-        "DAEG"
+            "UDW", 
+            "UDWK"
+        ]
     ], 
     "ultra kbw regional banking prosh": [
         [
@@ -2854,6 +2825,11 @@
     "utilities ultrasector profund": [
         [
             "UTPIX"
+        ]
+    ], 
+    "utility split trust": [
+        [
+            "UST-UN.TO"
         ]
     ], 
     "uromed": [
@@ -2873,10 +2849,10 @@
     ], 
     "usaa mutual fds tr tax exempt": [
         [
+            "USEXX", 
+            "USATX", 
             "USSTX"
-        ], 
-        "USATX", 
-        "USEXX"
+        ]
     ], 
     "underworld resources": [
         [
@@ -2898,9 +2874,9 @@
             "UNTY"
         ]
     ], 
-    "unisys": [
+    "us buyback leaders fund": [
         [
-            "UIS"
+            "HUL-UN.TO"
         ]
     ], 
     "uhf": [
@@ -2908,9 +2884,9 @@
             "UHFI"
         ]
     ], 
-    "udr 675 cum red": [
+    "uscorp": [
         [
-            "UDR-G"
+            "USCS"
         ]
     ], 
     "universal logis hldg": [
@@ -2943,9 +2919,9 @@
             "RNYXX"
         ]
     ], 
-    "usaa mutual fds tr nasdaq 100": [
+    "umax": [
         [
-            "USNQX"
+            "UMAX"
         ]
     ], 
     "usa mutuals beating beta fund": [
@@ -2991,9 +2967,9 @@
             "UNIT"
         ]
     ], 
-    "union elec 430": [
+    "uni pixel": [
         [
-            "UEPCP"
+            "UNXL"
         ]
     ], 
     "ubs emerging markets debt fd": [
@@ -3003,19 +2979,14 @@
             "EMFYX"
         ]
     ], 
-    "ultrashort russell 2000 growth": [
+    "usaa mutual fds tr science tec": [
         [
-            "SKK"
+            "USSCX"
         ]
     ], 
-    "urban select captial cor": [
+    "us momentum mkt neutral etf quan": [
         [
-            "CH.VN"
-        ]
-    ], 
-    "us capital micro term fixed": [
-        [
-            "ULQ"
+            "MOM"
         ]
     ], 
     "uranium one": [
@@ -3038,9 +3009,9 @@
             "PFIBX"
         ]
     ], 
-    "us silica holdings": [
+    "ultra short japan profunds servi": [
         [
-            "SLCA"
+            "UKPSX"
         ]
     ], 
     "ubs us allocation fund class": [
@@ -3049,10 +3020,9 @@
             "PWTYX"
         ]
     ], 
-    "universal institutional emerging": [
+    "usec": [
         [
-            "UEDBX", 
-            "UEMBX"
+            "USU"
         ]
     ], 
     "ump financial": [
@@ -3105,9 +3075,9 @@
             "URC.VN"
         ]
     ], 
-    "united association s 500 index": [
+    "ubs pace intl eq inv fd cl b": [
         [
-            "UAIIX"
+            "PWGBX"
         ]
     ], 
     "unique broadband systemsinc": [
@@ -3120,9 +3090,9 @@
             "UTRIX"
         ]
     ], 
-    "upper canada gold": [
+    "united amer healthcr": [
         [
-            "UCC.VN"
+            "UAHC"
         ]
     ], 
     "usca shield fund institutional": [
@@ -3165,14 +3135,14 @@
             "BGFAX"
         ]
     ], 
-    "urban outfitters": [
+    "usaa mutual fds tr new york bond": [
         [
-            "URBN"
+            "USNYX"
         ]
     ], 
-    "ubs asset growth fund cl c": [
+    "united sec bancshs": [
         [
-            "BGFCX"
+            "USBI"
         ]
     ], 
     "us reit etf wilshire": [
@@ -3185,9 +3155,11 @@
             "FPX"
         ]
     ], 
-    "ubs pace alternatives strategies": [
+    "ubs fixed income opportunities f": [
         [
-            "PASNX"
+            "FNOAX", 
+            "FNOCX", 
+            "FNOYX"
         ]
     ], 
     "united traffic systm": [
@@ -3195,20 +3167,15 @@
             "UTSYF"
         ]
     ], 
-    "ultrashort dj ubs crude oil pros": [
+    "ubs municipal bond fund class": [
         [
-            "SCO"
+            "UMBPX"
         ]
     ], 
     "union gas 6 b": [
         [
             "UNG-PD.TO", 
             "UNG-PR-D.TO"
-        ]
-    ], 
-    "universal institutional fd value": [
-        [
-            "UVAPX"
         ]
     ], 
     "ultra australian dollar proshare": [
@@ -3254,13 +3221,18 @@
     ], 
     "union bankshares": [
         [
-            "UNB"
-        ], 
-        "UNBH"
+            "UNB", 
+            "UNBH"
+        ]
     ], 
     "universal american financial": [
         [
             "UAM"
+        ]
+    ], 
+    "ultra dj ubs natural gas proshar": [
+        [
+            "BOIL"
         ]
     ], 
     "ubranditcom": [
@@ -3307,18 +3279,18 @@
     ], 
     "united american": [
         [
+            "UAMA", 
             "UASB"
-        ], 
-        "UAMA"
+        ]
     ], 
     "us global investors global res": [
         [
             "PIPFX"
         ]
     ], 
-    "utility split trust": [
+    "usaa cornerstone moderately cons": [
         [
-            "UST-UN.TO"
+            "UCMCX"
         ]
     ], 
     "usaa ultra short term bond fund": [
@@ -3338,9 +3310,9 @@
             "URGN"
         ]
     ], 
-    "united american petroleum": [
+    "ultra dow 30 profund service cla": [
         [
-            "UAPC"
+            "UDPSX"
         ]
     ], 
     "ultrapro short midcap 400 prosha": [
@@ -3348,15 +3320,15 @@
             "SMDD"
         ]
     ], 
-    "us buyback leaders fund": [
+    "unisys": [
         [
-            "HUL-UN.TO"
+            "UIS"
         ]
     ], 
-    "united states cellular corpora": [
+    "unify": [
         [
-            "UZB", 
-            "UZC"
+            "UNFY", 
+            "DAEG"
         ]
     ], 
     "usa momentum factor ishares etf": [
@@ -3369,9 +3341,9 @@
             "UFPI"
         ]
     ], 
-    "ultrapro biotechnology proshares": [
+    "universal institutional fund s": [
         [
-            "UBIO"
+            "USIIX"
         ]
     ], 
     "uvumobile": [
@@ -3405,9 +3377,9 @@
             "UVSP"
         ]
     ], 
-    "us global jets etf": [
+    "universal institutional fund g": [
         [
-            "JETS"
+            "UGIIX"
         ]
     ], 
     "unique fabricating": [
@@ -3425,9 +3397,9 @@
             "UCC"
         ]
     ], 
-    "universal wing technologies": [
+    "united china int entr grp": [
         [
-            "UAV.VN"
+            "UCG-U.VN"
         ]
     ], 
     "us dividend growers inco": [
@@ -3485,6 +3457,11 @@
             "BIB"
         ]
     ], 
+    "unibanco brasilrs": [
+        [
+            "UBB"
+        ]
+    ], 
     "unionbancal cp": [
         [
             "UB"
@@ -3537,9 +3514,14 @@
             "USHP"
         ]
     ], 
-    "urbana cl a": [
+    "union el 400 10": [
         [
-            "URB-A.TO"
+            "UEP-C"
+        ]
+    ], 
+    "ubs pace strategic fixed incm": [
+        [
+            "PBNBX"
         ]
     ], 
     "usaa mutual fds tr small cap": [
@@ -3552,9 +3534,9 @@
             "UNTD"
         ]
     ], 
-    "upright growth fund": [
+    "us concrete": [
         [
-            "UPUPX"
+            "RMIX"
         ]
     ], 
     "universal institutional fd core": [
@@ -3564,9 +3546,9 @@
     ], 
     "us gold": [
         [
-            "UXG"
-        ], 
-        "UXG-WT.TO"
+            "UXG", 
+            "UXG-WT.TO"
+        ]
     ], 
     "uk index msci ishares": [
         [
@@ -3593,9 +3575,9 @@
             "HUL.TO"
         ]
     ], 
-    "ubs us allocation fund class a": [
+    "usaa emerging markets fd insti s": [
         [
-            "PWTAX"
+            "UIEMX"
         ]
     ], 
     "uranium star": [
@@ -3633,9 +3615,9 @@
             "PWRXX"
         ]
     ], 
-    "usaa mutual fds tr world growth": [
+    "uan cultural creat": [
         [
-            "USAWX"
+            "UCCC"
         ]
     ], 
     "ubs high yield fund class c": [
@@ -3653,9 +3635,9 @@
             "BNHYX"
         ]
     ], 
-    "ultrashort nasdaq 100 profund": [
+    "unifirst": [
         [
-            "USPSX"
+            "UNF"
         ]
     ], 
     "urban barns foods": [
@@ -3663,9 +3645,9 @@
             "URBF"
         ]
     ], 
-    "ursa major mineral com npv": [
+    "usaa global equity income fund s": [
         [
-            "UMJ.TO"
+            "UGEIX"
         ]
     ], 
     "us dry cleaning cp": [
@@ -3683,6 +3665,11 @@
             "USAXX"
         ]
     ], 
+    "uqm technologies": [
+        [
+            "UQM"
+        ]
+    ], 
     "utilities sector bond ishares": [
         [
             "AMPS"
@@ -3693,9 +3680,9 @@
             "UPRO"
         ]
     ], 
-    "univar": [
+    "universal energy new": [
         [
-            "UNVR"
+            "UVSE"
         ]
     ], 
     "us china mining": [
@@ -3713,9 +3700,9 @@
             "BNACX"
         ]
     ], 
-    "usaa target retirement 2020 fund": [
+    "unilife": [
         [
-            "URTNX"
+            "UNIS"
         ]
     ], 
     "united silver": [
@@ -3723,9 +3710,9 @@
             "USC.TO"
         ]
     ], 
-    "universal stainles": [
+    "usaa mutual fds tr growth fd": [
         [
-            "USAP"
+            "USAAX"
         ]
     ], 
     "ultra short nasdaq 100 profund": [
@@ -3738,9 +3725,9 @@
             "BNQBX"
         ]
     ], 
-    "ultra short china profund servic": [
+    "ultrashort euro proshares": [
         [
-            "UHPSX"
+            "EUO"
         ]
     ], 
     "usaa short term bond fund r6 sha": [
@@ -3753,14 +3740,9 @@
             "UTOG"
         ]
     ], 
-    "universal truckload services": [
+    "us oil sands rights": [
         [
-            "UACL"
-        ]
-    ], 
-    "ubs pace large grow eq inv": [
-        [
-            "PLABX"
+            "USO-RT.VN"
         ]
     ], 
     "universal travel grp": [
@@ -3773,19 +3755,14 @@
             "USO"
         ]
     ], 
-    "ultra oil gas proshares": [
-        [
-            "DIG"
-        ]
-    ], 
     "universal health realty income t": [
         [
             "UHT"
         ]
     ], 
-    "ubs global equity fund class c": [
+    "ubs pace large grow eq inv": [
         [
-            "BNECX"
+            "PLABX"
         ]
     ], 
     "usaa intermediate term bond fd": [
@@ -3793,9 +3770,11 @@
             "UIITX"
         ]
     ], 
-    "unilever": [
+    "ubs equity long short multi stra": [
         [
-            "UL"
+            "BMNAX", 
+            "BMNCX", 
+            "BMNYX"
         ]
     ], 
     "ubs global equity fund class b": [
@@ -3803,9 +3782,9 @@
             "BNEBX"
         ]
     ], 
-    "univercell holdings": [
+    "usaa capital growth fund institu": [
         [
-            "UVCL"
+            "UICGX"
         ]
     ], 
     "ultra vix short term fut proshar": [
@@ -3838,9 +3817,9 @@
             "ZBIO"
         ]
     ], 
-    "ultrapro short 10 yr tipstsy sp": [
+    "utility split trust clas": [
         [
-            "SINF"
+            "UST-PR-B.TO"
         ]
     ], 
     "ultrapro short 20 year trsy pro": [
@@ -3878,13 +3857,10 @@
             "UMAM"
         ]
     ], 
-    "us bancorp": [
+    "univercell holdings": [
         [
-            "USB-L"
-        ], 
-        "USB-M", 
-        "USB-N", 
-        "USB-O"
+            "UVCL"
+        ]
     ], 
     "uranium resources": [
         [
@@ -3896,9 +3872,9 @@
             "UCIA"
         ]
     ], 
-    "us index msci ishares": [
+    "usaa small cap stock fd insti": [
         [
-            "EUSA"
+            "UISCX"
         ]
     ], 
     "usaa mutual fds tr income stock": [
@@ -3906,9 +3882,9 @@
             "USISX"
         ]
     ], 
-    "utek": [
+    "united commerce bncp": [
         [
-            "UTK"
+            "UCBN"
         ]
     ], 
     "uplift nutrition": [
@@ -3926,9 +3902,12 @@
             "UDHI"
         ]
     ], 
-    "unify new": [
+    "us bancorp": [
         [
-            "UFYC"
+            "USB-L", 
+            "USB-M", 
+            "USB-N", 
+            "USB-O"
         ]
     ], 
     "upper canyon minerals": [
@@ -3986,9 +3965,10 @@
             "UTGN"
         ]
     ], 
-    "us finl 15 split 2014 wts": [
+    "umh properties": [
         [
-            "FTU-WT-B.TO"
+            "UMH-B", 
+            "UMH"
         ]
     ], 
     "ubs rma tax free fd": [
@@ -4036,9 +4016,14 @@
             "UGSXX"
         ]
     ], 
-    "ubs us small cap growth fd class": [
+    "urbana cl a": [
         [
-            "BNMBX"
+            "URB-A.TO"
+        ]
+    ], 
+    "urban communications": [
+        [
+            "UBN.VN"
         ]
     ], 
     "usaa world growth fund instituti": [
@@ -4046,9 +4031,9 @@
             "UIWGX"
         ]
     ], 
-    "us biodefense": [
+    "usaa target retirement 2020 fund": [
         [
-            "UBDE"
+            "URTNX"
         ]
     ], 
     "uranium one 75 pct conv": [
@@ -4056,9 +4041,9 @@
             "UUU-DB-A.TO"
         ]
     ], 
-    "universal fog": [
+    "us copper": [
         [
-            "UFOG"
+            "CPER"
         ]
     ], 
     "usaa mutual fds tr precious meta": [
@@ -4087,9 +4072,9 @@
             "COBO"
         ]
     ], 
-    "umax": [
+    "usaa mutual fds tr nasdaq 100": [
         [
-            "UMAX"
+            "USNQX"
         ]
     ], 
     "ultra resources": [
@@ -4132,11 +4117,6 @@
             "EUROX"
         ]
     ], 
-    "ultra mid cap profund investor": [
-        [
-            "UMPIX"
-        ]
-    ], 
     "ultitek": [
         [
             "UITK"
@@ -4147,9 +4127,14 @@
             "URCO"
         ]
     ], 
-    "unibanco brasilrs": [
+    "upright growth fund": [
         [
-            "UBB"
+            "UPUPX"
+        ]
+    ], 
+    "unify new": [
+        [
+            "UFYC"
         ]
     ], 
     "ultrashort 7 10 year treasury": [
@@ -4162,9 +4147,14 @@
             "USTR"
         ]
     ], 
-    "ubs global bond fd cl y": [
+    "urstadt biddle prf d": [
         [
-            "BPGBX"
+            "UBP-D"
+        ]
+    ], 
+    "ultrapro financials proshares": [
+        [
+            "FINU"
         ]
     ], 
     "usaa income stock fund r6 shares": [
@@ -4177,14 +4167,14 @@
             "UVABX"
         ]
     ], 
-    "uonlive": [
+    "usaa high income fd inst shs": [
         [
-            "UOLI"
+            "UIHIX"
         ]
     ], 
-    "ultra industrials proshares": [
+    "ubs us allocation fund class a": [
         [
-            "UXI"
+            "PWTAX"
         ]
     ], 
     "us size mkt neutral etf quantsha": [
@@ -4192,14 +4182,14 @@
             "SIZ"
         ]
     ], 
-    "uan cultural creat": [
+    "usaa mutual fds tr world growth": [
         [
-            "UCCC"
+            "USAWX"
         ]
     ], 
-    "unifirst": [
+    "ultrashort nasdaq 100 profund": [
         [
-            "UNF"
+            "USPSX"
         ]
     ], 
     "usaa tax exempt intermediate fun": [
@@ -4207,14 +4197,19 @@
             "UTEIX"
         ]
     ], 
-    "universal energy new": [
+    "univar": [
         [
-            "UVSE"
+            "UNVR"
         ]
     ], 
     "us oil sands": [
         [
             "USO.VN"
+        ]
+    ], 
+    "us finl 15 split 2014 wts": [
+        [
+            "FTU-WT-B.TO"
         ]
     ], 
     "us high relative profitability": [
@@ -4234,14 +4229,19 @@
             "WIA"
         ]
     ], 
-    "usaa high income fd adv shs": [
+    "ultrapro short 10 yr tipstsy sp": [
         [
-            "UHYOX"
+            "SINF"
         ]
     ], 
-    "usaa flexible income fund shs": [
+    "us index msci ishares": [
         [
-            "USFIX"
+            "EUSA"
+        ]
+    ], 
+    "us biodefense": [
+        [
+            "UBDE"
         ]
     ], 
     "ubs rma money market": [
@@ -4274,9 +4274,9 @@
             "BGFYX"
         ]
     ], 
-    "ultrapro financials proshares": [
+    "urban select captial cor": [
         [
-            "FINU"
+            "CH.VN"
         ]
     ], 
     "ucm institutional money market f": [
@@ -4284,9 +4284,9 @@
             "UCMXX"
         ]
     ], 
-    "ubs pace strategic fixed incm": [
+    "umb scout growth fund": [
         [
-            "PBNBX"
+            "UMBOX"
         ]
     ], 
     "usb cap viii 635": [
@@ -4294,9 +4294,9 @@
             "USB-G"
         ]
     ], 
-    "united refining energy": [
+    "ultrashort ftse europe proshares": [
         [
-            "URX.U"
+            "EPV"
         ]
     ]
 }

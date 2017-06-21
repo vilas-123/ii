@@ -87,6 +87,7 @@ class Runner(object):
                 if not company_name:
                     company_name = json_data["query"]
                 results = self.mongo_obj.getCompanyList(company_name)
+                
                 if not results:
                     print "no results mongo"
                     results = self.searchResults(company_name, json_data["query"])
@@ -267,12 +268,13 @@ class Runner(object):
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
         kable_iv = vascodafrog(kable_iv, input_list)
 
-        tmp_1 = filter(lambda each:each["stripped_name"].startswith(each["search_term"]),kable_iv)
-        tmp_2 = filter(lambda each:not each["stripped_name"].startswith(each["search_term"]),kable_iv)
+        
+        tmp_1 = filter(lambda each: bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)) , kable_iv)
+        tmp_2 = filter(lambda each:not bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)), kable_iv)
         tmp_3, tmp_4 = [],[]
         if tmp_2:
-            tmp_3 = filter(lambda each:each["stripped_name"].startswith(each["search_term"].split()[0]),tmp_2)
-            tmp_4 = filter(lambda each:not each["stripped_name"].startswith(each["search_term"].split()[0]),tmp_2)
+            tmp_3 = filter(lambda each: bool(re.search(r'\b' + each["search_term"].split()[0] + r'\b', each["stripped_name"])), tmp_2)
+            tmp_4 = filter(lambda each:not bool(re.search(r'\b' + each["search_term"].split()[0] + r'\b', each["stripped_name"])) ,tmp_2)
         kable_iv = tmp_1 + tmp_3 + tmp_4
         valz = self.inSpecialCase(original_query)
         if valz:

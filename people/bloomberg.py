@@ -29,7 +29,7 @@ class Bloomberg(object):
 		output = {}
 		user_info = {
 				"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-				"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+				"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin":""},
 				"education":[],
 				"experience":[],
 				"skills" : [],
@@ -352,7 +352,7 @@ if __name__ == '__main__':
 	company = "daimler"
 	default_output = {
 			"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin":""},
 			"education":[],
 			"experience":[],
 			"skills" : [],

@@ -560,7 +560,7 @@ if __name__ == '__main__':
 	a = time.time()
 	default_output = {
 			"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin_id":""},
+			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin":""},
 			"education":[],
 			"experience":[],
 			"skills" : [],

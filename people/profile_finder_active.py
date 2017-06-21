@@ -386,9 +386,9 @@ class ProfileFinder(object):
         
         
 if __name__ == '__main__':
+    obj = ProfileFinder()
     try:
         # SocketConnection().connect()
-        obj = ProfileFinder()
         obj.gm_worker.work()
     except:
         print traceback.format_exc()

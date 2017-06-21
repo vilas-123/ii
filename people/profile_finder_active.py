@@ -74,7 +74,10 @@ class ProfileFinder(object):
             ppl_data["company"] = "direct_person"
             ppl_data["name"] = ppl_name
             link = self.ppt_obj.run(ppl_data)
-            resp = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/docs/"+"".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
+            if link:
+                resp = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/docs/"+"".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
+            else:
+                resp = "Sorry, I couldn't find information for " + ppl_name  
         else:
             resp = "Sorry, I couldn't find information for " + ppl_name  
         

@@ -78,9 +78,9 @@ class GenPPT(object):
                 type_dct = {"overview" : "company_overview", "finance" : "financial_overview",
                             "swot" : "swot", "strategy" : "strategy", "ict" : "ict",
                             "key_people" : "key_people", "recent_development" : "recent_development",
-                            "geographic" : "geographical_presence", "client_relation" : "client_elations"}
+                            "geographic" : "geographical_presence", "client_relation" : "client_relations"}
                 if company_name:
-                    data_link = str(self.config["serverip"])+":"+str(self.config["serverport"])+"/?company="+ company_name+"&section="+type_dct[func_to_call]
+                    data_link = "http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/?company="+ company_name+"&section="+type_dct[func_to_call]
                 data = {
                     "company_name":company_name,
                     "data" : ppt_data,

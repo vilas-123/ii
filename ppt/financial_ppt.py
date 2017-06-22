@@ -71,7 +71,7 @@ class Financial_Ppt(object):
         p.alignment = PP_ALIGN.JUSTIFY
         p.level = 3
                   
-    def slide_shapes(self,layout):
+    def slide_shapes(self,layout,**kwargs):
         slide_layout = self.prs.slide_layouts[layout]
         slide = self.prs.slides.add_slide(slide_layout)
         shapes = slide.shapes
@@ -88,7 +88,24 @@ class Financial_Ppt(object):
             run.text = "Analyst POV : " 
             font = run.font
             font.size = Pt(10)
-            font.bold = False         
+            font.bold = False
+        if kwargs is not None:
+                if kwargs.get('source'): 
+                    txBox = slide.shapes.add_textbox(Inches(1), Inches(6.85), Inches(11.5), Inches(2))
+                    tf = txBox.text_frame
+                    tf.auto_size=True
+                    tf.fit_text=True
+                    tf.word_wrap=True
+                    p = tf.paragraphs[0]
+                    p.alignment = PP_ALIGN.RIGHT
+                    run = p.add_run()
+                    run.font.color.rgb = RGBColor(0, 0, 0)
+                    run.text = kwargs.get('source')
+                    hlink = run.hyperlink
+                    hlink.address = kwargs.get('source')
+                    font = run.font
+                    font.size = Pt(10)
+                    font.bold = False 
         return slide , shapes 
 
     def add_title_slide(self,title,ppt_name):        
@@ -96,11 +113,11 @@ class Financial_Ppt(object):
         shapes.title.text = title
         self.prs.save(ppt_name)
 
-    def financial_overview(self, financial_json, ppt_name):
+    def financial_overview(self, financial_json, ppt_name, data_link):
         # print "Finance"
         self.add_title_slide(self.title,ppt_name)
         findata = financial_json
-        slides, shapes=self.slide_shapes(11)
+        slides, shapes = self.slide_shapes(11, source = data_link)
         text_frame = shapes.title.text_frame
         shapes.title.text = self.title
         z=0
@@ -187,7 +204,7 @@ class Financial_Ppt(object):
                 data_labels.position = XL_LABEL_POSITION.INSIDE_END        
         
         #print txt
-        slides1, shapes1=self.slide_shapes(11)
+        slides1, shapes1 = self.slide_shapes(11, source = data_link)
         text_frame1 = shapes1.title.text_frame
         text_frame1.text = self.title
         body_shape = shapes1.placeholders[1]
@@ -261,12 +278,13 @@ class Financial_Ppt(object):
         self.save_in_other = save_in_other
         company_name = json_data["company_name"]
         ppt_data = json_data["data"]
+        data_link = json_data["data_link"]
         if save_in_other:
             self.save_ppt_path = './web/docs/All/'
         else:
            prs_arg =  self.topic("./ppt/default.pptx",company_name,self.save_ppt_path + ppt_name + ".pptx")
         self.prs = Presentation(prs_arg)
-        link = self.financial_overview(ppt_data, self.save_ppt_path + ppt_name +'.pptx')
+        link = self.financial_overview(ppt_data, self.save_ppt_path + ppt_name +'.pptx', data_link)
         if not save_in_other:
             self.deleteSlide(link, 0)
             # self.topic(link,company_name)

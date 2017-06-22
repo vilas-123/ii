@@ -73,7 +73,7 @@ class Swot_Ppt(object):
         p.space_after = 2
         p.space_before = 2
         
-    def slide_shapes(self,layout):
+    def slide_shapes(self,layout,**kwargs):
         slide_layout = self.prs.slide_layouts[layout]
         slide = self.prs.slides.add_slide(slide_layout)
         shapes = slide.shapes
@@ -90,7 +90,24 @@ class Swot_Ppt(object):
             run.text = "Analyst POV : " 
             font = run.font
             font.size = Pt(10)
-            font.bold = False        
+            font.bold = False
+        if kwargs is not None:
+            if kwargs.get('source'): 
+                txBox = slide.shapes.add_textbox(Inches(1), Inches(6.85), Inches(11.5), Inches(2))
+                tf = txBox.text_frame
+                tf.auto_size=True
+                tf.fit_text=True
+                tf.word_wrap=True
+                p = tf.paragraphs[0]
+                p.alignment = PP_ALIGN.RIGHT
+                run = p.add_run()
+                run.font.color.rgb = RGBColor(0, 0, 0)
+                run.text = kwargs.get('source')
+                hlink = run.hyperlink
+                hlink.address = kwargs.get('source')
+                font = run.font
+                font.size = Pt(10)
+                font.bold = False
         return slide , shapes 
 
     def delete_slide(self,i):   
@@ -103,95 +120,97 @@ class Swot_Ppt(object):
         shapes.title.text = title
         self.prs.save(ppt_name)   
  
-    def swot_analysis(self,swot_json, ppt_name):
-        self.add_title_slide(self.title,ppt_name)
-        
-        swot_data = swot_json#print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
-        data = {k: v for k, v in swot_data['swot'].items() if v}
-        slides, shapes = self.slide_shapes(11)
-        shapes.title.text = self.title
-        
-        #dt =["strengths", "weaknesses","opportunities","threats"]
-        dt =["strengths_summarized", "weaknesses_summarized","opportunities_summarized","threats_summarized"]
-        dt = [x for x in dt if x in data.keys()]
-        
-        i=0
-        size=[]
-        for n in range(4):
-            s  = [[d['Title'],d['Description'] ]for d in data[dt[i]]]
-            count=0
-            for element in s:
-                count += len(element[0]) + len(element[1])
-            size.append(count)           
-            i += 1
-
-        font_size1, font_size2 = 9,7
-        if  max(size) < 1000 : font_size1, font_size2 = 10,8
-        if  max(size) in range(601,800) : font_size1, font_size2 = 11,9
-        if  max(size) in range(401,601) : font_size1, font_size2 = 12,10
-        if  max(size) < 401 : font_size1, font_size2 = 14,12
-
-        
-        i=0
-        for n in range(4):
-            s  = [[d['Title'],d['Description'] ]for d in data[dt[i]]]
-            width, height = Inches(6.1),Inches(2.7)
-            left,top = Inches(0.5), Inches(1.4)
-            if n==1 : left += width +  Inches(0.06)
-            if n==2 : top += height +  Inches(0.05)
-            if n==3 :
-                top += height +  Inches(0.05);
-                left += width +  Inches(0.06)
-            box = shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top, width, height)          
-            #tf = box.text_frame
-            shift = Inches(1.2)
-            left1 = left
-            if n==1 or n==3 : left1 = left + shift
-            txBox = slides.shapes.add_textbox(left1, top, width - shift, height)
-            tf = txBox.text_frame
-            tf.word_wrap = True
-            #if n==1 or n==3 : tf.margin_left = shift
-            #print dir(shapes.add_shape)
-            k = 0
-            l = 0
-            top1 = top
-            for element in s:
-               # top1 += Inches(1*k)
-               # txt_box = shapes.add_textbox( left, top1, width-Inches(0.5), Inches(0.7))              
-               # tf = txt_box.text_frame
-               self.swot_bullet_style1(tf,element[0],font_size1,l)
-               self.swot_bullet_style2(tf,element[1].rstrip('\n'),font_size2,l+1)
-               k += 1
-               l += 2
-            #txt_box.fill.background()
-               
-               
-            fill = box.fill
-            fill.solid()
-            #fill.fore_color.rgb = RGBColor(0x01, 0x23, 0x45)
-            if i == 0 : fill.fore_color.rgb = RGBColor(128,128,128)
-            if i == 1 : fill.fore_color.rgb = RGBColor(65,105,225)
-            if i == 2 : fill.fore_color.rgb = RGBColor(210,105,30)
-            if i == 3 : fill.fore_color.rgb = RGBColor(154,205,50)
-            fill.fore_color.brightness = 0.1
-            fill.transparency = 0.25
-            i += 1
-        
-        left = Inches(5.4)
-        top = Inches(2.85)
-        width = Inches(2.5)
-        height = Inches(2.5)
-        center_circle = shapes.add_shape(MSO_SHAPE.OVAL, left, top, width, height)
-        center_circle.fill.background()
-        line = center_circle.line
-        line.color.rgb = RGBColor(255,255,255)
-        line.color.brightness = 0.5  # 50% lighter
-        line.width = Pt(1.5)
-        txt_box = slides.shapes.add_textbox(left, top + Inches(0.4), width, height)
-        
-        tf= txt_box.text_frame
-        self.swot_circle_style(tf,"S    W\nO    T")
-        self.prs.save(ppt_name)
+    def swot_analysis(self,swot_json, ppt_name, data_link):
+        if swot_json:
+            self.add_title_slide(self.title,ppt_name)
+            
+            swot_data = swot_json#print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
+            data = {k: v for k, v in swot_data['swot'].items() if v}
+            slides, shapes = self.slide_shapes(11,source =data_link)
+    
+            shapes.title.text = self.title
+            
+            #dt =["strengths", "weaknesses","opportunities","threats"]
+            dt =["strengths_summarized", "weaknesses_summarized","opportunities_summarized","threats_summarized"]
+            dt = [x for x in dt if x in data.keys()]
+            
+            i=0
+            size=[]
+            for n in range(4):
+                s  = [[d['Title'],d['Description'] ]for d in data[dt[i]]]
+                count=0
+                for element in s:
+                    count += len(element[0]) + len(element[1])
+                size.append(count)           
+                i += 1
+    
+            font_size1, font_size2 = 9,7
+            if  max(size) < 1000 : font_size1, font_size2 = 10,8
+            if  max(size) in range(601,800) : font_size1, font_size2 = 11,9
+            if  max(size) in range(401,601) : font_size1, font_size2 = 12,10
+            if  max(size) < 401 : font_size1, font_size2 = 14,12
+    
+            
+            i=0
+            for n in range(4):
+                s  = [[d['Title'],d['Description'] ]for d in data[dt[i]]]
+                width, height = Inches(6.1),Inches(2.7)
+                left,top = Inches(0.5), Inches(1.4)
+                if n==1 : left += width +  Inches(0.06)
+                if n==2 : top += height +  Inches(0.05)
+                if n==3 :
+                    top += height +  Inches(0.05);
+                    left += width +  Inches(0.06)
+                box = shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top, width, height)          
+                #tf = box.text_frame
+                shift = Inches(1.2)
+                left1 = left
+                if n==1 or n==3 : left1 = left + shift
+                txBox = slides.shapes.add_textbox(left1, top, width - shift, height)
+                tf = txBox.text_frame
+                tf.word_wrap = True
+                #if n==1 or n==3 : tf.margin_left = shift
+                #print dir(shapes.add_shape)
+                k = 0
+                l = 0
+                top1 = top
+                for element in s:
+                   # top1 += Inches(1*k)
+                   # txt_box = shapes.add_textbox( left, top1, width-Inches(0.5), Inches(0.7))              
+                   # tf = txt_box.text_frame
+                   self.swot_bullet_style1(tf,element[0],font_size1,l)
+                   self.swot_bullet_style2(tf,element[1].rstrip('\n'),font_size2,l+1)
+                   k += 1
+                   l += 2
+                #txt_box.fill.background()
+                   
+                   
+                fill = box.fill
+                fill.solid()
+                #fill.fore_color.rgb = RGBColor(0x01, 0x23, 0x45)
+                if i == 0 : fill.fore_color.rgb = RGBColor(128,128,128)
+                if i == 1 : fill.fore_color.rgb = RGBColor(65,105,225)
+                if i == 2 : fill.fore_color.rgb = RGBColor(210,105,30)
+                if i == 3 : fill.fore_color.rgb = RGBColor(154,205,50)
+                fill.fore_color.brightness = 0.1
+                fill.transparency = 0.25
+                i += 1
+            
+            left = Inches(5.4)
+            top = Inches(2.85)
+            width = Inches(2.5)
+            height = Inches(2.5)
+            center_circle = shapes.add_shape(MSO_SHAPE.OVAL, left, top, width, height)
+            center_circle.fill.background()
+            line = center_circle.line
+            line.color.rgb = RGBColor(255,255,255)
+            line.color.brightness = 0.5  # 50% lighter
+            line.width = Pt(1.5)
+            txt_box = slides.shapes.add_textbox(left, top + Inches(0.4), width, height)
+            
+            tf= txt_box.text_frame
+            self.swot_circle_style(tf,"S    W\nO    T")
+            self.prs.save(ppt_name)
         return ppt_name
     
     def deleteSlide(self,prs_path, index):   
@@ -220,13 +239,14 @@ class Swot_Ppt(object):
     def main(self,json_data, func_to_call,ppt_name, prs, save_in_other = False):
         self.save_in_other = save_in_other
         ppt_data = json_data["data"]
+        data_link = json_data["data_link"]
         company_name = json_data["company_name"]
         if save_in_other:
             self.save_ppt_path = './web/docs/All/'
         else:
            prs = self.topic('./ppt/default.pptx',company_name, self.save_ppt_path+ ppt_name + ".pptx")
         self.prs = Presentation(prs)
-        link = self.swot_analysis(ppt_data, self.save_ppt_path + ppt_name+'.pptx')
+        link = self.swot_analysis(ppt_data, self.save_ppt_path + ppt_name+'.pptx', data_link)
         if not save_in_other:
             self.deleteSlide(link , 0)
             # self.topic(self.save_ppt_path + ppt_name+'.pptx',company_name)

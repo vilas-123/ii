@@ -16,7 +16,7 @@ class ComapanyOverview():
         self.theme_ppt ='default.pptx'
         self.path = './web/docs/overview/'
 
-    def slide_shapes(self,layout):
+    def slide_shapes(self,layout,**kwargs):
         slide_layout = self.prs.slide_layouts[layout]
         slide = self.prs.slides.add_slide(slide_layout)
         shapes = slide.shapes
@@ -33,7 +33,24 @@ class ComapanyOverview():
             run.text = "Analyst POV : " 
             font = run.font
             font.size = Pt(10)
-            font.bold = False 
+            font.bold = False
+        if kwargs is not None:
+            if kwargs.get('source'): 
+                txBox = slide.shapes.add_textbox(Inches(1), Inches(6.85), Inches(11.5), Inches(2))
+                tf = txBox.text_frame
+                tf.auto_size=True
+                tf.fit_text=True
+                tf.word_wrap=True
+                p = tf.paragraphs[0]
+                p.alignment = PP_ALIGN.RIGHT
+                run = p.add_run()
+                run.font.color.rgb = RGBColor(0, 0, 0)
+                run.text = kwargs.get('source')
+                hlink = run.hyperlink
+                hlink.address = kwargs.get('source')
+                font = run.font
+                font.size = Pt(10)
+                font.bold = False  
         return slide , shapes
     
     def slide_shapes_1(self,layout, prs):
@@ -96,13 +113,13 @@ class ComapanyOverview():
         height = Inches( height_dim)
         pic = slides.shapes.add_picture(img_path, left, top, height=height)
     
-    def companyOverview(self, overview_json, ppt_name):
+    def companyOverview(self, overview_json, ppt_name, data_link):
         # print "in companyOverview"
         # self.deleteSlide(0)
         self.add_title_slide("Company Overview", self.path + ppt_name)
         # overview_data = json.loads(overview_json)
         overview_data = overview_json
-        slides, shapes=self.slide_shapes(11)
+        slides, shapes = self.slide_shapes(11, source = data_link)
         text_frame = shapes.title.text_frame
         # overview_data = json.loads(overview_json)       
         data = {k: v for k, v in overview_data['overview'].items() if v}
@@ -220,12 +237,13 @@ class ComapanyOverview():
         self.save_in_other = save_in_other
         company_name = json_data["company_name"]
         ppt_data = json_data["data"]
+        data_link = json_data["data_link"]
         if save_in_other:
             self.path = './web/docs/All/'
         else:
             prs = self.topic("./ppt/default.pptx",company_name, self.path + ppt_name + ".pptx")      
         self.prs = Presentation(prs)
-        link = self.companyOverview(ppt_data, ppt_name)
+        link = self.companyOverview(ppt_data, ppt_name, data_link)
         if not save_in_other:
             self.deleteSlide(link, 0)
         return link

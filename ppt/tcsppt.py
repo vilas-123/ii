@@ -67,15 +67,24 @@ class GenPPT(object):
             print "call for ", func_to_call
             channel = json_data["channel"]
             gen_ppt = False
-            company_name = self.find_in_mongo(ppt_name)
+            company_name, original_company_name = self.find_in_mongo(ppt_name)
+            print "company_name ",company_name, "original_company_name ", original_company_name
             # gen_ppt = json_data['gen_ppt']
             socket = json_data["socket_id"]
             if gen_ppt:
                 self.ppt_vendor(json_data)
             else:
+                data_link = ""
+                type_dct = {"overview" : "Company Overview", "finance" : "Financial Overview",
+                            "swot" : "SWOT", "strategy" : "Strategy", "ict" : "Strategy",
+                            "key_people" : "Key People", "recent_development" : "Recent Development",
+                            "geographic" : "Geographical Presence", "client_relation" : "Client Relations"}
+                if company_name:
+                    data_link = str(self.config["serverip"])+":"+str(self.config["serverport"])+"/?company="+ company_name+"&tab_name="+type_dct[func_to_call]
                 data = {
                     "company_name":company_name,
-                    "data" : ppt_data
+                    "data" : ppt_data,
+                    "data_link" : data_link
                 }
                 if ppt_data:
                     link = self.functionCall[func_to_call](data,func_to_call,ppt_name,self.prs_default)
@@ -145,6 +154,7 @@ class GenPPT(object):
     
     def find_in_mongo(self, ppt_name):
         item = ""
+        original_item = ""
         try:
             client = MongoClient()
             source_db = client[str(self.config["mongo_data_dump_db"])]
@@ -155,12 +165,13 @@ class GenPPT(object):
             for record  in records:
                 del record["_id"]
                 item = record["company_name"].replace("_", " ")
+                original_item = record["original_company_name"]
                 break
             client.close()
         except:
             pass
         
-        return item
+        return item, original_item
         
 
 if __name__ == '__main__':

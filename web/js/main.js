@@ -260,9 +260,7 @@ socket.on("tata_overview_to_ui", function(tata_overview){
         },1000);
         enableTabs('overview','sec1');
     }
-    //$('#sec1').addClass('active');  $('#'+tab).removeClass('disabled');
-        $('#'+tab+' a').attr('data-toggle','tab');
-    //$('#overview').addClass('active');
+    
 });
 socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);

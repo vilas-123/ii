@@ -15,7 +15,7 @@ class StrategyPpt():
         self.theme_ppt ='default.pptx'
         self.path = './web/docs/strategy/'
 
-    def slide_shapes(self,layout):
+    def slide_shapes(self,layout,**kwargs):
         slide_layout = self.prs.slide_layouts[layout]
         slide = self.prs.slides.add_slide(slide_layout)
         shapes = slide.shapes
@@ -32,7 +32,24 @@ class StrategyPpt():
             run.text = "Analyst POV : " 
             font = run.font
             font.size = Pt(10)
-            font.bold = False         
+            font.bold = False
+        if kwargs is not None:
+            if kwargs.get('source'): 
+                txBox = slide.shapes.add_textbox(Inches(1), Inches(6.85), Inches(11.5), Inches(2))
+                tf = txBox.text_frame
+                tf.auto_size=True
+                tf.fit_text=True
+                tf.word_wrap=True
+                p = tf.paragraphs[0]
+                p.alignment = PP_ALIGN.RIGHT
+                run = p.add_run()
+                run.font.color.rgb = RGBColor(0, 0, 0)
+                run.text = kwargs.get('source')
+                hlink = run.hyperlink
+                hlink.address = kwargs.get('source')
+                font = run.font
+                font.size = Pt(10)
+                font.bold = False  
         return slide , shapes 
 
     def deleteSlide(self,prs_path, index):   
@@ -109,11 +126,11 @@ class StrategyPpt():
             paragraph.font.bold = False
             text_frame.word_wrap = True
 
-    def strategyDesign(self, strategy_data, ppt_name):
+    def strategyDesign(self, strategy_data, ppt_name, data_link):
         # print "in strategyDesign"
         self.add_title_slide("Strategy",ppt_name)
         for data in strategy_data:
-            slides, shapes = self.slide_shapes(11)
+            slides, shapes = self.slide_shapes(11, source = data_link)
             text_frame = shapes.title.text_frame
             self.title_style(text_frame,"Strategy")
             shapes = slides.shapes
@@ -166,6 +183,7 @@ class StrategyPpt():
         self.save_in_other = save_in_other
         company_name = json_data["company_name"]
         ppt_data = json_data["data"]["data"]
+        data_link = json_data["data_link"]
         # print ppt_data, " :: DATA"
         if save_in_other:
             self.path = './web/docs/All/'
@@ -173,7 +191,7 @@ class StrategyPpt():
             prs = self.topic('./ppt/default.pptx', company_name, self.path + ppt_name + ".pptx")
         self.prs = Presentation(prs)
         # print ppt_name
-        link = self.strategyDesign(ppt_data, ppt_name)
+        link = self.strategyDesign(ppt_data, ppt_name, data_link)
         if not save_in_other:
             self.deleteSlide(link, 0)
             # self.topic(link,company_name)

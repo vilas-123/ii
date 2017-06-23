@@ -53,10 +53,17 @@ class PersonProfile(object):
             os.makedirs(self.image_directory)
      
         
-    def saveFile(self,prs):        
-        file_path = self.directory + '/' + self.profile_data["info"]["profile"]["name"].replace(" ","_") + '.pptx'
-        # print "save filepath >> ",file_path
-        prs.save(file_path)
+    def saveFile(self,prs):
+        file_path = ""
+        try:
+            file_path = self.directory + '/' + self.profile_data["name"].replace(" ","_") + '.pptx'
+            # print "save filepath >> ",file_path
+            if not os.path.exists(file_path):
+                prs.save(file_path)
+            else:
+                print "File already present at :",file_path
+        except Exception:
+            print "Error in saveFile : \n",traceback.format_exc()
         return file_path
     
     def addImage(self, slide):
@@ -631,7 +638,7 @@ class PersonProfile(object):
             self.addNews1(self.slide1)
             self.placeExpIfSlide1Blank()
         except Exception, e:
-            print "createSlide1 : : ",  e
+            print "createSlide1 : : ",  e, traceback.format_exc()
         
     def createSlide2(self, prs):
         try:
@@ -641,19 +648,19 @@ class PersonProfile(object):
             if flag == 0 and self.slide2:
                 self.addPublications1(self.slide2,top = 24, row=10)
         except Exception, e:
-            print "createSlide2 : : ",  e
+            print "createSlide2 : : ",  e, traceback.format_exc()
         
     def createSlide3(self, prs):
         try:
             self.placeNewsAndTweets(prs)
         except Exception, e:
-            print 'createSlide3 :: ',e
+            print 'createSlide3 :: ',e, traceback.format_exc()
         
     def createSlide4(self, prs):
         try:
             self.placeSkillAndMembership(prs)
         except Exception, e:
-            print 'createSlide4 :: ',e
+            print 'createSlide4 :: ',e, traceback.format_exc()
 
     def checkMongo(self, name, company):
         mongo_obj = MongoClient()
@@ -676,6 +683,7 @@ class PersonProfile(object):
         mongo_obj.close()
         
     def run(self, data):
+        print "call to pppt ===================>>>>>-=-=-=-=-="
         link = self.checkMongo(data["name"], data["company"])
         if not link:
             print "generating powerpoint ...\n"

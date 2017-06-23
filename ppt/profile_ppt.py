@@ -10,12 +10,14 @@ from pptx.util import Inches, Pt, Mm
 from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
 from pptx.dml.color import ColorFormat, RGBColor
 from pptx.enum.text import PP_ALIGN
+from common.get_proxy import GetProxyClass
 from pymongo import MongoClient
 import re
 
 class PersonProfile(object):
     def __init__(self):       
         self.font = 'Calibri'
+        self.proxy_dict = GetProxyClass().getProxy()
         self.default_image = 'web/images/icon-person1.png'
         #colors:
             #70,130,180 - steelblue
@@ -34,7 +36,7 @@ class PersonProfile(object):
                 download_path = self.image_directory + '/' + self.profile_data["info"]["profile"]["name"] + '.' + download_path
                 
                 with open(download_path, 'wb') as imageFile:
-                    imageFile.write(requests.get(url).content)
+                    imageFile.write(requests.get(url, proxies = self.proxy_dict).content)
                 image_path = download_path
         except Exception:
             print "ERROR in Image Download : \n",traceback.format_exc()

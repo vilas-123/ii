@@ -42,7 +42,7 @@ class Twitter(object):
 					while len(tweets_list) <= 10 and oldest_tweet_time > self.to_check_date:
 						print "Hashtag not found, getting more tweets.."
 						check_id = alltweets[-1].id - 1
-						new_tweets = api.user_timeline(screen_name = screen_name,count=100,max_id=oldest)
+						new_tweets = api.user_timeline(screen_name = screen_name,count=200,max_id=oldest)
 						alltweets.extend(new_tweets)
 						if new_tweets:
 							oldest = new_tweets[-1].id - 1

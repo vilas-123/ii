@@ -537,6 +537,7 @@ class Linkedin(object):
 		result = deepcopy(final_result)
 		result["profile"] = {key: result["profile"][key] for key in result["profile"] if key in ["exec_summary"]}
 		result["contact"] = {key: result["contact"][key] for key in result["contact"] if key in ["twitter_id"]}
+		del result["interests"]
 		flag = False
 		for topic in result:
 			if isinstance(result[topic], dict):
@@ -568,6 +569,7 @@ if __name__ == '__main__':
 			"membership":[],
 			"publications": [],
 			"honors":[],
+			"interests":{"influencers":[""],"companies":[],"groups":[],"schools":[]},
 			"company_overview": {},
 			"existing_customer": False
 		}

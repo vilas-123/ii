@@ -59,11 +59,30 @@ class QuestionIdentifier(object):
         self.stopwords_list = stopwords.words('english')
         self.stopwords_list.remove("the")
 
-        self.blacklist_attr = ["know", "verify", "suggest"]
-        tmp = [ "reports", "analysis", "information", "results", "strategy", "year", "data", "analytic", "analyse", "details"]
+        self.blacklist_attr = ["know", "verify", "suggest", "overview"]
+        tmp = [ "reports", "analysis", "information", "results", "strategy", "year", "data", "ict", "analytic", "analyse", "details",
+        "swot", "financial", "description", "specification", "overview", "specs", "statement", "information", "info", "summary","brief"]
+        # #-------
+        # swot_keys = ["swot", "strength", "security", "threat", "opportunity", "weaknesses", "weak", "deficiency"]
+        # finance_keys = ["financial", "finance", "year", "annual", "annually", "quarter", "quarterly", "IAT", "Revenue", "IBT", "Net", "Overall", "Income", "earning"]
+        # overview_keys = ["founded", "created", "opened", "arrived", "foundation", "headquarter", "headoffice", "baseoffice", "mainoffice", "rootbranch", "mainbranch",
+        # "headbranch", "quarter", "head", "office", "main", "root", "base", "address", "location", "physical", "located", "situated",
+        # "portal", "site", "web", "url", "website", "internet"]
+        # strategy_keys = ["strategy", "plan", "competition", "research", "develop", "market", "distributor", "risk"]
+        # people_keys = []
+        # ict_keys = []
+        # #-------
         self.time_list = ["year", "date"]
         self.blacklist_attr.extend(self.time_list)
         self.blacklist_attr.extend(tmp)
+        # #-------
+        # self.blacklist_attr.extend(swot_keys)
+        # self.blacklist_attr.extend(finance_keys)
+        # self.blacklist_attr.extend(overview_keys)
+        # self.blacklist_attr.extend(strategy_keys)
+        # self.blacklist_attr.extend(people_keys)
+        # self.blacklist_attr.extend(ict_keys)
+        # #-------
         self.stemmer = PorterStemmer()
         self.blacklist_attr = map(lambda x : self.stemmer.stem(x), self.blacklist_attr)
 
@@ -140,18 +159,24 @@ class QuestionIdentifier(object):
 
     def getQuestionFocusWord(self):
         try:
+            print "\n inside question identifier : "
+            # print raw_input("-------")
             if self.question_dict["isquestion"]:
                 # data = json.dumps({'query': self.question_dict["sentence"]})
-                data = json.dumps(self.question_dict)
                 if self.question_dict["question_word"] in self.q_phrase_list:
                     print "\n call tell me : "
-                    completed_job_request = self.gm_client.submit_job("tell_worker", data)
+                    self.question_dict["call_type"] = "tell"
+                    data = json.dumps(self.question_dict)
+                    completed_job_request = self.gm_client.submit_job("doc_creator", data)
+
                 # elif self.question_dict["answer_type"] == "yes_no":
                 #     print "\n call yes_no : "
                 #     completed_job_request = self.gm_client.submit_job("yn_worker", data)
                 else:
                     print "\n call wh : "
-                    completed_job_request = self.gm_client.submit_job("wh_worker", data)
+                    self.question_dict["call_type"] = "wh"
+                    data = json.dumps(self.question_dict)
+                    completed_job_request = self.gm_client.submit_job("doc_creator", data)
             data = json.loads(completed_job_request.result)
             self.question_dict["focus_word"] = data["focus_word"]
             print json.dumps(self.question_dict, indent = 4)
@@ -174,11 +199,11 @@ class QuestionIdentifier(object):
             new_phrase = ""
             new_phrase_list = []
             new_phrase_list = map(lambda x : self.stemmer.stem(x), phrase.split())
-            if len(new_phrase_list) > 0:
+            if new_phrase_list:
                 if new_phrase_list[0] in self.blacklist_attr:
                     phrase = " ".join(phrase.split()[1:])
                     new_phrase_list = new_phrase_list[1:]
-                if len(new_phrase_list) > 0:
+                if new_phrase_list:
                     if new_phrase_list[-1] in self.blacklist_attr:
                         phrase = " ".join(phrase.split()[:-1])
             phrase = phrase.lower().strip()
@@ -199,13 +224,18 @@ class QuestionIdentifier(object):
                 self.questionTypeFinder()
                 self.getQuestionFocusWord()
             else:
+                self.question_dict["call_type"] = "tell"
                 data = json.dumps(self.question_dict)
-                completed_job_request = self.gm_client.submit_job("tell_worker", data)
+                completed_job_request = self.gm_client.submit_job("doc_creator", data)
+                # completed_job_request = self.gm_client.submit_job("tell_worker", data)
+
                 data = json.loads(completed_job_request.result)
                 self.question_dict["focus_word"] = data["focus_word"]
             self.question_dict["focus_word"] = map(lambda x : self.removeStopwords(x), self.question_dict["focus_word"])
             self.question_dict["focus_word"] = map(lambda x : self.removeBlacklistElements(x), self.question_dict["focus_word"])
-
+            self.question_dict["focus_word"] = list(filter(None, self.question_dict["focus_word"]))
+            if len(self.question_dict["focus_word"]) > 1:
+                self.question_dict["focus_word"] = []
             print json.dumps(self.question_dict, indent = 4)
         except Exception as e:
             print "\n Error in main : ", e

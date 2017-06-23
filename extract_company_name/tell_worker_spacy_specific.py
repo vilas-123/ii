@@ -1,4 +1,4 @@
-import gearman
+# import gearman
 import json
 import spacy
 from spacy.symbols import *
@@ -12,14 +12,31 @@ class TellSpecificWorker(object):
 
     def __init__(self):
         print "\n Loading spacy...."
-        self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
-        self.gearman_worker.register_task("tell_worker", self.main)
-        self.nlp = spacy.load('en')
+        # self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
+        # self.gearman_worker.register_task("tell_worker", self.main)
+        # self.nlp = spacy.load('en')
         self.call_check_relation = {"dobj" : self.checkDobj, "prep" : self.checkPrep, "ccomp" : self.checkCcomp,
         "compoundnn" : self.checkComoundForNoun}
         # "ccompvbz" : self.checkCcompVbz}#"advclvb" : self.checkAdvclVb #yn
         self.blacklist_attr = ["know", "verify", "suggest"]
-        tmp = [ "reports", "analysis", "information", "results", "strategy", "year", "data", "analytic", "analyse", "details"]
+        #-------
+        swot_keys = ["swot", "strength", "security", "threat", "opportunity", "weaknesses", "weak", "deficiency"]
+        finance_keys = ["financial", "finance", "year", "annual", "annually", "quarter", "quarterly", "IAT", "Revenue", "IBT", "Net", "Overall", "Income", "earning"]
+        overview_keys = ["founded", "created", "opened", "arrived", "foundation", "headquarter", "headoffice", "baseoffice", "mainoffice", "rootbranch", "mainbranch",
+        "headbranch", "quarter", "head", "office", "main", "root", "base", "address", "location", "physical", "located", "situated",
+        "portal", "site", "web", "url", "website", "internet"]
+        strategy_keys = ["strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk"]
+        people_keys = []
+        ict_keys = []
+        #-------
+        self.blacklist_attr.extend(swot_keys)
+        self.blacklist_attr.extend(finance_keys)
+        self.blacklist_attr.extend(overview_keys)
+        self.blacklist_attr.extend(strategy_keys)
+        self.blacklist_attr.extend(people_keys)
+        self.blacklist_attr.extend(ict_keys)
+        #-------
+        tmp = [ "reports", "analysis", "information", "results", "strategy", "year", "data", "ict", "analytic", "analyse", "details"]
         self.blacklist_attr.extend(tmp)
         self.allowed_verb = []
         self.allowed_noun_for_prep = ["details", "detail", "detailed", "something", "specification", "specifications", "types", "type", "kind", "terms", "term", "tenure", "tenures", "kinds"]
@@ -439,7 +456,6 @@ class TellSpecificWorker(object):
                                     asked_attr_list.append(val)
                             if verb_child.text.lower() not in val.lower():
                                 prep_val = ""
-
                                 prep_val = self.getPrep(verb_child)
                                 if prep_val and self.stemmer.stem(prep_val) not in self.blacklist_attr and prep_val not in self.country_list :
                                     prep_val = re.sub("\s+", " ", prep_val.strip())
@@ -533,7 +549,6 @@ class TellSpecificWorker(object):
                         if self.stemmer.stem(prep_val.strip().lower()) not in asked_attr_list:
                             asked_attr_list.append(prep_val)
                 #------
-
                     print "3"*5,asked_attr_list
                     if not asked_attr_list and self.stemmer.stem(word.text) not in self.blacklist_attr:
                         asked_attr_list.extend(self.getAcl(word))
@@ -715,16 +730,17 @@ class TellSpecificWorker(object):
             print "\n Error in noVerbHandler : ", traceback.format_exc()
         return val
 
-    def main(self, job, gearman_job):
+    def main(self, json_data):
         try:
             val = ""
             verb_flag = True
             asked_attr_list = []
             tmp_asked_attr_list = []
-            json_data = json.loads(gearman_job.data)
+            # json_data = json.loads(gearman_job.data)
             query = json_data['sentence'].lower().strip()
             print query
-            doc = self.nlp(query)
+            doc = json_data["doc"]
+            # doc = self.nlp(query)
             if json_data["isquestion"]:
                 print "\n call check tell Rules"
                 asked_attr_list = self.checkTellRules(doc)
@@ -742,13 +758,15 @@ class TellSpecificWorker(object):
             #     if self.stemmer.stem(word) not in self.blacklist_attr:
             #         tmp_asked_attr_list.append(word)
             asked_attr_list = self.removeBlacklistElements(asked_attr_list)
+            # if len(asked_attr_list) > 1:
+            #     asked_attr_list = []
             print asked_attr_list
             print "*"*50
         except Exception as e:
             print "\n Error in main : ", e
             print traceback.format_exc()
-        return json.dumps({"focus_word" : asked_attr_list})
+        return {"focus_word" : asked_attr_list}
 
-if __name__ == "__main__":
-    TellSpecificWorker().gearman_worker.work()
+# if __name__ == "__main__":
+#     TellSpecificWorker().gearman_worker.work()
 #"dobj_noun","prep_adp","pcomp_noun","attr_noun","nsubj_noun","ccomp_verb","pobj_noun","pobj_verb","pcomp_verb"

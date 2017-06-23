@@ -45,7 +45,7 @@ class RecentDevelopment(object):
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             req_obj_dict = data_dict["req_obj_dict"]
-            ppt_found_flag = req_obj_dict["ppt_found"]
+            ppt_found_flag = req_obj_dict.get("ppt_found", False)
             mongo_company_name = ""
             country_code = ""
             ticker_list = [ ]

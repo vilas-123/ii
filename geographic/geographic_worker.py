@@ -44,7 +44,7 @@ class GeographicPresence(object):
             channel = data_dict["channel"]
             kable_json = data_dict["summary_response"]
             req_obj_dict = data_dict["req_obj_dict"]
-            ppt_found_flag = req_obj_dict["ppt_found"]
+            ppt_found_flag = req_obj_dict.get("ppt_found", False)
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             kable_summary_link = data_dict["summary_link"]

@@ -50,15 +50,35 @@ class GetCompany(object):
 		
 		result1 = self.ngramMatch(company_name, temp_dict)
 		result2 = self.fromNgramPackage(mod_company_name, temp_dict)
-		print "*"*50
-		print result1
-		print result2
-		print "*"*50
+		# print "*"*50
+		# print result1
+		# print result2
+		# print "*"*50
 		matched_name = self.getCompName(query, result1)
 		if not matched_name:
-			matched_name = self.getCompName(query, result2)	
+			matched_name = self.getCompName(query, result2)
+		print "1st match: ", matched_name
+		if matched_name:
+			matched_name = self.finalValidation(company_name, matched_name)
+		print "2nd match: ",matched_name
 		return matched_name
-		
+
+	def finalValidation(self, company_name, matched_name):
+		incorrect_match = False
+		company_name_split = company_name.strip().lower().split()
+		matched_name_split = matched_name.strip().lower().split()
+		to_check_index = 0
+		for word in company_name_split:
+			if word in matched_name_split:
+				word_index = matched_name_split.index( word )
+				if word_index >= to_check_index:
+					to_check_index = word_index
+				else:
+					incorrect_match = True
+					break
+		if incorrect_match:
+			matched_name = ""
+		return matched_name
 		
 	def ngramMatch(self, company_name, comp_dict):
 		query_ngrams = {}
@@ -88,7 +108,7 @@ class GetCompany(object):
 					score_dict[key] = threshold
 				elif threshold > score_dict[key] :
 					score_dict[key] = threshold
-		print "from ngrams",score_dict,"\n"
+		# print "from ngrams",score_dict,"\n"
 		return score_dict
 		# if score_dict:
 			
@@ -105,7 +125,7 @@ class GetCompany(object):
 		for val in comp_dict:
 			score = ngram.NGram.compare(company_name, comp_dict[val], N=limit)
 			package_score_dict[val] = score
-		print "from package:",package_score_dict
+		# print "from package:",package_score_dict
 		return package_score_dict
 		# if package_score_dict:
 		# 	temp_name = max(package_score_dict, key = package_score_dict.get)

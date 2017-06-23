@@ -69,11 +69,15 @@ class ProfileFinder(object):
     
     def botPPTgen(self, ppl_data, session_id, ppl_name):
         ppl_data = json.loads(ppl_data)
-        
+        if "data_info" in ppl_data:
+            ppt_data = ppl_data["data_info"]
+        else:
+            ppt_data = ppl_data
+            
         if ppl_data:
             if "company" in ppl_data and not ppl_data["company"]:
                 ppl_data["company"] = "direct_person"
-            link = self.ppt_obj.run(ppl_data)
+            link = self.ppt_obj.run(ppt_data)
             if link:
                 resp = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/docs/"+"".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
             else:
@@ -356,7 +360,7 @@ class ProfileFinder(object):
         print time.asctime(), "data to send for ", name, json.dumps(data_to_send, indent =4)
 
         try:
-            if data_to_send:
+            if "background" not in data_dict and data_to_send:
                 self.ppt_obj.run(data_to_send)
         except Exception, e:
             print traceback.format_exc()
@@ -383,7 +387,7 @@ class ProfileFinder(object):
                 del socketIO2
                 
         if "background" in data_dict:
-            output = { "info" : data_to_send, "company": company, "name" : name}
+            output = { "data_info" : data_to_send, "company": company, "name" : name}
             
             self.botPPTgen(json.dumps(output), data_dict["session_id"], data_dict["name"])
         # self.driver.get("https://www.linkedin.com/")

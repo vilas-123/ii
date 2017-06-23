@@ -10,14 +10,32 @@ class WhSpecificWorker(object):
 
     def __init__(self):
         print "\n Loading spacy...."
-        self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
-        self.gearman_worker.register_task("wh_worker", self.main)
-        self.nlp = spacy.load('en')
+        # self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
+        # self.gearman_worker.register_task("wh_worker", self.main)
+        # self.nlp = spacy.load('en')
         self.call_check_relation = {"attr" : self.checkAttr, "nsubj" : self.checkNsubj,
         "xcomp" : self.checkXcomp, "dobj" : self.checkDobj, "detnn" : self.checkDetForNoun,
         "depnn" : self.checkDepForNoun, "dobjnn" : self.checkDobjForNoun, "pobj" : self.checkPobj,
         "ccomp" : self.checkCcomp, "advmodadv" : self.checkAdvmodAdv, "advmodnn" : self.checkAdvmodForNoun}
         self.blacklist_attr = ["know", "verify", "suggest"]
+        #-------
+        swot_keys = ["swot", "strength", "security", "threat", "opportunity", "weaknesses", "weak", "deficiency"]
+        finance_keys = ["financial", "finance", "year", "annual", "annually", "quarter", "quarterly", "IAT", "Revenue", "IBT", "Net", "Overall", "Income", "earning"]
+        overview_keys = ["founded", "created", "opened", "arrived", "foundation", "headquarter", "headoffice", "baseoffice", "mainoffice", "rootbranch", "mainbranch",
+        "headbranch", "quarter", "head", "office", "main", "root", "base", "address", "location", "physical", "located", "situated",
+        "portal", "site", "web", "url", "website", "internet"]
+        strategy_keys = ["strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk"]
+        people_keys = []
+        ict_keys = []
+        #-------
+        #-------
+        self.blacklist_attr.extend(swot_keys)
+        self.blacklist_attr.extend(finance_keys)
+        self.blacklist_attr.extend(overview_keys)
+        self.blacklist_attr.extend(strategy_keys)
+        self.blacklist_attr.extend(people_keys)
+        self.blacklist_attr.extend(ict_keys)
+        #-------
         tmp = [ "reports", "analysis", "information", "results", "strategy", "year", "data", "analytic", "analyse", "details"]
         self.blacklist_attr.extend(tmp)
         self.allowed_verb = ["verify", "suggest"]
@@ -812,13 +830,15 @@ class WhSpecificWorker(object):
             print traceback.format_exc()
         return asked_attr_list
 
-    def main(self, job, gearman_job):
+    def main(self, json_data):
         try:
             asked_attr_list = []
-            json_data = json.loads(gearman_job.data)
+            doc = json_data["doc"]
+            # json_data = json.loads(gearman_job.data)
+
             query = json_data['sentence'].lower().strip()
             print query
-            doc = self.nlp(query)
+            # doc = self.nlp(query)
             # doc = json_data['sentence']
             asked_attr_list = self.checkWhRules(doc)
             asked_attr_list = map(lambda x : re.sub("\s+", " ", x.strip().lower()), asked_attr_list)
@@ -829,11 +849,13 @@ class WhSpecificWorker(object):
             asked_attr_list = tmp_asked_attr_list
             print asked_attr_list
             print "*"*50
+            # if len(asked_attr_list) > 1:
+            #     asked_attr_list = []
         except Exception as e:
             print "\n Error in main : ", e
             print traceback.format_exc()
-        return json.dumps({"focus_word" : asked_attr_list})
+        return {"focus_word" : asked_attr_list}
 
-if __name__ == "__main__":
-    WhSpecificWorker().gearman_worker.work()
+# if __name__ == "__main__":
+#     WhSpecificWorker().gearman_worker.work()
 #prep,pcomp,dative,acomp

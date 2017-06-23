@@ -54,18 +54,20 @@
     cd tata/
     python -m common/kable
 
-15) Wh Worker Spacy
+15) Doc Creator Worker Spacy
     cd tata/extract_company_name/
-    python wh_worker_spacy_specific.py
+    python doc_creator.py
     
-16) Tell Worker Spacy
-    cd tata/extract_company_name/
-    python tell_worker_spacy_specific.py
 
-17) Bloomberg worker
+16) Bloomberg worker
    cd tata/
    python -m common/bloomberg_worker
-    
+
+17) Profile Finder                  | Create people/linkedIn_login.json and add this dictionary {"username" : "shashank@lightinfosys.com", "password" : "light123"}
+   python -m people/profile_finder		
+
+18) Profile Finder Active
+   python -m people/profile_finder_active    
     
 -----------------------------------------------------------------------------------------
 Get Feature:

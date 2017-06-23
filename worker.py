@@ -112,7 +112,7 @@ class Runner(object):
                 returnResult["select_req"] = True
             print json.dumps(returnResult)
 
-        except:
+        except Exception:
             print traceback.format_exc()
         return json.dumps(returnResult)
     

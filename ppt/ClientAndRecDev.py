@@ -81,7 +81,7 @@ class CrAndRdPpt(object):
         p.alignment = PP_ALIGN.JUSTIFY
         
         
-    def slide_shapes(self,layout):
+    def slide_shapes(self,layout,**kwargs):
         slide_layout = self.prs.slide_layouts[layout]
         slide = self.prs.slides.add_slide(slide_layout)
         shapes = slide.shapes
@@ -99,7 +99,24 @@ class CrAndRdPpt(object):
             run.text = "Analyst POV : " 
             font = run.font
             font.size = Pt(10)
-            font.bold = False 
+            font.bold = False
+        if kwargs is not None:
+            if kwargs.get('source'): 
+                txBox = slide.shapes.add_textbox(Inches(1), Inches(6.85), Inches(11.5), Inches(2))
+                tf = txBox.text_frame
+                tf.auto_size=True
+                tf.fit_text=True
+                tf.word_wrap=True
+                p = tf.paragraphs[0]
+                p.alignment = PP_ALIGN.RIGHT
+                run = p.add_run()
+                run.font.color.rgb = RGBColor(0, 0, 0)
+                run.text = kwargs.get('source')
+                hlink = run.hyperlink
+                hlink.address = kwargs.get('source')
+                font = run.font
+                font.size = Pt(10)
+                font.bold = False  
         #print dir(slide.notes_slide._placeholders)
         return slide , shapes
     
@@ -110,7 +127,7 @@ class CrAndRdPpt(object):
 
 
     
-    def clientRelation(self,overview_json,ppt_name):
+    def clientRelation(self,overview_json,data_link, ppt_name):
         self.add_title_slide("Client Relation",ppt_name)
         data = overview_json
         ft2=["annual_revenue_converted", "vpn", "ucc_sip_t", "ethernet", "ill",
@@ -128,7 +145,7 @@ class CrAndRdPpt(object):
             ft1 = [ft2]
         
         for d in ft1:
-            slides, shapes = self.slide_shapes(11)
+            slides, shapes = self.slide_shapes(11, source = data_link)
             #shapes.title.text = self.title_list[0] 
             text_frame = shapes.title.text_frame
             self.title_style(text_frame,"Client Relations")
@@ -202,7 +219,7 @@ class CrAndRdPpt(object):
              chunks.pop()
          return  chunks 
    
-    def recentDev(self,redevdata,ppt_name):
+    def recentDev(self,redevdata, data_link, ppt_name):
         self.add_title_slide("Recent Developments",ppt_name)
         max_rows= 8
         min_rows = 5
@@ -211,7 +228,7 @@ class CrAndRdPpt(object):
             
             chunk_list = self.chunks_by_rows(v)                
             for val in chunk_list:                                
-                slides, shapes = self.slide_shapes(11)
+                slides, shapes = self.slide_shapes(11, source = data_link)
                 text_frame = shapes.title.text_frame
                 self.title_style(text_frame,"Recent Developments")            
                 self.subtitle_style(text_frame,"Yearly Developments")
@@ -301,6 +318,7 @@ class CrAndRdPpt(object):
         self.save_in_other = save_in_other
         ppt_data = data_json["data"]
         company_name = data_json["company_name"]
+        data_link = data_json["data_link"]
         path = self.path[function_name]
         if save_in_other:
             path = "./web/docs/All"
@@ -313,9 +331,9 @@ class CrAndRdPpt(object):
         if os.path.isfile(path +'/'+ppt_name+'.pptx'):
             os.remove(path +'/'+ppt_name+'.pptx')
         if function_name == 'recent_development':
-            link = self.recentDev(ppt_data, path +'/'+ ppt_name)
+            link = self.recentDev(ppt_data, data_link, path +'/'+ ppt_name)
         if function_name == 'client_relation':
-            link = self.clientRelation(ppt_data, path +'/'+ppt_name)
+            link = self.clientRelation(ppt_data, data_link, path +'/'+ppt_name)
         if not save_in_other:
             self.deleteSlide(link, 0)
 

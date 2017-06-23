@@ -67,26 +67,36 @@ class GenPPT(object):
             print "call for ", func_to_call
             channel = json_data["channel"]
             gen_ppt = False
-            company_name = self.find_in_mongo(ppt_name)
+            company_name, original_company_name = self.find_in_mongo(ppt_name)
+            
             # gen_ppt = json_data['gen_ppt']
             socket = json_data["socket_id"]
             if gen_ppt:
                 self.ppt_vendor(json_data)
             else:
+                data_link = ""
+                type_dct = {"overview" : "company_overview", "finance" : "financial_overview",
+                            "swot" : "swot", "strategy" : "strategy", "ict" : "ict",
+                            "key_people" : "key_people", "recent_development" : "recent_development",
+                            "geographic" : "geographical_presence", "client_relation" : "client_relations"}
+                if company_name:
+                    data_link = "http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/?company="+ company_name+"&section="+type_dct[func_to_call]
                 data = {
                     "company_name":company_name,
-                    "data" : ppt_data
+                    "data" : ppt_data,
+                    "data_link" : data_link
                 }
+                
                 if ppt_data:
                     link = self.functionCall[func_to_call](data,func_to_call,ppt_name,self.prs_default)
                 # check if ppt_name exists in redis 
                 redis_keys = self.redis_obj.keys(pattern = ppt_name)
                 if ppt_name not in redis_keys:
-                    self.redis_obj.setex(ppt_name, self.ttl, json.dumps({func_to_call:ppt_data}))
+                    self.redis_obj.setex(ppt_name, self.ttl, json.dumps({func_to_call:data}))
                 # if present this will reflect the number of calls to be made
                 existing_labels  = json.loads(self.redis_obj.get(ppt_name))
                 if func_to_call not in existing_labels.keys():
-                    existing_labels[func_to_call] = ppt_data
+                    existing_labels[func_to_call] = data
                     self.redis_obj.setex(ppt_name, self.ttl, json.dumps(existing_labels))
                     existing_labels = json.loads(self.redis_obj.get(ppt_name))
                 if len(existing_labels.keys()) == self.max_calls :
@@ -114,9 +124,11 @@ class GenPPT(object):
         self.util_func["topic"](self.prs_default, company_name, self.all_dir + ppt_name + ".pptx")
         
         for label in ordered_labels:
-            if existing_labels[label]:
-                
-                link = self.functionCall[label]({"data":existing_labels[label],"company_name":""}, label, ppt_name, prs, save_in_other = True)
+            if existing_labels[label]["data"]:
+                final_ppt_data = {"data":existing_labels[label]["data"],
+                                  "company_name": existing_labels[label]["company_name"],
+                                  "data_link" : existing_labels[label]["data_link"]}
+                link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, save_in_other = True)
         
         self.util_func["delete"](link, 0)
         print "Final ppt :: ", link 
@@ -145,6 +157,7 @@ class GenPPT(object):
     
     def find_in_mongo(self, ppt_name):
         item = ""
+        original_item = ""
         try:
             client = MongoClient()
             source_db = client[str(self.config["mongo_data_dump_db"])]
@@ -155,12 +168,13 @@ class GenPPT(object):
             for record  in records:
                 del record["_id"]
                 item = record["company_name"].replace("_", " ")
+                original_item = record["original_company_name"]
                 break
             client.close()
         except:
             pass
         
-        return item
+        return item, original_item
         
 
 if __name__ == '__main__':

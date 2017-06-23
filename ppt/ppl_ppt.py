@@ -56,7 +56,7 @@ class KeyPeople(object):
             height = dimensions[3]
             pic = slide.shapes.add_picture(img_path, left, top, height=height, width=width)
             
-    def addHeading(self, slide, text, dimension_list):
+    def addHeading(self, slide, text, dimension_list, **kwargs):
         tf = self.addTextBox(slide, dimension_list)
         p = tf.add_paragraph()
         p.text = text
@@ -76,7 +76,24 @@ class KeyPeople(object):
         run.text = "Analyst POV : " 
         font = run.font
         font.size = Pt(10)
-        font.bold = False 
+        font.bold = False
+        if kwargs is not None:
+            if kwargs.get('source'): 
+                txBox = slide.shapes.add_textbox(Inches(1), Inches(6.85), Inches(11.5), Inches(2))
+                tf = txBox.text_frame
+                tf.auto_size=True
+                tf.fit_text=True
+                tf.word_wrap=True
+                p = tf.paragraphs[0]
+                p.alignment = PP_ALIGN.RIGHT
+                run = p.add_run()
+                run.font.color.rgb = RGBColor(0, 0, 0)
+                run.text = kwargs.get('source')
+                hlink = run.hyperlink
+                hlink.address = kwargs.get('source')
+                font = run.font
+                font.size = Pt(10)
+                font.bold = False 
         
     
     def addName(self, slide, dimensions, text):
@@ -219,7 +236,7 @@ class KeyPeople(object):
                 all_data.append(row)
         return all_data
     
-    def createPpt(self, prs, data):
+    def createPpt(self, prs, data, data_link):
         # Only for level one         
         lavel = 1
         data = self.getLevelData(data)
@@ -245,7 +262,7 @@ class KeyPeople(object):
                     for lev_data in lev_data_arr:
                         blank_slide_layout = prs.slide_layouts[11]
                         slide = prs.slides.add_slide(blank_slide_layout)
-                        self.addHeading(slide,"Key People",[Mm(18),Mm(10),Mm(245),Mm(10)])
+                        self.addHeading(slide,"Key People",[Mm(18),Mm(10),Mm(245),Mm(10)], source = data_link)
                         self.createLevel(slide, lev_data, 1)
                         if lev_data_sub_arr[cnt]:
                             self.createLevel(slide, lev_data_sub_arr[cnt], 2)
@@ -254,14 +271,14 @@ class KeyPeople(object):
                     for lev_data in lev_data_arr:
                         blank_slide_layout = prs.slide_layouts[11]
                         slide = prs.slides.add_slide(blank_slide_layout)
-                        self.addHeading(slide,"Key People",[Mm(18),Mm(10),Mm(245),Mm(10)])
+                        self.addHeading(slide,"Key People",[Mm(18),Mm(10),Mm(245),Mm(10)], source = data_link)
                         self.createLevel(slide, lev_data, 1)
                         self.createLevel(slide, lev_data_sub_arr[0], 2)   
                 elif lev_len < lev_sub_len: 
                      for lev_data in lev_data_sub_arr:
                         blank_slide_layout = prs.slide_layouts[11]
                         slide = prs.slides.add_slide(blank_slide_layout)
-                        self.addHeading(slide,"Key People",[Mm(18),Mm(10),Mm(245),Mm(10)])
+                        self.addHeading(slide,"Key People",[Mm(18),Mm(10),Mm(245),Mm(10)], source = data_link)
                         self.createLevel(slide, lev_data_arr[0], 1)
                         self.createLevel(slide, lev_data, 2)
             else:
@@ -272,14 +289,14 @@ class KeyPeople(object):
                     if cnt == 0:
                         blank_slide_layout = prs.slide_layouts[11]
                         slide = prs.slides.add_slide(blank_slide_layout)
-                        self.addHeading(slide,"Key People",[Mm(18),Mm(10),Mm(245),Mm(10)])
+                        self.addHeading(slide,"Key People",[Mm(18),Mm(10),Mm(245),Mm(10)], source = data_link)
                         self.mainRect(slide)
                     self.createLevel(slide, lev_data, 3, top[cnt])
                     if cnt == 2:
                         cnt=0
                     cnt = cnt +1   
     
-    def createStagePpt(self, prs, data):
+    def createStagePpt(self, prs, data, data_link):
        
         self.flatten_data = []
         self.getJson(data)
@@ -291,7 +308,7 @@ class KeyPeople(object):
             left = Mm(20)
             blank_slide_layout = prs.slide_layouts[11]
             slide = prs.slides.add_slide(blank_slide_layout)
-            self.addHeading(slide,"Key People",[Mm(20),Mm(10),Mm(245),Mm(10)])
+            self.addHeading(slide,"Key People",[Mm(20),Mm(10),Mm(245),Mm(10)], source = data_link)
             self.mainRect(slide)
             rect_width = Mm(100)
             rect_width = 3
@@ -393,7 +410,7 @@ class KeyPeople(object):
         shapes.title.text = title
         self.prs.save(self.path+ppt_name+'.pptx')    
     
-    def slide_shapes(self,layout):
+    def slide_shapes(self,layout,**kwargs):
         slide_layout = self.prs.slide_layouts[layout]
         slide = self.prs.slides.add_slide(slide_layout)
         shapes = slide.shapes
@@ -411,7 +428,24 @@ class KeyPeople(object):
             run.text = "Analyst POV : " 
             font = run.font
             font.size = Pt(10)
-            font.bold = False 
+            font.bold = False
+        if kwargs is not None:
+            if kwargs.get('source'): 
+                txBox = slide.shapes.add_textbox(Inches(1), Inches(6.85), Inches(11.5), Inches(2))
+                tf = txBox.text_frame
+                tf.auto_size=True
+                tf.fit_text=True
+                tf.word_wrap=True
+                p = tf.paragraphs[0]
+                p.alignment = PP_ALIGN.RIGHT
+                run = p.add_run()
+                run.font.color.rgb = RGBColor(0, 0, 0)
+                run.text = kwargs.get('source')
+                hlink = run.hyperlink
+                hlink.address = kwargs.get('source')
+                font = run.font
+                font.size = Pt(10)
+                font.bold = False
         #print dir(slide.notes_slide._placeholders)
         return slide , shapes
     
@@ -420,6 +454,7 @@ class KeyPeople(object):
         print "\n\ngenerating powerpoint ...\n\n"
         if "data" in data:
             root_emp = data["data"]
+            data_link = data["data_link"]
             # print root_emp            
             self.save_in_other = save_in_other
             company_name = data["company_name"]
@@ -451,8 +486,8 @@ class KeyPeople(object):
         
             # root_emp = [{"reportsToId": "null", "title": "", "id": 1, "email": "", "contact": "", "image_url": "images/company1.jpg", "address": "", "department": "", "table": 'false', "fullName": "Honeywell", "children": [{"reportsToId": 1, "title": "Senior VP, Engineering, Operations & IT", "id": 585672, "children": [{"reportsToId": 585672, "title": "Chief Information Officer (Corporate)", "id": 585664, "children": [{"reportsToId": 585664, "title": "Vice President, Global Architecture (IT Services)", "id": 224826, "children": [{"reportsToId": 224826, "title": "Director, Global IT Services", "id": 266679, "children": [], "contact": "", "image_url": "https://cdn1.aws.discoverydb.com/P/png/a/3/9/1/d/6a4c85.png", "address": "1034 E Ash Street, Springfield, Illinois, United States", "department": "Information Technology", "fullName": "Chris Oehlerking", "email": "chris.oehlerking@honeywell.com"}, {"reportsToId": 224826, "title": "Director, Architecture Strategy & Planning", "id": 224827, "children": [], "contact": "(973) 455-3256", "image_url": "https://cdn1.aws.discoverydb.com/P/png/d/0/5/d/3/95cade.png", "address": "101 Columbia Road, Morristown, New Jersey, United States", "department": "Information Technology", "fullName": "Peter Drivas", "email": "peter.drivas@honeywell.com"}], "contact": "(973) 455-3168", "image_url": "https://cdn1.aws.discoverydb.com/P/png/7/7/a/2/c/f2dcbc.png", "address": "101 Columbia Road, Morristown, New Jersey, United States", "department": "Information Technology", "fullName": "Jeffrey French", "email": "jeffrey.french@honeywell.com"}, {"reportsToId": 585664, "title": "Vice President, Information Technology", "id": 171434, "children": [], "contact": "(973) 455-3187", "image_url": "https://cdn1.aws.discoverydb.com/P/png/c/5/9/d/c/58f115.png", "address": "101 Columbia Road, Morristown, New Jersey, United States", "department": "Information Technology", "fullName": "Brian Schultz", "email": "brian.schultz@honeywell.com"}, {"reportsToId": 585664, "title": "Vice President, Enterprise Architecture & IoT Platform", "id": 748518, "children": [], "contact": "(973) 455-6917", "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/a/7/2/f/6f91c2.png", "address": "101 Columbia Road, Morristown, New Jersey, United States", "department": "Information Technology", "fullName": "Nilesh (Neil) Desai", "email": "neil.desai@honeywell.com"}], "contact": "(480) 420-5246", "image_url": "https://cdn1.aws.discoverydb.com/P/png/b/1/4/6/0/4745dd.png", "address": "111 S 34th Street, Phoenix, Arizona, United States", "department": "Information Technology", "fullName": "Peter Rossiter", "email": "peter.rossiter@honeywell.com"}, {"reportsToId": 585672, "title": "Vice President, Procurement Transformation", "id": 229352, "children": [{"reportsToId": 229352, "title": "Senior Director, IT Procurement", "id": 806254, "children": [], "contact": "(480) 592-7980", "image_url": "https://cdn1.aws.discoverydb.com/P/png/b/9/5/e/8/357bc2.png", "address": "111 S 34th Street, Phoenix, Arizona, United States", "department": "Information Technology", "fullName": "Brian Chernauskas", "email": "brian.chernauskas@honeywell.com"}], "contact": "(480) 592-1705", "image_url": "https://cdn1.aws.discoverydb.com/P/png/5/3/a/d/2/6c59a9.png", "address": "111 S 34th Street, Phoenix, Arizona, United States", "department": "Information Technology", "fullName": "Leslie Ivanchan", "email": "leslie.ivanchan@honeywell.com"}, {"reportsToId": 585672, "title": "Vice President & Chief Security Officer", "id": 760846, "children": [{"reportsToId": 760846, "title": "Director, Global Security", "id": 768951, "children": [], "contact": "", "image_url": "https://cdn1.aws.discoverydb.com/P/png/2/1/2/9/d/d39c21.png", "address": "Domaniewska 39B, Warszawa, mazowieckie, Poland", "department": "Information Technology", "fullName": "Magdalena Skorupa", "email": "magdalena.skorupa@honeywell.com"}], "contact": "", "image_url": "https://cdn1.aws.discoverydb.com/P/png/e/0/4/7/4/24b185.png", "address": "111 S 34th Street, Phoenix, Arizona, United States", "department": "Information Technology", "fullName": "Shaun Marion", "email": "shaun.marion@honeywell.com"}], "contact": "(973) 455-6672", "image_url": "https://cdn1.aws.discoverydb.com/P/png/7/6/1/1/3/51af3d.png", "address": "101 Columbia Road, Morristown, New Jersey, United States", "department": "Information Technology", "fullName": "Krishna Mikkilineni", "email": "krishna.mikkilineni@honeywell.com"}, {"reportsToId": 1, "title": "Director, Information Technology", "id": 838249, "children": [{"reportsToId": 838249, "title": "Supervisor, Telecom", "id": 838192, "children": [], "contact": "(631) 692-1742", "image_url": "https://cdn1.aws.discoverydb.com/P/png/6/d/3/f/5/3182b2.png", "address": "2 Corporate Center Drive, Melville, New York, United States", "department": "Information Technology", "fullName": "Lisa Lynch", "email": "lisa.lynch@honeywell.com"}, {"reportsToId": 838249, "title": "Senior Telecom Analyst", "id": 838190, "children": [], "contact": "(516) 577-4107", "image_url": "https://cdn1.aws.discoverydb.com/P/png/d/a/3/1/d/7e467c.png", "address": "2 Corporate Center Drive, Melville, New York, United States", "department": "Information Technology", "fullName": "John Davis", "email": "john.davis@honeywell.com"}], "contact": "(763) 954-5494", "image_url": "https://cdn1.aws.discoverydb.com/P/png/e/f/4/5/f/2ecacf.png", "address": "7550 Meridian Circle N, Maple Grove, Minnesota, United States", "department": "Information Technology", "fullName": "Rick DeSchepper", "email": "rick.deschepper@honeywell.com"}, {"reportsToId": 1, "title": "Manager, Systems Support", "id": 296033, "children": [{"reportsToId": 296033, "title": "Technical Support Analyst", "id": 610630, "children": [], "contact": "(919) 250-5777", "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/c/b/7/3/1e9715.png", "address": "208 S Rogers Lane, Raleigh, North Carolina, United States", "department": "Information Technology", "fullName": "Brian McCuiston", "email": "brian.mccuiston@honeywell.com"}, {"reportsToId": 296033, "title": "System Support Analyst", "id": 610629, "children": [], "contact": "(919) 745-3528", "image_url": "https://cdn1.aws.discoverydb.com/P/png/a/3/c/b/2/56c865.png", "address": "208 S Rogers Lane, Raleigh, North Carolina, United States", "department": "Information Technology", "fullName": "Christopher Wentzell", "email": "christopher.wentzell@honeywell.com"}], "contact": "(919) 250-5790", "image_url": "https://cdn1.aws.discoverydb.com/P/png/6/5/5/6/4/6f5ed9.png", "address": "208 S Rogers Lane, Raleigh, North Carolina, United States", "department": "Information Technology", "fullName": "Roberto Kraemer", "email": "roberto.kraemer@honeywell.com"}]}]
             # root_emp = json.loads(root_emp)
-            self.createPpt(self.prs, root_emp[0]['children'])
-            self.createStagePpt(self.prs, root_emp[0]['children']);
+            self.createPpt(self.prs, root_emp[0]['children'], data_link)
+            self.createStagePpt(self.prs, root_emp[0]['children'], data_link);
             link = self.saveFile(self.prs, ppt_name)
             if not save_in_other:
                 self.deleteSlide(link, 0)

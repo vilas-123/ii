@@ -20,11 +20,11 @@ class BloombergCrawl(object):
             rsp_json = response.json()
         except Exception, e:
             print "Exception in companyOverview: \n", traceback.format_exc()
-        if rsp_json:
+        if rsp_json['description']:
             company_overview = rsp_json
         return company_overview   #id(ticker),description,address(array-but one address separated by comma),phone,website
 
-    def keyPeopleExecutives(self,ticker,country_code, company_name):
+    def keyPeopleExecutives(self,ticker, country_code, company_name):
         print "in key people executives"
         obj = MongoClient()
         rsp_json = {}
@@ -88,7 +88,8 @@ class BloombergCrawl(object):
         link = "https://www.bloomberg.com/markets/api/news/company-news/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
         try:
-            rsp_json = response.json()
+            if response.status_code == 200:
+                rsp_json = response.json()
         except Exception, e:
             print "Exception in companyNews: \n", traceback.format_exc()
         if rsp_json and 'news' in rsp_json and rsp_json['news']:
@@ -183,12 +184,14 @@ class BloombergCrawl(object):
     '''
         
     def run(self, company_name, ticker='G',country_code='US', type = "company_overview"):
+        print "ticker : ",ticker
         print "attempting to get from bloomberg"
         ticker = ticker.upper()
         country_code = country_code.upper()
         obj = MongoClient()
         collection_info = obj["tata_company_data"]["bloomberg_company_data"]
         company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
+        
         if not company_info:
             company_info = {}
             company_info['company_overview'] = self.companyOverview(ticker,country_code)
@@ -198,12 +201,18 @@ class BloombergCrawl(object):
             company_info['press_releases'] = self.pressReleases(ticker,country_code)
             company_info["ticker"] = ticker
             company_info["country_code"] = country_code
-            collection_info.insert_one(company_info)
+            if "description" in company_info['company_overview'] and company_info['company_overview']["description"]:
+                collection_info.insert_one(company_info)
+            else:
+                company_info = {}
+            
         obj.close()
+
+        return_value = {}
         if type == "all":
             return_value = company_info
-        else:
-            return_value = company_info[type]
+        elif type in company_info:
+                return_value = company_info[type]
         return return_value
         
 if __name__ == '__main__':

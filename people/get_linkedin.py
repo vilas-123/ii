@@ -222,6 +222,10 @@ class GetHandles(object):
 				if not ("past" in l_company_2 or "past:" in l_company_2):
 					l_company += l_company_2
 			if l_company:
+				l_company = " ".join(l_company)
+				l_company = re.sub(r'[^A-Za-z ]', " ", l_company)
+				l_company = re.sub(r'\s+', " ", l_company)
+				l_company = l_company.split()
 				l_company = [i.strip().lower() for i in l_company]
 			if company:
 				if set(company) < set(l_company):
@@ -230,6 +234,8 @@ class GetHandles(object):
 			print "l_company",l_company
 			if name_flag and company_flag:
 				link = res.find("a")["href"]
+				if link == '#':
+					link = ""
 				if link:
 					if link.startswith('/in/'):
 						link = link[4:]

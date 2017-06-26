@@ -57,6 +57,7 @@ class ProfileFinder(object):
         self.obj_twitter = Twitter()
         self.obj_twitter_search = TwitterSearch()
         self.companies_dict = self.getCompaniesJSON()
+        self.go_on_linkedin = False
         
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
@@ -153,8 +154,11 @@ class ProfileFinder(object):
         except Exception as e:
             print "LinkedIn Login Failed, Error : \n",traceback.format_exc()
 
-    def hitLinkedin(self,name, company, data_dict, default_output):
+    def hitLinkedin(self,name, company, go_on_linkedin, data_dict, default_output):
         profile = {}
+        if not go_on_linkedin:
+            return profile
+        
         link = data_dict["linkedIn_handle"]
         
         if link and name:
@@ -265,6 +269,7 @@ class ProfileFinder(object):
         try:
             if name and company:
                 twitter_link = ""
+                link = ""
                 obj = MongoClient()
                 collection_person_info = obj["tata_company_data"]["bloomberg_person_data"]
                 person_info_dict = collection_person_info.find_one(dict(company_name = comp_strip_name, name = name))
@@ -282,27 +287,30 @@ class ProfileFinder(object):
                     print "Data not found in DB"
                     if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
                         print "linked handle present in request data, hitting LinkedIn ..."
-                        data_to_send = self.hitLinkedin(name, company, data_dict, default_output)
+                        data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, data_dict, default_output)
                     elif name:
                         print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
-                        linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, company, comp_strip_name)
+                        linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, self.go_on_linkedin, company, comp_strip_name)
                         print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
-                        link = linkedin_data["linkedin"]
-                        twitter_link = linkedin_data["twitter"]
+                        if "linkedin" in linkedin_data:
+                            link = linkedin_data["linkedin"]
+                        if "twitter" in linkedin_data:
+                            twitter_link = linkedin_data["twitter"]
                         # print "link:",link
                         if link.strip():
-                            data_to_send = self.hitLinkedin(name, company, {
+                            data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, {
                                 "name" : name,
                                 "company" : company,
                                 "linkedIn_handle" : link
                                 }, default_output)
                         #--------added becoz linkedin handle recevied from discover is sometimes wrong start---
-                        if not data_to_send and linkedin_data["source"] != "linkedin":
+                        if not data_to_send and "source" in linkedin_data and linkedin_data["source"] != "linkedin":
                             print "searching again on linkedIn for linkedin Handle ..."
                             linkedin_data = self.getlinkedin_obj.linkedinSearch(name, company, comp_strip_name)
-                            link = linkedin_data["linkedin"]
+                            if "linkedin" in linkedin_data:    
+                                link = linkedin_data["linkedin"]
                             if link.strip():
-                                data_to_send = self.hitLinkedin(name, company, {
+                                data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, {
                                     "name" : name,
                                     "company" : company,
                                     "linkedIn_handle" : link
@@ -357,7 +365,7 @@ class ProfileFinder(object):
         if not ("info" in data_to_send and data_to_send["info"] and "profile" in data_to_send["info"] and data_to_send["info"]["profile"] and "name" in data_to_send["info"]["profile"] and data_to_send["info"]["profile"]["name"]):
             data_to_send = {}
         print "*"*50
-        print time.asctime(), "data to send for ", name, json.dumps(data_to_send, indent =4)
+        # print time.asctime(), "data to send for ", name, json.dumps(data_to_send, indent =4)
 
         try:
             if "background" not in data_dict and data_to_send:
@@ -392,6 +400,7 @@ class ProfileFinder(object):
             self.botPPTgen(json.dumps(output), data_dict["session_id"], data_dict["name"])
         # self.driver.get("https://www.linkedin.com/")
         # time.sleep(2)
+        print ">>>>>>>>",name,company
         return json.dumps(data_to_send)
         
         

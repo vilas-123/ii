@@ -227,9 +227,9 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
          if (send_to_aws) {
             client = new Gearman(person_linkedin_ip, gearmanport);
             //client = new Gearman("49.248.96.29", gearmanport);
-            job = client.submitJob(profile_worker, dataToSend, background = true);
+            job = client.submitJob(profile_worker, dataToSend, background = false);
          }else{
-            job = gearman_client.submitJob(profile_worker, dataToSend, background = true);
+            job = gearman_client.submitJob(profile_worker, dataToSend, background = false);
          }
          
          

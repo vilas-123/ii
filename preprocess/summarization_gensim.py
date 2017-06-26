@@ -19,6 +19,8 @@ class Summarize(object):
         
         paragraph = paragraph.replace("\n", " ")
         summary_points = self.summary(paragraph, ratio)
+        if not summary_points:
+            summary_points = [paragraph]
         return " ".join(summary_points)
 
 if __name__ == '__main__':

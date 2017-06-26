@@ -299,10 +299,14 @@ class GetHandles(object):
 		self.driver.get("https://www.linkedin.com/")	
 		return output
 
-	def searchPerson(self, name, driver, company, comp_strip_name):
+	def searchPerson(self, name, driver, go_on_linkedin, company, comp_strip_name):
+		result = {}
+		if not go_on_linkedin:
+			return result
+		
 		self.driver = driver
 		print "searching in crunchbase ..."
-		result = {}
+		
 		result = self.crunchbase(name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):
 			print "searching in discoverOrg ..."

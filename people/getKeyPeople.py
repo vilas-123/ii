@@ -42,11 +42,6 @@ class KeyPeople(object):
         self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
         self.bloom_obj = BloombergCrawl()
     def genrateProfile(self, data_dict, result, company_name, company_overview):
-        # import pdb
-        # pdb.set_trace()
-        # comp_strip_name = company_name
-        # if "company_data" in data_dict and data_dict["company_data"] and "stripped_name" in data_dict["company_data"][0] and data_dict["company_data"][0]["stripped_name"]:
-        #         comp_strip_name = data_dict["company_data"][0]["stripped_name"]
         data_for_profile = self.traverse_tree_obj.run(result)
         # print json.dumps(data_for_profile,indent=4)
         people_list = self.makePeopleList(data_for_profile)
@@ -125,7 +120,9 @@ class KeyPeople(object):
         result = []
         print "in getKeyPeople worker run"
         data_dict = json.loads(job.data)
+        # print "*"*30
         # print json.dumps(data_dict, indent = 4)
+        # print "*"*30
         try:
             company_dict = data_dict["company_data"]
             ppt_found_flag = data_dict.get("ppt_found", False)
@@ -207,7 +204,7 @@ class KeyPeople(object):
                 # ---- generate profile start ---
                 if not company_overview:
                     company_overview = {}
-                # self.genrateProfile(data_dict, result, company_name, company_overview)
+                self.genrateProfile(data_dict, result, company_name, company_overview)
                 # ---- generate profile end ---
         except Exception:
             print traceback.format_exc()

@@ -92,6 +92,7 @@ class Runner(object):
                     print "no results mongo"
                     results = self.searchResults(company_name, json_data["query"])
                     self.mongo_obj.storeCompanyList(company_name, results)
+                    
                 results = [res for res in results if "city" in res]
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 # print json.dumps(results, indent = 4)
@@ -256,6 +257,7 @@ class Runner(object):
 
     def searchResults(self, query, original_query):
         print "in searchResults"
+        
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,
@@ -267,7 +269,6 @@ class Runner(object):
         
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
         kable_iv = vascodafrog(kable_iv, input_list)
-
         
         tmp_1 = filter(lambda each: bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)) , kable_iv)
         tmp_2 = filter(lambda each:not bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)), kable_iv)

@@ -204,50 +204,50 @@ class Financial_Ppt(object):
                 data_labels.position = XL_LABEL_POSITION.INSIDE_END        
         
         #print txt
-        slides1, shapes1 = self.slide_shapes(11, source = data_link)
-        text_frame1 = shapes1.title.text_frame
-        text_frame1.text = self.title
-        body_shape = shapes1.placeholders[1]
-        #tf = body_shape.text_frame
-        k=0
-        width, height = Inches(2),Inches(1.5)
-        left,top = Inches(1.0), Inches(2.5)
-        rgb = [RGBColor(210,105,30),RGBColor(154,205,50)]
-        for item in txt:
-            if k == 0 :ttl="Yearly"
-            if k == 1 :
-                top += height + Inches(1.0)
-                ttl="Quarterly"
-            
-            box = shapes1.add_shape(MSO_SHAPE.ROUND_2_DIAG_RECTANGLE, left, top , width, height)
-            #box.fill.background()
-            line = box.line
-            line.color.rgb = rgb[k]
-            line.color.brightness = 0.5  # 50% lighter
-            line.width = Pt(2.5)
-            fill = box.fill
-            fill.solid()
-            fill.fore_color.rgb = rgb[k]
-            fill.fore_color.brightness = 0.1
-            fill.transparency = 0.25
-            #txt_box = slides1.shapes.add_textbox(left, top, width, height)
-            tf = box.text_frame
-            tf.word_wrap = True
-            self.bullet_style1(tf,ttl)
-            
-            box1 = shapes1.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left + width, top - Inches(0.5), width + Inches(7.5), height + Inches(0.9))
-            box1.fill.background()
-            line1 = box1.line
-            line1.color.rgb = rgb[k]
-            line1.color.brightness = 0.5  # 50% lighter
-            line1.width = Pt(2.5)
-            
-            txt_box1 = slides1.shapes.add_textbox(left + width, top - Inches(0.5), width + Inches(7.5), height + Inches(0.9))            
-            tf1 = txt_box1.text_frame
-            tf1.word_wrap = True
-            for it in item:
-                self.bullet_style2(tf1,it)
-            k += 1    
+        # slides1, shapes1 = self.slide_shapes(11, source = data_link)
+        # text_frame1 = shapes1.title.text_frame
+        # text_frame1.text = self.title
+        # body_shape = shapes1.placeholders[1]
+        # #tf = body_shape.text_frame
+        # k=0
+        # width, height = Inches(2),Inches(1.5)
+        # left,top = Inches(1.0), Inches(2.5)
+        # rgb = [RGBColor(210,105,30),RGBColor(154,205,50)]
+        # for item in txt:
+        #     if k == 0 :ttl="Yearly"
+        #     if k == 1 :
+        #         top += height + Inches(1.0)
+        #         ttl="Quarterly"
+        #     
+        #     box = shapes1.add_shape(MSO_SHAPE.ROUND_2_DIAG_RECTANGLE, left, top , width, height)
+        #     #box.fill.background()
+        #     line = box.line
+        #     line.color.rgb = rgb[k]
+        #     line.color.brightness = 0.5  # 50% lighter
+        #     line.width = Pt(2.5)
+        #     fill = box.fill
+        #     fill.solid()
+        #     fill.fore_color.rgb = rgb[k]
+        #     fill.fore_color.brightness = 0.1
+        #     fill.transparency = 0.25
+        #     #txt_box = slides1.shapes.add_textbox(left, top, width, height)
+        #     tf = box.text_frame
+        #     tf.word_wrap = True
+        #     self.bullet_style1(tf,ttl)
+        #     
+        #     box1 = shapes1.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left + width, top - Inches(0.5), width + Inches(7.5), height + Inches(0.9))
+        #     box1.fill.background()
+        #     line1 = box1.line
+        #     line1.color.rgb = rgb[k]
+        #     line1.color.brightness = 0.5  # 50% lighter
+        #     line1.width = Pt(2.5)
+        #     
+        #     txt_box1 = slides1.shapes.add_textbox(left + width, top - Inches(0.5), width + Inches(7.5), height + Inches(0.9))            
+        #     tf1 = txt_box1.text_frame
+        #     tf1.word_wrap = True
+        #     for it in item:
+        #         self.bullet_style2(tf1,it)
+        #     k += 1    
         self.prs.save(ppt_name)
         return ppt_name
     

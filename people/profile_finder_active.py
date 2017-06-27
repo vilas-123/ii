@@ -139,8 +139,6 @@ class ProfileFinder(object):
             self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
             self.driver.get("https://www.linkedin.com/")
             WebDriverWait(self.driver, 100).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
-            # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
-            # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
             
             self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys(self.linkedin_config["username"])
             self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])

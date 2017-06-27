@@ -7,6 +7,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.desired_capabilities import DesiredCapabilities
+from helper.cleaner import Cleaner
 import time
 import re
 from bs4 import BeautifulSoup
@@ -15,6 +17,7 @@ from common.get_proxy import GetProxyClass
 class GetHandles(object):
 	
 	def __init__(self):
+		self.cln_obj = Cleaner()
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.user_key = "01dd73bcbbdfb9ae76af99f0e0a7a677"
 		self.url = "https://api.crunchbase.com/v/3/odm-people"
@@ -178,16 +181,17 @@ class GetHandles(object):
 	# 	print "added cookies"
 	# 	response = self.driver.get(link)
 
-	def matchPerson(self, res_list, name , comp_strip_name):
-		company = comp_strip_name
+	def matchPerson(self, res_list, name):
+		company = self.comp_strip_name
 		res_list = res_list[:3]
 		name_flag = False
 		company_flag = False
 		link = ""
-		
+		name = re.sub(r'[^A-Za-z0-9 ]', " ", name)
+		name = re.sub(r'\s+', " ", name)
 		name =name.split()
 		name = [i.strip().lower() for i in name]
-		name = [i for i in name if i]
+		name = [i for i in name if len(i)>1]
 		
 		company = company.split()
 		company = [i.strip().lower() for i in company]
@@ -222,15 +226,22 @@ class GetHandles(object):
 				if not ("past" in l_company_2 or "past:" in l_company_2):
 					l_company += l_company_2
 			if l_company:
-				l_company = " ".join(l_company)
-				l_company = re.sub(r'[^A-Za-z ]', " ", l_company)
-				l_company = re.sub(r'\s+', " ", l_company)
-				l_company = l_company.split()
 				l_company = [i.strip().lower() for i in l_company]
 			if company:
 				if set(company) < set(l_company):
 					company_flag = True
-			
+				if not company_flag and set(self.company_clean_name.split()) < set(l_company):
+					company_flag = True
+				elif not company_flag:
+					l_company = " ".join(l_company)
+					l_company = re.sub(r'[^A-Za-z0-9 ]', " ", l_company)
+					l_company = re.sub(r'\s+', " ", l_company)
+					l_company = l_company.split()
+					l_company = [i.strip().lower() for i in l_company ]
+					if set(company) < set(l_company):
+						company_flag = True
+					if not company_flag and set(self.company_clean_name.split()) < set(l_company):
+						company_flag = True
 			print "l_company",l_company
 			if name_flag and company_flag:
 				link = res.find("a")["href"]
@@ -265,9 +276,9 @@ class GetHandles(object):
 			print traceback.format_exc()
 		return results
 
-	def linkedinSearch(self, name, company, comp_strip_name):
+	def linkedinSearch(self, name, company):
 		# print "-------",company
-		# print "-------",comp_strip_name
+		# print "-------",self.comp_strip_name
 		output = {
 				"name": name.title(),
 				"company": company.title(),
@@ -281,22 +292,46 @@ class GetHandles(object):
 			print " LinkedIn search phrase >>>>",search_phrase
 			results = self.hitLinkedInSearch(search_phrase)
 			# print "result :",results
-			if not results:
-				search_phrase = name + ' ' + comp_strip_name
-				print " LinkedIn search phrase 2 >>>>",search_phrase
-				wait_time = random.uniform(1.1,3.1)
-				print "wait time : ",wait_time
-				time.sleep(wait_time)
-				results = self.hitLinkedInSearch(search_phrase)
-				# print "result :",results
 			if results:
 				print "found search results on linkedIn for ",search_phrase
 				res_info = results.findAll("div", {"class":"search-result__info"})
 				if res_info:
-					output["linkedin"] = self.matchPerson(res_info, name, comp_strip_name)
+					output["linkedin"] = self.matchPerson(res_info, name)	
+			else:
+				print "No result found"
+				output = self.repeatLinkedinSearch(name, output)
+				if "linkedin" in output and not output["linkedin"]:
+					output = self.repeatLinkedinSearch(name, output)
+
+			if results and "linkedin" in output and not output["linkedin"]:
+				print "Results found but No match"
+				output = self.repeatLinkedinSearch(name, output)
+				if "linkedin" in output and not output["linkedin"]:
+					output = self.repeatLinkedinSearch(name, output)
 		except Exception:
 			print traceback.format_exc()
 		self.driver.get("https://www.linkedin.com/")	
+		return output
+	
+	def getCompanyCleanName(self, company):
+		company_clean_name = re.sub(r'[^A-Za-z0-9 ]', ' ', company)
+		company_clean_name = re.sub(r'\s+',' ', company_clean_name)
+		company_clean_name = self.cln_obj.synonymsMatch(company_clean_name, True)
+		return company_clean_name
+
+	def repeatLinkedinSearch(self, name, output):
+		search_phrase = name + ' ' + self.company_clean_name
+		print " LinkedIn search phrase 2 >>>>",search_phrase
+		wait_time = random.uniform(1.1,3.1)
+		print "wait time : ",wait_time
+		time.sleep(wait_time)
+		results = self.hitLinkedInSearch(search_phrase)
+		# print "result :",results
+		if results:
+			print "found search results on linkedIn for ",search_phrase
+			res_info = results.findAll("div", {"class":"search-result__info"})
+			if res_info:
+				output["linkedin"] = self.matchPerson(res_info, name)
 		return output
 
 	def searchPerson(self, name, driver, go_on_linkedin, company, comp_strip_name):
@@ -306,14 +341,15 @@ class GetHandles(object):
 		
 		self.driver = driver
 		print "searching in crunchbase ..."
-		
+		self.comp_strip_name = comp_strip_name
+		self.company_clean_name = self.getCompanyCleanName(company)
 		result = self.crunchbase(name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):
 			print "searching in discoverOrg ..."
 			result = self.discoverSearch(name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):
 			print "searching in LinkedIn ..."
-			result = self.linkedinSearch(name, company, comp_strip_name)
+			result = self.linkedinSearch(name, company)
 		# if not result["linkedin"]:
 		# 	result = {}
 		return result

@@ -184,8 +184,6 @@ class GetHandles(object):
 	def matchPerson(self, res_list, name):
 		company = self.comp_strip_name
 		res_list = res_list[:3]
-		name_flag = False
-		company_flag = False
 		link = ""
 		name = re.sub(r'[^A-Za-z0-9 ]', " ", name)
 		name = re.sub(r'\s+', " ", name)
@@ -197,6 +195,8 @@ class GetHandles(object):
 		company = [i.strip().lower() for i in company]
 		
 		for res in res_list:
+			name_flag = False
+			company_flag = False
 			l_name = ""
 			l_name = res.find("span",{"class":"name actor-name"})
 			if l_name:
@@ -289,6 +289,8 @@ class GetHandles(object):
 		try:
 			search_phrase = name + ' ' + company
 			search_phrase = search_phrase.strip()
+			search_list = [ name + ' ' + self.company_clean_name, name + ' ' + self.comp_strip_name ]
+			print "Search Phrases: ", search_list, search_phrase
 			print " LinkedIn search phrase >>>>",search_phrase
 			results = self.hitLinkedInSearch(search_phrase)
 			# print "result :",results
@@ -297,16 +299,16 @@ class GetHandles(object):
 				res_info = results.findAll("div", {"class":"search-result__info"})
 				if res_info:
 					output["linkedin"] = self.matchPerson(res_info, name)	
-			else:
+			elif not all(map(lambda x: x == search_phrase, search_list)):
 				print "No result found"
-				output = self.repeatLinkedinSearch(name, output)
-				if "linkedin" in output and not output["linkedin"]:
+				output = self.repeatLinkedinSearch(name, output, 1)
+				if "linkedin" in output and not output["linkedin"] and not self.company_clean_name == self.comp_strip_name:
 					output = self.repeatLinkedinSearch(name, output)
 
-			if results and "linkedin" in output and not output["linkedin"]:
+			if results and "linkedin" in output and not output["linkedin"] and not all(map(lambda x: x == search_phrase, search_list)):
 				print "Results found but No match"
-				output = self.repeatLinkedinSearch(name, output)
-				if "linkedin" in output and not output["linkedin"]:
+				output = self.repeatLinkedinSearch(name, output, 1)
+				if "linkedin" in output and not output["linkedin"] and not self.company_clean_name == self.comp_strip_name:
 					output = self.repeatLinkedinSearch(name, output)
 		except Exception:
 			print traceback.format_exc()
@@ -319,9 +321,13 @@ class GetHandles(object):
 		company_clean_name = self.cln_obj.synonymsMatch(company_clean_name, True)
 		return company_clean_name
 
-	def repeatLinkedinSearch(self, name, output):
-		search_phrase = name + ' ' + self.company_clean_name
-		print " LinkedIn search phrase 2 >>>>",search_phrase
+	def repeatLinkedinSearch(self, name, output, first_call = 0):
+		if first_call:
+			search_phrase = name + ' ' + self.company_clean_name
+			print " LinkedIn search phrase 2 (company_clean_name) >>>>",search_phrase
+		else:
+			search_phrase = name + ' ' + self.comp_strip_name
+			print " LinkedIn search phrase 2 (comp_strip_name) >>>>",search_phrase
 		wait_time = random.uniform(1.1,3.1)
 		print "wait time : ",wait_time
 		time.sleep(wait_time)
@@ -341,8 +347,8 @@ class GetHandles(object):
 		
 		self.driver = driver
 		print "searching in crunchbase ..."
-		self.comp_strip_name = comp_strip_name
-		self.company_clean_name = self.getCompanyCleanName(company)
+		self.comp_strip_name = comp_strip_name.lower().strip()
+		self.company_clean_name = self.getCompanyCleanName(company).lower().strip()
 		result = self.crunchbase(name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):
 			print "searching in discoverOrg ..."

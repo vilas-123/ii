@@ -34,6 +34,13 @@ class FindMatchGrams(object):
     #     #         break
     
     def matchedVal(self, abbreviation_dict, sentence):
+        with open("extract_company_name/learning_company_name.json") as learned_file:
+            learned_dict = json.load(learned_file)
+        if sentence in learned_dict:
+            return sentence
+        filtered_learned = filter(lambda x:x in sentence,learned_dict)
+        if filtered_learned:
+            return filtered_learned[0]
         query_key_grams = sentence.lower().split()
         rcvd_value = list(set(query_key_grams) & set(abbreviation_dict.keys()))
         print rcvd_value

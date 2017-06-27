@@ -97,6 +97,13 @@ class Runner(object):
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 # print json.dumps(results, indent = 4)
                 if results:
+                    with open("extract_company_name/learning_company_name.json","r") as readfile:
+                        jsonfile = json.load(readfile)
+                    for each in map(lambda x:x["stripped_name"],results):
+                        if each not in jsonfile:
+                            jsonfile.append(each)
+                    with open("extract_company_name/learning_company_name.json","w") as writefile:
+                        json.dump(jsonfile, writefile, indent = 4)
                     returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
                     if str(json_data["channel"]) == "Calendar":
                         returnResult["returnvalue"] = results

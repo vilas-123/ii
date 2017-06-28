@@ -245,7 +245,7 @@ class Linkedin(object):
 		person = user_info["profile"]
 		person['name'] = profile.find("h1").text.strip()
 		person['position'] = profile.find("h2").text.strip()
-		influence = profile.find("div",{"class":"pv-member-badge pv-member-badge--influencer ember-view"})
+		influence = profile.find("span",{"class":"pv-member-badge pv-member-badge--influencer ember-view"})
 		if influence:
 			person['influencer'] = 1
 		profile_exp = profile.find("div",{"class":"pv-top-card-section__experience truncate"}).find_all("h3")

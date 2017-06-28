@@ -242,8 +242,9 @@ class GetHandles(object):
 						company_flag = True
 					if not company_flag and set(self.company_clean_name.split()) < set(l_company):
 						company_flag = True
-			print "l_company",l_company
 			if name_flag and company_flag:
+				print "l_name: ", l_name
+				print "l_company: ",l_company
 				link = res.find("a")["href"]
 				if link == '#':
 					link = ""
@@ -276,6 +277,16 @@ class GetHandles(object):
 			print traceback.format_exc()
 		return results
 
+	def nameCleaner(self, name):
+		name = re.sub(r'[^A-Za-z0-9 ]', " ", name)
+		name = re.sub(r'\s+', " ", name)
+		split_name = name.split()
+		if split_name and len(split_name[0])>1 and len(split_name[-1])>1:
+			split_name = [i.strip().lower() for i in split_name]
+			split_name = [i for i in split_name if len(i)>1]
+			name = " ".join(split_name)
+		return name
+
 	def linkedinSearch(self, name, company):
 		# print "-------",company
 		# print "-------",self.comp_strip_name
@@ -287,12 +298,7 @@ class GetHandles(object):
 				"source": "linkedin"
 			}
 		try:
-			name = re.sub(r'[^A-Za-z0-9 ]', " ", name)
-			name = re.sub(r'\s+', " ", name)
-			name = name.split()
-			name = [i.strip().lower() for i in name]
-			name = [i for i in name if len(i)>1]
-			name = " ".join(name)
+			name = self.nameCleaner(name)
 			search_phrase = name + ' ' + company
 			search_phrase = search_phrase.strip()
 			search_list = [ name + ' ' + self.company_clean_name, name + ' ' + self.comp_strip_name ]

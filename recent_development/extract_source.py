@@ -35,53 +35,56 @@ class GetSource(object):
         start_time = time.time()
         
         # temp_dict = {}
-
-        for kyear, news_list in json_data.items():
-            temp_list = []
-            for news in news_list:
-                temp_dict = {}
-                flag = False 
-                # temp_list = []
-                original_news = news
-                news = re.sub(r'[^a-z0-9 ]', ' ', news.lower())
-                news = re.sub(r'%\d[A-Za-z]|%\d', ' ', news)
-                news = re.sub(r'\s+', ' ',news)
-                to_check = news + ' ' + company_name
-                search_results = self.yahoo(to_check)
-                for result in search_results:
-                    if (bool(re.search(r'marketrealist', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'news', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'finance', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'tech', result))):
-                        temp_list.append(original_news + ' Source : ' + result + '')
-                        flag = True
-                        break
-                    elif self.checkNews(news, search_results[result], result):
-                        temp_dict[result] = self.checkNews(news, search_results[result], result)                 
-                if temp_dict and not temp_list:
-                    # print news
-                    if len(temp_dict) == 1:
-                        temp_list.append(original_news + ' Source : ' + "".join(temp_dict.values()) )
-                        flag = True
-                    elif not temp_list and len(temp_dict) > 1:
-                        flag = False
-                        for key in temp_dict:
-                            if bool(re.search(r'yahoo', key)) and bool(re.search(r'news', key)) or bool(re.search(r'yahoo', key)) and bool(re.search(r'finance', key)) or bool(re.search(r'yahoo', key)) and bool(re.search(r'tech', key)):
-                                temp_list.append(original_news + ' Source : ' + key + '')
-                                flag = True
-                                break
-                        if not temp_list:
-                            max_key = max(temp_dict.values())
-                            keys = [key for key in temp_dict if temp_dict[key] == max_key]
-                            temp_list.append(original_news + ' Source : ' + keys[0] + '')
+        try:
+            for kyear, news_list in json_data.items():
+                temp_list = []
+                for news in news_list:
+                    temp_dict = {}
+                    flag = False 
+                    # temp_list = []
+                    original_news = news
+                    news = re.sub(r'[^a-z0-9 ]', ' ', news.lower())
+                    news = re.sub(r'%\d[A-Za-z]|%\d', ' ', news)
+                    news = re.sub(r'\s+', ' ',news)
+                    to_check = news + ' ' + company_name
+                    search_results = self.yahoo(to_check)
+                    for result in search_results:
+                        if (bool(re.search(r'marketrealist', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'news', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'finance', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'tech', result))):
+                            temp_list.append(original_news + ' Source : ' + result + '')
                             flag = True
-                elif not flag:
-                    temp_list.append(original_news + ' Source : '+ summary_link)
-                # print temp_list
-                # print '__'*30
-            new_dict[kyear] = temp_list
-        # print new_dict
-        # print "--- %s seconds ---" % (time.time() - start_time)
-        # print json.dumps(json_data, indent = 4)
-        # print "\n"
-        # print json.dumps(new_dict, indent = 4)
+                            break
+                        elif self.checkNews(news, search_results[result], result):
+                            temp_dict[result] = self.checkNews(news, search_results[result], result)
+                    
+                    if temp_dict and not temp_list:
+                        # print news
+                        if len(temp_dict) == 1:
+                            temp_list.append(original_news + ' Source : ' + "".join(temp_dict.values()) )
+                            flag = True
+                        elif not temp_list and len(temp_dict) > 1:
+                            flag = False
+                            for key in temp_dict:
+                                if bool(re.search(r'yahoo', key)) and bool(re.search(r'news', key)) or bool(re.search(r'yahoo', key)) and bool(re.search(r'finance', key)) or bool(re.search(r'yahoo', key)) and bool(re.search(r'tech', key)):
+                                    temp_list.append(original_news + ' Source : ' + key + '')
+                                    flag = True
+                                    break
+                            if not temp_list:
+                                max_key = max(temp_dict.values())
+                                keys = [key for key in temp_dict if temp_dict[key] == max_key]
+                                temp_list.append(original_news + ' Source : ' + keys[0] + '')
+                                flag = True
+                    elif not flag:
+                        temp_list.append(original_news + ' Source : '+ summary_link)
+                    # print temp_list
+                    # print '__'*30
+                new_dict[kyear] = temp_list
+            # print new_dict
+            # print "--- %s seconds ---" % (time.time() - start_time)
+            # print json.dumps(json_data, indent = 4)
+            # print "\n"
+            # print json.dumps(new_dict, indent = 4)
+        except Exception as e:
+            print "Error in get source ", e
         return new_dict
     
     def clean(self, val):
@@ -105,7 +108,7 @@ class GetSource(object):
             # print link_details
             total = len(list(set(check_news) & set(link_details)))
             if total >= 3:
-                to_send = total
+                to_send = str(total)
         return to_send
 
 if __name__ == '__main__':

@@ -146,8 +146,12 @@ class Runner(object):
         db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
         mongo_doc = db.find_one({"company_name":company_name})
         mongo_obj.close()
-        if mongo_doc and str(mongo_doc["ppt_name"])+".pptx" in os.listdir("web/docs/All/"):
-            return True, mongo_doc["ppt_name"]
+        if mongo_doc:
+            if str(mongo_doc["ppt_name"])+".pptx" in os.listdir("web/docs/All/"):
+                return True, mongo_doc["ppt_name"]
+            else:
+                _ = db.delete_one({"company_name":company_name})
+                return False, ""
         else:
             return False, ""
         

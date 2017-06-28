@@ -187,7 +187,7 @@ class GetHandles(object):
 		link = ""
 		name = re.sub(r'[^A-Za-z0-9 ]', " ", name)
 		name = re.sub(r'\s+', " ", name)
-		name =name.split()
+		name = name.split()
 		name = [i.strip().lower() for i in name]
 		name = [i for i in name if len(i)>1]
 		
@@ -287,6 +287,12 @@ class GetHandles(object):
 				"source": "linkedin"
 			}
 		try:
+			name = re.sub(r'[^A-Za-z0-9 ]', " ", name)
+			name = re.sub(r'\s+', " ", name)
+			name = name.split()
+			name = [i.strip().lower() for i in name]
+			name = [i for i in name if len(i)>1]
+			name = " ".join(name)
 			search_phrase = name + ' ' + company
 			search_phrase = search_phrase.strip()
 			search_list = [ name + ' ' + self.company_clean_name, name + ' ' + self.comp_strip_name ]

@@ -101,9 +101,7 @@ class ProfileFinder(object):
             self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
             self.driver.get("https://www.linkedin.com/")
             WebDriverWait(self.driver, 100).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
-            # self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys("shashankdeshpande18@gmail.com")
-            # self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys("testing")
-            
+
             self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys(self.linkedin_config["username"])
             self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
             
@@ -268,7 +266,7 @@ class ProfileFinder(object):
                         #--------added becoz linkedin handle recevied from discover is sometimes wrong start---
                         if not data_to_send and "source" in linkedin_data and linkedin_data["source"] != "linkedin":
                             print "searching again on linkedIn for linkedin Handle ..."
-                            linkedin_data = self.getlinkedin_obj.linkedinSearch(name, company, comp_strip_name)
+                            linkedin_data = self.getlinkedin_obj.linkedinSearch(name, company)
                             if "linkedin" in linkedin_data:
                                 link = linkedin_data["linkedin"]
                             if link.strip():

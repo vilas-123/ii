@@ -53,7 +53,7 @@ class Linkedin(object):
 		
 	def check_exists_by_class_name(self, classname):
 		try:
-			self.driver.find_elements_by_class_name(classname)
+			self.driver.find_element_by_class_name(classname)
 		except NoSuchElementException:
 			return False
 		return True
@@ -184,15 +184,15 @@ class Linkedin(object):
 	
 				if self.check_exists_by_class_name("pv-accomplishments-section"):
 					user_info = self.getAccomplishments(user_info)
-	
+
 				# html = driver.find_element_by_xpath('//*[@id="profile-content"]/div').get_attribute('innerHTML')
 				html = self.driver.page_source
 				html = html.encode("utf-8")
 				user_info = self.htmlParser(html, user_info)
-	
+
 				if self.check_exists_by_class_name("pv-interests-section"):
 					user_info = self.getInterests(user_info)
-	
+
 				# self.driver.quit()
 				# print json.dumps(user_info, indent=4)
 				if user_info["experience"]:
@@ -392,6 +392,7 @@ class Linkedin(object):
 		return user_info
 
 	def getInterests(self, user_info):
+		print "in interests"
 		try:
 			person_link = self.driver.current_url
 			if re.search(r'\/\?(.+)', person_link):
@@ -402,35 +403,65 @@ class Linkedin(object):
 							 "companies":"interests/companies/",
 							 "groups":"interests/groups/",
 							 "schools":"interests/schools/"}
+
+			#-------for getting all interest fields and parsing first-------
+			self.driver.get(person_link + "interests/")
+			WebDriverWait(self.driver, 5).until(EC.presence_of_element_located((By.XPATH,'//*[@id="artdeco-modal-outlet"]')))
+			dialog_box = ""
+			dialog_box = self.driver.find_element_by_xpath('//*[@id="artdeco-modal-outlet"]')
+			if dialog_box:
+				int_html = dialog_box.get_attribute('innerHTML')
+			int_fields_list, int_fields = [], []
+			interest = BeautifulSoup(int_html, 'lxml')
+			interest_value = ""
+			match = re.findall(r'interests\/(.+)', self.driver.current_url )
+			if match:
+				interest_value = match[0].strip("/").lower().strip()
+			if interest_value:
+				user_info = self.interestParser(interest, interest_value, user_info )
+
+			int_fields_info =  interest.find("ul", {"class":"display-flex justify-flex-start list-style-none mt3"})
+			if int_fields_info:
+				int_fields_list = int_fields_info.find_all("li")
+			if int_fields_list:
+				int_fields = [ "".join(re.findall(r'following-(.+)',each["class"][0])).lower().strip() for each in int_fields_list if each["class"] and re.findall(r'following-(.+)',each["class"][0]) ]
+			if interest_value and int_fields and interest_value in int_fields:
+				del int_fields[int_fields.index(interest_value)]
+			interest_dict = {each:interest_dict[each] for each in int_fields}
+			#-------for getting all interest fields and parsing first ENDS-------
+
+			#-------for getting remaining interests fields--------
 			for key, val in interest_dict.iteritems():
 				interest_link = person_link + val
-				# print "Interest link ==>", interest_link
 				self.driver.get(interest_link)
 				WebDriverWait(self.driver, 5).until(EC.presence_of_element_located((By.XPATH,'//*[@id="artdeco-modal-outlet"]')))
 				dialog_box = ""
 				dialog_box = self.driver.find_element_by_xpath('//*[@id="artdeco-modal-outlet"]')
 				if dialog_box:
 					int_html = dialog_box.get_attribute('innerHTML')
-				int_info, interest_list = [], []
 				interest = BeautifulSoup(int_html, 'lxml')
-				interest_area = interest.find("ul", {"class":"entity-list row"})
-				if interest_area:
-					interest_list = interest_area.find_all("li")
-				if interest_list:
-					for each in interest_list:
-						int = {"name":"", "link":""}
-						int_name = each.find("span", {"class":"pv-entity__summary-title-text"})
-						int_link = each.find("a")
-						if int_link:
-							int["link"] = int_link["href"]
-						if int_name:
-							int["name"] = int_name.text.strip()
-							int_info.append(int)
-				user_info["interests"][key] = int_info
-				# print json.dumps(user_info["interests"], indent=4)
+				user_info = self.interestParser(interest, key, user_info)
 		except Exception as e:
 			print "Error in getInterests"
-		self.driver.get(person_link)
+		# self.driver.get(person_link)
+		return user_info
+
+	def interestParser(self, interest, key, user_info):
+		int_info, interest_list = [], []
+		interest_area = interest.find("ul", {"class":"entity-list row"})
+		if interest_area:
+			interest_list = interest_area.find_all("li")
+		if interest_list:
+			for each in interest_list:
+				int = {"name":"", "link":""}
+				int_name = each.find("span", {"class":"pv-entity__summary-title-text"})
+				int_link = each.find("a")
+				if int_link:
+					int["link"] = int_link["href"]
+				if int_name:
+					int["name"] = int_name.text.strip()
+					int_info.append(int)
+		user_info["interests"][key] = int_info
 		return user_info
 
 	def getAccomplishments(self, user_info):
@@ -452,7 +483,7 @@ class Linkedin(object):
 					if field == "honors":
 						user_info = self.getHonors(field_html, user_info)
 				except:
-					print field, " not exist"
+					print "\t", field, " not exist"
 		except Exception as e:
 			print "Error in getAccomplishments"
 		return user_info

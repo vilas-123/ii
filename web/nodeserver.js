@@ -259,7 +259,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         
     });
     
-    //get profile Event
+    //get get_feedback Event
     socket.on('get_feedback', function(data){
         console.log("data on company = ",data);
         var dataToSend = '';

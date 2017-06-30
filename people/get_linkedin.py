@@ -185,12 +185,6 @@ class GetHandles(object):
 		company = self.comp_strip_name
 		res_list = res_list[:3]
 		link = ""
-		name = re.sub(r'[^A-Za-z0-9 ]', " ", name)
-		name = re.sub(r'\s+', " ", name)
-		name = name.split()
-		name = [i.strip().lower() for i in name]
-		name = [i for i in name if len(i)>1]
-		
 		company = company.split()
 		company = [i.strip().lower() for i in company]
 		
@@ -209,7 +203,7 @@ class GetHandles(object):
 			if len(name) == 1 and name[0] in l_name:
 				name_flag = True
 			
-			elif len(name) >= 2 and name[0] in l_name and name[1] in l_name:
+			elif len(name) >= 2 and name[0] in l_name and name[-1] in l_name:
 				name_flag = True
 			l_company = ""
 			l_company = res.find("p",{"class":"subline-level-1"})

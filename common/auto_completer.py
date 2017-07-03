@@ -1,12 +1,15 @@
 import json
 from gearman import GearmanWorker
+from many_stop_words import get_stop_words
+from nltk.corpus import stopwords
 class AutoComplete(object):
     
     def __init__(self):
         with open("helper/companieslist.json","r") as compList:
             self.compList = json.load(compList)
         with open("helper/autocomplete_stopwords.txt","r") as stopList:
-            self.stopList = " " + stopList.read()
+            removewords = stopwords.words("english")
+            self.stopList = " " + " ".join(removewords.extend(get_stop_words()))
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("autoCompleteTata", self.completer)
 

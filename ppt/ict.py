@@ -171,7 +171,7 @@ class Ict_Ppt(object):
                  name = [d['name'] for d in data if d['name'] != 'Total ICT Expenditure' and d['name'] !="" and d['y'] !=""]
                  y = [d['y'] for d in data if d['name'] != 'Total ICT Expenditure' and d['name'] !="" and d['y'] !="" ]          
                  
-                 if y:byfunction_total=sum(map(float,y))
+                 # if y:byfunction_total=sum(map(float,y))
                             
                  total_ict = [d['y'] for d in data if d['name'] == 'Total ICT Expenditure']
                  #print total_ict
@@ -240,7 +240,7 @@ class Ict_Ppt(object):
                     y = [d[0] for d in unique_mylist ]
                     
                     #print name, y
-                    if y:segment_total=sum(map(float,y))
+                    # if y:segment_total=sum(map(float,y))
                         
                     r=0
                     g=153

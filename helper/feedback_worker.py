@@ -60,16 +60,18 @@ class FeedBackCollection(object):
     
     def run(self, gearman_job, gearman_data):
         collection_name_dict = {
-            "tata_overview_collection" : ["company_overview"],
-            "tata_finance_collection" : ["financial_overview"],
-            "tata_swot_collection" : ["swot_opportunities", "swot_strengths", "swot_threats", "swot_weaknesses"],                              
-            "tata_ict_collection" : ["ict"],
-            "tata_people_collection" : ["key_people"],
-            "tata_strategy_collection" : ["strategy_Risk_Factors", "strategy_Business", ],
-            "tata_geographic_collection" : ["geographical_presence"],
-            "tata_recent_development_collection" : "recent_development_2017"}
+            "feedback_collection_tata" : ["company_overview", "financial_overview","swot_opportunities", "swot_strengths", "swot_threats", "swot_weaknesses", "ict", "key_people", "strategy_Risk_Factors", "strategy_Business","geographical_presence", "recent_development_2017","recent_development_2016", "recent_development_2015", "recent_development_2014"]
+            # "tata_overview_collection" : ["company_overview"],
+            # "tata_finance_collection" : ["financial_overview"],
+            # "tata_swot_collection" : ["swot_opportunities", "swot_strengths", "swot_threats", "swot_weaknesses"],
+            # "tata_ict_collection" : ["ict"],
+            # "tata_people_collection" : ["key_people"],
+            # "tata_strategy_collection" : ["strategy_Risk_Factors", "strategy_Business", ],
+            # "tata_geographic_collection" : ["geographical_presence"],
+            # "tata_recent_development_collection" : "recent_development_2017"
+            }
         dump_doc = { "company_name" : ""}
-        collection_name = ""
+        collection_name = "feedback_collection_tata"
         data = json.loads(gearman_data.data)
         if "data" in data:
             data = data["data"]

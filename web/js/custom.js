@@ -47,8 +47,8 @@ $(document).ready(function() {
     });
     $('#feedback_form').on('submit',function(e){
         e.preventDefault();
-         var feedback_val = $('#feedback_text').val();
-         var source = $('#source_url').val();
+        var feedback_val = $('#feedback_text').val();
+        var source = $('#source_url').val();
         if(feedback_val && feedback_val.length > 0){
             $('#helpBlock2').hide();
             $('.form-group').removeClass('has-error');
@@ -63,10 +63,14 @@ $(document).ready(function() {
                 if(saved_data){
                     saved_data = JSON.parse(saved_data);
                     var sec_con = sec.trim().replace(' ','_');
-                    data[sec_con] = {"collection_name":sec_con,"like":choice,"value_bot":saved_data,"value_analyst":feedback_val,"source_link":source};    
+                    var ui_link = window.location.href;
+                    data[sec_con] = {"collection_name":sec_con,"like":choice,"value_bot":saved_data,
+                                    "value_analyst":feedback_val,"source_link":source,
+                                    "ui_link": ui_link };    
                     if(line){
                         data[sec]["value_bot"] = line;
                     }
+                    console.log("window.location.href ", window.location.href );
                     socket.emit('get_feedback',data);
                     $('.alert-success').fadeIn("slow");
                     $(this).prop("disabled",true);

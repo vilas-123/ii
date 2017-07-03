@@ -183,7 +183,7 @@ class OverviewSWOTCaller():
                 if "founder" in final_merged and final_merged["founder"]:
                     if "overview" not in final_merged:
                         final_merged["overview"] = {}
-                    final_merged["overview"]["founder"] = ", ".join(final_merged["founder"])
+                    final_merged["overview"]["founder"] = ", ".join(final_merged["founder"]).title()
                     del final_merged["founder"]
             print "*"*20
             print json.dumps(final_merged, indent = 4)

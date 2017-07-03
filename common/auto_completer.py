@@ -7,9 +7,10 @@ class AutoComplete(object):
     def __init__(self):
         with open("helper/companieslist.json","r") as compList:
             self.compList = json.load(compList)
-        with open("helper/autocomplete_stopwords.txt","r") as stopList:
-            removewords = stopwords.words("english")
-            self.stopList = " " + " ".join(removewords.extend(get_stop_words()))
+        removewords = stopwords.words("english")
+        tmp_list = list(get_stop_words())
+        removewords.extend(tmp_list)
+        self.stopList = " " + " ".join(removewords)
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("autoCompleteTata", self.completer)
 

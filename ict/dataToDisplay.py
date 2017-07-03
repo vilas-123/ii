@@ -31,7 +31,7 @@ class DisplayData(object):
         except Exception as e:
             print "\n Error in writeJson : ", traceback.format_exc()
 
-    def generateFinalData(self ,  company_id , channel , function , segment ):
+    def generateFinalData(self ,  company_id , channel , function , segment, source ):
         try:
             dataToVisualise = { "byChannel" : [] ,
                                 "byFunction" : [] ,
@@ -41,7 +41,7 @@ class DisplayData(object):
             dataToVisualise['byChannel'] = channel
             dataToVisualise['byFunction'] = function
             dataToVisualise['bySegment'] = segment
-            dataToVisualise['source'] = "Kable"
+            dataToVisualise['source'] = source
             self.writeJson( company_id ,'dataToVisualize',dataToVisualise)
         except Exception as e:
             print "\n Error in generateFinalData : ", traceback.format_exc()
@@ -130,7 +130,7 @@ class DisplayData(object):
         return detailedSegmentLocal
 
 
-    def main(self , company_id = "" ):
+    def main(self , company_id = "", source = "" ):
             try:
                 #print "inside DataToDisplay"
                 byChannel = "by_channel_processed"
@@ -146,7 +146,7 @@ class DisplayData(object):
                 channelData  = self.getDataByChannel(  company_id , byChannel)
                 functionData  = self.getDataByFunction( company_id , byFunction)
                 segmentData = self.generateDetailedSegment( company_id , bySegment, readFilemap)
-                FinalJson = self.generateFinalData(  company_id , channelData , functionData , segmentData)
+                FinalJson = self.generateFinalData(  company_id , channelData , functionData , segmentData, source)
             except Exception as e:
                 print "\n Error in main : ", traceback.format_exc()
 

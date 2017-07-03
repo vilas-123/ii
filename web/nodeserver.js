@@ -63,7 +63,7 @@ var updateStats = function(username, connect_count, socket_id) {
             var index_ASFB = iIds.allId.indexOf(socket_id);
             iIds.allId.splice(index_ASFB, 1);
         }
-    } 
+    }
     if (stats.nlpbot >= 0) {
         stats.status = true;
     } else {
@@ -106,12 +106,12 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     //save socket id
     //check the auth data sent by the client
     socket.on('authenticate', function(data){
-        
+
         checkAuthToken(data.token, function(err, success){
             console.log("\ndata on authentication :: ", data);
             if (!err && success){
                 console.log("Authenticated socket ", socket.id);
-            
+
                 socket.auth = true;
                 _.each(io.nsps, function(nsp) {
                     if(_.findWhere(nsp.sockets, {id: socket.id})) {
@@ -132,7 +132,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     //Disconnect Event
     socket.on('disconnect', function() {
         console.log("Disconnect - " , socket.id);
-        disconnectType = "";       
+        disconnectType = "";
         //getRedisData(socket.id);
         disconnectType = "";
         console.log("iIds.allId - " ,  iIds.allId);
@@ -140,44 +140,44 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         indAid = iIds.allId.indexOf(socket.id);
         indSAid = iIds.nlpbotId.indexOf(socket.id);
         indBid = iIds.botId.indexOf(socket.id);
-    
+
         if (indSAid != -1) {
             disconnectType = bot_name;
         } else if (indBid != -1) {
             disconnectType = "bot";
-        } 
+        }
         if (disconnectType !== "") {
             console.log("disconnect Type " + disconnectType);
             updateStats(disconnectType, -1, socket.id);
             socket.broadcast.emit('disc_count', {"stats": stats, "disconId": socket.id, "disconnectType": disconnectType});
         }
     });
-    
+
     socket.on("download_ppt_person", function(data){
         data = JSON.parse(data);
         console.log("got socket call to download person ppt..");
         MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
-    
+
                 db.collection('person_ppt', function (err, collection) {
                     console.log({name:data.name, company:data.company});
                      collection.find({name:data.name, company:data.company}).toArray(function(err, items) {
-                        if(err) throw err;  
+                        if(err) throw err;
                         console.log(items);
                         socket.emit("download_link",items.link);
                     });
-                    
+
                 });
-                        
+
         });
     });
-    
-    
-    
+
+
+
     //Message Event
     socket.on('message', function(data){
         console.log("data on message = ",data);
         var dataToSend = '';
-        
+
         var date = new Date();
         var input_timestamp = date.getTime();
         if (data._id === undefined){
@@ -199,12 +199,12 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
             if (!jsonContent.select_req) {
                 io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
             }
-            
+
             job.on("end", function(){
                 value = JSON.parse(data);
                 sId = value["sessionId"];
                 console.log("ui entered");
-                
+
              });
 
              job.on("error", function(error){
@@ -212,15 +212,15 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
              });
         });
     });
-    
+
     //get profile Event
     socket.on('get_profile', function(data){
         console.log("data on profile = ",data);
         var dataToSend = '';
-        
+
         var date = new Date();
         var input_timestamp = date.getTime();
-       
+
         var query_obj = {'name':data.name, 'linkedIn_handle':"", 'company': data.company, 'timestamp':input_timestamp, "socket_id": socket.id, "channel": "ui_p"};
         var job;
          dataToSend = JSON.stringify(query_obj);
@@ -231,54 +231,54 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
          }else{
             job = gearman_client.submitJob(profile_worker, dataToSend, background = false);
          }
-         
-         
+
+
              job.on("error", function(error){
                 console.log(error.message);
              });
-        
+
     });
-    
-    
+
+
     //get profile Event
     socket.on('get_company', function(data){
         console.log("data on company = ",data);
         var dataToSend = '';
-        
+
         var date = new Date();
         var input_timestamp = date.getTime();
-       
+
         var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui_p"};
-        
+
          dataToSend = JSON.stringify(query_obj);
-   
+
          var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
              job.on("error", function(error){
                 console.log(error.message);
              });
-        
+
     });
-    
+
     //get get_feedback Event
     socket.on('get_feedback', function(data){
         console.log("data on company = ",data);
         var dataToSend = '';
-        
+
         var date = new Date();
         var input_timestamp = date.getTime();
-       
+
         var query_obj = {'data':data,"socket_id": socket.id, "channel": "ui"};
-        
+
          dataToSend = JSON.stringify(query_obj);
-   
+
          var job = gearman_client.submitJob('push_feedback', dataToSend, background = true);
              job.on("error", function(error){
                 console.log(error.message);
              });
-        
+
     });
-    
-    
+
+
     socket.on("sfb_message", function(sfb_data){
         sfb_data = JSON.parse(sfb_data);
         //console.log("data on message = ",sfb_data);
@@ -286,7 +286,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         //sfb_bot_response
         io.to(socket.id).emit("sfb_bot_response" , data_to_send);
     });
-    
+
     socket.on('tata_overview', function(overview_data){
         //console.log("\n\noverview_data", overview_data)
         socket_id = overview_data.sId
@@ -294,7 +294,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         io.to(socket_id).emit("tata_overview_to_ui", overview_data);
 
     });
-    
+
      socket.on('data_not_found', function(data){
         console.log("\n\noverview_data", data)
         socket_id = data.sId
@@ -302,7 +302,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         io.to(socket_id).emit("tata_not_found_to_ui", data);
 
     });
- 
+
     socket.on('tata_swot', function(swot_data){
         //console.log("\n\t tata_swot", swot_data)
         socket_id = swot_data.sId
@@ -315,42 +315,42 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         delete finance_data.sId
         io.to(socket_id).emit("tata_finance_to_ui", finance_data);
     });
-    
+
     socket.on('tata_ict', function(ict_data){
         //console.log("\n\t tata_ict", ict_data);
         socket_id = ict_data.sId
         delete ict_data.sId
         io.to(socket_id).emit("tata_ict_to_ui", ict_data);
     });
-    
+
     socket.on('tata_people', function(people_data){
         //console.log("\n\t tata_people", people_data);
         socket_id = people_data.sId
         delete people_data.sId
         io.to(socket_id).emit("tata_people_to_ui", people_data);
     });
-    
+
     socket.on('tata_strategy', function(strategy_data){
         //console.log("\n\t tata_people", strategy_data);
         socket_id = strategy_data.sId
         delete strategy_data.sId
         io.to(socket_id).emit("tata_strategy_to_ui", strategy_data);
     });
-    
+
     socket.on('tata_geographic_presence', function(geographic_data){
         console.log("\n\t geographic_data", geographic_data);
         socket_id = geographic_data.sId
         delete geographic_data.sId
         io.to(socket_id).emit("tata_geographic_presence_to_ui", geographic_data);
     });
-    
+
     socket.on('tata_recent_development', function(recent_development_data){
         //console.log("\n\t tata_recent_development", recent_development_data);
         socket_id = recent_development_data.sId
         delete recent_development_data.sId
         io.to(socket_id).emit("tata_recent_development_data_to_ui", recent_development_data);
     });
-    
+
     socket.on('tata_client_relation_socket', function(client_relation_data){
         console.log("\n\t client_relation_data", client_relation_data);
         socket_id = client_relation_data.sId
@@ -376,27 +376,52 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
                     var company_value = data.profile_data.company.replace(/[^A-Za-z0-9]/g,"");
                     console.log(name_value, company_value);
                     collection.find({name:name_value, company:company_value}).toArray(function(err, items) {
-                        if(err) throw err;  
+                        if(err) throw err;
                         console.log(items);
                         if (items[0] !== undefined){
                             my_link = items[0].link.replace("web/","");
-                            io.to(socket_id).emit("tata_download_link_to_ui",items[0].link);    
+                            io.to(socket_id).emit("tata_download_link_to_ui",items[0].link);
                         }
                     });
                 });
             });
         }
-        
-        
+
+
     });
-    
-     
+
+    //get company names for autocomplete Event
+    socket.on('get_company_names', function(data){
+        console.log("data on company = ",data);
+        var dataToSend = '';
+
+        var date = new Date();
+        var input_timestamp = date.getTime();
+
+        var query_obj = {'data':data,"socket_id": socket.id, "channel": "ui"};
+
+         dataToSend = JSON.stringify(query_obj);
+
+         var job = gearman_client.submitJob('autoCompleteTata', dataToSend, background = false);
+         job.on("data", function(data){
+            job.on("end", function(){
+              data = JSON.parse(data);
+                io.to(socket.id).emit("tata_autocomplete",data);
+          });
+        });
+             job.on("error", function(error){
+                console.log(error.message);
+             });
+
+    });
+
+
     // response from chat_worker should come here
         //socket.on('response_to_node', function(data){
         //    console.log("\n data in response_to_node => ",data);
         //    var socket_id = getSocketID(data.sessionId);
         //    var bot_chat_data = {"chat_text": data.response_text , "username": "bot" , "escpSendId": socket_id};
-        //    
+        //
         //    io.to(socket_id).emit('resp_message', jsonContent);
         //    console.log("Job completed!");
         //});

@@ -260,8 +260,21 @@ socket.on("tata_overview_to_ui", function(tata_overview){
         },1000);
         enableTabs('overview','sec1');
     }
-    
+
 });
+
+
+socket.on("tata_autocomplete", function(data){
+    console.log(" auto company names", data);
+    if(tata_overview)
+    {
+
+        (tata_overview.overview_data);
+
+    }
+
+});
+
 socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);
     if(tata_strategy && tata_strategy.strategy_data && tata_strategy.strategy_data.source){

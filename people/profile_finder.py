@@ -156,10 +156,10 @@ class ProfileFinder(object):
         #for captcha and restricted account
         if "CaptchaV2ChallengeForm" in res.content:
             print "Error in Login"
-            raw_input("********** Captcha...!!!")
+            print "********** Captcha...!!!"
         elif "account-restricted" in res.content:
             print "Error in Login"
-            raw_input("********** Account restricted..!!")
+            print "********** Account restricted..!!"
         else:
             print "logged in successfully!"
         

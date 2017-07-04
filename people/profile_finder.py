@@ -180,7 +180,7 @@ class ProfileFinder(object):
         print "logging out.."
         headers = {
             'Connection':'close',
-            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
+            "User-Agent": self.user_agent
             }
         params = {
             "csrfToken":self.csrf_token,

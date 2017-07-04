@@ -59,7 +59,7 @@ class GetSource(object):
                     if temp_dict and not temp_list:
                         # print news
                         if len(temp_dict) == 1:
-                            temp_list.append(original_news + ' Source : ' + "".join(temp_dict.values()) )
+                            temp_list.append(original_news + ' Source : ' + "".join(temp_dict.keys()[0]) )
                             flag = True
                         elif not temp_list and len(temp_dict) > 1:
                             flag = False

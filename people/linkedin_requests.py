@@ -113,9 +113,11 @@ class LinkedinRequests():
 		}
 		try:
 			self.randomWait()
-			resp = self.session.get(url, headers=self.headers, proxies = self.proxy_dict)
-			if "json" in dir(resp):
-				data = resp.json()
+			if linkedin_id:
+				print "Getting data for ", linkedin_id
+				resp = self.session.get(url, headers=self.headers, proxies = self.proxy_dict)
+				if "json" in dir(resp):
+					data = resp.json()
 			if data:
 				person_api_id = ""
 				if "entityUrn" in data and data["entityUrn"]:
@@ -504,10 +506,19 @@ class LinkedinRequests():
 
 	def linkCleaner(self, link):
 		linkedin_id = ""
+		if re.search(r'\/pub\/', link):
+			headers = {
+				"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
+				}
+			resp = self.session.get(link, headers=headers)
+			if resp.status_code == 200:
+				link = resp.url
 		match = re.findall(r'in\/([^\/]+)\/?', link)
 		if match:
 			linkedin_id = match[0]
 			linkedin_id.strip()
+			if linkedin_id.lower() == "unavailable":
+				linkedin_id = ""
 		return linkedin_id
 
 	def randomWait(self):

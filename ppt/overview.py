@@ -129,9 +129,9 @@ class ComapanyOverview():
         self.title_style(text_frame, "Company Overview")
         shapes = slides.shapes
         #Overview Header
-        self.headingDesign(slides, shapes, left_dim = 0.6, top_dim = 1.5, width_dim = 6, height_dim = 0.35, text = "Overview")
+        self.headingDesign(slides, shapes, left_dim = 0.6, top_dim = 1.5, width_dim = 5.5, height_dim = 0.35, text = "Overview")
         #key Facts Header
-        self.headingDesign(slides, shapes, left_dim = 6.7, top_dim = 1.5, width_dim = 5.9, height_dim = 0.35, text = "Key Facts")
+        self.headingDesign(slides, shapes, left_dim = 6.2, top_dim = 1.5, width_dim = 6.9, height_dim = 0.35, text = "Key Facts")
         rows = len(set(first_topic) & set(data.keys()))
         total_number_of_words = 0
         if rows:
@@ -144,7 +144,7 @@ class ComapanyOverview():
                 if topic in data.keys() and data[topic]:
                     left = Inches(0.6)
                     top = Inches(1.9 + prev_height)
-                    width = Inches(6)
+                    width = Inches(5.5)
                     shape_height = (len(data[topic].split())/total_number_of_words) * 4.5
                     height = Inches(shape_height)
                     shape = shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top, width, height)
@@ -168,7 +168,7 @@ class ComapanyOverview():
             prev_height = 0
             for topic in second_topic:
                 if topic in data.keys():
-                    left = Inches(6.7)
+                    left = Inches(6.2)
                     top = Inches(1.9 + prev_height)
                     if topic == "website":
                         height = Inches(0.5)
@@ -191,9 +191,9 @@ class ComapanyOverview():
                     paragraph.alignment = PP_ALIGN.CENTER
                     paragraph.font.bold = False
                     text_frame.word_wrap = True
-                    left = Inches(8.3)
+                    left = Inches(7.8)
                     top = Inches(1.9 + prev_height)
-                    width = Inches(4.2)
+                    width = Inches(5.4)
                     if topic == "website":
                         height = Inches(0.5)
                         prev_height += 0.5
@@ -221,7 +221,7 @@ class ComapanyOverview():
                     text_frame.word_wrap = True
                     paragraph.font.size = Pt(12.5)
         self.putImage(slides, left_dim = 0.9, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style") 
-        self.putImage(slides, left_dim = 12.2, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style")         
+        self.putImage(slides, left_dim = 12.5, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style")         
         self.prs.save(self.path + ppt_name+'.pptx')
         return self.path + ppt_name+'.pptx'
     

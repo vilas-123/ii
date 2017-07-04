@@ -132,6 +132,7 @@ class ICTMain(object):
             company_name = ""
             data_Visualize_dict = {}
             json_data = json.loads(gearman_job.data)
+            # print json.dumps(json_data, indent = 4)
             ppt_found_flag = json_data.get("ppt_found", False)
             # self.login()
 
@@ -149,6 +150,11 @@ class ICTMain(object):
                         page_number = str(company_dict[0]['result_page']).lower().strip()
                         company_name = str(company_dict[0]['search_term']).lower().strip()
                         company_id = str(company_dict[0]['pid']).lower().strip()
+                        if "company_name" in company_dict[0] and company_dict[0]['company_name']:
+                            query_name = str(company_dict[0]['company_name']).lower().strip()
+                            source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
+                        else:
+                            source = "Kable"
                     if company_id:
                         company_id += '/'
                     if not os.path.exists('./ict/data/'+ company_id ):
@@ -160,7 +166,7 @@ class ICTMain(object):
 
                     if os.path.isfile('./ict/data/' + company_id + 'ict_raw_data.json'):
                         self.ict_data_transformation.main(company_id)
-                    self.display_data.main( company_id )
+                    self.display_data.main( company_id, source )
                     with open("./ict/data/"+  company_id  +"dataToVisualize.json", "r") as dj:
                         data_Visualize_dict = json.load(dj)
 
@@ -170,7 +176,7 @@ class ICTMain(object):
                     #print data_Visualize_dict
                     if data_Visualize_dict:
                         self.mongo_obj.storeCompanyData({ "collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict})
-            
+
             if not ppt_found_flag:
                 data_for_ppt = {
                             "data" : data_Visualize_dict,

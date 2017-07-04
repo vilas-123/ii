@@ -1,6 +1,8 @@
 import json
 import os
 import re
+from unidecode import unidecode
+
 class cleanDataOfKableInsideYahoo(object):
     def __init__(self):
         
@@ -66,7 +68,7 @@ class cleanDataOfKableInsideYahoo(object):
         
     def valueModifier(self,value,check="justforValue"):
         # print value
-        value=value.encode("utf-8")
+        value=unidecode(value)
         value=re.sub(r'^-$','',value )
         value=value.replace(",","")
         value=value.replace("/","-")        

@@ -156,10 +156,10 @@ class ProfileFinder(object):
         #for captcha and restricted account
         if "CaptchaV2ChallengeForm" in res.content:
             print "Error in Login"
-            raw_input("********** Captcha...!!!")
+            print "********** Captcha...!!!"
         elif "account-restricted" in res.content:
             print "Error in Login"
-            raw_input("********** Account restricted..!!")
+            print "********** Account restricted..!!"
         else:
             print "logged in successfully!"
         
@@ -180,7 +180,7 @@ class ProfileFinder(object):
         print "logging out.."
         headers = {
             'Connection':'close',
-            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
+            "User-Agent": self.user_agent
             }
         params = {
             "csrfToken":self.csrf_token,

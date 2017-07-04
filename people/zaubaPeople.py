@@ -15,6 +15,7 @@ class KeyPeopleZauba():
     
     def searchZauba(self, company_name):
         output = []
+        search_link = ""
         try:
             company_info_list = []
             company_url = ""
@@ -24,6 +25,7 @@ class KeyPeopleZauba():
             }
             print "company name: ", company_name
             search = requests.get("https://www.zaubacorp.com/custom-search", data = param, proxies = self.proxy_dict)
+            
             soup = BeautifulSoup(search.content,"lxml")
             search_results = []
             search_results = soup.find_all("div")
@@ -50,7 +52,7 @@ class KeyPeopleZauba():
         except:
             print traceback.format_exc()
         print "Output From Zauba ===>\n", output
-        return output
+        return output, company_url
 
     def covertToFormat(self, result):
         emp_details = result["director details"]
@@ -125,6 +127,7 @@ class KeyPeopleZauba():
         container = soup.find("div",{"class":"contaier"}).find_next("div")
         #getting the description first
         tag = soup.find("div",{"class":"contaier"}).find_next("div")
+
         while(True):
             if tag.next_element.name == 'div':
                 break
@@ -181,5 +184,5 @@ class KeyPeopleZauba():
 
 if __name__ == '__main__':
     scrap_obj = KeyPeopleZauba()
-    res = scrap_obj.searchZauba('light information')
+    res = scrap_obj.searchZauba('flipkart')
     print "Final output: ",json.dumps(res, indent=4)

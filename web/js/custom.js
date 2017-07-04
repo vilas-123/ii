@@ -383,11 +383,11 @@ function createRecentDevelopmentTable(data){
                 if(data[year][i].indexOf("Source") !== -1){
                     
                     var link = data[year][i].split('Source :');
-                    if(link[1].indexOf("kable") !== -1){
-                         str = link[0]+'&nbsp;Source:[kable]';
-                    } else {
+                    //if(link[1].indexOf("kable") !== -1){
+                         //str = link[0]+'&nbsp;Source:[kable]';
+                    //} else {
                          str = link[0]+'&nbsp;Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';    
-                    }
+                    //}
                      
                 } else{
                     str = data[year][i];

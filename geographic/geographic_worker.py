@@ -48,6 +48,7 @@ class GeographicPresence(object):
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             kable_summary_link = data_dict["summary_link"]
+            kable_source = data_dict["kable_source"]
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
                 
@@ -77,7 +78,7 @@ class GeographicPresence(object):
                 print geographic_presence
                 geographic_presence["sources"] = []
                 if kable_countries:
-                    geographic_presence["sources"].append(kable_summary_link)
+                    geographic_presence["sources"].append(kable_source)
                 if self.country_list_iv:
                     geographic_presence["sources"].append("iv")
                 if excel_countries:

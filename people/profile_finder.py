@@ -123,6 +123,7 @@ class ProfileFinder(object):
         self.profile_counter = 0
         print "-----"*20
         print "in login"
+        self.randomWait()
         HOMEPAGE_URL = 'https://www.linkedin.com'
         LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
         print "getting content"
@@ -279,6 +280,11 @@ class ProfileFinder(object):
             print "Threshold reached.."
             self.linkedinLogout()
             self.linkedinLogin()
+
+    def randomWait(self):
+        wait_time = random.uniform(1,20)
+        print "wait time : ",wait_time
+        time.sleep(wait_time)
 
     def getPerson(self, gearman_job, job):
         default_output = {

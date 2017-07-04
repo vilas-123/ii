@@ -263,6 +263,8 @@ class LinkedinRequests():
 		print "in getSkills"
 		skills_section = self.getAllFields( "skills", person_api_id, skill_details)
 		user_info["skills"] = [ each["name"] for each in skills_section]
+		if len(user_info["skills"]) >10:
+			user_info["skills"] = user_info["skills"][:10]
 		return user_info
 
 	def getMemberships(self, member_section, user_info):

@@ -23,9 +23,8 @@ class News():
 		# self.driver = webdriver.Chrome()
 		self.to_check_date = datetime.datetime.strftime(datetime.datetime.now() - timedelta(days = 365), "%Y-%m-%d")
 
-	def main(self, driver, company, name = ""):
+	def main(self, company, name = ""):
 		print "inside News"
-		self.driver = driver
 		output = []
 		company = self.cleaner_obj.synonymsMatch(company, True)
 		name = re.sub(r'[^a-z]', ' ', name.lower())

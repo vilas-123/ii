@@ -118,6 +118,7 @@ class KeyPeople(object):
         kable_session = ""
         company_overview = ""
         result = []
+        kable_source = ""
         print "in getKeyPeople worker run"
         data_dict = json.loads(job.data)
         # print "*"*30
@@ -129,6 +130,7 @@ class KeyPeople(object):
             company_name = ""
             if company_dict and "company_name" in company_dict[0] and company_dict[0]["company_name"]:
                 company_name = company_dict[0]["company_name"]
+                kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + str(company_name) + "&n=" + str(company_dict[0]["pid"])
             ticker_list = company_dict[0]["ticker"].split(",")
             ticker_list = [i.strip() for i in ticker_list]
             if company_dict[0]["stripped_country"] == "US":
@@ -160,9 +162,11 @@ class KeyPeople(object):
                     data_source = ""
                     if discover_url and discover_session:
                         print "inside discover"
+                        discover_url_list = discover_url.split('/')
+                        discover_company_id = discover_url_list[-1]
                         result = self.obj_discover.start(discover_session, discover_url)
                         if result:
-                            data_source = "https://discoverorg.com/"
+                            data_source = "https://go.discoverydb.com/eui/#/company/" + str(discover_company_id )
                             result[0]["source"] = data_source
                     if not result:      # and iv_url and iv_session:
                         print "data not found from discover"
@@ -174,15 +178,15 @@ class KeyPeople(object):
                     if not result and kable_url and kable_session:
                         print "data not found from insideView"
                         print "inside kable"
-                        result = self.obj_kable.extractEmployee(kable_session, kable_url)
+                        result = self.obj_kable.extractEmployee(kable_session, kable_url, kable_source)
                         if result:
-                            data_source = "http://www.kable.co.uk/"
+                            data_source = kable_source
                     if not result:
                         print "data not found from kable"
                         print "inside zauba"
-                        result = self.obj_zauba.searchZauba(company_name)
+                        result, zuba_link = self.obj_zauba.searchZauba(company_name)
                         if result:
-                            data_source = "https://www.zaubacorp.com/"
+                            data_source = zuba_link
                     if data_source != "discoverorg.com" and result and "children" in result[0]:
                         result[0]["source"] = data_source
                         if len(result[0]["children"]) > 10:
@@ -195,6 +199,9 @@ class KeyPeople(object):
             else:
                 print "data found from bloomberg"
                 data_source = "www.bloomberg.com"
+                if "blmbrg_link" in result[-1]:
+                    data_source = result[-1]["blmbrg_link"]
+                    result = result[:-1]
                 result = self.format_modify_bloomberg(result, company_name)
                 if data_source and result and "children" in result[0]:
                     result[0]["source"] = data_source

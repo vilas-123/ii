@@ -30,10 +30,10 @@ class GetSource(object):
         # print json.dumps(source_dict, indent = 4)
         return source_dict
                   
-    def getSource(self, json_data, company_name,summary_link):
+    def getSource(self, kable_source, json_data, company_name,summary_link):
         new_dict = {}        
         start_time = time.time()
-        
+        print "kable_source", kable_source
         # temp_dict = {}
         try:
             for kyear, news_list in json_data.items():
@@ -74,7 +74,7 @@ class GetSource(object):
                                 temp_list.append(original_news + ' Source : ' + keys[0] + '')
                                 flag = True
                     elif not flag:
-                        temp_list.append(original_news + ' Source : '+ summary_link)
+                        temp_list.append(original_news + ' Source : '+ kable_source)
                     # print temp_list
                     # print '__'*30
                 new_dict[kyear] = temp_list

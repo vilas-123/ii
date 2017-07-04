@@ -229,7 +229,7 @@ class FinancialDetails(object):
             company_financial_json["quarterly"] = quarterly_dict
             self.dumpJson(company_financial_json , self.inside_view_path)
             company_financial_json=self.referencer.insideview(company_financial_json)
-            company_financial_json['source'] = 'insideview'
+            company_financial_json['source'] = insideView_url
         except Exception,e:
             print e
         return company_financial_json

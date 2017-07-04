@@ -126,7 +126,19 @@ class ProfileFinder(object):
         HOMEPAGE_URL = 'https://www.linkedin.com'
         LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
         print "getting content"
-        html = self.session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
+        user_agents_list = [
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_8_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/32.0.1664.3 Safari/537.36",
+            "Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1500.55 Safari/537.36",
+            "Mozilla/5.0 (X11; CrOS i686 3912.101.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1453.116 Safari/537.36",
+            "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/28.0.1468.0 Safari/537.36"
+            ]
+        self.user_agent = random.choice(user_agents_list)
+        headers = {
+            'Connection':'close',
+            "User-Agent": self.user_agent
+            }
+        html = self.session.get(HOMEPAGE_URL, headers=headers, proxies = self.proxy_dict).content
     
         soup = BeautifulSoup(html,'lxml')
         csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
@@ -137,10 +149,6 @@ class ProfileFinder(object):
             'loginCsrfParam': csrf_login_token
         }
         print "Login CSRF ==> ", csrf_login_token 
-        headers = {
-            'Connection':'close',
-            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
-            }
         print "sending request"
         res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
         
@@ -202,7 +210,7 @@ class ProfileFinder(object):
             print "found linkedIn handle going on linkedIn ..."
             self.profile_counter += 1 
             # profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
-            profile = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token ,default_output, name, company)
+            profile = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent ,default_output, name, company)
             # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         return profile
 

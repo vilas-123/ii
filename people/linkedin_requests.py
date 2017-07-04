@@ -100,21 +100,21 @@ class LinkedinRequests():
 			print "Not logged out, session is active!!"
 		print "-----"*20
 
-	def getPersonInfo(self, link, session, csrf_token, default_output, name, company=""):
+	def getPersonInfo(self, link, session, csrf_token, user_agent, default_output, name, company=""):
 		output = {}
 		self.session = session
-		self.csrf_token = csrf_token
-		linkedin_id = self.linkCleaner(link)
+		linkedin_id = self.linkCleaner(link, user_agent)
 		user_info = deepcopy(default_output)
 		data = []
 		url = "https://www.linkedin.com/voyager/api/identity/profiles/{}/profileView".format(linkedin_id)
 		self.headers = {
-			"csrf-token": self.csrf_token
+			"User-Agent": user_agent,
+			"csrf-token": csrf_token
 		}
 		try:
-			self.randomWait()
 			if linkedin_id:
 				print "Getting data for ", linkedin_id
+				self.randomWait()
 				resp = self.session.get(url, headers=self.headers, proxies = self.proxy_dict)
 				if "json" in dir(resp):
 					data = resp.json()
@@ -504,11 +504,11 @@ class LinkedinRequests():
 			output_summary = output_summary.strip()
 		return output_summary
 
-	def linkCleaner(self, link):
+	def linkCleaner(self, link, user_agent):
 		linkedin_id = ""
 		if re.search(r'\/pub\/', link):
 			headers = {
-				"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
+				"User-Agent": user_agent
 				}
 			resp = self.session.get(link, headers=headers)
 			if resp.status_code == 200:

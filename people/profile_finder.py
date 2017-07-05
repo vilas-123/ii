@@ -363,7 +363,7 @@ class ProfileFinder(object):
                         #--------added becoz linkedin handle recevied from discover is sometimes wrong start---
                         if not data_to_send and "source" in linkedin_data and linkedin_data["source"] != "linkedin":
                             print "searching again on linkedIn for linkedin Handle ..."
-                            linkedin_data = self.getlinkedin_obj.linkedinSearch(name, company)
+                            linkedin_data = self.getlinkedin_obj.linkedinSearch(name, company, self.session, self.csrf_token, self.user_agent)
                             if "linkedin" in linkedin_data:
                                 link = linkedin_data["linkedin"]
                             if link.strip():

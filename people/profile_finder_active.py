@@ -504,5 +504,5 @@ if __name__ == '__main__':
         obj.gm_worker.work()
     except:
         print traceback.format_exc()
-        obj.driver.close()
+        obj.linkedinLogout()
         # SocketConnection().disconnect()

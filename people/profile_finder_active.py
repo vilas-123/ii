@@ -383,7 +383,7 @@ class ProfileFinder(object):
                     elif name:
                         print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
                         # linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, self.go_on_linkedin, company, comp_strip_name)
-                        linkedin_data = self.getlinkedin_obj.searchPerson(name, self.session, self.csrf_token, self.go_on_linkedin, company, comp_strip_name)
+                        linkedin_data = self.getlinkedin_obj.searchPerson(name, self.session, self.csrf_token, self.user_agent, self.go_on_linkedin, company, comp_strip_name)
                         print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                         if "linkedin" in linkedin_data:
                             link = linkedin_data["linkedin"]

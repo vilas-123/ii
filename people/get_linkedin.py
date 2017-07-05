@@ -22,9 +22,7 @@ class GetHandles(object):
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.user_key = "01dd73bcbbdfb9ae76af99f0e0a7a677"
 		self.url = "https://api.crunchbase.com/v/3/odm-people"
-		self.headers = {
-			'User-Agent': 'Mozilla/5.0 (Windows; U; MSIE 9.0; Windows NT 9.0; en-US)'
-		}
+		# self.loginLinkedin()
 
 	# def loginLinkedin(self):
 	# 	print "-----"*20
@@ -42,10 +40,11 @@ class GetHandles(object):
 	# 		'session_password':'light123',
 	# 		'loginCsrfParam': csrf_login_token,
 	# 	}
-	# 	print "Login CSRF ==> ", csrf_login_token 
+	# 	print "Login CSRF ==> ", csrf_login_token
+	# 	self.user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
 	# 	headers = {
 	# 		'Connection':'close',
-	# 		"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
+	# 		"User-Agent": self.user_agent
 	# 		}
 	# 	print "sending request"
 	# 	res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
@@ -304,9 +303,10 @@ class GetHandles(object):
 		search_link = "https://www.linkedin.com/voyager/api/search/cluster?count=10&guides=List(v-%3EPEOPLE)&keywords={}&origin=SWITCH_SEARCH_VERTICAL&q=guided&start=0".format(search_phrase.replace(" ","%20"))
 		# print search_link
 		headers = {
+			"User-Agent": self.user_agent,
 			"csrf-token": self.csrf_token
 		}
-		self.randomWait()
+		# self.randomWait()
 		resp = self.session.get(search_link, headers=headers)
 		if "json" in dir(resp):
 			searchJson = resp.json()
@@ -375,13 +375,14 @@ class GetHandles(object):
 			output["linkedin"] = self.matchPerson(results, name)
 		return output
 
-	def searchPerson(self, name, session, csrf_token, go_on_linkedin, company, comp_strip_name):
+	def searchPerson(self, name, session, csrf_token, user_agent, go_on_linkedin, company, comp_strip_name):
 		result = {}
 		if not go_on_linkedin:
 			return result
 		
 		self.session = session
 		self.csrf_token = csrf_token
+		self.user_agent = user_agent
 		print "searching in crunchbase ..."
 		self.comp_strip_name = comp_strip_name.lower().strip()
 		self.company_clean_name = self.getCompanyCleanName(company).lower().strip()
@@ -405,12 +406,12 @@ if __name__ == '__main__':
 	obj = GetHandles()
 	name ="mark sunday"
 	company = "oracle"
-	driver = ""
+	session, csrf, user_agent = "","",""
 	go_on_linkedin = True
 	comp_strip_name = "oracle"
 	# name = raw_input("Name: ")
 	# company = raw_input("Company: ")
-	res = obj.searchPerson(name, driver, go_on_linkedin, company, comp_strip_name)
+	res = obj.searchPerson(name, session, csrf, user_agent, go_on_linkedin, company, comp_strip_name)
 	print json.dumps(res,indent=4)
 	# 
 	# permalink = "mark-zuckerberg"

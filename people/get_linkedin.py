@@ -24,49 +24,51 @@ class GetHandles(object):
 		self.url = "https://api.crunchbase.com/v/3/odm-people"
 		# self.loginLinkedin()
 
-	# def loginLinkedin(self):
-	# 	print "-----"*20
-	# 	print "in login"
-	# 	HOMEPAGE_URL = 'https://www.linkedin.com'
-	# 	LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
-	# 	print "getting content"
-	# 	html = self.session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
-	# 
-	# 	soup = BeautifulSoup(html,'lxml')
-	# 	csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
-	# 	print "got content"
-	# 	login_information = {
-	# 		'session_key':'joshi.sachin@yandex.com',
-	# 		'session_password':'light123',
-	# 		'loginCsrfParam': csrf_login_token,
-	# 	}
-	# 	print "Login CSRF ==> ", csrf_login_token
-	# 	self.user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
-	# 	headers = {
-	# 		'Connection':'close',
-	# 		"User-Agent": self.user_agent
-	# 		}
-	# 	print "sending request"
-	# 	res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
-	# 	
-	# 	#for captcha and restricted account
-	# 	if "CaptchaV2ChallengeForm" in res.content:
-	# 		raw_input("********** Captcha...!!!")
-	# 	elif "account-restricted" in res.content:
-	# 		raw_input("********** Account restricted..!!")
-	# 
-	# 	code = soup.find("code", {"id":"__pageContext__"})
-	# 	self.csrf_token = ""
-	# 	if code.contents:
-	# 		contents = json.loads(code.contents[0])
-	# 		if contents and "csrfToken" in contents and contents["csrfToken"]:
-	# 			self.csrf_token = contents["csrfToken"]
-	# 			print "CSRF token ==> ", self.csrf_token
-	# 	self.headers = {
-	# 		"csrf-token": self.csrf_token
-	# 	}
-	# 	print "logged in successfully!"
-	# 	print "-----"*20
+	def loginLinkedin(self):
+		print "-----"*20
+		print "in login"
+		HOMEPAGE_URL = 'https://www.linkedin.com'
+		LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
+		print "getting content"
+		html = self.session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
+	
+		soup = BeautifulSoup(html,'lxml')
+		csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
+		print "got content"
+		login_information = {
+			'session_key':'joshi.sachin@yandex.com',
+			'session_password':'light123',
+			'loginCsrfParam': csrf_login_token,
+		}
+		print "Login CSRF ==> ", csrf_login_token
+		self.user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
+		headers = {
+			'Connection':'close',
+			"User-Agent": self.user_agent
+			}
+		print "sending request"
+		res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
+		
+		#for captcha and restricted account
+		if "CaptchaV2ChallengeForm" in res.content:
+			print "Login failed: Captcha"
+			# raw_input("********** Captcha...!!!")
+		elif "account-restricted" in res.content:
+			print "Login failed: Restricted"
+			# raw_input("********** Account restricted..!!")
+	
+		code = soup.find("code", {"id":"__pageContext__"})
+		self.csrf_token = ""
+		if code.contents:
+			contents = json.loads(code.contents[0])
+			if contents and "csrfToken" in contents and contents["csrfToken"]:
+				self.csrf_token = contents["csrfToken"]
+				print "CSRF token ==> ", self.csrf_token
+		self.headers = {
+			"csrf-token": self.csrf_token
+		}
+		print "logged in successfully!"
+		print "-----"*20
 
 	def loginDiscover(self):
 		auth = {
@@ -306,10 +308,12 @@ class GetHandles(object):
 			"User-Agent": self.user_agent,
 			"csrf-token": self.csrf_token
 		}
-		# self.randomWait()
+		self.randomWait()
 		resp = self.session.get(search_link, headers=headers)
-		if "json" in dir(resp):
+		if resp.status_code == 200 and "json" in dir(resp):
 			searchJson = resp.json()
+		else:
+			print "Linkedin search failed ", resp.status_code, resp.content
 		search_results, profiles = [],[]
 		if searchJson and "elements" in searchJson and searchJson["elements"]:
 			search = searchJson["elements"][0]

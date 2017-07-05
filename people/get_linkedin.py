@@ -18,57 +18,57 @@ class GetHandles(object):
 	
 	def __init__(self):
 		self.cln_obj = Cleaner()
-		# self.session = requests.session()
+		# self.linkedin_session = requests.session()
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.user_key = "01dd73bcbbdfb9ae76af99f0e0a7a677"
 		self.url = "https://api.crunchbase.com/v/3/odm-people"
 		# self.loginLinkedin()
 
-	def loginLinkedin(self):
-		print "-----"*20
-		print "in login"
-		HOMEPAGE_URL = 'https://www.linkedin.com'
-		LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
-		print "getting content"
-		html = self.session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
-	
-		soup = BeautifulSoup(html,'lxml')
-		csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
-		print "got content"
-		login_information = {
-			'session_key':'joshi.sachin@yandex.com',
-			'session_password':'light123',
-			'loginCsrfParam': csrf_login_token,
-		}
-		print "Login CSRF ==> ", csrf_login_token
-		self.user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
-		headers = {
-			'Connection':'close',
-			"User-Agent": self.user_agent
-			}
-		print "sending request"
-		res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
-		
-		#for captcha and restricted account
-		if "CaptchaV2ChallengeForm" in res.content:
-			print "Login failed: Captcha"
-			# raw_input("********** Captcha...!!!")
-		elif "account-restricted" in res.content:
-			print "Login failed: Restricted"
-			# raw_input("********** Account restricted..!!")
-	
-		code = soup.find("code", {"id":"__pageContext__"})
-		self.csrf_token = ""
-		if code.contents:
-			contents = json.loads(code.contents[0])
-			if contents and "csrfToken" in contents and contents["csrfToken"]:
-				self.csrf_token = contents["csrfToken"]
-				print "CSRF token ==> ", self.csrf_token
-		self.headers = {
-			"csrf-token": self.csrf_token
-		}
-		print "logged in successfully!"
-		print "-----"*20
+	# def loginLinkedin(self):
+	# 	print "-----"*20
+	# 	print "in login"
+	# 	HOMEPAGE_URL = 'https://www.linkedin.com'
+	# 	LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
+	# 	print "getting content"
+	# 	html = self.linkedin_session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
+	# 
+	# 	soup = BeautifulSoup(html,'lxml')
+	# 	csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
+	# 	print "got content"
+	# 	login_information = {
+	# 		'session_key':'joshi.sachin@yandex.com',
+	# 		'session_password':'light123',
+	# 		'loginCsrfParam': csrf_login_token,
+	# 	}
+	# 	print "Login CSRF ==> ", csrf_login_token
+	# 	self.user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
+	# 	headers = {
+	# 		'Connection':'close',
+	# 		"User-Agent": self.user_agent
+	# 		}
+	# 	print "sending request"
+	# 	res = self.linkedin_session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
+	# 	
+	# 	#for captcha and restricted account
+	# 	if "CaptchaV2ChallengeForm" in res.content:
+	# 		print "Login failed: Captcha"
+	# 		# raw_input("********** Captcha...!!!")
+	# 	elif "account-restricted" in res.content:
+	# 		print "Login failed: Restricted"
+	# 		# raw_input("********** Account restricted..!!")
+	# 
+	# 	code = soup.find("code", {"id":"__pageContext__"})
+	# 	self.csrf_token = ""
+	# 	if code.contents:
+	# 		contents = json.loads(code.contents[0])
+	# 		if contents and "csrfToken" in contents and contents["csrfToken"]:
+	# 			self.csrf_token = contents["csrfToken"]
+	# 			print "CSRF token ==> ", self.csrf_token
+	# 	self.headers = {
+	# 		"csrf-token": self.csrf_token
+	# 	}
+	# 	print "logged in successfully!"
+	# 	print "-----"*20
 
 	def loginDiscover(self):
 		auth = {
@@ -309,7 +309,7 @@ class GetHandles(object):
 			"csrf-token": self.csrf_token
 		}
 		self.randomWait()
-		resp = self.session.get(search_link, headers=headers)
+		resp = self.linkedin_session.get(search_link, headers=headers)
 		if resp.status_code == 200 and "json" in dir(resp):
 			searchJson = resp.json()
 		else:
@@ -384,7 +384,7 @@ class GetHandles(object):
 		if not go_on_linkedin:
 			return result
 		
-		self.session = session
+		self.linkedin_session = session
 		self.csrf_token = csrf_token
 		self.user_agent = user_agent
 		print "searching in crunchbase ..."

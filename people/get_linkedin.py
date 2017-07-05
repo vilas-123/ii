@@ -287,9 +287,9 @@ class GetHandles(object):
 				output["linkedin"] = self.matchPerson(results, name)
 			elif not all(map(lambda x: x == search_phrase, search_list)):
 				print "No result found"
-				output = self.repeatLinkedinSearch(name, output, 1)
+				output = self.self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent, 1)
 				if "linkedin" in output and not output["linkedin"] and not self.company_clean_name == self.comp_strip_name:
-					output = self.repeatLinkedinSearch(name, output)
+					output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent)
 
 			if results and "linkedin" in output and not output["linkedin"] and not all(map(lambda x: x == search_phrase, search_list)):
 				print "Results found but No match"
@@ -308,7 +308,7 @@ class GetHandles(object):
 			"User-Agent": user_agent,
 			"csrf-token": csrf_token
 		}
-		# self.randomWait()
+		self.randomWait()
 		resp = linkedin_session.get(search_link, headers=headers)
 		if resp.status_code == 200 and "json" in dir(resp):
 			searchJson = resp.json()

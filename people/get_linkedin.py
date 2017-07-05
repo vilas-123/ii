@@ -287,7 +287,7 @@ class GetHandles(object):
 				output["linkedin"] = self.matchPerson(results, name)
 			elif not all(map(lambda x: x == search_phrase, search_list)):
 				print "No result found"
-				output = self.self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent, 1)
+				output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent, 1)
 				if "linkedin" in output and not output["linkedin"] and not self.company_clean_name == self.comp_strip_name:
 					output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent)
 

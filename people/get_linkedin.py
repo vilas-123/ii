@@ -166,7 +166,10 @@ class GetHandles(object):
 			company = company.lower().strip()
 			link = "https://api.crunchbase.com/v/3/odm-people?name={}&user_key=01dd73bcbbdfb9ae76af99f0e0a7a677".format(name.encode('utf-8'))
 			res = requests.get(link, proxies = self.proxy_dict)
-			data = res.json()["data"]["items"]
+			res = res.json()
+			data = []
+			if "data" in res and res["data"] and "items" in res["data"] and res["data"]["items"]:
+				data = res["data"]["items"]
 			if data:
 				for each in data:
 					if each["type"] == "Person" and each["properties"] and each["properties"]["organization_name"]:

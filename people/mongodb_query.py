@@ -105,6 +105,18 @@ class DBQuery(object):
                 break
         return profile
     
+    def checkInBlankCollection(self, name, company):
+        flag = False
+        cursor = self.mongo_db[self.collection_blank].find({
+                                        "name" : {'$regex': name,"$options":'i'},
+                                        "company" : {'$regex': company,"$options":'i'}
+                                    })
+        count = cursor.count()
+        if count:
+            flag = True
+        print "Blank DB count : ",count,flag
+        return flag
+    
     def checkPersonExistsByName(self, name, company):
         profile = {}
         count = 0

@@ -125,7 +125,14 @@ class KeyPeople(object):
         # print json.dumps(data_dict, indent = 4)
         # print "*"*30
         try:
-            company_dict = data_dict["company_data"]
+            company_dict = []
+            if "company_data" in data_dict and data_dict["company_data"]:
+                company_dict = data_dict["company_data"]
+            
+            country = ""
+            if company_dict and "stripped_country" in company_dict[0]:
+                country = company_dict[0]["stripped_country"]
+                
             ppt_found_flag = data_dict.get("ppt_found", False)
             company_name = ""
             if company_dict and "company_name" in company_dict[0] and company_dict[0]["company_name"]:
@@ -183,8 +190,9 @@ class KeyPeople(object):
                             data_source = kable_source
                     if not result:
                         print "data not found from kable"
-                        print "inside zauba"
-                        result, zuba_link = self.obj_zauba.searchZauba(company_name)
+                        if country == "IN":
+                            print "inside zauba"
+                            result, zuba_link = self.obj_zauba.searchZauba(company_name)
                         if result:
                             data_source = zuba_link
                     if data_source != "discoverorg.com" and result and "children" in result[0]:

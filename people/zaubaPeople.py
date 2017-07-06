@@ -5,6 +5,7 @@ import re, traceback
 import json
 from people.name_checker import GetCompany
 from common.get_proxy import GetProxyClass
+from helper.cleaner import Cleaner
 
 class KeyPeopleZauba():
     
@@ -12,9 +13,11 @@ class KeyPeopleZauba():
         self.details = ['company details','share capital & number of employees','listing and annual compliance details','contact details','director details']
         self.name_checker = GetCompany()
         self.proxy_dict = GetProxyClass().getProxy()
+        self.cleaner_obj = Cleaner()
     
     def searchZauba(self, company_name):
         output = []
+        search_link = ""
         try:
             company_info_list = []
             company_url = ""
@@ -24,6 +27,15 @@ class KeyPeopleZauba():
             }
             print "company name: ", company_name
             search = requests.get("https://www.zaubacorp.com/custom-search", data = param, proxies = self.proxy_dict)
+            company_clean_name = self.cleaner_obj.synonymsMatch(company_name, True)
+            if "no company found" in str(search.content).lower() and company_clean_name.strip().lower() != company_name.strip().lower():
+                print "Search result not found for", company_name
+                param = {
+                    "search": company_clean_name,
+                    "filter": "company"
+                }
+                print "Now searching for", company_clean_name
+                search = requests.get("https://www.zaubacorp.com/custom-search", data = param, proxies = self.proxy_dict)
             soup = BeautifulSoup(search.content,"lxml")
             search_results = []
             search_results = soup.find_all("div")
@@ -49,8 +61,8 @@ class KeyPeopleZauba():
                     output = self.extractInfoZ(company_url)
         except:
             print traceback.format_exc()
-        print "Output From Zauba ===>\n", output
-        return output
+        # print "Output From Zauba ===>\n", output
+        return output, company_url
 
     def covertToFormat(self, result):
         emp_details = result["director details"]
@@ -125,6 +137,7 @@ class KeyPeopleZauba():
         container = soup.find("div",{"class":"contaier"}).find_next("div")
         #getting the description first
         tag = soup.find("div",{"class":"contaier"}).find_next("div")
+
         while(True):
             if tag.next_element.name == 'div':
                 break
@@ -181,5 +194,5 @@ class KeyPeopleZauba():
 
 if __name__ == '__main__':
     scrap_obj = KeyPeopleZauba()
-    res = scrap_obj.searchZauba('light information')
+    res = scrap_obj.searchZauba('intex technologies (india) ltd.')
     print "Final output: ",json.dumps(res, indent=4)

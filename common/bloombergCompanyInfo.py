@@ -20,7 +20,7 @@ class BloombergCrawl(object):
             rsp_json = response.json()
         except Exception, e:
             print "Exception in companyOverview: \n", traceback.format_exc()
-        if rsp_json['description']:
+        if "description" in rsp_json and rsp_json['description']:
             company_overview = rsp_json
         return company_overview   #id(ticker),description,address(array-but one address separated by comma),phone,website
 
@@ -191,9 +191,10 @@ class BloombergCrawl(object):
         obj = MongoClient()
         collection_info = obj["tata_company_data"]["bloomberg_company_data"]
         company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
-        
+        blmbrg_link = ""
         if not company_info:
             company_info = {}
+            blmbrg_link = "https://www.bloomberg.com/quote/"+ticker+ ":"+country_code
             company_info['company_overview'] = self.companyOverview(ticker,country_code)
             company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)  
             company_info['key_people_board'] = self.keyPeopleBoard(ticker,country_code)
@@ -213,6 +214,8 @@ class BloombergCrawl(object):
             return_value = company_info
         elif type in company_info:
                 return_value = company_info[type]
+                if blmbrg_link:
+                    return_value.append({"blmbrg_link" : blmbrg_link })
         return return_value
         
 if __name__ == '__main__':

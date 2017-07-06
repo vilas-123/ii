@@ -28,7 +28,7 @@ class OverviewScrapper(object):
         except:
             print traceback.format_exc()
 
-    def scrapOverviewKable(self, summary_response, summary_link):
+    def scrapOverviewKable(self, kable_source, summary_response, summary_link):
         # print "\n\tInside scrapOverviewKable"
         overview_json = json.load(open("./overview/overview.json", "r"))
         try:
@@ -52,7 +52,7 @@ class OverviewScrapper(object):
                     address_list.append(summary_response[a_key])
 
             overview_json["overview"]["address"] = ", ".join(address_list)
-            overview_json["sources"].append(summary_link)
+            overview_json["sources"].append(kable_source)
         except:
             print traceback.format_exc()
         return overview_json

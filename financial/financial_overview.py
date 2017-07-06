@@ -77,6 +77,7 @@ class FinancialDetails(object):
             if not flag:
                 company_name = company_json["company_name"]
                 company_url = "https://in.finance.yahoo.com/quote/" + company_id + "/financials?p=" + company_id
+                # print company_url
                 try:
                     data = yahoo_finance.yql.urlopen(company_url)
                     soup = BeautifulSoup(data.read(), "lxml")
@@ -108,7 +109,7 @@ class FinancialDetails(object):
                                 company_finance_data["company_name"] = company_name
                                 self.dumpJson(company_finance_data, self.yahoo_path)
                                 company_finance_data=self.referencer.yahooFinance(company_finance_data)
-                                company_finance_data['source'] = 'yahoo'
+                                company_finance_data['source'] = company_url
                                 # print company_finance_data
                                 break
                         except Exception as e:
@@ -152,10 +153,12 @@ class FinancialDetails(object):
         company_financial_json = {}
         try:
             url_finance = 'http://intelligence.kable.co.uk/Company/Summary/' + company_json['kable_url'] + '#Finance'
+            # print url_finance
             summary_url_resp = self.req_obj_kable.get(url_finance, proxies = self.proxy_dict)
             html = summary_url_resp.content
             url_id = re.findall(r'/Company/FinancialData/\d*/(\w*)',html)[-1]
             self.financial_kable_url = "http://intelligence.kable.co.uk/Company/FinancialData/" + company_json["pid"] + "/" + url_id
+            # print self.financial_kable_url
             try:
                 res = self.req_obj_kable.get(self.financial_kable_url, proxies = self.proxy_dict)
                 html = res.content
@@ -168,7 +171,7 @@ class FinancialDetails(object):
                 company_financial_json['format'] = "MILLION"
                 self.dumpJson(company_financial_json, self.kable_path)
                 company_financial_json=self.referencer.kable(company_financial_json)
-                company_financial_json['source'] = 'kable'
+                company_financial_json['source'] = url_finance
             except Exception as e:
                 print "Exception in getKableFinancialDetails: ", e
         except Exception as e:
@@ -226,7 +229,7 @@ class FinancialDetails(object):
             company_financial_json["quarterly"] = quarterly_dict
             self.dumpJson(company_financial_json , self.inside_view_path)
             company_financial_json=self.referencer.insideview(company_financial_json)
-            company_financial_json['source'] = 'insideview'
+            company_financial_json['source'] = insideView_url
         except Exception,e:
             print e
         return company_financial_json

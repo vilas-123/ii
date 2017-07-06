@@ -22,7 +22,7 @@ class SWOTScrapper(object):
         except:
             print traceback.format_exc()
 
-    def scrapSWOTKable(self, summary_response, summary_link):
+    def scrapSWOTKable(self, summary_response, summary_link, kable_source):
         try:
             swot_json = json.load(open("./swot/swot_analysis.json", "r"))
             swot_mapper = { "Strengths" : ["swot", "strengths"], "Weaknesses" : ["swot", "weaknesses"], "Opportunities" : ["swot", "opportunities"], "Threats" : ["swot", "threats"], "SwotOverview" : ["summary"]}
@@ -31,7 +31,7 @@ class SWOTScrapper(object):
                 if k in summary_response:
                     self.nestedSet(swot_json, v, summary_response[k])
         
-            swot_json["sources"].append(summary_link)
+            swot_json["sources"].append(kable_source)
         except:
             print traceback.format_exc()
         return swot_json

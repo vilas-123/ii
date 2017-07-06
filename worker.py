@@ -1,6 +1,7 @@
 import gearman
 import json
 import requests
+import time
 # from common.kable import kableCall
 # from common.discover import discoverCall
 # from common.iv import ivCall
@@ -44,30 +45,54 @@ class Runner(object):
         with open("helper/companylist.json") as check_company_file2:
             self.check_company_uk = json.load(check_company_file2)
 
-    def logMaker(self, json_data):
+    # def logMaker(self, json_data):
+    #     try:
+    #         path = "query_log.json"
+    #         if "query" in json_data and "uId" in json_data and json_data["query"] and json_data["uId"]:
+    #             log_data = {"socket_id":json_data["uId"], "query":json_data["query"], "ip":json_data["remote_ip"]}
+    #             if os.path.exists(path):
+    #                 with open(path,"r") as fr:
+    #                     query_log = json.load(fr)
+    #                     query_log.append(log_data)
+    #                 with open(path, "w") as fw:
+    #                     json.dump(query_log, fw, indent = 4)
+    #             else:
+    #                 with open(path, "w") as fw:
+    #                     json.dump([log_data], fw, indent = 4)
+    #     except Exception, e:
+    #         print "Exception Occurred in Log", e
+    #     print "Log dumped"
+    
+    def writeChatLog(self, json_data):
         try:
-            path = "query_log.json"
+            today = time.strftime("%d%m%Y")
+            if not os.path.exists("logs/" + today):
+                os.makedirs("logs/" + today)
+            # filename =
+            remote_ip = ""
+            print json_data.keys()
+            if "remote_ip" in json_data:
+                remote_ip = json_data["remote_ip"]
+            if os.path.exists("logs/"+ today +"/querylog.txt"):
+                fs = open("logs/"+ today+"/querylog.txt", "a")
+            else:
+                fs = open("logs/"+ today+ "/querylog.txt", "w+")
             if "query" in json_data and "uId" in json_data and json_data["query"] and json_data["uId"]:
-                log_data = {"socket_id":json_data["uId"],"query":json_data["query"]}
-                if os.path.exists(path):
-                    with open(path,"r") as fr:
-                        query_log = json.load(fr)
-                        query_log.append(log_data)
-                    with open(path, "w") as fw:
-                        json.dump(query_log, fw, indent = 4)
-                else:
-                    with open(path, "w") as fw:
-                        json.dump([log_data], fw, indent = 4)
-        except Exception, e:
-            print "Exception Occurred in Log", e
-        print "Log dumped"
-
+                log_data = {"socket_id":json_data["uId"], "query":json_data["query"], "ip":remote_ip}
+                stringtowrite = json.dumps(log_data)
+                fs.write(stringtowrite.encode("utf-8")+"\n")
+                fs.write("\n")
+                fs.close()
+        except Exception as e:
+            print "Exception occurred", e
+            print traceback.format_exc()
+    
     def run(self, gearman_job, job):
         print "in chat_worker run"
         json_data =  json.loads(job.data)
         print json_data
         socket_ID = json_data["uId"]
-        self.logMaker(json_data)
+        self.writeChatLog(json_data)
         returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req" : False}
         returnvalue = []
         try:

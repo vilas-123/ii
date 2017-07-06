@@ -1,6 +1,3 @@
-
-// For readmore
-
 $(document).ready(function() {
     // Configure/customize these variables.
     var showChar = 200;  // How many characters are shown by default
@@ -8,6 +5,26 @@ $(document).ready(function() {
     var moretext = "show more";
     var lesstext = "show less";
     var flag = false;
+    // auto complete fuctionality start
+    // TODO: add alphabatical json rendring
+    var bestMatches = new Bloodhound({
+        datumTokenizer: Bloodhound.tokenizers.whitespace,
+        queryTokenizer: Bloodhound.tokenizers.whitespace,
+        prefetch: '../companieslist.json',
+
+    });
+    $('.typeahead').typeahead({
+        hint: false,
+        highlight: true,
+        minLength: 4
+      },
+      {
+        name: 'compList',
+        source: bestMatches
+
+    });
+      // auto complete fuctionality stop
+
     //avoid disabled tabs
     $('.disabled a').on('click',function(e){
         e.preventDefault();
@@ -18,10 +35,10 @@ $(document).ready(function() {
     });
     $(document).on('slid.bs.carousel', function(){
         $(".slideSec-inner").niceScroll().resize();
-        
+
     });
-    
-    
+
+
  /************* for feedback like dislike*/
     $(document).on('click','.like-btn a',function(e){
         e.preventDefault();
@@ -42,7 +59,7 @@ $(document).ready(function() {
     keyboard: false},'show');
     });
     $('#feedback_submit').on('click',function(){
-        
+
         $('#feedback_form').find(':submit').click();
     });
     $('#feedback_form').on('submit',function(e){
@@ -66,7 +83,8 @@ $(document).ready(function() {
                     var ui_link = window.location.href;
                     data[sec_con] = {"collection_name":sec_con,"like":choice,"value_bot":saved_data,
                                     "value_analyst":feedback_val,"source_link":source,
-                                    "ui_link": ui_link };    
+                                    "ui_link": ui_link };
+
                     if(line){
                         data[sec]["value_bot"] = line;
                     }
@@ -78,26 +96,26 @@ $(document).ready(function() {
                         $('.alert-success').fadeOut();
                         $('#feedback_submit').prop("disabled",false);
                         $('#feedback_modal').modal('hide');
-                        
+
                     },3000);
-                     
+
                 }
-               
+
             }
             $(this)[0].reset();
         } else {
-            
+
             $('#helpBlock2').show();
             $('.form-group').addClass('has-error');
         }
-        
+
     });
-    
-    
-    /********** End code for feedback*/    
-    
-    
-        
+
+
+    /********** End code for feedback*/
+
+
+
     //overview();
     //orgChart();
     //swot();
@@ -117,39 +135,39 @@ $(document).ready(function() {
             swot_data = JSON.parse(swot_data);
             if(swot_data[div_id]) {
                 var color = {'weaknesses':'blue-bg','strengths':'grey-bg', 'threats':'green-bg-full', 'opportunities':'orange-bg-full'};
-               
+
                 $('.swot-sec-overlay').addClass(color[div_id]);
                 for(var cl in color){
                     if(cl != div_id){
                        $('.swot-sec-overlay').removeClass(color[cl]);
                     }
                 }
-                
+
                 $('.swot-sec-overlay').fadeIn();
                 $('.swot-sec-overlay').removeClass('animated zoomOut');
                 $('.swot-sec-overlay').addClass('animated zoomIn');
                 $('.readmore-limit').each(function(){
                          $(this).trigger("destroy.dot");
                     });
-                  
+
                 if(!flag){
                     $("#overlay_html").niceScroll();
-                flag = true;          
+                flag = true;
                 } else {
                     $("#overlay_html").niceScroll().resize();
-        
+
                 }
                 //$('.readmore-limit').each(function(){
                 //     $(this).trigger("destroy.dot");
                 //});
-                
+
                 var html = swotHtml(swot_data[div_id]);
                 $('#overlay_html').html(html);
-                
+
                 div_id = div_id.charAt(0).toUpperCase() + div_id.slice(1);
                 $('#overlay_title').text(div_id);
-            }    
-        
+            }
+
         }
     });
 
@@ -209,23 +227,23 @@ function getStorageData(key){
         //key = 'swot';
         var sub_key = key.split('_');
         var sub_data = localStorage.getItem(sub_key[0]);
-    
+
         if(sub_data){
             sub_data = JSON.parse(sub_data);
-            if(sub_data) {  
-                data = JSON.stringify(sub_data[sub_key[1]]);    
-            }    
+            if(sub_data) {
+                data = JSON.stringify(sub_data[sub_key[1]]);
+            }
         }
-        
+
     }
     if(key.indexOf("strategy") !== -1){
-        
+
         var sub_key = key.split('_')[1];
         key = 'strategy';
         var sub_data = localStorage.getItem(key);
         if(sub_data){
             sub_data = JSON.parse(sub_data);
-            
+
             if(sub_data){
                 for(var row in sub_data){
                     if(sub_data[row].text == sub_key){
@@ -235,16 +253,16 @@ function getStorageData(key){
                 }
             }
         }
-        
+
     }
-    
+
     if(key.indexOf("development") !== -1){
         key = 'recent_development';
     }
     if(!data){
         data = localStorage.getItem(key);
     }
-    
+
    return data;
 }
 
@@ -283,9 +301,9 @@ function createStratergy(data){
             html += '</div> <!--/slideSec-->';
         html += '</div> <!--/item-->';
     }
-     
+
     $('#stratergy_div').html(html);
-    
+
 }
 
 
@@ -307,13 +325,13 @@ function createICTtable(data)
                 html += '<tr>';
                 html += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+data[row].value+'</td>';
                 html += '<td class="v-align blue-bg" rowspan="'+rowspan+'">'+row+'</td>';
-                
+
                 for(sub_row in data[row].subSegment){
 
                         if(cnt > 0){
                             html += '<tr>';
                         }
-                        
+
                         html += '<td class="v-align " >'+data[row].subSegment[sub_row].value+'</td>';
                         html += '<td class="v-align " >'+data[row].subSegment[sub_row].name+'</td>';
 
@@ -357,38 +375,39 @@ function createRecentDevelopmentTable(data){
     var html_div = '';
     var keys = Object.keys(data)
     keys.sort().reverse()
-    
+
     console.log("in recent",data);
 
     for(var ind in keys){
         var rowspan = 0;
-        var year = keys[ind] 
-        
+        var year = keys[ind]
+
 		var cnt = 0;
-        
+
         if(data[year] instanceof Object){
-           
+
             //if(data[row].subSegment.length > 0) {
             rowspan = data[year].length;
-            
+
             html_div += '<tr>';
             html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+year+'</td>';
             rowspan += 1;
             for ( var i =  data[year].length -1 ; i >= 0; i--){
-                
+
                 if(cnt > 0){
                     html_div += '<tr>';
                 }
                 var str = '';
                 if(data[year][i].indexOf("Source") !== -1){
-                    
+
                     var link = data[year][i].split('Source :');
+
                     //if(link[1].indexOf("kable") !== -1){
                          //str = link[0]+'&nbsp;Source:[kable]';
                     //} else {
-                         str = link[0]+'&nbsp;Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';    
+                         str = link[0]+'&nbsp;Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
                     //}
-                     
+
                 } else{
                     str = data[year][i];
                 }
@@ -608,58 +627,58 @@ function orgChart(treeData){
 
 //    treeData = [
 //    {
-//        "reportsToId": null, 
-//        "contact": "", 
-//        "image_url": "images/company1.jpg", 
-//        "title": "", 
-//        "department": "", 
-//        "fullName": "Oracle Financial Services Software", 
-//        "address": "", 
+//        "reportsToId": null,
+//        "contact": "",
+//        "image_url": "images/company1.jpg",
+//        "title": "",
+//        "department": "",
+//        "fullName": "Oracle Financial Services Software",
+//        "address": "",
 //        "children": [
 //            {
-//                "reportsToId": 1, 
-//                "title": "Senior Director, Clinical Warehouse & Analytics", 
-//                "children": [], 
-//                "email": "jonathan.palmer@oracle.com", 
-//                "contact": "", 
-//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
-//                "department": "Information Technology", 
-//                "image_url": "images/icon-person1.png", 
-//                "fullName": "Jonathan Palmer", 
+//                "reportsToId": 1,
+//                "title": "Senior Director, Clinical Warehouse & Analytics",
+//                "children": [],
+//                "email": "jonathan.palmer@oracle.com",
+//                "contact": "",
+//                "address": "399 Thornall Street, Edison, New Jersey, United States",
+//                "department": "Information Technology",
+//                "image_url": "images/icon-person1.png",
+//                "fullName": "Jonathan Palmer",
 //                "id": 2022537
-//            }, 
+//            },
 //            {
-//                "reportsToId": 1, 
-//                "title": "Senior Director, IT Strategy & Insights (EMEA)", 
-//                "children": [], 
-//                "email": "khaled.x.alsaleh@oracle.com", 
-//                "contact": "", 
-//                "address": "First International Financial Center, G Block, Mumbai, Maharashtra, India", 
-//                "department": "Information Technology", 
-//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/f/3/c/9/95546a.png", 
-//                "fullName": "Khaled Alsaleh", 
+//                "reportsToId": 1,
+//                "title": "Senior Director, IT Strategy & Insights (EMEA)",
+//                "children": [],
+//                "email": "khaled.x.alsaleh@oracle.com",
+//                "contact": "",
+//                "address": "First International Financial Center, G Block, Mumbai, Maharashtra, India",
+//                "department": "Information Technology",
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/f/f/3/c/9/95546a.png",
+//                "fullName": "Khaled Alsaleh",
 //                "id": 2021716
-//            }, 
+//            },
 //            {
-//                "reportsToId": 1, 
-//                "title": "Senior Director, Global Information Technology", 
-//                "children": [], 
-//                "email": "mike.horne@oracle.com", 
-//                "contact": "", 
-//                "address": "399 Thornall Street, Edison, New Jersey, United States", 
-//                "department": "Information Technology", 
-//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/9/e/7/f/39a955.png", 
-//                "fullName": "Mike Horne", 
+//                "reportsToId": 1,
+//                "title": "Senior Director, Global Information Technology",
+//                "children": [],
+//                "email": "mike.horne@oracle.com",
+//                "contact": "",
+//                "address": "399 Thornall Street, Edison, New Jersey, United States",
+//                "department": "Information Technology",
+//                "image_url": "https://cdn1.aws.discoverydb.com/P/png/9/9/e/7/f/39a955.png",
+//                "fullName": "Mike Horne",
 //                "id": 2022511
 //            }
-//        ], 
-//        "id": 1, 
+//        ],
+//        "id": 1,
 //        "email": ""
 //    }
 //];
     var company_name = $('#search_bar').attr('data-com_name');
     var url = "/people?company="+company_name;
-    
+
     // *** Set up the SVG
 
     var margin = {
@@ -698,10 +717,10 @@ function orgChart(treeData){
     root.x0 = 0;
     root.y0 = 0;
     // Define the div for the tooltip
-    var div = d3.select("body").append("div")	
-    .attr("class", "tooltip")				
+    var div = d3.select("body").append("div")
+    .attr("class", "tooltip")
     .style("opacity", 0);
- 
+
 
     function collapse(d) {
         //console.log("dddddddddddddddd",d);
@@ -713,7 +732,7 @@ function orgChart(treeData){
     }
     //console.log("rooooooooot",root);
     root.children.forEach(collapse);
-    update(root); 
+    update(root);
 
     function update(source) {
 
@@ -744,19 +763,19 @@ function orgChart(treeData){
             if(d.department){
                 html+= '</br>('+d.department+')';
             }
-           
-            div.transition()		
-                .duration(100)		
-                .style("opacity", 0.9);		
-            div	.html( html)	
-                .style("left", (d3.event.pageX) + "px")		
+
+            div.transition()
+                .duration(100)
+                .style("opacity", 0.9);
+            div	.html( html)
+                .style("left", (d3.event.pageX) + "px")
                 .style("top", (d3.event.pageY - 28) + "px")
                 .style("padding", 10+ "px");
-        }})					
-        .on("mouseout", function(d) {		
-            div.transition()		
-                .duration(500)		
-                .style("opacity", 0);	
+        }})
+        .on("mouseout", function(d) {
+            div.transition()
+                .duration(500)
+                .style("opacity", 0);
         });
 
       nodeEnter.append("circle")
@@ -804,7 +823,7 @@ function orgChart(treeData){
         .on("click", function(d) {
                 if(d.depth){
                     window.open(url+"&name="+d.fullName);
-                }    
+                }
             });
       //nodeEnter.append("text")
       //  .attr("x", function(d) {
@@ -831,7 +850,7 @@ function orgChart(treeData){
       //  })
       //
       //  .style("fill-opacity", 1);
-    
+
 
       // Transition nodes to their new position.
       var nodeUpdate = node.transition()
@@ -997,19 +1016,19 @@ function finacialChart(row, ydata, xdata, cnt, type, text){
 }
 
 function createGeographData(data){
-    
-    
+
+
     //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
     var graph = []
     for(key in data){
        var graph_data = {};
-      
-        if(key != "Other" & key.trim() != "sources"){ 
+
+        if(key != "Other" & key.trim() != "sources"){
             for(sub_key in data[key]){
-             
+
                 graph.push({'code':data[key][sub_key],'z':30});
             }
-            
+
         } else {
             if(key == "sources") {
                  if(data[key]){
@@ -1076,8 +1095,8 @@ function geograph(data){
 
 function createDownloadLink(link){
     //link  = "images/bar-graph.png";
-    var btn = $('.dwnld-btn'); 
+    var btn = $('.dwnld-btn');
     btn.show();
     btn.prop('href',link);
-    
+
 }

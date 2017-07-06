@@ -1,26 +1,3 @@
-
-// For readmore
-var substringMatcher = function(strs) {
-  return function findMatches(q, cb) {
-    var matches, substringRegex;
-
-    // an array that will be populated with substring matches
-    matches = [];
-
-    // regex used to determine if a string contains the substring `q`
-    substrRegex = new RegExp(q, 'i');
-
-    // iterate throughthe the pool of strings and for any string that
-    // contains the substring `q`, add it to the `matches` array
-    $.each(strs, function(i, str) {
-      if (substrRegex.test(str)) {
-        matches.push(str);
-      }
-    });
-
-    cb(matches);
-  };
-};
 $(document).ready(function() {
     // Configure/customize these variables.
     var showChar = 200;  // How many characters are shown by default
@@ -28,36 +5,25 @@ $(document).ready(function() {
     var moretext = "show more";
     var lesstext = "show less";
     var flag = false;
+    // auto complete fuctionality start
+    // TODO: add alphabatical json rendring
+    var bestMatches = new Bloodhound({
+        datumTokenizer: Bloodhound.tokenizers.whitespace,
+        queryTokenizer: Bloodhound.tokenizers.whitespace,
+        prefetch: '../companieslist.json',
 
-
-    var gen;
-    var names = [];
-    var setNames = function(data){
-      names = data;
-      gen.next();
-    };
-
-      var getMatch = function *(query){
-        if(query){
-          socket.emit('get_company_names',query);
-        }
-        console.log("stopped waiting for event");
-        yield;
-        console.log("second event........");
-        yield;
-
-      }
-
-    $('.typeahead').typeahead({highlight: true,
-    minLength: 4}, {
-      name: 'best-pictures',
-
-      source: function (query, gen) {
-          gen = getMatch(query);
-          gen.next();
-          return names
-      }
     });
+    $('.typeahead').typeahead({
+        hint: false,
+        highlight: true,
+        minLength: 4
+      },
+      {
+        name: 'compList',
+        source: bestMatches
+
+    });
+      // auto complete fuctionality stop
 
     //avoid disabled tabs
     $('.disabled a').on('click',function(e){

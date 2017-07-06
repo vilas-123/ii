@@ -255,6 +255,10 @@ function createChartData(experiance){
 		}else{
 			var dur  = experiance[row].year.split('-');
 		}
+		if (dur.length === 2){
+			dur[0] = dur[0].trim()
+			dur[1] = dur[1].trim()	
+		}
         if((dur) && (dur.indexOf("unknown") === -1)){
             console.log("Splitted: " , dur, typeof(dur))
             var from  = getDate(dur[0].trim());

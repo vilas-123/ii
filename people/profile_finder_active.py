@@ -2,7 +2,7 @@ import time
 import json,gearman
 import traceback
 import pickle
-import os, requests, random
+import os, requests, random, re
 from socketIO_client import SocketIO
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -68,6 +68,7 @@ class ProfileFinder(object):
         
         
         print "wait logging in LinkedIn"
+        self.loggedin_flag = False
         # self.seleniumLogin()
         self.linkedinLogin()
         print "Now ready ..."
@@ -158,6 +159,7 @@ class ProfileFinder(object):
 
     def linkedinLogin(self):
         self.profile_counter = 0
+        self.csrf_token = ""
         print "-----"*20
         print "in login"
         self.randomWait()
@@ -198,10 +200,10 @@ class ProfileFinder(object):
             print "Error in Login"
             print "********** Account restricted..!!"
         else:
+            self.loggedin_flag = True
             print "logged in successfully!"
         
         code = soup.find("code", {"id":"__pageContext__"})
-        self.csrf_token = ""
         if code.contents:
             contents = json.loads(code.contents[0])
             if contents and "csrfToken" in contents and contents["csrfToken"]:
@@ -226,6 +228,7 @@ class ProfileFinder(object):
         logout_url = "https://www.linkedin.com/uas/logout"
         res = self.session.post(logout_url,data = params, headers=headers, proxies = self.proxy_dict)
         if res.status_code == 200:
+            self.loggedin_flag = False
             print "Logged out successfully :)"
         else:
             print "Not logged out, session is active!!"
@@ -239,13 +242,12 @@ class ProfileFinder(object):
         link = data_dict["linkedIn_handle"]
         
         if link and name:
-            if link.startswith("www"):
+            if link.startswith("www") or re.match(r'linkedin.com', link):
                 link = "https://" + link
-            
             if not link.startswith("http"):
                 link = "https://www.linkedin.com/in/" + link
             print "found linkedIn handle going on linkedIn ..."
-            self.profile_counter += 1 
+            self.profile_counter += 1
             # profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
             profile = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name, company)
             # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
@@ -359,6 +361,10 @@ class ProfileFinder(object):
         data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:
+            if not self.csrf_token:
+                if self.loggedin_flag:
+                    self.linkedinLogout()
+                self.linkedinLogin()
             if name and company:
                 twitter_link = ""
                 link = ""
@@ -383,6 +389,7 @@ class ProfileFinder(object):
                     elif name:
                         print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
                         # linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, self.go_on_linkedin, company, comp_strip_name)
+                        self.profile_counter += 1
                         linkedin_data = self.getlinkedin_obj.searchPerson(name, self.session, self.csrf_token, self.user_agent, self.go_on_linkedin, company, comp_strip_name)
                         print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                         if "linkedin" in linkedin_data:
@@ -399,6 +406,7 @@ class ProfileFinder(object):
                         #--------added becoz linkedin handle recevied from discover is sometimes wrong start---
                         if not data_to_send and "source" in linkedin_data and linkedin_data["source"] != "linkedin":
                             print "searching again on linkedIn for linkedin Handle ..."
+                            self.profile_counter += 1
                             linkedin_data = self.getlinkedin_obj.linkedinSearch(name, company, self.session, self.csrf_token, self.user_agent)
                             if "linkedin" in linkedin_data:    
                                 link = linkedin_data["linkedin"]

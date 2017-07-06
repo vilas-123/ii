@@ -181,9 +181,9 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         var date = new Date();
         var input_timestamp = date.getTime();
         if (data._id === undefined){
-            var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui"};
+            var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui", "remote_ip":data.remote_ip};
         }else{
-            var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id};
+            var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip};
         }
          dataToSend = JSON.stringify(query_obj);
         //backgrnd_val = false
@@ -247,8 +247,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         
         var date = new Date();
         var input_timestamp = date.getTime();
-       
-        var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui_p"};
+        var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui_p", "remote_ip":data.remote_ip};
         
          dataToSend = JSON.stringify(query_obj);
    

@@ -4,6 +4,8 @@ import json
 from helper.cleaner import Cleaner
 from unidecode import unidecode
 from common.get_proxy import GetProxyClass
+import many_stop_words
+from nltk.corpus import stopwords
 
 class TwitterSearch():
 	
@@ -15,6 +17,7 @@ class TwitterSearch():
 		self.access_token_secret =	"K8Gbb6RBRPAryZL2wqq4Sb7YiSSOzpp8IBzCPBA1amc4K"
 		self.consumer_key = "pDQivIDhjLk2M8dr5Aw13EArN"
 		self.consumer_secret = "rXlos1fdkLVcevM43iHarSGG9nntrgsvaPQx1kVvMrhVVZmlKK"
+		self.stopwords_list = list(set( list(many_stop_words.get_stop_words()) + stopwords.words() ))
 
 	def search_person(self, person_name, company):
 		print "inside get_twitter"
@@ -23,6 +26,7 @@ class TwitterSearch():
 			total_pages = 4
 			person_name, company = person_name.lower().strip(), company.lower().strip()
 			company = self.cleaner_obj.synonymsMatch(company, True)
+			company = " ".join([ word for word in company.split() if word not in self.stopwords_list ] )
 			print "Name: ",person_name,"\tCompany Name: ", company
 			auth = tweepy.OAuthHandler(self.consumer_key, self.consumer_secret)
 			auth.set_access_token(self.access_token, self.access_token_secret)

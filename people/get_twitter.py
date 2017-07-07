@@ -40,7 +40,7 @@ class TwitterSearch():
 					description = unidecode(each._json["description"]).lower().strip()
 					description = re.sub(r'[^a-z0-9 ]', " ", description)
 					desc_list, company_list = description.split(), company.split()
-					if person_name == twitter_name and any(map(lambda x: x in desc_list, company_list)):
+					if person_name == twitter_name and set(company_list) < set(desc_list):
 						# print "MATCHING ==>", each._json["screen_name"]
 						alltweets = api.user_timeline(screen_name = each._json["screen_name"],count=100)
 						#checking if first 100 tweets of him has company name
@@ -56,7 +56,7 @@ class TwitterSearch():
 
 if __name__ == '__main__':
 	obj = TwitterSearch()
-	res =  obj.search_person("mike horne", "oracle")
+	res =  obj.search_person("sachin bansal", "flipkart")
 	if not res:
 		print "Result: Not found"
 	else:

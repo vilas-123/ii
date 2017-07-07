@@ -156,7 +156,7 @@ class LinkedinRequests():
 				if self.resultExists(user_info):
 					user_info = self.getInterests(user_info, linkedin_id)
 			if user_info["experience"]:
-				user_info["membership"] = self.addMemberships(user_info["experience"])
+				user_info["membership"].extend(self.addMemberships(user_info["experience"]))
 			if self.resultExists(user_info):
 				output['name'] = name
 				if company:
@@ -509,6 +509,7 @@ class LinkedinRequests():
 		return output_summary
 
 	def linkCleaner(self, link, user_agent):
+		print "Got this link: ", link
 		linkedin_id = ""
 		if re.search(r'\/pub\/', link):
 			headers = {

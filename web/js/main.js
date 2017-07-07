@@ -10,7 +10,7 @@ $.ajax({
     url: '../ui_config.json',
     dataType: 'json',
     success: function(config) {
-        serverIp = config.serverip;
+        serverIp = "192.168.1.136";
         serverPort = config.serverport;
         username = config.bot_name;
     },
@@ -30,7 +30,8 @@ var headers = req.getAllResponseHeaders().toLowerCase();
 var remote_ip = "default-user";
 if (headers.split("\n").length > 4) {
     console.log(headers)
-    remote_ip = headers.split("\n")[4].replace("access-control-allow-origin: ", "").trim()
+    remote_ip = headers.split("\n")[4].replace("access-control-allow-origin: ", "").trim().split(":");
+    remote_ip = remote_ip[remote_ip.length -1];
     console.log(remote_ip)
 }
 

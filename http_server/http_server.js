@@ -39,7 +39,8 @@ var app = http.createServer(function(req, res) {
 
     //Http Set Index
     function setIndex(){
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        ip = req.connection.remoteAddress;
+        res.setHeader("Access-Control-Allow-Origin", ip);
         return '../web/index.html';
     }
 

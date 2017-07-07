@@ -208,12 +208,14 @@ class Bloomberg(object):
 	def getExp(self, experience, user_info):
 		exp_info = experience.find_all("li")
 		for each in exp_info:
-			exp = {"period":""}
+			exp = {"period":"", "year":"", "company":""}
 			exp["position"] = each.find("span").text.strip()
 			each.find("span").decompose()
 			exp_details = each.find("span").text.strip().split(",")
-			date_query = " ".join([i for i in exp_details if re.search(r'(\b\d{4}\b|PRESENT)',i.strip())])
-			exp["year"] = self.dateFormatChanger(date_query)
+			date_found = re.search(r'(\b\d{4}\b|PRESENT)', exp_details[-1].strip() )
+			if date_found:
+				date_query = exp_details[-1]
+				exp["year"] = self.dateFormatChanger(date_query)
 			exp["company"] = ",".join([i for i in exp_details if not re.search(r'(\b\d{4}\b|PRESENT)',i.strip())])
 			if exp["year"]:
 				exp["period"] = self.getPeriodDiff( exp["year"] )
@@ -418,5 +420,5 @@ if __name__ == '__main__':
 	# 	res = {}
 	# res = obj.start(name,company, default_output)
 	# res = obj.dateFormatChanger("present")
-	res = obj.getInfoByID("/17617313-j-kevin-scott")
+	res = obj.getInfoByID("/1983575-marc-r-benioff")
 	print json.dumps(res, indent=4)

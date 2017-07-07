@@ -10,7 +10,7 @@ $.ajax({
     url: '../ui_config.json',
     dataType: 'json',
     success: function(config) {
-        serverIp = "192.168.1.136";
+        serverIp = config.serverip;
         serverPort = config.serverport;
         username = config.bot_name;
     },

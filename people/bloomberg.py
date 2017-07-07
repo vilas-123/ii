@@ -213,7 +213,7 @@ class Bloomberg(object):
 			each.find("span").decompose()
 			exp_details = each.find("span").text.strip().split(",")
 			date_found = re.search(r'(\b\d{4}\b|PRESENT)', exp_details[-1].strip() )
-			if date_found:
+			if date_found and exp_details:
 				date_query = exp_details[-1]
 				exp["year"] = self.dateFormatChanger(date_query)
 			exp["company"] = ",".join([i for i in exp_details if not re.search(r'(\b\d{4}\b|PRESENT)',i.strip())])

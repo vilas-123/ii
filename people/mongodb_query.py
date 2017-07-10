@@ -157,6 +157,13 @@ class DBQuery(object):
                                                                 "company" : {'$regex': company,"$options":'i'}
                                                             })
                         count = cursor.count()
+                    if not count:
+                        cursor = self.mongo_db[self.collection].find({
+                                                                "name" : name,
+                                                                "company" : company
+                                                            })
+                        count = cursor.count()
+                    
                     profile = self.getProfile(profile, cursor, count)
         except Exception:
             print traceback.format_exc()

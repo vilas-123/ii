@@ -46,7 +46,7 @@ class OverviewSWOTCaller():
         self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
         self.summary_dict = {}
-        self.thread_dict = { "kable": {}, "iv" : {}, "wiki" : {}, "wiki_link" : ""}
+        self.thread_dict = { "kable": {}, "iv" : {}, "wiki" : {}, "wiki_link" : "", "bloomberg" : {}}
         self.summarize_obj = Summarize()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.ttl_company_name = 900
@@ -85,6 +85,18 @@ class OverviewSWOTCaller():
     def wikiThread(self, original_comp_name, company, comp_url, over_json):
         # print "\ninside wikiThread"
         self.thread_dict["wiki"], over_json, self.thread_dict["wiki_link"] = self.wiki_object.update_main_json(original_comp_name, company, comp_url, over_json, self.wiki_object.wikiLogin())
+        
+    def bloombergThread(self, country_code, mongo_compnay_name, ticker_list ):
+        if "us" in country_code.lower():
+            try:
+                data_sent = dict(company_name = mongo_compnay_name, ticker_list = ticker_list, country_code = "US", type = "company_overview")
+                blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
+
+                if blmbrg_data:
+                    self.thread_dict["bloomberg"] = blmbrg_data
+            except:
+                print "Error in bloomberg!"
+
 
     def storeCompanyRedis(self, timestamp, company_name):
         rkey = str(timestamp) + "_company_name"
@@ -121,6 +133,7 @@ class OverviewSWOTCaller():
             country_code = ""
             over_db = False
             kable_source = ""
+            empty_data = True
             
             if len(company_dict) >= 0:
                 if "company_name" in company_dict[0]: orginal_com_name = company_dict[0]["company_name"]
@@ -140,64 +153,60 @@ class OverviewSWOTCaller():
 
             mongo_result = self.getDataFromMongo(mongo_compnay_name)
 
-            if not mongo_result[self.config["overview_collection"]]:
+            if not mongo_result[self.config["overview_collection"]] or True:
                 print "\n\t\tThreads called for extraction overview data from sources."
                 t1 = threading.Thread(target=self.kableThread, args=(kable_source, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict, ))
                 t2 = threading.Thread(target=self.ivThread, args=(pickle.dumps(req_obj_iv), company_dict,))
                 t3 = threading.Thread(target=self.wikiThread, args=(orginal_com_name, company, comp_url, {},))
+                t4 = threading.Thread(target=self.bloombergThread, args=(country_code, mongo_compnay_name, ticker_list,))
                 t1.daemon = True
                 t2.daemon = True
                 t3.daemon = True
+                t4.daemon = True
                 t1.start()
                 t2.start()
                 t3.start()
+                t4.start()
                 t1.join()
                 t2.join()
                 t3.join()
-                
+                t4.join()
+
                 if "kable" in self.thread_dict and not self.thread_dict["kable"] :  self.thread_dict["kable"] = {}
                 if "iv" in self.thread_dict and not self.thread_dict["iv"] :  self.thread_dict["iv"] = {}
                 if "wiki" in self.thread_dict and not self.thread_dict["wiki"] :  self.thread_dict["wiki"] = {}
 
                 kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
                 final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged, comp_url, orginal_com_name, self.thread_dict["wiki_link"])
+                final_merged = self.bloombergMerger(final_merged)
+                
+                if ("overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values()))) or ("founder" in final_merged and final_merged["founder"]):
+                    empty_data = False
+                    if "description" in final_merged["overview"] and final_merged["overview"]["description"]:
+                        final_merged["overview"]["description"] = final_merged["overview"]["description"].replace('"', '&quot;')
+                        final_merged["overview"]["summarized_description"] = self.summarize_obj.run(final_merged["overview"]["description"])
+                    
+                    # if "founder" in final_merged and final_merged["founder"]:
+                    #     if "overview" not in final_merged:
+                    #         final_merged["overview"] = {}
+                    #     final_merged["overview"]["founder"] = ", ".join(final_merged["founder"]).title()
+                    #     del final_merged["founder
+                    if "founder" in final_merged["overview"]:
+                        final_merged["overview"]["founder"] = ", ".join(final_merged["overview"]["founder"])
 
-                if "us" in country_code.lower():
-                    try:
-                        data_sent = dict(company_name = mongo_compnay_name, ticker_list = ticker_list, country_code = "US", type = "company_overview")
-                        blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
-                        
-                        if blmbrg_data:
-                            if "overview" not in final_merged:
-                                final_merged["overview"] = {}
-                            for b_k, b_v in blmbrg_data.items():
-                                if b_k in final_merged["overview"] and not final_merged["overview"][b_k] and b_v:
-                                    final_merged["overview"][b_k] = b_v
-                    except:
-                        print "Error in bloomberg!"
             else:
                 final_merged = mongo_result[self.config["overview_collection"]]
                 over_db = True
                 self.kableThread(kable_source, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict)
-            empty_data = True
-            if ("overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values()))) or ("founder" in final_merged and final_merged["founder"]):
-                empty_data = False
-                if "description" in final_merged["overview"] and final_merged["overview"]["description"]:
-                    final_merged["overview"]["description"] = final_merged["overview"]["description"].replace('"', '&quot;')
-                    final_merged["overview"]["summarized_description"] = self.summarize_obj.run(final_merged["overview"]["description"])
-                if "founder" in final_merged and final_merged["founder"]:
-                    if "overview" not in final_merged:
-                        final_merged["overview"] = {}
-                    final_merged["overview"]["founder"] = ", ".join(final_merged["founder"]).title()
-                    del final_merged["founder"]
-            print "*"*20
-            print json.dumps(final_merged, indent = 4)
-            print "*"*20
+                if ("overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values()))) or ("founder" in final_merged and final_merged["founder"]):
+                    empty_data = False
+
+
             overviewToPpt = deepcopy(final_merged)
             if empty_data:
                 overviewToPpt = {}
-
-            if not ppt_found_flag: 
+            
+            if not ppt_found_flag:
                 data_for_ppt = {
                             "data" : overviewToPpt,
                             "ppt_name" : data_dict["timestamp"],
@@ -215,9 +224,10 @@ class OverviewSWOTCaller():
                     return json.dumps(final_merged)
                 elif data_dict["channel"] not in ["SFB"]:
                     socketIO.emit('tata_overview', {'overview_data': final_merged, "sId" : socket_id})
-
+            
                 if not over_db:
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_compnay_name, "company_data" : final_merged})
+                    # call to mongo store
             elif data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
                 return json.dumps(final_merged)
 
@@ -228,8 +238,18 @@ class OverviewSWOTCaller():
         except:
             print traceback.format_exc()
         return json.dumps({})
-    
-    
+
+    def bloombergMerger(self, final_merged ):
+
+        if "bloomberg" in self.thread_dict and self.thread_dict["bloomberg"]:
+            blmbrg_data = self.thread_dict["bloomberg"]
+            if "overview" not in final_merged:
+                final_merged["overview"] = {}
+            for b_k, b_v in blmbrg_data.items():
+                if b_k in final_merged["overview"] and not final_merged["overview"][b_k] and b_v:
+                    final_merged["overview"][b_k] = b_v
+        return final_merged
+
     def getSummerizedSwot(self, swot_json):
      
         try:
@@ -311,6 +331,3 @@ if __name__ == '__main__':
     # except:
         # pass
         # SocketConnection().disconnect()
-            
-            
-    

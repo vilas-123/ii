@@ -81,7 +81,8 @@ class WikiSummary(object):
             print "Error:get_info", e
             return result
         # print json.dumps(result, indent =4)
-        
+        if result:
+            result["sources"] = [ site ]
         return result
 
     def addData(self, overview_dict, data, key):

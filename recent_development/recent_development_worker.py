@@ -60,17 +60,10 @@ class RecentDevelopment(object):
                 print "\n\t\t Functions called for recent development data from sources."
                 recent_development_kable = self.extractRecentDevelopmentKable(kable_json)
                 recent_development_iv = {}
-                # recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
+                recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
                 recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
                 recent_development = self.extract_source_obj.getSource(kable_source, recent_development, mongo_company_name, summary_link)
-
-                if not recent_development and "us" in country_code.lower():
-                    for news_type in ["press_releases", "company_news"]:
-                        data_sent = dict(company_name = mongo_company_name, ticker_list = ticker_list, country_code = "US", type = news_type)
-                        blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request",json.dumps(data_sent)).result)
-                        if blmbrg_data:
-                            recent_development = self.addBlmbrgData(blmbrg_data)
-                            break                                    
+                # blmbrg_data = self.extractBlmbrg(country_code, mongo_company_name, ticker_list )
                 
             else:
                 print "\n\t\t Data retreived from mongo."
@@ -101,6 +94,19 @@ class RecentDevelopment(object):
         except:
             print traceback.format_exc()
         return json.dumps(recent_development)
+    
+    def extractBlmbrg(self, country_code, mongo_company_name, ticker_list ):
+        blmbrg_data = {}
+        if "us" in country_code.lower():
+            for news_type in ["press_releases", "company_news"]:
+                data_sent = dict(company_name = mongo_company_name, ticker_list = ticker_list, country_code = "US", type = news_type)
+                blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request",json.dumps(data_sent)).result)
+                if blmbrg_data:
+                    blmbrg_data = self.addBlmbrgData(blmbrg_data)
+                    print "blmbrg_data", blmbrg_data
+                    break
+        return blmbrg_data
+    
     
     def addBlmbrgData(self,  blmbrg_data):
         blmbrg_recent = {}

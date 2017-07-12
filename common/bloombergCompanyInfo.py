@@ -4,6 +4,8 @@ from people.bloomberg import Bloomberg
 import json
 from pymongo import MongoClient
 import traceback
+import time
+import pathos.pools as pp
 
 class BloombergCrawl(object):
     def __init__(self):
@@ -25,6 +27,7 @@ class BloombergCrawl(object):
         return company_overview   #id(ticker),description,address(array-but one address separated by comma),phone,website
 
     def keyPeopleExecutives(self,ticker, country_code, company_name):
+        
         print "in key people executives"
         obj = MongoClient()
         rsp_json = {}
@@ -38,6 +41,7 @@ class BloombergCrawl(object):
             print "Exception in keyPeopleExecutives: \n", traceback.format_exc()
         if rsp_json and 'executives' in rsp_json and rsp_json['executives']:
             people = rsp_json['executives']
+            person_link_list = []
             for value in people:
                 people_dict = {'name':'','title':'','link':''}
                 if 'name' in value and value['name']:
@@ -48,11 +52,21 @@ class BloombergCrawl(object):
                     person_link = value['slug']
                     people_dict["link"] = person_link
                 if person_link:
-                    print person_link
-                    person_info = self.bloomberg_people_info.getInfoByID(person_link)
-                    if person_info:
-                        collection_info_person.insert_one(dict(person_info = person_info, company_name = company_name, name = people_dict['name']))
+                    person_link_list.append(person_link)
+                    
+                    # person_info = self.bloomberg_people_info.getInfoByID(person_link)
+                    # if person_info:
+                    #     collection_info_person.insert_one(dict(person_info = person_info, company_name = company_name, name = people_dict['name']))
                     key_people_executives.append(people_dict)
+            print len(person_link_list)
+            p = pp.ProcessPool(20)
+            person_info_list = p.map(self.bloomberg_people_info.getInfoByID, person_link_list)
+            print len(person_info_list)
+            for index, person_info in enumerate(person_info_list):
+                if person_info and len(key_people_executives) > index and 'name' in key_people_executives[index]: #ask kannan for using name from key_people_executives
+                    name = key_people_executives[index]['name']
+                    collection_info_person.insert_one(dict(person_info = person_info, company_name = company_name, name = name))
+            
         obj.close()
         return key_people_executives  #name,title(designation),link
 
@@ -184,6 +198,7 @@ class BloombergCrawl(object):
     '''
         
     def run(self, company_name, ticker='G',country_code='US', type = "company_overview"):
+        start_time = time.time()
         print "ticker : ",ticker
         print "attempting to get from bloomberg"
         ticker = ticker.upper()
@@ -216,8 +231,9 @@ class BloombergCrawl(object):
                 return_value = company_info[type]
                 if blmbrg_link:
                     return_value.append({"blmbrg_link" : blmbrg_link })
+        print time.time() - start_time
         return return_value
         
 if __name__ == '__main__':
     obj=BloombergCrawl()
-    # print obj.run('honeywell','hon','US', type = "company_news") #ORCL:US
+    print obj.run('honeywell','hon','US', type = "all") #ORCL:US

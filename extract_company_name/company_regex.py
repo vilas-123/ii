@@ -12,10 +12,10 @@ class CompanyExtractor(object):
 
         remove_words.extend(self.stopwords)
         self.stopwords_with_space = [i + ' ' for i in remove_words]
-        
-        
+
+
         self.debug = 0
-        
+
         money = "income|earnings?|revenue|expenditures?|spendings?|expenditures?"
         performance = "performing|performance|doing"
         report_unigrams = "details?|analysis|reports?|results?|information|info|strategy|strategies|swot|plans?|planning|overview|strengths?|weakness|threats?" + "|" + money
@@ -27,44 +27,44 @@ class CompanyExtractor(object):
         # x = money.split('|') + performance.split('|') + report_unigrams.split('|') + show.split('|')
         # print x
         # raw_input("---")
-        
+
         self.patterns =[
-            r'(?:what|how) ?(?:the|) ?(?:' + report_unigrams + ') ?(?:is|are) ?(?:' + implement + ') ?(?:in|with|) ?([a-zA-z\s]+)',
-            r'(?:what|how) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
-            r'(?:what|how) ?(?:much|big|huge|) ?(?:is|was|are) ?(?:the|) ?(?:' + money + ') ?(?:of) ?([a-zA-z\s]+) ?(?:in|this|coming|past|previous|last)',
-            r'(?:what|how) ?(?:is|are) ?(?:the|) ?([a-zA-z\s]+) ?(?:performing|performance|doing)',
-            r'(?:what|how) ?(?:the|) ?([a-zA-z\s]+) ?(?:is|are) ?(?:performing|performance|doing)',
-            r'(?:what|how) ?(?:is|are) ?(?:the|) ?(?:performing|performance|doing) ?(?:' + about + ') ?([a-zA-z\s]+) ?',
-            
-            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?([a-zA-z\s]+) ?(?:swot analysis reports?)',
-            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
-            
-            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?(?:' + report_unigrams + ') ?(?:' + about + ') ?([a-zA-z\s]+)',
-            
-            r'(?:' + show + ') ?(?:me the|the|me) ?(?:details?) ?(?:' + about + ') ?([a-zA-z\s]+)',
-            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?(?:analysis reports?|swot analysis) ?(?:' + about + ') ?([a-zA-z\s]+)',
-            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
-            r'(?:' + show + ') ?(?:me the|the|me) ?(?:' + detailed + '|) ?(?:' + report_unigrams + ') ?(?:' + about + ') ([a-zA-z\s]+)',
-            r'(?:' + show + ') ?(?:me the|the|me|) ?([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
-            r'(?:' + show + ') ?(?:me the|the|me|) ?([a-zA-z\s]+) ?(?:' + report_unigrams + ')',
-            r'(?:do) ?(?:you) ?(?:have) ?(?:information|details|info) ?(?:' + about + ') ?(?:' + report_unigrams + '|) ?(?:' + about + '|) ?([a-zA-z\s]+)',
-            
-            r'(?:' + detailed + '|) ?(?:' + report_unigrams + ') ?(?:' + about + ') ([a-zA-z\s]+)',
-            r'(?: ' + report_bigrams + ') ?(?:' + about + ') ?([a-zA-z\s]+)',
-            
-            r'([a-zA-z\s]+) ?(?:' + detailed + '|) ?(?:' + report_bigrams + ')',
-            r'([a-zA-z\s]+) ?(?:' + detailed + '|) ?(?:' + report_unigrams + ')',
-            r'([a-zA-z\s]+) ?(?:' + report_bigrams + ')',
-            r'(?:' + report_unigrams + ') ?(?:' + about + '|) ?([a-zA-z\s]+)'
+            r'(?:what|how) ?(?:the|) ?(?:' + report_unigrams + ') ?(?:is|are) ?(?:' + implement + ') ?(?:in|with|) ?([a-z0-9\s&]+)',
+            r'(?:what|how) ?(?:is|are) ?(?:the|) ?([a-z0-9\s&]+) ?(?:' + report_unigrams + ')',
+            r'(?:what|how) ?(?:much|big|huge|) ?(?:is|was|are) ?(?:the|) ?(?:' + money + ') ?(?:of) ?([a-z0-9\s&]+) ?(?:in|this|coming|past|previous|last)',
+            r'(?:what|how) ?(?:is|are) ?(?:the|) ?([a-z0-9\s&]+) ?(?:performing|performance|doing)',
+            r'(?:what|how) ?(?:the|) ?([a-z0-9\s&]+) ?(?:is|are) ?(?:performing|performance|doing)',
+            r'(?:what|how) ?(?:is|are) ?(?:the|) ?(?:performing|performance|doing) ?(?:' + about + ') ?([a-z0-9\s&]+) ?',
+
+            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?([a-z0-9\s&]+) ?(?:swot analysis reports?)',
+            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?([a-z0-9\s&]+) ?(?:' + report_bigrams + ')',
+
+            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?(?:' + report_unigrams + ') ?(?:' + about + ') ?([a-z0-9\s&]+)',
+
+            r'(?:' + show + ') ?(?:me the|the|me) ?(?:details?) ?(?:' + about + ') ?([a-z0-9\s&]+)',
+            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?(?:analysis reports?|swot analysis) ?(?:' + about + ') ?([a-z0-9\s&]+)',
+            r'(?:' + show + ') ?(?:me the|the|me|) ?(?:in|with|) ?(?:' + detailed + '|) ?([a-z0-9\s&]+) ?(?:' + report_unigrams + ')',
+            r'(?:' + show + ') ?(?:me the|the|me) ?(?:' + detailed + '|) ?(?:' + report_unigrams + ') ?(?:' + about + ') ([a-z0-9\s&]+)',
+            r'(?:' + show + ') ?(?:me the|the|me|) ?([a-z0-9\s&]+) ?(?:' + report_bigrams + ')',
+            r'(?:' + show + ') ?(?:me the|the|me|) ?([a-z0-9\s&]+) ?(?:' + report_unigrams + ')',
+            r'(?:do) ?(?:you) ?(?:have) ?(?:information|details|info) ?(?:' + about + ') ?(?:' + report_unigrams + '|) ?(?:' + about + '|) ?([a-z0-9\s&]+)',
+
+            r'(?:' + detailed + '|) ?(?:' + report_unigrams + ') ?(?:' + about + ') ([a-z0-9\s&]+)',
+            r'(?: ' + report_bigrams + ') ?(?:' + about + ') ?([a-z0-9\s&]+)',
+
+            r'([a-z0-9\s&]+) ?(?:' + detailed + '|) ?(?:' + report_bigrams + ')',
+            r'([a-z0-9\s&]+) ?(?:' + detailed + '|) ?(?:' + report_unigrams + ')',
+            r'([a-z0-9\s&]+) ?(?:' + report_bigrams + ')',
+            r'(?:' + report_unigrams + ') ?(?:' + about + '|) ?([a-z0-9\s&]+)'
         ]
-    
+
     def cleanQuery(self, query):
-        query = re.sub(r'&', ' and ', query)
-        query = re.sub(r'[^a-zA-Z ]', '', query)
+        # query = re.sub(r'&', ' and ', query)
+        query = re.sub(r'[^a-zA-Z0-9\s&]', '', query)
         query = re.sub(r'\s+', ' ', query)
         query = query.lower()
         return query
-    
+
     def checkMatch(self, match):
         flag = True
         match = match.strip()
@@ -73,7 +73,7 @@ class CompanyExtractor(object):
             print "---",match
             flag = False
         return flag
-    
+
     def postProcessing(self, match):
         output = match
         match = match.strip()
@@ -81,8 +81,8 @@ class CompanyExtractor(object):
         if match and match[-1] in self.stopwords:
             output = " ".join(match[:-1])
         return output
-        
-    
+
+
     def run(self, query):
         query = self.cleanQuery(query)
         match = ""
@@ -93,7 +93,7 @@ class CompanyExtractor(object):
                 print "="*50
             match = re.search(pattern, query)
             if match:
-                
+
                 match = match.group(1)
                 match = match.strip() #coz sometimes it may match a space
                 if match and len(match) > 1:
@@ -102,12 +102,12 @@ class CompanyExtractor(object):
                     if send_flag:
                         match = self.postProcessing(match)
                         break
-        
-        
+
+
         if not match or not send_flag:
             match = ""
         return match
-    
+
 if __name__ == '__main__':
     queries = [
                 "what are the strengths of postman",
@@ -127,12 +127,12 @@ if __name__ == '__main__':
                 "how is state bank of india doing",
                 "how is the performance of state bank of india",
                 "how state bank of india is performing",
-                
+
                 "what are the inmarsat global spendings for year 2016",
                 "show the tata aig results",
                 "show me information for exl",
                 "what are the inmarsat india strategies this year",
-                
+
                 "show the exl light systems results",
                 "Show me detailed information for Oracle systems",
                 "show microsoft light systems analysis report",
@@ -140,7 +140,7 @@ if __name__ == '__main__':
                 "Show me detailed information for Oracle",
                 "Show me detailed analysis report for Oracle",
                 "show microsoft analysis report",
-                
+
                 "Give me details of exl light systems",
                 "Give me details of Mircosoft light systems",
                 "Give me detailed information for Mircosoft light systems",
@@ -148,11 +148,11 @@ if __name__ == '__main__':
                 "Give me details of Mircosoft",
                 "Give me detailed information for Mircosoft",
                 "give the microsoft analysis report for this year",
-                
+
                 "Can you provide me information on Oracle systems",
                 "Can you show me information for Oracle systems",
                 "Can you show me information for Oracle",
-                
+
                 "do you have information of genpact global",
                 "do you have information on strategies of genpact global"
                 "------",
@@ -162,7 +162,7 @@ if __name__ == '__main__':
                 "show the exl light systems swot analysis",
                 "Show me swot analysis for Oracle",
                 "show microsoft analysis swot analysis",
-                
+
                 "Give me swot analysis of exl light systems",
                 "Give me swot analysis of Mircosoft light systems",
                 "Give me detailed swot analysis for Mircosoft light systems",
@@ -170,14 +170,14 @@ if __name__ == '__main__':
                 "Give me swot analysis of Mircosoft",
                 "Give me exhaustive swot analysis for Mircosoft",
                 "give the microsoft swot analysis report for this year",
-                
+
                 "show the exl light systems swot",
                 "Show me detailed swot for Oracle systems",
                 "show microsoft light systems swot",
                 "show the exl light systems swot",
                 "Show me swot for Oracle",
                 "show microsoft analysis swot",
-                
+
                 "Give me swot of exl light systems",
                 "Give me swot of Mircosoft light systems",
                 "Give me detailed swot for Mircosoft light systems",
@@ -185,24 +185,24 @@ if __name__ == '__main__':
                 "Give me swot of Mircosoft",
                 "Give me exhaustive swot for Mircosoft",
                 "give the microsoft swot report for this year",
-                
+
                 "Can you show me information for Oracle systems",
                 "Can you show me information for Oracle",
-                
+
                 "do you have information of genpact global",
                 "do you have information on strategies of genpact global",
-                
+
                 "swot analysis for micosoft",
                 "swot analysis of microsoft",
                 "------",
                 "microsoft light systems analysis report",
                 "analysis report of inmarsat india",
                 "microsoft analysis report",
-                
+
                 "i want to see results for microsoft",
                 "results for microsoft",
-                
-                
+
+
             ]
     obj = CompanyExtractor()
     query_no = 0
@@ -212,4 +212,3 @@ if __name__ == '__main__':
         result = obj.run(query)
         print "company name : ",result
         raw_input("---")
-

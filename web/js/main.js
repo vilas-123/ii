@@ -23,7 +23,17 @@ var socket = io.connect(serverUrl);
 var stats = {status: false, nlpbot: 0, bot: 0};
 var myId = '';
 
-
+var req = new XMLHttpRequest();
+req.open('GET', document.location, false);
+req.send(null);
+var headers = req.getAllResponseHeaders().toLowerCase();
+var remote_ip = "default-user";
+if (headers.split("\n").length > 4) {
+    console.log(headers)
+    remote_ip = headers.split("\n")[4].replace("access-control-allow-origin: ", "").trim().split(":");
+    remote_ip = remote_ip[remote_ip.length -1];
+    console.log(remote_ip)
+}
 
  // swapnilg overview
 
@@ -260,8 +270,21 @@ socket.on("tata_overview_to_ui", function(tata_overview){
         },1000);
         enableTabs('overview','sec1');
     }
-    
+
 });
+
+
+socket.on("tata_autocomplete", function(data){
+    console.log(" auto company names", data);
+    if(tata_overview)
+    {
+
+        (tata_overview.overview_data);
+
+    }
+
+});
+
 socket.on("tata_strategy_to_ui", function(tata_strategy){
     console.log("ui-----------strategy", tata_strategy);
     if(tata_strategy && tata_strategy.strategy_data && tata_strategy.strategy_data.source){
@@ -445,7 +468,7 @@ socket.on('ur_id', function(data) { //connected event
                 date = new Date(timestamp);
          var time_stamp = date.getTime();
                 time_stamp = time_stamp /1000;
-        var dataTosSend = {'company':company, 'timestamp': time_stamp };
+        var dataTosSend = {'company':company, 'timestamp': time_stamp ,"remote_ip":remote_ip};
         $('#search_bar').val(company);
         $('#search_bar').attr('data-com_name',company);
 
@@ -470,7 +493,7 @@ function changeStats(stats) {
 }
 
 function sendClickData(data){
-    var dataTosSend = {"_id":data};
+    var dataTosSend = {"_id":data, "remote_ip":remote_ip};
     socket.emit("message",dataTosSend);
 }
 
@@ -726,7 +749,7 @@ jQuery( document ).ready(function() {
                 date = new Date(timestamp);
                 var time_stamp = date.getTime();
                 time_stamp = time_stamp /1000;
-                var dataTosSend = {'query': chatMsg, 'timestamp': time_stamp };
+                var dataTosSend = {'query': chatMsg, 'timestamp': time_stamp, "remote_ip":remote_ip };
 
                 socket.emit('message', dataTosSend);
                 //$("#search_bar").val('');

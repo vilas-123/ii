@@ -89,8 +89,8 @@ class DBQuery(object):
             return True
         return False
     
-    def getProfile(self, profile, cursor):
-        count = cursor.count()
+    def getProfile(self, profile, cursor, count):
+        
         print "search by name count :",count
         if count > 1:
             print "*"*30
@@ -103,7 +103,19 @@ class DBQuery(object):
             for i in cursor:
                 profile = i
                 break
-        return profile, count
+        return profile
+    
+    def checkInBlankCollection(self, name, company):
+        flag = False
+        cursor = self.mongo_db[self.collection_blank].find({
+                                        "name" : {'$regex': name,"$options":'i'},
+                                        "company" : {'$regex': company,"$options":'i'}
+                                    })
+        count = cursor.count()
+        if count:
+            flag = True
+        print "Blank DB count : ",count,flag
+        return flag
     
     def checkPersonExistsByName(self, name, company):
         profile = {}
@@ -121,7 +133,14 @@ class DBQuery(object):
                                                                 "name" : {'$regex': name,"$options":'i'},
                                                                 "company" : {'$regex': company,"$options":'i'}
                                                             })
-                    profile, count = self.getProfile(profile, cursor)
+                    count = cursor.count()
+                    if not count:
+                        cursor = self.mongo_db[self.collection].find({
+                                                                "name" : name,
+                                                                "company" : {'$regex': company,"$options":'i'}
+                                                            })
+                        count = cursor.count()
+                    profile = self.getProfile(profile, cursor, count)
                     
                     print "stopping remote server ..."
                     self.server.stop()
@@ -131,7 +150,21 @@ class DBQuery(object):
                                                                 "name" : {'$regex': name,"$options":'i'},
                                                                 "company" : {'$regex': company,"$options":'i'}
                                                             })
-                    profile, count = self.getProfile(profile, cursor)
+                    count = cursor.count()
+                    if not count:
+                        cursor = self.mongo_db[self.collection].find({
+                                                                "name" : name,
+                                                                "company" : {'$regex': company,"$options":'i'}
+                                                            })
+                        count = cursor.count()
+                    if not count:
+                        cursor = self.mongo_db[self.collection].find({
+                                                                "name" : name,
+                                                                "company" : company
+                                                            })
+                        count = cursor.count()
+                    
+                    profile = self.getProfile(profile, cursor, count)
         except Exception:
             print traceback.format_exc()
         output = {

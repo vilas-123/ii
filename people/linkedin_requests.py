@@ -116,8 +116,10 @@ class LinkedinRequests():
 				print "Getting data for ", linkedin_id
 				self.randomWait()
 				resp = self.session.get(url, headers=self.headers, proxies = self.proxy_dict)
-				if "json" in dir(resp):
+				if resp.status_code == 200 and "json" in dir(resp):
 					data = resp.json()
+				else:
+					print "Linkedin profile fetch failed ", resp.status_code, resp.content
 			if data:
 				person_api_id = ""
 				if "entityUrn" in data and data["entityUrn"]:
@@ -154,7 +156,7 @@ class LinkedinRequests():
 				if self.resultExists(user_info):
 					user_info = self.getInterests(user_info, linkedin_id)
 			if user_info["experience"]:
-				user_info["membership"] = self.addMemberships(user_info["experience"])
+				user_info["membership"].extend(self.addMemberships(user_info["experience"]))
 			if self.resultExists(user_info):
 				output['name'] = name
 				if company:
@@ -507,6 +509,7 @@ class LinkedinRequests():
 		return output_summary
 
 	def linkCleaner(self, link, user_agent):
+		print "Got this link: ", link
 		linkedin_id = ""
 		if re.search(r'\/pub\/', link):
 			headers = {

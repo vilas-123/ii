@@ -20,7 +20,7 @@ class BloombergCrawl(object):
             rsp_json = response.json()
         except Exception, e:
             print "Exception in companyOverview: \n", traceback.format_exc()
-        if rsp_json['description']:
+        if "description" in rsp_json and rsp_json['description']:
             company_overview = rsp_json
         return company_overview   #id(ticker),description,address(array-but one address separated by comma),phone,website
 

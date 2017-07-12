@@ -18,66 +18,67 @@ class GetHandles(object):
 	
 	def __init__(self):
 		self.cln_obj = Cleaner()
-		# self.session = requests.session()
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.user_key = "01dd73bcbbdfb9ae76af99f0e0a7a677"
 		self.url = "https://api.crunchbase.com/v/3/odm-people"
-		self.headers = {
-			'User-Agent': 'Mozilla/5.0 (Windows; U; MSIE 9.0; Windows NT 9.0; en-US)'
-		}
 
 	# def loginLinkedin(self):
 	# 	print "-----"*20
 	# 	print "in login"
+	# 	linkedin_session = requests.session()
 	# 	HOMEPAGE_URL = 'https://www.linkedin.com'
 	# 	LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
 	# 	print "getting content"
-	# 	html = self.session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
+	# 	html = linkedin_session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
 	# 
 	# 	soup = BeautifulSoup(html,'lxml')
 	# 	csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
 	# 	print "got content"
 	# 	login_information = {
-	# 		'session_key':'joshi.sachin@yandex.com',
-	# 		'session_password':'light123',
+	# 		'session_key':'kohli.v2018@yandex.com',
+	# 		'session_password':'vir@123',
 	# 		'loginCsrfParam': csrf_login_token,
 	# 	}
-	# 	print "Login CSRF ==> ", csrf_login_token 
+	# 	print "Login CSRF ==> ", csrf_login_token
+	# 	user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
 	# 	headers = {
 	# 		'Connection':'close',
-	# 		"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
+	# 		"User-Agent": user_agent
 	# 		}
 	# 	print "sending request"
-	# 	res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
+	# 	res = linkedin_session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
 	# 	
 	# 	#for captcha and restricted account
 	# 	if "CaptchaV2ChallengeForm" in res.content:
-	# 		raw_input("********** Captcha...!!!")
+	# 		print "Login failed: Captcha"
+	# 		# raw_input("********** Captcha...!!!")
 	# 	elif "account-restricted" in res.content:
-	# 		raw_input("********** Account restricted..!!")
+	# 		print "Login failed: Restricted"
+	# 		# raw_input("********** Account restricted..!!")
 	# 
 	# 	code = soup.find("code", {"id":"__pageContext__"})
-	# 	self.csrf_token = ""
+	# 	csrf_token = ""
 	# 	if code.contents:
 	# 		contents = json.loads(code.contents[0])
 	# 		if contents and "csrfToken" in contents and contents["csrfToken"]:
-	# 			self.csrf_token = contents["csrfToken"]
-	# 			print "CSRF token ==> ", self.csrf_token
+	# 			csrf_token = contents["csrfToken"]
+	# 			print "CSRF token ==> ", csrf_token
 	# 	self.headers = {
-	# 		"csrf-token": self.csrf_token
+	# 		"csrf-token": csrf_token
 	# 	}
 	# 	print "logged in successfully!"
 	# 	print "-----"*20
+	# 	return linkedin_session, csrf_token, user_agent
 
-	def loginDiscover(self):
+	def loginDiscover(self, discover_session):
 		auth = {
 					"username":"neeraj.jain@tatacommunications.com",
 					"password":"Insights@123",
 					"_spring_security_remember_me":"true",
 					"submit":"Login"
 				}
-		self.session = requests.Session()
-		self.session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
+		discover_session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
+		return discover_session
 		
 	def discoverSearch(self, name, company=""):
 		name = name.encode('utf-8')
@@ -89,20 +90,21 @@ class GetHandles(object):
 			"linkedin": "",
 			"source": "discoverorg"
 		}
+		discover_session = requests.Session()
 		try:
 			name = name.lower().strip()
 			company = company.lower().strip()
-			self.loginDiscover()
+			discover_session = self.loginDiscover( discover_session )
 			query = name + " " + company
 			search_string = str("%2525 ".join(query.split())+"%2525").lower()
-			result = self.session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string), proxies = self.proxy_dict)
+			result = discover_session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string), proxies = self.proxy_dict)
 			result_dict = json.loads(result.text)
 			if "_embedded" in result_dict.keys():
 				result_dict = result_dict["_embedded"]["quickSearchResultList"]
-				output = self.discover(result_dict, name, company, output)
+				output = self.discover(result_dict, name, company, output, discover_session)
 		except Exception:
 			print "ERROR in Discover search ...\n",traceback.format_exc()
-		self.session.close()
+		discover_session.close()
 		return output
 
 	def companyMatch(self, discover_company, company):
@@ -117,8 +119,7 @@ class GetHandles(object):
 			flag = True
 		return flag
 
-	def discover(self, result_dict, name, company, output):
-		
+	def discover(self, result_dict, name, company, output, discover_session):
 		for each in result_dict:
 			if each["entityType"] == 'PERSON':
 				disp_name = each["displayName"]
@@ -133,7 +134,7 @@ class GetHandles(object):
 				if company:
 					if db_company and company_flag and db_name == name:
 						person_link = each["_links"]["self"]["href"]
-						res = self.session.get(person_link, proxies = self.proxy_dict)
+						res = discover_session.get(person_link, proxies = self.proxy_dict)
 						res = res.json()
 						if "linkedInUrl" in res and res["linkedInUrl"] and  not res["linkedInUrl"].startswith("Locked Content"):
 							output["linkedin"] = res["linkedInUrl"]
@@ -143,7 +144,7 @@ class GetHandles(object):
 				else:
 					if db_name == name:
 						person_link = each["_links"]["self"]["href"]
-						res = self.session.get(person_link, proxies = self.proxy_dict)
+						res = discover_session.get(person_link, proxies = self.proxy_dict)
 						res = res.json()
 						if "linkedInUrl" in res and res["linkedInUrl"] and  not res["linkedInUrl"].startswith("Locked Content"):
 							output["linkedin"] = res["linkedInUrl"]
@@ -165,7 +166,10 @@ class GetHandles(object):
 			company = company.lower().strip()
 			link = "https://api.crunchbase.com/v/3/odm-people?name={}&user_key=01dd73bcbbdfb9ae76af99f0e0a7a677".format(name.encode('utf-8'))
 			res = requests.get(link, proxies = self.proxy_dict)
-			data = res.json()["data"]["items"]
+			res = res.json()
+			data = []
+			if "data" in res and res["data"] and "items" in res["data"] and res["data"]["items"]:
+				data = res["data"]["items"]
 			if data:
 				for each in data:
 					if each["type"] == "Person" and each["properties"] and each["properties"]["organization_name"]:
@@ -264,7 +268,7 @@ class GetHandles(object):
 			name = " ".join(split_name)
 		return name
 
-	def linkedinSearch(self, name, company):
+	def linkedinSearch(self, name, company, linkedin_session, csrf_token, user_agent):
 		# self.loginLinkedin()
 		output = {
 				"name": name.title(),
@@ -280,36 +284,39 @@ class GetHandles(object):
 			search_list = [ name + ' ' + self.company_clean_name, name + ' ' + self.comp_strip_name ]
 			print "Search Phrases: ", search_list, search_phrase
 			print " LinkedIn search phrase >>>>",search_phrase
-			results = self.getSearchResults(search_phrase)
+			results = self.getSearchResults(search_phrase, linkedin_session, csrf_token, user_agent)
 			# print json.dumps(results, indent=4)
 			if results:
 				output["linkedin"] = self.matchPerson(results, name)
 			elif not all(map(lambda x: x == search_phrase, search_list)):
 				print "No result found"
-				output = self.repeatLinkedinSearch(name, output, 1)
+				output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent, 1)
 				if "linkedin" in output and not output["linkedin"] and not self.company_clean_name == self.comp_strip_name:
-					output = self.repeatLinkedinSearch(name, output)
+					output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent)
 
 			if results and "linkedin" in output and not output["linkedin"] and not all(map(lambda x: x == search_phrase, search_list)):
 				print "Results found but No match"
-				output = self.repeatLinkedinSearch(name, output, 1)
+				output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent, 1)
 				if "linkedin" in output and not output["linkedin"] and not self.company_clean_name == self.comp_strip_name:
-					output = self.repeatLinkedinSearch(name, output)
+					output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent)
 		except Exception,e:
 			print "Error in linkedinSearch: \n", traceback.format_exc()
 		return output
 
-	def getSearchResults(self, search_phrase):
+	def getSearchResults(self, search_phrase, linkedin_session, csrf_token, user_agent):
 		searchJson = {}
 		search_link = "https://www.linkedin.com/voyager/api/search/cluster?count=10&guides=List(v-%3EPEOPLE)&keywords={}&origin=SWITCH_SEARCH_VERTICAL&q=guided&start=0".format(search_phrase.replace(" ","%20"))
 		# print search_link
 		headers = {
-			"csrf-token": self.csrf_token
+			"User-Agent": user_agent,
+			"csrf-token": csrf_token
 		}
 		self.randomWait()
-		resp = self.session.get(search_link, headers=headers)
-		if "json" in dir(resp):
+		resp = linkedin_session.get(search_link, headers=headers)
+		if resp.status_code == 200 and "json" in dir(resp):
 			searchJson = resp.json()
+		else:
+			print "Linkedin search failed ", resp.status_code, resp.content
 		search_results, profiles = [],[]
 		if searchJson and "elements" in searchJson and searchJson["elements"]:
 			search = searchJson["elements"][0]
@@ -363,25 +370,23 @@ class GetHandles(object):
 		company_clean_name = self.cln_obj.synonymsMatch(company_clean_name, True)
 		return company_clean_name
 
-	def repeatLinkedinSearch(self, name, output, first_call = 0):
+	def repeatLinkedinSearch(self, name, output, linkedin_session, csrf_token, user_agent, first_call = 0):
 		if first_call:
 			search_phrase = name + ' ' + self.company_clean_name
 			print " LinkedIn search phrase 2 (company_clean_name) >>>>",search_phrase
 		else:
 			search_phrase = name + ' ' + self.comp_strip_name
 			print " LinkedIn search phrase 2 (comp_strip_name) >>>>",search_phrase
-		results = self.getSearchResults(search_phrase)
+		results = self.getSearchResults(search_phrase, linkedin_session, csrf_token, user_agent)
 		if results:
 			output["linkedin"] = self.matchPerson(results, name)
 		return output
 
-	def searchPerson(self, name, session, csrf_token, go_on_linkedin, company, comp_strip_name):
+	def searchPerson(self, name, linkedin_session, csrf_token, user_agent, go_on_linkedin, company, comp_strip_name):
+		# linkedin_session, csrf_token, user_agent = self.loginLinkedin()
 		result = {}
 		if not go_on_linkedin:
 			return result
-		
-		self.session = session
-		self.csrf_token = csrf_token
 		print "searching in crunchbase ..."
 		self.comp_strip_name = comp_strip_name.lower().strip()
 		self.company_clean_name = self.getCompanyCleanName(company).lower().strip()
@@ -391,7 +396,7 @@ class GetHandles(object):
 			result = self.discoverSearch(name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):
 			print "searching in LinkedIn ..."
-			result = self.linkedinSearch(name, company)
+			result = self.linkedinSearch(name, company, linkedin_session, csrf_token, user_agent)
 		# if not result["linkedin"]:
 		# 	result = {}
 		return result
@@ -403,14 +408,14 @@ class GetHandles(object):
 		
 if __name__ == '__main__':
 	obj = GetHandles()
-	name ="mark sunday"
-	company = "oracle"
-	driver = ""
+	name ="sachin bansal"
+	company = "flipkart"
+	session, csrf, user_agent = "","",""
 	go_on_linkedin = True
-	comp_strip_name = "oracle"
+	comp_strip_name = "flipkart"
 	# name = raw_input("Name: ")
 	# company = raw_input("Company: ")
-	res = obj.searchPerson(name, driver, go_on_linkedin, company, comp_strip_name)
+	res = obj.searchPerson(name, session, csrf, user_agent, go_on_linkedin, company, comp_strip_name)
 	print json.dumps(res,indent=4)
 	# 
 	# permalink = "mark-zuckerberg"

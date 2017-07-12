@@ -185,11 +185,14 @@ class OverviewSWOTCaller():
                     if "description" in final_merged["overview"] and final_merged["overview"]["description"]:
                         final_merged["overview"]["description"] = final_merged["overview"]["description"].replace('"', '&quot;')
                         final_merged["overview"]["summarized_description"] = self.summarize_obj.run(final_merged["overview"]["description"])
-                    if "founder" in final_merged and final_merged["founder"]:
-                        if "overview" not in final_merged:
-                            final_merged["overview"] = {}
-                        final_merged["overview"]["founder"] = ", ".join(final_merged["founder"]).title()
-                        del final_merged["founder"]
+                    
+                    # if "founder" in final_merged and final_merged["founder"]:
+                    #     if "overview" not in final_merged:
+                    #         final_merged["overview"] = {}
+                    #     final_merged["overview"]["founder"] = ", ".join(final_merged["founder"]).title()
+                    #     del final_merged["founder
+                    if "founder" in final_merged["overview"]:
+                        final_merged["overview"]["founder"] = ", ".join(final_merged["overview"]["founder"])
 
             else:
                 final_merged = mongo_result[self.config["overview_collection"]]

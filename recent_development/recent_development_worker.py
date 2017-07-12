@@ -11,7 +11,6 @@ from copy import deepcopy
 from socketIO_client import SocketIO
 from common.iv_api import InsideViewApi
 from common.mongo_get_store import MongoGetStore
-from data_formatter.data_formatter import DataFormatter
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from recent_development.extract_source import GetSource
@@ -29,7 +28,6 @@ class RecentDevelopment(object):
         self.iv_api_obj  = InsideViewApi()
         self.mongo_obj = MongoGetStore()
         self.cleaner_obj = Cleaner()
-        self.data_formatter_obj = DataFormatter()
         self.extract_source_obj = GetSource()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -61,12 +59,11 @@ class RecentDevelopment(object):
             if not recent_development:
                 print "\n\t\t Functions called for recent development data from sources."
                 recent_development_kable = self.extractRecentDevelopmentKable(kable_json)
-                # recent_development_iv = {}
-                # recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
-                # recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
+                recent_development_iv = {}
+                recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
+                recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
                 recent_development = self.extract_source_obj.getSource(kable_source, recent_development, mongo_company_name, summary_link)
-                blmbrg_data = self.extractBlmbrg(country_code, mongo_company_name, ticker_list )
-                new_recent_development = self.data_formatter_obj.RecentDevNewFormat(recent_development, blmbrg_data)
+                # blmbrg_data = self.extractBlmbrg(country_code, mongo_company_name, ticker_list )
                 
             else:
                 print "\n\t\t Data retreived from mongo."

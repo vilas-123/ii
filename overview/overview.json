@@ -4,13 +4,14 @@
         "class": "",
         "headquarter" : "",
         "description" : "",
+        "founder": [],
         "website" : "",
         "address" : "",
         "employees" : "",
         "geographic_presence" : [ ],
         "industry_type" : ""
     },
-    "founder": [],
+   
     "segments" : [ ],
     "key_financials" : {
         "revenue" : "",

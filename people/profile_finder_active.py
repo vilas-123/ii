@@ -62,6 +62,7 @@ class ProfileFinder(object):
         self.companies_dict = self.getCompaniesJSON()
         self.go_on_linkedin = False
         
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
         self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
@@ -272,9 +273,9 @@ class ProfileFinder(object):
         data_to_send = {}
         if person_in_db:
             print "data found in DB !!!"
-            data_to_send = db_data["profile"]    
+            data_to_send = db_data["profile"]
         return data_to_send
-    
+
     def addCompanyOverview(self, company_data):
         output = {}
         try:
@@ -357,6 +358,15 @@ class ProfileFinder(object):
         print "inside getPerson... "
         data_dict = json.loads(job.data)
         company = ""
+        start_crawling_flag = True
+        call_from_tatabot = False
+        if "start_crawling" in data_dict:
+            start_crawling_flag = data_dict["start_crawling"]
+
+        if "source" in data_dict and data_dict["source"]:
+            if data_dict["source"] == "tatabot":
+                call_from_tatabot = True
+
         if "company" in data_dict and data_dict["company"]:
             company = data_dict["company"]
             comp_strip_name = self.cln_obj.synonymsMatch(company, True)
@@ -397,7 +407,8 @@ class ProfileFinder(object):
                 #     blank_flag = self.mongo_obj.checkInBlankCollection(name, company)
                 #     if blank_flag:
                 #         return json.dumps({})
-                if not data_to_send:
+
+                if not data_to_send and start_crawling_flag:
                     print "Data not found in DB"
                     if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
                         print "linked handle present in request data, hitting LinkedIn ..."
@@ -444,6 +455,7 @@ class ProfileFinder(object):
                     data_to_send["name"] = name
                 if "company" not in data_to_send:
                     data_to_send["company"] = company
+
                 if data_to_send["info"]["profile"]["name"]:
                     #--------------add tweets start----------------
                     if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
@@ -515,11 +527,18 @@ class ProfileFinder(object):
             output = { "data_info" : data_to_send, "company": company, "name" : name}
             
             self.botPPTgen(json.dumps(output), data_dict["session_id"], data_dict["name"])
+        if call_from_tatabot and start_crawling_flag:
+            feature_data = {
+                "query": data_dict["query"],
+                "person_info": data_to_send,
+                "session_id": data_dict["session_id"]
+            }
+            print "submitting to tata_person_features"
+            self.gm_client.submit_job( "tata_person_features",json.dumps( feature_data ), background = False)
         # self.driver.get("https://www.linkedin.com/")
         # time.sleep(2)
         print ">>>>>>>>",name,company
         return json.dumps(data_to_send)
-        
         
 if __name__ == '__main__':
     obj = ProfileFinder()

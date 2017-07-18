@@ -55,6 +55,8 @@ class OverviewSWOTCaller():
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
         
+    def getOverviewSWOT(self, gjob, gdata):
+        
         try:
             self.thread_dict = {}
             self.summary_dict = {}

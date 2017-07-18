@@ -2,7 +2,7 @@ import time
 import json,gearman
 import traceback
 import pickle
-import os, requests
+import os, requests, random, re
 from socketIO_client import SocketIO
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -11,7 +11,8 @@ from selenium.webdriver.support import expected_conditions as EC
 from sshtunnel import SSHTunnelForwarder
 from helper.cleaner import Cleaner
 from people.get_linkedin import GetHandles
-from people.linkedin import Linkedin
+# from people.linkedin import Linkedin
+from people.linkedin_requests import LinkedinRequests
 from people.mongodb_query import DBQuery
 from people.bloomberg import Bloomberg
 from people.news import News
@@ -21,6 +22,7 @@ from common.mongo_get_store import MongoGetStore
 from ppt.profile_ppt import PersonProfile
 from common.get_proxy import GetProxyClass
 from pyvirtualdisplay import Display
+from bs4 import BeautifulSoup
 import socket
 from pymongo import MongoClient
 
@@ -42,14 +44,15 @@ class ProfileFinder(object):
             self.worker_config = json.load(filename)
         with open("./people/linkedIn_login.json") as filename:
             self.linkedin_config = json.load(filename)
-            
+        self.session = requests.session()
         self.aws_server_ip = self.config["person_linkedin_ip"]
         self.proxy_dict = GetProxyClass().getProxy()
         self.server_flag = self.serverMongoCheck()
         self.cln_obj = Cleaner()
         self.ppt_obj = PersonProfile()
         self.overview_obj = MongoGetStore()
-        self.linkedin_obj = Linkedin()
+        # self.linkedin_obj = Linkedin()
+        self.linkedin_req_obj = LinkedinRequests()
         self.mongo_obj = DBQuery()
         self.getlinkedin_obj = GetHandles()
         self.bloomberg_obj = Bloomberg()
@@ -57,15 +60,18 @@ class ProfileFinder(object):
         self.obj_twitter = Twitter()
         self.obj_twitter_search = TwitterSearch()
         self.companies_dict = self.getCompaniesJSON()
-        self.go_on_linkedin = False
+        self.go_on_linkedin = True
         
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
         self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
         
         
         print "wait logging in LinkedIn"
-        self.seleniumLogin()
+        self.loggedin_flag = False
+        # self.seleniumLogin()
+        self.linkedinLogin()
         print "Now ready ..."
     
     def botPPTgen(self, ppl_data, session_id, ppl_name):
@@ -99,7 +105,8 @@ class ProfileFinder(object):
         link = data["link"]
         name = data["name"]
         print link, name
-        return_value = self.linkedin_obj.getKeyPoepleInfo(link, name , self.driver)
+        # return_value = self.linkedin_obj.getKeyPoepleInfo(link, name , self.driver)
+        return_value = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name)
         
         if "background" in data:
             self.botPPTgen(return_value, data["session_id"], name)
@@ -130,26 +137,131 @@ class ProfileFinder(object):
 
         return companies_dict
     
-    def seleniumLogin(self):
+    # def seleniumLogin(self):
+    #     try:
+    #         display = Display(visible=0, size=(1366, 768))
+    #         display.start()
+    #         # self.driver = webdriver.Chrome()
+    #         self.driver = webdriver.PhantomJS(executable_path="people/phantomjs")
+    #         self.driver.get("https://www.linkedin.com/")
+    #         WebDriverWait(self.driver, 100).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
+    #         
+    #         self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys(self.linkedin_config["username"])
+    #         self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
+    #         
+    #         self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
+    #         print "Current URL: ", self.driver.current_url
+    #         if "captcha" in self.driver.current_url:
+    #             print "\nCaptcha Challange thrown by LinkedIn !!!\n"
+    #         if self.driver.current_url == "https://www.linkedin.com/feed/":
+    #             print "Login successfull!"
+    #     except Exception as e:
+    #         print "LinkedIn Login Failed, Error : \n",traceback.format_exc()
+
+    def linkedinLogin(self):
         try:
-            display = Display(visible=0, size=(1366, 768))
-            display.start()
-            # self.driver = webdriver.Chrome()
-            self.driver = webdriver.PhantomJS(executable_path="people/phantomjs")
-            self.driver.get("https://www.linkedin.com/")
-            WebDriverWait(self.driver, 100).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
+            self.profile_counter = 0
+            self.csrf_token = ""
+            print "-----"*20
+            print "in login"
+            self.randomWait()
+            HOMEPAGE_URL = 'https://www.linkedin.com'
+            LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
+            print "getting content"
+            user_agents_list = [
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
+                # "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_8_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/32.0.1664.3 Safari/537.36",
+                # "Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1500.55 Safari/537.36",
+                # "Mozilla/5.0 (X11; CrOS i686 3912.101.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1453.116 Safari/537.36",
+                # "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/28.0.1468.0 Safari/537.36"
+                ]
+            self.user_agent = random.choice(user_agents_list)
+            headers = {
+                'Connection':'close',
+                "User-Agent": self.user_agent
+                }
+            html = self.session.get(HOMEPAGE_URL, headers=headers, proxies = self.proxy_dict).content
+            soup = BeautifulSoup(html,'lxml')
+            csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
+            code = soup.find("code", {"id":"__pageContext__"})
+            if code.contents:
+                contents = json.loads(code.contents[0])
+                if contents and "csrfToken" in contents and contents["csrfToken"]:
+                    self.csrf_token = contents["csrfToken"]
+                    print "CSRF token ==> ", self.csrf_token
             
-            self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys(self.linkedin_config["username"])
-            self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
+            print "got content"
+            print "USERNAME : ",self.linkedin_config["username"]
+            print "PASSWORD : ",self.linkedin_config["password"]
+            login_information = {
+                'session_key': self.linkedin_config["username"],
+                'session_password': self.linkedin_config["password"],
+                'loginCsrfParam': csrf_login_token
+            }
+            print "Login CSRF ==> ", csrf_login_token 
+            print "sending request"
+            res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
             
-            self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
-            print "Current URL: ", self.driver.current_url
-            if "captcha" in self.driver.current_url:
-                print "\nCaptcha Challange thrown by LinkedIn !!!\n"
-            if self.driver.current_url == "https://www.linkedin.com/feed/":
-                print "Login successfull!"
-        except Exception as e:
-            print "LinkedIn Login Failed, Error : \n",traceback.format_exc()
+            
+            #for captcha and restricted account
+            if "CaptchaV2ChallengeForm" in res.content:
+                print "Error in Login"
+                print "********** Captcha...!!!"
+                # soupCaptcha = BeautifulSoup(res.content,'lxml')
+                # challengeId = soupCaptcha.find("input", {"name" : "ChallengeId"})["value"]
+                # dts = soupCaptcha.find(id = "dts-CaptchaV2ChallengeForm")["value"]
+                # security_challenge_id = soupCaptcha.find(id = "security-challenge-id-CaptchaV2ChallengeForm")["value"]
+                # orig_source_alias = soupCaptcha.find(id = "origSourceAlias-CaptchaV2ChallengeForm")["value"]
+                # source_alias = soupCaptcha.find(id = "sourceAlias-CaptchaV2ChallengeForm")["value"]
+                # captchaData = {
+                #     "ChallengeId" : challengeId,
+                #     "flow" : "LOGIN",
+                #     "dts" : dts,
+                #     "security-challenge-id" : security_challenge_id,
+                #     "origSourceAlias" : orig_source_alias,
+                #     "csrfToken" : self.csrf_token,
+                #     "sourceAlias" : source_alias
+                # }
+                # captcha_url = "https://www.linkedin.com/uas/captcha-v2-submit"
+                # res_captcha = self.session.post(captcha_url, headers = headers, data = captchaData)
+            elif "account-restricted" in res.content:
+                print "Error in Login"
+                print "********** Account restricted..!!"
+            else:
+                self.loggedin_flag = True
+                print "logged in successfully!"
+            
+            
+            self.headers = {
+                "csrf-token": self.csrf_token
+            }
+            print "-----"*20
+        except Exception:
+            print "ERROR in linkedinLogin : ", traceback.format_exc() 
+
+    def linkedinLogout(self):
+        try:
+            print "-----"*20
+            print "logging out.."
+            headers = {
+                'Connection':'close',
+                "User-Agent": self.user_agent
+                }
+            params = {
+                "csrfToken":self.csrf_token,
+                "session_redirect":"/voyager/loginRedirect.html"
+            }
+            logout_url = "https://www.linkedin.com/uas/logout"
+            res = self.session.post(logout_url,data = params, headers=headers, proxies = self.proxy_dict)
+            if res.status_code == 200:
+                self.loggedin_flag = False
+                print "Logged out successfully :)"
+            else:
+                print "Not logged out, session is active!!"
+            print "-----"*20
+        except Exception:
+            print "ERROR in linkedinLogout : ", traceback.format_exc()
 
     def hitLinkedin(self,name, company, go_on_linkedin, data_dict, default_output):
         profile = {}
@@ -159,13 +271,14 @@ class ProfileFinder(object):
         link = data_dict["linkedIn_handle"]
         
         if link and name:
-            if link.startswith("www"):
+            if link.startswith("www") or re.match(r'linkedin.com', link):
                 link = "https://" + link
-            
             if not link.startswith("http"):
                 link = "https://www.linkedin.com/in/" + link
             print "found linkedIn handle going on linkedIn ..."
-            profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
+            self.profile_counter += 1
+            # profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
+            profile = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name, company)
             # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         return profile
 
@@ -182,9 +295,9 @@ class ProfileFinder(object):
         data_to_send = {}
         if person_in_db:
             print "data found in DB !!!"
-            data_to_send = db_data["profile"]    
+            data_to_send = db_data["profile"]
         return data_to_send
-    
+
     def addCompanyOverview(self, company_data):
         output = {}
         try:
@@ -226,7 +339,29 @@ class ProfileFinder(object):
             # company_dict = self.companies_dict[company]
             existing_customer = True
         return existing_customer
-    
+
+    def logoutCheck(self):
+        try:
+            print "Number of profiles crawled: ", self.profile_counter
+            threshold = int(random.uniform(5,8))
+            if self.profile_counter > threshold:
+                print "Threshold reached.."
+                self.linkedinLogout()
+                self.linkedinLogin()
+        except Exception:
+            print " ERROR in logoutCheck : ",traceback.format_exc()
+
+    def randomWait(self):
+        wait_time = random.uniform(1,20)
+        print "wait time : ",wait_time
+        time.sleep(wait_time)
+
+    def csrfTokenCheck(self):
+        if not self.csrf_token:
+            if self.loggedin_flag:
+                self.linkedinLogout()
+            self.linkedinLogin()
+
     def getPerson(self, gearman_job, job):
         default_output = {
                 "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
@@ -245,6 +380,15 @@ class ProfileFinder(object):
         print "inside getPerson... "
         data_dict = json.loads(job.data)
         company = ""
+        start_crawling_flag = True
+        call_from_tatabot = False
+        if "start_crawling" in data_dict:
+            start_crawling_flag = data_dict["start_crawling"]
+
+        if "source" in data_dict and data_dict["source"]:
+            if data_dict["source"] == "tatabot":
+                call_from_tatabot = True
+
         if "company" in data_dict and data_dict["company"]:
             company = data_dict["company"]
             comp_strip_name = self.cln_obj.synonymsMatch(company, True)
@@ -264,6 +408,7 @@ class ProfileFinder(object):
         data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:
+            self.csrfTokenCheck()
             if name and company:
                 twitter_link = ""
                 link = ""
@@ -280,14 +425,22 @@ class ProfileFinder(object):
                         data_to_send['info'] = result
                 if not data_to_send:
                     data_to_send = self.getData(data_dict, name, company)
-                if not data_to_send:
+
+                # if not data_to_send:
+                #     blank_flag = self.mongo_obj.checkInBlankCollection(name, company)
+                #     if blank_flag:
+                #         return json.dumps({})
+
+                if not data_to_send and start_crawling_flag:
                     print "Data not found in DB"
                     if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
                         print "linked handle present in request data, hitting LinkedIn ..."
                         data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, data_dict, default_output)
                     elif name:
                         print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
-                        linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, self.go_on_linkedin, company, comp_strip_name)
+                        # linkedin_data = self.getlinkedin_obj.searchPerson(name, self.driver, self.go_on_linkedin, company, comp_strip_name)
+                        self.profile_counter += 1
+                        linkedin_data = self.getlinkedin_obj.searchPerson(name, self.session, self.csrf_token, self.user_agent, self.go_on_linkedin, company, comp_strip_name)
                         print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                         if "linkedin" in linkedin_data:
                             link = linkedin_data["linkedin"]
@@ -303,7 +456,8 @@ class ProfileFinder(object):
                         #--------added becoz linkedin handle recevied from discover is sometimes wrong start---
                         if not data_to_send and "source" in linkedin_data and linkedin_data["source"] != "linkedin":
                             print "searching again on linkedIn for linkedin Handle ..."
-                            linkedin_data = self.getlinkedin_obj.linkedinSearch(name, company)
+                            self.profile_counter += 1
+                            linkedin_data = self.getlinkedin_obj.linkedinSearch(name, company, self.session, self.csrf_token, self.user_agent)
                             if "linkedin" in linkedin_data:    
                                 link = linkedin_data["linkedin"]
                             if link.strip():
@@ -324,6 +478,7 @@ class ProfileFinder(object):
                     data_to_send["name"] = name
                 if "company" not in data_to_send:
                     data_to_send["company"] = company
+
                 if data_to_send["info"]["profile"]["name"]:
                     #--------------add tweets start----------------
                     if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
@@ -343,7 +498,7 @@ class ProfileFinder(object):
                     #--------------add tweets end----------------
                     print "twitter_link----------",twitter_link
                     if "news" not in data_to_send["info"]:
-                        data_to_send["info"]["news"] = self.news_obj.main(self.driver, company, name)
+                        data_to_send["info"]["news"] = self.news_obj.main(company, name)
                     if company_overview:
                         data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
                     if company.strip():
@@ -363,7 +518,7 @@ class ProfileFinder(object):
             data_to_send = {}
         print "*"*50
         # print time.asctime(), "data to send for ", name, json.dumps(data_to_send, indent =4)
-
+        self.logoutCheck()
         try:
             if "background" not in data_dict and data_to_send:
                 self.ppt_obj.run(data_to_send)
@@ -395,11 +550,18 @@ class ProfileFinder(object):
             output = { "data_info" : data_to_send, "company": company, "name" : name}
             
             self.botPPTgen(json.dumps(output), data_dict["session_id"], data_dict["name"])
+        if call_from_tatabot and start_crawling_flag:
+            feature_data = {
+                "query": data_dict["query"],
+                "person_info": data_to_send,
+                "session_id": data_dict["session_id"]
+            }
+            print "submitting to tata_person_features"
+            self.gm_client.submit_job( "tata_person_features",json.dumps( feature_data ), background = False)
         # self.driver.get("https://www.linkedin.com/")
         # time.sleep(2)
         print ">>>>>>>>",name,company
         return json.dumps(data_to_send)
-        
         
 if __name__ == '__main__':
     obj = ProfileFinder()
@@ -408,5 +570,5 @@ if __name__ == '__main__':
         obj.gm_worker.work()
     except:
         print traceback.format_exc()
-        obj.driver.close()
+        obj.linkedinLogout()
         # SocketConnection().disconnect()

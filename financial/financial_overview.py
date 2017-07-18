@@ -252,6 +252,7 @@ class FinancialDetails(object):
             company_financial_json['source_link'] = insideView_url
             company_financial_json['source_name'] = 'insideview'
             company_financial_json['crawled_timestamp'] = str(time.time())
+
         except Exception,e:
             print "Exception in insideView : : ", e
         self.original_keys['insideview'] = deepcopy(company_financial_json)

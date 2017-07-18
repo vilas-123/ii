@@ -1,5 +1,5 @@
 import requests
-import json
+import json, time
 import traceback
 from common.get_proxy import GetProxyClass
 
@@ -29,13 +29,15 @@ class KeyPeopleKable():
 			  "address": self.extractAddress(summary_response), 
 			  "children": [],
 			  # "id": 1, 
-			  "email": ""
+			  "email": "",
+			  "crawled_timestamp" : time.time(),
+			  "source_name" : "kable"
 			} ]
 		for each in emp_list:
 			final_output[0]["children"].append(each)
 		return final_output
 
-	def extractEmployee(self, session, url):
+	def extractEmployee(self, session, url, kable_source):
 		result = []
 		try:
 			node_name = ""
@@ -45,11 +47,13 @@ class KeyPeopleKable():
 				summary_response = summary_response.json()
 				if "KeyEmployees" in summary_response.keys() and summary_response["KeyEmployees"]:
 					keyEmp = summary_response["KeyEmployees"]
+					counter = 0
 					for each in keyEmp:
+						counter += 1
 						details = {}
 						details["joined"] = ""
 						# details["id"] = each["Id"]
-						details["fullName"] = each["FullName"]
+						details["fullName"] = each["FullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
 						details["title"] = each["JobTitle"]
 						if each["Joined"] is not None:
 							details["joined"] = each["Joined"]

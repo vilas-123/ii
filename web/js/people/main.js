@@ -255,6 +255,10 @@ function createChartData(experiance){
 		}else{
 			var dur  = experiance[row].year.split('-');
 		}
+		if (dur.length === 2){
+			dur[0] = dur[0].trim()
+			dur[1] = dur[1].trim()	
+		}
         if((dur) && (dur.indexOf("unknown") === -1)){
             console.log("Splitted: " , dur, typeof(dur))
             var from  = getDate(dur[0].trim());
@@ -566,7 +570,7 @@ function createSectionMembership(membership,div_class){
 				html += '<div class="eventSec-block-inner">';
     html += '<ul>';            
     for(var member in membership){
-        html += '<li><i class="fa fa-caret-right"></i>'+membership[member].position+', at&nbsp;'+membership[member].position+ ' '+ membership[member].year+'</li>';		
+        html += '<li><i class="fa fa-caret-right"></i>'+membership[member].position+', at&nbsp;'+membership[member].company+ ' '+ membership[member].year+'</li>';		
     }
     html += '</ul>';
     html += '</div> <!--/eventSec-block-inner-->';

@@ -48,11 +48,12 @@ class GeographicPresence(object):
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             kable_summary_link = data_dict["summary_link"]
+            kable_source = data_dict["kable_source"]
+            timestamp = data_dict["timestamp"]
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
                 
-            geographic_presence = data_dict["mongo_result"][self.config["geographic_collection"]]
-            
+            geographic_presence = self.getDataFromMongo(mongo_company_name, self.config["geographic_collection"])
             if not geographic_presence:
                 print "\n\t\t Functions called for geographical data from sources."
                 self.getCompanyInfoIV(company_dict)
@@ -77,17 +78,19 @@ class GeographicPresence(object):
                 print geographic_presence
                 geographic_presence["sources"] = []
                 if kable_countries:
-                    geographic_presence["sources"].append(kable_summary_link)
+                    geographic_presence["sources"].append(kable_source)
                 if self.country_list_iv:
                     geographic_presence["sources"].append("iv")
                 if excel_countries:
                     geographic_presence["sources"].append("excel file")
                     
+                new_geographic_presence, replica_json = self.geographicConversion(geographic_presence, timestamp)
                 if not all(len(val)>0 for k, val in geographic_presence.iteritems()):
                     geographic_presence = {}
                 
             else:
                 print "\n\t\t Data retreived from mongo."
+                new_geographic_presence, geographic_presence, replica_json = self.intoOld(geographic_presence)
                 geo_db = True
                 
             if not ppt_found_flag:
@@ -107,16 +110,111 @@ class GeographicPresence(object):
                 if channel in ["SFB"]:
                     return json.dumps(geographic_presence)
                 else:
-                    socketIO.emit('tata_geographic_presence', {'geographic_presence_data': geographic_presence, "sId" : socket_id})
+                    socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  geographic_presence,
+                                                            "replica" : {"company_data": replica_json, "company_name" : mongo_company_name },
+                                                            "sId" : socket_id})
                 if not geo_db:
-                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["geographic_collection"], "company_name" : mongo_company_name, "company_data" : geographic_presence})
+                    self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp,
+                                                    "source_name" : "kable",
+                                                    "collection_name" : self.config["geographic_collection"],
+                                                    "company_name" : mongo_company_name,
+                                                    "company_data" : new_geographic_presence})
             else:
                 return json.dumps(geographic_presence)
         except:
             print "Exception in getGeographicLocations ", traceback.format_exc()
         return json.dumps(geographic_presence)
         
-
+        
+    def replicaJson(self, geo_data):
+        replica_json = {} 
+        
+        i = 0
+        for continent, country_list in geo_data.items():
+            if continent == "sources":
+                continue
+            for each in country_list:
+                i+=1
+                id_val = ""
+                down_vote = ""
+                net_result = ""
+                upvote = ""
+                try:
+                    splitted_val = each.split("@#@")
+                    data_val = splitted_val[0]
+                    id_val = int(splitted_val[4].split(":")[-1])
+                    down_vote = int(splitted_val[2].split(":")[-1])
+                    net_result = int(splitted_val[3].split(":")[-1])
+                    upvote = int(splitted_val[1].split(":")[-1])
+                except:
+                    continue
+                
+                dct = {
+                    "upvote" : upvote,
+                    "downvote" : down_vote,
+                    "source_name" : "kable",
+                    "source_link" : "kable.com",
+                    "id" : id_val ,
+                    "tab_name": "geographic",
+                    "net_result" : net_result
+                }
+                if continent not in replica_json:
+                    replica_json[continent] = {}
+                    replica_json[continent][each] = dct
+                elif continent in replica_json:
+                    replica_json[continent][each] = dct
+                    
+        return replica_json
+    
+    def intoOld(self, geo_data):
+        old_data = {}
+        
+        i = 0
+        for continent, country_list in geo_data.items():
+            if continent == "sources":
+                continue
+            for each in country_list:
+                i+=1
+                each = re.sub(r"^@#@upvote.*$", "", each)
+                if continent not in old_data:
+                    old_data[continent] = [each]
+                elif continent in new_data:
+                    old_data[continent].append(each)
+        replica_json = self.replicaJson(geo_data)
+        return geo_data, old_data, replica_json
+    
+    def getDataFromMongo(self, company_name, collection):
+        
+        data_from_mongo = {}
+        
+        req_obj = { "collection_name" : str(collection), "company_name" : str(company_name)}
+        records = self.mongo_obj.getCompanyData(req_obj)
+        for record in records:
+            source_name = record.get("source_name", "kable")
+            data_from_mongo[source_name] = record["company_data"]
+        
+        return data_from_mongo
+    
+    def geographicConversion(self, geographic_presence):
+        
+        new_data = {}
+        i = 0
+        for continent, country_list in geographic_presence.items():
+            if continent == "sources":
+                continue
+            for each in country_list:
+                i+=1
+                each = each+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                if continent not in new_data:
+                    new_data[continent] = [each]
+                elif continent in new_data:
+                    new_data[continent].append(each)
+        replica_json = self.replicaJson(new_data)
+        return new_data, replica_json
+    
+    
+    
+    
     def extractCountryExcel(self, mongo_company_name):
         excel_countries = []
         country_mapper = {

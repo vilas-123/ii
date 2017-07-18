@@ -81,7 +81,8 @@ class WikiSummary(object):
             print "Error:get_info", e
             return result
         # print json.dumps(result, indent =4)
-        
+        if result:
+            result["sources"] = [ site ]
         return result
 
     def addData(self, overview_dict, data, key):
@@ -121,7 +122,7 @@ class WikiSummary(object):
             print traceback.format_exc()
         return link
     
-    def wikiMerger(self, data, overview, comp_url, orginal_com_name):
+    def wikiMerger(self, data, overview, comp_url, orginal_com_name, wiki_link):
         website_flag = False
         if "website" in data:
             data["website"] = data["website"].replace("www.", "").replace("http://", "").strip()
@@ -148,7 +149,8 @@ class WikiSummary(object):
                 overview["overview"]["description"] = data["overview"]
                 
             if overview.has_key("sources"):
-                overview["sources"].append("https://en.wikipedia.org/")
+                if wiki_link:
+                    overview["sources"].append(wiki_link)
         
         country_list = sorted(list(set([location["Country"] for location in overview["overview"]["geographic_presence"]])))
         
@@ -177,6 +179,7 @@ class WikiSummary(object):
     def update_main_json(self, original_comp_name, company, comp_url, overview, req_obj):
 
         try:
+            final_link = ""
             data = {}
             if company:
                 final_link = self.getFinalLink(original_comp_name, company, comp_url)
@@ -193,7 +196,7 @@ class WikiSummary(object):
         #     if overview["overview"].has_key("geographic_presence"):
         #         del overview["overview"]["geographic_presence"]
 
-        return data, overview
+        return data, overview, final_link
 
     # def create_json(self, file_name, json_data):
     #     try:

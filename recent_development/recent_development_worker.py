@@ -42,38 +42,41 @@ class RecentDevelopment(object):
             channel = data_dict["channel"]
             kable_json = data_dict["summary_response"]
             summary_link = data_dict["summary_link"]
+            kable_source = data_dict["kable_source"]
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_dict"]
             req_obj_dict = data_dict["req_obj_dict"]
+            timestamp = data_dict["timestamp"]
             ppt_found_flag = req_obj_dict.get("ppt_found", False)
             mongo_company_name = ""
             country_code = ""
             ticker_list = [ ]
-            recent_development = data_dict["mongo_result"][self.config["recent_development_collection"]]
+            
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
                 if "stripped_country" in company_dict[0] : country_code = company_dict[0]["stripped_country"]
                 if "ticker" in company_dict[0] : ticker_list.extend(company_dict[0]["ticker"].split(","))
+                
+            recent_development = self.getDataFromMongo(mongo_company_name, self.config["recent_development_collection"])
 
             if not recent_development:
                 print "\n\t\t Functions called for recent development data from sources."
                 recent_development_kable = self.extractRecentDevelopmentKable(kable_json)
                 recent_development_iv = {}
-                # recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
+                recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
                 recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
-                recent_development = self.extract_source_obj.getSource(recent_development, mongo_company_name, summary_link)
-
-                if not recent_development and "us" in country_code.lower():
-                    for news_type in ["press_releases", "company_news"]:
-                        data_sent = dict(company_name = mongo_company_name, ticker_list = ticker_list, country_code = "US", type = news_type)
-                        blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request",json.dumps(data_sent)).result)
-                        if blmbrg_data:
-                            recent_development = self.addBlmbrgData(blmbrg_data)
-                            break                                    
+                
+                blmbrg_data = self.extractBlmbrg(country_code, mongo_company_name, ticker_list )
+                recent_development = self.dataMerger(recent_development, blmbrg_data)
+                
+                recent_development = self.extract_source_obj.getSource(kable_source, recent_development, mongo_company_name, summary_link)
+                new_recent, replica_json = self.recentConversion(self, recent_development, timestamp)
                 
             else:
+                recent_development, new_recent, replica_json = self.intoOldRecent(recent_development)
                 print "\n\t\t Data retreived from mongo."
                 recent_db = True
+
             if not ppt_found_flag:
                 data_for_ppt = {
                     "data" : recent_development,
@@ -91,15 +94,116 @@ class RecentDevelopment(object):
                 if channel in ["SFB"]:
                     return json.dumps(recent_development)
                 else:
-                    socketIO.emit('tata_recent_development', {'recent_development_data': recent_development, "sId" : socket_id})
+                    socketIO.emit('tata_recent_development', {'recent_development_data': recent_development,
+                                                              "replica": {"company_data": replica_json, "company_name" : mongo_company_name },
+                                                                "sId" : socket_id})
                 if not recent_db:
-                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"], "company_name" : mongo_company_name, "company_data" : recent_development})
+                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
+                                                     "crawled_timestamp" : timestamp, "source_name" : "kable",
+                                                     "company_name" : mongo_company_name, "company_data" : new_recent})
             else:
                 return json.dumps(recent_development)
                     
         except:
             print traceback.format_exc()
         return json.dumps(recent_development)
+    
+    def getDataFromMongo(self, company_name, collection):
+        
+        data_from_mongo = {}
+        
+        req_obj = { "collection_name" : str(collection), "company_name" : str(company_name)}
+        records = self.mongo_obj.getCompanyData(req_obj)
+        for record in records:
+            source_name = record.get("source_name", "kable")
+            data_from_mongo[source_name] = record["company_data"]
+        
+        return data_from_mongo
+    
+    def replicaJson(self, recent_data):
+        replica_json = {} 
+        
+        i = 0
+        for year, news_list in recent_data.items():
+            
+            for each in news_list:
+                i+=1
+                id_val = ""
+                down_vote = ""
+                net_result = ""
+                upvote = ""
+                try:
+                    splitted_val = each.split("@#@")
+                    data_val = splitted_val[0]
+                    id_val = int(splitted_val[4].split(":")[-1])
+                    down_vote = int(splitted_val[2].split(":")[-1])
+                    net_result = int(splitted_val[3].split(":")[-1])
+                    upvote = int(splitted_val[1].split(":")[-1])
+                except:
+                    continue
+                
+                dct = {
+                    "upvote" : upvote,
+                    "downvote" : down_vote,
+                    "source_name" : "kable",
+                    "source_link" : "kable.com",
+                    "id" : id_val ,
+                    "tab_name": "recent_development",
+                    "net_result" : net_result
+                }
+                if year not in replica_json:
+                    replica_json[year] = {}
+                    replica_json[year][each] = dct
+                elif year in replica_json:
+                    replica_json[year][each] = dct
+                    
+        return replica_json
+    
+    def recentConversion(self, recent_development, timestamp):
+        new_data = {}
+        i = 0
+        for year, info_list in recent_development.items():
+            
+            for each in info_list:
+                i+=1
+                each = each+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                if year not in new_data:
+                    new_data[year] = [each]
+                elif year in new_data:
+                    new_data[year].append(each)
+        replica_json = self.replicaJson(new_data)
+        return new_data, replica_json
+    
+    def intoOldRecent(self, recent_development):
+        old_recent = {}
+        if k == re.sub(r"^@#@upvote.*$", "", inner_k):
+            pass
+
+        i = 0
+        for year, info_list in recent_development.items():
+            for each in info_list:
+                i+=1
+                each = re.sub(r"^@#@upvote.*$", "", each)
+                if year not in old_recent:
+                    old_recent[year] = [each]
+                elif year in old_recent:
+                    old_recent[year].append(each)
+
+        replica_json = self.replicaJson(recent_development)        
+        return old_recent, recent_development, replica_json
+    
+    def extractBlmbrg(self, country_code, mongo_company_name, ticker_list ):
+        blmbrg_data = {}
+        if "us" in country_code.lower():
+            for news_type in ["press_releases", "company_news"]:
+                data_sent = dict(company_name = mongo_company_name, ticker_list = ticker_list, country_code = "US", type = news_type)
+                blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request",json.dumps(data_sent)).result)
+                if blmbrg_data:
+                    blmbrg_data = self.addBlmbrgData(blmbrg_data)
+                    print "blmbrg_data", blmbrg_data
+                    break
+        return blmbrg_data
+    
     
     def addBlmbrgData(self,  blmbrg_data):
         blmbrg_recent = {}
@@ -148,7 +252,6 @@ class RecentDevelopment(object):
         except:
             print traceback.format_exc()
         return cid
-
 
     def extractRecentDevelopmentIV(self, company_dict):
 

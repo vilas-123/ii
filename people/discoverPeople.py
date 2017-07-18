@@ -102,13 +102,21 @@ class KeyPeopleDiscover(object):
                 break
         return all_single
         
-            
+    def addUpvoteKeys(self):
+        counter = 0
+        for person_dict in self.flatten_data:
+            counter += 1
+            person_dict["fullName"] = person_dict["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
+        
 
     def start(self, session, company_url):
         output = []
         try:
             company_id = company_url.split('/')
             company_id = company_id[-1]
+            # print company_id
+            # self.getCxo(company_id)
+            # raw_input("---")
             address_url = "https://go.discoverydb.com/eui/api/rest/companies/" + company_id + "/employees?departmentId=1"
             address_data = session.get(address_url, proxies = self.proxy_dict)
             address_data = json.loads(address_data.text)
@@ -169,10 +177,15 @@ class KeyPeopleDiscover(object):
                     "department": "", 
                     "image_url": company_image_url, 
                     "fullName": company_name, 
-                    "id": 1
+                    "id": 1,
+                    "crawled_timestamp" : time.time(),
+                    "source_name" : "discover"
                 }
+                self.addUpvoteKeys()                
+                # print json.dumps(self.flatten_data, indent = 4)
                 self.addRootNode(company_root)
                 # print json.dumps(self.flatten_data, indent =4)
+                
                 no_of_children = 3
                 tree = self.tree_obj.start(self.flatten_data, no_of_children)
                 tree = self.processTree(tree)
@@ -182,8 +195,27 @@ class KeyPeopleDiscover(object):
         except Exception:
             print traceback.format_exc()
         return output
+    
+    def getCxo(self, company_id):
+        cxo = []
+        url = "https://go.discoverydb.com/eui/api/rest/companies/" + str(company_id) + "/employees"
+        # url = "https://go.discoverydb.com/eui/api/rest/companies/" + "5424" + "/employees"
+        employee_data = session.get(url)
+        employee_data = json.loads(employee_data.text)
+        if "_embedded" in employee_data and employee_data["_embedded"] and "personGridRowDTOList" in employee_data["_embedded"] and employee_data["_embedded"]["personGridRowDTOList"]:
+            for emp in employee_data["_embedded"]["personGridRowDTOList"]:
+                title = emp["title"].split()
+                title = [i.lower().strip() for i in title]
+                if "chief" in title:
+                    cxo.append(emp)
+        return cxo
+    
+    def getCxoTest(self, session):
+        url = "BlahBlah/5424"
+        self.start(session, url)
         
 if __name__ == '__main__':
+    obj = KeyPeopleDiscover()
     headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                 "Connection":"keep-alive",
                 "Content-Type":	"application/x-www-form-urlencoded",
@@ -191,12 +223,14 @@ if __name__ == '__main__':
             }
     auth = {
                 "username":"neeraj.jain@tatacommunications.com",
-                "password":"Tata@123",
-                "_spring_security_remember_me":"true",
+                "password":"Insights@123",
+                "_spring_security_remember_me":True,
                 "submit":"Login"
             }
-    # session = requests.Session()
-    # session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, headers = headers, proxies = self.proxy_dict)
+    session = requests.Session()
+    session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, headers = headers)
+    obj.getCxoTest(session)
+    session.close()
     # 
     # company_name = "Oracle Financial Services Software"#"oracle"
     # company_search_link  = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString=" + company_name

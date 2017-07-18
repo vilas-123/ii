@@ -5,6 +5,8 @@ import traceback
 from helper.cleaner import Cleaner
 from common.get_proxy import GetProxyClass
 from copy import deepcopy
+from datetime import datetime
+from dateutil.relativedelta import relativedelta
 # from selenium import webdriver
 # from selenium.webdriver.common.keys import Keys
 # from selenium.webdriver.common.by import By
@@ -206,15 +208,17 @@ class Bloomberg(object):
 	def getExp(self, experience, user_info):
 		exp_info = experience.find_all("li")
 		for each in exp_info:
-			exp = {}
+			exp = {"period":"", "year":"", "company":""}
 			exp["position"] = each.find("span").text.strip()
 			each.find("span").decompose()
 			exp_details = each.find("span").text.strip().split(",")
-			date_query = " ".join([i for i in exp_details if re.search(r'(\b\d{4}\b|PRESENT)',i.strip())])
-			exp["year"] = self.dateFormatChanger(date_query)
+			date_found = re.search(r'(\b\d{4}\b|PRESENT)', exp_details[-1].strip() )
+			if date_found and exp_details:
+				date_query = exp_details[-1]
+				exp["year"] = self.dateFormatChanger(date_query)
 			exp["company"] = ",".join([i for i in exp_details if not re.search(r'(\b\d{4}\b|PRESENT)',i.strip())])
-			exp["period"] = ""
 			if exp["year"]:
+				exp["period"] = self.getPeriodDiff( exp["year"] )
 				user_info["experience"].append(exp)
 		return user_info
 
@@ -306,6 +310,50 @@ class Bloomberg(object):
 			output = date_query
 		return output
 
+	def getPeriodDiff(self, period):
+		period_diff = ""
+		period = period.lower()
+		if not "unknown" in period:
+			period = period.split("-")
+			period = [ i.strip() for i in period ]
+			date_type_list = ["startDate","endDate"]
+			period_dict = { date_type: period[ date_type_list.index(date_type) ] for date_type in date_type_list }
+			period_dict = { k: v for k,v in period_dict.items() if v != "present" }
+			datetime_dict = {}
+			for date_type in date_type_list:
+				if date_type in period_dict and period_dict[date_type]:
+					month, year = 1, 0
+					date = period_dict[date_type]
+					date = date.title()
+					yr_match = re.findall(r'\d{4}',date)
+					if yr_match:
+						year = int(yr_match[0])
+					mos_match = re.findall(r'|'.join(self.month_dict.values()),date)
+					if mos_match:
+						rev_month_dict = dict((v, k) for k, v in self.month_dict.iteritems())
+						month = int( rev_month_dict[ mos_match[0] ] )
+					if year:
+						datetime_dict[date_type] = datetime(year, month, 1,0,0)
+			if all(map(lambda x: x in datetime_dict, date_type_list)):
+				period_diff = self.stringifyPeriod( datetime_dict["startDate"], datetime_dict["endDate"])
+			elif "startDate" in datetime_dict and "endDate" not in datetime_dict:
+				current_date = datetime.now()
+				period_diff = self.stringifyPeriod( datetime_dict["startDate"], current_date)
+		return period_diff
+
+	def stringifyPeriod(self, start_date, end_date):
+		stringify_period = ""
+		diff = relativedelta(end_date, start_date)
+		yrs = diff.years
+		mos = diff.months
+		if yrs and mos:
+			stringify_period = str(yrs) + " yrs " + str(mos) + " mos"
+		elif yrs:
+			stringify_period = str(yrs) + " yrs"
+		elif mos:
+			stringify_period = str(mos) + " mos"
+		return stringify_period
+
 	def check_exists_by_tag_name(self, tag_name):
 		try:
 			self.driver.find_element_by_tag_name(tag_name)
@@ -372,5 +420,5 @@ if __name__ == '__main__':
 	# 	res = {}
 	# res = obj.start(name,company, default_output)
 	# res = obj.dateFormatChanger("present")
-	res = obj.getInfoByID("/17617313-j-kevin-scott")
+	res = obj.getInfoByID("/1983575-marc-r-benioff")
 	print json.dumps(res, indent=4)

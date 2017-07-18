@@ -179,6 +179,7 @@ class WikiSummary(object):
     def update_main_json(self, original_comp_name, company, comp_url, overview, req_obj):
 
         try:
+            final_link = ""
             data = {}
             if company:
                 final_link = self.getFinalLink(original_comp_name, company, comp_url)

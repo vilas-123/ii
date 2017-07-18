@@ -102,7 +102,12 @@ class KeyPeopleDiscover(object):
                 break
         return all_single
         
-            
+    def addUpvoteKeys(self):
+        counter = 0
+        for person_dict in self.flatten_data:
+            counter += 1
+            person_dict["fullName"] = person_dict["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
+        
 
     def start(self, session, company_url):
         output = []
@@ -172,10 +177,15 @@ class KeyPeopleDiscover(object):
                     "department": "", 
                     "image_url": company_image_url, 
                     "fullName": company_name, 
-                    "id": 1
+                    "id": 1,
+                    "crawled_timestamp" : time.time(),
+                    "source_name" : "discover"
                 }
+                self.addUpvoteKeys()                
+                # print json.dumps(self.flatten_data, indent = 4)
                 self.addRootNode(company_root)
                 # print json.dumps(self.flatten_data, indent =4)
+                
                 no_of_children = 3
                 tree = self.tree_obj.start(self.flatten_data, no_of_children)
                 tree = self.processTree(tree)

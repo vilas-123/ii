@@ -276,9 +276,9 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
     //get get_feedback Event new
     socket.on('get_feedback_new', function(data){
-
+        console.log('dattaaaa',data);
         var dataToSend = '';
-
+        console.log(data);
         var date = new Date();
         var input_timestamp = date.getTime();
 
@@ -331,17 +331,23 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
 
     socket.on('tata_ict', function(ict_data){
-        //console.log("\n\t tata_ict", ict_data);
-        socket_id = ict_data.sId
-        delete ict_data.sId
+       
+        socket_id = ict_data.sId;
+        delete ict_data.sId;
+         console.log("\n\t tata_ict", JSON.stringify(ict_data));
         io.to(socket_id).emit("tata_ict_to_ui", ict_data);
     });
 
     socket.on('tata_people', function(people_data){
-        //console.log("\n\t tata_people", people_data);
+        console.log("\n\t tata_people", people_data);
+       if (people_data) {
+        
+       
+        people_data = JSON.parse(people_data);
         socket_id = people_data.sId
         delete people_data.sId
-        io.to(socket_id).emit("tata_people_to_ui", people_data);
+        io.to(socket_id).emit("tata_people_to_ui", JSON.stringify(people_data));
+       }    
     });
 
     socket.on('tata_strategy', function(strategy_data){

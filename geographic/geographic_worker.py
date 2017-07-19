@@ -110,7 +110,7 @@ class GeographicPresence(object):
                 if channel in ["SFB"]:
                     return json.dumps(geographic_presence)
                 else:
-                    socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  geographic_presence,
+                    socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : geographic_presence},
                                                             "replica" : {"company_data": replica_json, "company_name" : mongo_company_name },
                                                             "sId" : socket_id})
                 if not geo_db:

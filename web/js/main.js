@@ -450,18 +450,25 @@ function testpeople(){
 }
 socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data);
-    ui_people_data = JSON.parse(people_data.people_data)
-    if(ui_people_data && checkObject(ui_people_data.source_link)){
-        setSource('sec6',ui_people_data.source_link);
+    if(people_data){
+        ui_people_data = JSON.parse(people_data);
+            
+           if(checkObject(ui_people_data) && checkObject(ui_people_data.people_data) && checkObject(ui_people_data.people_data.source_link)){
+              setSource('sec6',ui_people_data.people_data.source_link);
+          }
+         
+        
+          // TODO: json .parse in actual data
+          if( checkObject(ui_people_data) && checkObject(ui_people_data.people_data.company_data)){
+              localStorage.setItem('key_people',JSON.stringify(ui_people_data.people_data));
+                 orgChart(ui_people_data.people_data.company_data);
+              setTimeout(function(){
+              $('.loader').hide();
+          },1000);
+              enableTabs('people','sec6');
+          }   
     }
-    if(people_data && checkObject(ui_people_data) && ui_people_data.company_data.length > 0){
-        localStorage.setItem('key_people',JSON.stringify(ui_people_data));
-           orgChart(ui_people_data.company_data);
-        setTimeout(function(){
-        $('.loader').hide();
-    },1000);
-        enableTabs('people','sec6');
-    }
+     
 });
 
 function testrecent(){

@@ -100,21 +100,29 @@ $(document).ready(function() {
                               get_data[sec_con][key].downvote = get_data[sec_con][key].downvote + 1;
                           }
                           get_data["feedback_text"] = feedback_val;
-                          data = get_data;
+                          data["data"] = get_data;
                       } else {
 
                       }
 
                       if (checkObject(data)) {
-                        socket.emit('get_feedback_new',data);
-                        $('.alert-success').fadeIn("slow");
-                        $(this).prop("disabled",true);
-                        setTimeout(function(){
-                            $('.alert-success').fadeOut();
-                            $('#feedback_submit').prop("disabled",false);
-                            $('#feedback_modal').modal('hide');
-                            resetAttributes();
-                        },3000);
+                        var tm_stamp =  localStorage.getItem("init_time");
+                        var id = $('#search_bar').attr('data-com_id');
+                        if(tm_stamp && id){
+                            data["_id"] = id;
+                            data["remote_ip"] = remote_ip;
+                            data["timestamp"] = tm_stamp;
+                            socket.emit('get_feedback_new',data);
+                            $('.alert-success').fadeIn("slow");
+                            $(this).prop("disabled",true);
+                            setTimeout(function(){
+                                $('.alert-success').fadeOut();
+                                $('#feedback_submit').prop("disabled",false);
+                                $('#feedback_modal').modal('hide');
+                                resetAttributes();
+                            },3000);    
+                        }
+                        
                       }
 
 

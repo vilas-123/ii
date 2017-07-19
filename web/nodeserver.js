@@ -277,12 +277,12 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     //get get_feedback Event new
     socket.on('get_feedback_new', function(data){
         console.log('dattaaaa',data);
-        var dataToSend = '';
-        console.log(data);
+        var dataToSend = {};
+        
         var date = new Date();
         var input_timestamp = date.getTime();
 
-        var query_obj = {'data':data,"socket_id": socket.id, "channel": "ui"};
+        var query_obj = {'data':data["data"],"socket_id": socket.id,"channel": "ui","_id":data["_id"],"remote_ip": data["remote_ip"],"timestamp":data["timestamp"]};
 
          dataToSend = JSON.stringify(query_obj);
 

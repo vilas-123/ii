@@ -881,6 +881,7 @@ jQuery( document ).ready(function() {
                 date = new Date(timestamp);
                 var time_stamp = date.getTime();
                 time_stamp = time_stamp /1000;
+                localStorage.setItem("init_time",time_stamp);
                 var dataTosSend = {'query': chatMsg, 'timestamp': time_stamp, "remote_ip":remote_ip };
 
                 socket.emit('message', dataTosSend);

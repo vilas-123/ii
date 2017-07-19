@@ -173,7 +173,16 @@ class UpdateFeedback(object):
             collection_name = ""
             flatten_dict = {}
             data_dict = json.loads(gearman_data.data)
-            # data_to_send = {"_id" : json_data["_id"], "uId" : json_data["socket_id"]}
+            print "received data : ", json.dumps(data_dict, indent = 4)
+
+            data_to_send = {'query':"",
+                            'user': 'customer',
+                            "channel": "ui",
+                            "remote_ip": data_dict["remote_ip"],
+                            "_id" : data_dict["_id"],
+                            "uId" : data_dict["socket_id"],
+                            "timestamp" : data_dict["timestamp"]}
+
             print json.dumps(data_dict, indent = 4)
             check_keys = ["company_name", "feedback_text"]
             flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
@@ -181,10 +190,11 @@ class UpdateFeedback(object):
             for key in data_dict["data"]:
                 if key in check_keys:
                     dump_doc[key] = data_dict["data"][key]
-            print json.dumps(dump_doc, indent = 4)
+                print json.dumps(dump_doc, indent = 4)
             self.updateFeedbackCollection(dump_doc)
             self.updateCompanyCollection(dump_doc)
-
+            self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
+            print "call sent to feedback"
         except Exception as e:
             print "\n Error in run : ", traceback.format_exc()
         return "1"

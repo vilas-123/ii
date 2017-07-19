@@ -167,13 +167,13 @@ $(document).ready(function() {
 
     // overview();
     //orgChart();
-    // swot();
+     swot();
     //client_relation();
     //geograph();
     // testIct();
     // testpeople();
     //testrecent();
-    //enableTabs('people','sec6');
+    enableTabs('swot','sec3');
     // testgeo();
     // teststartegy();
     //createDownloadLink();
@@ -337,7 +337,7 @@ var getAll = {
     },
     getDataForSwot: function(sec, key){
       var data = {}
-      data = localStorage.getItem(sec);
+      data = localStorage.getItem("swot_data");
       if(data) {
           data = JSON.parse(data);
       } else {

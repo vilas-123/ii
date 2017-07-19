@@ -140,10 +140,6 @@ class cleanDataOfKableInsideYahoo(object):
         return self.cleanedData
         
     
-    
-    
-    
-    
     def yahooFinance(self,data):        
         self.initializer(data)
         print json.dumps(data,indent =4 )

@@ -396,7 +396,7 @@ class OverviewSWOTCaller():
             replica_swot, final_swot, old_swot = self.mergeSwot(new_swot)
         else:
             swot_db = True
-            new_swot = mongo_result["kable"]
+            new_swot = mongo_result
             replica_swot, final_swot, old_swot = self.mergeSwot(new_swot)
 
         if all(len(value)==0 for value in old_swot["swot"].values()):

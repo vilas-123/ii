@@ -184,6 +184,8 @@ class PriorityCallandCheck(object):
         crawled_data = []
         mongo_data = []
         data_dict =  json.loads(gearman_data.data)
+        dataToSend_ppt = {}
+        dataToSend = {}
         time_stamp = data_dict['timestamp']
         req_obj_iv_pkl = data_dict["req_obj_iv"]
         req_obj_kable_pkl = data_dict["req_obj_kable"]
@@ -294,22 +296,22 @@ class PriorityCallandCheck(object):
                 
             if not ppt_found_flag and (merged_data_clean_text or final_data):  # need to remove false...kept just for testing
                 if merged_data_clean_text:
-                    dataToSend = merged_data_clean_text
+                    dataToSend_ppt = deepcopy(merged_data_clean_text)
                     # if 'crawled_timestamp' in dataToSend:
                         # del dataToSend['crawled_timestamp']
                     # print "dataToSend\n",dataToSend
                 if final_data:
                     for value in final_data:
                         if value['yearly'] and value['quarterly']:
-                            dataToSend = value
+                            dataToSend_ppt = deepcopy(value)
                             break
                         elif value['yearly'] or value['quarterly']:
-                            dataToSend = value
-                    dataToSend = self.cleanKeys(dataToSend)
-                if dataToSend:
+                            dataToSend_ppt = deepcopy(value)
+                    dataToSend_ppt = self.cleanKeys(dataToSend_ppt)
+                if dataToSend_ppt:
                     # print "dataToSend  ::  ", dataToSend
                     data_for_ppt = {
-                                    "data" : dataToSend,
+                                    "data" : dataToSend_ppt,
                                     "ppt_name" : data_dict["timestamp"],
                                     "tab_label" : "finance",
                                     "channel" : data_dict["channel"],
@@ -333,7 +335,7 @@ class PriorityCallandCheck(object):
                 dataToSend["crawled_timestamp"] = merged_with_changed_keys_text_deepcopy["crawled_timestamp"]
                 #print "replica :: ", replica
                 if data_dict["channel"] in ["SFB"]:
-                        return json.dumps(replica)
+                    return json.dumps(dataToSend_ppt)
                 else:
                     # print "replica :: ",json.dumps(dataToSend, indent=2)
                     socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
@@ -370,14 +372,14 @@ class PriorityCallandCheck(object):
                     dataToSend["source_name"] = ", ".join(data["source_name"])
                     dataToSend["crawled_timestamp"] = data["crawled_timestamp"]
                     if data_dict["channel"] in ["SFB"]:
-                            return json.dumps(dataToSend)
+                        return json.dumps(dataToSend_ppt)
                     else:
                         # print "replica :: ",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                         print "Socket Emitted"
             else:
                 print "if nothing"
-                return json.dumps(mergedData)
+                return json.dumps(dataToSend_ppt)
                 print "no data found!!"
         except Exception as e:
             print "Exception in financial worker run : ", e

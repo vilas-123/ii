@@ -212,7 +212,7 @@ class PriorityCallandCheck(object):
             # 					"id": 0
             # 				}
             # 			]
-            mongo_data = self.mongo_obj.getMultipleCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name})
+            mongo_data = self.mongo_obj.getCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name})
             #if company data not present in mongo, we have to crawl
             if not mongo_data:
                 self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl)
@@ -226,7 +226,7 @@ class PriorityCallandCheck(object):
                             value['yearly'] = {}
                         if 'quarterly' not in value:
                             value['quarterly'] = {}    
-                        self.mongo_obj.storeCompanyData1({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name, "company_data" : value})
+                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name, "company_data" : value, "source_name":value["source_name"], "source_link":value["source_link"],"crawled_timestamp":value["crawled_timestamp"]})
                         #print "value without check empty : : \n", value,"\n\n"
                         value = self.checkEmptyData(value)
                         #print value

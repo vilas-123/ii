@@ -204,8 +204,8 @@ class GeographyDesign():
         # cell.text_frame.word_wrap = True  
         
     def geographyMap(self,dict_of_countries,ppt_name, data_link):
-        if "sources" in dict_of_countries:
-            del dict_of_countries["sources"]
+        if "source" in dict_of_countries:
+            del dict_of_countries["source"]
         # print "In Geography"
         self.addTitleSlide("Geographical Presence", self.path + ppt_name)
         slides, shapes = self.slideShapes(11, source = data_link)

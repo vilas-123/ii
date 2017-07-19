@@ -408,6 +408,7 @@ class KeyPeople(object):
         if data_dict["channel"] in ["SFB"]:
             return json.dumps(result)
         else:
+            data_to_node = {}
             if result:
                 web_source = ""
                 if "source" in result[0]:
@@ -415,9 +416,9 @@ class KeyPeople(object):
                 result[0]["replica"] = replica
                 
                 data_to_node = {'people_data': result[0], "sId" : data_dict["socket_id"]}
-            else:
-                result["replica"] = {}
-                data_to_node = {'people_data': result[0], "sId" : data_dict["socket_id"]}
+            # else:
+            #     result["replica"] = {}
+            #     data_to_node = {'people_data': result[0], "sId" : data_dict["socket_id"]}
             print "key people found and sent to nodeserver"
             # print json.dumps(result, indent = 4)
             print "*"*50

@@ -114,8 +114,8 @@ class FinancialDetails(object):
                                 company_finance_data["company_name"] = company_name
                                 self.dumpJson(company_finance_data, self.yahoo_path)
                                 company_finance_data=self.referencer.yahooFinance(company_finance_data)
-                                company_finance_data['source_link'] = company_url
-                                company_finance_data['source_name'] = 'yahoo'
+                                company_finance_data['source_link'] = [company_url]
+                                company_finance_data['source_name'] = ['yahoo']
                                 company_finance_data['crawled_timestamp'] = str(time.time())
                                 # print company_finance_data
                                 break
@@ -190,8 +190,8 @@ class FinancialDetails(object):
                 company_financial_json['format'] = "MILLION"
                 self.dumpJson(company_financial_json, self.kable_path)
                 company_financial_json=self.referencer.kable(company_financial_json)
-                company_financial_json['source_link'] = url_finance
-                company_financial_json['source_name'] = 'kable'
+                company_financial_json['source_link'] = [url_finance]
+                company_financial_json['source_name'] = ['kable']
                 company_financial_json['crawled_timestamp'] = str(time.time())
             except Exception as e:
                 print "Exception in getKableFinancialDetails: ", e
@@ -256,8 +256,8 @@ class FinancialDetails(object):
             company_financial_json["company_name"] = company_json["company_name"]
             self.dumpJson(company_financial_json , self.inside_view_path)
             company_financial_json=self.referencer.insideview(company_financial_json)
-            company_financial_json['source_link'] = insideView_url
-            company_financial_json['source_name'] = 'insideview'
+            company_financial_json['source_link'] = [insideView_url]
+            company_financial_json['source_name'] = ['insideview']
             company_financial_json['crawled_timestamp'] = str(time.time())
 
         except Exception,e:

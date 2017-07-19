@@ -153,7 +153,7 @@ class KeyPeople(object):
                 "downvote": downvote, 
                 "upvote": upvote, 
                 "source_name": source_name, 
-                "source_link": source_link,
+                "source_link": [source_link],
                 "tab_name" : "people"
             }
         return replica
@@ -185,13 +185,13 @@ class KeyPeople(object):
         
     
     def processVotedData(self, voted_data, source_link):
+        print voted_data
         root = voted_data[0]
         person_list = voted_data[0]["children"]
         replica = self.createReplica(person_list, source_link)
         print len(person_list)
         remove_persons = []
         for person_dict in person_list:
-            print "\n", person_dict["fullName"], "\n"
             keys = person_dict["fullName"].split("@#@")
             net_result = next((k for k in keys if "net_result" in k), None)
             if net_result:
@@ -256,15 +256,21 @@ class KeyPeople(object):
             result = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name})
             mongo_result = deepcopy(result)
             #---- upvote processing for data start----
-            if result and "source" in result[0]:
-                source_link = result[0]["source"]
-                if "go.discoverydb.com" in result[0]["source"]:
+            if result:
+                source_link = ""
+                if "source_link" in result[0] and result[0]["source_link"]:
+                    source_link = result[0]["source_link"][0]
+                person_data = mongo_result[0]["company_data"]
+                
+                if "go.discoverydb.com" in source_link:
                     self.flatten_data = []
-                    self.flattenDict(mongo_result)
+                    self.flattenDict(person_data)
                     print json.dumps(self.flatten_data, indent = 4)
-                    result, replica = self.processVotedDataDiscover(self.flatten_data, source_link)
+                    person_data, replica = self.processVotedDataDiscover(self.flatten_data, source_link)
                 else:
-                    result, replica = self.processVotedData(mongo_result, source_link)
+                    person_data, replica = self.processVotedData(person_data, source_link)
+                
+                result[0]["company_data"] = person_data
             #---- upvote processing for data end----
             
             company_overview = self.mongo_obj.getCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_company_name})
@@ -290,7 +296,7 @@ class KeyPeople(object):
                 if company_dict[0]["stripped_country"] == "US":
                     data_sent = dict(company_name = company_dict[0]["stripped_name"],ticker_list = ticker_list, country_code = company_dict[0]["stripped_country"], type = "key_people_executives")
                     print "submitting request to bloomberg"
-                    result = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
+                    # result = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
                     if result:
                         print "data found from bloomberg"
                         data_source = "www.bloomberg.com"
@@ -314,7 +320,8 @@ class KeyPeople(object):
                             "company_name" : mongo_company_name,
                             "company_data" : result,
                             "crawled_timestamp" : time.time(),
-                            "source_name" : source_name
+                            "source_name" : source_name,
+                            "source_link" : [data_source]
                             })
                     self.flatten_data = []
                     self.flattenDict(result)
@@ -353,9 +360,11 @@ class KeyPeople(object):
                         "company_name" : mongo_company_name,
                         "company_data" : result,
                         "source_name" : source_name,
-                        "crawled_timestamp" : time.time()
+                        "crawled_timestamp" : time.time(),
+                        "source_link" : [data_source]
                         })
-                    result, replica = self.processVotedData(mongo_result, data_source)
+                    
+                    result, replica = self.processVotedData(result, data_source)
                 # if result:
                 #     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
                     # people_list = self.makePeopleList(result)
@@ -405,11 +414,11 @@ class KeyPeople(object):
                 if "source" in result[0]:
                     web_source = result[0]["source"]
                 result[0]["replica"] = replica
-                print json.dumps(result, indent = 4)
-                data_to_node = {'people_data': json.dumps(result), "source" : web_source, "sId" : data_dict["socket_id"]}
+                print "to node server---",json.dumps(result, indent = 4)
+                data_to_node = {'people_data': json.dumps(result), "source_link" : [web_source], "sId" : data_dict["socket_id"]}
             else:
                 result["replica"] = {}
-                data_to_node = {'people_data': json.dumps(result), "source" : "", "sId" : data_dict["socket_id"]}
+                data_to_node = {'people_data': json.dumps(result), "source_link" : [], "sId" : data_dict["socket_id"]}
             print "key people found and sent to nodeserver"
             # print json.dumps(result, indent = 4)
             print "*"*50

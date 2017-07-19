@@ -309,7 +309,7 @@ class PriorityCallandCheck(object):
                             dataToSend_ppt = deepcopy(value)
                     dataToSend_ppt = self.cleanKeys(dataToSend_ppt)
                 if dataToSend_ppt:
-                    # print "dataToSend  ::  ", dataToSend
+                    # print "dataToSend  ::  ", dataToSend_ppt
                     data_for_ppt = {
                                     "data" : dataToSend_ppt,
                                     "ppt_name" : data_dict["timestamp"],

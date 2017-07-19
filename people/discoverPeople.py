@@ -177,9 +177,7 @@ class KeyPeopleDiscover(object):
                     "department": "", 
                     "image_url": company_image_url, 
                     "fullName": company_name, 
-                    "id": 1,
-                    "crawled_timestamp" : time.time(),
-                    "source_name" : "discover"
+                    "id": 1
                 }
                 self.addUpvoteKeys()                
                 # print json.dumps(self.flatten_data, indent = 4)

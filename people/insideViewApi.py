@@ -25,9 +25,7 @@ class InsideViewApi(object):
               "address": "", 
               "children": [],
               # "id": 1, 
-              "email": "",
-              "crawled_timestamp" : time.time(),
-              "source_name" : "iv"
+              "email": ""
             } ]
         
             

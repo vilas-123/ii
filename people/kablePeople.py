@@ -29,9 +29,7 @@ class KeyPeopleKable():
 			  "address": self.extractAddress(summary_response), 
 			  "children": [],
 			  # "id": 1, 
-			  "email": "",
-			  "crawled_timestamp" : time.time(),
-			  "source_name" : "kable"
+			  "email": ""
 			} ]
 		for each in emp_list:
 			final_output[0]["children"].append(each)

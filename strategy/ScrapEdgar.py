@@ -376,7 +376,6 @@ class ScrapEdgar(object):
                     output[heading] = list_of_things
         except Exception as e:
             print "Error in extract_tags",e
-            traceback.print_exc()
         output =  self.format_changer(output)
         if output :
             output = {"data":output,"source_link":[url]}

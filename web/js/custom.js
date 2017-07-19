@@ -167,13 +167,13 @@ $(document).ready(function() {
 
     // overview();
     //orgChart();
-     swot();
+     //swot();
     //client_relation();
     //geograph();
     // testIct();
     // testpeople();
     //testrecent();
-    enableTabs('swot','sec3');
+    //enableTabs('swot','sec3');
     // testgeo();
     // teststartegy();
     //createDownloadLink();

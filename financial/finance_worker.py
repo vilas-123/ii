@@ -366,7 +366,7 @@ class PriorityCallandCheck(object):
                     #print merged_with_changed_keys_text
                     dataToSend["replica"] = self.generateReplica(data, source, yearly_source_dict, quarterly_source_dict,mongo_company_name)
                     dataToSend["company_data"] = self.cleanKeys(data)
-                    dataToSend["company_name"] = data["company_name"]
+                    dataToSend["company_name"] = mongo_company_name
                     dataToSend["source_name"] = ", ".join(data["source_name"])
                     dataToSend["crawled_timestamp"] = data["crawled_timestamp"]
                     if data_dict["channel"] in ["SFB"]:

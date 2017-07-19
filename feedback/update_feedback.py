@@ -21,7 +21,7 @@ class UpdateFeedback(object):
         # self.gearman_worker.register_task(str(self.worker_names["feedback"]), self.main)
         # self.gearman_worker.register_task(self.worker_names_dict["feedback_worker"], self.run)
         self.gearman_worker.register_task("feedback_new", self.run)
-        self.company_db = mongo_client["tata_company_dummy_data"]
+        self.company_db = mongo_client["tata_company_data"]
         self.feedback_collection = self.company_db["feedback_collection"]
         self.mapping_dict = {"ict" : "tata_ict_collection", "swot" : "tata_swot_collection", "overview" : "tata_overview_collection",
         "strategy" : "tata_strategy_collection", "people" : "tata_people_collection", "geographic" : "tata_geographic_collection", "recent_development" : "tata_recent_development_collection",
@@ -173,6 +173,7 @@ class UpdateFeedback(object):
             collection_name = ""
             flatten_dict = {}
             data_dict = json.loads(gearman_data.data)
+            # data_to_send = {"_id" : json_data["_id"], "uId" : json_data["socket_id"]}
             print json.dumps(data_dict, indent = 4)
             check_keys = ["company_name", "feedback_text"]
             flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")

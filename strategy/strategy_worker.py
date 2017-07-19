@@ -50,12 +50,12 @@ class OverviewStrategyCaller():
             "upvote": 0,
             "source_name": "",
             "source_link": "",
-            "tab_name":"Strategy"
+            "tab_name":"strategy"
             }
         replica_dict = {}
         result = {}
         strategy_data = record_0["data"]
-        source_link = record_0["source"]
+        source_link = record_0["source_link"]
         for data in strategy_data:
              temp_replica = deepcopy(replica)
              text = data["text"]
@@ -138,7 +138,7 @@ class OverviewStrategyCaller():
                         crawled_time =json_data["timestamp"]
                         data_Visualize_dict = data_Visualize_dict_from_mongo
                     strategy_data = {"company_name" : mongo_company_name,
-                                     "company_data" : data_Visualize_dict,
+                                     "company_data" : clean_data,
                                      "crawled_timestamp":crawled_time,
                                      "source_name":"SEC",
                                      "replica":replica}

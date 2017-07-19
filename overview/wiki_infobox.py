@@ -147,10 +147,12 @@ class WikiSummary(object):
             # print "--===========------", data["overview"]
             if overview.has_key("overview") and overview["overview"].has_key("description") and (not overview["overview"]["description"]):
                 overview["overview"]["description"] = data["overview"]
+                if "founder" in overview["overview"] and isinstance(overview["overview"]["founder"], list):
+                    overview["overview"]["founder"] = ", ".join(overview["overview"]["founder"])
                 
-            if overview.has_key("sources"):
+            if overview.has_key("source_link"):
                 if wiki_link:
-                    overview["sources"].append(wiki_link)
+                    overview["source_link"].append(wiki_link)
         
         
         string = ""

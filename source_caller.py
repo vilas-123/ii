@@ -163,6 +163,9 @@ class OverviewSWOTCaller():
                 elif data_dict["channel"] not in ["SFB"]:
                     socketIO.emit('tata_overview', {'overview_data': {"company_data" : old_overview_json},
                                                     "replica" : {"company_data": replica_json, "company_name" : mongo_compnay_name } ,
+                                                    "company_name": mongo_compnay_name,
+                                                    "crawled_timestamp" : timestamp,
+                                                    "source_name" : "kable",
                                                     "sId" : socket_id})
                     # call to mongo store
             elif data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
@@ -338,7 +341,7 @@ class OverviewSWOTCaller():
             summary_value = swot_json["summary"]
             del swot_json["summary"]
             k = "summary"+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
-            swot_json[k] = v
+            swot_json[k] = summary_value
         return swot_json
         
     def mergeSwot(self, new_swot):
@@ -414,7 +417,12 @@ class OverviewSWOTCaller():
             
         if old_swot and not all(len(value)==0 for value in old_swot["swot"].values()):
             if data_dict["channel"] not in ["SFB"]:
-                socketIO.emit('tata_swot', {'swot_data': {"company_data" : old_swot}, "replica" : {"company_data": replica_swot, "company_name" : mongo_compnay_name }, "sId" : socket_id})
+                socketIO.emit('tata_swot', {'swot_data': {"company_data" : old_swot},
+                            "replica" : {"company_data": replica_swot, "company_name" : mongo_compnay_name },
+                            "company_name": mongo_compnay_name,
+                            "crawled_timestamp" : timestamp,
+                            "source_name" : "kable",
+                            "sId" : socket_id})
             if not swot_db:
                 self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name" : self.config["swot_collection"],
                                                  "company_name" : mongo_compnay_name, "company_data" : old_swot,

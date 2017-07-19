@@ -69,34 +69,39 @@ class cleanDataOfKableInsideYahoo(object):
         
     def valueModifier(self,value,check="justforValue"):
         # print value
-        value=unidecode(value)
-        value=re.sub(r'^-$','',value )
-        value=value.replace(",","")
-        value=value.replace("/","-")        
-        if check =="yahooYearly":
-            value=re.findall(r'\d{1,2}-(\d{4})',value)[0]
-        if check =="insideviewYearly":
-            value=re.findall(r'(\d{4})',value)[0]
-        if check =="insideviewQuarterly":
-            #print value
-            value=re.findall(r'(\d{4})-(\d{1,2})',value)
-            #print value
-            if value[0][1] in self.quarters:
-                value =self.quarters[value[0][1]]+'\''+value[0][0]
-            else:
-                value = self.unpredictiveQuarter(str(value[0][1]))+'\''+value[0][0]
-        if check =="yahooQuarterly":
-            value=re.findall(r'(\d{1,2})-(\d{4})',value)
-            if value[0][0] in self.quarters:
-                value =self.quarters[value[0][0]]+'\''+value[0][1]
-            else:
-                value = self.unpredictiveQuarter(str(value[0][0]))+'\''+value[0][1]            
-        if check =="kableQuarterly":            
-            value=re.findall(r'([a-zA-Z]{1,3})-(\d{4})',value)
-            if value[0][0] in self.quarters:
-                value =self.quarters[value[0][0]]+'\''+value[0][1]
-            else:
-                value = self.unpredictiveQuarter(str(value[0][0]))+'\''+value[0][1]
+        try:
+            value=unidecode(value)
+            value=re.sub(r'^-$','',value )
+            value=value.replace(",","")
+            value=value.replace("/","-")
+            # print "valueModifier value : ", value
+            if check =="yahooYearly":
+                value=re.findall(r'\d{1,2}-(\d{4})',value)[0]
+            if check =="insideviewYearly":
+                value=re.findall(r'(\d{4})',value)[0]
+            if check =="insideviewQuarterly":
+                #print value
+                value=re.findall(r'(\d{4})-(\d{1,2})',value)
+                #print value
+                if value[0][1] in self.quarters:
+                    value =self.quarters[value[0][1]]+'\''+value[0][0]
+                else:
+                    value = self.unpredictiveQuarter(str(value[0][1]))+'\''+value[0][0]
+            if check =="yahooQuarterly":
+                value=re.findall(r'(\d{1,2})-(\d{4})',value)
+                if value[0][0] in self.quarters:
+                    value =self.quarters[value[0][0]]+'\''+value[0][1]
+                else:
+                    value = self.unpredictiveQuarter(str(value[0][0]))+'\''+value[0][1]            
+            if check =="kableQuarterly":            
+                value=re.findall(r'([a-zA-Z]{1,3})-(\d{4})',value)
+                if value[0][0] in self.quarters:
+                    value =self.quarters[value[0][0]]+'\''+value[0][1]
+                else:
+                    value = self.unpredictiveQuarter(str(value[0][0]))+'\''+value[0][1]
+        except Exception as e:
+            print "Exception in valueModifier : : ", e
+            print traceback.format_exc()
         return value       
     
     def initializer(self,data):

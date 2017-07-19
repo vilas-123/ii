@@ -192,7 +192,7 @@ class PriorityCallandCheck(object):
         mongo_company_name = ""
         try:
             if len(company_dict) >= 0:
-                    if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
+                if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
             # company_dict = [
             # 				{
             # 					"city": "minato-ku", 
@@ -508,6 +508,8 @@ class PriorityCallandCheck(object):
                         key_dict['source_name'] = source_dict[k]
                         key_dict['source_link'] = source[source_dict[k]]
                     key_dict['tab_name'] = 'finance'
+                    for key in ['upvote','downvote','net_result']:
+                        key_dict[key] = int(key_dict[key])
                     new_dict[k] = key_dict
         return new_dict                    
 

@@ -95,8 +95,11 @@ class RecentDevelopment(object):
                     return json.dumps(recent_development)
                 else:
                     socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : recent_development},
-                                                              "replica": {"company_data": replica_json, "company_name" : mongo_company_name },
-                                                                "sId" : socket_id})
+                                                            "replica": {"company_data": replica_json, "company_name" : mongo_company_name },
+                                                            "company_name": mongo_company_name,
+                                                            "crawled_timestamp" : timestamp,
+                                                            "source_name" : "kable",
+                                                            "sId" : socket_id})
                 if not recent_db:
                     print "receent: ", new_recent
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],

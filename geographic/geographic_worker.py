@@ -112,6 +112,9 @@ class GeographicPresence(object):
                 else:
                     socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : geographic_presence},
                                                             "replica" : {"company_data": replica_json, "company_name" : mongo_company_name },
+                                                            "company_name": mongo_company_name,
+                                                            "crawled_timestamp" : timestamp,
+                                                            "source_name" : "kable",
                                                             "sId" : socket_id})
                 if not geo_db:
                     self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp,

@@ -413,17 +413,17 @@ class KeyPeople(object):
                 if "source" in result[0]:
                     web_source = result[0]["source"]
                 result[0]["replica"] = replica
-                # print "to node server---",json.dumps(result, indent = 4)
-                data_to_node = {'people_data': json.dumps(result), "source_link" : [web_source], "sId" : data_dict["socket_id"]}
+                
+                data_to_node = {'people_data': result[0], "sId" : data_dict["socket_id"]}
             else:
                 result["replica"] = {}
-                data_to_node = {'people_data': json.dumps(result), "source_link" : [], "sId" : data_dict["socket_id"]}
+                data_to_node = {'people_data': result[0], "sId" : data_dict["socket_id"]}
             print "key people found and sent to nodeserver"
             # print json.dumps(result, indent = 4)
             print "*"*50
-            
-            
-            socketIO.emit('tata_people', data_to_node)
+           
+            # print "to node server---",json.dumps(data_to_node, indent = 4)
+            socketIO.emit('tata_people', json.dumps(data_to_node))
         return json.dumps(result)
 
 	# def loginDiscover(self,company_name):

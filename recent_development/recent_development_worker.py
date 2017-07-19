@@ -122,6 +122,7 @@ class RecentDevelopment(object):
         return data_from_mongo
     
     def replicaJson(self, recent_data):
+        # print "before replica", recent_data
         replica_json = {} 
         
         i = 0
@@ -136,7 +137,7 @@ class RecentDevelopment(object):
                 try:
                     splitted_val = each.split("@#@")
                     data_val = splitted_val[0]
-                    id_val = int(splitted_val[4].split(":")[-1])
+                    id_val = splitted_val[4].split(":")[-1]
                     down_vote = int(splitted_val[2].split(":")[-1])
                     net_result = int(splitted_val[3].split(":")[-1])
                     upvote = int(splitted_val[1].split(":")[-1])
@@ -152,12 +153,8 @@ class RecentDevelopment(object):
                     "tab_name": "recent_development",
                     "net_result" : net_result
                 }
-                if year not in replica_json:
-                    replica_json[year] = {}
-                    replica_json[year][each] = dct
-                elif year in replica_json:
-                    replica_json[year][each] = dct
-                    
+                replica_json[str(i-1)] = dct
+        # print json.dumps(replica_json, indent = 4)
         return replica_json
     
     def recentConversion(self, recent_development, timestamp):
@@ -182,12 +179,12 @@ class RecentDevelopment(object):
         for year, info_list in recent_development.items():
             for each in info_list:
                 i+=1
-                each = re.sub(r"^@#@upvote.*$", "", each)
+                each = re.sub(r"@#@upvote.*$", "", each)
                 if year not in old_recent:
                     old_recent[year] = [each]
                 elif year in old_recent:
                     old_recent[year].append(each)
-
+        # print json.dumps(old_recent, indent = 4)
         replica_json = self.replicaJson(recent_development)        
         return old_recent, recent_development, replica_json
     

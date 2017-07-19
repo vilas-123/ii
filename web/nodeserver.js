@@ -339,10 +339,15 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
 
     socket.on('tata_people', function(people_data){
-        //console.log("\n\t tata_people", people_data);
+        console.log("\n\t tata_people", people_data);
+       if (people_data) {
+        
+       
+        people_data = JSON.parse(people_data);
         socket_id = people_data.sId
         delete people_data.sId
-        io.to(socket_id).emit("tata_people_to_ui", people_data);
+        io.to(socket_id).emit("tata_people_to_ui", JSON.stringify(people_data));
+       }    
     });
 
     socket.on('tata_strategy', function(strategy_data){

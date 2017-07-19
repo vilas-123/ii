@@ -135,7 +135,7 @@ class OverviewStrategyCaller():
                     return json.dumps(clean_data)
                 else:
                     if data_Visualize_dict_from_mongo:
-                        crawled_time = data_Visualize_dict[0]["crawled_time"]
+                        crawled_time =json_data["timestamp"]
                         data_Visualize_dict = data_Visualize_dict_from_mongo
                     strategy_data = {"company_name" : mongo_company_name,
                                      "company_data" : data_Visualize_dict,

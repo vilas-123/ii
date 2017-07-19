@@ -238,7 +238,7 @@ class ICTMain(object):
                 else:
                     print json.dumps(data_Visualize_dict["kable"], indent = 4)
                     ui_data = {"company_data" : {}, "company_name" : "", "crawled_timestamp" : "", "source_name" : "", "replica" : {}}
-                    ui_data = {"company_data" : data_Visualize_dict["kable"], "company_name" : mongo_company_name, "crawled_timestamp" : str(time.time()).split(".")[0], "source_name" : "kable", "replica" : replica_dict}
+                    ui_data = {"company_data" : data_Visualize_dict["kable"], "company_name" : mongo_company_name, "crawled_timestamp" : json_data["timestamp"], "source_name" : "kable", "replica" : {"company_data" : replica_dict}}
                     socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : json_data["socket_id"]})
             else:
                 return json.dumps(data_Visualize_dict["kable"])

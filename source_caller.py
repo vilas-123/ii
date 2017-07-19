@@ -235,7 +235,7 @@ class OverviewSWOTCaller():
                                             "downvote": down_vote, 
                                             "net_result" : net_result,
                                             "upvote": upvote,
-                                            "tab_name": "swot",
+                                            "tab_name": "overview",
                                             "source_name": source_name,
                                             "source_link": source_link
                                         }
@@ -386,7 +386,7 @@ class OverviewSWOTCaller():
     def sendSWOT(self, timestamp, kable_source, summary_link, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag):
         swot_json = {}
         swot_db = False
-        mongo_result = self.getDataFromMongo(mongo_compnay_name, self.config["swot_collection"])
+        mongo_result = self.getDataFromMongoSwot(mongo_compnay_name, self.config["swot_collection"])
         if not mongo_result:
             print "\n\t\t Function called for extractiion swot data from sources."
             swot_json = self.swot_obj.scrapSWOTKable(self.summary_dict, summary_link, kable_source)
@@ -439,6 +439,18 @@ class OverviewSWOTCaller():
         for record in records:
             source_name = record.get("source_name", "kable")
             data_from_mongo[source_name] = record["company_data"]
+        
+        return data_from_mongo
+    
+    def getDataFromMongoSwot(self, company_name, collection):
+        
+        data_from_mongo = {}
+        
+        req_obj = { "collection_name" : str(collection), "company_name" : str(company_name)}
+        records = self.mongo_obj.getCompanyData(req_obj)
+        for record in records:
+            source_name = record.get("source_name", "kable")
+            data_from_mongo = record["company_data"]
         
         return data_from_mongo
 

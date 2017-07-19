@@ -114,7 +114,7 @@ class OverviewStrategyCaller():
                     # except Exception , e:
                     #     print "File not found for strategy",e
                     if data_Visualize_dict:
-                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict,"crawled_time":crawled_time,"source_name":"SEC"})
+                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict,"crawled_timestamp":crawled_time,"source_name":"SEC"})
                     print data_Visualize_dict
                    
             if not ppt_found_flag: 
@@ -139,7 +139,7 @@ class OverviewStrategyCaller():
                         data_Visualize_dict = data_Visualize_dict_from_mongo
                     strategy_data = {"company_name" : mongo_company_name,
                                      "company_data" : data_Visualize_dict,
-                                     "crawled_time":crawled_time,
+                                     "crawled_timestamp":crawled_time,
                                      "source_name":"SEC",
                                      "replica":replica}
                     socketIO.emit('tata_strategy', {'strategy_data': strategy_data, "sId" : json_data["socket_id"]})

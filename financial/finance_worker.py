@@ -259,7 +259,7 @@ class PriorityCallandCheck(object):
                         
             #we added text in the last section        
             mergedData = {}
-            merged_with_changed_keys_text = {}
+            merged_with_changed_keys_text = {'yearly':{},'quarterly':{}}
             merged_with_changed_keys_text_deepcopy = {}
             merged_data_clean_text = {}
             if mongo_data:
@@ -271,17 +271,21 @@ class PriorityCallandCheck(object):
                     if value:
                         checked_data.append(value)
                 # print "checked_data : : ", checked_data
-                mergedData, source, yearly_source_dict, quarterly_source_dict = self.mergeData(checked_data)
+                mergedData, source, yearly_source_dict, quarterly_source_dict = self.mergeData(checked_data, mongo_company_name)
                 if mergedData:
                     mergedData['crawled_timestamp'] = time_stamp
-                    merged_data_with_changed_keys = deepcopy(mergedData)
+                    merged_data_with_changed_keys = deepcopy(mergedData) #changed keys
                     mergedData = self.cleanKeys(mergedData)
                     #print "mergedData clean_keys: : ", mergedData
-                    mergedData = self.generate_pattern_obj.startProcess(mergedData)
-                    #print "merged data with text : : ", mergedData
+                    mergedData = self.generate_pattern_obj.startProcess(mergedData) #with text
+                    # print "merged data with text : : ", mergedData
+                    # print "merged_data_with_changed_keys",merged_data_with_changed_keys
                     for key, value in mergedData.items():
                         if key in ['yearly', 'quarterly']:
-                            merged_with_changed_keys_text[key] = self.changeKeys(value)
+                            for attr,val in merged_data_with_changed_keys[key].items():
+                                for k,v in mergedData[key].items():
+                                    if attr.startswith(k):
+                                        merged_with_changed_keys_text[key][attr] = mergedData[key][k]
                         else:
                             merged_with_changed_keys_text[key] = value
                     # print "merged_with_changed_keys_text : : ", merged_with_changed_keys_text
@@ -320,11 +324,11 @@ class PriorityCallandCheck(object):
                 print "if merged_with_changed_keys_text data"
                 #print "mergedData : : ", mergedData
                 dataToSend = {"company_data":{},"company_name":"","source_name":"","crawled_timestamp":"","replica":{}}
-                dataToSend["replica"] = self.generateReplica(merged_with_changed_keys_text_deepcopy, source, yearly_source_dict, quarterly_source_dict)
+                dataToSend["replica"] = self.generateReplica(merged_with_changed_keys_text_deepcopy, source, yearly_source_dict, quarterly_source_dict,mongo_company_name)
                 # print "\n\n\n"
                 #print merged_with_changed_keys_text
                 dataToSend["company_data"] = self.cleanKeys(merged_with_changed_keys_text_deepcopy)
-                dataToSend["company_name"] = merged_with_changed_keys_text_deepcopy["company_name"]
+                dataToSend["company_name"] = mongo_company_name
                 dataToSend["source_name"] = ", ".join(merged_with_changed_keys_text_deepcopy["source_name"])
                 dataToSend["crawled_timestamp"] = merged_with_changed_keys_text_deepcopy["crawled_timestamp"]
                 #print "replica :: ", replica
@@ -360,7 +364,7 @@ class PriorityCallandCheck(object):
                     # print "yearly_source_dict  :: ", yearly_source_dict
                     quarterly_source_dict = yearly_source_dict
                     #print merged_with_changed_keys_text
-                    dataToSend["replica"] = self.generateReplica(data, source, yearly_source_dict, quarterly_source_dict)
+                    dataToSend["replica"] = self.generateReplica(data, source, yearly_source_dict, quarterly_source_dict,mongo_company_name)
                     dataToSend["company_data"] = self.cleanKeys(data)
                     dataToSend["company_name"] = data["company_name"]
                     dataToSend["source_name"] = ", ".join(data["source_name"])
@@ -406,7 +410,7 @@ class PriorityCallandCheck(object):
             print traceback.format_exc()
         return data
     
-    def mergeData(self, dataToSend):
+    def mergeData(self, dataToSend, mongo_company_name):
         print "in mergeData"
         final_dict = {}
         source = {}
@@ -434,7 +438,7 @@ class PriorityCallandCheck(object):
                         final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(final_dict['quarterly'],val3['quarterly'],quarterly_source_dict, val3_quarterly_source_name)
                     final_dict['format'] = val1['format']
                     final_dict['currency'] = val1['currency']
-                    final_dict['company_name'] = val1['company_name']
+                    final_dict['company_name'] = mongo_company_name
                     final_dict['source_name'] = list(set(yearly_source_dict.values() + quarterly_source_dict.values()))
                     final_dict['source_link'] = [source[name] for name in list(set(yearly_source_dict.values() + quarterly_source_dict.values()))]
                     final_dict['crawled_timestamp'] = val1['crawled_timestamp']
@@ -445,6 +449,7 @@ class PriorityCallandCheck(object):
                 yearly_source_dict = self.createSourceDict(val1,'yearly')
                 quarterly_source_dict = yearly_source_dict
                 final_dict = val1
+                final_dict['company_name'] = mongo_company_name
         except Exception as e:
             print "Exception in mergedata : : ", e
             print traceback.format_exc()
@@ -484,16 +489,20 @@ class PriorityCallandCheck(object):
         replica['quarterly'] = quarterly
         return replica
     
-    def generateReplica(self, data, source, yearly_source_dict, quarterly_source_dict):
+    def generateReplica(self, data, source, yearly_source_dict, quarterly_source_dict,mongo_company_name):
         replica = {'company_data' : {}}
-        yearly = self.specificReplica(data['yearly'], source, yearly_source_dict)
-        quarterly = self.specificReplica(data['quarterly'], source, quarterly_source_dict)
+        yearly = {}
+        quarterly = {}
+        if 'yearly' in data and data['yearly']:
+            yearly = self.specificReplica(data['yearly'], source, yearly_source_dict)
+        if 'quarterly' in data and data['quarterly']:
+            quarterly = self.specificReplica(data['quarterly'], source, quarterly_source_dict)
         replica['company_data']['yearly'] = yearly
         replica['company_data']['quarterly'] = quarterly
         replica['company_data']['format'] = data['format']
         replica['company_data']['currency'] = data['currency']
         replica['company_data']['source_link'] = data['source_link']
-        replica['company_data']['company_name'] = data['company_name']
+        replica['company_data']['company_name'] = mongo_company_name
         replica['company_data']['source_name'] = data['source_name']
         replica['company_data']['crawled_timestamp'] = data['crawled_timestamp']
         return replica

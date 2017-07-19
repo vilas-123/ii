@@ -133,7 +133,7 @@ $(document).ready(function() {
                     }
 
                     if (checkObject(data)) {
-                      socket.emit('get_feedback',data);
+                      //socket.emit('get_feedback',data);
                       $('.alert-success').fadeIn("slow");
                       $(this).prop("disabled",true);
                       setTimeout(function(){

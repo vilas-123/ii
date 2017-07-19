@@ -94,7 +94,7 @@ class RecentDevelopment(object):
                 if channel in ["SFB"]:
                     return json.dumps(recent_development)
                 else:
-                    socketIO.emit('tata_recent_development', {'recent_development_data': recent_development,
+                    socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : recent_development},
                                                               "replica": {"company_data": replica_json, "company_name" : mongo_company_name },
                                                                 "sId" : socket_id})
                 if not recent_db:

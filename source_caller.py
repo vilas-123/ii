@@ -161,7 +161,7 @@ class OverviewSWOTCaller():
                 if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
                     return json.dumps(old_overview_json)
                 elif data_dict["channel"] not in ["SFB"]:
-                    socketIO.emit('tata_overview', {'overview_data': old_overview_json,
+                    socketIO.emit('tata_overview', {'overview_data': {"company_data" : old_overview_json},
                                                     "replica" : {"company_data": replica_json, "company_name" : mongo_compnay_name } ,
                                                     "sId" : socket_id})
                     # call to mongo store
@@ -414,7 +414,7 @@ class OverviewSWOTCaller():
             
         if old_swot and not all(len(value)==0 for value in old_swot["swot"].values()):
             if data_dict["channel"] not in ["SFB"]:
-                socketIO.emit('tata_swot', {'swot_data':old_swot, "replica" : {"company_data": replica_swot, "company_name" : mongo_compnay_name }, "sId" : socket_id})
+                socketIO.emit('tata_swot', {'swot_data': {"company_data" : old_swot}, "replica" : {"company_data": replica_swot, "company_name" : mongo_compnay_name }, "sId" : socket_id})
             if not swot_db:
                 self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name" : self.config["swot_collection"],
                                                  "company_name" : mongo_compnay_name, "company_data" : old_swot,

@@ -461,9 +461,12 @@ class OverviewSWOTCaller():
         req_obj_kable = pickle.loads(req_obj_kable)
         
         if summary_link:
-            resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
-            if resp:
-                summary_response = resp.json()
+            try:
+                resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
+                if resp:
+                    summary_response = resp.json()
+            except Exception as e:
+                print "Exception in kableThread : : ", e
             self.summary_dict = summary_response
         
         data_to_send = { "kable_source" : kable_source, "summary_response" : summary_response,

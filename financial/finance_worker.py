@@ -65,7 +65,7 @@ class PriorityCallandCheck(object):
                     else:
                         filled_list_yearly.append(key)
             if "quarterly" in json_data:
-                print "quarterly"
+                # print "quarterly"
                 quarterly = json_data['quarterly']
                 for key,value in quarterly.items():
                     if not value:
@@ -237,7 +237,7 @@ class PriorityCallandCheck(object):
                         #print "value without check empty : : \n", value,"\n\n"
                         value = self.checkEmptyData(value)
                         #print value
-                        print "\n\n.==.=.=.=.=."
+                        # print "\n\n.==.=.=.=.=."
                         if value:
                             crawled_data.append(value)
                         
@@ -254,12 +254,13 @@ class PriorityCallandCheck(object):
                         value['yearly'] = self.changeKeys(value['yearly'])
                         value['quarterly'] = self.changeKeys(value['quarterly'])
                         final_data_with_text.append(value)
-                print "final_data : ", final_data,"\n\n"
-                print "final_data_with_text : ", final_data_with_text,"\n\n"
+                # print "final_data : ", final_data,"\n\n"
+                # print "final_data_with_text : ", final_data_with_text,"\n\n"
                         
             #we added text in the last section        
             mergedData = {}
             merged_with_changed_keys_text = {}
+            merged_with_changed_keys_text_deepcopy = {}
             merged_data_clean_text = {}
             if mongo_data:
                 print "if mongo data"
@@ -284,6 +285,7 @@ class PriorityCallandCheck(object):
                         else:
                             merged_with_changed_keys_text[key] = value
                     # print "merged_with_changed_keys_text : : ", merged_with_changed_keys_text
+                    merged_with_changed_keys_text_deepcopy = deepcopy(merged_with_changed_keys_text)
                     merged_data_clean_text = self.cleanKeys(merged_with_changed_keys_text)
                 
             if not ppt_found_flag and (merged_data_clean_text or final_data):  # need to remove false...kept just for testing
@@ -301,7 +303,7 @@ class PriorityCallandCheck(object):
                             dataToSend = value
                     dataToSend = self.cleanKeys(dataToSend)
                 if dataToSend:
-                    print "dataToSend  ::  ", dataToSend
+                    # print "dataToSend  ::  ", dataToSend
                     data_for_ppt = {
                                     "data" : dataToSend,
                                     "ppt_name" : data_dict["timestamp"],
@@ -314,22 +316,22 @@ class PriorityCallandCheck(object):
                                     }
                     self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
-            if merged_with_changed_keys_text:
+            if merged_with_changed_keys_text_deepcopy:
                 print "if merged_with_changed_keys_text data"
                 #print "mergedData : : ", mergedData
                 dataToSend = {"company_data":{},"company_name":"","source_name":"","crawled_timestamp":"","replica":{}}
-                dataToSend["replica"] = self.generateReplica(merged_with_changed_keys_text, source, yearly_source_dict, quarterly_source_dict)
-                print "\n\n\n"
+                dataToSend["replica"] = self.generateReplica(merged_with_changed_keys_text_deepcopy, source, yearly_source_dict, quarterly_source_dict)
+                # print "\n\n\n"
                 #print merged_with_changed_keys_text
-                dataToSend["company_data"] = self.cleanKeys(merged_with_changed_keys_text)
-                dataToSend["company_name"] = merged_with_changed_keys_text["company_name"]
-                dataToSend["source_name"] = ", ".join(merged_with_changed_keys_text["source_name"])
-                dataToSend["crawled_timestamp"] = merged_with_changed_keys_text["crawled_timestamp"]
+                dataToSend["company_data"] = self.cleanKeys(merged_with_changed_keys_text_deepcopy)
+                dataToSend["company_name"] = merged_with_changed_keys_text_deepcopy["company_name"]
+                dataToSend["source_name"] = ", ".join(merged_with_changed_keys_text_deepcopy["source_name"])
+                dataToSend["crawled_timestamp"] = merged_with_changed_keys_text_deepcopy["crawled_timestamp"]
                 #print "replica :: ", replica
                 if data_dict["channel"] in ["SFB"]:
                         return json.dumps(replica)
                 else:
-                    print "replica :: ",json.dumps(dataToSend, indent=2)
+                    # print "replica :: ",json.dumps(dataToSend, indent=2)
                     socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                     print "Socket Emitted"
             elif final_data_with_text:
@@ -366,7 +368,7 @@ class PriorityCallandCheck(object):
                     if data_dict["channel"] in ["SFB"]:
                             return json.dumps(dataToSend)
                     else:
-                        print "replica :: ",json.dumps(dataToSend, indent=2)
+                        # print "replica :: ",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                         print "Socket Emitted"
             else:
@@ -504,6 +506,7 @@ class PriorityCallandCheck(object):
             for k in self.attribute_list:
                 if key.startswith(k):
                     key_dict = {val.split(":")[0]:val.split(":")[-1] for val in key.split("@#@")[1:]}
+                    # print "key_dict : : ",key_dict
                     if k in source_dict and source_dict[k] and source_dict[k] in source and source[source_dict[k]]: 
                         key_dict['source_name'] = source_dict[k]
                         key_dict['source_link'] = source[source_dict[k]]

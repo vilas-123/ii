@@ -52,7 +52,9 @@ class OverviewScrapper(object):
                     address_list.append(summary_response[a_key])
 
             overview_json["overview"]["address"] = ", ".join(address_list)
-            overview_json["sources"].append(kable_source)
+            if isinstance(overview_json["overview"]["founder"], list):
+                overview_json["overview"]["founder"] = ", ".join(overview_json["overview"]["founder"])
+            overview_json["source_link"].append(kable_source)
         except:
             print traceback.format_exc()
             

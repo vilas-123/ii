@@ -31,7 +31,7 @@ class SWOTScrapper(object):
                 if k in summary_response:
                     self.nestedSet(swot_json, v, summary_response[k])
         
-            swot_json["sources"].append(kable_source)
+            swot_json["source_link"].append(kable_source)
         except:
             print traceback.format_exc()
         return swot_json

@@ -76,13 +76,13 @@ class GeographicPresence(object):
                         new_geo_dct[continent] = country_code
                 geographic_presence = new_geo_dct
                 print geographic_presence
-                geographic_presence["source"] = []
+                geographic_presence["source_link"] = []
                 if kable_countries:
-                    geographic_presence["source"].append(kable_source)
+                    geographic_presence["source_link"].append(kable_source)
                 if self.country_list_iv:
-                    geographic_presence["source"].append("iv")
+                    geographic_presence["source_link"].append("iv")
                 if excel_countries:
-                    geographic_presence["source"].append("excel file")
+                    geographic_presence["source_link"].append("excel file")
                     
                 new_geographic_presence, replica_json = self.geographicConversion(geographic_presence, timestamp)
                 if not all(len(val)>0 for k, val in geographic_presence.iteritems()):
@@ -131,7 +131,7 @@ class GeographicPresence(object):
         
         i = 0
         for continent, country_list in geo_data.items():
-            if continent == "source":
+            if continent == "source_link":
                 continue
             for each in country_list:
                 i+=1
@@ -171,7 +171,7 @@ class GeographicPresence(object):
         
         i = 0
         for continent, country_list in geo_data.items():
-            if continent == "source":
+            if continent == "source_link":
                 continue
             for each in country_list:
                 i+=1
@@ -200,7 +200,7 @@ class GeographicPresence(object):
         new_data = {}
         i = 0
         for continent, country_list in geographic_presence.items():
-            if continent == "source":
+            if continent == "source_link":
                 continue
             for each in country_list:
                 i+=1

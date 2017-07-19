@@ -87,9 +87,7 @@ class KeyPeople(object):
                 "address": "", 
                 "children": [],
                 # "id": 1, 
-                "email": "",
-                "crawled_timestamp" : time.time(),
-                "source_name" : "bloomberg"
+                "email": ""
             } ]
         for each in emp_list:
             final_output[0]["children"].append(each)
@@ -286,6 +284,7 @@ class KeyPeople(object):
                 if "req_obj_kable" in data_dict:
                     kable_session = pickle.loads(data_dict["req_obj_kable"])
                 data_source = ""
+                source_name = ""
                 ticker_list = company_dict[0]["ticker"].split(",")
                 ticker_list = [i.strip() for i in ticker_list]
                 if company_dict[0]["stripped_country"] == "US":
@@ -295,6 +294,7 @@ class KeyPeople(object):
                     if result:
                         print "data found from bloomberg"
                         data_source = "www.bloomberg.com"
+                        source_name = "bloomberg"
                         if "blmbrg_link" in result[-1]:
                             data_source = result[-1]["blmbrg_link"]
                             result = result[:-1]
@@ -308,7 +308,14 @@ class KeyPeople(object):
                     if result:
                         data_source = "https://go.discoverydb.com/eui/#/company/" + str(discover_company_id )
                         result[0]["source"] = data_source
-                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
+                        source_name = "discover"
+                        self.mongo_obj.storeCompanyData({
+                            "collection_name" : self.config["people_collection"],
+                            "company_name" : mongo_company_name,
+                            "company_data" : result,
+                            "crawled_timestamp" : time.time(),
+                            "source_name" : source_name
+                            })
                     self.flatten_data = []
                     self.flattenDict(result)
                     print json.dumps(self.flatten_data, indent = 4)
@@ -321,11 +328,13 @@ class KeyPeople(object):
                     result = self.obj_iv_api.run(company_name)
                     if result:
                         data_source = "https://www.insideview.com/"
+                        source_name = "iv"
                 if not result and kable_url and kable_session:
                     print "data not found from insideView"
                     print "inside kable"
                     result = self.obj_kable.extractEmployee(kable_session, kable_url, kable_source)
                     if result:
+                        source_name = "kable"
                         data_source = kable_source
                 if not result:
                     print "data not found from kable"
@@ -333,12 +342,19 @@ class KeyPeople(object):
                         print "inside zauba"
                         result, zuba_link = self.obj_zauba.searchZauba(company_name)
                     if result:
+                        source_name = "zauba"
                         data_source = zuba_link
                 if result and "children" in result[0] and "go.discoverydb.com" not in data_source:
                     result[0]["source"] = data_source
                     if len(result[0]["children"]) > 10:
                         result[0]["children"] = result[0]["children"][:10]
-                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
+                    self.mongo_obj.storeCompanyData({
+                        "collection_name" : self.config["people_collection"],
+                        "company_name" : mongo_company_name,
+                        "company_data" : result,
+                        "source_name" : source_name,
+                        "crawled_timestamp" : time.time()
+                        })
                     result, replica = self.processVotedData(mongo_result, data_source)
                 # if result:
                 #     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})

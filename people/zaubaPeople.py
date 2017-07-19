@@ -99,9 +99,7 @@ class KeyPeopleZauba():
               "address": "", 
               "children": [],
               # "id": 1, 
-              "email": "",
-              "crawled_timestamp" : time.time(),
-              "source_name" : "zauba"
+              "email": ""
             } ]
         if "company details" in result and result["company details"]["company name"]:
             final_output[0]["fullName"] = str(result["company details"]["company name"]).title()

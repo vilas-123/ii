@@ -261,8 +261,7 @@ class KeyPeople(object):
                 if "source_link" in result[0] and result[0]["source_link"]:
                     source_link = result[0]["source_link"][0]
                 person_data = mongo_result[0]["company_data"]
-                
-                if "go.discoverydb.com" in source_link:
+                if "discover" in source_link:
                     self.flatten_data = []
                     self.flattenDict(person_data)
                     print json.dumps(self.flatten_data, indent = 4)
@@ -414,7 +413,7 @@ class KeyPeople(object):
                 if "source" in result[0]:
                     web_source = result[0]["source"]
                 result[0]["replica"] = replica
-                print "to node server---",json.dumps(result, indent = 4)
+                # print "to node server---",json.dumps(result, indent = 4)
                 data_to_node = {'people_data': json.dumps(result), "source_link" : [web_source], "sId" : data_dict["socket_id"]}
             else:
                 result["replica"] = {}

@@ -142,7 +142,7 @@ class GeographicPresence(object):
                 try:
                     splitted_val = each.split("@#@")
                     data_val = splitted_val[0]
-                    id_val = int(splitted_val[4].split(":")[-1])
+                    id_val = splitted_val[4].split(":")[-1]
                     down_vote = int(splitted_val[2].split(":")[-1])
                     net_result = int(splitted_val[3].split(":")[-1])
                     upvote = int(splitted_val[1].split(":")[-1])
@@ -175,7 +175,7 @@ class GeographicPresence(object):
                 continue
             for each in country_list:
                 i+=1
-                each = re.sub(r"^@#@upvote.*$", "", each)
+                each = re.sub(r"@#@upvote.*$", "", each)
                 if continent not in old_data:
                     old_data[continent] = [each]
                 elif continent in old_data:

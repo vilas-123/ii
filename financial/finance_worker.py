@@ -133,7 +133,7 @@ class PriorityCallandCheck(object):
                 flag_flush2 = True
         else:
             flag_flush2 = True
-            
+        # print "\n\nflags", flag_flush1 , flag_flush2    
         if (flag_flush1 and flag_flush2):
             data_to_send = {}
         return data_to_send
@@ -184,6 +184,7 @@ class PriorityCallandCheck(object):
         crawled_data = []
         mongo_data = []
         data_dict =  json.loads(gearman_data.data)
+        time_stamp = data_dict['timestamp']
         req_obj_iv_pkl = data_dict["req_obj_iv"]
         req_obj_kable_pkl = data_dict["req_obj_kable"]
         company_dict = data_dict["company_data"]
@@ -212,21 +213,27 @@ class PriorityCallandCheck(object):
             # 					"id": 0
             # 				}
             # 			]
-            mongo_data = self.mongo_obj.getMultipleCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name})
+            mongo_data = self.mongo_obj.getCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name})
             #if company data not present in mongo, we have to crawl
             if not mongo_data:
                 self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl)
                 source_data = self.finance_details_obj.thread_dict_finance
                 original_source_data = [self.finance_details_obj.original_keys[key] for key in source_data]
-                #print "original_source_data\n", original_source_data,"\n\n"
-                #print "source_data : : \n", source_data,"\n\n"
+                # print "original_source_data\n", original_source_data,"\n\n"
+                # print "source_data : : \n", source_data,"\n\n"
                 for key, value in source_data.items():
                     if value:
                         if 'yearly' not in value:
                             value['yearly'] = {}
                         if 'quarterly' not in value:
-                            value['quarterly'] = {}    
-                        self.mongo_obj.storeCompanyData1({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name, "company_data" : value})
+                            value['quarterly'] = {}
+                        if 'source_name' not in value:
+                            value['source_name'] = ""
+                        if 'source_link' not in value:
+                            value['source_link'] = ""
+                        if 'crawled_timestamp' not in value:
+                            value['crawled_timestamp'] = ""    
+                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name, "company_data" : value, "source_name":value["source_name"], "source_link":value["source_link"],"crawled_timestamp":value["crawled_timestamp"]})
                         #print "value without check empty : : \n", value,"\n\n"
                         value = self.checkEmptyData(value)
                         #print value
@@ -247,24 +254,44 @@ class PriorityCallandCheck(object):
                         value['yearly'] = self.changeKeys(value['yearly'])
                         value['quarterly'] = self.changeKeys(value['quarterly'])
                         final_data_with_text.append(value)
-                #print "final_data : ", final_data,"\n\n"
-                #print "final_data_with_text : ", final_data_with_text,"\n\n"
+                print "final_data : ", final_data,"\n\n"
+                print "final_data_with_text : ", final_data_with_text,"\n\n"
                         
             #we added text in the last section        
             mergedData = {}
+            merged_with_changed_keys_text = {}
+            merged_data_clean_text = {}
             if mongo_data:
                 print "if mongo data"
                 checked_data = []
+                # print "mongo data\n", mongo_data
                 for value in mongo_data:
-                    value = self.checkEmptyData(value)
+                    value = self.checkEmptyData(value['company_data'])
                     if value:
                         checked_data.append(value)
-                #print "checked_data : : ", checked_data
+                # print "checked_data : : ", checked_data
                 mergedData, source, yearly_source_dict, quarterly_source_dict = self.mergeData(checked_data)
-                
-            if not ppt_found_flag and (mergedData or final_data) and False:  # need to remove false...kept just for testing
                 if mergedData:
-                    dataToSend = mergedData
+                    mergedData['crawled_timestamp'] = time_stamp
+                    merged_data_with_changed_keys = deepcopy(mergedData)
+                    mergedData = self.cleanKeys(mergedData)
+                    #print "mergedData clean_keys: : ", mergedData
+                    mergedData = self.generate_pattern_obj.startProcess(mergedData)
+                    #print "merged data with text : : ", mergedData
+                    for key, value in mergedData.items():
+                        if key in ['yearly', 'quarterly']:
+                            merged_with_changed_keys_text[key] = self.changeKeys(value)
+                        else:
+                            merged_with_changed_keys_text[key] = value
+                    # print "merged_with_changed_keys_text : : ", merged_with_changed_keys_text
+                    merged_data_clean_text = self.cleanKeys(merged_with_changed_keys_text)
+                
+            if not ppt_found_flag and (merged_data_clean_text or final_data):  # need to remove false...kept just for testing
+                if merged_data_clean_text:
+                    dataToSend = merged_data_clean_text
+                    # if 'crawled_timestamp' in dataToSend:
+                        # del dataToSend['crawled_timestamp']
+                    # print "dataToSend\n",dataToSend
                 if final_data:
                     for value in final_data:
                         if value['yearly'] and value['quarterly']:
@@ -272,7 +299,9 @@ class PriorityCallandCheck(object):
                             break
                         elif value['yearly'] or value['quarterly']:
                             dataToSend = value
+                    dataToSend = self.cleanKeys(dataToSend)
                 if dataToSend:
+                    print "dataToSend  ::  ", dataToSend
                     data_for_ppt = {
                                     "data" : dataToSend,
                                     "ppt_name" : data_dict["timestamp"],
@@ -285,31 +314,23 @@ class PriorityCallandCheck(object):
                                     }
                     self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
-            if mergedData:
-                print "if merged data"
+            if merged_with_changed_keys_text:
+                print "if merged_with_changed_keys_text data"
                 #print "mergedData : : ", mergedData
-                merged_data_with_changed_keys = deepcopy(mergedData)
-                mergedData = self.cleanKeys(mergedData)
-                #print "mergedData clean_keys: : ", mergedData
-                mergedData = self.generate_pattern_obj.startProcess(mergedData)
-                #print "merged data with text : : ", mergedData
-                merged_with_changed_keys_text = {}
-                for key, value in mergedData.items():
-                    if key in ['yearly', 'quarterly']:
-                        merged_with_changed_keys_text[key] = self.changeKeys(value)
-                    else:
-                        merged_with_changed_keys_text[key] = value
-                #print "merged_with_changed_keys_text : : ", merged_with_changed_keys_text
-                merged_with_changed_keys_text["replica"] = {}
-                merged_with_changed_keys_text["replica"] = self.generateReplica(merged_with_changed_keys_text, source, yearly_source_dict, quarterly_source_dict)
+                dataToSend = {"company_data":{},"company_name":"","source_name":"","crawled_timestamp":"","replica":{}}
+                dataToSend["replica"] = self.generateReplica(merged_with_changed_keys_text, source, yearly_source_dict, quarterly_source_dict)
                 print "\n\n\n"
                 #print merged_with_changed_keys_text
-                replica = self.cleanKeys(merged_with_changed_keys_text)
+                dataToSend["company_data"] = self.cleanKeys(merged_with_changed_keys_text)
+                dataToSend["company_name"] = merged_with_changed_keys_text["company_name"]
+                dataToSend["source_name"] = ", ".join(merged_with_changed_keys_text["source_name"])
+                dataToSend["crawled_timestamp"] = merged_with_changed_keys_text["crawled_timestamp"]
                 #print "replica :: ", replica
                 if data_dict["channel"] in ["SFB"]:
                         return json.dumps(replica)
                 else:
-                    socketIO.emit('tata_finance', {'finance': replica , 'sId': data_dict["socket_id"] })
+                    print "replica :: ",json.dumps(dataToSend, indent=2)
+                    socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                     print "Socket Emitted"
             elif final_data_with_text:
                 print "if crawled data"
@@ -321,21 +342,36 @@ class PriorityCallandCheck(object):
                         data = dt
                 if data:
                     print "if data"
-                    data["replica"] = {}
-                    source = {data['source_name']:data['source_link']}
+                    dataToSend = {"company_data":{},"company_name":"","source_name":"","crawled_timestamp":"","replica":{}}
+                    source = {}
+                    source_name = ''
+                    source_link = ''
+                    # print data['source_name']
+                    # print data['source_link']
+                    if 'source_name' in data and data['source_name'] and len(data['source_name']) >= 1:
+                        source_name = data['source_name'][0]
+                    if 'source_link' in data and data['source_link'] and len(data['source_link']) >= 1:
+                        source_link = data['source_link'][0]
+                    if source_name:
+                        source = { source_name : source_link }
                     yearly_source_dict = self.createSourceDict(data, 'yearly')
+                    # print "yearly_source_dict  :: ", yearly_source_dict
                     quarterly_source_dict = yearly_source_dict
-                    data["replica"] = self.generateReplica(data, source, yearly_source_dict, quarterly_source_dict)
-                    replica = self.cleanKeys(data)
+                    #print merged_with_changed_keys_text
+                    dataToSend["replica"] = self.generateReplica(data, source, yearly_source_dict, quarterly_source_dict)
+                    dataToSend["company_data"] = self.cleanKeys(data)
+                    dataToSend["company_name"] = data["company_name"]
+                    dataToSend["source_name"] = ", ".join(data["source_name"])
+                    dataToSend["crawled_timestamp"] = data["crawled_timestamp"]
                     if data_dict["channel"] in ["SFB"]:
-                            return json.dumps(replica)
+                            return json.dumps(dataToSend)
                     else:
-                        socketIO.emit('tata_finance', {'finance': replica , 'sId': data_dict["socket_id"] })
+                        print "replica :: ",json.dumps(dataToSend, indent=2)
+                        socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                         print "Socket Emitted"
             else:
                 print "if nothing"
-                replica = mergedData
-                return json.dumps(replica)
+                return json.dumps(mergedData)
                 print "no data found!!"
         except Exception as e:
             print "Exception in financial worker run : ", e
@@ -355,40 +391,61 @@ class PriorityCallandCheck(object):
     
     def createSourceDict(self, data_dict, attr):
         print "in createSourceDict"
-        return dict(zip(map(lambda x:x.split("@#@")[0], data_dict[attr].keys()),[data_dict["source_name"] for i in range(len(data_dict[attr].keys()))]))
+        data = {}
+        try:
+            key_list = data_dict[attr].keys()
+            key_list_clean = map(lambda x:x.split("@#@")[0], key_list)
+            length_keys = len(key_list)
+            if 'source_name' in data_dict and data_dict['source_name'] and len(data_dict['source_name']) >= 1:
+                source_list = [data_dict["source_name"][0] for i in range(length_keys)]
+                data = dict(zip(key_list_clean,source_list))
+        except Exception as e:
+            print "Exception in createSourceDict :: ", e
+            print traceback.format_exc()
+        return data
     
     def mergeData(self, dataToSend):
         print "in mergeData"
         final_dict = {}
-        if len(dataToSend) > 1:
-            val1 = dataToSend[0]
-            val2 = dataToSend[1]
-            source = {val1['source_name']:val1['source_link'],val2['source_name']:val2['source_link']}
-            val1_yearly_source_name = self.createSourceDict(val1,'yearly')
-            val2_yearly_source_name = self.createSourceDict(val2,'yearly')
-            final_dict['yearly'], yearly_source_dict = self.chooseGreater(val1['yearly'],val2['yearly'],val1_yearly_source_name,val2_yearly_source_name)
-            val1_quarterly_source_name = val1_yearly_source_name
-            val2_quarterly_source_name = val2_yearly_source_name
-            final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(val1['quarterly'],val2['quarterly'],val1_quarterly_source_name,val2_quarterly_source_name)
-            if len(dataToSend) == 3:
-                source[val3['source_name']] = val3['source_link']
-                val3 = dataToSend[-1]
-                val3_yearly_source_name = self.createSourceDict(val3,'yearly')
-                final_dict['yearly'], yearly_source_dict = self.chooseGreater(final_dict['yearly'],val3['yearly'],yearly_source_dict, val3_yearly_source_name)
-                val3_quarterly_source_name = val3_yearly_source_name
-                final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(final_dict['quarterly'],val3['quarterly'],quarterly_source_dict, val3_quarterly_source_name)
-            final_dict['format'] = val1['format']
-            final_dict['currency'] = val1['currency']
-            final_dict['company_name'] = val1['company_name']
-            final_dict['source_name'] = ", ".join(list(set(yearly_source_dict.values() + quarterly_source_dict.values())))
-            final_dict['source_link'] = ", ".join([source[name] for name in list(set(yearly_source_dict.values() + quarterly_source_dict.values()))])
-            final_dict['crawled_timestamp'] = val1['crawled_timestamp']
-        else:
-            val1 = dataToSend[0]
-            source = {val1['source_name']:val1['source_link']}
-            yearly_source_dict = self.createSourceDict(val1,'yearly')
-            quarterly_source_dict = yearly_source_dict
-            final_dict = val1
+        source = {}
+        yearly_source_dict = {}
+        quarterly_source_dict = {}
+        try:
+            if len(dataToSend) > 1:
+                val1 = dataToSend[0]
+                val2 = dataToSend[1]
+                if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1 and 'source_name' in val2 and val2['source_name'] and len(val2['source_name']) >= 1:
+                    source = {val1['source_name'][0]:val1['source_link'][0],val2['source_name'][0]:val2['source_link'][0]}
+                    val1_yearly_source_name = self.createSourceDict(val1,'yearly')
+                    val2_yearly_source_name = self.createSourceDict(val2,'yearly')
+                    final_dict['yearly'], yearly_source_dict = self.chooseGreater(val1['yearly'],val2['yearly'],val1_yearly_source_name,val2_yearly_source_name)
+                    val1_quarterly_source_name = val1_yearly_source_name
+                    val2_quarterly_source_name = val2_yearly_source_name
+                    final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(val1['quarterly'],val2['quarterly'],val1_quarterly_source_name,val2_quarterly_source_name)
+                    if len(dataToSend) == 3:
+                        val3 = dataToSend[-1]
+                        if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1:
+                            source[val3['source_name'][0]] = val3['source_link'][0]
+                        val3_yearly_source_name = self.createSourceDict(val3,'yearly')
+                        final_dict['yearly'], yearly_source_dict = self.chooseGreater(final_dict['yearly'],val3['yearly'],yearly_source_dict, val3_yearly_source_name)
+                        val3_quarterly_source_name = val3_yearly_source_name
+                        final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(final_dict['quarterly'],val3['quarterly'],quarterly_source_dict, val3_quarterly_source_name)
+                    final_dict['format'] = val1['format']
+                    final_dict['currency'] = val1['currency']
+                    final_dict['company_name'] = val1['company_name']
+                    final_dict['source_name'] = list(set(yearly_source_dict.values() + quarterly_source_dict.values()))
+                    final_dict['source_link'] = [source[name] for name in list(set(yearly_source_dict.values() + quarterly_source_dict.values()))]
+                    final_dict['crawled_timestamp'] = val1['crawled_timestamp']
+            elif len(dataToSend) == 1:
+                val1 = dataToSend[0]
+                if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1:
+                    source = {val1['source_name'][0]:val1['source_link'][0]}
+                yearly_source_dict = self.createSourceDict(val1,'yearly')
+                quarterly_source_dict = yearly_source_dict
+                final_dict = val1
+        except Exception as e:
+            print "Exception in mergedata : : ", e
+            print traceback.format_exc()
         return final_dict, source, yearly_source_dict, quarterly_source_dict
             
     def chooseGreater(self, val1, val2, val1_source, val2_source):
@@ -415,10 +472,12 @@ class PriorityCallandCheck(object):
     def cleanKeys(self, replica):
         yearly = {}
         quarterly = {}
-        for key, value in replica['yearly'].items():
-            yearly[key.split("@#@")[0]] = value
-        for key, value in replica['quarterly'].items():
-            quarterly[key.split("@#@")[0]] = value
+        if 'yearly' in replica and replica['yearly']:
+            for key, value in replica['yearly'].items():
+                yearly[key.split("@#@")[0]] = value
+        if 'quarterly' in replica and replica['quarterly']:
+            for key, value in replica['quarterly'].items():
+                quarterly[key.split("@#@")[0]] = value
         replica['yearly'] = yearly
         replica['quarterly'] = quarterly
         return replica
@@ -439,12 +498,15 @@ class PriorityCallandCheck(object):
 
     def specificReplica(self, data, source, source_dict):
         new_dict = {}
+        print "in specificReplica"
+        # print "data\n",data,"source\n",source,"source_dict\n",source_dict
         for key, value in data.iteritems():
             for k in self.attribute_list:
                 if key.startswith(k):
                     key_dict = {val.split(":")[0]:val.split(":")[-1] for val in key.split("@#@")[1:]}
-                    key_dict['source_name'] = source_dict[k]
-                    key_dict['source_link'] = source[source_dict[k]]
+                    if k in source_dict and source_dict[k] and source_dict[k] in source and source[source_dict[k]]: 
+                        key_dict['source_name'] = source_dict[k]
+                        key_dict['source_link'] = source[source_dict[k]]
                     key_dict['tab_name'] = 'finance'
                     new_dict[k] = key_dict
         return new_dict                    

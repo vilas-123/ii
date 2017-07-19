@@ -36,12 +36,12 @@ class DisplayData(object):
             dataToVisualise = { "byChannel" : [] ,
                                 "byFunction" : [] ,
                                 "bySegment" : {},
-                                "source" : ""
+                                "source_link" : []
                               }
             dataToVisualise['byChannel'] = channel
             dataToVisualise['byFunction'] = function
             dataToVisualise['bySegment'] = segment
-            dataToVisualise['source'] = source
+            dataToVisualise['source_link'].append(source)
             self.writeJson( company_id ,'dataToVisualize',dataToVisualise)
         except Exception as e:
             print "\n Error in generateFinalData : ", traceback.format_exc()

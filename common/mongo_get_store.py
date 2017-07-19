@@ -27,7 +27,22 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
-
+    
+    def getMultipleCompanyData(self, req_obj):
+        result = []
+        company_name = req_obj["company_name"]
+        collection_name = req_obj["collection_name"]
+        try:        
+            source_collection = self.source_db[str(collection_name)]
+            records = source_collection.find({"company_name": company_name})
+            for record  in records:
+                print "Data retreived for! ", collection_name , "from mongo."
+                del record["_id"]
+                result.append(record["company_data"])
+        except:
+            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+        return result
+    
     def storeCompanyData(self, resp_obj):
         company_name = resp_obj["company_name"]
         collection_name = resp_obj["collection_name"]
@@ -38,6 +53,17 @@ class MongoGetStore(object):
             source_collection.insert_one(resp_obj)
             print resp_obj["company_name"], ":==>> data inserted in mongo!"
             # else: print "Data is already avaliable for: ", collection_name
+        except:
+            print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
+            
+    def storeCompanyData1(self, resp_obj):
+        company_name = resp_obj["company_name"]
+        collection_name = resp_obj["collection_name"]
+     
+        source_collection = self.source_db[str(collection_name)]
+        try:
+            source_collection.insert_one({ "company_name" : company_name, "company_data" : resp_obj["company_data"] })
+            print resp_obj["company_name"], ":==>> data inserted in mongo!"
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
     

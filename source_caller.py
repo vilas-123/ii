@@ -1,6 +1,7 @@
 import requests
 import json
-import pdb
+
+import re
 import sys
 import redis
 import gearman
@@ -55,7 +56,10 @@ class OverviewSWOTCaller():
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
         
+    def getOverviewSWOT(self, gjob, gdata):
+        
         try:
+            
             self.thread_dict = {}
             self.summary_dict = {}
             data_dict =  json.loads(gdata.data)
@@ -115,12 +119,12 @@ class OverviewSWOTCaller():
                 t1.start();  t2.start(); t3.start(); t4.start()
                 t1.join(); t2.join(); t3.join(); t4.join()
                 
-                self.thread_dict["kable"] = self.thread_dict.get("kable", self.overview_json_format)
-                self.thread_dict["iv"] = self.thread_dict.get("iv", self.overview_json_format)
-                self.thread_dict["wiki"] = self.thread_dict.get("wiki", self.overview_json_format)
-                self.thread_dict["bloomberg"] = self.thread_dict.get("bloomberg", self.overview_json_format)
+                self.thread_dict["kable"] = self.thread_dict.get("kable", deepcopy(self.overview_json_format))
+                self.thread_dict["iv"] = self.thread_dict.get("iv", deepcopy(self.overview_json_format))
+                self.thread_dict["wiki"] = self.thread_dict.get("wiki", deepcopy(self.overview_json_format))
+                self.thread_dict["bloomberg"] = self.thread_dict.get("bloomberg", deepcopy(self.overview_json_format))
                 
-                old_overview_json, final_merged, total_data, replica_json = self.dataConversionOverview(data, mongo_company_name, timestamp)
+                old_overview_json, final_merged, total_data, replica_json = self.dataConversionOverview(self.thread_dict, mongo_compnay_name, timestamp)
    
             else:
                 old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(mongo_result)
@@ -188,60 +192,69 @@ class OverviewSWOTCaller():
                     k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
                     total_data[data_key]["overview"][k] = v
 
-        # for json_data in total_data:
-        #     self.saveInMongo(json_data, mongo_company_name)
-        
+
         old_overview_json, overview_json, total_data, replica_json = self.mergeOverview(total_data)
         return old_overview_json, overview_json, total_data, replica_json
 
     
     def mergeOverview(self, total_data):
-
+        # 
         overview_json = deepcopy(self.overview_json_format)
         old_overview_json = deepcopy(self.overview_json_format)
         replica_json = deepcopy(self.overview_json_format)
 
+        
         for k, v in self.overview_json_format["overview"].items():
             sort_dict = {}
             for data_key, data in total_data.items():
                 sort_dict[data_key] = {}
                 
                 if "overview" in data:
-                    for inner_k, inner_v in data.items():
-                        if k == re.sub(r"^@#@upvote.*$", "", inner_k):
-                            sort_dict[data_key][inner_k] = iner_v
-                            
+                    for inner_k, inner_v in data["overview"].items():
+                        
+                        if k == re.sub(r"@#@upvote.*$", "", inner_k):
+                            sort_dict[data_key][inner_k] = inner_v
+                            break
+                          
+            print "before", sort_dict
             best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortOverview(sort_dict)
+            
+            source_link = ""
+            print "\nbest_score_key: ", best_score_key, "source_name", source_name
             if best_score_key:
                 del overview_json["overview"][k]
-                overview_json["overview"][best_score_key] = sort_dict[best_score_key]
-                old_overview_json["overview"][k] = sort_dict[best_score_key]
+                overview_json["overview"][best_score_key] = sort_dict[source_name][best_score_key]
+                old_overview_json["overview"][k] = sort_dict[source_name][best_score_key]
+                source_link = "".join(total_data[source_name]["sources"])
                 
+            #  
             replica_json["overview"][k] = {  "id" : id_val,
                                             "downvote": down_vote, 
                                             "net_result" : net_result,
                                             "upvote": upvote,
                                             "tab_name": "swot",
                                             "source_name": source_name,
-                                            
-                                            "source_link": "".join(total_data[source_name]["sources"])}
-            
+                                            "source_link": source_link
+                                        }
+        
         for data_key, data in total_data.items():
             if "sources" in data:
                 overview_json["sources"].extend(data["sources"])
                 old_overview_json["sources"].extend(data["sources"])
                 replica_json["sources"].extend(data["sources"])
-            
+        
         return old_overview_json, overview_json, total_data, replica_json
         
     def sortOverview(self, sort_dict):
         
+        print "hiii"
+        # 
         all_keys = []
         source_name = ""
-        for key_name in sort_dict:
-            all_keys.append(sort_dict[key_name].keys())
-        
-        tmp_dict = {}
+        for key_name in sort_dict :
+            all_keys.extend(sort_dict[key_name].keys())
+
+        tmp_dct = {}
         return_key = ""
         for k in all_keys:
             try:
@@ -252,13 +265,14 @@ class OverviewSWOTCaller():
                     tmp_dct[net_result].append(k)
             except:
                 continue
-        highest_score = max(tmp_dct.keys(), key=int)
-        if int(highest_score) > self.threshold:
-            return_key = tmp_dct[highest_score][0]
-            for key_name, key_val in sort_dict.items():
-                if return_key in key_val:
-                    source_name = key_name
-                    break
+        if tmp_dct:
+            highest_score = max(tmp_dct.keys(), key=int)
+            if int(highest_score) > self.threshold:
+                return_key = tmp_dct[highest_score][0]
+                for key_name, key_val in sort_dict.items():
+                    if return_key in key_val:
+                        source_name = key_name
+                        break
         id_val = ""
         down_vote = ""
         net_result = ""
@@ -332,7 +346,7 @@ class OverviewSWOTCaller():
         old_swot = deepcopy(new_swot)
         
         # @#@upvote:0@#@downvote:0@#@net_result:0@#@id:
-        for key, val in replica_swot["swot"]:
+        for key, val in replica_swot["swot"].items():
             id_val, down_vote, net_result, upvote = self.getParameter(key)
             del replica_swot["swot"][key]
             del old_swot["swot"][key]
@@ -349,13 +363,14 @@ class OverviewSWOTCaller():
         return replica_swot, new_swot, old_swot
     
     def getParameter(self, return_key):
+        
         id_val = ""
         down_vote = ""
         net_result = ""
         upvote = ""
         try:
             splitted_val = return_key.split("@#@")
-            id_val = int(splitted_val[4].split(":")[-1])
+            id_val = splitted_val[4].split(":")[-1]
             down_vote = int(splitted_val[2].split(":")[-1])
             net_result = int(splitted_val[3].split(":")[-1])
             upvote = int(splitted_val[1].split(":")[-1])
@@ -399,7 +414,7 @@ class OverviewSWOTCaller():
             
         if old_swot and not all(len(value)==0 for value in old_swot["swot"].values()):
             if data_dict["channel"] not in ["SFB"]:
-                socketIO.emit('tata_swot', {'swot_data':old_swot, "replica" : {"company_data": replica_json, "company_name" : mongo_compnay_name }, "sId" : socket_id})
+                socketIO.emit('tata_swot', {'swot_data':old_swot, "replica" : {"company_data": replica_swot, "company_name" : mongo_compnay_name }, "sId" : socket_id})
             if not swot_db:
                 self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name" : self.config["swot_collection"],
                                                  "company_name" : mongo_compnay_name, "company_data" : old_swot,
@@ -456,7 +471,7 @@ class OverviewSWOTCaller():
         # print "\ninside wikiThread"
         self.thread_dict["wiki"], over_json, self.thread_dict["wiki_link"] = self.wiki_object.update_main_json(original_comp_name, company, comp_url, over_json, self.wiki_object.wikiLogin())
         overview_json = json.load(open("./overview/overview.json", "r"))
-        self.thread_dict["wiki"] = self.wiki_object.wikiMerger(self.thread_dict["wiki"], overview_json, comp_url, orginal_com_name, self.thread_dict["wiki_link"])
+        self.thread_dict["wiki"] = self.wiki_object.wikiMerger(self.thread_dict["wiki"], overview_json, comp_url, original_comp_name, self.thread_dict["wiki_link"])
         if "description" in self.thread_dict["wiki"]["overview"] and self.thread_dict["wiki"]["overview"]["description"]:
             self.thread_dict["wiki"]["overview"]["description"] = self.thread_dict["wiki"]["overview"]["description"].replace('"', '&quot;')
             self.thread_dict["wiki"]["overview"]["summarized_description"] = self.summarize_obj.run(self.thread_dict["wiki"]["overview"]["description"])

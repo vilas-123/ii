@@ -2,6 +2,7 @@ import json
 import os
 import re
 from unidecode import unidecode
+import traceback
 
 class cleanDataOfKableInsideYahoo(object):
     def __init__(self):
@@ -107,7 +108,7 @@ class cleanDataOfKableInsideYahoo(object):
             self.cleanedData["currency"]=data["currency"]
             self.cleanedData["format"]=data["format"]
         except Exception as e:
-                print e
+                print "Exception in Initializer : : ", e
     
     def kable(self,data):        
         self.initializer(data)         
@@ -134,7 +135,8 @@ class cleanDataOfKableInsideYahoo(object):
                         newInnerKey=self.valueModifier(innerKey,"kableQuarterly")                        
                         self.cleanedData["quarterly"][self.kableKeyFormat[keys]].update({newInnerKey:(self.valueModifier(data["FinanceDISL"][keys][innerKey]))})
             except Exception as e:
-                print e
+                print "Exception in kable vir : : ", e
+                print traceback.format_exc()
         return self.cleanedData
         
     
@@ -144,7 +146,7 @@ class cleanDataOfKableInsideYahoo(object):
     
     def yahooFinance(self,data):        
         self.initializer(data)
-        # print json.dumps(data,indent =4 )
+        print json.dumps(data,indent =4 )
         for keys in self.yahooKeyFormat:            
             try:                
                 self.cleanedData["yearly"][self.yahooKeyFormat[keys]]={}
@@ -161,7 +163,8 @@ class cleanDataOfKableInsideYahoo(object):
                     # print innerKey,newInnerKey 
                     self.cleanedData["quarterly"][self.yahooKeyFormat[keys]].update({newInnerKey:value})
             except Exception as e:
-                print e
+                print "Exception in yahooFinance vir  :: ", e
+                print traceback.format_exc()
         try:
             self.cleanedData["yearly"]["Income After Tax"]={}
             self.cleanedData["quarterly"]["Income After Tax"]={}
@@ -172,7 +175,8 @@ class cleanDataOfKableInsideYahoo(object):
                 newInnerKey=self.valueModifier(innerKey,"yahooQuarterly")
                 self.cleanedData["quarterly"]["Income After Tax"].update({newInnerKey:(str(float(self.valueModifier(data["quarterly"]["Income before tax"][innerKey]))-float(self.valueModifier(data["quarterly"]["Income tax expense"][innerKey]))))})
         except Exception as e:
-            print e
+            print "Exception in yahoofinance vir 2 : : ", e
+            print traceback.format_exc()
     
         return self.cleanedData
     
@@ -195,7 +199,8 @@ class cleanDataOfKableInsideYahoo(object):
                     newInnerKey=self.valueModifier(innerKey,"insideviewQuarterly")                                                
                     self.cleanedData["quarterly"][self.insideviewKeyFormat[keys]].update({newInnerKey:(self.valueModifier(data["quarterly"][keys][innerKey]))})
             except Exception as e:
-                print e
+                print "Exception in InsideView  :: ", e
+                print traceback.format_exc()
         
         return self.cleanedData
     

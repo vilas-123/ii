@@ -8,14 +8,19 @@ import selenium.webdriver.support.ui as ui
 import pickle
 from pyvirtualdisplay import Display
 from common.get_proxy import GetProxyClass
+import traceback
+from copy import deepcopy
 
 class FinancialDetails(object):
     
     def __init__(self, req_obj_iv , req_obj_kable, proxy_dict):
+        self.i = 0
         self.proxy_dict = GetProxyClass().getProxy()
         with open("./financial/financial_config.json") as filename:  #change this file path
             self.config = json.load(filename)
         # self.gm_client = GearmanClient([ str(self.config["gearmanip_selenium"]) + ":" + str(self.config["gearmanport_selenium"]) ])
+        self.thread_dict_finance = { "kable": {}, "insideview" : {}, "yahoo" : {}}
+        self.original_keys = { "kable": {}, "insideview" : {}, "yahoo" : {}}
         self.yahoo_path = "./financial/yahoo_finance_data.json"
         self.kable_path = "./financial/kable_finance_data.json"
         self.inside_view_path = "./financial/insideView_finance_data.json"
@@ -98,7 +103,7 @@ class FinancialDetails(object):
                             wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button'))
                             driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button').click()
                             time.sleep(2)
-                            html = str(driver.page_source)
+                            html = (driver.page_source).encode('utf-8')
                             driver.quit()
                             display.stop()
 
@@ -109,14 +114,24 @@ class FinancialDetails(object):
                                 company_finance_data["company_name"] = company_name
                                 self.dumpJson(company_finance_data, self.yahoo_path)
                                 company_finance_data=self.referencer.yahooFinance(company_finance_data)
-                                company_finance_data['source'] = company_url
+                                company_finance_data['source_link'] = company_url
+                                company_finance_data['source_name'] = 'yahoo'
+                                company_finance_data['crawled_timestamp'] = str(time.time())
                                 # print company_finance_data
                                 break
                         except Exception as e:
                             print "Exception Selenium in getYahooFinance: " , e
+                            print traceback.format_exc()
                 except Exception as e:
                     print "No financial data in Yahoo" , e
-        return company_finance_data
+                    print traceback.format_exc()
+        self.original_keys['yahoo'] = deepcopy(company_finance_data)
+        if 'yearly' in company_finance_data and company_finance_data['yearly']:
+            company_finance_data['yearly'] = self.changeKeys(company_finance_data['yearly'])
+        if 'quarterly' in company_finance_data and company_finance_data['quarterly']:
+            company_finance_data['quarterly'] = self.changeKeys(company_finance_data['quarterly'])
+        self.thread_dict_finance["yahoo"] = company_finance_data
+        # return company_finance_data
 
     
     def getKableTableData(self, soup , class_id):
@@ -156,7 +171,11 @@ class FinancialDetails(object):
             # print url_finance
             summary_url_resp = self.req_obj_kable.get(url_finance, proxies = self.proxy_dict)
             html = summary_url_resp.content
-            url_id = re.findall(r'/Company/FinancialData/\d*/(\w*)',html)[-1]
+            url_id = re.findall(r'/Company/FinancialData/\d*/(\w*)',html)
+            if url_id:
+                url_id = url_id[-1]
+            else:
+                url_id = ""
             self.financial_kable_url = "http://intelligence.kable.co.uk/Company/FinancialData/" + company_json["pid"] + "/" + url_id
             # print self.financial_kable_url
             try:
@@ -171,12 +190,22 @@ class FinancialDetails(object):
                 company_financial_json['format'] = "MILLION"
                 self.dumpJson(company_financial_json, self.kable_path)
                 company_financial_json=self.referencer.kable(company_financial_json)
-                company_financial_json['source'] = url_finance
+                company_financial_json['source_link'] = url_finance
+                company_financial_json['source_name'] = 'kable'
+                company_financial_json['crawled_timestamp'] = str(time.time())
             except Exception as e:
                 print "Exception in getKableFinancialDetails: ", e
+                print traceback.format_exc()
         except Exception as e:
             print "Exception in getKableFinancialDetails: ", e
-        return company_financial_json
+            print traceback.format_exc()
+        self.original_keys['kable'] = deepcopy(company_financial_json)
+        if 'yearly' in company_financial_json and company_financial_json['yearly']:
+            company_financial_json['yearly'] = self.changeKeys(company_financial_json['yearly'])
+        if 'quarterly' in company_financial_json and company_financial_json['quarterly']:
+            company_financial_json['quarterly'] = self.changeKeys(company_financial_json['quarterly'])
+        self.thread_dict_finance["kable"] = company_financial_json
+        # return company_financial_json
     
     def insideviewCurrencyFormat(self,soup):
         currency=""
@@ -225,14 +254,22 @@ class FinancialDetails(object):
                 yearly_dict[value] = dict(zip(annual_headers,value_list1))
                 quarterly_dict[value] = dict(zip(quarterly_headers,value_list2))
             company_financial_json["company_name"] = company_json["company_name"]
-            company_financial_json["yearly"] = yearly_dict
-            company_financial_json["quarterly"] = quarterly_dict
             self.dumpJson(company_financial_json , self.inside_view_path)
             company_financial_json=self.referencer.insideview(company_financial_json)
-            company_financial_json['source'] = insideView_url
+            company_financial_json['source_link'] = insideView_url
+            company_financial_json['source_name'] = 'insideview'
+            company_financial_json['crawled_timestamp'] = str(time.time())
+
         except Exception,e:
-            print e
-        return company_financial_json
+            print "Exception in insideView : : ", e
+            print traceback.format_exc()
+        self.original_keys['insideview'] = deepcopy(company_financial_json)
+        if 'yearly' in company_financial_json and company_financial_json['yearly']:
+            company_financial_json['yearly'] = self.changeKeys(company_financial_json['yearly'])
+        if 'quarterly' in company_financial_json and company_financial_json['quarterly']:
+            company_financial_json['quarterly'] = self.changeKeys(company_financial_json['quarterly'])
+        self.thread_dict_finance["insideview"] = company_financial_json
+        # return company_financial_json
 
     def dumpJson(self, company_financial_json , file_path):
         print "in dumpJson"
@@ -245,6 +282,17 @@ class FinancialDetails(object):
                 json_data.append(company_financial_json)
             with open(file_path,'w') as file_obj:
                 json.dump(json_data,file_obj)
+                
+    def changeKeys(self, dictionary):
+       new_dict = {}
+       if dictionary:
+        timestamp = str(time.time()).split(".")[0]
+        for key, value in dictionary.items():
+            key = key + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + timestamp + "_" + str(self.i)
+            new_dict[key] = value
+            self.i = self.i + 1
+       return new_dict
+    
 
 if __name__ == '__main__':
     FinancialDetails()

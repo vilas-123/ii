@@ -184,6 +184,7 @@ class PriorityCallandCheck(object):
         crawled_data = []
         mongo_data = []
         data_dict =  json.loads(gearman_data.data)
+        time_stamp = data_dict['timestamp']
         req_obj_iv_pkl = data_dict["req_obj_iv"]
         req_obj_kable_pkl = data_dict["req_obj_kable"]
         company_dict = data_dict["company_data"]
@@ -253,8 +254,8 @@ class PriorityCallandCheck(object):
                         value['yearly'] = self.changeKeys(value['yearly'])
                         value['quarterly'] = self.changeKeys(value['quarterly'])
                         final_data_with_text.append(value)
-                # print "final_data : ", final_data,"\n\n"
-                # print "final_data_with_text : ", final_data_with_text,"\n\n"
+                print "final_data : ", final_data,"\n\n"
+                print "final_data_with_text : ", final_data_with_text,"\n\n"
                         
             #we added text in the last section        
             mergedData = {}
@@ -271,6 +272,7 @@ class PriorityCallandCheck(object):
                 # print "checked_data : : ", checked_data
                 mergedData, source, yearly_source_dict, quarterly_source_dict = self.mergeData(checked_data)
                 if mergedData:
+                    mergedData['crawled_timestamp'] = time_stamp
                     merged_data_with_changed_keys = deepcopy(mergedData)
                     mergedData = self.cleanKeys(mergedData)
                     #print "mergedData clean_keys: : ", mergedData
@@ -299,7 +301,7 @@ class PriorityCallandCheck(object):
                             dataToSend = value
                     dataToSend = self.cleanKeys(dataToSend)
                 if dataToSend:
-                    # print "dataToSend  ::  ", dataToSend
+                    print "dataToSend  ::  ", dataToSend
                     data_for_ppt = {
                                     "data" : dataToSend,
                                     "ppt_name" : data_dict["timestamp"],
@@ -327,7 +329,7 @@ class PriorityCallandCheck(object):
                 if data_dict["channel"] in ["SFB"]:
                         return json.dumps(replica)
                 else:
-                    # print "replica :: ",json.dumps(dataToSend, indent=2)
+                    print "replica :: ",json.dumps(dataToSend, indent=2)
                     socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                     print "Socket Emitted"
             elif final_data_with_text:
@@ -364,7 +366,7 @@ class PriorityCallandCheck(object):
                     if data_dict["channel"] in ["SFB"]:
                             return json.dumps(dataToSend)
                     else:
-                        # print "replica :: ",json.dumps(dataToSend, indent=2)
+                        print "replica :: ",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                         print "Socket Emitted"
             else:
@@ -497,7 +499,7 @@ class PriorityCallandCheck(object):
     def specificReplica(self, data, source, source_dict):
         new_dict = {}
         print "in specificReplica"
-        print "data\n",data,"source\n",source,"source_dict\n",source_dict
+        # print "data\n",data,"source\n",source,"source_dict\n",source_dict
         for key, value in data.iteritems():
             for k in self.attribute_list:
                 if key.startswith(k):

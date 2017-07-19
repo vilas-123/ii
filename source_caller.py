@@ -350,7 +350,7 @@ class OverviewSWOTCaller():
             id_val, down_vote, net_result, upvote = self.getParameter(key)
             del replica_swot["swot"][key]
             del old_swot["swot"][key]
-            key = re.sub(r"^@#@upvote.*$", "", key)
+            key = re.sub(r"@#@upvote.*$", "", key)
             replica_swot["swot"][key] = {  "id" : id_val,
                                             "downvote": down_vote, 
                                             "net_result" : net_result,
@@ -393,7 +393,7 @@ class OverviewSWOTCaller():
             replica_swot, final_swot, old_swot = self.mergeSwot(new_swot)
         else:
             swot_db = True
-            new_swot = mongo_result["company_data"]
+            new_swot = mongo_result["kable"]
             replica_swot, final_swot, old_swot = self.mergeSwot(new_swot)
 
         if all(len(value)==0 for value in old_swot["swot"].values()):

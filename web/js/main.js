@@ -280,7 +280,7 @@ function enableTabs(tab,sec)
 }
 
 socket.on("tata_overview_to_ui", function(tata_overview){
-    console.log(" overview ui", tata_overview.overview_data);
+    console.log(" overview ui", tata_overview);
     if(tata_overview && checkObject(tata_overview.overview_data) && checkObject(tata_overview.overview_data.company_data))
     {
         localStorage.setItem('company_overview',JSON.stringify(tata_overview.overview_data));
@@ -335,7 +335,7 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
 });
 
 socket.on("tata_swot_to_ui", function(tata_swot){
-    console.log("tata_swot.swot_data::: ", tata_swot.swot_data);
+    console.log("tata_swot.swot_data::: ", tata_swot);
     if(tata_swot && tata_swot.swot_data){
         swot(tata_swot.swot_data);
         enableTabs('swot','sec3');
@@ -487,7 +487,7 @@ function testrecent(){
   }
 }
 socket.on("tata_recent_development_data_to_ui", function(recent_dev){
-    console.log("tata_recent_development_data_to_ui .data::: ", recent_dev.recent_development_data);
+    console.log("tata_recent_development_data_to_ui .data::: ", recent_dev);
     if(recent_dev && recent_dev.recent_development_data && !$.isEmptyObject(recent_dev.recent_development_data)){
         if(checkObject(recent_dev.recent_development_data.company_data)){
             createRecentDevelopmentTable(recent_dev.recent_development_data.company_data);
@@ -532,10 +532,11 @@ function testgeo(){
 }
 
 socket.on("tata_geographic_presence_to_ui", function(geograph_data){
-    console.log("tata_geographic_presence_to_ui .data::: ", geograph_data.geographic_presence_data);
+    console.log("tata_geographic_presence_to_ui .data::: ", geograph_data);
      if(geograph_data && checkObject(geograph_data.geographic_presence_data) && checkObject(geograph_data.geographic_presence_data.company_data)){
         createGeographData(geograph_data.geographic_presence_data.company_data);
         localStorage.setItem('geographical_presence',JSON.stringify(geograph_data));
+
         setTimeout(function(){
         $('.loader').hide();
     },1000);

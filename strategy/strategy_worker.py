@@ -50,7 +50,7 @@ class OverviewStrategyCaller():
             "upvote": 0,
             "source_name": "",
             "source_link": "",
-            "tab_name":"Strategy"
+            "tab_name":"strategy"
             }
         replica_dict = {}
         result = {}

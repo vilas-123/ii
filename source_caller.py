@@ -225,7 +225,7 @@ class OverviewSWOTCaller():
                 del overview_json["overview"][k]
                 overview_json["overview"][best_score_key] = sort_dict[source_name][best_score_key]
                 old_overview_json["overview"][k] = sort_dict[source_name][best_score_key]
-                source_link = "".join(total_data[source_name]["sources"])
+                source_link = "".join(total_data[source_name]["source"])
                 
             #  
             replica_json["overview"][k] = {  "id" : id_val,
@@ -238,10 +238,10 @@ class OverviewSWOTCaller():
                                         }
         
         for data_key, data in total_data.items():
-            if "sources" in data:
-                overview_json["sources"].extend(data["sources"])
-                old_overview_json["sources"].extend(data["sources"])
-                replica_json["sources"].extend(data["sources"])
+            if "source" in data:
+                overview_json["source"].extend(data["source"])
+                old_overview_json["source"].extend(data["source"])
+                replica_json["source"].extend(data["source"])
         
         return old_overview_json, overview_json, total_data, replica_json
         
@@ -357,7 +357,7 @@ class OverviewSWOTCaller():
                                             "upvote": upvote, 
                                             "source_name": "kable",
                                             "tab_name": "swot",
-                                            "source_link": "".join(replica_swot["sources"])}
+                                            "source_link": "".join(replica_swot["source"])}
             old_swot["swot"][key] = val
             
         return replica_swot, new_swot, old_swot

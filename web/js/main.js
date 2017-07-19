@@ -451,8 +451,8 @@ function testpeople(){
 socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data);
     ui_people_data = JSON.parse(people_data.people_data)
-    if(ui_people_data && checkObject(ui_people_data.company_data) && checkObject(ui_people_data.company_data.source_link)){
-        setSource('sec6',ui_people_data.company_data.source_link);
+    if(ui_people_data && checkObject(ui_people_data.source_link)){
+        setSource('sec6',ui_people_data.source_link);
     }
     if(people_data && checkObject(ui_people_data) && ui_people_data.company_data.length > 0){
         localStorage.setItem('key_people',JSON.stringify(ui_people_data));

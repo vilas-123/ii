@@ -379,7 +379,7 @@ class ScrapEdgar(object):
             traceback.print_exc()
         output =  self.format_changer(output)
         if output :
-            output = {"data":output,"source":[url]}
+            output = {"data":output,"source_link":[url]}
         return output
     
     def create_sub_text(self,key, list_of_data_dict):

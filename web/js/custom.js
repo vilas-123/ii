@@ -329,7 +329,7 @@ var getAll = {
        if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data.overview)) {
             if (checkObject(data.replica.company_data.overview[key])) {
                  tmp_data_to_send[key] = data.replica.company_data.overview[key];
-                 data_to_send["company_name"] = data.replica.company_name;
+                 data_to_send["company_name"] = data.company_name;
                  data_to_send[sec] = tmp_data_to_send;
             }
        }
@@ -748,7 +748,7 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
         html +=	'<div class="col-lg-6 col-md-6 col-sm-6">';
             html += '<div class="annual-graphSec">';
                 html += '<h4 class="title">'+row+'</h4>';
-                html += '<div class="like-btn"><a href="" class="up-btn" data-key="'+row+'" data-type="'+sub_type+'" data-value="financial_overview"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="financial_overview" data-key="'+row_key+'" data-type="'+type+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                html += '<div class="like-btn"><a href="" class="up-btn" data-key="'+row+'" data-type="'+sub_type+'" data-value="financial_overview"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="financial_overview" data-key="'+row_key+'" data-type="'+sub_type+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                 html += '<div class="graph-sec" id="'+type+'_'+id+'">';
                 html += '</div> <!--/graph-sec-->';
             html += '</div> <!--/annual-graphSec-->';

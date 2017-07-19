@@ -161,7 +161,7 @@ class OverviewSWOTCaller():
                 if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
                     return json.dumps(old_overview_json)
                 elif data_dict["channel"] not in ["SFB"]:
-                    socketIO.emit('tata_overview', {'overview_data': {"company_data" : old_overview_json},
+                    socketIO.emit('tata_overview', {"company_data" : old_overview_json,
                                                     "replica" : {"company_data": replica_json, "company_name" : mongo_compnay_name } ,
                                                     "company_name": mongo_compnay_name,
                                                     "crawled_timestamp" : timestamp,

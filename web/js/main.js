@@ -533,9 +533,10 @@ function testgeo(){
 
 socket.on("tata_geographic_presence_to_ui", function(geograph_data){
     console.log("tata_geographic_presence_to_ui .data::: ", geograph_data);
-     if(geograph_data && geograph_data.geographic_presence_data && !$.isEmptyObject(geograph_data.geographic_presence_data)){
-        createGeographData(geograph_data.geographic_presence_data);
-        localStorage.setItem('geographical_presence',JSON.stringify(geograph_data.geographic_presence_data));
+     if(geograph_data && checkObject(geograph_data.geographic_presence_data) && checkObject(geograph_data.geographic_presence_data.company_data)){
+        createGeographData(geograph_data.geographic_presence_data.company_data);
+        localStorage.setItem('geographical_presence',JSON.stringify(geograph_data));
+
         setTimeout(function(){
         $('.loader').hide();
     },1000);

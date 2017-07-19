@@ -124,6 +124,7 @@ class FinancialDetails(object):
                             print traceback.format_exc()
                 except Exception as e:
                     print "No financial data in Yahoo" , e
+                    print traceback.format_exc()
         self.original_keys['yahoo'] = deepcopy(company_finance_data)
         if 'yearly' in company_finance_data and company_finance_data['yearly']:
             company_finance_data['yearly'] = self.changeKeys(company_finance_data['yearly'])
@@ -170,7 +171,11 @@ class FinancialDetails(object):
             # print url_finance
             summary_url_resp = self.req_obj_kable.get(url_finance, proxies = self.proxy_dict)
             html = summary_url_resp.content
-            url_id = re.findall(r'/Company/FinancialData/\d*/(\w*)',html)[-1]
+            url_id = re.findall(r'/Company/FinancialData/\d*/(\w*)',html)
+            if url_id:
+                url_id = url_id[-1]
+            else:
+                url_id = ""
             self.financial_kable_url = "http://intelligence.kable.co.uk/Company/FinancialData/" + company_json["pid"] + "/" + url_id
             # print self.financial_kable_url
             try:
@@ -190,8 +195,10 @@ class FinancialDetails(object):
                 company_financial_json['crawled_timestamp'] = str(time.time())
             except Exception as e:
                 print "Exception in getKableFinancialDetails: ", e
+                print traceback.format_exc()
         except Exception as e:
             print "Exception in getKableFinancialDetails: ", e
+            print traceback.format_exc()
         self.original_keys['kable'] = deepcopy(company_financial_json)
         if 'yearly' in company_financial_json and company_financial_json['yearly']:
             company_financial_json['yearly'] = self.changeKeys(company_financial_json['yearly'])
@@ -255,6 +262,7 @@ class FinancialDetails(object):
 
         except Exception,e:
             print "Exception in insideView : : ", e
+            print traceback.format_exc()
         self.original_keys['insideview'] = deepcopy(company_financial_json)
         if 'yearly' in company_financial_json and company_financial_json['yearly']:
             company_financial_json['yearly'] = self.changeKeys(company_financial_json['yearly'])
@@ -277,11 +285,12 @@ class FinancialDetails(object):
                 
     def changeKeys(self, dictionary):
        new_dict = {}
-       timestamp = str(time.time()).split(".")[0]
-       for key, value in dictionary.items():
-           key = key + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + timestamp + "_" + str(self.i)
-           new_dict[key] = value
-           self.i = self.i + 1
+       if dictionary:
+        timestamp = str(time.time()).split(".")[0]
+        for key, value in dictionary.items():
+            key = key + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + timestamp + "_" + str(self.i)
+            new_dict[key] = value
+            self.i = self.i + 1
        return new_dict
     
 

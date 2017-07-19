@@ -217,10 +217,9 @@ class PriorityCallandCheck(object):
             if not mongo_data:
                 self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl)
                 source_data = self.finance_details_obj.thread_dict_finance
-                print "self.finance_details_obj.original_keys", self.finance_details_obj.original_keys
                 original_source_data = [self.finance_details_obj.original_keys[key] for key in source_data]
-                print "original_source_data", original_source_data
-                print "source_data : : \n", source_data
+                #print "original_source_data\n", original_source_data,"\n\n"
+                #print "source_data : : \n", source_data,"\n\n"
                 for key, value in source_data.items():
                     if value:
                         if 'yearly' not in value:
@@ -228,16 +227,18 @@ class PriorityCallandCheck(object):
                         if 'quarterly' not in value:
                             value['quarterly'] = {}    
                         self.mongo_obj.storeCompanyData1({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name, "company_data" : value})
+                        #print "value without check empty : : \n", value,"\n\n"
                         value = self.checkEmptyData(value)
-                        print value
+                        #print value
                         print "\n\n.==.=.=.=.=."
-                        crawled_data.append(value)
+                        if value:
+                            crawled_data.append(value)
                         
-                #At this point we have data either from mongo or from crawling     
+                #At this point we have data either from mongo or from crawling
+            final_data = []
+            final_data_with_text = []
             if crawled_data:
-                print "if crawled data"
-                final_data = []
-                final_data_with_text = []
+                print "if crawled data\n\n"#, crawled_data
                 for value in original_source_data:
                     if value:
                         value = self.generate_pattern_obj.startProcess(value)
@@ -246,7 +247,8 @@ class PriorityCallandCheck(object):
                         value['yearly'] = self.changeKeys(value['yearly'])
                         value['quarterly'] = self.changeKeys(value['quarterly'])
                         final_data_with_text.append(value)
-                print "final_data_with_text : ", final_data_with_text
+                #print "final_data : ", final_data,"\n\n"
+                #print "final_data_with_text : ", final_data_with_text,"\n\n"
                         
             #we added text in the last section        
             mergedData = {}
@@ -257,7 +259,7 @@ class PriorityCallandCheck(object):
                     value = self.checkEmptyData(value)
                     if value:
                         checked_data.append(value)
-                print "checked_data : : ", checked_data
+                #print "checked_data : : ", checked_data
                 mergedData, source, yearly_source_dict, quarterly_source_dict = self.mergeData(checked_data)
                 
             if not ppt_found_flag and (mergedData or final_data) and False:  # need to remove false...kept just for testing
@@ -285,25 +287,25 @@ class PriorityCallandCheck(object):
             
             if mergedData:
                 print "if merged data"
-                print "mergedData : : ", mergedData
+                #print "mergedData : : ", mergedData
                 merged_data_with_changed_keys = deepcopy(mergedData)
                 mergedData = self.cleanKeys(mergedData)
-                print "mergedData clean_keys: : ", mergedData
+                #print "mergedData clean_keys: : ", mergedData
                 mergedData = self.generate_pattern_obj.startProcess(mergedData)
-                print "merged data with text : : ", mergedData
+                #print "merged data with text : : ", mergedData
                 merged_with_changed_keys_text = {}
                 for key, value in mergedData.items():
                     if key in ['yearly', 'quarterly']:
                         merged_with_changed_keys_text[key] = self.changeKeys(value)
                     else:
                         merged_with_changed_keys_text[key] = value
-                print "merged_with_changed_keys_text : : ", merged_with_changed_keys_text
+                #print "merged_with_changed_keys_text : : ", merged_with_changed_keys_text
                 merged_with_changed_keys_text["replica"] = {}
                 merged_with_changed_keys_text["replica"] = self.generateReplica(merged_with_changed_keys_text, source, yearly_source_dict, quarterly_source_dict)
                 print "\n\n\n"
-                print merged_with_changed_keys_text
+                #print merged_with_changed_keys_text
                 replica = self.cleanKeys(merged_with_changed_keys_text)
-                print "replica :: ", replica
+                #print "replica :: ", replica
                 if data_dict["channel"] in ["SFB"]:
                         return json.dumps(replica)
                 else:
@@ -322,7 +324,6 @@ class PriorityCallandCheck(object):
                     data["replica"] = {}
                     source = {data['source_name']:data['source_link']}
                     yearly_source_dict = self.createSourceDict(data, 'yearly')
-                    print "yearly_source_dict : : ", yearly_source_dict
                     quarterly_source_dict = yearly_source_dict
                     data["replica"] = self.generateReplica(data, source, yearly_source_dict, quarterly_source_dict)
                     replica = self.cleanKeys(data)
@@ -344,11 +345,12 @@ class PriorityCallandCheck(object):
     def changeKeys(self, dictionary):
         print "in change Keys"
         new_dict = {}
-        timestamp = str(time.time()).split(".")[0]
-        for key, value in dictionary.items():
-            key = key + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + timestamp + "_" + str(self.i)
-            new_dict[key] = value
-            self.i = self.i + 1
+        if dictionary:
+            timestamp = str(time.time()).split(".")[0]
+            for key, value in dictionary.items():
+                key = key + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + timestamp + "_" + str(self.i)
+                new_dict[key] = value
+                self.i = self.i + 1
         return new_dict
     
     def createSourceDict(self, data_dict, attr):
@@ -397,9 +399,7 @@ class PriorityCallandCheck(object):
             val1_keys = val1.keys()
             val2_keys = val2.keys()
             for k1 in val1_keys:
-                print "k1 : : ", k1
                 for k2 in val2_keys:
-                    print "k2 : : ", k2
                     if k2.startswith(k1.split("@#@")[0]):
                         if float((k1.split("@#@")[3]).split(":")[-1]) >= float((k2.split("@#@")[3]).split(":")[-1]):
                             val[k1] = val1[k1]
@@ -425,24 +425,8 @@ class PriorityCallandCheck(object):
     
     def generateReplica(self, data, source, yearly_source_dict, quarterly_source_dict):
         replica = {'company_data' : {}}
-        yearly = {}
-        quarterly = {}
-        for key, value in data['yearly'].iteritems():
-            for k in self.attribute_list:
-                if key.startswith(k):
-                    key_dict = {val.split(":")[0]:val.split(":")[-1] for val in key.split("@#@")[1:]}
-                    key_dict['source_name'] = yearly_source_dict[k]
-                    key_dict['source_link'] = source[yearly_source_dict[k]]
-                    key_dict['tab_name'] = 'finance'
-                    yearly[k] = key_dict
-        for key, value in data['quarterly'].iteritems():
-            for k in self.attribute_list:
-                if key.startswith(k):
-                    key_dict = {val.split(":")[0]:val.split(":")[-1] for val in key.split("@#@")[1:]}
-                    key_dict['source_name'] = quarterly_source_dict[k]
-                    key_dict['source_link'] = source[quarterly_source_dict[k]]
-                    key_dict['tab_name'] = 'finance'
-                    quarterly[k] = key_dict
+        yearly = self.specificReplica(data['yearly'], source, yearly_source_dict)
+        quarterly = self.specificReplica(data['quarterly'], source, quarterly_source_dict)
         replica['company_data']['yearly'] = yearly
         replica['company_data']['quarterly'] = quarterly
         replica['company_data']['format'] = data['format']
@@ -452,6 +436,18 @@ class PriorityCallandCheck(object):
         replica['company_data']['source_name'] = data['source_name']
         replica['company_data']['crawled_timestamp'] = data['crawled_timestamp']
         return replica
+
+    def specificReplica(self, data, source, source_dict):
+        new_dict = {}
+        for key, value in data.iteritems():
+            for k in self.attribute_list:
+                if key.startswith(k):
+                    key_dict = {val.split(":")[0]:val.split(":")[-1] for val in key.split("@#@")[1:]}
+                    key_dict['source_name'] = source_dict[k]
+                    key_dict['source_link'] = source[source_dict[k]]
+                    key_dict['tab_name'] = 'finance'
+                    new_dict[k] = key_dict
+        return new_dict                    
 
 if __name__=='__main__':
     print "waiting for request:\n"

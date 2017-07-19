@@ -96,7 +96,7 @@ function setSource(sec, source){
         if(checkObject(table_json.overview)) {
           
           for(var key in table_json.overview){
-              if (table_json.overview[key] && table_json.overview[key] !== ''){
+              if (table_json.overview[key] && table_json.overview[key] !== '' && table_json.overview[key].length > 0){
                   btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                   if(key == "description"){
                       if(table_json.overview['summarized_description'] !== ''){

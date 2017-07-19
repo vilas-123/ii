@@ -370,7 +370,7 @@ var getAll = {
       if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data)) {
 
            if (checkObject(data.replica.company_data)) {
-                tmp_data_to_send[key] = data.replica.company_data;
+                tmp_data_to_send[key] = data.replica.company_data.ict;
                 data_to_send["company_name"] = data.company_name;
                 data_to_send[sec] = tmp_data_to_send;
 

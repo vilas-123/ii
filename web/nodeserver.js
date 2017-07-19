@@ -276,9 +276,9 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
     //get get_feedback Event new
     socket.on('get_feedback_new', function(data){
-
+        console.log('dattaaaa',data);
         var dataToSend = '';
-
+        console.log(data);
         var date = new Date();
         var input_timestamp = date.getTime();
 
@@ -331,9 +331,10 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
 
     socket.on('tata_ict', function(ict_data){
-        //console.log("\n\t tata_ict", ict_data);
-        socket_id = ict_data.sId
-        delete ict_data.sId
+       
+        socket_id = ict_data.sId;
+        delete ict_data.sId;
+         console.log("\n\t tata_ict", JSON.stringify(ict_data));
         io.to(socket_id).emit("tata_ict_to_ui", ict_data);
     });
 

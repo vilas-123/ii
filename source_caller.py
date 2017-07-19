@@ -350,7 +350,7 @@ class OverviewSWOTCaller():
             id_val, down_vote, net_result, upvote = self.getParameter(key)
             del replica_swot["swot"][key]
             del old_swot["swot"][key]
-            key = re.sub(r"^@#@upvote.*$", "", key)
+            key = re.sub(r"@#@upvote.*$", "", key)
             replica_swot["swot"][key] = {  "id" : id_val,
                                             "downvote": down_vote, 
                                             "net_result" : net_result,

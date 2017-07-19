@@ -153,11 +153,7 @@ class RecentDevelopment(object):
                     "tab_name": "recent_development",
                     "net_result" : net_result
                 }
-                if year not in replica_json:
-                    replica_json[year] = {}
-                    replica_json[year][each] = dct
-                elif year in replica_json:
-                    replica_json[year][each] = dct
+                replica_json[str(i-1)] = dct
         # print json.dumps(replica_json, indent = 4)
         return replica_json
     

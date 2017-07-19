@@ -140,6 +140,7 @@ class GeographicPresence(object):
                 net_result = ""
                 upvote = ""
                 try:
+                    
                     splitted_val = each.split("@#@")
                     data_val = splitted_val[0]
                     id_val = splitted_val[4].split(":")[-1]
@@ -158,11 +159,12 @@ class GeographicPresence(object):
                     "tab_name": "geographic",
                     "net_result" : net_result
                 }
+                
                 if continent not in replica_json:
                     replica_json[continent] = {}
-                    replica_json[continent][each] = dct
+                    replica_json[continent][re.sub(r"@#@upvote.*$", "", each)] = dct
                 elif continent in replica_json:
-                    replica_json[continent][each] = dct
+                    replica_json[continent][re.sub(r"@#@upvote.*$", "", each)] = dct
                     
         return replica_json
     

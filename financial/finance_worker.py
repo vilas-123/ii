@@ -320,7 +320,18 @@ class PriorityCallandCheck(object):
                                     "req_obj_iv" : data_dict["req_obj_iv"],
                                     "req_obj_discover" : data_dict["req_obj_discover"]
                                     }
-                    self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+                else:
+                    data_for_ppt = {
+                                    "data" : {},
+                                    "ppt_name" : data_dict["timestamp"],
+                                    "tab_label" : "finance",
+                                    "channel" : data_dict["channel"],
+                                    "socket_id" : data_dict["socket_id"],
+                                    "req_obj_kable" : data_dict["req_obj_kable"],
+                                    "req_obj_iv" : data_dict["req_obj_iv"],
+                                    "req_obj_discover" : data_dict["req_obj_discover"]
+                                    }
+                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
             if merged_with_changed_keys_text_deepcopy:
                 print "if merged_with_changed_keys_text data"

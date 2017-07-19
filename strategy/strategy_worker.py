@@ -2,7 +2,9 @@ import json
 import pdb
 import sys
 import gearman
-# from copy import deepcopy
+import time
+# import copy
+from copy import deepcopy
 import pickle
 from socketIO_client import SocketIO
 import time
@@ -39,12 +41,47 @@ class OverviewStrategyCaller():
         with open("./strategy/pid.json") as pidfile:
             self.json_dict = json.load(pidfile)
         
+    def getTranformedData(self,record):
+        record_0 = deepcopy(record)
+        replica =  {
+            "id" : "",
+            "downvote": 0,
+            "net_result" : 0,
+            "upvote": 0,
+            "source_name": "",
+            "source_link": "",
+            "tab_name":"Strategy"
+            }
+        replica_dict = {}
+        result = {}
+        strategy_data = record_0["data"]
+        source_link = record_0["source"]
+        for data in strategy_data:
+             temp_replica = deepcopy(replica)
+             text = data["text"]
+             #first value is always the text not the key:value pair
+             list_of_values = text.split("@#@")
+             data["text"] = list_of_values[0]
+             key_value_list = text.split("@#@")[1:]
+             temp_replica["upvote"] =  int(key_value_list[0].split(":")[1])
+             temp_replica["downvote"] = int(key_value_list[1].split(":")[1] )
+             temp_replica["net_result"] = int(key_value_list[2].split(":")[1])
+             temp_replica["id"] = key_value_list[3].split(":")[1]
+             temp_replica["source_name"] = "SEC"
+             temp_replica["source_link"] = source_link
+             replica_dict[data["text"]] = temp_replica
+        result = record_0
+        return result,replica_dict
+    
     def getStrategyMain(self, gearman_job, gearman_data):
         data_Visualize_dict = []
         try:
             print "inside main ..........."
             page_number = ""
             company_name = ""
+            data_Visualize_dict_from_mongo = ""
+            clean_data = {}
+            crawled_time = ""
             json_data = json.loads(gearman_data.data)
             mongo_company_name = ""
             ppt_found_flag = json_data.get("ppt_found", False)
@@ -54,15 +91,20 @@ class OverviewStrategyCaller():
             # self.login()
             data_Visualize_dict = self.mongo_obj.getCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name})
             # print "\n inside main...", json.dumps(json_data, indent = 4)
-            
-            if not data_Visualize_dict:
+            if data_Visualize_dict:
+                data_Visualize_dict_from_mongo = data_Visualize_dict[0]["company_data"]
+                clean_data, replica = self.getTranformedData(data_Visualize_dict_from_mongo)
+            else:
+                # get company returns result for different sources, source for strategy is singular so expecting one result each time
                 if "company_data" in json_data:
                     company_dict = json_data["company_data"]
                     # if company_dict and company_dict[0]:
                     #     company_id = str(company_dict[0]['pid']).lower().strip()
                     company_name = str(company_dict[0]['company_name']).strip()
-                    
+                    crawled_time = int(time.time())
                     data_Visualize_dict = self.scrapedgar.extract_tags(company_name)
+                    if data_Visualize_dict:
+                        clean_data, replica = self.getTranformedData(data_Visualize_dict)
                     # try:
                     #     key_found = filter(lambda key: company_id in self.json_dict[key], self.json_dict.keys())
                     #     if key_found:
@@ -72,12 +114,12 @@ class OverviewStrategyCaller():
                     # except Exception , e:
                     #     print "File not found for strategy",e
                     if data_Visualize_dict:
-                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict})
+                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict,"crawled_timestamp":crawled_time,"source_name":"SEC"})
                     print data_Visualize_dict
                    
             if not ppt_found_flag: 
                 data_for_ppt = {
-                            "data" : data_Visualize_dict,
+                            "data" : clean_data,
                             "ppt_name" : json_data["timestamp"],
                             "tab_label" : "strategy",
                             "channel" : json_data["channel"],
@@ -90,9 +132,17 @@ class OverviewStrategyCaller():
             
             if data_Visualize_dict:
                 if json_data["channel"] in ["SFB"]:
-                    return json.dumps(data_Visualize_dict)
+                    return json.dumps(clean_data)
                 else:
-                    socketIO.emit('tata_strategy', {'strategy_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
+                    if data_Visualize_dict_from_mongo:
+                        crawled_time =json_data["timestamp"]
+                        data_Visualize_dict = data_Visualize_dict_from_mongo
+                    strategy_data = {"company_name" : mongo_company_name,
+                                     "company_data" : data_Visualize_dict,
+                                     "crawled_timestamp":crawled_time,
+                                     "source_name":"SEC",
+                                     "replica":replica}
+                    socketIO.emit('tata_strategy', {'strategy_data': strategy_data, "sId" : json_data["socket_id"]})
             else:
                 return json.dumps(data_Visualize_dict)
         except Exception as e:

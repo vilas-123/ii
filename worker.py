@@ -34,6 +34,7 @@ class Runner(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
+        self.gm_worker.register_task(str(self.config["feedback_reply"]),self.feedbackCall)
         self.sites_to_search = ["kable", "iv", "discover"]
         self.cln_obj = Cleaner()
         # self.sites_to_search = ["iv"]
@@ -62,6 +63,15 @@ class Runner(object):
     #     except Exception, e:
     #         print "Exception Occurred in Log", e
     #     print "Log dumped"
+    
+    def feedbackCall(self, gjob, gdata):
+        try :
+            json_data = json.loads(gdata.data)
+            self.loadrunner(json_data)
+        except:
+            pass
+        
+        return json.dumps({})
     
     def writeChatLog(self, json_data):
         try:

@@ -81,8 +81,8 @@ class WikiSummary(object):
             print "Error:get_info", e
             return result
         # print json.dumps(result, indent =4)
-        if result:
-            result["sources"] = [ site ]
+        # if result:
+            # result["sources"] = [ site ]
         return result
 
     def addData(self, overview_dict, data, key):
@@ -152,21 +152,9 @@ class WikiSummary(object):
                 if wiki_link:
                     overview["sources"].append(wiki_link)
         
-        country_list = sorted(list(set([location["Country"] for location in overview["overview"]["geographic_presence"]])))
         
-        address_keys = ["City", "Country"]
-        address_list = []
         string = ""
-
-        for loc in overview["overview"]["geographic_presence"]:
-            if "IsHeadOffice" in loc and loc["IsHeadOffice"]:
-                for a_key in address_keys:
-                    if a_key in loc and loc[a_key]: address_list.append(loc[a_key])
-                break
-       
-        if address_list: overview["overview"]["headquarter"] = ", ".join(address_list)
-        if country_list : string = "Located in " + ", ".join(country_list) 
-        elif "area_served" in data: string = "Located " + str(data["area_served"])
+        if "area_served" in data: string = "Located " + str(data["area_served"])
 
         overview["overview"]["geographic_presence"] = string
 
@@ -179,6 +167,7 @@ class WikiSummary(object):
     def update_main_json(self, original_comp_name, company, comp_url, overview, req_obj):
 
         try:
+            final_link = ""
             data = {}
             if company:
                 final_link = self.getFinalLink(original_comp_name, company, comp_url)

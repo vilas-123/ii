@@ -14,7 +14,7 @@ class MongoGetStore(object):
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
     
     def getCompanyData(self, req_obj):
-        result = {}
+        result = []
         company_name = req_obj["company_name"]
         collection_name = req_obj["collection_name"]
         try:        
@@ -23,25 +23,25 @@ class MongoGetStore(object):
             for record  in records:
                 print "Data retreived for! ", collection_name , "from mongo."
                 del record["_id"]
-                result = record["company_data"]
-                break
+                result.append(record)
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
-
+    
+    
     def storeCompanyData(self, resp_obj):
         company_name = resp_obj["company_name"]
         collection_name = resp_obj["collection_name"]
-     
         source_collection = self.source_db[str(collection_name)]
+
         try:
-            if not source_collection.find({"company_name": company_name}).count():
-                source_collection.insert_one({ "company_name" : company_name, "company_data" : resp_obj["company_data"] })
-                print resp_obj["company_name"], ":==>> data inserted in mongo!"
-            else: print "Data is already avaliable for: ", collection_name
+            # if not source_collection.find({"company_name": company_name}).count():
+            source_collection.insert_one(resp_obj)
+            print resp_obj["company_name"], ":==>> data inserted in mongo!"
+            # else: print "Data is already avaliable for: ", collection_name
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
-    
+            
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----
         MONGO_HOST = self.config["serverip"]

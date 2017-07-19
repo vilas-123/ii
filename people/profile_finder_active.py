@@ -60,8 +60,9 @@ class ProfileFinder(object):
         self.obj_twitter = Twitter()
         self.obj_twitter_search = TwitterSearch()
         self.companies_dict = self.getCompaniesJSON()
-        self.go_on_linkedin = False
+        self.go_on_linkedin = True
         
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
         self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
@@ -169,10 +170,11 @@ class ProfileFinder(object):
             print "getting content"
             user_agents_list = [
                 "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_8_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/32.0.1664.3 Safari/537.36",
-                "Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1500.55 Safari/537.36",
-                "Mozilla/5.0 (X11; CrOS i686 3912.101.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1453.116 Safari/537.36",
-                "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/28.0.1468.0 Safari/537.36"
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
+                # "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_8_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/32.0.1664.3 Safari/537.36",
+                # "Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1500.55 Safari/537.36",
+                # "Mozilla/5.0 (X11; CrOS i686 3912.101.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1453.116 Safari/537.36",
+                # "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/28.0.1468.0 Safari/537.36"
                 ]
             self.user_agent = random.choice(user_agents_list)
             headers = {
@@ -180,10 +182,18 @@ class ProfileFinder(object):
                 "User-Agent": self.user_agent
                 }
             html = self.session.get(HOMEPAGE_URL, headers=headers, proxies = self.proxy_dict).content
-        
             soup = BeautifulSoup(html,'lxml')
             csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
+            code = soup.find("code", {"id":"__pageContext__"})
+            if code.contents:
+                contents = json.loads(code.contents[0])
+                if contents and "csrfToken" in contents and contents["csrfToken"]:
+                    self.csrf_token = contents["csrfToken"]
+                    print "CSRF token ==> ", self.csrf_token
+            
             print "got content"
+            print "USERNAME : ",self.linkedin_config["username"]
+            print "PASSWORD : ",self.linkedin_config["password"]
             login_information = {
                 'session_key': self.linkedin_config["username"],
                 'session_password': self.linkedin_config["password"],
@@ -193,10 +203,28 @@ class ProfileFinder(object):
             print "sending request"
             res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
             
+            
             #for captcha and restricted account
             if "CaptchaV2ChallengeForm" in res.content:
                 print "Error in Login"
                 print "********** Captcha...!!!"
+                # soupCaptcha = BeautifulSoup(res.content,'lxml')
+                # challengeId = soupCaptcha.find("input", {"name" : "ChallengeId"})["value"]
+                # dts = soupCaptcha.find(id = "dts-CaptchaV2ChallengeForm")["value"]
+                # security_challenge_id = soupCaptcha.find(id = "security-challenge-id-CaptchaV2ChallengeForm")["value"]
+                # orig_source_alias = soupCaptcha.find(id = "origSourceAlias-CaptchaV2ChallengeForm")["value"]
+                # source_alias = soupCaptcha.find(id = "sourceAlias-CaptchaV2ChallengeForm")["value"]
+                # captchaData = {
+                #     "ChallengeId" : challengeId,
+                #     "flow" : "LOGIN",
+                #     "dts" : dts,
+                #     "security-challenge-id" : security_challenge_id,
+                #     "origSourceAlias" : orig_source_alias,
+                #     "csrfToken" : self.csrf_token,
+                #     "sourceAlias" : source_alias
+                # }
+                # captcha_url = "https://www.linkedin.com/uas/captcha-v2-submit"
+                # res_captcha = self.session.post(captcha_url, headers = headers, data = captchaData)
             elif "account-restricted" in res.content:
                 print "Error in Login"
                 print "********** Account restricted..!!"
@@ -204,12 +232,7 @@ class ProfileFinder(object):
                 self.loggedin_flag = True
                 print "logged in successfully!"
             
-            code = soup.find("code", {"id":"__pageContext__"})
-            if code.contents:
-                contents = json.loads(code.contents[0])
-                if contents and "csrfToken" in contents and contents["csrfToken"]:
-                    self.csrf_token = contents["csrfToken"]
-                    print "CSRF token ==> ", self.csrf_token
+            
             self.headers = {
                 "csrf-token": self.csrf_token
             }
@@ -272,9 +295,9 @@ class ProfileFinder(object):
         data_to_send = {}
         if person_in_db:
             print "data found in DB !!!"
-            data_to_send = db_data["profile"]    
+            data_to_send = db_data["profile"]
         return data_to_send
-    
+
     def addCompanyOverview(self, company_data):
         output = {}
         try:
@@ -357,6 +380,15 @@ class ProfileFinder(object):
         print "inside getPerson... "
         data_dict = json.loads(job.data)
         company = ""
+        start_crawling_flag = True
+        call_from_tatabot = False
+        if "start_crawling" in data_dict:
+            start_crawling_flag = data_dict["start_crawling"]
+
+        if "source" in data_dict and data_dict["source"]:
+            if data_dict["source"] == "tatabot":
+                call_from_tatabot = True
+
         if "company" in data_dict and data_dict["company"]:
             company = data_dict["company"]
             comp_strip_name = self.cln_obj.synonymsMatch(company, True)
@@ -393,11 +425,13 @@ class ProfileFinder(object):
                         data_to_send['info'] = result
                 if not data_to_send:
                     data_to_send = self.getData(data_dict, name, company)
+
                 # if not data_to_send:
                 #     blank_flag = self.mongo_obj.checkInBlankCollection(name, company)
                 #     if blank_flag:
                 #         return json.dumps({})
-                if not data_to_send:
+
+                if not data_to_send and start_crawling_flag:
                     print "Data not found in DB"
                     if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
                         print "linked handle present in request data, hitting LinkedIn ..."
@@ -444,6 +478,7 @@ class ProfileFinder(object):
                     data_to_send["name"] = name
                 if "company" not in data_to_send:
                     data_to_send["company"] = company
+
                 if data_to_send["info"]["profile"]["name"]:
                     #--------------add tweets start----------------
                     if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
@@ -515,11 +550,18 @@ class ProfileFinder(object):
             output = { "data_info" : data_to_send, "company": company, "name" : name}
             
             self.botPPTgen(json.dumps(output), data_dict["session_id"], data_dict["name"])
+        if call_from_tatabot and start_crawling_flag:
+            feature_data = {
+                "query": data_dict["query"],
+                "person_info": data_to_send,
+                "session_id": data_dict["session_id"]
+            }
+            print "submitting to tata_person_features"
+            self.gm_client.submit_job( "tata_person_features",json.dumps( feature_data ), background = False)
         # self.driver.get("https://www.linkedin.com/")
         # time.sleep(2)
         print ">>>>>>>>",name,company
         return json.dumps(data_to_send)
-        
         
 if __name__ == '__main__':
     obj = ProfileFinder()

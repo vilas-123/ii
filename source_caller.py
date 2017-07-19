@@ -1,6 +1,7 @@
 import requests
 import json
-import pdb
+
+import re
 import sys
 import redis
 import gearman
@@ -39,7 +40,6 @@ class OverviewSWOTCaller():
             self.worker_names = json.load(worker_names)
         # with open("./web/ui_config.json") as ui_file:
         #     self.ui_config = json.load(ui_file)
-        
         self.overview_obj = OverviewScrapper()
         self.swot_obj = SWOTScrapper()
         self.wiki_object = WikiSummary()
@@ -50,60 +50,16 @@ class OverviewSWOTCaller():
         self.summarize_obj = Summarize()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.ttl_company_name = 900
+        self.threshold = -5
+        self.overview_json_format = json.load(open("./overview/overview.json", "r"))
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_swot"]), self.getOverviewSWOT )
         
-    
-    def kableThread(self, kable_source, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict):
-        summary_response = {}
-        if not mongo_result[self.config["geographic_collection"]] or not mongo_result[self.config["recent_development_collection"]] or not self.config["overview_collection"]:
-            req_obj_kable = pickle.loads(req_obj_kable)
-        
-            if summary_link:
-                resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
-                if resp:
-                    summary_response = resp.json()
-            self.summary_dict = summary_response
-        
-        data_to_send = { "kable_source" : kable_source, "summary_response" : summary_response,
-                        "summary_link" : summary_link, "socket_id" : socket_id,
-                        "company_dict" : company_dict, "mongo_result" : mongo_result,
-                        "channel": channel, "req_obj_dict" : req_obj_dict}
-        self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background= True)
-        self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background= True)
-
-        if not mongo_result[self.config["overview_collection"]]:
-            self.thread_dict["kable"] = self.overview_obj.scrapOverviewKable(kable_source, summary_response, summary_link)
-
-
-    def ivThread(self, req_obj_iv, company_dict):
-        # print "\ninside ivThread"
-        self.thread_dict["iv"] = self.overview_obj.getOverview(pickle.loads(req_obj_iv), company_dict)
-
-
-    def wikiThread(self, original_comp_name, company, comp_url, over_json):
-        # print "\ninside wikiThread"
-        self.thread_dict["wiki"], over_json, self.thread_dict["wiki_link"] = self.wiki_object.update_main_json(original_comp_name, company, comp_url, over_json, self.wiki_object.wikiLogin())
-        
-    def bloombergThread(self, country_code, mongo_compnay_name, ticker_list ):
-        if "us" in country_code.lower():
-            try:
-                data_sent = dict(company_name = mongo_compnay_name, ticker_list = ticker_list, country_code = "US", type = "company_overview")
-                blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
-
-                if blmbrg_data:
-                    self.thread_dict["bloomberg"] = blmbrg_data
-            except:
-                print "Error in bloomberg!"
-
-
-    def storeCompanyRedis(self, timestamp, company_name):
-        rkey = str(timestamp) + "_company_name"
-        self.redis_obj.setex(rkey, self.ttl_company_name, json.dumps({"company_name":company_name}))
-
     def getOverviewSWOT(self, gjob, gdata):
+        
         try:
+            
             self.thread_dict = {}
             self.summary_dict = {}
             data_dict =  json.loads(gdata.data)
@@ -150,60 +106,34 @@ class OverviewSWOTCaller():
             if node_name:
                 summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+ str(node_name)
                 kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + str(orginal_com_name) + "&n=" + str(company_dict[0]["pid"])
-
-            mongo_result = self.getDataFromMongo(mongo_compnay_name)
-
-            if not mongo_result[self.config["overview_collection"]] or True:
+        
+            mongo_result = self.getDataFromMongo(mongo_compnay_name, self.config["overview_collection"])
+            
+            if not mongo_result:
                 print "\n\t\tThreads called for extraction overview data from sources."
-                t1 = threading.Thread(target=self.kableThread, args=(kable_source, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict, ))
+                t1 = threading.Thread(target=self.kableThread, args=(timestamp, kable_source, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict, ))
                 t2 = threading.Thread(target=self.ivThread, args=(pickle.dumps(req_obj_iv), company_dict,))
                 t3 = threading.Thread(target=self.wikiThread, args=(orginal_com_name, company, comp_url, {},))
                 t4 = threading.Thread(target=self.bloombergThread, args=(country_code, mongo_compnay_name, ticker_list,))
-                t1.daemon = True
-                t2.daemon = True
-                t3.daemon = True
-                t4.daemon = True
-                t1.start()
-                t2.start()
-                t3.start()
-                t4.start()
-                t1.join()
-                t2.join()
-                t3.join()
-                t4.join()
-
-                if "kable" in self.thread_dict and not self.thread_dict["kable"] :  self.thread_dict["kable"] = {}
-                if "iv" in self.thread_dict and not self.thread_dict["iv"] :  self.thread_dict["iv"] = {}
-                if "wiki" in self.thread_dict and not self.thread_dict["wiki"] :  self.thread_dict["wiki"] = {}
-
-                kable_iv_merged = self.overview_obj.addData(self.thread_dict["kable"], self.thread_dict["iv"])
-                final_merged = self.wiki_object.wikiMerger(self.thread_dict["wiki"], kable_iv_merged, comp_url, orginal_com_name, self.thread_dict["wiki_link"])
-                final_merged = self.bloombergMerger(final_merged)
+                t1.daemon, t2.daemon, t3.daemon, t4.daemon = True, True, True, True
+                t1.start();  t2.start(); t3.start(); t4.start()
+                t1.join(); t2.join(); t3.join(); t4.join()
                 
-                if ("overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values()))) or ("founder" in final_merged and final_merged["founder"]):
-                    empty_data = False
-                    if "description" in final_merged["overview"] and final_merged["overview"]["description"]:
-                        final_merged["overview"]["description"] = final_merged["overview"]["description"].replace('"', '&quot;')
-                        final_merged["overview"]["summarized_description"] = self.summarize_obj.run(final_merged["overview"]["description"])
-                    
-                    # if "founder" in final_merged and final_merged["founder"]:
-                    #     if "overview" not in final_merged:
-                    #         final_merged["overview"] = {}
-                    #     final_merged["overview"]["founder"] = ", ".join(final_merged["founder"]).title()
-                    #     del final_merged["founder
-                    if "founder" in final_merged["overview"]:
-                        final_merged["overview"]["founder"] = ", ".join(final_merged["overview"]["founder"])
-
+                self.thread_dict["kable"] = self.thread_dict.get("kable", deepcopy(self.overview_json_format))
+                self.thread_dict["iv"] = self.thread_dict.get("iv", deepcopy(self.overview_json_format))
+                self.thread_dict["wiki"] = self.thread_dict.get("wiki", deepcopy(self.overview_json_format))
+                self.thread_dict["bloomberg"] = self.thread_dict.get("bloomberg", deepcopy(self.overview_json_format))
+                
+                old_overview_json, final_merged, total_data, replica_json = self.dataConversionOverview(self.thread_dict, mongo_compnay_name, timestamp)
+   
             else:
-                final_merged = mongo_result[self.config["overview_collection"]]
+                old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(mongo_result)
                 over_db = True
-                self.kableThread(kable_source, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict)
-                if ("overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values()))) or ("founder" in final_merged and final_merged["founder"]):
-                    empty_data = False
+                self.kableThread(timestamp, kable_source, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict)
+                
 
-
-            overviewToPpt = deepcopy(final_merged)
-            if empty_data:
+            overviewToPpt = deepcopy(old_overview_json)
+            if not ("overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values()))):
                 overviewToPpt = {}
             
             if not ppt_found_flag:
@@ -219,19 +149,26 @@ class OverviewSWOTCaller():
                             }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
-            if "overview" in final_merged and (final_merged["overview"] and any(value  for value in final_merged["overview"].values())):
-                if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
-                    return json.dumps(final_merged)
-                elif data_dict["channel"] not in ["SFB"]:
-                    socketIO.emit('tata_overview', {'overview_data': final_merged, "sId" : socket_id})
             
-                if not over_db:
-                    self.mongo_obj.storeCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_compnay_name, "company_data" : final_merged})
+            if not over_db:
+                for data_key, data_val in total_data.items():
+                    if "overview" in data_val and (data_val["overview"] and any(value for value in data_val["overview"].values())):
+                        self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name" : self.config["overview_collection"],
+                                                         "company_name" : mongo_compnay_name,
+                                                         "company_data" : data_val, "source_name" : data_key})
+                
+            if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())):
+                if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
+                    return json.dumps(old_overview_json)
+                elif data_dict["channel"] not in ["SFB"]:
+                    socketIO.emit('tata_overview', {'overview_data': old_overview_json,
+                                                    "replica" : {"company_data": replica_json, "company_name" : mongo_compnay_name } ,
+                                                    "sId" : socket_id})
                     # call to mongo store
             elif data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
-                return json.dumps(final_merged)
+                return json.dumps(old_overview_json)
 
-            swot_json = self.sendSWOT(kable_source, summary_link, mongo_result, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag)
+            swot_json = self.sendSWOT(timestamp, kable_source, summary_link, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag)
             if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot"]:
                 return json.dumps(swot_json)
 
@@ -239,8 +176,120 @@ class OverviewSWOTCaller():
             print traceback.format_exc()
         return json.dumps({})
 
-    def bloombergMerger(self, final_merged ):
+    def dataConversionOverview(self, data, mongo_company_name, timestamp):
+        total_data = {}
+        total_data["kable"] = data["kable"]
+        total_data["iv"] = data["iv"]
+        total_data["wiki"] = data["wiki"]
+        total_data["bloomberg"] = data["bloomberg"]
 
+        i = 0
+        for data_key, old_data in total_data.items():
+            if "overview" in total_data[data_key]:
+                for k, v in total_data[data_key]["overview"].items():
+                    i+=1
+                    del total_data[data_key]["overview"][k]
+                    k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                    total_data[data_key]["overview"][k] = v
+
+
+        old_overview_json, overview_json, total_data, replica_json = self.mergeOverview(total_data)
+        return old_overview_json, overview_json, total_data, replica_json
+
+    
+    def mergeOverview(self, total_data):
+        # 
+        overview_json = deepcopy(self.overview_json_format)
+        old_overview_json = deepcopy(self.overview_json_format)
+        replica_json = deepcopy(self.overview_json_format)
+
+        
+        for k, v in self.overview_json_format["overview"].items():
+            sort_dict = {}
+            for data_key, data in total_data.items():
+                sort_dict[data_key] = {}
+                
+                if "overview" in data:
+                    for inner_k, inner_v in data["overview"].items():
+                        
+                        if k == re.sub(r"@#@upvote.*$", "", inner_k):
+                            sort_dict[data_key][inner_k] = inner_v
+                            break
+                          
+            print "before", sort_dict
+            best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortOverview(sort_dict)
+            
+            source_link = ""
+            print "\nbest_score_key: ", best_score_key, "source_name", source_name
+            if best_score_key:
+                del overview_json["overview"][k]
+                overview_json["overview"][best_score_key] = sort_dict[source_name][best_score_key]
+                old_overview_json["overview"][k] = sort_dict[source_name][best_score_key]
+                source_link = "".join(total_data[source_name]["source_link"])
+                
+            #  
+            replica_json["overview"][k] = {  "id" : id_val,
+                                            "downvote": down_vote, 
+                                            "net_result" : net_result,
+                                            "upvote": upvote,
+                                            "tab_name": "swot",
+                                            "source_name": source_name,
+                                            "source_link": source_link
+                                        }
+        
+        for data_key, data in total_data.items():
+            if "source_link" in data:
+                overview_json["source_link"].extend(data["source_link"])
+                old_overview_json["source_link"].extend(data["source_link"])
+                replica_json["source_link"].extend(data["source_link"])
+        
+        return old_overview_json, overview_json, total_data, replica_json
+        
+    def sortOverview(self, sort_dict):
+        
+        print "hiii"
+        # 
+        all_keys = []
+        source_name = ""
+        for key_name in sort_dict :
+            all_keys.extend(sort_dict[key_name].keys())
+
+        tmp_dct = {}
+        return_key = ""
+        for k in all_keys:
+            try:
+                net_result = k.split("@#@")[3].split(":")[-1]
+                if net_result not in tmp_dct :
+                    tmp_dct[net_result] = [k]
+                else:
+                    tmp_dct[net_result].append(k)
+            except:
+                continue
+        if tmp_dct:
+            highest_score = max(tmp_dct.keys(), key=int)
+            if int(highest_score) > self.threshold:
+                return_key = tmp_dct[highest_score][0]
+                for key_name, key_val in sort_dict.items():
+                    if return_key in key_val:
+                        source_name = key_name
+                        break
+        id_val = ""
+        down_vote = ""
+        net_result = ""
+        upvote = ""
+        
+        if return_key:
+            id_val, down_vote, net_result, upvote = self.getParameter(return_key)
+            
+        return return_key, source_name, id_val, down_vote, upvote, net_result
+        
+
+    def saveInMongo(self, data, mongo_company_name):
+        if "overview" in data and (data["overview"] and any(value  for value in data["overview"].values())):
+            self.mongo_obj.storeCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_company_name, "company_data" : data})
+    
+    
+    def bloombergMerger(self, final_merged ):
         if "bloomberg" in self.thread_dict and self.thread_dict["bloomberg"]:
             blmbrg_data = self.thread_dict["bloomberg"]
             if "overview" not in final_merged:
@@ -273,26 +322,86 @@ class OverviewSWOTCaller():
             print "Exception in getSummerizedSwot", traceback.format_exc()
         # return json.dumps(swot_json, indent = 4)
         return swot_json
-                
+             
+    def swotConversion(self, swot_json, timestamp):
+        swot_replica = deepcopy(swot_json)
+        i = 0
+        if "swot" in swot_json:
+            for k, v in swot_json["swot"].items():
+                i+=1
+                del swot_json["swot"][k]
+                k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                swot_json["swot"][k] = v
         
-    def sendSWOT(self, kable_source, summary_link, mongo_result, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag):
+        if "summary" in swot_json:
+            i+=1
+            summary_value = swot_json["summary"]
+            del swot_json["summary"]
+            k = "summary"+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+            swot_json[k] = v
+        return swot_json
+        
+    def mergeSwot(self, new_swot):
+        replica_swot = deepcopy(new_swot)
+        old_swot = deepcopy(new_swot)
+        
+        # @#@upvote:0@#@downvote:0@#@net_result:0@#@id:
+        for key, val in replica_swot["swot"].items():
+            id_val, down_vote, net_result, upvote = self.getParameter(key)
+            del replica_swot["swot"][key]
+            del old_swot["swot"][key]
+            key = re.sub(r"^@#@upvote.*$", "", key)
+            replica_swot["swot"][key] = {  "id" : id_val,
+                                            "downvote": down_vote, 
+                                            "net_result" : net_result,
+                                            "upvote": upvote, 
+                                            "source_name": "kable",
+                                            "tab_name": "swot",
+                                            "source_link": "".join(replica_swot["source_link"])}
+            old_swot["swot"][key] = val
+            
+        return replica_swot, new_swot, old_swot
+    
+    def getParameter(self, return_key):
+        
+        id_val = ""
+        down_vote = ""
+        net_result = ""
+        upvote = ""
+        try:
+            splitted_val = return_key.split("@#@")
+            id_val = splitted_val[4].split(":")[-1]
+            down_vote = int(splitted_val[2].split(":")[-1])
+            net_result = int(splitted_val[3].split(":")[-1])
+            upvote = int(splitted_val[1].split(":")[-1])
+        except:
+            pass
+        return id_val, down_vote, net_result, upvote
+    
+   
+    
+    def sendSWOT(self, timestamp, kable_source, summary_link, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag):
         swot_json = {}
         swot_db = False
-        if not mongo_result[self.config["swot_collection"]]:
+        mongo_result = self.getDataFromMongo(mongo_compnay_name, self.config["swot_collection"])
+        if not mongo_result:
             print "\n\t\t Function called for extractiion swot data from sources."
             swot_json = self.swot_obj.scrapSWOTKable(self.summary_dict, summary_link, kable_source)
             swot_json = self.getSummerizedSwot(deepcopy(swot_json))
-            print "SWOT extraction is over"
+            old_swot = deepcopy(swot_json)
+            new_swot = self.swotConversion(swot_json, timestamp)
+            replica_swot, final_swot, old_swot = self.mergeSwot(new_swot)
         else:
             swot_db = True
-            swot_json = mongo_result[self.config["swot_collection"]]
+            new_swot = mongo_result["company_data"]
+            replica_swot, final_swot, old_swot = self.mergeSwot(new_swot)
 
-        if all(len(value)==0 for value in swot_json["swot"].values()):
-           swot_json = {}
+        if all(len(value)==0 for value in old_swot["swot"].values()):
+           old_swot = {}
     
         if not ppt_found_flag: 
             data_for_ppt = {
-                    "data" : swot_json,
+                    "data" : old_swot,
                     "ppt_name" : data_dict["timestamp"],
                     "tab_label" : "swot",
                     "channel" : req_obj_dict["channel"],
@@ -303,23 +412,91 @@ class OverviewSWOTCaller():
                     }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
-        if swot_json and not all(len(value)==0 for value in swot_json["swot"].values()):
+        if old_swot and not all(len(value)==0 for value in old_swot["swot"].values()):
             if data_dict["channel"] not in ["SFB"]:
-                socketIO.emit('tata_swot', {'swot_data': swot_json, "sId" : socket_id})
+                socketIO.emit('tata_swot', {'swot_data':old_swot, "replica" : {"company_data": replica_swot, "company_name" : mongo_compnay_name }, "sId" : socket_id})
             if not swot_db:
-                self.mongo_obj.storeCompanyData({ "collection_name" : self.config["swot_collection"], "company_name" : mongo_compnay_name, "company_data" : swot_json})
-        return swot_json
+                self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name" : self.config["swot_collection"],
+                                                 "company_name" : mongo_compnay_name, "company_data" : old_swot,
+                                                 "source_name" : "kable"})
+        return old_swot
 
         
-    def getDataFromMongo(self, company_name):
-        collection_list = [ self.config["overview_collection"], self.config["swot_collection"], self.config["geographic_collection"], self.config["recent_development_collection"]]
+    def getDataFromMongo(self, company_name, collection):
+        
         data_from_mongo = {}
-        for collection in collection_list:
-            req_obj = { "collection_name" : str(collection), "company_name" : str(company_name)}
-            data_from_mongo[str(collection)] = self.mongo_obj.getCompanyData(req_obj)
-
+        
+        req_obj = { "collection_name" : str(collection), "company_name" : str(company_name)}
+        records = self.mongo_obj.getCompanyData(req_obj)
+        for record in records:
+            source_name = record.get("source_name", "kable")
+            data_from_mongo[source_name] = record["company_data"]
+        
         return data_from_mongo
 
+
+    def kableThread(self, timestamp, kable_source, req_obj_kable, summary_link, socket_id, company_dict, mongo_result, channel, req_obj_dict):
+        summary_response = {}
+        
+        req_obj_kable = pickle.loads(req_obj_kable)
+        
+        if summary_link:
+            resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
+            if resp:
+                summary_response = resp.json()
+            self.summary_dict = summary_response
+        
+        data_to_send = { "kable_source" : kable_source, "summary_response" : summary_response,
+                        "summary_link" : summary_link, "socket_id" : socket_id, "company_dict" : company_dict,
+                        "channel": channel, "req_obj_dict" : req_obj_dict, "timestamp" : timestamp}
+        self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background= True)
+        self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background= True)
+
+        if not mongo_result:
+            self.thread_dict["kable"] = self.overview_obj.scrapOverviewKable(kable_source, summary_response, summary_link)
+            if "description" in self.thread_dict["kable"]["overview"] and self.thread_dict["kable"]["overview"]["description"]:
+                self.thread_dict["kable"]["overview"]["description"] = self.thread_dict["kable"]["overview"]["description"].replace('"', '&quot;')
+                self.thread_dict["kable"]["overview"]["summarized_description"] = self.summarize_obj.run(self.thread_dict["kable"]["overview"]["description"])
+
+
+    def ivThread(self, req_obj_iv, company_dict):
+        # print "\ninside ivThread"
+        
+        self.thread_dict["iv"] = self.overview_obj.getOverview(pickle.loads(req_obj_iv), company_dict)
+        if "description" in self.thread_dict["iv"]["overview"] and self.thread_dict["iv"]["overview"]["description"]:
+            self.thread_dict["iv"]["overview"]["description"] = self.thread_dict["iv"]["overview"]["description"].replace('"', '&quot;')
+            self.thread_dict["iv"]["overview"]["summarized_description"] = self.summarize_obj.run(self.thread_dict["iv"]["overview"]["description"])
+
+    def wikiThread(self, original_comp_name, company, comp_url, over_json):
+        # print "\ninside wikiThread"
+        self.thread_dict["wiki"], over_json, self.thread_dict["wiki_link"] = self.wiki_object.update_main_json(original_comp_name, company, comp_url, over_json, self.wiki_object.wikiLogin())
+        overview_json = json.load(open("./overview/overview.json", "r"))
+        self.thread_dict["wiki"] = self.wiki_object.wikiMerger(self.thread_dict["wiki"], overview_json, comp_url, original_comp_name, self.thread_dict["wiki_link"])
+        if "description" in self.thread_dict["wiki"]["overview"] and self.thread_dict["wiki"]["overview"]["description"]:
+            self.thread_dict["wiki"]["overview"]["description"] = self.thread_dict["wiki"]["overview"]["description"].replace('"', '&quot;')
+            self.thread_dict["wiki"]["overview"]["summarized_description"] = self.summarize_obj.run(self.thread_dict["wiki"]["overview"]["description"])
+        
+    def bloombergThread(self, country_code, mongo_compnay_name, ticker_list ):
+        if "us" in country_code.lower():
+            try:
+                data_sent = dict(company_name = mongo_compnay_name, ticker_list = ticker_list, country_code = "US", type = "company_overview")
+                blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
+
+                if blmbrg_data:
+                    self.thread_dict["bloomberg"] = blmbrg_data
+                    overview_json = json.load(open("./overview/overview.json", "r"))
+                    self.thread_dict["bloomberg"] = self.bloombergMerger(overview_json)
+                    if "description" in self.thread_dict["bloomberg"]["overview"] and self.thread_dict["bloomberg"]["overview"]["description"]:
+                        self.thread_dict["bloomberg"]["overview"]["description"] = self.thread_dict["bloomberg"]["overview"]["description"].replace('"', '&quot;')
+                        self.thread_dict["bloomberg"]["overview"]["summarized_description"] = self.summarize_obj.run(self.thread_dict["bloomberg"]["overview"]["description"])
+            except:
+                print "Error in bloomberg!"
+
+
+
+    def storeCompanyRedis(self, timestamp, company_name):
+        rkey = str(timestamp) + "_company_name"
+        self.redis_obj.setex(rkey, self.ttl_company_name, json.dumps({"company_name":company_name}))
 if __name__ == '__main__':
     print "waiting for request:\n"
     # OverviewSWOTCaller().getDataFromMongo("oracle")

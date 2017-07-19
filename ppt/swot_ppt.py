@@ -92,7 +92,7 @@ class Swot_Ppt(object):
             font.size = Pt(10)
             font.bold = False
         if kwargs is not None:
-            if kwargs.get('source'): 
+            if kwargs.get('source_link'): 
                 txBox = slide.shapes.add_textbox(Inches(1), Inches(6.85), Inches(11.5), Inches(2))
                 tf = txBox.text_frame
                 tf.auto_size=True
@@ -102,9 +102,9 @@ class Swot_Ppt(object):
                 p.alignment = PP_ALIGN.RIGHT
                 run = p.add_run()
                 run.font.color.rgb = RGBColor(0, 0, 0)
-                run.text = kwargs.get('source')
+                run.text = kwargs.get('source_link')
                 hlink = run.hyperlink
-                hlink.address = kwargs.get('source')
+                hlink.address = kwargs.get('source_link')
                 font = run.font
                 font.size = Pt(10)
                 font.bold = False

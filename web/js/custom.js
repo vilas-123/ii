@@ -42,6 +42,7 @@ $(document).ready(function() {
  /************* for feedback like dislike*/
     $(document).on('click','.like-btn a',function(e){
         e.preventDefault();
+        resetAttributes();
         $('#feedback_text').val('');
         var like_class = $(this).prop('class');
         if(like_class == 'up-btn'){
@@ -51,6 +52,12 @@ $(document).ready(function() {
         }
         if($(this).attr('data-line')){
             $('#feedback_text').attr('data-line',$(this).attr('data-line'));
+        }
+        if($(this).attr('data-key')){
+            $('#feedback_text').attr('data-key',$(this).attr('data-key'));
+        }
+        if($(this).attr('data-type')){
+              $('#feedback_text').attr('data-type',$(this).attr('data-type'));
         }
         var sec = $(this).attr('data-value');
         $('#feedback_text').attr('data-sec',sec);
@@ -72,34 +79,76 @@ $(document).ready(function() {
             var company =  $('#search_bar').attr('data-com_name');
             var sec =  $('#feedback_text').attr('data-sec');
             var line = $('#feedback_text').attr('data-line');
+            var key = $('#feedback_text').attr('data-key');
+            var type = $('#feedback_text').attr('data-type');
             var data = {};
-            if(company && sec){
+            if(sec){
                 var choice = $('#feedback_text').attr('data-choice');
-                data["company_name"] = company;
-                var saved_data =  getStorageData(sec);
-                if(saved_data){
-                    saved_data = JSON.parse(saved_data);
-                    var sec_con = sec.trim().replace(' ','_');
-                    var ui_link = window.location.href;
-                    data[sec_con] = {"collection_name":sec_con,"like":choice,"value_bot":saved_data,
-                                    "value_analyst":feedback_val,"source_link":source,
-                                    "ui_link": ui_link };
+                // data["company_name"] = company;
+                var sec_con = sec.trim().replace(' ','_');
+                var  list = ["company_overview","swot", "ict", "financial_overview", "strategy", "key_people", "recent_development", "geographical_presence"];
+                // this is used for new feedback changes
+                if (list.indexOf(sec_con) !== -1) {
+                      if (type) {
+                          key = type + "_" + key
+                      }
+                      var get_data = getData(sec_con, key);
+                      if (checkObject(get_data)) {
+                          if (choice !="0") {
+                              get_data[sec_con][key].upvote = get_data[sec_con][key].upvote + 1;
+                          } else {
+                              get_data[sec_con][key].downvote = get_data[sec_con][key].downvote + 1;
+                          }
+                          get_data["feedback_text"] = feedback_val;
+                          data = get_data;
+                      } else {
 
-                    if(line){
-                        data[sec]["value_bot"] = line;
+                      }
+
+                      if (checkObject(data)) {
+                        socket.emit('get_feedback_new',data);
+                        $('.alert-success').fadeIn("slow");
+                        $(this).prop("disabled",true);
+                        setTimeout(function(){
+                            $('.alert-success').fadeOut();
+                            $('#feedback_submit').prop("disabled",false);
+                            $('#feedback_modal').modal('hide');
+                            resetAttributes();
+                        },3000);
+                      }
+
+
+                } else {
+                  var saved_data = getStorageData(sec);
+                  if(saved_data){
+                      saved_data = JSON.parse(saved_data);
+                      var ui_link = window.location.href;
+                      data[sec_con] = {"collection_name":sec_con,"like":choice,"value_bot":saved_data,
+                                      "value_analyst":feedback_val,"source_link":source,
+                                      "ui_link": ui_link };
+
+                      if(line){
+                          data[sec]["value_bot"] = line;
+                      }
                     }
-                    console.log("window.location.href ", window.location.href );
-                    socket.emit('get_feedback',data);
-                    $('.alert-success').fadeIn("slow");
-                    $(this).prop("disabled",true);
-                    setTimeout(function(){
-                        $('.alert-success').fadeOut();
-                        $('#feedback_submit').prop("disabled",false);
-                        $('#feedback_modal').modal('hide');
 
-                    },3000);
+                    if (checkObject(data)) {
+                      socket.emit('get_feedback',data);
+                      $('.alert-success').fadeIn("slow");
+                      $(this).prop("disabled",true);
+                      setTimeout(function(){
+                          $('.alert-success').fadeOut();
+                          $('#feedback_submit').prop("disabled",false);
+                          $('#feedback_modal').modal('hide');
+                          resetAttributes();
+                      },3000);
+                    }
+                  }
 
-                }
+
+
+
+
 
             }
             $(this)[0].reset();
@@ -116,12 +165,17 @@ $(document).ready(function() {
 
 
 
-    //overview();
+    // overview();
     //orgChart();
-    //swot();
+    // swot();
     //client_relation();
     //geograph();
-    //enableTabs('geographical_presence','sec8');
+    // testIct();
+    // testpeople();
+    //testrecent();
+    //enableTabs('people','sec6');
+    // testgeo();
+    // teststartegy();
     //createDownloadLink();
 
     // SWOT
@@ -220,6 +274,225 @@ $(document).ready(function() {
      //createStratergy(statergy_data);
      //enableTabs('strategy','sec4');
 });
+function resetAttributes(){
+  var text_box = $('#feedback_text');
+  text_box.removeAttr("data-sec","");
+  text_box.removeAttr("data-line","");
+  text_box.removeAttr("data-key","");
+  text_box.removeAttr("data-type","");
+  text_box.removeAttr("data-choice","");
+
+
+}
+function getData(sec, key){
+    switch (sec) {
+      case "company_overview":
+            return getAll.getDataForOverview(sec, key);
+        break;
+      case "swot":
+          return getAll.getDataForSwot(sec, key);
+        break;
+      case "ict":
+            return getAll.getDataForIct(sec, key);
+        break;
+      case "financial_overview":
+          return getAll.getDataForFinance(sec, key);
+      break;
+      case "strategy":
+          return getAll.getDataForStrategy(sec, key);
+      break;
+      case "key_people":
+          return getAll.getDataForKeyPeople(sec, key);
+      break;
+      case "recent_development":
+          return getAll.getDataForRecentdevelopment(sec, key);
+      break;
+      case "geographical_presence":
+          return getAll.getDataForpresence(sec, key);
+      break;
+      default:
+
+    }
+}
+
+var getAll = {
+    getDataForOverview: function(sec, key){
+      var data = {}
+      data = localStorage.getItem(sec);
+      if(data) {
+          data = JSON.parse(data);
+      } else {
+        return data;
+      }
+       var data_to_send = {};
+       var tmp_data_to_send = {};
+       if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data.overview)) {
+            if (checkObject(data.replica.company_data.overview[key])) {
+                 tmp_data_to_send[key] = data.replica.company_data.overview[key];
+                 data_to_send["company_name"] = data.replica.company_name;
+                 data_to_send[sec] = tmp_data_to_send;
+            }
+       }
+       return data_to_send;
+    },
+    getDataForSwot: function(sec, key){
+      var data = {}
+      data = localStorage.getItem(sec);
+      if(data) {
+          data = JSON.parse(data);
+      } else {
+        return data;
+      }
+
+      var data_to_send = {};
+      var tmp_data_to_send = {};
+      if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data.swot)) {
+
+           if (checkObject(data.replica.company_data.swot[key])) {
+                tmp_data_to_send[key] = data.replica.company_data.swot[key];
+                data_to_send["company_name"] = data.replica.company_name;
+                data_to_send[sec] = tmp_data_to_send;
+           }
+      }
+      return data_to_send;
+    },
+    getDataForIct: function(sec, key){
+      var data = {}
+      data = localStorage.getItem(sec);
+      if(data) {
+          data = JSON.parse(data);
+      } else {
+        return data;
+      }
+
+      var data_to_send = {};
+      var tmp_data_to_send = {};
+      if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data)) {
+
+           if (checkObject(data.replica.company_data)) {
+                tmp_data_to_send[key] = data.replica.company_data;
+                data_to_send["company_name"] = data.company_name;
+                data_to_send[sec] = tmp_data_to_send;
+
+           }
+      }
+      return data_to_send;
+    },
+    getDataForFinance: function(sec, key){
+      var data = {}
+      data = localStorage.getItem(sec);
+      if(data) {
+          data = JSON.parse(data);
+      } else {
+        return data;
+      }
+
+
+      var data_to_send = {};
+      var tmp_data_to_send = {};
+      var key_added = key.split("_");
+      if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data)) {
+
+           if (checkObject(data.replica.company_data[key_added[0]])) {
+                tmp_data_to_send[key] = data.replica.company_data[key_added[0]][key_added[1]];
+                data_to_send["company_name"] = data.company_data.company_name;
+                data_to_send[sec] = tmp_data_to_send;
+
+           }
+      }
+      return data_to_send;
+    },
+    getDataForStrategy: function(sec, key){
+      var data = {}
+      data = localStorage.getItem(sec);
+      if(data) {
+          data = JSON.parse(data);
+      } else {
+        return data;
+      }
+      var data_to_send = {};
+      var tmp_data_to_send = {};
+      if (checkObject(data) && checkObject(data.replica) ) {
+           if (checkObject(data.replica[key])) {
+                tmp_data_to_send[key] = data.replica[key];
+                data_to_send["company_name"] = data.company_name;
+                data_to_send[sec] = tmp_data_to_send;
+           }
+      }
+      return data_to_send;
+    },
+    getDataForKeyPeople: function(sec, key){
+      var data = {}
+      data = localStorage.getItem(sec);
+      if(data) {
+          data = JSON.parse(data);
+      } else {
+        return data;
+      }
+      var data_to_send = {};
+      var tmp_data_to_send = {};
+      if (checkObject(data) && checkObject(data.replica) ) {
+           if (checkObject(data.replica[key])) {
+                tmp_data_to_send[key] = data.replica[key];
+                data_to_send["company_name"] = data.company_name;
+                data_to_send[sec] = tmp_data_to_send;
+           }
+      }
+      return data_to_send;
+    },
+    getDataForRecentdevelopment: function(sec, key){
+      var data = {}
+      data = localStorage.getItem(sec);
+      if(data) {
+          data = JSON.parse(data);
+      } else {
+        return data;
+      }
+      var data_to_send = {};
+      var tmp_data_to_send = {};
+      var key_added = key.split("_");
+      if (checkObject(data) && checkObject(data.replica)) {
+           if (checkObject(data.replica[key_added[1]])) {
+                tmp_data_to_send[key] = data.replica[key_added[1]];
+                data_to_send["company_name"] = data.company_name;
+                data_to_send[sec] = tmp_data_to_send;
+           }
+      }
+      return data_to_send;
+    },
+    getDataForpresence: function(sec, key){
+      var data = {}
+      data = localStorage.getItem(sec);
+      if(data) {
+          data = JSON.parse(data);
+      } else {
+        return data;
+      }
+      var data_to_send = {};
+      var tmp_data_to_send = {};
+
+      if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data)) {
+        loop1:
+          for (row in data.replica.company_data) {
+              if(data.replica.company_data[row]){
+              loop2:
+                for (var sub_row in data.replica.company_data[row]) {
+                    if (sub_row.indexOf(key) !== -1) {
+                        tmp_data_to_send[key] = data.replica.company_data[row][sub_row];
+                        break loop1;
+                    }
+                }
+              }
+          }
+           if (checkObject(tmp_data_to_send)) {
+
+                data_to_send["company_name"] = data.company_name;
+                data_to_send[sec] = tmp_data_to_send;
+           }
+      }
+      return data_to_send;
+    },
+}
 
 function getStorageData(key){
     var data;
@@ -278,7 +551,7 @@ function createStratergy(data){
 
                 html += '<div class="slideSec">';
                         html += '<div class="slideSec-title">'+data[row].text;
-                        html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy_'+data[row].text+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy_'+data[row].text+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                        html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                         html += '</div> <!--/slideSec-title-->';
                         html +=	'<div class="slideSec-inner">';
                         html += '<p>'+data[row].subtext.sub_heading+'</p>';
@@ -400,7 +673,7 @@ function createRecentDevelopmentTable(data){
                 var str = '';
                 if(data[year][i].indexOf("Source") !== -1){
 
-                    var link = data[year][i].split('Source :');
+                    var link = data[year][i].split(/Source\s?:\s?/);
 
                     //if(link[1].indexOf("kable") !== -1){
                          //str = link[0]+'&nbsp;Source:[kable]';
@@ -411,7 +684,7 @@ function createRecentDevelopmentTable(data){
                 } else{
                     str = data[year][i];
                 }
-                var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development_'+year+'" data-line="'+data[year][i]+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development_'+year+'" data-line="'+data[year][i]+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+i+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development_'+year+'" data-line="'+data[year][i]+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                 html_div += '<td class="v-align " >'+str+str1+'</td>';
                 html_div += "</tr>";
                 cnt = cnt +1;
@@ -465,9 +738,17 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
                 html += '<div class="row financial-sec-inner">';
             }
         }
+        var row_key = row.replace("/\s/g","_");
+        var sub_type;
+        if(type=="annual") {
+          sub_type = "yearly";
+        } else {
+          sub_type = type;
+        }
         html +=	'<div class="col-lg-6 col-md-6 col-sm-6">';
             html += '<div class="annual-graphSec">';
                 html += '<h4 class="title">'+row+'</h4>';
+                html += '<div class="like-btn"><a href="" class="up-btn" data-key="'+row+'" data-type="'+sub_type+'" data-value="financial_overview"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="financial_overview" data-key="'+row_key+'" data-type="'+type+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                 html += '<div class="graph-sec" id="'+type+'_'+id+'">';
                 html += '</div> <!--/graph-sec-->';
             html += '</div> <!--/annual-graphSec-->';
@@ -622,9 +903,11 @@ Highcharts.chart({
 
 }
 
+
+
 function orgChart(treeData){
 
-
+  console.log(treeData);
 //    treeData = [
 //    {
 //        "reportsToId": null,
@@ -756,26 +1039,6 @@ function orgChart(treeData){
         .attr("class", "node")
         .attr("transform", function(d) {
           return "translate(" + source.x0 + "," + source.y0 + ")";
-        })
-        .on("click", click).on("mouseover", function(d) {
-            if(d.depth){
-            var html = ''+d.title;
-            if(d.department){
-                html+= '</br>('+d.department+')';
-            }
-
-            div.transition()
-                .duration(100)
-                .style("opacity", 0.9);
-            div	.html( html)
-                .style("left", (d3.event.pageX) + "px")
-                .style("top", (d3.event.pageY - 28) + "px")
-                .style("padding", 10+ "px");
-        }})
-        .on("mouseout", function(d) {
-            div.transition()
-                .duration(500)
-                .style("opacity", 0);
         });
 
       nodeEnter.append("circle")
@@ -786,7 +1049,7 @@ function orgChart(treeData){
         })
         .style("stroke", function(d) {
           return (d._children) ? "#7B6490" : "#009498"
-        });
+        }).on("mouseover",hover_div).on("mouseout",mouse_out).on("click", click);
 
       var defs = nodesLayer.append('defs');
       var clipPath = defs.append('clipPath')
@@ -803,7 +1066,7 @@ function orgChart(treeData){
         .attr("width", "70px")
         .attr("height", "60px")
         //.style("border-radius""50%")
-        .attr('clip-path', 'url(#clip-circle)');
+        .attr('clip-path', 'url(#clip-circle)').on("mouseover",hover_div).on("mouseout",mouse_out).on("click", click);
       nodeEnter.append("text")
         .attr("y", function(d) {
           return d.children  || d._children ? 55 : 55;
@@ -825,6 +1088,68 @@ function orgChart(treeData){
                     window.open(url+"&name="+d.fullName);
                 }
             });
+            nodeEnter.append("image")
+              .attr("xlink:href", function(d) {
+                return getBase64FromImageUrl("images/upvote.png");
+              })
+              .attr("x", "-30px")
+              .attr("y", "55px")
+              .attr("width", "40px")
+              .attr("data-value","key-people")
+              .attr("data-status","1")
+              .attr("display",function(d){ return d.depth ? "" : 'none'})
+              .attr("data-key",function(d){return d.fullName;})
+              .attr("height", "30px").on("click", function(d) {
+                  resetAttributes();
+                    $('#feedback_text').attr('data-choice',1);
+                    $('#feedback_text').attr('data-key',d.fullName);
+
+
+
+                $('#feedback_text').attr('data-sec',"key_people");
+                $('.modal-title').text(heading_processor("key_people")).css('text-transform','capitalize');
+                $('#feedback_modal').modal({backdrop: 'static',
+            keyboard: false},'show');
+
+                    });
+              nodeEnter.append("image")
+                .attr("xlink:href", function(d) {
+                  return getBase64FromImageUrl("images/downvote.png");
+                })
+                .attr("x", "-8px")
+                .attr("y", "55px")
+                .attr("width", "40px")
+                .attr("data-value","key-people")
+                .attr("data-status","0")
+                .attr("display",function(d){ return d.depth ? "" : 'none'})
+                .attr("data-key",function(d){return d.fullName;})
+                .attr("height", "30px").on('click',function(d){
+                  resetAttributes();
+                  $('#feedback_text').attr('data-choice',0);
+                  $('#feedback_text').attr('data-key',d.fullName);
+
+
+
+                    $('#feedback_text').attr('data-sec',"key_people");
+                    $('.modal-title').text(heading_processor("key_people")).css('text-transform','capitalize');
+                    $('#feedback_modal').modal({backdrop: 'static',
+                keyboard: false},'show');
+                });
+
+
+      // var bnt_div = nodeEnter.append("div").attr("class","like-btn").attr("text","sample")
+      // .attr("y", function(d) {
+      //   return d.children  || d._children ? 20 : 20;
+      // })
+      // .attr("dy", function(d){
+      //     return d.children  || d._children ? -5 : 0;
+      // });
+      // bnt_div.append("a").attr("class","up-btn")
+      // .attr("data-type","key_poeple").attr("data-key",function(d){
+      //   return d.fullName;
+      // })
+      // .append("i").attr("class","fa fa-thumbs-up fa-lg")
+      // .attr("title","Like");
       //nodeEnter.append("text")
       //  .attr("x", function(d) {
       //    return d.children || d._children ? -35 : 55;
@@ -946,6 +1271,27 @@ function orgChart(treeData){
       }
       update(d);
     }
+    function hover_div(d) {
+        if(d.depth){
+        var html = ''+d.title;
+        if(d.department){
+            html+= '</br>('+d.department+')';
+        }
+
+        div.transition()
+            .duration(100)
+            .style("opacity", 0.9);
+        div	.html( html)
+            .style("left", (d3.event.pageX) + "px")
+            .style("top", (d3.event.pageY - 28) + "px")
+            .style("padding", 10+ "px");
+          }
+  }
+  function mouse_out(d){
+        div.transition()
+            .duration(500)
+            .style("opacity", 0);
+    }
 
 
 }
@@ -1023,16 +1369,20 @@ function createGeographData(data){
     for(key in data){
        var graph_data = {};
 
-        if(key != "Other" & key.trim() != "sources"){
-            for(sub_key in data[key]){
+        if(key != "Other" & key.trim() != "source_link"){
+            if (data[key] && data[key] !== "") {
+              for(sub_key in data[key]){
 
-                graph.push({'code':data[key][sub_key],'z':30});
+                  graph.push({'code':data[key][sub_key],'z':30});
+              }
             }
 
+
         } else {
-            if(key == "sources") {
+            if(key == "source_link") {
                  if(data[key]){
-                    setSource('sec8',data[key][0]);
+                    console.log(data[key]);
+                    setSource('sec8',data[key]);
                 }
             }
         }
@@ -1063,7 +1413,7 @@ function geograph(data){
         },
 
         legend: {
-            enabled: false
+            // enabled: false
         },
 
         mapNavigation: {
@@ -1087,9 +1437,35 @@ function geograph(data){
             minSize: 3,
             maxSize: '8%',
             tooltip: {
+
                 pointFormat: '{point.name}'
             }
         }]
+    },function(chart) {
+      if (checkObject(chart.series[1].data)) {
+        var table_html = '';
+        var i = 1;
+        // table_html += '<tr class="geo-row"><td class="geo-td"><strong>Presence</strong></td><td class="text-center geo-td">Feedback</td></tr>';
+        for(var key in chart.series[1].data){
+            if(i==1){
+
+               table_html += '<tr class="geo-row">';
+            }
+            if (chart.series[1].data[key]){
+
+               table_html += '<td class="geo-hd" >'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></td>';
+            }
+            i++;
+            if (i==4) {
+                table_html+='</tr>';
+                i=1;
+            }
+
+        }
+        var final_html = '<table><tbody>' + table_html + '</tbody></table>';
+        $("#geo_table").html(final_html);
+      }
+
     });
 }
 

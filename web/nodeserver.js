@@ -258,7 +258,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
 
     //get get_feedback Event
     socket.on('get_feedback', function(data){
-        console.log("data on company = ",data);
+        console.log("data on feedback = ",data);
         var dataToSend = '';
 
         var date = new Date();
@@ -269,6 +269,24 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
          dataToSend = JSON.stringify(query_obj);
 
          var job = gearman_client.submitJob('push_feedback', dataToSend, background = true);
+             job.on("error", function(error){
+                console.log(error.message);
+             });
+
+    });
+    //get get_feedback Event new
+    socket.on('get_feedback_new', function(data){
+
+        var dataToSend = '';
+
+        var date = new Date();
+        var input_timestamp = date.getTime();
+
+        var query_obj = {'data':data,"socket_id": socket.id, "channel": "ui"};
+
+         dataToSend = JSON.stringify(query_obj);
+
+         var job = gearman_client.submitJob('feedback_new', dataToSend, background = true);
              job.on("error", function(error){
                 console.log(error.message);
              });
@@ -299,7 +317,6 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         io.to(socket_id).emit("tata_not_found_to_ui", data);
 
     });
-
     socket.on('tata_swot', function(swot_data){
         //console.log("\n\t tata_swot", swot_data)
         socket_id = swot_data.sId

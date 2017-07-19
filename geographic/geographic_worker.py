@@ -178,7 +178,7 @@ class GeographicPresence(object):
                 each = re.sub(r"^@#@upvote.*$", "", each)
                 if continent not in old_data:
                     old_data[continent] = [each]
-                elif continent in new_data:
+                elif continent in old_data:
                     old_data[continent].append(each)
         replica_json = self.replicaJson(geo_data)
         return geo_data, old_data, replica_json
@@ -191,11 +191,11 @@ class GeographicPresence(object):
         records = self.mongo_obj.getCompanyData(req_obj)
         for record in records:
             source_name = record.get("source_name", "kable")
-            data_from_mongo[source_name] = record["company_data"]
+            data_from_mongo = record["company_data"]
         
         return data_from_mongo
     
-    def geographicConversion(self, geographic_presence):
+    def geographicConversion(self, geographic_presence, timestamp):
         
         new_data = {}
         i = 0

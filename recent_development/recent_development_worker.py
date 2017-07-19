@@ -70,7 +70,7 @@ class RecentDevelopment(object):
                 recent_development = self.dataMerger(recent_development, blmbrg_data)
                 
                 recent_development = self.extract_source_obj.getSource(kable_source, recent_development, mongo_company_name, summary_link)
-                new_recent, replica_json = self.recentConversion(self, recent_development, timestamp)
+                new_recent, replica_json = self.recentConversion(recent_development, timestamp)
                 
             else:
                 recent_development, new_recent, replica_json = self.intoOldRecent(recent_development)
@@ -98,6 +98,7 @@ class RecentDevelopment(object):
                                                               "replica": {"company_data": replica_json, "company_name" : mongo_company_name },
                                                                 "sId" : socket_id})
                 if not recent_db:
+                    print "receent: ", new_recent
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
                                                      "crawled_timestamp" : timestamp, "source_name" : "kable",
                                                      "company_name" : mongo_company_name, "company_data" : new_recent})
@@ -116,7 +117,7 @@ class RecentDevelopment(object):
         records = self.mongo_obj.getCompanyData(req_obj)
         for record in records:
             source_name = record.get("source_name", "kable")
-            data_from_mongo[source_name] = record["company_data"]
+            data_from_mongo = record["company_data"]
         
         return data_from_mongo
     
@@ -176,9 +177,7 @@ class RecentDevelopment(object):
     
     def intoOldRecent(self, recent_development):
         old_recent = {}
-        if k == re.sub(r"^@#@upvote.*$", "", inner_k):
-            pass
-
+        
         i = 0
         for year, info_list in recent_development.items():
             for each in info_list:

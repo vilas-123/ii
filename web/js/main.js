@@ -492,7 +492,7 @@ socket.on("tata_recent_development_data_to_ui", function(recent_dev){
         if(checkObject(recent_dev.recent_development_data.company_data)){
             createRecentDevelopmentTable(recent_dev.recent_development_data.company_data);
 
-            localStorage.setItem('recent_development',JSON.stringify(recent_dev.recent_development_data));
+            localStorage.setItem('recent_development',JSON.stringify(recent_dev));
             setTimeout(function(){
               $('.loader').hide();
             },1000);

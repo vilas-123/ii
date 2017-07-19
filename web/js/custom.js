@@ -451,9 +451,9 @@ var getAll = {
       var data_to_send = {};
       var tmp_data_to_send = {};
       var key_added = key.split("_");
-      if (checkObject(data) && checkObject(data.replica)) {
-           if (checkObject(data.replica[key_added[1]])) {
-                tmp_data_to_send[key] = data.replica[key_added[1]];
+      if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data)) {
+           if (checkObject(data.replica.company_data[key_added[1]])) {
+                tmp_data_to_send[key] = data.replica.company_data[key_added[1]];
                 data_to_send["company_name"] = data.company_name;
                 data_to_send[sec] = tmp_data_to_send;
            }
@@ -684,7 +684,7 @@ function createRecentDevelopmentTable(data){
                 } else{
                     str = data[year][i];
                 }
-                var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+i+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development_'+year+'" data-line="'+data[year][i]+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+i+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+i+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                 html_div += '<td class="v-align " >'+str+str1+'</td>';
                 html_div += "</tr>";
                 cnt = cnt +1;

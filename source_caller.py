@@ -425,7 +425,7 @@ class OverviewSWOTCaller():
                             "sId" : socket_id})
             if not swot_db:
                 self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name" : self.config["swot_collection"],
-                                                 "company_name" : mongo_compnay_name, "company_data" : old_swot,
+                                                 "company_name" : mongo_compnay_name, "company_data" : final_swot,
                                                  "source_name" : "kable"})
         return old_swot
 

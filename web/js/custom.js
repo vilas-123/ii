@@ -121,7 +121,7 @@ $(document).ready(function() {
                                 $('#feedback_submit').prop("disabled",false);
                                 $('#feedback_modal').modal('hide');
                                 resetAttributes();
-                            },3000);
+                            },200);
                         }
 
                       }

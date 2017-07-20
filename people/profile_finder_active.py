@@ -554,7 +554,8 @@ class ProfileFinder(object):
             feature_data = {
                 "query": data_dict["query"],
                 "person_info": data_to_send,
-                "session_id": data_dict["session_id"]
+                "session_id": data_dict["session_id"],
+                "redis_data": data_dict["redis_data"]
             }
             print "submitting to tata_person_features"
             self.gm_client.submit_job( "tata_person_features",json.dumps( feature_data ), background = False)

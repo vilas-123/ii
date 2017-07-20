@@ -148,7 +148,7 @@ class ICTMain(object):
             data_Visualize_dict = {}
             for key in input_dict:
                 replica_dict[key.split("@#@")[0]] = self.createSubReplica(key, source_name)
-                data_Visualize_dict[key.split("_")[-1]] = input_dict[re.search(r"ict@#@upvote:[0-9]+@#@downvote:[0-9]+@#@net_result:[0-9]+@#@id:[0-9\.]+_kable", key).group()]
+                data_Visualize_dict[key.split("_")[-1]] = input_dict[re.search(r"ict@#@upvote:[0-9]+@#@downvote:[0-9]+@#@net_result:[0-9\-]+@#@id:[0-9\.]+_kable", key).group()]
         except Exception as e:
             print "\n Error in cleanData", traceback.format_exc()
         return  data_Visualize_dict, replica_dict
@@ -172,7 +172,7 @@ class ICTMain(object):
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
 
             data_Visualize_dict_list = self.mongo_obj.getCompanyData( {"collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name})
-
+            # print json.dumps(data_Visualize_dict_list, indent = 4)
             if data_Visualize_dict_list:                   #<======
                 if "company_data" in data_Visualize_dict_list[0]:
                     data_Visualize_dict = data_Visualize_dict_list[0]["company_data"] #<======

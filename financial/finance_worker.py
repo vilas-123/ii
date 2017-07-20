@@ -294,34 +294,8 @@ class PriorityCallandCheck(object):
                     merged_with_changed_keys_text_deepcopy = deepcopy(merged_with_changed_keys_text)
                     merged_data_clean_text = self.cleanKeys(merged_with_changed_keys_text)
                 
-            if not ppt_found_flag and (merged_data_clean_text or final_data):  # need to remove false...kept just for testing
-                if merged_data_clean_text:
-                    dataToSend_ppt = deepcopy(merged_data_clean_text)
-                    # if 'crawled_timestamp' in dataToSend:
-                        # del dataToSend['crawled_timestamp']
-                    # print "dataToSend\n",dataToSend
-                if final_data:
-                    for value in final_data:
-                        if value['yearly'] and value['quarterly']:
-                            dataToSend_ppt = deepcopy(value)
-                            break
-                        elif value['yearly'] or value['quarterly']:
-                            dataToSend_ppt = deepcopy(value)
-                    dataToSend_ppt = self.cleanKeys(dataToSend_ppt)
-                if dataToSend_ppt:
-                    # print "dataToSend  ::  ", dataToSend_ppt
-                    data_for_ppt = {
-                                    "data" : dataToSend_ppt,
-                                    "ppt_name" : data_dict["timestamp"],
-                                    "tab_label" : "finance",
-                                    "channel" : data_dict["channel"],
-                                    "socket_id" : data_dict["socket_id"],
-                                    "req_obj_kable" : data_dict["req_obj_kable"],
-                                    "req_obj_iv" : data_dict["req_obj_iv"],
-                                    "req_obj_discover" : data_dict["req_obj_discover"]
-                                    }
-                else:
-                    data_for_ppt = {
+            if not ppt_found_flag :  # need to remove false...kept just for testing
+                data_for_ppt = {
                                     "data" : {},
                                     "ppt_name" : data_dict["timestamp"],
                                     "tab_label" : "finance",
@@ -331,6 +305,19 @@ class PriorityCallandCheck(object):
                                     "req_obj_iv" : data_dict["req_obj_iv"],
                                     "req_obj_discover" : data_dict["req_obj_discover"]
                                     }
+                if merged_data_clean_text:
+                    dataToSend_ppt = deepcopy(merged_data_clean_text)
+                    data_for_ppt["data"] = dataToSend_ppt
+                   
+                if final_data:
+                    for value in final_data:
+                        if value['yearly'] and value['quarterly']:
+                            dataToSend_ppt = deepcopy(value)
+                            break
+                        elif value['yearly'] or value['quarterly']:
+                            dataToSend_ppt = deepcopy(value)
+                    dataToSend_ppt = self.cleanKeys(dataToSend_ppt)
+                    data_for_ppt["data"] = dataToSend_ppt
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
             if merged_with_changed_keys_text_deepcopy:

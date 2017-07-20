@@ -117,6 +117,12 @@ class FinancialDetails(object):
                                 company_finance_data['source_link'] = [company_url]
                                 company_finance_data['source_name'] = ['yahoo']
                                 company_finance_data['crawled_timestamp'] = str(time.time())
+                                self.original_keys['yahoo'] = deepcopy(company_finance_data)
+                                if 'yearly' in company_finance_data and company_finance_data['yearly']:
+                                    company_finance_data['yearly'] = self.changeKeys(company_finance_data['yearly'])
+                                if 'quarterly' in company_finance_data and company_finance_data['quarterly']:
+                                    company_finance_data['quarterly'] = self.changeKeys(company_finance_data['quarterly'])
+                                self.thread_dict_finance["yahoo"] = company_finance_data
                                 # print company_finance_data
                                 break
                         except Exception as e:
@@ -125,12 +131,6 @@ class FinancialDetails(object):
                 except Exception as e:
                     print "No financial data in Yahoo" , e
                     print traceback.format_exc()
-        self.original_keys['yahoo'] = deepcopy(company_finance_data)
-        if 'yearly' in company_finance_data and company_finance_data['yearly']:
-            company_finance_data['yearly'] = self.changeKeys(company_finance_data['yearly'])
-        if 'quarterly' in company_finance_data and company_finance_data['quarterly']:
-            company_finance_data['quarterly'] = self.changeKeys(company_finance_data['quarterly'])
-        self.thread_dict_finance["yahoo"] = company_finance_data
         # return company_finance_data
 
     
@@ -193,18 +193,21 @@ class FinancialDetails(object):
                 company_financial_json['source_link'] = [url_finance]
                 company_financial_json['source_name'] = ['kable']
                 company_financial_json['crawled_timestamp'] = str(time.time())
+                self.original_keys['kable'] = deepcopy(company_financial_json)
+                if 'yearly' in company_financial_json and company_financial_json['yearly']:
+                    company_financial_json['yearly'] = self.changeKeys(company_financial_json['yearly'])
+                if 'quarterly' in company_financial_json and company_financial_json['quarterly']:
+                    company_financial_json['quarterly'] = self.changeKeys(company_financial_json['quarterly'])
+                self.thread_dict_finance["kable"] = company_financial_json
             except Exception as e:
                 print "Exception in getKableFinancialDetails: ", e
                 print traceback.format_exc()
         except Exception as e:
             print "Exception in getKableFinancialDetails: ", e
             print traceback.format_exc()
-        self.original_keys['kable'] = deepcopy(company_financial_json)
-        if 'yearly' in company_financial_json and company_financial_json['yearly']:
-            company_financial_json['yearly'] = self.changeKeys(company_financial_json['yearly'])
-        if 'quarterly' in company_financial_json and company_financial_json['quarterly']:
-            company_financial_json['quarterly'] = self.changeKeys(company_financial_json['quarterly'])
-        self.thread_dict_finance["kable"] = company_financial_json
+        
+        
+        
         # return company_financial_json
     
     def insideviewCurrencyFormat(self,soup):
@@ -259,16 +262,15 @@ class FinancialDetails(object):
             company_financial_json['source_link'] = [insideView_url]
             company_financial_json['source_name'] = ['insideview']
             company_financial_json['crawled_timestamp'] = str(time.time())
-
+            self.original_keys['insideview'] = deepcopy(company_financial_json)
+            if 'yearly' in company_financial_json and company_financial_json['yearly']:
+                company_financial_json['yearly'] = self.changeKeys(company_financial_json['yearly'])
+            if 'quarterly' in company_financial_json and company_financial_json['quarterly']:
+                company_financial_json['quarterly'] = self.changeKeys(company_financial_json['quarterly'])
+            self.thread_dict_finance["insideview"] = company_financial_json
         except Exception,e:
             print "Exception in insideView : : ", e
             print traceback.format_exc()
-        self.original_keys['insideview'] = deepcopy(company_financial_json)
-        if 'yearly' in company_financial_json and company_financial_json['yearly']:
-            company_financial_json['yearly'] = self.changeKeys(company_financial_json['yearly'])
-        if 'quarterly' in company_financial_json and company_financial_json['quarterly']:
-            company_financial_json['quarterly'] = self.changeKeys(company_financial_json['quarterly'])
-        self.thread_dict_finance["insideview"] = company_financial_json
         # return company_financial_json
 
     def dumpJson(self, company_financial_json , file_path):

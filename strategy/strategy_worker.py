@@ -144,11 +144,11 @@ class OverviewStrategyCaller():
                                      "replica":replica}
                     socketIO.emit('tata_strategy', {'strategy_data': strategy_data, "sId" : json_data["socket_id"]})
             else:
-                return json.dumps(data_Visualize_dict)
+                return json.dumps(clean_data)
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()
         print "Response send"
-        return json.dumps(data_Visualize_dict)
+        return json.dumps(clean_data)
         
         
 if __name__ == '__main__':

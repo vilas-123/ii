@@ -52,9 +52,38 @@ class OverviewScrapper(object):
                     address_list.append(summary_response[a_key])
 
             overview_json["overview"]["address"] = ", ".join(address_list)
-            overview_json["sources"].append(kable_source)
+            if isinstance(overview_json["overview"]["founder"], list):
+                overview_json["overview"]["founder"] = ", ".join(overview_json["overview"]["founder"])
+            overview_json["source_link"].append(kable_source)
         except:
             print traceback.format_exc()
+            
+            
+        try:
+            country_list = sorted(list(set([location["Country"] for location in overview_json["overview"]["geographic_presence"]])))
+            
+            address_keys = ["City", "Country"]
+            address_list = []
+            string = ""
+    
+            for loc in overview_json["overview"]["geographic_presence"]:
+                if "IsHeadOffice" in loc and loc["IsHeadOffice"]:
+                    for a_key in address_keys:
+                        if a_key in loc and loc[a_key]: address_list.append(loc[a_key])
+                    break
+           
+            if address_list: overview_json["overview"]["headquarter"] = ", ".join(address_list)
+            if country_list : string = "Located in " + ", ".join(country_list) 
+            
+    
+            overview_json["overview"]["geographic_presence"] = string
+    
+            for overview_k, overview_val in overview_json["overview"].iteritems():
+                if isinstance(overview_val, str) or isinstance(overview_val, unicode) and overview_k in ["headquarter", "address"]:
+                    overview_json["overview"][overview_k] = str(overview_val).strip().title()
+        except:
+            print traceback.format_exc()
+            
         return overview_json
 
     def getOverview(self, req_obj, company_dict):

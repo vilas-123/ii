@@ -11,6 +11,7 @@ class BloombergCrawl(object):
     def __init__(self):
         self.proxy_dict = GetProxyClass().getProxy()
         self.bloomberg_people_info = Bloomberg()
+        
     
     def companyOverview(self,ticker,country_code):
         print "in company overview"
@@ -45,7 +46,7 @@ class BloombergCrawl(object):
             for value in people:
                 people_dict = {'name':'','title':'','link':''}
                 if 'name' in value and value['name']:
-                    people_dict['name'] = value['name']
+                    people_dict['name'] = value['name'] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
                 if 'title' in value and value['title']:
                     people_dict['title'] = value['title']
                 if 'slug' in value and value['slug']:
@@ -207,7 +208,12 @@ class BloombergCrawl(object):
         collection_info = obj["tata_company_data"]["bloomberg_company_data"]
         company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
         blmbrg_link = ""
-        if not company_info:
+        if not company_info and type == "key_people_executives":
+            print "request for key_people_executives"
+            company_info = {}
+            company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)
+            
+        elif not company_info:
             company_info = {}
             blmbrg_link = "https://www.bloomberg.com/quote/"+ticker+ ":"+country_code
             company_info['company_overview'] = self.companyOverview(ticker,country_code)

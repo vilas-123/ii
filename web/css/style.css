@@ -195,7 +195,27 @@ margin-right:8px;
 .ui-helper-hidden-accessible {
   display: none !important;
 }
+#geo_table{
+  /*width:30%;
+  margin-left: 21%;*/
+  margin-top: 20px;
+}
 
+.geo-hd{
+
+  background-color: #3D86C6;
+  color: #fff;
+  font-weight: 700;
+      width: 20%;
+}
+.geo-td{
+  width: 5% !important;
+  margin-right: 5px;
+border-right: 15px solid #fff !important;
+}
+.geo-td .like-btn{
+  float: left;
+}
 .twitter-typeahead{
   width: 100%;
 }

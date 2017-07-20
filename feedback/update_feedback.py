@@ -1,0 +1,204 @@
+import os
+import json
+import gearman
+import traceback
+# from common.mongo_get_store_new import MongoGetStoreNew
+from copy import deepcopy
+import pymongo
+from pymongo import MongoClient
+
+class UpdateFeedback(object):
+
+    def __init__(self):
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        mongo_client = MongoClient()
+        print "\n Inside UpdateFeedback Worker....."
+        self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        with open("./common/worker_name.config", "r") as cj:
+            self.worker_names_dict = json.load(cj)
+        # self.gearman_worker.register_task(str(self.worker_names["feedback"]), self.main)
+        # self.gearman_worker.register_task(self.worker_names_dict["feedback_worker"], self.run)
+        self.gearman_worker.register_task("feedback_new", self.run)
+        self.company_db = mongo_client["tata_company_data"]
+        self.feedback_collection = self.company_db["feedback_collection"]
+        self.mapping_dict = {"ict" : "tata_ict_collection", "swot" : "tata_swot_collection", "overview" : "tata_overview_collection",
+        "strategy" : "tata_strategy_collection", "people" : "tata_people_collection", "geographic" : "tata_geographic_collection", "recent_development" : "tata_recent_development_collection",
+        "finance" : "tata_finance_collection"}
+
+
+    def SpecialCase(self, data_dict, dump_doc, ict_update_flag):
+        try:
+            # print data_dict
+            delete_key = ""
+            temp_val = {}
+            if "company_data" in data_dict:
+                for key in data_dict["company_data"]:
+                    if "@#@id:" + dump_doc["id"] in key:
+                        delete_key = key
+                        temp_val = data_dict["company_data"][key]
+                        new_key = key.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                        ict_update_flag = True
+                        break
+                if ict_update_flag:
+                    if new_key not in data_dict["company_data"]:
+                        data_dict["company_data"][new_key] = temp_val
+                    if delete_key in data_dict["company_data"]:
+                        del data_dict["company_data"][delete_key]
+            print "\n in special case : " + "ict_update_flag : " + str(ict_update_flag)
+        except Exception as e:
+            print "\n Error in in Special Case : ", traceback.format_exc()
+        return data_dict, ict_update_flag
+
+    def flatten_items(self, items, dump_doc, flag, sep, prefix):
+        try:
+            _items = []
+            temp_val = ""
+            delete_key = ""
+            tmp_dict = {}
+
+            for i, valz in enumerate(items):
+                key = valz[0]
+                value = valz[1]
+                _prefix = "{}{}".format(prefix, key)
+                # print i, key, value
+                if isinstance(value, list):
+                    _items.extend(self.flatten_items(list(enumerate(value)),dump_doc,flag, sep=sep, prefix=_prefix+sep))
+                elif isinstance(value, dict):
+                    if flag == "get_flatten_dict":
+                        if "id" in value and value["id"] and "upvote" in value:
+                            for key in value:
+                                if key in dump_doc:
+                                    dump_doc[key] = value[key]
+                    if flag == "update_company_data" and "id" in dump_doc and dump_doc["id"]:
+                        for key in value:
+                            if isinstance(value[key], dict):
+                                tmp_dict = value[key]
+                                for k in value[key]:
+                                    if "@#@id:" + dump_doc["id"] in k:# or "@#@id : " + dump_doc["id"] in k:
+                                        temp_val = value[key][k]
+                                        new_key = k.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                        # value[key][new_key] = temp_val
+                                        delete_key = k
+                                        self.update_flag = True
+                                        break
+
+                                if self.update_flag: #due to ref issue
+                                # print "---"",delete_key
+                                    if delete_key in tmp_dict:
+                                        print "Before : ", value[key]
+                                        del tmp_dict[delete_key]
+                                        tmp_dict[new_key] = temp_val
+                                        value[key] = tmp_dict
+                                        print "after : ", value[key]
+                                        print "\n 7777777777"
+                                    # company_flag = False
+                                        # break
+                            elif isinstance(value[key], str) or isinstance(value[key], unicode):
+                                if "@#@id:" + dump_doc["id"] in value[key]:
+                                    value[key] = value[key].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                    self.update_flag = True
+                            elif isinstance(value[key], list):
+                                for v in value[key]:
+                                    if (isinstance(v, str) or isinstance(v, unicode)) and "@#@id:" + dump_doc["id"] in v:
+                                        new_val = v.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                        value[key][value[key].index(v)] = new_val
+                                        self.update_flag = True
+                                        value[key] = value[key]
+                                        break
+                    _items.extend(self.flatten_items(value.items(),dump_doc, flag, sep=sep,prefix=_prefix+sep))
+                else:
+                    _items.append((_prefix, value))
+        except Exception:
+            print "---->",traceback.format_exc()
+
+        return _items, dump_doc
+
+    def flatten_dict(self, d, dump_doc, flag, sep='#'):
+        data, dump_doc = self.flatten_items(d.items(), dump_doc, flag, sep=sep, prefix="")
+        # print data
+        return data, dump_doc
+
+    def updateFeedbackCollection(self, dump_doc):
+        try:
+            if not self.feedback_collection.find({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"]}).count():
+                print "1st time company.....!!"
+                if "feedback_text" in dump_doc:
+                    dump_doc["feedback_text"] = [dump_doc["feedback_text"]]
+                self.feedback_collection.insert_one(dump_doc)
+                print "tab_name :  ", dump_doc["tab_name"].lower().strip()
+                print "data dumped :  ", dump_doc
+                print "\n inserted data successfully in mongo for company: " + dump_doc["company_name"].lower().strip() + "tab_name : ", dump_doc["tab_name"].lower().strip()
+            else:
+                self.feedback_collection.update({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"]},{ "$push": { "feedback_text": dump_doc["feedback_text"] }})
+                self.feedback_collection.update({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"]},{ "$set": { "upvote": dump_doc["upvote"], "downvote" : dump_doc["downvote"], "net_result" : dump_doc["net_result"] }})
+                print "\n updated data successfully in mongo for company: " + dump_doc["company_name"].lower().strip() + "tab_name : ", dump_doc["tab_name"].lower().strip()
+        except:
+            print "\t\t Exception in updateFeedbackCollection: ", traceback.format_exc()
+
+    def updateCompanyCollection(self, dump_doc):
+        try:
+            self.update_flag = False
+            ict_update_flag = False
+            # self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]]
+            data_list = self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].find({"company_name" : dump_doc["company_name"].lower().strip()})
+            for data_dict in data_list:
+                print data_dict
+                if "_id" in data_dict:
+                    ref_id  = data_dict["_id"]
+                    del data_dict["_id"]
+                data_dict, ict_update_flag = self.SpecialCase(data_dict, dump_doc, ict_update_flag)
+                if not ict_update_flag:
+                    flatten_dict , dump_doc = self.flatten_dict(data_dict, dump_doc, "update_company_data", "#")
+                print "dump_doc : ",dump_doc
+                print "update_flag : ", self.update_flag
+            # print "data : ", data
+                if self.update_flag or ict_update_flag:
+                    self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].update({"_id" : ref_id}, data_dict)
+                    print "\n updated company collection successfully"
+                    break
+            # data is ready to dump in company collection
+            #dump_doc is the next element of a list if exist else blank dict
+
+        except Exception as e:
+            print "\n Error in updateCompanyCollection : ", traceback.format_exc()
+        return dump_doc
+
+    def run(self, gearman_job, gearman_data):
+        try:
+            print "\n call aala : "
+            dump_doc = { "company_name" : "", "tab_name" : "", "id" : "",  "feedback_text" : "",
+            "upvote" : 0, "downvote" : 0, "net_result" : 0, "source_name" : ""}
+            collection_name = ""
+            flatten_dict = {}
+            data_dict = json.loads(gearman_data.data)
+            print "received data : ", json.dumps(data_dict, indent = 4)
+
+            data_to_send = {'query':"",
+                            'user': 'customer',
+                            "channel": "ui",
+                            "remote_ip": data_dict["remote_ip"],
+                            "_id" : data_dict["_id"],
+                            "uId" : data_dict["socket_id"],
+                            "timestamp" : data_dict["timestamp"]}
+
+            print json.dumps(data_dict, indent = 4)
+            check_keys = ["company_name", "feedback_text"]
+            flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
+            dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
+            for key in data_dict["data"]:
+                if key in check_keys:
+                    dump_doc[key] = data_dict["data"][key]
+                print json.dumps(dump_doc, indent = 4)
+            self.updateFeedbackCollection(dump_doc)
+            self.updateCompanyCollection(dump_doc)
+            self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
+            print "call sent to feedback"
+        except Exception as e:
+            print "\n Error in run : ", traceback.format_exc()
+        return "1"
+
+if __name__ == '__main__':
+    obj = UpdateFeedback()
+    obj.gearman_worker.work()

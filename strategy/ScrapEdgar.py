@@ -14,12 +14,12 @@ import json
 from fuzzywuzzy import process, fuzz
 import csv
 import many_stop_words
-from common.get_proxy import GetProxyClass 
+import time
+from common.get_proxy import GetProxyClass
 
 class ScrapEdgar(object):
     
     def __init__(self):
-
         self.headings_to_explore = {
             "business":["description of business"],
             "risk factors": [] ,
@@ -27,12 +27,53 @@ class ScrapEdgar(object):
             "properties" : ["description of property"]
             }
         self.url_prefix = "https://www.sec.gov"
-        self.business_headings = ['strategi', 'competit', 'research', 'develop', 'market', 'distribut', 'futur', 'enhanc']
+        self.business_headings = ['strategi', 'competit', 'research', 'develop', 'market', 'distribut', 'futur', 'enhanc','polici']
         self.management_headings = ['highlight', 'futur', 'strategi']
         self.comp_names = json.load(open('strategy/10-k-name.json'))
         self.form_10k = json.load(open('strategy/10-k.json'))
         self.cleaner_obj = Cleaner()
         self.proxy_dict = GetProxyClass().getProxy()
+    
+
+    
+    def it_is_a_table(self,rows):
+        output = False
+        threshold_cols =  2
+        for row in rows:
+            td = row.find_all('td')
+            td_with_content = [tag for tag in td if not self.empty_tag(tag)]
+            if len(td_with_content) > 2:
+                output = True
+                break
+        return output
+        
+    def empty_tag(self,tag, extract = False):
+        reg_exp = re.compile(r"[^a-z0-9]",re.I)
+        text_in_tag = [re.sub(reg_exp,"",x).strip() for x in tag.text.split()]
+        text_in_tag = list(filter(lambda x: x,text_in_tag))
+        if text_in_tag:
+            return False
+        if extract :
+            tag.extract()
+        return True
+        
+    def cleanTables(self, soup):
+        """
+        Takes a table, finds if that table is actually a table or list in table tag, if a table then delete from html else convert that table into paragraph
+        """
+        all_tables = soup.find_all("table")
+        for table in all_tables:
+            all_rows = table.find_all("tr")
+            if self.it_is_a_table(all_rows):
+                table.extract()
+            else:    
+                tr_with_content = [tag for tag in all_rows if not self.empty_tag(tag,extract=True)]
+                for row in tr_with_content:
+                    cols = row.find_all("td")
+                    cols = [data for data in cols if not self.empty_tag(data, extract= True)]
+                    inside_cols = [data.unwrap() for data in cols]
+                table.unwrap()
+        return soup
     
     def word_check(self, text, word_dict):
         output = ""
@@ -102,14 +143,14 @@ class ScrapEdgar(object):
             out_text = re.sub(r"\W+","",out_text).strip()
         return out_text
     
-    def modfiy_soup(self,soup):
-        all_tables = soup.find_all("table")
-        for table in all_tables:
-            all_tr = table.find_all("tr")
-            all_tr = [data for data in all_tr if unidecode(data.text).translate(None, string.punctuation).lower().strip() != ""]
-            if len(all_tr) > 1:
-                table.extract() 
-        return soup
+    # def modfiy_soup(self,soup):
+    #     all_tables = soup.find_all("table")
+    #     for table in all_tables:
+    #         all_tr = table.find_all("tr")
+    #         all_tr = [data for data in all_tr if unidecode(data.text).translate(None, string.punctuation).lower().strip() != ""]
+    #         if len(all_tr) > 1:
+    #             table.extract() 
+    #     return soup
     
     def clearHeading(self,headings_subheadings_ending_data, selected_list):
         stemmer = PorterStemmer()
@@ -172,7 +213,7 @@ class ScrapEdgar(object):
                      text = text.replace("\n"," ")
                      text = re.sub(r"\s{2,}"," ",text)
                      # print repr(text)
-                     sent_tokenize
+                     # sent_tokenize
                      if text:
                          out_text.append(text)
                          # out_text = out_text + text 
@@ -289,7 +330,7 @@ class ScrapEdgar(object):
         try:
             resp = requests.get(url,proxies = self.proxy_dict)
             soup = bs(resp.content,"lxml")
-            soup = self.modfiy_soup(soup)
+            soup = self.cleanTables(soup)
             comments=soup.find_all(string=lambda text:isinstance(text,Comment))
             for c in comments:
                 c.extract()
@@ -335,10 +376,9 @@ class ScrapEdgar(object):
                     output[heading] = list_of_things
         except Exception as e:
             print "Error in extract_tags",e
-            traceback.print_exc()
         output =  self.format_changer(output)
         if output :
-            output = {"data":output,"source":url}
+            output = {"data":output,"source_link":[url]}
         return output
     
     def create_sub_text(self,key, list_of_data_dict):
@@ -378,7 +418,7 @@ class ScrapEdgar(object):
         }
         return output
     
-    def contd_format(self, key, list_of_data_dict):
+    def contd_format(self, key, list_of_data_dict,vote_string):
         len_of_list = len(list_of_data_dict)
         if len_of_list > 3:
             index = 4
@@ -386,11 +426,11 @@ class ScrapEdgar(object):
             index = 3
         data_template = [
             {
-                "text":key.title(),
+                "text":key.title() + vote_string + "0",
                 "subtext": self.create_sub_text(key, list_of_data_dict[:2])
             },
             {
-                "text":key.title() + " Continued",
+                "text":key.title() + " Continued" + vote_string + "1",
                 "subtext": self.create_sub_text(key, list_of_data_dict[2:index])
             }
         ]  
@@ -398,7 +438,8 @@ class ScrapEdgar(object):
     
     def format_changer(self, output_dict):
         diff_format_output = []
-        # print output_dict
+        # print output_dict 
+        vote_string = "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"
         key_seq = ["business", "risk factors" ]
         new_key_seq = [key for key in key_seq if output_dict[key]]
         set_diff = set(key_seq) - set(new_key_seq)
@@ -406,7 +447,7 @@ class ScrapEdgar(object):
             new_key_seq.extend(list(set_diff))
             key_seq = new_key_seq
         print key_seq
-        for key in key_seq:
+        for i,key in enumerate(key_seq):
             if not output_dict[key]:
                 continue
             else:
@@ -414,13 +455,13 @@ class ScrapEdgar(object):
                 number_of_points  =len(list_of_data_dict)
                 if number_of_points > 2 :
                     if len(diff_format_output) == 0:
-                        data = self.contd_format(key,list_of_data_dict)
+                        data = self.contd_format(key,list_of_data_dict,vote_string)
                         diff_format_output.extend(data)
                         break
                     else:
                         sub_text = self.create_sub_text(key,output_dict[key])
                         data = {
-                            "text":key.title(),
+                            "text":key.title() + vote_string + str(i),
                             "subtext": sub_text
                         }
                         if sub_text:
@@ -429,7 +470,7 @@ class ScrapEdgar(object):
                 else:
                     sub_text = self.create_sub_text(key,output_dict[key])
                     data = {
-                        "text":key.title(),
+                        "text":key.title() + vote_string + str(i),
                         "subtext": sub_text
                         }
                     if sub_text:
@@ -448,7 +489,7 @@ if __name__ == "__main__":
     # headers = reader.next()
     result = []
     # reader = ["alphabet", "twitter", "Facebook", "bank of america corporation", "iternational business machines", "microsoft corporation","oracle corporation", "yahoo", "wal mart stores", "boeing co","general motors company"]
-    reader = ["ANNALY CAPITAL MANAGEMENT, INC."]
+    reader = ["alphabet"]
     from random import shuffle
     # reader = json.load(open('strategy/10-k.json','r'))
     # reader = reader.keys()

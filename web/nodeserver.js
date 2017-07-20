@@ -258,7 +258,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
 
     //get get_feedback Event
     socket.on('get_feedback', function(data){
-        console.log("data on company = ",data);
+        console.log("data on feedback = ",data);
         var dataToSend = '';
 
         var date = new Date();
@@ -269,6 +269,24 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
          dataToSend = JSON.stringify(query_obj);
 
          var job = gearman_client.submitJob('push_feedback', dataToSend, background = true);
+             job.on("error", function(error){
+                console.log(error.message);
+             });
+
+    });
+    //get get_feedback Event new
+    socket.on('get_feedback_new', function(data){
+        console.log('dattaaaa',data);
+        var dataToSend = {};
+        
+        var date = new Date();
+        var input_timestamp = date.getTime();
+
+        var query_obj = {'data':data["data"],"socket_id": socket.id,"channel": "ui","_id":data["_id"],"remote_ip": data["remote_ip"],"timestamp":data["timestamp"]};
+
+         dataToSend = JSON.stringify(query_obj);
+
+         var job = gearman_client.submitJob('feedback_new', dataToSend, background = true);
              job.on("error", function(error){
                 console.log(error.message);
              });
@@ -299,7 +317,6 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         io.to(socket_id).emit("tata_not_found_to_ui", data);
 
     });
-
     socket.on('tata_swot', function(swot_data){
         //console.log("\n\t tata_swot", swot_data)
         socket_id = swot_data.sId
@@ -314,17 +331,23 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
 
     socket.on('tata_ict', function(ict_data){
-        //console.log("\n\t tata_ict", ict_data);
-        socket_id = ict_data.sId
-        delete ict_data.sId
+       
+        socket_id = ict_data.sId;
+        delete ict_data.sId;
+         console.log("\n\t tata_ict", JSON.stringify(ict_data));
         io.to(socket_id).emit("tata_ict_to_ui", ict_data);
     });
 
     socket.on('tata_people', function(people_data){
-        //console.log("\n\t tata_people", people_data);
+        console.log("\n\t tata_people", people_data);
+       if (people_data) {
+        
+       
+        people_data = JSON.parse(people_data);
         socket_id = people_data.sId
         delete people_data.sId
-        io.to(socket_id).emit("tata_people_to_ui", people_data);
+        io.to(socket_id).emit("tata_people_to_ui", JSON.stringify(people_data));
+       }    
     });
 
     socket.on('tata_strategy', function(strategy_data){

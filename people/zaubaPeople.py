@@ -2,7 +2,7 @@
 from bs4 import BeautifulSoup
 import requests
 import re, traceback
-import json
+import json, time
 from people.name_checker import GetCompany
 from common.get_proxy import GetProxyClass
 from helper.cleaner import Cleaner
@@ -67,10 +67,12 @@ class KeyPeopleZauba():
     def covertToFormat(self, result):
         emp_details = result["director details"]
         output = []
+        counter = 0
         for each in emp_details:
+            counter += 1
             details = {}
             details["title"] = each["designation"]
-            details["fullName"] = each["director name"].title()
+            details["fullName"] = each["director name"].title() + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
             # details["id"] = each["din"]
             details["joined"] = each["appointment date"]
             details["address"] = ""

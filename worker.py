@@ -34,6 +34,7 @@ class Runner(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
+        self.gm_worker.register_task(str(self.config["feedback_reply"]),self.feedbackCall)
         self.sites_to_search = ["kable", "iv", "discover"]
         self.cln_obj = Cleaner()
         # self.sites_to_search = ["iv"]
@@ -62,7 +63,17 @@ class Runner(object):
     #     except Exception, e:
     #         print "Exception Occurred in Log", e
     #     print "Log dumped"
-    
+
+    def feedbackCall(self, gjob, gdata):
+        try :
+            json_data = json.loads(gdata.data)
+            print "data in feedback call",json_data
+            self.loadrunner(json_data)
+        except:
+            print "\n Error in feedbackCall : ", traceback.format_exc()
+
+        return json.dumps({})
+
     def writeChatLog(self, json_data):
         try:
             today = time.strftime("%d%m%Y")
@@ -86,7 +97,7 @@ class Runner(object):
         except Exception as e:
             print "Exception occurred", e
             print traceback.format_exc()
-    
+
     def run(self, gearman_job, job):
         print "in chat_worker run"
         json_data =  json.loads(job.data)
@@ -118,7 +129,7 @@ class Runner(object):
                     print "no results mongo"
                     results = self.searchResults(company_name, json_data["query"])
                     self.mongo_obj.storeCompanyList(company_name, results)
-                    
+
                 results = [res for res in results if "city" in res]
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 # print json.dumps(results, indent = 4)
@@ -149,13 +160,13 @@ class Runner(object):
         except Exception:
             print traceback.format_exc()
         return json.dumps(returnResult)
-    
-    
+
+
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
         # pptName = re.sub(r'\s',r'',pptName)
         return pptName
-    
+
     def pptExistenceVerifier(self, comp_name_gen):
         with open("ppt_files.json") as ppt_files:
             ppt_files_json = json.load(ppt_files)
@@ -163,7 +174,7 @@ class Runner(object):
                 return True, ppt_files_json[comp_name_gen]
             else:
                 return False, ""
-    
+
     def checkPptInFolder(self, comp_data):
         company_name = comp_data[0]["company_name"]
         company_name = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
@@ -179,14 +190,14 @@ class Runner(object):
                 return False, ""
         else:
             return False, ""
-        
+
     def sendPptToUI(self, ppt_name, socketid):
         ppt_path = "/docs/All/"
         socketIO = SocketIO('localhost', 8054, transports=['websocket'])
         socketIO.emit("tata_ppt",dict(path = ppt_path + str(ppt_name) + ".pptx", sId = socketid))
         socketIO.disconnect()
         del socketIO
-        
+
     def loadrunner(self, json_data):
         print "*****"*10
         print json_data
@@ -223,9 +234,9 @@ class Runner(object):
         if found_flag:
             self.sendPptToUI(ppt_name, json_data["uId"])
         print json.dumps(comp_data, indent = 4)
-        
-        
-    
+
+
+
     def login_cable(self):
         # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         #         "Connection":"keep-alive",
@@ -240,15 +251,15 @@ class Runner(object):
         req_obj = requests.Session()
         # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
         req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
-        return req_obj        
-    
+        return req_obj
+
     def login_iv(self):
-        
+
         login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
         req_obj = requests.Session()
         req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
         return req_obj
-    
+
     def login_discover(self):
         req_obj = requests.Session()
         auth = {
@@ -294,7 +305,7 @@ class Runner(object):
 
     def searchResults(self, query, original_query):
         print "in searchResults"
-        
+
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,
@@ -303,10 +314,10 @@ class Runner(object):
         stage_1_list =  self.multitask_obj.job_submitter(query, req)
         # print "\t=-=-=-=stage1=-=-=-="
         # print json.dumps(stage_1_list, indent=4), type(stage_1_list)
-        
+
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
         kable_iv = vascodafrog(kable_iv, input_list)
-        
+
         tmp_1 = filter(lambda each: bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)) , kable_iv)
         tmp_2 = filter(lambda each:not bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)), kable_iv)
         tmp_3, tmp_4 = [],[]
@@ -351,14 +362,14 @@ class Runner(object):
                         stripped_country = "US"
                     valz = self.cln_obj.synonymsMatch(valz.lower(), True)
                     tmp_dict_company = {
-                        "city": "", 
-                        "stripped_country": stripped_country, 
-                        "company_url": "", 
-                        "country": country, 
-                        "stripped_name": valz, 
-                        "stripped_url": "", 
-                        "company_name": valz, 
-                        "address": "", 
+                        "city": "",
+                        "stripped_country": stripped_country,
+                        "company_url": "",
+                        "country": country,
+                        "stripped_name": valz,
+                        "stripped_url": "",
+                        "company_name": valz,
+                        "address": "",
                         "ticker": "",
                         "search_term":query,
                         "site_link": dict(kable = "", iv = "", discover = "")
@@ -371,7 +382,7 @@ class Runner(object):
                 if keys not in kable_iv[each]:
                     kable_iv[each][keys] = ""
             if not kable_iv[each]["ticker"]:
-                kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each]["stripped_name"]) 
+                kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each]["stripped_name"])
         print "leaving searchResults"
         return kable_iv
 
@@ -386,7 +397,7 @@ class Runner(object):
     #         list_dictionary = ivCall(self.req_obj_iv, query)
     #         print "\tdone iv"
     #     return list_dictionary
-    
+
     def tickerFinder(self, valz):
         ticker = ""
         try:

@@ -12,6 +12,8 @@ from ict.dataToDisplay import DisplayData
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 from common.get_proxy import GetProxyClass
+import re
+import time
 
 class SocketConnection(object):
     def connect(self):
@@ -125,12 +127,39 @@ class ICTMain(object):
         except Exception as e:
             print "\n Error in ICT scrap2 : ", traceback.format_exc()
 
+
+    def createSubReplica(self, key_name, source_name):
+        try:
+            sub_replica = {"upvote" : 0, "downvote" : 0, "id" : "", "net_result" : 0}
+            broken_key_list = key_name.split("@#@")
+            sub_replica["upvote"] = int(broken_key_list[1].split("upvote:")[1])
+            sub_replica["downvote"] = int(broken_key_list[2].split("downvote:")[1])
+            sub_replica["net_result"] = int(broken_key_list[3].split("net_result:")[1])
+            sub_replica["id"] = broken_key_list[4].split("id:")[1]
+            sub_replica["source_name"] = source_name
+            sub_replica["tab_name"] = "ict"
+        except Exception as e:
+            print "\n Error in createSubReplica : ", traceback.format_exc()
+        return sub_replica
+
+    def cleanData(self, input_dict, source_name):
+        try:
+            replica_dict = {}
+            data_Visualize_dict = {}
+            for key in input_dict:
+                replica_dict[key.split("@#@")[0]] = self.createSubReplica(key, source_name)
+                data_Visualize_dict[key.split("_")[-1]] = input_dict[re.search(r"ict@#@upvote:[0-9]+@#@downvote:[0-9]+@#@net_result:[0-9]+@#@id:[0-9\.]+_kable", key).group()]
+        except Exception as e:
+            print "\n Error in cleanData", traceback.format_exc()
+        return  data_Visualize_dict, replica_dict
+
     def main(self, job, gearman_job):
         data_Visualize_dict = {}
         try:
             page_number = ""
             company_name = ""
             data_Visualize_dict = {}
+            data_Visualize_dict_list = [] #<======
             json_data = json.loads(gearman_job.data)
             # print json.dumps(json_data, indent = 4)
             ppt_found_flag = json_data.get("ppt_found", False)
@@ -142,8 +171,13 @@ class ICTMain(object):
             if len(json_data["company_data"]) >= 0:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
 
-            data_Visualize_dict = self.mongo_obj.getCompanyData( {"collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name})
+            data_Visualize_dict_list = self.mongo_obj.getCompanyData( {"collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name})
+
+            if data_Visualize_dict_list:                   #<======
+                if "company_data" in data_Visualize_dict_list[0]:
+                    data_Visualize_dict = data_Visualize_dict_list[0]["company_data"] #<======
             if not data_Visualize_dict:
+
                 if "company_data" in json_data:
                     company_dict = json_data["company_data"]
                     if company_dict and company_dict[0]:
@@ -152,6 +186,7 @@ class ICTMain(object):
                         company_id = str(company_dict[0]['pid']).lower().strip()
                         if "company_name" in company_dict[0] and company_dict[0]['company_name']:
                             query_name = str(company_dict[0]['company_name']).lower().strip()
+                            print "\n crawl company : ",query_name
                             source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
                         else:
                             source = "Kable"
@@ -175,11 +210,20 @@ class ICTMain(object):
                         print "no data found"
                     #print data_Visualize_dict
                     if data_Visualize_dict:
-                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict})
+                        self.mongo_obj.storeCompanyData({"crawled_timestamp": str(time.time()).split()[0], "source_name" : "kable", "collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name, "company_data" : {"ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_kable" : data_Visualize_dict}})  #<=========
+                        print "\n data is successfully stored in mongo for company : ", mongo_company_name
+                        data_Visualize_dict_list = self.mongo_obj.getCompanyData( {"collection_name" : self.config["ict_collection"], "company_name" : mongo_company_name}) #<------
+                        if data_Visualize_dict_list:
+                            if "company_data" in data_Visualize_dict_list[0]:
+                                data_Visualize_dict = data_Visualize_dict_list[0]["company_data"]
+
+            data_Visualize_dict, replica_dict  = self.cleanData(data_Visualize_dict, "kable") #<======
+            print "data_Visualize_dict : ",data_Visualize_dict
+            print "replica_dict : ", replica_dict
 
             if not ppt_found_flag:
                 data_for_ppt = {
-                            "data" : data_Visualize_dict,
+                            "data" : data_Visualize_dict["kable"],
                             "ppt_name" : json_data["timestamp"],
                             "tab_label" : "ict",
                             "channel" : json_data["channel"],
@@ -193,17 +237,22 @@ class ICTMain(object):
             if data_Visualize_dict:
                 print "Response sent"
                 if json_data["channel"] in ["SFB"]:
-                    return json.dumps(data_Visualize_dict)
+                    return json.dumps(data_Visualize_dict["kable"])
                 else:
-                    socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
+                    # print json.dumps(data_Visualize_dict["kable"], indent = 4)
+                    ui_data = {"company_data" : {}, "company_name" : "", "crawled_timestamp" : "", "source_name" : "", "replica" : {}}
+                    ui_data = {"company_data" : data_Visualize_dict["kable"], "company_name" : mongo_company_name, "crawled_timestamp" : json_data["timestamp"], "source_name" : "kable", "replica" : {"company_data" : replica_dict}}
+                    # print json.dumps({'ict_data': ui_data, "sId" : json_data["socket_id"]},indent =4)
+                    # raw_input("--------")
+                    socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : json_data["socket_id"]})
             else:
-                return json.dumps(data_Visualize_dict)
+                return json.dumps(data_Visualize_dict["kable"])
         except Exception as e:
             print "\n Error in ICT main : ", traceback.format_exc()
             data_Visualize_dict = {}
             print "ERROR !!! data not sent"
 
-        return json.dumps(data_Visualize_dict)
+        return json.dumps(data_Visualize_dict["kable"])
 
 if __name__ == "__main__":
     try:

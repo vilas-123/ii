@@ -1,4 +1,4 @@
-import json
+import json, time
 import requests, traceback
 from common.get_proxy import GetProxyClass
 
@@ -35,12 +35,14 @@ class InsideViewApi(object):
 
     def processData(self, employee_list):
         output = []
+        counter = 0
         for emp in employee_list:
+            counter += 1
             temp = {}
             temp["address"] = ""
             temp["email"] =""
             temp["image_url"] = "images/icon-person1.png"
-            temp["fullName"] = emp["fullName"]
+            temp["fullName"] = emp["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
             temp["title"] = ""
             if "titles" in emp:
                 temp["title"] = emp["titles"][0]

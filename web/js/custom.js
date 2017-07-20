@@ -71,9 +71,10 @@ $(document).ready(function() {
     });
     $('#feedback_form').on('submit',function(e){
         e.preventDefault();
-        var feedback_val = $('#feedback_text').val();
+        var feedback_val="";
+        feedback_val = $('#feedback_text').val();
         var source = $('#source_url').val();
-        if(feedback_val && feedback_val.length > 0){
+        // if(feedback_val && feedback_val.length > 0){
             $('#helpBlock2').hide();
             $('.form-group').removeClass('has-error');
             var company =  $('#search_bar').attr('data-com_name');
@@ -120,9 +121,9 @@ $(document).ready(function() {
                                 $('#feedback_submit').prop("disabled",false);
                                 $('#feedback_modal').modal('hide');
                                 resetAttributes();
-                            },3000);    
+                            },200);
                         }
-                        
+
                       }
 
 
@@ -149,7 +150,7 @@ $(document).ready(function() {
                           $('#feedback_submit').prop("disabled",false);
                           $('#feedback_modal').modal('hide');
                           resetAttributes();
-                      },3000);
+                      },200);
                     }
                   }
 
@@ -160,11 +161,7 @@ $(document).ready(function() {
 
             }
             $(this)[0].reset();
-        } else {
 
-            $('#helpBlock2').show();
-            $('.form-group').addClass('has-error');
-        }
 
     });
 

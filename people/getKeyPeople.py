@@ -222,6 +222,8 @@ class KeyPeople(object):
         result = []
         kable_source = ""
         print "in getKeyPeople worker run"
+        ppt_data = []
+        bot_return = []
         data_dict = json.loads(job.data)
         # print "*"*30
         # print json.dumps(data_dict, indent = 4)
@@ -391,8 +393,11 @@ class KeyPeople(object):
             print traceback.format_exc()
         try:
             if not ppt_found_flag:
+                if result:
+                    ppt_data = result[0].get("company_data", [])
+
                 data_for_ppt = {
-                                "data" : result,
+                                "data" : ppt_data,
                                 "ppt_name" : data_dict["timestamp"],
                                 "tab_label" : "key_people",
                                 "channel" : data_dict["channel"],
@@ -405,8 +410,11 @@ class KeyPeople(object):
         except Exception:
             print traceback.format_exc()
         # print json.dumps(result, indent = 2)
+        if result:
+            bot_return = result[0].get("company_data", [])
+            
         if data_dict["channel"] in ["SFB"]:
-            return json.dumps(result)
+            return json.dumps(bot_return)
         else:
             data_to_node = {}
             if result:
@@ -425,7 +433,7 @@ class KeyPeople(object):
            
             # print "to node server---",json.dumps(data_to_node, indent = 4)
             socketIO.emit('tata_people', json.dumps(data_to_node))
-        return json.dumps(result)
+        return json.dumps(bot_return)
 
 	# def loginDiscover(self,company_name):
 	# 	auth = {

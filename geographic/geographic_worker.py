@@ -131,6 +131,7 @@ class GeographicPresence(object):
         
     def replicaJson(self, geo_data):
         replica_json = {} 
+        merged_json = {}
         
         i = 0
         for continent, country_list in geo_data.items():
@@ -169,10 +170,18 @@ class GeographicPresence(object):
                 elif continent in replica_json:
                     replica_json[continent][re.sub(r"@#@upvote.*$", "", each)] = dct
                     
-        return replica_json
+                    
+                if net_result > -5:
+                    if continent not in merged_json:
+                        merged_json[continent] = [each]
+                    elif continent in old_data:
+                        merged_json[continent].append(each)
+                    
+        return replica_json, merged_json
     
     def intoOld(self, geo_data):
         old_data = {}
+        replica_json, geo_data = self.replicaJson(geo_data)
         
         i = 0
         for continent, country_list in geo_data.items():
@@ -185,7 +194,7 @@ class GeographicPresence(object):
                     old_data[continent] = [each]
                 elif continent in old_data:
                     old_data[continent].append(each)
-        replica_json = self.replicaJson(geo_data)
+        
         return geo_data, old_data, replica_json
     
     def getDataFromMongo(self, company_name, collection):
@@ -214,7 +223,7 @@ class GeographicPresence(object):
                     new_data[continent] = [each]
                 elif continent in new_data:
                     new_data[continent].append(each)
-        replica_json = self.replicaJson(new_data)
+        replica_json, new_data = self.replicaJson(new_data)
         return new_data, replica_json
     
     

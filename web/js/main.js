@@ -87,14 +87,14 @@ function setSource(sec, source){
         //table_json = {"company_data":{"partners":[],"overview":{"website":"www.citrix.com","summarized_description":"(Citrix) is a provider of virtualization, networking and cloud infrastructure solutions. Its solutions include workspaces services, delivery networking products, communications cloud and workflow cloud products. The company markets and licenses its products directly to customers, over the web, and through system integrators in addition to value-added resellers, value-added distributors, OEMs and service providers.","description":"Citrix Systems, Inc. (Citrix) is a provider of virtualization, networking and cloud infrastructure solutions. It undertakes the designing, development and marketing of technology solutions that enable information technology (IT), services to be securely delivered on demand. Its solutions include workspaces services, delivery networking products, communications cloud and workflow cloud products. The company markets and licenses its products directly to customers, over the web, and through system integrators in addition to value-added resellers, value-added distributors, OEMs and service providers. The company, along with its subsidiaries and representative offices, operates in Americas, Europe, the Middle East and Africa; and Asia-Pacific. Citrix is headquartered in Fort Lauderdale, Florida, the US.","founder":"Ed Iacobucci","employees":"9,600","headquarter":"Fort Lauderdale, United States Of America","founded":"1989","address":"851 West Cypress Creek Road, Fort Lauderdale, United States Of America, 33309","geographic_presence":"Located in Hong Kong, India, Switzerland, United States of America","industry_type":"","class":"Public"},"segments":"","clients":[],"sources":["http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329","http://en.wikipedia.org/?curid=309948"],"products":["application delivery industry, virtualization software (daas), saas, cloud, and networking"],"owner":[],"key_financials":{"total_assets":"us$5,481.438 million (2015)","revenue":"3,418","operating_income":"us$350.085 million (2015)","gross_profit":"","fiscal_year_end":"December","net_income":""},"key_insights":""},"company_name":"citrix systems","crawled_timestamp":"","source_name":"","replica":{"company_data":{"partners":[],"founder":[],"source_link":[""],"segments":"","clients":[],"sources":["https://intelligence.kable.co.uk","https://en.wikipedia.org/"],"products":[],"overview":{"website":{"downvote":0,"upvote":0,"source_name":"","source_link":"","id":"1","net_result":0},"summarized_description":{"downvote":0,"upvote":0,"id":"3","net_result":0,"source_name":"","source_link":""},"description":{"id":"5","downvote":0,"net_result":0,"upvote":0,"source_name":"","source_link":""},"employees":{"id":"7","downvote":0,"net_result":0,"upvote":0,"source_name":"","source_link":""},"headquarter":{"id":"8","downvote":0,"net_result":0,"upvote":0,"source_name":"","source_link":""},"founded":{"id":"10","net_result":0,"downvote":0,"upvote":20,"source_name":"","source_link":""},"address":{"id":"12","downvote":0,"upvote":0,"net_result":0,"source_name":"","source_link":""},"geographic_presence":{"downvote":0,"upvote":0,"id":"13","net_result":0,"source_name":"","source_link":""},"industry_type":{"downvote":0,"upvote":0,"id":"14","net_result":0,"source_name":"","source_link":""},"class":{"net_result":0,"downvote":0,"id":"15","upvote":-5,"source_name":"","source_link":""}},"owner":[],"key_financials":{"total_assets":"","revenue":"37,047","operating_income":"","gross_profit":"","fiscal_year_end":"May","net_income":""},"key_insights":""},"company_name":"oracle"}}
         var overview_data = table_json;
         if(!checkObject(table_json)) return; //return if no data
-        
+
         var table_html = '';
         var btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
         if(checkObject(table_json.source_link)){
             setSource('sec1',table_json.source_link);
         }
         if(checkObject(table_json.overview)) {
-          
+
           for(var key in table_json.overview){
               if (table_json.overview[key] && table_json.overview[key] !== '' && table_json.overview[key].length > 0){
                   btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
@@ -179,7 +179,7 @@ function setSource(sec, source){
           }
           }
           localStorage.setItem('swot',JSON.stringify(swot_json.swot));
-          
+
 
         }
 
@@ -593,16 +593,19 @@ socket.on('ur_id', function(data) { //connected event
     myId = data.conId;
     var company = getParameterByName('company',window.location);
     var section = getParameterByName('section',window.location);
-    if(company){
+    var company_id = getParameterByName('id',window.location);
+    var s_id = getParameterByName('sid',window.location);
+    if(company && company_id){
         $('.loader').show();
           var date = new Date();
                 var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
                 date = new Date(timestamp);
          var time_stamp = date.getTime();
                 time_stamp = time_stamp /1000;
-        var dataTosSend = {'company':company, 'timestamp': time_stamp ,"remote_ip":remote_ip};
+        var dataTosSend = {'company':company, 'timestamp': time_stamp ,"remote_ip":remote_ip,"_id":company_id,"url_id":s_id};
         $('#search_bar').val(company);
         $('#search_bar').attr('data-com_name',company);
+        $('#search_bar').attr('data-com_id',company_id);
 
         if(section){
 
@@ -613,6 +616,7 @@ socket.on('ur_id', function(data) { //connected event
           $('#'+tab+' a').attr('data-toggle','tab');
           $('#'+tab+' a').click();
         }
+        //sendClickData(company_id);
         socket.emit('get_company', dataTosSend);
     } else {
         //$('.loader').hide();
@@ -663,7 +667,7 @@ function companySuggetions(data)
         $('#search_bar').attr('data-com_name',$(this).attr('data-name'));
 
         sendClickData($(this).attr('data-value'));
-        insertParam("company",$(this).attr('data-name'));
+        insertParam({"company":$(this).attr('data-name'),"id":$(this).attr('data-value'),"sid":myId});
         clearData();
 
         $('.loader').show();
@@ -673,17 +677,35 @@ function companySuggetions(data)
 
 
 }
-function insertParam(key, value)
+function insertParam(urlObject)
 {
-    key = encodeURI(key); value = encodeURI(value);
+    if (checkObject(urlObject)) {
+      var url = window.location;
+      url = url.href.split('?')[0];
+      var kvp = '';
+          for (var key in urlObject) {
+            if (urlObject.hasOwnProperty(key)) {
 
-    kvp = key + '=' + value;
-    var url = window.location;
-    console.log(url);
-    url = url.href.split('?')[0];
-     console.log("kvp",kvp);
+              key = encodeURI(key); value = encodeURIComponent(urlObject[key]);
+              kvp += key + '=' + value;
+              if (key!="sid") {
+                kvp += '&';
+              }
 
-    history.pushState("", "", url+'?'+kvp);
+
+              console.log(url);
+
+
+               console.log("kvp",kvp);
+
+              console.log(key + " -> " +urlObject[key]);
+            }
+          }
+        history.pushState("", "", url+'?'+kvp);
+    }
+
+
+
 }
 
 

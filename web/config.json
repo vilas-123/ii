@@ -23,5 +23,6 @@
     "company_crawled_list" : "tata_company_crawled_list",
     "people_name_collection" : "tata_people_name_collection",
     "sfbbot_node_port": 8077,
-    "feedback_reply" : "tatacomm_feedback_reply"
+    "feedback_reply" : "tatacomm_feedback_reply",
+    "refresh_call" : "tatacomm_refresh_reply"
 }

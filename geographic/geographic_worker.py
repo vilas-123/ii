@@ -174,7 +174,7 @@ class GeographicPresence(object):
                 if net_result > -5:
                     if continent not in merged_json:
                         merged_json[continent] = [each]
-                    elif continent in old_data:
+                    elif continent in merged_json:
                         merged_json[continent].append(each)
                     
         return replica_json, merged_json

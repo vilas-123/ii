@@ -391,8 +391,11 @@ class KeyPeople(object):
             print traceback.format_exc()
         try:
             if not ppt_found_flag:
+                ppt_data = []
+                if result:
+                    ppt_data = result[0].get("company_data", [])
                 data_for_ppt = {
-                                "data" : result,
+                                "data" : ppt_data,
                                 "ppt_name" : data_dict["timestamp"],
                                 "tab_label" : "key_people",
                                 "channel" : data_dict["channel"],

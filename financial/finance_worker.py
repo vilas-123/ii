@@ -138,7 +138,7 @@ class PriorityCallandCheck(object):
             data_to_send = {}
         return data_to_send
     
-    def parallelCrawling(self, company_dict, req_obj_iv_pkl, req_obj_kable_pkl):
+    def parallelCrawling(self, company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name):
         print "in parallelCrawling"
         company_json = {}
         company_json['ticker'] = ""
@@ -164,9 +164,9 @@ class PriorityCallandCheck(object):
         #                    'kable':self.finance_details_obj.getKableFinancialDetails,
         #                    'yahoo': self.finance_details_obj.getYahooFinancials}
         
-        t1 = threading.Thread(target=self.finance_details_obj.getKableFinancialDetails, args=(company_json,))
+        t1 = threading.Thread(target=self.finance_details_obj.getKableFinancialDetails, args=(company_json,mongo_company_name,))
         # t2 = threading.Thread(target=self.finance_details_obj.getInsideViewFinancialDetails, args=(company_json,))
-        t3 = threading.Thread(target=self.finance_details_obj.getYahooFinancials, args=(company_json,))
+        t3 = threading.Thread(target=self.finance_details_obj.getYahooFinancials, args=(company_json,mongo_company_name,))
         t1.daemon = True
         # t2.daemon = True
         t3.daemon = True
@@ -218,7 +218,7 @@ class PriorityCallandCheck(object):
             mongo_data = self.mongo_obj.getCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name})
             #if company data not present in mongo, we have to crawl
             if not mongo_data:
-                self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl)
+                self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name)
                 source_data = self.finance_details_obj.thread_dict_finance
                 original_source_data = [self.finance_details_obj.original_keys[key] for key in source_data]
                 # print "original_source_data\n", original_source_data,"\n\n"
@@ -234,7 +234,7 @@ class PriorityCallandCheck(object):
                         if 'source_link' not in value:
                             value['source_link'] = ""
                         if 'crawled_timestamp' not in value:
-                            value['crawled_timestamp'] = ""    
+                            value['crawled_timestamp'] = ""
                         self.mongo_obj.storeCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name, "company_data" : value, "source_name":value["source_name"], "source_link":value["source_link"],"crawled_timestamp":value["crawled_timestamp"]})
                         #print "value without check empty : : \n", value,"\n\n"
                         value = self.checkEmptyData(value)
@@ -244,58 +244,67 @@ class PriorityCallandCheck(object):
                             crawled_data.append(value)
                         
                 #At this point we have data either from mongo or from crawling
-            final_data = []
-            final_data_with_text = []
+            final_data_clean_keys = []
+            final_data_changed_keys = []
             if crawled_data:
                 print "if crawled data\n\n"#, crawled_data
-                for value in original_source_data:
+                for value in crawled_data:
+                    value = self.generate_pattern_obj.startProcess(value)   #changed keys and text
+                    # print "value  :  ", value
                     if value:
-                        value = self.generate_pattern_obj.startProcess(value)
-                        final_data.append(value)  # with text field added
-                    for value in final_data:
-                        value['yearly'] = self.changeKeys(value['yearly'])
-                        value['quarterly'] = self.changeKeys(value['quarterly'])
-                        final_data_with_text.append(value)
-                # print "final_data : ", final_data,"\n\n"
-                # print "final_data_with_text : ", final_data_with_text,"\n\n"
-                        
+                        clean_key_value = self.cleanKeys(deepcopy(value))
+                        final_data_changed_keys.append(value)
+                        final_data_clean_keys.append(clean_key_value)
+                # print "final_data_changed_keys  : ", final_data_changed_keys
+                # print "final_data_clean_keys : ", final_data_clean_keys
             #we added text in the last section        
             mergedData = {}
-            merged_with_changed_keys_text = {'yearly':{},'quarterly':{}}
-            merged_with_changed_keys_text_deepcopy = {}
+            merged_with_changed_keys_text = {}
             merged_data_clean_text = {}
             if mongo_data:
                 print "if mongo data"
                 checked_data = []
                 # print "mongo data\n", mongo_data
                 for value in mongo_data:
-                    value = self.checkEmptyData(value['company_data'])
-                    if value:
-                        checked_data.append(value)
+                    value['company_data'] = self.checkEmptyData(value['company_data'])
+                    if value and value['company_data']:
+                        checked_data.append(value['company_data'])
                 # print "checked_data : : ", checked_data
                 mergedData, source, yearly_source_dict, quarterly_source_dict = self.mergeData(checked_data, mongo_company_name)
                 if mergedData:
                     mergedData['crawled_timestamp'] = time_stamp
-                    merged_data_with_changed_keys = deepcopy(mergedData) #changed keys
-                    mergedData = self.cleanKeys(mergedData)
-                    #print "mergedData clean_keys: : ", mergedData
-                    mergedData = self.generate_pattern_obj.startProcess(mergedData) #with text
-                    # print "merged data with text : : ", mergedData
-                    # print "merged_data_with_changed_keys",merged_data_with_changed_keys
-                    for key, value in mergedData.items():
-                        if key in ['yearly', 'quarterly']:
-                            for attr,val in merged_data_with_changed_keys[key].items():
-                                for k,v in mergedData[key].items():
-                                    if attr.startswith(k):
-                                        merged_with_changed_keys_text[key][attr] = mergedData[key][k]
-                        else:
-                            merged_with_changed_keys_text[key] = value
-                    # print "merged_with_changed_keys_text : : ", merged_with_changed_keys_text
-                    merged_with_changed_keys_text_deepcopy = deepcopy(merged_with_changed_keys_text)
-                    merged_data_clean_text = self.cleanKeys(merged_with_changed_keys_text)
+                    # print "mergedData clean_keys: : ", mergedData
+                    mergedData = self.generate_pattern_obj.startProcess(mergedData) #with text and changed keys
+                    # print "mergedData\n",mergedData
+                    merged_with_changed_keys_text = deepcopy(mergedData)
+                    merged_data_clean_text = self.cleanKeys(mergedData)
+                    # print "merged data with text : : ", merged_data_clean_text
+                    # print "merged_data_with_changed_keys",merged_with_changed_keys_text
+                    
                 
-            if not ppt_found_flag :  # need to remove false...kept just for testing
-                data_for_ppt = {
+            if not ppt_found_flag and (merged_data_clean_text or final_data_clean_keys):  # need to remove false...kept just for testing
+                if merged_data_clean_text:
+                    dataToSend_ppt = deepcopy(merged_data_clean_text)
+                if final_data_clean_keys:
+                    for value in final_data_clean_keys:
+                        if value['yearly'] and value['quarterly']:
+                            dataToSend_ppt = deepcopy(value)
+                            break
+                        elif value['yearly'] or value['quarterly']:
+                            dataToSend_ppt = deepcopy(value)
+                if dataToSend_ppt:
+                    data_for_ppt = {
+                                    "data" : dataToSend_ppt,
+                                    "ppt_name" : data_dict["timestamp"],
+                                    "tab_label" : "finance",
+                                    "channel" : data_dict["channel"],
+                                    "socket_id" : data_dict["socket_id"],
+                                    "req_obj_kable" : data_dict["req_obj_kable"],
+                                    "req_obj_iv" : data_dict["req_obj_iv"],
+                                    "req_obj_discover" : data_dict["req_obj_discover"]
+                                    }
+                else:
+                    data_for_ppt = {
                                     "data" : {},
                                     "ppt_name" : data_dict["timestamp"],
                                     "tab_label" : "finance",
@@ -305,32 +314,20 @@ class PriorityCallandCheck(object):
                                     "req_obj_iv" : data_dict["req_obj_iv"],
                                     "req_obj_discover" : data_dict["req_obj_discover"]
                                     }
-                if merged_data_clean_text:
-                    dataToSend_ppt = deepcopy(merged_data_clean_text)
-                    data_for_ppt["data"] = dataToSend_ppt
-                   
-                if final_data:
-                    for value in final_data:
-                        if value['yearly'] and value['quarterly']:
-                            dataToSend_ppt = deepcopy(value)
-                            break
-                        elif value['yearly'] or value['quarterly']:
-                            dataToSend_ppt = deepcopy(value)
-                    dataToSend_ppt = self.cleanKeys(dataToSend_ppt)
-                    data_for_ppt["data"] = dataToSend_ppt
+                # print "dataToSend  ::  ", dataToSend_ppt
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
-            if merged_with_changed_keys_text_deepcopy:
+            if merged_with_changed_keys_text:
                 print "if merged_with_changed_keys_text data"
                 #print "mergedData : : ", mergedData
                 dataToSend = {"company_data":{},"company_name":"","source_name":"","crawled_timestamp":"","replica":{}}
-                dataToSend["replica"] = self.generateReplica(merged_with_changed_keys_text_deepcopy, source, yearly_source_dict, quarterly_source_dict,mongo_company_name)
+                dataToSend["replica"] = self.generateReplica(merged_with_changed_keys_text, source, yearly_source_dict, quarterly_source_dict,mongo_company_name)
                 # print "\n\n\n"
                 #print merged_with_changed_keys_text
-                dataToSend["company_data"] = self.cleanKeys(merged_with_changed_keys_text_deepcopy)
+                dataToSend["company_data"] = self.cleanKeys(merged_with_changed_keys_text)
                 dataToSend["company_name"] = mongo_company_name
-                dataToSend["source_name"] = ", ".join(merged_with_changed_keys_text_deepcopy["source_name"])
-                dataToSend["crawled_timestamp"] = merged_with_changed_keys_text_deepcopy["crawled_timestamp"]
+                dataToSend["source_name"] = ", ".join(merged_with_changed_keys_text["source_name"])
+                dataToSend["crawled_timestamp"] = merged_with_changed_keys_text["crawled_timestamp"]
                 #print "replica :: ", replica
                 if data_dict["channel"] in ["SFB"]:
                     return json.dumps(dataToSend_ppt)
@@ -338,9 +335,9 @@ class PriorityCallandCheck(object):
                     # print "replica :: ",json.dumps(dataToSend, indent=2)
                     socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                     print "Socket Emitted"
-            elif final_data_with_text:
+            elif final_data_changed_keys:
                 print "if crawled data"
-                for dt in final_data_with_text:
+                for dt in final_data_changed_keys:
                     if dt['yearly'] and dt['quarterly']:
                         data = dt
                         break
@@ -377,11 +374,17 @@ class PriorityCallandCheck(object):
                         print "Socket Emitted"
             else:
                 print "if nothing"
-                return json.dumps(dataToSend_ppt)
+                if data_dict["channel"] in ["SFB"]:
+                    return json.dumps(dataToSend_ppt)
+                else:
+                    # print "replica :: ",json.dumps(dataToSend, indent=2)
+                    socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
+                    print "Socket Emitted"
                 print "no data found!!"
         except Exception as e:
             print "Exception in financial worker run : ", e
             print traceback.format_exc()
+            socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
         return json.dumps(replica)
 
     def changeKeys(self, dictionary):

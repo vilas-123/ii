@@ -182,7 +182,7 @@ class RecentDevelopment(object):
                 if net_result > -5:
                     if year not in merged_recent:
                         merged_recent[year] = [each]
-                    elif year in new_data:
+                    elif year in merged_recent:
                         merged_recent[year].append(each)
                     
                 replica_json[str(i-1)] = dct

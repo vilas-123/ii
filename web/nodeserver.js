@@ -246,7 +246,8 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         var dataToSend = '';
         var date = new Date();
         var input_timestamp = date.getTime();
-        var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui_p", "remote_ip":data.remote_ip};
+        // old var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui_p", "remote_ip":data.remote_ip};
+        var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui", "remote_ip":data.remote_ip, "_id":data._id,"timestamp":input_timestamp,"url_id":data.url_id};
          dataToSend = JSON.stringify(query_obj);
 
          var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
@@ -278,7 +279,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     socket.on('get_feedback_new', function(data){
         console.log('dattaaaa',data);
         var dataToSend = {};
-        
+
         var date = new Date();
         var input_timestamp = date.getTime();
 
@@ -331,7 +332,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     });
 
     socket.on('tata_ict', function(ict_data){
-       
+
         socket_id = ict_data.sId;
         delete ict_data.sId;
          console.log("\n\t tata_ict", JSON.stringify(ict_data));
@@ -341,13 +342,13 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     socket.on('tata_people', function(people_data){
         console.log("\n\t tata_people", people_data);
        if (people_data) {
-        
-       
+
+
         people_data = JSON.parse(people_data);
         socket_id = people_data.sId
         delete people_data.sId
         io.to(socket_id).emit("tata_people_to_ui", JSON.stringify(people_data));
-       }    
+       }
     });
 
     socket.on('tata_strategy', function(strategy_data){

@@ -28,6 +28,26 @@ class MongoGetStore(object):
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
     
+    def storeFinanceData(self, data, collection_name):
+        source_collection = self.source_db[str(collection_name)]
+        try:
+            source_collection.insert_one(data)
+            print ":==>> data inserted in mongo!"
+        except:
+            print "\t\t Exception in storeFinanceData: ", traceback.format_exc()
+    
+    def getFinanceData(self, company_name, collection_name):
+        result = []
+        try:        
+            source_collection = self.source_db[str(collection_name)]
+            records = source_collection.find({"company_name": company_name})
+            for record  in records:
+                print "Data retreived for! ", collection_name , "from mongo."
+                del record["_id"]
+                result.append(record)
+        except:
+            print "\t\t Exception in getFinanceData: ", traceback.format_exc()
+        return result
     
     def storeCompanyData(self, resp_obj):
         company_name = resp_obj["company_name"]

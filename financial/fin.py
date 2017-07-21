@@ -3,6 +3,10 @@ import random
 import re
 from decimal import Decimal
 import traceback
+import random
+from cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
+from common.mongo_get_store import MongoGetStore
+from pymongo import MongoClient
 
 class GeneratePattern():
     def __init__(self):
@@ -18,6 +22,7 @@ class GeneratePattern():
         self.final_dict = {}
         self.key_mapper_dict = {}
         self.org_dict = {}
+        self.mongo_obj = MongoGetStore()
         
     def selectKey(self, key_list):
         key = random.choice(key_list)
@@ -182,6 +187,95 @@ class GeneratePattern():
                 new_data[keyz] = data[keyz]
         # print json.dumps(new_data, indent = 4)
         return new_data
+    
+    def insight_process(self,company,source):
+        insight = []
+        collection_name = ""
+        j_data = {}
+        try:
+            if source == 'yahoo':collection_name = 'yahoo_finance_data'
+            if source == 'kable':collection_name = 'kable_finance_data'
+            if collection_name:
+                j_data = self.mongo_obj.getFinanceData(company,collection_name)
+            # with open("./financial/" + file_name,"r") as json_data:
+            #     j_data = json.load(json_data)            
+                clean = cleanDataOfKableInsideYahoo()            
+                # print raw_input([d.get('company_name') for d in j_data])
+                data = {}
+                if source == 'kable':
+                    # print "jdata  :: "
+                    data_list = [d for d in j_data if d.get('company_name') == company]
+                    # print "data_list : : ", data_list
+                    if data_list:
+                        data = clean.kable1([d for d in j_data if d.get('company_name') == company][0])
+                    # data = self.clean_data_from_kable([d for d in j_data if d.get('company_name') == company][0])     
+                        selected_key = {
+                            'yearly':{
+                                    'FinanceSSL':["Total Equity","Total Liabilities","Total Assets","Cash from Financing Activities"],
+                                    'FinanceDSL':["Financing Cash Flow Items","Total Liabilities & Shareholders' Equity","Other Long Term Assets, Total","Property/ Plant/ Equipment, Total - Net","Amortization","Other Investing Cash Flow Items, Total","Research & Development","Accounts Payable","Long Term Debt","Depreciation/ Depletion","Depreciation/ Amortization","Provision for Income Taxes","Intangibles, Net","Total Long Term Debt"],
+                                    'FinanceARL':["Working Capital Turnover","Current Ratio","Current Asset Turnover","Inventory Turnover",  "EPS Growth","Sales Growth","PBT Margin (Profit Before Tax)","Book Value per Share","EPS    (Earnings per Share)","Cash Ratio","Quick Ratio","EBITDA Growth"]
+                                },
+                            'quarterly':{
+                                    'FinanceSISL':["Total Equity","Total Liabilities","Total Assets","Cash from Financing Activities"],
+                                    'FinanceDISL':["Financing Cash Flow Items","Total Liabilities & Shareholders' Equity","Other Long Term Assets, Total","Property/ Plant/ Equipment, Total - Net","Amortization","Other Investing Cash Flow Items, Total","Research & Development","Accounts Payable","Long Term Debt","Depreciation/ Depletion","Depreciation/ Amortization","Provision for Income Taxes","Intangibles, Net","Total Long Term Debt"],
+                                }
+                        }
+                if source == 'yahoo':
+                    data_list_yahoo = [d for d in j_data if d.get('company_name') == company]
+                    if data_list_yahoo:
+                        data = clean.yahooFinance1([d for d in j_data if d.get('company_name') == company][0])
+                        yahoo_lst=["Earnings before interest and taxes","Selling general and administrative","Earnings before interest and taxes","Research development","Non-recurring","Net income from continuing ops","Preferred stock and other adjustments","Net income applicable to common shares","Income tax expense","Interest expense","Minority interest","Minority interest"]
+                        selected_key = {
+                            'yearly':{'yearly':yahoo_lst },
+                            'quarterly':{ 'quarterly':yahoo_lst}
+                        }
+                    
+            year_temp = ["[KEY] was [VALUE] in year [this_year]", "[KEY] in [this_year] was [VALUE]","[KEY] [this_year] was [VALUE]"]        
+            quarter_temp = ["[KEY] for the [this_quarter] quarter was [VALUE] [currency].","[KEY] is [VALUE] for [this_quarter].","[KEY] for the company for the [this_quarter] quarter was [VALUE] [currency]."]
+            
+            if data:
+                self.data = data
+                insight=[]
+                selected_data = ""        
+                for key, value in self.data.items():
+                    flag=0
+                    currency = self.data['currency']
+                    if key in selected_key['yearly'].keys():
+                        flag = 1
+                        data_list = selected_key['yearly'][key]
+                        template_for = year_temp
+                    if key in selected_key['quarterly'].keys():
+                        flag=1
+                        data_list = selected_key['quarterly'][key]
+                        template_for = quarter_temp
+                    if flag == 1 :  
+                        for ke, ve in self.data[key].items():
+                            if ke in data_list:
+                                dictlist=[]
+                                for k, v in self.data[key][ke].iteritems():
+                                    temp = [ke,k,v]
+                                    dictlist.append(temp)
+                                
+                                selected_temp = random.choice(template_for)
+                                selected_temp = random.choice(template_for)
+                                if dictlist:
+                                    selected_data = random.choice(dictlist)
+                                if selected_data:
+                                    selected_temp = selected_temp.replace('[KEY]', str(selected_data[0]))
+                                    selected_temp = selected_temp.replace('[this_year]', str(selected_data[1]))
+                                    selected_temp = selected_temp.replace('[this_quarter]', str(selected_data[1]))
+                                    selected_temp = selected_temp.replace('[VALUE]', str(selected_data[2]))
+                                    selected_temp = selected_temp.replace('[currency]', str(currency))
+                                    insight.append(selected_temp)
+                
+                if insight:
+                    random.shuffle(insight)                
+                    return insight[:10]
+                else:
+                    insight=[]
+        except Exception as e:
+            print "Exception in insight ", e
+        return insight
     
 if __name__ == '__main__':
     obj = GeneratePattern()

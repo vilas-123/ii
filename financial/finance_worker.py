@@ -235,6 +235,14 @@ class PriorityCallandCheck(object):
                             value['source_link'] = ""
                         if 'crawled_timestamp' not in value:
                             value['crawled_timestamp'] = ""
+                        modified_key = "insights" + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + str(self.i + 1)
+                        value['insights'] = {modified_key:[]}
+                        if value["source_name"]:
+                            # data = self.getDataFromFile(value["source_name"],mongo_company_name)
+                            # if data:
+                            value['insights'][modified_key] = self.generate_pattern_obj.insight_process(mongo_company_name, value["source_name"][0])
+                            print "insights  : : ", value['insights'][modified_key]
+                            # value['insights'][modified_key] = ["Hi","How are you"]
                         self.mongo_obj.storeCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name, "company_data" : value, "source_name":value["source_name"], "source_link":value["source_link"],"crawled_timestamp":value["crawled_timestamp"]})
                         #print "value without check empty : : \n", value,"\n\n"
                         value = self.checkEmptyData(value)
@@ -247,7 +255,8 @@ class PriorityCallandCheck(object):
             final_data_clean_keys = []
             final_data_changed_keys = []
             if crawled_data:
-                print "if crawled data\n\n"#, crawled_data
+                print "if crawled data\n"
+                # print "if crawled data\n\n", crawled_data
                 for value in crawled_data:
                     value = self.generate_pattern_obj.startProcess(value)   #changed keys and text
                     # print "value  :  ", value
@@ -293,6 +302,8 @@ class PriorityCallandCheck(object):
                         elif value['yearly'] or value['quarterly']:
                             dataToSend_ppt = deepcopy(value)
                 if dataToSend_ppt:
+                    if 'insights' in value:
+                        del value['insights']
                     data_for_ppt = {
                                     "data" : dataToSend_ppt,
                                     "ppt_name" : data_dict["timestamp"],
@@ -386,6 +397,24 @@ class PriorityCallandCheck(object):
             print traceback.format_exc()
             socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
         return json.dumps(replica)
+    
+    def getDataFromFile(self,source_name, mongo_company_name):
+        data = {}
+        for filename in os.listdir("./financial/"):
+            if len(source_name) == 1 and source_name[0] in filename:
+                company_info = json.load( open( filename , 'r' ) )
+                for info in company_info :
+                    if "company_name" in info and info["company_name"] and info["company_name"] == mongo_company_name:
+                        data = info
+                        break
+            elif len(source_name) == 2 and source_name[1] in filename:
+                company_info = json.load( open( filename , 'r' ) )
+                for info in company_info :
+                    if "company_name" in info and info["company_name"] and info["company_name"] == mongo_company_name:
+                        data = info
+                        break
+        return data
+                
 
     def changeKeys(self, dictionary):
         print "in change Keys"
@@ -431,6 +460,7 @@ class PriorityCallandCheck(object):
                     val1_quarterly_source_name = val1_yearly_source_name
                     val2_quarterly_source_name = val2_yearly_source_name
                     final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(val1['quarterly'],val2['quarterly'],val1_quarterly_source_name,val2_quarterly_source_name)
+                    final_dict["insights"] = self.chooseInsights(val1['insights'], val2['insights'])
                     if len(dataToSend) == 3:
                         val3 = dataToSend[-1]
                         if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1:
@@ -439,6 +469,7 @@ class PriorityCallandCheck(object):
                         final_dict['yearly'], yearly_source_dict = self.chooseGreater(final_dict['yearly'],val3['yearly'],yearly_source_dict, val3_yearly_source_name)
                         val3_quarterly_source_name = val3_yearly_source_name
                         final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(final_dict['quarterly'],val3['quarterly'],quarterly_source_dict, val3_quarterly_source_name)
+                        final_dict["insights"] = self.chooseInsights(final_dict,val3)
                     final_dict['format'] = val1['format']
                     final_dict['currency'] = val1['currency']
                     final_dict['company_name'] = mongo_company_name
@@ -468,7 +499,7 @@ class PriorityCallandCheck(object):
             for k1 in val1_keys:
                 for k2 in val2_keys:
                     if k2.startswith(k1.split("@#@")[0]):
-                        if float((k1.split("@#@")[3]).split(":")[-1]) >= float((k2.split("@#@")[3]).split(":")[-1]):
+                        if int((k1.split("@#@")[3]).split(":")[-1]) >= int((k2.split("@#@")[3]).split(":")[-1]):
                             val[k1] = val1[k1]
                             val_source_dict[k1.split("@#@")[0]] = val1_source[k1.split("@#@")[0]]
                         else:
@@ -479,27 +510,55 @@ class PriorityCallandCheck(object):
             print traceback.format_exc()
         return val, val_source_dict
     
+    def chooseInsights(self, val1, val2):
+        val = {}
+        try:
+            for k1 in val1:
+                for k2 in val2:
+                    if k1.startswith(k2.split("@#@")[0]):
+                        if int((k1.split("@#@")[3]).split(":")[-1]) >= int((k2.split("@#@")[3]).split(":")[-1]): 
+                            val[k1] = val1[k1]
+                        else:
+                            val[k2] = val2[k2]
+        except Exception as e:
+            print "Exception in chooseInsights :  : ", e
+            print traceback.format_exc()
+        return val
+            
+    
     def cleanKeys(self, replica):
         yearly = {}
         quarterly = {}
+        insights = {}
         if 'yearly' in replica and replica['yearly']:
             for key, value in replica['yearly'].items():
                 yearly[key.split("@#@")[0]] = value
         if 'quarterly' in replica and replica['quarterly']:
             for key, value in replica['quarterly'].items():
                 quarterly[key.split("@#@")[0]] = value
+        if 'insights' in replica and replica['insights']:
+            for key, value in replica['insights'].items():
+                if key.startswith("insights"):
+                    insights[key.split("@#@")[0]] = value
         replica['yearly'] = yearly
         replica['quarterly'] = quarterly
+        replica['insights'] = insights
         return replica
     
     def generateReplica(self, data, source, yearly_source_dict, quarterly_source_dict,mongo_company_name):
         replica = {'company_data' : {}}
         yearly = {}
         quarterly = {}
+        insights = {}
         if 'yearly' in data and data['yearly']:
             yearly = self.specificReplica(data['yearly'], source, yearly_source_dict)
         if 'quarterly' in data and data['quarterly']:
             quarterly = self.specificReplica(data['quarterly'], source, quarterly_source_dict)
+        if 'insights' in data and data['insights']:
+            for key, value in data['insights'].items():
+                if key.startswith("insights"):
+                    insights = self.insightReplica(data, key)
+        replica['company_data']['insights'] = insights    
         replica['company_data']['yearly'] = yearly
         replica['company_data']['quarterly'] = quarterly
         replica['company_data']['format'] = data['format']
@@ -526,8 +585,23 @@ class PriorityCallandCheck(object):
                     for key in ['upvote','downvote','net_result']:
                         key_dict[key] = int(key_dict[key])
                     new_dict[k] = key_dict
-        return new_dict                    
-
+        return new_dict
+    
+    def insightReplica(self, data, key):
+        new_dict = {"insights":{}}
+        try:
+            key_dict = {val.split(":")[0]:val.split(":")[-1] for val in key.split("@#@")[1:]}
+            key_dict['source_name'] = ", ".join(data['source_name'])
+            key_dict['source_link'] = ", ".join(data['source_link'])
+            key_dict['tab_name'] = 'finance'
+            for key in ['upvote','downvote','net_result']:
+                key_dict[key] = int(key_dict[key])
+            new_dict["insights"] = key_dict
+        except Exception as e:
+            print "exception in insightsreplica ", e
+        return new_dict
+        
+        
 if __name__=='__main__':
     print "waiting for request:\n"
     try:

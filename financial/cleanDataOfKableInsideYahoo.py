@@ -58,6 +58,53 @@ class cleanDataOfKableInsideYahoo(object):
             "Gross Profit" :"Gross Profit",
             "Operating Income" :"Operating Income"              
         }
+        
+        self.kableKeyFormat1={
+            "Total Equity":"FinanceSSL",
+            "Total Liabilities":"FinanceSSL",
+            "Total Assets":"FinanceSSL",
+            "Cash from Financing Activities":"FinanceSSL",
+            "Financing Cash Flow Items":"FinanceDSL",
+            "Total Liabilities & Shareholders' Equity":"FinanceDSL",
+            "Other Long Term Assets, Total":"FinanceDSL",
+            "Property/ Plant/ Equipment, Total - Net":"FinanceDSL",
+            "Amortization":"FinanceDSL",
+            "Other Investing Cash Flow Items, Total":"FinanceDSL",
+            "Research & Development":"FinanceDSL",
+            "Accounts Payable":"FinanceDSL",
+            "Long Term Debt":"FinanceDSL",
+            "Depreciation/ Depletion":"FinanceDSL",
+            "Depreciation/ Amortization":"FinanceDSL",
+            "Provision for Income Taxes":"FinanceDSL",
+            "Intangibles, Net":"FinanceDSL",
+            "Total Long Term Debt":"FinanceDSL",
+            "Working Capital Turnover":"FinanceARL",
+            "Current Ratio":"FinanceARL",
+            "Current Asset Turnover":"FinanceARL",
+            "Inventory Turnover":"FinanceARL",
+            "EPS Growth":"FinanceARL",
+            "Sales Growth":"FinanceARL",
+            "PBT Margin (Profit Before Tax)":"FinanceARL",
+            "Book Value per Share":"FinanceARL",
+            "EPS (Earnings per Share)":"FinanceARL",
+            "Cash Ratio":"FinanceARL",
+            "Quick Ratio":"FinanceARL",
+            "EBITDA Growth":"FinanceARL"}      
+
+        self.yahooKeyFormat1={
+            "Earnings before interest and taxes":"yearly",                
+            "Selling general and administrative" :"yearly",  
+            "Earnings before interest and taxes":"yearly",  
+            "Research development" :"yearly",  
+            "Non-recurring" :"yearly",  
+            "Net income from continuing ops":"yearly",  
+            "Preferred stock and other adjustments":"yearly",  
+            "Net income applicable to common shares":"yearly",  
+            "Income tax expense":"yearly",  
+            "Interest expense":"yearly",   
+            "Minority interest":"yearly",
+            "Minority interest":"yearly",
+        }
     
     def unpredictiveQuarter(self,quarterMonth):
         print "unpredictiveQuarter"
@@ -81,26 +128,28 @@ class cleanDataOfKableInsideYahoo(object):
                 value=re.findall(r'(\d{4})',value)[0]
             if check =="insideviewQuarterly":
                 value=re.findall(r'(\d{4})-(\d{1,2})',value)
-                if value[0][1] in self.quarters:
+                if value and value[0][0] and  value[0][1] and value[0][1] in self.quarters:
                     value =self.quarters[value[0][1]]+'\''+value[0][0]
-                else:
+                elif value and value[0][0] and  value[0][1]:
                     value = self.unpredictiveQuarter(str(value[0][1]))+'\''+value[0][0]
             if check =="yahooQuarterly":
                 value=re.findall(r'(\d{1,2})-(\d{4})',value)
-                if value[0][0] in self.quarters:
+                if value and value[0][0] and value[0][1] and value[0][0] in self.quarters:
                     value =self.quarters[value[0][0]]+'\''+value[0][1]
-                else:
+                elif value and value[0][0] and  value[0][1]:
                     value = self.unpredictiveQuarter(str(value[0][0]))+'\''+value[0][1]            
             if check =="kableQuarterly":
                 value=re.findall(r'([a-zA-Z]{1,3})-(\d{4})',value)
-                if value[0][0] in self.quarters:
+                if value and value[0][0] and value[0][1] and value[0][0] in self.quarters:
                     value =self.quarters[value[0][0]]+'\''+value[0][1]
-                else:
+                elif value and value[0][0] and  value[0][1]:
                     value = self.unpredictiveQuarter(str(value[0][0]))+'\''+value[0][1]
         except Exception as e:
             print "Exception in valueModifier : : ", e
             print traceback.format_exc()
         # print "value end ",value
+        if isinstance(value, list) and not value:
+            value = 0
         return value       
     
     def initializer(self,data):
@@ -122,24 +171,28 @@ class cleanDataOfKableInsideYahoo(object):
                 self.cleanedData["quarterly"][self.kableKeyFormat[keys]]={}
                 if keys in data["FinanceSSL"]:
                     for innerKey in data["FinanceSSL"][keys]:
-                        if innerKey != "":
+                        innerKey = innerKey.strip()
+                        if innerKey != 0 and innerKey != "":
                             newInnerKey=self.valueModifier(innerKey)                        
                             self.cleanedData["yearly"][self.kableKeyFormat[keys]].update({newInnerKey:(self.valueModifier(data["FinanceSSL"][keys][innerKey]))})
                 elif keys in data["FinanceDSL"]:
                     for innerKey in data["FinanceDSL"][keys]:
-                        if innerKey != "":
+                        innerKey = innerKey.strip()
+                        if innerKey != 0 and innerKey != "":
                             newInnerKey=self.valueModifier(innerKey)                        
                             self.cleanedData["yearly"][self.kableKeyFormat[keys]].update({newInnerKey:(self.valueModifier(data["FinanceDSL"][keys][innerKey]))})
                                                       
                     
                 if keys in data["FinanceSISL"]:
                     for innerKey in data["FinanceSISL"][keys]:
-                        if innerKey != "":
+                        innerKey = innerKey.strip()
+                        if innerKey != 0 and innerKey != "":
                             newInnerKey=self.valueModifier(innerKey,"kableQuarterly")                        
                             self.cleanedData["quarterly"][self.kableKeyFormat[keys]].update({newInnerKey:(self.valueModifier(data["FinanceSISL"][keys][innerKey]))})
                 elif keys in data["FinanceDISL"]:
                     for innerKey in data["FinanceDISL"][keys]:
-                        if innerKey != "":
+                        innerKey = innerKey.strip()
+                        if innerKey != 0 and innerKey != "":
                             newInnerKey=self.valueModifier(innerKey,"kableQuarterly")                        
                             self.cleanedData["quarterly"][self.kableKeyFormat[keys]].update({newInnerKey:(self.valueModifier(data["FinanceDISL"][keys][innerKey]))})
             except Exception as e:
@@ -156,13 +209,15 @@ class cleanDataOfKableInsideYahoo(object):
                 self.cleanedData["yearly"][self.yahooKeyFormat[keys]]={}
                 self.cleanedData["quarterly"][self.yahooKeyFormat[keys]]={}
                 for innerKey in data["yearly"][keys]:
-                    if innerKey != "":
+                    innerKey = innerKey.strip()
+                    if innerKey != 0 and innerKey != "":
                         value =self.valueModifier(data["yearly"][keys][innerKey])
                         newInnerKey =self.valueModifier(innerKey,"yahooYearly")
                     # print innerKey,newInnerKey , value
                         self.cleanedData["yearly"][self.yahooKeyFormat[keys]].update({newInnerKey:value})
                 for innerKey in data["quarterly"][keys]:
-                    if innerKey != "":
+                    innerKey = innerKey.strip()
+                    if innerKey != 0 and innerKey != "":
                         value=self.valueModifier(data["quarterly"][keys][innerKey])
                         newInnerKey=self.valueModifier(innerKey,"yahooQuarterly")
                         # print innerKey,newInnerKey 
@@ -174,11 +229,13 @@ class cleanDataOfKableInsideYahoo(object):
             self.cleanedData["yearly"]["Income After Tax"]={}
             self.cleanedData["quarterly"]["Income After Tax"]={}
             for innerKey in data["yearly"]["Income before tax"]:
-                if innerKey != "":
+                innerKey = innerKey.strip()
+                if innerKey != 0 and innerKey != "":
                     newInnerKey=self.valueModifier(innerKey,"yahooYearly")
                     self.cleanedData["yearly"]["Income After Tax"].update({newInnerKey:(str(int(self.valueModifier(data["yearly"]["Income before tax"][innerKey]))-int(self.valueModifier(data["yearly"]["Income tax expense"][innerKey]))))})            
             for innerKey in data["quarterly"]["Income before tax"]:
-                if innerKey != "":
+                innerKey = innerKey.strip()
+                if innerKey != 0 and innerKey != "":
                     newInnerKey=self.valueModifier(innerKey,"yahooQuarterly")
                     self.cleanedData["quarterly"]["Income After Tax"].update({newInnerKey:(str(float(self.valueModifier(data["quarterly"]["Income before tax"][innerKey]))-float(self.valueModifier(data["quarterly"]["Income tax expense"][innerKey]))))})
         except Exception as e:
@@ -213,6 +270,96 @@ class cleanDataOfKableInsideYahoo(object):
                 print "Exception in InsideView  :: ", e
                 print traceback.format_exc()
         
+        return self.cleanedData
+    
+    def initializer1(self,data):
+        
+        try:
+            self.cleanedData1 = {}
+            self.cleanedData1["company_name"]=data["company_name"]            
+            self.cleanedData1["FinanceSSL"]={}
+            self.cleanedData1["FinanceDSL"]={}            
+            self.cleanedData1["FinanceARL"]={}
+            self.cleanedData1["FinanceSISL"]={}
+            self.cleanedData1["FinanceDISL"]={}
+            self.cleanedData1["currency"]=data["currency"]
+            self.cleanedData1["format"]=data["format"]
+        except Exception as e:
+                print "Exception in Initializer : : ", e
+                                
+    def kable1(self,data):
+        self.initializer1(data)
+        
+        for keys in self.kableKeyFormat1:
+            try:  
+                # print raw_input(json.dumps(data["FinanceSSL"]))
+                if keys in data["FinanceSSL"].keys() and self.kableKeyFormat1[keys]=='FinanceSSL':
+                    self.cleanedData1["FinanceSSL"][keys]={}
+                    for innerKey in data["FinanceSSL"][keys]:
+                        innerKey = innerKey.strip()
+                        if innerKey != 0 and innerKey != "":
+                            newInnerKey= self.valueModifier(innerKey)
+                            # print raw_input(json.dumps(newInnerKey)) 
+                            self.cleanedData1["FinanceSSL"][keys].update({newInnerKey:(self.valueModifier(data["FinanceSSL"][keys][innerKey]))})
+                elif keys in data["FinanceDSL"].keys() and self.kableKeyFormat1[keys]=='FinanceDSL':
+                    self.cleanedData1["FinanceDSL"][keys]={}  
+                    for innerKey in data["FinanceDSL"][keys]:
+                        innerKey = innerKey.strip()
+                        if innerKey != 0 and innerKey != "":
+                            newInnerKey=self.valueModifier(innerKey)                        
+                            self.cleanedData1["FinanceDSL"][keys].update({newInnerKey:(self.valueModifier(data["FinanceDSL"][keys][innerKey]))})
+                
+                elif keys in data["FinanceARL"].keys() and self.kableKeyFormat1[keys]=='FinanceARL':
+                    self.cleanedData1["FinanceARL"][keys]={}
+                    for innerKey in data["FinanceARL"][keys]:
+                        innerKey = innerKey.strip()
+                        if innerKey != 0 and innerKey != "":
+                            newInnerKey=self.valueModifier(innerKey)                        
+                            self.cleanedData1["FinanceARL"][keys].update({newInnerKey:(self.valueModifier(data["FinanceARL"][keys][innerKey]))})
+                
+                if keys in data["FinanceSISL"].keys() and self.kableKeyFormat1[keys]=='FinanceSSL':                    
+                    self.cleanedData1["FinanceSISL"][keys]={}
+                    for innerKey in data["FinanceSISL"][keys]:
+                        innerKey = innerKey.strip()
+                        if innerKey != 0 and innerKey != "":
+                            newInnerKey=self.valueModifier(innerKey,'kableQuarterly')                     
+                            self.cleanedData1["FinanceSISL"][keys].update({newInnerKey:(self.valueModifier(data["FinanceSISL"][keys][innerKey]))})                        
+                elif keys in data["FinanceDISL"].keys():
+                    self.cleanedData1["FinanceDISL"][keys]={}
+                    for innerKey in data["FinanceDISL"][keys]:
+                        innerKey = innerKey.strip()
+                        if innerKey != 0 and innerKey != "":
+                            newInnerKey=self.valueModifier(innerKey,'kableQuarterly')                        
+                            self.cleanedData1["FinanceDISL"][keys].update({newInnerKey:(self.valueModifier(data["FinanceDISL"][keys][innerKey]))})
+                        
+            except Exception as e:
+                print "Exception in kable vir : : ", e
+                print traceback.format_exc()       
+        return self.cleanedData1       
+    
+    def yahooFinance1(self,data):       
+        self.initializer(data)        
+        for keys in self.yahooKeyFormat1:            
+            self.cleanedData["quarterly"][keys]={}
+            self.cleanedData["yearly"][keys]={}
+            try:                
+                for innerKey in data["yearly"][keys]:
+                    innerKey = innerKey.strip()
+                    if innerKey != 0 and innerKey != "":
+                        value = self.valueModifier(data["yearly"][keys][innerKey])
+                        newInnerKey =self.valueModifier(innerKey,"yahooYearly")
+                        self.cleanedData["yearly"][keys][newInnerKey] = value
+                    
+                for innerKey in data["quarterly"][keys]:
+                    innerKey = innerKey.strip()
+                    if innerKey != 0 and innerKey != "":
+                        value=self.valueModifier(data["quarterly"][keys][innerKey])
+                        newInnerKey=self.valueModifier(innerKey,"yahooQuarterly")
+                        # print innerKey,newInnerKey 
+                        self.cleanedData["quarterly"][keys].update({newInnerKey:value})
+            except Exception as e:
+                print "Exception in yahooFinance vir  :: ", e
+                print traceback.format_exc()
         return self.cleanedData
     
 #     def openFile(self):

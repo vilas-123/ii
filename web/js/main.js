@@ -553,6 +553,29 @@ socket.on("tata_download_link_to_ui", function(link){
 });
 
 
+function createInsightTable(table_json) {
+
+    var table_html = '';
+    var button_htm = `<div class="like-btn">
+								<a href="" class="up-btn" data-value="financial_overview" data-key="insights" data-type="insights"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
+								<a href="" class="down-btn" data-value="financial_overview" data-key="insights" data-type="insights"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
+							</div>`
+    for(var key in table_json){
+        if (table_json[key] !== ''){
+
+           table_html += '<tr><td><strong>'+ table_json[key] +'</strong></td></tr>';
+        }
+    }
+    if (table_html) {
+    var final_html = '<table><tbody>' + table_html + '</tbody></table>';
+    var thead = '<div class="row" style="width:100%; margin-left:0%"><span><strong>Insights</strong></span>' + button_htm +'</div>';
+    $('#finance-table-div').html(thead);
+    $("#insight_table").html(final_html);
+    }
+
+
+} // client relation end
+
 
 function finance(data){
     // var div_class = '';
@@ -562,6 +585,9 @@ function finance(data){
     }
     localStorage.setItem('financial_overview',JSON.stringify(data));
     data = data.company_data;
+    if(data.insights && checkObject(data.insights) && checkObject(data.insights.insights)) {
+        createInsightTable(data.insights.insights);
+    }
     if(data.yearly && !$.isEmptyObject(data.yearly)){
         if(data.quarterly && !$.isEmptyObject(data.quarterly)){
             div_class = "col-lg-6 col-md-6 col-sm-6";

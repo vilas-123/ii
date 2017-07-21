@@ -10,6 +10,7 @@ from pyvirtualdisplay import Display
 from common.get_proxy import GetProxyClass
 import traceback
 from copy import deepcopy
+from common.mongo_get_store import MongoGetStore
 
 class FinancialDetails(object):
     
@@ -21,9 +22,12 @@ class FinancialDetails(object):
         # self.gm_client = GearmanClient([ str(self.config["gearmanip_selenium"]) + ":" + str(self.config["gearmanport_selenium"]) ])
         self.thread_dict_finance = { "kable": {}, "insideview" : {}, "yahoo" : {}}
         self.original_keys = { "kable": {}, "insideview" : {}, "yahoo" : {}}
-        self.yahoo_path = "./financial/yahoo_finance_data.json"
-        self.kable_path = "./financial/kable_finance_data.json"
-        self.inside_view_path = "./financial/insideView_finance_data.json"
+        # self.yahoo_path = "./financial/yahoo_finance_data.json"
+        # self.kable_path = "./financial/kable_finance_data.json"
+        # self.inside_view_path = "./financial/insideView_finance_data.json"
+        self.yahoo_path = "yahoo_finance_data"
+        self.kable_path = "kable_finance_data"
+        self.inside_view_path = "insideView_finance_data"
         self.req_obj_inside_view = ""
         self.req_obj_kable = ""
         if req_obj_iv:
@@ -32,6 +36,7 @@ class FinancialDetails(object):
             self.req_obj_kable = pickle.loads(req_obj_kable)
         self.kable_currency = ''
         self.referencer = cleanDataOfKableInsideYahoo()
+        self.mongo_obj = MongoGetStore()
         
     def getYahooTableData(self, soup):
         print "in getYahooTableData"
@@ -273,17 +278,33 @@ class FinancialDetails(object):
             print traceback.format_exc()
         # return company_financial_json
 
-    def dumpJson(self, company_financial_json , file_path):
-        print "in dumpJson"
-        if not os.path.exists(file_path):
-            with open(file_path,'w') as file_obj:
-                json.dump([company_financial_json],file_obj,indent = 4)
-        else:
-            with open(file_path,'r') as file_obj:
-                json_data = json.load(file_obj)
-                json_data.append(company_financial_json)
-            with open(file_path,'w') as file_obj:
-                json.dump(json_data,file_obj)
+    def dumpJson(self, company_financial_json , collection_name):
+        temp_dict = {}
+        # print "company_financial_json \n\n", company_financial_json
+        for key, value in company_financial_json.items():
+            key = key.replace(".","")
+            temp_dict[key] = {}
+            if value and isinstance(value, dict):
+                for k , v in value.items():
+                    k = k.replace(".","")
+                    temp_dict[key][k] = v
+            else:
+                temp_dict[key] = value
+        # print "cleaned : : \n", temp_dict        
+                
+        self.mongo_obj.storeFinanceData(temp_dict, collection_name)
+        
+    
+        # print "in dumpJson"
+        # if not os.path.exists(file_path):
+        #     with open(file_path,'w') as file_obj:
+        #         json.dump([company_financial_json],file_obj,indent = 4)
+        # else:
+        #     with open(file_path,'r') as file_obj:
+        #         json_data = json.load(file_obj)
+        #         json_data.append(company_financial_json)
+        #     with open(file_path,'w') as file_obj:
+        #         json.dump(json_data,file_obj)
                 
     def changeKeys(self, dictionary):
        new_dict = {}

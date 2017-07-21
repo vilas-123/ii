@@ -38,7 +38,7 @@ $(document).ready(function() {
 
     });
 
-    
+
 
 //tab feedback
 
@@ -48,13 +48,13 @@ $(document).on('click','.tabfeedback_btn',function(e){
         $('#feedback_modal').modal({backdrop: 'static',
             keyboard: false},'show');
         $('.modal-title').attr("modal-type", "tab_feedback");
-        
+
         var tab_name = $(this).attr('data-val');
         $('.modal-title').text(heading_processor(tab_name)).css('text-transform','capitalize');
+
         $('.modal-title').attr("modal-tab-name", tab_name);
-        
-        console.log("clicked tabname", tab_name)
-        
+
+
 });
 //end of tab feedback
 
@@ -84,14 +84,14 @@ $(document).on('click','.tabfeedback_btn',function(e){
         $('#feedback_modal').modal({backdrop: 'static',
     keyboard: false},'show');
     });
-    
-    
+
+
     $('#feedback_submit').on('click',function(){
 
         $('#feedback_form').find(':submit').click();
     });
-    
-    
+
+
     $('#feedback_form').on('submit',function(e){
         e.preventDefault();
         var feedback_val="";
@@ -99,21 +99,22 @@ $(document).on('click','.tabfeedback_btn',function(e){
         var source = $('#source_url').val();
         var fdbk_type = $('.modal-title').attr('modal-type');
         $('#feedback_text').val("");
+
         console.log("fdbk_type", fdbk_type);
-        
+
         if (fdbk_type && fdbk_type == "tab_feedback") {
             console.log("submitted for feddback", feedback_val)
             var sid = $('#search_bar').attr('data-com_id');
             //var tab_name = $('.modal-title').val()
-            var tab_name = $('.modal-title').attr('modal-tab-name') 
+            var tab_name = $('.modal-title').attr('modal-tab-name')
             $('.modal-title').attr("modal-type", "");
-            $('.modal-title').attr('modal-tab-name', '') 
-            
+            $('.modal-title').attr('modal-tab-name', '')
+
             var company =  $('#search_bar').attr('data-com_name');
             $('#helpBlock2').hide();
             $('.modal-title').attr("modal-type", "");
             $('.form-group').removeClass('has-error');
-        
+
             if (tab_name == "geographical_presence") {
                 tab_name = "geographic";
             }
@@ -126,10 +127,10 @@ $(document).on('click','.tabfeedback_btn',function(e){
 
             if (checkObject(data)) {
                 if (feedback_val) {
-                    socket.emit('get_feedback_new',data);
+                    socket.emit('get_tab_feedback',data);
                     $('.alert-success').fadeIn("slow");
                 }
-                
+
                 $(this).prop("disabled",true);
                 setTimeout(function(){
                     $('.alert-success').fadeOut();
@@ -138,9 +139,9 @@ $(document).on('click','.tabfeedback_btn',function(e){
                     resetAttributes();
                 },200);
             }
-                    
+
         }else{
-        
+
         // if(feedback_val && feedback_val.length > 0){
             $('#helpBlock2').hide();
             $('.form-group').removeClass('has-error');

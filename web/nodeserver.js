@@ -294,6 +294,18 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
 
     });
 
+    socket.on('get_tab_feedback', function(data){
+        console.log('dattaaaa',data);
+
+         dataToSend = JSON.stringify(data);
+
+         var job = gearman_client.submitJob('feedback_new', dataToSend, background = true);
+             job.on("error", function(error){
+                console.log(error.message);
+             });
+
+    });
+
 
     socket.on("sfb_message", function(sfb_data){
         sfb_data = JSON.parse(sfb_data);

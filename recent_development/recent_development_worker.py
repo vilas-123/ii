@@ -35,7 +35,7 @@ class RecentDevelopment(object):
 
 
     def getRecentDevelopment(self, gjob, gdata):
-        
+
         try:
             data_dict =  json.loads(gdata.data)
             recent_db = False
@@ -51,12 +51,12 @@ class RecentDevelopment(object):
             mongo_company_name = ""
             country_code = ""
             ticker_list = [ ]
-            
+
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
                 if "stripped_country" in company_dict[0] : country_code = company_dict[0]["stripped_country"]
                 if "ticker" in company_dict[0] : ticker_list.extend(company_dict[0]["ticker"].split(","))
-                
+
             recent_development = self.getDataFromMongo(mongo_company_name, self.config["recent_development_collection"])
 
             if not recent_development:
@@ -65,13 +65,13 @@ class RecentDevelopment(object):
                 recent_development_iv = {}
                 recent_development_iv = self.extractRecentDevelopmentIV(company_dict)
                 recent_development = self.dataMerger(recent_development_kable, recent_development_iv)
-                
+
                 blmbrg_data = self.extractBlmbrg(country_code, mongo_company_name, ticker_list )
                 recent_development = self.dataMerger(recent_development, blmbrg_data)
-                
+
                 recent_development = self.extract_source_obj.getSource(kable_source, recent_development, mongo_company_name, summary_link)
                 new_recent, replica_json = self.recentConversion(recent_development, timestamp)
-                
+
             else:
                 recent_development, new_recent, replica_json = self.intoOldRecent(recent_development)
                 print "\n\t\t Data retreived from mongo."
@@ -105,26 +105,29 @@ class RecentDevelopment(object):
                     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
                                                      "crawled_timestamp" : timestamp, "source_name" : "kable",
                                                      "company_name" : mongo_company_name, "company_data" : new_recent})
+
+            elif channel not in ["SFB"]:
+                socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id})
             else:
                 return json.dumps(recent_development)
-                    
+
         except:
             print traceback.format_exc()
         return json.dumps(recent_development)
-    
+
     def getDataFromMongo(self, company_name, collection):
-        
+
         data_from_mongo = {}
-        
+
         req_obj = { "collection_name" : str(collection), "company_name" : str(company_name)}
         records = self.mongo_obj.getCompanyData(req_obj)
         for record in records:
             source_name = record.get("source_name", "kable")
             data_from_mongo = record["company_data"]
-        
+
         return data_from_mongo
-    
-    
+
+
     def getParameter(self, return_key):
         id_val = ""
         down_vote = ""
@@ -139,20 +142,20 @@ class RecentDevelopment(object):
         except:
             pass
         return id_val, down_vote, net_result, upvote
-    
+
     def mergeRecent(self, recent_development):
         filtered_json = {}
         pass
-    
-    
+
+
     def replicaJson(self, recent_data):
         # print "before replica", recent_data
         replica_json = {}
         merged_recent = {}
-        
+
         i = 0
         for year, news_list in recent_data.items():
-            
+
             for each in news_list:
                 i+=1
                 id_val = ""
@@ -168,7 +171,7 @@ class RecentDevelopment(object):
                     upvote = int(splitted_val[1].split(":")[-1])
                 except:
                     continue
-                
+
                 dct = {
                     "upvote" : upvote,
                     "downvote" : down_vote,
@@ -178,22 +181,22 @@ class RecentDevelopment(object):
                     "tab_name": "recent_development",
                     "net_result" : net_result
                 }
-                
+
                 if net_result > -5:
                     if year not in merged_recent:
                         merged_recent[year] = [each]
                     elif year in merged_recent:
                         merged_recent[year].append(each)
-                    
+
                 replica_json[str(i-1)] = dct
         # print json.dumps(replica_json, indent = 4)
         return replica_json, merged_recent
-    
+
     def recentConversion(self, recent_development, timestamp):
         new_data = {}
         i = 0
         for year, info_list in recent_development.items():
-            
+
             for each in info_list:
                 i+=1
                 each = each+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
@@ -203,12 +206,12 @@ class RecentDevelopment(object):
                     new_data[year].append(each)
         replica_json, new_data = self.replicaJson(new_data)
         return new_data, replica_json
-    
+
     def intoOldRecent(self, recent_development):
         old_recent = {}
-        
+
         replica_json, recent_development = self.replicaJson(recent_development)
-        
+
         i = 0
         for year, info_list in recent_development.items():
             for each in info_list:
@@ -219,9 +222,9 @@ class RecentDevelopment(object):
                 elif year in old_recent:
                     old_recent[year].append(each)
         # print json.dumps(old_recent, indent = 4)
-                
+
         return old_recent, recent_development, replica_json
-    
+
     def extractBlmbrg(self, country_code, mongo_company_name, ticker_list ):
         blmbrg_data = {}
         if "us" in country_code.lower():
@@ -233,8 +236,8 @@ class RecentDevelopment(object):
                     print "blmbrg_data", blmbrg_data
                     break
         return blmbrg_data
-    
-    
+
+
     def addBlmbrgData(self,  blmbrg_data):
         blmbrg_recent = {}
         try:
@@ -259,7 +262,7 @@ class RecentDevelopment(object):
             recent_development_data[year] = [desc]
         elif year in recent_development_data:
             recent_development_data[year].append(desc)
-        
+
         return recent_development_data
 
     def getCID(self, company_name, company_dict):
@@ -267,7 +270,7 @@ class RecentDevelopment(object):
             cid = ""
             city = company_dict.get("city", "")
             stripped_country = company_dict.get("stripped_country", "")
-    
+
             resp_json, resp_json_target = self.iv_api_obj.getDetails(company_name)
             companies = resp_json_target.get("companies", [])
             for company_res in companies:
@@ -318,12 +321,12 @@ class RecentDevelopment(object):
             if "History" in kable_json and kable_json["History"]:
                 for news in kable_json["History"]:
                     if "Year" in news and news["Year"]:
-                        recent_development_data = self.addData(recent_development_data, news["Year"], news["Description"])                   
+                        recent_development_data = self.addData(recent_development_data, news["Year"], news["Description"])
         except:
             print "Exception in extractRecentDevelopment: ", traceback.format_exc()
 
         return recent_development_data
-    
+
     def dataMerger(self, kable_data, iv_data):
         final_dict = {}
         try:
@@ -342,16 +345,12 @@ class RecentDevelopment(object):
         if len(final_dict.keys()) > 1:
             for years in sorted(final_dict.keys(), reverse = True)[1:]:
                 del final_dict[years]
-                
+
         return final_dict
-    
-    
-   
+
+
+
 if __name__ == '__main__':
     print "waiting for request:\n"
     robj = RecentDevelopment()
     robj.gm_worker.work()
-    
-    
-            
-    

@@ -37,34 +37,36 @@ if (headers.split("\n").length > 4) {
 
  // swapnilg overview
 
-function tabFeedbackBtn(tab_name, empty_data) {
+function tabFeedbackBtn(tab_name, not_empty_data) {
 
     var map_dct_tab_sec= {
             "overview" : "sec1", "finance" : "sec2", "swot" : "sec3",
             "strategy" : "sec4", "ict" : "sec5", "people" : "sec6",
-            "development" : "sec7", "geographical_presence" : "sec8", "client_relations" : "sec9"       
+            "development" : "sec7", "geographical_presence" : "sec8", "client_relations" : "sec9"
     }
     var map_dct_tab = {
             "overview" : "overview", "finance" : "finance", "swot" : "swot",
             "strategy" : "strategy", "ict" : "ict", "people" : "people",
             "development" : "recent_development", "geographical_presence" : "geographical_presence", "client_relations" : "client_relation"
-            
+
         }
-        
+
     var sec_name = map_dct_tab_sec[tab_name];
     var tab_orig_name = map_dct_tab[tab_name]
-    
-    var fdbkbtn_html = "<input type ='button' class='tabfeedback_btn' id = "+map_dct_tab.tab_name+" data-val = "+tab_orig_name+" data-type = 'btn_feedback'  value='Send Feedback'>"
-    
-    if (empty_data){    
-        $("#"+tab_name+"_tab").append(fdbkbtn_html);
-    }else{
-        var class_sec = ".class_" + sec_name;
-        console.log(class_sec)
-        $(class_sec).html('<a style="float:center;">'+fdbkbtn_html+'</a>')
+
+    var fdbkbtn_html = "<input type ='button' class='tabfeedback_btn' id = "+map_dct_tab[tab_name]+" data-val = "+tab_orig_name+" data-type = 'btn_feedback'  value='Send Feedback'>"
+
+    var class_sec = ".class_" + sec_name;
+
+        $(class_sec).html("")
+        $(class_sec).html('<a style="float:right;">'+fdbkbtn_html+'</a>')
+
+      if(!not_empty_data){
         $(class_sec).siblings().hide();
-        
-    }
+      }
+
+
+
 
 }
 
@@ -321,7 +323,7 @@ socket.on("tata_overview_to_ui", function(tata_overview){
             $('.loader').hide();
         },1000);
         enableTabs('overview','sec1');
-        
+
     }else{
         enableTabs('overview','sec1');
         tabFeedbackBtn("overview", false)
@@ -391,8 +393,9 @@ socket.on("tata_swot_to_ui", function(tata_swot){
 });
 
 socket.on("tata_finance_to_ui", function(tata_finance){
-    console.log("tata_finance.finance_data::: ", tata_finance.finance);
-    if(tata_finance && tata_finance.finance){
+    console.log("tata_finance.finance_data::: ", tata_finance);
+    if(checkObject(tata_finance) && checkObject(tata_finance.finance)){
+      console.log("finance inner");
         tabFeedbackBtn("finance", true)
         finance(tata_finance.finance);
         localStorage.setItem('financial_overview',JSON.stringify(tata_finance.finance));
@@ -504,7 +507,7 @@ socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data);
     if(people_data){
         ui_people_data = JSON.parse(people_data);
-        
+
            if(checkObject(ui_people_data) && checkObject(ui_people_data.people_data) && checkObject(ui_people_data.people_data.source_link)){
               setSource('sec6',ui_people_data.people_data.source_link);
           }
@@ -573,7 +576,7 @@ socket.on("tata_client_relation_socket_to_ui", function(client_relation){
         $('.loader').hide();
     },1000);
        enableTabs('client_relations','sec9');
-       
+
     }else{
         enableTabs('client_relations','sec9');
         tabFeedbackBtn("client_relations", false)
@@ -802,6 +805,15 @@ function clearData(){
     $("#development_table").html('');
     $("#geographical_presence_graph").html('');
     $("#client_table").html('');
+    $(".class_sec1").html('');
+    $(".class_sec2").html('');
+    $(".class_sec3").html('');
+    $(".class_sec4").html('');
+    $(".class_sec5").html('');
+    $(".class_sec6").html('');
+    $(".class_sec7").html('');
+    $(".class_sec8").html('');
+    $(".class_sec9").html('');
     $(".dwnld-btn").hide();
     $('#sec1').removeClass('active');
     $('#sec2').removeClass('active');
@@ -811,7 +823,7 @@ function clearData(){
     $('#sec7').removeClass('active');
     $('#sec8').removeClass('active');
     $('#sec9').removeClass('active');
-    
+
     var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations"];
     for(var row in ar){
         $('#'+ar[row]).addClass('disabled');

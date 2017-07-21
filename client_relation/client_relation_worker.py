@@ -38,7 +38,7 @@ class ClientRelation(object):
             if "companies_list.json" in os.listdir("./"):
                 with open("companies_list.json", "r") as comp:
                     companies_list_data = json.load(comp)
-           
+
             for company in companies_list_data:
                 companies_dict[company["account_name"]] = company
         except:
@@ -50,20 +50,20 @@ class ClientRelation(object):
 
     def getClientRelationData(self, gjob, gdata):
         try:
-            
+
             data_dict =  json.loads(gdata.data)
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_data"]
             ppt_found_flag = data_dict.get("ppt_found", False)
             company_name = ""
             client_relation_dict = {}
-        
+
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: company_name  = company_dict[0]["stripped_name"]
-                
+
             if company_name in self.companies_dict:
                 company_account = deepcopy(self.companies_dict[company_name])
-                
+
                 for key in self.get_key_list:
                     if key in company_account and company_account[key] not in ["", "-"]:
                         if key in ["annual_revenue_converted"]:
@@ -86,22 +86,20 @@ class ClientRelation(object):
                 if data_dict["channel"] in ["SFB"]:
                     return json.dumps(client_relation_dict)
                 else:
-                    socketIO.emit('tata_client_relation_socket', {'client_relation_data': client_relation_dict, "sId" : socket_id})                
-            else:
+                    socketIO.emit('tata_client_relation_socket', {'client_relation_data': client_relation_dict, "sId" : socket_id})
+            elif data_dict["channel"] not in ["SFB"]:
+                socketIO.emit('tata_client_relation_socket', {'client_relation_data': {}, "sId" : socket_id})
+            else:    
                 return json.dumps(client_relation_dict)
-                
+
         except:
             print "Error in getClientRelationData ", traceback.format_exc()
-                
+
         print json.dumps(client_relation_dict, indent = 3)
         return json.dumps(client_relation_dict)
-   
+
 if __name__ == '__main__':
     print "waiting for request:\n"
     cobj = ClientRelation()
     cobj.getCompaniesJSON()
     cobj.gm_worker.work()
-    
-    
-            
-    

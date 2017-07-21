@@ -2,6 +2,7 @@ import os
 import json
 import gearman
 import traceback
+from helper.cleaner import Cleaner
 # from common.mongo_get_store_new import MongoGetStoreNew
 from copy import deepcopy
 import pymongo
@@ -13,6 +14,7 @@ class UpdateFeedback(object):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         mongo_client = MongoClient()
+        self.cln_obj = Cleaner()
         print "\n Inside UpdateFeedback Worker....."
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -202,6 +204,9 @@ class UpdateFeedback(object):
                 if "tab_name" in data_dict and data_dict["tab_name"]:
                     data_dict["tab_name"] = data_dict["tab_name"].lower().strip()
                     data_dict["tab_name"] = "_".join(data_dict["tab_name"].split())
+
+                if "company_name" in data_dict and data_dict["company_name"]:
+                    data_dict["company_name"] = self.cln_obj.synonymsMatch(data_dict["company_name"], True)
 
                 for key in dump_tab_doc:
                     dump_tab_doc[key] = data_dict[key]

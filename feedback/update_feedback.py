@@ -190,11 +190,11 @@ class UpdateFeedback(object):
             for key in data_dict["data"]:
                 if key in check_keys:
                     dump_doc[key] = data_dict["data"][key]
-                print json.dumps(dump_doc, indent = 4)
+            print json.dumps(dump_doc, indent = 4)
             self.updateFeedbackCollection(dump_doc)
             self.updateCompanyCollection(dump_doc)
             self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
-            print "call sent to feedback"
+            print "call sent to feedback : ", data_to_send
         except Exception as e:
             print "\n Error in run : ", traceback.format_exc()
         return "1"

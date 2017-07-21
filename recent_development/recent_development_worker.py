@@ -124,9 +124,31 @@ class RecentDevelopment(object):
         
         return data_from_mongo
     
+    
+    def getParameter(self, return_key):
+        id_val = ""
+        down_vote = ""
+        net_result = ""
+        upvote = ""
+        try:
+            splitted_val = return_key.split("@#@")
+            id_val = splitted_val[4].split(":")[-1]
+            down_vote = int(splitted_val[2].split(":")[-1])
+            net_result = int(splitted_val[3].split(":")[-1])
+            upvote = int(splitted_val[1].split(":")[-1])
+        except:
+            pass
+        return id_val, down_vote, net_result, upvote
+    
+    def mergeRecent(self, recent_development):
+        filtered_json = {}
+        pass
+    
+    
     def replicaJson(self, recent_data):
         # print "before replica", recent_data
-        replica_json = {} 
+        replica_json = {}
+        merged_recent = {}
         
         i = 0
         for year, news_list in recent_data.items():
@@ -156,9 +178,16 @@ class RecentDevelopment(object):
                     "tab_name": "recent_development",
                     "net_result" : net_result
                 }
+                
+                if net_result > -5:
+                    if year not in merged_recent:
+                        merged_recent[year] = [each]
+                    elif year in merged_recent:
+                        merged_recent[year].append(each)
+                    
                 replica_json[str(i-1)] = dct
         # print json.dumps(replica_json, indent = 4)
-        return replica_json
+        return replica_json, merged_recent
     
     def recentConversion(self, recent_development, timestamp):
         new_data = {}
@@ -172,11 +201,13 @@ class RecentDevelopment(object):
                     new_data[year] = [each]
                 elif year in new_data:
                     new_data[year].append(each)
-        replica_json = self.replicaJson(new_data)
+        replica_json, new_data = self.replicaJson(new_data)
         return new_data, replica_json
     
     def intoOldRecent(self, recent_development):
         old_recent = {}
+        
+        replica_json, recent_development = self.replicaJson(recent_development)
         
         i = 0
         for year, info_list in recent_development.items():
@@ -188,7 +219,7 @@ class RecentDevelopment(object):
                 elif year in old_recent:
                     old_recent[year].append(each)
         # print json.dumps(old_recent, indent = 4)
-        replica_json = self.replicaJson(recent_development)        
+                
         return old_recent, recent_development, replica_json
     
     def extractBlmbrg(self, country_code, mongo_company_name, ticker_list ):

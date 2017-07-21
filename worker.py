@@ -35,6 +35,7 @@ class Runner(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
         self.gm_worker.register_task(str(self.config["feedback_reply"]),self.feedbackCall)
+        self.gm_worker.register_task(str(self.config["refresh_call"]),self.refreshCall)
         self.sites_to_search = ["kable", "iv", "discover"]
         self.cln_obj = Cleaner()
         # self.sites_to_search = ["iv"]
@@ -72,6 +73,17 @@ class Runner(object):
         except:
             print "\n Error in feedbackCall : ", traceback.format_exc()
 
+        return json.dumps({})
+
+
+    def refreshCall(self, gjob, gdata):
+        try :
+            print "\n inside refresh call",
+            json_data = json.loads(gdata.data)
+            print "\n data in refresh call : ",json_data
+            self.loadrunner(json_data)
+        except:
+            print "\n Error in refreshCall : ", traceback.format_exc()
         return json.dumps({})
 
     def writeChatLog(self, json_data):
@@ -202,7 +214,10 @@ class Runner(object):
         print "*****"*10
         print json_data
         print "*****===="*10
-        redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
+        if "url_id" in json_data:
+            redis_data = json.loads(self.redis_obj.get(json_data["url_id"]))
+        else:
+            redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["id"] == int(json_data["_id"]),redis_data)
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)

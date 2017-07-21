@@ -245,13 +245,19 @@ class ICTMain(object):
                     # print json.dumps({'ict_data': ui_data, "sId" : json_data["socket_id"]},indent =4)
                     # raw_input("--------")
                     socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : json_data["socket_id"]})
+            elif json_data["channel"] not in ["SFB"]:
+                data_Visualize_dict = {"kable" : {}}
+                print "\n inside blank response : ", data_Visualize_dict
+                socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict["kable"], "sId" : json_data["socket_id"]})
             else:
+                data_Visualize_dict = {"kable" : {}}
                 return json.dumps(data_Visualize_dict["kable"])
         except Exception as e:
+            data_Visualize_dict = {"kable" : {}}
             print "\n Error in ICT main : ", traceback.format_exc()
-            data_Visualize_dict = {}
             print "ERROR !!! data not sent"
-
+            if json_data["channel"] not in ["SFB"]:
+                socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict["kable"], "sId" : json_data["socket_id"]})
         return json.dumps(data_Visualize_dict["kable"])
 
 if __name__ == "__main__":

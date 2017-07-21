@@ -37,6 +37,39 @@ if (headers.split("\n").length > 4) {
 
  // swapnilg overview
 
+function tabFeedbackBtn(tab_name, not_empty_data) {
+
+    var map_dct_tab_sec= {
+            "overview" : "sec1", "finance" : "sec2", "swot" : "sec3",
+            "strategy" : "sec4", "ict" : "sec5", "people" : "sec6",
+            "development" : "sec7", "geographical_presence" : "sec8", "client_relations" : "sec9"
+    }
+    var map_dct_tab = {
+            "overview" : "overview", "finance" : "finance", "swot" : "swot",
+            "strategy" : "strategy", "ict" : "ict", "people" : "people",
+            "development" : "recent_development", "geographical_presence" : "geographical_presence", "client_relations" : "client_relation"
+
+        }
+
+    var sec_name = map_dct_tab_sec[tab_name];
+    var tab_orig_name = map_dct_tab[tab_name]
+
+    var fdbkbtn_html = "<input type ='button' class='tabfeedback_btn' id = "+map_dct_tab[tab_name]+" data-val = "+tab_orig_name+" data-type = 'btn_feedback'  value='Send Feedback'>"
+
+    var class_sec = ".class_" + sec_name;
+
+        $(class_sec).html("")
+        $(class_sec).html('<a style="float:right;">'+fdbkbtn_html+'</a>')
+
+      if(!not_empty_data){
+        $(class_sec).siblings().hide();
+      }
+
+
+
+
+}
+
 
 function heading_processor(key){
        split_list = [];
@@ -285,10 +318,15 @@ socket.on("tata_overview_to_ui", function(tata_overview){
     {
         localStorage.setItem('company_overview',JSON.stringify(tata_overview));
         overview(tata_overview.company_data);
+        tabFeedbackBtn("overview", true)
         setTimeout(function(){
             $('.loader').hide();
         },1000);
         enableTabs('overview','sec1');
+
+    }else{
+        enableTabs('overview','sec1');
+        tabFeedbackBtn("overview", false)
     }
 
 });
@@ -323,6 +361,7 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
         setSource('sec4',tata_strategy.strategy_data.company_data.source_link);
     }
     if(tata_strategy && checkObject(tata_strategy.strategy_data) && checkObject(tata_strategy.strategy_data.company_data)){
+        tabFeedbackBtn("strategy", true)
         localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));
         createStratergy(tata_strategy.strategy_data.company_data.data);
 
@@ -330,6 +369,9 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
         $('.loader').hide();
     },1000);
         enableTabs('strategy','sec4');
+    } else{
+        enableTabs('strategy','sec4');
+        tabFeedbackBtn("strategy", false)
     }
 
 });
@@ -337,24 +379,33 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
 socket.on("tata_swot_to_ui", function(tata_swot){
     console.log("tata_swot.swot_data::: ", tata_swot);
     if(tata_swot && tata_swot.swot_data){
+        tabFeedbackBtn("swot", true)
         localStorage.setItem('swot_data',JSON.stringify(tata_swot));
         swot(tata_swot.swot_data);
         enableTabs('swot','sec3');
         setTimeout(function(){
         $('.loader').hide();
     },1000);
+    }else{
+        enableTabs('swot','sec3');
+        tabFeedbackBtn("swot", false)
     }
 });
 
 socket.on("tata_finance_to_ui", function(tata_finance){
-    console.log("tata_finance.finance_data::: ", tata_finance.finance);
-    if(tata_finance && tata_finance.finance){
+    console.log("tata_finance.finance_data::: ", tata_finance);
+    if(checkObject(tata_finance) && checkObject(tata_finance.finance)){
+      console.log("finance inner");
+        tabFeedbackBtn("finance", true)
         finance(tata_finance.finance);
         localStorage.setItem('financial_overview',JSON.stringify(tata_finance.finance));
         setTimeout(function(){
         $('.loader').hide();
     },1000);
         enableTabs('finance','sec2');
+    }else{
+        enableTabs('finance','sec2');
+        tabFeedbackBtn("finance", false)
     }
 });
 
@@ -407,7 +458,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
             setSource('sec5',ict_data.ict_data.source_link);
         }
 
-
+        tabFeedbackBtn("ict", true)
         if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
         {
             createICTchart('byFunction', ict_data.ict_data.byFunction, '');
@@ -431,6 +482,9 @@ socket.on("tata_ict_to_ui", function(ict_data){
         $('.loader').hide();
     },1000);
         enableTabs('ict','sec5');
+    }else{
+        enableTabs('ict','sec5');
+        tabFeedbackBtn("ict", false)
     }
 });
 function testpeople(){
@@ -461,6 +515,7 @@ socket.on("tata_people_to_ui", function(people_data){
 
           // TODO: json .parse in actual data
           if( checkObject(ui_people_data) && checkObject(ui_people_data.people_data.company_data)){
+            tabFeedbackBtn("people", true)
               localStorage.setItem('key_people',JSON.stringify(ui_people_data.people_data));
                  orgChart(ui_people_data.people_data.company_data);
               setTimeout(function(){
@@ -468,6 +523,9 @@ socket.on("tata_people_to_ui", function(people_data){
           },1000);
               enableTabs('people','sec6');
           }
+    }else{
+        enableTabs('people','sec6');
+        tabFeedbackBtn("people", false)
     }
 
 });
@@ -491,6 +549,7 @@ socket.on("tata_recent_development_data_to_ui", function(recent_dev){
     console.log("tata_recent_development_data_to_ui .data::: ", recent_dev);
     if(recent_dev && recent_dev.recent_development_data && !$.isEmptyObject(recent_dev.recent_development_data)){
         if(checkObject(recent_dev.recent_development_data.company_data)){
+            tabFeedbackBtn("development", true)
             createRecentDevelopmentTable(recent_dev.recent_development_data.company_data);
 
             localStorage.setItem('recent_development',JSON.stringify(recent_dev));
@@ -499,6 +558,9 @@ socket.on("tata_recent_development_data_to_ui", function(recent_dev){
             },1000);
             enableTabs('development','sec7');
       }
+    }else{
+        enableTabs('development','sec7');
+        tabFeedbackBtn("development", false)
     }
 
 });
@@ -507,12 +569,17 @@ socket.on("tata_recent_development_data_to_ui", function(recent_dev){
 socket.on("tata_client_relation_socket_to_ui", function(client_relation){
     console.log("tata_client_relation_socket_to_ui .data::: ", client_relation);
      if(client_relation && client_relation.client_relation_data && !$.isEmptyObject(client_relation.client_relation_data)){
+        tabFeedbackBtn("client_relations", true)
         createClientRelation(client_relation.client_relation_data);
         localStorage.setItem('client_relations',JSON.stringify(client_relation.client_relation_data));
         setTimeout(function(){
         $('.loader').hide();
     },1000);
        enableTabs('client_relations','sec9');
+
+    }else{
+        enableTabs('client_relations','sec9');
+        tabFeedbackBtn("client_relations", false)
     }
 });
 
@@ -534,7 +601,8 @@ function testgeo(){
 
 socket.on("tata_geographic_presence_to_ui", function(geograph_data){
     console.log("tata_geographic_presence_to_ui .data::: ", geograph_data);
-     if(geograph_data && checkObject(geograph_data.geographic_presence_data) && checkObject(geograph_data.geographic_presence_data.company_data)){
+    if(geograph_data && checkObject(geograph_data.geographic_presence_data) && checkObject(geograph_data.geographic_presence_data.company_data)){
+        tabFeedbackBtn("geographical_presence", true)
         createGeographData(geograph_data.geographic_presence_data.company_data);
         localStorage.setItem('geographical_presence',JSON.stringify(geograph_data));
 
@@ -542,6 +610,9 @@ socket.on("tata_geographic_presence_to_ui", function(geograph_data){
         $('.loader').hide();
     },1000);
        enableTabs('geographical_presence','sec8');
+    }else{
+        enableTabs('geographical_presence','sec8');
+        tabFeedbackBtn("geographical_presence", false)
     }
 });
 
@@ -760,6 +831,15 @@ function clearData(){
     $("#development_table").html('');
     $("#geographical_presence_graph").html('');
     $("#client_table").html('');
+    $(".class_sec1").html('');
+    $(".class_sec2").html('');
+    $(".class_sec3").html('');
+    $(".class_sec4").html('');
+    $(".class_sec5").html('');
+    $(".class_sec6").html('');
+    $(".class_sec7").html('');
+    $(".class_sec8").html('');
+    $(".class_sec9").html('');
     $(".dwnld-btn").hide();
     $('#sec1').removeClass('active');
     $('#sec2').removeClass('active');

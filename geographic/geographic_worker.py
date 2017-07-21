@@ -52,7 +52,7 @@ class GeographicPresence(object):
             timestamp = data_dict["timestamp"]
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
-                
+
             geographic_presence = self.getDataFromMongo(mongo_company_name, self.config["geographic_collection"])
             if not geographic_presence:
                 print "\n\t\t Functions called for geographical data from sources."
@@ -64,7 +64,7 @@ class GeographicPresence(object):
                 # print "self.country_list_iv", self.country_list_iv
                 final_country_list = kable_countries + self.country_list_iv + excel_countries
                 geographic_presence = self.arrangeCountry(final_country_list)
-                
+
                 new_geo_dct = {}
                 # dct = {u'Europe': [u'Italy', u'Germany', u'Montenegro'], u'South America': [u'Brazil'], u'Australia Oceania': [u'Australia', u'New Zealand'], u'Other': [u'ME', u'SE Asia'], u'Asia': [u'India', u'China']}
                 print geographic_presence
@@ -83,16 +83,16 @@ class GeographicPresence(object):
                     geographic_presence["source_link"].append("iv")
                 if excel_countries:
                     geographic_presence["source_link"].append("excel file")
-                    
+
                 new_geographic_presence, replica_json = self.geographicConversion(geographic_presence, timestamp)
                 if not all(len(val)>0 for k, val in geographic_presence.iteritems()):
                     geographic_presence = {}
-                
+
             else:
                 print "\n\t\t Data retreived from mongo."
                 new_geographic_presence, geographic_presence, replica_json = self.intoOld(geographic_presence)
                 geo_db = True
-                
+
             if not ppt_found_flag:
                 data_for_ppt = {
                     "data" : geographic_presence,
@@ -105,7 +105,7 @@ class GeographicPresence(object):
                     "req_obj_discover" : req_obj_dict["req_obj_discover"]
                     }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-            
+
             if geographic_presence and any(len(val)>0 for k, val in geographic_presence.iteritems()):
                 if channel in ["SFB"]:
                     return json.dumps(geographic_presence)
@@ -122,17 +122,19 @@ class GeographicPresence(object):
                                                     "collection_name" : self.config["geographic_collection"],
                                                     "company_name" : mongo_company_name,
                                                     "company_data" : new_geographic_presence})
+            elif channel not in ["SFB"]:
+                socketIO.emit('tata_geographic_presence', {'geographic_presence_data': {}, "sId" : socket_id})
             else:
                 return json.dumps(geographic_presence)
         except:
             print "Exception in getGeographicLocations ", traceback.format_exc()
         return json.dumps(geographic_presence)
-        
-        
+
+
     def replicaJson(self, geo_data):
-        replica_json = {} 
+        replica_json = {}
         merged_json = {}
-        
+
         i = 0
         for continent, country_list in geo_data.items():
             if continent == "source_link":
@@ -144,7 +146,7 @@ class GeographicPresence(object):
                 net_result = ""
                 upvote = ""
                 try:
-                    
+
                     splitted_val = each.split("@#@")
                     data_val = splitted_val[0]
                     id_val = splitted_val[4].split(":")[-1]
@@ -153,7 +155,7 @@ class GeographicPresence(object):
                     upvote = int(splitted_val[1].split(":")[-1])
                 except:
                     continue
-                
+
                 dct = {
                     "upvote" : upvote,
                     "downvote" : down_vote,
@@ -163,26 +165,26 @@ class GeographicPresence(object):
                     "tab_name": "geographic",
                     "net_result" : net_result
                 }
-                
+
                 if continent not in replica_json:
                     replica_json[continent] = {}
                     replica_json[continent][re.sub(r"@#@upvote.*$", "", each)] = dct
                 elif continent in replica_json:
                     replica_json[continent][re.sub(r"@#@upvote.*$", "", each)] = dct
-                    
-                    
+
+
                 if net_result > -5:
                     if continent not in merged_json:
                         merged_json[continent] = [each]
                     elif continent in merged_json:
                         merged_json[continent].append(each)
-                    
+
         return replica_json, merged_json
-    
+
     def intoOld(self, geo_data):
         old_data = {}
         replica_json, geo_data = self.replicaJson(geo_data)
-        
+
         i = 0
         for continent, country_list in geo_data.items():
             if continent == "source_link":
@@ -194,23 +196,23 @@ class GeographicPresence(object):
                     old_data[continent] = [each]
                 elif continent in old_data:
                     old_data[continent].append(each)
-        
+
         return geo_data, old_data, replica_json
-    
+
     def getDataFromMongo(self, company_name, collection):
-        
+
         data_from_mongo = {}
-        
+
         req_obj = { "collection_name" : str(collection), "company_name" : str(company_name)}
         records = self.mongo_obj.getCompanyData(req_obj)
         for record in records:
             source_name = record.get("source_name", "kable")
             data_from_mongo = record["company_data"]
-        
+
         return data_from_mongo
-    
+
     def geographicConversion(self, geographic_presence, timestamp):
-        
+
         new_data = {}
         i = 0
         for continent, country_list in geographic_presence.items():
@@ -225,10 +227,10 @@ class GeographicPresence(object):
                     new_data[continent].append(each)
         replica_json, new_data = self.replicaJson(new_data)
         return new_data, replica_json
-    
-    
-    
-    
+
+
+
+
     def extractCountryExcel(self, mongo_company_name):
         excel_countries = []
         country_mapper = {
@@ -252,7 +254,7 @@ class GeographicPresence(object):
             print traceback.format_exc()
         print excel_countries
         return excel_countries
-        
+
     def getCompanyInfoIV(self, company_dict):
         try:
             company_id = ""
@@ -273,14 +275,14 @@ class GeographicPresence(object):
                                     company_id = each_comp["companyId"]
                                     break
 
-            print "company id: ", company_id     
+            print "company id: ", company_id
             if company_id:
                 iv_json = self.iv_api.getFamilyTree(str(company_id))
                 self.getCountryIV(iv_json)
         except:
             print "Exception in getCompanyInfoIV ", traceback.format_exc()
 
-        
+
     def extractCountrykable(self, kable_json):
         key_mapper = { "Locations" : "Country", "Subsidiaries" : "Country"}
         results = []
@@ -304,7 +306,7 @@ class GeographicPresence(object):
                         elif not each in arrange[continent]: arrange[continent].append(country)
 
         return arrange
-    
+
     def getCountryIV(self, iv_dict):
         try:
             if "familyTreeCompany" in iv_dict and "country" in iv_dict["familyTreeCompany"]:
@@ -315,7 +317,7 @@ class GeographicPresence(object):
         except Exception as e:
             print  "Exception in getCountryIV",e, type(iv_dict), iv_dict
             print traceback.format_exc()
-            
+
     def getCompaniesJSON(self):
         companies_list_data = []
         companies_dict = {}
@@ -323,7 +325,7 @@ class GeographicPresence(object):
             if "companies_list.json" in os.listdir("./"):
                 with open("companies_list.json", "r") as comp:
                     companies_list_data = json.load(comp)
-           
+
             for company in companies_list_data:
                 companies_dict[company["account_name"]] = company
         except:
@@ -336,6 +338,4 @@ if __name__ == '__main__':
     print "waiting for request:\n"
     gobj = GeographicPresence()
     # print gobj.arrangeCountry(['India', 'China', 'Australia', 'Russia', 'Italy', 'Germany', 'US', 'Brazil', 'New Zealand', 'LR'])
-    gobj.gm_worker.work()         
-            
-    
+    gobj.gm_worker.work()

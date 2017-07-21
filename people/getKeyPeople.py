@@ -64,7 +64,7 @@ class KeyPeople(object):
                 client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
             else:
                 self.gm_client.submit_job(str(self.worker_config["person"]), json.dumps(emp), background = True)
-    
+
     def makePeopleList(self, data):
         temp = data
         people_list = []
@@ -74,25 +74,25 @@ class KeyPeople(object):
                 name = re.sub(' +',' ', name).strip()
                 people_list.append(name)
         return people_list
-    
+
     def addRootCompany(self, emp_list, company_name):
         final_output = [
             {
-                "reportsToId":  None, 
-                "contact": "", 
-                "image_url": "images/company1.jpg", 
-                "title": "", 
-                "department": "", 
-                "fullName": company_name, 
-                "address": "", 
+                "reportsToId":  None,
+                "contact": "",
+                "image_url": "images/company1.jpg",
+                "title": "",
+                "department": "",
+                "fullName": company_name,
+                "address": "",
                 "children": [],
-                # "id": 1, 
+                # "id": 1,
                 "email": ""
             } ]
         for each in emp_list:
             final_output[0]["children"].append(each)
         return final_output
-    
+
     def format_modify_bloomberg(self, blommberg_res, company_name):
         output = []
         counter = 0
@@ -116,15 +116,15 @@ class KeyPeople(object):
             # print json.dumps(output, indent = 4)
             # raw_input("----")
         return output
-    
+
     def flattenDict(self, org_chart_data):
         for each in org_chart_data:
             self.flatten_data.append(each)
             if each["children"]:
                 children = deepcopy(each["children"])
                 each["children"] = []
-                self.flattenDict(children)	
-    
+                self.flattenDict(children)
+
     def createReplica(self, voted_data, source_link):
         replica = {}
         if "bloomberg" in source_link:
@@ -137,27 +137,27 @@ class KeyPeople(object):
             source_name = "iv"
         elif "zauba" in source_link:
             source_name = "zauba"
-            
+
         for person_dict in voted_data:
             keys = person_dict["fullName"].split("@#@")
             name = keys[0]
-            
+
             upvote = int(keys[1].split(":")[-1])
             downvote = int(keys[2].split(":")[-1])
             net_result = int(keys[3].split(":")[-1])
             curr_id = keys[4].split(":")[-1]
-            
+
             replica[name] = {
-                "id" : curr_id, 
+                "id" : curr_id,
                 "net_result" : net_result,
-                "downvote": downvote, 
-                "upvote": upvote, 
-                "source_name": source_name, 
+                "downvote": downvote,
+                "upvote": upvote,
+                "source_name": source_name,
                 "source_link": [source_link],
                 "tab_name" : "people"
             }
         return replica
-    
+
     def processVotedDataDiscover(self, voted_data, source_link):
         print len(voted_data)
         root = next(i for i in voted_data if not i["reportsToId"])
@@ -174,7 +174,7 @@ class KeyPeople(object):
                 if int(net_result[1]) < self.net_threshold:
                     remove_ids.append(person_dict["id"])
         # remove_ids.extend([126137, 126146, 118106]) #remove after testing 118106
-        
+
         voted_data = [i for i in voted_data if i["id"] not in remove_ids]
         voted_data.append(root)
         no_of_children = 3
@@ -182,8 +182,8 @@ class KeyPeople(object):
         # print "*"*50
         # print json.dumps(tree, indent = 4)
         return tree, replica
-        
-    
+
+
     def processVotedData(self, voted_data, source_link):
         print voted_data
         root = voted_data[0]
@@ -200,7 +200,7 @@ class KeyPeople(object):
                     remove_persons.append(person_dict["fullName"])
         # remove_persons.extend(["Mark Hurd@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500304154.91_1"])
         person_list = [i for i in person_list if i["fullName"] not in remove_persons]
-        
+
         for person_dict in person_list:
             print "\n", person_dict["fullName"], "\n"
             keys = person_dict["fullName"].split("@#@")
@@ -210,7 +210,7 @@ class KeyPeople(object):
         voted_data[0] = root
         print len(voted_data[0]["children"])
         return voted_data, replica
-    
+
     def getKeyPeople(self, gearman_job, job):
         discover_url = ""
         iv_url = ""
@@ -232,11 +232,11 @@ class KeyPeople(object):
             company_dict = []
             if "company_data" in data_dict and data_dict["company_data"]:
                 company_dict = data_dict["company_data"]
-            
+
             country = ""
             if company_dict and "stripped_country" in company_dict[0]:
                 country = company_dict[0]["stripped_country"]
-                
+
             ppt_found_flag = data_dict.get("ppt_found", False)
             company_name = ""
             if company_dict and "company_name" in company_dict[0] and company_dict[0]["company_name"]:
@@ -248,9 +248,9 @@ class KeyPeople(object):
             #     data_sent = dict(company_name = company_dict[0]["stripped_name"],ticker_list = ticker_list, country_code = company_dict[0]["stripped_country"], type = "key_people_executives")
             #     print "submitting request to bloomberg"
             #     result = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
-                
+
             # if not result:
-            
+
             mongo_company_name = ""
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]:
@@ -270,10 +270,10 @@ class KeyPeople(object):
                     person_data, replica = self.processVotedDataDiscover(self.flatten_data, source_link)
                 else:
                     person_data, replica = self.processVotedData(person_data, source_link)
-                
+
                 result[0]["company_data"] = person_data
             #---- upvote processing for data end----
-            
+
             company_overview = self.mongo_obj.getCompanyData({ "collection_name" : self.config["overview_collection"], "company_name" : mongo_company_name})
                 # print json.dumps(company_dict,indent=4)
             if not result:
@@ -306,7 +306,7 @@ class KeyPeople(object):
                             data_source = result[-1]["blmbrg_link"]
                             result = result[:-1]
                         result = self.format_modify_bloomberg(result, company_name)
-                        
+
                 if not result and discover_url and discover_session:
                     print "inside discover"
                     discover_url_list = discover_url.split('/')
@@ -327,7 +327,7 @@ class KeyPeople(object):
                     self.flatten_data = []
                     self.flattenDict(result)
                     print json.dumps(self.flatten_data, indent = 4)
-                    
+
                     result, replica = self.processVotedDataDiscover(self.flatten_data, data_source)
                 if not result:      # and iv_url and iv_session:
                     print "data not found from discover"
@@ -364,7 +364,7 @@ class KeyPeople(object):
                         "crawled_timestamp" : time.time(),
                         "source_link" : [data_source]
                         })
-                    
+
                     result, replica = self.processVotedData(result, data_source)
                 # if result:
                 #     self.mongo_obj.storeCompanyData({ "collection_name" : self.config["people_collection"], "company_name" : mongo_company_name, "company_data" : result})
@@ -412,7 +412,7 @@ class KeyPeople(object):
         # print json.dumps(result, indent = 2)
         if result:
             bot_return = result[0].get("company_data", [])
-            
+
         if data_dict["channel"] in ["SFB"]:
             return json.dumps(bot_return)
         else:
@@ -422,15 +422,15 @@ class KeyPeople(object):
                 if "source" in result[0]:
                     web_source = result[0]["source"]
                 result[0]["replica"] = replica
-                
+
                 data_to_node = {'people_data': result[0], "sId" : data_dict["socket_id"]}
-            # else:
+            else:
             #     result["replica"] = {}
-            #     data_to_node = {'people_data': result[0], "sId" : data_dict["socket_id"]}
+                data_to_node = {'people_data': {}, "sId" : data_dict["socket_id"]}
             print "key people found and sent to nodeserver"
             # print json.dumps(result, indent = 4)
             print "*"*50
-           
+
             # print "to node server---",json.dumps(data_to_node, indent = 4)
             socketIO.emit('tata_people', json.dumps(data_to_node))
         return json.dumps(bot_return)
@@ -453,10 +453,10 @@ class KeyPeople(object):
 	# 	else:
 	# 		search_result = {}
 	# 		company_url = ""
-	# 	
+	#
 	# 	print "login discover"
 	# 	return session, company_url
-	# 
+	#
 	# def loginKable(self, company_name):
 	# 	auth = {
 	# 	"pwd":"evs@1234",
@@ -468,7 +468,7 @@ class KeyPeople(object):
 	# 	company_url = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name)
 	# 	print "login kable"
 	# 	return req_obj, company_url
-	# 
+	#
 	# def searchInsideView(self, session, company_name):
 	# 	url = "https://my.insideview.com/iv/autoCompleteCompany.do?callFunction=globalAutoComplete&searchString=" + company_name
 	# 	result = session.get(url)
@@ -476,7 +476,7 @@ class KeyPeople(object):
 	# 	if result:
 	# 		result = [item for item in result if item["type"] == "company"]
 	# 	return result
-	# 
+	#
 	# def loginInsideView(self, company_name):
 	# 	login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
 	# 	session = requests.Session()
@@ -485,7 +485,7 @@ class KeyPeople(object):
 	# 	company_id = search_result[0]["id"]
 	# 	company_url = "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=" + company_id
 	# 	return session, company_url
-	
+
 if __name__ == '__main__':
     try:
         SocketConnection().connect()
@@ -502,5 +502,3 @@ if __name__ == '__main__':
 	# # print input_dict
 	# result = obj.getKeyPeople(input_dict, company_name)
 	# print json.dumps(result, indent = 4)
-	
-	

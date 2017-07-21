@@ -22,7 +22,7 @@ class SocketConnection(object):
 
     def disconnect(self):
         socketIO.disconnect()
-        
+
 class OverviewStrategyCaller():
     def __init__(self):
         with open("./web/config.json") as filename:
@@ -37,10 +37,10 @@ class OverviewStrategyCaller():
         self.scrapedgar = ScrapEdgar()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task(str(self.worker_names["strategy"]), self.getStrategyMain)
-        
+
         with open("./strategy/pid.json") as pidfile:
             self.json_dict = json.load(pidfile)
-        
+
     def getTranformedData(self,record):
         record_0 = deepcopy(record)
         replica =  {
@@ -72,7 +72,7 @@ class OverviewStrategyCaller():
              replica_dict[data["text"]] = temp_replica
         result = record_0
         return result,replica_dict
-    
+
     def getStrategyMain(self, gearman_job, gearman_data):
         data_Visualize_dict = []
         try:
@@ -116,8 +116,8 @@ class OverviewStrategyCaller():
                     if data_Visualize_dict:
                         self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"], "company_name" : mongo_company_name, "company_data" : data_Visualize_dict,"crawled_timestamp":crawled_time,"source_name":"SEC"})
                     print data_Visualize_dict
-                   
-            if not ppt_found_flag: 
+
+            if not ppt_found_flag:
                 data_for_ppt = {
                             "data" : clean_data,
                             "ppt_name" : json_data["timestamp"],
@@ -129,7 +129,7 @@ class OverviewStrategyCaller():
                             "req_obj_discover" : json_data["req_obj_discover"]
                             }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-            
+
             if data_Visualize_dict:
                 if json_data["channel"] in ["SFB"]:
                     return json.dumps(clean_data)
@@ -143,14 +143,16 @@ class OverviewStrategyCaller():
                                      "source_name":"SEC",
                                      "replica":replica}
                     socketIO.emit('tata_strategy', {'strategy_data': strategy_data, "sId" : json_data["socket_id"]})
+            elif json_data["channel"] not in ["SFB"]:
+                socketIO.emit('tata_strategy', {'strategy_data': {}, "sId" : json_data["socket_id"]})
             else:
                 return json.dumps(clean_data)
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()
         print "Response send"
         return json.dumps(clean_data)
-        
-        
+
+
 if __name__ == '__main__':
     print "waiting for request:\n"
     # try:
@@ -159,5 +161,3 @@ if __name__ == '__main__':
     # except:
         # pass
         # SocketConnection().disconnect()
-            
-

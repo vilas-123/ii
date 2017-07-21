@@ -115,10 +115,13 @@ class ProfileFinder(object):
     
     def serverMongoCheck(self):
         server_db = False
-        curr_ip = requests.get('http://ip.42.pl/raw', proxies = self.proxy_dict)
-        curr_ip = curr_ip.text
-        if curr_ip == self.aws_server_ip:
-            server_db = True
+        try:
+            curr_ip = requests.get('http://ip.42.pl/raw', proxies = self.proxy_dict)
+            curr_ip = curr_ip.text
+            if curr_ip == self.aws_server_ip:
+                server_db = True
+        except Exception:
+            print traceback.format_exc()
         return server_db
     
     def getCompaniesJSON(self):

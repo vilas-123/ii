@@ -39,6 +39,25 @@ $(document).ready(function() {
     });
 
 
+
+//tab feedback
+
+$(document).on('click','.tabfeedback_btn',function(e){
+        e.preventDefault();
+        $('#feedback_text').removeAttr("data-val","");
+        $('#feedback_modal').modal({backdrop: 'static',
+            keyboard: false},'show');
+        $('.modal-title').attr("modal-type", "tab_feedback");
+
+        var tab_name = $(this).attr('data-val');
+        $('.modal-title').text(heading_processor(tab_name)).css('text-transform','capitalize');
+
+        $('.modal-title').attr("modal-tab-name", tab_name);
+
+
+});
+//end of tab feedback
+
  /************* for feedback like dislike*/
     $(document).on('click','.like-btn a',function(e){
         e.preventDefault();
@@ -65,15 +84,64 @@ $(document).ready(function() {
         $('#feedback_modal').modal({backdrop: 'static',
     keyboard: false},'show');
     });
+
+
     $('#feedback_submit').on('click',function(){
 
         $('#feedback_form').find(':submit').click();
     });
+
+
     $('#feedback_form').on('submit',function(e){
         e.preventDefault();
         var feedback_val="";
         feedback_val = $('#feedback_text').val();
         var source = $('#source_url').val();
+        var fdbk_type = $('.modal-title').attr('modal-type');
+        $('#feedback_text').val("");
+
+        console.log("fdbk_type", fdbk_type);
+
+        if (fdbk_type && fdbk_type == "tab_feedback") {
+            console.log("submitted for feddback", feedback_val)
+            var sid = $('#search_bar').attr('data-com_id');
+            //var tab_name = $('.modal-title').val()
+            var tab_name = $('.modal-title').attr('modal-tab-name')
+            $('.modal-title').attr("modal-type", "");
+            $('.modal-title').attr('modal-tab-name', '')
+
+            var company =  $('#search_bar').attr('data-com_name');
+            $('#helpBlock2').hide();
+            $('.modal-title').attr("modal-type", "");
+            $('.form-group').removeClass('has-error');
+
+            if (tab_name == "geographical_presence") {
+                tab_name = "geographic";
+            }
+            console.log("tab_name", tab_name)
+            var data = {"company_name" : company,
+                        "tab_name" : tab_name+"_tab",
+                        "feedback_text": feedback_val,
+                        "flag" : "tab_feedback",
+                        "socket_id" : sid}
+
+            if (checkObject(data)) {
+                if (feedback_val) {
+                    socket.emit('get_tab_feedback',data);
+                    $('.alert-success').fadeIn("slow");
+                }
+
+                $(this).prop("disabled",true);
+                setTimeout(function(){
+                    $('.alert-success').fadeOut();
+                    $('#feedback_submit').prop("disabled",false);
+                    $('#feedback_modal').modal('hide');
+                    resetAttributes();
+                },200);
+            }
+
+        }else{
+
         // if(feedback_val && feedback_val.length > 0){
             $('#helpBlock2').hide();
             $('.form-group').removeClass('has-error');
@@ -154,15 +222,10 @@ $(document).ready(function() {
                     }
                   }
 
-
-
-
-
-
             }
             $(this)[0].reset();
 
-
+        }
     });
 
 
@@ -286,8 +349,7 @@ function resetAttributes(){
   text_box.removeAttr("data-key","");
   text_box.removeAttr("data-type","");
   text_box.removeAttr("data-choice","");
-
-
+  $('.modal-title').attr("modal-type", "");
 }
 function getData(sec, key){
     switch (sec) {

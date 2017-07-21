@@ -51,6 +51,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
         
         var tab_name = $(this).attr('data-val');
         $('.modal-title').text(heading_processor(tab_name)).css('text-transform','capitalize');
+        $('.modal-title').attr("modal-tab-name", tab_name);
         
         console.log("clicked tabname", tab_name)
         
@@ -98,20 +99,25 @@ $(document).on('click','.tabfeedback_btn',function(e){
         var source = $('#source_url').val();
         var fdbk_type = $('.modal-title').attr('modal-type');
         $('#feedback_text').val("");
+        console.log("fdbk_type", fdbk_type);
         
         if (fdbk_type && fdbk_type == "tab_feedback") {
+            console.log("submitted for feddback", feedback_val)
+            var sid = $('#search_bar').attr('data-com_id');
+            //var tab_name = $('.modal-title').val()
+            var tab_name = $('.modal-title').attr('modal-tab-name') 
+            $('.modal-title').attr("modal-type", "");
+            $('.modal-title').attr('modal-tab-name', '') 
+            
+            var company =  $('#search_bar').attr('data-com_name');
             $('#helpBlock2').hide();
             $('.modal-title').attr("modal-type", "");
             $('.form-group').removeClass('has-error');
-            
-            console.log("submitted for feddback", feedback_val)
-            var sid = $('#search_bar').attr('data-com_id');
-            var tab_name = $('.modal-title').val()
-            var company =  $('#search_bar').attr('data-com_name');
         
             if (tab_name == "geographical_presence") {
                 tab_name = "geographic";
             }
+            console.log("tab_name", tab_name)
             var data = {"company_name" : company,
                         "tab_name" : tab_name+"_tab",
                         "feedback_text": feedback_val,

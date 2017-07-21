@@ -52,8 +52,9 @@ function tabFeedbackBtn(tab_name, empty_data) {
         }
         
     var sec_name = map_dct_tab_sec[tab_name];
+    var tab_orig_name = map_dct_tab[tab_name]
     
-    var fdbkbtn_html = "<input type ='button' class='tabfeedback_btn' id = "+map_dct_tab.tab_name+" data-type = 'btn_feedback'  value='Send Feedback'>"
+    var fdbkbtn_html = "<input type ='button' class='tabfeedback_btn' id = "+map_dct_tab.tab_name+" data-val = "+tab_orig_name+" data-type = 'btn_feedback'  value='Send Feedback'>"
     
     if (empty_data){    
         $("#"+tab_name+"_tab").append(fdbkbtn_html);

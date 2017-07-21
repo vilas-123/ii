@@ -97,7 +97,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
         feedback_val = $('#feedback_text').val();
         var source = $('#source_url').val();
         var fdbk_type = $('.modal-title').attr('modal-type');
-        
+        $('#feedback_text').val("");
         
         if (fdbk_type && fdbk_type == "tab_feedback") {
             $('#helpBlock2').hide();

@@ -33,6 +33,7 @@
                             <i class="glyphicon glyphicon-search"></i>
                         </button>
                     </span>
+					<div id="xyz"></div>
 
         </div>
 				<div class="ui-autocomplete ui-helper-hidden-accessible">
@@ -60,7 +61,8 @@
 		  <div class="modal-content">
 			<div class="modal-header">
 			  <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-			  <h4 class="modal-title">Modal title</h4>
+			  <h4 class="modal-title" modal-type= "">Modal title</h4>
+			  
 			</div>
 			<div class="modal-body">
 				<form class="form-horizontal" id="feedback_form">
@@ -113,8 +115,11 @@
 				<!-- Tab panes -->
 				<div class="tab-content responsive">
 					<div role="tabpanel" class="tab-pane " id="sec1">
+						<div class="class_sec1"></div>
 						<div class="tab-title">
 							<h4>Company Overview</h4>
+							<a id="overview_tab" style="float:right;"></a>
+				
 							<!-- <div class="like-btn">
 								<a href="" class="up-btn" data-value="company_overview"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
 								<a href="" class="down-btn" data-value="company_overview"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
@@ -136,9 +141,10 @@
 
 
 					<div role="tabpanel" class="tab-pane" id="sec2">
+						<div class="class_sec2"></div>
 						<div class="tab-title">
 							<h4>financial Overview</h4>
-
+							<a id="finance_tab" style="float:right;"></a>
 							<div class="clearfix"></div>
 
 						</div> <!--/tab-title-->
@@ -158,9 +164,10 @@
 
 
 					<div role="tabpanel" class="tab-pane" id="sec3">
-
+						<div class="class_sec3"></div>
 						<div class="tab-title">
 							<h4>SWOT Analysis</h4>
+							<a id="swot_tab" style="float:right;"></a>
 							<div class="clearfix"></div>
 
 						</div> <!--/tab-title-->
@@ -185,6 +192,7 @@
 									<div class="swot-sec-inner grey-bg">
 										<div class="tab-title">
 											<h4>Strengths</h4>
+											
 											<div class="like-btn">
 												<a href="" class="up-btn" style="color: azure;" data-value="swot" data-key="strengths"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
 												<a href="" class="down-btn" style="color: azure;" data-value="swot" data-key="strengths"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
@@ -263,8 +271,10 @@
 					</div> <!--/tab3-->
 
 					<div role="tabpanel" class="tab-pane" id="sec4">
+						<div class="class_sec4"></div>
 						<div class="tab-title">
 							<h4>Strategy</h4>
+							<a id="strategy_tab" style="float:right;"></a>
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
 						<div class="row source">
@@ -302,8 +312,10 @@
 					</div> <!--/tab4-->
 
 					<div role="tabpanel" class="tab-pane" id="sec5">
+						<div class="class_sec5"></div>
 						<div class="tab-title">
 							<h4>ICT</h4>
+							<a id="ict_tab" style="float:right;"></a>
 							<div class="like-btn">
 								<a href="" class="up-btn" data-value="ict" data-key="ict" ><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
 								<a href="" class="down-btn" data-value="ict" data-key="ict"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
@@ -366,8 +378,10 @@
 					</div> <!--/tab5-->
 					<!--/tab7-->
 					<div role="tabpanel" class="tab-pane" id="sec7">
+						<div class="class_sec7"></div>
 						<div class="tab-title">
 							<h4>Recent Development</h4>
+							<a id="development_tab" style="float:right;"></a>
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
 						<div class="row source">
@@ -405,9 +419,10 @@
 					</div>
 
 					<div role="tabpanel" class="tab-pane" id="sec6">
+						<div class="class_sec6"></div>
 						<div class="tab-title">
 							<h4>Key People</h4>
-
+							<a id="people_tab" style="float:right;"></a>
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
 						<div class="row source">
@@ -415,9 +430,12 @@
 						</div>
 						<div id="key_peple"></div>
 					</div> <!--/tab6-->
+					
 					<div role="tabpanel" class="tab-pane" id="sec8">
+						<div class="class_sec8"></div>
 						<div class="tab-title">
 							<h4>Geographical Presence</h4>
+							<a id="geographical_presence_tab" style="float:right;"></a>
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
 						<div class="row source">
@@ -430,9 +448,13 @@
 							</table>
 						</div> <!--/table-responsive-->
 					</div> <!--/tab8-->
+					
+					
 					<div role="tabpanel" class="tab-pane" id="sec9">
+						<div class="class_sec9"></div>
 						<div class="tab-title">
 							<h4>Client Relations</h4>
+							<a id="client_relations_tab" style="float:right;"></a>
 							<!--<div class="like-btn">
 								<a href="" class="up-btn"  data-value="client_relations"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
 								<a href="" class="down-btn"  data-value="client_relations"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>

@@ -37,6 +37,37 @@ if (headers.split("\n").length > 4) {
 
  // swapnilg overview
 
+function tabFeedbackBtn(tab_name, empty_data) {
+
+    var map_dct_tab_sec= {
+            "overview" : "sec1", "finance" : "sec2", "swot" : "sec3",
+            "strategy" : "sec4", "ict" : "sec5", "people" : "sec6",
+            "development" : "sec7", "geographical_presence" : "sec8", "client_relations" : "sec9"       
+    }
+    var map_dct_tab = {
+            "overview" : "overview", "finance" : "finance", "swot" : "swot",
+            "strategy" : "strategy", "ict" : "ict", "people" : "people",
+            "development" : "recent_development", "geographical_presence" : "geographical_presence", "client_relations" : "client_relation"
+            
+        }
+        
+    var sec_name = map_dct_tab_sec[tab_name];
+    var tab_orig_name = map_dct_tab[tab_name]
+    
+    var fdbkbtn_html = "<input type ='button' class='tabfeedback_btn' id = "+map_dct_tab.tab_name+" data-val = "+tab_orig_name+" data-type = 'btn_feedback'  value='Send Feedback'>"
+    
+    if (empty_data){    
+        $("#"+tab_name+"_tab").append(fdbkbtn_html);
+    }else{
+        var class_sec = ".class_" + sec_name;
+        console.log(class_sec)
+        $(class_sec).html('<a style="float:center;">'+fdbkbtn_html+'</a>')
+        $(class_sec).siblings().hide();
+        
+    }
+
+}
+
 
 function heading_processor(key){
        split_list = [];
@@ -87,14 +118,14 @@ function setSource(sec, source){
         //table_json = {"company_data":{"partners":[],"overview":{"website":"www.citrix.com","summarized_description":"(Citrix) is a provider of virtualization, networking and cloud infrastructure solutions. Its solutions include workspaces services, delivery networking products, communications cloud and workflow cloud products. The company markets and licenses its products directly to customers, over the web, and through system integrators in addition to value-added resellers, value-added distributors, OEMs and service providers.","description":"Citrix Systems, Inc. (Citrix) is a provider of virtualization, networking and cloud infrastructure solutions. It undertakes the designing, development and marketing of technology solutions that enable information technology (IT), services to be securely delivered on demand. Its solutions include workspaces services, delivery networking products, communications cloud and workflow cloud products. The company markets and licenses its products directly to customers, over the web, and through system integrators in addition to value-added resellers, value-added distributors, OEMs and service providers. The company, along with its subsidiaries and representative offices, operates in Americas, Europe, the Middle East and Africa; and Asia-Pacific. Citrix is headquartered in Fort Lauderdale, Florida, the US.","founder":"Ed Iacobucci","employees":"9,600","headquarter":"Fort Lauderdale, United States Of America","founded":"1989","address":"851 West Cypress Creek Road, Fort Lauderdale, United States Of America, 33309","geographic_presence":"Located in Hong Kong, India, Switzerland, United States of America","industry_type":"","class":"Public"},"segments":"","clients":[],"sources":["http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329","http://en.wikipedia.org/?curid=309948"],"products":["application delivery industry, virtualization software (daas), saas, cloud, and networking"],"owner":[],"key_financials":{"total_assets":"us$5,481.438 million (2015)","revenue":"3,418","operating_income":"us$350.085 million (2015)","gross_profit":"","fiscal_year_end":"December","net_income":""},"key_insights":""},"company_name":"citrix systems","crawled_timestamp":"","source_name":"","replica":{"company_data":{"partners":[],"founder":[],"source_link":[""],"segments":"","clients":[],"sources":["https://intelligence.kable.co.uk","https://en.wikipedia.org/"],"products":[],"overview":{"website":{"downvote":0,"upvote":0,"source_name":"","source_link":"","id":"1","net_result":0},"summarized_description":{"downvote":0,"upvote":0,"id":"3","net_result":0,"source_name":"","source_link":""},"description":{"id":"5","downvote":0,"net_result":0,"upvote":0,"source_name":"","source_link":""},"employees":{"id":"7","downvote":0,"net_result":0,"upvote":0,"source_name":"","source_link":""},"headquarter":{"id":"8","downvote":0,"net_result":0,"upvote":0,"source_name":"","source_link":""},"founded":{"id":"10","net_result":0,"downvote":0,"upvote":20,"source_name":"","source_link":""},"address":{"id":"12","downvote":0,"upvote":0,"net_result":0,"source_name":"","source_link":""},"geographic_presence":{"downvote":0,"upvote":0,"id":"13","net_result":0,"source_name":"","source_link":""},"industry_type":{"downvote":0,"upvote":0,"id":"14","net_result":0,"source_name":"","source_link":""},"class":{"net_result":0,"downvote":0,"id":"15","upvote":-5,"source_name":"","source_link":""}},"owner":[],"key_financials":{"total_assets":"","revenue":"37,047","operating_income":"","gross_profit":"","fiscal_year_end":"May","net_income":""},"key_insights":""},"company_name":"oracle"}}
         var overview_data = table_json;
         if(!checkObject(table_json)) return; //return if no data
-        
+
         var table_html = '';
         var btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
         if(checkObject(table_json.source_link)){
             setSource('sec1',table_json.source_link);
         }
         if(checkObject(table_json.overview)) {
-          
+
           for(var key in table_json.overview){
               if (table_json.overview[key] && table_json.overview[key] !== '' && table_json.overview[key].length > 0){
                   btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
@@ -179,7 +210,7 @@ function setSource(sec, source){
           }
           }
           localStorage.setItem('swot',JSON.stringify(swot_json.swot));
-          
+
 
         }
 
@@ -285,10 +316,15 @@ socket.on("tata_overview_to_ui", function(tata_overview){
     {
         localStorage.setItem('company_overview',JSON.stringify(tata_overview));
         overview(tata_overview.company_data);
+        tabFeedbackBtn("overview", true)
         setTimeout(function(){
             $('.loader').hide();
         },1000);
         enableTabs('overview','sec1');
+        
+    }else{
+        enableTabs('overview','sec1');
+        tabFeedbackBtn("overview", false)
     }
 
 });
@@ -323,6 +359,7 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
         setSource('sec4',tata_strategy.strategy_data.company_data.source_link);
     }
     if(tata_strategy && checkObject(tata_strategy.strategy_data) && checkObject(tata_strategy.strategy_data.company_data)){
+        tabFeedbackBtn("strategy", true)
         localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));
         createStratergy(tata_strategy.strategy_data.company_data.data);
 
@@ -330,6 +367,9 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
         $('.loader').hide();
     },1000);
         enableTabs('strategy','sec4');
+    } else{
+        enableTabs('strategy','sec4');
+        tabFeedbackBtn("strategy", false)
     }
 
 });
@@ -337,24 +377,32 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
 socket.on("tata_swot_to_ui", function(tata_swot){
     console.log("tata_swot.swot_data::: ", tata_swot);
     if(tata_swot && tata_swot.swot_data){
+        tabFeedbackBtn("swot", true)
         localStorage.setItem('swot_data',JSON.stringify(tata_swot));
         swot(tata_swot.swot_data);
         enableTabs('swot','sec3');
         setTimeout(function(){
         $('.loader').hide();
     },1000);
+    }else{
+        enableTabs('swot','sec3');
+        tabFeedbackBtn("swot", false)
     }
 });
 
 socket.on("tata_finance_to_ui", function(tata_finance){
     console.log("tata_finance.finance_data::: ", tata_finance.finance);
     if(tata_finance && tata_finance.finance){
+        tabFeedbackBtn("finance", true)
         finance(tata_finance.finance);
         localStorage.setItem('financial_overview',JSON.stringify(tata_finance.finance));
         setTimeout(function(){
         $('.loader').hide();
     },1000);
         enableTabs('finance','sec2');
+    }else{
+        enableTabs('finance','sec2');
+        tabFeedbackBtn("finance", false)
     }
 });
 
@@ -407,7 +455,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
             setSource('sec5',ict_data.ict_data.source_link);
         }
 
-
+        tabFeedbackBtn("ict", true)
         if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
         {
             createICTchart('byFunction', ict_data.ict_data.byFunction, '');
@@ -431,6 +479,9 @@ socket.on("tata_ict_to_ui", function(ict_data){
         $('.loader').hide();
     },1000);
         enableTabs('ict','sec5');
+    }else{
+        enableTabs('ict','sec5');
+        tabFeedbackBtn("ict", false)
     }
 });
 function testpeople(){
@@ -453,7 +504,7 @@ socket.on("tata_people_to_ui", function(people_data){
     console.log("people.data::: ", people_data);
     if(people_data){
         ui_people_data = JSON.parse(people_data);
-
+        
            if(checkObject(ui_people_data) && checkObject(ui_people_data.people_data) && checkObject(ui_people_data.people_data.source_link)){
               setSource('sec6',ui_people_data.people_data.source_link);
           }
@@ -461,6 +512,7 @@ socket.on("tata_people_to_ui", function(people_data){
 
           // TODO: json .parse in actual data
           if( checkObject(ui_people_data) && checkObject(ui_people_data.people_data.company_data)){
+            tabFeedbackBtn("people", true)
               localStorage.setItem('key_people',JSON.stringify(ui_people_data.people_data));
                  orgChart(ui_people_data.people_data.company_data);
               setTimeout(function(){
@@ -468,6 +520,9 @@ socket.on("tata_people_to_ui", function(people_data){
           },1000);
               enableTabs('people','sec6');
           }
+    }else{
+        enableTabs('people','sec6');
+        tabFeedbackBtn("people", false)
     }
 
 });
@@ -491,6 +546,7 @@ socket.on("tata_recent_development_data_to_ui", function(recent_dev){
     console.log("tata_recent_development_data_to_ui .data::: ", recent_dev);
     if(recent_dev && recent_dev.recent_development_data && !$.isEmptyObject(recent_dev.recent_development_data)){
         if(checkObject(recent_dev.recent_development_data.company_data)){
+            tabFeedbackBtn("development", true)
             createRecentDevelopmentTable(recent_dev.recent_development_data.company_data);
 
             localStorage.setItem('recent_development',JSON.stringify(recent_dev));
@@ -499,6 +555,9 @@ socket.on("tata_recent_development_data_to_ui", function(recent_dev){
             },1000);
             enableTabs('development','sec7');
       }
+    }else{
+        enableTabs('development','sec7');
+        tabFeedbackBtn("development", false)
     }
 
 });
@@ -507,12 +566,17 @@ socket.on("tata_recent_development_data_to_ui", function(recent_dev){
 socket.on("tata_client_relation_socket_to_ui", function(client_relation){
     console.log("tata_client_relation_socket_to_ui .data::: ", client_relation);
      if(client_relation && client_relation.client_relation_data && !$.isEmptyObject(client_relation.client_relation_data)){
+        tabFeedbackBtn("client_relations", true)
         createClientRelation(client_relation.client_relation_data);
         localStorage.setItem('client_relations',JSON.stringify(client_relation.client_relation_data));
         setTimeout(function(){
         $('.loader').hide();
     },1000);
        enableTabs('client_relations','sec9');
+       
+    }else{
+        enableTabs('client_relations','sec9');
+        tabFeedbackBtn("client_relations", false)
     }
 });
 
@@ -534,7 +598,8 @@ function testgeo(){
 
 socket.on("tata_geographic_presence_to_ui", function(geograph_data){
     console.log("tata_geographic_presence_to_ui .data::: ", geograph_data);
-     if(geograph_data && checkObject(geograph_data.geographic_presence_data) && checkObject(geograph_data.geographic_presence_data.company_data)){
+    if(geograph_data && checkObject(geograph_data.geographic_presence_data) && checkObject(geograph_data.geographic_presence_data.company_data)){
+        tabFeedbackBtn("geographical_presence", true)
         createGeographData(geograph_data.geographic_presence_data.company_data);
         localStorage.setItem('geographical_presence',JSON.stringify(geograph_data));
 
@@ -542,6 +607,9 @@ socket.on("tata_geographic_presence_to_ui", function(geograph_data){
         $('.loader').hide();
     },1000);
        enableTabs('geographical_presence','sec8');
+    }else{
+        enableTabs('geographical_presence','sec8');
+        tabFeedbackBtn("geographical_presence", false)
     }
 });
 
@@ -593,16 +661,19 @@ socket.on('ur_id', function(data) { //connected event
     myId = data.conId;
     var company = getParameterByName('company',window.location);
     var section = getParameterByName('section',window.location);
-    if(company){
+    var company_id = getParameterByName('id',window.location);
+    var s_id = getParameterByName('sid',window.location);
+    if(company && company_id){
         $('.loader').show();
           var date = new Date();
                 var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
                 date = new Date(timestamp);
          var time_stamp = date.getTime();
                 time_stamp = time_stamp /1000;
-        var dataTosSend = {'company':company, 'timestamp': time_stamp ,"remote_ip":remote_ip};
+        var dataTosSend = {'company':company, 'timestamp': time_stamp ,"remote_ip":remote_ip,"_id":company_id,"url_id":s_id};
         $('#search_bar').val(company);
         $('#search_bar').attr('data-com_name',company);
+        $('#search_bar').attr('data-com_id',company_id);
 
         if(section){
 
@@ -613,6 +684,7 @@ socket.on('ur_id', function(data) { //connected event
           $('#'+tab+' a').attr('data-toggle','tab');
           $('#'+tab+' a').click();
         }
+        //sendClickData(company_id);
         socket.emit('get_company', dataTosSend);
     } else {
         //$('.loader').hide();
@@ -663,7 +735,7 @@ function companySuggetions(data)
         $('#search_bar').attr('data-com_name',$(this).attr('data-name'));
 
         sendClickData($(this).attr('data-value'));
-        insertParam("company",$(this).attr('data-name'));
+        insertParam({"company":$(this).attr('data-name'),"id":$(this).attr('data-value'),"sid":myId});
         clearData();
 
         $('.loader').show();
@@ -673,17 +745,35 @@ function companySuggetions(data)
 
 
 }
-function insertParam(key, value)
+function insertParam(urlObject)
 {
-    key = encodeURI(key); value = encodeURI(value);
+    if (checkObject(urlObject)) {
+      var url = window.location;
+      url = url.href.split('?')[0];
+      var kvp = '';
+          for (var key in urlObject) {
+            if (urlObject.hasOwnProperty(key)) {
 
-    kvp = key + '=' + value;
-    var url = window.location;
-    console.log(url);
-    url = url.href.split('?')[0];
-     console.log("kvp",kvp);
+              key = encodeURI(key); value = encodeURIComponent(urlObject[key]);
+              kvp += key + '=' + value;
+              if (key!="sid") {
+                kvp += '&';
+              }
 
-    history.pushState("", "", url+'?'+kvp);
+
+              console.log(url);
+
+
+               console.log("kvp",kvp);
+
+              console.log(key + " -> " +urlObject[key]);
+            }
+          }
+        history.pushState("", "", url+'?'+kvp);
+    }
+
+
+
 }
 
 
@@ -721,7 +811,7 @@ function clearData(){
     $('#sec7').removeClass('active');
     $('#sec8').removeClass('active');
     $('#sec9').removeClass('active');
-
+    
     var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations"];
     for(var row in ar){
         $('#'+ar[row]).addClass('disabled');

@@ -16,20 +16,24 @@ class GeneratePattern():
         self.quarter_list = []
         self.key_list = []
         self.final_dict = {}
+        self.key_mapper_dict = {}
+        self.org_dict = {}
         
     def selectKey(self, key_list):
         key = random.choice(key_list)
         return key
     
-    def startProcess(self, data):
+    def startProcess(self, json_data):
         merged_dict = {}
         try:
-            self.data = data
+            self.org_dict = json_data
+            self.data = self.dataChanger()
             to_select_key = [ 'yearly', 'quarterly' ]
             for select_key in to_select_key:
                 final_dict = self.generate_template(select_key)
             if final_dict and len(final_dict.keys()) > 0:
                 merged_dict = self.mergeDict(final_dict)
+            merged_dict = self.keyChanger(merged_dict)
         except Exception,e :
             print "Exception Occurred", e
             print traceback.format_exc()
@@ -143,7 +147,7 @@ class GeneratePattern():
         for key in to_send_template:
             if key in self.data:
                 for i in self.data[key]:
-                    self.data[key][i].append({ 'text' : to_send_template[key][i] })        
+                    self.data[key][i].append({ 'text' : to_send_template[key][i] })
         return self.data
             
     def sortQuarter(self, data):
@@ -152,6 +156,92 @@ class GeneratePattern():
         output = ["Q"+str(i)[-1]+"'"+str(i)[:4] for i in temp]
         return output
     
+    def dataChanger(self):
+        changed_data = {}
+        for keyz in self.org_dict:
+            changed_data[keyz] = {}
+            if keyz in ['yearly', 'quarterly'] and self.org_dict[keyz]:
+                self.key_mapper_dict[keyz] = {}
+                for key in self.org_dict[keyz]:
+                    new_key = key.split('@#@')[0]
+                    self.key_mapper_dict[keyz][new_key] = key
+                    changed_data[keyz][new_key] = self.org_dict[keyz][key]
+            else:
+                changed_data[keyz] = self.org_dict[keyz]
+        return changed_data
+    
+    def keyChanger(self, data):
+        new_data = {}
+        for keyz in data:
+            if keyz in self.key_mapper_dict and keyz in ['yearly', 'quarterly']:
+                new_data[keyz] = {}
+                for key in data[keyz]:
+                    n_key = self.key_mapper_dict[keyz][key]
+                    new_data[keyz][n_key] = data[keyz][key]
+            else:
+                new_data[keyz] = data[keyz]
+        # print json.dumps(new_data, indent = 4)
+        return new_data
+    
 if __name__ == '__main__':
     obj = GeneratePattern()
-    obj.startProcess()
+    json_data = {
+        "yearly" : {
+        },
+        "source_name" : [ 
+            "kable", 
+            "yahoo"
+        ],
+        "format" : "MILLION",
+        "source_link" : [ 
+            "http://intelligence.kable.co.uk/Company/Summary/, https://in.finance.yahoo.com/quote/"
+        ],
+        "currency" : "USD",
+        "company_name" : "oracle corporation",
+        "quarterly" : {
+            "Operating Income@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_6" : {
+                "Q1'2017" : "2959.00",
+                "Q3'2016" : "2641.00",
+                "Q2'2016" : "3968.00",
+                "Q4'2016" : "3037.00"
+            },
+            "Income Before Tax@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_2" : {
+                "Q1'2017" : "2698.00",
+                "Q3'2016" : "2373.00",
+                "Q2'2016" : "3732.00",
+                "Q4'2016" : "2685.00"
+            },
+            "Total Revenue@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_1" : {
+                "Q1'2017" : "9205.00",
+                "Q3'2016" : "8595.00",
+                "Q2'2016" : "10594.00",
+                "Q4'2016" : "9035.00"
+            },
+            "Net Income@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_5" : {
+                "Q1'2017" : "2239.00",
+                "Q3'2016" : "1832.00",
+                "Q2'2016" : "2814.00",
+                "Q4'2016" : "2032.00"
+            },
+            "Gross Profit@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_4" : {
+                "Q1'2017" : "7313.00",
+                "Q3'2016" : "6819.00",
+                "Q2'2016" : "8658.00",
+                "Q4'2016" : "7238.00"
+            },
+            "Income After Tax@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_0" : {
+                "Q1'2017" : "2239.00",
+                "Q3'2016" : "1832.00",
+                "Q2'2016" : "2814.00",
+                "Q4'2016" : "2032.00"
+            },
+            "Cost of Revenue@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_3" : {
+                "Q1'2017" : "1892.00",
+                "Q3'2016" : "1776.00",
+                "Q2'2016" : "1936.00",
+                "Q4'2016" : "1797.00"
+            }
+        },
+        "crawled_timestamp" : "1500474259.28"
+    }
+    obj.startProcess(json_data)

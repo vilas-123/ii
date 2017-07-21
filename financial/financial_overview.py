@@ -69,7 +69,7 @@ class FinancialDetails(object):
             format1="THOUSANDS"
         return str(currency).upper(),format1
 
-    def getYahooFinancials(self, company_json):
+    def getYahooFinancials(self, company_json, mongo_company_name):
         print "in getYahooFinancials"
         flag = False
         company_finance_data = {}
@@ -111,7 +111,7 @@ class FinancialDetails(object):
                             # soup = BeautifulSoup(result, "lxml")
                             company_finance_data["quarterly"] = self.getYahooTableData(soup)
                             if company_finance_data:
-                                company_finance_data["company_name"] = company_name
+                                company_finance_data["company_name"] = mongo_company_name
                                 self.dumpJson(company_finance_data, self.yahoo_path)
                                 company_finance_data=self.referencer.yahooFinance(company_finance_data)
                                 company_finance_data['source_link'] = [company_url]
@@ -163,7 +163,7 @@ class FinancialDetails(object):
                     row_dict[key_val_list[0]] = dict(zip(headers[2:],key_val_list[2:]))
         return row_dict
     
-    def getKableFinancialDetails(self, company_json):
+    def getKableFinancialDetails(self, company_json, mongo_company_name):
         print "in getKableFinancialDetails"
         company_financial_json = {}
         try:
@@ -183,7 +183,7 @@ class FinancialDetails(object):
                 html = res.content
                 soup = BeautifulSoup(html,'lxml')
                 class_ids = ["FinanceSSL","FinanceDSL","FinanceSISL","FinanceDISL","FinanceCMRL","FinanceARL","FinanceIR"]
-                company_financial_json['company_name'] = company_json["company_name"]
+                company_financial_json['company_name'] = mongo_company_name
                 for class_id in class_ids:
                     company_financial_json[class_id] = self.getKableTableData(soup,class_id)
                 company_financial_json['currency'] = self.kable_currency
@@ -224,7 +224,7 @@ class FinancialDetails(object):
             format1="MILLIONS"
         print str(currency).upper(),format1
         
-    def getInsideViewFinancialDetails(self, company_json):
+    def getInsideViewFinancialDetails(self, company_json, mongo_company_name):
         print "in getInsideViewFinancialDetails"
         company_financial_json = {}
         company_id = re.findall(r'\&id\=(\d+)\&',company_json['inside_view_url'])
@@ -256,7 +256,7 @@ class FinancialDetails(object):
                 count += 1
                 yearly_dict[value] = dict(zip(annual_headers,value_list1))
                 quarterly_dict[value] = dict(zip(quarterly_headers,value_list2))
-            company_financial_json["company_name"] = company_json["company_name"]
+            company_financial_json["company_name"] = mongo_company_name
             self.dumpJson(company_financial_json , self.inside_view_path)
             company_financial_json=self.referencer.insideview(company_financial_json)
             company_financial_json['source_link'] = [insideView_url]

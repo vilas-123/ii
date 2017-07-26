@@ -5,16 +5,20 @@ import re
 from unidecode import unidecode
 from datetime import datetime, timedelta
 from common.get_proxy import GetProxyClass
+from gearman import GearmanClient
 
 class Twitter(object):
 	
 	def __init__(self):
+		with open("./web/config.json") as filename:
+			self.config = json.load(filename)
 		self.proxy_url = GetProxyClass().getProxy()["https"]
 		self.access_token = "514045233-AcBIY78lQEcTGB6Onfn6Kzx5bFwRipuGgzSgCYLG"
 		self.access_token_secret =	"K8Gbb6RBRPAryZL2wqq4Sb7YiSSOzpp8IBzCPBA1amc4K"
 		self.consumer_key = "pDQivIDhjLk2M8dr5Aw13EArN"
 		self.consumer_secret = "rXlos1fdkLVcevM43iHarSGG9nntrgsvaPQx1kVvMrhVVZmlKK"
 		self.to_check_date = datetime.now() - timedelta(days = 365)
+		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 
 	def get_all_tweets(self, twitter_link):
 		screen_name = ""
@@ -58,8 +62,18 @@ class Twitter(object):
 						"friends_count": str(user.friends_count),
 						"location": str(unidecode(user.location)),
 						"twitter_name": str(unidecode(user.name)),
-						"tweets":tweets_list
+						"tweets":tweets_list,
+						"hashtags_most_used":{},
+						"most_retweeted":{}
 					}
+				if user_info:
+					print "getting analysis of tweets"
+					analysis_job =self.gm_client.submit_job("twitter_analysis", json.dumps({"screen_name" :screen_name}))
+					worker_data = json.loads(analysis_job.result)
+					if worker_data and "most_retweeted" in worker_data and worker_data["most_retweeted"]:
+						user_info["most_retweeted"] = worker_data["most_retweeted"]
+					if worker_data and "hashtags_most_used" in worker_data and worker_data["hashtags_most_used"]:
+						user_info["hashtags_most_used"] = worker_data["hashtags_most_used"]
 			except TweepError:
 				print "User has protected tweets"
 		return user_info
@@ -67,6 +81,6 @@ class Twitter(object):
 if __name__ == '__main__':
 	obj = Twitter()
 	a = datetime.now()
-	res = obj.get_all_tweets("_sachinbansal")
+	res = obj.get_all_tweets("billgates")
 	print json.dumps(res, indent=4)
 	print "Time taken: ",datetime.now()-a

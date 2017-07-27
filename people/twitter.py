@@ -69,11 +69,12 @@ class Twitter(object):
 				if user_info:
 					print "getting analysis of tweets"
 					analysis_job =self.gm_client.submit_job("twitter_analysis", json.dumps({"screen_name" :screen_name}))
-					worker_data = json.loads(analysis_job.result)
-					if worker_data and "most_retweeted" in worker_data and worker_data["most_retweeted"]:
-						user_info["most_retweeted"] = worker_data["most_retweeted"]
-					if worker_data and "hashtags_most_used" in worker_data and worker_data["hashtags_most_used"]:
-						user_info["hashtags_most_used"] = worker_data["hashtags_most_used"]
+					if analysis_job.complete:
+						worker_data = json.loads(analysis_job.result)
+						if worker_data and "most_retweeted" in worker_data and worker_data["most_retweeted"]:
+							user_info["most_retweeted"] = worker_data["most_retweeted"]
+						if worker_data and "hashtags_most_used" in worker_data and worker_data["hashtags_most_used"]:
+							user_info["hashtags_most_used"] = worker_data["hashtags_most_used"]
 			except TweepError:
 				print "User has protected tweets"
 		return user_info

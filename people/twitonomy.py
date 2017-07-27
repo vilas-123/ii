@@ -1,4 +1,7 @@
 from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
 import json
 import re
@@ -6,6 +9,7 @@ import gearman
 from pyvirtualdisplay import Display
 from unidecode import unidecode
 import time
+import traceback
 
 class twit(object):
     def __init__(self):
@@ -41,16 +45,16 @@ class twit(object):
     
     def extract(self,job,gearman_job):
         twit_analysis = {"most_retweeted":{},
-                         "users_most_retweeted":{}
+                         "hashtags_most_used":{}
                         }
         try:
             gearman_data = json.loads(gearman_job.data)
             print gearman_data
-            search_user = self.browser.find_element_by_id("getProfile")
-            name  = gearman_data["screen_name"]
-            search_user.send_keys(name)
-            search_user.send_keys(Keys.RETURN)
-            time.sleep(4)
+            name = gearman_data["screen_name"]
+            name = name.strip()
+            self.browser.get("http://www.twitonomy.com/profile.php?sn={}".format(name))
+            WebDriverWait(self.browser, 15).until(EC.presence_of_element_located((By.XPATH,'//*[@id="blocUserTopRTs"]')))
+            time.sleep(5)
             html = self.browser.page_source
             html = html.replace('\\\"',"'")
             html = html.replace("\'","")
@@ -66,10 +70,9 @@ class twit(object):
             if "array_hashtags" in data and data["array_hashtags"]:
                 twit_analysis["hashtags_most_used"] = { "#"+key: value for key, value in data["array_hashtags"].items()}
         except Exception as e:
-            print "Error in extracting analysis data"
-        self.browser.get("http://www.twitonomy.com/dashboard.php")
+            print "Error in extracting analysis data:\n", traceback.format_exc()
         print json.dumps(twit_analysis, indent=4)
-        return json.dumps(twit_analysis, indent = 4)
+        return json.dumps(twit_analysis)
                         
 if __name__ == '__main__':
     twit().gm_worker.work()

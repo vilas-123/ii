@@ -63,8 +63,6 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 
       if(!not_empty_data){
         $(class_sec).siblings().hide();
-      } else {
-        $(class_sec).siblings().show();
       }
 
 

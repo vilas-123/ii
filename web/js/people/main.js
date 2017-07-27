@@ -62,10 +62,10 @@ function CreateProfileHtml(data){
         } else{
             $('#overview_div').hide();
         }
-        if(data.info.existing_customer){
+        if(checkObject(data.info.existing_customer)){
             createExistingCustomerHtml(data.info.existing_customer);
         }
-        if(data.info.experience){
+        if(checkObject(data.info.experience)){
             createChartData(data.info.experience);
         }
 
@@ -349,9 +349,6 @@ function createOverviewHtml(overview,company){
 }
 
 function profileSection(info){
-
-
-
     var html  = '';
     var cnt = 0;
      var div_class = 'col-lg-6 col-md-6 col-sm-6';
@@ -376,7 +373,7 @@ function profileSection(info){
         }
         if(checkObject(info.news)){
             var div_class = 'col-lg-6 col-md-6 col-sm-6';
-            if((cnt==0 || cnt==2) && !checkObject(info.news)){
+            if((cnt==0 || cnt==2) && !checkObject(info.skills)){
                 div_class = 'col-lg-12 col-md-12 col-sm-12';
             }
             html += createSectionNewsDetails(info.news, div_class);
@@ -809,11 +806,6 @@ function getBase64FromImageUrl(url) {
 function exportToPdf(){
     var pdfDoc = new jsPDF('p','px',[580, 630]);
      window.scrollTo(0, 0);
-    //pdfDoc.addHTML($('#sec1')[0], 0, 50, {
-    //  'background': '#fff',
-    //   'margin':5,
-    //},function(){});
-    //
     pdfDoc.addHTML($('#sec6')[0], 0, 0, {
       'background': '#fff',
        'margin':5,

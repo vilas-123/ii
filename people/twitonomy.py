@@ -18,8 +18,8 @@ class twit(object):
     def login(self):
         try:
             print "in login"
-            display = Display(visible=0, size=(1024, 768))
-            display.start()
+            # display = Display(visible=0, size=(1024, 768))
+            # display.start()
             # chromedriver = '/usr/local/bin/chromedriver'
             self.browser = webdriver.Chrome()
             # print ("please wait for 30 seconds")
@@ -37,8 +37,8 @@ class twit(object):
             print "login successful"
         except Exception as e:
             print "Error in Login"
-       
-    
+
+
     def extract(self,job,gearman_job):
         twit_analysis = {"most_retweeted":{},
                          "users_most_retweeted":{}
@@ -69,7 +69,7 @@ class twit(object):
             print "Error in extracting analysis data"
         self.browser.get("http://www.twitonomy.com/dashboard.php")
         print json.dumps(twit_analysis, indent=4)
-        return json.dumps(twit_analysis, indent = 4)
-                        
+        return json.dumps(twit_analysis)
+
 if __name__ == '__main__':
     twit().gm_worker.work()

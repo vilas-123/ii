@@ -13,6 +13,7 @@ from time import sleep
 from common.iv_api import InsideViewApi
 from common.mongo_get_store import MongoGetStore
 from helper.country_abbr import nameChanger
+from geographic.bing_api import SearchBing
 reload(sys)
 sys.setdefaultencoding('utf-8')
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -25,6 +26,7 @@ class GeographicPresence(object):
             self.worker_names = json.load(worker_names)
         with open('./geographic/continent_company_syn.json') as f:
             self.master = json.load(f)
+        self.bing_api_obj = SearchBing()
         self.iv_api = InsideViewApi()
         self.mongo_obj = MongoGetStore()
         self.country_list_iv = []
@@ -50,8 +52,10 @@ class GeographicPresence(object):
             kable_summary_link = data_dict["summary_link"]
             kable_source = data_dict["kable_source"]
             timestamp = data_dict["timestamp"]
+            comp_orig_name = ""
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
+                if "company_name" in company_dict[0]:  comp_orig_name = company_dict[0]["company_name"]
 
             geographic_presence = self.getDataFromMongo(mongo_company_name, self.config["geographic_collection"])
             if not geographic_presence:
@@ -62,7 +66,9 @@ class GeographicPresence(object):
                 # print "excel_countries", excel_countries
                 # print "kable_countries", kable_countries
                 # print "self.country_list_iv", self.country_list_iv
-                final_country_list = kable_countries + self.country_list_iv + excel_countries
+                # bing_countries, bing_dct = self.bing_api_obj.get_locations([comp_orig_name])
+                bing_countries, bing_dct = [], {}
+                final_country_list = kable_countries + self.country_list_iv + excel_countries + bing_countries
                 geographic_presence = self.arrangeCountry(final_country_list)
 
                 new_geo_dct = {}
@@ -83,6 +89,8 @@ class GeographicPresence(object):
                     geographic_presence["source_link"].append("iv")
                 if excel_countries:
                     geographic_presence["source_link"].append("excel file")
+                if bing_dct:
+                    geographic_presence["source_link"].extend(bing_dct.keys())
 
                 new_geographic_presence, replica_json = self.geographicConversion(geographic_presence, timestamp)
                 if not all(len(val)>0 for k, val in geographic_presence.iteritems()):

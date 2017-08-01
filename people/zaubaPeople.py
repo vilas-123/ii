@@ -46,7 +46,7 @@ class KeyPeopleZauba():
                 "crawled_timestamp" : 0
             }
             search_link = ""
-            db_data = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_id" : output["company_id"], "source": output["source_name"]})
+            db_data = self.mongo_obj.getCompanyDataWithSource({ "collection_name" : self.config["people_collection"], "company_id" : output["company_id"], "source": output["source_name"]})
             if db_data:
                 output = db_data[0]
                 print "Got data from ", self.config["people_collection"]
@@ -101,7 +101,7 @@ class KeyPeopleZauba():
             
             output["collection_name"] = self.config["people_collection"]
             print json.dumps(output, indent=4)
-            self.mongo_obj.storeCompanyData(output)
+            self.mongo_obj.storeCompanyDataWithSource(output)
             if "_id" in output:
                 del output["_id"]
             data_to_send = {

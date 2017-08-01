@@ -17,6 +17,8 @@ class MongoGetStore(object):
         result = []
         company_id = req_obj["company_id"]
         collection_name = req_obj["collection_name"]
+        # if company_id == 0:
+        #     company_id = 123
         try:
             source_collection = self.source_db[str(collection_name)]
             records = source_collection.find({"company_id": company_id})
@@ -24,6 +26,25 @@ class MongoGetStore(object):
                 print "Data retreived for! ", collection_name , "from mongo."
                 del record["_id"]
                 result.append(record)
+        except:
+            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+        return result
+
+    def getCompanyDataWithSource(self, req_obj):
+        result = []
+        company_id = req_obj["company_id"]
+        collection_name = req_obj["collection_name"]
+        source_name = req_obj.get("source_name", "")
+        # if company_id == 0:
+        #     company_id = 123
+        try:
+            source_collection = self.source_db[str(collection_name)]
+            records = source_collection.find({"company_id" : company_id, "source_name" : source_name})
+            for record  in records:
+                print "Data retreived for! ", collection_name , "from mongo."
+                del record["_id"]
+                result.append(record)
+                break
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
@@ -49,11 +70,26 @@ class MongoGetStore(object):
             print "\t\t Exception in getFinanceData: ", traceback.format_exc()
         return result
 
+    def storeCompanyDataWithSource(self, resp_obj):
+        company_id = resp_obj["company_id"]
+        collection_name = resp_obj["collection_name"]
+        source_name = resp_obj.get("source_name", "")
+        source_collection = self.source_db[str(collection_name)]
+        # if company_id == 0:
+        #     company_id = 123
+        try:
+            if source_name and company_id:
+                if not source_collection.find({"company_id" : company_id, "source_name" : source_name}).count():
+                    source_collection.insert_one(resp_obj)
+            print resp_obj["company_id"], ":==>> data inserted in mongo!"
+            # else: print "Data is already avaliable for: ", collection_name
+        except:
+            print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
+
     def storeCompanyData(self, resp_obj):
         company_id = resp_obj["company_id"]
         collection_name = resp_obj["collection_name"]
         source_collection = self.source_db[str(collection_name)]
-
         try:
             # if not source_collection.find({"company_name": company_name}).count():
             source_collection.insert_one(resp_obj)
@@ -61,6 +97,7 @@ class MongoGetStore(object):
             # else: print "Data is already avaliable for: ", collection_name
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
+
 
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----

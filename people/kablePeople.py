@@ -1,12 +1,25 @@
 import requests
 import json, time
 import traceback
+import pickle
+from copy import deepcopy
+from datetime import datetime
 from common.get_proxy import GetProxyClass
+from common.mongo_get_store import MongoGetStore
+from gearman import GearmanWorker, GearmanClient
 
 class KeyPeopleKable():
 	
 	def __init__(self):
+		with open("./web/config.json") as filename:
+			self.config = json.load(filename)
+		with open("./common/worker_name.config") as worker_names:
+			self.worker_names = json.load(worker_names)
+		self.mongo_obj = MongoGetStore()
 		self.proxy_dict = GetProxyClass().getProxy()
+		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+		self.gm_worker.register_task(str(self.worker_names["people_kable"]),self.extractEmployee)
 
 	def extractAddress(self, company_data):
 		address = ""
@@ -18,85 +31,126 @@ class KeyPeopleKable():
 		return address
 	
 	def addRootCompany(self, emp_list, summary_response):
-		final_output = [
-			{
-			  "reportsToId":  None, 
-			  "contact": summary_response["TelephoneNumber"], 
-			  "image_url": "images/company1.jpg", 
-			  "title": "", 
-			  "department": "", 
-			  "fullName": summary_response["Title"], 
-			  "address": self.extractAddress(summary_response), 
-			  "children": [],
-			  # "id": 1, 
-			  "email": ""
-			} ]
-		for each in emp_list:
-			final_output[0]["children"].append(each)
-		return final_output
+		company_root = deepcopy(self.common_fields)
+		if "TelephoneNumber" in summary_response:
+			company_root["contact"] = summary_response["TelephoneNumber"]
+		company_root["fullName"] = summary_response["Title"]
+		company_root["image_url"] = "images/company1.jpg"
+		company_root["address"] = self.extractAddress(summary_response)
+		del company_root["id"]
+		company_root["root"] = True
+		del company_root["cxo"]
+		emp_list.insert(0, company_root)
+		return emp_list
 
-	def extractEmployee(self, session, url, kable_source):
-		result = []
+	def extractEmployee(self, gearman_job, job):
+		print "call received"
 		try:
-			node_name = ""
-			summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+url
-			summary_response = session.get(summary_link, proxies = self.proxy_dict)
-			if summary_response.status_code == 200:
-				summary_response = summary_response.json()
-				if "KeyEmployees" in summary_response.keys() and summary_response["KeyEmployees"]:
-					keyEmp = summary_response["KeyEmployees"]
-					counter = 0
-					for each in keyEmp:
-						counter += 1
-						details = {}
-						details["joined"] = ""
-						# details["id"] = each["Id"]
-						details["fullName"] = each["FullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
-						details["title"] = each["JobTitle"]
-						if each["Joined"] is not None:
-							details["joined"] = each["Joined"]
-						details["reportsToId"] = None
-						details["address"] = ""
-						details["image_url"] = "images/icon-person1.png"
-						details["department"] = ""
-						details["email"] = ""
-						details["contact"] = ""
-						details["children"] = []
-						result.append(details)
+			gearman_data = json.loads(job.data)
+			socket_id = gearman_data["socket_id"]
+			company_dict = gearman_data["company_dict"]
+			session = pickle.loads(gearman_data["session"])
+			url = company_dict[0]["site_link"]["kable"]
+			company_name = company_dict[0]["company_name"]
+			kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + str(company_name) + "&n=" + str(company_dict[0]["pid"])
+			output = {
+				"company_id": company_dict[0]["id"],
+				"source_name" : "kable",
+				"company_name" : company_name,
+				"source_link" : [ 
+					kable_source
+				],
+				"company_data" : [],
+				"crawled_timestamp" : 0
+			}
+			db_data = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_id" : output["company_id"], "source": output["source_name"]})
+			if db_data:
+				output = db_data[0]
+				print "Got data from ", self.config["people_collection"]
 			else:
-				print "response code from kable : ",summary_response.status_code,":",summary_response.reason
-			
-			if result:
-				result = self.addRootCompany(result, summary_response)
-		except Exception:	
-			print traceback.format_exc()
-		return result
+				print "getting data.."
+				try:
+					company_data = []
+					node_name = ""
+					summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+url
+					resp = session.get(summary_link, proxies = self.proxy_dict)
+					if resp.status_code == 200 and "json" in dir(resp):
+						summary_response = resp.json()
+						if "KeyEmployees" in summary_response.keys() and summary_response["KeyEmployees"]:
+							keyEmp = summary_response["KeyEmployees"]
+							counter = 0
+							self.common_fields = {
+									"id": 0,
+									"reportsToId" : None,
+									"title" : "",
+									"email" : "",
+									"contact" : "",
+									"image_url" : "images/icon-person1.png",
+									"address" : "",
+									"department" : "",
+									"fullName" : "",
+									"children" : [],
+									"geography" : "",
+									"linkedInUrl":"",
+									"twitterHandle":"",
+									"city":"",
+									"country":"",
+									"country_code":"",
+									"cxo" : False
+								}
+							for each in keyEmp:
+								counter += 1
+								details = deepcopy(self.common_fields)
+								# details["id"] = each["Id"]
+								details["fullName"] = each["FullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
+								details["title"] = each["JobTitle"]
+								if each["BoardId"] == "1":
+									details["cxo"] = True 
+								company_data.append(details)
+					else:
+						print "response code from kable : ",summary_response.status_code,":",summary_response.reason
+					
+					if company_data:
+						company_data = self.addRootCompany(company_data, summary_response)
+						output["company_data"] = company_data
+						output["crawled_timestamp"] = int(datetime.utcnow().strftime("%s"))
+				except Exception:	
+					print "ERROR in crawl\n",traceback.format_exc()
+			output["collection_name"] = self.config["people_collection"]
+			print json.dumps(output, indent=4)
+			self.mongo_obj.storeCompanyData(output)
+			if "_id" in output:
+				del output["_id"]
+			data_to_send = {
+				"socket_id": socket_id,
+				"timestamp": gearman_data["timestamp"],
+				"data": output,
+				"total_calls": gearman_data["total_calls"]
+			}
+			self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
+		except Exception:
+			print "ERROR in extractEmployee()\n",traceback.format_exc()
+			output = {
+				'source_link': [],
+				'source_name': 'kable',
+				'company_data': [],
+				'crawled_timestamp': ""
+			}
+			total_calls = gearman_data.get("total_calls", "")
+			socket_id = gearman_data.get("socket_id", "")
+			time_stamp = gearman_data.get("timestamp", "")
+			data_to_send = {
+				"socket_id": socket_id,
+				"timestamp": time_stamp,
+				"data": output,
+				"total_calls": total_calls
+			}
+
+		return json.dumps({})
 
 if __name__ == '__main__':
 	obj = KeyPeopleKable()
-	name=""
-	auth = {
-	"pwd":"evs@1234",
-	"rme":"true",
-	"uid":"Smriti.singh@tatacommunications.com"
-	}
-	# company_name = "genpact"
-	# req_obj = requests.Session()
-	# req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth)
-	# url = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name)
-	# search_response = req_obj.get(url, proxies = self.proxy_dict)
-	# intermediate_res = search_response.json()
-	# if "ClientProspectors" in intermediate_res and intermediate_res["ClientProspectors"] is not None:
-	# 	if len(intermediate_res["ClientProspectors"]) > 0:
-	# 		node_name = str(intermediate_res["ClientProspectors"][0]["ClientProspectorProperties"]["P_CompanyUrlNode"])
-	# if node_name:
-	# 	name = node_name
-	# if not name:
-	# 	print "compnay not found"
-	# else:
-	# 	result = obj.extractEmployee(req_obj, name)
-	# 	print json.dumps(result, indent=4)
-	# req_obj.close()
-	# 
+	print "waiting for call..."
+	KeyPeopleKable().gm_worker.work()
 	
 	

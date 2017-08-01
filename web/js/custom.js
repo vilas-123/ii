@@ -111,6 +111,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
             $('.modal-title').attr('modal-tab-name', '')
 
             var company =  $('#search_bar').attr('data-com_name');
+            var company_id =  $('#search_bar').attr('data-com_id');
             $('#helpBlock2').hide();
             $('.modal-title').attr("modal-type", "");
             $('.form-group').removeClass('has-error');
@@ -119,12 +120,16 @@ $(document).on('click','.tabfeedback_btn',function(e){
                 tab_name = "geographic";
             }
             console.log("tab_name", tab_name)
-            var data = {"company_name" : company,
-                        "tab_name" : tab_name+"_tab",
-                        "feedback_text": feedback_val,
-                        "flag" : "tab_feedback",
-                        "socket_id" : sid}
 
+
+            if (company_id) {
+              var data = {"company_name" : company,
+                          "company_id" : company_id,
+                          "tab_name" : tab_name+"_tab",
+                          "feedback_text": feedback_val,
+                          "flag" : "tab_feedback",
+                          "socket_id" : sid}
+            }
             if (checkObject(data)) {
                 if (feedback_val) {
                     socket.emit('get_tab_feedback',data);
@@ -397,6 +402,7 @@ var getAll = {
             if (checkObject(data.replica.company_data.overview[key])) {
                  tmp_data_to_send[key] = data.replica.company_data.overview[key];
                  data_to_send["company_name"] = data.company_name;
+                 data_to_send["company_id"] = data.company_id;
                  data_to_send[sec] = tmp_data_to_send;
             }
        }
@@ -418,6 +424,7 @@ var getAll = {
            if (checkObject(data.replica.company_data.swot[key])) {
                 tmp_data_to_send[key] = data.replica.company_data.swot[key];
                 data_to_send["company_name"] = data.replica.company_name;
+                data_to_send["company_id"] = data.replica.company_id;
                 data_to_send[sec] = tmp_data_to_send;
            }
       }
@@ -439,6 +446,7 @@ var getAll = {
            if (checkObject(data.replica.company_data)) {
                 tmp_data_to_send[key] = data.replica.company_data.ict;
                 data_to_send["company_name"] = data.company_name;
+                data_to_send["company_id"] = data.company_id;
                 data_to_send[sec] = tmp_data_to_send;
 
            }
@@ -463,6 +471,7 @@ var getAll = {
            if (checkObject(data.replica.company_data[key_added[0]])) {
                 tmp_data_to_send[key] = data.replica.company_data[key_added[0]][key_added[1]];
                 data_to_send["company_name"] = data.company_data.company_name;
+                data_to_send["company_id"] = data.company_data.company_id;
                 data_to_send[sec] = tmp_data_to_send;
 
            }
@@ -483,6 +492,7 @@ var getAll = {
            if (checkObject(data.replica[key])) {
                 tmp_data_to_send[key] = data.replica[key];
                 data_to_send["company_name"] = data.company_name;
+                data_to_send["company_id"] = data.company_id;
                 data_to_send[sec] = tmp_data_to_send;
            }
       }
@@ -502,6 +512,7 @@ var getAll = {
            if (checkObject(data.replica[key])) {
                 tmp_data_to_send[key] = data.replica[key];
                 data_to_send["company_name"] = data.company_name;
+                data_to_send["company_id"] = data.company_id;
                 data_to_send[sec] = tmp_data_to_send;
            }
       }
@@ -522,6 +533,7 @@ var getAll = {
            if (checkObject(data.replica.company_data[key_added[1]])) {
                 tmp_data_to_send[key] = data.replica.company_data[key_added[1]];
                 data_to_send["company_name"] = data.company_name;
+                data_to_send["company_id"] = data.company_id;
                 data_to_send[sec] = tmp_data_to_send;
            }
       }
@@ -554,6 +566,7 @@ var getAll = {
            if (checkObject(tmp_data_to_send)) {
 
                 data_to_send["company_name"] = data.company_name;
+                data_to_send["company_id"] = data.company_id;
                 data_to_send[sec] = tmp_data_to_send;
            }
       }

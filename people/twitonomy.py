@@ -21,32 +21,30 @@ class twit(object):
     def login(self):
         try:
             print "in login"
-            display = Display(visible=0, size=(1024, 768))
-            display.start()
+            # display = Display(visible=0, size=(1024, 768))
+            # display.start()
             # chromedriver = '/usr/local/bin/chromedriver'
             self.browser = webdriver.Chrome()
             # print ("please wait for 30 seconds")
             # browser.implicitly_wait(30) # seconds
             # actions = webdriver.ActionChains(browser)
             self.browser.get("http://www.twitonomy.com/auth.php")
-	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,"//*[@id='btnSignIn']/img")))
+            WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,"//*[@id='btnSignIn']/img")))
             sign = self.browser.find_element_by_xpath("//*[@id='btnSignIn']/img")
             sign.click()
-	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="username_or_email"]')))
+            WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="username_or_email"]')))
             username = self.browser.find_element_by_xpath('//*[@id="username_or_email"]')
-	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="password"]')))
+            WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="password"]')))
             password = self.browser.find_element_by_xpath('//*[@id="password"]')
             username.send_keys("saranyu55")
             password.send_keys("surya2612")
-	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,"//*[@id='allow']")))
+            WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,"//*[@id='allow']")))
             login_attempt = self.browser.find_element_by_xpath("//*[@id='allow']")
             login_attempt.submit()
             print "login successful"
         except Exception as e:
             print traceback.format_exc()
-	    
-       
-    
+
     def extract(self,job,gearman_job):
         twit_analysis = {"most_retweeted":{},
                          "users_most_retweeted":{}
@@ -54,23 +52,23 @@ class twit(object):
         try:
             gearman_data = json.loads(gearman_job.data)
             print gearman_data
-	    curr_url = self.browser.current_url
-	    if "login_challenge" in curr_url:
-		print "\nLogin challange thrown by twitonomy\n"
-	    	WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "challenge_response")))
-		ph_number = self.browser.find_element_by_id("challenge_response")
-		ph_number.send_keys("8275208848")
-		WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "email_challenge_submit")))
-		submit_button = self.browser.find_element_by_id("email_challenge_submit")
-		submit_button.submit()
-		print "\nphone number submitted !!!\n"
+            curr_url = self.browser.current_url
+            if "login_challenge" in curr_url:
+                print "\nLogin challange thrown by twitonomy\n"
+                WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "challenge_response")))
+                ph_number = self.browser.find_element_by_id("challenge_response")
+                ph_number.send_keys("8275208848")
+                WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "email_challenge_submit")))
+                submit_button = self.browser.find_element_by_id("email_challenge_submit")
+                submit_button.submit()
+                print "\nphone number submitted !!!\n"
 
-	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "getProfile")))
+            WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "getProfile")))
             search_user = self.browser.find_element_by_id("getProfile")
             name  = gearman_data["screen_name"]
             search_user.send_keys(name)
             search_user.send_keys(Keys.RETURN)
-	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "hashtagsTable")))
+            WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "hashtagsTable")))
             html = self.browser.page_source
             html = html.replace('\\\"',"'")
             html = html.replace("\'","")
@@ -87,10 +85,11 @@ class twit(object):
                 twit_analysis["hashtags_most_used"] = { "#"+key: value for key, value in data["array_hashtags"].items()}
         except Exception as e:
             print traceback.format_exc()
-	    
+        
         self.browser.get("http://www.twitonomy.com/dashboard.php")
         print json.dumps(twit_analysis, indent=4)
         return json.dumps(twit_analysis)
-                        
+
+
 if __name__ == '__main__':
     twit().gm_worker.work()

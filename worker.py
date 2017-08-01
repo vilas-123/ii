@@ -19,6 +19,7 @@ from fuzzywuzzy.fuzz import ratio as similarity_ratio
 from helper.cleaner import Cleaner
 from pymongo import MongoClient
 from socketIO_client import SocketIO
+import base64
 
 
 
@@ -143,6 +144,11 @@ class Runner(object):
                     self.mongo_obj.storeCompanyList(company_name, results)
 
                 results = [res for res in results if "city" in res]
+                
+                for comp_data in results:
+                    generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
+                    company_id = base64.b64encode(generate_id_string)
+                    comp_data["id"] = company_id
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 # print json.dumps(results, indent = 4)
                 if results:
@@ -218,12 +224,16 @@ class Runner(object):
             redis_data = json.loads(self.redis_obj.get(json_data["url_id"]))
         else:
             redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
-        comp_data = filter(lambda x:x["id"] == int(json_data["_id"]),redis_data)
+        comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
         found_flag, ppt_name = self.checkPptInFolder(comp_data)
         print "ppt found in folder", found_flag, ppt_name
+        # if comp_data:
+        #     generate_id_string = comp_data[0]["company_name"] + "_" + comp_data[0]["city"] + "_" + comp_data[0]["country"]
+        #     company_id = base64.b64encode(generate_id_string)
+        #     comp_data[0]["id"] = company_id
         data_to_send = {
                         "company_data" : comp_data,
                         "req_obj_kable" : req_obj_kable,
@@ -231,8 +241,9 @@ class Runner(object):
                         "req_obj_discover" : req_obj_discover,
                         "socket_id" : json_data["uId"],
                         "channel":json_data["channel"],
-                        "timestamp" : json_data["timestamp"],
-                        "ppt_found" : found_flag
+                        "timestamp" : str(json_data["timestamp"]),
+                        "ppt_found" : found_flag,
+                        "query" : ""
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
         mongo_obj = MongoClient()
@@ -240,7 +251,7 @@ class Runner(object):
         if not db.find_one(dict(company_name = comp_name_gen)):
             db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
         mongo_obj.close()
-        self.gm_client.submit_job(str(self.worker_names["overview_swot"]), json.dumps(data_to_send), background= True)
+        self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)

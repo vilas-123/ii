@@ -1,0 +1,69 @@
+import gearman
+import json
+from common.mongo_get_store import MongoGetStore
+
+class RectDevKableCrawler():
+    
+    def __init__(self):
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        self.mongo_obj = MongoGetStore()
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.worker_names["recent_development_kable"]), self.extractRecentDevelopmentKable)
+    
+    def extractRecentDevelopmentKable(self,gjob, gdata):
+        data_dict =  json.loads(gdata.data)
+        recent_development_data = {}
+        data_dict["data"] = {}
+        data_dict["crawler_type"] = "recent_development"
+        data_dict["crawler_name"] = "kable"
+        data_dict["fresh_data"] = False
+        company_dict = data_dict["company_data"]
+        kable_source = data_dict["kable_source"]
+        kable_json = data_dict["kable_json"]
+        summary_link = data_dict["summary_link"]
+        company_name , company_id = "",""
+        data_from_mongo = {}
+        
+        if company_dict:
+            company_name = company_dict[0]["company_name"]
+            company_id = company_dict[0]["id"]
+        
+        req_obj = { "collection_name": self.config["recent_development_collection"], "company_id": company_id }
+
+        for record in self.mongo_obj.getCompanyData(req_obj):
+            if "kable" in record.get("source_name", ""):
+                data_from_mongo = record["company_data"]
+                data_dict["data"] = data_from_mongo
+                break
+            
+        if not data_from_mongo:
+            data_dict["fresh_data"] = True
+            try:
+                if "History" in kable_json and kable_json["History"]:
+                    for news in kable_json["History"]:
+                        if "Year" in news and news["Year"]:
+                            recent_development_data = self.addData(recent_development_data, news["Year"], news["Description"])
+            except:
+                print "Exception in extractRecentDevelopment: ", traceback.format_exc()
+            data_dict["data"] = recent_development_data
+
+        print data_dict
+        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True)
+        
+        return json.dumps({})
+    
+    def addData(self, recent_development_data, year, desc):
+        if year not in recent_development_data:
+            recent_development_data[year] = [desc]
+        elif year in recent_development_data:
+            recent_development_data[year].append(desc)
+
+        return recent_development_data
+    
+if __name__ == '__main__':
+    print "waiting for request:\n"
+    RectDevKableCrawler().gm_worker.work()

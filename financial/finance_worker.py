@@ -1,11 +1,8 @@
 import json, os, time
-from financial.financial_overview import FinancialDetails
 import gearman
 import traceback
 from socketIO_client import SocketIO
 from copy import deepcopy
-from financial.fin import GeneratePattern
-from financial.cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 import threading
@@ -22,123 +19,18 @@ class SocketConnection(object):
 
 class PriorityCallandCheck(object):
     def __init__(self):
-        self.i = 0
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         # company_json = {}
-        self.proxy_dict = GetProxyClass().getProxy()
-        self.generate_pattern_obj = GeneratePattern()
-        self.clean_data_obj = cleanDataOfKableInsideYahoo()
         self.mongo_obj = MongoGetStore()
-        self.attribute_list = ["Net Income", "Income After Tax", "Total Revenue","Cost of Revenue",
-                          "Income Before Tax", "Gross Profit","Operating Income"]
-        self.path = './financial/all_company_info.json'
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
-    
-    def allCompanyJson(self):
-        print "in allCompanyJson"
-        all_company_json = []
-        if os.path.exists(self.path):
-            with open(self.path,'r') as file_obj:
-                all_company_json = json.load(file_obj)
-        # print "leaving allCompany "
-        return all_company_json
 
-    def checkKeysEmpty(self, json_data):
-        print "in checkKeysEmpty"
-        returnvalue = False
-        empty_list_yearly = []
-        empty_list_quarterly = []
-        filled_list_yearly = []
-        filled_list_quarterly = []
-        if json_data:
-            if "yearly" in json_data and json_data["yearly"] :
-                yearly = json_data['yearly']
-                for key,value in yearly.items():
-                    if not value:
-                        empty_list_yearly.append(key)
-                        returnvalue = True
-                    else:
-                        filled_list_yearly.append(key)
-            if "quarterly" in json_data:
-                # print "quarterly"
-                quarterly = json_data['quarterly']
-                for key,value in quarterly.items():
-                    if not value:
-                        empty_list_quarterly.append(key)
-                        returnvalue = True
-                    else:
-                        filled_list_quarterly.append(key) 
-        return returnvalue, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly
-        
-    def fillEmptyValues(self, empty_list_yearly, empty_list_quarterly, filled_list_yearly1, filled_list_quarterly1, company_financial_info, company_financial_info1):
-        print "in fillEmptyValues"
-        try:
-            empty_list_yearly, company_financial_info = self.matchKey(empty_list_yearly, filled_list_yearly1, company_financial_info, company_financial_info1,type1 = 'yearly')
-            empty_list_quarterly, company_financial_info = self.matchKey(empty_list_quarterly, filled_list_quarterly1, company_financial_info, company_financial_info1, type1 = 'quarterly')
-        except Exception, e:
-            print "Exception in fillEmptyValues >> ", e
-        return empty_list_yearly, empty_list_quarterly, company_financial_info
-        
-    def matchKey(self, empty_list, filled_list, company_info_before, company_info_after,type1 = 'yearly'):
-        print "in matchKey"
-        try:
-            if empty_list:
-                for key in empty_list:
-                    if key in filled_list:
-                        if type1 in company_info_before and type1 in company_info_after:
-                            # company_info_before[type1][key] = company_info_after[type1][key]
-                            for innerKey in key:
-                                 company_info_before[type1][key][innerKey] = self.clean_data_obj.geometryOnCurrency(company_info_after[type1][key][innerKey],company_info_after['currency'],company_info_after['format'],company_info_before['currency'],company_info_before['format'] )
-                            empty_list = empty_list.remove(key)
-        except Exception as e:
-            print "Exception in matchKey >> ", e
-        return empty_list, company_info_before
-    
-    def checkEmptyData(self, data_to_send):
-        print "in checkEmptyData"
-        filled_list = []
-        flag_flush1 = False
-        flag_flush2 = False
-        
-        if "yearly" in data_to_send and data_to_send["yearly"] :
-            for key,value in data_to_send["yearly"].items():
-                if value:
-                    for k, v in value.items():
-                        if v and v != "-":
-                            filled_list.append(key)
-                            break
-                else:
-                    del data_to_send["yearly"][key]
-            if not filled_list:
-                data_to_send["yearly"] = {}
-                flag_flush1 = True
-        else:
-            flag_flush1 = True
-        if "quarterly" in data_to_send and data_to_send["quarterly"] :
-            for key,value in data_to_send["quarterly"].items():
-                if value:
-                    for k, v in value.items():
-                        if v and v != "-":
-                            filled_list.append(key)
-                            break
-                else:
-                    del data_to_send["quarterly"][key]
-            if not filled_list:
-                data_to_send["quarterly"] = {}
-                flag_flush2 = True
-        else:
-            flag_flush2 = True
-        # print "\n\nflags", flag_flush1 , flag_flush2    
-        if (flag_flush1 and flag_flush2):
-            data_to_send = {}
-        return data_to_send
-    
-    def parallelCrawling(self, company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name):
+
+    def parallelCrawling(self, company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict):
         print "in parallelCrawling"
         company_json = {}
         company_json['ticker'] = ""
@@ -159,39 +51,40 @@ class PriorityCallandCheck(object):
         else:
             company_json['kable_url'] = ""
             
-        self.finance_details_obj = FinancialDetails(req_obj_iv_pkl , req_obj_kable_pkl, self.proxy_dict)
-        # self.method_invoker = {'insideView':self.finance_details_obj.getInsideViewFinancialDetails,
-        #                    'kable':self.finance_details_obj.getKableFinancialDetails,
-        #                    'yahoo': self.finance_details_obj.getYahooFinancials}
+        # sendData = {"company_json" : company_json, "mongo_company_name" : mongo_company_name, "req_obj_kable_pkl" :req_obj_kable_pkl, "timestamp" : time_stamp, "ppt_found_flag": ppt_found_flag, "channel": channel, "socket_id":socket_id, "company_id": company_id , "mongo_data" : mongo_data, "original_company_name" : original_company_name}
         
-        t1 = threading.Thread(target=self.finance_details_obj.getKableFinancialDetails, args=(company_json,mongo_company_name,))
-        # t2 = threading.Thread(target=self.finance_details_obj.getInsideViewFinancialDetails, args=(company_json,))
-        t3 = threading.Thread(target=self.finance_details_obj.getYahooFinancials, args=(company_json,mongo_company_name,))
-        t1.daemon = True
-        # t2.daemon = True
-        t3.daemon = True
-        t1.start()
-        # t2.start()
-        t3.start()
-        t1.join()
-        print "thread 1 joined"
-        # t2.join()
-        t3.join()
-        print "thread 2 joined"
-    
+        data_dict["company_json"] = company_json
+        data_dict["mongo_company_name" ] =  mongo_company_name
+        data_dict["req_obj_kable_pkl" ] = req_obj_kable_pkl           
+        data_dict["timestamp" ] =  time_stamp
+        data_dict["ppt_found_flag"] =  ppt_found_flag
+        data_dict["channel"] =  channel
+        data_dict["socket_id"] = socket_id
+        data_dict["company_id"] =  company_id
+        data_dict["mongo_data" ] =  mongo_data
+        data_dict["original_company_name" ] =  original_company_name  
+        print "step 2"
+        self.gm_client.submit_job(str(self.worker_names["yahooCrawl"]), json.dumps(data_dict), background= True)
+        print "step 3"
+        self.gm_client.submit_job(str(self.worker_names["kableCrawl"]), json.dumps(data_dict), background= True)
+
+
     def run(self, gearman_job, gearman_data):
         print "in run"
-        crawled_data = []
         mongo_data = []
         data_dict =  json.loads(gearman_data.data)
-        dataToSend_ppt = {}
-        dataToSend = {}
         time_stamp = data_dict['timestamp']
         req_obj_iv_pkl = data_dict["req_obj_iv"]
         req_obj_kable_pkl = data_dict["req_obj_kable"]
         company_dict = data_dict["company_data"]
         ppt_found_flag = data_dict.get("ppt_found", False)
+        channel = data_dict["channel"]
+        socket_id = data_dict["socket_id"]
+        # company_id = company_dict["company_id"]
+        company_id = company_dict[0]["id"]
         mongo_company_name = ""
+        original_company_name = company_dict[0]["company_name"]
+        mongo_flag = False
         try:
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
@@ -215,393 +108,18 @@ class PriorityCallandCheck(object):
             # 					"id": 0
             # 				}
             # 			]
-            mongo_data = self.mongo_obj.getCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name})
-            #if company data not present in mongo, we have to crawl
-            if not mongo_data:
-                self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name)
-                source_data = self.finance_details_obj.thread_dict_finance
-                original_source_data = [self.finance_details_obj.original_keys[key] for key in source_data]
-                # print "original_source_data\n", original_source_data,"\n\n"
-                # print "source_data : : \n", source_data,"\n\n"
-                for key, value in source_data.items():
-                    if value:
-                        if 'yearly' not in value:
-                            value['yearly'] = {}
-                        if 'quarterly' not in value:
-                            value['quarterly'] = {}
-                        if 'source_name' not in value:
-                            value['source_name'] = ""
-                        if 'source_link' not in value:
-                            value['source_link'] = ""
-                        if 'crawled_timestamp' not in value:
-                            value['crawled_timestamp'] = ""
-                        modified_key = "insights" + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + str(self.i + 1)
-                        value['insights'] = {modified_key:[]}
-                        if value["source_name"]:
-                            # data = self.getDataFromFile(value["source_name"],mongo_company_name)
-                            # if data:
-                            value['insights'][modified_key] = self.generate_pattern_obj.insight_process(mongo_company_name, value["source_name"][0])
-                            print "insights  : : ", value['insights'][modified_key]
-                            # value['insights'][modified_key] = ["Hi","How are you"]
-                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["finance_collection"], "company_name" : mongo_company_name, "company_data" : value, "source_name":value["source_name"], "source_link":value["source_link"],"crawled_timestamp":value["crawled_timestamp"]})
-                        #print "value without check empty : : \n", value,"\n\n"
-                        value = self.checkEmptyData(value)
-                        #print value
-                        # print "\n\n.==.=.=.=.=."
-                        if value:
-                            crawled_data.append(value)
-                        
-                #At this point we have data either from mongo or from crawling
-            final_data_clean_keys = []
-            final_data_changed_keys = []
-            if crawled_data:
-                print "if crawled data\n"
-                # print "if crawled data\n\n", crawled_data
-                for value in crawled_data:
-                    value = self.generate_pattern_obj.startProcess(value)   #changed keys and text
-                    # print "value  :  ", value
-                    if value:
-                        clean_key_value = self.cleanKeys(deepcopy(value))
-                        final_data_changed_keys.append(value)
-                        final_data_clean_keys.append(clean_key_value)
-                # print "final_data_changed_keys  : ", final_data_changed_keys
-                # print "final_data_clean_keys : ", final_data_clean_keys
-            #we added text in the last section        
-            mergedData = {}
-            merged_with_changed_keys_text = {}
-            merged_data_clean_text = {}
+            mongo_data = self.mongo_obj.getCompanyData({ "collection_name" : self.config["finance_collection"], "company_id" : company_id})
+
             if mongo_data:
-                print "if mongo data"
-                checked_data = []
-                # print "mongo data\n", mongo_data
-                for value in mongo_data:
-                    value['company_data'] = self.checkEmptyData(value['company_data'])
-                    if value and value['company_data']:
-                        checked_data.append(value['company_data'])
-                # print "checked_data : : ", checked_data
-                mergedData, source, yearly_source_dict, quarterly_source_dict = self.mergeData(checked_data, mongo_company_name)
-                if mergedData:
-                    mergedData['crawled_timestamp'] = time_stamp
-                    # print "mergedData clean_keys: : ", mergedData
-                    mergedData = self.generate_pattern_obj.startProcess(mergedData) #with text and changed keys
-                    # print "mergedData\n",mergedData
-                    merged_with_changed_keys_text = deepcopy(mergedData)
-                    merged_data_clean_text = self.cleanKeys(mergedData)
-                    # print "merged data with text : : ", merged_data_clean_text
-                    # print "merged_data_with_changed_keys",merged_with_changed_keys_text
-                    
-                
-            if not ppt_found_flag and (merged_data_clean_text or final_data_clean_keys):  # need to remove false...kept just for testing
-                if merged_data_clean_text:
-                    dataToSend_ppt = deepcopy(merged_data_clean_text)
-                if final_data_clean_keys:
-                    for value in final_data_clean_keys:
-                        if value['yearly'] and value['quarterly']:
-                            dataToSend_ppt = deepcopy(value)
-                            break
-                        elif value['yearly'] or value['quarterly']:
-                            dataToSend_ppt = deepcopy(value)
-                if dataToSend_ppt:
-                    if 'insights' in value:
-                        del value['insights']
-                    data_for_ppt = {
-                                    "data" : dataToSend_ppt,
-                                    "ppt_name" : data_dict["timestamp"],
-                                    "tab_label" : "finance",
-                                    "channel" : data_dict["channel"],
-                                    "socket_id" : data_dict["socket_id"],
-                                    "req_obj_kable" : data_dict["req_obj_kable"],
-                                    "req_obj_iv" : data_dict["req_obj_iv"],
-                                    "req_obj_discover" : data_dict["req_obj_discover"]
-                                    }
-                else:
-                    data_for_ppt = {
-                                    "data" : {},
-                                    "ppt_name" : data_dict["timestamp"],
-                                    "tab_label" : "finance",
-                                    "channel" : data_dict["channel"],
-                                    "socket_id" : data_dict["socket_id"],
-                                    "req_obj_kable" : data_dict["req_obj_kable"],
-                                    "req_obj_iv" : data_dict["req_obj_iv"],
-                                    "req_obj_discover" : data_dict["req_obj_discover"]
-                                    }
-                # print "dataToSend  ::  ", dataToSend_ppt
-                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+                mongo_flag = True
+            self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict)
             
-            if merged_with_changed_keys_text:
-                print "if merged_with_changed_keys_text data"
-                #print "mergedData : : ", mergedData
-                dataToSend = {"company_data":{},"company_name":"","source_name":"","crawled_timestamp":"","replica":{}}
-                dataToSend["replica"] = self.generateReplica(merged_with_changed_keys_text, source, yearly_source_dict, quarterly_source_dict,mongo_company_name)
-                # print "\n\n\n"
-                #print merged_with_changed_keys_text
-                dataToSend["company_data"] = self.cleanKeys(merged_with_changed_keys_text)
-                dataToSend["company_name"] = mongo_company_name
-                dataToSend["source_name"] = ", ".join(merged_with_changed_keys_text["source_name"])
-                dataToSend["crawled_timestamp"] = merged_with_changed_keys_text["crawled_timestamp"]
-                #print "replica :: ", replica
-                if data_dict["channel"] in ["SFB"]:
-                    return json.dumps(dataToSend_ppt)
-                else:
-                    # print "replica :: ",json.dumps(dataToSend, indent=2)
-                    socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
-                    print "Socket Emitted"
-            elif final_data_changed_keys:
-                print "if crawled data"
-                for dt in final_data_changed_keys:
-                    if dt['yearly'] and dt['quarterly']:
-                        data = dt
-                        break
-                    elif dt['yearly'] or dt['quarterly']:
-                        data = dt
-                if data:
-                    print "if data"
-                    dataToSend = {"company_data":{},"company_name":"","source_name":"","crawled_timestamp":"","replica":{}}
-                    source = {}
-                    source_name = ''
-                    source_link = ''
-                    # print data['source_name']
-                    # print data['source_link']
-                    if 'source_name' in data and data['source_name'] and len(data['source_name']) >= 1:
-                        source_name = data['source_name'][0]
-                    if 'source_link' in data and data['source_link'] and len(data['source_link']) >= 1:
-                        source_link = data['source_link'][0]
-                    if source_name:
-                        source = { source_name : source_link }
-                    yearly_source_dict = self.createSourceDict(data, 'yearly')
-                    # print "yearly_source_dict  :: ", yearly_source_dict
-                    quarterly_source_dict = yearly_source_dict
-                    #print merged_with_changed_keys_text
-                    dataToSend["replica"] = self.generateReplica(data, source, yearly_source_dict, quarterly_source_dict,mongo_company_name)
-                    dataToSend["company_data"] = self.cleanKeys(data)
-                    dataToSend["company_name"] = mongo_company_name
-                    dataToSend["source_name"] = ", ".join(data["source_name"])
-                    dataToSend["crawled_timestamp"] = data["crawled_timestamp"]
-                    if data_dict["channel"] in ["SFB"]:
-                        return json.dumps(dataToSend_ppt)
-                    else:
-                        # print "replica :: ",json.dumps(dataToSend, indent=2)
-                        socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
-                        print "Socket Emitted"
-            else:
-                print "if nothing"
-                if data_dict["channel"] in ["SFB"]:
-                    return json.dumps(dataToSend_ppt)
-                else:
-                    # print "replica :: ",json.dumps(dataToSend, indent=2)
-                    socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
-                    print "Socket Emitted"
-                print "no data found!!"
         except Exception as e:
             print "Exception in financial worker run : ", e
             print traceback.format_exc()
             socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
-        return json.dumps(replica)
-    
-    def getDataFromFile(self,source_name, mongo_company_name):
-        data = {}
-        for filename in os.listdir("./financial/"):
-            if len(source_name) == 1 and source_name[0] in filename:
-                company_info = json.load( open( filename , 'r' ) )
-                for info in company_info :
-                    if "company_name" in info and info["company_name"] and info["company_name"] == mongo_company_name:
-                        data = info
-                        break
-            elif len(source_name) == 2 and source_name[1] in filename:
-                company_info = json.load( open( filename , 'r' ) )
-                for info in company_info :
-                    if "company_name" in info and info["company_name"] and info["company_name"] == mongo_company_name:
-                        data = info
-                        break
-        return data
-                
+        return ""
 
-    def changeKeys(self, dictionary):
-        print "in change Keys"
-        new_dict = {}
-        if dictionary:
-            timestamp = str(time.time()).split(".")[0]
-            for key, value in dictionary.items():
-                key = key + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + timestamp + "_" + str(self.i)
-                new_dict[key] = value
-                self.i = self.i + 1
-        return new_dict
-    
-    def createSourceDict(self, data_dict, attr):
-        print "in createSourceDict"
-        data = {}
-        try:
-            key_list = data_dict[attr].keys()
-            key_list_clean = map(lambda x:x.split("@#@")[0], key_list)
-            length_keys = len(key_list)
-            if 'source_name' in data_dict and data_dict['source_name'] and len(data_dict['source_name']) >= 1:
-                source_list = [data_dict["source_name"][0] for i in range(length_keys)]
-                data = dict(zip(key_list_clean,source_list))
-        except Exception as e:
-            print "Exception in createSourceDict :: ", e
-            print traceback.format_exc()
-        return data
-    
-    def mergeData(self, dataToSend, mongo_company_name):
-        print "in mergeData"
-        final_dict = {}
-        source = {}
-        yearly_source_dict = {}
-        quarterly_source_dict = {}
-        try:
-            if len(dataToSend) > 1:
-                val1 = dataToSend[0]
-                val2 = dataToSend[1]
-                if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1 and 'source_name' in val2 and val2['source_name'] and len(val2['source_name']) >= 1:
-                    source = {val1['source_name'][0]:val1['source_link'][0],val2['source_name'][0]:val2['source_link'][0]}
-                    val1_yearly_source_name = self.createSourceDict(val1,'yearly')
-                    val2_yearly_source_name = self.createSourceDict(val2,'yearly')
-                    final_dict['yearly'], yearly_source_dict = self.chooseGreater(val1['yearly'],val2['yearly'],val1_yearly_source_name,val2_yearly_source_name)
-                    val1_quarterly_source_name = val1_yearly_source_name
-                    val2_quarterly_source_name = val2_yearly_source_name
-                    final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(val1['quarterly'],val2['quarterly'],val1_quarterly_source_name,val2_quarterly_source_name)
-                    final_dict["insights"] = self.chooseInsights(val1['insights'], val2['insights'])
-                    if len(dataToSend) == 3:
-                        val3 = dataToSend[-1]
-                        if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1:
-                            source[val3['source_name'][0]] = val3['source_link'][0]
-                        val3_yearly_source_name = self.createSourceDict(val3,'yearly')
-                        final_dict['yearly'], yearly_source_dict = self.chooseGreater(final_dict['yearly'],val3['yearly'],yearly_source_dict, val3_yearly_source_name)
-                        val3_quarterly_source_name = val3_yearly_source_name
-                        final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(final_dict['quarterly'],val3['quarterly'],quarterly_source_dict, val3_quarterly_source_name)
-                        final_dict["insights"] = self.chooseInsights(final_dict,val3)
-                    final_dict['format'] = val1['format']
-                    final_dict['currency'] = val1['currency']
-                    final_dict['company_name'] = mongo_company_name
-                    final_dict['source_name'] = list(set(yearly_source_dict.values() + quarterly_source_dict.values()))
-                    final_dict['source_link'] = [source[name] for name in list(set(yearly_source_dict.values() + quarterly_source_dict.values()))]
-                    final_dict['crawled_timestamp'] = val1['crawled_timestamp']
-            elif len(dataToSend) == 1:
-                val1 = dataToSend[0]
-                if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1:
-                    source = {val1['source_name'][0]:val1['source_link'][0]}
-                yearly_source_dict = self.createSourceDict(val1,'yearly')
-                quarterly_source_dict = yearly_source_dict
-                final_dict = val1
-                final_dict['company_name'] = mongo_company_name
-        except Exception as e:
-            print "Exception in mergedata : : ", e
-            print traceback.format_exc()
-        return final_dict, source, yearly_source_dict, quarterly_source_dict
-            
-    def chooseGreater(self, val1, val2, val1_source, val2_source):
-        print "in chooseGreater"
-        val = {}
-        val_source_dict = {}
-        try:
-            val1_keys = val1.keys()
-            val2_keys = val2.keys()
-            for k1 in val1_keys:
-                for k2 in val2_keys:
-                    if k2.startswith(k1.split("@#@")[0]):
-                        if int((k1.split("@#@")[3]).split(":")[-1]) >= int((k2.split("@#@")[3]).split(":")[-1]):
-                            val[k1] = val1[k1]
-                            val_source_dict[k1.split("@#@")[0]] = val1_source[k1.split("@#@")[0]]
-                        else:
-                            val[k2] = val2[k2]
-                            val_source_dict[k2.split("@#@")[0]] = val2_source[k2.split("@#@")[0]]
-        except Exception as e:
-            print "Exception in chooseGreater  : : ", e
-            print traceback.format_exc()
-        return val, val_source_dict
-    
-    def chooseInsights(self, val1, val2):
-        val = {}
-        try:
-            for k1 in val1:
-                for k2 in val2:
-                    if k1.startswith(k2.split("@#@")[0]):
-                        if int((k1.split("@#@")[3]).split(":")[-1]) >= int((k2.split("@#@")[3]).split(":")[-1]): 
-                            val[k1] = val1[k1]
-                        else:
-                            val[k2] = val2[k2]
-        except Exception as e:
-            print "Exception in chooseInsights :  : ", e
-            print traceback.format_exc()
-        return val
-            
-    
-    def cleanKeys(self, replica):
-        yearly = {}
-        quarterly = {}
-        insights = {}
-        if 'yearly' in replica and replica['yearly']:
-            for key, value in replica['yearly'].items():
-                yearly[key.split("@#@")[0]] = value
-        if 'quarterly' in replica and replica['quarterly']:
-            for key, value in replica['quarterly'].items():
-                quarterly[key.split("@#@")[0]] = value
-        if 'insights' in replica and replica['insights']:
-            for key, value in replica['insights'].items():
-                if key.startswith("insights"):
-                    insights[key.split("@#@")[0]] = value
-        replica['yearly'] = yearly
-        replica['quarterly'] = quarterly
-        replica['insights'] = insights
-        return replica
-    
-    def generateReplica(self, data, source, yearly_source_dict, quarterly_source_dict,mongo_company_name):
-        replica = {'company_data' : {}}
-        yearly = {}
-        quarterly = {}
-        insights = {}
-        if 'yearly' in data and data['yearly']:
-            yearly = self.specificReplica(data['yearly'], source, yearly_source_dict)
-        if 'quarterly' in data and data['quarterly']:
-            quarterly = self.specificReplica(data['quarterly'], source, quarterly_source_dict)
-        if 'insights' in data and data['insights']:
-            for key, value in data['insights'].items():
-                if key.startswith("insights"):
-                    insights = self.insightReplica(data, key)
-        replica['company_data']['insights'] = insights    
-        replica['company_data']['yearly'] = yearly
-        replica['company_data']['quarterly'] = quarterly
-        replica['company_data']['format'] = data['format']
-        replica['company_data']['currency'] = data['currency']
-        replica['company_data']['source_link'] = data['source_link']
-        replica['company_data']['company_name'] = mongo_company_name
-        replica['company_data']['source_name'] = data['source_name']
-        replica['company_data']['crawled_timestamp'] = data['crawled_timestamp']
-        return replica
-
-    def specificReplica(self, data, source, source_dict):
-        new_dict = {}
-        print "in specificReplica"
-        # print "data\n",data,"source\n",source,"source_dict\n",source_dict
-        for key, value in data.iteritems():
-            for k in self.attribute_list:
-                if key.startswith(k):
-                    key_dict = {val.split(":")[0]:val.split(":")[-1] for val in key.split("@#@")[1:]}
-                    # print "key_dict : : ",key_dict
-                    if k in source_dict and source_dict[k] and source_dict[k] in source and source[source_dict[k]]: 
-                        key_dict['source_name'] = source_dict[k]
-                        key_dict['source_link'] = source[source_dict[k]]
-                    key_dict['tab_name'] = 'finance'
-                    for key in ['upvote','downvote','net_result']:
-                        key_dict[key] = int(key_dict[key])
-                    new_dict[k] = key_dict
-        return new_dict
-    
-    def insightReplica(self, data, key):
-        new_dict = {"insights":{}}
-        try:
-            key_dict = {val.split(":")[0]:val.split(":")[-1] for val in key.split("@#@")[1:]}
-            key_dict['source_name'] = ", ".join(data['source_name'])
-            key_dict['source_link'] = ", ".join(data['source_link'])
-            key_dict['tab_name'] = 'finance'
-            for key in ['upvote','downvote','net_result']:
-                key_dict[key] = int(key_dict[key])
-            new_dict["insights"] = key_dict
-        except Exception as e:
-            print "exception in insightsreplica ", e
-        return new_dict
-        
-        
 if __name__=='__main__':
     print "waiting for request:\n"
     try:
@@ -610,16 +128,4 @@ if __name__=='__main__':
         obj.gm_worker.work()
     except Exception as e:
         print e
-        pass
-        # SocketConnection().disconnect()
-
-	##########
-	# 	obj = PriorityCallandCheck()
-# 	company_json = {
-#             "ticker" : "TCS" ,
-#             "company_name" : "Tata Consultancy Services Limited",
-#             "url" : "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=813152&searchString=apple&searchIndex=0&pageIndex=0",
-# 			"source": "yahoo"
-#         }
-# 	obj.getFinancialdata(company_json)
-		
+        

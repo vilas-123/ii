@@ -6,20 +6,20 @@ from sshtunnel import SSHTunnelForwarder
 
 
 class MongoGetStore(object):
-    
+
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         self.client = MongoClient()
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
-    
+
     def getCompanyData(self, req_obj):
         result = []
-        company_name = req_obj["company_name"]
+        company_id = req_obj["company_id"]
         collection_name = req_obj["collection_name"]
-        try:        
+        try:
             source_collection = self.source_db[str(collection_name)]
-            records = source_collection.find({"company_name": company_name})
+            records = source_collection.find({"company_id": company_id})
             for record  in records:
                 print "Data retreived for! ", collection_name , "from mongo."
                 del record["_id"]
@@ -27,7 +27,7 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
-    
+
     def storeFinanceData(self, data, collection_name):
         source_collection = self.source_db[str(collection_name)]
         try:
@@ -35,12 +35,12 @@ class MongoGetStore(object):
             print ":==>> data inserted in mongo!"
         except:
             print "\t\t Exception in storeFinanceData: ", traceback.format_exc()
-    
-    def getFinanceData(self, company_name, collection_name):
+
+    def getFinanceData(self, company_id, collection_name):
         result = []
-        try:        
+        try:
             source_collection = self.source_db[str(collection_name)]
-            records = source_collection.find({"company_name": company_name})
+            records = source_collection.find({"company_id": company_id})
             for record  in records:
                 print "Data retreived for! ", collection_name , "from mongo."
                 del record["_id"]
@@ -48,27 +48,27 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in getFinanceData: ", traceback.format_exc()
         return result
-    
+
     def storeCompanyData(self, resp_obj):
-        company_name = resp_obj["company_name"]
+        company_id = resp_obj["company_id"]
         collection_name = resp_obj["collection_name"]
         source_collection = self.source_db[str(collection_name)]
 
         try:
             # if not source_collection.find({"company_name": company_name}).count():
             source_collection.insert_one(resp_obj)
-            print resp_obj["company_name"], ":==>> data inserted in mongo!"
+            print resp_obj["company_id"], ":==>> data inserted in mongo!"
             # else: print "Data is already avaliable for: ", collection_name
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
-            
+
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----
         MONGO_HOST = self.config["serverip"]
         MONGO_DB = self.config["mongo_data_dump_db"]
         MONGO_USER = "azureuser"
         MONGO_PASS = "lightapp@2015#"
-        
+
         server = SSHTunnelForwarder(
             MONGO_HOST,
             ssh_username=MONGO_USER,
@@ -76,9 +76,9 @@ class MongoGetStore(object):
             remote_bind_address=('127.0.0.1', 27017)
         )
         # ------ server's mongo -----
-        
+
         result = {}
-        company_name = req_obj["company_name"]
+        company_id = req_obj["company_id"]
         collection_name = req_obj["collection_name"]
         print "starting remote server overview..."
         server.start()
@@ -87,7 +87,7 @@ class MongoGetStore(object):
             client = pymongo.MongoClient('127.0.0.1', server.local_bind_port) # server.local_bind_port is assigned local port
             source_db = client[MONGO_DB]
             source_collection = source_db[str(collection_name)]
-            records = source_collection.find({"company_name": company_name})
+            records = source_collection.find({"company_id": company_id})
             for record  in records:
                 print "Data retreived for! ", collection_name , "from mongo."
                 del record["_id"]
@@ -99,11 +99,11 @@ class MongoGetStore(object):
         server.stop()
         print "stopp remote server overview..."
         return result
-    
+
     def getPeopleData(self, req_obj):
         result = {}
         collection_name = req_obj["collection_name"]
-        try:        
+        try:
             source_collection = self.source_db[str(collection_name)]
             records = source_collection.find()
             for record  in records:
@@ -113,8 +113,8 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in getPeopleData: ", traceback.format_exc()
         return result
-    
-    
+
+
     def storePeopleData(self, resp_obj):
         source_collection = self.source_db[str(resp_obj["collection_name"])]
         try:
@@ -123,36 +123,36 @@ class MongoGetStore(object):
                     source_collection.insert_one({ "people_name" : people_name})
         except:
             print "\t\t Exception in storePeopleData: ", traceback.format_exc()
-            
-    def storeCompanyList(self, company_name, company_list):
+
+    def storeCompanyList(self, company_id, company_list):
         print "in mongo_get_store.storeCompanyList"
         # print "company_list",company_list, company_name
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
-            if not collection.find({"company_name": company_name}).count():
-                collection.insert_one({ "company_name" : company_name, "company_data_list" : company_list })
+            if not collection.find({"company_id": company_id}).count():
+                collection.insert_one({ "company_id" : company_id, "company_data_list" : company_list })
             else: print "Search Data is already avaliable for: ", company_name
         except:
             print "\t\t Exception in storeComapnyList: ", traceback.format_exc()
-    
-    def getCompanyList(self, company_name):
+
+    def getCompanyList(self, company_id):
         search_list = []
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
-            records = collection.find({"company_name": company_name})
+            records = collection.find({"company_id": company_id})
             for record in records:
                 search_list = record["company_data_list"]
                 break
             print "Data retreived for ", collection , "from mongo."
         except:
             print "\t\t Exception in getComapnyList: ", traceback.format_exc()
-        
+
         return search_list
-    
+
     # company_crawled_list
-    # 
+    #
     # def getIDCrawledData(self, company_name):
-    # 
+    #
     #     cid = ""
     #     collection = self.source_db[str(self.config["company_crawled_list"])]
     #     try:
@@ -164,12 +164,12 @@ class MongoGetStore(object):
     #         print "Id retreived for ", company_name , "from mongo.", cid
     #     except:
     #         print "\t\t Exception in getCrawledData: ", traceback.format_exc()
-    # 
+    #
     #     return str(cid)
-    
+
 if __name__ == '__main__':
     obj = MongoGetStore()
-    comp_data = { 'Europe': 
+    comp_data = { 'Europe':
                             [ 'Bosnia and Herzegovina',
                               'Czech Republic',
                               'Finland',
@@ -194,4 +194,3 @@ if __name__ == '__main__':
     raw_input("==")
     req_obj = { "collection_name" : "geographics", "company_name" : "oracle"}
     print obj.getCompanyData(req_obj)
-

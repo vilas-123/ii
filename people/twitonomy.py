@@ -1,11 +1,14 @@
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 import json
-import re
+import re, traceback
 import gearman
 from pyvirtualdisplay import Display
 from unidecode import unidecode
 import time
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.by import By
 
 class twit(object):
     def __init__(self):
@@ -26,17 +29,22 @@ class twit(object):
             # browser.implicitly_wait(30) # seconds
             # actions = webdriver.ActionChains(browser)
             self.browser.get("http://www.twitonomy.com/auth.php")
+	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,"//*[@id='btnSignIn']/img")))
             sign = self.browser.find_element_by_xpath("//*[@id='btnSignIn']/img")
             sign.click()
+	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="username_or_email"]')))
             username = self.browser.find_element_by_xpath('//*[@id="username_or_email"]')
+	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="password"]')))
             password = self.browser.find_element_by_xpath('//*[@id="password"]')
             username.send_keys("saranyu55")
             password.send_keys("surya2612")
+	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,"//*[@id='allow']")))
             login_attempt = self.browser.find_element_by_xpath("//*[@id='allow']")
             login_attempt.submit()
             print "login successful"
         except Exception as e:
-            print "Error in Login"
+            print traceback.format_exc()
+	    
        
     
     def extract(self,job,gearman_job):
@@ -46,11 +54,23 @@ class twit(object):
         try:
             gearman_data = json.loads(gearman_job.data)
             print gearman_data
+	    curr_url = self.browser.current_url
+	    if "login_challenge" in curr_url:
+		print "\nLogin challange thrown by twitonomy\n"
+	    	WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "challenge_response")))
+		ph_number = self.browser.find_element_by_id("challenge_response")
+		ph_number.send_keys("8275208848")
+		WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "email_challenge_submit")))
+		submit_button = self.browser.find_element_by_id("email_challenge_submit")
+		submit_button.submit()
+		print "\nphone number submitted !!!\n"
+
+	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "getProfile")))
             search_user = self.browser.find_element_by_id("getProfile")
             name  = gearman_data["screen_name"]
             search_user.send_keys(name)
             search_user.send_keys(Keys.RETURN)
-            time.sleep(4)
+	    WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "hashtagsTable")))
             html = self.browser.page_source
             html = html.replace('\\\"',"'")
             html = html.replace("\'","")
@@ -66,10 +86,11 @@ class twit(object):
             if "array_hashtags" in data and data["array_hashtags"]:
                 twit_analysis["hashtags_most_used"] = { "#"+key: value for key, value in data["array_hashtags"].items()}
         except Exception as e:
-            print "Error in extracting analysis data"
+            print traceback.format_exc()
+	    
         self.browser.get("http://www.twitonomy.com/dashboard.php")
         print json.dumps(twit_analysis, indent=4)
-        return json.dumps(twit_analysis, indent = 4)
+        return json.dumps(twit_analysis)
                         
 if __name__ == '__main__':
     twit().gm_worker.work()

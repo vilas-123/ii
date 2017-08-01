@@ -1,0 +1,86 @@
+import gearman
+import json
+from common.mongo_get_store import MongoGetStore
+
+class RectDevBlmbergCrawler():
+    
+    def __init__(self):
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        self.mongo_obj = MongoGetStore()
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.worker_names["recent_development_bloomberg"]), self.extractBlmbrg)
+
+    def addBlmbrgData(self,  blmbrg_data):
+        blmbrg_recent = {}
+        try:
+            for news in blmbrg_data:
+                year = news["date"].split("/")[-1]
+                if "link" in news and news["link"] :
+                    link = news["link"]
+                else:
+                    link = "bloomberg"
+                if "headline" in news and news["headline"]:
+                    string = news["headline"] + ". ( " +news["date"] +" ) Source : " + link
+                    if year not in blmbrg_recent:
+                        blmbrg_recent[year] = [string]
+                    else:
+                        blmbrg_recent[year].append(string)
+        except:
+            pass
+        return blmbrg_recent
+    
+    def extractBlmbrg(self, gjob, gdata ):
+        data_dict = json.loads(gdata.data)
+        data_dict["data"] = {}
+        data_dict["crawler_type"] = "recent_development"
+        data_dict["crawler_name"] = "bloomberg"
+        data_dict["fresh_data"] = False
+        company_dict = data_dict["company_data"]
+        country_code = ""
+        ticker_list = []
+        blmbrg_data = {}
+        data_from_mongo = {}
+        
+        
+        if company_dict:
+            company_name = company_dict[0]["company_name"]
+            company_id = company_dict[0]["id"]
+            ticker_list.extend(company_dict[0]["ticker"].split(","))
+            country_code = company_dict[0]["stripped_country"]
+            
+        
+        req_obj = { "collection_name": self.config["recent_development_collection"], "company_id": company_id }
+
+        for record in self.mongo_obj.getCompanyData(req_obj):
+            if "bloomberg" in record.get("source_name", ""):
+                data_from_mongo = record["company_data"]
+                data_dict["data"] = data_from_mongo
+                break
+            
+        if not data_from_mongo:
+            data_dict["fresh_data"] = True
+            try: 
+                if "us" in country_code.lower():
+                    for news_type in ["press_releases", "company_news"]:
+                        data_sent = dict(company_name = company_name, ticker_list = ticker_list, country_code = "US", type = news_type)
+                        blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request",json.dumps(data_sent)).result)
+                        if blmbrg_data:
+                            blmbrg_data = self.addBlmbrgData(blmbrg_data)
+                            print "blmbrg_data", blmbrg_data
+                            
+                            break
+            except Exception as e:
+                print e
+            data_dict["data"] = blmbrg_data
+        print data_dict
+        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)
+        return json.dumps({})
+        
+if __name__ == '__main__':
+    print "waiting for request:\n"
+    robj = RectDevBlmbergCrawler()
+    robj.gm_worker.work()

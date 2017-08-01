@@ -40,7 +40,7 @@ class RecentDevelopment(object):
             data_dict =  json.loads(gdata.data)
             recent_db = False
             channel = data_dict["channel"]
-            kable_json = data_dict["summary_response"]
+            kable_json = data_dict["kable_json"]
             summary_link = data_dict["summary_link"]
             kable_source = data_dict["kable_source"]
             socket_id = data_dict["socket_id"]

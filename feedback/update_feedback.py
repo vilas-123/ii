@@ -37,13 +37,18 @@ class UpdateFeedback(object):
             temp_val = {}
             if "company_data" in data_dict:
                 for key in data_dict["company_data"]:
-                    if "@#@id:" + dump_doc["id"] in key:
+                    if isinstance(key, dict) and dump_doc["tab_name"] == "people":
+                        if "fullName" in key and "@#@id:" + dump_doc["id"] in key["fullName"]:
+                            key["fullName"] = key["fullName"].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                            ict_update_flag = True
+                            break
+                    elif (isinstance(key, str) or isinstance(key, unicode)) and "@#@id:" + dump_doc["id"] in key:
                         delete_key = key
                         temp_val = data_dict["company_data"][key]
                         new_key = key.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                         ict_update_flag = True
                         break
-                if ict_update_flag:
+                if ict_update_flag and dump_doc["tab_name"] == "ict":
                     if new_key not in data_dict["company_data"]:
                         data_dict["company_data"][new_key] = temp_val
                     if delete_key in data_dict["company_data"]:
@@ -124,7 +129,7 @@ class UpdateFeedback(object):
 
     def updateFeedbackCollection(self, dump_doc):
         try:
-            if not self.feedback_collection.find({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"]}).count():
+            if not self.feedback_collection.find({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"], "company_id" : dump_doc["company_id"]}).count():
                 print "company not exist in db insert document.....!!"
                 if "feedback_text" in dump_doc:
                     dump_doc["feedback_text"] = [dump_doc["feedback_text"]]
@@ -133,8 +138,8 @@ class UpdateFeedback(object):
                 print "data dumped :  ", dump_doc
                 print "\n inserted data successfully in mongo for company: " + dump_doc["company_name"].lower().strip() + "tab_name : ", dump_doc["tab_name"].lower().strip()
             else:
-                self.feedback_collection.update({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"]},{ "$push": { "feedback_text": dump_doc["feedback_text"] }})
-                self.feedback_collection.update({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"]},{ "$set": { "upvote": dump_doc["upvote"], "downvote" : dump_doc["downvote"], "net_result" : dump_doc["net_result"] }})
+                self.feedback_collection.update({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"], "company_id" : dump_doc["company_id"]},{ "$push": { "feedback_text": dump_doc["feedback_text"] }})
+                self.feedback_collection.update({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"], "company_id" : dump_doc["company_id"]},{ "$set": { "upvote": dump_doc["upvote"], "downvote" : dump_doc["downvote"], "net_result" : dump_doc["net_result"] }})
                 print "\n updated data successfully in mongo for company: " + dump_doc["company_name"].lower().strip() + "tab_name : ", dump_doc["tab_name"].lower().strip()
         except:
             print "\t\t Exception in updateFeedbackCollection: ", traceback.format_exc()
@@ -144,17 +149,20 @@ class UpdateFeedback(object):
             self.update_flag = False
             ict_update_flag = False
             # self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]]
-            data_list = self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].find({"company_name" : dump_doc["company_name"].lower().strip()})
+            data_list = self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].find({"company_name" : dump_doc["company_name"].lower().strip(), "company_id" : dump_doc["company_id"]})
             for data_dict in data_list:
-                print data_dict
+                # print data_dict
                 if "_id" in data_dict:
                     ref_id  = data_dict["_id"]
                     del data_dict["_id"]
                 data_dict, ict_update_flag = self.SpecialCase(data_dict, dump_doc, ict_update_flag)
+                print "\n ict_update_flag : ", ict_update_flag
                 if not ict_update_flag:
+                    print "\n inside update flag other than ict and people : "
                     flatten_dict , dump_doc = self.flatten_dict(data_dict, dump_doc, "update_company_data", "#")
                 print "dump_doc : ",dump_doc
                 print "update_flag : ", self.update_flag
+
             # print "data : ", data
                 if self.update_flag or ict_update_flag:
                     self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].update({"_id" : ref_id}, data_dict)
@@ -174,8 +182,8 @@ class UpdateFeedback(object):
             flatten_dict = {}
             data_dict = json.loads(gearman_data.data)
             dump_doc = { "company_name" : "", "tab_name" : "", "id" : "",  "feedback_text" : "",
-            "upvote" : 0, "downvote" : 0, "net_result" : 0, "source_name" : ""}
-            dump_tab_doc = {"company_name" : "", "tab_name" : "", "feedback_text" : ""}
+            "upvote" : 0, "downvote" : 0, "net_result" : 0, "source_name" : "", "company_id" : ""}
+            dump_tab_doc = {"company_name" : "", "tab_name" : "", "feedback_text" : "", "company_id" : ""}
             if "flag" not in data_dict:
                 print "\n received data for upvote downvote feedback functionality : ", json.dumps(data_dict, indent = 4)
                 data_to_send = {'query':"",
@@ -187,7 +195,7 @@ class UpdateFeedback(object):
                                 "timestamp" : data_dict["timestamp"]}
 
                 print json.dumps(data_dict, indent = 4)
-                check_keys = ["company_name", "feedback_text"]
+                check_keys = ["company_name", "feedback_text", "company_id" ]
                 flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
                 dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
                 for key in data_dict["data"]:
@@ -205,20 +213,20 @@ class UpdateFeedback(object):
                     data_dict["tab_name"] = data_dict["tab_name"].lower().strip()
                     data_dict["tab_name"] = "_".join(data_dict["tab_name"].split())
 
-                if "company_name" in data_dict and data_dict["company_name"]:
-                    data_dict["company_name"] = self.cln_obj.synonymsMatch(data_dict["company_name"], True)
+                # if "company_name" in data_dict and data_dict["company_name"]: #<@#@
+                #     data_dict["company_name"] = self.cln_obj.synonymsMatch(data_dict["company_name"], True)
 
                 for key in dump_tab_doc:
                     dump_tab_doc[key] = data_dict[key]
 
-                if not self.feedback_collection.find({"company_name": dump_tab_doc["company_name"].lower().strip(), "tab_name" : dump_tab_doc["tab_name"].lower().strip()}).count():
+                if not self.feedback_collection.find({"company_name": dump_tab_doc["company_name"].lower().strip(), "tab_name" : dump_tab_doc["tab_name"].lower().strip(), "company_id" : dump_tab_doc["company_id"]}).count():
                     if "feedback_text" in dump_tab_doc and dump_tab_doc["feedback_text"]:
                         dump_tab_doc["feedback_text"] = [dump_tab_doc["feedback_text"]]
 
                         self.feedback_collection.insert_one(dump_tab_doc)
                         print "\n inserted data successfully in mongo for company : " + dump_tab_doc["company_name"] + " for tab name : " + dump_tab_doc["tab_name"].lower().strip()
                 else:
-                    self.feedback_collection.update({"company_name": dump_tab_doc["company_name"].lower().strip(), "tab_name" : dump_tab_doc["tab_name"].lower().strip()}, { "$push": { "feedback_text": dump_tab_doc["feedback_text"] }})
+                    self.feedback_collection.update({"company_name": dump_tab_doc["company_name"].lower().strip(), "tab_name" : dump_tab_doc["tab_name"].lower().strip(), "company_id" : dump_tab_doc["company_id"]}, { "$push": { "feedback_text": dump_tab_doc["feedback_text"] }})
                     print "\n updated data successfully in mongo for company : " + dump_tab_doc["company_name"] + " for tab name : " + dump_tab_doc["tab_name"].lower().strip()
         except Exception as e:
             print "\n Error in run : ", traceback.format_exc()

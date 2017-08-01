@@ -189,7 +189,8 @@ class GeographicSender(object):
                         if net_result > self.threshold:
                             if continent not in final_json:
                                 final_json[continent] = []
-                            final_json[continent].append(country)
+                            if country not in final_json[continent]:
+                                final_json[continent].append(country)
         except:
             print traceback.format_exc()
         replica_json = self.replicaJson(final_json)

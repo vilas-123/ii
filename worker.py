@@ -19,6 +19,7 @@ from fuzzywuzzy.fuzz import ratio as similarity_ratio
 from helper.cleaner import Cleaner
 from pymongo import MongoClient
 from socketIO_client import SocketIO
+import base64
 
 
 
@@ -224,6 +225,10 @@ class Runner(object):
         req_obj_discover = pickle.dumps(self.req_obj_discover)
         found_flag, ppt_name = self.checkPptInFolder(comp_data)
         print "ppt found in folder", found_flag, ppt_name
+        if comp_data:
+            generate_id_string = comp_data[0]["company_name"] + "_" + comp_data[0]["city"] + "_" + comp_data[0]["country"]
+            company_id = base64.b64encode(generate_id_string)
+            comp_data[0]["id"] = company_id
         data_to_send = {
                         "company_data" : comp_data,
                         "req_obj_kable" : req_obj_kable,
@@ -232,7 +237,8 @@ class Runner(object):
                         "socket_id" : json_data["uId"],
                         "channel":json_data["channel"],
                         "timestamp" : json_data["timestamp"],
-                        "ppt_found" : found_flag
+                        "ppt_found" : found_flag,
+                        "query" : ""
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
         mongo_obj = MongoClient()

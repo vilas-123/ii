@@ -186,14 +186,15 @@ class GeographicSender(object):
         final_json = {}
         try:
             for sk, sv in geo_json.items():
-                for continent, country_list in sv.items():
-                    for country in country_list:
-                        id_val, down_vote, net_result, upvote = self.getParameter(country)
-                        if net_result > self.threshold:
-                            if continent not in final_json:
-                                final_json[continent] = []
-                            if country not in final_json[continent]:
-                                final_json[continent].append(country)
+                if isinstance(sv, dict):
+                    for continent, country_list in sv.items():
+                        for country in country_list:
+                            id_val, down_vote, net_result, upvote = self.getParameter(country)
+                            if net_result > self.threshold:
+                                if continent not in final_json:
+                                    final_json[continent] = []
+                                if country not in final_json[continent]:
+                                    final_json[continent].append(country)
         except:
             print traceback.format_exc()
         replica_json = self.replicaJson(final_json)

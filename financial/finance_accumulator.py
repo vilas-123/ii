@@ -27,7 +27,7 @@ class FinanceAccumulator(object):
         print "inside financeAccumulator"       
         data_dict = json.loads(gdata.data)
         data = data_dict["data"]
-        print data
+        # print data
         crawler_type = data_dict["crawler_type"]
         crawler_name = data_dict["crawler_name"]
         fresh_data = data_dict["fresh_data"]
@@ -55,6 +55,7 @@ class FinanceAccumulator(object):
             # print json.dumps(data_dict, indent = 2)
             # raw_input("----")
             print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+            # print json.dumps(data_dict,indent = 2)
             self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
         
         return json.dumps({})

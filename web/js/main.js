@@ -61,8 +61,11 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
         $(class_sec).html("")
         $(class_sec).html('<a style="float:right;">'+fdbkbtn_html+'</a>')
 
+
       if(!not_empty_data){
         $(class_sec).siblings().hide();
+        var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div>';
+        $(class_sec).html(er_html);
       }
 
 

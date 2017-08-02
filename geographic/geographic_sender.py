@@ -1,0 +1,396 @@
+import json
+import pdb
+import sys
+from copy import deepcopy
+import traceback
+from recent_development.extract_source import GetSource
+from common.iv_api import InsideViewApi
+from common.mongo_get_store import MongoGetStore
+from helper.country_abbr import nameChanger
+# from geographic.bing_api import SearchBing
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+import redis
+import gearman
+import re
+
+class GeographicSender(object):
+
+    def __init__(self):
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        with open('./geographic/continent_company_syn.json') as f:
+            self.master = json.load(f)
+        # self.bing_api_obj = SearchBing()
+        self.iv_api = InsideViewApi()
+        self.threshold = -5
+        self.mongo_obj = MongoGetStore()
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.worker_names["geographic_sender"]), self.geographicSender )
+        
+        
+    def geographicSender (self, gjob, gdata):
+        data_dict = json.loads(gdata.data)
+        # copy paste emit logic
+        unique_id = data_dict["unique_id"]
+        geo_json = data_dict[unique_id]
+        ppt_found_flag = data_dict.get("ppt_found", False)
+        company_dict = data_dict["company_data"]
+        fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
+        del data_dict[unique_id]["fresh_data_keys"]
+        kable_source = data_dict["kable_source"]
+        summary_link = data_dict["summary_link"]
+        timestamp = data_dict["timestamp"]
+        socket_id = data_dict["socket_id"]
+        channel = data_dict["channel"]
+        bot_data_dict ={}
+        company_name ,company_id = "" , ""
+        
+        if company_dict:
+            company_name = company_dict[0]["company_name"]
+            company_id = company_dict[0]["id"]
+        
+        if fresh_data_keys:
+            for sk, sv in geo_json.items():
+                if sk not in fresh_data_keys:
+                    continue
+                sv = self.arrangeCountry(sv)
+                new_geo_dct = {}
+                
+                for continent, cont_list in sv.items():
+                    if isinstance(cont_list, list):
+                        country_code = []
+                        for country_name in cont_list:
+                            country_code.append(nameChanger(country_name))
+                        new_geo_dct[continent] = country_code
+                sv = new_geo_dct
+                
+                sv["source_link"] = []
+                if "kable" == sk: sv["source_link"].append(kable_source)
+                elif "iv" == sk: sv["source_link"].append("iv")
+                elif "excel" == sk: sv["source_link"].append("excel file")
+                elif "bing" == sk:  sv["source_link"].extend(geo_json["bing"].keys())
+                
+                sv = self.geographicConversion(sv, timestamp)
+                geo_json[sk] = sv
+            
+        new_geo, replica_geo = self.mergeGeography(geo_json)
+        old_geo = self.intoOld(new_geo)
+            
+        if not ppt_found_flag:
+            if not all(len(val)>0 for k, val in old_geo.iteritems()):
+                old_geo = {}
+                
+            data_for_ppt = {
+                "data" : old_geo,
+                "ppt_name" : data_dict["timestamp"],
+                "tab_label" : "geographic",
+                "channel" : data_dict["channel"],
+                "socket_id" : data_dict["socket_id"],
+                "req_obj_kable" : data_dict["req_obj_kable"],
+                "req_obj_iv" : data_dict["req_obj_iv"],
+                "req_obj_discover" : data_dict["req_obj_discover"]
+                }
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            
+        bot_data_dict = {"timestamp": data_dict["timestamp"],
+                         "company_name" :company_name,
+                         "data" : old_geo,
+                         "tab_name" : "geographic",
+                         "socket_id" : socket_id}
+
+        if old_geo and any(len(val)>0 for k, val in old_geo.iteritems()):
+            if channel in ["SFB"]:
+                # return json.dumps(geographic_presence)
+                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                    
+                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                del socketIOBot
+            else:
+                socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo},
+                                                        "replica" : {"company_data": replica_geo, "company_name" : company_name },
+                                                        "company_name": company_name,
+                                                        "crawled_timestamp" : timestamp,
+                                                        "source_name" : "kable",
+                                                        "sId" : socket_id})
+            if fresh_data_keys:
+                for source, source_data in geo_json.items():
+                    if source in fresh_data_keys:
+                        self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp,
+                                                "source_name" : source,
+                                                "collection_name" : self.config["geographic_collection"],
+                                                "company_name" : company_name,
+                                                "company_data" : source_data,
+                                                "company_id" : company_id
+                                                })
+        elif channel not in ["SFB"]:
+            socketIO.emit('tata_geographic_presence', {'geographic_presence_data': {}, "sId" : socket_id})
+        else:
+            # return json.dumps(geographic_presence)
+            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+            
+            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+            del socketIOBot
+        return json.dumps({})
+    
+    
+    def dataMerger(self, recent_json):
+        final_dict = {}
+        kable_data = recent_json.get("kable", {})
+        iv_data = recent_json.get("iv", {})
+        bloomberg_data = recent_json.get("bloomberg", {})
+        try:
+            for key in set().union(kable_data, iv_data, bloomberg_data):
+                if key in kable_data: final_dict.setdefault(key, []).extend(kable_data[key])
+                if key in iv_data: final_dict.setdefault(key, []).extend(iv_data[key])
+                if key in bloomberg_data: final_dict.setdefault(key, []).extend(bloomberg_data[key])
+
+            for year in final_dict:
+                history_list = list(set(final_dict[year]))
+                history_list.sort()
+                final_dict[year] = history_list
+
+        except:
+            print traceback.format_exc()
+
+        if len(final_dict.keys()) > 1:
+            for years in sorted(final_dict.keys(), reverse = True)[1:]:
+                del final_dict[years]
+
+        return final_dict
+    
+    def arrangeCountry(self, country_list):
+        # print "country_list",country_list
+        arrange = {}
+        try:
+            for each in country_list:
+                for continent, country_dicts in self.master.iteritems():
+                    for country, country_variations in country_dicts.iteritems():
+                        if each.lower() in [varr.lower() for varr in country_variations if varr]:
+                            if not arrange.has_key(continent):  arrange[continent] = [country]
+                            elif not each in arrange[continent]: arrange[continent].append(country)
+        except:
+            print traceback.format_exc()
+
+        return arrange
+    
+    
+    def mergeGeography(self, geo_json):
+        final_json = {}
+        try:
+            for sk, sv in geo_json.items():
+                for continent, country_list in sv.items():
+                    for country in country_list:
+                        id_val, down_vote, net_result, upvote = self.getParameter(country)
+                        if net_result > self.threshold:
+                            if continent not in final_json:
+                                final_json[continent] = []
+                            if country not in final_json[continent]:
+                                final_json[continent].append(country)
+        except:
+            print traceback.format_exc()
+        replica_json = self.replicaJson(final_json)
+        return final_json, replica_json
+            
+    def getParameter(self, return_key):
+        id_val = ""
+        down_vote = ""
+        net_result = ""
+        upvote = ""
+        try:
+            splitted_val = return_key.split("@#@")
+            id_val = splitted_val[4].split(":")[-1]
+            down_vote = int(splitted_val[2].split(":")[-1])
+            net_result = int(splitted_val[3].split(":")[-1])
+            upvote = int(splitted_val[1].split(":")[-1])
+        except:
+            pass
+        return id_val, down_vote, net_result, upvote
+
+    def replicaJson(self, geo_data):
+        replica_json = {}
+        merged_json = {}
+
+        i = 0
+        for continent, country_list in geo_data.items():
+            if continent == "source_link":
+                continue
+            for each in country_list:
+                i+=1
+                id_val = ""
+                down_vote = ""
+                net_result = ""
+                upvote = ""
+                try:
+
+                    splitted_val = each.split("@#@")
+                    data_val = splitted_val[0]
+                    id_val = splitted_val[4].split(":")[-1]
+                    down_vote = int(splitted_val[2].split(":")[-1])
+                    net_result = int(splitted_val[3].split(":")[-1])
+                    upvote = int(splitted_val[1].split(":")[-1])
+                except:
+                    continue
+
+                dct = {
+                    "upvote" : upvote,
+                    "downvote" : down_vote,
+                    "source_name" : "kable",
+                    "source_link" : "kable.com",
+                    "id" : id_val ,
+                    "tab_name": "geographic",
+                    "net_result" : net_result
+                }
+
+                if continent not in replica_json:
+                    replica_json[continent] = {}
+                    replica_json[continent][re.sub(r"@#@upvote.*$", "", each)] = dct
+                elif continent in replica_json:
+                    replica_json[continent][re.sub(r"@#@upvote.*$", "", each)] = dct
+
+        return replica_json
+   
+
+    def intoOld(self, geo_data):
+        old_data = {}
+
+        for continent, country_list in geo_data.items():
+            if continent == "source_link":
+                continue
+            for each in country_list:
+                each = re.sub(r"@#@upvote.*$", "", each)
+                if continent not in old_data:
+                    old_data[continent] = [each]
+                elif continent in old_data:
+                    old_data[continent].append(each)
+
+        return old_data
+
+    def getDataFromMongo(self, company_name, collection, company_id):
+
+        data_from_mongo = {}
+
+        req_obj = { "collection_name" : str(collection), "company_name" : str(company_name), "company_id" : company_id}
+        records = self.mongo_obj.getCompanyData(req_obj)
+        for record in records:
+            source_name = record.get("source_name", "kable")
+            data_from_mongo = record["company_data"]
+
+        return data_from_mongo
+
+    def geographicConversion(self, geographic_presence, timestamp):
+
+        new_data = {}
+        i = 0
+        for continent, country_list in geographic_presence.items():
+            if continent == "source_link":
+                continue
+            for each in country_list:
+                i+=1
+                each = each+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                if continent not in new_data:
+                    new_data[continent] = [each]
+                elif continent in new_data:
+                    new_data[continent].append(each)
+        
+        return new_data
+
+
+    def extractCountryExcel(self, mongo_company_name):
+        excel_countries = []
+        country_mapper = {
+                        "presence_in_us" : "USA",
+                        "presence_in_uk" : "UK",
+                        "presence_in_china" : "China",
+                        "presence_in_france" : "France",
+                        "presence_in_africa" : "Africa",
+                        "presence_in_se_asia" : "SE Asia",
+                        "presence_in_germany" : "Germany",
+                        "presence_in_me" : "ME",
+                        "presence_in_india" : "India"
+        }
+        try:
+            if mongo_company_name in self.companies_dict:
+                company_dict = self.companies_dict[mongo_company_name]
+                for presence, name in country_mapper.iteritems():
+                    if presence in company_dict and company_dict[presence] in ["Yes"]:
+                        excel_countries.append(name)
+        except:
+            print traceback.format_exc()
+        print excel_countries
+        return excel_countries
+
+    def getCompanyInfoIV(self, company_dict):
+        try:
+            company_id = ""
+            if len(company_dict) >= 0:
+                if 'site_link' in company_dict[0] and 'iv' in company_dict[0]['site_link'] and company_dict[0]['site_link']['iv']:
+                    company_id = re.findall(r'\&id\=(\d+)\&', company_dict[0]['site_link']['iv'])
+
+                #comment when company id is recieved from chat worker
+                if not company_id:
+                    if "stripped_name" in company_dict[0] and company_dict[0]["stripped_name"]:
+                        company_name = company_dict[0]["stripped_name"]
+                        search_result, resp_json_target = self.iv_api.getDetails(company_name)
+                        print search_result, resp_json_target
+                        if "companies" in search_result:
+                            for each_comp in search_result["companies"]:
+
+                                if re.sub('[^a-zA-Z]+', ' ', each_comp["name"].lower()) == re.sub('[^a-zA-Z]+', ' ', company_name.lower()):
+                                    company_id = each_comp["companyId"]
+                                    break
+
+            print "company id: ", company_id
+            if company_id:
+                iv_json = self.iv_api.getFamilyTree(str(company_id))
+                self.getCountryIV(iv_json)
+        except:
+            print "Exception in getCompanyInfoIV ", traceback.format_exc()
+
+
+    def extractCountrykable(self, kable_json):
+        key_mapper = { "Locations" : "Country", "Subsidiaries" : "Country"}
+        results = []
+        try:
+            for key, inside_key in key_mapper.items():
+                    if key in kable_json and kable_json[key]:
+                            results.extend( [addr_dict[inside_key] for addr_dict in kable_json[key] if inside_key in addr_dict and addr_dict[inside_key] ])
+        except Exception as e:
+            print "Exception in extractCountrykable", traceback.format_exc, e
+
+        return sorted(list(set(results)))
+
+   
+
+    def getCountryIV(self, iv_dict):
+        try:
+            if "familyTreeCompany" in iv_dict and "country" in iv_dict["familyTreeCompany"]:
+                self.country_list_iv.append(iv_dict["familyTreeCompany"]["country"])
+            if "children" in iv_dict:
+                for comp_dict in iv_dict["children"]:
+                    self.getCountryIV(comp_dict)
+        except Exception as e:
+            print  "Exception in getCountryIV",e, type(iv_dict), iv_dict
+            print traceback.format_exc()
+
+    def getCompaniesJSON(self):
+        companies_list_data = []
+        companies_dict = {}
+        try:
+            if "companies_list.json" in os.listdir("./"):
+                with open("companies_list.json", "r") as comp:
+                    companies_list_data = json.load(comp)
+
+            for company in companies_list_data:
+                companies_dict[company["account_name"]] = company
+        except:
+            print "Exception in getCompaniesJSON: ", traceback.format_exc()
+        # print companies_dict
+
+        return companies_dict
+if __name__ == '__main__':
+    GeographicSender().gm_worker.work()

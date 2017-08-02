@@ -353,7 +353,7 @@ class ProfileFinder(object):
             print " ERROR in logoutCheck : ",traceback.format_exc()
 
     def randomWait(self):
-        wait_time = random.uniform(1,20)
+        wait_time = random.uniform(1,2)
         print "wait time : ",wait_time
         time.sleep(wait_time)
 
@@ -483,7 +483,19 @@ class ProfileFinder(object):
                     data_to_send["name"] = name
                 if "company" not in data_to_send:
                     data_to_send["company"] = company
-
+                
+                #------- save db data for twitter start-----
+                # twitonomy_data_from_db = {"most_retweeted" : {}, "hashtags_most_used" : {}}
+                # twitter_data_from_db = {}
+                # if "info" in data_to_send and "twitter_details" in data_to_send["info"]:
+                #     twitter_data_from_db = data_to_send["info"]["twitter_details"]
+                #     
+                #     if "most_retweeted" in twitter_data_from_db:
+                #         twitonomy_data_from_db["most_retweeted"] = data_to_send["info"]["twitter_details"]["most_retweeted"]
+                #     if "hashtags_most_used" in twitter_data_from_db:
+                #         twitonomy_data_from_db["hashtags_most_used"] = data_to_send["info"]["twitter_details"]["hashtags_most_used"]
+                #------- save db data for twitter end -----
+ 
                 if data_to_send["info"]["profile"]["name"]:
                     #--------------add tweets start----------------
                     if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
@@ -491,6 +503,7 @@ class ProfileFinder(object):
                         twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]
             
                         data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
+
                     if not data_to_send["info"]['twitter_details']:
                         # twitter_link = "billgates"
                         if twitter_link:
@@ -501,6 +514,14 @@ class ProfileFinder(object):
                             if twitter_link:
                                 print "Found twitter_link from get_twitter.py"
                                 data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
+
+                    #--- add twitter data from db if no data found start----
+                    # if not data_to_send["info"]['twitter_details']:
+                    #     data_to_send["info"]['twitter_details'] = twitter_data_from_db
+                    # if "info" in data_to_send and "twitter_details" in data_to_send["info"] and "hashtags_most_used" in data_to_send["info"]['twitter_details'] and not data_to_send["info"]['twitter_details']["hashtags_most_used"]:
+                    #     data_to_send["info"]['twitter_details']["hashtags_most_used"] = twitonomy_data_from_db["hashtags_most_used"]
+                    #     data_to_send["info"]['twitter_details']["most_retweeted"] = twitonomy_data_from_db["most_retweeted"]
+                    #--- add twitter data from db if no data found end----
                     #--------------add tweets end----------------
                     print "twitter_link----------",twitter_link
                     if "news" not in data_to_send["info"]:

@@ -400,7 +400,7 @@ function profileSection(info){
                 html+= '</div><div class="row row-eq-height">';
                 div_class = 'col-lg-12 col-md-12 col-sm-12';
             // }
-            html += createSectionTwitterDetails(info, div_class);
+            html += createSectionTwitterDetails(info.twitter_details, div_class);
             html += '</div><div class="row row-eq-height">';
             cnt++;
         }
@@ -569,16 +569,23 @@ function createSectionTwitterDetails(Info,div_class){
 				html += '<div class="event-title">';
 						html += '<i class="fa fa-newspaper-o"></i>  TWEETS';
 				html += '</div> <!--/event-title-->	';
-				html += '<div class="eventSec-block-inner row" >';
+    if(checkObject(Info.hashtags_most_used)){
+            html += '<div class="eventSec-block-inner row" ><div class="col-lg-6 col-md-6 col-sm-6" style="height:350px; overflow:auto">';
+        }  else {
+             html += '<div class="eventSec-block-inner row" >';
+        }          
+				
     html += '<ul>';
-    if(checkObject(Info.twitter_details.tweets)){
-        for(var twit in Info.twitter_details.tweets ){
-             html += '<li><i class="fa fa-caret-right"></i>'+Info.twitter_details.tweets[twit].tweet+',&nbsp;'+Info.twitter_details.tweets[twit].time+'</li>';
+    if(checkObject(Info.tweets)){
+        for(var twit in Info.tweets ){
+             html += '<li><i class="fa fa-caret-right"></i>'+Info.tweets[twit].tweet+',&nbsp;'+Info.tweets[twit].time+'</li>';
         }
     }
     html += '</ul>';
     html += '</div> <!--/eventSec-block-inner-->';
-    //html += '<div class="col-lg-6 col-md-6 col-sm-6" style="height:350px;" id="tweets_info_chart"></div></div>';
+     if(checkObject(Info.hashtags_most_used)){
+        html += '<div class="col-lg-6 col-md-6 col-sm-6" style="height:350px;" id="tweets_info_chart"></div></div>';
+     }    
 	html += '</div> <!--/eventSec-block-->';
 
 	html += '</div> <!--/col-md-6-->';

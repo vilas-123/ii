@@ -107,7 +107,6 @@ class cleanDataOfKableInsideYahoo(object):
         }
     
     def unpredictiveQuarter(self,quarterMonth):
-        print "unpredictiveQuarter"
         unpredictiveQuarterPattern=[["1","2","4","01","02","04","Q1"],["5","7","05","07","Q2"],["8","10","08","Q3"],["11","Q4"]]
         for list1 in unpredictiveQuarterPattern:
             if quarterMonth in list1:

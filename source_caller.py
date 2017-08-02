@@ -53,10 +53,14 @@ class OverviewSWOTCaller():
         data_dict["kable_source"] = kable_source
         data_dict["kable_json"] = summary_dict
         
-        self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_dict), background= True)
-        self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_dict), background= True)
-        self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_dict), background= True)
-        self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_dict), background= True)
+        if "classifier" not in data_dict:
+            self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_dict), background= True)
+        else:
+            worker_name = str(self.worker_names[data_dict["classifier"]])
+            self.gm_client.submit_job(worker_name, json.dumps(data_dict), background= True)
 
         return json.dumps({})
 #     def getOverviewSWOT(self, gjob, gdata):

@@ -91,7 +91,8 @@ class KeyPeople(object):
                         "company_dict" : company_dict,
                         "socket_id": socket_id,
                         "timestamp" : data_dict["timestamp"],
-                        "total_calls": total_calls
+                        "total_calls": total_calls,
+                        "channel": data_dict["channel"]
                     }
 
                 print "submitting request to insideview"

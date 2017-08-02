@@ -49,6 +49,7 @@ class KeyPeopleKable():
 			gearman_data = json.loads(job.data)
 			socket_id = gearman_data["socket_id"]
 			company_dict = gearman_data["company_dict"]
+			channel = gearman_data.get("channel","")
 			session = pickle.loads(gearman_data["session"])
 			url = company_dict[0]["site_link"]["kable"]
 			company_name = company_dict[0]["company_name"]
@@ -63,7 +64,7 @@ class KeyPeopleKable():
 				"company_data" : [],
 				"crawled_timestamp" : 0
 			}
-			db_data = self.mongo_obj.getCompanyData({ "collection_name" : self.config["people_collection"], "company_id" : output["company_id"], "source": output["source_name"]})
+			db_data = self.mongo_obj.getCompanyDataWithSource({ "collection_name" : self.config["people_collection"], "company_id" : output["company_id"], "source": output["source_name"]})
 			if db_data:
 				output = db_data[0]
 				print "Got data from ", self.config["people_collection"]
@@ -118,14 +119,15 @@ class KeyPeopleKable():
 					print "ERROR in crawl\n",traceback.format_exc()
 			output["collection_name"] = self.config["people_collection"]
 			print json.dumps(output, indent=4)
-			self.mongo_obj.storeCompanyData(output)
+			self.mongo_obj.storeCompanyDataWithSource(output)
 			if "_id" in output:
 				del output["_id"]
 			data_to_send = {
 				"socket_id": socket_id,
 				"timestamp": gearman_data["timestamp"],
 				"data": output,
-				"total_calls": gearman_data["total_calls"]
+				"total_calls": gearman_data["total_calls"],
+				"channel" : channel
 			}
 			self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
 		except Exception:
@@ -139,11 +141,13 @@ class KeyPeopleKable():
 			total_calls = gearman_data.get("total_calls", "")
 			socket_id = gearman_data.get("socket_id", "")
 			time_stamp = gearman_data.get("timestamp", "")
+			channel = gearman_data.get("channel","")
 			data_to_send = {
 				"socket_id": socket_id,
 				"timestamp": time_stamp,
 				"data": output,
-				"total_calls": total_calls
+				"total_calls": total_calls,
+				"channel" : channel
 			}
 
 		return json.dumps({})

@@ -16,6 +16,7 @@ import re
 
 class GeographicSender(object):
 
+
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -65,7 +66,9 @@ class GeographicSender(object):
                     if isinstance(cont_list, list):
                         country_code = []
                         for country_name in cont_list:
-                            country_code.append(nameChanger(country_name))
+                            cc = nameChanger(country_name)
+                            if cc not in country_code:
+                                country_code.append(cc)
                         new_geo_dct[continent] = country_code
                 sv = new_geo_dct
                 

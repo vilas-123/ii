@@ -27,8 +27,6 @@ class OverviewSWOTCaller():
         
     
     def sourceCaller(self, gjob, gdata):
-        import pdb
-        pdb.set_trace()
         summary_dict = {}
         data_dict =  json.loads(gdata.data)
         req_obj_kable = pickle.loads(data_dict["req_obj_kable"])

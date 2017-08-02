@@ -492,7 +492,7 @@ class ProfileFinder(object):
             
                         data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
                     if not data_to_send["info"]['twitter_details']:
-                        twitter_link = "billgates"
+                        # twitter_link = "billgates"
                         if twitter_link:
                             print "Found twitter_link from get_linkedin.py"
                             data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)

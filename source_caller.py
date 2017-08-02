@@ -36,10 +36,10 @@ class OverviewSWOTCaller():
         company_id = data_dict["company_data"][0]["id"]
         srcs_col_dict = {"sources":["overview_collection" , "swot_collection" ,  "geographic_collection" ,"recent_development_collection"],"company_id" : company_id}
         
-        crawl_status = self.mongo_obj.getAvailabilityStatus(srcs_col_dict)
+        # crawl_status = self.mongo_obj.getAvailabilityStatus(srcs_col_dict)
 
             
-        if data_dict["company_data"] and not crawl_status:
+        if data_dict["company_data"]:
             node_name = company_dict[0]["site_link"]["kable"]    
             summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+ str(node_name)
             kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])

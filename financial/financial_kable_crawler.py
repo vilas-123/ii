@@ -82,13 +82,13 @@ class FinancialDetailsKable(object):
                 html = res.content
                 soup = BeautifulSoup(html,'lxml')
                 class_ids = ["FinanceSSL","FinanceDSL","FinanceSISL","FinanceDISL","FinanceCMRL","FinanceARL","FinanceIR"]
-                company_financial_json['company_name'] = mongo_company_name
+                company_financial_json['company_name'] = original_company_name
                 for class_id in class_ids:
                     company_financial_json[class_id] = self.getKableTableData(soup,class_id)
                 company_financial_json['currency'] = self.kable_currency
                 company_financial_json['format'] = "MILLION"
                 company_financial_json["company_id"] = company_id
-                company_financial_json["original_company_name"] = original_company_name
+                # company_financial_json["original_company_name"] = original_company_name
                 self.dumpJson(company_financial_json, self.kable_path)
                 company_financial_json=self.referencer.kable(company_financial_json)
                 company_financial_json['source_link'] = [url_finance]

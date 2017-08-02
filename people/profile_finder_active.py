@@ -313,12 +313,11 @@ class ProfileFinder(object):
             print traceback.format_exc()
         return output
     
-    def getCompanyOverview(self, comp_strip_name):
+    def getCompanyOverview(self, comp_strip_name, company_id):
         print "\n\nhitting Mongo for company OverView ... \n\n"
         company_overview = {}
         try:
             if self.server_flag:
-                
                 company_overview = self.overview_obj.getCompanyDataServer({
                     "collection_name" : self.config["overview_collection"],
                     "company_name" : comp_strip_name
@@ -326,7 +325,8 @@ class ProfileFinder(object):
             else:
                 company_overview = self.overview_obj.getCompanyData({
                     "collection_name" : self.config["overview_collection"],
-                    "company_name" : comp_strip_name
+                    "company_name" : comp_strip_name,
+                    "company_id" : company_id
                     })
             if not company_overview:
                 company_overview = {}
@@ -382,7 +382,7 @@ class ProfileFinder(object):
         data_dict = json.loads(job.data)
         print "all_data",data_dict
         company = ""
-        company_id = ""
+        company_id = data_dict.get("company_id", "")
         start_crawling_flag = True
         call_from_tatabot = False
         if "start_crawling" in data_dict:
@@ -403,12 +403,10 @@ class ProfileFinder(object):
             print "company overview already present"
         else:
             print "company overview not present"
-            company_overview = self.getCompanyOverview(comp_strip_name)
+            company_overview = self.getCompanyOverview(comp_strip_name, company_id)
         name = ""
         if "name" in data_dict and data_dict["name"]:
             name = data_dict["name"]
-        if "company_id" in data_dict and data_dict["company_id"]:
-            company_id = data_dict["company_id"]
 
         data_to_send = {}
         print json.dumps(data_dict,indent=4)

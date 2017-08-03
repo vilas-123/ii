@@ -37,7 +37,6 @@ class OverviewSWOTCaller():
         srcs_col_dict = {"sources":["overview_collection" , "swot_collection" ,  "geographic_collection" ,"recent_development_collection"],"company_id" : company_id}
         
         # crawl_status = self.mongo_obj.getAvailabilityStatus(srcs_col_dict)
-
             
         if data_dict["company_data"]:
             node_name = company_dict[0]["site_link"]["kable"]    

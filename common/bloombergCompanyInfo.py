@@ -43,6 +43,7 @@ class BloombergCrawl(object):
         if rsp_json and 'executives' in rsp_json and rsp_json['executives']:
             people = rsp_json['executives']
             person_link_list = []
+            counter = 0
             for value in people:
                 people_dict = {'name':'','title':'','link':''}
                 if 'name' in value and value['name']:
@@ -208,16 +209,17 @@ class BloombergCrawl(object):
         collection_info = obj["tata_company_data"]["bloomberg_company_data"]
         company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
         blmbrg_link = ""
-        if not company_info and type == "key_people_executives":
-            print "request for key_people_executives"
-            company_info = {}
-            company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)
+        # if not company_info and type == "key_people_executives":
+        #     print "request for key_people_executives"
+        #     company_info = {}
+        #     company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)
             
-        elif not company_info:
+        if not company_info:
             company_info = {}
             blmbrg_link = "https://www.bloomberg.com/quote/"+ticker+ ":"+country_code
             company_info['company_overview'] = self.companyOverview(ticker,country_code)
-            company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)  
+            company_info['key_people_executives'] = []
+            # company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)  
             company_info['key_people_board'] = self.keyPeopleBoard(ticker,country_code)
             company_info['company_news'] = self.companyNews(ticker,country_code)
             company_info['press_releases'] = self.pressReleases(ticker,country_code)

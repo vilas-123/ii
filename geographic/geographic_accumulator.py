@@ -53,7 +53,7 @@ class GeographicAccumulator(object):
                 data_dict[unique_id] = self.all_calls_data[unique_id]
                 data_dict["unique_id"] = unique_id
                 self.gm_client.submit_job(str(self.worker_names["geographic_sender"]), json.dumps(data_dict), background= True)
-                
+                print " >> Request Forwarded >> "
             self.redis_obj.setex("tata_geographic", self.ttl, json.dumps(redis_data))
         except Exception as e:
             print e

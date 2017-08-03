@@ -24,7 +24,9 @@ class twit(object):
             display = Display(visible=0, size=(1024, 768))
             display.start()
             # chromedriver = '/usr/local/bin/chromedriver'
-            self.browser = webdriver.Chrome()
+            chrome_options = webdriver.ChromeOptions()
+            chrome_options.add_argument('--no-sandbox')
+            self.browser = webdriver.Chrome("/usr/local/bin/chromedriver", chrome_options = chrome_options)
             # print ("please wait for 30 seconds")
             # browser.implicitly_wait(30) # seconds
             # actions = webdriver.ActionChains(browser)

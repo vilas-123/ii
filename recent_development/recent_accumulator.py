@@ -43,13 +43,16 @@ class RecentAccumulator(object):
         if unique_id not in self.all_calls_data:  self.all_calls_data[unique_id] = { "fresh_data_keys" : [] }
             
         if fresh_data and data:
-            self.all_calls_data[unique_id]["fresh_data_keys"].append(crawler_name)
-            redis_data[unique_id]["fresh_data_keys"].append(crawler_name)
+            if crawler_name not in self.all_calls_data[unique_id]["fresh_data_keys"]:
+                self.all_calls_data[unique_id]["fresh_data_keys"].append(crawler_name)
+            if crawler_name not in redis_data[unique_id]["fresh_data_keys"]:
+                redis_data[unique_id]["fresh_data_keys"].append(crawler_name)
                 
         redis_data[unique_id][crawler_name] = data
         self.all_calls_data[unique_id][crawler_name] = data
         
-        if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
+        
+        if len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys"]))) == self.total_sources:         
             data_dict[unique_id] = self.all_calls_data[unique_id]
             data_dict["unique_id"] = unique_id
             self.gm_client.submit_job(str(self.worker_names["recent_sender"]), json.dumps(data_dict), background= True)

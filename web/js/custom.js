@@ -1040,7 +1040,8 @@ function orgChart(treeData){
 //    }
 //];
     var company_name = $('#search_bar').attr('data-com_name');
-    var url = "/people?company="+company_name;
+    var company_id = $('#search_bar').attr('data-com_id');
+    var url = "/people?company="+encodeURIComponent(company_name)+"&id="+encodeURIComponent(company_id);
 
     // *** Set up the SVG
 

@@ -215,13 +215,14 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
 
     //get profile Event
     socket.on('get_profile', function(data){
+        console.log("in get profile")
         console.log("data on profile = ",data);
         var dataToSend = '';
 
         var date = new Date();
         var input_timestamp = date.getTime();
 
-        var query_obj = {'name':data.name, 'linkedIn_handle':"", 'company': data.company, 'timestamp':input_timestamp, "socket_id": socket.id, "channel": "ui_p"};
+        var query_obj = {'name':data.name, 'linkedIn_handle':"", 'company': data.company, 'timestamp':input_timestamp, "socket_id": socket.id, "channel": "ui_p", "company_id" :  data.company_id};
         var job;
          dataToSend = JSON.stringify(query_obj);
          if (send_to_aws) {

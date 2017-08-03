@@ -21,8 +21,8 @@ class twit(object):
     def login(self):
         try:
             print "in login"
-            # display = Display(visible=0, size=(1024, 768))
-            # display.start()
+            display = Display(visible=0, size=(1024, 768))
+            display.start()
             # chromedriver = '/usr/local/bin/chromedriver'
             self.browser = webdriver.Chrome()
             # print ("please wait for 30 seconds")

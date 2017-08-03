@@ -188,7 +188,7 @@ class GeneratePattern():
         # print json.dumps(new_data, indent = 4)
         return new_data
     
-    def insight_process(self,company,source):
+    def insight_process(self,company_id, company,source):
         insight = []
         collection_name = ""
         j_data = {}
@@ -196,7 +196,7 @@ class GeneratePattern():
             if source == 'yahoo':collection_name = 'yahoo_finance_data'
             if source == 'kable':collection_name = 'kable_finance_data'
             if collection_name:
-                j_data = self.mongo_obj.getFinanceData(company,collection_name)
+                j_data = self.mongo_obj.getFinanceData(company_id,collection_name)
             # with open("./financial/" + file_name,"r") as json_data:
             #     j_data = json.load(json_data)            
                 clean = cleanDataOfKableInsideYahoo()            

@@ -31,7 +31,13 @@ class PeopleSender(object):
 	def peopleSender(self, gearman_job, job):
 		print "call received"
 		data_dict = json.loads(job.data)
-		data_to_node = {'people_data': [], "sId" : data_dict["socket_id"]}
+		channel = data_dict.get("channel","")
+		data_to_node = {'people_data': {}, "sId" : data_dict.get("socket_id","")}
+		bot_data_dict = {"timestamp": data_dict.get("timestamp",""),
+						 "company_name" :data_dict["data"].get("company_name",""),
+						 "data" : [],
+						 "tab_name" : "people",
+						 "socket_id" : data_dict.get("socket_id","")}
 		try:
 			unique_id = data_dict.get("unique_id", "")
 			crawled_data = data_dict.get(unique_id, {})
@@ -89,8 +95,18 @@ class PeopleSender(object):
 
 		except Exception:
 			print "ERROR in peopleSender", traceback.format_exc()
-		socketIO.emit('tata_people', json.dumps(data_to_node))
-		print "emitting to ui"
+
+		if channel.strip().lower() == "ui":
+			socketIO.emit('tata_people', json.dumps(data_to_node))
+			print "emitting to ui"
+		elif channel.strip().lower() == "sfb":
+			socketIO_bot = SocketIO('localhost', 8077, transports=['websocket'])
+			company_data_bot = data_to_node["people_data"].get("company_data",[])
+			bot_data_dict["data"] = company_data_bot
+			socketIO_bot.emit('platform_tab_data_bot', bot_data_dict)
+			del socketIO_bot
+			print "emitting to bot"
+		
 		return json.dumps({})
 
 	def createDataForUI(self, company_data, source_data, data_dict):

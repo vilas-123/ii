@@ -23,8 +23,7 @@ class RecentAccumulator(object):
         
         
     def recentAccumulator(self, gjob, gdata):
-        # import pdb
-        # pdb.set_trace()
+
         data_dict = json.loads(gdata.data)
         
         data = data_dict["data"]

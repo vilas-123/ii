@@ -27,7 +27,6 @@ class FinanceAccumulator(object):
         print "inside financeAccumulator"       
         data_dict = json.loads(gdata.data)
         data = data_dict["data"]
-        # print data
         crawler_type = data_dict["crawler_type"]
         crawler_name = data_dict["crawler_name"]
         fresh_data = data_dict["fresh_data"]
@@ -35,28 +34,58 @@ class FinanceAccumulator(object):
         socket_id = data_dict["socket_id"]
         unique_id = str(socket_id) + "_" + str(timestamp)
         redis_data = self.getRedisData(unique_id)
-        
+            
         if unique_id not in self.all_calls_data: self.all_calls_data = redis_data
-        if unique_id not in redis_data: redis_data[unique_id] = {}
-        if unique_id not in self.all_calls_data:  self.all_calls_data[unique_id] = {}
-        redis_data[unique_id][crawler_name] = data
-        self.all_calls_data[unique_id][crawler_name] = data
-        self.redis_obj.setex("tata_finance", self.ttl, json.dumps(redis_data))
-        
-        if (len(self.all_calls_data[unique_id].keys()) == self.total_sources) or not fresh_data:
+        if unique_id not in redis_data: redis_data[unique_id] = { "fresh_data_keys" : [] }
+        if unique_id not in self.all_calls_data:  self.all_calls_data[unique_id] = { "fresh_data_keys" : [] }
+        if "submited" not in redis_data[unique_id]: redis_data[unique_id]["submited"] = False
+        if "submited" not in self.all_calls_data[unique_id]:  self.all_calls_data[unique_id]["submited"] = False
+        if fresh_data and data:
+            if crawler_name not in self.all_calls_data[unique_id]["fresh_data_keys"]:
+                self.all_calls_data[unique_id]["fresh_data_keys"].append(crawler_name)
+            if crawler_name not in redis_data[unique_id]["fresh_data_keys"]:
+                redis_data[unique_id]["fresh_data_keys"].append(crawler_name)
+        try :
+            if isinstance(data,list):
+                for sources_data in data:
+                    source_name = sources_data["source_name"][0] if sources_data["source_name"] else crawler_name
+                    redis_data[unique_id][source_name] = sources_data
+                    self.all_calls_data[unique_id][source_name] = sources_data
+            else:
+                redis_data[unique_id][crawler_name] = data
+                self.all_calls_data[unique_id][crawler_name] = data
+                
+            
+            
+            if (len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys","submited"]))) == self.total_sources) or not fresh_data:
+                data_dict[unique_id] = self.all_calls_data[unique_id]
+                data_dict["unique_id"] = unique_id
+                data_dict["source_data"] = {
+                    "kable": self.all_calls_data[unique_id].get("kable",{}),
+                    "yahoo" : self.all_calls_data[unique_id].get("yahoo",{})
+                }
+                if not self.all_calls_data[unique_id]["submited"] :
+                    self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
+                    self.all_calls_data[unique_id]["submited"] = True
+                    redis_data[unique_id]["submited"] = True
+                    print " >> Request Forwarded >> "
+                else:
+                    print " -- Not proceeding further -- "
+        except Exception as e:
+            print "Exception in Finance Accumulator :" , e
             data_dict[unique_id] = self.all_calls_data[unique_id]
             data_dict["unique_id"] = unique_id
-            if fresh_data:
-                data_dict["source_data"] = {
-                                           "kable": self.all_calls_data[unique_id]["kable"],
-                                           "yahoo" : self.all_calls_data[unique_id]["yahoo"]
-                }
-            else : data_dict["source_data"] = data
-            # print json.dumps(data_dict, indent = 2)
-            # raw_input("----")
-            print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
-            # print json.dumps(data_dict,indent = 2)
-            self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
+            data_dict["source_data"] = {
+                "kable": self.all_calls_data[unique_id].get("kable",{}),
+                "yahoo" : self.all_calls_data[unique_id].get("yahoo",{})
+            }
+            if not self.all_calls_data[unique_id]["submited"] :
+                self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
+                self.all_calls_data[unique_id]["submited"] = True
+                redis_data[unique_id]["submited"] = True
+                print " >> Request Forwarded On Error >> "
+        
+        self.redis_obj.setex("tata_finance", self.ttl, json.dumps(redis_data))    
         
         return json.dumps({})
     
@@ -71,4 +100,3 @@ class FinanceAccumulator(object):
 if __name__ == '__main__':
     print "working ....."
     FinanceAccumulator().gm_worker.work()
-    

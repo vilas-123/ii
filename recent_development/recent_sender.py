@@ -48,13 +48,14 @@ class RecentDevSender(object):
                 company_name = company_dict[0]["company_name"]
                 company_id = company_dict[0]["id"]
             
-            print "fresh_data_keys", fresh_data_keys, "--",recent_json.keys()
+            print "fresh_data_keys", fresh_data_keys
             if fresh_data_keys:
                 for sk, sv in recent_json.items():
-                    if sk not in fresh_data_keys: continue
-                    sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
+                    if sk in fresh_data_keys and sk != "bloomberg":
+                        sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
+                        
                     recent_json[sk] = self.recentConversion(sv, timestamp)
-                
+
             final_json, replica_json = self.mergeRecent(recent_json)
             recent_development = self.intoOldRecent(final_json)
     
@@ -239,6 +240,7 @@ class RecentDevSender(object):
                     new_data[year].append(each)
         
         return new_data
+    
     
     
 if __name__ == '__main__':

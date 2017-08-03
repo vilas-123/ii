@@ -11,6 +11,12 @@ class BloombergCrawl(object):
     def __init__(self):
         self.proxy_dict = GetProxyClass().getProxy()
         self.bloomberg_people_info = Bloomberg()
+        self.func_mapper = {
+            "company_overview": self.companyOverview,
+            "key_people_board": self.keyPeopleBoard,
+            "company_news": self.companyNews,
+            "press_releases": self.pressReleases
+        }
         
     
     def companyOverview(self,ticker,country_code):
@@ -127,6 +133,7 @@ class BloombergCrawl(object):
             for news in company_news:
                 if news['headline'].lower() == headline:
                     company_news_final.append(news)
+        company_news_final = list(set(company_news_final))
         return company_news_final #headline,link,date,tickers
 
     def pressReleases(self,ticker,country_code):
@@ -157,6 +164,7 @@ class BloombergCrawl(object):
             for news in press_releases:
                 if news['headline'].lower() == headline:
                     press_releases_final.append(news)
+        press_releases_final = list(set(press_releases_final))
         return press_releases_final #headline, link, date
     
     def securityDetailed(self,ticker,country_code):
@@ -199,49 +207,73 @@ class BloombergCrawl(object):
     }
     '''
         
-    def run(self, company_name, ticker='G',country_code='US', type = "company_overview"):
+    def run(self, company_name, ticker='G',country_code='US', type = "company_news"):
+        
+        ctype = type
         start_time = time.time()
         print "ticker : ",ticker
         print "attempting to get from bloomberg"
-        ticker = ticker.upper()
-        country_code = country_code.upper()
-        obj = MongoClient()
-        collection_info = obj["tata_company_data"]["bloomberg_company_data"]
-        company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
-        blmbrg_link = ""
-        # if not company_info and type == "key_people_executives":
-        #     print "request for key_people_executives"
-        #     company_info = {}
-        #     company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)
+        try:
+            ticker = ticker.upper()
+            country_code = country_code.upper()
+            obj = MongoClient()
+            collection_info = obj["tata_company_data"]["bloomberg_company_data"]
+            company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
+            blmbrg_link = ""
             
-        if not company_info:
-            company_info = {}
-            blmbrg_link = "https://www.bloomberg.com/quote/"+ticker+ ":"+country_code
-            company_info['company_overview'] = self.companyOverview(ticker,country_code)
-            company_info['key_people_executives'] = []
-            # company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)  
-            company_info['key_people_board'] = self.keyPeopleBoard(ticker,country_code)
-            company_info['company_news'] = self.companyNews(ticker,country_code)
-            company_info['press_releases'] = self.pressReleases(ticker,country_code)
-            company_info["ticker"] = ticker
-            company_info["country_code"] = country_code
-            if "description" in company_info['company_overview'] and company_info['company_overview']["description"]:
-                collection_info.insert_one(company_info)
-            else:
+            if not company_info:
                 company_info = {}
-            
-        obj.close()
 
-        return_value = {}
-        if type == "all":
-            return_value = company_info
-        elif type in company_info:
-                return_value = company_info[type]
-                if blmbrg_link:
-                    return_value.append({"blmbrg_link" : blmbrg_link })
-        print time.time() - start_time
+            if ctype not in company_info or not company_info[ctype]:
+                temp_company_info = {}
+                blmbrg_link = "https://www.bloomberg.com/quote/"+ticker+ ":"+country_code
+    
+                if ctype in self.func_mapper:
+                    temp_company_info[ctype] = self.func_mapper[ctype](ticker, country_code)
+                elif str(ctype) == "all":
+                    for k, func_name in self.func_mapper.items():
+                        temp_company_info[k] = self.func_mapper[k](ticker, country_code)
+                # company_info['company_overview'] = self.companyOverview(ticker,country_code)
+                # company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)  
+                # company_info['key_people_board'] = self.keyPeopleBoard(ticker,country_code)
+                # company_info['company_news'] = self.companyNews(ticker,country_code)
+                # company_info['press_releases'] = self.pressReleases(ticker,country_code)
+    
+                if not company_info:
+                    temp_company_info["ticker"] = ticker
+                    temp_company_info["country_code"] = country_code
+                    company_info = temp_company_info
+                    collection_info.insert_one(company_info)
+                else:
+                    company_info.update(temp_company_info)
+                    collection_info.update({"ticker": ticker, "country_code": country_code}, company_info)
+                
+            obj.close()
+            
+            if ctype in ["company_overview", "all"]:
+                return_value = {}
+            else:
+                return_value = []
+                
+            if ctype == "all":
+                del company_info["_id"]
+                return_value = company_info
+            elif ctype in company_info:
+                    return_value = company_info[ctype]
+                    if blmbrg_link:
+                        if isinstance(return_value, list):
+                            return_value.append({"source_link" : blmbrg_link })
+                        if isinstance(return_value, dict):
+                            return_value["source_link"] = blmbrg_link
+                            
+            print time.time() - start_time
+        except:
+            print "Error in bloomberg main worker ", traceback.format_exc()
+            
         return return_value
         
 if __name__ == '__main__':
     obj=BloombergCrawl()
-    print obj.run('honeywell','hon','US', type = "all") #ORCL:US
+    # for t in [u'nyse.orcl', u' nyse:orcl', u' orcl', u' orcl.nyse', u' orcl:nyse']:
+    #     print obj.run('honeywell','ORCL', t) #ORCL:US
+    # print obj.run('honeywell','ORCL','US', type = "all") #ORCL:US

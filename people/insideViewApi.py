@@ -7,6 +7,7 @@ from gearman import GearmanWorker, GearmanClient
 
 class InsideViewApi(object):
     def __init__(self):
+        self.source_name = "insideview"
         self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
         self.header = {
@@ -53,7 +54,8 @@ class InsideViewApi(object):
             "country":"",
             "country_code":"",
             "cxo":False,
-            "root":True
+            "root":True,
+            "source":self.source_name
             }
         data.insert(0,company_root)
         return data
@@ -80,9 +82,10 @@ class InsideViewApi(object):
                 "city":"",
                 "country":"",
                 "country_code":"",
+                "source":self.source_name,
                 "cxo":False
             }
-            temp["fullName"] = emp["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
+            temp["fullName"] = emp["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter)
             if "titles" in emp:
                 temp["title"] = emp["titles"][0]
             # temp["id"] = None
@@ -155,7 +158,7 @@ class InsideViewApi(object):
             company_name = company_dict[0]["company_name"]
             output = {
                 "company_id": company_dict[0]["id"],
-                "source_name" : "insideview",
+                "source_name" : self.source_name,
                 "company_name" : company_name,
                 "source_link" : [ 
                     "https://www.insideview.com"

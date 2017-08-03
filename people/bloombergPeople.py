@@ -9,6 +9,7 @@ import traceback
 
 class GetBloomberg(object):
     def __init__(self):
+        self.source_name = "bloomberg"
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
@@ -40,7 +41,7 @@ class GetBloomberg(object):
                 "country_code": "", 
                 "address": "", 
                 "department": "", 
-                "fullName": each["name"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter), 
+                "fullName": each["name"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter), 
                 "cxo" : False,
                 "children": [], 
                 "geography": ""
@@ -68,6 +69,7 @@ class GetBloomberg(object):
                             "department": "", 
                             "fullName": company_name, 
                             "root": True,
+                            "source": self.source_name,
                             "cxo" : False,
                             "children": [], 
                             "geography": ""
@@ -89,7 +91,7 @@ class GetBloomberg(object):
             bloomberg_link = "https://www.bloomberg.com"
             output = {
                 "company_id": company_dict[0]["id"],
-                "source_name" : "bloomberg",
+                "source_name" : self.source_name,
                 "company_name" : company_name,
                 "source_link" : [ 
                     bloomberg_link

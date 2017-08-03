@@ -18,6 +18,7 @@ from gearman import GearmanWorker, GearmanClient
 class KeyPeopleDiscover(object):
     
     def __init__(self):
+        self.source_name = "discover"
         self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
         self.tree_obj = ConstructTree()
@@ -41,6 +42,7 @@ class KeyPeopleDiscover(object):
             each["person"]["email"] = ""
             each["person"]["address"] = ""
             each["person"]["department"] = department
+            each["person"]["source"] = self.source_name
             each["person"]["children"] = []
             each["person"]["linkedInUrl"] = ""
             each["person"]["twitterHandle"] = ""
@@ -124,7 +126,8 @@ class KeyPeopleDiscover(object):
                     "city":"",
                     "country":"",
                     "country_code":"",
-                    "root": True
+                    "root": True,
+                    "source": self.source_name
                 }
         if "fullName" in company_info:
             company_root["fullName"] = company_info["fullName"]
@@ -178,7 +181,7 @@ class KeyPeopleDiscover(object):
         counter = 0
         for person_dict in company_data:
             counter += 1
-            person_dict["fullName"] = person_dict["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + str(counter)
+            person_dict["fullName"] = person_dict["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter)
         return company_data
 
     def start(self, gearman_job, job):
@@ -195,7 +198,7 @@ class KeyPeopleDiscover(object):
             data_source = "https://go.discoverydb.com/eui/#/company/" + str(company_id)
             output = {
                 "company_id": company_dict[0]["id"],
-                "source_name" : "discover",
+                "source_name" : self.source_name,
                 "company_name" : company_dict[0]["company_name"],
                 "source_link" : [ 
                     data_source
@@ -207,6 +210,7 @@ class KeyPeopleDiscover(object):
             if db_data:
                 output = db_data[0]
                 print "Got data from ", self.config["people_collection"]
+
             else:
                 print "getting data.."
                 try:

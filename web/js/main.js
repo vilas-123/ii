@@ -66,7 +66,11 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
         $(class_sec).siblings().hide();
         var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div>';
         $(class_sec).append(er_html);
+      }else
+      {
+        $(class_sec).siblings().show();
       }
+    
 
 
 

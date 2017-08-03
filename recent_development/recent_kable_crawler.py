@@ -48,10 +48,15 @@ class RectDevKableCrawler():
                         if "Year" in news and news["Year"]:
                             recent_development_data = self.addData(recent_development_data, news["Year"], news["Description"])
             except:
-                print "Exception in extractRecentDevelopment: ", traceback.format_exc()
+                print "Exception in extractRecentDevelopment: ", traceback.format_exc
+                
+            if len(recent_development_data.keys()) > 1:
+                for years in sorted(recent_development_data.keys(), reverse = True)[1:]:
+                    del recent_development_data[years]
+                
             data_dict["data"] = recent_development_data
 
-        print data_dict
+    
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True)
         
         return json.dumps({})

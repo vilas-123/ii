@@ -77,8 +77,8 @@ class OverviewWikiCrawler(object):
             comp_url = company_dict[0]["stripped_url"]
             search_term = company_dict[0]["search_term"]
             
-        req_obj = { "collection_name": self.config["swot_collection"],  "company_id": company_id }
-
+        req_obj = { "collection_name": self.config["overview_collection"],  "company_id": company_id }
+        
         for record in self.mongo_obj.getCompanyData(req_obj):
             
             if "wikipedia" in record.get("source_name", ""):
@@ -88,11 +88,11 @@ class OverviewWikiCrawler(object):
             
         if not data_from_mongo:
             try:
-                data_dict["fresh_data"] = True
                 try:
                     final_link = ""
                     data = {}
                     if search_term:
+                        data_dict["fresh_data"] = True
                         final_link = self.getFinalLink(company_name, search_term, comp_url)
                         print "final_link:  ", final_link
                         data = self.get_info(final_link)

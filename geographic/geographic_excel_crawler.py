@@ -70,15 +70,17 @@ class GeographicExcelCrawler(object):
             
         if not data_from_mongo:
             data_dic["fresh_data"] = True
-            data_dic["data"] = excel_countries
+            
             try:
                 if company_name in companies_dict:
                     company_dict = companies_dict[company_name]
                     for presence, name in country_mapper.iteritems():
                         if presence in company_dict and company_dict[presence] in ["Yes"]:
                             excel_countries.append(name)
+                
             except:
                 print traceback.format_exc()
+            data_dic["data"] = list(set(excel_countries))
         # print excel_countries
         self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
         return json.dumps({})

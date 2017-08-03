@@ -29,86 +29,90 @@ class RecentDevSender(object):
         
         
     def recentDevSender(self, gjob, gdata):
-        data_dict = json.loads(gdata.data)
-        # copy paste emit logic
-        channel = data_dict["channel"]
-        unique_id = data_dict["unique_id"]
-        recent_json = data_dict[unique_id]
-        ppt_found_flag = data_dict.get("ppt_found", False)
-        company_dict = data_dict["company_data"]
-        kable_source = data_dict["kable_source"]
-        summary_link = data_dict["summary_link"]
-        timestamp = data_dict["timestamp"]
-        socket_id = data_dict["socket_id"]
-        fresh_data_keys = list(set(deepcopy(data_dict[unique_id]["fresh_data_keys"])))
-        del data_dict[unique_id]["fresh_data_keys"]
-        
-        if company_dict:
-            company_name = company_dict[0]["company_name"]
-            company_id = company_dict[0]["id"]
-        
-        print "fresh_data_keys", fresh_data_keys, "--",recent_json.keys()
-        if fresh_data_keys:
-            for sk, sv in recent_json.items():
-                if sk not in fresh_data_keys: continue
-                sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
-                recent_json[sk] = self.recentConversion(sv, timestamp)
+        try:
+            data_dict = json.loads(gdata.data)
+            # copy paste emit logic
+            channel = data_dict["channel"]
+            unique_id = data_dict["unique_id"]
+            recent_json = data_dict[unique_id]
+            ppt_found_flag = data_dict.get("ppt_found", False)
+            company_dict = data_dict["company_data"]
+            kable_source = data_dict["kable_source"]
+            summary_link = data_dict["summary_link"]
+            timestamp = data_dict["timestamp"]
+            socket_id = data_dict["socket_id"]
+            fresh_data_keys = list(set(deepcopy(data_dict[unique_id]["fresh_data_keys"])))
+            del data_dict[unique_id]["fresh_data_keys"]
             
-        final_json, replica_json = self.mergeRecent(recent_json)
-        recent_development = self.intoOldRecent(final_json)
-
-        if not ppt_found_flag:
-            data_for_ppt = {
-                "data" : recent_development,
-                "ppt_name" : data_dict["timestamp"],
-                "tab_label" : "recent_development",
-                "channel" : data_dict["channel"],
-                "socket_id" : data_dict["socket_id"],
-                "req_obj_kable" : data_dict["req_obj_kable"],
-                "req_obj_iv" : data_dict["req_obj_iv"],
-                "req_obj_discover" : data_dict["req_obj_discover"]
-                }
-            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-        bot_data_dict = {"timestamp": data_dict["timestamp"],
-                    "socket_id": data_dict["socket_id"],
-                    "query": data_dict["query"],
-                    "company_name": company_name,
-                    "data": recent_development,
-                    "tab_name": "recent_development",
-                    "company_dict": company_dict }
+            if company_dict:
+                company_name = company_dict[0]["company_name"]
+                company_id = company_dict[0]["id"]
             
+            print "fresh_data_keys", fresh_data_keys
+            if fresh_data_keys:
+                for sk, sv in recent_json.items():
+                    if sk in fresh_data_keys and sk != "bloomberg":
+                        sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
+                        
+                    recent_json[sk] = self.recentConversion(sv, timestamp)
 
-        if any(len(val)>0  for k, val in recent_development.iteritems()):
-            if channel in ["SFB"]:
+            final_json, replica_json = self.mergeRecent(recent_json)
+            recent_development = self.intoOldRecent(final_json)
+    
+            if not ppt_found_flag:
+                data_for_ppt = {
+                    "data" : recent_development,
+                    "ppt_name" : data_dict["timestamp"],
+                    "tab_label" : "recent_development",
+                    "channel" : data_dict["channel"],
+                    "socket_id" : data_dict["socket_id"],
+                    "req_obj_kable" : data_dict["req_obj_kable"],
+                    "req_obj_iv" : data_dict["req_obj_iv"],
+                    "req_obj_discover" : data_dict["req_obj_discover"]
+                    }
+                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            bot_data_dict = {"timestamp": data_dict["timestamp"],
+                        "socket_id": data_dict["socket_id"],
+                        "query": data_dict["query"],
+                        "company_name": company_name,
+                        "data": recent_development,
+                        "tab_name": "recent_development",
+                        "company_dict": company_dict }
+                
+    
+            if any(len(val)>0  for k, val in recent_development.iteritems()):
+                if channel in ["SFB"]:
+                    # return json.dumps(recent_development)
+                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                        
+                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                    del socketIOBot
+                else:
+                    socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : recent_development},
+                                                            "replica": {"company_data": replica_json, "company_name" : company_name },
+                                                            "company_name": company_name,
+                                                            "crawled_timestamp" : timestamp,
+                                                            "source_name" : "kable",
+                                                            "sId" : socket_id})
+                if fresh_data_keys:
+                    for nk, nv in recent_json.items():
+                        if nk in fresh_data_keys:
+                            self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
+                                                     "crawled_timestamp" : timestamp, "source_name" : nk,
+                                                     "company_name" : company_name, "company_data" : nv,
+                                                     "company_id": company_id
+                                                     })
+    
+            elif channel not in ["SFB"]:
+                socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id})
+            else:
                 # return json.dumps(recent_development)
                 socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
+                        
                 socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
                 del socketIOBot
-            else:
-                socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : recent_development},
-                                                        "replica": {"company_data": replica_json, "company_name" : company_name },
-                                                        "company_name": company_name,
-                                                        "crawled_timestamp" : timestamp,
-                                                        "source_name" : "kable",
-                                                        "sId" : socket_id})
-            if fresh_data_keys:
-                for nk, nv in recent_json.items():
-                    if nk in fresh_data_keys:
-                        self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
-                                                 "crawled_timestamp" : timestamp, "source_name" : nk,
-                                                 "company_name" : company_name, "company_data" : nv,
-                                                 "company_id": company_id
-                                                 })
-
-        elif channel not in ["SFB"]:
-            socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id})
-        else:
-            # return json.dumps(recent_development)
-            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-            del socketIOBot
+        except Exception as e:
+            print e
         return json.dumps({})
     
     
@@ -236,6 +240,7 @@ class RecentDevSender(object):
                     new_data[year].append(each)
         
         return new_data
+    
     
     
 if __name__ == '__main__':

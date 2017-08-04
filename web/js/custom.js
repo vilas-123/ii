@@ -243,10 +243,11 @@ $(document).on('click','.tabfeedback_btn',function(e){
      //swot();
     //client_relation();
     //geograph();
-    // testIct();
-    // testpeople();
+    // finance();
+    testIct();
+    testpeople();
     //testrecent();
-    //enableTabs('swot','sec3');
+    // enableTabs('sw','sec3');
     // testgeo();
     // teststartegy();
     //createDownloadLink();
@@ -997,9 +998,9 @@ function orgChart(treeData, div_id){
 
     var margin = {
         top: 50,
-        right: 120,
+        right: 80,
         bottom  : 20,
-        left: 50
+        left: 10
       },
       width = 1400 - margin.right - margin.left,
       height = 1200 - margin.top - margin.bottom;
@@ -1009,7 +1010,7 @@ function orgChart(treeData, div_id){
       root;
 
     var tree = d3.layout.tree()
-    .separation(function(a, b) { return ((a.parent == root) && (b.parent == root)) ? 5 : 5; })
+    .separation(function(a, b) { return ((a.parent == root) && (b.parent == root)) ? 10 : 10; })
       .size([width, height]);
 
     var diagonal = d3.svg.diagonal()
@@ -1028,7 +1029,7 @@ function orgChart(treeData, div_id){
 
     root = treeData[0];
 
-    root.x0 = 0;
+    root.x0 =  height / 2;
     root.y0 = 0;
     // Define the div for the tooltip
     var div = d3.select("body").append("div")
@@ -1049,13 +1050,19 @@ function orgChart(treeData, div_id){
     update(root);
 
     function update(source) {
+      var newWidth = Math.max(tree.nodes(root).reverse().length * 50, width);
 
+      d3.select("#"+div_id +" svg")
+        .attr("width", newWidth + margin.right + margin.left)
+        .attr("height", height + margin.top + margin.bottom);
+
+tree = d3.layout.tree().size([height, newWidth]);
       // Compute the new tree layout.
       var nodes = tree.nodes(root).reverse(),
         links = tree.links(nodes);
       // Normalize for fixed-depth.
       nodes.forEach(function(d) {
-        d.y = d.depth * 150;
+        d.y = d.depth * 180;
       });
 
       // Update the nodes…

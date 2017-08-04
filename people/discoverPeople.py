@@ -90,7 +90,9 @@ class KeyPeopleDiscover(object):
             if department_key not in self.flatten_data:
                 self.flatten_data[department_key] = []
             self.flatten_data[department_key].append(each['person'])
+            each["person"]["no_of_children"] = 0
             if each["reporters"]:
+                each["person"]["no_of_children"] = len(each["reporters"])
                 self.getJson( each["reporters"], department, address_data)	
     
     # def getJsonNew(self, session, org_chart_data, department):
@@ -184,11 +186,27 @@ class KeyPeopleDiscover(object):
             person_dict["fullName"] = person_dict["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter)
         return company_data
 
+    def removeIndependentDict(self, flatten_data):
+        output = deepcopy(flatten_data)
+        for emp in flatten_data:
+            curr_id = emp["id"]
+            
+
+    def replaceIdByPersonId(self, flatten_data):
+        try:
+            for emp in flatten_data:
+                curr_id = emp.get("id", None)
+                emp.update({"web_id" : curr_id})
+        except Exception:
+            print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
+        return flatten_data
+        
     def start(self, gearman_job, job):
         print "call received"
         try:
             gearman_data = json.loads(job.data)
             socket_id = gearman_data["socket_id"]
+            channel = gearman_data.get("channel","")
             company_dict = gearman_data["company_dict"]
             session = pickle.loads(gearman_data["session"])
             company_url = company_dict[0]["site_link"]["discover"]
@@ -254,6 +272,8 @@ class KeyPeopleDiscover(object):
                         #     output = []
                         #add company name as root
                         flatten_data = list(itertools.chain.from_iterable(self.flatten_data.values()))
+                        flatten_data = self.replaceIdByPersonId(flatten_data)
+                        # flatten_data = self.removeIndependentDict(flatten_data)
                         flatten_data = self.addUpvoteKeys(flatten_data)                
                         flatten_data = self.addCompanyRoot(company_data, flatten_data)
                         output["company_data"] = flatten_data
@@ -274,7 +294,8 @@ class KeyPeopleDiscover(object):
                 "socket_id": socket_id,
                 "timestamp": gearman_data["timestamp"],
                 "data": output,
-                "total_calls": gearman_data["total_calls"]
+                "total_calls": gearman_data["total_calls"],
+                "channel": channel
             }
         except Exception:
             print "ERROR in start()\n",traceback.format_exc()
@@ -287,11 +308,13 @@ class KeyPeopleDiscover(object):
             total_calls = gearman_data.get("total_calls", "")
             socket_id = gearman_data.get("socket_id", "")
             time_stamp = gearman_data.get("timestamp", "")
+            channel = gearman_data.get("channel","")
             data_to_send = {
                 "socket_id": socket_id,
                 "timestamp": time_stamp,
                 "data": output,
-                "total_calls": total_calls
+                "total_calls": total_calls,
+                "channel" : channel
             }
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})

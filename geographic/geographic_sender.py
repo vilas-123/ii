@@ -16,6 +16,7 @@ import re
 
 class GeographicSender(object):
 
+
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -65,7 +66,9 @@ class GeographicSender(object):
                     if isinstance(cont_list, list):
                         country_code = []
                         for country_name in cont_list:
-                            country_code.append(nameChanger(country_name))
+                            cc = nameChanger(country_name)
+                            if cc not in country_code:
+                                country_code.append(cc)
                         new_geo_dct[continent] = country_code
                 sv = new_geo_dct
                 
@@ -183,14 +186,15 @@ class GeographicSender(object):
         final_json = {}
         try:
             for sk, sv in geo_json.items():
-                for continent, country_list in sv.items():
-                    for country in country_list:
-                        id_val, down_vote, net_result, upvote = self.getParameter(country)
-                        if net_result > self.threshold:
-                            if continent not in final_json:
-                                final_json[continent] = []
-                            if country not in final_json[continent]:
-                                final_json[continent].append(country)
+                if isinstance(sv, dict):
+                    for continent, country_list in sv.items():
+                        for country in country_list:
+                            id_val, down_vote, net_result, upvote = self.getParameter(country)
+                            if net_result > self.threshold:
+                                if continent not in final_json:
+                                    final_json[continent] = []
+                                if country not in final_json[continent]:
+                                    final_json[continent].append(country)
         except:
             print traceback.format_exc()
         replica_json = self.replicaJson(final_json)

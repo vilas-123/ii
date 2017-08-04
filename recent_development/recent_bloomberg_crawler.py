@@ -1,6 +1,7 @@
 import gearman
 import json
 from common.mongo_get_store import MongoGetStore
+from common.bloombergCompanyInfo import BloombergCrawl
 
 class RectDevBlmbergCrawler():
     
@@ -10,30 +11,38 @@ class RectDevBlmbergCrawler():
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
+        self.blmbrg_obj = BloombergCrawl()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development_bloomberg"]), self.extractBlmbrg)
 
     def addBlmbrgData(self,  blmbrg_data):
+        all_appended_news = []
+            
         blmbrg_recent = {}
         try:
             for news in blmbrg_data:
+                if "source_link" in news: continue
+                
                 year = news["date"].split("/")[-1]
                 if "link" in news and news["link"] :
                     link = news["link"]
                 else:
                     link = "bloomberg"
-                if "headline" in news and news["headline"]:
+
+                if "headline" in news and news["headline"] and news["headline"] not in all_appended_news:
                     string = news["headline"] + ". ( " +news["date"] +" ) Source : " + link
                     if year not in blmbrg_recent:
                         blmbrg_recent[year] = [string]
                     else:
                         blmbrg_recent[year].append(string)
+                    all_appended_news.append(news["headline"])
         except:
             pass
         return blmbrg_recent
     
     def extractBlmbrg(self, gjob, gdata ):
+        
         data_dict = json.loads(gdata.data)
         data_dict["data"] = {}
         data_dict["crawler_type"] = "recent_development"
@@ -50,6 +59,7 @@ class RectDevBlmbergCrawler():
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
             ticker_list.extend(company_dict[0]["ticker"].split(","))
+            ticker_list = list(set(ticker_list))
             country_code = company_dict[0]["stripped_country"]
             
         
@@ -63,20 +73,33 @@ class RectDevBlmbergCrawler():
             
         if not data_from_mongo:
             data_dict["fresh_data"] = True
-            try: 
+            try:
+                print "ticker_list ", ticker_list
                 if "us" in country_code.lower():
                     for news_type in ["press_releases", "company_news"]:
-                        data_sent = dict(company_name = company_name, ticker_list = ticker_list, country_code = "US", type = news_type)
-                        blmbrg_data = json.loads(self.gm_client.submit_job("bloomberg_request",json.dumps(data_sent)).result)
-                        if blmbrg_data:
-                            blmbrg_data = self.addBlmbrgData(blmbrg_data)
-                            print "blmbrg_data", blmbrg_data
-                            
+                        data_found = False
+                        for each in ticker_list:
+                            each = each.strip()
+                            blmbrg_intermediate_data = self.blmbrg_obj.run(company_name, each, "US", type = news_type)
+                            if len(blmbrg_intermediate_data)>1:
+                                print "data found in bloomberg"
+                                data_found = True
+                                break
+                        if data_found:
+                            blmbrg_data = self.addBlmbrgData(blmbrg_intermediate_data)
                             break
+                        # data_sent = dict(company_name = company_name, ticker_list = ticker_list, country_code = "US", type = news_type)
+                        # blmbrg_intermediate_data = json.loads(self.gm_client.submit_job("bloomberg_request",json.dumps(data_sent)).result)
+                        # if len(blmbrg_intermediate_data) > 1:
+                        #     blmbrg_data = self.addBlmbrgData(blmbrg_intermediate_data)
+                        #     print "blmbrg_data", blmbrg_data
+                        #     break
+                        
             except Exception as e:
                 print e
             data_dict["data"] = blmbrg_data
-        print data_dict
+            # print blmbrg_data
+        
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)
         return json.dumps({})
         

@@ -33,6 +33,7 @@ class KeyPeopleZauba():
         print "call received"
         try:
             gearman_data = json.loads(job.data)
+            channel = gearman_data.get("channel","")
             socket_id = gearman_data["socket_id"]
             company_dict = gearman_data["company_dict"]
             company_name = company_dict[0]["company_name"]
@@ -96,7 +97,7 @@ class KeyPeopleZauba():
                             output["company_data"] = self.extractInfoZ(company_url)
                             output["crawled_timestamp"] = int(datetime.utcnow().strftime("%s"))
                             output["source_link"] = [ company_url ]
-                except:
+                except Exception:
                     print "ERROR in crawl",traceback.format_exc()
             # print "Output From Zauba ===>\n", output
             
@@ -109,7 +110,8 @@ class KeyPeopleZauba():
                 "socket_id": socket_id,
                 "timestamp": gearman_data["timestamp"],
                 "data": output,
-                "total_calls": gearman_data["total_calls"]
+                "total_calls": gearman_data["total_calls"],
+                "channel" : channel
             }
             self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         except Exception:
@@ -123,15 +125,26 @@ class KeyPeopleZauba():
             total_calls = gearman_data.get("total_calls", "")
             socket_id = gearman_data.get("socket_id", "")
             time_stamp = gearman_data.get("timestamp", "")
+            channel = gearman_data.get("channel","")
             data_to_send = {
                 "socket_id": socket_id,
                 "timestamp": time_stamp,
                 "data": output,
-                "total_calls": total_calls
+                "total_calls": total_calls,
+                "channel" : channel
             }
             
         return json.dumps({})
-
+    
+    def replaceIdByPersonId(self, flatten_data):
+        try:
+            for emp in flatten_data:
+                curr_id = emp.get("id", None)
+                emp.update({"web_id" : curr_id})
+        except Exception:
+            print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
+        return flatten_data
+    
     def covertToFormat(self, result):
         emp_details = result["director details"]
         output = []
@@ -147,6 +160,7 @@ class KeyPeopleZauba():
             "department" : "",
             "fullName" : "",
             "children" : [],
+            "no_of_children" : 0,
             "geography" : "Asia",
             "linkedInUrl":"",
             "twitterHandle":"",
@@ -165,6 +179,7 @@ class KeyPeopleZauba():
             # details["joined"] = each["appointment date"]
             output.append(details)
         if output:
+            output = self.replaceIdByPersonId(output)
             output = self.addRootCompany(output,result)
         return output
 

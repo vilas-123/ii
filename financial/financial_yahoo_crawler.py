@@ -81,7 +81,7 @@ class FinancialDetailsYahoo(object):
                 #search in file
                 flag = True
             if not flag:
-                company_name = company_json["company_name"]
+                company_name = original_company_name
                 company_url = "https://in.finance.yahoo.com/quote/" + company_id + "/financials?p=" + company_id
                 # print company_url
                 try:
@@ -98,7 +98,9 @@ class FinancialDetailsYahoo(object):
 
                             display = Display(visible=0, size=(800, 600))
                             display.start()
-                            driver = webdriver.Chrome()
+                            chrome_options = webdriver.ChromeOptions()
+                            chrome_options.add_argument('--no-sandbox')
+                            driver = webdriver.Chrome("/usr/local/bin/chromedriver", chrome_options = chrome_options)
                             driver.get(company_url)
                             wait = ui.WebDriverWait(driver,10)
                             wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button'))
@@ -112,9 +114,9 @@ class FinancialDetailsYahoo(object):
                             # soup = BeautifulSoup(result, "lxml")
                             company_finance_data["quarterly"] = self.getYahooTableData(soup)
                             if company_finance_data:
-                                company_finance_data["company_name"] = mongo_company_name
+                                company_finance_data["company_name"] = original_company_name
                                 company_finance_data["company_id"] = org_company_id
-                                company_finance_data["original_company_name"] = original_company_name
+                                # company_finance_data["original_company_name"] = original_company_name
                                 self.dumpJson(company_finance_data, self.yahoo_path)
                                 company_finance_data=self.referencer.yahooFinance(company_finance_data)
                                 company_finance_data['source_link'] = [company_url]

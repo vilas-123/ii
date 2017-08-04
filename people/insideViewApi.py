@@ -76,6 +76,7 @@ class InsideViewApi(object):
                 "department" : "",
                 "fullName" : "",
                 "children" : [],
+                "no_of_children" : 0,
                 "geography" : "",
                 "linkedInUrl":"",
                 "twitterHandle":"",
@@ -148,12 +149,22 @@ class InsideViewApi(object):
                         each_emp.update({"cxo": True})
                         break
         return output
-        
+    
+    def replaceIdByPersonId(self, flatten_data):
+        try:
+            for emp in flatten_data:
+                curr_id = emp.get("id", None)
+                emp.update({"web_id" : curr_id})
+        except Exception:
+            print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
+        return flatten_data
+    
     def run(self, gearman_job, job):
         print "call received"
         gearman_data = json.loads(job.data)
         try:
             socket_id = gearman_data["socket_id"]
+            channel = gearman_data.get("channel","")
             company_dict = gearman_data["company_dict"]
             company_name = company_dict[0]["company_name"]
             output = {
@@ -178,6 +189,7 @@ class InsideViewApi(object):
                 for dept in departments:
                     company_data.extend(self.getDeptData(company_name, dept, cxo_data))
                 if company_data:
+                    company_data = self.replaceIdByPersonId(company_data)
                     company_data = self.addRootCompany(company_data, company_name)
                     output["company_data"] = company_data
                     output["crawled_timestamp"] = int(datetime.utcnow().strftime("%s"))
@@ -190,7 +202,8 @@ class InsideViewApi(object):
                 "socket_id": socket_id,
                 "timestamp": gearman_data["timestamp"],
                 "data": output,
-                "total_calls": gearman_data["total_calls"]
+                "total_calls": gearman_data["total_calls"],
+                "channel" : channel
             }
         except Exception:
             print "ERROR in run()", traceback.format_exc()
@@ -203,11 +216,13 @@ class InsideViewApi(object):
             total_calls = gearman_data.get("total_calls", "")
             socket_id = gearman_data.get("socket_id", "")
             time_stamp = gearman_data.get("timestamp", "")
+            channel = gearman_data.get("channel","")
             data_to_send = {
                 "socket_id": socket_id,
                 "timestamp": time_stamp,
                 "data": output,
-                "total_calls": total_calls
+                "total_calls": total_calls,
+                "channel" : channel
             }
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})

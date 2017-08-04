@@ -22,6 +22,15 @@ class GetBloomberg(object):
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["people_bloomberg"]),self.keyPeopleExecutives)
     
+    def replaceIdByPersonId(self, flatten_data):
+        try:
+            for emp in flatten_data:
+                curr_id = emp.get("id", None)
+                emp.update({"web_id" : curr_id})
+        except Exception:
+            print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
+        return flatten_data
+    
     def formatData(self, blommberg_res, company_name):
         output = []
         counter = 0
@@ -43,7 +52,8 @@ class GetBloomberg(object):
                 "department": "", 
                 "fullName": each["name"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter), 
                 "cxo" : False,
-                "children": [], 
+                "children": [],
+                "no_of_children" : 0,
                 "geography": ""
             }
             output.append(temp)
@@ -53,6 +63,7 @@ class GetBloomberg(object):
                 item["cxo"] = True
                     
         if output:
+            output = self.replaceIdByPersonId(output)
             root_dict = {
                             "city": "", 
                             "reportsToId": None, 
@@ -84,6 +95,7 @@ class GetBloomberg(object):
             gearman_data = json.loads(job.data)
             print "data received : \n", json.dumps(gearman_data, indent = 4)
             socket_id = gearman_data["socket_id"]
+            channel = gearman_data.get("channel","")
             company_dict = gearman_data["company_dict"]
             company_name = company_dict[0]["company_name"]
             ticker = company_dict[0]["ticker"]
@@ -138,7 +150,7 @@ class GetBloomberg(object):
                     print "ERROR in crawl\n",traceback.format_exc()
                 output["company_data"] = company_data
                 output["crawled_timestamp"] = int(datetime.utcnow().strftime("%s"))
-                output["source_link"] = [ bloomberg_link ]
+                output["source_link"] = ["https://www.bloomberg.com"]
             output["collection_name"] = self.config["people_collection"]
             print json.dumps(output, indent=4)
             self.mongo_obj.storeCompanyDataWithSource(output)
@@ -148,7 +160,8 @@ class GetBloomberg(object):
                 "socket_id": socket_id,
                 "timestamp": gearman_data["timestamp"],
                 "data": output,
-                "total_calls": gearman_data["total_calls"]
+                "total_calls": gearman_data["total_calls"],
+                "channel" : channel
             }
         except Exception:
             print "ERROR in keyPeopleExecutives\n", traceback.format_exc()
@@ -161,11 +174,13 @@ class GetBloomberg(object):
             total_calls = gearman_data.get("total_calls", "")
             socket_id = gearman_data.get("socket_id", "")
             time_stamp = gearman_data.get("timestamp", "")
+            channel = gearman_data.get("channel","")
             data_to_send = {
                 "socket_id": socket_id,
                 "timestamp": time_stamp,
                 "data": output,
-                "total_calls": total_calls
+                "total_calls": total_calls,
+                "channel" : channel
             }
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})

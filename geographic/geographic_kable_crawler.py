@@ -47,7 +47,7 @@ class GeographicKableCrawler(object):
                                 results.extend( [addr_dict[inside_key] for addr_dict in kable_json[key] if inside_key in addr_dict and addr_dict[inside_key] ])
             except Exception as e:
                 print "Exception in extractCountrykable", traceback.format_exc, e
-            data_dic["data"] = results
+            data_dic["data"] = list(set(results))
         self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
         return json.dumps({})
 

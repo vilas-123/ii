@@ -3,6 +3,7 @@ from tweepy.error import TweepError
 import json
 import re
 from unidecode import unidecode
+from WordCloudTata import GenerateWordCloud
 from datetime import datetime, timedelta
 from common.get_proxy import GetProxyClass
 from gearman import GearmanClient
@@ -19,8 +20,10 @@ class Twitter(object):
 		self.consumer_secret = "rXlos1fdkLVcevM43iHarSGG9nntrgsvaPQx1kVvMrhVVZmlKK"
 		self.to_check_date = datetime.now() - timedelta(days = 365)
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+		self.word_clod_obj = GenerateWordCloud()
 
-	def get_all_tweets(self, twitter_link):
+	def get_all_tweets(self, twitter_link, person_name, company_id):
+		person_name = "_".join(person_name.lower().split())
 		screen_name = ""
 		user_info = {}
 		if twitter_link.startswith("http"):
@@ -37,7 +40,6 @@ class Twitter(object):
 				user = api.get_user(screen_name)
 
 				tweets_list = []
-				print "Getting tweets of ", screen_name
 				alltweets = api.user_timeline(screen_name = screen_name,count=100)
 				if alltweets:
 					oldest = alltweets[-1].id - 1
@@ -57,6 +59,11 @@ class Twitter(object):
 							break
 				tweets_list = tweets_list[:10]
 				if tweets_list:
+					all_tweet_data = " ".join([tweet_dict["tweet"] for tweet_dict in tweets_list if "tweet" in tweet_dict])
+					# print all_tweet_data
+					word_cloud_link = self.word_clod_obj.generateWordCloud(all_tweet_data, person_name, company_id)
+					# all_tweets = " ".join(tweets_list)
+					# print "all_tweets",all_tweets
 					user_info = {
 						"followers_count": str(user.followers_count),
 						"friends_count": str(user.friends_count),
@@ -64,18 +71,20 @@ class Twitter(object):
 						"twitter_name": str(unidecode(user.name)),
 						"tweets":tweets_list,
 						"hashtags_most_used":{},
-						"most_retweeted":{}
+						"most_retweeted":{},
+						"word_cloud_link" : word_cloud_link
 					}
 				if user_info:
-				 	print "getting analysis of tweets"
+					print "getting analysis of tweets"
 
 					analysis_job =self.gm_client.submit_job("twitter_analysis", json.dumps({"screen_name" :screen_name}))
 					if analysis_job.complete:
-					 	worker_data = json.loads(analysis_job.result)
-					 	if worker_data and "most_retweeted" in worker_data and worker_data["most_retweeted"]:
-					 		user_info["most_retweeted"] = worker_data["most_retweeted"]
-					 	if worker_data and "hashtags_most_used" in worker_data and worker_data["hashtags_most_used"]:
-					 		user_info["hashtags_most_used"] = worker_data["hashtags_most_used"]
+						worker_data = json.loads(analysis_job.result)
+						if worker_data and "most_retweeted" in worker_data and worker_data["most_retweeted"]:
+							user_info["most_retweeted"] = worker_data["most_retweeted"]
+						if worker_data and "hashtags_most_used" in worker_data and worker_data["hashtags_most_used"]:
+							user_info["hashtags_most_used"] = worker_data["hashtags_most_used"]
+
 			except TweepError:
 				print "User has protected tweets"
 		return user_info

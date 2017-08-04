@@ -44,6 +44,15 @@ class KeyPeopleKable():
 		del company_root["cxo"]
 		emp_list.insert(0, company_root)
 		return emp_list
+	
+	def replaceIdByPersonId(self, flatten_data):
+		try:
+			for emp in flatten_data:
+				curr_id = emp.get("id", None)
+				emp.update({"web_id" : curr_id})
+		except Exception:
+			print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
+		return flatten_data
 
 	def extractEmployee(self, gearman_job, job):
 		print "call received"
@@ -51,6 +60,7 @@ class KeyPeopleKable():
 			gearman_data = json.loads(job.data)
 			socket_id = gearman_data["socket_id"]
 			company_dict = gearman_data["company_dict"]
+			channel = gearman_data.get("channel","")
 			session = pickle.loads(gearman_data["session"])
 			url = company_dict[0]["site_link"]["kable"]
 			company_name = company_dict[0]["company_name"]
@@ -92,6 +102,7 @@ class KeyPeopleKable():
 									"department" : "",
 									"fullName" : "",
 									"children" : [],
+									"no_of_children" : 0,
 									"geography" : "",
 									"linkedInUrl":"",
 									"twitterHandle":"",
@@ -114,6 +125,7 @@ class KeyPeopleKable():
 						print "response code from kable : ",summary_response.status_code,":",summary_response.reason
 					
 					if company_data:
+						company_data = self.replaceIdByPersonId(company_data)
 						company_data = self.addRootCompany(company_data, summary_response)
 						output["company_data"] = company_data
 						output["crawled_timestamp"] = int(datetime.utcnow().strftime("%s"))
@@ -128,7 +140,8 @@ class KeyPeopleKable():
 				"socket_id": socket_id,
 				"timestamp": gearman_data["timestamp"],
 				"data": output,
-				"total_calls": gearman_data["total_calls"]
+				"total_calls": gearman_data["total_calls"],
+				"channel" : channel
 			}
 			self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
 		except Exception:
@@ -142,11 +155,13 @@ class KeyPeopleKable():
 			total_calls = gearman_data.get("total_calls", "")
 			socket_id = gearman_data.get("socket_id", "")
 			time_stamp = gearman_data.get("timestamp", "")
+			channel = gearman_data.get("channel","")
 			data_to_send = {
 				"socket_id": socket_id,
 				"timestamp": time_stamp,
 				"data": output,
-				"total_calls": total_calls
+				"total_calls": total_calls,
+				"channel" : channel
 			}
 
 		return json.dumps({})

@@ -18,6 +18,7 @@ from gearman import GearmanWorker, GearmanClient
 class KeyPeopleDiscover(object):
     
     def __init__(self):
+        self.source_name = "discover"
         self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
         self.tree_obj = ConstructTree()
@@ -41,6 +42,7 @@ class KeyPeopleDiscover(object):
             each["person"]["email"] = ""
             each["person"]["address"] = ""
             each["person"]["department"] = department
+            each["person"]["source"] = self.source_name
             each["person"]["children"] = []
             each["person"]["linkedInUrl"] = ""
             each["person"]["twitterHandle"] = ""
@@ -88,7 +90,9 @@ class KeyPeopleDiscover(object):
             if department_key not in self.flatten_data:
                 self.flatten_data[department_key] = []
             self.flatten_data[department_key].append(each['person'])
+            each["person"]["no_of_children"] = 0
             if each["reporters"]:
+                each["person"]["no_of_children"] = len(each["reporters"])
                 self.getJson( each["reporters"], department, address_data)	
     
     # def getJsonNew(self, session, org_chart_data, department):
@@ -124,7 +128,8 @@ class KeyPeopleDiscover(object):
                     "city":"",
                     "country":"",
                     "country_code":"",
-                    "root": True
+                    "root": True,
+                    "source": self.source_name
                 }
         if "fullName" in company_info:
             company_root["fullName"] = company_info["fullName"]
@@ -178,9 +183,24 @@ class KeyPeopleDiscover(object):
         counter = 0
         for person_dict in company_data:
             counter += 1
-            person_dict["fullName"] = person_dict["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + str(counter)
+            person_dict["fullName"] = person_dict["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter)
         return company_data
 
+    def removeIndependentDict(self, flatten_data):
+        output = deepcopy(flatten_data)
+        for emp in flatten_data:
+            curr_id = emp["id"]
+            
+
+    def replaceIdByPersonId(self, flatten_data):
+        try:
+            for emp in flatten_data:
+                curr_id = emp.get("id", None)
+                emp.update({"web_id" : curr_id})
+        except Exception:
+            print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
+        return flatten_data
+        
     def start(self, gearman_job, job):
         print "call received"
         try:
@@ -196,7 +216,7 @@ class KeyPeopleDiscover(object):
             data_source = "https://go.discoverydb.com/eui/#/company/" + str(company_id)
             output = {
                 "company_id": company_dict[0]["id"],
-                "source_name" : "discover",
+                "source_name" : self.source_name,
                 "company_name" : company_dict[0]["company_name"],
                 "source_link" : [ 
                     data_source
@@ -208,6 +228,7 @@ class KeyPeopleDiscover(object):
             if db_data:
                 output = db_data[0]
                 print "Got data from ", self.config["people_collection"]
+
             else:
                 print "getting data.."
                 try:
@@ -251,6 +272,8 @@ class KeyPeopleDiscover(object):
                         #     output = []
                         #add company name as root
                         flatten_data = list(itertools.chain.from_iterable(self.flatten_data.values()))
+                        flatten_data = self.replaceIdByPersonId(flatten_data)
+                        # flatten_data = self.removeIndependentDict(flatten_data)
                         flatten_data = self.addUpvoteKeys(flatten_data)                
                         flatten_data = self.addCompanyRoot(company_data, flatten_data)
                         output["company_data"] = flatten_data

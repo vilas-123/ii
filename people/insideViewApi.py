@@ -7,6 +7,7 @@ from gearman import GearmanWorker, GearmanClient
 
 class InsideViewApi(object):
     def __init__(self):
+        self.source_name = "insideview"
         self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
         self.header = {
@@ -53,7 +54,8 @@ class InsideViewApi(object):
             "country":"",
             "country_code":"",
             "cxo":False,
-            "root":True
+            "root":True,
+            "source":self.source_name
             }
         data.insert(0,company_root)
         return data
@@ -74,15 +76,17 @@ class InsideViewApi(object):
                 "department" : "",
                 "fullName" : "",
                 "children" : [],
+                "no_of_children" : 0,
                 "geography" : "",
                 "linkedInUrl":"",
                 "twitterHandle":"",
                 "city":"",
                 "country":"",
                 "country_code":"",
+                "source":self.source_name,
                 "cxo":False
             }
-            temp["fullName"] = emp["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
+            temp["fullName"] = emp["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter)
             if "titles" in emp:
                 temp["title"] = emp["titles"][0]
             # temp["id"] = None
@@ -145,7 +149,16 @@ class InsideViewApi(object):
                         each_emp.update({"cxo": True})
                         break
         return output
-        
+    
+    def replaceIdByPersonId(self, flatten_data):
+        try:
+            for emp in flatten_data:
+                curr_id = emp.get("id", None)
+                emp.update({"web_id" : curr_id})
+        except Exception:
+            print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
+        return flatten_data
+    
     def run(self, gearman_job, job):
         print "call received"
         gearman_data = json.loads(job.data)
@@ -156,7 +169,7 @@ class InsideViewApi(object):
             company_name = company_dict[0]["company_name"]
             output = {
                 "company_id": company_dict[0]["id"],
-                "source_name" : "insideview",
+                "source_name" : self.source_name,
                 "company_name" : company_name,
                 "source_link" : [ 
                     "https://www.insideview.com"
@@ -176,6 +189,7 @@ class InsideViewApi(object):
                 for dept in departments:
                     company_data.extend(self.getDeptData(company_name, dept, cxo_data))
                 if company_data:
+                    company_data = self.replaceIdByPersonId(company_data)
                     company_data = self.addRootCompany(company_data, company_name)
                     output["company_data"] = company_data
                     output["crawled_timestamp"] = int(datetime.utcnow().strftime("%s"))

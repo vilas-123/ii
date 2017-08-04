@@ -14,6 +14,7 @@ from helper.cleaner import Cleaner
 class KeyPeopleZauba():
     
     def __init__(self):
+        self.source_name = "zaubacorp"
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
@@ -38,7 +39,7 @@ class KeyPeopleZauba():
             company_name = company_dict[0]["company_name"]
             output = {
                 "company_id": company_dict[0]["id"],
-                "source_name" : "zaubacorp",
+                "source_name" : self.source_name,
                 "company_name" : company_name,
                 "source_link" : [ 
                     "https://www.zaubacorp.com"
@@ -96,7 +97,7 @@ class KeyPeopleZauba():
                             output["company_data"] = self.extractInfoZ(company_url)
                             output["crawled_timestamp"] = int(datetime.utcnow().strftime("%s"))
                             output["source_link"] = [ company_url ]
-                except:
+                except Exception:
                     print "ERROR in crawl",traceback.format_exc()
             # print "Output From Zauba ===>\n", output
             
@@ -134,7 +135,16 @@ class KeyPeopleZauba():
             }
             
         return json.dumps({})
-
+    
+    def replaceIdByPersonId(self, flatten_data):
+        try:
+            for emp in flatten_data:
+                curr_id = emp.get("id", None)
+                emp.update({"web_id" : curr_id})
+        except Exception:
+            print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
+        return flatten_data
+    
     def covertToFormat(self, result):
         emp_details = result["director details"]
         output = []
@@ -150,23 +160,26 @@ class KeyPeopleZauba():
             "department" : "",
             "fullName" : "",
             "children" : [],
+            "no_of_children" : 0,
             "geography" : "Asia",
             "linkedInUrl":"",
             "twitterHandle":"",
             "city":"",
             "country":"India",
             "country_code":"IN",
-            "cxo" : True
+            "cxo" : True,
+            "source" : self.source_name
         }
         for each in emp_details:
             counter += 1
             details = deepcopy(self.common_fields)
             details["title"] = each["designation"]
-            details["fullName"] = each["director name"].title() + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
+            details["fullName"] = each["director name"].title() + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter)
             # details["id"] = each["din"]
             # details["joined"] = each["appointment date"]
             output.append(details)
         if output:
+            output = self.replaceIdByPersonId(output)
             output = self.addRootCompany(output,result)
         return output
 
@@ -183,6 +196,7 @@ class KeyPeopleZauba():
         company_root["image_url"] = "images/company1.jpg"
         del company_root["id"]
         company_root["root"] = True
+        company_root["source"] = self.source_name
         del company_root["cxo"]
         emp_list.insert(0, company_root)
         return emp_list

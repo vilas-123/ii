@@ -98,7 +98,9 @@ class FinancialDetailsYahoo(object):
 
                             display = Display(visible=0, size=(800, 600))
                             display.start()
-                            driver = webdriver.Chrome()
+                            chrome_options = webdriver.ChromeOptions()
+                            chrome_options.add_argument('--no-sandbox')
+                            driver = webdriver.Chrome("/usr/local/bin/chromedriver", chrome_options = chrome_options)
                             driver.get(company_url)
                             wait = ui.WebDriverWait(driver,10)
                             wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button'))

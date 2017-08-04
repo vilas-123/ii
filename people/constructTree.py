@@ -1,5 +1,5 @@
 import json
-
+import traceback
 
 
 class ConstructTree(object):
@@ -16,7 +16,7 @@ class ConstructTree(object):
         # print json.dumps(org_chart,indent = 4)
         
         
-        self.level_1_no = 3
+        self.level_1_no = 6
         # self.start(new_org_chart)
         
     def returnLevels(self, chart, parent_ids):
@@ -25,13 +25,13 @@ class ConstructTree(object):
         for each in chart:
             if each["reportsToId"] in parent_ids:
                 level.append(each)
-                level_ids.append(each["id"])
-        chart = [emp for emp in chart if emp["id"] not in level_ids]
+                level_ids.append(each["web_id"])
+        chart = [emp for emp in chart if emp["web_id"] not in level_ids]
         return level, level_ids, chart 
     
     def createData(self, parent_level, child_level, no_of_children):
         for each in parent_level:
-            children = [child for child in child_level if child["reportsToId"] == each["id"]]
+            children = [child for child in child_level if child["reportsToId"] == each["web_id"]]
             children = sorted(children, key = lambda x:len(x["children"]), reverse = True)
             if children:
                 each["children"] = [] #don't remove this line, memory persistance issue
@@ -39,13 +39,22 @@ class ConstructTree(object):
 
                 #remove selected children for next iteration
                 for child in children:
-                    child_level = [i for i in child_level if i["id"] != child["id"]]
+                    child_level = [i for i in child_level if i["web_id"] != child["web_id"]]
         
         return parent_level
     
     # def findLevelOneWithChildren(self, level):
+    def maintainOrderOfDiscover(self, level_1):
+        try:
+            level_1_no_child = [emp for emp in level_1 if not emp["no_of_children"]]
+            level_1_with_child = [emp for emp in level_1 if emp["no_of_children"]]
+            level_1 = level_1_with_child + level_1_no_child
+        except Exception:
+            print "ERROR in maintainOrderOfDiscover\n", traceback.format_exc()
+        return level_1
     
-    def start(self, chart, no_of_children):
+    def start(self, chart, no_of_children, level_1_no):
+
         level_2, level_2_ids = [],[]
         level_3, level_3_ids = [],[]
         level_4, level_4_ids = [],[]
@@ -57,11 +66,12 @@ class ConstructTree(object):
         for each in chart:
             if not each["reportsToId"]:
                 level_1.append(each)
-                level_1_ids.append(each["id"])
-        chart = [emp for emp in chart if emp["id"] not in level_1_ids]
+        chart = [emp for emp in chart if emp["web_id"] not in level_1_ids]
+        # level_1.sort(key=lambda x:x["no_of_children"], reverse = True)
         
-        level_1 = level_1[:self.level_1_no]
-        level_1_ids = level_1_ids[:self.level_1_no]
+        level_1 = self.maintainOrderOfDiscover(level_1)
+        level_1 = level_1[:level_1_no]
+        level_1_ids = [emp["web_id"] for emp in level_1]
         
         if chart:
             #level 2

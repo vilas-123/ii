@@ -4,7 +4,7 @@ var username = '';
 var bot_id_name = "";
 
 var comapny_name  = '';
-
+var people_tab="";
 $.ajax({
     type: 'GET',
     url: '../ui_config.json',
@@ -511,21 +511,33 @@ function peopleTabs(data){
   var html = "";
   var cnt = 0;
   var html_inner = "";
+  var active_class="";
   html += '<div class="tabSec">';
-    html += '<ul class="nav nav-tabs responsive" role="tablist">';
+    html += '<ul class="nav nav-tabs responsive center-block" role="tablist">';
 
       for (var key in data) {
+
 
         if (key == "tedd") {
             key = "TEDD";
         }
-        if (cnt>0) {
-            html += '<li role="presentation" class=""  id="sub_'+key+'" ><a href="#p_'+key+'" data-toggle="tab" class="sub_people" aria-controls="home" role="tab">'+heading_processor(key)+'</a></li>';
-            html_inner += '<div role="tabpanel" class="tab-pane " id="p_'+key+'"><p>'+key+'</p>';
+
+        if(people_tab ==''){
+            if(cnt==0){
+                active_class = "active";
+            } else {
+                active_class = "";
+            }
+
+        } else if(people_tab == "p_"+key){
+            active_class = "active";
         } else {
-          html += '<li role="presentation" class="active"  id="sub_'+key+'" ><a href="#p_'+key+'" data-toggle="tab" class="sub_people" aria-controls="home" role="tab">'+heading_processor(key)+'</a></li>';
-            html_inner += '<div role="tabpanel" class="tab-pane active" id="p_'+key+'"><p>'+key+'</p>';
+            active_class = "";
         }
+
+            html += '<li role="presentation" class="'+active_class+'"  id="sub_'+key+'" ><a href="#p_'+key+'" data-toggle="tab" class="sub_people" aria-controls="home" role="tab">'+heading_processor(key)+'</a></li>';
+            html_inner += '<div role="tabpanel" class="tab-pane '+active_class+'" id="p_'+key+'"><p>'+key+'</p>';
+
 
         cnt ++;
         html_inner += '</div>';

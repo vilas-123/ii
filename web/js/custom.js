@@ -1136,13 +1136,13 @@ tree = d3.layout.tree().size([height, newWidth]);
               .attr("data-value","key-people")
               .attr("data-status","1")
               .attr("display",function(d){ return d.depth ? "" : 'none'})
-              .attr("data-key",function(d){return d.fullName;})
+              .attr("data-key",function(d){return d.id;})
               .attr("height", "30px").on("click", function(d) {
                   resetAttributes();
                     $('#feedback_text').attr('data-choice',1);
-                    $('#feedback_text').attr('data-key',d.fullName);
+                    $('#feedback_text').attr('data-key',d.id);
 
-
+                    people_tab = div_id;
 
                 $('#feedback_text').attr('data-sec',"key_people");
                 $('.modal-title').text(heading_processor("key_people")).css('text-transform','capitalize');
@@ -1160,12 +1160,12 @@ tree = d3.layout.tree().size([height, newWidth]);
                 .attr("data-value","key-people")
                 .attr("data-status","0")
                 .attr("display",function(d){ return d.depth ? "" : 'none'})
-                .attr("data-key",function(d){return d.fullName;})
+                .attr("data-key",function(d){return d.id;})
                 .attr("height", "30px").on('click',function(d){
                   resetAttributes();
                   $('#feedback_text').attr('data-choice',0);
-                  $('#feedback_text').attr('data-key',d.fullName);
-
+                  $('#feedback_text').attr('data-key',d.id);
+                    people_tab = div_id;
 
 
                     $('#feedback_text').attr('data-sec',"key_people");

@@ -11,6 +11,7 @@ from gearman import GearmanWorker, GearmanClient
 class KeyPeopleKable():
 	
 	def __init__(self):
+		self.source_name = "kable"
 		with open("./web/config.json") as filename:
 			self.config = json.load(filename)
 		with open("./common/worker_name.config") as worker_names:
@@ -39,9 +40,19 @@ class KeyPeopleKable():
 		company_root["address"] = self.extractAddress(summary_response)
 		del company_root["id"]
 		company_root["root"] = True
+		company_root["source"] = self.source_name
 		del company_root["cxo"]
 		emp_list.insert(0, company_root)
 		return emp_list
+	
+	def replaceIdByPersonId(self, flatten_data):
+		try:
+			for emp in flatten_data:
+				curr_id = emp.get("id", None)
+				emp.update({"web_id" : curr_id})
+		except Exception:
+			print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
+		return flatten_data
 
 	def extractEmployee(self, gearman_job, job):
 		print "call received"
@@ -56,7 +67,7 @@ class KeyPeopleKable():
 			kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + str(company_name) + "&n=" + str(company_dict[0]["pid"])
 			output = {
 				"company_id": company_dict[0]["id"],
-				"source_name" : "kable",
+				"source_name" : self.source_name,
 				"company_name" : company_name,
 				"source_link" : [ 
 					kable_source
@@ -91,19 +102,21 @@ class KeyPeopleKable():
 									"department" : "",
 									"fullName" : "",
 									"children" : [],
+									"no_of_children" : 0,
 									"geography" : "",
 									"linkedInUrl":"",
 									"twitterHandle":"",
 									"city":"",
 									"country":"",
 									"country_code":"",
+									"source" : self.source_name,
 									"cxo" : False
 								}
 							for each in keyEmp:
 								counter += 1
 								details = deepcopy(self.common_fields)
 								# details["id"] = each["Id"]
-								details["fullName"] = each["FullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
+								details["fullName"] = each["FullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter)
 								details["title"] = each["JobTitle"]
 								if each["BoardId"] == "1":
 									details["cxo"] = True 
@@ -112,6 +125,7 @@ class KeyPeopleKable():
 						print "response code from kable : ",summary_response.status_code,":",summary_response.reason
 					
 					if company_data:
+						company_data = self.replaceIdByPersonId(company_data)
 						company_data = self.addRootCompany(company_data, summary_response)
 						output["company_data"] = company_data
 						output["crawled_timestamp"] = int(datetime.utcnow().strftime("%s"))

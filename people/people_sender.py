@@ -4,6 +4,8 @@ from people.constructTree import ConstructTree
 from people.discoverPeople import KeyPeopleDiscover
 from copy import deepcopy
 from socketIO_client import SocketIO
+from pprint import pprint
+
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class PeopleSender(object):
@@ -19,6 +21,17 @@ class PeopleSender(object):
 		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.worker_names["people_sender"]), self.peopleSender)
+		self.dept_map = {
+			"tedd" : "TEDD",
+			"sales" : "Sales",
+			"marketing" : "Marketing",
+			"finance" : "Finance",
+			"human_resources" : "Human Resources",
+			"engineering_and_research" : "Engineering and Research",
+			"operations_and_administration" : "Operations and administration",
+			"information_technology" : "Information Technology"
+		}
+		
 	
 	def getDeptPeople(self, people_list, dept_name):
 		output = []
@@ -28,11 +41,208 @@ class PeopleSender(object):
 			print "ERROR in getDeptPeople : \n",traceback.format_exc()
 		return output
 	
+	def checkSamePerson(self,):
+		pass
+
+	def getNameNIndex(self, name_index):
+		try:
+			name_index = [[re.sub(r'@#@.+','',i[0]), i[1]] for i in name_index]
+			name_index = [[i[0].lower().strip(), i[1]] for i in name_index]
+			temp_name_index = deepcopy(name_index)
+			for index, item in enumerate(temp_name_index):
+				name = item[0]
+				original_name = name
+				name = name.split()
+				if len(name) > 1:
+					name = name[0] + " " + name[-1]  #whatever be the length of name we'll be picking first and last name
+				else:
+					name = original_name
+					
+				name_index[index] = [name, item[1]]
+		except Exception:
+			print traceback.format_exc()
+		return name_index
+
+	def removeDuplicates(self, employees_from_new_source, employees_from_previous_sources):
+		# [item.update({"fullName": re.sub(r'@#@.+','',item["fullName"])}) for item in employees_from_new_source]
+		# [item.update({"fullName": item["fullName"].lower().strip()}) for item in employees_from_new_source]
+		name_index_new = [[value["fullName"], index] for index,value in enumerate(employees_from_new_source)]
+		name_index_new = [value for value in name_index_new if value[0]]
+		name_index_new = self.getNameNIndex(name_index_new)
+		
+		name_index_old = [[value["fullName"], index] for index,value in enumerate(employees_from_previous_sources)]
+		name_index_old = self.getNameNIndex(name_index_old)
+		name_old = [i[0] for i in name_index_old]
+		indices_to_remove = []
+		for item in name_index_new:
+			if item[0] in name_old:
+				indices_to_remove.append(item[1])
+		if indices_to_remove:
+			for index in indices_to_remove:
+				try:
+					employees_from_new_source.pop(index)
+				except Exception:
+					print traceback.format_exc()
+		# print pprint(name_index_new)
+		# print "new>>>>>>",pprint(name_index_new)
+		# raw_input("----")
+		# print "old>>>>>>>",pprint(name_old)
+		# raw_input("----")
+		
+		# for emp_dict in employees_from_new_source:
+		return employees_from_new_source
+	
+	def addNetResult(self, employee_list):
+		try:
+			for emp in employee_list:
+				name_split = emp["fullName"].split("@#@")[1:]
+				name_split = [i.split(":") for i in name_split]
+				vote_dict = {}
+				for item in name_split:
+					if item[0] != "id":
+						vote_dict[item[0]] = int(item[1])
+					else:
+						vote_dict[item[0]] = item[1]
+				emp.update(vote_dict)
+		except Exception:
+			print traceback.format_exc()
+		return employee_list
+
+	def removeDownvotedEmp(self, emp_list):
+		
+		output = []
+		try:
+			all_net_results = [emp["net_result"] for emp in emp_list]
+			all_net_results = list(set(all_net_results))
+			all_net_results.sort()
+			most_downvoted_count = None
+			if all_net_results:
+				most_downvoted_count = all_net_results[0]
+			remove_emp = [emp for emp in emp_list if emp["net_result"] == most_downvoted_count]
+			remove_emp_ids = [i["web_id"] for i in remove_emp if i["web_id"]] #only those ids which have non zero web_id
+			remove_children = [emp for emp in emp_list if emp["reportsToId"] and emp["reportsToId"] in remove_emp_ids]
+			remove_emp += remove_children
+			remove_unique_ids = [emp["id"] for emp in remove_emp]
+			emp_list = [emp for emp in emp_list if emp["id"] not in remove_unique_ids]
+			output = emp_list
+		except Exception:
+			print "ERROR in removeDownvotedEmp\n",traceback.format_exc()
+		return output
+
+	def sortData(self, dept_data):
+		
+		try:
+			for dept, employees in dept_data.iteritems():
+				dept_data[dept] = self.addNetResult(dept_data[dept])
+				curr_dept_data = deepcopy(dept_data[dept])
+				# dept_data[dept].sort(key=lambda x:x["net_result"], reverse = True)
+				dept_data[dept] = self.removeDownvotedEmp(dept_data[dept])
+				if not dept_data[dept]: #if all are downvoted restore whole data
+					dept_data[dept] = curr_dept_data
+		except Exception:
+			print "ERROR, Data not sorted\n\n",traceback.format_exc()
+		return dept_data
+
+	def prepareDeptwiseData(self, crawled_data, company_name):
+		dept_people = {}
+		try:
+			print "data received from these sources : \n", crawled_data.keys()
+			source_priority = ["discover", "insideview", "kable", "bloomberg", "zaubacorp"]
+			# print json.dumps(crawled_data["insideview"]["company_data"], indent=4)
+			roots = []
+			for key in source_priority:
+				if key in crawled_data:
+					company_data = crawled_data[key].get("company_data", [])
+					root = next((i for i in company_data if "root" in i), None)
+					if root:
+						roots.append(root)
+					company_data = [i for i in company_data if "root" not in i] #remove root company node
+					for dept_key,dept_name in self.dept_map.iteritems():
+						dept_data = self.getDeptPeople(company_data, dept_name)
+						if dept_data:
+							if dept_key not in dept_people:
+								dept_people[dept_key] = []
+							employees_from_previous_sources = deepcopy(dept_people[dept_key])
+							employees_from_new_source = deepcopy(dept_data)
+							employees_from_new_source = self.removeDuplicates(employees_from_new_source, employees_from_previous_sources)
+							dept_people[dept_key].extend(employees_from_new_source)
+			dept_people = self.sortData(dept_people)
+
+			temp_dept_people = deepcopy(dept_people)
+			if temp_dept_people:
+				for dept,emp in temp_dept_people.iteritems():
+					root = {							#right now we have hard coded root for each dept, n every source
+								"city": "",
+								"reportsToId": None,
+								"title": "",
+								"country": "",
+								"twitterHandle": "",
+								"email": "",
+								"source": "",
+								"linkedInUrl": "",
+								"contact": "",
+								"image_url": "images/company1.jpg",
+								"country_code": "",
+								"address": "",
+								"department": "",
+								"fullName": company_name,
+								"root": True,
+								"geography": "",
+								"children":[]
+					}
+					dept_people[dept] = self.constructTree(root, emp, dept)
+					
+				# with open("output.json", "w") as f:
+				# 	json.dump(dept_people, f, indent = 4)
+		except Exception:
+			print "\nError in prepareDeptwiseData\n", traceback.format_exc()
+						
+		return dept_people
+		
+	def constructTree(self, root_node, people_list, dept):
+		data = {}
+		try :
+			no_of_children = 6
+			# print "discover",crawled_data["discover"]
+			if people_list:
+				[item.update({"fullName": re.sub(r'@.+','',item["fullName"])}) for item in people_list]
+				level_1_no = 4
+				tree = self.make_tree.start(people_list, no_of_children, level_1_no)
+				# tree = self.discover_obj.processTree(tree, people_list)
+				root_node["children"] = tree
+				data["company_data"] = [root_node]
+		except Exception:
+			print "ERROR in constructTree", traceback.format_exc()
+		return data
+
+
+	def fetchLinks(self, crawled_data):
+		output = []
+		try:
+			for source,data in crawled_data.iteritems():
+				output.append(data['source_link'])
+		except Exception:
+			print "ERROR in fetchLinks\n", traceback.format_exc()
+		return output
+
 	def peopleSender(self, gearman_job, job):
+		
 		print "call received"
 		data_dict = json.loads(job.data)
+		company_name = data_dict["data"].get("company_name", "")
+		company_id =  data_dict["data"].get("company_id", "")
+		source_link = [] 
+		data_to_node = {
+			'people_data': {
+				"company_name" : company_name,
+				"company_id" : company_id,
+				"source_link" : source_link
+							},
+			"sId" : data_dict["socket_id"]}
+		dept_people = {}
+		replica = {}
 		channel = data_dict.get("channel","")
-		data_to_node = {'people_data': {}, "sId" : data_dict.get("socket_id","")}
+		
 		bot_data_dict = {"timestamp": data_dict.get("timestamp",""),
 						 "company_name" :data_dict["data"].get("company_name",""),
 						 "data" : [],
@@ -43,56 +253,20 @@ class PeopleSender(object):
 			crawled_data = data_dict.get(unique_id, {})
 			company_data = []
 			if crawled_data:
-				if "discover" in crawled_data:
-					no_of_children = 3
-					# print "discover",crawled_data["discover"]
-					discover_data = crawled_data["discover"]
-					company_data = discover_data.get("company_data", [])
-					if company_data:
-						print "Got data from discover"
-						root_node = [ i for i in company_data if "root" in i and i["root"]][0]
-						# people_list = [ i for i in company_data if "root" not in i]
-						source_link = discover_data["source_link"][0]
-						it_people = deepcopy(self.getDeptPeople(company_data, "Information Technology"))
-						people_list = deepcopy(it_people)
-						[item.update({"fullName": re.sub(r'@.+','',item["fullName"])}) for item in it_people]
-						tree = self.make_tree.start(it_people, no_of_children)
-						tree = self.discover_obj.processTree(tree, it_people)
-						root_node["children"] = tree
-						discover_data["company_data"] = [root_node]
-						discover_data["replica"] = self.createReplica(people_list, source_link)
-						data_to_node = {'people_data': discover_data, "sId" : data_dict["socket_id"]}
-
-				if not company_data and "insideview" in crawled_data:
-					insideview_data = crawled_data["insideview"]
-					company_data = insideview_data.get("company_data", [])
-					if company_data:
-						data_to_node = self.createDataForUI(company_data, insideview_data, data_dict)
-
-				if not company_data and "kable" in crawled_data:
-					print "kable", crawled_data["kable"]
-					kable_data = crawled_data["kable"]
-					company_data = kable_data.get("company_data", [])
-					if company_data:
-						print "Got data from kable"
-						data_to_node = self.createDataForUI(company_data, kable_data, data_dict)
-					
-				if not company_data and "bloomberg" in crawled_data:
-					print "bloomberg", crawled_data["bloomberg"]
-					bloomberg_data = crawled_data["bloomberg"]
-					company_data = bloomberg_data.get("company_data", [])
-					if company_data:
-						print "Got data from bloomberg"
-						data_to_node = self.createDataForUI(company_data, bloomberg_data, data_dict)
-					
-				if not company_data and "zaubacorp" in crawled_data:
-					print "zaubacorp", crawled_data["zaubacorp"]
-					zauba_data = crawled_data["zaubacorp"]
-					company_data = zauba_data.get("company_data", [])
-					if company_data:
-						print "Got data from zaubacorp"
-						data_to_node = self.createDataForUI(company_data, zauba_data, data_dict)
-
+				source_link = self.fetchLinks(crawled_data)
+				data_to_node['people_data']['source_link'] = source_link
+				people_list = []
+				for source, emp_list in crawled_data.iteritems():
+					data = emp_list.get("company_data", [])
+					people_list.extend(data)
+				people_list = [emp for emp in people_list if "root" not in emp]
+				replica = self.createReplica(people_list, source_link)
+				data_to_node['people_data']['replica'] = replica
+				dept_people = self.prepareDeptwiseData(crawled_data, company_name)
+				
+				data_to_node = self.createDataForUI(dept_people, data_to_node)
+			# with open("output.json", "w") as f:
+			# 	json.dump(data_to_node, f, indent = 4)
 		except Exception:
 			print "ERROR in peopleSender", traceback.format_exc()
 
@@ -109,15 +283,18 @@ class PeopleSender(object):
 		
 		return json.dumps({})
 
-	def createDataForUI(self, company_data, source_data, data_dict):
-		source_link = source_data["source_link"][0]
-		employee_list = deepcopy(company_data)
-		[item.update({"fullName": re.sub(r'@.+','',item["fullName"])}) for item in employee_list]
-		source_data["company_data"] = self.createTreeOthers(employee_list)
-		company_data = [i for i in company_data if "root" not in i]
-		source_data["replica"] = self.createReplica(company_data, source_link)
-		data_to_send = {'people_data': source_data, "sId" : data_dict["socket_id"]}
-		return data_to_send
+	def createDataForUI(self, dept_people, data_to_node):
+		try:
+			company_data = {}
+			for k,v in dept_people.iteritems():
+				if dept_people[k]["company_data"]:
+					company_data[k] = dept_people[k]["company_data"][0]
+			data_to_node["people_data"]["company_data"] = company_data
+			
+		except Exception:
+			print "ERROR in createDataForUI\n", traceback.format_exc()
+		
+		return data_to_node
 
 	def createTreeOthers(self, emp_list):
 		root = next(i for i in emp_list if "root" in i)
@@ -129,16 +306,17 @@ class PeopleSender(object):
 
 	def createReplica(self, person_list, source_link):
 		replica = {}
-		if "bloomberg" in source_link:
-			source_name = "bloomberg"
-		elif "discover" in source_link:
-			source_name = "discover"
-		elif "kable" in source_link:
-			source_name = "kable"
-		elif "insideview" in source_link:
-			source_name = "iv"
-		elif "zauba" in source_link:
-			source_name = "zauba"
+		source_name = ""
+		# if "bloomberg" in source_link:
+		# 	source_name = "bloomberg"
+		# elif "discover" in source_link:
+		# 	source_name = "discover"
+		# elif "kable" in source_link:
+		# 	source_name = "kable"
+		# elif "insideview" in source_link:
+		# 	source_name = "iv"
+		# elif "zauba" in source_link:
+		# 	source_name = "zauba"
 	
 		for person_dict in person_list:
 			keys = person_dict["fullName"].split("@#@")
@@ -149,13 +327,13 @@ class PeopleSender(object):
 			net_result = int(keys[3].split(":")[-1])
 			curr_id = keys[4].split(":")[-1]
 	
-			replica[name] = {
+			replica[curr_id] = {
 				"id" : curr_id,
 				"net_result" : net_result,
 				"downvote": downvote,
 				"upvote": upvote,
 				"source_name": source_name,
-				"source_link": [source_link],
+				"source_link": source_link,
 				"tab_name" : "people"
 			}
 		return replica

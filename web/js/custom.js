@@ -242,10 +242,8 @@ $(document).on('click','.tabfeedback_btn',function(e){
     //orgChart();
      //swot();
     //client_relation();
-    // geograph();
+    //geograph();
     // testIct();
-    // finance();
-    // enableTabs('finance','sec2');
     // testpeople();
     //testrecent();
     //enableTabs('swot','sec3');
@@ -781,28 +779,23 @@ function createRecentDevelopmentTable(data){
 
 function createFinancialData(yearly, type)
 {
-    console.log(yearly);
     var cnt = 0;
     for(var row in yearly){
-         var all_data = [];
+         var ydata = [];
          var xdata = [];
          var text = '';
         for (var sub_row in yearly[row]){
-            for (var key in yearly[row][sub_row]){
-              var n_key = key;
+           for (var key in yearly[row][sub_row]){
                if (key !== "text"){
-                    if (key.indexOf("'") !== -1) {
-                      n_key = key.split("'")[0];
-                    };
-                   all_data.push({label:n_key, value:parseFloat(yearly[row][sub_row][key])});
-                   
+                   ydata.push(parseInt(yearly[row][sub_row][key]));
+                   xdata.push(key);
                }else{
                    text = yearly[row][sub_row][key];
                }
 
            }
         }
-        finacialChart(row, all_data, cnt, type, text);
+        finacialChart(row, ydata, xdata, cnt, type, text);
         cnt = cnt + 1;
     }
 }
@@ -859,334 +852,134 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
 
 function createICTchart(type, data, title)
 {
-        console.log(data);
 
-        var dataLen = data.length;
-        var main_title = '';
-        for (i = 0; i < dataLen; i += 1) {
-        if(data[i].name && data[i].name == "Total ICT Expenditure"){
-            total =  data[i].y;
-            main_title = data[i].name;
-            continue;
-        }
-        if(data[i].name == "Technology(product)vendors(direct)")
-        {
-            data[i].name = "Technology(product) vendors(direct)";
-        }
-        var gtitle = ''
-        if(type == 'byFunction'){
-            gtitle = "Expenditure By Function";
-        } else {
-            gtitle = "Expenditure By Channel";
-        }
-      };
-
-
-        var w = 550,
-                h = 350,
-                r = 100,
-                radius = 100,
-                inner = 70,
-                color = d3.scale.category20c();            
-
-            var total = d3.sum(data, function (d) {
-                return d3.sum(d3.values(d));
-            });
-
-            var vis = d3.select("#"+ type)
-                .append("svg:svg")
-                .data([data])
-                .attr("width", w)
-                .attr("height", h)
-                .append("svg:g")
-                .attr("transform", "translate(" + r * 1.1 + "," + r * 1.1 + ")")
-
-            var textHeading = vis.append("text")
-                .attr("dy", ".35em")
-                .style("text-anchor", "middle")
-                .attr("class", "chartHeading")
-                .text(gtitle)
-                .attr("y", -190)
-                .attr("x", -10);
-
-            var textTop = vis.append("text")
-                .attr("dy", ".35em")
-                .style("text-anchor", "middle")
-                .attr("class", "textTop")
-                .text("Total ICT Expenditure")
-                .attr("y", -10),
-                textBottom = vis.append("text")
-                    .attr("dy", ".35em")
-                    .style("text-anchor", "middle")
-                    .attr("class", "textBottom")
-                    .text(total.toFixed(2) + "m")
-                    .attr("y", 10);
-
-            var arc = d3.svg.arc()
-                .innerRadius(inner)
-                .outerRadius(r);
-
-            var arcOver = d3.svg.arc()
-                .innerRadius(inner + 5)
-                .outerRadius(r + 5);
-
-            var pie = d3.layout.pie()
-                .value(function (d) {
-                return d.y;
-            });
-
-            var arcs = vis.selectAll("g.slice")
-                .data(pie)
-                .enter()
-                .append("svg:g")
-                .attr("class", "slice")
-            //     .on("mouseover", function (d) {
-            //     d3.select(this).select("path").transition()
-            //         .duration(200)
-            //         .attr("d", arcOver)
-
-            //     textTop.text(d3.select(this).datum().data.name)
-            //         .attr("y", -10);
-            //     textBottom.text(d3.select(this).datum().data.y)
-            //         .attr("y", 10);
-            // })
-            //     .on("mouseout", function (d) {
-            //     d3.select(this).select("path").transition()
-            //         .duration(100)
-            //         .attr("d", arc);
-
-            //     textTop.text("Total ICT Expenditure")
-            //         .attr("y", -10);
-            //     textBottom.text(total.toFixed(2) + "m");
-            // });
-
-            arcs.append("svg:path")
-                .attr("fill", function (d, i) {
-                return color(i);
-            })
-                .attr("d", arc);
-
-
-             //POLYLLINES 
-
-            vis.append("g").attr("class", "labelName");
-            var text = vis.select(".labelName").selectAll("text")
-              .data(pie(data), function(d){ 
-                console.log("rrrrrrr",d);
-                return d.data.name });
-
-            text.enter()
-            .append("text")
-            .attr("dy", ".35em")
-            .text(function(d) {
-                console.log("tttt",d);
-                return (d.data.name+": "+d.data.y);
-            });
-
-        function midAngle(d){
-            return d.startAngle + (d.endAngle - d.startAngle)/2;
-        }
-
-    text
-        .transition().duration(1000)
-        .attrTween("transform", function(d) {
-            this._current = this._current || d;
-            var interpolate = d3.interpolate(this._current, d);
-            this._current = interpolate(0);
-            return function(t) {
-                var d2 = interpolate(t);
-                var pos = outerArc.centroid(d2);
-                pos[0] = radius * (midAngle(d2) < Math.PI ? 1 : -1);
-                return "translate("+ pos +")";
-            };
-        })
-        .styleTween("text-anchor", function(d){
-            this._current = this._current || d;
-            var interpolate = d3.interpolate(this._current, d);
-            this._current = interpolate(0);
-            return function(t) {
-                var d2 = interpolate(t);
-                return midAngle(d2) < Math.PI ? "start":"end";
-            };
-        })
-        .text(function(d) {
-            return (d.data.name+": "+d.data.y );
-        });
-
-        var insertLinebreaks = function (d) {
-    var el = d3.select(this);
-    var words = d.data.name.split(' ');
-    el.text('');
-
-    for (var i = 0; i < words.length; i++) {
-        var tspan = el.append('tspan').text(words[i]);
-        if (i > 0)
-            tspan.attr('x', 0).attr('dy', '15');
+    var colors = Highcharts.getOptions().colors;
+    var browserData = [];
+    var dataLen = data.length;
+    var total = 0.0;
+    var main_title = '';
+    for (i = 0; i < dataLen; i += 1) {
+    if(data[i].name && data[i].name == "Total ICT Expenditure"){
+        total =  data[i].y;
+        main_title = data[i].name;
+        continue;
     }
-};
+    if(data[i].name == "Technology(product)vendors(direct)")
+    {
+        data[i].name = "Technology(product) vendors(direct)";
+    }
+    var gtitle = ''
+    if(type == 'byFunction'){
+        gtitle = "Expenditure By Function";
+    } else {
+        gtitle = "Expenditure By Channel";
+    }
+    // add browser data
+    browserData.push({
+        name: data[i].name,
+        y: parseFloat(data[i].y),
+        color: colors[i]
+    });
+
+}
+
+// Create the chart
+Highcharts.chart({
 
 
-
-       
-
-
-    text.exit()
-        .remove();
-            
-
-            // var arc = d3.vis.arc()
-            //     .outerRadius(radius * 0.8)
-            //     .innerRadius(radius * 0.4);
-
-            var outerArc = d3.svg.arc()
-                .innerRadius(radius * 1.7)
-                .outerRadius(radius * 1);
-
-            
-            vis.append("g").attr("class", "lines");
+    chart: {
+        renderTo:type,
+        type: 'pie',
+        height:300,
+        spacing: [0,0,0,0],
 
 
-            var polyline = vis.select(".lines").selectAll("polyline")
-                .data(pie(data), function(d){ return d.data.name });
+    },
 
-            polyline.enter().append("polyline");
+    legend:{
+        enabled:false
+    },
 
-                polyline.attr("points", function(d) {
-                var pos = outerArc.centroid(d);
-                pos[0] = radius * 0.95 * (midAngle(d) < Math.PI ? 1 : -1);
-            
-                return [arc.centroid(d), outerArc.centroid(d), pos];
-            });
-
-          //////////////////////////////////
-
-//     var colors = Highcharts.getOptions().colors;
-//     var browserData = [];
-//     var dataLen = data.length;
-//     var total = 0.0;
-//     var main_title = '';
-//     for (i = 0; i < dataLen; i += 1) {
-//     if(data[i].name && data[i].name == "Total ICT Expenditure"){
-//         total =  data[i].y;
-//         main_title = data[i].name;
-//         continue;
-//     }
-//     if(data[i].name == "Technology(product)vendors(direct)")
-//     {
-//         data[i].name = "Technology(product) vendors(direct)";
-//     }
-//     var gtitle = ''
-//     if(type == 'byFunction'){
-//         gtitle = "Expenditure By Function";
-//     } else {
-//         gtitle = "Expenditure By Channel";
-//     }
-//     // add browser data
-//     browserData.push({
-//         name: data[i].name,
-//         y: parseFloat(data[i].y),
-//         color: colors[i]
-//     });
-
-// }
-
-// // Create the chart
-// Highcharts.chart({
+    title: {
+        text:gtitle,
 
 
-//     chart: {
-//         renderTo:type,
-//         type: 'pie',
-//         height:300,
-//         spacing: [0,0,0,0],
+    },
 
+    yAxis: {
+        title: {
+            text: ''
+        }
+    },
+    plotOptions: {
+        pie: {
+            allowPointSelect: true,
+            shadow: false,
+            center: ['50%', '50%']
+        },
+         point: {
+                    events: {
+                        mouseOver: function(event) {
+                            this.slice(true);
+                        },
+                        mouseOut: function(event) {
+                            this.slice(false);
+                        }
+                    }
+         }
+    },
+    tooltip: {
+    formatter: function() {
+        return '</b><b>' + this.y + '%</b>';
 
-//     },
+    }
+},
+     credits: {
+        enabled: false
+    },
+    series: [{
 
-//     legend:{
-//         enabled:false
-//     },
-
-//     title: {
-//         text:gtitle,
-
-
-//     },
-
-//     yAxis: {
-//         title: {
-//             text: ''
-//         }
-//     },
-//     plotOptions: {
-//         pie: {
-//             allowPointSelect: true,
-//             shadow: false,
-//             center: ['50%', '50%']
-//         },
-//          point: {
-//                     events: {
-//                         mouseOver: function(event) {
-//                             this.slice(true);
-//                         },
-//                         mouseOut: function(event) {
-//                             this.slice(false);
-//                         }
-//                     }
-//          }
-//     },
-//     tooltip: {
-//     formatter: function() {
-//         return '</b><b>' + this.y + '%</b>';
-
-//     }
-// },
-//      credits: {
-//         enabled: false
-//     },
-//     series: [{
-
-//         name: '',
-//         data: browserData,
-//         size: '75%',
-//         innerSize: '75%',
-//         dataLabels: {
-//             enabled: true,
-//             style: {
-//                 width: '80px'
-//             },
-//         },
-//         showInLegend: true
+        name: '',
+        data: browserData,
+        size: '75%',
+        innerSize: '75%',
+        dataLabels: {
+            enabled: true,
+            style: {
+                width: '80px'
+            },
+        },
+        showInLegend: true
 
 
 
 
 
-//     }]
-// },function(chart) { // on complete
-//         var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
-//         var textY = chart.plotTop  + (chart.plotHeight * 0.5);
+    }]
+},function(chart) { // on complete
+        var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
+        var textY = chart.plotTop  + (chart.plotHeight * 0.5);
 
 
 
-//         var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
-//         span += '<span style="font-size: 18px;text-align:center;">'+total+'</span><br>';
-//         span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
-//         span += '</span>';
-//         $('.highcharts-legend').remove();
-//         $("#addText_"+type).html(span);
-//         span = $('#pieChartInfoText_'+type);
-//         if(type == "byFunction"){
-//             span.css('left', textX + (span.width() * -0.15));
-//             span.css('top', textY + (span.height() * 1.6));
-//         } else{
-//             span.css('left', (textX + (span.width() ))*2.44);
-//             span.css('top', textY + (span.height() * 1.6));
-//         }
+        var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
+        span += '<span style="font-size: 18px;text-align:center;">'+total+'</span><br>';
+        span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
+        span += '</span>';
+        $('.highcharts-legend').remove();
+        $("#addText_"+type).html(span);
+        span = $('#pieChartInfoText_'+type);
+        if(type == "byFunction"){
+            span.css('left', textX + (span.width() * -0.15));
+            span.css('top', textY + (span.height() * 1.6));
+        } else{
+            span.css('left', (textX + (span.width() ))*2.44);
+            span.css('top', textY + (span.height() * 1.6));
+        }
 
 
 
-//     });
+    });
 
 }
 
@@ -1537,203 +1330,66 @@ function orgChart(treeData, div_id){
 
 
 
-function finacialChart(row, data, cnt, type, text){
+function finacialChart(row, ydata, xdata, cnt, type, text){
+    var color = '';
+    if(type == 'annual'){
+        color = '';
+    } else {
+        color = '#48C9B0';
+    }
+    var chart = new Highcharts.Chart({
+    chart: {
+        renderTo: type+'_'+cnt,
+        type: 'column',
+        height: 300,
+        options3d: {
+            enabled: true,
+            alpha: 10,
+            beta: 15,
+            depth: 50,
+            viewDistance: 25
+        }
+    },
+    tooltip: {
+    formatter: function() {
+        return '<b>' + this.x + '</b><br><b>' + this.y + ' million US$</b>';
 
-  console.log("++",type,data, text);
+    }
+},
+    legend:{
+        enabled: false
+    },
+    title: {
+        text: text,
+         style: {
 
-//     var color = '';
-//     if(type == 'annual'){
-//         color = '';
-//     } else {
-//         color = '#48C9B0';
-//     }
-//     var chart = new Highcharts.Chart({
-//     chart: {
-//         renderTo: type+'_'+cnt,
-//         type: 'column',
-//         height: 300,
-//         options3d: {
-//             enabled: true,
-//             alpha: 10,
-//             beta: 15,
-//             depth: 50,
-//             viewDistance: 25
-//         }
-//     },
-//     tooltip: {
-//     formatter: function() {
-//         return '<b>' + this.x + '</b><br><b>' + this.y + ' million US$</b>';
+            fontWeight: 'bold',
+            fontSize:"10px"
+        }
+    },
+    xAxis: {
+        categories: xdata,
 
-//     }
-// },
-//     legend:{
-//         enabled: false
-//     },
-//     title: {
-//         text: text,
-//          style: {
-
-//             fontWeight: 'bold',
-//             fontSize:"10px"
-//         }
-//     },
-//     xAxis: {
-//         categories: xdata,
-
-//     },
-//     yAxis: {
-//         title: 'test'
-//     },
-//     credits: {
-//         enabled: false
-//     },
-//     subtitle: {
-//         text: ''
-//     },
-//     plotOptions: {
-//         column: {
-//             depth: 25
-//         }
-//     },
-//     series: [{
-//         data: ydata,
-//         color: color
-//     }]
-// });
-
-          var color = '';
-            if(type == 'annual'){
-                color = '';
-            } else {
-                color = '#48C9B0';
-            }
-
-
-            var chartdIV = d3.select("#" + type+'_'+cnt);
-
-            chartdIV.append("div")
-                .attr("class", "GraphTitle")                
-                // .attr("y", -20)
-                // .attr("x",(width / 2))
-                .style("text-anchor", "middle")
-                .text(text);
-
-
-            var margin = {
-                top: 40,
-                right: 10,
-                bottom: 50,
-                left: 55
-            },
-            width = 240 - margin.left - margin.right,
-                height = 280 - margin.top - margin.bottom;
-
-            var x = d3.scale.ordinal()
-                .rangeRoundBands([0, width], .5);
-
-            var y = d3.scale.linear()
-                .range([height, 0]);
-
-            var xAxis = d3.svg.axis()
-                .scale(x)
-                .orient("bottom");
-
-            var yAxis = d3.svg.axis()
-                .scale(y)
-                .orient("left")
-                .tickFormat(d3.format(".2s"));
-
-            var svg = d3.select("#" + type+'_'+cnt).append("svg")
-                .attr("width", width + margin.left + margin.right)
-                .attr("height", height + margin.top + margin.bottom)
-                .append("g")
-                .attr("transform", "translate(" + margin.left + "," + margin.top + ")")
-
-            x.domain(data.map(function (d) {
-                return d.label;
-            }));
-            y.domain([0, d3.max(data, function (d) {
-                return d.value;
-            }) + (d3.max(data, function (d) {
-                return d.value
-            }) / 10)]);
-
-            svg.append("g")
-                .attr("class", "grid")
-                .call(make_y_axis()
-                .tickSize(-width, 0, 0)
-                .tickFormat(""))
-
-            svg.selectAll(".bar")
-                .data(data)
-                .enter().append("rect")
-                .attr("class", "bar")
-                // .style("fill" , color)  
-                .style({'fill': color , 'stroke' : color})            
-                .attr("x", function (d) {
-                return x(d.label);
-            })
-                .attr("width", x.rangeBand())
-                .attr("y", function (d) {
-                return y(d.value);
-            })
-                .attr("height", function (d) {
-                return height - y(d.value);
-            })
-                .append("title")
-                .text(function (d) {
-                return d.label + ": " + d.value;
-            });
-
-            svg.append("g")
-                .attr("class", "gridLine")
-                .call(make_y_axis()
-                .tickSize(-width, 0, 0)
-                .tickFormat(""))
-                // .append("text")
-                // .attr("class", "GraphTitle")                
-                // .attr("y", -20)
-                // .attr("x", 70)
-                // .style("text-anchor", "middle")
-                // .text(text);
-
-            svg.append("g")
-                .attr("class", "x axis")
-                .attr("transform", "translate(0," + height + ")")
-                .call(xAxis)
-                .selectAll("text")
-                .style("text-anchor", "end")
-                .attr("dx", "-1.6em")
-                .attr("dy", "-0.35em")
-                .attr("transform", function (d) {
-                return "rotate(-90)"
-            })
-
-            svg.append("g")
-                .attr("class", "y axis")
-                .call(yAxis)
-                .append("text")
-                .attr("transform", "rotate(-90)")
-                .attr("y", 6)
-                .attr("dy", ".71em")
-                .style("text-anchor", "end")
-                // .text("Y-Axis Label");
-
-            // svg.append("text")
-            //     .attr("class", "GraphTitle")                
-            //     .attr("y", -20)
-            //     .attr("x",(width / 2))
-            //     .style("text-anchor", "middle")
-            //     .text(text);            
-
-
-
-            function make_y_axis() {
-                return d3.svg.axis()
-                    .scale(y)
-                    .orient("left")
-                    .ticks(15)
-            }
+    },
+    yAxis: {
+        title: 'test'
+    },
+    credits: {
+        enabled: false
+    },
+    subtitle: {
+        text: ''
+    },
+    plotOptions: {
+        column: {
+            depth: 25
+        }
+    },
+    series: [{
+        data: ydata,
+        color: color
+    }]
+});
 }
 
 function createGeographData(data){

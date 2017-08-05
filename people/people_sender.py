@@ -64,8 +64,6 @@ class PeopleSender(object):
 		return name_index
 
 	def removeDuplicates(self, employees_from_new_source, employees_from_previous_sources):
-		# [item.update({"fullName": re.sub(r'@#@.+','',item["fullName"])}) for item in employees_from_new_source]
-		# [item.update({"fullName": item["fullName"].lower().strip()}) for item in employees_from_new_source]
 		name_index_new = [[value["fullName"], index] for index,value in enumerate(employees_from_new_source)]
 		name_index_new = [value for value in name_index_new if value[0]]
 		name_index_new = self.getNameNIndex(name_index_new)
@@ -83,13 +81,6 @@ class PeopleSender(object):
 					employees_from_new_source.pop(index)
 				except Exception:
 					print traceback.format_exc()
-		# print pprint(name_index_new)
-		# print "new>>>>>>",pprint(name_index_new)
-		# raw_input("----")
-		# print "old>>>>>>>",pprint(name_old)
-		# raw_input("----")
-		
-		# for emp_dict in employees_from_new_source:
 		return employees_from_new_source
 	
 	def addNetResult(self, employee_list):
@@ -108,6 +99,78 @@ class PeopleSender(object):
 			print traceback.format_exc()
 		return employee_list
 
+	# def removeChildren(self, remove_ids, temp_emp_list):
+	# 	print "remove ids",json.dumps(remove_ids, indent = 4)
+	# 	print "temp_emp_list",json.dumps(temp_emp_list, indent = 4)
+	# 	remove_emp_list = [emp for emp in temp_emp_list if emp["id"] in remove_ids]
+	# 	remove_web_ids = [emp["web_id"] for emp in remove_emp_list]
+	# 	remove_children = [emp for emp in temp_emp_list if emp["reportsToId"] and emp["reportsToId"] in remove_web_ids]
+	# 	remove_children_ids = [emp["id"] for emp in remove_children]
+	# 	temp_emp_list = [emp for emp in temp_emp_list if emp["id"] not in remove_ids]
+	# 	if remove_children_ids:
+	# 		remove_ids += remove_children_ids
+	# 		self.remove_children_ids = deepcopy(remove_ids)
+	# 		self.removeChildren(remove_ids, temp_emp_list)
+	
+	# def removeChildren(self, remove_ids, temp_emp_list):
+	# 	remove_id_emp = [i for i in temp_emp_list if i["id"] in remove_ids]
+	# 	new_list = []
+	# 	for emp in remove_id_emp:
+	# 		web_id = emp["web_id"]
+	# 		children = [i for i in temp_emp_list if i["reportsToId"] == web_id]
+	# 		children_ids = [i["id"] for i in children]
+	# 		self.remove_children_ids.append(emp["id"])
+	# 		self.remove_children_ids.extend(children_ids)
+	# 		new_list = [i for i in temp_emp_list if i["id"] != emp["id"]] #remove parent whose children are found
+	# 		new_list.extend(children) # add children of above removed parent then call function again
+	# 		remove_ids = [i["id"] for i in new_list]
+	# 		break
+	# 	if remove_ids:
+	# 		self.removeChildren(remove_ids, new_list)
+	
+	def removeChildren(self, remove_ids, temp_emp_list):
+		all_children = []
+		all_children_len = len(all_children)
+		remove_emp = [emp for emp in temp_emp_list if emp["id"] in remove_ids]
+		#level 1
+		for emp in remove_emp:
+			web_id = emp["web_id"]
+			children = [i for i in temp_emp_list if i["reportsToId"] == web_id]
+			all_children.extend(children)
+		#level 2
+		if all_children and len(all_children) > all_children_len :
+			all_children_len = len(all_children)
+			for emp in all_children:
+				web_id = emp["web_id"]
+				children = [i for i in temp_emp_list if i["reportsToId"] == web_id]
+				all_children.extend(children)
+		#level 3
+		if all_children and len(all_children) > all_children_len :
+			all_children_len = len(all_children)
+			for emp in all_children:
+				web_id = emp["web_id"]
+				children = [i for i in temp_emp_list if i["reportsToId"] == web_id]
+				all_children.extend(children)
+		#level 4
+		if all_children and len(all_children) > all_children_len :
+			all_children_len = len(all_children)
+			for emp in all_children:
+				web_id = emp["web_id"]
+				children = [i for i in temp_emp_list if i["reportsToId"] == web_id]
+				all_children.extend(children)
+		all_children_ids = [i["id"] for i in all_children]
+		return all_children_ids
+	
+	def getChildren(self, emp_list, emp):
+		children = []
+		try:
+			if emp["no_of_children"]:
+				web_id = emp["web_id"]
+				children = [i for i in emp_list if i["reportsToId"] == web_id]
+		except Exception:
+			print "ERROR in getChildren", traceback.format_exc()
+		return children
+		
 	def removeDownvotedEmp(self, emp_list):
 		
 		output = []
@@ -119,12 +182,21 @@ class PeopleSender(object):
 			if all_net_results:
 				most_downvoted_count = all_net_results[0]
 			remove_emp = [emp for emp in emp_list if emp["net_result"] == most_downvoted_count]
-			remove_emp_ids = [i["web_id"] for i in remove_emp if i["web_id"]] #only those ids which have non zero web_id
-			remove_children = [emp for emp in emp_list if emp["reportsToId"] and emp["reportsToId"] in remove_emp_ids]
-			remove_emp += remove_children
-			remove_unique_ids = [emp["id"] for emp in remove_emp]
-			emp_list = [emp for emp in emp_list if emp["id"] not in remove_unique_ids]
+					
+
+			all_remove_ids = [emp["id"] for emp in remove_emp]
+			remove_emp_ids = [i["id"] for i in remove_emp if i["web_id"]] #only those ids which have non zero web_id, i.e. employyes from discover to be removed
+			self.remove_children_ids = []
+			tmp_emp_list = deepcopy(emp_list)
+			self.remove_children_ids = self.removeChildren(remove_emp_ids, tmp_emp_list)
+			remove_emp_ids.extend(self.remove_children_ids)
+			all_remove_ids.extend(remove_emp_ids)
+			all_remove_ids = list(set(all_remove_ids))
+			# print "all remove ids ",json.dumps(all_remove_ids, indent = 4)
+			
+			emp_list = [emp for emp in emp_list if emp["id"] not in all_remove_ids]
 			output = emp_list
+			# print "emps to keep ",json.dumps(output, indent = 4),len(output)
 		except Exception:
 			print "ERROR in removeDownvotedEmp\n",traceback.format_exc()
 		return output
@@ -133,10 +205,12 @@ class PeopleSender(object):
 		
 		try:
 			for dept, employees in dept_data.iteritems():
+				# print "Department : ",dept
 				dept_data[dept] = self.addNetResult(dept_data[dept])
 				curr_dept_data = deepcopy(dept_data[dept])
 				# dept_data[dept].sort(key=lambda x:x["net_result"], reverse = True)
 				dept_data[dept] = self.removeDownvotedEmp(dept_data[dept])
+				
 				if not dept_data[dept]: #if all are downvoted restore whole data
 					dept_data[dept] = curr_dept_data
 		except Exception:

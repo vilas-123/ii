@@ -39,7 +39,8 @@ class GetSource(object):
             for kyear, news_list in json_data.items():
                 temp_list = []
                 for news in news_list:
-                    if "@#@" not in news:
+                    if "@#@net_result" not in news:
+                        print "crawling for news", news
                         temp_dict = {}
                         flag = False 
                         # temp_list = []

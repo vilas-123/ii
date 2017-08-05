@@ -14,7 +14,15 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
     border: 0;
     box-shadow: none;
 }
+.nav-tabs > li {
+   float: none;
+   display: inline-block !important;
+   zoom: 1;
+}
 
+.nav-tabs {
+   text-align: center;
+}
 #custom-search-input button{
     margin: 2px 0 0 0;
     background: none;

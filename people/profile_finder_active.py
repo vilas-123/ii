@@ -313,12 +313,11 @@ class ProfileFinder(object):
             print traceback.format_exc()
         return output
     
-    def getCompanyOverview(self, comp_strip_name):
+    def getCompanyOverview(self, comp_strip_name, company_id):
         print "\n\nhitting Mongo for company OverView ... \n\n"
         company_overview = {}
         try:
             if self.server_flag:
-                
                 company_overview = self.overview_obj.getCompanyDataServer({
                     "collection_name" : self.config["overview_collection"],
                     "company_name" : comp_strip_name
@@ -326,7 +325,8 @@ class ProfileFinder(object):
             else:
                 company_overview = self.overview_obj.getCompanyData({
                     "collection_name" : self.config["overview_collection"],
-                    "company_name" : comp_strip_name
+                    "company_name" : comp_strip_name,
+                    "company_id" : company_id
                     })
             if not company_overview:
                 company_overview = {}
@@ -335,9 +335,7 @@ class ProfileFinder(object):
         return company_overview
     
     def checkTataClient(self, company):
-        
         existing_customer = False,
-        
         if company in self.companies_dict:
             # company_dict = self.companies_dict[company]
             existing_customer = True
@@ -382,7 +380,9 @@ class ProfileFinder(object):
             }
         print "inside getPerson... "
         data_dict = json.loads(job.data)
+        print "all_data",data_dict
         company = ""
+        company_id = data_dict.get("company_id", "")
         start_crawling_flag = True
         call_from_tatabot = False
         if "start_crawling" in data_dict:
@@ -403,7 +403,7 @@ class ProfileFinder(object):
             print "company overview already present"
         else:
             print "company overview not present"
-            company_overview = self.getCompanyOverview(comp_strip_name)
+            company_overview = self.getCompanyOverview(comp_strip_name, company_id)
         name = ""
         if "name" in data_dict and data_dict["name"]:
             name = data_dict["name"]
@@ -412,7 +412,7 @@ class ProfileFinder(object):
         print json.dumps(data_dict,indent=4)
         try:
             self.csrfTokenCheck()
-            if name and company:
+            if name and company and company_id:
                 twitter_link = ""
                 link = ""
                 obj = MongoClient()
@@ -498,18 +498,21 @@ class ProfileFinder(object):
                     #--------------add tweets start----------------
                     if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
                         print "Found twitter_link from linkedin.py"
-                        twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]           
-                        data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
-                            
+                        twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]
+            
+                        data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
+
                     if not data_to_send["info"]['twitter_details']:
+                        # twitter_link = "billgates"
                         if twitter_link:
                             print "Found twitter_link from get_linkedin.py"
-                            data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
+                            data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
                         else:
                             twitter_link = self.obj_twitter_search.search_person(name, company)
                             if twitter_link:
                                 print "Found twitter_link from get_twitter.py"
-                                data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
+                                data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
+
                     #--- add twitter data from db if no data found start----
                     # if not data_to_send["info"]['twitter_details']:
                     #     data_to_send["info"]['twitter_details'] = twitter_data_from_db
@@ -584,6 +587,7 @@ class ProfileFinder(object):
         # self.driver.get("https://www.linkedin.com/")
         # time.sleep(2)
         print ">>>>>>>>",name,company
+        print "============================>>>", json.dumps(data_to_send)
         return json.dumps(data_to_send)
         
 if __name__ == '__main__':

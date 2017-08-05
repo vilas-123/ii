@@ -33,7 +33,7 @@ class StrategySecCrawler():
 
     def strategySecCrawlers(self, gearman_job, gearman_data):
         data_dict = json.loads(gearman_data.data)
-        company_dict = data_dict["company_data"]
+        
         data_dict["data"] = {}
         company_id = ""
         data_from_mongo = {}
@@ -41,25 +41,36 @@ class StrategySecCrawler():
         data_dict["crawler_type"] = "strategy"
         data_dict["crawler_name"] = "sec"
         data_dict["fresh_data"] = False
+        try:
+            company_dict = data_dict["company_data"]
             
-        req_obj = { "collection_name": self.config["strategy_collection"], "company_id": company_id }
-
-        for record in self.mongo_obj.getCompanyData(req_obj):
-  
-            if "sec" in record.get("source_name", ""):
-                data_from_mongo = record["company_data"]
-                data_dict["data"] = data_from_mongo
-                break
             
-        if company_dict:
-            company_id = company_dict[0]["id"]
-            company_name = company_dict[0]["company_name"]
-        
-        if not data_from_mongo:
-            data_dict["fresh_data"] = True
-            data_dict["data"] = self.scrapedgar.extract_tags(company_name)
+            if company_dict:
+                company_name = company_dict[0]["company_name"]
+                company_id = company_dict[0]["id"]
+                
+            req_obj = { "collection_name": self.config["strategy_collection"], "company_id": company_id }
+    
+            for record in self.mongo_obj.getCompanyData(req_obj):
+                if "sec" in record.get("source_name", ""):
+                    data_from_mongo = record["company_data"]
+                    data_dict["data"] = data_from_mongo
+                    print "Data found in Database"
+                    break
+                
+            if company_dict:
+                company_id = company_dict[0]["id"]
+                company_name = company_dict[0]["company_name"]
             
-        self.gm_client.submit_job(str(self.worker_names["strategy_accumulator"]), json.dumps(data_dict), background = True)
+            if not data_from_mongo:
+                print "Going to collect data..........."
+                data_dict["fresh_data"] = True
+                data_dict["data"] = self.scrapedgar.extract_tags(company_name)
+                
+            self.gm_client.submit_job(str(self.worker_names["strategy_accumulator"]), json.dumps(data_dict), background = True)
+        except Exception as e :
+            print e
+            self.gm_client.submit_job(str(self.worker_names["strategy_accumulator"]), json.dumps(data_dict), background = True)
             
         return json.dumps({})
 

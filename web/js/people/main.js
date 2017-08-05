@@ -584,8 +584,17 @@ function createSectionTwitterDetails(Info,div_class){
     html += '</ul>';
     html += '</div> <!--/eventSec-block-inner-->';
      if(checkObject(Info.hashtags_most_used)){
-        html += '<div class="col-lg-6 col-md-6 col-sm-6" style="height:350px;" id="tweets_info_chart"></div></div>';
-     }    
+        html += '<div class="col-lg-6 col-md-6 col-sm-6" style="height:350px;" id="tweets_info_chart"></div>';
+     }
+     if(Info.word_cloud_link){
+       if(!checkObject(Info.hashtags_most_used)){
+         html += '<div class="col-lg-6 col-md-6 col-sm-6 " style="height:350px;"><div class="center-block"><h4>Word Cloud</h4><img src="'+Info.word_cloud_link+'" style=" height: 95%;"></div></div></div>';
+       } else {
+         html += '<div class="col-lg-6 col-md-6 col-sm-6 col-md-offset-3" style="height:350px;"><div class="center-block"><h4>Word Cloud</h4><img src="'+Info.word_cloud_link+'" style=" height: 95%;"></div></div></div>';
+       }
+    } else {
+      html+= "</div>";
+    }
 	html += '</div> <!--/eventSec-block-->';
 
 	html += '</div> <!--/col-md-6-->';
@@ -763,13 +772,14 @@ socket.on('ur_id', function(data) { //connected event
     console.log(getParameterByName('name',window.location));
     var name = getParameterByName('name',window.location);
     var company = getParameterByName('company',window.location);
+    var company_id = getParameterByName('id',window.location);
     if(name && company){
           var date = new Date();
                 var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
                 date = new Date(timestamp);
          var time_stamp = date.getTime();
                 time_stamp = time_stamp /1000;
-        var dataTosSend = {'name': name, 'company':company, 'timestamp': time_stamp };
+        var dataTosSend = {'name': name, 'company':company, 'timestamp': time_stamp, 'company_id' : company_id };
         socket.emit('get_profile', dataTosSend);
     } else {
         $('.loader').hide();

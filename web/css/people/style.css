@@ -40,6 +40,12 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
     display: flex;
 }
 
+h4{
+ width: 100%;
+   text-align: center;
+   color: #333333;
+}
+
 .row-eq-height .col-md-6 .eventSec-block{width:100%;}
 
 .diamlerSec{padding:0px;margin:0px 0px 10px;}

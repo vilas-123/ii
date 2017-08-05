@@ -47,6 +47,7 @@ class OverviewSender(object):
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
         
+        print "fresh_data_keys", fresh_data_keys
         if fresh_data_keys:
             overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
 

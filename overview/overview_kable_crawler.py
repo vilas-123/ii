@@ -107,7 +107,6 @@ class OverviewKableCrawler(object):
                 
             data_dict["data"] = overview_json
                 
-        print "overview_json", overview_json
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
         
         return json.dumps({})

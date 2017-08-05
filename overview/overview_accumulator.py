@@ -34,36 +34,42 @@ class OverviewAccumulator(object):
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]
         unique_id = socket_id + "_" + str(timestamp)
-        
+        redis_data ={}
         print "crawler sent data:  ", crawler_name
-        redis_data = self.getRedisData(unique_id)
-        
-        if unique_id not in self.all_calls_data:
-            self.all_calls_data = redis_data
+        try:
+            redis_data = self.getRedisData(unique_id)
             
-        if unique_id not in redis_data:
-            redis_data[unique_id] = { "fresh_data_keys" : []}
+            if unique_id not in self.all_calls_data:
+                self.all_calls_data = redis_data
+                
+            if unique_id not in redis_data:
+                redis_data[unique_id] = { "fresh_data_keys" : []}
+                
+            if unique_id not in self.all_calls_data:
+                self.all_calls_data[unique_id] = { "fresh_data_keys" : [] }
+                
+            if fresh_data:
+                if "overview" in data and any(value for value in data["overview"].values()):
+                    if crawler_name not in self.all_calls_data[unique_id]["fresh_data_keys"]:
+                       self.all_calls_data[unique_id]["fresh_data_keys"].append(crawler_name)
+                    if crawler_name not in redis_data[unique_id]["fresh_data_keys"]:
+                       redis_data[unique_id]["fresh_data_keys"].append(crawler_name)
+                
+                
+            redis_data[unique_id][crawler_name] = data
+            self.all_calls_data[unique_id][crawler_name] = data
             
-        if unique_id not in self.all_calls_data:
-            self.all_calls_data[unique_id] = { "fresh_data_keys" : [] }
-            
-        if fresh_data:
-            if "overview" in data and any(value for value in data["overview"].values()):
-                self.all_calls_data[unique_id]["fresh_data_keys"].append(crawler_name)
-                redis_data[unique_id]["fresh_data_keys"].append(crawler_name)
-            
-        redis_data[unique_id][crawler_name] = data
-        self.all_calls_data[unique_id][crawler_name] = data
-        
-        if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
-            data_dict[unique_id] = self.all_calls_data[unique_id]
-            data_dict["unique_id"] = unique_id
-            print "*"*100
-            print "datadict", json.dumps(data_dict[unique_id])
-            
-            self.gm_client.submit_job(str(self.worker_names["overview_sender"]), json.dumps(deepcopy(data_dict)), background= True)
-            del data_dict[unique_id]
-            
+            if len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys"]))) == self.total_sources:
+                data_dict[unique_id] = self.all_calls_data[unique_id]
+                data_dict["unique_id"] = unique_id
+                print "*"*100
+                print "datadict", json.dumps(data_dict[unique_id])
+                
+                self.gm_client.submit_job(str(self.worker_names["overview_sender"]), json.dumps(deepcopy(data_dict)), background= True)
+                del data_dict[unique_id]
+                print " >> Request Forwarded >> "
+        except Exception as e:
+            print e
             
         self.redis_obj.setex("tata_overview", self.ttl, json.dumps(redis_data))
         
@@ -73,22 +79,10 @@ class OverviewAccumulator(object):
         redis_data = {}
         if self.redis_obj.exists("tata_overview"):
             redis_data = json.loads(self.redis_obj.get("tata_overview"))
+        
             
         return redis_data
     
-    def redisData(self, key_in_redis, crawler_type, data):
-        
-        if self.redis_obj.exists("tata_overview"):
-            redis_data = json.loads(self.redis_obj.get("tata_overview"))
-            if key_in_redis in redis_data and crawler_type in redis_data[key_in_redis]:
-                pass
-            elif key_in_redis in redis_data and crawler_type not in redis_data[key_in_redis]:
-                redis_data[key_in_redis][crawler_type] = data
-                self.redis_obj.setex(key_in_redis, self.ttl, json.dumps(redis_data))
-        else:
-            pass
-        
-        return redis_data
     
 if __name__ == '__main__':
     OverviewAccumulator().gm_worker.work()

@@ -460,3 +460,115 @@ div.tooltip {
     margin-right: 0;
     display: none;
 }
+
+/***********style for pie chart start*************/
+#chart{
+    margin-top: 50px;
+    display: block;
+}
+#byFunction svg , #byChannel svg {
+  padding: 30px;
+}
+.chartHeading {font-size: 18px;}
+    
+#byFunction .slice path ,#byChannel .slice path {
+    stroke: #fff;
+    stroke-width: 1px;
+}
+.textTop {
+    font-size: 14px;
+    fill: #333;
+}
+.textBottom {
+    font-weight: bold;
+    font-size: 14px;
+}
+.top {
+    border: 1px solid #bbb;
+    color: #777;
+    
+    padding: 5px;
+    text-decoration: none;
+}
+.top:hover {
+    border: 1px solid #555;
+    color: #333;
+}
+#byFunction .grid .tick , #byChannel .grid .tick {
+    stroke: #eee;
+    shape-rendering: crispEdges;
+}
+#byFunction .grid path, #byFunction .gridLine path , #byChannel .grid path, #byChannel .gridLine path {
+    stroke-width: 0;
+}
+#byFunction .gridLine .tick , #byChannel .gridLine .tick {
+    stroke: #fff;
+    stroke-opacity: .15;
+    shape-rendering: crispEdges;
+}
+#byFunction svg , #byChannel svg {
+    font: 12pt'Segoe UI';
+    padding: 100px 120px 200px 120px;
+}
+#byFunction rect , #byChannel rect {
+    fill: #FF5858;
+    stroke: #C52F0F;
+    shape-rendering: crispEdges;
+}
+#byFunction rect:hover , #byChannel rect:hover {
+    fill: #FF7575;
+    stroke: #DD3737;
+    shape-rendering: crispEdges;
+}
+#byFunction .axis path, #byFunction .axis line , #byChannel .axis path, #byChannel .axis line {
+    fill: none;
+    stroke: black;
+    shape-rendering: crispEdges;
+}
+#byFunction .legend rect , #byChannel .legend rect {
+    stroke: none;}
+
+.annual-graphSec rect {
+    fill: #6baed6;
+    stroke: #6baed6;
+    shape-rendering: crispEdges;
+}
+.annual-graphSec rect:hover {
+    fill: #6baed6;
+    stroke: #6baed6;
+    shape-rendering: crispEdges;
+}
+
+.annual-graphSec text {
+  fill: #666666;
+  color: #666666;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.domain {fill: #D2D2D2;}
+.graph-sec {position: relative;}
+.GraphTitle {fill: #333; font-weight: 700; 
+  font-size: 10px; 
+  margin-top: 20px; 
+  position: absolute; 
+  z-index: 999; 
+  width: 93%; 
+  text-align: center;}
+
+  polyline{
+    opacity: 1;
+    stroke: #A7BABC;
+    stroke-width: 1px;
+    fill: none;
+} 
+.labelName {
+  font-size: 11px;
+}
+
+/*********STYLE FOR PIE CHART ENDS******************/
+
+
+
+
+

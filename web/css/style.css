@@ -164,7 +164,16 @@ margin-right:8px;
 .swot-sec-overlay .tab-title h4{color:#fff;padding:0px 0px 8px;border-bottom-color:#fff;}
 .swot-sec-overlay .tab-title i{color:#fff;float:right;cursor:pointer;}
 .swot-sec-overlay .swot-sec-inner{height:450px;}
+.nav-tabs > li, .nav-pills > li {
+    float:none;
+    display:inline-block;
+    *display:inline; /* ie7 fix */
+     zoom:1; /* hasLayout ie7 trigger */
+}
 
+.nav-tabs, .nav-pills {
+    text-align:center;
+}
 .ui-autocomplete {
     position: absolute;
     z-index: 1000;

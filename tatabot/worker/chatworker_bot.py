@@ -1,0 +1,984 @@
+import os
+import re
+import json
+import pickle
+import redis
+import copy
+import traceback
+import time
+import random
+import threading
+import pickle
+from copy import deepcopy
+from unidecode import unidecode
+from pymongo import MongoClient
+from helper.fetch_name_org import Organisation
+from gearman import GearmanClient, GearmanWorker
+from helper.log_reg_clf_multilab import LogisticClassifier
+from light_api.call_light_api import CallLightAPI
+from helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures
+from extract_person_name.get_person import PersonFinder
+from helper.get_feature import personQueries
+from get_proxy import GetProxyClass
+from nltk import word_tokenize, pos_tag
+from nltk.stem import WordNetLemmatizer
+from itertools import islice
+from worker.company_logo_crawler import LogoCrawler
+
+class TataChatClass(object):
+    
+    def __init__(self):
+        self.ttl = 80000
+        with open("config.json","r") as config_file:
+            self.config = json.load(config_file)
+        with open("worker_name.config","r") as config_file:
+            self.worker_name_config = json.load(config_file)
+        with open("helper/pre_classifier_keys.json", "r") as fr1:
+            self.pre_classifier_keys = json.load(fr1)
+        with open("helper/syn2.json", "r") as fr2:
+            self.designation_keys = json.load(fr2)
+        self.lemmatizer = WordNetLemmatizer()
+        self.debug = 0
+        self.classifier_obj = LogisticClassifier()
+        self.org_obj = Organisation()
+        self.person_finder_obj = PersonFinder()
+        self.light_api_obj = CallLightAPI()
+        self.logo_crawler = LogoCrawler()
+        self.proxy_dict = GetProxyClass().getProxy()
+        self.callFeatureFunc = {"strategy" : strategyFeature, "finance": financeFeature, "overview": overviewFeature, "people": peopleFeature,
+                                "ict":ictFeature, "geographic" : geographyFeature, "swot":swotFeature,"recent_development":recentDevFeatures}
+        self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.redis_obj_comp_list = redis.StrictRedis(host='localhost', port=6379, db=9)
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
+        self.gm_worker.register_task(str(self.config["chat_worker"]), self.gearmanMain)
+        self.no_response = "DONT_SEND_RESPONSE"
+    
+    def userClassifiedQuery(self,user_query,label):
+        try:
+            path = "user_classified_labels/" + str(label+".txt")
+            with open(path,'a') as manually_classified_query_file:
+                manually_classified_query_file.write(user_query+"\n")
+        except Exception as e:
+            print traceback.format_exc()    
+            print "Exception, while storing manually classified queries"
+
+    
+    def gearmanMain(self, gearman_job, gearman_data):
+        if self.debug : print "\n-=-=-=-=-=-=-=-Inside gearman main function-=-=-=-=-=-=-=-"
+        try:
+            json_data = json.loads(gearman_data.data)
+            response = { "response_text" : "", "sessionId" : json_data["sessionId"], "channel" : json_data["channel"] , "suggestions": False}
+            company_name = ""
+            person_name = ""
+            special_person = False
+            session_id = json_data["uId"]
+            user_query = json_data["query"]
+            redis_data = self.getRedisData(session_id)
+            redis_data["session_id"] = session_id
+            if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
+            if redis_data["person_name"]: person_name = redis_data["person_name"]
+            if redis_data["company_name"]: company_name = redis_data["company_name"]
+            alice_response = self.callAlice(str(user_query))
+            # print json.dumps(redis_data, indent =4)
+
+            if not filter(lambda x:x in alice_response, ["0","AIML"]):
+                if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
+                response["response_text"] = alice_response
+                redis_data = self.callLightAPI(user_query, redis_data)
+            elif redis_data["company_suggestion_asked"]:
+                if self.debug : print "\n-=-=-=-=-=-=-=-In Company Selection Block-=-=-=-=-=-=-=-", redis_data, "\n"
+                user_query = redis_data["query_context"]
+                redis_data = self.resetCompanyContext(redis_data)
+                redis_data["company_suggestion_asked"] = False
+                try:
+                    json_data["query"] = re.sub('"[A-Za-z]{1} ', " ", str(json_data["query"]))
+                    redis_data["company_dict"] = [ json.loads(json_data["query"][1:-1]) ]
+                    if redis_data["classifier_user_query"] == "company" and not redis_data["asked_company"]:
+                        response["response_text"] = "Please specify, what do you want to know about this company?"
+                        # redis_data["asked_company"] = False
+                    else:
+                        redis_data["classifier_user_query"] = redis_data["query_context"]
+                except:
+                    redis_data["query_context"] = json_data["query"]
+                    user_query = redis_data["query_context"]
+                    redis_data["classifier_user_query"] = user_query
+                    redis_data["classifier_label"] = ""
+                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+                if redis_data["company_dict"]:
+                    company_name = redis_data["company_dict"][0]["company_name"]
+                    redis_data["company_name"] = company_name
+                # else:
+                #     redis_data["company_suggestion_asked"] = True
+                #     response["suggestions"] = True
+                #     searched_company =  redis_data["searched_company"]
+                #     return_text = self.createCompanyOptions(searched_company)
+                #     response["response_text"] = "Please confirm the Organisation to proceed your query : " + return_text
+            elif redis_data["ask_classifier_label"]:
+                if self.debug: print "\n-=-=-=-=-=-=-=-In ask_classifier_label Block-=-=-=-=-=-=-=-"
+                user_query = redis_data["query_context"]
+                redis_data["classifier_user_query"] = user_query
+                redis_data["classifier_label"] = ""
+                label = json_data["query"].lower().strip()
+                # self.userClassifiedQuery(user_query,label)
+                if label in self.callFeatureFunc:
+                    redis_data["classifier_label"] = label
+                    redis_data["ask_classifier_label"] = False
+                else:
+                    user_query = label
+                    redis_data["classifier_user_query"] = user_query
+                    redis_data["classifier_label"] = ""
+                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+            elif redis_data["fetched_multiple_companies"]:
+                user_query = redis_data["query_context"]
+                redis_data["classifier_user_query"] = user_query
+                redis_data["fetched_multiple_companies"] = False
+                redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+            elif redis_data["show_not_this_company"]:
+                redis_data["show_not_this_company"] = False
+                if json_data["query"].strip().lower() == "not this company":
+                    user_query = redis_data["query_context"]
+                    redis_data["classifier_user_query"] = user_query
+                    company_options = redis_data["searched_company"]
+                    selected_company_id = redis_data["company_dict"][0]["id"]
+                    remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options)
+                    return_text = self.createCompanyOptions(remaining_companies)
+                    response["suggestions"] = True
+                    response["response_text"] = "Please confirm the Organisation you want to know about : " + return_text
+                    redis_data["company_suggestion_asked"] = True
+                    redis_data = self.resetCompanyContext(redis_data)
+                    redis_data["person_profile"] = {}
+                else:
+                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data["classifier_user_query"] = user_query
+            else:
+                if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
+                redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query )
+
+            # if redis_data["asked_company"]:
+            #     redis_data["asked_company"] = False
+            #     check_name = self.orgPersonIdentifier(json_data['query'], redis_data)
+            #     if not check_name[0]:
+            #         user_query = redis_data["query_context"]
+            #         redis_data['classifier_user_query'] = user_query
+            #     elif check_name[0]:
+            #         redis_data["query_context"] = user_query
+            
+            person_name = redis_data["person_name"]
+            company_name = redis_data["company_name"]
+            if person_name:
+                user_query = self.substitutePersonContex(user_query, person_name)
+            redis_data["user_query"] = user_query
+
+            if not response["response_text"]:
+                if company_name:
+                    # if not redis_data['classifier_label']:
+                    #     print "\nCalling Light API..."
+                    #     response["response_text"] = self.light_api_obj.callLight(user_query)
+                    #     redis_data = self.resetPersonContext(redis_data)
+                    #     redis_data = self.resetCompanyContext(redis_data)
+                    # else:
+                    #     if redis_data['new_person']:
+                    #         response["response_text"] = "Sorry, the person is not available in this company, please mention the company name!"
+                    #         redis_data['new_person'] = False
+                    #     else:
+                    #         response["response_text"] = self.askCompany()
+                    #     redis_data["asked_company"] = True
+                    #     redis_data["company_suggestion_asked"] = False
+                    if self.checkReport(str(user_query)):
+                        response["response_text"] = self.handleReport(json_data, redis_data, company_name, person_name)
+                    else:
+                        # if special_person or not redis_data["classification"]:
+                        if person_name and company_name and self.checkPersonTypeQuery(user_query, person_name):
+                            if self.checkWho(user_query):
+                                response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
+                                person_name = redis_data["person_name"]
+                            else:
+                                response["response_text"] = self.callProfileFinderActive(redis_data, user_query, session_id)
+                        elif redis_data["classification"]:
+                            redis_data = self.resetPersonContext(redis_data)
+                            response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
+                            person_name = redis_data["person_name"]
+            if redis_data["asked_company"] and redis_data["company_suggestion_asked"]:
+                user_query = redis_data["query_context"]
+            if redis_data["ask_classifier_label"] and redis_data["show_not_this_company"]:
+                response["suggestions"] = True
+                # redis_data["asked_company"] = False
+            if person_name: redis_data["person_name"] = person_name
+            if company_name: redis_data["company_name"] = company_name
+            if user_query: redis_data["query_context"] = user_query
+            # if redis_data["company_dict"]:
+            #     response["response_text"] = '''<br><input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'classifier'  comp-name= ' ''' +str("NOT THIS COMPANY") + ''' ' type="button" value = 'NOT THIS COMPANY'/><br>''' + response["response_text"]
+            
+            #to get fields required for background gearman call
+            # response["user_query"] = user_query
+            # response["comp_data"] = redis_data["company_dict"]
+            
+            #need to comment light api call
+            # if not response["response_text"]:
+            #     print "\nCalling Light API..."
+            #     response["response_text"] = self.light_api_obj.callLight(user_query)
+            #     redis_data = self.resetPersonContext(redis_data)
+            #     redis_data = self.resetCompanyContext(redis_data)
+            
+            response["response_text"] = self.patternCleaner(response)
+            response["query"] = redis_data["query_details"].get("query","")
+            response["query_id"] = redis_data["query_details"].get("query_id","")
+            response["person_name"] = person_name
+            response["company_name"] = company_name
+            redis_data["query_details"] = response
+            
+            print "******"*10
+            print json.dumps(response, indent=4)
+            print "******"*10
+            
+            if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and redis_data["show_not_this_company"]:
+                not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
+                response["response_text"] = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br><br>" + response["response_text"]
+             
+            try:
+                company_domain = redis_data["company_dict"][0]["company_url"] if "company_dict" in redis_data and redis_data["company_dict"] and redis_data["company_dict"][0] and redis_data["company_dict"][0]["company_url"] else ""            
+                company_domain = re.search(r'www.(.+)',company_domain).groups()[0] if re.search(r'www.(.+)',company_domain) else ""
+                redis_data["logo_path"] =  self.logo_crawler.image_link(company_domain) if company_domain else ""
+            except Exception:
+                redis_data["logo_path"] = ""
+                
+            print redis_data["logo_path"]
+
+            self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))    
+            self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
+        except Exception as e:
+            print "Exception type in worker is ", e
+            print traceback.format_exc()
+        return json.dumps(response)
+
+    def callLightAPI(self, user_query, redis_data):
+        print "----"*10
+        print "Background call to LightAPI"
+        session_id = redis_data["session_id"]
+        query_id = str(session_id) + "_" + str(int(time.time()))
+        person_name = redis_data["person_name"]
+        company_name = redis_data["company_name"]
+        if person_name:
+            user_query = self.substitutePersonContex(user_query, person_name)
+        if company_name:
+            user_query = self.substituteCompanyContext(user_query, company_name)
+        data_for_light = {"query": user_query,
+                          "query_id": query_id,
+                          "sessionId":session_id,
+                          "person_name":person_name,
+                          "company_name": company_name,
+                          "channel": "light"}
+
+        self.gm_client.submit_job(str(self.worker_name_config["call_light_api"]), json.dumps(data_for_light), background = True)
+        redis_data["query_details"] = data_for_light
+        redis_data["query_details"]["channel"] = "SFB"
+        print "----"*10
+        return redis_data
+
+    def coreExtraction(self, json_data, redis_data, response, user_query):
+        redis_data = self.callLightAPI(user_query, redis_data)
+        person_name = redis_data["person_name"]
+        company_name = redis_data["company_name"]
+        person_name_list, company_name_list, redis_data = self.orgPersonIdentifier(json_data['query'], redis_data)
+        # if self.checkPersonTypeQuery(user_query, person_name):
+        #     pass    
+        # else:
+        #     if person_name_list and person_name_list[0] and person_name_list[0] != person_name:
+        #         redis_data["person_name"] = ""
+        print "Name extraction completed"
+        if redis_data["key_people_list"]:
+            key_people_name = [val['fullName'].strip().lower() for val in redis_data['key_people_list'] if val['fullName']]
+            match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', user_query.lower())
+            if match_name_list:
+                person_name_list = match_name_list
+                #added this to give priority to key_peoples because company extraction is failing sometimes
+                company_name = redis_data['company_name']
+            # else:
+            #     this is for matching first name
+            #     key_people_first_names = { name.split()[0]: name for name in key_people_name }
+            #     matching_name = re.findall(r'\b('+'|'.join(key_people_first_names.keys())+r')\b', user_query.lower())
+            #     if matching_name:
+            #         person_name_list = [key_people_first_names[matching_name[0]]]
+            #         company_name = redis_data['company_name']
+        #need to remove bypass_flag after improving person, company extraction
+        if company_name_list:
+            if redis_data['people_error_flag']:
+                response["response_text"] = "Sorry, expected a person name but found company name. Please rephrase the search query."
+                redis_data['people_error_flag'] = False
+            elif len(company_name_list)>1:
+                redis_data["fetched_multiple_companies"] = True
+                buttons = ""
+                for btn_id, btn_name in enumerate(company_name_list):
+                    show_btn_name = btn_name.title()
+                    buttons += '''<br><input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' selection-type= 'classifier'  comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' /><br>'''
+                response["response_text"] = "I've found more than one entity related to your query. Do select the one you wish to know more about." + buttons
+            else:
+                if not company_name:
+                    company_name = company_name_list[0]                        
+                elif list(set(company_name.split()) - set(company_name_list)):
+                    company_name = company_name_list[0]
+                
+                company_names = [company_name]
+                redis_data, response = self.getCompaniesList(redis_data, json_data, response, company_names, user_query)
+
+                if redis_data["company_name"] and company_name != redis_data["company_name"]:
+                    redis_data = self.resetPersonContext(redis_data)
+                    person_name = redis_data["person_name"]
+        results = []
+        if person_name_list:
+            results = self.person_finder_obj.getCompany( person_name_list[0] )
+        else:
+            results = self.person_finder_obj.main(user_query)
+        print results
+        if results:
+            redis_data, response = self.nameCompanySetter(redis_data, results, response, json_data, user_query)
+        # user_query = self.substituteCompanyContext(user_query, redis_data["company_name"])
+        return redis_data, response
+
+    def nameCompanySetter(self, redis_data, results, response, json_data, user_query):
+        person_name = redis_data["person_name"]
+        company_name = redis_data["company_name"]
+        if "name" in results[0] and results[0]["name"]:
+            person_name = results[0]["name"]
+            redis_data["person_profile"] = {}
+            # redis_data["classification"] = False
+            if 'key_people_list' in redis_data and redis_data['key_people_list']:
+                key_people_name = [val['fullName'].strip().lower() for val in redis_data['key_people_list'] if val['fullName']]
+                if person_name.strip().lower() in key_people_name:
+                    company_name = redis_data["company_name"]
+                else:
+                    # redis_data['new_person'] = True
+                    ### redis_data['new_person'] = True --> is only for good reply
+                    redis_data = self.resetCompanyContext(redis_data)
+                    company_name = ""
+            elif person_name != redis_data["person_name"]:
+                redis_data = self.resetCompanyContext(redis_data)
+                company_name = ""
+                
+        if "company" in results[0] and results[0]["company"] and not redis_data['key_people_list'] and not company_name:
+            special_person = True
+            # redis_data["classification"] = False
+            company_list = [ each["company"].strip().lower() for each in results if "company" in each and each["company"] ]
+            return_companies = ""
+            if company_list:
+                redis_data, response = self.getCompaniesList(redis_data, json_data, response, company_list, user_query)
+                company_name = redis_data["company_name"]
+            else:
+                redis_data["company_suggestion_asked"] = False
+        if "linkedin_id" in results[0] and results[0]["linkedin_id"]:
+            pass
+        redis_data["person_name"] = person_name
+        redis_data["company_name"] = company_name
+        return redis_data, response
+
+
+    def orgPersonIdentifier(self, query, redis_data):
+        redis_data["classifier_label"] = ""
+        user_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', query.lower()))
+        # person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query)
+        to_check_query = " ".join([ self.lemmatizer.lemmatize(word) for word in user_query.split() ])
+        matched_keyword = ""
+        # if self.checkPersonTypeQuery( user_query, redis_data["person_name"]):
+        #     redis_data["classifier_label"] = "people"
+        to_check_desgn = [ each.strip().lower() for key in self.designation_keys.keys() for each in self.designation_keys[key] if key.strip().lower() != "president"]
+        if re.findall(r'\b(' + '|'.join(to_check_desgn) + r')\b', to_check_query):
+            redis_data["classifier_label"] = "people"
+        if not redis_data["classifier_label"]:
+            for topic, keywords in self.pre_classifier_keys.items():
+                if keywords:
+                    matched_keyword = re.search(r'(\b'+'|'.join(keywords)+r'\b)', to_check_query)
+                    if matched_keyword:
+                        matched_keyword = matched_keyword.groups()[0]
+                        redis_data["classifier_label"] = topic
+                        break
+        if redis_data["classifier_label"] != "people":
+            person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query)
+        elif redis_data["classifier_label"] == "people":
+            if matched_keyword:
+                user_query = user_query.replace(matched_keyword,"keyword")
+            person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query)
+            if not person_name_list and company_name_list:
+                redis_data['people_error_flag'] = True
+        # person_name_list, company_name_list = self.nameValidator(user_query, company_name_list, person_name_list)
+        classifier_user_query = user_query
+        if person_name_list and person_name_list[0]:
+            classifier_user_query = classifier_user_query.replace(person_name_list[0], 'person')
+        if company_name_list and company_name_list[0]:
+            classifier_user_query = classifier_user_query.replace(company_name_list[0], 'company')
+        redis_data['classifier_user_query'] = classifier_user_query
+        return person_name_list, company_name_list, redis_data
+    
+    def checkReport(self, query):
+        query = re.sub(r'[^a-z0-9 ]', ' ', query.lower())
+        query = re.sub(r'\s+', ' ', query)
+        query = query.strip()
+        report_flag = False
+        
+        regex_pattern = [ ".* (report) (?:on|of|for|about) .*", ".* (detailed report|report)$",
+                         ".* (ppt presentation on|ppt on|presentation on|detailed report|complete information|complete report|complete info|detailed information|detailed info|detailed document|documentation|downloadable) .*",
+                         ".*(?:give me|gimme).*(report).*"]
+        if re.search(r'' + '|'.join(regex_pattern), query):
+            report_flag = True
+        return report_flag
+
+    def handleClassifiedQuery(self, user_query, json_data, redis_data):
+        response_text = ""
+        classifier_label = redis_data["classifier_label"]
+        if not classifier_label and not self.checkWho(user_query):
+            classifier_label_list = self.classifyQuery(redis_data)
+            if len(classifier_label_list)>1:
+                response_text = self.askClasifierLabel(classifier_label_list)
+                redis_data["ask_classifier_label"] = True
+                print "asking for classifier label"
+                return response_text, redis_data
+            else:
+                classifier_label = classifier_label_list[0]
+
+        print "CLASSIFIER LABEL ==>", classifier_label
+        comp_data = redis_data["company_dict"]
+        data_to_send = {
+                        "company_data" : comp_data,
+                        "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
+                        "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
+                        "channel":"SFB", "classifier":classifier_label, "timestamp" : json_data["timestamp"],
+                        "query" : user_query
+                    }
+        if self.checkWho(user_query):
+            response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
+        elif self.worker_name_config[classifier_label] not in ["tata_people"]:
+            # if self.worker_name_config[classifier_label] in ["tata_geographic", "tata_recent_development"]:
+            #     node_name = ""
+            #     summary_link = ""
+            #     summary_response = {}
+            #     kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + str(comp_data[0]["company_name"]) + "&n=" + str(comp_data[0]["pid"])
+            #     if comp_data and "kable" in comp_data[0]["site_link"]:
+            #         node_name = comp_data[0]["site_link"]["kable"]
+            #     if node_name:
+            #         summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+ str(node_name)
+            #         summary_response = self.req_obj_kable.get(summary_link, proxies = self.proxy_dict).json()
+            #         
+            #     data_to_send = { "kable_source": kable_source ,"summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : json_data["uId"],
+            #                   "company_dict" : comp_data,  "channel": "SFB", "req_obj_dict" : data_to_send,"timestamp" : json_data["timestamp"]}
+
+            response_text = self.callWorker(classifier_label, data_to_send, user_query, comp_data)
+        
+        elif self.worker_name_config[classifier_label] in ["tata_people"]:
+            response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
+       
+        if not response_text and not self.checkWho(user_query):
+            response_text = "Sorry I couldnt find the information you wanted " + "( "+classifier_label+" )"
+                
+        return response_text, redis_data
+    
+    def callWorker(self, classifier_label, data_to_send, query_context, comp_data):
+        print "calling " + classifier_label +" worker..."
+        response_text = self.no_response
+        
+        try:
+            worker_name = str(self.worker_name_config[classifier_label])
+            if classifier_label in ["geographic", "recent_development", "overview", "swot"]: worker_name = "tata_source_caller"
+            self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
+            # result_value = json.loads(returned_value.result)
+            
+            # # if classifier_label in self.callFeatureFunc:
+            # #     response_text = self.callFeatureFunc[classifier_label](result_value, query_context, comp_data)
+            
+        except Exception, e:
+            print traceback.format_exc()
+        print classifier_label, response_text
+        return response_text
+    
+    def callAllWorkers(self, data_to_send):
+        try:
+            print "in multi job submit"
+            useless_list = []
+            list_of_jobs = []
+            # print self.worker_name_config
+            for keys in set(self.worker_name_config.keys()) - set(["overview","swot","person"]):
+                data_to_send["classifier"] = self.worker_name_config[keys]
+                list_of_jobs.append(dict(task=str(self.worker_name_config[keys]), data=json.dumps(data_to_send)))
+            # print list_of_jobs
+            submitted_requests = self.gm_client.submit_multiple_jobs(list_of_jobs, wait_until_complete=False)
+            # print submitted_requests
+            # completed_requests = self.gm_client.wait_until_jobs_completed(submitted_requests, poll_timeout=15.0)
+            # for completed_job_request in completed_requests:
+            #     useless_list.append(completed_job_request.result)
+            # print "multijob submit complete"
+            # useless_list.append(self.gm_client.submit_job(str(self.worker_name_config["client_relation"]), json.dumps(data_to_send)).result)
+        except Exception, e:
+            print "Exception Occurred in gearman calls for calender", e
+            data_present_flag = False
+        # if not filter(None, useless_list):
+        #     print "len(useless_list) and filtered useless_list", len(useless_list), len(list(filter(None, useless_list)))
+        #     data_present_flag = False
+        # else:
+        #     data_present_flag = True
+        # return data_present_flag
+
+    
+    def personReport(self, query, person_name, company_name):
+        query_split, person_name_split = [],[]
+        query, person_name = query.lower(),person_name.lower()
+        query = re.sub('[^A-Za-z]+', ' ', re.sub(''''s''', '', re.sub('\s+', ' ', query)))
+        all_keys,specific_keys = ["he", "she", "her", "his", "him", "their"], ["employees","employee","staff","chairmain","chairperson","person","people","peoples","persons","members","member","workers","worker"]
+        query_split.extend(query.split()),person_name_split.extend(person_name.split())
+        person_info = True if (person_name and ((person_name in query) or list(set(query_split).intersection(person_name_split)) or list(set(query_split).intersection(all_keys)))) else True if (list(set(query_split).intersection(specific_keys))) else False
+        return person_info
+
+    def handleReport(self, json_data, redis_data, company_name, person_name):
+        comp_data = redis_data["company_dict"]
+        if not self.personReport(json_data["query"], person_name, company_name):
+            comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
+            flag, pptname = self.pptExistenceVerifier(comp_name_gen)
+            
+            data_to_send = {
+                            "company_data" : comp_data,
+                            "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
+                            "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
+                            "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"]
+            }
+            if flag:
+                response_text = "Please get the Report here :  http://" + str(self.config["serverip"]) + ":" + str("7054")+"/docs/All/" + pptname + ".pptx"
+            else:
+                mongo_obj = MongoClient()
+                db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
+                db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
+                mongo_obj.close()
+                self.callAllWorkers(data_to_send)
+                # response["response_text"] = "Please get the Report here : http://52.187.40.235:7054/docs/All/" + str(json_data["timestamp"]).replace(".", "") + ".pptx"
+                response_text = "We are generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company"
+        else:
+            data_to_send = {
+                        "link" : "",
+                        "name" : person_name,
+                        "background" : True,
+                        "session_id" : json_data["uId"]
+                    }
+            self.gm_client.submit_job(str(self.worker_name_config["person_3"]), json.dumps(data_to_send), background = True)
+            response_text = "Data extraction has been started for " + str(person_name)
+
+        return response_text
+    
+    
+    def askCompany(self):
+        ask_query = random.choice(["Can you please provide company name?", "Please help me with a company name!","Please provide a company name!"])
+        return ask_query
+
+    def askClasifierLabel(self, label_options):
+        buttons = ""
+        for btn_id, btn_name in enumerate(label_options):
+            show_btn_name = btn_name.replace("_", " ")
+            show_btn_name = show_btn_name.title()
+            buttons += '''&nbsp;&nbsp;<input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' selection-type= 'classifier'  comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' />'''
+
+            # buttons += '''<br><input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' /><br>'''
+        response_text = "Can you please specify the section you are looking for?<br>" + buttons
+        return response_text
+
+
+    # def orgThreadFunction(self, json_data, thread_result):
+    #     # thread_result = { "org_data" : {}, "person_data" : {}}
+    #     # org_thread = threading.Thread(target=self.orgThreadFunction, args=(json_data, thread_result, ))
+    #     # person_thread = threading.Thread(target=self.personThreadFunction, args=(json_data, thread_result, ))
+    #     # org_thread.daemon, person_thread.daemon = True , True
+    #     # org_thread.start(); person_thread.start()
+    #     # org_thread.join(); person_thread.join()
+    #     thread_result["org_data"]["company_name"] = ""
+    #     pass
+    # 
+    # def personThreadFunction(self, json_data, thread_result):    
+    #     # user_query = self.substitutePersonContex(user_query, person_name)
+    #     pass
+    # if thread_result["person_data"]:
+    #                 if person_name != thread_result["person_data"]["person_name"]:
+    #                     person_name = thread_result["person_data"]["person_name"]
+    # 
+    # def extractSpecialPersonData(self):
+    #     pass
+    
+    def getCompaniesList(self, redis_data, json_data, response, company_names, user_query):
+        new_json_data = deepcopy(json_data)
+        if self.debug : print "\n-=-=-=-=-=-=-=-In Companies List Processing Function-=-=-=-=-=-=-=-", redis_data, "\n"
+        all_options = []
+        for each_company in company_names:
+            new_json_data["query"] = each_company
+            company_results = self.gm_client.submit_job(str(self.config["tata_chat_worker"]), json.dumps(new_json_data))
+            return_text = ""
+            if company_results.complete:
+                print "tata_chat_worker Job finished!"
+                return_response = json.loads(company_results.result)
+                self.req_obj_kable = pickle.loads(return_response["req_objects"]["kable"])
+                self.req_obj_iv = pickle.loads(return_response["req_objects"]["iv"])
+                self.req_obj_discover = pickle.loads(return_response["req_objects"]["discover"])
+                company_options = json.loads(self.redis_obj_comp_list.get(new_json_data["uId"]))
+                company_options = self.validateCompanyOptions(company_options, each_company)
+                all_options.extend(company_options)
+            elif company_results.timed_out:
+                print "Job timed out!"
+            elif company_results.state == JOB_UNKNOWN:
+                print "Job connection failed!"
+        if all_options and len(all_options)>1:
+            redis_data["company_suggestion_asked"] = False
+            redis_data["show_not_this_company"] = True
+            best_company_match = self.getBestCompanyMatch(all_options, user_query, redis_data)
+            if best_company_match:
+                redis_data["company_dict"] = best_company_match
+                redis_data["company_name"] = best_company_match[0]["company_name"]
+            else:
+                redis_data["company_dict"] = all_options[:1]
+                redis_data["company_name"] = all_options[0]["company_name"]
+
+            # return_text = self.createCompanyOptions(all_options)
+            # redis_data["company_suggestion_asked"] = True
+            redis_data["searched_company"] = all_options
+            # response["response_text"] = "Please confirm the Organisation you want to know about : " + return_text
+            # response["suggestions"] = True
+        elif all_options:
+            redis_data["company_dict"] = all_options
+            redis_data["company_name"] = all_options[0]["company_name"]
+            redis_data["company_suggestion_asked"] = False
+        else:
+            redis_data["company_suggestion_asked"] = False
+        return redis_data, response
+
+    def createNgrams(self, splitted_data, n):
+        z = (islice(splitted_data, i, None) for i in range(n))
+        return zip(*z)
+
+    def matchedCompanyByGrams(self, all_options, user_query, n):
+        matched_comp = []
+        user_query = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',user_query))
+        query_split = user_query.lower().strip().split()
+        query_ngrams = self.createNgrams(query_split,n)
+        for each_company in all_options:
+            company = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',each_company["company_name"]))
+            company_split = company.lower().strip().split()
+            company_ngrams = self.createNgrams(company_split,n)
+            if set(query_ngrams) & set(company_ngrams):
+                matched_comp.append(each_company)
+                break
+        return matched_comp
+
+    def getBestCompanyMatch(self, all_options, user_query, redis_data):
+        matched_company = []
+        matched_company = self.matchedCompanyByGrams(all_options, user_query,3)
+        if not matched_company:
+            matched_company = self.matchedCompanyByGrams(all_options, user_query,2)
+        return matched_company
+
+    def validateCompanyOptions(self, company_list, company):
+        company = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',company))
+        company_info_list = company_list
+        if len(company_list)>1:
+            if len(company.split())>1:
+                company_split = company.strip().lower().split()
+                bigrams = [" ".join(word) for word in zip(company_split, company_split[1:])]
+                company_info_list = [ each for each in company_list if any(map(lambda x: x in re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',each["company_name"])), bigrams))]
+            else:
+                company_info_list = [each for each in company_list if company in re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',each["company_name"]))]
+        return company_info_list
+
+    def createCompanyOptions(self, company_options):
+        return_text = ""
+        i=0
+        btn_id = 0
+        
+        for each_dict in company_options:
+            try:
+                each_dict["company_name"] = each_dict["company_name"].replace("'", "")
+                company_info = str(each_dict)
+                company_info = company_info.replace("u'", '\"')
+                company_info = company_info.replace('u"', '\"')
+                company_info = company_info.replace('"', '\"')
+                company_info = company_info.replace("'", '\"')
+                if each_dict["city"]:
+                    show_comp_name = each_dict["company_name"] + ", " + each_dict["city"] + ", " + each_dict["country"]
+                else:
+                    show_comp_name = each_dict["company_name"] + ", " + each_dict["country"]
+                btn_id = str(int(btn_id)+1)
+                return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' selection-type= 'company' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' /><br>'''
+               
+                # return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' /><br>'''
+                i = i+1
+            except:
+                continue
+        return return_text
+
+    def classifyQuery(self, redis_data):
+        user_query = redis_data['classifier_user_query']
+        print "Query: ", user_query
+        if redis_data["person_name"]:
+            user_query = user_query.replace(redis_data["person_name"], "person")
+        classifier_label_list= self.classifier_obj.test(user_query)
+        redis_data["query_context"] = user_query
+        return classifier_label_list
+
+    def substituteCompanyContext(self, user_query, company_name):
+        company_name_replaced = False
+        if user_query.strip():
+            query,tagged_token_dict = re.sub(" +", " ", user_query.strip()),{}
+            prp_dict = {"possesive" : ["its", "it's"]}
+            prp_check = {"possesive" : ["NN", "JJ", "JJS", "JJR", "NNP", "NNS", "NNPS"]}
+            for tagged_token_tuple in pos_tag(word_tokenize(query)):tagged_token_dict[tagged_token_tuple[0]] = tagged_token_tuple[1]
+        
+            for prp_type, prp_type_val in prp_dict.items():
+                for each_prp in prp_type_val:
+                    if bool(re.search(r'\b' + each_prp + r'\b', query)):
+                        token = "".join(re.split(r'\b'+ each_prp +r'\b', query)[-1].strip()).split(" ")[0]
+                        if token:
+                            if token in tagged_token_dict and tagged_token_dict[token] in prp_check[prp_type]:
+                                user_query = re.sub(r'\b' + each_prp + r'\b', company_name, query)
+                                company_name_replaced = True
+                                break
+                if company_name_replaced:
+                    break
+        if not company_name_replaced:
+            words_in_query = ["this company", "company"]
+            if filter(lambda words: bool(re.search(r'\b' + words + r'\b', query)), words_in_query):
+                user_query =  "{0}, {1}".format(company_name, user_query)
+        return user_query
+
+    def checkPersonTypeQuery(self, user_query, person_name):
+        person_found = False
+        pronouns = ["he", "his", "him", "himself", "she", "her", "hers", "herself"]
+        query = re.sub(" +", " ", user_query.strip())
+        person_name = person_name.strip().lower()
+        if person_name and re.search(r'\b'+ person_name + r'\b',query.lower()):
+            person_found = True
+        elif person_name and re.search(r'\b'+person_name.split()[0]+r'\b',query.lower()):
+            person_found = True
+        elif any(map(lambda x: x in query.split(), pronouns)):
+            person_found = True
+        return person_found
+
+    def substitutePersonContex(self, user_query, person_name):
+        if self.debug : print "-=-=-=-=-=-=inside substitutePersonContex-=-=-=-=-=-\n", user_query, person_name
+        person_name_replaced = False
+        if user_query.strip():
+            query = re.sub(" +", " ", user_query.strip())
+            
+            prp_dict = {
+                "subjective" : ["he", "she", "they"], # verb after this
+                "objective" : ["him", "her", "them"], # conjunction  before this
+                "possesive" : ["his", "hers", "their", "theirs"], # noun and adjective any form after this
+            }
+
+            prp_check = {
+                "subjective" : ["NN","VB", "VBZ", "VBP", "VBN", "VBG", "VBD"], 
+                "objective" : ["IN"], #Preposition or subordinating conjunction
+                "possesive" : ["NN", "JJ", "JJS", "JJR", "NNP", "NNS", "NNPS"], 
+            }
+    
+            tagged_token_dict = {}
+            for tagged_token_tuple in pos_tag(word_tokenize(query)):
+                tagged_token_dict[tagged_token_tuple[0]] = tagged_token_tuple[1]
+    
+            for prp_type, prp_type_val in prp_dict.items():
+                for each_prp in prp_type_val:
+                    if bool(re.search(r'\b' + each_prp + r'\b', query)):
+                        if prp_type == "objective":
+                            token = "".join(re.split(r'\b'+ each_prp +r'\b', query)[0].strip()).split(" ")[-1]
+                        else:
+                            token = "".join(re.split(r'\b'+ each_prp +r'\b', query)[-1].strip()).split(" ")[0]
+                        
+                        if token:
+                            if token in tagged_token_dict and tagged_token_dict[token] in prp_check[prp_type]:
+                                user_query = re.sub(r'\b' + each_prp + r'\b', str(person_name).title(), query)
+                                person_name_replaced = True
+                                break
+                        elif query.startswith("wh"):
+                            user_query = re.sub(r'\b' + each_prp + r'\b', str(person_name).title(), query)
+                            person_name_replaced = True
+                            break
+                if person_name_replaced:
+                    break
+        if self.debug : print "-=-=-=-=-=-end of substitutePersonContex-=-=-=-=-=-", user_query
+        return user_query
+    
+    def readRedisJson(self):
+        with open("db/redis_config_bot.json", "r") as f:
+            return json.load(f)
+
+    def getRedisData(self, session_id):
+        redis_data = self.readRedisJson()
+        redis_keys = self.redis_obj.keys(pattern = session_id)
+        if session_id not in redis_keys:
+            self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
+        else:
+            redis_data = json.loads(self.redis_obj.get(session_id))
+        return redis_data
+    
+    def callAlice(self, query, topic = "unknown"):
+        result = "0"
+        query = re.sub("\!", "", query)
+        user_data = {'query':query, 'topic':topic}
+        job_request = self.gm_client.submit_job(str(self.config["alice"]), json.dumps(user_data))
+        if job_request and job_request.complete:
+            result = job_request.result
+        return result
+    
+    def pptNameCreator(self,pptName):
+        pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
+        # pptName = re.sub(r'\s',r'',pptName)
+        return pptName
+    
+    def pptExistenceVerifier(self, company_name_gen):
+        mongo_obj = MongoClient()
+        db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
+        mongo_doc = db.find_one({"company_name":company_name_gen})
+        mongo_obj.close()
+        if mongo_doc:
+            return True, mongo_doc["ppt_name"]
+        else:
+            return False, ""
+        
+    def writeChatLog(self, query, response, redis_data , timestamp, remote_ip = ""):
+        print "in writeChatLog"
+        try:
+            today = time.strftime("%d%m%Y")
+            if not os.path.exists("logs/" + today):
+                os.makedirs("logs/" + today)
+            if os.path.exists("logs/"+ today +"/querylog.txt"):
+                fs = open("logs/"+ today+"/querylog.txt", "a")
+            else:
+                fs = open("logs/"+ today+ "/querylog.txt", "w+")
+            if redis_data["company_dict"]:
+                log_name = redis_data["company_dict"][0]["company_name"]
+            else:
+                log_name = ""
+            timestamp = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(timestamp)/1000))
+            log_data = {"query":query,
+                        "ip":remote_ip,
+                        "timestamp":timestamp,
+                        "response":response,
+                        "company_name":log_name,
+                        "person":redis_data["person_name"]}
+            stringtowrite = json.dumps(log_data)
+            fs.write(stringtowrite.encode("utf-8")+"\n")
+            fs.write("\n")
+            fs.close()
+        except Exception as e:
+            print "Exception occurred", e
+            print traceback.format_exc()
+
+
+    def callProfileFinderActive(self, redis_data, user_query, session_id):
+        print "inside callProfileFinderActive"
+        response_text = ""
+        try:
+            person_name = redis_data["person_name"]
+            company_name = redis_data["company_name"]
+            data_to_send = {
+                "name": person_name,
+                "company": company_name,
+                "query": redis_data["query_details"],
+                "session_id" : session_id,
+                "start_crawling": False,
+                "redis_data": redis_data,
+                "company_id" : redis_data["company_dict"][0].get("id",""),
+                "source": "tatabot"
+            }
+    
+            person_info = redis_data["person_profile"]
+            if not person_info:
+                print "\tsearching in db..."
+                person_info = self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
+                person_info = json.loads(person_info.result)
+            # print json.dumps(person_info, indent=4)
+            if not person_info:
+                print "\tstarts crawling..."
+                data_to_send["start_crawling"] = True
+                self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = True)
+                response_text = "Search ongoing for " + person_name.title() + " of " + company_name.title() + ". <br>Please wait for sometime."
+            elif person_info:
+                redis_data["person_profile"] = person_info
+                data_to_send = {
+                    "query": user_query,
+                    "person_info": person_info,
+                    "session_id": session_id,
+                    "redis_data" : redis_data
+                }
+                print "calling get_peopledata.py"
+                self.gm_client.submit_job( str(self.worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
+                response_text = self.no_response
+            # else:
+            #     response_text= "Sorry couldnt find the information you were looking for"
+        except Exception as e:
+            print "Error in callProfileFinderActive:\n", traceback.format_exc()
+        return response_text
+
+    def handlePersonTypeQuery(self, data_to_send, redis_data, user_query, session_id):
+        response_text = self.no_response
+        if redis_data["key_people_list"]:
+            key_people_list = redis_data["key_people_list"]
+            response_text, redis_data = personQueries(key_people_list, redis_data, user_query, session_id)
+        else:
+            print "------------------Submitting job to getKeyPeople--------"
+            self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)
+            print "------------------job completed-------------------------"
+
+        return response_text, redis_data
+
+    def checkWho(self, query):
+        return_flag = False
+        query = query.lower()
+        query = re.sub(r'\s+', ' ', query)
+        query = query.strip()
+        who_list = [ 'can you tell me who', 'tell me who', 'tell who', 'can you tell who']
+        if (query.startswith('who') or re.search(r''+'|'.join(who_list), query)):
+            return_flag = True
+        return return_flag
+    
+    def patternCleaner(self, response, channel = "ui"):
+        patternResponse = response["response_text"]
+        patternResponse = patternResponse.replace('([(','<')
+        patternResponse = patternResponse.replace(')])','>')
+        if "@" not in response["sessionId"]:
+            patternResponse = patternResponse.replace('\n', '<br>')
+        else:
+            patternResponse = patternResponse.replace('<br>','\n')
+        return patternResponse
+
+    def resetPersonContext(self, redis_data):
+        redis_data["person_name"] = ""
+        # redis_data["key_people_list"] = []
+        redis_data["person_profile"] = {}
+        return redis_data
+
+    def resetCompanyContext(self, redis_data):
+        redis_data["company_name"] = ""
+        redis_data["company_dict"] = []
+        redis_data["key_people_list"] = []
+        return redis_data
+
+    def nameValidator(self, query, company_list, person_list):
+        print "name Validator"
+        right_temp_list = []
+        left_temp_list = []
+        if company_list:
+            tagged_list = pos_tag(word_tokenize(query))
+            words = [each[0] for each in tagged_list]
+            check_name = company_list[0].strip().split()[0]
+            if check_name in words and company_list[0].strip() in query and len(query.split())>1:
+                i = words.index(check_name)
+                for val in tagged_list[i-1::-1]:
+                    if val[1] in [ "NN", "NNS", "NNP", "JJ"]:
+                        left_temp_list.append(val[0])
+                    else:
+                        break
+                for val in tagged_list[i+1:]:
+                    if val[1] in [ "NN", "NNS", "NNP" , "JJ"]:
+                        right_temp_list.append(val[0])
+                    else:
+                        break
+                left_temp_list = left_temp_list[::-1]
+                temp_name = ' '.join(left_temp_list + [check_name] + right_temp_list)
+                if temp_name != company_list[0].strip():
+                    person_list = [temp_name]
+                    company_list = []
+        return person_list, company_list
+        
+if __name__ == '__main__':
+    obj = TataChatClass()
+    obj.gm_worker.work()

@@ -108,7 +108,7 @@ def swotFeature(swot_json, user_query, comp_data):
 
 
     except Exception as e:
-        print "Exception in finace get feature: ", e
+        print "Exception in swot get feature: ", e
         print traceback.format_exc()
 
 def openFinanceKeyFile():
@@ -174,6 +174,8 @@ def financeFeature(finance_json, user_query, comp_data):
     response_text = ""
     company_name = ""
     print finance_json
+    found_outer_keys = []
+    found_inner_keys = []
     if finance_json:
         crncy = finance_json.get("currency", "")
         company_name = comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
@@ -249,6 +251,7 @@ def financeFeature(finance_json, user_query, comp_data):
                 out_k = "yearly"
                 inner_dict = {}
                 if out_k in finance_json:
+                    found_outer_keys.append(out_k)
                     inner_dict =  finance_json[out_k]
                 # elif "quarterly" in finance_json:
                 #     out_k = "quarterly"
@@ -265,6 +268,7 @@ def financeFeature(finance_json, user_query, comp_data):
                                     return_val += ydct[year]
                                     pattern += " " + str(crncy) + ydct[year]
                                     patterns.append(pattern)
+                                    found_inner_keys.append(inner_k)
                                     break
                             if return_val:
                                 break
@@ -274,6 +278,7 @@ def financeFeature(finance_json, user_query, comp_data):
                             pattern += out_k.upper() + " " + " ".join(inner_dict[inner_k][4].keys())
                             pattern +=  " COMPANY" +" " + company_name + " " + re.sub(' +', '', inner_k.upper()) + " " + str(crncy) + " ".join(inner_dict[inner_k][4].values())
                             patterns.append(pattern)
+                            found_inner_keys.append(inner_k)
                             break
                 else:
                     priority = ["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"]
@@ -286,6 +291,8 @@ def financeFeature(finance_json, user_query, comp_data):
                                     for dct in finance_json[period][finance_key]:
                                         if "text" in dct:
                                             response_text = dct["text"]
+                                            found_outer_keys.append(period)
+                                            found_inner_keys.append(finance_key)
                                             break
                                 if response_text:
                                     break
@@ -309,7 +316,15 @@ def financeFeature(finance_json, user_query, comp_data):
                 if float_val:
                     response_text = response_text.replace(float_val[0], str(crncy)+str(float_val[0]) )
     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
-    return response_text
+    
+    attributes = {
+        "json_type": "finance",
+        "attributes_data": {
+            "outer_keys": list(set(found_outer_keys)),
+            "inner_keys": list(set(found_inner_keys))
+        }
+    }
+    return response_text, attributes
 
 
 def ictFeatureValue(each_dic,key,return_value,all_names):
@@ -324,6 +339,7 @@ def ictFeature(ict_json, query, comp_data):
     company_name = ""
     ict_json,company_name = ict_json if isinstance(ict_json,dict) else ict_json[0]["company_data"] , comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
     query,selected_main,outer_keys_match ,all_names,response_text ,return_value = query.lower(),"",[],[],[],[]
+    selected_middle_keys = []
     #response_text = "Please rephrase your query"
     if ict_json:
         try:
@@ -387,7 +403,16 @@ def ictFeature(ict_json, query, comp_data):
                 return_value = list(set(return_value))
                 response_text = "The Expenditure" + "".join(return_value) + "."
     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
-    return response_text
+    
+    attributes = {
+        "json_type": "ict",
+        "attributes_data": {
+            "outer_keys": list(set(outer_keys_match)),
+            "inner_keys": list(set(selected_middle_keys))
+        }
+    }
+    
+    return response_text, attributes
 
 def peopleFeature(people_json, user_query, comp_data, person_name_in_query = ""):
     with open("./helper/syn2.json", "r") as fr:
@@ -435,7 +460,7 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
     # for each in people_json:
     #     if filter(lambda x:x in user_query.lower() and len(x)>2, str(each["fullName"].encode("utf-8")).lower().split()):
     #         return each
-    return returnvalue
+    return returnvalue, {}
 
         # designation_dict[each["title"]] =
 
@@ -494,7 +519,7 @@ def overviewFeature(overview_json, user_query, comp_data):
                 alice_res = "0"
         if alice_res not in  ["0", 0, ""] and "unknown" not in response_text:
             response_text +=  alice_res + "<br>"
-    return response_text
+    return response_text, {}
 
 # def strategyFeature(strategy_list = [], query = "" , comp_data):
 def strategyFeature(strategy_data, query , comp_data):
@@ -519,7 +544,7 @@ def strategyFeature(strategy_data, query , comp_data):
         #     response_text = "Sorry we don't have information for strategy"
     except Exception as e:
         print traceback.format_exc()
-    return response_text
+    return response_text, {}
 
 def appendlimitedData(data_to_append):
     return_value = []
@@ -580,7 +605,7 @@ def recentDevFeatures(recent_dev_json, user_query, comp_data):
     except Exception, e:
         print "Exception : : ", e
         print traceback.format_exc()
-    return returnvalue
+    return returnvalue, {}
 
 def handleSourceLink(returnvalue):
     print returnvalue

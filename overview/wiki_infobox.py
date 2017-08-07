@@ -5,7 +5,9 @@ import re
 import requests
 from search_company_name import check_company_name
 from common.get_proxy import GetProxyClass
+
 from helper.cleaner import Cleaner
+
 import traceback
 from copy import deepcopy
 # import pdb

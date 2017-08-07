@@ -350,8 +350,147 @@ $(document).ready(function () {
     }
   });
 
+  function callYearly(data, tab_data) {
+        if(data.quarterly && !$.isEmptyObject(data.quarterly)){
+            var div_class = "col-lg-6 col-md-6 col-sm-6";
+        } else {
+            var div_class = "col-lg-12 col-md-12 col-sm-12";
+        }
+        createHtmlForFinancial('Annual Reports', tab_data.yearly, 'anual_financial', 'annual', div_class);
+        createFinancialData(tab_data.yearly, "annual");
+  }
+  
+  function callQuarterly(data, tab_data) {
+        if(data.yearly && !$.isEmptyObject(data.yearly)){
+            var div_class = "col-lg-6 col-md-6 col-sm-6";
+        } else {
+            var div_class = "col-lg-12 col-md-12 col-sm-12";
+        }
+        createHtmlForFinancial('Quarterly Reports', tab_data.yearly, 'quarterly', 'quarterly', div_class);
+        createFinancialData(tab_data.quarterly, "quarterly");
+  }
+  
+  function checkObject(object){
+        if(object){
+            if(object instanceof Object){
+                return $.isEmptyObject(object) ? false : true;
+            }
+            else if(object instanceof Array)
+                return object.length > 0 ? true : false;
+        } else {
+
+            return false;
+        }
+    }
+    
   socket.on('resp_message_bot', function(data) {
     receiveMessage(data)
+    console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
+    
+    $('#anual_financial').html('');
+    $('#quarterly').html('');
+    $('#byFunction').html('');
+    $('#byChannel').html('');
+    $('#addText_byChannel').html('');
+    $('#addText_byFunction').html('');
+    
+    if (data.hasOwnProperty("attributes") && checkObject(data.attributes) && data.attributes.json_type !== "undefined") {
+        
+        var outer_keys = data.attributes.attributes_data.outer_keys;
+        var inner_keys = data.attributes.attributes_data.inner_keys;
+        var tab_data = data.data_json;
+            
+        if (data.attributes.json_type == "finance") {
+            
+
+            if(outer_keys.length > 0 ){
+                if (outer_keys[0] == "yearly"){
+                    for (var k in tab_data.yearly){
+                        if (inner_keys.indexOf(k) == -1) {
+                            delete tab_data.yearly[k]
+                        }
+                    }
+                    callYearly(data, tab_data);        
+                }else if (outer_keys[0] == "quarterly") {
+                    for (var k in tab_data.quarterly){
+                        if (!inner_keys.indexOf(k) == -1) {
+                            delete tab_data.yearly[k]
+                        }
+                    }
+                    
+                    callQuarterly(data, tab_data);        
+                }else{
+                    for (var k in tab_data.yearly){
+                        if (!inner_keys.indexOf(k) == -1) {
+                            delete tab_data.yearly[k]
+                        }
+                    }
+                    
+                    callYearly(data, tab_data);
+                }
+            }else{
+                
+                for (var k in tab_data.yearly){
+                    if (!inner_keys.indexOf(k) == -1) {
+                        delete tab_data.yearly[k]
+                    }
+                }
+                    
+                callYearly(data, tab_data);
+            }
+            
+        }
+        
+        else if (data.attributes.json_type == "ict") {
+            
+            if (outer_keys.length > 0) {
+                if (outer_keys.indexOf("bySegment") != -1) {
+                    var chart_created = false;
+                    
+                    for (var k in tab_data.bySegment){
+                        console.log("kkk", k, inner_keys);
+                        if (inner_keys.indexOf(k) != -1) {
+                            
+                            if (checkObject(tab_data.bySegment[k])){
+                                createICTchart('bySegment', tab_data.bySegment[k], '');
+                                chart_created = true;    
+                            }
+                            
+                        }
+                    }
+                    if (chart_created) {
+                        if (checkObject(tab_data.byFunction)){
+                            createICTchart('byFunction', tab_data.byFunction, '');
+                        }
+                        if (checkObject(tab_data.byChannel)){
+                            createICTchart('byChannel', tab_data.byChannel, '');
+                        }
+                        
+                        
+                    }
+                }else{
+                    if (outer_keys.indexOf("byFunction") != -1 && checkObject(tab_data.byFunction)) {
+                        createICTchart('byFunction', tab_data.byFunction, '');
+                    }
+                    
+                    if (outer_keys.indexOf("byChannel") != -1 && checkObject(tab_data.byChannel) ) {
+                        createICTchart('byChannel', tab_data.byChannel, '');
+                    }
+                }
+            }else{
+                if (checkObject(tab_data.byFunction)) {
+                    createICTchart('byFunction', tab_data.byFunction, '');
+                }
+                
+            }
+            
+            
+        }
+    }else{
+        
+    }
+    
+    
   });
 
 

@@ -57,6 +57,7 @@ class BotResponder(object):
 		redis_data = self.getRedisData(socket_id)
 		comp_data = redis_data["company_dict"]
 		query_details = redis_data["query_details"]
+		query_details["data_json"] = bot_json["data"]
 		user_query = query_details["query"]
 		
 		# response_dict = { "response_text" : "", "socket_id" : socket_id}
@@ -65,7 +66,7 @@ class BotResponder(object):
 			if tab_name == "people":
 				response_text, redis_data = personQueries(data, redis_data, user_query, socket_id)
 			else:
-				response_text = self.callFeatureFunc[tab_name](data, user_query, comp_data)
+				response_text, query_details["attributes"] = self.callFeatureFunc[tab_name](data, user_query, comp_data)
 			
 		# if not response_text:
 		# 	response_text = self.light_api_obj.callLight(user_query)

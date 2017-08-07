@@ -36,8 +36,8 @@ class Decider():
         self.redis_obj.setex(redis_key, self.ttl, json.dumps(redis_data))
         return redis_data
 
-    def emitToUI(self, response_text, sessionId, suggestion):
-        data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion}
+    def emitToUI(self, response_text, sessionId, suggestion, attributes, data_json):
+        data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json}
         socketIO.emit(self.emit_on, data_to_send)
 
     def emitResponse(self,data_to_send):
@@ -45,7 +45,8 @@ class Decider():
     
     def addResponses(self,data_dict):
         pass
-    
+        
+   
     def bot_response(self,data_dict):
         pass
     
@@ -72,6 +73,8 @@ class Decider():
             suggestion  = data_dict.get("suggestions",False)
             channel_response = data_dict.get("response_text","")
             unique_id = data_dict.get("query_id","failed")
+            attributes = data_dict.get("attributes", {})
+            data_json = data_dict.get("data_json", "")
             response_text = ""
             send_answer_flag = False
             append_light_resp = "<b>I'm sorry, I couldn't find the entity you have asked about. I have however found the following from the external source.</b> <br><br>"
@@ -79,7 +82,7 @@ class Decider():
     
             if suggestion:
                 response_text = channel_response
-                self.emitToUI(response_text, sessionId, suggestion)
+                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json)
                 data_dict["response_text"] = ""
                 
             redis_data = self.storeRedisData(unique_id, channel, data_dict)
@@ -111,7 +114,7 @@ class Decider():
             
             if send_answer_flag:
                 redis_data["data_to_ui"] = True
-                self.emitToUI(response_text, sessionId, suggestion)
+                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json)
             
             if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
                 redis_data["data_to_ui"] = False

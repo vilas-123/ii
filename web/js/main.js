@@ -731,7 +731,7 @@ function finance(data){
         }
         createHtmlForFinancial('Quarterly Reports', data.quarterly, 'quarterly_financial', 'quarterly', div_class);
         setTimeout(function(){
-         createFinancialData(data.quarterly, 'quarterly');
+            createFinancialData(data.quarterly, 'quarterly');
         },1000);
    }
 }

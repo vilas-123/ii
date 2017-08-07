@@ -1,0 +1,92 @@
+{
+  "finance": [
+    "financial",
+    "finance",
+    "income",
+    "revenue",
+    "profit"
+  ],
+  "ict": [
+    "spending",
+    "expenditure",
+    "expense",
+    "budget"
+  ],
+  "people": [
+    "experience",
+    "professional background",
+    "biography",
+    "personal details",
+    "linkedin username",
+    "linkedin name",
+    "linkedin link",
+    "linkedin id",
+		"email",
+    "executive summary",
+    "tweet",
+    "position",
+    "designation",
+    "qualification",
+    "study",
+    "studied",
+    "graduation",
+    "graduate",
+    "graduated",
+    "education detail",
+    "education info",
+    "education information",
+    "educational detail",
+    "educational info",
+    "educational information",
+    "membership",
+    "member",
+    "twitter follower",
+    "twitter detail",
+    "twitter id",
+    "twitter handle",
+    "twitter username",
+    "twitter name",
+		"twitter profile",
+    "name in twitter",
+    "honor",
+    "award",
+    "achievement",
+    "publication",
+    "facebook id",
+    "facebook link",
+		"facebook profile",
+    "fb id",
+    "fb link",
+		"fb profile"
+  ],
+  "swot": [
+    "swot",
+    "strength",
+    "weakness",
+    "opportunity",
+    "threat",
+    "risk"
+  ],
+  "geographic": [
+    
+  ],
+  "overview": [
+    "overview",
+    "foundation date",
+    "foundation day",
+    "founded",
+    "headquarter",
+    "head office",
+    "how many employee"
+  ],
+  "strategy": [
+    "strategy"
+  ],
+  "client_relation": [
+    
+  ],
+  "recent_development": [
+    "merger",
+    "acquisition"
+  ]
+}

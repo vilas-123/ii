@@ -1,0 +1,101 @@
+import os
+import re
+import json
+import pickle
+import copy
+import traceback
+import time
+import random
+import pickle
+import redis
+from copy import deepcopy
+from unidecode import unidecode
+from pymongo import MongoClient
+from helper.fetch_name_org import Organisation
+from gearman import GearmanClient, GearmanWorker
+from helper.get_feature import financeFeature, personQueries, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures
+from extract_person_name.get_person import PersonFinder
+from get_proxy import GetProxyClass
+from socketIO_client import SocketIO
+from light_api.call_light_api import CallLightAPI
+socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+	
+	
+	
+class BotResponder(object):
+	
+	def __init__(self):
+		self.ttl = 80000
+		with open("config.json","r") as config_file:
+			self.config = json.load(config_file)
+		with open("worker_name.config","r") as config_file:
+			self.worker_name_config = json.load(config_file)
+		self.light_api_obj = CallLightAPI()
+		self.debug = 1
+		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
+		self.callFeatureFunc = {"strategy" : strategyFeature,
+								"finance": financeFeature,
+								"overview": overviewFeature,
+								"people": personQueries,
+								"ict":ictFeature,
+								"geographic" : geographyFeature,
+								"swot":swotFeature,
+								"recent_development":recentDevFeatures}
+		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+		self.gm_worker.register_task(str(self.config["bot_responder"]), self.botResponder)
+		
+	
+	def botResponder(self, gjob, gdata):
+		bot_json = json.loads(gdata.data)
+		# user_query = bot_json["query"]
+		
+		data = bot_json["data"]
+		tab_name = bot_json["tab_name"]
+		socket_id = bot_json["socket_id"]
+
+		redis_data = self.getRedisData(socket_id)
+		comp_data = redis_data["company_dict"]
+		query_details = redis_data["query_details"]
+		user_query = query_details["query"]
+		
+		# response_dict = { "response_text" : "", "socket_id" : socket_id}
+		
+		if tab_name in self.callFeatureFunc:
+			if tab_name == "people":
+				response_text, redis_data = personQueries(data, redis_data, user_query, socket_id)
+			else:
+				response_text = self.callFeatureFunc[tab_name](data, user_query, comp_data)
+			
+		# if not response_text:
+		# 	response_text = self.light_api_obj.callLight(user_query)
+
+		query_details["person_name"] = redis_data["person_name"]
+		query_details["company_name"] = redis_data["company_name"]
+		redis_data["query_details"] = query_details
+		self.redis_obj.setex(socket_id, self.ttl, json.dumps(redis_data))
+		if not response_text == "DONT_SEND_RESPONSE":
+			query_details["response_text"] = response_text
+			print json.dumps(query_details, indent=4)
+			print "Submitting background job to decider.."
+			self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
+		return json.dumps({})
+	
+	def readRedisJson(self):
+		with open("db/redis_config_bot.json", "r") as f:
+			return json.load(f)
+	
+	def getRedisData(self, session_id):
+		redis_data = self.readRedisJson()
+		redis_keys = self.redis_obj.keys(pattern = session_id)
+		if session_id not in redis_keys:
+			self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
+		else:
+			redis_data = json.loads(self.redis_obj.get(session_id))
+		return redis_data
+
+if __name__ == '__main__':
+	BotResponder().gm_worker.work()
+
+
+

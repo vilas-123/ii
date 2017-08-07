@@ -1,0 +1,150 @@
+@charset "utf-8";
+/* Reset CSS Start*/
+* { margin: 0; padding: 0; -webkit-tap-highlight-color: rgba(0, 0, 0, 0); border: none; -webkit-border-radius: 0; outline: none }
+.clear { font-size: 1%; height: 0; line-height: 0; width: 0; float: none; clear: both; }
+* html .clearfix { height: 1%; }
+input { outline: none }
+ul { list-style: none; }
+:focus { outline: 0; }/* remember to highlight inserts somehow! */
+img, img a { border: 0; outline: 0; }
+a { text-decoration: none; outline: none; color: #333 }
+a.selected { color: #333; cursor: default; }
+a:hover { text-decoration: none; color: #e90000 }
+img { border: none; }
+html { width: 100%; height: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, h4, h5 table, table tr td, table tr th { border: none }
+textarea {  border: none; outline: none; width: 450px; /*background: none*/ }
+body { margin: 0; padding: 0px;
+       /*font-size: 62.5%;*/
+        font-weight: normal; font-family: arial; background: #fff; color: #333; overflow-x: hidden; }
+input { background: none; }
+
+/*Font Style Start*/
+
+@font-face { font-family: 'vodafone_rgregular'; src: url('../fonts/vodafonerg_1-webfont.eot'); src: url('../fonts/vodafonerg_1-webfont.eot?#iefix') format('embedded-opentype'), url('../fonts/vodafonerg_1-webfont.woff') format('woff'), url('../fonts/vodafonerg_1-webfont.ttf') format('truetype'), url('../fonts/vodafonerg_1-webfont.svg#vodafone_rgregular') format('svg'); font-weight: 600; font-style: normal; }
+@font-face { font-family: 'vodafone_rgbold'; src: url('../fonts/vodafonerg_2-webfont.eot'); src: url('../fonts/vodafonerg_2-webfont.eot?#iefix') format('embedded-opentype'), url('../fonts/vodafonerg_2-webfont.woff') format('woff'), url('../fonts/vodafonerg_2-webfont.ttf') format('truetype'), url('../fonts/vodafonerg_2-webfont.svg#vodafone_rgbold') format('svg'); font-weight: 600; font-style: normal; }
+@font-face { font-family: 'WebRupee'; src: url('../fonts/WebRupee.V2.0.eot'); src: local('WebRupee'), url('../fonts/WebRupee.V2.0.ttf') format('truetype'), url('../fonts/WebRupee.V2.0.woff') format('woff'), url('../fonts/WebRupee.V2.0.svg') format('svg'); font-weight: 600; font-style: normal; }
+.WebRupee { font-family: 'WebRupee'; }
+@font-face { font-family: 'RupeeForadian'; src: url('../fonts/rupee_foradian.eot'); src: url('../fonts/rupee_foradian.eot?#iefix') format('embedded-opentype'), url('../fonts/rupee_foradian.woff') format('woff'), url('../fonts/rupee_foradian.ttf') format('truetype'), url('../fonts/rupee_foradian.svg#rupee_foradian') format('svg'); font-weight: 600; font-style: normal; }
+.WebRupee1 { font-family: 'RupeeForadian'; }
+/*Font Style End*/
+.webchatContainer{ width: 100%; float: left;}
+.header{ float: left; width: 100%;}
+.logo{ float: left;}
+.header h1{ color: #ed1c24; float: left; font-size: 2.2em;font-family: 'vodafone_rgbold'; left: -34px; top: 42px; position:relative; }
+.header h1 span.icon{ background: url(../fd_images/clubmahindra_logo.png) no-repeat; width: 60px; height: 75px; position: absolute; right: -70px; top: -23px;}
+.chatWrapper{ width: 100%; clear: both; float: left;  padding: 18px; padding:0 20px; -webkit-box-sizing: border-box;-moz-box-sizing: border-box;box-sizing: border-box;}
+.chatContainer{border: 1px solid #afafaf; width: 100%; clear: both; float: left; padding: 20px; -webkit-box-sizing: border-box;
+-moz-box-sizing: border-box;
+box-sizing: border-box;}
+p.msg{ color: #9f9f9f; font-family: arial; font-size: 1.3em; float: left; clear: both;}
+
+.chatContainer ul{ margin: 0 0 0 10px;}
+.chatContainer ul li{ float: left; clear: both; margin: 10px 0; width: 100%; padding: 10px; -webkit-box-sizing: border-box;
+-moz-box-sizing: border-box;box-sizing: border-box; position: relative;}
+.chatContainer ul li h2{ font-family: arial; font-weight: bold; font-size: 1.4em;}
+.chatContainer ul li p{ font-family: arial; font-size: 1.4em;}
+.chatContainer ul li.desk{ background: #e6f3f9;}
+.chatContainer ul li.user{ background: #fff7e5;}
+.chatMsgWrapper{ float: left; width: 100%; height: 246px; overflow-y:auto; margin:10px 0px; }
+.inputArea{ margin-top: 10px; float: left; width: 100%;border: 1px solid #afafaf;padding: 20px; -webkit-box-sizing: border-box;-moz-box-sizing: border-box;box-sizing: border-box;}
+.inputWrapper{ float: left; width: 62%;}
+.inputWrapper textarea{ width: 100%; height: 62px;}
+.send{border-left: 1px solid;float: right;padding: 0 0 0 10px; -webkit-box-sizing: border-box;-moz-box-sizing: border-box;box-sizing: border-box;}
+a.purpleBtn{/* IE9 SVG, needs conditional override of 'filter' to 'none' */ background: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pgo8c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDEgMSIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJncmFkLXVjZ2ctZ2VuZXJhdGVkIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIwJSIgeTI9IjEwMCUiPgogICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2FkM2JiMSIgc3RvcC1vcGFjaXR5PSIxIi8+CiAgICA8c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzlmMjRhNCIgc3RvcC1vcGFjaXR5PSIxIi8+CiAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM5ZjI0YTQiIHN0b3Atb3BhY2l0eT0iMSIvPgogIDwvbGluZWFyR3JhZGllbnQ+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0idXJsKCNncmFkLXVjZ2ctZ2VuZXJhdGVkKSIgLz4KPC9zdmc+); background: -moz-linear-gradient(top, #ad3bb1 0%, #9f24a4 50%, #9f24a4 100%); /* FF3.6+ */ background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #ad3bb1), color-stop(50%, #9f24a4), color-stop(100%, #9f24a4)); /* Chrome,Safari4+ */ background: -webkit-linear-gradient(top, #ad3bb1 0%, #9f24a4 50%, #9f24a4 100%); /* Chrome10+,Safari5.1+ */ background: -o-linear-gradient(top, #ad3bb1 0%, #9f24a4 50%, #9f24a4 100%); /* Opera 11.10+ */ background: -ms-linear-gradient(top, #ad3bb1 0%, #9f24a4 50%, #9f24a4 100%); /* IE10+ */ background: linear-gradient(to bottom, #ad3bb1 0%, #9f24a4 50%, #9f24a4 100%); /* W3C */ filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#ad3bb1', endColorstr='#9f24a4', GradientType=0 ); /* IE6-8 */
+color: #FFFFFF; font-size: 1.5em; padding: 20px 20px; border-radius: 5px;float: left; background-color: #ad3bb1; /* Old browsers */ }
+.bottomBtns{ float: left; padding-bottom:20px; }
+.greyBtn { background: #eeeeee; /* Old browsers */ /* IE9 SVG, needs conditional override of 'filter' to 'none' */ background: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pgo8c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDEgMSIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJncmFkLXVjZ2ctZ2VuZXJhdGVkIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIwJSIgeTI9IjEwMCUiPgogICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2VlZWVlZSIgc3RvcC1vcGFjaXR5PSIxIi8+CiAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNkMmQyZDIiIHN0b3Atb3BhY2l0eT0iMSIvPgogIDwvbGluZWFyR3JhZGllbnQ+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0idXJsKCNncmFkLXVjZ2ctZ2VuZXJhdGVkKSIgLz4KPC9zdmc+); background: -moz-linear-gradient(top, #eeeeee 0%, #d2d2d2 100%); /* FF3.6+ */ background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #eeeeee), color-stop(100%, #d2d2d2)); /* Chrome,Safari4+ */ background: -webkit-linear-gradient(top, #eeeeee 0%, #d2d2d2 100%); /* Chrome10+,Safari5.1+ */ background: -o-linear-gradient(top, #eeeeee 0%, #d2d2d2 100%); /* Opera 11.10+ */ background: -ms-linear-gradient(top, #eeeeee 0%, #d2d2d2 100%); /* IE10+ */ background: linear-gradient(to bottom, #eeeeee 0%, #d2d2d2 100%); /* W3C */ filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#eeeeee', endColorstr='#d2d2d2', GradientType=0 ); /* IE6-8 */
+color: #4a4d4e; font-size: 1.5em; font-weight: bold; padding: 10px 20px; border-radius: 5px; margin: 10px 5px 0; float: left; }
+.greyBtn .icon{ width: 18px; height:15px; background: url(images/sprites.png) no-repeat; position: relative; float: left; left: -8px; }
+.greyBtn.refresh .icon{  background-position: 0 0;}
+.greyBtn.end .icon{  background-position: 0 -21px;}
+.time{ position: absolute; right: 10px; bottom: 10px; color: #9f9f9f;}
+@media only screen and (max-width : 479px) {
+	.header h1{ font-size: 2.2em;}
+}
+@media only screen and (max-width : 364px) {
+	.header h1{ font-size: 2.2em;clear: both;
+    float: left;left: 26px;
+    top: 0;}
+	.header h1 span.icon{ top: -49px}
+}
+
+.header_thankyoupage h1{ color: #ddd; float: left; font-size: 1.0em;font-family: 'vodafone_rgbold'; left: -34px; top: 42px; position: relative; }
+.header_thankyoupage hd1{ color: Black; float: left; font-size: 1.6em;font-family: 'vodafone_rgbold'; left: -24px; top: 42px; position: relative; }
+.icon2{ margin-left:260px}
+/* background: url(../fd_images/clubmahindra_logo.png) no-repeat; width: 60px; height: 75px;  */
+.icon2 img{max-width: 100%;height: auto}
+
+#feedbackform {
+  display: inline-block;
+  padding: 5px 15px;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  outline: none;
+  color: #fff;
+  background-color: #4CAF50;
+  border: none;
+  border-radius: 6px;
+  position: absolute;
+  top: 100px;
+  font-weight: bold;
+  /* box-shadow: 0 6px #999; */
+
+}
+
+#feedbackform:hover {background-color: #3e8e41}
+
+#feedbackform:active {
+  background-color: #3e8e41;
+  box-shadow: 0 5px #666;
+  transform: translateY(4px);
+}
+
+#in_div {
+    overflow-y: scroll;
+    height: 88%;
+}
+#in_div::-webkit-scrollbar-track
+{
+	-webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+	background-color: #F5F5F5;
+}
+
+#in_div::-webkit-scrollbar
+{
+	width: 6px;
+	background-color: #F5F5F5;
+}
+
+#in_div::-webkit-scrollbar-thumb
+{
+	background-color: #000000;
+}
+
+
+::-webkit-input-placeholder { /* Chrome/Opera/Safari */
+  color: #554747;
+}
+::-moz-placeholder { /* Firefox 19+ */
+  color: #554747;
+}
+:-ms-input-placeholder { /* IE 10+ */
+  color: #554747;
+}
+:-moz-placeholder { /* Firefox 18- */
+  color: #554747;
+}
+
+#cover {
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 50;
+    width: 100%;
+    height: 100%;
+    display: none;
+}

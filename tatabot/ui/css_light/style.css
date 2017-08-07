@@ -1,0 +1,120 @@
+html, body {
+    font-size: 12px;
+    position: absolute;
+    width: 100%;
+    min-height: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+body:after {
+    line-height: 100px; /* height of footer */
+    white-space: pre;
+    content: "\A";
+}
+.c-header {
+    padding: 10px;
+}
+
+header {
+    height:10%;
+    display:block; 
+    top: 0px;
+    position: fixed;
+    width: 100%;
+    z-index: 2;
+}
+footer {
+    height:95px;
+    display:block; 
+    width: 100%;
+    bottom: 0px;
+    position: fixed;
+    background-color: white;
+    border: 1px solid #999;
+}
+section {
+    width: 100%;
+    /*margin: 0 auto;*/
+    /*display:block;*/
+    /*overflow-y:auto;*/
+    top: 120px;
+    position: absolute;
+    height: 60%;
+}
+
+.wrapper{
+    /*background: #eee;*/
+    /*border: 1px solid #999;*/
+}
+.controls{
+    text-align: right;
+    margin-top: 11px;
+    float: left;
+}
+/*button{*/
+/*    background: linear-gradient(to bottom, #ffffff 0%,#e5e5e5 100%);*/
+/*    padding: 10px 25px;*/
+/*    border-width: 1px 0 0 1px;*/
+/*}*/
+.typemsg {
+    padding: 11px;
+    background-color: #cfcfcf;
+    cursor: pointer;
+}
+.active_selected{
+    color: grey;
+    border: 1px solid black;
+}
+.active_tab{
+    background-color: #DDDDDD;
+}
+
+.blink {
+    animation-duration: 1s;
+    animation-name: blink;
+    animation-iteration-count: infinite;
+    animation-timing-function: steps(2, start);
+}
+@keyframes blink {
+    0% {
+        opacity: 0.2;
+    }
+    20% {
+        opacity: 0.4;
+    }
+    40% {
+        opacity: 0.7;
+    }
+    60% {
+        opacity: 1;
+    }
+    75% {
+        opacity: 0.7;
+    }
+    90% {
+        opacity: 0.4;
+    }
+    100% {
+        opacity: 0.25;
+    }
+}
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    cursor: pointer;
+}
+::-webkit-scrollbar-button {
+    background: #eeeeee;
+    width: 1px;
+    height: 1px;
+    cursor: pointer;
+}
+::-webkit-scrollbar-track-piece {
+    background: #cccccc;
+    cursor: pointer;
+}
+::-webkit-scrollbar-thumb {
+    background: #636161;
+    cursor: pointer;
+}

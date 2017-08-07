@@ -317,6 +317,7 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
         all_names.append(each_dic["name"])
         value = " on "+each_dic["name"] + " is "+each_dic[key] + " million dollars"
         if value not in return_value: return_value.append(value)
+        print all_names,"-----------------------------------------"
     return return_value
 
 def ictFeature(ict_json, query, comp_data):
@@ -325,6 +326,7 @@ def ictFeature(ict_json, query, comp_data):
     ict_json,company_name = ict_json if isinstance(ict_json,dict) else ict_json[0]["company_data"] , comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
     query,selected_main,outer_keys_match ,all_names,response_text ,return_value = query.lower(),"",[],[],[],[]
     #response_text = "Please rephrase your query"
+    channels,segments,subsegments = [],[],[]
     if ict_json:
         try:
             priorities = ["bySegment","byFunction","byChannel"]
@@ -343,38 +345,61 @@ def ictFeature(ict_json, query, comp_data):
                     for selected_middle in selected_middle_keys:
                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json["bySegment"][selected_middle]["subSegment"]):
                             return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
+                            if return_value:
+                                channels.append("bySegment")
+                                segments.append(selected_middle)
                     if (not return_value):
                         if selected_main and ("bySegment" not in selected_main):
                             for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
                                 return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
+                                if return_value:    
+                                    channels.append(selected_main)
                         else:
                             for selected_middle in selected_middle_keys:
                                 for each_dic in filter(lambda x:x["name"], ict_json["bySegment"][selected_middle]["subSegment"]):
                                     return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
+                                    if return_value:
+                                        segments.append(selected_middle)
+                                        channels.append("bySegment")
                 if selected_inner_keys and (not return_value):
                     for selected_middle in ict_json["bySegment"].keys():
                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json["bySegment"][selected_middle]["subSegment"]):
                             return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
+                            if return_value:
+                                channels.append(selected_main)
+                                segments.append(selected_middle)
             if (selected_inner_keys or selected_main) and (not return_value):
                 if selected_main and ("bySegment" not in selected_main):
                     for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
                         return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
+                        if return_value:
+                            channels.append(selected_main)
+                            subsegments.append(selected_inner_keys)
                     if (not return_value):
                         for each_dic in filter(lambda x:x["name"], ict_json[selected_main]):
                             return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
+                            if return_value:channels.append(selected_main)
                 else :
                     for selected_main in filter(lambda x: x in ["byFunction","byChannel"], ict_json.keys()):
                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
                             return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
+                            if return_value:channels.append(selected_main)
             if (not return_value) and "bySegment" in outer_keys_match:
                 for selected_middle in ict_json["bySegment"].keys():
                     for each_dic in filter(lambda x:x["name"], ict_json["bySegment"][selected_middle]["subSegment"]):
                         return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
+                        if return_value:
+                            channels.append("bySegment")
+                            segments.append(selected_middle)
             if  (not return_value):
                 selected_inner_keys = ["Total ICT Expenditure"]
                 for selected_main in filter(lambda x: x in ["byFunction","byChannel"], ict_json.keys()):
                     for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
                         return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
+                        if return_value:
+                            subsegments.append(each_dic["name"])
+                            channels.append(selected_main)
+            # print "****************",channels,list(set(segments)),subsegments
         except Exception:
             print "ict feature extraction exception occurred"
             print traceback.format_exc()
@@ -814,210 +839,210 @@ def callProfileFinderActive(redis_data, user_query, session_id):
     return response_text
 
 
-#     
-# ict_json =  {
-#                 "company_data" : {
-#                     "byFunction" : [ 
-#                         {
-#                             "y" : "12.04",
-#                             "name" : "Communications"
-#                         }, 
-#                         {
-#                             "y" : "18.07",
-#                             "name" : "Data centre"
-#                         }, 
-#                         {
-#                             "y" : "14.18",
-#                             "name" : "Applications"
-#                         }, 
-#                         {
-#                             "y" : "0.8",
-#                             "name" : "Total ICT Expenditure"
-#                         }, 
-#                         {
-#                             "y" : "11.93",
-#                             "name" : "Management"
-#                         }, 
-#                         {
-#                             "y" : "15.13",
-#                             "name" : "Network"
-#                         }, 
-#                         {
-#                             "y" : "13.88",
-#                             "name" : "End-user computing"
-#                         }, 
-#                         {
-#                             "y" : "14.77",
-#                             "name" : "Service desk"
-#                         }
-#                     ],
-#                     "bySegment" : {
-#                         "Consulting" : {
-#                             "subSegment" : [ 
-#                                 {
-#                                     "name" : "Systems planning & design consulting",
-#                                     "value" : "0.03"
-#                                 }, 
-#                                 {
-#                                     "name" : "Disaster recovery & business continuity planning",
-#                                     "value" : "0.03"
-#                                 }, 
-#                                 {
-#                                     "name" : "Training, education, and other consulting",
-#                                     "value" : "0.03"
-#                                 }
-#                             ],
-#                             "value" : "0.09"
-#                         },
-#                         "Hardware" : {
-#                             "subSegment" : [ 
-#                                 {
-#                                     "name" : "Infrastructure as a service",
-#                                     "value" : "0.01"
-#                                 }, 
-#                                 {
-#                                     "name" : "Security",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Peripherals",
-#                                     "value" : "0.01"
-#                                 }, 
-#                                 {
-#                                     "name" : "Network & communications",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Desktops/laptops/thin clients",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Servers",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Mobile devices",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Storage",
-#                                     "value" : "0.01"
-#                                 }
-#                             ],
-#                             "value" : "0.14"
-#                         },
-#                         "IT services" : {
-#                             "subSegment" : [ 
-#                                 {
-#                                     "name" : "Desktop services & user support",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Storage services",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Systems integration",
-#                                     "value" : "0.01"
-#                                 }, 
-#                                 {
-#                                     "name" : "Other",
-#                                     "value" : "0.01"
-#                                 }, 
-#                                 {
-#                                     "name" : "Hosting & data centre services",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Application services",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Security & privacy services",
-#                                     "value" : "0.02"
-#                                 }
-#                             ],
-#                             "value" : "0.12"
-#                         },
-#                         "Other" : {
-#                             "subSegment" : [],
-#                             "value" : "0.06"
-#                         },
-#                         "Communications services" : {
-#                             "subSegment" : [ 
-#                                 {
-#                                     "name" : "Broadband",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Other",
-#                                     "value" : "0.003461"
-#                                 }, 
-#                                 {
-#                                     "name" : "Network services",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Mobile data",
-#                                     "value" : "0.01"
-#                                 }, 
-#                                 {
-#                                     "name" : "Fixed voice",
-#                                     "value" : "0.01"
-#                                 }, 
-#                                 {
-#                                     "name" : "Conferencing services",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "SD-WAN",
-#                                     "value" : "0.01"
-#                                 }, 
-#                                 {
-#                                     "name" : "Mobile voice",
-#                                     "value" : "0.01"
-#                                 }, 
-#                                 {
-#                                     "name" : "Managed & hosted IP PBX",
-#                                     "value" : "0.01"
-#                                 }
-#                             ],
-#                             "value" : "0.11"
-#                         },
-#                         "Software" : {
-#                             "subSegment" : [ 
-#                                 {
-#                                     "name" : "Software infrastructure",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Other",
-#                                     "value" : "0.01"
-#                                 }, 
-#                                 {
-#                                     "name" : "IT Management software",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Enterprise applications",
-#                                     "value" : "0.03"
-#                                 }, 
-#                                 {
-#                                     "name" : "Information management",
-#                                     "value" : "0.02"
-#                                 }, 
-#                                 {
-#                                     "name" : "Security",
-#                                     "value" : "0.02"
-#                                 }
-#                             ],
-#                             "value" : "0.13"
-#                         }
-#                     },
-#                     "source" : "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=intex recreation corp.&n=1912469"
-#                 },
-#                 "company_name" : "intex recreation"
-#             }
+    
+ict_json =  {
+                "company_data" : {
+                    "byFunction" : [ 
+                        {
+                            "y" : "12.04",
+                            "name" : "Communications"
+                        }, 
+                        {
+                            "y" : "18.07",
+                            "name" : "Data centre"
+                        }, 
+                        {
+                            "y" : "14.18",
+                            "name" : "Applications"
+                        }, 
+                        {
+                            "y" : "0.8",
+                            "name" : "Total ICT Expenditure"
+                        }, 
+                        {
+                            "y" : "11.93",
+                            "name" : "Management"
+                        }, 
+                        {
+                            "y" : "15.13",
+                            "name" : "Network"
+                        }, 
+                        {
+                            "y" : "13.88",
+                            "name" : "End-user computing"
+                        }, 
+                        {
+                            "y" : "14.77",
+                            "name" : "Service desk"
+                        }
+                    ],
+                    "bySegment" : {
+                        "Consulting" : {
+                            "subSegment" : [ 
+                                {
+                                    "name" : "Systems planning & design consulting",
+                                    "value" : "0.03"
+                                }, 
+                                {
+                                    "name" : "Disaster recovery & business continuity planning",
+                                    "value" : "0.03"
+                                }, 
+                                {
+                                    "name" : "Training, education, and other consulting",
+                                    "value" : "0.03"
+                                }
+                            ],
+                            "value" : "0.09"
+                        },
+                        "Hardware" : {
+                            "subSegment" : [ 
+                                {
+                                    "name" : "Infrastructure as a service",
+                                    "value" : "0.01"
+                                }, 
+                                {
+                                    "name" : "Security",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Peripherals",
+                                    "value" : "0.01"
+                                }, 
+                                {
+                                    "name" : "Network & communications",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Desktops/laptops/thin clients",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Servers",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Mobile devices",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Storage",
+                                    "value" : "0.01"
+                                }
+                            ],
+                            "value" : "0.14"
+                        },
+                        "IT services" : {
+                            "subSegment" : [ 
+                                {
+                                    "name" : "Desktop services & user support",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Storage services",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Systems integration",
+                                    "value" : "0.01"
+                                }, 
+                                {
+                                    "name" : "Other",
+                                    "value" : "0.01"
+                                }, 
+                                {
+                                    "name" : "Hosting & data centre services",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Application services",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Security & privacy services",
+                                    "value" : "0.02"
+                                }
+                            ],
+                            "value" : "0.12"
+                        },
+                        "Other" : {
+                            "subSegment" : [],
+                            "value" : "0.06"
+                        },
+                        "Communications services" : {
+                            "subSegment" : [ 
+                                {
+                                    "name" : "Broadband",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Other",
+                                    "value" : "0.003461"
+                                }, 
+                                {
+                                    "name" : "Network services",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Mobile data",
+                                    "value" : "0.01"
+                                }, 
+                                {
+                                    "name" : "Fixed voice",
+                                    "value" : "0.01"
+                                }, 
+                                {
+                                    "name" : "Conferencing services",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "SD-WAN",
+                                    "value" : "0.01"
+                                }, 
+                                {
+                                    "name" : "Mobile voice",
+                                    "value" : "0.01"
+                                }, 
+                                {
+                                    "name" : "Managed & hosted IP PBX",
+                                    "value" : "0.01"
+                                }
+                            ],
+                            "value" : "0.11"
+                        },
+                        "Software" : {
+                            "subSegment" : [ 
+                                {
+                                    "name" : "Software infrastructure",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Other",
+                                    "value" : "0.01"
+                                }, 
+                                {
+                                    "name" : "IT Management software",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Enterprise applications",
+                                    "value" : "0.03"
+                                }, 
+                                {
+                                    "name" : "Information management",
+                                    "value" : "0.02"
+                                }, 
+                                {
+                                    "name" : "Security",
+                                    "value" : "0.02"
+                                }
+                            ],
+                            "value" : "0.13"
+                        }
+                    },
+                    "source" : "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=intex recreation corp.&n=1912469"
+                },
+                "company_name" : "intex recreation"
+            }
 # 
 # recent_json = {
 #    
@@ -1052,7 +1077,7 @@ def callProfileFinderActive(redis_data, user_query, session_id):
 #     "company_name" : "citrix systems"
 # }
 # 
-# while(True):
-#     query = raw_input("---query----")
-#     print ictFeature(ict_json["company_data"],query,{})
+while(True):
+    query = raw_input("---query----")
+    print ictFeature(ict_json["company_data"],query,{})
     # print recentDevFeatures(recent_json["company_data"] , query,[{"company_name":"citrix systems"}])

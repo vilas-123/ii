@@ -212,7 +212,7 @@ class TataChatClass(object):
             print "******"*10
             
             #########################################for display company logo on ui#######################################
-            
+             
             try:
                 company_domain = redis_data["company_dict"][0]["company_url"] if "company_dict" in redis_data and redis_data["company_dict"] and redis_data["company_dict"][0] and redis_data["company_dict"][0]["company_url"] else ""            
                 company_domain = re.search(r'www.(.+)',company_domain).groups()[0] if re.search(r'www.(.+)',company_domain) else ""

@@ -374,6 +374,7 @@ $(document).ready(function () {
         }
     }
 
+    
     if (person_name !== show_person_name) {
         show_person_name = person_name
         $("#prsn_btn_out").remove();

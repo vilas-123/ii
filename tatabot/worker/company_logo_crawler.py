@@ -43,7 +43,11 @@ class LogoCrawler():
         if not image_link : image_link = self.image_crawler(company_domain)
         print "image_link ----------------", image_link
         return image_link
-    
+ 
+
+
+
+   
 if __name__ == '__main__':
     while True:LogoCrawler().image_link(raw_input("-----enter domain----"))
     

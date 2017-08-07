@@ -10,11 +10,16 @@
 
 body {
   /* position: relative; */
-  background:#3588e9 /*url(../images/chat_document.jpg) no-repeat  0% 62% fixed*/;
-  background-size: cover;
+  /*background:#3588e9 url(../images/chat_document.jpg) no-repeat  0% 62% fixed;
+  background-size: cover;*/
   margin: 0;
   padding: 0;
   font-family: 'Roboto', sans-serif!important;
+  
+    background: #3588e9 url(../images/tata-logo-right.png) no-repeat;
+    background-position: center;
+    background-size: 300px;
+  
 }
   body, html {height:100%}
 .title {
@@ -69,12 +74,13 @@ margin: 0 auto;
 }
 .right-logo-section{
   background: url(../images/tata-logo-right.png) no-repeat;
-  width: 548px;
+  width: 100px;
   position: absolute;
   right: 0;
-  height:261px;
+  height:100px;
   top: 0;
   margin-top: 3.7%;
+  /*display: none;*/
 }
 
 .widget-wrapper{

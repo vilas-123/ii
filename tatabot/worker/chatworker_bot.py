@@ -23,6 +23,7 @@ from get_proxy import GetProxyClass
 from nltk import word_tokenize, pos_tag
 from nltk.stem import WordNetLemmatizer
 from itertools import islice
+from worker.company_logo_crawler import LogoCrawler
 
 class TataChatClass(object):
     
@@ -42,6 +43,7 @@ class TataChatClass(object):
         self.org_obj = Organisation()
         self.person_finder_obj = PersonFinder()
         self.light_api_obj = CallLightAPI()
+        self.logo_crawler = LogoCrawler()
         self.proxy_dict = GetProxyClass().getProxy()
         self.callFeatureFunc = {"strategy" : strategyFeature, "finance": financeFeature, "overview": overviewFeature, "people": peopleFeature,
                                 "ict":ictFeature, "geographic" : geographyFeature, "swot":swotFeature,"recent_development":recentDevFeatures}
@@ -233,7 +235,16 @@ class TataChatClass(object):
             if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and redis_data["show_not_this_company"]:
                 not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
                 response["response_text"] = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br><br>" + response["response_text"]
-            
+             
+            try:
+                company_domain = redis_data["company_dict"][0]["company_url"] if "company_dict" in redis_data and redis_data["company_dict"] and redis_data["company_dict"][0] and redis_data["company_dict"][0]["company_url"] else ""            
+                company_domain = re.search(r'www.(.+)',company_domain).groups()[0] if re.search(r'www.(.+)',company_domain) else ""
+                redis_data["logo_path"] =  self.logo_crawler.image_link(company_domain) if company_domain else ""
+            except Exception:
+                redis_data["logo_path"] = ""
+                
+            print redis_data["logo_path"]
+
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))    
             self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
         except Exception as e:

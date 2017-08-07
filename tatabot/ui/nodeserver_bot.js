@@ -203,6 +203,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
             var query_obj = JSON.parse(data);
             query_obj.remote_ip = "sfb";
         }
+        
          dataToSend = JSON.stringify(query_obj);
          var job = gearman_client.submitJob(chat_worker, dataToSend);
          job.on("data", function(data){

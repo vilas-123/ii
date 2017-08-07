@@ -497,6 +497,7 @@ $(document).ready(function () {
   socket.on('contexts_name_to_ui', function(redis_obj, sid){
     var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
+    var logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
     console.log("\n person_name_val = ", person_name);
@@ -506,14 +507,18 @@ $(document).ready(function () {
 
         $("#comp_btn_out").remove();
         if (company_name) {
+            $(".right-logo-section").html("")
+            $(".right-logo-section").append("<img src='"+logo_path+"' style='width:70px;height:70px;'></img>")
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
     }
 
+    
     if (person_name !== show_person_name) {
         show_person_name = person_name
         $("#prsn_btn_out").remove();
         if (person_name) {
+            
             $(".filter-wrap").append('<div class="btn-flat2" id="prsn_btn_out" ><span>'+person_name+'</span><span  id="prsn_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
         }
         

@@ -49,7 +49,6 @@ class BotResponder(object):
 	def botResponder(self, gjob, gdata):
 		bot_json = json.loads(gdata.data)
 		# user_query = bot_json["query"]
-		
 		data = bot_json["data"]
 		tab_name = bot_json["tab_name"]
 		socket_id = bot_json["socket_id"]
@@ -60,7 +59,6 @@ class BotResponder(object):
 		user_query = query_details["query"]
 		
 		# response_dict = { "response_text" : "", "socket_id" : socket_id}
-		
 		if tab_name in self.callFeatureFunc:
 			if tab_name == "people":
 				response_text, redis_data = personQueries(data, redis_data, user_query, socket_id)
@@ -73,6 +71,12 @@ class BotResponder(object):
 		query_details["person_name"] = redis_data["person_name"]
 		query_details["company_name"] = redis_data["company_name"]
 		redis_data["query_details"] = query_details
+
+		if response_text and not response_text.startswith("DONT_SEND_RESPONSE") and redis_data["show_not_this_company"]:
+			not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
+			response_text = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br><br>" + response_text
+			query_details["suggestion"] = True
+
 		self.redis_obj.setex(socket_id, self.ttl, json.dumps(redis_data))
 		if not response_text == "DONT_SEND_RESPONSE":
 			query_details["response_text"] = response_text

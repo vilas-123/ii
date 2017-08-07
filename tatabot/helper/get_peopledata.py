@@ -66,7 +66,6 @@ class getLinkedData():
 		session_id = gearman_json_data["session_id"]
 		json_data = gearman_json_data["person_info"]
 		redis_data["person_profile"] = json_data
-		
 		query_details = redis_data.get("query_details", {})
 		query = query_details.get("query","")
 		print "\n\nQuery: ", query
@@ -163,8 +162,8 @@ class getLinkedData():
 				response_text = heading + "<br><br> "+" <br><br> ".join(alice_reply)
 		else:
 			response_text = "".join(alice_reply)
-		# if not response_text:
-		# 	response_text = "Sorry, no data found for your search criteria. Please rephrase your criteria."
+		if not response_text:
+			response_text = "Sorry, no data found for your search criteria. Please rephrase your criteria."
 		if not redis_data["query_context"] : redis_data["query_context"] = query
 		query_details["response_text"] = response_text
 		response_text = self.patternCleaner(query_details)

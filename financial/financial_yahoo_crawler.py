@@ -89,6 +89,8 @@ class FinancialDetailsYahoo(object):
                     soup = BeautifulSoup(data.read(), "lxml")
                     #company_finance_data['currency'] = soup.find('span',{'data-reactid':'10'}).text.split(".")[-1].split()[-1].strip()
                     company_finance_data['currency'],company_finance_data['format'] = self.yahooCurrencyFormat(soup)
+                    if company_finance_data['currency'] == "STATEMENT":
+                        company_finance_data["currency"] = ""
                     company_finance_data["yearly"] = self.getYahooTableData(soup)
                     if company_finance_data["yearly"]:
                         try:

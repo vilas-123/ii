@@ -203,6 +203,7 @@ class PriorityCallandCheck(object):
                         if 'crawled_timestamp' not in value:
                             value['crawled_timestamp'] = ""
                         modified_key = "insights" + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + str(self.i + 1)
+                        self.i = self.i + 1
                         value['insights'] = {modified_key:[]}
                         if value["source_name"]:
                             # data = self.getDataFromFile(value["source_name"],mongo_company_name)

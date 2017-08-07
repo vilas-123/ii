@@ -7,6 +7,7 @@ from helper.cleaner import Cleaner
 from copy import deepcopy
 import pymongo
 from pymongo import MongoClient
+import time
 
 class UpdateFeedback(object):
 
@@ -192,7 +193,9 @@ class UpdateFeedback(object):
                                 "remote_ip": data_dict["remote_ip"],
                                 "_id" : data_dict["_id"],
                                 "uId" : data_dict["socket_id"],
-                                "timestamp" : data_dict["timestamp"]}
+                                # "timestamp" : data_dict["timestamp"]
+                                "timestamp" : int(time.time())
+                                }
 
                 print json.dumps(data_dict, indent = 4)
                 check_keys = ["company_name", "feedback_text", "company_id" ]

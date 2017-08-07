@@ -141,24 +141,31 @@ class getLinkedData():
 		return json.dumps({"dummy_reply":alice_reply})
 
 	def emitToUi(self, alice_reply, session_id, json_data, query_details, redis_data):
-		# print "inside emitToUi"
 		query = query_details.get("query","")
 		query = query.lower()
 		query = re.sub(r'\s+', ' ', query)
 		query = query.strip()
 		who_list = [ 'can you tell me who', 'tell me who', 'tell who', 'can you tell who']
+		not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
 		if (query.startswith('who') or re.search(r''+'|'.join(who_list), query)) and json_data and 'info' in json_data and json_data['info']['profile']["position"]:
 			position = json_data['info']['profile']["position"]
 			if re.findall(r'(.+)(?: at |,| of )',position):
 				position = re.findall(r'(.+)(?: at |,| of )',position)[0]
 			response_text = str(json_data["name"]).title() + " is " + position + ' of ' + str(json_data["company"]).title()
+			if redis_data["show_not_this_company"]:
+				response_text = "Showing you result for <b>" + json_data["company"] + "</b>: " + not_this_company_button + "<br><br>" + response_text
+
 		elif "".join(alice_reply) and not "".join(alice_reply).startswith("Sorry") and json_data:
-			response_text = "The information about "+'<b>'+str(json_data["name"]).title()+'</b>' + " of "+ '<b>' +  str(json_data['company']).title() + '</b>' +" is as follows : <br><br> "+" <br><br> ".join(alice_reply)
+			heading = "The information about "+'<b>'+str(json_data["name"]).title()+'</b>' + " of "+ '<b>' +  str(json_data['company']).title() + '</b>' +" is as follows :  "
+			if redis_data["show_not_this_company"]:
+				response_text = heading + not_this_company_button + "<br><br> "+" <br><br> ".join(alice_reply)
+			else:
+				response_text = heading + "<br><br> "+" <br><br> ".join(alice_reply)
 		else:
 			response_text = "".join(alice_reply)
 		# if not response_text:
 		# 	response_text = "Sorry, no data found for your search criteria. Please rephrase your criteria."
-
+		if not redis_data["query_context"] : redis_data["query_context"] = query
 		query_details["response_text"] = response_text
 		response_text = self.patternCleaner(query_details)
 		# response = dict( response_text = response_text, sessionId = session_id )
@@ -345,247 +352,247 @@ class getLinkedData():
 
 if __name__ == '__main__':
 	get_obj = getLinkedData()
-	get_obj.gm_worker.work()
 	print "waiting for call..."
-	data = {
-		"info" : {
-			"profile" : {
-				"name" : "Greg Bisset",
-				"company" : "",
-				"exec_summary" : "Greg joined InvoCare as NSW Funerals General Manager in January 2008, was promoted to National Funerals General Manager in March 2009, and appointed COO Australia in January 2012.",
-				"influencer" : 0,
-				"position" : "Chief Operating Officer Australia at InvoCare Limited",
-				"img_url" : "https://media.licdn.com/mpr/mpr/shrinknp_400_400/AAEAAQAAAAAAAAe8AAAAJGM1NjEwOGI5LWZiZGYtNDUwYS1iNzljLWM5ODY1MTZkNDFiYw.jpg"
-			},
-			"interests" : {
-				"schools" : [ 
-					{
-						"link" : "/school/19873/?legacySchoolId=19873",
-						"name" : "Stellenbosch University"
-					}, 
-					{
-						"link" : "/school/19875/?legacySchoolId=19875",
-						"name" : "University of Cape Town"
-					}, 
-					{
-						"link" : "/school/19881/?legacySchoolId=19881",
-						"name" : "University of South Africa/Universiteit van Suid-Afrika"
-					}
-				],
-				"companies" : [ 
-					{
-						"link" : "/company-beta/82883/",
-						"name" : "InvoCare"
-					}, 
-					{
-						"link" : "/company-beta/819966/",
-						"name" : "Trak Recruiting"
-					}
-				],
-				"groups" : [ 
-					{
-						"link" : "/groups/60855",
-						"name" : "Retail Industry Professionals Group"
-					}, 
-					{
-						"link" : "/groups/86057",
-						"name" : "Retail Industry Professionals Worldwide"
-					}, 
-					{
-						"link" : "/groups/1775767",
-						"name" : "Australasian Retail Professionals (Australia, New Zealand, Asia Pacific)"
-					}
-				],
-				"influencers" : []
-			},
-			"skills" : [ 
-				"Customer Service", 
-				"People Management", 
-				"Team Leadership", 
-				"Executive Management", 
-				"Operations Management", 
-				"Change Leadership", 
-				"Digital Strategy", 
-				"Service Delivery", 
-				"Corporate Branding", 
-				"Organizational Change"
-			],
-			"company_overview" : {
-				"website" : "www.invocare.com.au",
-				"founded" : "",
-				"description" : "InvoCare is a provider of funeral services. The company owns and operates private cemeteries and crematoria. InvoCare operates through several brands including Blackwell Funerals, Guardian Funerals, George Hartnett Funerals, Le Pine, Purslowe Funerals, Simplicity Funerals and White Lady Funerals. The company operates in Australia, Singapore, China, Hong Kong and New Zealand. It is headquartered in North Sydney, Australia.",
-				"revenue" : "335",
-				"employees" : "1,566",
-				"headquarter" : "North Sydney, Australia",
-				"summarized_description" : "InvoCare operates through several brands including Blackwell Funerals, Guardian Funerals, George Hartnett Funerals, Le Pine, Purslowe Funerals, Simplicity Funerals and White Lady Funerals. The company operates in Australia, Singapore, China, Hong Kong and New Zealand.",
-				"address" : "Level 2, 40 Miller Street, North Sydney, Australia, 2060",
-				"geographic_presence" : "Located in Australia",
-				"industry_type" : "",
-				"class" : ""
-			},
-			"experience" : [ 
-				{
-					"position" : "Chief Operating Officer",
-					"company" : "InvoCare Ltd",
-					"period" : "9 yrs 6 mos",
-					"year" : "Jan 2008 - Present"
-				}, 
-				{
-					"position" : "GM Northern District & NZ",
-					"company" : "Country Road",
-					"period" : "3 yrs 11 mos",
-					"year" : "Jan 2004 - Dec 2007"
-				}, 
-				{
-					"position" : "Senior Business Development Manager",
-					"company" : "M. H. Alshaya Co.",
-					"period" : "5 yrs",
-					"year" : "Jul 1998 - Jul 2003"
-				}, 
-				{
-					"position" : "Senior Manager Operations",
-					"company" : "Woolworths Limited, South Africa",
-					"period" : "13 yrs 4 mos",
-					"year" : "Jan 1985 - May 1998"
-				}
-			],
-			"contact" : {
-				"website" : [],
-				"twitter_id" : [ 
-					"gregbisset"
-				],
-				"linkedin" : "gregbisset",
-				"email" : ""
-			},
-			"membership" :  [ 
-				{
-					"position" : "Co-Chairman",
-					"company" : "Bill & Melinda Gates Foundation Trust",
-					"period" : "",
-					"year" : " PRESENT"
-				}, 
-				{
-					"position" : "Chairman",
-					"company" : "Corbis Corp",
-					"period" : "",
-					"year" : " PRESENT"
-				}, 
-				{
-					"position" : "Chairman",
-					"company" : "Breakthrough Energy Ventures LLC",
-					"period" : "",
-					"year" : " PRESENT"
-				}, 
-				{
-					"position" : "Board Member",
-					"company" : "Microsoft Corp",
-					"period" : "",
-					"year" : " 2/2014-PRESENT"
-				}, 
-				{
-					"position" : "Board Member",
-					"company" : "Berkshire Hathaway Inc",
-					"period" : "",
-					"year" : " 2005-PRESENT"
-				}, 
-				{
-					"position" : "Chairman",
-					"company" : "Microsoft Corp",
-					"period" : "",
-					"year" : " 6/1981-2/2014"
-				}, 
-				{
-					"position" : "Board Member",
-					"company" : "Icos Corp",
-					"period" : "",
-					"year" : " 7/1990-1/2005"
-				}, 
-				{
-					"position" : "Board Member",
-					"company" : "Darwin Molecular Corp",
-					"period" : "",
-					"year" : " 5/1994-1996"
-				}
-			],
-			"existing_customer" : [ 
-				False
-			],
-			"twitter_details" : {
-				"tweets" : [ 
-					{
-						"tweet" : "5 reasons why I think InvoCare Limited is the best defensive business on the ASX  https://t.co/PssZdOrI4l #investing #motleyfool",
-						"time" : "2017-05-04 23:02:08"
-					}, 
-					{
-						"tweet" : "#variety #SantaFunRun #whatagreatday @ Sydney Harbour https://t.co/yUsvQu5CH1",
-						"time" : "2016-12-03 22:29:46"
-					}, 
-					{
-						"tweet" : "I ran 11.26 km with @mapmyrun. Check out my route in Kirrawee, 02, Australia! https://t.co/RT2rP6j8r9 #run #running",
-						"time" : "2016-07-23 23:07:41"
-					}, 
-					{
-						"tweet" : "I ran 29:03 with @MapMyRun.  #run #running.   @GETWorkshop https://t.co/mSzwRTdI2P",
-						"time" : "2016-07-11 21:32:36"
-					}, 
-					{
-						"tweet" : "Sydney Harbour 10km done and dusted....  Beautiful scenery!   #run #running https://t.co/7vHlLFdUik",
-						"time" : "2016-07-09 22:48:38"
-					}
-				],
-				"followers_count" : "325",
-				"location" : "Sydney",
-				"friends_count" : "225",
-				"twitter_name" : "Greg Bisset"
-			},
-			"news" : [],
-			"education" : [ 
-				{
-					"institute" : "University of Cape Town",
-					"specialization" : "Marketing",
-					"degree" : "B. BusSc",
-					"year" : "1978 - 1982"
-				}, 
-				{
-					"institute" : "Stellenbosch University/Universiteit Stellenbosch",
-					"specialization" : "Project Management, Economics, Marketing",
-					"degree" : "MBA",
-					"year" : "1995 - 1997"
-				}, 
-				{
-					"institute" : "University of South Africa",
-					"specialization" : "Economics",
-					"degree" : "Hons B. Com",
-					"year" : "1986 - 1987"
-				}
-			],
-			"honors" : [ 
-				{
-					"date" : " 2012",
-					"source" : "Asia Funeral Expo",
-					"description" : "",
-					"title" : "Asia Funeral Expo Innovation Award "
-				}, 
-				{
-					"date" : " 2010",
-					"source" : "Australian Lions Drug Awareness Foundation",
-					"description" : "",
-					"title" : "James McLardie Award "
-				}
-			],
-			"publications" : [ 
-				{
-					"date" : " 1992",
-					"publisher" : "University of Stellenbosch",
-					"link" : "http://books.google.com.au/books?id=f_ICHAAACAAJ&dq=greg+bisset+project+management&hl=en&sa=X&ei=7Ft2UcqdEsWjiAfr_IDoCA&sqi=2&ved=0CDoQ6AEwAA",
-					"title" : "The Implementation of Project Management Within a Retail Environment"
-				}
-			]
-		},
-		"company" : "invocare limited",
-		"name" : "Greg Bisset"
-	}
-	
-	get_obj.getInfo('give me latest tweets and time', data)
-# 	get_obj.getInfo('tell me about sachin bansal and his twitter name  and about membership details and study and some latest news', data)
+	get_obj.gm_worker.work()
+# 	data = {
+# 		"info" : {
+# 			"profile" : {
+# 				"name" : "Greg Bisset",
+# 				"company" : "",
+# 				"exec_summary" : "Greg joined InvoCare as NSW Funerals General Manager in January 2008, was promoted to National Funerals General Manager in March 2009, and appointed COO Australia in January 2012.",
+# 				"influencer" : 0,
+# 				"position" : "Chief Operating Officer Australia at InvoCare Limited",
+# 				"img_url" : "https://media.licdn.com/mpr/mpr/shrinknp_400_400/AAEAAQAAAAAAAAe8AAAAJGM1NjEwOGI5LWZiZGYtNDUwYS1iNzljLWM5ODY1MTZkNDFiYw.jpg"
+# 			},
+# 			"interests" : {
+# 				"schools" : [ 
+# 					{
+# 						"link" : "/school/19873/?legacySchoolId=19873",
+# 						"name" : "Stellenbosch University"
+# 					}, 
+# 					{
+# 						"link" : "/school/19875/?legacySchoolId=19875",
+# 						"name" : "University of Cape Town"
+# 					}, 
+# 					{
+# 						"link" : "/school/19881/?legacySchoolId=19881",
+# 						"name" : "University of South Africa/Universiteit van Suid-Afrika"
+# 					}
+# 				],
+# 				"companies" : [ 
+# 					{
+# 						"link" : "/company-beta/82883/",
+# 						"name" : "InvoCare"
+# 					}, 
+# 					{
+# 						"link" : "/company-beta/819966/",
+# 						"name" : "Trak Recruiting"
+# 					}
+# 				],
+# 				"groups" : [ 
+# 					{
+# 						"link" : "/groups/60855",
+# 						"name" : "Retail Industry Professionals Group"
+# 					}, 
+# 					{
+# 						"link" : "/groups/86057",
+# 						"name" : "Retail Industry Professionals Worldwide"
+# 					}, 
+# 					{
+# 						"link" : "/groups/1775767",
+# 						"name" : "Australasian Retail Professionals (Australia, New Zealand, Asia Pacific)"
+# 					}
+# 				],
+# 				"influencers" : []
+# 			},
+# 			"skills" : [ 
+# 				"Customer Service", 
+# 				"People Management", 
+# 				"Team Leadership", 
+# 				"Executive Management", 
+# 				"Operations Management", 
+# 				"Change Leadership", 
+# 				"Digital Strategy", 
+# 				"Service Delivery", 
+# 				"Corporate Branding", 
+# 				"Organizational Change"
+# 			],
+# 			"company_overview" : {
+# 				"website" : "www.invocare.com.au",
+# 				"founded" : "",
+# 				"description" : "InvoCare is a provider of funeral services. The company owns and operates private cemeteries and crematoria. InvoCare operates through several brands including Blackwell Funerals, Guardian Funerals, George Hartnett Funerals, Le Pine, Purslowe Funerals, Simplicity Funerals and White Lady Funerals. The company operates in Australia, Singapore, China, Hong Kong and New Zealand. It is headquartered in North Sydney, Australia.",
+# 				"revenue" : "335",
+# 				"employees" : "1,566",
+# 				"headquarter" : "North Sydney, Australia",
+# 				"summarized_description" : "InvoCare operates through several brands including Blackwell Funerals, Guardian Funerals, George Hartnett Funerals, Le Pine, Purslowe Funerals, Simplicity Funerals and White Lady Funerals. The company operates in Australia, Singapore, China, Hong Kong and New Zealand.",
+# 				"address" : "Level 2, 40 Miller Street, North Sydney, Australia, 2060",
+# 				"geographic_presence" : "Located in Australia",
+# 				"industry_type" : "",
+# 				"class" : ""
+# 			},
+# 			"experience" : [ 
+# 				{
+# 					"position" : "Chief Operating Officer",
+# 					"company" : "InvoCare Ltd",
+# 					"period" : "9 yrs 6 mos",
+# 					"year" : "Jan 2008 - Present"
+# 				}, 
+# 				{
+# 					"position" : "GM Northern District & NZ",
+# 					"company" : "Country Road",
+# 					"period" : "3 yrs 11 mos",
+# 					"year" : "Jan 2004 - Dec 2007"
+# 				}, 
+# 				{
+# 					"position" : "Senior Business Development Manager",
+# 					"company" : "M. H. Alshaya Co.",
+# 					"period" : "5 yrs",
+# 					"year" : "Jul 1998 - Jul 2003"
+# 				}, 
+# 				{
+# 					"position" : "Senior Manager Operations",
+# 					"company" : "Woolworths Limited, South Africa",
+# 					"period" : "13 yrs 4 mos",
+# 					"year" : "Jan 1985 - May 1998"
+# 				}
+# 			],
+# 			"contact" : {
+# 				"website" : [],
+# 				"twitter_id" : [ 
+# 					"gregbisset"
+# 				],
+# 				"linkedin" : "gregbisset",
+# 				"email" : ""
+# 			},
+# 			"membership" :  [ 
+# 				{
+# 					"position" : "Co-Chairman",
+# 					"company" : "Bill & Melinda Gates Foundation Trust",
+# 					"period" : "",
+# 					"year" : " PRESENT"
+# 				}, 
+# 				{
+# 					"position" : "Chairman",
+# 					"company" : "Corbis Corp",
+# 					"period" : "",
+# 					"year" : " PRESENT"
+# 				}, 
+# 				{
+# 					"position" : "Chairman",
+# 					"company" : "Breakthrough Energy Ventures LLC",
+# 					"period" : "",
+# 					"year" : " PRESENT"
+# 				}, 
+# 				{
+# 					"position" : "Board Member",
+# 					"company" : "Microsoft Corp",
+# 					"period" : "",
+# 					"year" : " 2/2014-PRESENT"
+# 				}, 
+# 				{
+# 					"position" : "Board Member",
+# 					"company" : "Berkshire Hathaway Inc",
+# 					"period" : "",
+# 					"year" : " 2005-PRESENT"
+# 				}, 
+# 				{
+# 					"position" : "Chairman",
+# 					"company" : "Microsoft Corp",
+# 					"period" : "",
+# 					"year" : " 6/1981-2/2014"
+# 				}, 
+# 				{
+# 					"position" : "Board Member",
+# 					"company" : "Icos Corp",
+# 					"period" : "",
+# 					"year" : " 7/1990-1/2005"
+# 				}, 
+# 				{
+# 					"position" : "Board Member",
+# 					"company" : "Darwin Molecular Corp",
+# 					"period" : "",
+# 					"year" : " 5/1994-1996"
+# 				}
+# 			],
+# 			"existing_customer" : [ 
+# 				False
+# 			],
+# 			"twitter_details" : {
+# 				"tweets" : [ 
+# 					{
+# 						"tweet" : "5 reasons why I think InvoCare Limited is the best defensive business on the ASX  https://t.co/PssZdOrI4l #investing #motleyfool",
+# 						"time" : "2017-05-04 23:02:08"
+# 					}, 
+# 					{
+# 						"tweet" : "#variety #SantaFunRun #whatagreatday @ Sydney Harbour https://t.co/yUsvQu5CH1",
+# 						"time" : "2016-12-03 22:29:46"
+# 					}, 
+# 					{
+# 						"tweet" : "I ran 11.26 km with @mapmyrun. Check out my route in Kirrawee, 02, Australia! https://t.co/RT2rP6j8r9 #run #running",
+# 						"time" : "2016-07-23 23:07:41"
+# 					}, 
+# 					{
+# 						"tweet" : "I ran 29:03 with @MapMyRun.  #run #running.   @GETWorkshop https://t.co/mSzwRTdI2P",
+# 						"time" : "2016-07-11 21:32:36"
+# 					}, 
+# 					{
+# 						"tweet" : "Sydney Harbour 10km done and dusted....  Beautiful scenery!   #run #running https://t.co/7vHlLFdUik",
+# 						"time" : "2016-07-09 22:48:38"
+# 					}
+# 				],
+# 				"followers_count" : "325",
+# 				"location" : "Sydney",
+# 				"friends_count" : "225",
+# 				"twitter_name" : "Greg Bisset"
+# 			},
+# 			"news" : [],
+# 			"education" : [ 
+# 				{
+# 					"institute" : "University of Cape Town",
+# 					"specialization" : "Marketing",
+# 					"degree" : "B. BusSc",
+# 					"year" : "1978 - 1982"
+# 				}, 
+# 				{
+# 					"institute" : "Stellenbosch University/Universiteit Stellenbosch",
+# 					"specialization" : "Project Management, Economics, Marketing",
+# 					"degree" : "MBA",
+# 					"year" : "1995 - 1997"
+# 				}, 
+# 				{
+# 					"institute" : "University of South Africa",
+# 					"specialization" : "Economics",
+# 					"degree" : "Hons B. Com",
+# 					"year" : "1986 - 1987"
+# 				}
+# 			],
+# 			"honors" : [ 
+# 				{
+# 					"date" : " 2012",
+# 					"source" : "Asia Funeral Expo",
+# 					"description" : "",
+# 					"title" : "Asia Funeral Expo Innovation Award "
+# 				}, 
+# 				{
+# 					"date" : " 2010",
+# 					"source" : "Australian Lions Drug Awareness Foundation",
+# 					"description" : "",
+# 					"title" : "James McLardie Award "
+# 				}
+# 			],
+# 			"publications" : [ 
+# 				{
+# 					"date" : " 1992",
+# 					"publisher" : "University of Stellenbosch",
+# 					"link" : "http://books.google.com.au/books?id=f_ICHAAACAAJ&dq=greg+bisset+project+management&hl=en&sa=X&ei=7Ft2UcqdEsWjiAfr_IDoCA&sqi=2&ved=0CDoQ6AEwAA",
+# 					"title" : "The Implementation of Project Management Within a Retail Environment"
+# 				}
+# 			]
+# 		},
+# 		"company" : "invocare limited",
+# 		"name" : "Greg Bisset"
+# 	}
 # 	
+# 	get_obj.getInfo('give me latest tweets and time', data)
+# # 	get_obj.getInfo('tell me about sachin bansal and his twitter name  and about membership details and study and some latest news', data)
+# # 	

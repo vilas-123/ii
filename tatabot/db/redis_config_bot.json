@@ -13,7 +13,7 @@
     "ask_classifier_label": false,
     "fetched_multiple_companies": false,
     "classifier_user_query" : "",
-    "show_company_options": false,
+    "show_not_this_company": false,
     "people_error_flag": false,
     "new_person" : false,
     "user_query" : "",

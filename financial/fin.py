@@ -230,8 +230,11 @@ class GeneratePattern():
                             'quarterly':{ 'quarterly':yahoo_lst}
                         }
                     
-            year_temp = ["[KEY] was [VALUE] in year [this_year]", "[KEY] in [this_year] was [VALUE]","[KEY] [this_year] was [VALUE]"]        
-            quarter_temp = ["[KEY] for the [this_quarter] quarter was [VALUE] [currency].","[KEY] is [VALUE] for [this_quarter].","[KEY] for the company for the [this_quarter] quarter was [VALUE] [currency]."]
+            # year_temp = ["[KEY] was [VALUE] in year [this_year]", "[KEY] in [this_year] was [VALUE]","[KEY] [this_year] was [VALUE]"]        
+            # quarter_temp = ["[KEY] for the [this_quarter] quarter was [VALUE] [currency].","[KEY] is [VALUE] for [this_quarter].","[KEY] for the company for the [this_quarter] quarter was [VALUE] [currency]."]
+            
+            year_temp = ["[KEY] was [VALUE] [currency] in year [this_year]", "[KEY] in [this_year] was [VALUE] [currency]","[KEY] [this_year] was [VALUE] [currency]","[KEY] has [EFFECT] by [diff] [currency] from [previous_year] to [this_year]"]        
+            quarter_temp = ["[KEY] for the [this_quarter] quarter was [VALUE] [currency].","[KEY] is [VALUE] [currency] for [this_quarter].","[KEY] for the company for the [this_quarter] quarter was [VALUE] [currency].","[KEY] for the [this_quarter] and [previous_quarter] quarter was [EFFECT] by [diff] [currency]."]            
             
             if data:
                 self.data = data
@@ -239,35 +242,90 @@ class GeneratePattern():
                 selected_data = ""        
                 for key, value in self.data.items():
                     flag=0
-                    currency = self.data['currency']
+                    year_flag = 0
+                    # currency = self.data['currency']
+                    currency =""
+                    if self.data['currency']:
+                        currency = self.data['currency']+" "
+                    currency +=  self.data['format'].lower() 
                     if key in selected_key['yearly'].keys():
                         flag = 1
                         data_list = selected_key['yearly'][key]
                         template_for = year_temp
+                        year_flag = 1
                     if key in selected_key['quarterly'].keys():
                         flag=1
                         data_list = selected_key['quarterly'][key]
                         template_for = quarter_temp
+                        year_flag = 0
+                    # if flag == 1 :  
+                    #     for ke, ve in self.data[key].items():
+                    #         if ke in data_list:
+                    #             dictlist=[]
+                    #             for k, v in self.data[key][ke].iteritems():
+                    #                 temp = [ke,k,v]
+                    #                 dictlist.append(temp)
+                    #             
+                    #             selected_temp = random.choice(template_for)
+                    #             selected_temp = random.choice(template_for)
+                    #             if dictlist:
+                    #                 selected_data = random.choice(dictlist)
+                    #             if selected_data:
+                    #                 selected_temp = selected_temp.replace('[KEY]', str(selected_data[0]))
+                    #                 selected_temp = selected_temp.replace('[this_year]', str(selected_data[1]))
+                    #                 selected_temp = selected_temp.replace('[this_quarter]', str(selected_data[1]))
+                    #                 selected_temp = selected_temp.replace('[VALUE]', str(selected_data[2]))
+                    #                 selected_temp = selected_temp.replace('[currency]', str(currency))
+                    #                 insight.append(selected_temp)
+                        
                     if flag == 1 :  
                         for ke, ve in self.data[key].items():
                             if ke in data_list:
                                 dictlist=[]
                                 for k, v in self.data[key][ke].iteritems():
-                                    temp = [ke,k,v]
-                                    dictlist.append(temp)
-                                
-                                selected_temp = random.choice(template_for)
-                                selected_temp = random.choice(template_for)
-                                if dictlist:
-                                    selected_data = random.choice(dictlist)
-                                if selected_data:
-                                    selected_temp = selected_temp.replace('[KEY]', str(selected_data[0]))
-                                    selected_temp = selected_temp.replace('[this_year]', str(selected_data[1]))
-                                    selected_temp = selected_temp.replace('[this_quarter]', str(selected_data[1]))
-                                    selected_temp = selected_temp.replace('[VALUE]', str(selected_data[2]))
-                                    selected_temp = selected_temp.replace('[currency]', str(currency))
-                                    insight.append(selected_temp)
-                
+                                    dictlist.append([k,v])
+                                    
+                                if len(dictlist) > 2 :    
+                                    selected_temp = random.choice(template_for)                                
+                                    temp_key = ke
+                                    val, value1, value2 = 0,0,0
+                                    this_year, previous_year = "",""
+                                    this_quarter ,previous_quarter = "",""
+                                    this_value = ""
+                                    
+                                    if  year_flag == 1 :
+                                        dictlist.sort(key=lambda x: x[0],reverse=True)
+                                        this_year = str(dictlist[0][0])
+                                        previous_year = str(dictlist[1][0])                                        
+                                    if  year_flag == 0 :
+                                        dictlist.sort(key=lambda x: x[0].split("'")[0])
+                                        this_quarter = str(dictlist[0][0])
+                                        previous_quarter = str(dictlist[1][0])
+                                        
+                                    if dictlist[0][1] and dictlist[1][1]:
+                                        this_value = str(dictlist[0][1])  
+                                        value1 = Decimal(dictlist[0][1])
+                                        value2 = Decimal(dictlist[1][1])                           
+                                        val = value1 - value2
+                                        if value2 < value1 : effect = 'increased'
+                                        if value2 > value1 : effect = 'decreased'
+                                        
+                                        selected_temp = selected_temp.replace('[currency]', currency)
+                                        selected_temp = selected_temp.replace('[KEY]', temp_key)
+                                        selected_temp = selected_temp.replace('[this_year]', this_year)
+                                        selected_temp = selected_temp.replace('[previous_year]', previous_year)
+                                        selected_temp = selected_temp.replace('[this_quarter]', this_quarter)
+                                        selected_temp = selected_temp.replace('[previous_quarter]', previous_quarter)
+                                        selected_temp = selected_temp.replace('[VALUE]', this_value)
+                                        
+                                        if '[diff]' in selected_temp:
+                                            selected_temp = selected_temp.replace('[diff]',str(abs(val)) )
+                                            if val == 0:
+                                                if  year_flag == 0 : selected_temp = temp_key + " is same for [this_quarter] and [previous_quarter]"
+                                                if  year_flag == 0 : selected_temp = temp_key + " is same for [this_year] and [previous_year]"
+                                            else : selected_temp = selected_temp.replace('[EFFECT]',effect)
+        
+                                        insight.append(selected_temp)                
                 if insight:
                     random.shuffle(insight)                
                     return insight[:10]

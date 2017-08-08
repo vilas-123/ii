@@ -389,11 +389,34 @@ $(document).ready(function () {
     $('#quarterly').html('');
     $('#byFunction').html('');
     $('#byChannel').html('');
+    $('#bySegment').html('');
     $('#addText_byChannel').html('');
     $('#addText_byFunction').html('');
-    $('#logo_middle').html('');
-    $(".right-logo-section").html("")
+    $('#addText_bySegment').html('');
+    //$('#logo_middle').html('');
+    //$(".right-logo-section").html("")
   }
+    
+    function converPercentageFormat(data_to_convert) {
+        if (data_to_convert instanceof Array){
+            var final_sum = 0;
+            for (var ind in data_to_convert){
+                if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
+                final_sum += parseInt(data_to_convert[ind].value);
+            }
+            
+            if (final_sum) {
+                for(var index in data_to_convert){
+                    if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
+                    data_to_convert[index].value = (parseInt(data_to_convert[index].value)/final_sum)*100;
+                }
+            }
+        }else{
+            data_to_convert = []
+        }
+        return data_to_convert
+    }
+    
     
   socket.on('resp_message_bot', function(data) {
     receiveMessage(data)
@@ -403,9 +426,9 @@ $(document).ready(function () {
     
     if (data.hasOwnProperty("attributes") && checkObject(data.attributes) && data.attributes.json_type !== "undefined") {
         
-        $(".right-logo-section").html("")
-        $(".logo_middle").html("")
-        if (logo_path){ $(".right-logo-section").append("<img src='"+logo_path+"' style='width:70px;height:70px;'></img>")     }
+        
+        $(".logo_middle").addClass("logoTop")
+        //if (logo_path){ $(".right-logo-section").append("<img src='"+logo_path+"' style='width:70px;height:70px;'></img>")     }
         
         console.log("inside graph");
         var outer_keys = data.attributes.attributes_data.outer_keys;
@@ -460,17 +483,19 @@ $(document).ready(function () {
                     var chart_created = false;
                     
                     for (var k in tab_data.bySegment){
-                        console.log("kkk", k, inner_keys);
+                        
                         if (inner_keys.indexOf(k) != -1) {
-                            
-                            if (checkObject(tab_data.bySegment[k])){
-                                createICTchart('bySegment', tab_data.bySegment[k], '');
+                                
+                            if (checkObject(tab_data.bySegment[k].subSegment)){
+                                console.log("===>>", tab_data.bySegment[k].subSegment);
+                                var returned_data = converPercentageFormat(tab_data.bySegment[k].subSegment)
+                                createICTchart('bySegment', returned_data, '');
                                 chart_created = true;    
                             }
                             
                         }
                     }
-                    if (chart_created) {
+                    if (!chart_created) {
                         if (checkObject(tab_data.byFunction)){
                             createICTchart('byFunction', tab_data.byFunction, '');
                         }
@@ -498,11 +523,9 @@ $(document).ready(function () {
             
         }
     }else{
-        console.log("logo_path", logo_path);
-        $(".right-logo-section").html("");
-        $(".logo_middle").html("");
-        if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='width:150px;height:150px;position: fixed;'></img>") }
-        console.log("logo_path2", logo_path);
+        clearHtml()
+    
+        $(".logo_middle").removeClass("logoTop");
     }
     
     

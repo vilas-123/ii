@@ -826,7 +826,7 @@ function createICTchart(type, data, title)
     var colors = Highcharts.getOptions().colors;
     var browserData = [];
     var dataLen = data.length;
-    var total = 0.0;
+    var total = "";
     var main_title = '';
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
@@ -843,13 +843,25 @@ function createICTchart(type, data, title)
         gtitle = "Expenditure By Function";
     } else if(type == 'byChannel'){
         gtitle = "Expenditure By Channel";
+    }else if(type == 'bySegment'){
+        gtitle = "Expenditure By Segment";
     }
+    
     // add browser data
-    browserData.push({
-        name: data[i].name,
-        y: parseFloat(data[i].y),
-        color: colors[i]
-    });
+    if (type == "bySegment") {
+        browserData.push({
+            name: data[i].name,
+            y: parseFloat(data[i].value),
+            color: colors[i]
+        });    
+    }else{
+        browserData.push({
+            name: data[i].name,
+            y: parseFloat(data[i].y),
+            color: colors[i]
+        });    
+    }
+    
 
 }
 
@@ -861,7 +873,7 @@ Highcharts.chart({
         renderTo:type,
         type: 'pie',
         height:300,
-        spacing: [0,0,0,0],
+        spacing: [20,20,20,20],
 
 
     },
@@ -872,6 +884,7 @@ Highcharts.chart({
 
     title: {
         text:gtitle,
+        margin: 50
 
 
     },
@@ -933,15 +946,15 @@ Highcharts.chart({
 
 
         var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
-        span += '<span style="font-size: 18px;text-align:center;">'+total+'</span><br>';
+        span += '<span style="font-size: 13px;text-align:center;">'+total+'</span><br>';
         span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
         span += '</span>';
         $('.highcharts-legend').remove();
         $("#addText_"+type).html(span);
         span = $('#pieChartInfoText_'+type);
         //if(type == "byFunction"){
-            span.css('left', textX + (span.width() * -0.55));
-            span.css('top', textY + (span.height() * -0.4));
+            span.css('left', textX + (span.width() * -0.65));
+            span.css('top', textY + (span.height() * 1.4));
         //} else{
             //span.css('left', (textX + (span.width() ))*1.44);
             //span.css('top', textY + (span.height() * 0.1));

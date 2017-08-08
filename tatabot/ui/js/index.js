@@ -395,6 +395,27 @@ $(document).ready(function () {
     $(".right-logo-section").html("")
   }
     
+    function converPercentageFormat(data_to_convert) {
+        if (data_to_convert instanceof Array){
+            var final_sum = 0;
+            for (var ind in data_to_convert){
+                if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
+                final_sum += parseInt(data_to_convert[ind].value);
+            }
+            
+            if (final_sum) {
+                for(var index in data_to_convert){
+                    if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
+                    data_to_convert[index].value = (parseInt(data_to_convert[index].value)/final_sum)*100;
+                }
+            }
+        }else{
+            data_to_convert = []
+        }
+        return data_to_convert
+    }
+    
+    
   socket.on('resp_message_bot', function(data) {
     receiveMessage(data)
     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
@@ -460,17 +481,19 @@ $(document).ready(function () {
                     var chart_created = false;
                     
                     for (var k in tab_data.bySegment){
-                        console.log("kkk", k, inner_keys);
+                        
                         if (inner_keys.indexOf(k) != -1) {
-                            
-                            if (checkObject(tab_data.bySegment[k])){
-                                createICTchart('bySegment', tab_data.bySegment[k], '');
+                                
+                            if (checkObject(tab_data.bySegment[k].subSegment)){
+                                console.log("===>>", tab_data.bySegment[k].subSegment);
+                                var returned_data = converPercentageFormat(tab_data.bySegment[k].subSegment)
+                                createICTchart('bySegment', returned_data, '');
                                 chart_created = true;    
                             }
                             
                         }
                     }
-                    if (chart_created) {
+                    if (!chart_created) {
                         if (checkObject(tab_data.byFunction)){
                             createICTchart('byFunction', tab_data.byFunction, '');
                         }

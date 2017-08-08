@@ -826,7 +826,7 @@ function createICTchart(type, data, title)
     var colors = Highcharts.getOptions().colors;
     var browserData = [];
     var dataLen = data.length;
-    var total = 0.0;
+    var total = "";
     var main_title = '';
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
@@ -843,13 +843,25 @@ function createICTchart(type, data, title)
         gtitle = "Expenditure By Function";
     } else if(type == 'byChannel'){
         gtitle = "Expenditure By Channel";
+    }else if(type == 'bySegment'){
+        gtitle = "Expenditure By Segment";
     }
+    
     // add browser data
-    browserData.push({
-        name: data[i].name,
-        y: parseFloat(data[i].y),
-        color: colors[i]
-    });
+    if (type == "bySegment") {
+        browserData.push({
+            name: data[i].name,
+            y: parseFloat(data[i].value),
+            color: colors[i]
+        });    
+    }else{
+        browserData.push({
+            name: data[i].name,
+            y: parseFloat(data[i].y),
+            color: colors[i]
+        });    
+    }
+    
 
 }
 

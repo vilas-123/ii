@@ -546,7 +546,7 @@ def overviewFeature(overview_json, user_query, comp_data):
             alice_res = alice_res.replace("DESCRIPTIONREPLACEPATTERN", str(overview_data.get("description","")))
             if not str(overview_data.get("description","")):
                 alice_res = "0"
-        if alice_res not in  ["0", 0, ""] and "unknown" not in response_text:
+        if alice_res not in  ["0", 0, ""] and "unknown" not in response_text and "unknown" not in alice_res:
             response_text +=  alice_res + "<br>"
     return response_text, {}
 

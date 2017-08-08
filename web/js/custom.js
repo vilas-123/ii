@@ -244,8 +244,8 @@ $(document).on('click','.tabfeedback_btn',function(e){
     //client_relation();
     //geograph();
     // finance();
-    testIct();
-    testpeople();
+    //testIct();
+    //testpeople();
     //testrecent();
     // enableTabs('sw','sec3');
     // testgeo();

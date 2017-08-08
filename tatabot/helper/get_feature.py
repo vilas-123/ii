@@ -57,7 +57,7 @@ def geographyFeature(geography_json, query, comp_data):
         print country_list
         final_answer = company_name + " is loacted in "
         final_answer += join.join(country_list)
-    return final_answer
+    return final_answer, {}
     
 def swotFeature(swot_json, user_query, comp_data):
     all_keys = []
@@ -92,11 +92,11 @@ def swotFeature(swot_json, user_query, comp_data):
                     init_string = "<b>" + heading.capitalize() +"</b><br>"
                     output.insert(0,init_string)
                     result.extend(output)
-                return "<br>".join(result)
+                return "<br>".join(result), {}
             else:
                 init_string = "<b>" + "SWOT SUMMARY" +"</b><br>"
                 output=[init_string,swot_json["summary"]]
-                return "<br>".join(output)
+                return "<br>".join(output), {}
 
         elif len(found_inner_keys)>0:
             for heading in found_inner_keys:
@@ -104,7 +104,7 @@ def swotFeature(swot_json, user_query, comp_data):
                 init_string = "<b>" + heading +"</b><br>"
                 output.insert(0,init_string)
                 result.extend(output)
-            return "<br>".join(result)
+            return "<br>".join(result), {}
 
 
     except Exception as e:
@@ -486,7 +486,7 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
     # for each in people_json:
     #     if filter(lambda x:x in user_query.lower() and len(x)>2, str(each["fullName"].encode("utf-8")).lower().split()):
     #         return each
-    return returnvalue, {}
+    return returnvalue
 
         # designation_dict[each["title"]] =
 

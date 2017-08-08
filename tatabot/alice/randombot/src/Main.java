@@ -34,7 +34,7 @@ import java.util.HashMap;
 
 public class Main implements GearmanFunction{
 private static Gearman gearman;
-private static final String JOB_NAME = "alice_random";
+private static final String JOB_NAME = "tatabot_alice_random";
 private static final String HOST = "127.0.0.1";
 private static final int PORT = 4730;
 private static String[] margs = null;

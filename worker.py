@@ -279,7 +279,6 @@ class Runner(object):
         req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
         return req_obj
 
-
     def login_iv(self):
 
         login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")

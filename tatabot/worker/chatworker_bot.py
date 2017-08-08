@@ -435,7 +435,8 @@ class TataChatClass(object):
         
         regex_pattern = [ ".* (report) (?:on|of|for|about) .*", ".* (detailed report|report)$",
                          ".* (ppt presentation on|ppt on|presentation on|detailed report|complete information|complete report|complete info|detailed information|detailed info|detailed document|documentation|downloadable) .*",
-                         ".*(?:give me|gimme).*(report).*"]
+                         ".*(?:give me|gimme).*(report).*",
+                         "report"]
         if re.search(r'' + '|'.join(regex_pattern), query):
             report_flag = True
         return report_flag

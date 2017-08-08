@@ -792,7 +792,10 @@ def personQueries(result_json, redis_data, user_query, session_id):
         new_people_json = []
         dept_wise_people_json = {}
         for dept,emp in result_json.items():
-            each_dept_res = handle_element([result_json[dept]], [])
+            dept_emp = result_json[dept]
+            if isinstance(dept_emp, dict):
+                dept_emp = [dept_emp]
+            each_dept_res = handle_element(dept_emp, [])
             new_people_json.extend(each_dept_res)
             dept_wise_people_json[dept] = each_dept_res
         key_people_queries = ["key people","key executives","main people","important persons","important people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]

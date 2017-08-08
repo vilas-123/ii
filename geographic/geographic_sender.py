@@ -183,30 +183,37 @@ class GeographicSender(object):
     
     
     def mergeGeography(self, geo_json):
-        final_json = {}
-        try:
-            for sk, sv in geo_json.items():
-                if isinstance(sv, dict):
-                    for continent, country_list in sv.items():
-                        for country in country_list:
-                            id_val, down_vote, net_result, upvote = self.getParameter(country)
-                            if net_result > self.threshold:
-                                if continent not in final_json:
-                                    final_json[continent] = []
-                                if country not in final_json[continent]:
-                                    final_json[continent].append(country)
-        except:
-            print traceback.format_exc()
-        replica_json = self.replicaJson(final_json)
-        return final_json, replica_json
+       final_json = {}
+       temp_country_list = []
+       try:
+           for sk, sv in geo_json.items():
+               if isinstance(sv, dict):
+                   for continent, country_list in sv.items():
+                       for country in country_list:
+                           id_val, down_vote, net_result, upvote, org_country_name = self.getParameter(country)
+                           if net_result > self.threshold:
+                               if continent not in final_json:
+                                   final_json[continent] = []
+                               if country not in final_json[continent] and org_country_name not in temp_country_list: 
+                                   final_json[continent].append(country)
+
+                                   temp_country_list.append(org_country_name)
+       except:
+           print traceback.format_exc()
+       temp_country_list = []
+       replica_json = self.replicaJson(final_json)
+       return final_json, replica_json
+    
             
     def getParameter(self, return_key):
         id_val = ""
         down_vote = ""
         net_result = ""
         upvote = ""
+        org_country_name = ""
         try:
             splitted_val = return_key.split("@#@")
+            org_country_name = splitted_val[0]
             id_val = splitted_val[4].split(":")[-1]
             down_vote = int(splitted_val[2].split(":")[-1])
             net_result = int(splitted_val[3].split(":")[-1])

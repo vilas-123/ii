@@ -18,7 +18,7 @@ class LogoCrawler():
             if "logo" in logo_dict and logo_dict["logo"]:
                 image = requests.get(logo_dict["logo"])
                 if image.status_code == 200:
-                    download_path = image_path + '/' + logo_dict["domain"]+".png"
+                    download_path = image_path + '/' + str(logo_dict["domain"]).lower()+".png"
                     with open(download_path, 'wb') as imageFile:imageFile.write(image.content)
         except Exception as e:
             print e

@@ -514,11 +514,19 @@ class TataChatClass(object):
             useless_list = []
             list_of_jobs = []
             # print self.worker_name_config
-            for keys in set(self.worker_name_config.keys()) - set(["overview","swot","person"]):
-                data_to_send["classifier"] = self.worker_name_config[keys]
-                list_of_jobs.append(dict(task=str(self.worker_name_config[keys]), data=json.dumps(data_to_send)))
+            # for keys in set(self.worker_name_config.keys()) - set(["overview","swot","person"]):
+            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict_receiver", "strategy", "people", "client_relation"]:
+                
+                data_to_send["classifier"] = keys
+                worker_name = str(self.worker_name_config[keys])
+                if keys in ["geographic", "recent_development", "overview", "swot"]:
+                    worker_name = "tata_source_caller"
+                
+                # list_of_jobs.append(dict(task=worker_name, data=json.dumps(data_to_send)))
+                
+                self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background= True)
             # print list_of_jobs
-            submitted_requests = self.gm_client.submit_multiple_jobs(list_of_jobs, wait_until_complete=False)
+            # submitted_requests = self.gm_client.submit_multiple_jobs(list_of_jobs, wait_until_complete=False)
             # print submitted_requests
             # completed_requests = self.gm_client.wait_until_jobs_completed(submitted_requests, poll_timeout=15.0)
             # for completed_job_request in completed_requests:

@@ -46,6 +46,7 @@ class StrategySender():
             strategy_json = data_dict[unique_id].get("sec", { "data" : [], "source_link" : [] })
             ppt_found_flag = data_dict .get("ppt_found", False)
             crawled_time = data_dict["timestamp"]
+            bot_data_dict = {}
             
             if data_dict["company_data"]:
                 company_name = data_dict["company_data"][0]["company_name"]
@@ -77,24 +78,29 @@ class StrategySender():
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
             if clean_data:
-                if data_dict["channel"] in ["SFB"]:
-                    return json.dumps(clean_data)
-                else:
-                    if clean_data:
-                        crawled_time = data_dict["timestamp"]
-                        
-                    strategy_data_dct = {"company_name" : company_name,
-                                     "company_data" : clean_data,
-                                     "crawled_timestamp": crawled_time,
-                                     "source_name": "sec",
-                                     "replica": replica
-                                     }
-                    socketIO.emit('tata_strategy', {'strategy_data': strategy_data_dct, "sId" : data_dict["socket_id"]})
+                
+                crawled_time = data_dict["timestamp"]
+                    
+                strategy_data_dct = {"company_name" : company_name,
+                                 "company_data" : clean_data,
+                                 "crawled_timestamp": crawled_time,
+                                 "source_name": "sec",
+                                 "replica": replica
+                                 }
+                socketIO.emit('tata_strategy', {'strategy_data': strategy_data_dct, "sId" : data_dict["socket_id"]})
                     
             elif data_dict["channel"] not in ["SFB"]:
                 socketIO.emit('tata_strategy', {'strategy_data': {}, "sId" : data_dict["socket_id"]})
-            else:
-                return json.dumps(clean_data)
+                
+            if data_dict["channel"] in ["SFB"]:
+                bot_data_dict = {"timestamp": data_dict["timestamp"],
+                    "socket_id": data_dict["socket_id"],
+                    "query": data_dict["query"],
+                    "company_name": company_name,
+                    "data": clean_data,
+                    "tab_name": "strategy",
+                    "company_dict": data_dict["company_data"] }
+                
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()
         print "Response send"

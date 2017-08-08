@@ -330,7 +330,7 @@ def financeFeature(finance_json, user_query, comp_data):
 def ictFeatureValue(each_dic,key,return_value,all_names):
     if each_dic["name"] not in all_names:
         all_names.append(each_dic["name"])
-        value = " on "+each_dic["name"] + " is "+each_dic[key] + " million dollars"
+        value = "<b>" + each_dic["name"] + "</b> is "+each_dic[key] + " million dollars"
         if value not in return_value: return_value.append(value)
         print all_names,"-----------------------------------------"
     return return_value
@@ -421,12 +421,13 @@ def ictFeature(ict_json, query, comp_data):
             print traceback.format_exc()
         if return_value:
             if len(return_value) > 1:
-                return_value = list(set(return_value[0:len(return_value)]))
+                return_value = list(set(return_value))
                 last_value = str(return_value[-1])
-                response_text = "The Expenditure" + ",".join(return_value) + " and " + last_value + "."
+                return_value = return_value[0:len(return_value)-1]
+                response_text = "The Expenditure on : <br/>" + ", <br/>".join(return_value) + " and " + last_value + "."
             else:
                 return_value = list(set(return_value))
-                response_text = "The Expenditure" + "".join(return_value) + "."
+                response_text = "The Expenditure on " + "".join(return_value) + "."
     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
     
     attributes = {

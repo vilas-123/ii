@@ -540,7 +540,7 @@ function peopleTabs(data){
         }
 
             html += '<li role="presentation" class="'+active_class+'"  id="sub_'+key+'" ><a href="#p_'+key+'" data-toggle="tab" class="sub_people" aria-controls="home" role="tab">'+heading_processor(key)+'</a></li>';
-            html_inner += '<div role="tabpanel" class="tab-pane '+active_class+'" id="p_'+key+'"><p>'+key+'</p>';
+            html_inner += '<div role="tabpanel" class="tab-pane '+active_class+'" id="p_'+key+'">';
 
 
         cnt ++;
@@ -554,7 +554,13 @@ function peopleTabs(data){
     $("#key_peple").html("");
     $("#key_peple").html(html);
     for (var key in data) {
-      orgChart([data[key]],"p_"+key);
+     var p_key = '';
+     if (key == "tedd") {
+            p_key = "TEDD";
+        } else {
+            p_key = key;
+        }
+      orgChart([data[key]],"p_"+p_key);
     }
 }
 

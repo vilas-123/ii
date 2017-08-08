@@ -306,6 +306,7 @@ $(document).ready(function () {
         messenger.send(text);
         $input.val('');
         $input.focus();
+        $("input.company_list").attr("disabled", true);
         //$("#msgbox").append(typingHtml);
       }
     } else {
@@ -417,7 +418,7 @@ $(document).ready(function () {
         return data_to_convert
     }
     
-    
+
   socket.on('resp_message_bot', function(data) {
     receiveMessage(data)
     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
@@ -434,7 +435,7 @@ $(document).ready(function () {
         var outer_keys = data.attributes.attributes_data.outer_keys;
         var inner_keys = data.attributes.attributes_data.inner_keys;
         var tab_data = data.data_json;
-            
+        
         if (data.attributes.json_type == "finance") {
             
 

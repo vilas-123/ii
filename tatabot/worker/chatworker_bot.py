@@ -435,7 +435,8 @@ class TataChatClass(object):
         
         regex_pattern = [ ".* (report) (?:on|of|for|about) .*", ".* (detailed report|report)$",
                          ".* (ppt presentation on|ppt on|presentation on|detailed report|complete information|complete report|complete info|detailed information|detailed info|detailed document|documentation|downloadable) .*",
-                         ".*(?:give me|gimme).*(report).*"]
+                         ".*(?:give me|gimme).*(report).*",
+                         "report"]
         if re.search(r'' + '|'.join(regex_pattern), query):
             report_flag = True
         return report_flag
@@ -618,6 +619,7 @@ class TataChatClass(object):
     
     def getCompaniesList(self, redis_data, json_data, response, company_names, user_query):
         new_json_data = deepcopy(json_data)
+        redis_data = self.resetCompanyContext(redis_data)
         if self.debug : print "\n-=-=-=-=-=-=-=-In Companies List Processing Function-=-=-=-=-=-=-=-", redis_data, "\n"
         all_options = []
         for each_company in company_names:

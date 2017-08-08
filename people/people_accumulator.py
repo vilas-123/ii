@@ -27,7 +27,9 @@ class PeopleAccumulator():
 		print "call received"
 		try:
 			data_dict = json.loads(job.data)
+			ppt_found_flag = data_dict.get("ppt_found", False)
 			data = data_dict["data"]
+			data.update({"ppt_found" : ppt_found_flag})
 			total_calls = data_dict["total_calls"]
 			self.total_sources = total_calls
 			socket_id = data_dict["socket_id"]

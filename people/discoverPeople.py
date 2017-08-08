@@ -203,8 +203,10 @@ class KeyPeopleDiscover(object):
         
     def start(self, gearman_job, job):
         print "call received"
+        gearman_data = json.loads(job.data)
+        ppt_found_flag = gearman_data.get("ppt_found", False)
         try:
-            gearman_data = json.loads(job.data)
+            
             socket_id = gearman_data["socket_id"]
             channel = gearman_data.get("channel","")
             company_dict = gearman_data["company_dict"]
@@ -214,6 +216,7 @@ class KeyPeopleDiscover(object):
             company_id = company_url.split('/')
             company_id = company_id[-1]
             data_source = "https://go.discoverydb.com/eui/#/company/" + str(company_id)
+            
             output = {
                 "company_id": company_dict[0]["id"],
                 "source_name" : self.source_name,
@@ -295,7 +298,8 @@ class KeyPeopleDiscover(object):
                 "timestamp": gearman_data["timestamp"],
                 "data": output,
                 "total_calls": gearman_data["total_calls"],
-                "channel": channel
+                "channel": channel,
+                "ppt_found" : ppt_found_flag
             }
         except Exception:
             print "ERROR in start()\n",traceback.format_exc()
@@ -314,7 +318,8 @@ class KeyPeopleDiscover(object):
                 "timestamp": time_stamp,
                 "data": output,
                 "total_calls": total_calls,
-                "channel" : channel
+                "channel" : channel,
+                "ppt_found" : ppt_found_flag
             }
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})

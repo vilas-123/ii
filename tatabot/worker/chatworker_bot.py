@@ -618,6 +618,7 @@ class TataChatClass(object):
     
     def getCompaniesList(self, redis_data, json_data, response, company_names, user_query):
         new_json_data = deepcopy(json_data)
+        redis_data = self.resetCompanyContext(redis_data)
         if self.debug : print "\n-=-=-=-=-=-=-=-In Companies List Processing Function-=-=-=-=-=-=-=-", redis_data, "\n"
         all_options = []
         for each_company in company_names:

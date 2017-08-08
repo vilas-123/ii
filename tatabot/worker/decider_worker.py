@@ -75,10 +75,15 @@ class Decider():
             unique_id = data_dict.get("query_id","failed")
             attributes = data_dict.get("attributes", {})
             data_json = data_dict.get("data_json", "")
+            send_to_ui = data_dict.get("send_to_ui", False)
             response_text = ""
             send_answer_flag = False
-            append_light_resp = "<b>I'm sorry, I couldn't find the entity you have asked about. I have however found the following from the external source.</b> <br><br>"
+            append_light_resp = "<b>I have found the following from the external source.</b> <br><br>"
             meanwhile_resp = "<b>Here you go. Meanwhile I've got following information from external sources</b><br><br>"
+
+            if send_to_ui:
+                response_text = channel_response
+                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json)
 
             if suggestion:
                 response_text = channel_response

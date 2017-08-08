@@ -306,6 +306,7 @@ $(document).ready(function () {
         messenger.send(text);
         $input.val('');
         $input.focus();
+        $("input.company_list").attr("disabled", true);
         //$("#msgbox").append(typingHtml);
       }
     } else {

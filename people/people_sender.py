@@ -29,7 +29,8 @@ class PeopleSender(object):
 			"human_resources" : "Human Resources",
 			"engineering_and_research" : "Engineering and Research",
 			"operations_and_administration" : "Operations and administration",
-			"information_technology" : "Information Technology"
+			"information_technology" : "Information Technology",
+			"people" : "People"
 		}
 		
 	
@@ -299,10 +300,31 @@ class PeopleSender(object):
 			print "ERROR in fetchLinks\n", traceback.format_exc()
 		return output
 
+	def pptCall(self, data_for_ppt):
+		try:
+			if not data_for_ppt["ppt_found"]:
+				it_people = data_for_ppt["data"].get("information_technology", [])
+				ppt_data = [it_people]
+				data_for_ppt["data"] = ppt_data
+				print "\ncall to ppt worker sent ...\n"
+				self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+		except Exception:
+			print "ERROR in pptCall\n",traceback.format_exc()
+	
 	def peopleSender(self, gearman_job, job):
-		
 		print "call received"
 		data_dict = json.loads(job.data)
+		unique_id = data_dict.get("unique_id", "")
+		crawled_data = data_dict.get(unique_id, {})
+		received_timestamp = data_dict.get("timestamp", "")
+		socket_id = data_dict.get("socket_id","")
+		channel = data_dict.get("channel","")
+		ppt_found_flag = False
+		if unique_id:
+			for source in data_dict[unique_id].keys():
+				ppt_found_flag = data_dict[unique_id][source].get('ppt_found', False)
+				if ppt_found_flag:
+					break
 		company_name = data_dict["data"].get("company_name", "")
 		company_id =  data_dict["data"].get("company_id", "")
 		source_link = [] 
@@ -312,19 +334,30 @@ class PeopleSender(object):
 				"company_id" : company_id,
 				"source_link" : source_link
 							},
-			"sId" : data_dict["socket_id"]}
+			"sId" : socket_id}
+		
+		data_for_ppt = {
+								"data" : {},
+								"ppt_name" : received_timestamp,
+								"tab_label" : "key_people",
+								"channel" : channel,
+								"socket_id" : socket_id,
+								"ppt_found" : ppt_found_flag
+						}
+		
 		dept_people = {}
 		replica = {}
-		channel = data_dict.get("channel","")
 		
-		bot_data_dict = {"timestamp": data_dict.get("timestamp",""),
-						 "company_name" :data_dict["data"].get("company_name",""),
-						 "data" : [],
-						 "tab_name" : "people",
-						 "socket_id" : data_dict.get("socket_id","")}
+		
+		bot_data_dict = {
+							"timestamp": data_dict.get("timestamp",""),
+							"company_name" :data_dict["data"].get("company_name",""),
+							"data" : [],
+							"tab_name" : "people",
+							"socket_id" : socket_id
+						}
 		try:
-			unique_id = data_dict.get("unique_id", "")
-			crawled_data = data_dict.get(unique_id, {})
+			
 			company_data = []
 			if crawled_data:
 				source_link = self.fetchLinks(crawled_data)
@@ -339,6 +372,16 @@ class PeopleSender(object):
 				dept_people = self.prepareDeptwiseData(crawled_data, company_name)
 				
 				data_to_node = self.createDataForUI(dept_people, data_to_node)
+
+				if "people_data" in data_to_node:
+					data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
+				self.pptCall(data_for_ppt)
+
+				if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data']:
+					if not ('people' in data_to_node['people_data']['company_data'] and len(data_to_node['people_data']['company_data'].keys()) == 1):
+						del data_to_node['people_data']['company_data']['people']
+				
+
 			# with open("output.json", "w") as f:
 			# 	json.dump(data_to_node, f, indent = 4)
 		except Exception:

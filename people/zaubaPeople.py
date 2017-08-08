@@ -31,8 +31,9 @@ class KeyPeopleZauba():
     
     def searchZauba(self, gearman_job, job):
         print "call received"
+        gearman_data = json.loads(job.data)
+        ppt_found_flag = gearman_data.get("ppt_found", False)
         try:
-            gearman_data = json.loads(job.data)
             channel = gearman_data.get("channel","")
             socket_id = gearman_data["socket_id"]
             company_dict = gearman_data["company_dict"]
@@ -111,7 +112,8 @@ class KeyPeopleZauba():
                 "timestamp": gearman_data["timestamp"],
                 "data": output,
                 "total_calls": gearman_data["total_calls"],
-                "channel" : channel
+                "channel" : channel,
+                "ppt_found" : ppt_found_flag
             }
             self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         except Exception:
@@ -131,7 +133,8 @@ class KeyPeopleZauba():
                 "timestamp": time_stamp,
                 "data": output,
                 "total_calls": total_calls,
-                "channel" : channel
+                "channel" : channel,
+                "ppt_found" : ppt_found_flag
             }
             
         return json.dumps({})
@@ -157,7 +160,7 @@ class KeyPeopleZauba():
             "contact" : "",
             "image_url" : "images/icon-person1.png",
             "address" : "",
-            "department" : "",
+            "department" : "People",
             "fullName" : "",
             "children" : [],
             "no_of_children" : 0,

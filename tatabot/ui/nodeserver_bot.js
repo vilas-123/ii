@@ -214,8 +214,9 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
                 value = JSON.parse(data);
                 sId = value.sessionId;
                 redisclient.get(sId, function(err, reply) {
-                    redis_data = reply;
-                    redis_obj = JSON.parse(redis_data);
+                    var redis_data = reply;
+                    var redis_obj = JSON.parse(redis_data);
+                    console.log("redis_obj", redis_obj);
                     socket.emit("contexts_name_to_ui", redis_obj, sId);
                 });
                 console.log("ui entered");
@@ -283,6 +284,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         console.log("received response from response_decider" + data);
         sid = data.sessionId;
         io.to(sid).emit('resp_message_bot', data);
+        
     });
     
     socket.on('remove_context_name', function(sId, context_name){

@@ -432,8 +432,8 @@ def ictFeature(ict_json, query, comp_data):
     attributes = {
         "json_type": "ict",
         "attributes_data": {
-            "outer_keys": list(set(outer_keys_match)),
-            "inner_keys": list(set(selected_middle_keys))
+            "outer_keys": list(set(channels)),
+            "inner_keys": list(set(segments))
         }
     }
     
@@ -1102,7 +1102,7 @@ ict_json =  {
 #     "company_name" : "citrix systems"
 # }
 # 
-while(True):
-    query = raw_input("---query----")
-    print ictFeature(ict_json["company_data"],query,{})
+# while(True):
+#     query = raw_input("---query----")
+#     print ictFeature(ict_json["company_data"],query,{})
     # print recentDevFeatures(recent_json["company_data"] , query,[{"company_name":"citrix systems"}])

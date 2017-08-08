@@ -10,6 +10,7 @@ var button_list = false;
 var bot_id_name = "";
 var show_comp_name = ""
 var show_person_name = ""
+var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><img src="images/icon1.png"><img src="image/typing.gif"></div>';
 
 $.ajax({
@@ -382,20 +383,31 @@ $(document).ready(function () {
             return false;
         }
     }
-    
-  socket.on('resp_message_bot', function(data) {
-    receiveMessage(data)
-    console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
-    
+
+  function clearHtml() {
     $('#anual_financial').html('');
     $('#quarterly').html('');
     $('#byFunction').html('');
     $('#byChannel').html('');
     $('#addText_byChannel').html('');
     $('#addText_byFunction').html('');
+    $('#logo_middle').html('');
+    $(".right-logo-section").html("")
+  }
+    
+  socket.on('resp_message_bot', function(data) {
+    receiveMessage(data)
+    console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
+    
+    clearHtml()
     
     if (data.hasOwnProperty("attributes") && checkObject(data.attributes) && data.attributes.json_type !== "undefined") {
         
+        $(".right-logo-section").html("")
+        $(".logo_middle").html("")
+        if (logo_path){ $(".right-logo-section").append("<img src='"+logo_path+"' style='width:70px;height:70px;'></img>")     }
+        
+        console.log("inside graph");
         var outer_keys = data.attributes.attributes_data.outer_keys;
         var inner_keys = data.attributes.attributes_data.inner_keys;
         var tab_data = data.data_json;
@@ -484,10 +496,13 @@ $(document).ready(function () {
                 
             }
             
-            
         }
     }else{
-        
+        console.log("logo_path", logo_path);
+        $(".right-logo-section").html("");
+        $(".logo_middle").html("");
+        if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='width:150px;height:150px;position: fixed;'></img>") }
+        console.log("logo_path2", logo_path);
     }
     
     
@@ -497,7 +512,7 @@ $(document).ready(function () {
   socket.on('contexts_name_to_ui', function(redis_obj, sid){
     var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
-    var logo_path = redis_obj.logo_path;
+    logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
     console.log("\n person_name_val = ", person_name);
@@ -507,8 +522,10 @@ $(document).ready(function () {
 
         $("#comp_btn_out").remove();
         if (company_name) {
-            $(".right-logo-section").html("")
-            $(".right-logo-section").append("<img src='"+logo_path+"' style='width:70px;height:70px;'></img>")
+            console.log("comp context: ", logo_path);
+            $(".logo_middle").html("")
+            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;position: fixed;'></img>") }
+            
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
     }
@@ -539,7 +556,10 @@ $(document).ready(function () {
   $(document).on('click','#comp_btn_inner', function(){
         var val = $(this).attr('data-value');
         $("#comp_btn_out").remove();
+        logo_path = "";
+        clearHtml()
         removeName(val, "company_name");
+        
   });
 
   $(document).on('click','#prsn_btn_inner', function(){
@@ -560,7 +580,7 @@ $(document).ready(function () {
         date = new Date(timestamp);
         var time_stamp = date.getTime();
         time_stamp = time_stamp /1000;
-
+        clearHtml()
         var dataTosSend = {'query': comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip};
         socket.emit('message_bot', dataTosSend);
         

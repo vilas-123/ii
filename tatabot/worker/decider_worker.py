@@ -2,8 +2,10 @@ import redis
 import gearman
 import json
 import traceback
+import time
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+import os
 
 class Decider():
     def __init__(self):
@@ -57,10 +59,36 @@ class Decider():
         data_to_send = self.addResponses(redis_data[channel])
         self.emitResponse(data_to_send)
         return  redis_data
+    
+    
+    def writeChatLog(self,data_to_send):
+        # [u'response_text', u'person_name', u'suggestions', u'sessionId', u'query_id', u'company_name', u'suggestion', u'query', u'data_json', u'attributes', u'channel']
+        print "in writeChatLog"
+        try:
+            today = time.strftime("%d%m%Y")
+            if not os.path.exists("logs/" + today):os.makedirs("logs/" + today)
+            fs = open("logs/"+ today+"/querylog.txt", "a") if os.path.exists("logs/"+ today +"/querylog.txt") else open("logs/"+ today+ "/querylog.txt", "w+")
+            log_name = data_to_send.get("company_name","")
+            timestamp = int(data_to_send.get("query_id","").split("_")[-1])
+            timestamp = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(timestamp)/1000))
+            log_data = {"query":data_to_send.get("query",""),
+                        "response":data_to_send.get("response_text",""),
+                        "company_name":log_name,
+                        "person":data_to_send.get("person_name",""),
+                        "timestamp": timestamp,
+                        "channel": data_to_send.get("channel","")}
+            stringtowrite = json.dumps(log_data)
+            fs.write(stringtowrite.encode("utf-8")+"\n")
+            fs.write("\n")
+            fs.close()
+        except Exception as e:
+            print "Exception occurred", e
+            print traceback.format_exc()
 
     def decider(self, gjob,gdata):
         print "call received"
         data_dict = json.loads(gdata.data)
+        log_data = {}
         
         print "******"*10
         print json.dumps(data_dict, indent=4)
@@ -75,23 +103,47 @@ class Decider():
             unique_id = data_dict.get("query_id","failed")
             attributes = data_dict.get("attributes", {})
             data_json = data_dict.get("data_json", "")
+            send_to_ui = data_dict.get("send_to_ui", False)
             response_text = ""
             send_answer_flag = False
-            append_light_resp = "<b>I'm sorry, I couldn't find the entity you have asked about. I have however found the following from the external source.</b> <br><br>"
+            append_light_resp = "<b>I have found the following from the external source.</b> <br><br>"
             meanwhile_resp = "<b>Here you go. Meanwhile I've got following information from external sources</b><br><br>"
+            
+            
+            redis_data = self.storeRedisData(unique_id, channel, data_dict)
+            if company_name and ("company_name" not in redis_data) : redis_data["company_name"] = company_name.lower()
+            if company_name and channel in ["SFB"] : redis_data["company_name"] = company_name.lower()
+            if "data_to_ui" not in redis_data : redis_data["data_to_ui"] = False
+            log_data = {
+                "company_name": redis_data.get("company_name",company_name),
+                "person_name": person_name,
+                "query_id": unique_id,
+                "sessionId": sessionId,
+            }
+
+            if send_to_ui:
+                response_text = channel_response
+                if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json)
+                log_data["channel"] = channel
+                log_data["response_text"] = response_text
+                self.writeChatLog(log_data)
 
             if suggestion:
                 response_text = channel_response
+                if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json)
                 data_dict["response_text"] = ""
-                
-            redis_data = self.storeRedisData(unique_id, channel, data_dict)
-            if "data_to_ui" not in redis_data : redis_data["data_to_ui"] = False
-
+                log_data["channel"] = channel
+                log_data["response_text"] = response_text
+                self.writeChatLog(log_data)
+            
             if not redis_data["data_to_ui"] and not suggestion: 
                 if channel in ["SFB"] and channel_response:
                     response_text = channel_response
                     send_answer_flag = True
+                    log_data["channel"] = "SFB"
+                    log_data["response_text"] = response_text
                 elif channel in ["SFB"] and not channel_response:
                     if "light" in redis_data and redis_data["light"]["response_text"]:
                         response_text = redis_data["light"]["response_text"]
@@ -103,21 +155,29 @@ class Decider():
                     elif "random_bot" in redis_data and redis_data["random_bot"]["response_text"]:
                         response_text = redis_data["random_bot"]["response_text"]
                         send_answer_flag = True
+                        log_data["channel"] = "light"
+                        log_data["response_text"] = response_text
 
                 elif channel in ["light"] and channel_response:
                     if "SFB" in redis_data and redis_data["SFB"]["response_text"]:
                         response_text = redis_data["SFB"]["response_text"]
                         send_answer_flag = True
+                        log_data["channel"] = "SFB"
+                        log_data["response_text"] = response_text
                     elif "SFB" in redis_data and not redis_data["SFB"]["response_text"]:
                         if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
                             response_text = meanwhile_resp + channel_response
                         else:
                             response_text = append_light_resp + channel_response
                         send_answer_flag = True
+                        log_data["channel"] = "light"
+                        log_data["response_text"] = response_text
             
             if send_answer_flag:
                 redis_data["data_to_ui"] = True
+                if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json)
+                self.writeChatLog(log_data)
             
             if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
                 redis_data["data_to_ui"] = False

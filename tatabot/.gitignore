@@ -1,0 +1,13 @@
+*~
+*.classpath
+*raw_data
+*.csv
+*bkp
+*.class
+*.pyc
+*.log
+http_server/node_modules/
+messenger_bots/node_modules/
+ui/node_modules/
+ppt_files.json
+proxy_config.json

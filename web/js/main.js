@@ -735,7 +735,7 @@ function finance(data){
         }
         createHtmlForFinancial('Quarterly Reports', data.quarterly, 'quarterly_financial', 'quarterly', div_class);
         setTimeout(function(){
-         createFinancialData(data.quarterly, 'quarterly');
+            createFinancialData(data.quarterly, 'quarterly');
         },1000);
    }
 }
@@ -862,6 +862,12 @@ function insertParam(urlObject)
 
 }
 
+function clearLocalStorage(){
+    var ar = ["swot","company_overview","strategy", "financial_overview", "ict", "key_people", "recent_development", "client_relations", "geographical_presence", "init_time","swot_data"];
+    for(var row in ar){
+       localStorage.removeItem(ar[row]);
+    }
+}
 
 
 function clearData(){
@@ -913,6 +919,8 @@ function clearData(){
         $('#'+ar[row]).removeClass('active');
         $('#'+ar[row]+' a').removeAttr('data-toggle');
     }
+    
+    
 
 }
 
@@ -1066,9 +1074,10 @@ jQuery( document ).ready(function() {
                 date = new Date(timestamp);
                 var time_stamp = date.getTime();
                 time_stamp = time_stamp /1000;
-                localStorage.setItem("init_time",time_stamp);
+                
                 var dataTosSend = {'query': chatMsg, 'timestamp': time_stamp, "remote_ip":remote_ip };
-
+                clearLocalStorage();
+                localStorage.setItem("init_time",time_stamp);
                 socket.emit('message', dataTosSend);
                 //$("#search_bar").val('');
             }

@@ -1,0 +1,3 @@
+made changes in Main.java
+changed the position of bot and session id.
+passing session id as an argument to TestAB.testChat() function

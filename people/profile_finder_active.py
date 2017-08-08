@@ -380,7 +380,6 @@ class ProfileFinder(object):
             }
         print "inside getPerson... "
         data_dict = json.loads(job.data)
-        print "all_data",data_dict
         company = ""
         company_id = data_dict.get("company_id", "")
         start_crawling_flag = True
@@ -475,6 +474,7 @@ class ProfileFinder(object):
                             data_to_send = self.bloomberg_obj.start(name,company, default_output)
                 # if data_to_send:
                 # print "DATA FOUND"
+
                 if "info" not in data_to_send:
                     data_to_send["info"] = default_output
                 if "name" not in data_to_send:
@@ -575,6 +575,7 @@ class ProfileFinder(object):
             output = { "data_info" : data_to_send, "company": company, "name" : name}
             
             self.botPPTgen(json.dumps(output), data_dict["session_id"], data_dict["name"])
+
         if call_from_tatabot and start_crawling_flag:
             feature_data = {
                 "query": data_dict["query"],
@@ -583,7 +584,7 @@ class ProfileFinder(object):
                 "redis_data": data_dict["redis_data"]
             }
             print "submitting to tata_person_features"
-            self.gm_client.submit_job( "tata_person_features",json.dumps( feature_data ), background = False)
+            self.gm_client.submit_job( "tatabot_person_features",json.dumps( feature_data ), background = True)
         # self.driver.get("https://www.linkedin.com/")
         # time.sleep(2)
         print ">>>>>>>>",name,company

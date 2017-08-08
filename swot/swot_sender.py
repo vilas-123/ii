@@ -130,9 +130,9 @@ class SWOTSender(object):
         elif data_dict["channel"] not in ["SFB"]:
             socketIO.emit('tata_swot', {"company_data" : {}, "sId" : socket_id})
         
-        elif data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot"]:
+        if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot"]:
             
-            bot_data_dict = {"timestamp": data_dict[timestamp],
+            bot_data_dict = {"timestamp": data_dict["timestamp"],
                     "socket_id": data_dict["socket_id"],
                     "query": data_dict["query"],
                     "company_name": company_name,

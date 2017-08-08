@@ -220,7 +220,7 @@ class GeographicSender(object):
             upvote = int(splitted_val[1].split(":")[-1])
         except:
             pass
-        return id_val, down_vote, net_result, upvote
+        return id_val, down_vote, net_result, upvote, org_country_name
 
     def replicaJson(self, geo_data):
         replica_json = {}

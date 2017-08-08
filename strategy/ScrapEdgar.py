@@ -374,9 +374,9 @@ class ScrapEdgar(object):
         except Exception as e:
             print "Error in extract_tags",e
         output =  self.format_changer(output)
-        if output :
-            output = {"data":output,"source_link":[url]}
-        return output
+        # if output :
+        output_dict = {"data":output,"source_link":[url]}
+        return output_dict
     
     def create_sub_text(self,key, list_of_data_dict):
         len_of_list = len(list_of_data_dict)

@@ -55,6 +55,7 @@ class BotResponder(object):
 		query_details = redis_data["query_details"]
 		query_details["data_json"] = bot_json["data"]
 		user_query = query_details["query"]
+		print "\nQuery: ", user_query
 		try:
 			if tab_name in self.callFeatureFunc:
 				if tab_name == "people":
@@ -75,7 +76,8 @@ class BotResponder(object):
 	
 			if not response_text == "DONT_SEND_RESPONSE":
 				query_details["response_text"] = response_text
-				print json.dumps(query_details, indent=4)
+				# print json.dumps(query_details, indent=4)
+				print "Response: ", response_text
 				print "Submitting background job to decider.."
 				self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
 

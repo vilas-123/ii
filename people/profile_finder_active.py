@@ -581,7 +581,8 @@ class ProfileFinder(object):
                 "query": data_dict["query"],
                 "person_info": data_to_send,
                 "session_id": data_dict["session_id"],
-                "redis_data": data_dict["redis_data"]
+                "redis_data": data_dict["redis_data"],
+                "send_to_ui" : True
             }
             print "submitting to tata_person_features"
             self.gm_client.submit_job( "tatabot_person_features",json.dumps( feature_data ), background = True)

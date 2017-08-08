@@ -68,6 +68,7 @@ class getLinkedData():
 		redis_data["person_profile"] = json_data
 		query_details = redis_data.get("query_details", {})
 		query = query_details.get("query","")
+		query_details["send_to_ui"] = gearman_json_data.get("send_to_ui", False)
 		print "\n\nQuery: ", query
 		query = query.lower()
 		query = re.sub(r"[^a-z0-9' ]", ' ', query)
@@ -80,6 +81,8 @@ class getLinkedData():
 			syn_data = json.load(fr)
 			self.verify_keys = [ new_val for key in syn_data if key != "profile" for new_val in syn_data[key]]
 		try:
+			if redis_data["person_name"] and str(redis_data["person_name"]).strip().lower() == str(query).strip().lower():
+				query = "details of " + query
 			if json_data and 'info' in json_data:
 				flatten_data = self.flattenDict(json_data['info'])
 				# print json.dumps(flatten_data, indent =4)

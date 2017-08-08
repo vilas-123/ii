@@ -93,7 +93,7 @@ class Organisation(object):
         # print "__"*30
 
         tmp_sent= []
-        exclude_nouns = [self.stm.stem(singularize(i)) for i in [ "reports", "analysis", "financial","information", "results", "strategy", "year", "data", "analytic", "analyse", "details"]]
+        exclude_nouns = [self.stm.stem(singularize(i)) for i in [ "reports", "analysis", "financial","information", "results", "strategy", "year", "data", "analytic", "analyse", "details", "ict", "spendings", "merger","acquisition", "expenditure", "expense", "budget", "income", "revenue", "profit", "swot", "strength", "weakness", "opportunity", "threat", "risk", "overview", "headquarter"]]
         for i in pos_tag(word_tokenize(query)):
 
             if self.stm.stem(singularize(i[0])) not in exclude_nouns:

@@ -201,6 +201,13 @@ class KeyPeopleDiscover(object):
             print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
         return flatten_data
         
+    def removeLockedContent(self, flatten_data):
+        try:
+            flatten_data = [i for i in flatten_data if i["fullName"].lower().strip() != "locked content"]
+        except Exception:
+            print traceback.format_exc()
+        return flatten_data
+        
     def start(self, gearman_job, job):
         print "call received"
         gearman_data = json.loads(job.data)
@@ -275,7 +282,9 @@ class KeyPeopleDiscover(object):
                         #     output = []
                         #add company name as root
                         flatten_data = list(itertools.chain.from_iterable(self.flatten_data.values()))
+                        flatten_data = self.removeLockedContent(flatten_data)
                         flatten_data = self.replaceIdByPersonId(flatten_data)
+                         
                         # flatten_data = self.removeIndependentDict(flatten_data)
                         flatten_data = self.addUpvoteKeys(flatten_data)                
                         flatten_data = self.addCompanyRoot(company_data, flatten_data)

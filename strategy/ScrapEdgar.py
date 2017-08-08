@@ -376,6 +376,8 @@ class ScrapEdgar(object):
         output =  self.format_changer(output)
         # if output :
         output_dict = {"data":output,"source_link":[url]}
+        if not output:
+            output_dict["source_link"] = []
         return output_dict
     
     def create_sub_text(self,key, list_of_data_dict):

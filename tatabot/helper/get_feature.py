@@ -178,6 +178,8 @@ def financeFeature(finance_json, user_query, comp_data):
     found_inner_keys = []
     if finance_json:
         crncy = finance_json.get("currency", "")
+        if crncy.startswith("STATEMENT") :
+            crncy = ""
         company_name = comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
         all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""
         all_keys.extend(outer_keys)

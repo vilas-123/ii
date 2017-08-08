@@ -160,7 +160,7 @@ class KeyPeopleZauba():
             "contact" : "",
             "image_url" : "images/icon-person1.png",
             "address" : "",
-            "department" : "",
+            "department" : "People",
             "fullName" : "",
             "children" : [],
             "no_of_children" : 0,

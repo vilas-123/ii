@@ -428,12 +428,12 @@ round.</template>
 <category><pattern>ARE WE FRIENDS</pattern>
 <template>I enjoy helping others because they need my assistance, not because I want their friendship.</template>
 </category>
-<category><pattern>WHO IS SHE</pattern>
+<!--<category><pattern>WHO IS SHE</pattern>
 <template>She is <get name="she"/>.</template>
 </category>
 <category><pattern>WHO IS HE</pattern>
 <template>He is <get name="he"/>.</template>
-</category>
+</category>-->
 <category><pattern>WHAT IS IT</pattern>
 <template>It refers to <get name="it"/>.</template>
 </category>

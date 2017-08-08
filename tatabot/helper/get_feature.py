@@ -786,11 +786,24 @@ def personQueries(result_json, redis_data, user_query, session_id):
         company_name = redis_data["company_name"]
         comp_data = redis_data["company_dict"][0]
         people_json = result_json
-        new_people_json = handle_element(people_json, [])
+        new_people_json = []
+        dept_wise_people_json = {}
+        for dept,emp in result_json.items():
+            each_dept_res = handle_element([result_json[dept]], [])
+            new_people_json.extend(each_dept_res)
+            dept_wise_people_json[dept] = each_dept_res
         key_people_queries = ["key people","key executives","main people","important persons","important people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
         redis_data['key_people_list'] = new_people_json
-        if new_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
-            response_text = "<br>".join([ "<br> Name : "+ each["fullName"] + " <br> Title : "+each["title"] for each in new_people_json ])
+        if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
+            dept_order_list = ["information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
+            for dept in dept_order_list:
+                if dept in dept_wise_people_json:
+                    emp_list = dept_wise_people_json[dept]
+                    dept_show = ""
+                    if dept != "people":
+                        dept_show = "<b>" + str(dept).replace("_"," ").title() +":</b>"
+                    response_text += dept_show + "<br>".join([ "<br> Name : "+ each["fullName"] + " <br> Title : "+each["title"] for each in emp_list[:10] ])
+                    response_text = response_text + "<br><br>"
         elif checkWho(user_query):
             to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
             modified_query = re.sub('[^A-Za-z0-9 ]', "",user_query)

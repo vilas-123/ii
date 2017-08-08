@@ -367,7 +367,8 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
     if(tata_strategy && checkObject(tata_strategy.strategy_data) && checkObject(tata_strategy.strategy_data.company_data.source_link)){
         setSource('sec4',tata_strategy.strategy_data.company_data.source_link);
     }
-    if(tata_strategy && checkObject(tata_strategy.strategy_data) && checkObject(tata_strategy.strategy_data.company_data)){
+    
+    if(tata_strategy && checkObject(tata_strategy.strategy_data) && checkObject(tata_strategy.strategy_data.company_data.data)){
         tabFeedbackBtn("strategy", true)
         localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));
         createStratergy(tata_strategy.strategy_data.company_data.data);

@@ -178,6 +178,8 @@ def financeFeature(finance_json, user_query, comp_data):
     found_inner_keys = []
     if finance_json:
         crncy = finance_json.get("currency", "")
+        if crncy.startswith("STATEMENT") :
+            crncy = ""
         company_name = comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
         all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""
         all_keys.extend(outer_keys)
@@ -465,7 +467,8 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         if bool(set(designations) & set(check_designations)):
             return each
         for each_valz in designations:
-            if each_valz.lower() in user_query.lower():
+            each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.lower()))
+            if re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
                 finalize_designation_list.append([each_valz,each])
                 break
     # print "###################", finalize_designation_list

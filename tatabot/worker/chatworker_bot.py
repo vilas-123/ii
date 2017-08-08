@@ -307,7 +307,7 @@ class TataChatClass(object):
         #         redis_data["person_name"] = ""
         print "Name extraction completed"
         if redis_data["key_people_list"]:
-            key_people_name = [val['fullName'].strip().lower() for val in redis_data['key_people_list'] if val['fullName']]
+            key_people_name = [ re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in redis_data['key_people_list'] if val['fullName']]
             match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', user_query.lower())
             if match_name_list:
                 person_name_list = match_name_list
@@ -955,7 +955,9 @@ class TataChatClass(object):
         response_text = self.no_response
         if redis_data["key_people_list"]:
             key_people_list = redis_data["key_people_list"]
-            response_text, redis_data = personQueries(key_people_list, redis_data, user_query, session_id)
+            key_peoples = {}
+            key_peoples["people"] = key_people_list
+            response_text, redis_data = personQueries(key_peoples, redis_data, user_query, session_id)
         else:
             print "------------------Submitting job to getKeyPeople--------"
             self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)

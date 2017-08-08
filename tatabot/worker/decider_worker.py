@@ -79,7 +79,7 @@ class Decider():
             send_answer_flag = False
             append_light_resp = "<b>I'm sorry, I couldn't find the entity you have asked about. I have however found the following from the external source.</b> <br><br>"
             meanwhile_resp = "<b>Here you go. Meanwhile I've got following information from external sources</b><br><br>"
-    
+
             if suggestion:
                 response_text = channel_response
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json)
@@ -87,7 +87,7 @@ class Decider():
                 
             redis_data = self.storeRedisData(unique_id, channel, data_dict)
             if "data_to_ui" not in redis_data : redis_data["data_to_ui"] = False
-    
+
             if not redis_data["data_to_ui"] and not suggestion: 
                 if channel in ["SFB"] and channel_response:
                     response_text = channel_response
@@ -95,12 +95,15 @@ class Decider():
                 elif channel in ["SFB"] and not channel_response:
                     if "light" in redis_data and redis_data["light"]["response_text"]:
                         response_text = redis_data["light"]["response_text"]
-                        
+                        send_answer_flag = True
                         if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
                             response_text = meanwhile_resp + response_text
                         else:
                             response_text = append_light_resp + response_text
+                    elif "random_bot" in redis_data and redis_data["random_bot"]["response_text"]:
+                        response_text = redis_data["random_bot"]["response_text"]
                         send_answer_flag = True
+
                 elif channel in ["light"] and channel_response:
                     if "SFB" in redis_data and redis_data["SFB"]["response_text"]:
                         response_text = redis_data["SFB"]["response_text"]

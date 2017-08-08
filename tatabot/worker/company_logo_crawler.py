@@ -34,11 +34,12 @@ class LogoCrawler():
             for logo_dict in response_list:
                 self.store_locally(logo_dict)
                 if logo_dict["domain"] == company_domain:
-                    image_link = "logo_images/"+str(logo_dict["domain"])+".png"
+                    image_link = "logo_images/"+str(logo_dict["domain"]).lower()+".png"
                     break
         return image_link
     
     def image_link(self,company_domain):
+        company_domain = company_domain.lower()
         image_link = self.exists_locally(company_domain)
         if not image_link : image_link = self.image_crawler(company_domain)
         print "image_link ----------------", image_link

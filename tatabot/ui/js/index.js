@@ -318,7 +318,7 @@ $(document).ready(function () {
   messenger.onRecieve = buildRecieved;
 
   function receiveMessage(received_obj) {
-    if (received_obj.hasOwnProperty("suggestions")){
+    if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
         messenger.recieve(received_obj.response_text);
     }else{
         messenger.recieve(urlify(received_obj.response_text));
@@ -389,10 +389,12 @@ $(document).ready(function () {
     $('#quarterly').html('');
     $('#byFunction').html('');
     $('#byChannel').html('');
+    $('#bySegment').html('');
     $('#addText_byChannel').html('');
     $('#addText_byFunction').html('');
-    $('#logo_middle').html('');
-    $(".right-logo-section").html("")
+    $('#addText_bySegment').html('');
+    //$('#logo_middle').html('');
+    //$(".right-logo-section").html("")
   }
     
     function converPercentageFormat(data_to_convert) {
@@ -424,9 +426,9 @@ $(document).ready(function () {
     
     if (data.hasOwnProperty("attributes") && checkObject(data.attributes) && data.attributes.json_type !== "undefined") {
         
-        $(".right-logo-section").html("")
-        $(".logo_middle").html("")
-        if (logo_path){ $(".right-logo-section").append("<img src='"+logo_path+"' style='width:70px;height:70px;'></img>")     }
+        
+        $(".logo_middle").addClass("logoTop")
+        //if (logo_path){ $(".right-logo-section").append("<img src='"+logo_path+"' style='width:70px;height:70px;'></img>")     }
         
         console.log("inside graph");
         var outer_keys = data.attributes.attributes_data.outer_keys;
@@ -521,11 +523,9 @@ $(document).ready(function () {
             
         }
     }else{
-        console.log("logo_path", logo_path);
-        $(".right-logo-section").html("");
-        $(".logo_middle").html("");
-        if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='width:150px;height:150px;position: fixed;'></img>") }
-        console.log("logo_path2", logo_path);
+        clearHtml()
+    
+        $(".logo_middle").removeClass("logoTop");
     }
     
     

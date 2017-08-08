@@ -277,13 +277,7 @@ class Runner(object):
         req_obj = requests.Session()
         # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
         req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
-<<<<<<< Updated upstream
         return req_obj
-
-=======
-        return req_obj        
-    
->>>>>>> Stashed changes
     def login_iv(self):
 
         login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")

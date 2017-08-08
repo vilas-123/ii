@@ -318,7 +318,7 @@ $(document).ready(function () {
   messenger.onRecieve = buildRecieved;
 
   function receiveMessage(received_obj) {
-    if (received_obj.hasOwnProperty("suggestions")){
+    if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
         messenger.recieve(received_obj.response_text);
     }else{
         messenger.recieve(urlify(received_obj.response_text));

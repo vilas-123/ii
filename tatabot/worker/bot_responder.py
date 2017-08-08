@@ -20,8 +20,6 @@ from socketIO_client import SocketIO
 from light_api.call_light_api import CallLightAPI
 socketIO = SocketIO('localhost', 8077, transports=['websocket'])
 	
-	
-	
 class BotResponder(object):
 	
 	def __init__(self):
@@ -52,38 +50,41 @@ class BotResponder(object):
 		data = bot_json["data"]
 		tab_name = bot_json["tab_name"]
 		socket_id = bot_json["socket_id"]
-
 		redis_data = self.getRedisData(socket_id)
 		comp_data = redis_data["company_dict"]
 		query_details = redis_data["query_details"]
 		query_details["data_json"] = bot_json["data"]
 		user_query = query_details["query"]
-		
-		# response_dict = { "response_text" : "", "socket_id" : socket_id}
-		if tab_name in self.callFeatureFunc:
-			if tab_name == "people":
-				response_text, redis_data = personQueries(data, redis_data, user_query, socket_id)
-			else:
-				response_text, query_details["attributes"] = self.callFeatureFunc[tab_name](data, user_query, comp_data)
-			
-		# if not response_text:
-		# 	response_text = self.light_api_obj.callLight(user_query)
+		try:
+			if tab_name in self.callFeatureFunc:
+				if tab_name == "people":
+					response_text = ""
+					if redis_data["company_dict"]:
+						response_text, redis_data = personQueries(data, redis_data, user_query, socket_id)
+				else:
+					response_text, query_details["attributes"] = self.callFeatureFunc[tab_name](data, user_query, comp_data)
+	
+			query_details["person_name"] = redis_data["person_name"]
+			query_details["company_name"] = redis_data["company_name"]
+			redis_data["query_details"] = query_details
+	
+			if response_text and not response_text.startswith("DONT_SEND_RESPONSE") and redis_data["show_not_this_company"]:
+				not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
+				response_text = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br><br>" + response_text
+				query_details["suggestion"] = True
+	
+			if not response_text == "DONT_SEND_RESPONSE":
+				query_details["response_text"] = response_text
+				print json.dumps(query_details, indent=4)
+				print "Submitting background job to decider.."
+				self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
 
-		query_details["person_name"] = redis_data["person_name"]
-		query_details["company_name"] = redis_data["company_name"]
-		redis_data["query_details"] = query_details
-
-		if response_text and not response_text.startswith("DONT_SEND_RESPONSE") and redis_data["show_not_this_company"]:
-			not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
-			response_text = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br><br>" + response_text
-			query_details["suggestion"] = True
-
-		self.redis_obj.setex(socket_id, self.ttl, json.dumps(redis_data))
-		if not response_text == "DONT_SEND_RESPONSE":
-			query_details["response_text"] = response_text
-			print json.dumps(query_details, indent=4)
-			print "Submitting background job to decider.."
+		except Exception as e:
+			print "Error in bot_responder:\n", traceback.format_exc()
+			query_details["response_text"] = ""
 			self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
+			
+		self.redis_obj.setex(socket_id, self.ttl, json.dumps(redis_data))
 		return json.dumps({})
 	
 	def readRedisJson(self):

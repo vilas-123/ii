@@ -29,7 +29,8 @@ class PeopleSender(object):
 			"human_resources" : "Human Resources",
 			"engineering_and_research" : "Engineering and Research",
 			"operations_and_administration" : "Operations and administration",
-			"information_technology" : "Information Technology"
+			"information_technology" : "Information Technology",
+			"people" : "People"
 		}
 		
 	
@@ -339,6 +340,10 @@ class PeopleSender(object):
 				dept_people = self.prepareDeptwiseData(crawled_data, company_name)
 				
 				data_to_node = self.createDataForUI(dept_people, data_to_node)
+				if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data']:
+					if not ('people' in data_to_node['people_data']['company_data'] and len(data_to_node['people_data']['company_data'].keys()) == 1):
+						del data_to_node['people_data']['company_data']['people']
+				
 			# with open("output.json", "w") as f:
 			# 	json.dump(data_to_node, f, indent = 4)
 		except Exception:

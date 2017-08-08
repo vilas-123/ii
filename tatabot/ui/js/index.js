@@ -394,8 +394,8 @@ $(document).ready(function () {
     $('#addText_byChannel').html('');
     $('#addText_byFunction').html('');
     $('#addText_bySegment').html('');
-    //$('#logo_middle').html('');
-    //$(".right-logo-section").html("")
+    $('#logo_middle').html('');
+    
   }
     
     function converPercentageFormat(data_to_convert) {

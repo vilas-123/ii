@@ -49,7 +49,7 @@ class GetBloomberg(object):
                 "image_url": "images/icon-person1.png", 
                 "country_code": "", 
                 "address": "", 
-                "department": "", 
+                "department": "People", 
                 "fullName": each["name"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter), 
                 "cxo" : False,
                 "children": [],

@@ -582,6 +582,7 @@ $(document).ready(function () {
         $("#comp_btn_out").remove();
         logo_path = "";
         clearHtml()
+        $(".logo_middle").html("")
         removeName(val, "company_name");
         
   });

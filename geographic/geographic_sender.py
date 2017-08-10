@@ -271,13 +271,14 @@ class GeographicSender(object):
 
         for continent, country_list in geo_data.items():
             if continent == "source_link":
-                continue
-            for each in country_list:
-                each = re.sub(r"@#@upvote.*$", "", each)
-                if continent not in old_data:
-                    old_data[continent] = [each]
-                elif continent in old_data:
-                    old_data[continent].append(each)
+                old_data["source_link"] = country_list
+            else:
+                for each in country_list:
+                    each = re.sub(r"@#@upvote.*$", "", each)
+                    if continent not in old_data:
+                        old_data[continent] = [each]
+                    elif continent in old_data:
+                        old_data[continent].append(each)
 
         return old_data
 

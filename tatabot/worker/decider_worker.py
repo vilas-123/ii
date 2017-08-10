@@ -123,7 +123,7 @@ class Decider():
 
             if send_to_ui:
                 response_text = channel_response
-                if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                # if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json)
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text

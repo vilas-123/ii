@@ -115,7 +115,6 @@ class KeyPeopleZauba():
                 "channel" : channel,
                 "ppt_found" : ppt_found_flag
             }
-            self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         except Exception:
             print "Error in searchZauba\n", traceback.format_exc()
             output = {
@@ -136,7 +135,8 @@ class KeyPeopleZauba():
                 "channel" : channel,
                 "ppt_found" : ppt_found_flag
             }
-            
+        self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
+    
         return json.dumps({})
     
     def replaceIdByPersonId(self, flatten_data):

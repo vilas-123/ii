@@ -581,7 +581,7 @@ class TataChatClass(object):
                             "company_data" : comp_data,
                             "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
                             "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
-                            "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"]
+                            "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
             }
             if flag:
                 response_text = "Please get the Report here :  http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + pptname + ".pptx"

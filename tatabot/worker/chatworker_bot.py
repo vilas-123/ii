@@ -521,13 +521,14 @@ class TataChatClass(object):
             list_of_jobs = []
             # print self.worker_name_config
             # for keys in set(self.worker_name_config.keys()) - set(["overview","swot","person"]):
-            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict_receiver", "strategy", "people", "client_relation"]:
+            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation"]:
                 
                 data_to_send["classifier"] = keys
                 worker_name = str(self.worker_name_config[keys])
+                
                 if keys in ["geographic", "recent_development", "overview", "swot"]:
                     worker_name = "tata_source_caller"
-                
+                print "calling for ppt ", worker_name
                 # list_of_jobs.append(dict(task=worker_name, data=json.dumps(data_to_send)))
                 
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background= True)
@@ -592,7 +593,6 @@ class TataChatClass(object):
             }
             self.gm_client.submit_job(str(self.worker_name_config["person_2"]), json.dumps(data_to_send), background = True)
             response_text = "Data extraction has been started for <b>" + str(person_name) + "</b>"
-
         return response_text
     
     

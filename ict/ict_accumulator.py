@@ -24,9 +24,11 @@ class IctAccumulator(object):
 
     def IctAccumulator(self, gjob, gdata):
         try:
+            data_dict = {}
+            data_to_send = {}
             print "working........"
             data_dict = json.loads(gdata.data)
-            data = data_dict["data"]
+            # data = data_dict["data"]
             crawler_type = data_dict["crawler_type"]
             crawler_name = data_dict["crawler_name"]
             fresh_data = data_dict["fresh_data"]
@@ -40,14 +42,15 @@ class IctAccumulator(object):
             if unique_id not in redis_data: redis_data[unique_id] = {}
             if unique_id not in self.all_calls_data:  self.all_calls_data[unique_id] = {}
 
-            redis_data[unique_id][crawler_name] = data
-            self.all_calls_data[unique_id][crawler_name] = data
+
+            redis_data[unique_id][crawler_name] = data_dict
+            self.all_calls_data[unique_id][crawler_name] = data_dict
             self.redis_obj.setex("tata_ict", self.ttl, json.dumps(redis_data))
             if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
-                data_dict[unique_id] = self.all_calls_data[unique_id]
-                data_dict["unique_id"] = unique_id
-                
-                self.gm_client.submit_job(str(self.worker_names["ict_sender"]), json.dumps(data_dict), background= True)
+                data_to_send[unique_id] = self.all_calls_data[unique_id]
+                data_to_send["unique_id"] = unique_id
+                self.gm_client.submit_job(str(self.worker_names["ict_sender"]), json.dumps(data_to_send), background= True)
+
         except Exception as e:
             print "\n error in ict Accumulator : ",traceback.format_exc()
         return json.dumps({})

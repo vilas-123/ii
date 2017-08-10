@@ -94,7 +94,7 @@ class IctKableCrawler(object):
         try:
             print "\n inside ictKableCrawler......"
             data_Visualize_dict = {}
-            crawler_data = {}
+            crawler_data = {"crawled_timestamp": str(time.time()).split()[0], "source_name" : "", "collection_name" : self.config["ict_collection"],"company_id" : "","company_name" : "", "company_data" : {}}
             json_data = json.loads(gearman_job.data)
             print "\n received data : ", json.dumps(json_data, indent = 4)
             json_data["data"] = {}
@@ -126,6 +126,7 @@ class IctKableCrawler(object):
             if len(json_data["company_data"]) >= 0:
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
+                crawler_data = {"crawled_timestamp": str(time.time()).split()[0], "source_name" : "kable", "collection_name" : self.config["ict_collection"],"company_id" : comp_id,"company_name" : original_company_name, "company_data" : {}}
 
             data_Visualize_dict_list =  self.mongo_obj.getCompanyData( {"collection_name" : self.config["ict_collection"], "company_id" : comp_id})
             if data_Visualize_dict_list:
@@ -137,7 +138,7 @@ class IctKableCrawler(object):
                         data_Visualize_dict = di
                         json_data["data"] = data_Visualize_dict
                         break
-            if not data_Visualize_dict:
+            if not data_Visualize_dict_list:
                 json_data["fresh_data"] = True
                 if "company_data" in json_data:
                     company_dict = json_data["company_data"]
@@ -168,10 +169,11 @@ class IctKableCrawler(object):
                     # print "\n hello", json.dumps(crawler_data, indent = 4 )
                     # raw_input("===========")
                     json_data["data"] = crawler_data
-            self.gm_client.submit_job(str(self.worker_names["ict_accumulator"]), json.dumps(json_data), background= True)
         except Exception as e:
+            json_data["data"] = crawler_data
             print "\n Error in ICT main : ", traceback.format_exc()
             print "ERROR !!! data not sent"
+        self.gm_client.submit_job(str(self.worker_names["ict_accumulator"]), json.dumps(json_data), background= True)
         return json.dumps({})
 
 if __name__ == "__main__":

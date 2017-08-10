@@ -124,7 +124,6 @@ class KeyPeopleKable():
 								company_data.append(details)
 					else:
 						print "response code from kable : ",summary_response.status_code,":",summary_response.reason
-					
 					if company_data:
 						company_data = self.replaceIdByPersonId(company_data)
 						company_data = self.addRootCompany(company_data, summary_response)
@@ -145,7 +144,6 @@ class KeyPeopleKable():
 				"channel" : channel,
 				"ppt_found" : ppt_found_flag
 			}
-			self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
 		except Exception:
 			print "ERROR in extractEmployee()\n",traceback.format_exc()
 			output = {
@@ -166,7 +164,7 @@ class KeyPeopleKable():
 				"channel" : channel,
 				"ppt_found" : ppt_found_flag
 			}
-
+		self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
 		return json.dumps({})
 
 if __name__ == '__main__':

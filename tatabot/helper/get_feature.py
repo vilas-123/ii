@@ -854,7 +854,7 @@ def callProfileFinderActive(redis_data, user_query, session_id):
             "start_crawling": False,
             "redis_data": redis_data,
             "company_id" : redis_data["company_dict"][0].get("id",""),
-            "source": "tatabot"
+            "channel": "SFB"
         }
         person_info = redis_data["person_profile"]
         if not person_info:

@@ -46,23 +46,24 @@ class BotResponder(object):
 	
 	def botResponder(self, gjob, gdata):
 		bot_json = json.loads(gdata.data)
-		# user_query = bot_json["query"]
 		data = bot_json["data"]
 		tab_name = bot_json["tab_name"]
 		socket_id = bot_json["socket_id"]
 		redis_data = self.getRedisData(socket_id)
 		comp_data = redis_data["company_dict"]
+		comp_data_received = bot_json.get("company_dict", [])
 		query_details = redis_data["query_details"]
 		query_details["data_json"] = bot_json["data"]
 		user_query = query_details["query"]
 		print "\nQuery: ", user_query
+		response_text = ""
 		try:
 			if tab_name in self.callFeatureFunc:
 				if tab_name == "people":
-					response_text = ""
 					if redis_data["company_dict"]:
 						response_text, redis_data = personQueries(data, redis_data, user_query, socket_id)
 				else:
+					redis_data["fetched_data"][tab_name] = data
 					response_text, query_details["attributes"] = self.callFeatureFunc[tab_name](data, user_query, comp_data)
 	
 			query_details["person_name"] = redis_data["person_name"]
@@ -85,7 +86,9 @@ class BotResponder(object):
 			print "Error in bot_responder:\n", traceback.format_exc()
 			query_details["response_text"] = ""
 			self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
-			
+
+		# if comp_data and comp_data_received:
+		# 	if str(comp_data[0]["id"]) == str(comp_data_received[0]["id"]):
 		self.redis_obj.setex(socket_id, self.ttl, json.dumps(redis_data))
 		return json.dumps({})
 	

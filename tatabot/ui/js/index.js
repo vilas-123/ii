@@ -229,12 +229,17 @@ $(document).ready(function () {
   }
 
   function urlify(text) {
-
+    
     console.log("\n urlify text = ",text);
     var urlRegex = /(https?:\/\/[^\s]+)/g;
-    return text.replace(urlRegex, function(url) {
+    if ( text.includes("<img src=")){
+        return text;
+    }else{
+        console.log("3423423423");
+        return text.replace(urlRegex, function(url) {
         return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
-    });
+        });
+    }
   }
 
   function scrollBottom() {

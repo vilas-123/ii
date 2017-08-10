@@ -79,7 +79,8 @@ class PeopleSender(object):
 		if indices_to_remove:
 			for index in indices_to_remove:
 				try:
-					employees_from_new_source.pop(index)
+					if index < len(employees_from_new_source):
+						employees_from_new_source.pop(index)
 				except Exception:
 					print traceback.format_exc()
 		return employees_from_new_source
@@ -377,8 +378,8 @@ class PeopleSender(object):
 					data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
 				self.pptCall(data_for_ppt)
 
-				if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data']:
-					if not ('people' in data_to_node['people_data']['company_data'] and len(data_to_node['people_data']['company_data'].keys()) == 1):
+				if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data'] and 'people' in data_to_node['people_data']['company_data']:
+					if not len(data_to_node['people_data']['company_data'].keys()) == 1:
 						del data_to_node['people_data']['company_data']['people']
 				
 

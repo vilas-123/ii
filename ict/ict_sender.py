@@ -68,22 +68,27 @@ class IctSender(object):
     def main(self, job, gearman_job):
         print "working................"
         try:
-            
+
             json_data = json.loads(gearman_job.data)
             print json.dumps(json_data,indent =2)
+            ####################
+            unique_id = json_data["unique_id"]
+            #add sort and merge logic here
+            json_data = json_data[unique_id]["kable"]
+            ####################
             ppt_found_flag = json_data.get("ppt_found", False)
             data_Visualize_dict, replica_dict  = self.cleanData(json_data["data"]["company_data"], json_data["data"]["source_name"])
             # {"results" : data_Visualize_dict}
             #print "\n data inside main...", json.dumps(json_data, indent = 4)
-            
+
             bot_data_dict = {"timestamp": json_data["timestamp"],
                     "socket_id": json_data["socket_id"],
-                    "query": json_data["query"],
+                    "query": json_data.get("query",""),
                     "company_name": json_data["company_data"][0]["company_name"] if json_data["company_data"] else "" ,
                     "tab_name": "ict",
                     "company_dict": json_data["company_data"]}
-            
-            
+
+
             if len(json_data["company_data"]) >= 0:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
@@ -108,7 +113,7 @@ class IctSender(object):
                 if json_data["channel"] in ["SFB"]:
                     # return json.dumps(data_Visualize_dict)
                     socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
+
                     bot_data_dict["data"] = data_Visualize_dict
                     socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
                     del socketIOBot
@@ -129,7 +134,7 @@ class IctSender(object):
             else:
                 # return json.dumps(data_Visualize_dict)
                 socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
+
                 bot_data_dict["data"] = data_Visualize_dict
                 socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
                 del socketIOBot

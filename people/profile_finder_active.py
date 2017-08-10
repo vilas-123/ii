@@ -387,8 +387,8 @@ class ProfileFinder(object):
         if "start_crawling" in data_dict:
             start_crawling_flag = data_dict["start_crawling"]
 
-        if "source" in data_dict and data_dict["source"]:
-            if data_dict["source"] == "tatabot":
+        if "channel" in data_dict and data_dict["channel"]:
+            if data_dict["channel"] == "SFB":
                 call_from_tatabot = True
 
         if "company" in data_dict and data_dict["company"]:

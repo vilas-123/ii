@@ -5,11 +5,20 @@
     "person_name" : "",
     "searched_company" : [],
     "company_dict":[],
+    "fetched_data": {
+        "person_profile":{},
+        "key_people_list" : [],
+        "overview": {},
+        "geographic": {},
+        "recent_development":{},
+        "swot": {},
+        "strategy":{},
+        "finance":{},
+        "ict":{}
+    },
     "classification" : true,
     "classifier_label": "",
     "query_context" : "",
-    "key_people_list" : [],
-    "person_profile":{},
     "ask_classifier_label": false,
     "fetched_multiple_companies": false,
     "classifier_user_query" : "",
@@ -18,5 +27,6 @@
     "new_person" : false,
     "user_query" : "",
     "query_details":{},
-    "session_id":""
+    "session_id":"",
+    "resolved_company_names":[]
 }

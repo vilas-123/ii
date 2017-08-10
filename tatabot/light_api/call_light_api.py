@@ -28,7 +28,7 @@ class CallLightAPI():
         input_time = int(datetime.now().strftime("%s"))
         count_thres = 0
         answer = ""
-        while not answer and count_thres < 3:
+        while not answer and count_thres < 2:
             count_thres += 1
             result = requests.get(url_query)
             answer = ""

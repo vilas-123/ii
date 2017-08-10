@@ -799,7 +799,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
             new_people_json.extend(each_dept_res)
             dept_wise_people_json[dept] = each_dept_res
         key_people_queries = ["key people","key executives","main people","important persons","important people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
-        redis_data['key_people_list'] = new_people_json
+        redis_data["fetched_data"]['key_people_list'] = new_people_json
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
             dept_order_list = ["information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
             for dept in dept_order_list:
@@ -819,7 +819,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
             result_value = peopleFeature(new_people_json, desgn_query, comp_data, person_name)
             if result_value:
                 response_text = result_value["fullName"] + " is the " + result_value["title"] + ' of ' + comp_data['company_name']
-                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in redis_data['key_people_list']]:
+                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in redis_data["fetched_data"]['key_people_list']]:
                     redis_data['person_name'] = result_value['fullName'].strip().lower()
             elif person_name and company_name and session_id:
                 response_text = callProfileFinderActive(redis_data, user_query, session_id)
@@ -854,9 +854,9 @@ def callProfileFinderActive(redis_data, user_query, session_id):
             "start_crawling": False,
             "redis_data": redis_data,
             "company_id" : redis_data["company_dict"][0].get("id",""),
-            "source": "tatabot"
+            "channel": "SFB"
         }
-        person_info = redis_data["person_profile"]
+        person_info = redis_data["fetched_data"]["person_profile"]
         if not person_info:
             print "\tsearching in db..."
             person_info = gm_client.submit_job( str(worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
@@ -868,13 +868,14 @@ def callProfileFinderActive(redis_data, user_query, session_id):
             gm_client.submit_job( str(worker_name_config["person_2"] ),json.dumps( data_to_send ), background = True)
             response_text = "Search ongoing for " + person_name.title() + " of " + company_name.title() + ". <br>Please wait for sometime."
         elif person_info:
-            redis_data["person_profile"] = person_info
+            redis_data["fetched_data"]["person_profile"] = person_info
             data_to_send = {
                 "query": user_query,
                 "person_info": person_info,
                 "session_id": session_id,
                 "redis_data" : redis_data
             }
+            print "calling get_peopledata.py"
             gm_client.submit_job( str(worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
             response_text = "DONT_SEND_RESPONSE"
         # else:

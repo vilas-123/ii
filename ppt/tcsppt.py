@@ -64,11 +64,11 @@ class GenPPT(object):
             ppt_name= str(json_data["ppt_name"])
             
             func_to_call = str(json_data["tab_label"])
-            print "call for ", func_to_call
+            
             channel = json_data["channel"]
             gen_ppt = False
             company_name, original_company_name = self.find_in_mongo(ppt_name)
-            
+            print "call for ", func_to_call, original_company_name
             # gen_ppt = json_data['gen_ppt']
             socket = json_data["socket_id"]
             if gen_ppt:

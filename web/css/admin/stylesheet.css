@@ -1,0 +1,54 @@
+body {background: #3588e9; font-size: 13px; font-family: 'Roboto', sans-serif; font-weight: 500; color: #08314a; padding-bottom: 50px;}
+.navbar {background: #0073bb; margin-bottom: 0px;}
+.navbar-brand {padding: 20px 15px; height: 60px;}
+a.tataCommunicationLogo {color:#fff; font-size: 22px; padding: 20px auto;}
+.usr {float: right; color: #fff; font-size: 14px; float: right; padding: 20px 0;}
+.usr .status { width: 10px; height: 10px; background: #0ae23d; border-radius: 10px; display: inline-block; margin-left: 5px;}
+.subHeaderBorder {border-bottom: 1px solid #5da0ed; margin-bottom: 20px;}
+.breadCrumb {color: #fff; font-size: 15px;padding: 15px 0px; margin:0px; list-style: none;
+	background-color: none; border-radius: 4px; }
+ul.breadCrumb li {display: inline;}
+ul.breadCrumb li+li:before {padding: 2px;color: #fff;content: "/\00a0";}
+ul.breadCrumb li a {color: #fff;text-decoration: none;}
+ul.breadCrumb li a:hover {color: #fff;text-decoration: underline;}
+.bootstrap-select:not([class*=col-]):not([class*=form-control]):not(.input-group-btn) {width: 130px;}
+.navbar-form .form-control.domainNameFilter {width: 285px;}
+.date {font-size: 14px; color: #fff; padding-left: 20px;}
+.date span {margin-right: 10px;}
+thead {background: #cfd8e3;}
+.tableContainer {padding: 0px 0 0 0; border-radius: 3px;
+	box-shadow: 0px 1px 5px #2369bc; background: #fcfdfe; overflow: hidden;}
+.table>thead>tr>th {border-bottom: 0px;}
+table td.centiments, table th.centiments {text-align: center; align-items: center; }
+.feedbackRow {color: #1970a7;}
+.form-control {box-shadow: 0px 0px 3px #2369bc;}
+.input-daterange {width: 220px; /*padding: 0px 10px; background: #1a59a2; border-radius: 3px;*/}
+.input-daterange input {width: 50%; background: #1a59a2 url(../../images/admin/icon/callendar.png) 90px center no-repeat;
+	color: #fff; font-size: 12px; text-align: left;}
+.navbar-form .input-daterange>.form-control {width: 50%; border:0px;}
+.filters {margin-right: -15px; margin-left: -15px;}
+.navbar-right {margin-right: -30px;}
+.subHeader .navbar-form {float: right;}
+.TableHeading {background: #c4cfdc; font-weight: 700; padding: 15px 20px; font-size: 14px; margin-bottom: 3px solid #fff;}
+.TableHeading img {margin-left: 10px;}
+.list-group-item {margin: 0px 0px 5px 0px; border-radius: 3px;}
+.list-group li:even {background-image: url(../../images/admin/blue.jpg) left top no-repeat;}
+.list-group li:odd {background-image: url(../../images/admin/red.jpg) left top no-repeat;}
+.grayBox {background: #cfd8e3; border-radius: 3px; box-shadow: 0px 0px 3px #2369bc; overflow: hidden;margin-bottom: 20px;}
+.grayBox .TableHeading {background: none;}
+.list-group {padding: 0 20px; box-shadow: none;}
+.list-group-item {border:0px;}
+.badge {border-radius: 3px; background: #dce3eb; width: 50px; text-align: center; color: #08314a; font-weight: 400; padding: 5px 0;}
+
+@media only screen and (max-width: 992px) {
+	.subHeader .navbar-form {float: left;}
+}
+
+@media only screen and (max-width: 767px) {
+	.usr {float: left;}
+
+	.date {padding-left: 0px;}
+	.navbar-form {border: 0px; box-shadow: none;}
+	.subHeader .navbar-form {float: left;}
+	.tableContainer {margin: 20px auto 0 auto;}
+}

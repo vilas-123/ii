@@ -28,12 +28,12 @@ req.open('GET', document.location, false);
 req.send(null);
 var headers = req.getAllResponseHeaders().toLowerCase();
 var remote_ip = "default-user";
-if (headers.split("\n").length > 4) {
-    console.log(headers)
-    remote_ip = headers.split("\n")[4].replace("access-control-allow-origin: ", "").trim().split(":");
-    remote_ip = remote_ip[remote_ip.length -1];
-    console.log(remote_ip)
-}
+// if (headers.split("\n").length > 4) {
+//     console.log(headers)
+//     remote_ip = headers.split("\n")[4].replace("access-control-allow-origin: ", "").trim().split(":");
+//     remote_ip = remote_ip[remote_ip.length -1];
+//     console.log(remote_ip)
+// }
 
  // swapnilg overview
 
@@ -252,22 +252,22 @@ function setSource(sec, source){
 socket.on('connect', function(){
     var timestmp = new Date().getHours();
      console.log("connect")
-    socket.emit('authenticate', {token: username , timestamp : timestmp});
+    // socket.emit('authenticate', {token: username , timestamp : timestmp});
     initial_flag = 1;
 });
 
 
 
-socket.on('disc_count', function(data) { //connected event
-    stats = data.stats;
-    changeStats(stats);
-});
+// socket.on('disc_count', function(data) { //connected event
+//     stats = data.stats;
+//     changeStats(stats);
+// });
 
 socket.on('reconnect', function() { //reconnect event
     //socket.emit('authenticate', {token: username , initial_flag : initial_flag });
 });
 
-socket.on('cli_connected', function(data) { //connected event
+socket.on('server_connected', function(data) { //connected event
     stats = data.stats;
     changeStats(stats);
 });
@@ -286,6 +286,7 @@ socket.on('resp_company', function(data) { //connected event
     $('#search_bar').prop('disabled',false);
     $('#search_button').show();
     $('#search_bar').attr('data-com_id',"");
+    $('#search_bar').attr('data-com_name',"");
 
 });
 
@@ -784,8 +785,8 @@ function changeStats(stats) {
     var status = stats.status;
 }
 
-function sendClickData(data){
-    var dataTosSend = {"_id":data, "remote_ip":remote_ip};
+function sendClickData(data, name){
+    var dataTosSend = {"_id":data, "company": name, "remote_ip":remote_ip, };
     socket.emit("message",dataTosSend);
 }
 
@@ -794,17 +795,20 @@ function companySuggetions(data)
     html = "";
     for(row in data){
         var sub_html = '';
+        var sub_name = '';
         if(data[row]._id &&  data[row].company_name){
             if(data[row].city){
-                sub_html += data[row].city.charAt(0).toUpperCase() + data[row].city.slice(1) +' ,';
+              sub_html += data[row].city.charAt(0).toUpperCase() + data[row].city.slice(1) +' ,';
+              sub_name += data[row].city.charAt(0).toUpperCase() + data[row].city.slice(1) +',';
             }
             if(data[row].country){
-                sub_html += '&nbsp;'+data[row].country.charAt(0).toUpperCase() + data[row].country.slice(1);
+              sub_html += '&nbsp;'+data[row].country.charAt(0).toUpperCase() + data[row].country.slice(1);
+                sub_name += ' '+data[row].country.charAt(0).toUpperCase() + data[row].country.slice(1);
             }
 
             if(sub_html !== '')
             {
-                html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" data-name="'+data[row].company_name+'" >'+data[row].company_name+'&nbsp;-&nbsp;'+sub_html+'</li>';
+                html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" data-name="'+data[row].company_name+sub_name+'" >'+data[row].company_name+'&nbsp;-&nbsp;'+sub_html+'</li>';
             } else{
                 html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" data-name="'+data[row].company_name+'" >'+data[row].company_name+'</li>';
             }
@@ -822,7 +826,7 @@ function companySuggetions(data)
         $('#search_bar').attr('data-com_id',$(this).attr('data-value'));
         $('#search_bar').attr('data-com_name',$(this).attr('data-name'));
 
-        sendClickData($(this).attr('data-value'));
+        sendClickData($(this).attr('data-value'),$(this).attr('data-name'));
         insertParam({"company":$(this).attr('data-name'),"id":$(this).attr('data-value'),"sid":myId});
         clearData();
 
@@ -921,8 +925,8 @@ function clearData(){
         $('#'+ar[row]).removeClass('active');
         $('#'+ar[row]+' a').removeAttr('data-toggle');
     }
-    
-    
+
+
 
 }
 
@@ -1059,9 +1063,9 @@ jQuery( document ).ready(function() {
         $('.dwnld-btn').hide();
         if (stats.status === true) {
 
-            if($("#search_bar").attr('data-com_id') != ""){
+            if($("#search_bar").attr('data-com_id') != "" && $("#search_bar").attr('data-com_name')){
                 clearData();
-                    sendClickData($('#search_bar').attr('data-com_id'));
+                    sendClickData($('#search_bar').attr('data-com_id'),$("#search_bar").attr('data-com_name'));
 
                 return;
             }
@@ -1076,7 +1080,7 @@ jQuery( document ).ready(function() {
                 date = new Date(timestamp);
                 var time_stamp = date.getTime();
                 time_stamp = time_stamp /1000;
-                
+
                 var dataTosSend = {'query': chatMsg, 'timestamp': time_stamp, "remote_ip":remote_ip };
                 clearLocalStorage();
                 localStorage.setItem("init_time",time_stamp);

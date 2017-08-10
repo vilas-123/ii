@@ -268,7 +268,7 @@ class PriorityCallandCheck(object):
                     # print "merged_data_with_changed_keys",merged_with_changed_keys_text
                     
                 
-            if not ppt_found_flag and (merged_data_clean_text or final_data_clean_keys):  # need to remove false...kept just for testing
+            if not ppt_found_flag :  # need to remove false...kept just for testing and (merged_data_clean_text or final_data_clean_keys)
                 if merged_data_clean_text:
                     dataToSend_ppt = deepcopy(merged_data_clean_text)
                 if final_data_clean_keys:
@@ -279,8 +279,8 @@ class PriorityCallandCheck(object):
                         elif value['yearly'] or value['quarterly']:
                             dataToSend_ppt = deepcopy(value)
                 if dataToSend_ppt:
-                    if 'insights' in value:
-                        del value['insights']
+                    if 'insights' in dataToSend_ppt:
+                        del dataToSend_ppt['insights']
                     data_for_ppt = {
                                     "data" : dataToSend_ppt,
                                     "ppt_name" : data_dict["timestamp"],

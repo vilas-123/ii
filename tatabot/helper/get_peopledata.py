@@ -65,7 +65,7 @@ class getLinkedData():
 		redis_data = gearman_json_data["redis_data"]
 		session_id = gearman_json_data["session_id"]
 		json_data = gearman_json_data["person_info"]
-		redis_data["person_profile"] = json_data
+		redis_data["fetched_data"]["person_profile"] = json_data
 		query_details = redis_data.get("query_details", {})
 		query = query_details.get("query","")
 		query_details["send_to_ui"] = gearman_json_data.get("send_to_ui", False)
@@ -266,6 +266,7 @@ class getLinkedData():
 							to_send = "No"
 						elif flatten_data["influencer"] == 1:
 							to_send = "Yes"
+					img_url_div = ""
 					if not to_send and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], dict):
 						for k,v in flatten_data[key].iteritems():
 							if v and isinstance(v, list) and all(isinstance(x, str) for x in v):
@@ -289,7 +290,12 @@ class getLinkedData():
 									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + ' <br>'
 							elif v:
 								if k in self.key_syn:
-									to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' +  str(unidecode(v)) + ' <br>'
+									if k == "img_url":
+										if v:
+											img_url = v.rstrip('/')
+											img_url_div = '<a href="'+str(img_url)+'" target="_blank"><img src="'+str(img_url)+'" style="width:75px;height:75px;"></a>'
+									else:
+										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' +  str(unidecode(v)) + ' <br>'
 								else:
 									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + ' <br>'
 						# break
@@ -308,6 +314,8 @@ class getLinkedData():
 						# break
 					if not to_send and key in flatten_data and flatten_data[key] and (isinstance(flatten_data[key], str) or isinstance(flatten_data[key], unicode)):
 						to_send += str(unidecode(flatten_data[key])) + ' <br>'
+					if img_url_div:
+						to_send = img_url_div + "<br>"+ to_send
 		except Exception:
 			print "Exception in synMatch", traceback.format_exc()
 			print traceback.format_exc()

@@ -47,7 +47,7 @@ class GeographicExcelCrawler(object):
         }
         companies_dict = self.getCompaniesJSON()
         data_dic = json.loads(gdata.data)
-        data_dic["data"] = {}
+        data_dic["data"] = { "source_link" : [], "country_list": []}
         data_dic["crawler_type"] = "geographic"
         data_dic["crawler_name"] = "excel"
         data_dic["fresh_data"] = False
@@ -65,7 +65,8 @@ class GeographicExcelCrawler(object):
         for record in self.mongo_obj.getCompanyData(req_obj):
             if "excel" in record.get("source_name", ""):
                 data_from_mongo = record["company_data"]
-                data_dic["data"] = data_from_mongo
+                data_dic["data"]["country_list"] = data_from_mongo
+                data_dic["data"]["source_link"] = record.get("source_link", "")
                 break
             
         if not data_from_mongo:
@@ -80,7 +81,8 @@ class GeographicExcelCrawler(object):
                 
             except:
                 print traceback.format_exc()
-            data_dic["data"] = list(set(excel_countries))
+            data_dic["data"]["country_list"] = list(set(excel_countries))
+            data_dic["data"]["source_link"].append("excel")
         # print excel_countries
         self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
         return json.dumps({})

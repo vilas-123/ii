@@ -23,6 +23,7 @@ class GeographicReceiver():
         self.gm_client.submit_job(str(self.worker_names["geographic_kable"]), json.dumps(data_dict), background= True)
         # self.gm_client.submit_job(str(self.worker_names["geographic_iv"]), json.dumps(data_dict), background= True)
         self.gm_client.submit_job(str(self.worker_names["geographic_excel"]), json.dumps(data_dict), background= True)
+        self.gm_client.submit_job(str(self.worker_names["geographic_ask"]), json.dumps(data_dict), background= True)
         return json.dumps({})
 
 if __name__ == '__main__':

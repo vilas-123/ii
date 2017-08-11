@@ -35,6 +35,7 @@ class GeographicSender(object):
         
         
     def geographicSender (self, gjob, gdata):
+        
         data_dict = json.loads(gdata.data)
         # copy paste emit logic
         unique_id = data_dict["unique_id"]
@@ -56,7 +57,8 @@ class GeographicSender(object):
             company_id = company_dict[0]["id"]
         
         if fresh_data_keys:
-            for sk, sv in geo_json.items():
+            for sk, sd in geo_json.items():
+                sv = sd["country_list"]
                 if sk not in fresh_data_keys:
                     continue
                 sv = self.arrangeCountry(sv)
@@ -71,19 +73,13 @@ class GeographicSender(object):
                                 country_code.append(cc)
                         new_geo_dct[continent] = country_code
                 sv = new_geo_dct
-                
-                sv["source_link"] = []
-                if "kable" == sk: sv["source_link"].append(kable_source)
-                elif "iv" == sk: sv["source_link"].append("iv")
-                elif "excel" == sk: sv["source_link"].append("excel file")
-                elif "bing" == sk:  sv["source_link"].extend(geo_json["bing"].keys())
-                
                 sv = self.geographicConversion(sv, timestamp)
-                geo_json[sk] = sv
-            
+                geo_json[sk]["country_list"] = sv
+        # print "after conversion ", json.dumps(geo_json, indent = 4)
         new_geo, replica_geo = self.mergeGeography(geo_json)
+        # print "new_geo", json.dumps(new_geo, indent = 4)
         old_geo = self.intoOld(new_geo)
-            
+        
         if not ppt_found_flag:
             if not all(len(val)>0 for k, val in old_geo.iteritems()):
                 old_geo = {}
@@ -121,12 +117,15 @@ class GeographicSender(object):
                                                         "source_name" : "kable",
                                                         "sId" : socket_id})
             if fresh_data_keys:
-                for source, source_data in geo_json.items():
+                for source, source_data_dct in geo_json.items():
+                    source_data = source_data_dct["country_list"]
+                    source_link = source_data_dct["source_link"]
                     if source in fresh_data_keys:
                         self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp,
                                                 "source_name" : source,
                                                 "collection_name" : self.config["geographic_collection"],
                                                 "company_name" : company_name,
+                                                "source_link": source_link, 
                                                 "company_data" : source_data,
                                                 "company_id" : company_id
                                                 })
@@ -183,11 +182,13 @@ class GeographicSender(object):
     
     
     def mergeGeography(self, geo_json):
-       final_json = {}
+       final_json = { "source_link": [] }
+       
        temp_country_list = []
        try:
-           for sk, sv in geo_json.items():
-               if isinstance(sv, dict):
+           for sk, sd in geo_json.items():
+                sv = sd["country_list"]
+                if isinstance(sv, dict):
                    for continent, country_list in sv.items():
                        for country in country_list:
                            id_val, down_vote, net_result, upvote, org_country_name = self.getParameter(country)
@@ -198,6 +199,7 @@ class GeographicSender(object):
                                    final_json[continent].append(country)
 
                                    temp_country_list.append(org_country_name)
+                final_json["source_link"].extend(sd["source_link"])
        except:
            print traceback.format_exc()
        temp_country_list = []
@@ -298,17 +300,19 @@ class GeographicSender(object):
 
         new_data = {}
         i = 0
-        for continent, country_list in geographic_presence.items():
-            if continent == "source_link":
-                continue
-            for each in country_list:
-                i+=1
-                each = each+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
-                if continent not in new_data:
-                    new_data[continent] = [each]
-                elif continent in new_data:
-                    new_data[continent].append(each)
-        
+        try:
+            for continent, country_list in geographic_presence.items():
+                if continent == "source_link":
+                    continue
+                for each in country_list:
+                    i+=1
+                    each = each+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                    if continent not in new_data:
+                        new_data[continent] = [each]
+                    elif continent in new_data:
+                        new_data[continent].append(each)
+        except Exception as e :
+            print "Error in geo conversion", traceback.format_exc()
         return new_data
 
 

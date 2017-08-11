@@ -71,7 +71,47 @@ function createTable(data){
     return html;
 }
 
+/*
+* this function creates filters
+* params --
+*/
+
+function submitFilters() {
+    var filter = {
+      "company":"",
+      "userIds":[],
+      "fromDate":0,
+      "toDate":0,
+      "socketId":"",
+      "limit":10,
+      "offset":0
+    };
+    if ($('#text_input').val()) {
+        filter['company'] = $('#text_input').val();
+    }
+    if ($('#employee_type').val()) {
+        // TODO: get employee list using table for of now it will be static
+        filter['userIds'][0] =  "demo_user";
+    }
+    if ($('#from_date').val() && $('#to_date').val()) {
+      filter['fromDate'] = $('#from_date').val();
+      filter['toDate'] = $('#to_date').val();
+    }
+    filter["timezone"] = getTimeZone();
+    socket.emit("get_feedback_dashboard",filter);
+
+}
+
+
+
 $(document).ready(function(){
+
+  /*******Socket events start************************************************-----------------------------------------*/
+    socket.on('receive_feedback_dashboard', function(data){
+      // TODO: process data here
+    });
+  /*******Socket events end************************************************-----------------------------------------*/
+
   // initiaze dates
   $('.input-daterange').datepicker({
       todayBtn: "linked",
@@ -97,6 +137,7 @@ $(document).ready(function(){
     var html = createTable(data);
     $('#feedback_table').html(html);
   }
+  // TODO: need to remove after intigration
   createFeedback(data);
 
   //for text input event
@@ -119,5 +160,21 @@ $(document).ready(function(){
   $("#employee_type").on("change",function(event){
         submitFilters();
   });
+  $('#from_date').datepicker()
+    .on('changeDate', function(e) {
+        // `e` here contains the extra attributes
+        if($('#to_date').val()){
+            submitFilters();
+        }
+  });
+  $('#to_date').datepicker()
+    .on('changeDate', function(e) {
+        // `e` here contains the extra attributes
+        if($('#from_date').val()){
+            submitFilters();
+        }
+  });
+
+
 
 });

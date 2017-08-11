@@ -7,17 +7,22 @@ var debug_error = require('debug')('express-mysql-session:error');
 module.exports = function(connection) {
 
       this.connection = connection;
-      var getquery = function(sql, params, cbf){
+      var getquery = function(sql, params, cbf, type){
+        type = type || "";
         connection.query(sql, params, function(error, rows) {
           console.log("-----",sql,params);
           if (error) {
             // console.log('this.sql', this.sql); //command/query
             console.log("failed in db",error);
           }
-
+          var session;
           try {
+            if (type == "insert") {
+                session = rows;
+            } else{
+                var session = rows[0] ? rows[0] : null;
+            }
 
-            var session = rows[0] ? rows[0] : null;
           } catch (error) {
             debug_error(error);
             return cbf(new Error('Failed to parse data for session: '));
@@ -137,20 +142,14 @@ module.exports = function(connection) {
                    cb && cb();
               });
         	},
-          /*update session log*/
+          /*get top users on session*/
           getTopUsersOnSession : function(data, cb) {
 
-
-            var sql = 'SELECT ??,  FROM ?? WHERE ?? = ? AND ?? = ? LIMIT 1';
-            // SELECT user_id,max(end_time - start_time) as d FROM `user_session` group by user_id order by d desc
+            var sql = 'SELECT user_id,max(end_time - start_time) as d FROM `user_session` group by user_id order by d desc LIMIT ?';
 
             var params = [
-                  "userId",
-                  "AdminLoginDb",
-                  "userId",
-                  userId,
-                  "password",
-                  password,
+
+                  data.limit,
             ];
             console.log(params);
 
@@ -159,12 +158,10 @@ module.exports = function(connection) {
                    cb(err,null);
                  } else {
                      try {
-
                           cb(null,data);
                      } catch (e) {
                           cb(new Error("failed to authenticate"),null);
                      }
-
                  }
             });
           }
@@ -175,27 +172,25 @@ module.exports = function(connection) {
       this.queryDb = {
           setQuery: function(data,cb){
 
-            var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?)';
+            var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
 
             var params = [
               "queryDb",
-              "query",
               "channel",
               "company",
               "sessionId",
               "userId",
-              data.query,
               data.channel,
               data.company,
-              data.session_id,
-              data.user_id
+              data.sessionId,
+              data.userId
             ];
             getquery(sql, params, function(err, data){
                  if(err){
                     return cb && cb(error);
                  }
                  cb && cb(null, data.insertId);
-            });
+            },"insert");
           },
           updateQuery: function(data,cb){
 

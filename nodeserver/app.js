@@ -55,12 +55,13 @@ app.use(bodyParser.json()); // support json encoded bodies
 app.use(bodyParser.urlencoded({ extended: true })); // support encoded bodies
 app.use(express.static('../web'));
 
-/***Common functions need to movr it in module**/
+/***Common functions need to move it in module**/
 
-function getQueryIdForPlatform(query, comapanyId, companyName){
+function getQueryIdForPlatform(companyId, companyName, userId, sessionId, channel){
   var id = 0;
-  if (query && comapanyId && companyName) {
-    getStore.queryDb.setQuery(query, comapanyId, companyName,function(err, data){
+  if (companyId && companyName && userId && sessionId) {
+    var params = {"companyId":companyId, "company":companyName, "userId":userId,  "sessionId":sessionId, "channel":channel }
+    getStore.queryDb.setQuery(params,function(err, data){
         if(err){
           console.log("erro occured",err);
         } else {
@@ -71,6 +72,12 @@ function getQueryIdForPlatform(query, comapanyId, companyName){
   return id;
 
 }
+
+
+/*
+* Fucntionality for routing
+*
+*/
 
 app.get('/',function(req,res){
   if (req.session.name) {
@@ -84,9 +91,7 @@ app.get('/',function(req,res){
       res.render('test', {message: ''});
 
   } else {
-
       res.render('login', {message: ''});
-
   }
 
 });
@@ -103,9 +108,6 @@ app.get('/platform',function(req,res){
         getStore.userDb.setSessionLog({user_id:"demo_user", session_id:req.session.id},function(err){});
       }
       res.render('platform', {message: ''});
-
-
-
 });
 app.post('/login', function(req, res) {
     var user_id = req.body.username;
@@ -118,7 +120,7 @@ app.post('/login', function(req, res) {
 
         } else {
           req.session.admin_name = user_id;
-          // getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
+          getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
           res.redirect("/admin");
         }
     });
@@ -131,9 +133,23 @@ app.get('/admin', function(req, res) {
     } else{
       res.render('login', {message: ''});
     }
-
-
 });
+
+// for feedback page
+app.get('/feedback', function(req, res) {
+    if (req.session.admin_name) {
+        res.render('feedback', {username:req.session.admin_name,  host: serverIp, port: serverPort});
+    } else{
+      res.render('login', {message: ''});
+    }
+});
+
+/*
+* End Fucntionality for routing ------------------------------------------------------------
+*
+*/
+
+
 
 io.use(function(socket, next) {
   sessionMiddleware(socket.request, socket.request.res, next);
@@ -143,7 +159,7 @@ io.sockets.on("connection", function(socket) {
 
   socket.on("disconnect", function() {
     console.log('socket.io disconnect');
-    var user_id = socket.request.session.username;
+    var user_id = socket.request.session.userId;
     var session_id = socket.request.session.id;
     if (socket.request.session.id && socket.request.session.username) {
         getStore.userDb.updateSessionLog({user_id:user_id, session_id:session_id},function(err){});
@@ -152,7 +168,7 @@ io.sockets.on("connection", function(socket) {
   // io.to(socket.id).emit('server_connected', {"stats": {status:true}, "conId": socket.id});
   io.to(socket.id).emit('ur_id', { "stats": {status:true}, "conId": socket.id });
 
-  /** paltform events started here**/
+  /** paltform events started here* --------------------------------------------------------------*/
   socket.on("download_ppt_person", function(data){
       data = JSON.parse(data);
       console.log("got socket call to download person ppt..");
@@ -177,11 +193,12 @@ io.sockets.on("connection", function(socket) {
 
       var date = new Date();
       var input_timestamp = date.getTime();
-      if (!data._id && !data.name){
+      if (!data._id && !data.company){
           var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui", "remote_ip":data.remote_ip};
       }else{
-          var qid = getQueryIdForPlatform(data.query, data._id, data.name);
-          var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip};
+        console.log("innnnn conditions");
+          var qid = getQueryIdForPlatform(data._id, data.company, socket.request.session.userId, socket.request.session.id, "platform");
+          var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
       }
        dataToSend = JSON.stringify(query_obj);
 
@@ -210,7 +227,7 @@ io.sockets.on("connection", function(socket) {
   //get profile Event
   socket.on('get_profile', function(data){
       console.log("in get profile")
-      console.log("data on profile = ",data);
+      // console.log("data on profile = ",data);
       var dataToSend = '';
 
       var date = new Date();
@@ -237,11 +254,10 @@ io.sockets.on("connection", function(socket) {
 
   //get profile Event
   socket.on('get_company', function(data){
-      console.log("data on company = ",data);
+      // console.log("data on company = ",data);
       var dataToSend = '';
       var date = new Date();
       var input_timestamp = date.getTime();
-      // old var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui_p", "remote_ip":data.remote_ip};
       var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui", "remote_ip":data.remote_ip, "_id":data._id,"timestamp":input_timestamp,"url_id":data.url_id};
        dataToSend = JSON.stringify(query_obj);
 
@@ -254,7 +270,7 @@ io.sockets.on("connection", function(socket) {
 
   //get get_feedback Event
   socket.on('get_feedback', function(data){
-      console.log("data on feedback = ",data);
+      // console.log("data on feedback = ",data);
       var dataToSend = '';
 
       var date = new Date();
@@ -272,7 +288,7 @@ io.sockets.on("connection", function(socket) {
   });
   //get get_feedback Event new
   socket.on('get_feedback_new', function(data){
-      console.log('dattaaaa',data);
+      // console.log('dattaaaa',data);
       var dataToSend = {};
 
       var date = new Date();
@@ -290,7 +306,7 @@ io.sockets.on("connection", function(socket) {
   });
 
   socket.on('get_tab_feedback', function(data){
-      console.log('dattaaaa',data);
+      // console.log('dattaaaa',data);
 
        dataToSend = JSON.stringify(data);
 
@@ -319,7 +335,7 @@ io.sockets.on("connection", function(socket) {
   });
 
    socket.on('data_not_found', function(data){
-      console.log("\n\noverview_data", data)
+      // console.log("\n\noverview_data", data)
       socket_id = data.sId
       delete data.sId
       io.to(socket_id).emit("tata_not_found_to_ui", data);
@@ -347,7 +363,7 @@ io.sockets.on("connection", function(socket) {
   });
 
   socket.on('tata_people', function(people_data){
-      console.log("\n\t tata_people", people_data);
+      // console.log("\n\t tata_people", people_data);
      if (people_data) {
 
 
@@ -366,7 +382,7 @@ io.sockets.on("connection", function(socket) {
   });
 
   socket.on('tata_geographic_presence', function(geographic_data){
-      console.log("\n\t geographic_data", geographic_data);
+      // console.log("\n\t geographic_data", geographic_data);
       socket_id = geographic_data.sId
       delete geographic_data.sId
       io.to(socket_id).emit("tata_geographic_presence_to_ui", geographic_data);
@@ -380,7 +396,7 @@ io.sockets.on("connection", function(socket) {
   });
 
   socket.on('tata_client_relation_socket', function(client_relation_data){
-      console.log("\n\t client_relation_data", client_relation_data);
+      // console.log("\n\t client_relation_data", client_relation_data);
       socket_id = client_relation_data.sId
       delete client_relation_data.sId
       io.to(socket_id).emit("tata_client_relation_socket_to_ui", client_relation_data);
@@ -391,7 +407,7 @@ io.sockets.on("connection", function(socket) {
       io.to(socket_id).emit("tata_download_link_to_ui", data.path);
   });
   socket.on('tata_profile', function(data){
-      console.log("\n\t profile", data);
+      // console.log("\n\t profile", data);
       socket_id = data.sId;
       delete data.sId;
       io.to(socket_id).emit("tata_profile_socket_to_ui", data);
@@ -442,10 +458,14 @@ io.sockets.on("connection", function(socket) {
            });
 
   });
-  /** paltform events ends here**/
+  /** paltform events ends here*-------------------------------------------------------------------------------------------*/
 
 
+  /** dashboard events starts here*-------------------------------------------------------------------------------------------*/
+  socket.on('get_feedback_dashboard', function(data){
+      console.log("\n\t feedback request", data);
 
+  });
 
 });
 

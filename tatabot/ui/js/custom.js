@@ -872,7 +872,7 @@ Highcharts.chart({
     chart: {
         renderTo:type,
         type: 'pie',
-        height:300,
+        height:500,
         spacing: [20,20,20,20],
 
 
@@ -884,7 +884,7 @@ Highcharts.chart({
 
     title: {
         text:gtitle,
-        margin: 50
+        margin: 1
 
 
     },
@@ -924,12 +924,12 @@ Highcharts.chart({
 
         name: '',
         data: browserData,
-        size: '75%',
-        innerSize: '75%',
+        size: '50%',
+        innerSize: '50%',
         dataLabels: {
             enabled: true,
             style: {
-                width: '80px'
+                width: '100px'
             },
         },
         showInLegend: true
@@ -954,7 +954,7 @@ Highcharts.chart({
         span = $('#pieChartInfoText_'+type);
         //if(type == "byFunction"){
             span.css('left', textX + (span.width() * -0.65));
-            span.css('top', textY + (span.height() * 1.4));
+            span.css('top', textY + (span.height() * 2.3));
         //} else{
             //span.css('left', (textX + (span.width() ))*1.44);
             //span.css('top', textY + (span.height() * 0.1));

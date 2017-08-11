@@ -232,6 +232,7 @@ class TataChatClass(object):
             response["query"] = redis_data["query_details"].get("query","")
             response["query_id"] = redis_data["query_details"].get("query_id","")
             response["attributes"] = redis_data["query_details"].get("attributes",{})
+            response["data_json"] = redis_data["query_details"].get("data_json",{})
             response["person_name"] = person_name
             response["company_name"] = company_name
             redis_data["query_details"] = response

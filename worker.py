@@ -141,14 +141,19 @@ class Runner(object):
                 if not results:
                     print "no results mongo"
                     results = self.searchResults(company_name, json_data["query"])
+                    results = [res for res in results if "city" in res]
+                    for comp_data in results:
+                        generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
+                        company_id = base64.b64encode(generate_id_string)
+                        comp_data["id"] = company_id
                     self.mongo_obj.storeCompanyList(company_name, results)
 
-                results = [res for res in results if "city" in res]
+                # results = [res for res in results if "city" in res]
                 
-                for comp_data in results:
-                    generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
-                    company_id = base64.b64encode(generate_id_string)
-                    comp_data["id"] = company_id
+                # for comp_data in results:
+                #     generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
+                #     company_id = base64.b64encode(generate_id_string)
+                #     comp_data["id"] = company_id
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 # print json.dumps(results, indent = 4)
                 if results:

@@ -13,7 +13,6 @@ import gearman
 import codecs
 import time
 import json
-import pdb
 import re 
 
 class AskReport(object):
@@ -106,6 +105,7 @@ class AskReport(object):
 				data_from_mongo = record["company_data"]
 				data_dic["data"]["country_list"] = data_from_mongo
 				data_dic["data"]["source_link"] = record.get("source_link", "")
+				print "data received from mongo...!!!"
 				break
 
 		if not data_from_mongo:
@@ -116,8 +116,6 @@ class AskReport(object):
 				for each in country_keywords:
 					url = "http://www.ask.com/web?q=" + company_name + " " + each
 					temp_data[each] = self.getData(company_name, url)
-				print "before verifier"
-				print json.dumps(temp_data , indent = 4)
 				print "\n\n\nafter verifier"
 				company_dict = self.countryVerifier(company_name, temp_data, data_dic)
 				print json.dumps(company_dict , indent = 4)
@@ -156,7 +154,6 @@ class AskReport(object):
 									resp = response.get_text()
 									c_id = GeoText(resp).country_mentions
 									if c_id:
-										# pass
 										temp_output = self.newLocationFinder(response, general_list, c_id)
 										# temp_output = self.getLocations(response, general_list, c_id)
 										
@@ -193,8 +190,7 @@ class AskReport(object):
 				print stime
 			except Exception as e:
 				print traceback.format_exc()
-		# print json.dumps(result, indent = 4)
-		# print json.dumps(data_dic, indent = 4)
+		print json.dumps(result, indent = 4)
 		self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
 		print "send to---------------------> accumulator"
 		return json.dumps({})
@@ -510,7 +506,6 @@ class AskReport(object):
 							break
 			if output:
 				return_data = self.getCountryCodes(output)
-			print json.dumps(return_data, indent = 4)
 		except Exception as e:
 			print "Error in newLocationFinder"
 			print traceback.format_exc()
@@ -524,7 +519,7 @@ class AskReport(object):
 		# resp = response.text
 		# resp = BeautifulSoup(response.content, 'lxml')
 		# response = self.removeSelect(response)
-			resp = response.get_text()
+			resp = response.get_text(separator="\n")
 			# c_id = GeoText(resp).country_mentions
 			# cities = GeoText(resp).cities
 			result_cids = {}
@@ -561,7 +556,6 @@ class AskReport(object):
 		n_ids = [each.strip() for each in ids]
 		reqd_key = filter(lambda x: x.strip() in n_ids, self.city_syn.keys())
 		if reqd_key:
-			print "inside ---->", reqd_key
 			cities = [self.cleaner(each_key) for each_key in self.city_syn[reqd_key[0].strip()]]
 			return_flag = self.checkInSameLine(line, cities)
 			if not return_flag:

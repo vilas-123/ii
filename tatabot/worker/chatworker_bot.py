@@ -142,7 +142,7 @@ class TataChatClass(object):
                     remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options)
                     return_text = self.createCompanyOptions(remaining_companies)
                     response["suggestions"] = True
-                    response["response_text"] = "Please confirm the Organisation you want to know about : " + return_text
+                    response["response_text"] = "I've found more than one entity related to your query. Do select the one you wish to know more about. " + return_text
                     redis_data["company_suggestion_asked"] = True
                     redis_data = self.resetCompanyContext(redis_data)
                     redis_data["fetched_data"]["person_profile"] = {}
@@ -237,8 +237,8 @@ class TataChatClass(object):
             redis_data["query_details"] = response
             
             if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and redis_data["show_not_this_company"]:
-                not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
-                response["response_text"] = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br><br>" + response["response_text"]
+                not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
+                response["response_text"] = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>" + response["response_text"]
              
             try:
                 company_domain = redis_data["company_dict"][0]["company_url"] if "company_dict" in redis_data and redis_data["company_dict"] and redis_data["company_dict"][0] and redis_data["company_dict"][0]["company_url"] else ""            
@@ -256,7 +256,7 @@ class TataChatClass(object):
             redis_data = self.getRecentRedisData(session_id, redis_data)
 
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
-            self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
+            # self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
         except Exception as e:
             print "Exception type in worker is ", e
             print traceback.format_exc()
@@ -597,6 +597,7 @@ class TataChatClass(object):
             data_to_send = {
                 "name": person_name,
                 "company": company_name,
+                "query": redis_data["query_details"],
                 "session_id" : redis_data["session_id"],
                 "company_id" : redis_data["company_dict"][0].get("id",""),
                 "background" : True,
@@ -616,7 +617,7 @@ class TataChatClass(object):
         for btn_id, btn_name in enumerate(label_options):
             show_btn_name = btn_name.replace("_", " ")
             show_btn_name = show_btn_name.title()
-            buttons += '''&nbsp;&nbsp;<input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' selection-type= 'classifier'  comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' />'''
+            buttons += '''<input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' selection-type= 'classifier'  comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' /> '''
 
             # buttons += '''<br><input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' /><br>'''
         response_text = "Can you please specify the section you are looking for?<br>" + buttons
@@ -794,7 +795,7 @@ class TataChatClass(object):
                 else:
                     show_comp_name = each_dict["company_name"] + ", " + each_dict["country"]
                 btn_id = str(int(btn_id)+1)
-                return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' selection-type= 'company' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' /><br>'''
+                return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' selection-type= 'company' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' />'''
                
                 # return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' /><br>'''
                 i = i+1

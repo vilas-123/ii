@@ -2,6 +2,7 @@ import json
 import re
 import redis
 import traceback
+import requests
 from socketIO_client import SocketIO
 from unidecode import unidecode
 from gearman import GearmanClient, GearmanWorker
@@ -293,7 +294,9 @@ class getLinkedData():
 									if k == "img_url":
 										if v:
 											img_url = v.rstrip('/')
-											img_url_div = '<a href="'+str(img_url)+'" target="_blank"><img src="'+str(img_url)+'" style="width:75px;height:75px;"></a>'
+											img_validate = requests.get(img_url)
+											if img_validate.status_code == 200:
+												img_url_div = '<a href="'+str(img_url)+'" target="_blank"><img src="'+str(img_url)+'" style="width:75px;height:75px;"></a>'
 									else:
 										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' +  str(unidecode(v)) + ' <br>'
 								else:

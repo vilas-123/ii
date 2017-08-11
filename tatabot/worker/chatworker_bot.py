@@ -256,7 +256,7 @@ class TataChatClass(object):
             redis_data = self.getRecentRedisData(session_id, redis_data)
 
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
-            self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
+            # self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
         except Exception as e:
             print "Exception type in worker is ", e
             print traceback.format_exc()
@@ -597,6 +597,7 @@ class TataChatClass(object):
             data_to_send = {
                 "name": person_name,
                 "company": company_name,
+                "query": redis_data["query_details"],
                 "session_id" : redis_data["session_id"],
                 "company_id" : redis_data["company_dict"][0].get("id",""),
                 "background" : True,

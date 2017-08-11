@@ -310,14 +310,5 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         gearman_client.submitJob(responder, dataToSend, background=true);
          
     });
-    
-    socket.on("responder_data", function(jsonContent){
-        console.log("responder_data",jsonContent);
-        dataToSend = JSON.parse(jsonContent);
-        sid = dataToSend.socket_id;
-        io.to(sid).emit('resp_message_bot', dataToSend);
-        
-    });
-    
-    
+  
 });

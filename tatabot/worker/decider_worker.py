@@ -106,8 +106,8 @@ class Decider():
             send_to_ui = data_dict.get("send_to_ui", False)
             response_text = ""
             send_answer_flag = False
-            append_light_resp = "<b>I have found the following from the external source.</b> <br><br>"
-            meanwhile_resp = "<b>Here you go. Meanwhile I've got following information from external sources</b><br><br>"
+            append_light_resp = "<b>I have found the following from an external source.</b> <br>"
+            meanwhile_resp = "<b>Here you go. Meanwhile I've got following information from external sources</b><br>"
             
             
             redis_data = self.storeRedisData(unique_id, channel, data_dict)

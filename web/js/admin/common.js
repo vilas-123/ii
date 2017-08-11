@@ -39,6 +39,7 @@ function heading_processor(key){
 }
 
 
+<<<<<<< Updated upstream
 /*
 * this function find outs current protocol
 * params --
@@ -83,3 +84,144 @@ $(document).ready(function(){
 
 
 });
+=======
+
+/*
+* this function creates html table for given data
+* params data {}
+* return string (html of table)
+*/
+function createTable(data){
+  var html = '';
+  if (checkObject(data)) {
+    // create headings
+    var headings = Object.keys(data[0]);
+      if (checkObject(headings)) {
+        var hd_class_name  = '';
+        html += '<thead><tr>';
+        html += '<th style="padding-left: 20px;">No</th>';
+        for(row in headings){
+          if (headings[row] == "sentiment") {
+              hd_class_name = "centiments";
+          } else {
+              hd_class_name = "";
+          }
+          if (headings[row]) {
+                html += '<th class="'+hd_class_name+'">'+heading_processor(headings[row])+'</th>';
+          }
+        }
+        html += '</tr></thead>';
+
+      // create row
+        html += '<tbody>';
+        var cnt = 1;
+        var sh_cnt = '';''
+        for(row in data){
+          if (cnt < 10) {
+            sh_cnt = "0"+cnt;
+          } else {
+            sh_cnt = cnt;
+          }
+          html += '<td style="padding-left: 20px;">'+sh_cnt+'</td>';
+          var rw_class_name = "";
+          var rw_html = '';
+          for(sub_row in data[row]){
+            if (data[row][sub_row]) {
+              rw_html = data[row][sub_row];
+              if (sub_row == "sentiment") {
+                  rw_class_name = "centiments";
+                  if (data[row][sub_row] == "0") {
+                      rw_html = '<img src="images/admin/icon/thumps-down.png" alt="like"/>';
+                  } else {
+                      rw_html = '<img src="images/admin/icon/thumpsup.png" alt="like"/>';
+                  }
+
+              } else if (sub_row == "feedback") {
+                  rw_class_name = "feedbackRow";
+              }
+              else {
+                  rw_class_name = "";
+              }
+
+              html += '<td class="'+rw_class_name+'">'+rw_html+'</td>';
+            }
+          }
+          cnt++;
+          html += '</tr>';
+        }
+        html += '</tbody>';
+      }
+    }
+    return html;
+}
+
+function tableForGivenData(data, key , divId){
+    var html = createTable(data[key]);
+    $('#' + divId).html(html);
+  }
+
+   
+
+   var data = {"feedbackData": [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
+                                "analyst":"Swapnil",
+                                "date":"01-08-2017",
+                                "time":"08:00 AM",
+                                "sentiment":"0"},
+                                {"feedback":"this is test feedback this is test feedback this is test feedback ",
+                                            "analyst":"Swapnil",
+                                            "date":"01-08-2017",
+                                            "time":"08:00 AM",
+                                            "sentiment":"0"},
+                                            {"feedback":"this is test feedback this is test feedback this is test feedback ",
+                                                        "analyst":"Swapnil",
+                                                        "date":"01-08-2017",
+                                                        "time":"08:00 AM",
+                                                        "sentiment":"1"}],
+
+            "failedQueryData": [{"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                  "Name":"Swapnil",
+                                  "Date":"01-08-2017",
+                                  "Time":"08:00 AM"},
+                                                  {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                                  "Name":"Swapnil",
+                                                  "Date":"01-08-2017",
+                                                  "Time":"08:00 AM"},
+                                                                   {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                                                  "Name":"Swapnil",
+                                                                  "Date":"01-08-2017",
+                                                                  "Time":"08:00 AM"}],
+
+            "FailedDownloadedData": [{"Name":"Swapnil",
+                                    "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                    "Date":"01-08-2017",
+                                    "Time":"08:00 AM"},
+                                                {"Name":"Swapnil",
+                                                "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                                "Date":"01-08-2017",
+                                                "Time":"08:00 AM"},
+                                                              { "Name":"Swapnil",
+                                                                "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                                                "Date":"01-08-2017",
+                                                                "Time":"08:00 AM"}],
+            "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
+                                      {"name":"Tata Communication Pune, India","cnt":20},
+                                      {"name":"IBM Technology Limited Pune, India","cnt":30}, 
+                                      {"name":"IBM Technology Limited Pune, India","cnt":60},
+                                      {"name":"Cognizant Technology Limited Pune, India","cnt":70},
+                                      {"name":"Infosys Technology Limited Pune, India","cnt":80}
+                                    ]                                                                      
+          };
+  
+
+   tableForGivenData(data, "feedbackData", "feedback_table");
+   tableForGivenData(data, "failedQueryData", "failedQuery_table");
+   tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
+   tableForGivenData(FailedownloadedData , "topAccount_searches_table");
+
+
+
+/*
+* data for feedback table
+*/
+
+>>>>>>> Stashed changes

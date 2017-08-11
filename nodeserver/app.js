@@ -108,6 +108,7 @@ app.get('/platform',function(req,res){
         getStore.userDb.setSessionLog({user_id:"demo_user", session_id:req.session.id},function(err){});
       }
       res.render('platform', {message: ''});
+
 });
 app.post('/login', function(req, res) {
     var user_id = req.body.username;
@@ -129,7 +130,7 @@ app.post('/login', function(req, res) {
 // for admin user login
 app.get('/admin', function(req, res) {
     if (req.session.admin_name) {
-        res.render('feedback', {username:req.session.admin_name,  host: serverIp, port: serverPort});
+        res.render('admin', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
       res.render('login', {message: ''});
     }

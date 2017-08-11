@@ -39,7 +39,6 @@ function heading_processor(key){
 }
 
 
-<<<<<<< Updated upstream
 /*
 * this function find outs current protocol
 * params --
@@ -84,7 +83,6 @@ $(document).ready(function(){
 
 
 });
-=======
 
 /*
 * this function creates html table for given data
@@ -216,7 +214,7 @@ function tableForGivenData(data, key , divId){
    tableForGivenData(data, "feedbackData", "feedback_table");
    tableForGivenData(data, "failedQueryData", "failedQuery_table");
    tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-   tableForGivenData(FailedownloadedData , "topAccount_searches_table");
+   tableForGivenData(data, "FailedownloadedData" , "topAccount_searches_table");
 
 
 
@@ -224,4 +222,3 @@ function tableForGivenData(data, key , divId){
 * data for feedback table
 */
 
->>>>>>> Stashed changes

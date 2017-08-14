@@ -148,12 +148,13 @@ class Runner(object):
                         comp_data["id"] = company_id
                     self.mongo_obj.storeCompanyList(company_name, results)
 
-                # results = [res for res in results if "city" in res]
-                
-                # for comp_data in results:
-                #     generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
-                #     company_id = base64.b64encode(generate_id_string)
-                #     comp_data["id"] = company_id
+                results = [res for res in results if "city" in res]
+
+                for comp_data in results:
+                    generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
+                    company_id = base64.b64encode(generate_id_string)
+                    comp_data["id"] = company_id
+
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 # print json.dumps(results, indent = 4)
                 if results:
@@ -282,6 +283,7 @@ class Runner(object):
         req_obj = requests.Session()
         # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
         req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
+
         return req_obj
 
     def login_iv(self):

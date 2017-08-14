@@ -177,6 +177,7 @@ app.get('/bot',function(req,res){
           res.render('userlogin', {message: ''});
       }
 
+
 });
 
 
@@ -203,7 +204,7 @@ app.post('/login', function(req, res) {
 // for admin user login
 app.get('/admin', function(req, res) {
     if (req.session.admin_name) {
-        res.render('feedback', {username:req.session.admin_name,  host: serverIp, port: serverPort});
+        res.render('admin', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
       res.render('login', {message: ''});
     }

@@ -10,11 +10,11 @@
     <!-- Bootstrap -->
     <link href="css/bootstrap.min.css" rel="stylesheet">
     <link href="css/bootstrap-theme.min.css" rel="stylesheet">
-    <link href="css/datepicker.css" rel="stylesheet">
+    <link href="css/admin/datepicker.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.12.4/css/bootstrap-select.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet">
-    <link href="css/stylesheet.css" rel="stylesheet">
+    <link href="css/admin/stylesheet.css" rel="stylesheet">
 
     <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
@@ -28,7 +28,7 @@
       <div class="container">
         <div class="navbar-header">          
           <a class="navbar-brand tataCommunicationLogo" href="#">
-          <span><img src="images/tataBotLogo.png" alt="tata communication" /></span>
+          <span><img src="images/admin/tataBotLogo.png" alt="tata communication" /></span>
           <span>&nbsp|&nbsp Marketing Insights</span>
           </a>          
         </div>
@@ -72,68 +72,115 @@
         <div class="col-xs-12 col-md-4">
           <div class="grayBox">
             <div class="TableHeading">
-              <span>Top Users <img src="images/icon/topuser.png" /></span>
+              <span>Top Users <img src="images/admin/icon/topuser.png" /></span>
                <a href="#" class="pull-right"><img src="images/icon/plus.png"></a>
             </div>
-            <ul class="list-group">
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">327</span></li>
+            <ul class="list-group color_strips" id="topUsersList">
+    <!-- <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">327</span></li>
     <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">301</span></li>
     <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">250</span></li>
     <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
     <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
+    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li> -->
   </ul>
           </div>
         </div>
         <div class="col-xs-12 col-md-4">
           <div class="grayBox">
             <div class="TableHeading">
-              <span>Top Users Based on Session <img src="images/icon/user-by-session.png" /></span>
-               <a href="#" class="pull-right"><img src="images/icon/plus.png"></a>
+              <span>Top Users Based on Session <img src="images/admin/icon/user-by-session.png" /></span>
+               <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
             </div>
-            <ul class="list-group">
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">327</span></li>
+            <ul class="list-group color_strips" id="topUsers_based_on_session">
+   <!--  <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">327</span></li>
     <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">301</span></li>
     <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">250</span></li>
     <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
     <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
+    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li> -->
   </ul>
           </div>
         </div>
-        <div class="col-xs-12 col-md-4"></div>
+        <div class="col-xs-12 col-md-4">
+        <div class="displaBox">
+
+          <div class="bord download_no_box">
+            <span class="bordHeading">File Downloaded</span>
+            <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
+            <span class="displayNumber" id="no_of_files_downloaded"></span>
+          </div>
+
+          <div class="bord query_no_box">
+            <span class="bordHeading" style="margin-top: 10px;">Failed Queries</span>
+            <a href="#" class="pull-right" style="margin-top: -10px;"><img src="images/admin/icon/plus.png"></a>
+            <span class="displayNumber" id="no_of_failed_queris"></span>
+          </div>
+
+          </div>
+        </div>
         </div>
 
       <div class="row">
         <div class="col-xs-12 col-md-8">
           <div class="grayBox">
             <div class="TableHeading">
-              <span>Top Account Searches <img src="images/icon/account-searches.png" /></span>
-               <a href="#" class="pull-right"><img src="images/icon/plus.png"></a>
+              <span>Top Account Searches <img src="images/admin/icon/account-searches.png" /></span>
+               <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
             </div>
-            <ul class="list-group">
-    <li class="list-group-item"><a href="#"> Cognizant Technology Limited Pune,  India</a><span class="badge">327</span></li>
+            <ul class="list-group" id="top_account_searches">
+    <!-- <li class="list-group-item"><a href="#"> Cognizant Technology Limited Pune,  India</a><span class="badge">327</span></li>
     <li class="list-group-item"><a href="#"> Tata Communication Pune,  India  </a> <span class="badge">301</span></li>
     <li class="list-group-item"><a href="#"> IBM Technology Limited Pune,  India </a>  <span class="badge">250</span></li>
     <li class="list-group-item"><a href="#"> IBM Technology Limited Pune,  India</a>   <span class="badge">3</span></li>
     <li class="list-group-item"><a href="#"> Cognizant Technology Limited Pune,  India </a>   <span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#"> Infosys Technology Limited Pune,  India</a>   <span class="badge">3</span></li>
+    <li class="list-group-item"><a href="#"> Infosys Technology Limited Pune,  India</a>   <span class="badge">3</span></li> -->
   </ul>
           </div>
         </div>
         <div class="col-xs-12 col-md-4">
           <div class="grayBox">
             <div class="TableHeading">
-              <span>Top Account Searches <img src="images/icon/account-searches.png" /></span>
-               <a href="#" class="pull-right"><img src="images/icon/plus.png"></a>
+              <span>Ongoing Chats <img src="images/admin/icon/chat.png" /></span>              
+               <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
+               <span class="pull-right">Active (25)</span>
             </div>
             <ul class="list-group">
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">327</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">301</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">250</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
+    <li class="list-group-item">
+      <span class="profileThum"><span class="status"></span></span>
+      <a href="#" class="profileName">Johnathan  Doe</a>
+      <span class="online_status">Active from<br/>08:00 am</span>
+      <span class="clearfix"></span>
+    </li>
+    <li class="list-group-item">
+      <span class="profileThum"><span class="status"></span></span>
+      <a href="#" class="profileName">Johnathan  Doe</a>
+      <span class="online_status">Active from<br/>08:00 am</span>
+      <span class="clearfix"></span>
+    </li>
+    <li class="list-group-item">
+      <span class="profileThum"><span class="status"></span></span>
+      <a href="#" class="profileName">Johnathan  Doe</a>
+      <span class="online_status">Active from<br/>08:00 am</span>
+      <span class="clearfix"></span>
+    </li>
+    <li class="list-group-item">
+      <span class="profileThum"><span class="status"></span></span>
+      <a href="#" class="profileName">Johnathan  Doe</a>
+      <span class="online_status">Active from<br/>08:00 am</span>
+      <span class="clearfix"></span>
+    </li>
+    <li class="list-group-item">
+      <span class="profileThum"><span class="status"></span></span>
+      <a href="#" class="profileName">Johnathan  Doe</a>
+      <span class="online_status">Active from<br/>08:00 am</span>
+      <span class="clearfix"></span>
+    </li>
+    <li class="list-group-item">
+      <span class="profileThum"><span class="status"></span></span>
+      <a href="#" class="profileName">Johnathan  Doe</a>
+      <span class="online_status">Active from<br/>08:00 am</span>
+      <span class="clearfix"></span>
+    </li>
   </ul>
           </div>
         </div>
@@ -145,121 +192,20 @@
     <div class="row">
     <div class="col-xs-12">
       <!-- <div class="TableHeading">
-        <span>User Feedback <img src="images/icon/feedback.png" /></span>
-        <a href="#" class="pull-right"><img src="images/icon/plus.png"></a>
+        <span>User Feedback <img src="images/admin/icon/feedback.png" /></span>
+        <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
       </div> -->
     </div>
       <div class="col-xs-12">
         <div class="tableContainer">
     <div class="table-responsive">
     <div class="TableHeading">
-        <span>User Feedback <img src="images/icon/feedback.png" /></span>
-        <a href="#" class="pull-right"><img src="images/icon/plus.png"></a>
+        <span>User Feedback <img src="images/admin/icon/feedback.png" /></span>
+        <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
       </div>
-      <table class="table table-hover" style="margin-top:3px;">
-    <thead>
-      <tr>
-        <th>No</th>
-        <th>Feedback</th>
-        <th>Analyst</th>
-        <th>Date</th>
-        <th>Time</th>
-        <th class="centiments">Sentiment</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>01</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumpsup.png" alt="like"/></td>
-      </tr>
-      <tr>
-        <td>02</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumpsup.png" alt="like"/></td>
-      </tr>
-      <tr>
-        <td>03</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumps-down.png" alt="like"/></td>
-      </tr>
-
-      <tr>
-        <td>01</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumpsup.png" alt="like"/></td>
-      </tr>
-      <tr>
-        <td>02</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumpsup.png" alt="like"/></td>
-      </tr>
-      <tr>
-        <td>03</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumps-down.png" alt="like"/></td>
-      </tr>
-
-      <tr>
-        <td>01</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumpsup.png" alt="like"/></td>
-      </tr>
-      <tr>
-        <td>02</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumpsup.png" alt="like"/></td>
-      </tr>
-      <tr>
-        <td>03</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumps-down.png" alt="like"/></td>
-      </tr>
-      <tr>
-        <td>02</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumpsup.png" alt="like"/></td>
-      </tr>
-      <tr>
-        <td>03</td>
-        <td class="feedbackRow">Lorem ipsum company ratio not correctd as per marketing report</td>
-        <td>Rahul Verma</td>
-        <td>01-08-2017</td>
-        <td>08:00 AM</td>
-        <td class="centiments"><img src="images/icon/thumps-down.png" alt="like"/></td>
-      </tr>
-    </tbody>
-  </table>
+      <table class="table table-hover" style="margin-top:3px;" id="feedback_table">   
+      
+      </table>
     </div>
     </div>
       </div>
@@ -274,6 +220,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.12.4/js/bootstrap-select.min.js
     "></script>
     <script src="js/bootstrap-datepicker.js"></script>
+    <script src="js/admin/common.js"></script>
+    <script src="js/admin/admin.js"></script>
     <script type="text/javascript">
             // When the document is ready
             $(document).ready(function () {

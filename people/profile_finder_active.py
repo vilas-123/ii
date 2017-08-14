@@ -65,7 +65,7 @@ class ProfileFinder(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
-        self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
+        # self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
         
         
         print "wait logging in LinkedIn"
@@ -74,7 +74,9 @@ class ProfileFinder(object):
         self.linkedinLogin()
         print "Now ready ..."
     
-    def botPPTgen(self, ppl_data, session_id, ppl_name):
+    def botPPTgen(self, ppl_data, data_dict):
+        session_id = data_dict["session_id"]
+        ppl_name = data_dict["name"]
         ppl_data = json.loads(ppl_data)
         if "data_info" in ppl_data:
             ppt_data = ppl_data["data_info"]
@@ -91,27 +93,30 @@ class ProfileFinder(object):
                 resp = "Sorry, I couldn't find information for " + ppl_name  
         else:
             resp = "Sorry, I couldn't find information for " + ppl_name  
-        
-        socketIO = SocketIO('localhost', self.config["sfbbot_node_port"], transports=['websocket'])
-        socketIO.emit("send_prsn_ppt_to_ui", dict(response_text = resp, sId = session_id))
-        socketIO.disconnect()
-        del socketIO
+        data_to_decider = data_dict["query"]
+        data_to_decider["response_text"] = resp
+        data_to_decider["send_to_ui"] = True
+        self.gm_client.submit_job("tatabot_response_decider", json.dumps(data_to_decider), background = True)
+        # socketIO = SocketIO('localhost', self.config["sfbbot_node_port"], transports=['websocket'])
+        # socketIO.emit("send_prsn_ppt_to_ui", dict(response_text = resp, sId = session_id))
+        # socketIO.disconnect()
+        # del socketIO
         
     
-    def personRunner(self, gearman_job, job):
-        print "in PersonRunner"
-        return_value = {}
-        data = json.loads(job.data)
-        link = data["link"]
-        name = data["name"]
-        print link, name
-        # return_value = self.linkedin_obj.getKeyPoepleInfo(link, name , self.driver)
-        return_value = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name)
-        
-        if "background" in data:
-            self.botPPTgen(return_value, data["session_id"], name)
-        
-        return return_value
+    # def personRunner(self, gearman_job, job):
+    #     print "in PersonRunner"
+    #     return_value = {}
+    #     data = json.loads(job.data)
+    #     link = data["link"]
+    #     name = data["name"]
+    #     print link, name
+    #     # return_value = self.linkedin_obj.getKeyPoepleInfo(link, name , self.driver)
+    #     return_value = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name)
+    #     
+    #     if "background" in data:
+    #         self.botPPTgen(return_value, data["session_id"], name)
+    #     
+    #     return return_value
     
     def serverMongoCheck(self):
         server_db = False
@@ -335,7 +340,7 @@ class ProfileFinder(object):
         return company_overview
     
     def checkTataClient(self, company):
-        existing_customer = False,
+        existing_customer = False
         if company in self.companies_dict:
             # company_dict = self.companies_dict[company]
             existing_customer = True
@@ -574,7 +579,7 @@ class ProfileFinder(object):
         if "background" in data_dict:
             output = { "data_info" : data_to_send, "company": company, "name" : name}
             
-            self.botPPTgen(json.dumps(output), data_dict["session_id"], data_dict["name"])
+            self.botPPTgen(json.dumps(output), data_dict)
 
         if call_from_tatabot and start_crawling_flag:
             feature_data = {

@@ -65,10 +65,7 @@ socket.on('connect', function(){
     return data;
  }
 
-socket.on('initial_msg', function(initial_msg){
-    console.log("\n initial_msg = ", initial_msg);
-    $(".bot-welcome-text").append(initial_msg.response_text)
-});
+
 
 
 socket.on('disc_count', function(data) { //connected event
@@ -194,7 +191,7 @@ var BuildHTML = function () {
   }
 //<div class="time">2.00 PM</div>
   BuildHTML.prototype._build = function _build(text, who) {
-    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated bounceIn"></div>\n              <div class="' + this.textWrapper + '"></div>\n            </div>';
+    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated bounceIn"></div>\n              <div class="' + this.textWrapper + '"></div>\n            </div><div class="clear"></div>';
   };
 
   BuildHTML.prototype.me = function me(text) {
@@ -422,7 +419,12 @@ $(document).ready(function () {
         }
         return data_to_convert
     }
-    
+
+    socket.on('initial_msg', function(initial_msg){
+        console.log("\n initial_msg = ", initial_msg);
+        messenger.recieve(initial_msg.response_text);
+    //$(".bot-welcome-text").append(initial_msg.response_text)
+    });
 
   socket.on('resp_message_bot', function(data) {
     receiveMessage(data)

@@ -55,7 +55,7 @@ def geographyFeature(geography_json, query, comp_data):
     if country_list:
         country_list = list(set(country_list))
         print country_list
-        final_answer = company_name + " is loacted in "
+        final_answer = company_name + " is located in "
         final_answer += join.join(country_list)
     return final_answer, {}
     
@@ -429,7 +429,13 @@ def ictFeature(ict_json, query, comp_data):
                 response_text = "The Expenditure on : <br/>" + ", <br/>".join(return_value) + " and " + last_value + "."
             else:
                 return_value = list(set(return_value))
-                response_text = "The Expenditure on " + "".join(return_value) + "."
+                # Total ICT Expenditure
+                text_val = "".join(return_value)
+                response_text = "The Expenditure on " + text_val + "."
+                if "Total ICT" in text_val:
+                    response_text = text_val + "."
+                    
+                
     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
     
     attributes = {

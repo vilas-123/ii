@@ -3,6 +3,7 @@ from selenium.webdriver.common.keys import Keys
 import json
 import re, traceback
 import gearman
+import subprocess
 from pyvirtualdisplay import Display
 from unidecode import unidecode
 import time
@@ -14,6 +15,7 @@ class twit(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
+        self.login_time = 0
         self.login()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task('twitter_analysis',self.extract)
@@ -43,11 +45,17 @@ class twit(object):
             WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,"//*[@id='allow']")))
             login_attempt = self.browser.find_element_by_xpath("//*[@id='allow']")
             login_attempt.submit()
+            self.login_time = time.time()
             print "login successful"
         except Exception as e:
             print traceback.format_exc()
 
     def extract(self,job,gearman_job):
+        current_time = time.time()
+        print "Login Time: ", self.login_time
+        print "Current Time: ", current_time
+        if self.login_time and (current_time - self.login_time > 12000):
+            self.login()
         twit_analysis = {"most_retweeted":{},
                          "users_most_retweeted":{}
                         }
@@ -86,11 +94,19 @@ class twit(object):
             if "array_hashtags" in data and data["array_hashtags"]:
                 twit_analysis["hashtags_most_used"] = { "#"+key: value for key, value in data["array_hashtags"].items()}
         except Exception as e:
+            print "===Error===\n"
             print traceback.format_exc()
+            self.restartWorker()
         
         self.browser.get("http://www.twitonomy.com/dashboard.php")
         print json.dumps(twit_analysis, indent=4)
         return json.dumps(twit_analysis)
+
+    def restartWorker(self):
+        print "\nRestarting worker.."
+        subprocess.call(['chmod', 'u+x', "people/killall.sh"])
+        subprocess.call("people/killall.sh", shell=True)
+        print "Done"
 
 
 if __name__ == '__main__':

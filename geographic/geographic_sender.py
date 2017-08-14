@@ -203,6 +203,7 @@ class GeographicSender(object):
        except:
            print traceback.format_exc()
        temp_country_list = []
+       final_json["source_link"] = list(set(final_json["source_link"]))
        replica_json = self.replicaJson(final_json)
        return final_json, replica_json
     

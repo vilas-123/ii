@@ -58,9 +58,9 @@ class GetBloomberg(object):
             }
             output.append(temp)
         for item in output:
-            cxo_list = ["ceo","cfo", "cto", "coo", "cro", "cio", "cmo", "chief", "chairman"]
-            if any(i in item["title"].lower() for i in cxo_list) :
-                item["cxo"] = True
+            # cxo_list = ["ceo","cfo", "cto", "coo", "cro", "cio", "cmo", "chief", "chairman"]
+            # if any(i in item["title"].lower() for i in cxo_list) :
+            item["cxo"] = True
                     
         if output:
             output = self.replaceIdByPersonId(output)

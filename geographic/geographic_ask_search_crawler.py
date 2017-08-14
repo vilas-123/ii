@@ -99,7 +99,7 @@ class AskReport(object):
 			company_id = company_dict[0]["id"]
 			# print json.dumps(company_dict[0], indent = 4)
 		req_obj = { "collection_name": self.config["geographic_collection"], "company_id": company_id }
-
+		
 		for record in self.mongo_obj.getCompanyData(req_obj):
 			if "ask" in record.get("source_name", ""):
 				data_from_mongo = record["company_data"]
@@ -178,7 +178,9 @@ class AskReport(object):
 						print "failed for:   ", key
 						print traceback.format_exc()
 						continue
+				result = []
 				result = self.dataMerger(general_list, a_tag_output, second_rule_output, state_city_output)
+				print json.dumps(result, indent = 4)
 				if sources:
 					sources = list(set(sources))
 					data_dic["data"]["source_link"] = sources
@@ -190,7 +192,6 @@ class AskReport(object):
 				print stime
 			except Exception as e:
 				print traceback.format_exc()
-		print json.dumps(result, indent = 4)
 		self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
 		print "send to---------------------> accumulator"
 		return json.dumps({})

@@ -20,7 +20,8 @@ module.exports = function(connection) {
             if (type == "insert") {
                 session = rows;
             } else{
-                var session = rows[0] ? rows[0] : null;
+                console.log(rows);
+                var session = rows ? rows : null;
             }
 
           } catch (error) {
@@ -30,15 +31,37 @@ module.exports = function(connection) {
           cbf(null, session);
       });
     };
+    var getResult = function(sql, params, flag, cb){
+      getquery(sql, params, function(err, data){
+           if(err){
+             cb(err,null);
+           } else {
+               try {
+                    if (flag) {
+                        cb(null,data[0]);
+                    } else {
+                        cb(null,data);
+                    }
+
+               } catch (e) {
+                    console.log(e);
+                    cb(new Error("no recoed found"),null);
+               }
+
+           }
+      });
+    };
       /*user related queries*/
       this.userDb = {
         getSession : function(session_id, cb) {
 
-            var sql = 'SELECT ?? AS data FROM ?? LIMIT 1';
+            var sql = 'SELECT ?? AS data FROM ?? WHERE ?? = ? LIMIT 1';
 
             var params = [
-              "data",
+              "session_id",
               "sessions",
+              "session_id",
+              session_id
             ];
 
             getquery(sql, params, function(err, data){
@@ -46,8 +69,8 @@ module.exports = function(connection) {
                    cb(err,null);
                  } else {
                      try {
-                          data = JSON.parse(data);
-                          cb(null,data);
+                          var row = data[0] ? data[0] : null;
+                          cb(null,row);
                      } catch (e) {
                           cb(new Error("failed to parse data"),null);
                      }
@@ -69,23 +92,45 @@ module.exports = function(connection) {
                     password,
               ];
               console.log(params);
+              getResult(sql, params,1, cb);
 
-              getquery(sql, params, function(err, data){
-                   if(err){
-                     cb(err,null);
-                   } else {
-                       try {
-
-                            cb(null,data);
-                       } catch (e) {
-                            cb(new Error("failed to authenticate"),null);
-                       }
-
-                   }
-              });
             },
+            // check authentication for user
+            checkAuthUser : function(username, password, cb) {
+
+                var sql = 'SELECT ??,?? FROM ?? WHERE ?? = ? AND ?? = ? LIMIT 1';
+
+                var params = [
+                      "id",
+                      "type",
+                      "userDb",
+                      "username",
+                      username,
+                      "password",
+                      password,
+                ];
+
+
+              getResult(sql, params, 1, cb);
+              },
+              // check authentication for user
+              getUserListBytype : function(type, cb) {
+
+                  var sql = 'SELECT ?? FROM ?? WHERE ?? = ?';
+
+                  var params = [
+                        "id",
+                        "userDb",
+                        "type",
+                        type,
+
+                  ];
+                  getResult(sql, params, 0, cb);
+
+                },
           /*store start timestamp to session*/
           setSessionLog : function(data, cb) {
+
 
               var starttime;
               starttime = Date.now() ;
@@ -93,7 +138,8 @@ module.exports = function(connection) {
                 starttime = new Date(starttime);
               }
               starttime = Math.round(starttime.getTime() / 1000);
-              var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+
+              var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE ?? = VALUES(??)';
 
               var params = [
                 "user_session",
@@ -104,7 +150,10 @@ module.exports = function(connection) {
                 data.user_id,
                 data.session_id,
                 starttime,
-                starttime
+                starttime,
+                "end_time",
+                "end_time",
+
               ];
               getquery(sql, params, function(err, data){
                    if(err){

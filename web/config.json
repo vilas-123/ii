@@ -24,5 +24,21 @@
     "people_name_collection" : "tata_people_name_collection",
     "sfbbot_node_port": 8077,
     "feedback_reply" : "tatacomm_feedback_reply",
-    "refresh_call" : "tatacomm_refresh_reply"
+    "refresh_call" : "tatacomm_refresh_reply",
+    "tcp_type":"websocket",
+    "collection_name":"tatacomms",
+    "idgen_gearman_name" : "tatacommsId",
+    "bot_chat_worker": "tatacomms_chatworker",
+    "agent_reply" : "tatacomms_agent",
+    "send_escalate_verify" : "tatacomms_escalate",
+    "dashboard_db_reader":"dashboard_tatacomms_interface",
+    "alice":"tata_comms",
+    "random_bot": "tatabot_alice_random",
+    "get_linked_in":"tata_person_active",
+    "ppt_names_mongodb":"tata_company_data",
+    "redis_db" : "11",
+    "tata_extractor_server_port" : 7054,
+    "initial_msg_worker" : "tatacomm_initial_msg_worker",
+    "bot_responder" : "tatacomm_bot_responder"
+
 }

@@ -10,6 +10,7 @@ var bodyParser = require('body-parser');
 var MySQLStore = require('express-mysql-session')(session);
 var cookieParser = require('cookie-parser');
 var Gearman = require("node-gearman");
+var redis = require("redis");
 var fs = require("fs");
 var config = JSON.parse(fs.readFileSync('../web/config.json', 'utf8'));
 var ui_config = JSON.parse(fs.readFileSync('../web/ui_config.json', 'utf8'));
@@ -25,6 +26,18 @@ var MongoClient = require('mongodb').MongoClient;
 var bot_name = ui_config.bot_name;
 var profile_worker = worker_config.person_2;
 var send_to_aws = false;
+
+//bot specific settings
+var redis_db_name = config.redis_db;
+var chat_worker = config.chat_worker;
+var responder = config.bot_responder;
+var bot_name = ui_config.bot_name;
+var fb_socket_id = "";
+var initial_msg_worker = config.initial_msg_worker;
+var db_obj = {db:redis_db_name};
+var redisclient = redis.createClient(db_obj);
+
+
 
 
 var gearman_client = new Gearman(gearmanip, gearmanport);
@@ -56,7 +69,11 @@ app.use(bodyParser.urlencoded({ extended: true })); // support encoded bodies
 app.use(express.static('../web'));
 
 /***Common functions need to move it in module**/
-
+/*
+* function for genrate query id
+* params companyId companyName userId sessionId channel
+* return id
+*/
 function getQueryIdForPlatform(companyId, companyName, userId, sessionId, channel){
   var id = 0;
   if (companyId && companyName && userId && sessionId) {
@@ -73,55 +90,112 @@ function getQueryIdForPlatform(companyId, companyName, userId, sessionId, channe
 
 }
 
+/*
+* function for genrate query id
+* params userType
+* return array of ids matched with type
+*/
+function getUserListBytype(userType, cb){
+
+  if (userType) {
+    getStore.userDb.getUserListBytype(userType,function(err, data){
+        if(err){
+          console.log("erro occured",err);
+          return cb(err, null);
+        } else {
+          console.log("ids list", data);
+          if (data) {
+              var ids = [];
+              for (var i = 0; i < data.length; i++) {
+                ids.push(data[i].id);
+              }
+          }
+          return cb(null, ids);
+        }
+    });
+  }
+
+}
+
 
 /*
 * Fucntionality for routing
 *
 */
 
-app.get('/',function(req,res){
-  if (req.session.name) {
-      getStore.userDb.getSession(req.session.id,function(err, data){
-          if(err){
-            console.log("erro occured",err);
+/*
+* added for user login
+*/
+app.post('/userlogin', function(req, res) {
+    var user_id = req.body.username;
+    var token = req.body.password;
+
+    getStore.userDb.checkAuthUser(user_id,  token ,function(err, data){
+        if (err) {
+              console.log("error",err);
+              res.render('userlogin', { message: '#error' });
+
+        } else {
+          req.session.username = user_id;
+          req.session.type = data.type;
+          req.session.user_id = data.id;
+          getStore.userDb.setSessionLog({user_id:data.id, session_id:req.session.id},function(err){});
+          if (req.session.type == "analyst") {
+              res.redirect("/");
           } else {
-            console.log("-------",data);
+            res.redirect("/bot");
           }
+
+        }
       });
-      res.render('test', {message: ''});
-
-  } else {
-      res.render('login', {message: ''});
-  }
-
-});
+    });
 /*
 * added for redirect to platform page with auth
 */
-app.get('/platform',function(req,res){
+app.get('/',function(req,res){
       // TODO: add auth code here
-      if (!req.session.username) {
-        req.session.username = "demo_user";
-        req.session.type = "analyst";
-        req.session.userId = "demo_user";
 
-        getStore.userDb.setSessionLog({user_id:"demo_user", session_id:req.session.id},function(err){});
+      if (req.session.username) {
+          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+          res.render('platform', {message: ''});
+      } else {
+          res.render('userlogin', {message: ''});
       }
-      res.render('platform', {message: ''});
+
 });
+
+/*
+* added for bot page
+*/
+app.get('/bot',function(req,res){
+      // TODO: add auth code here
+
+      if (req.session.username) {
+          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+          res.render('bot', {message: ''});
+      } else {
+          res.render('userlogin', {message: ''});
+      }
+
+});
+
+
 app.post('/login', function(req, res) {
     var user_id = req.body.username;
     var token = req.body.password;
 
     getStore.userDb.checkAuth(user_id,  token ,function(err, data){
         if (err) {
-          console.log("sdsdsdsdsd");
               res.render('login', { message: '#error' });
-
         } else {
-          req.session.admin_name = user_id;
-          getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
-          res.redirect("/admin");
+          if (data) {
+            req.session.admin_name = user_id;
+            getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
+            res.redirect("/admin");
+          } else {
+              res.render('login', {message: '#error'});
+          }
+
         }
     });
 
@@ -167,7 +241,6 @@ io.sockets.on("connection", function(socket) {
   });
   // io.to(socket.id).emit('server_connected', {"stats": {status:true}, "conId": socket.id});
   io.to(socket.id).emit('ur_id', { "stats": {status:true}, "conId": socket.id });
-
   /** paltform events started here* --------------------------------------------------------------*/
   socket.on("download_ppt_person", function(data){
       data = JSON.parse(data);
@@ -197,7 +270,7 @@ io.sockets.on("connection", function(socket) {
           var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui", "remote_ip":data.remote_ip};
       }else{
         console.log("innnnn conditions");
-          var qid = getQueryIdForPlatform(data._id, data.company, socket.request.session.userId, socket.request.session.id, "platform");
+          var qid = getQueryIdForPlatform(data._id, data.company, socket.request.session.username, socket.request.session.id, "platform");
           var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
       }
        dataToSend = JSON.stringify(query_obj);
@@ -294,8 +367,8 @@ io.sockets.on("connection", function(socket) {
       var date = new Date();
       var input_timestamp = date.getTime();
 
-      var query_obj = {'data':data["data"],"socket_id": socket.id,"channel": "ui","_id":data["_id"],"remote_ip": data["remote_ip"],"timestamp":data["timestamp"]};
-
+      var query_obj = {'data':data["data"],"socket_id": socket.id,"channel": "ui","_id":data["_id"],"remote_ip": data["remote_ip"],"timestamp":data["timestamp"], "user_id": socket.request.session.user_id};
+      console.log("after feedback", query_obj);
        dataToSend = JSON.stringify(query_obj);
 
        var job = gearman_client.submitJob('feedback_new', dataToSend, background = true);
@@ -461,9 +534,200 @@ io.sockets.on("connection", function(socket) {
   /** paltform events ends here*-------------------------------------------------------------------------------------------*/
 
 
+      // save socket Id
+      socket.on("send_socket_id",function(data){
+          if(data.channel == "fb"){
+              fb_socket_id = socket.id;
+          }else if(data.channel == "intercom"){
+              intercom_socket_id = socket.id;
+          }
+      });
+      // to send intial msg to client bot
+      socket.on("initial_msg_send", function(data){
+        if (data) {
+            try {
+                user_data = JSON.stringify(data);
+
+                var job_first_msg = gearman_client.submitJob(initial_msg_worker, user_data);
+                job_first_msg.on("data", function(data){
+                    var jsonContent = JSON.parse(data);
+                    io.to(socket.id).emit('initial_msg', jsonContent);
+                });
+                job_first_msg.on("end", function(){
+                    console.log("Job intial msg completed!");
+                });
+                job_first_msg.on("error", function(error){
+                    console.log("Initial msg error: ",error.message);
+                });
+            } catch (e) {
+              console.log("exception in intial event",e);
+            }
+        }
+
+      });
+
+      //Message Event
+      socket.on('message_bot', function(data){
+          console.log("data on message = ",data);
+          var dataToSend = '';
+          var cust_chat_data = {"chat_text": data.query , "username": "customer" , "escpSendId": socket.id};
+          if (iIds.lightId.length !== 0 ){ // user message to agent
+              console.log("\n\n user message to agent = ",cust_chat_data);
+              io.to(iIds.lightId[0]).emit('to_agent', cust_chat_data);
+          }
+          var date = new Date();
+          var input_timestamp = date.getTime();
+
+          if(data.channel === "ui"){
+              var cust_info = {'firstName':'', 'lastName':''};
+              var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip};
+
+          }else{
+              var query_obj = JSON.parse(data);
+              query_obj.remote_ip = "sfb";
+          }
+
+           dataToSend = JSON.stringify(query_obj);
+           var job = gearman_client.submitJob(chat_worker, dataToSend);
+           job.on("data", function(data){
+              var jsonContent = JSON.parse(data);
+              console.log("\n data from chat worker = ",jsonContent);
+              var socket_id = getSocketID(jsonContent.sessionId);
+              job.on("end", function(){
+                  value = JSON.parse(data);
+                  sId = value.sessionId;
+                  redisclient.get(sId, function(err, reply) {
+                      var redis_data = reply;
+                      var redis_obj = JSON.parse(redis_data);
+                      console.log("redis_obj", redis_obj);
+                      socket.emit("contexts_name_to_ui", redis_obj, sId);
+                  });
+                  console.log("ui entered");
+
+                  if(jsonContent !== undefined && 'response_text' in jsonContent){
+                      var br_tag = jsonContent.response_text.indexOf('<br>') !== -1;
+                      if(jsonContent.escalated !== 1){
+                          if (jsonContent.channel == "Calendar"){
+                              io.to(socket.id).emit('resp_message_outlook', jsonContent);
+                          }else{
+                              if (jsonContent.response_text == "DONT_SEND_RESPONSE"){
+                                      //socket.on("platform_tab_data_bot", function(data){
+                                      //    data.user_query = jsonContent.user_query;
+                                      //    data.comp_data = jsonContent.comp_data;
+                                      //    dataToSend = JSON.stringify(data);
+                                      //    gearman_client.submitJob(responder, dataToSend, background=true);
+                                      //});
+                                      //
+                                      //socket.on("responder_data", function(jsonContent){
+                                      //    sid = jsonContent.socket_id;
+                                      //    io.to(sid).emit('resp_message', jsonContent);
+                                      //});
+                              }
+                              else{
+  //                              original command
+                                  //io.to(socket.id).emit('resp_message', jsonContent)
+                                  //console.log("DATA ===> " + JSON.stringify(jsonContent));
+                                  console.log("Submitting job to response_decider");
+                                  var gjob = gearman_client.submitJob("tatabot_response_decider", JSON.stringify(jsonContent), background=true);
+                                  gjob.on("error", function(error){
+                                      console.log(error.message);
+                                   });
+                              }
+                          }
+                      }
+                  }
+               });
+
+               job.on("error", function(error){
+                  console.log(error.message);
+               });
+          });
+      });
+
+      socket.on("ppt_created",function(valz){
+          jsonContent = JSON.parse(valz);
+          socket_id = jsonContent.socket_id;
+          console.log("received ppt link", socket_id);
+          io.to(socket_id).emit('resp_message_bot', jsonContent);
+          });
+
+      socket.on("send_prsn_ppt_to_ui", function(data){
+          console.log("send_prsn_ppt_to_ui", data);
+          sid = data.sId;
+          io.to(sid).emit('resp_message_bot', data);
+      });
+
+      socket.on("response_decider", function(data){
+          console.log("received response from response_decider" + data);
+          sid = data.sessionId;
+          io.to(sid).emit('resp_message_bot', data);
+
+      });
+
+      socket.on('remove_context_name', function(sId, context_name){
+          console.log("remove_context_name: ", sId);
+          redisclient.get(sId, function(err, reply) {
+              redis_data = reply;
+              var redis_obj = JSON.parse(redis_data);
+              if (redis_obj.hasOwnProperty(context_name)) {
+                  redis_obj[context_name] = "";
+              }
+              if ( redis_obj.hasOwnProperty("company_name") && context_name == "company_name_value") {
+                  redis_obj.company_name = [];
+              }
+              redisclient.set(sId, JSON.stringify(redis_obj));
+
+          });
+      });
+
+
+      socket.on("platform_tab_data_bot", function(data){
+          console.log("platform_tab_data_bot",data);
+          dataToSend = JSON.stringify(data);
+          gearman_client.submitJob(responder, dataToSend, background=true);
+
+      });
+
+      socket.on("responder_data", function(jsonContent){
+          console.log("responder_data",jsonContent);
+          dataToSend = JSON.parse(jsonContent);
+          sid = dataToSend.socket_id;
+          io.to(sid).emit('resp_message_bot', dataToSend);
+
+      });
+
+
+
   /** dashboard events starts here*-------------------------------------------------------------------------------------------*/
   socket.on('get_feedback_dashboard', function(data){
       console.log("\n\t feedback request", data);
+      var user_ids = [];
+
+      getUserListBytype(data['type'], function(err, ids){
+          if (err) {
+
+          } else {
+              if (ids) {
+                  data['userIds'] = ids;
+                  dataToSend = JSON.stringify(data);
+
+                  var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
+                  job.on("data", function(data){
+                     job.on("end", function(){
+                       data = JSON.parse(data);
+                        console.log("data from feedback search",data);
+                   });
+                 });
+                  job.on("error", function(error){
+                     console.log(error.message);
+                  });
+              }
+
+
+          }
+      });
+
+
 
   });
 

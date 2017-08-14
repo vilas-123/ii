@@ -91,7 +91,7 @@ function submitFilters() {
     }
     if ($('#employee_type').val()) {
         // TODO: get employee list using table for of now it will be static
-        filter['userIds'][0] =  "demo_user";
+        filter['type'] = $('#employee_type').val();
     }
     if ($('#from_date').val() && $('#to_date').val()) {
       filter['fromDate'] = $('#from_date').val();

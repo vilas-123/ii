@@ -8,6 +8,7 @@ from copy import deepcopy
 import pymongo
 from pymongo import MongoClient
 import time
+from datetime import datetime
 
 class UpdateFeedback(object):
 
@@ -182,10 +183,12 @@ class UpdateFeedback(object):
             collection_name = ""
             flatten_dict = {}
             data_dict = json.loads(gearman_data.data)
+            # datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
             dump_doc = { "company_name" : "", "tab_name" : "", "id" : "",  "feedback_text" : "",
-            "upvote" : 0, "downvote" : 0, "net_result" : 0, "source_name" : "", "company_id" : ""}
-            dump_tab_doc = {"company_name" : "", "tab_name" : "", "feedback_text" : "", "company_id" : ""}
+            "upvote" : 0, "downvote" : 0, "net_result" : 0, "source_name" : "", "company_id" : "", "created_at" : time.time(), "user_id" : ""}
+            dump_tab_doc = {"company_name" : "", "tab_name" : "", "feedback_text" : "", "company_id" : "", "created_at" : time.time(), "user_id" : ""}
             if "flag" not in data_dict:
+                # import pdb; pdb.set_trace()
                 print "\n received data for upvote downvote feedback functionality : ", json.dumps(data_dict, indent = 4)
                 data_to_send = {'query':"",
                                 'user': 'customer',
@@ -201,10 +204,15 @@ class UpdateFeedback(object):
                 check_keys = ["company_name", "feedback_text", "company_id" ]
                 flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
                 dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
+
+                if "user_id" in data_dict:
+                    dump_doc["user_id"] = data_dict["user_id"]
+
                 for key in data_dict["data"]:
                     if key in check_keys:
                         dump_doc[key] = data_dict["data"][key]
                 print json.dumps(dump_doc, indent = 4)
+                # raw_input("--------------")
                 self.updateFeedbackCollection(dump_doc)
                 self.updateCompanyCollection(dump_doc)
                 self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)

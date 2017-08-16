@@ -119,6 +119,95 @@ function getUserListBytype(userType, cb){
 
 
 /*
+* this function checks if object or array is empty
+* params object or array
+* return boolean false if empty otherwise false
+*/
+function isEmpty(obj) {
+    // null and undefined are "empty"
+    if (obj == null) return true;
+
+    // Assume if it has a length property with a non-zero value
+    // that that property is correct.
+    if (obj.length && obj.length > 0)    return false;
+    if (obj.length === 0)  return true;
+
+    // Otherwise, does it have any properties of its own?
+    // Note that this doesn't handle
+    // toString and toValue enumeration bugs in IE < 9
+    for (var key in obj) {
+        if (hasOwnProperty.call(obj, key)) return false;
+    }
+
+    return true;
+}
+
+/*
+* this finds name mapping for id
+* params object or array
+* return string name
+*/
+function getName(data, id) {
+  var name = '';
+    for (var i = 0; i < data.length; i++) {
+        if (data[i].id == id) {
+            name = data[i].name;
+            return name;
+        }
+    }
+  return name;
+}
+
+
+
+/*
+* this function checks if object or array is empty
+* params object or array
+* return boolean false if empty otherwise false
+*/
+function processFeedback(data, cb){
+
+
+  var final_list = [];
+  var ids = [];
+  var socketId = data.socketId;
+  //create list of ids for name mapping
+  if (!isEmpty(data.data)) {
+    for (var i = 0; i <data.data.length; i++) {
+        if (data.data[i].user_id) {
+          ids.push(data.data[i].user_id)
+        }
+    }
+  }
+  if (!isEmpty(ids)) {
+    getStore.userDb.getUserListById(ids, function(err, list){
+        if (err) {
+            console.log("error",err);
+            cb(err,null);
+        } else {
+
+              for (var j = 0; j < data.data.length; j++) {
+                    var final_data = {};
+                    final_data['feedback'] = data.data[j].feedback_text[0];
+                    final_data['user'] = getName(list, data.data[j].user_id);
+                    final_data['company_name'] = data.data[j].company_name + ', ' +data.data[j].tab_name;
+                    final_data['sentiment'] = data.data[j].net_result > 0 ? "1" : "0";
+                    final_list.push(final_data);
+                }
+
+            console.log("list",final_list);
+            cb(null,final_list);
+        }
+    });
+  }
+}
+
+
+
+
+
+
+/*
 * Fucntionality for routing
 *
 */
@@ -172,7 +261,7 @@ app.get('/bot',function(req,res){
 
       if (req.session.username) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-          res.render('bot', {message: ''});
+          res.render('bot', {message: ''});checkObject
       } else {
           res.render('userlogin', {message: ''});
       }
@@ -708,20 +797,50 @@ io.sockets.on("connection", function(socket) {
           if (err) {
 
           } else {
-              if (ids) {
+              if (!isEmpty(ids)) {
                   data['userIds'] = ids;
+                  data['socketId'] = socket.id;
                   dataToSend = JSON.stringify(data);
-
                   var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
                   job.on("data", function(data){
                      job.on("end", function(){
-                       data = JSON.parse(data);
-                        console.log("data from feedback search",data);
+                       try {
+                          data = JSON.parse(data);
+                          if (!isEmpty(data)) {
+                              var socketId = data.socketId;
+                              if (!isEmpty(data.data)) {
+                                processFeedback(data,function(err, final_obj){
+                                    if (err) {
+                                        console.log("error in feedback", err);
+                                    } else{
+                                        console.log("final",final_obj);
+                                        io.to(socketId).emit("receive_feedback_dashboard",final_obj);
+                                    }
+                                });
+                              } else {
+                                io.to(socketId).emit("receive_feedback_dashboard",{});
+                              }
+
+                              console.log("data from feedback search",data);
+
+                          } else {
+                              io.to(socketId).emit("receive_feedback_dashboard",{});
+                          }
+
+                       } catch (e) {
+                          console.log("error in parsing", e);
+                       }
+
+
+
+
                    });
                  });
                   job.on("error", function(error){
                      console.log(error.message);
                   });
+              } else {
+                  io.to(socket.id).emit("receive_feedback_dashboard",{});
               }
 
 

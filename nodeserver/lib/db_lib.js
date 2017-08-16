@@ -113,7 +113,9 @@ module.exports = function(connection) {
 
               getResult(sql, params, 1, cb);
               },
-              // check authentication for user
+
+
+              // get user list by type
               getUserListBytype : function(type, cb) {
 
                   var sql = 'SELECT ?? FROM ?? WHERE ?? = ?';
@@ -128,6 +130,22 @@ module.exports = function(connection) {
                   getResult(sql, params, 0, cb);
 
                 },
+                // get userDeatils by id
+                getUserListById : function(Ids, cb) {
+
+                    var sql = 'SELECT ??, CONCAT(userDb.firstName,\' \',userDb.lastName) as name FROM ?? WHERE ?? IN (?)';
+
+                    var params = [
+                          "id",
+                          "userDb",
+                          "id",
+                          Ids,
+                    ];
+                    getResult(sql, params, 0, cb);
+
+                  },
+
+
           /*store start timestamp to session*/
           setSessionLog : function(data, cb) {
 

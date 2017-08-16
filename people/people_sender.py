@@ -351,11 +351,25 @@ class PeopleSender(object):
 
 	def pptCall(self, data_for_ppt):
 		try:
+			ppt_data = []
 			if not data_for_ppt["ppt_found"]:
+				#remove this later
 				it_people = data_for_ppt["data"].get("information_technology", [])
-				ppt_data = [it_people]
+				if it_people:
+					ppt_data = [it_people]
+				
+				if not it_people:
+					cxo_people = data_for_ppt["data"].get("c-suite", [])
+					if cxo_people:
+						ppt_data = [cxo_people]
+						
+				if not cxo_people:
+					gen_people = data_for_ppt["data"].get("people", [])
+					if gen_people:
+						ppt_data = [gen_people]
+				
 				data_for_ppt["data"] = ppt_data
-				print "\ncall to ppt worker sent ...\n"
+				print "\ncall to ppt worker sent ...\n",data_for_ppt
 				self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 		except Exception:
 			print "ERROR in pptCall\n",traceback.format_exc()

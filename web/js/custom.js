@@ -728,7 +728,7 @@ function createRecentDevelopmentTable(data){
 
     var html_div = '';
     var keys = Object.keys(data)
-    keys.sort().reverse()
+    //keys.sort().reverse()
 
     console.log("in recent",data);
 
@@ -746,7 +746,7 @@ function createRecentDevelopmentTable(data){
             html_div += '<tr>';
             html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+year+'</td>';
             rowspan += 1;
-            for ( var i =  data[year].length -1 ; i >= 0; i--){
+            for ( var i = 0 ; i < data[year].length; i++){
 
                 if(cnt > 0){
                     html_div += '<tr>';

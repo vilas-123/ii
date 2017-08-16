@@ -30,6 +30,7 @@ class PeopleSender(object):
 			"engineering_and_research" : "Engineering and Research",
 			"operations_and_administration" : "Operations and administration",
 			"information_technology" : "Information Technology",
+			"c-suite" : "C-suite",
 			"people" : "People"
 		}
 		
@@ -37,7 +38,10 @@ class PeopleSender(object):
 	def getDeptPeople(self, people_list, dept_name):
 		output = []
 		try:
-			output = [d for d in people_list if d["department"] == dept_name]
+			if dept_name == "C-suite":
+				output = [d for d in people_list if d["cxo"]]
+			else:
+				output = [d for d in people_list if d["department"] == dept_name]
 		except Exception:
 			print "ERROR in getDeptPeople : \n",traceback.format_exc()
 		return output
@@ -172,10 +176,27 @@ class PeopleSender(object):
 		except Exception:
 			print "ERROR in getChildren", traceback.format_exc()
 		return children
+	
+	# def removeDownvotedCxoFromOtherDept(self, remove_emp ,emp_list):
+	# 	output = deepcopy(remove_emp)
+	# 	try:
+	# 		duplicate_ids = []
+	# 		for rem_emp in remove_emp:
+	# 			counter = 0
+	# 			for emp in emp_list:
+	# 				if rem_emp["fullName"] == emp_list["fullName"]:
+	# 					duplicate_ids.append(emp["id"])
+	# 					counter += 1
+	# 					if counter > 1: # at max there could be 2 duplicates
+	# 						break
+	# 	except Exception:
+	# 		print "ERROR in removeDownvotedCxoFromOtherDept", traceback.format_exc()
+	# 	return output
 		
 	def removeDownvotedEmp(self, emp_list):
 		
 		output = []
+		all_remove_ids = []
 		try:
 			all_net_results = [emp["net_result"] for emp in emp_list]
 			all_net_results = list(set(all_net_results))
@@ -184,7 +205,6 @@ class PeopleSender(object):
 			if all_net_results:
 				most_downvoted_count = all_net_results[0]
 			remove_emp = [emp for emp in emp_list if emp["net_result"] == most_downvoted_count]
-					
 
 			all_remove_ids = [emp["id"] for emp in remove_emp]
 			remove_emp_ids = [i["id"] for i in remove_emp if i["web_id"]] #only those ids which have non zero web_id, i.e. employyes from discover to be removed
@@ -201,20 +221,48 @@ class PeopleSender(object):
 			# print "emps to keep ",json.dumps(output, indent = 4),len(output)
 		except Exception:
 			print "ERROR in removeDownvotedEmp\n",traceback.format_exc()
-		return output
+		return output, all_remove_ids
+
+	def getCleanName(self, name):
+		try:
+			if "@#@" in name:
+				name = name.split("@#@")[0]
+				name = name.lower().strip()
+		except Exception:
+			print "ERROR in getCleanName\n",traceback.format_exc()
+		return name
 
 	def sortData(self, dept_data):
 		
 		try:
+			all_remove_names = []
+			
 			for dept, employees in dept_data.iteritems():
-				# print "Department : ",dept
 				dept_data[dept] = self.addNetResult(dept_data[dept])
 				curr_dept_data = deepcopy(dept_data[dept])
+
 				# dept_data[dept].sort(key=lambda x:x["net_result"], reverse = True)
-				dept_data[dept] = self.removeDownvotedEmp(dept_data[dept])
+				dept_data[dept], remove_dept_ids = self.removeDownvotedEmp(dept_data[dept])
+				remove_names = []
+				for i in employees:
+					if i["id"] in remove_dept_ids:
+						name = self.getCleanName(i['fullName'])
+						remove_names.append(name)
 				
 				if not dept_data[dept]: #if all are downvoted restore whole data
 					dept_data[dept] = curr_dept_data
+					remove_names = []
+					
+				all_remove_names.extend(remove_names)
+				
+			if all_remove_names:
+				for dept, employees in dept_data.iteritems():
+					curr_dept_data = deepcopy(dept_data[dept])
+					dept_data[dept] = [i for i in dept_data[dept] if self.getCleanName(i['fullName']) not in all_remove_names]
+					
+					if not dept_data[dept]: #if all are removed restore whole data
+						dept_data[dept] = curr_dept_data
+				
 		except Exception:
 			print "ERROR, Data not sorted\n\n",traceback.format_exc()
 		return dept_data
@@ -233,7 +281,7 @@ class PeopleSender(object):
 					if root:
 						roots.append(root)
 					company_data = [i for i in company_data if "root" not in i] #remove root company node
-					for dept_key,dept_name in self.dept_map.iteritems():
+					for dept_key, dept_name in self.dept_map.iteritems():
 						dept_data = self.getDeptPeople(company_data, dept_name)
 						if dept_data:
 							if dept_key not in dept_people:
@@ -282,7 +330,7 @@ class PeopleSender(object):
 			# print "discover",crawled_data["discover"]
 			if people_list:
 				[item.update({"fullName": re.sub(r'@.+','',item["fullName"])}) for item in people_list]
-				level_1_no = 4
+				level_1_no = 8
 				tree = self.make_tree.start(people_list, no_of_children, level_1_no)
 				# tree = self.discover_obj.processTree(tree, people_list)
 				root_node["children"] = tree
@@ -370,6 +418,7 @@ class PeopleSender(object):
 				people_list = [emp for emp in people_list if "root" not in emp]
 				replica = self.createReplica(people_list, source_link)
 				data_to_node['people_data']['replica'] = replica
+				
 				dept_people = self.prepareDeptwiseData(crawled_data, company_name)
 				
 				data_to_node = self.createDataForUI(dept_people, data_to_node)

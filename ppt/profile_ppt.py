@@ -376,7 +376,7 @@ class PersonProfile(object):
                     if self.pub_found:
                         self.addHonors(self.slide2)
                     else:
-                        self.addHonors(self.slide2, top=24 , num = len(self.profile_data['info']['honors']))
+                        self.addHonors(self.slide2, top=24 , num = len(self.profile_data['info'].get('honors',[])))
                     if len(self.profile_data['info']['education']) >= len(self.profile_data['info']['experience']):
                         self.addEducationTable(self.slide2)
                         self.addExperienceTable(self.slide2)

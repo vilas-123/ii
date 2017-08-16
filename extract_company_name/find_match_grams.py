@@ -1,11 +1,15 @@
 import json
 from nltk.corpus import stopwords
 from collections import Counter
+from pymongo import MongoClient
 import many_stop_words
 import time
+import itertools
 
 class FindMatchGrams(object):
     def __init__(self):
+        self.mongo_client = MongoClient("localhost", 27017)
+        self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
     
@@ -32,9 +36,27 @@ class FindMatchGrams(object):
     #     #     if gram in query_grams:
     #     #         value = gram
     #     #         break
-    
+
+    def getCompanyList(self):
+        company_list = []
+        company_search_data = self.company_search_collection.find({})
+        for each_comp in company_search_data:
+            company_list.append(each_comp.get("company_id",""))
+            company_names = [[i.get("company_name",""),i.get("stripped_name","")] for i in each_comp["company_data_list"]]
+            company_names = list(set(itertools.chain.from_iterable(company_names)))
+            company_list.extend(company_names)
+        company_list = list(set(company_list))
+        company_list = [name for name in company_list if name]
+        return company_list
+
     def matchedVal(self, abbreviation_dict, sentence):
-        
+        # # with open("extract_company_name/learning_company_name.json") as learned_file:
+        # #     learned_dict = json.load(learned_file)
+        # if sentence in learned_dict:
+        #     return sentence
+        # filtered_learned = filter(lambda x:x in sentence,learned_dict)
+        # if filtered_learned:
+        #     return filtered_learned[0]
         query_key_grams = sentence.lower().split()
         rcvd_value = list(set(query_key_grams) & set(abbreviation_dict.keys()))
         print rcvd_value
@@ -50,8 +72,8 @@ class FindMatchGrams(object):
             rcvd_value = abbreviation_dict[rcvd_value]
             
         if not rcvd_value:
-            with open("extract_company_name/learning_company_name.json") as learned_file:
-                learned_dict = json.load(learned_file)
+            learned_dict = self.getCompanyList()
+
             if sentence in learned_dict:
                 return sentence
             filtered_learned = filter(lambda x:x in sentence,learned_dict)

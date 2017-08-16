@@ -53,6 +53,10 @@ class TataChatClass(object):
         self.redis_obj_comp_list = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
         self.gm_worker.register_task(str(self.config["chat_worker"]), self.gearmanMain)
+        self.req_obj_discover = pickle.dumps("")
+        self.req_obj_iv = pickle.dumps("")
+        self.req_obj_kable = pickle.dumps("")
+        self.checkLoginObj()
         self.no_response = "DONT_SEND_RESPONSE"
     
     def userClassifiedQuery(self,user_query,label):
@@ -64,7 +68,20 @@ class TataChatClass(object):
             print traceback.format_exc()    
             print "Exception, while storing manually classified queries"
 
-    
+    def checkLoginObj(self):
+        login_obj = {}
+        if "LOGIN_REQ_OBJECTS" in self.redis_obj_comp_list.keys():
+            login_obj = json.loads(self.redis_obj_comp_list.get("LOGIN_REQ_OBJECTS"))
+        if not filter(lambda x: x, [self.req_obj_discover,self.req_obj_iv,self.req_obj_discover]):
+            self.req_obj_discover = pickle.loads(self.getPickleDumpsVal(login_obj.get("discover","")))
+            self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
+            self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
+
+    def getPickleDumpsVal(self, value):
+        if not value:
+            value = pickle.dumps("")
+        return value
+
     def gearmanMain(self, gearman_job, gearman_data):
         if self.debug : print "\n-=-=-=-=-=-=-=-Inside gearman main function-=-=-=-=-=-=-=-"
         try:
@@ -76,6 +93,7 @@ class TataChatClass(object):
             session_id = json_data["uId"]
             user_query = json_data["query"]
             redis_data = self.getRedisData(session_id)
+            self.checkLoginObj()
             redis_data["session_id"] = session_id
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             if redis_data["person_name"]: person_name = redis_data["person_name"]

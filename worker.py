@@ -44,6 +44,7 @@ class Runner(object):
         self.multitask_obj = Multitasker()
         self.req_obj_kable = self.login_cable()
         self.req_obj_discover = self.login_discover()
+        self.req_obj_iv = ""
         self.ttl = 88000
         with open("helper/companies_dict.json") as check_company_file:
             self.check_company_dict = json.load(check_company_file)

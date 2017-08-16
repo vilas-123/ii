@@ -363,10 +363,10 @@ class PeopleSender(object):
 					if cxo_people:
 						ppt_data = [cxo_people]
 						
-				if not cxo_people:
-					gen_people = data_for_ppt["data"].get("people", [])
-					if gen_people:
-						ppt_data = [gen_people]
+					if not cxo_people:
+						gen_people = data_for_ppt["data"].get("people", [])
+						if gen_people:
+							ppt_data = [gen_people]
 				
 				data_for_ppt["data"] = ppt_data
 				print "\ncall to ppt worker sent ...\n",data_for_ppt

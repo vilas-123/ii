@@ -25,6 +25,7 @@ class OverviewReceiver():
         self.gm_client.submit_job(str(self.worker_names["overview_iv"]), json.dumps(data_dict), background= True)
         self.gm_client.submit_job(str(self.worker_names["overview_wikipedia"]), json.dumps(data_dict), background= True)
         self.gm_client.submit_job(str(self.worker_names["overview_bloomberg"]), json.dumps(data_dict), background= True)
+        # self.gm_client.submit_job(str(self.worker_names["overview_ask_search"]), json.dumps(data_dict), background= True)
         
         return json.dumps({})
 

@@ -30,6 +30,7 @@ class PeopleSender(object):
 			"engineering_and_research" : "Engineering and Research",
 			"operations_and_administration" : "Operations and administration",
 			"information_technology" : "Information Technology",
+			"c-suite" : "C-suite",
 			"people" : "People"
 		}
 		
@@ -37,7 +38,10 @@ class PeopleSender(object):
 	def getDeptPeople(self, people_list, dept_name):
 		output = []
 		try:
-			output = [d for d in people_list if d["department"] == dept_name]
+			if dept_name == "C-suite":
+				output = [d for d in people_list if d["cxo"]]
+			else:
+				output = [d for d in people_list if d["department"] == dept_name]
 		except Exception:
 			print "ERROR in getDeptPeople : \n",traceback.format_exc()
 		return output
@@ -79,7 +83,8 @@ class PeopleSender(object):
 		if indices_to_remove:
 			for index in indices_to_remove:
 				try:
-					employees_from_new_source.pop(index)
+					if index < len(employees_from_new_source):
+						employees_from_new_source.pop(index)
 				except Exception:
 					print traceback.format_exc()
 		return employees_from_new_source
@@ -171,10 +176,27 @@ class PeopleSender(object):
 		except Exception:
 			print "ERROR in getChildren", traceback.format_exc()
 		return children
+	
+	# def removeDownvotedCxoFromOtherDept(self, remove_emp ,emp_list):
+	# 	output = deepcopy(remove_emp)
+	# 	try:
+	# 		duplicate_ids = []
+	# 		for rem_emp in remove_emp:
+	# 			counter = 0
+	# 			for emp in emp_list:
+	# 				if rem_emp["fullName"] == emp_list["fullName"]:
+	# 					duplicate_ids.append(emp["id"])
+	# 					counter += 1
+	# 					if counter > 1: # at max there could be 2 duplicates
+	# 						break
+	# 	except Exception:
+	# 		print "ERROR in removeDownvotedCxoFromOtherDept", traceback.format_exc()
+	# 	return output
 		
 	def removeDownvotedEmp(self, emp_list):
 		
 		output = []
+		all_remove_ids = []
 		try:
 			all_net_results = [emp["net_result"] for emp in emp_list]
 			all_net_results = list(set(all_net_results))
@@ -183,7 +205,6 @@ class PeopleSender(object):
 			if all_net_results:
 				most_downvoted_count = all_net_results[0]
 			remove_emp = [emp for emp in emp_list if emp["net_result"] == most_downvoted_count]
-					
 
 			all_remove_ids = [emp["id"] for emp in remove_emp]
 			remove_emp_ids = [i["id"] for i in remove_emp if i["web_id"]] #only those ids which have non zero web_id, i.e. employyes from discover to be removed
@@ -200,20 +221,48 @@ class PeopleSender(object):
 			# print "emps to keep ",json.dumps(output, indent = 4),len(output)
 		except Exception:
 			print "ERROR in removeDownvotedEmp\n",traceback.format_exc()
-		return output
+		return output, all_remove_ids
+
+	def getCleanName(self, name):
+		try:
+			if "@#@" in name:
+				name = name.split("@#@")[0]
+				name = name.lower().strip()
+		except Exception:
+			print "ERROR in getCleanName\n",traceback.format_exc()
+		return name
 
 	def sortData(self, dept_data):
 		
 		try:
+			all_remove_names = []
+			
 			for dept, employees in dept_data.iteritems():
-				# print "Department : ",dept
 				dept_data[dept] = self.addNetResult(dept_data[dept])
 				curr_dept_data = deepcopy(dept_data[dept])
+
 				# dept_data[dept].sort(key=lambda x:x["net_result"], reverse = True)
-				dept_data[dept] = self.removeDownvotedEmp(dept_data[dept])
+				dept_data[dept], remove_dept_ids = self.removeDownvotedEmp(dept_data[dept])
+				remove_names = []
+				for i in employees:
+					if i["id"] in remove_dept_ids:
+						name = self.getCleanName(i['fullName'])
+						remove_names.append(name)
 				
 				if not dept_data[dept]: #if all are downvoted restore whole data
 					dept_data[dept] = curr_dept_data
+					remove_names = []
+					
+				all_remove_names.extend(remove_names)
+				
+			if all_remove_names:
+				for dept, employees in dept_data.iteritems():
+					curr_dept_data = deepcopy(dept_data[dept])
+					dept_data[dept] = [i for i in dept_data[dept] if self.getCleanName(i['fullName']) not in all_remove_names]
+					
+					if not dept_data[dept]: #if all are removed restore whole data
+						dept_data[dept] = curr_dept_data
+				
 		except Exception:
 			print "ERROR, Data not sorted\n\n",traceback.format_exc()
 		return dept_data
@@ -232,7 +281,7 @@ class PeopleSender(object):
 					if root:
 						roots.append(root)
 					company_data = [i for i in company_data if "root" not in i] #remove root company node
-					for dept_key,dept_name in self.dept_map.iteritems():
+					for dept_key, dept_name in self.dept_map.iteritems():
 						dept_data = self.getDeptPeople(company_data, dept_name)
 						if dept_data:
 							if dept_key not in dept_people:
@@ -281,7 +330,7 @@ class PeopleSender(object):
 			# print "discover",crawled_data["discover"]
 			if people_list:
 				[item.update({"fullName": re.sub(r'@.+','',item["fullName"])}) for item in people_list]
-				level_1_no = 4
+				level_1_no = 8
 				tree = self.make_tree.start(people_list, no_of_children, level_1_no)
 				# tree = self.discover_obj.processTree(tree, people_list)
 				root_node["children"] = tree
@@ -300,10 +349,31 @@ class PeopleSender(object):
 			print "ERROR in fetchLinks\n", traceback.format_exc()
 		return output
 
+	def pptCall(self, data_for_ppt):
+		try:
+			if not data_for_ppt["ppt_found"]:
+				it_people = data_for_ppt["data"].get("information_technology", [])
+				ppt_data = [it_people]
+				data_for_ppt["data"] = ppt_data
+				print "\ncall to ppt worker sent ...\n"
+				self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+		except Exception:
+			print "ERROR in pptCall\n",traceback.format_exc()
+	
 	def peopleSender(self, gearman_job, job):
-		
 		print "call received"
 		data_dict = json.loads(job.data)
+		unique_id = data_dict.get("unique_id", "")
+		crawled_data = data_dict.get(unique_id, {})
+		received_timestamp = data_dict.get("timestamp", "")
+		socket_id = data_dict.get("socket_id","")
+		channel = data_dict.get("channel","")
+		ppt_found_flag = False
+		if unique_id:
+			for source in data_dict[unique_id].keys():
+				ppt_found_flag = data_dict[unique_id][source].get('ppt_found', False)
+				if ppt_found_flag:
+					break
 		company_name = data_dict["data"].get("company_name", "")
 		company_id =  data_dict["data"].get("company_id", "")
 		source_link = [] 
@@ -313,19 +383,30 @@ class PeopleSender(object):
 				"company_id" : company_id,
 				"source_link" : source_link
 							},
-			"sId" : data_dict["socket_id"]}
+			"sId" : socket_id}
+		
+		data_for_ppt = {
+								"data" : {},
+								"ppt_name" : received_timestamp,
+								"tab_label" : "key_people",
+								"channel" : channel,
+								"socket_id" : socket_id,
+								"ppt_found" : ppt_found_flag
+						}
+		
 		dept_people = {}
 		replica = {}
-		channel = data_dict.get("channel","")
 		
-		bot_data_dict = {"timestamp": data_dict.get("timestamp",""),
-						 "company_name" :data_dict["data"].get("company_name",""),
-						 "data" : [],
-						 "tab_name" : "people",
-						 "socket_id" : data_dict.get("socket_id","")}
+		
+		bot_data_dict = {
+							"timestamp": data_dict.get("timestamp",""),
+							"company_name" :data_dict["data"].get("company_name",""),
+							"data" : [],
+							"tab_name" : "people",
+							"socket_id" : socket_id
+						}
 		try:
-			unique_id = data_dict.get("unique_id", "")
-			crawled_data = data_dict.get(unique_id, {})
+			
 			company_data = []
 			if crawled_data:
 				source_link = self.fetchLinks(crawled_data)
@@ -337,13 +418,20 @@ class PeopleSender(object):
 				people_list = [emp for emp in people_list if "root" not in emp]
 				replica = self.createReplica(people_list, source_link)
 				data_to_node['people_data']['replica'] = replica
+				
 				dept_people = self.prepareDeptwiseData(crawled_data, company_name)
 				
 				data_to_node = self.createDataForUI(dept_people, data_to_node)
-				if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data']:
-					if not ('people' in data_to_node['people_data']['company_data'] and len(data_to_node['people_data']['company_data'].keys()) == 1):
+
+				if "people_data" in data_to_node:
+					data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
+				self.pptCall(data_for_ppt)
+
+				if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data'] and 'people' in data_to_node['people_data']['company_data']:
+					if not len(data_to_node['people_data']['company_data'].keys()) == 1:
 						del data_to_node['people_data']['company_data']['people']
 				
+
 			# with open("output.json", "w") as f:
 			# 	json.dump(data_to_node, f, indent = 4)
 		except Exception:

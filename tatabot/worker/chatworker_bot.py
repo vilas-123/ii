@@ -16,7 +16,7 @@ from helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
 from helper.log_reg_clf_multilab import LogisticClassifier
 from light_api.call_light_api import CallLightAPI
-from helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures
+from helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive
 from extract_person_name.get_person import PersonFinder
 from helper.get_feature import personQueries
 from get_proxy import GetProxyClass
@@ -110,8 +110,10 @@ class TataChatClass(object):
                 if redis_data["company_dict"]:
                     company_name = redis_data["company_dict"][0]["company_name"]
                     redis_data["company_name"] = company_name
+                    self.saveCompanySuggestions(redis_data["resolved_company_names"], company_name, True)
             elif redis_data["ask_classifier_label"]:
                 if self.debug: print "\n-=-=-=-=-=-=-=-In ask_classifier_label Block-=-=-=-=-=-=-=-"
+                redis_data["show_not_this_company"] = False
                 user_query = redis_data["query_context"]
                 redis_data["classifier_user_query"] = user_query
                 redis_data["classifier_label"] = ""
@@ -120,7 +122,6 @@ class TataChatClass(object):
                 if label in self.callFeatureFunc:
                     redis_data["classifier_label"] = label
                     redis_data["ask_classifier_label"] = False
-                    redis_data["show_not_this_company"] = False
                 else:
                     user_query = label
                     redis_data["classifier_user_query"] = user_query
@@ -141,10 +142,10 @@ class TataChatClass(object):
                     remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options)
                     return_text = self.createCompanyOptions(remaining_companies)
                     response["suggestions"] = True
-                    response["response_text"] = "Please confirm the Organisation you want to know about : " + return_text
+                    response["response_text"] = "I've found more than one entity related to your query. Do select the one you wish to know more about. " + return_text
                     redis_data["company_suggestion_asked"] = True
                     redis_data = self.resetCompanyContext(redis_data)
-                    redis_data["person_profile"] = {}
+                    redis_data["fetched_data"]["person_profile"] = {}
                 else:
                     redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
                     redis_data["classifier_user_query"] = user_query
@@ -176,7 +177,6 @@ class TataChatClass(object):
             #added this bcoz sometimes bot_responder receives call before we save redis_data
             if user_query: redis_data["query_context"] = user_query
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
-            
             if not response["response_text"]:
                 if company_name:
                     # if not redis_data['classifier_label']:
@@ -201,14 +201,14 @@ class TataChatClass(object):
                                 response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
                                 person_name = redis_data["person_name"]
                             else:
-                                response["response_text"] = self.callProfileFinderActive(redis_data, user_query, session_id)
+                                response["response_text"] = callProfileFinderActive(redis_data, user_query, session_id)
                         elif redis_data["classification"]:
-                            redis_data = self.resetPersonContext(redis_data)
+                            # redis_data = self.resetPersonContext(redis_data)
                             response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
                             person_name = redis_data["person_name"]
             if redis_data["asked_company"] and redis_data["company_suggestion_asked"]:
                 user_query = redis_data["query_context"]
-            if redis_data["ask_classifier_label"] and redis_data["show_not_this_company"]:
+            if redis_data["ask_classifier_label"] or redis_data["fetched_multiple_companies"] or redis_data["company_suggestion_asked"]:
                 response["suggestions"] = True
                 # redis_data["asked_company"] = False
             if person_name: redis_data["person_name"] = person_name
@@ -231,13 +231,15 @@ class TataChatClass(object):
             response["response_text"] = self.patternCleaner(response)
             response["query"] = redis_data["query_details"].get("query","")
             response["query_id"] = redis_data["query_details"].get("query_id","")
+            response["attributes"] = redis_data["query_details"].get("attributes",{})
+            response["data_json"] = redis_data["query_details"].get("data_json",{})
             response["person_name"] = person_name
             response["company_name"] = company_name
             redis_data["query_details"] = response
             
             if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and redis_data["show_not_this_company"]:
-                not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
-                response["response_text"] = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br><br>" + response["response_text"]
+                not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
+                response["response_text"] = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>" + response["response_text"]
              
             try:
                 company_domain = redis_data["company_dict"][0]["company_url"] if "company_dict" in redis_data and redis_data["company_dict"] and redis_data["company_dict"][0] and redis_data["company_dict"][0]["company_url"] else ""            
@@ -251,13 +253,23 @@ class TataChatClass(object):
             print "******"*10
             print json.dumps(response, indent=4)
             print "******"*10
+            
+            redis_data = self.getRecentRedisData(session_id, redis_data)
 
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
-            self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
+            # self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
         except Exception as e:
             print "Exception type in worker is ", e
             print traceback.format_exc()
         return json.dumps(response)
+
+    def getRecentRedisData(self, session_id, redis_data):
+        updated_redis = self.getRedisData(session_id)
+        modified_fetched_data = updated_redis["fetched_data"]
+        for key,data in modified_fetched_data.items():
+            if data:
+                redis_data["fetched_data"][key] = data
+        return redis_data
 
     def callLightAPI(self, user_query, redis_data):
         print "----"*10
@@ -299,6 +311,7 @@ class TataChatClass(object):
         redis_data = self.callLightAPI(user_query, redis_data)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
+        redis_data["resolved_company_names"] = []
         person_name_list, company_name_list, redis_data = self.orgPersonIdentifier(json_data['query'], redis_data)
         # if self.checkPersonTypeQuery(user_query, person_name):
         #     pass    
@@ -306,8 +319,8 @@ class TataChatClass(object):
         #     if person_name_list and person_name_list[0] and person_name_list[0] != person_name:
         #         redis_data["person_name"] = ""
         print "Name extraction completed"
-        if redis_data["key_people_list"]:
-            key_people_name = [val['fullName'].strip().lower() for val in redis_data['key_people_list'] if val['fullName']]
+        if redis_data["fetched_data"]["key_people_list"]:
+            key_people_name = [ re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
             match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', user_query.lower())
             if match_name_list:
                 person_name_list = match_name_list
@@ -338,8 +351,13 @@ class TataChatClass(object):
                 elif list(set(company_name.split()) - set(company_name_list)):
                     company_name = company_name_list[0]
                 
-                company_names = [company_name]
-                redis_data, response = self.getCompaniesList(redis_data, json_data, response, company_names, user_query)
+                if redis_data["company_name"] and company_name:
+                    if not any(map(lambda x: x in redis_data["company_name"].split(), company_name.split())):
+                        company_names = [company_name]
+                        redis_data, response = self.getCompaniesList(redis_data, json_data, response, company_names, user_query)
+                else:
+                    company_names = [company_name]
+                    redis_data, response = self.getCompaniesList(redis_data, json_data, response, company_names, user_query)
 
                 if redis_data["company_name"] and company_name != redis_data["company_name"]:
                     redis_data = self.resetPersonContext(redis_data)
@@ -359,10 +377,10 @@ class TataChatClass(object):
         company_name = redis_data["company_name"]
         if "name" in results[0] and results[0]["name"]:
             person_name = results[0]["name"]
-            redis_data["person_profile"] = {}
+            redis_data["fetched_data"]["person_profile"] = {}
             # redis_data["classification"] = False
-            if 'key_people_list' in redis_data and redis_data['key_people_list']:
-                key_people_name = [val['fullName'].strip().lower() for val in redis_data['key_people_list'] if val['fullName']]
+            if redis_data["fetched_data"]['key_people_list']:
+                key_people_name = [val['fullName'].strip().lower() for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
                 if person_name.strip().lower() in key_people_name:
                     company_name = redis_data["company_name"]
                 else:
@@ -374,7 +392,7 @@ class TataChatClass(object):
                 redis_data = self.resetCompanyContext(redis_data)
                 company_name = ""
                 
-        if "company" in results[0] and results[0]["company"] and not redis_data['key_people_list'] and not company_name:
+        if "company" in results[0] and results[0]["company"] and not redis_data["fetched_data"]['key_people_list'] and not company_name:
             special_person = True
             # redis_data["classification"] = False
             company_list = [ each["company"].strip().lower() for each in results if "company" in each and each["company"] ]
@@ -480,7 +498,7 @@ class TataChatClass(object):
             #     data_to_send = { "kable_source": kable_source ,"summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : json_data["uId"],
             #                   "company_dict" : comp_data,  "channel": "SFB", "req_obj_dict" : data_to_send,"timestamp" : json_data["timestamp"]}
 
-            response_text = self.callWorker(classifier_label, data_to_send, user_query, comp_data)
+            response_text, redis_data = self.callWorker(classifier_label, data_to_send, user_query, redis_data)
         
         elif self.worker_name_config[classifier_label] in ["tata_people"]:
             response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
@@ -490,23 +508,23 @@ class TataChatClass(object):
                 
         return response_text, redis_data
     
-    def callWorker(self, classifier_label, data_to_send, query_context, comp_data):
-        print "calling " + classifier_label +" worker..."
+    def callWorker(self, classifier_label, data_to_send, user_query, redis_data):
         response_text = self.no_response
-        
-        try:
-            worker_name = str(self.worker_name_config[classifier_label])
-            if classifier_label in ["geographic", "recent_development", "overview", "swot"]: worker_name = "tata_source_caller"
-            self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
-            # result_value = json.loads(returned_value.result)
-            
-            # # if classifier_label in self.callFeatureFunc:
-            # #     response_text = self.callFeatureFunc[classifier_label](result_value, query_context, comp_data)
-            
-        except Exception, e:
-            print traceback.format_exc()
+        comp_data = redis_data["company_dict"]
+        if classifier_label in redis_data["fetched_data"] and redis_data["fetched_data"][classifier_label] and classifier_label in self.callFeatureFunc:
+            data = redis_data["fetched_data"][classifier_label]
+            redis_data["query_details"]["data_json"] = data
+            response_text, redis_data["query_details"]["attributes"] = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
+        else:
+            try:
+                print "calling " + classifier_label +" worker..."
+                worker_name = str(self.worker_name_config[classifier_label])
+                if classifier_label in ["geographic", "recent_development", "overview", "swot"]: worker_name = "tata_source_caller"
+                self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
+            except Exception, e:
+                print traceback.format_exc()
         print classifier_label, response_text
-        return response_text
+        return response_text, redis_data
     
     def callAllWorkers(self, data_to_send):
         try:
@@ -514,11 +532,20 @@ class TataChatClass(object):
             useless_list = []
             list_of_jobs = []
             # print self.worker_name_config
-            for keys in set(self.worker_name_config.keys()) - set(["overview","swot","person"]):
-                data_to_send["classifier"] = self.worker_name_config[keys]
-                list_of_jobs.append(dict(task=str(self.worker_name_config[keys]), data=json.dumps(data_to_send)))
+            # for keys in set(self.worker_name_config.keys()) - set(["overview","swot","person"]):
+            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation"]:
+                
+                data_to_send["classifier"] = keys
+                worker_name = str(self.worker_name_config[keys])
+                
+                if keys in ["geographic", "recent_development", "overview", "swot"]:
+                    worker_name = "tata_source_caller"
+                print "calling for ppt ", worker_name
+                # list_of_jobs.append(dict(task=worker_name, data=json.dumps(data_to_send)))
+                
+                self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background= True)
             # print list_of_jobs
-            submitted_requests = self.gm_client.submit_multiple_jobs(list_of_jobs, wait_until_complete=False)
+            # submitted_requests = self.gm_client.submit_multiple_jobs(list_of_jobs, wait_until_complete=False)
             # print submitted_requests
             # completed_requests = self.gm_client.wait_until_jobs_completed(submitted_requests, poll_timeout=15.0)
             # for completed_job_request in completed_requests:
@@ -555,7 +582,7 @@ class TataChatClass(object):
                             "company_data" : comp_data,
                             "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
                             "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
-                            "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"]
+                            "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
             }
             if flag:
                 response_text = "Please get the Report here :  http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + pptname + ".pptx"
@@ -569,15 +596,16 @@ class TataChatClass(object):
                 response_text = "We are generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company"
         else:
             data_to_send = {
-                        "link" : "",
-                        "name" : person_name,
-                        "background" : True,
-                        "session_id" : json_data["uId"]
-                    }
-            # self.gm_client.submit_job(str(self.worker_name_config["person_3"]), json.dumps(data_to_send), background = True)
-            # response_text = "Data extraction has been started for " + str(person_name)
-            response_text = ""
-
+                "name": person_name,
+                "company": company_name,
+                "query": redis_data["query_details"],
+                "session_id" : redis_data["session_id"],
+                "company_id" : redis_data["company_dict"][0].get("id",""),
+                "background" : True,
+                "channel": "SFB"
+            }
+            self.gm_client.submit_job(str(self.worker_name_config["person_2"]), json.dumps(data_to_send), background = True)
+            response_text = "Data extraction has been started for <b>" + str(person_name) + "</b>"
         return response_text
     
     
@@ -590,7 +618,7 @@ class TataChatClass(object):
         for btn_id, btn_name in enumerate(label_options):
             show_btn_name = btn_name.replace("_", " ")
             show_btn_name = show_btn_name.title()
-            buttons += '''&nbsp;&nbsp;<input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' selection-type= 'classifier'  comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' />'''
+            buttons += '''<input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' selection-type= 'classifier'  comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' /> '''
 
             # buttons += '''<br><input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' /><br>'''
         response_text = "Can you please specify the section you are looking for?<br>" + buttons
@@ -622,6 +650,7 @@ class TataChatClass(object):
         redis_data = self.resetCompanyContext(redis_data)
         if self.debug : print "\n-=-=-=-=-=-=-=-In Companies List Processing Function-=-=-=-=-=-=-=-", redis_data, "\n"
         all_options = []
+        redis_data["resolved_company_names"] = company_names
         for each_company in company_names:
             new_json_data["query"] = each_company
             company_results = self.gm_client.submit_job(str(self.config["tata_chat_worker"]), json.dumps(new_json_data))
@@ -642,19 +671,8 @@ class TataChatClass(object):
         if all_options and len(all_options)>1:
             redis_data["company_suggestion_asked"] = False
             redis_data["show_not_this_company"] = True
-            best_company_match = self.getBestCompanyMatch(all_options, user_query, redis_data)
-            if best_company_match:
-                redis_data["company_dict"] = best_company_match
-                redis_data["company_name"] = best_company_match[0]["company_name"]
-            else:
-                redis_data["company_dict"] = all_options[:1]
-                redis_data["company_name"] = all_options[0]["company_name"]
-
-            # return_text = self.createCompanyOptions(all_options)
-            # redis_data["company_suggestion_asked"] = True
             redis_data["searched_company"] = all_options
-            # response["response_text"] = "Please confirm the Organisation you want to know about : " + return_text
-            # response["suggestions"] = True
+            redis_data = self.setDefaultCompany(user_query, company_names, redis_data)
         elif all_options:
             redis_data["company_dict"] = all_options
             redis_data["company_name"] = all_options[0]["company_name"]
@@ -662,6 +680,66 @@ class TataChatClass(object):
         else:
             redis_data["company_suggestion_asked"] = False
         return redis_data, response
+
+    def setDefaultCompany(self, user_query, company_names, redis_data):
+        all_options = redis_data["searched_company"]
+        best_company_match = self.getBestCompanyMatch(all_options, user_query)
+        matched_comp_name = self.getCompanySuggestions(company_names)
+        matched_comp = []
+        if matched_comp_name:
+            matched_comp = [ comp for comp in all_options if comp["company_name"] == matched_comp_name]
+        if matched_comp and len(matched_comp) == 1:
+            redis_data["company_dict"] = matched_comp
+            redis_data["company_name"] = matched_comp[0]["company_name"]
+        elif best_company_match:
+            redis_data["company_dict"] = best_company_match
+            redis_data["company_name"] = best_company_match[0]["company_name"]
+            self.saveCompanySuggestions(company_names, redis_data["company_name"])
+        else:
+            redis_data["company_dict"] = all_options[:1]
+            redis_data["company_name"] = all_options[0]["company_name"]
+            self.saveCompanySuggestions(company_names, redis_data["company_name"])
+        return redis_data
+
+    def saveCompanySuggestions(self, company_names, company_suggestion, update = False):
+        try:
+            mongo_obj = MongoClient()
+            if len(company_names)>1:
+                company_names = [{"company_name": each} for each in company_names]
+                resolved_company_name = ""
+                resolved_company_info = self.getBestCompanyMatch(company_names, company_suggestion)
+                if resolved_company_info:
+                    resolved_company_name = resolved_company_info[0].get("company_name","")
+            else:
+                resolved_company_name = company_names[0]
+            if resolved_company_name:
+                db = mongo_obj["tata_company_data"]
+                suggestion_collection = db["tata_company_suggestion_collection"]
+                data = { "company" : resolved_company_name, "suggestion" : company_suggestion }
+                cursor = suggestion_collection.find({"company": resolved_company_name})
+                if not cursor.count():
+                    suggestion_collection.insert_one(data)
+                    print "=====> Suggestion saved in mongo"
+                elif update:
+                    suggestion_collection.delete_many({"company": resolved_company_name})
+                    suggestion_collection.insert_one(data)
+                    print "=====> Suggestion saved in mongo"
+        except Exception as e:
+            print "Error in saveCompanySuggestions:\n", traceback.format_exc()
+
+    def getCompanySuggestions(self, company_names):
+        resolved_company_name = company_names[0]
+        suggested_company = ""
+        try:
+            mongo_obj = MongoClient()
+            db = mongo_obj["tata_company_data"]
+            suggestion_collection = db["tata_company_suggestion_collection"]
+            cursor = suggestion_collection.find({"company": resolved_company_name})
+            if cursor.count():
+                suggested_company = list(cursor)[0]["suggestion"]
+        except Exception, e:
+            print "Error in getCompanySuggestions:\n", traceback.format_exc()
+        return suggested_company
 
     def createNgrams(self, splitted_data, n):
         z = (islice(splitted_data, i, None) for i in range(n))
@@ -681,7 +759,7 @@ class TataChatClass(object):
                 break
         return matched_comp
 
-    def getBestCompanyMatch(self, all_options, user_query, redis_data):
+    def getBestCompanyMatch(self, all_options, user_query):
         matched_company = []
         matched_company = self.matchedCompanyByGrams(all_options, user_query,3)
         if not matched_company:
@@ -718,7 +796,7 @@ class TataChatClass(object):
                 else:
                     show_comp_name = each_dict["company_name"] + ", " + each_dict["country"]
                 btn_id = str(int(btn_id)+1)
-                return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' selection-type= 'company' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' /><br>'''
+                return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' selection-type= 'company' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' />'''
                
                 # return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' /><br>'''
                 i = i+1
@@ -905,62 +983,16 @@ class TataChatClass(object):
             print "Exception occurred", e
             print traceback.format_exc()
 
-
-    def callProfileFinderActive(self, redis_data, user_query, session_id):
-        print "inside callProfileFinderActive"
-        response_text = ""
-        try:
-            person_name = redis_data["person_name"]
-            company_name = redis_data["company_name"]
-            data_to_send = {
-                "name": person_name,
-                "company": company_name,
-                "query": redis_data["query_details"],
-                "session_id" : session_id,
-                "start_crawling": False,
-                "redis_data": redis_data,
-                "company_id" : redis_data["company_dict"][0].get("id",""),
-                "source": "tatabot"
-            }
-    
-            person_info = redis_data["person_profile"]
-            if not person_info:
-                print "\tsearching in db..."
-                person_info = self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
-                person_info = json.loads(person_info.result)
-            # print json.dumps(person_info, indent=4)
-            if not person_info:
-                print "\tstarts crawling..."
-                data_to_send["start_crawling"] = True
-                self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = True)
-                response_text = "Search ongoing for " + person_name.title() + " of " + company_name.title() + ". <br>Please wait for sometime."
-            elif person_info:
-                redis_data["person_profile"] = person_info
-                data_to_send = {
-                    "query": user_query,
-                    "person_info": person_info,
-                    "session_id": session_id,
-                    "redis_data" : redis_data
-                }
-                print "calling get_peopledata.py"
-                self.gm_client.submit_job( str(self.worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
-                response_text = self.no_response
-            # else:
-            #     response_text= "Sorry couldnt find the information you were looking for"
-        except Exception as e:
-            print "Error in callProfileFinderActive:\n", traceback.format_exc()
-        return response_text
-
     def handlePersonTypeQuery(self, data_to_send, redis_data, user_query, session_id):
         response_text = self.no_response
-        if redis_data["key_people_list"]:
-            key_people_list = redis_data["key_people_list"]
-            response_text, redis_data = personQueries(key_people_list, redis_data, user_query, session_id)
+        if redis_data["fetched_data"]["key_people_list"]:
+            key_people_list = redis_data["fetched_data"]["key_people_list"]
+            key_peoples = {}
+            key_peoples["people"] = key_people_list
+            response_text, redis_data = personQueries(key_peoples, redis_data, user_query, session_id)
         else:
             print "------------------Submitting job to getKeyPeople--------"
             self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)
-            print "------------------job completed-------------------------"
-
         return response_text, redis_data
 
     def checkWho(self, query):
@@ -985,14 +1017,23 @@ class TataChatClass(object):
 
     def resetPersonContext(self, redis_data):
         redis_data["person_name"] = ""
-        # redis_data["key_people_list"] = []
-        redis_data["person_profile"] = {}
+        redis_data["fetched_data"]["person_profile"] = {}
         return redis_data
 
     def resetCompanyContext(self, redis_data):
         redis_data["company_name"] = ""
         redis_data["company_dict"] = []
-        redis_data["key_people_list"] = []
+        redis_data["fetched_data"] = {
+            "person_profile":{},
+            "key_people_list" : [],
+            "overview": {},
+            "geographic": {},
+            "recent_development":{},
+            "swot": {},
+            "strategy":{},
+            "finance":{},
+            "ict":{}
+        }
         return redis_data
 
     def nameValidator(self, query, company_list, person_list):

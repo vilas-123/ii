@@ -1,3 +1,6 @@
+import sys # sys.setdefaultencoding() does not exist, here! 
+reload(sys) # Reload does the trick! 
+sys.setdefaultencoding('UTF8')
 import json
 import pdb
 import re
@@ -10,6 +13,7 @@ from recent_development.extract_source import GetSource
 from common.mongo_get_store import MongoGetStore
 from recent_development.extract_source import GetSource
 from socketIO_client import SocketIO
+from nltk.stem.porter import PorterStemmer
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class RecentDevSender(object):
@@ -26,7 +30,9 @@ class RecentDevSender(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_sender"]), self.recentDevSender )
-        
+        self.porter_stemmer = PorterStemmer()
+        with open("recent_development/keyword.json","r") as main:
+            self.keywords = json.load(main)
         
     def recentDevSender(self, gjob, gdata):
         try:
@@ -57,7 +63,7 @@ class RecentDevSender(object):
                     recent_json[sk] = self.recentConversion(sv, timestamp)
 
             final_json, replica_json = self.mergeRecent(recent_json)
-            recent_development = self.intoOldRecent(final_json)
+            recent_development = self.intoOldRecent(final_json)            
     
             if not ppt_found_flag:
                 data_for_ppt = {
@@ -183,9 +189,104 @@ class RecentDevSender(object):
                             final_json[year] = []
                         final_json[year].append(news)
                     
+        try:          
+            final_json = self.sorted_news_by_keywords(final_json)
+            print ""
+            print json.dumps(final_json)
+        except:
+            print "error in sorting by keyword!"            
         replica_json = self.replicaJson(final_json)
         return final_json, replica_json
+    
+    def sorted_news_by_keywords(self, news, grouping_flag = 1):
+        formated_sorted_news=dict()
+        sorted_news = {}
+        group_keywords = dict()        
+        news_list_dict = []
+        for keyword,elements in self.keywords.items():
+            sorted_news.update({str(keyword):[]})
+            group = []            
+            group.append(str(" ".join(map(lambda x : self.porter_stemmer.stem(x), keyword.split('_')))))
+            if elements:
+                for phrase in elements:  
+                    group.append(str(" ".join(map(lambda x : self.porter_stemmer.stem(x), phrase.split()))))
+            group_keywords.update({keyword : group})            
+        
+        other_keyword_index = len(group_keywords.keys())      
+        i = 0
+        for year, news_list in news.items():
+            for single_news in news_list:                
+                stemmed_string = str(" ".join(map(lambda x : self.porter_stemmer.stem(x), single_news.split())))
+                if stemmed_string:
+                    others_flag = 1
+                    for keyword, group_list in group_keywords.items():
+                        found_flag = 0
+                        for element in group_list :
+                            if re.findall('\\b'+element+'\\b', stemmed_string) and  found_flag == 0 :
+                                others_flag = 0  
+                                news_dict = {}
+                                keyword_index = group_keywords.keys().index(str(keyword))
+                                news_dict.update({'news_id':i, 'key':year, 'news': single_news,'keyword_index':keyword_index,'keyword': str(keyword)})                                
+                                news_list_dict.append(news_dict)
+                    if others_flag == 1 :
+                        news_dict = {}
+                        news_dict.update({'news_id':i,'key':year,'news': single_news,'keyword_index':other_keyword_index,'keyword': "others"})                    
+                        news_list_dict.append(news_dict)    
+                    i += 1
+        
+        if  news_list_dict :                       
+            for news_dictionary in news_list_dict:
+                keyword = ""
+                if news_dictionary.get('keyword') == 'others': keyword ='others'
+                else : keyword = str(news_dictionary.get('keyword'))            
+                if sorted_news.has_key(keyword):
+                    keyword_group = sorted_news.get(keyword)
+                    keyword_group.append(news_dictionary)
+                    if keyword_group : sorted_news.update({keyword : keyword_group})
+                else : sorted_news.update({keyword : [news_dictionary]})
             
+            for keyword in group_keywords.keys():
+                if sorted_news.has_key(keyword):
+                    pass
+                else : sorted_news.update({keyword : []})
+                
+            grouped = 0
+            if grouping_flag == 0 and sorted_news:
+                keyword_matched_news=[]
+                keyword_group_news = sorted_news.copy()
+                other_news = sorted_news.get('others')
+                del keyword_group_news["others"]
+                for key, value in keyword_group_news.items():
+                    keyword_matched_news += value
+                sorted_news = {'keyword': keyword_matched_news,'others':other_news}
+                grouped = 1
+                
+            if grouped == 1:
+                new_d = []
+                d = sorted_news.get('keyword')
+                news_ids = list(set([item.get('news_id') for item in d]))
+                for news_id in news_ids:
+                    news_dict = {}
+                    d_list = [d for d in sorted_news.get('keyword') if d.get('news_id') == news_id]
+                    keyword = [str(d.get('keyword')) for d in d_list ]
+                    keyword_index = (',').join([str(d.get('keyword_index')) for d in d_list])
+                    news_dict.update({'news_id':news_id, 'key':d_list[0].get('key'), 'news': d_list[0].get('news'),'keyword_index':keyword_index,'keyword': (',').join(keyword),'keyword_count':len(keyword)})
+                    new_d.append(news_dict)                
+                if new_d: sorted_news.update({'keyword':sorted(new_d, key=lambda k: k['keyword_count'], reverse=True)})
+                
+            news_year_list = news.keys()
+            for year in news_year_list:                           
+                grouped_news = []
+                grouped_other_news = []
+                for key, news_list in sorted_news.items():
+                    if key == 'others' :
+                        grouped_other_news = [str(news_dict.get('news')) for news_dict in  news_list if news_dict.get('key') == year]               
+                    else :
+                        grouped_news += [str(news_dict.get('news')) for news_dict in  news_list if news_dict.get('key') == year]      
+                grouped_news += grouped_other_news
+                if grouped_news: formated_sorted_news.update({str(year):grouped_news})             
+        
+        return formated_sorted_news            
 
 
     def replicaJson(self, recent_data):

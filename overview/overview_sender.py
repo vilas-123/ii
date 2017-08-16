@@ -31,7 +31,7 @@ class OverviewSender(object):
         self.gm_worker.register_task(str(self.worker_names["overview_sender"]), self.overviewSender )
         
     def overviewSender(self, gjob, gdata):
-
+        
         data_dict = json.loads(gdata.data)
         unique_id = data_dict["unique_id"]
         timestamp = data_dict["timestamp"]
@@ -145,7 +145,7 @@ class OverviewSender(object):
         overview_json = deepcopy(overview_json_format)
         old_overview_json = deepcopy(overview_json_format)
         replica_json = deepcopy(overview_json_format)
-
+        
 
         for k, v in overview_json_format["overview"].items():
             sort_dict = {}
@@ -155,13 +155,15 @@ class OverviewSender(object):
                 if "overview" in data:
                     for inner_k, inner_v in data["overview"].items():
 
-                        if k == re.sub(r"@#@upvote.*$", "", inner_k):
+                        if k == re.sub(r"@#@upvote.*$", "", inner_k) and inner_v:
                             sort_dict[data_key][inner_k] = inner_v
                             break
 
             print "before", sort_dict
+            
             best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortOverview(sort_dict)
-
+            
+            
             source_link = ""
             print "\nbest_score_key: ", best_score_key, "source_name", source_name
             if best_score_key:
@@ -170,7 +172,7 @@ class OverviewSender(object):
                 old_overview_json["overview"][k] = sort_dict[source_name][best_score_key]
                 source_link = "".join(total_data[source_name]["source_link"])
 
-            #
+            
             replica_json["overview"][k] = {  "id" : id_val,
                                             "downvote": down_vote,
                                             "net_result" : net_result,
@@ -179,7 +181,7 @@ class OverviewSender(object):
                                             "source_name": source_name,
                                             "source_link": source_link
                                         }
-
+        
         for data_key, data in total_data.items():
             if "source_link" in data:
                 overview_json["source_link"].extend(data["source_link"])
@@ -197,6 +199,8 @@ class OverviewSender(object):
 
         tmp_dct = {}
         return_key = ""
+        
+        
         for k in all_keys:
             try:
                 net_result = k.split("@#@")[3].split(":")[-1]
@@ -206,6 +210,8 @@ class OverviewSender(object):
                     tmp_dct[net_result].append(k)
             except:
                 continue
+            
+        # 
         if tmp_dct:
             highest_score = max(tmp_dct.keys(), key=int)
             if int(highest_score) > self.threshold:
@@ -218,7 +224,7 @@ class OverviewSender(object):
         down_vote = ""
         net_result = ""
         upvote = ""
-
+        
         if return_key:
             id_val, down_vote, net_result, upvote = self.getParameter(return_key)
 

@@ -20,6 +20,7 @@ class OverviewKableCrawler(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
+        self.summarize_obj = Summarize()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_kable"]), self.overviewKableCrawler )
@@ -102,6 +103,10 @@ class OverviewKableCrawler(object):
                 for overview_k, overview_val in overview_json["overview"].iteritems():
                     if isinstance(overview_val, str) or isinstance(overview_val, unicode) and overview_k in ["headquarter", "address"]:
                         overview_json["overview"][overview_k] = str(overview_val).strip().title()
+                        
+                if "description" in overview_json["overview"] and overview_json["overview"]["description"]:
+                    overview_json["overview"]["description"] = overview_json["overview"]["description"].replace('"', '&quot;')
+                    overview_json["overview"]["summarized_description"] = self.summarize_obj.run(overview_json["overview"]["description"])
             except:
                 print traceback.format_exc()
                 

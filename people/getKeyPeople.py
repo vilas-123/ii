@@ -87,12 +87,14 @@ class KeyPeople(object):
                     kable_url = company_dict[0]["site_link"]["kable"]
 
                 total_calls = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session)
+                ppt_found_flag = data_dict.get("ppt_found", False)
                 data_to_send = {
                         "company_dict" : company_dict,
                         "socket_id": socket_id,
                         "timestamp" : data_dict["timestamp"],
                         "total_calls": total_calls,
-                        "channel": data_dict["channel"]
+                        "channel": data_dict["channel"],
+                        "ppt_found" : ppt_found_flag
                     }
 
                 print "submitting request to insideview"
@@ -100,7 +102,6 @@ class KeyPeople(object):
                 if country_code == "IN":
                     print "submitting request to zauba"
                     self.gm_client.submit_job(str(self.worker_config["people_zauba"]), json.dumps(data_to_send), background = True)
-
                 if country_code and ticker:
                     print "submitting request to bloomberg"
                     self.gm_client.submit_job(str(self.worker_config["people_bloomberg"]), json.dumps(data_to_send), background = True)

@@ -162,6 +162,7 @@ class InsideViewApi(object):
     def run(self, gearman_job, job):
         print "call received"
         gearman_data = json.loads(job.data)
+        ppt_found_flag = gearman_data.get("ppt_found", False)
         try:
             socket_id = gearman_data["socket_id"]
             channel = gearman_data.get("channel","")
@@ -176,6 +177,7 @@ class InsideViewApi(object):
                 ],
                 "company_data" : [],
                 "crawled_timestamp" : 0
+                
             }
             db_data = self.mongo_obj.getCompanyDataWithSource({ "collection_name" : self.config["people_collection"], "company_id" : output["company_id"], "source": output["source_name"]})
             if db_data:
@@ -203,7 +205,8 @@ class InsideViewApi(object):
                 "timestamp": gearman_data["timestamp"],
                 "data": output,
                 "total_calls": gearman_data["total_calls"],
-                "channel" : channel
+                "channel" : channel,
+                "ppt_found" : ppt_found_flag
             }
         except Exception:
             print "ERROR in run()", traceback.format_exc()
@@ -222,7 +225,8 @@ class InsideViewApi(object):
                 "timestamp": time_stamp,
                 "data": output,
                 "total_calls": total_calls,
-                "channel" : channel
+                "channel" : channel,
+                "ppt_found" : ppt_found_flag
             }
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})

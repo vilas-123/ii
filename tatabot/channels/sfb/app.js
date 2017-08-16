@@ -7,7 +7,7 @@ var Gearman = require("node-gearman");
 var gearman = new Gearman("localhost", "4730");
 //SETTING UP SOCKET CLIENT
 var serverIp = "52.187.40.235";
-var serverPort = "8077";
+var serverPort = "8054";
 var io = require('socket.io-client');
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 var socket = io.connect(serverUrl);

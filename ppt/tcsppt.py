@@ -64,11 +64,11 @@ class GenPPT(object):
             ppt_name= str(json_data["ppt_name"])
             
             func_to_call = str(json_data["tab_label"])
-            print "call for ", func_to_call
+            
             channel = json_data["channel"]
             gen_ppt = False
             company_name, original_company_name = self.find_in_mongo(ppt_name)
-            
+            print "call for ", func_to_call, original_company_name
             # gen_ppt = json_data['gen_ppt']
             socket = json_data["socket_id"]
             if gen_ppt:
@@ -100,6 +100,7 @@ class GenPPT(object):
                     self.redis_obj.setex(ppt_name, self.ttl, json.dumps(existing_labels))
                     existing_labels = json.loads(self.redis_obj.get(ppt_name))
                 if len(existing_labels.keys()) == self.max_calls :
+                    print "Final ppt generation started"
                     self.ppt_vendor(company_name, json_data)
         except Exception as e:
             print e, traceback.format_exc()
@@ -108,37 +109,50 @@ class GenPPT(object):
         return "complete"
         
     def ppt_vendor(self, company_name, json_data):
-        
-        ppt_name= str(json_data["ppt_name"])
-        func_to_call = str(json_data["tab_label"])
-        channel = json_data["channel"]
-        # gen_ppt = json_data["gen_ppt"]
-        socket = json_data["socket_id"]
-        existing_labels  = json.loads(self.redis_obj.get(ppt_name))
-        label = existing_labels.keys()
-        prs = self.all_dir + ppt_name + ".pptx"
-        # removing 'all' from directory list will give ordered labels
-        ordered_labels = [ data for data in self.dir_list[ : -1] if data in label]
-        # creating the first slide with company name
-        # print self.all_dir + ppt_name + ".pptx" , "Ordered labels", ordered_labels
-        self.util_func["topic"](self.prs_default, company_name, self.all_dir + ppt_name + ".pptx")
-        
-        for label in ordered_labels:
-            if existing_labels[label]["data"]:
-                final_ppt_data = {"data":existing_labels[label]["data"],
-                                  "company_name": existing_labels[label]["company_name"],
-                                  "data_link" : existing_labels[label]["data_link"]}
-                link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, save_in_other = True)
-        
-        self.util_func["delete"](link, 0)
-        print "Final ppt :: ", link 
-        response = dict(
+        try:
+            ppt_name= str(json_data["ppt_name"])
+            func_to_call = str(json_data["tab_label"])
+            channel = json_data["channel"]
+            # gen_ppt = json_data["gen_ppt"]
+            socket = json_data["socket_id"]
+            existing_labels  = json.loads(self.redis_obj.get(ppt_name))
+            label = existing_labels.keys()
+            prs = self.all_dir + ppt_name + ".pptx"
+            
+            response = dict(
                 response_text = "Please get the Report here : http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + str(ppt_name) + ".pptx",
                 socket_id = socket,
                 channel = channel,
                 return_flag = "0",
                 data_present_flag = False
             )
+            
+            # removing 'all' from directory list will give ordered labels
+            ordered_labels = [ data for data in self.dir_list[ : -1] if data in label]
+            # creating the first slide with company name
+            # print self.all_dir + ppt_name + ".pptx" , "Ordered labels", ordered_labels
+            self.util_func["topic"](self.prs_default, company_name, self.all_dir + ppt_name + ".pptx")
+            
+            for label in ordered_labels:
+                if existing_labels[label]["data"]:
+                    final_ppt_data = {"data":existing_labels[label]["data"],
+                                      "company_name": existing_labels[label]["company_name"],
+                                      "data_link" : existing_labels[label]["data_link"]}
+                    link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, save_in_other = True)
+            
+            self.util_func["delete"](link, 0)
+            print "Final ppt :: ", link
+            
+        except Exception:
+            print "Error in final ppt generation", traceback.format_exc()
+            response = dict(
+                response_text = "Sorry! Exception occurred in ppt generation.",
+                socket_id = socket,
+                channel = channel,
+                return_flag = "0",
+                data_present_flag = False
+            )
+        
         if channel == "ui": # emit ppt to the location - tata   
                     socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                     socketIO.emit("tata_ppt",dict(path = self.path + str(ppt_name) + ".pptx", sId = socket))
@@ -146,7 +160,7 @@ class GenPPT(object):
                     del socketIO
         else:# emit ppt to the location - tatabot
             print "emitting", response
-            socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+            socketIO = SocketIO('localhost', 8054, transports=['websocket'])
             socketIO.emit("ppt_created",json.dumps(response))
             socketIO.disconnect()
             del socketIO

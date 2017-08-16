@@ -11,7 +11,7 @@ import gearman
 
 class CallLightAPI():
     def __init__(self):
-        with open("./config.json") as filename:
+        with open("../web/config.json") as filename:
             self.config = json.load(filename)
         with open("./worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
@@ -28,7 +28,7 @@ class CallLightAPI():
         input_time = int(datetime.now().strftime("%s"))
         count_thres = 0
         answer = ""
-        while not answer and count_thres < 3:
+        while not answer and count_thres < 2:
             count_thres += 1
             result = requests.get(url_query)
             answer = ""

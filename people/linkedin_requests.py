@@ -527,7 +527,7 @@ class LinkedinRequests():
 		return linkedin_id
 
 	def randomWait(self):
-		wait_time = random.uniform(1,20)
+		wait_time = random.uniform(1,3)
 		print "wait time : ",wait_time
 		time.sleep(wait_time)
 

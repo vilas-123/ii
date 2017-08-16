@@ -11,8 +11,7 @@ import sys
 reload(sys)
 sys.setdefaultencoding('utf-8')
 from helper.strategy_feature_extractor import StrategyFeatureExtractor
-
-with open("config.json","r") as config_file:
+with open("../web/config.json","r") as config_file:
     config = json.load(config_file)
 
 with open("worker_name.config","r") as config_file:
@@ -55,7 +54,7 @@ def geographyFeature(geography_json, query, comp_data):
     if country_list:
         country_list = list(set(country_list))
         print country_list
-        final_answer = company_name + " is loacted in "
+        final_answer = company_name + " is located in "
         final_answer += join.join(country_list)
     return final_answer, {}
     
@@ -178,6 +177,8 @@ def financeFeature(finance_json, user_query, comp_data):
     found_inner_keys = []
     if finance_json:
         crncy = finance_json.get("currency", "")
+        if crncy.startswith("STATEMENT") :
+            crncy = ""
         company_name = comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
         all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""
         all_keys.extend(outer_keys)
@@ -427,7 +428,13 @@ def ictFeature(ict_json, query, comp_data):
                 response_text = "The Expenditure on : <br/>" + ", <br/>".join(return_value) + " and " + last_value + "."
             else:
                 return_value = list(set(return_value))
-                response_text = "The Expenditure on " + "".join(return_value) + "."
+                # Total ICT Expenditure
+                text_val = "".join(return_value)
+                response_text = "The Expenditure on " + text_val + "."
+                if "Total ICT" in text_val:
+                    response_text = text_val + "."
+                    
+                
     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
     
     attributes = {
@@ -465,7 +472,8 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         if bool(set(designations) & set(check_designations)):
             return each
         for each_valz in designations:
-            if each_valz.lower() in user_query.lower():
+            each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.lower()))
+            if re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
                 finalize_designation_list.append([each_valz,each])
                 break
     # print "###################", finalize_designation_list
@@ -543,7 +551,7 @@ def overviewFeature(overview_json, user_query, comp_data):
             alice_res = alice_res.replace("DESCRIPTIONREPLACEPATTERN", str(overview_data.get("description","")))
             if not str(overview_data.get("description","")):
                 alice_res = "0"
-        if alice_res not in  ["0", 0, ""] and "unknown" not in response_text:
+        if alice_res not in  ["0", 0, ""] and "unknown" not in response_text and "unknown" not in alice_res:
             response_text +=  alice_res + "<br>"
     return response_text, {}
 
@@ -786,11 +794,27 @@ def personQueries(result_json, redis_data, user_query, session_id):
         company_name = redis_data["company_name"]
         comp_data = redis_data["company_dict"][0]
         people_json = result_json
-        new_people_json = handle_element(people_json, [])
+        new_people_json = []
+        dept_wise_people_json = {}
+        for dept,emp in result_json.items():
+            dept_emp = result_json[dept]
+            if isinstance(dept_emp, dict):
+                dept_emp = [dept_emp]
+            each_dept_res = handle_element(dept_emp, [])
+            new_people_json.extend(each_dept_res)
+            dept_wise_people_json[dept] = each_dept_res
         key_people_queries = ["key people","key executives","main people","important persons","important people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
-        redis_data['key_people_list'] = new_people_json
-        if new_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
-            response_text = "<br>".join([ "<br> Name : "+ each["fullName"] + " <br> Title : "+each["title"] for each in new_people_json ])
+        redis_data["fetched_data"]['key_people_list'] = new_people_json
+        if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
+            dept_order_list = ["information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
+            for dept in dept_order_list:
+                if dept in dept_wise_people_json:
+                    emp_list = dept_wise_people_json[dept]
+                    dept_show = ""
+                    if dept != "people":
+                        dept_show = "<b>" + str(dept).replace("_"," ").title() +":</b>"
+                    response_text += dept_show + "<br>".join([ "<br> Name : "+ each["fullName"] + " <br> Title : "+each["title"] for each in emp_list[:10] ])
+                    response_text = response_text + "<br><br>"
         elif checkWho(user_query):
             to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
             modified_query = re.sub('[^A-Za-z0-9 ]', "",user_query)
@@ -800,7 +824,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
             result_value = peopleFeature(new_people_json, desgn_query, comp_data, person_name)
             if result_value:
                 response_text = result_value["fullName"] + " is the " + result_value["title"] + ' of ' + comp_data['company_name']
-                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in redis_data['key_people_list']]:
+                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in redis_data["fetched_data"]['key_people_list']]:
                     redis_data['person_name'] = result_value['fullName'].strip().lower()
             elif person_name and company_name and session_id:
                 response_text = callProfileFinderActive(redis_data, user_query, session_id)
@@ -835,9 +859,9 @@ def callProfileFinderActive(redis_data, user_query, session_id):
             "start_crawling": False,
             "redis_data": redis_data,
             "company_id" : redis_data["company_dict"][0].get("id",""),
-            "source": "tatabot"
+            "channel": "SFB"
         }
-        person_info = redis_data["person_profile"]
+        person_info = redis_data["fetched_data"]["person_profile"]
         if not person_info:
             print "\tsearching in db..."
             person_info = gm_client.submit_job( str(worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
@@ -849,13 +873,14 @@ def callProfileFinderActive(redis_data, user_query, session_id):
             gm_client.submit_job( str(worker_name_config["person_2"] ),json.dumps( data_to_send ), background = True)
             response_text = "Search ongoing for " + person_name.title() + " of " + company_name.title() + ". <br>Please wait for sometime."
         elif person_info:
-            redis_data["person_profile"] = person_info
+            redis_data["fetched_data"]["person_profile"] = person_info
             data_to_send = {
                 "query": user_query,
                 "person_info": person_info,
                 "session_id": session_id,
                 "redis_data" : redis_data
             }
+            print "calling get_peopledata.py"
             gm_client.submit_job( str(worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
             response_text = "DONT_SEND_RESPONSE"
         # else:

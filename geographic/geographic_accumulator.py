@@ -15,7 +15,7 @@ class GeographicAccumulator(object):
             self.worker_names = json.load(worker_names)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
         self.all_calls_data = {}
-        self.total_sources = 2
+        self.total_sources = 3
         self.ttl = 800000
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])

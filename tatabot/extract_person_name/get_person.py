@@ -107,7 +107,18 @@ class PersonFinder():
 			count = cursor.count()
 			if not count:
 				cursor = self.people_collection.find({"name" : person_name }, {"company":1, "name":1, "info.contact.linkedin": 1})
-			search_res = [ { "db_name": each["name"].lower().strip(), "db_company": each["company"], "linkedin": each["info"]["contact"]["linkedin"] } for each in cursor if each["company"].strip() and each["info"]["contact"]["linkedin"].strip() ]
+			# search_res = [ { "db_name": each["name"].lower().strip(), "db_company": each["company"], "linkedin": each["info"]["contact"]["linkedin"] } for each in cursor if each["company"].strip() and each["info"]["contact"]["linkedin"].strip() ]
+			for each in cursor:
+				each_res = {
+					"db_name": each["name"].lower().strip(),
+					"db_company":"",
+					"linkedin": ""
+				}
+				if each["company"].strip():
+					each_res["db_company"] = each["company"]
+				if each["info"]["contact"]["linkedin"].strip():
+					each_res["linkedin"] = each["info"]["contact"]["linkedin"]
+				search_res.append(each_res)
 		except Exception,e:
 			print "Error in findPerson: \n", traceback.format_exc()
 		return search_res

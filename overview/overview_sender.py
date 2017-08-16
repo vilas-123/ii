@@ -31,7 +31,6 @@ class OverviewSender(object):
         self.gm_worker.register_task(str(self.worker_names["overview_sender"]), self.overviewSender )
         
     def overviewSender(self, gjob, gdata):
-
         data_dict = json.loads(gdata.data)
         unique_id = data_dict["unique_id"]
         timestamp = data_dict["timestamp"]
@@ -89,15 +88,13 @@ class OverviewSender(object):
                     "company_dict": company_dict }
             
             
-        
-            
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())):
             if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
                 # return json.dumps(old_overview_json)
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                # socketIOBot = SocketIO('localhost', 8054, transports=['websocket'])
+               
+                socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                # del socketIOBot
             elif data_dict["channel"] not in ["SFB"]:
                 print "data", json.dumps(old_overview_json, indent=3)
                 socketIO.emit('tata_overview', {"company_data" : old_overview_json,
@@ -112,10 +109,10 @@ class OverviewSender(object):
 
         if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
             # return json.dumps(old_overview_json)
-            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+            # socketIOBot = SocketIO('localhost', 8054, transports=['websocket'])
                     
-            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-            del socketIOBot
+            socketIO.emit('platform_tab_data_bot', bot_data_dict)
+            # del socketIOBot
 
         return json.dumps({})
             
@@ -145,7 +142,7 @@ class OverviewSender(object):
         overview_json = deepcopy(overview_json_format)
         old_overview_json = deepcopy(overview_json_format)
         replica_json = deepcopy(overview_json_format)
-
+        
 
         for k, v in overview_json_format["overview"].items():
             sort_dict = {}
@@ -155,13 +152,15 @@ class OverviewSender(object):
                 if "overview" in data:
                     for inner_k, inner_v in data["overview"].items():
 
-                        if k == re.sub(r"@#@upvote.*$", "", inner_k):
+                        if k == re.sub(r"@#@upvote.*$", "", inner_k) and inner_v:
                             sort_dict[data_key][inner_k] = inner_v
                             break
 
             print "before", sort_dict
+            
             best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortOverview(sort_dict)
-
+            
+            
             source_link = ""
             print "\nbest_score_key: ", best_score_key, "source_name", source_name
             if best_score_key:
@@ -170,7 +169,7 @@ class OverviewSender(object):
                 old_overview_json["overview"][k] = sort_dict[source_name][best_score_key]
                 source_link = "".join(total_data[source_name]["source_link"])
 
-            #
+            
             replica_json["overview"][k] = {  "id" : id_val,
                                             "downvote": down_vote,
                                             "net_result" : net_result,
@@ -179,7 +178,7 @@ class OverviewSender(object):
                                             "source_name": source_name,
                                             "source_link": source_link
                                         }
-
+        
         for data_key, data in total_data.items():
             if "source_link" in data:
                 overview_json["source_link"].extend(data["source_link"])
@@ -197,6 +196,8 @@ class OverviewSender(object):
 
         tmp_dct = {}
         return_key = ""
+        
+        
         for k in all_keys:
             try:
                 net_result = k.split("@#@")[3].split(":")[-1]
@@ -206,6 +207,8 @@ class OverviewSender(object):
                     tmp_dct[net_result].append(k)
             except:
                 continue
+            
+        # 
         if tmp_dct:
             highest_score = max(tmp_dct.keys(), key=int)
             if int(highest_score) > self.threshold:
@@ -218,7 +221,7 @@ class OverviewSender(object):
         down_vote = ""
         net_result = ""
         upvote = ""
-
+        
         if return_key:
             id_val, down_vote, net_result, upvote = self.getParameter(return_key)
 

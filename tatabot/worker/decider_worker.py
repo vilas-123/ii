@@ -4,12 +4,13 @@ import json
 import traceback
 import time
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 import os
 
 class Decider():
     def __init__(self):
-        with open("./config.json") as filename:
+   
+        with open("../web/config.json") as filename:
             self.config = json.load(filename)
         with open("./worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
@@ -61,22 +62,16 @@ class Decider():
         return  redis_data
     
     
-    def writeChatLog(self,data_to_send):
+    def writeChatLog(self,log_data):
         # [u'response_text', u'person_name', u'suggestions', u'sessionId', u'query_id', u'company_name', u'suggestion', u'query', u'data_json', u'attributes', u'channel']
         print "in writeChatLog"
         try:
             today = time.strftime("%d%m%Y")
             if not os.path.exists("logs/" + today):os.makedirs("logs/" + today)
             fs = open("logs/"+ today+"/querylog.txt", "a") if os.path.exists("logs/"+ today +"/querylog.txt") else open("logs/"+ today+ "/querylog.txt", "w+")
-            log_name = data_to_send.get("company_name","")
-            timestamp = int(data_to_send.get("query_id","").split("_")[-1])
+            timestamp = int(log_data.get("query_id","").split("_")[-1])
             timestamp = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(timestamp)/1000))
-            log_data = {"query":data_to_send.get("query",""),
-                        "response":data_to_send.get("response_text",""),
-                        "company_name":log_name,
-                        "person":data_to_send.get("person_name",""),
-                        "timestamp": timestamp,
-                        "channel": data_to_send.get("channel","")}
+            log_data["timestamp"] = timestamp
             stringtowrite = json.dumps(log_data)
             fs.write(stringtowrite.encode("utf-8")+"\n")
             fs.write("\n")
@@ -106,15 +101,16 @@ class Decider():
             send_to_ui = data_dict.get("send_to_ui", False)
             response_text = ""
             send_answer_flag = False
-            append_light_resp = "<b>I have found the following from the external source.</b> <br><br>"
-            meanwhile_resp = "<b>Here you go. Meanwhile I've got following information from external sources</b><br><br>"
-            
+            append_light_resp = "<b>I have found the following from an external source.</b> <br>"
+            meanwhile_resp = "<b>Here you go. Meanwhile I've got following information from external sources</b><br>"
             
             redis_data = self.storeRedisData(unique_id, channel, data_dict)
             if company_name and ("company_name" not in redis_data) : redis_data["company_name"] = company_name.lower()
             if company_name and channel in ["SFB"] : redis_data["company_name"] = company_name.lower()
             if "data_to_ui" not in redis_data : redis_data["data_to_ui"] = False
+
             log_data = {
+                "query": data_dict.get("query",""),
                 "company_name": redis_data.get("company_name",company_name),
                 "person_name": person_name,
                 "query_id": unique_id,
@@ -123,7 +119,7 @@ class Decider():
 
             if send_to_ui:
                 response_text = channel_response
-                if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                # if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json)
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text

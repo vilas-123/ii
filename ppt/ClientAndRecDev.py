@@ -127,8 +127,8 @@ class CrAndRdPpt(object):
 
 
     
-    def clientRelation(self,overview_json,data_link, ppt_name):
-        self.add_title_slide("Client Relation",ppt_name)
+    def clientRelation(self,overview_json, data_link, ppt_name):
+        
         data = overview_json
         ft2=["annual_revenue_converted", "vpn", "ucc_sip_t", "ethernet", "ill",
                              "ipl_lease", "colo_ind", "idc_hosting", "colo_intl", "international_ip",
@@ -143,6 +143,9 @@ class CrAndRdPpt(object):
             ft1 = [ft2[:len(ft2)/2],ft2[len(ft2)/2+1:]]
         else:
             ft1 = [ft2]
+        
+        if ft1:
+            self.add_title_slide("Client Relation",ppt_name)
         
         for d in ft1:
             slides, shapes = self.slide_shapes(11, source = data_link)
@@ -220,7 +223,8 @@ class CrAndRdPpt(object):
          return  chunks 
    
     def recentDev(self,redevdata, data_link, ppt_name):
-        self.add_title_slide("Recent Developments",ppt_name)
+        if redevdata:
+            self.add_title_slide("Recent Developments",ppt_name)
         max_rows= 8
         min_rows = 5
         dev_data = collections.OrderedDict(sorted(redevdata.items()))

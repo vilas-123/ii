@@ -140,7 +140,8 @@ class Ict_Ppt(object):
     def ict(self, ict_json, ppt_name, data_link):
         #self.delete_slide(0)
         ict_data = ict_json
-        self.add_title_slide(self.title,ppt_name) 
+        if ict_json:
+            self.add_title_slide(self.title,ppt_name) 
         slides, shapes = self.slide_shapes(11, source = data_link)
         text_frame = shapes.title.text_frame
         shapes.title.text = self.title

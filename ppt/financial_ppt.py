@@ -115,7 +115,8 @@ class Financial_Ppt(object):
 
     def financial_overview(self, financial_json, ppt_name, data_link):
         # print "Finance"
-        self.add_title_slide(self.title,ppt_name)
+        if financial_json:
+            self.add_title_slide(self.title, ppt_name)
         findata = financial_json
         slides, shapes = self.slide_shapes(11, source = data_link)
         text_frame = shapes.title.text_frame
@@ -123,7 +124,7 @@ class Financial_Ppt(object):
         z=0
         txt=[]
         for d_data in [findata.get('yearly',{}),findata.get('quarterly',{})]:
-            if d_data:
+            if d_data:            
                 cat= d_data.keys()
                 
                 result=[]        

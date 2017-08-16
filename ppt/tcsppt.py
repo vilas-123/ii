@@ -160,7 +160,7 @@ class GenPPT(object):
                     del socketIO
         else:# emit ppt to the location - tatabot
             print "emitting", response
-            socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+            socketIO = SocketIO('localhost', 8054, transports=['websocket'])
             socketIO.emit("ppt_created",json.dumps(response))
             socketIO.disconnect()
             del socketIO

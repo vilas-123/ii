@@ -31,7 +31,6 @@ class OverviewSender(object):
         self.gm_worker.register_task(str(self.worker_names["overview_sender"]), self.overviewSender )
         
     def overviewSender(self, gjob, gdata):
-        
         data_dict = json.loads(gdata.data)
         unique_id = data_dict["unique_id"]
         timestamp = data_dict["timestamp"]
@@ -89,15 +88,13 @@ class OverviewSender(object):
                     "company_dict": company_dict }
             
             
-        
-            
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())):
             if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
                 # return json.dumps(old_overview_json)
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                # socketIOBot = SocketIO('localhost', 8054, transports=['websocket'])
+               
+                socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                # del socketIOBot
             elif data_dict["channel"] not in ["SFB"]:
                 print "data", json.dumps(old_overview_json, indent=3)
                 socketIO.emit('tata_overview', {"company_data" : old_overview_json,
@@ -112,10 +109,10 @@ class OverviewSender(object):
 
         if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
             # return json.dumps(old_overview_json)
-            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+            # socketIOBot = SocketIO('localhost', 8054, transports=['websocket'])
                     
-            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-            del socketIOBot
+            socketIO.emit('platform_tab_data_bot', bot_data_dict)
+            # del socketIOBot
 
         return json.dumps({})
             

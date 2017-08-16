@@ -4,12 +4,13 @@ import json
 import traceback
 import time
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 import os
 
 class Decider():
     def __init__(self):
-        with open("./config.json") as filename:
+   
+        with open("../web/config.json") as filename:
             self.config = json.load(filename)
         with open("./worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)

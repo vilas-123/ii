@@ -5,15 +5,14 @@ import glob
 class LogoCrawler():
     def __init__(self):
         pass
-    
     def exists_locally(self,company_domain):
         try:
-            return "logo_images/"+company_domain+".png" if glob.glob("ui/logo_images/"+company_domain+".png") else ""
+            return "logo_images/"+company_domain+".png" if glob.glob("../web/logo_images/"+company_domain+".png") else ""
         except Exception:
             return ""
     
     def store_locally(self,logo_dict):
-        image_path = "ui/logo_images"
+        image_path = "../web/logo_images"
         try:
             if "logo" in logo_dict and logo_dict["logo"]:
                 image = requests.get(logo_dict["logo"])

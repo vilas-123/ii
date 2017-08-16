@@ -9,7 +9,7 @@ class RandomMessage(object):
     #code
     def __init__(self, ):
         self.worker = GearmanWorker(["localhost:4730"])
-        self.config = json.load(open('../config.json','r'))
+        self.config = json.load(open('../web/config.json','r'))
         self.worker.register_task(str(self.config["initial_msg_worker"]), self.getString)
         client = MongoClient()
 

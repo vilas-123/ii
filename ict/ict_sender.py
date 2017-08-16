@@ -112,11 +112,10 @@ class IctSender(object):
                 print "Response sent"
                 if json_data["channel"] in ["SFB"]:
                     # return json.dumps(data_Visualize_dict)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
 
                     bot_data_dict["data"] = data_Visualize_dict
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
+
                 else:
                     # print json.dumps(data_Visualize_dict["kable"], indent = 4)
                     # ui_data = {"company_data" : {}, "company_name" : "", "crawled_timestamp" : "", "source_name" : "", "replica" : {}}
@@ -133,11 +132,9 @@ class IctSender(object):
                 socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
             else:
                 # return json.dumps(data_Visualize_dict)
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
 
                 bot_data_dict["data"] = data_Visualize_dict
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                socketIO.emit('platform_tab_data_bot', bot_data_dict)
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()
         return json.dumps({})

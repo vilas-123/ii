@@ -441,11 +441,9 @@ class PeopleSender(object):
 			socketIO.emit('tata_people', json.dumps(data_to_node))
 			print "emitting to ui"
 		elif channel.strip().lower() == "sfb":
-			socketIO_bot = SocketIO('localhost', 8077, transports=['websocket'])
 			company_data_bot = data_to_node["people_data"].get("company_data",[])
 			bot_data_dict["data"] = company_data_bot
-			socketIO_bot.emit('platform_tab_data_bot', bot_data_dict)
-			del socketIO_bot
+			socketIO.emit('platform_tab_data_bot', bot_data_dict)
 			print "emitting to bot"
 		
 		return json.dumps({})

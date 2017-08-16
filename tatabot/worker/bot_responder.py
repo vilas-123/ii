@@ -18,13 +18,13 @@ from extract_person_name.get_person import PersonFinder
 from get_proxy import GetProxyClass
 from socketIO_client import SocketIO
 from light_api.call_light_api import CallLightAPI
-socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 	
 class BotResponder(object):
 	
 	def __init__(self):
 		self.ttl = 80000
-		with open("config.json","r") as config_file:
+		with open("../web/config.json","r") as config_file:
 			self.config = json.load(config_file)
 		with open("worker_name.config","r") as config_file:
 			self.worker_name_config = json.load(config_file)
@@ -45,6 +45,7 @@ class BotResponder(object):
 		
 	
 	def botResponder(self, gjob, gdata):
+		
 		bot_json = json.loads(gdata.data)
 		data = bot_json["data"]
 		tab_name = bot_json["tab_name"]
@@ -106,6 +107,7 @@ class BotResponder(object):
 		return redis_data
 
 if __name__ == '__main__':
+	print "bot responder"
 	BotResponder().gm_worker.work()
 
 

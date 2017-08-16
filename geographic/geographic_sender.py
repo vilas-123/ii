@@ -105,10 +105,8 @@ class GeographicSender(object):
         if old_geo and any(len(val)>0 for k, val in old_geo.iteritems()):
             if channel in ["SFB"]:
                 # return json.dumps(geographic_presence)
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                socketIO.emit('platform_tab_data_bot', bot_data_dict)
             else:
                 socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo},
                                                         "replica" : {"company_data": replica_geo, "company_name" : company_name },
@@ -133,10 +131,8 @@ class GeographicSender(object):
             socketIO.emit('tata_geographic_presence', {'geographic_presence_data': {}, "sId" : socket_id})
         else:
             # return json.dumps(geographic_presence)
-            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
             
-            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-            del socketIOBot
+            socketIO.emit('platform_tab_data_bot', bot_data_dict)
         return json.dumps({})
     
     

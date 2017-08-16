@@ -564,6 +564,8 @@ $(document).ready(function () {
         }
 
     }
+    
+    console.log("\n contexts_name_to_ui part over ");
 
   });
 

@@ -29,19 +29,19 @@ var send_to_aws = false;
 
 //bot specific settings
 var redis_db_name = config.redis_db;
-var chat_worker = config.chat_worker;
+var bot_chat_worker = config.bot_chat_worker;
 var responder = config.bot_responder;
 var bot_name = ui_config.bot_name;
 var fb_socket_id = "";
 var initial_msg_worker = config.initial_msg_worker;
 var db_obj = {db:redis_db_name};
 var redisclient = redis.createClient(db_obj);
-
-
-
-
 var gearman_client = new Gearman(gearmanip, gearmanport);
 var io = require('socket.io').listen(ui_config.serverport);
+
+
+
+
 
 app.use(cookieParser());
 
@@ -289,6 +289,7 @@ io.sockets.on("connection", function(socket) {
               value = JSON.parse(data);
               sId = value["sessionId"];
               console.log("ui entered");
+              console.log("ui entered 2");
 
            });
 
@@ -572,10 +573,10 @@ io.sockets.on("connection", function(socket) {
           console.log("data on message = ",data);
           var dataToSend = '';
           var cust_chat_data = {"chat_text": data.query , "username": "customer" , "escpSendId": socket.id};
-          if (iIds.lightId.length !== 0 ){ // user message to agent
-              console.log("\n\n user message to agent = ",cust_chat_data);
-              io.to(iIds.lightId[0]).emit('to_agent', cust_chat_data);
-          }
+          //if (iIds.lightId.length !== 0 ){ // user message to agent
+          //    console.log("\n\n user message to agent = ",cust_chat_data);
+          //    io.to(iIds.lightId[0]).emit('to_agent', cust_chat_data);
+          //}
           var date = new Date();
           var input_timestamp = date.getTime();
 
@@ -589,7 +590,7 @@ io.sockets.on("connection", function(socket) {
           }
 
            dataToSend = JSON.stringify(query_obj);
-           var job = gearman_client.submitJob(chat_worker, dataToSend);
+           var job = gearman_client.submitJob(bot_chat_worker, dataToSend);
            job.on("data", function(data){
               var jsonContent = JSON.parse(data);
               console.log("\n data from chat worker = ",jsonContent);
@@ -600,17 +601,22 @@ io.sockets.on("connection", function(socket) {
                   redisclient.get(sId, function(err, reply) {
                       var redis_data = reply;
                       var redis_obj = JSON.parse(redis_data);
-                      console.log("redis_obj", redis_obj);
+                      console.log("redis_obj ::: ", redis_obj);
                       socket.emit("contexts_name_to_ui", redis_obj, sId);
                   });
                   console.log("ui entered");
+                  
+                  console.log("-----------",jsonContent);
 
                   if(jsonContent !== undefined && 'response_text' in jsonContent){
+                    console.log(">>>>>!>>>>>>>>>>>>>>>");
                       var br_tag = jsonContent.response_text.indexOf('<br>') !== -1;
                       if(jsonContent.escalated !== 1){
+                        console.log(">>>>>2>>>>>>>>>>>>>>>");
                           if (jsonContent.channel == "Calendar"){
                               io.to(socket.id).emit('resp_message_outlook', jsonContent);
                           }else{
+                            console.log(">>>>>3>>>>>>>>>>>>>>>");
                               if (jsonContent.response_text == "DONT_SEND_RESPONSE"){
                                       //socket.on("platform_tab_data_bot", function(data){
                                       //    data.user_query = jsonContent.user_query;
@@ -628,6 +634,7 @@ io.sockets.on("connection", function(socket) {
   //                              original command
                                   //io.to(socket.id).emit('resp_message', jsonContent)
                                   //console.log("DATA ===> " + JSON.stringify(jsonContent));
+                                  console.log(">>>>>4>>>>>>>>>>>>>>>");
                                   console.log("Submitting job to response_decider");
                                   var gjob = gearman_client.submitJob("tatabot_response_decider", JSON.stringify(jsonContent), background=true);
                                   gjob.on("error", function(error){
@@ -733,6 +740,26 @@ io.sockets.on("connection", function(socket) {
   });
 
 });
+
+
+
+//tatabot functions
+function getSocketID(data){
+    var new_string = '';
+    var flag = false;
+    for(var i in data){
+        if(data[i] == '_' && !flag){
+            flag = true;
+            continue;
+        }
+        if(flag){
+            new_string = new_string + data[i];
+        }
+    }
+    return new_string;
+}
+
+
 
 
 app.listen(config.serverport);

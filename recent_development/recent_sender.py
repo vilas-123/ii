@@ -89,10 +89,9 @@ class RecentDevSender(object):
             if any(len(val)>0  for k, val in recent_development.iteritems()):
                 if channel in ["SFB"]:
                     # return json.dumps(recent_development)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                         
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
+
                 else:
                     socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : recent_development},
                                                             "replica": {"company_data": replica_json, "company_name" : company_name },
@@ -113,10 +112,10 @@ class RecentDevSender(object):
                 socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id})
             else:
                 # return json.dumps(recent_development)
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+
                         
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                socketIO.emit('platform_tab_data_bot', bot_data_dict)
+
         except Exception as e:
             print e
         return json.dumps({})

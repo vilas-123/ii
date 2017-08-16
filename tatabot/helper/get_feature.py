@@ -11,8 +11,7 @@ import sys
 reload(sys)
 sys.setdefaultencoding('utf-8')
 from helper.strategy_feature_extractor import StrategyFeatureExtractor
-
-with open("config.json","r") as config_file:
+with open("../web/config.json","r") as config_file:
     config = json.load(config_file)
 
 with open("worker_name.config","r") as config_file:

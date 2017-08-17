@@ -81,6 +81,14 @@ $(document).ready(function(){
     // TODO: handle error;
   }
 
+  $('.pg-div').twbsPagination({
+       totalPages: 35,
+       visiblePages: 7,
+       onPageClick: function (event, page) {
+          //  $('#page-content').text('Page ' + page);
+       }
+   });
+
 
 });
 

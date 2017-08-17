@@ -102,43 +102,43 @@ function submitFilters() {
 
 }
 
+function createFeedback(data){
+  var html = createTable(data);
+  $('#feedback_table').html(html);
+}
 
 
 $(document).ready(function(){
 
+  // first call for the feedback
+  submitFilters();
   /*******Socket events start************************************************-----------------------------------------*/
     socket.on('receive_feedback_dashboard', function(data){
       // TODO: process data here
+      console.log("got feedback from server",data);
+      if (checkObject(data)) {
+          $('#feedback_table').html("");
+          createFeedback(data);
+      } else {
+          // $('#feedback_table').html('<p class="bg-danger">No Data Found.</p>');
+          // $('#data_msg').html();
+      }
+
+
     });
   /*******Socket events end************************************************-----------------------------------------*/
 
   // initiaze dates
   $('.input-daterange').datepicker({
       todayBtn: "linked",
-      format:"dd/mm/yyyy"
+      format:"dd/mm/yyyy",
+      autoclose: true,
+      clearBtn: true
   });
-  var data = [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
-              "analyst":"Swapnil",
-              "date":"01-08-2017",
-              "time":"08:00 AM",
-              "sentiment":"0"},
-              {"feedback":"this is test feedback this is test feedback this is test feedback ",
-                          "analyst":"Swapnil",
-                          "date":"01-08-2017",
-                          "time":"08:00 AM",
-                          "sentiment":"0"},
-                          {"feedback":"this is test feedback this is test feedback this is test feedback ",
-                                      "analyst":"Swapnil",
-                                      "date":"01-08-2017",
-                                      "time":"08:00 AM",
-                                      "sentiment":"1"}
-            ];
-  function createFeedback(data){
-    var html = createTable(data);
-    $('#feedback_table').html(html);
-  }
+
+
   // TODO: need to remove after intigration
-  createFeedback(data);
+  // createFeedback(data);
 
   //for text input event
   $("#text_input").on("keypress",function(event){

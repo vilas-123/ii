@@ -81,6 +81,14 @@ $(document).ready(function(){
     // TODO: handle error;
   }
 
+  $('.pg-div').twbsPagination({
+       totalPages: 35,
+       visiblePages: 7,
+       onPageClick: function (event, page) {
+          //  $('#page-content').text('Page ' + page);
+       }
+   });
+
 
 });
 
@@ -158,7 +166,7 @@ function tableForGivenData(data, key , divId){
     $('#' + divId).html(html);
   }
 
-   
+
 
    var data = {"feedbackData": [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
                                 "analyst":"Swapnil",
@@ -203,15 +211,15 @@ function tableForGivenData(data, key , divId){
                                                                 "Time":"08:00 AM"}],
             "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
                                       {"name":"Tata Communication Pune, India","cnt":20},
-                                      {"name":"IBM Technology Limited Pune, India","cnt":30}, 
+                                      {"name":"IBM Technology Limited Pune, India","cnt":30},
                                       {"name":"IBM Technology Limited Pune, India","cnt":60},
                                       {"name":"Cognizant Technology Limited Pune, India","cnt":70},
                                       {"name":"Infosys Technology Limited Pune, India","cnt":80}
-                                    ]                                                                      
+                                    ]
           };
-  
 
-   tableForGivenData(data, "feedbackData", "feedback_table");
+
+  //  tableForGivenData(data, "feedbackData", "feedback_table");
    tableForGivenData(data, "failedQueryData", "failedQuery_table");
    tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
    tableForGivenData(data, "FailedownloadedData" , "topAccount_searches_table");
@@ -221,4 +229,3 @@ function tableForGivenData(data, key , divId){
 /*
 * data for feedback table
 */
-

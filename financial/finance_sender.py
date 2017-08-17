@@ -320,11 +320,9 @@ class PriorityCallandCheck(object):
                 #print "replica :: ", replica
                 if data_dict["channel"] in ["SFB"]:
                     # return json.dumps(dataToSend_ppt)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     
                     bot_data_dict["data"] = dataToSend_ppt
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
                 else:
                     # print "replica :: mongo\n",json.dumps(dataToSend, indent=2)
@@ -366,10 +364,8 @@ class PriorityCallandCheck(object):
                     if data_dict["channel"] in ["SFB"]:
                         # return json.dumps(dataToSend_ppt)
                         bot_data_dict["data"] = dataToSend_ppt
-                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     
-                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                        del socketIOBot
+                        socketIO.emit('platform_tab_data_bot', bot_data_dict)
                     else:
                         # print "replica :: crawled\n",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
@@ -378,11 +374,9 @@ class PriorityCallandCheck(object):
                 print "if nothing"
                 if data_dict["channel"] in ["SFB"]:
                     # return json.dumps(dataToSend_ppt)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     
                     bot_data_dict["data"] = dataToSend_ppt
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
                 else:
                     # print "replica :: ",json.dumps(dataToSend, indent=2)
                     socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })

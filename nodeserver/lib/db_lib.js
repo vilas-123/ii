@@ -113,7 +113,9 @@ module.exports = function(connection) {
 
               getResult(sql, params, 1, cb);
               },
-              // check authentication for user
+
+
+              // get user list by type
               getUserListBytype : function(type, cb) {
 
                   var sql = 'SELECT ?? FROM ?? WHERE ?? = ?';
@@ -128,6 +130,22 @@ module.exports = function(connection) {
                   getResult(sql, params, 0, cb);
 
                 },
+                // get userDeatils by id
+                getUserListById : function(Ids, cb) {
+
+                    var sql = 'SELECT ??, CONCAT(userDb.firstName,\' \',userDb.lastName) as name FROM ?? WHERE ?? IN (?)';
+
+                    var params = [
+                          "id",
+                          "userDb",
+                          "id",
+                          Ids,
+                    ];
+                    getResult(sql, params, 0, cb);
+
+                  },
+
+
           /*store start timestamp to session*/
           setSessionLog : function(data, cb) {
 
@@ -194,10 +212,10 @@ module.exports = function(connection) {
           /*get top users on session*/
           getTopUsersOnSession : function(data, cb) {
 
-            var sql = 'SELECT user_id,max(end_time - start_time) as d FROM `user_session` group by user_id order by d desc LIMIT ?';
+            var sql = 'SELECT user_id,CONCAT(userDb.firstName,\' \',userDb.lastName) as name,max(end_time - start_time) as d FROM `user_session`, `userDb` WHERE `userDb.id` = `user_session.user_id` AND `userDb.type` = ? group by user_id order by d desc LIMIT ?';
 
             var params = [
-
+                  data.type,
                   data.limit,
             ];
             console.log(params);
@@ -219,21 +237,19 @@ module.exports = function(connection) {
 
       /**/
       this.queryDb = {
-          setQuery: function(data,cb){
+          setQuery: function(data,type,cb){
+            switch (type) {
+              case "platformInsert":
+                  var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+                  var params = [ "queryDb", "channel", "company", "sessionId", "userId", data.channel, data.company, data.sessionId, data.userId ];
+                break;
+              case "botInsert":
+                    var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+                    var params = [ "queryDb", "channel", "query", "sessionId", "userId", data.channel, data.query, data.sessionId, data.userId ];
+                break;
+              default:
 
-            var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
-
-            var params = [
-              "queryDb",
-              "channel",
-              "company",
-              "sessionId",
-              "userId",
-              data.channel,
-              data.company,
-              data.sessionId,
-              data.userId
-            ];
+            }
             getquery(sql, params, function(err, data){
                  if(err){
                     return cb && cb(error);

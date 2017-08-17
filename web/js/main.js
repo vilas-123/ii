@@ -444,7 +444,7 @@ function testIct(){
           createICTtable(ict_data.ict_data.bySegment);
       } else {
 
-          $('#data_msg').html('<p classpdf bg-danger">No Data Found.</p>');
+          $('#data_msg').html('<p class="bg-danger">No Data Found.</p>');
       }
 
       setTimeout(function(){

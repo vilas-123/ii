@@ -30,7 +30,7 @@ class TataChatClass(object):
     
     def __init__(self):
         self.ttl = 80000
-        with open("config.json","r") as config_file:
+        with open("../web/config.json","r") as config_file:
             self.config = json.load(config_file)
         with open("worker_name.config","r") as config_file:
             self.worker_name_config = json.load(config_file)
@@ -52,7 +52,7 @@ class TataChatClass(object):
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj_comp_list = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
-        self.gm_worker.register_task(str(self.config["chat_worker"]), self.gearmanMain)
+        self.gm_worker.register_task(str(self.config["bot_chat_worker"]), self.gearmanMain)
         self.no_response = "DONT_SEND_RESPONSE"
     
     def userClassifiedQuery(self,user_query,label):
@@ -653,7 +653,7 @@ class TataChatClass(object):
         redis_data["resolved_company_names"] = company_names
         for each_company in company_names:
             new_json_data["query"] = each_company
-            company_results = self.gm_client.submit_job(str(self.config["tata_chat_worker"]), json.dumps(new_json_data))
+            company_results = self.gm_client.submit_job(str(self.config["chat_worker"]), json.dumps(new_json_data))
             return_text = ""
             if company_results.complete:
                 print "tata_chat_worker Job finished!"

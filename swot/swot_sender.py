@@ -139,9 +139,7 @@ class SWOTSender(object):
                     "data": old_swot,
                     "tab_name": "swot",
                     "company_dict": company_dict }
-            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-            del socketIOBot
+            socketIO.emit('platform_tab_data_bot', bot_data_dict)
             
             # return json.dumps(old_swot)
             

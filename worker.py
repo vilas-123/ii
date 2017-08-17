@@ -124,7 +124,7 @@ class Runner(object):
             "kable": self.login_cable
         }
         try:
-            res = req_obj.get(req_obj_map[req_type], proxies = self.proxy_dict)
+            res = req_obj.get(req_obj_map[req_type], proxies = self.proxy_dict, timeout=3)
             res.json()
         except:
             print "\nSession Expired for " + req_type
@@ -309,16 +309,21 @@ class Runner(object):
             "uid":"Smriti.singh@tatacommunications.com"
             }
         req_obj = requests.Session()
-        # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
-        req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
-        print "Logged in kable"
+        try:
+            # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
+            req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
+            print "Logged in kable"
+        except Exception as e:
+            print "Error in Kable Login:\n", traceback.format_exc()
         return req_obj
 
     def login_iv(self):
-
         login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
         req_obj = requests.Session()
-        req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
+        try:
+            req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
+        except Exception as e:
+            print "Error in InsideView Login:\n", traceback.format_exc()
         return req_obj
 
     def login_discover(self):
@@ -329,8 +334,11 @@ class Runner(object):
         "_spring_security_remember_me":True,
         "submit":"Login"
         }
-        req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
-        print "Logged in discover"
+        try:
+            req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
+            print "Logged in discover"
+        except Exception as e:
+            print "Error in Discover Login:\n", traceback.format_exc()
         return req_obj
 
     def inSpecialCase(self, query):

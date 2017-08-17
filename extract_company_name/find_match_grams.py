@@ -5,6 +5,7 @@ from pymongo import MongoClient
 import many_stop_words
 import time
 import itertools
+import traceback
 
 class FindMatchGrams(object):
     def __init__(self):
@@ -39,14 +40,17 @@ class FindMatchGrams(object):
 
     def getCompanyList(self):
         company_list = []
-        company_search_data = self.company_search_collection.find({})
-        for each_comp in company_search_data:
-            company_list.append(each_comp.get("company_id",""))
-            company_names = [[i.get("company_name",""),i.get("stripped_name","")] for i in each_comp["company_data_list"]]
-            company_names = list(set(itertools.chain.from_iterable(company_names)))
-            company_list.extend(company_names)
-        company_list = list(set(company_list))
-        company_list = [name for name in company_list if name]
+        try:
+            company_search_data = self.company_search_collection.find({})
+            for each_comp in company_search_data:
+                company_list.append(each_comp.get("company_name",""))
+                company_names = [[i.get("company_name",""),i.get("stripped_name","")] for i in each_comp["company_data_list"]]
+                company_names = list(set(itertools.chain.from_iterable(company_names)))
+                company_list.extend(company_names)
+            company_list = list(set(company_list))
+            company_list = [name for name in company_list if name]
+        except Exception, e:
+            print "Error in getCompanyList:\n", traceback.format_exc()
         return company_list
 
     def matchedVal(self, abbreviation_dict, sentence):

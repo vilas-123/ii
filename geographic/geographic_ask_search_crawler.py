@@ -194,8 +194,14 @@ class AskReport(object):
 				result = self.dataMerger(general_list, a_tag_output, second_rule_output, state_city_output)
 				print json.dumps(result, indent = 4)
 				if sources:
+					temp_sources = []
 					sources = list(set(sources))
-					data_dic["data"]["source_link"] = sources
+					for each in sources:
+						if each.startswith('https'):
+							temp_sources.append(each.replace('https','http'))
+						elif not each.startswith('http'):
+							temp_sources.append('http://'+each)
+					data_dic["data"]["source_link"] = temp_sources
 				elif not sources:
 					data_dic["data"]["source_link"] = []
 				# data_dic["data"] = result
@@ -398,7 +404,7 @@ class AskReport(object):
 								a_mentioned_country = self.checkCountryName(each['href'].text)
 								if a_mentioned_country: a_mentioned_country = GeoText(a_mentioned_country[0]).country_mentions
 							if match[0] in str(each['href']) or re.search(r'\b'+ '|'.join(check_keywords) + r'\b', each['href']):
-								if list(set(a_mentioned_country))[0] and list(set(a_mentioned_country))[0] not in output and filter(lambda x: " " + x.lower() + " " in " " + each['href'].text.lower() + " ", self.getCountryNames(list(set(a_mentioned_country))[0])):
+								if list(set(a_mentioned_country))[0] and list(set(a_mentioned_country))[0] not in output and filter(lambda x: " " + x.lower() + " " in " " + each['href'].text.strip().lower() + " ", self.getCountryNames(list(set(a_mentioned_country))[0])):
 									output.append(list(set(a_mentioned_country))[0])
 									
 						elif "text" in dir(each):
@@ -407,7 +413,7 @@ class AskReport(object):
 								a_mentioned_country = self.checkCountryName(each.text)
 								if a_mentioned_country: a_mentioned_country = GeoText(a_mentioned_country[0]).country_mentions
 							if match[0] in each['href'] or re.search(r'\b'+ '|'.join(check_keywords) + r'\b', each['href']):
-								if list(set(a_mentioned_country)) and list(set(a_mentioned_country))[0] not in output and filter(lambda x: " " + x.lower() + " " in " " + each.text.lower() + " ", self.getCountryNames(list(set(a_mentioned_country))[0])):
+								if list(set(a_mentioned_country)) and list(set(a_mentioned_country))[0] not in output and filter(lambda x: " " + x.lower() + " " in " " + each.text.strip().lower() + " ", self.getCountryNames(list(set(a_mentioned_country))[0])):
 									output.append(list(set(a_mentioned_country))[0])
 			# cont_output = [transformations.cca_to_ctn(val) for val in output if transformations.cca_to_ctn(val)]
 		except Exception as e:
@@ -439,9 +445,9 @@ class AskReport(object):
 			stripped_name_dict = {}
 			final_dict = {}
 			abbr_name = [each_key for each_key in self.abbrev_data if self.abbrev_data[each_key] == company_name]
-			if not abbr_name:
+			if not abbr_name and not company_url:
 				# ratios = { each : SequenceMatcher(lambda x: x == " ", self.abbrev_data[each], company_name).ratio() for each in self.abbrev_data.keys() }
-				ratios = { each : fuzz.partial_ratio(self.abbrev_data[each], company_name) for each in self.abbrev_data.keys() }
+				ratios = { each : fuzz.partial_ratio(" " + self.abbrev_data[each] + " "," " + company_name + " ") for each in self.abbrev_data.keys() }
 				if max(ratios.values()) >= 90:
 					abbr_name = [max(ratios, key = ratios.get)]
 				if abbr_name:
@@ -472,7 +478,6 @@ class AskReport(object):
 								stripped_name_dict[key] = new_dict[key]
 					if stripped_name_dict:
 						final_dict = stripped_name_dict
-			
 			if not final_dict:
 				for each in country_link_dict:
 					for key in country_link_dict[each]:
@@ -550,6 +555,8 @@ class AskReport(object):
 						to_check_lines = " " + self.cleaner(to_check_lines) + " "
 						for i in range(0,len(city_country[each]),500):
 							if re.search(r'\b('+'|'.join(city_country[each][i:i+500])+r')\b', to_check_lines):
+								# print to_check_lines
+								# print re.search(r'\b('+'|'.join(city_country[each][i:i+500])+r')\b', to_check_lines).groups()
 								temp.append(each)
 								# output.extend(temp)
 								break

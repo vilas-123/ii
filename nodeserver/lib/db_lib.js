@@ -10,7 +10,7 @@ module.exports = function(connection) {
       var getquery = function(sql, params, cbf, type){
         type = type || "";
         connection.query(sql, params, function(error, rows) {
-          console.log("-----",sql,params);
+          // console.log("-----",sql,params);
           if (error) {
             // console.log('this.sql', this.sql); //command/query
             console.log("failed in db",error);
@@ -20,7 +20,7 @@ module.exports = function(connection) {
             if (type == "insert") {
                 session = rows;
             } else{
-                console.log(rows);
+                // console.log(rows);
                 var session = rows ? rows : null;
             }
 
@@ -91,7 +91,7 @@ module.exports = function(connection) {
                     "password",
                     password,
               ];
-              console.log(params);
+              // console.log(params);
               getResult(sql, params,1, cb);
 
             },
@@ -173,12 +173,8 @@ module.exports = function(connection) {
                 "end_time",
 
               ];
-              getquery(sql, params, function(err, data){
-                   if(err){
-                      return cb && cb(error);
-                   }
-                   cb && cb();
-              });
+
+              getResult(sql, params,0, cb);
 
           },
           /*update session log*/
@@ -202,35 +198,48 @@ module.exports = function(connection) {
           			data.user_id,
           		];
 
-              getquery(sql, params, function(err, data){
-                   if(err){
-                      return cb && cb(error);
-                   }
-                   cb && cb();
-              });
+            getResult(sql, params,0, cb);
         	},
           /*get top users on session*/
-          getTopUsersOnSession : function(data, cb) {
+          getTopUsersOnQuery : function(data, cb) {
 
-            var sql = 'SELECT user_id,CONCAT(userDb.firstName,\' \',userDb.lastName) as name,max(end_time - start_time) as d FROM `user_session`, `userDb` WHERE `userDb.id` = `user_session.user_id` AND `userDb.type` = ? group by user_id order by d desc LIMIT ?';
+            var sql = 'SELECT userDb.id as id, CONCAT(userDb.firstName,\' \',userDb.lastName) as name , COUNT(queryDb.id) as qcount FROM `userDb`,`queryDb` WHERE queryDb.userId = userDb.id AND userDb.type = ? group by userDb.id order by qcount DESC LIMIT ? OFFSET ?';
 
             var params = [
                   data.type,
                   data.limit,
+                  data.offset
             ];
-            console.log(params);
 
-            getquery(sql, params, function(err, data){
-                 if(err){
-                   cb(err,null);
-                 } else {
-                     try {
-                          cb(null,data);
-                     } catch (e) {
-                          cb(new Error("failed to authenticate"),null);
-                     }
-                 }
-            });
+            getResult(sql, params,0, cb);
+          },
+
+          /*get top users on query*/
+          getTopUsersOnSession : function(data, cb) {
+
+            var sql = 'SELECT ANY_VALUE(user_id) as id,session_id, ANY_VALUE(CONCAT(userDb.firstName,\' \',userDb.lastName)) as name ,ANY_VALUE(max(end_time - start_time)) as d,COUNT(queryDb.id) as qcount FROM `user_session`, `userDb`,`queryDb` WHERE userDb.id = user_session.user_id AND queryDb.sessionId = user_session.session_id AND userDb.type = ?  group by session_id order by d desc LIMIT ? OFFSET ?';
+
+            var params = [
+                  data.type,
+                  data.limit,
+                  data.offset
+            ];
+
+            getResult(sql, params,0, cb);
+          },
+
+          /*get top account searches */
+          getTopAccountSearch : function(data, cb) {
+
+            var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND userDb.type = ?  GROUP BY company LIMIT ? OFFSET ?';
+
+            var params = [
+                  data.type,
+                  data.limit,
+                  data.offset
+            ];
+
+            getResult(sql, params,0, cb);
           }
       }
 
@@ -273,12 +282,7 @@ module.exports = function(connection) {
               data.user_id,
             ];
 
-            getquery(sql, params, function(err, data){
-                 if(err){
-                    return cb && cb(error);
-                 }
-                 cb && cb();
-            });
+            getResult(sql, params,0, cb);
 
           }
 

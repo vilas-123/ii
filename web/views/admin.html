@@ -24,6 +24,7 @@
     <![endif]-->
   </head>
   <body>
+    <input type="hidden" id="host_port" data-host = "<%= host %>" data-port = "<%= port %>">
      <nav class="navbar">
       <div class="container">
         <div class="navbar-header">
@@ -34,8 +35,8 @@
         </div>
 
         <div class="usr">
-            <span>Johnathan Doe </span>
-            <span class="status"></span>
+            <span><%= username %></span>
+            <span class="status online"></span>
         </div>
       </div>
     </nav>
@@ -47,10 +48,9 @@
         <form class="navbar-form filters pull-left">
             <div class="form-group">
             <span style="color: #fff; margin-right: 10px;">Select User</span>
-              <select class="selectpicker">
-                <option>Analyst</option>
-                <option>Analyst</option>
-                <option>Analyst</option>
+              <select class="selectpicker" id="userType">
+                <option value="analyst" selected>Analyst</option>
+                <option value="normal">Normal User</option>
               </select>
             </div>
           </form>
@@ -73,7 +73,7 @@
           <div class="grayBox">
             <div class="TableHeading">
               <span>Top Users <img src="images/admin/icon/topuser.png" /></span>
-               <a href="#" class="pull-right"><img src="images/icon/plus.png"></a>
+               <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
             </div>
             <ul class="list-group color_strips" id="topUsersList">
     <!-- <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">327</span></li>
@@ -201,7 +201,7 @@
     <div class="table-responsive">
     <div class="TableHeading">
         <span>User Feedback <img src="images/admin/icon/feedback.png" /></span>
-        <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
+        <a href="#" class="pull-right plus" data-url="/feedback" ><img src="images/admin/icon/plus.png"></a>
       </div>
       <table class="table table-hover" style="margin-top:3px;" id="feedback_table">
 
@@ -220,6 +220,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.12.4/js/bootstrap-select.min.js
     "></script>
     <script src="js/bootstrap-datepicker.js"></script>
+    <script src="js/socket.js"></script>
     <script src="js/admin/common.js"></script>
     <script src="js/admin/admin.js"></script>
     <script type="text/javascript">

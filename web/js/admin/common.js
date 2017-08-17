@@ -1,5 +1,4 @@
 /* this file contains common functionality for admin panel*/
-
 var socket;
 /*
 * this function checks if object or array is empty
@@ -81,14 +80,21 @@ $(document).ready(function(){
     // TODO: handle error;
   }
 
-  $('.pg-div').twbsPagination({
-       totalPages: 35,
-       visiblePages: 7,
-       onPageClick: function (event, page) {
-          //  $('#page-content').text('Page ' + page);
-       }
-   });
+  // $('.pg-div').twbsPagination({
+  //      totalPages: 35,
+  //      visiblePages: 7,
+  //      onPageClick: function (event, page) {
+  //         //  $('#page-content').text('Page ' + page);
+  //      }
+  //  });
 
+  $(document).on('click','.plus',function(e){
+      e.preventDefault();
+      var url = $(this).attr("data-url");
+      if (url) {
+          window.location = url;
+      }
+  });
 
 });
 
@@ -166,63 +172,6 @@ function tableForGivenData(data, key , divId){
     $('#' + divId).html(html);
   }
 
-
-
-   var data = {"feedbackData": [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
-                                "analyst":"Swapnil",
-                                "date":"01-08-2017",
-                                "time":"08:00 AM",
-                                "sentiment":"0"},
-                                {"feedback":"this is test feedback this is test feedback this is test feedback ",
-                                            "analyst":"Swapnil",
-                                            "date":"01-08-2017",
-                                            "time":"08:00 AM",
-                                            "sentiment":"0"},
-                                            {"feedback":"this is test feedback this is test feedback this is test feedback ",
-                                                        "analyst":"Swapnil",
-                                                        "date":"01-08-2017",
-                                                        "time":"08:00 AM",
-                                                        "sentiment":"1"}],
-
-            "failedQueryData": [{"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                  "Name":"Swapnil",
-                                  "Date":"01-08-2017",
-                                  "Time":"08:00 AM"},
-                                                  {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                                  "Name":"Swapnil",
-                                                  "Date":"01-08-2017",
-                                                  "Time":"08:00 AM"},
-                                                                   {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                                                  "Name":"Swapnil",
-                                                                  "Date":"01-08-2017",
-                                                                  "Time":"08:00 AM"}],
-
-            "FailedDownloadedData": [{"Name":"Swapnil",
-                                    "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                    "Date":"01-08-2017",
-                                    "Time":"08:00 AM"},
-                                                {"Name":"Swapnil",
-                                                "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                                "Date":"01-08-2017",
-                                                "Time":"08:00 AM"},
-                                                              { "Name":"Swapnil",
-                                                                "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                                                "Date":"01-08-2017",
-                                                                "Time":"08:00 AM"}],
-            "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
-                                      {"name":"Tata Communication Pune, India","cnt":20},
-                                      {"name":"IBM Technology Limited Pune, India","cnt":30},
-                                      {"name":"IBM Technology Limited Pune, India","cnt":60},
-                                      {"name":"Cognizant Technology Limited Pune, India","cnt":70},
-                                      {"name":"Infosys Technology Limited Pune, India","cnt":80}
-                                    ]
-          };
-
-
-  //  tableForGivenData(data, "feedbackData", "feedback_table");
-   tableForGivenData(data, "failedQueryData", "failedQuery_table");
-   tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-   tableForGivenData(data, "FailedownloadedData" , "topAccount_searches_table");
 
 
 

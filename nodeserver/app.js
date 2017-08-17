@@ -219,6 +219,45 @@ app.get('/feedback', function(req, res) {
     }
 });
 
+// for top_account_searches page
+app.get('/top_account_searches', function(req, res) {
+    if (req.session.admin_name) {
+        res.render('top_account_searches', {username:req.session.admin_name,  host: serverIp, port: serverPort});
+    } else{
+      res.render('login', {message: ''});
+    }
+});
+
+// for failedDownload page
+app.get('/failed_Download', function(req, res) {
+    if (req.session.admin_name) {
+        res.render('failedDownload', {username:req.session.admin_name,  host: serverIp, port: serverPort});
+    } else{
+      res.render('login', {message: ''});
+    }
+});
+
+// for failedDownload page
+app.get('/failed_queries', function(req, res) {
+    if (req.session.admin_name) {
+        res.render('failedQueries', {username:req.session.admin_name,  host: serverIp, port: serverPort});
+    } else{
+      res.render('login', {message: ''});
+    }
+});
+
+
+// for communication(chat) page
+app.get('/communication', function(req, res) {
+    if (req.session.admin_name) {
+        res.render('communication', {username:req.session.admin_name,  host: serverIp, port: serverPort});
+    } else{
+      res.render('login', {message: ''});
+    }
+});
+
+
+
 /*
 * End Fucntionality for routing ------------------------------------------------------------
 *

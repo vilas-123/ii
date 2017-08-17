@@ -15,7 +15,7 @@ function createTable(data){
       if (checkObject(headings)) {
         var hd_class_name  = '';
         html += '<thead><tr>';
-        html += '<th>No</th>';
+        html += '<th style="padding-left: 20px;">No</th>';
         for(row in headings){
           if (headings[row] == "sentiment") {
               hd_class_name = "centiments";
@@ -38,7 +38,7 @@ function createTable(data){
           } else {
             sh_cnt = cnt;
           }
-          html += '<td>'+sh_cnt+'</td>';
+          html += '<td style="padding-left: 20px;">'+sh_cnt+'</td>';
           var rw_class_name = "";
           var rw_html = '';
           for(sub_row in data[row]){

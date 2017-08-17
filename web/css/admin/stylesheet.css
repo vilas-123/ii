@@ -3,10 +3,12 @@ body {background: #3588e9; font-size: 13px; font-family: 'Roboto', sans-serif; f
 .navbar-brand {padding: 20px 15px; height: 60px;}
 a.tataCommunicationLogo {color:#fff; font-size: 22px; padding: 20px auto;}
 .usr {float: right; color: #fff; font-size: 14px; float: right; padding: 20px 0;}
-.usr .status { width: 10px; height: 10px; background: #0ae23d; border-radius: 10px; display: inline-block; margin-left: 5px;}
+.usr .status { width: 10px; height: 10px;  border-radius: 10px; display: inline-block; margin-left: 5px;}
+.status.online {background: #0ae23d;}
+.status.offline {background: #666;}
 .subHeaderBorder {border-bottom: 1px solid #5da0ed; margin-bottom: 20px;}
 .breadCrumb {color: #fff; font-size: 15px;padding: 15px 0px; margin:0px; list-style: none; 
-	background-color: none; border-radius: 4px; }
+	background-color: none; border-radius: 4px;}
 ul.breadCrumb li {display: inline;}
 ul.breadCrumb li+li:before {padding: 2px;color: #fff;content: "/\00a0";}
 ul.breadCrumb li a {color: #fff;text-decoration: none;}
@@ -31,14 +33,14 @@ table td.centiments, table th.centiments {text-align: center; align-items: cente
 .subHeader .navbar-form {float: right;}
 .TableHeading {background: #c4cfdc; font-weight: 700; padding: 15px 20px; font-size: 14px; margin-bottom: 3px solid #fff;}
 .TableHeading img {margin-left: 10px;}
-.grayBox .list-group-item , .user_Wrp .list-group-item {margin: 0px 0px 5px 0px; border-radius: 3px;}
+.grayBox .list-group-item , .user_Wrp .list-group-item {margin: 0px 0px 5px 0px; border-radius: 3px; cursor: pointer;}
 .grayBox .list-group.color_strips li:nth-child(even){background: #fff url(../../images/admin/blue.jpg) -3px 0px no-repeat;}
 .grayBox .list-group.color_strips li:nth-child(odd) {background: #fff url(../../images/admin/pink.jpg) -3px 0px no-repeat;}
 .grayBox {background: #cfd8e3; border-radius: 3px; box-shadow: 0px 0px 3px #2369bc; overflow: hidden;margin-bottom: 20px;}
 .grayBox .TableHeading {background: none;}
 .grayBox .list-group {padding: 0 20px; box-shadow: none;}
 .user_Wrp .list-group {box-shadow: none; margin-bottom: 0px;}
-.grayBox .list-group-item , .user_Wrp .list-group-item{border:0px;}
+.grayBox .list-group-item , .user_Wrp .list-group-item{border:0px; cursor: pointer;}
 .badge {border-radius: 3px; background: #dce3eb; width: 50px; text-align: center; color: #08314a; font-weight: 400; padding: 3px 0;}
 .displaBox {border-radius: 3px; border-bottom: 4px solid #b73f7c; background: #fff; padding: 20px;}
 .bordHeading {font-size: 15px; font-weight: 700; display: block;}
@@ -56,7 +58,7 @@ filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#0073bb', end
     -webkit-background-clip: text;
     background-clip: text;}
 .online_status {font-size: 10px; color: #08314a; float: right; line-height: 9px;}    
-.profileThum .status {width: 10px;height: 10px; background: #0ae23d; border-radius: 10px; display: inline-block; 
+.profileThum .status {width: 10px;height: 10px; border-radius: 10px; display: inline-block; 
 	margin: 20px 0px 0 20px;}
 .profileThum {width: 30px; height: 30px; border-radius: 30px; background: url(../../images/admin/photo.jpg) center center
  no-repeat; float: left; margin: -7px 20px -7px 0;position: absolute;  left: 10px;margin-top: -5px;}
@@ -90,7 +92,7 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .myTextWrp {position: absolute;bottom: 0px; width: calc(100% - 40px);}
 .myTextWrp .form-control {box-shadow: none;}
 .chatTextBoxWrp {position: absolute; bottom: 70px; width: calc(100% - 40px); 
-	/*border: 1px solid red;*/ max-height: 330px;}
+	/*border: 1px solid red;*/ max-height: 330px; /*overflow: auto;*/}
 .textWrpRow {display: block; width: 100%; padding: 10px 0;}	
 .textBox {width: calc(100% - 60px); border: 1px solid #d4dde5; padding: 10px 10px; background: #fff;
 	font-size: 12px; color: #08314a; border-radius: 4px; position: relative; 
@@ -108,6 +110,26 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .triangle {width: 16px; height: 17px; position: absolute;top: -2px; }
 .trngLeft {right: auto; left: -12px;}
 .trngRight {right: auto; right: -15px;}
+.btn {background: #fff;}
+.btn:hover {background: #aacdf6; border-color: #aacdf6;}
+.btn.selected {background: #aacdf6;}
+button {outline: 0px!important;}
+
+/*************nice scrollbar style*********/
+#boxframe {
+  position:absolute;
+  top:28px;
+  left:420px;
+  width:400px;
+  height:300px;
+  overflow:auto;
+  border: 2px solid #0F0;
+}
+
+.nicescroll-cursors {
+  background-color: #505458!important;
+}
+/*************nice scrollbar style ends *********/
 
 
 

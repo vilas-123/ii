@@ -69,9 +69,6 @@ class Decider():
             today = time.strftime("%d%m%Y")
             if not os.path.exists("logs/" + today):os.makedirs("logs/" + today)
             fs = open("logs/"+ today+"/querylog.txt", "a") if os.path.exists("logs/"+ today +"/querylog.txt") else open("logs/"+ today+ "/querylog.txt", "w+")
-            timestamp = int(log_data.get("query_id","").split("_")[-1])
-            timestamp = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(timestamp)/1000))
-            log_data["timestamp"] = timestamp
             stringtowrite = json.dumps(log_data)
             fs.write(stringtowrite.encode("utf-8")+"\n")
             fs.write("\n")
@@ -95,7 +92,11 @@ class Decider():
             company_name = data_dict.get("company_name","")
             suggestion  = data_dict.get("suggestions",False)
             channel_response = data_dict.get("response_text","")
-            unique_id = data_dict.get("query_id","failed")
+            # unique_id = data_dict.get("unique_id","failed")
+            unique_id = data_dict.get("query_id","")
+            timestamp = data_dict.get("timestamp","")
+            # unique_id = str(sessionId) + str(timestamp)
+            
             attributes = data_dict.get("attributes", {})
             data_json = data_dict.get("data_json", "")
             send_to_ui = data_dict.get("send_to_ui", False)
@@ -115,6 +116,7 @@ class Decider():
                 "person_name": person_name,
                 "query_id": unique_id,
                 "sessionId": sessionId,
+                "timestamp" : timestamp
             }
 
             if send_to_ui:

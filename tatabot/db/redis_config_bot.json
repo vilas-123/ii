@@ -28,5 +28,6 @@
     "user_query" : "",
     "query_details":{},
     "session_id":"",
-    "resolved_company_names":[]
+    "resolved_company_names":[],
+    "query_context_id":""
 }

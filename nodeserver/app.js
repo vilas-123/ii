@@ -585,11 +585,11 @@ io.sockets.on("connection", function(socket) {
           var input_timestamp = date.getTime();
 
           var qid = common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", getStore);
-
+            console.log("qqqqqq",qid);
           if(data.channel === "ui"){
               var cust_info = {'firstName':'', 'lastName':''};
 
-              var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip};
+              var query_obj = {'qid':qid,'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip};
 
           }else{
               var query_obj = JSON.parse(data);

@@ -69,6 +69,8 @@ class PeopleSender(object):
 		return name_index
 
 	def removeDuplicates(self, employees_from_new_source, employees_from_previous_sources):
+		# if dept == "c-suite":
+		# 	print json.dumps(employees_from_new_source, indent = 4),"\n",len(employees_from_new_source)
 		name_index_new = [[value["fullName"], index] for index,value in enumerate(employees_from_new_source)]
 		name_index_new = [value for value in name_index_new if value[0]]
 		name_index_new = self.getNameNIndex(name_index_new)
@@ -84,10 +86,15 @@ class PeopleSender(object):
 			for index in indices_to_remove:
 				try:
 					if index < len(employees_from_new_source):
-						employees_from_new_source.pop(index)
+						# employees_from_new_source.pop(index)
+						employees_from_new_source[index]['remove'] = True
 				except Exception:
 					print traceback.format_exc()
+			employees_from_new_source = [i for i in employees_from_new_source if 'remove' not in i]
+		# if dept == "c-suite":
+		# 	print json.dumps(employees_from_new_source, indent = 4),"\n",len(employees_from_new_source)
 		return employees_from_new_source
+
 	
 	def addNetResult(self, employee_list):
 		try:
@@ -354,21 +361,26 @@ class PeopleSender(object):
 			ppt_data = []
 			if not data_for_ppt["ppt_found"]:
 				#remove this later
-				it_people = data_for_ppt["data"].get("information_technology", [])
-				if it_people:
-					ppt_data = [it_people]
+				# it_people = data_for_ppt["data"].get("information_technology", [])
+				# if it_people:
+				# 	ppt_data = [it_people]
+				# 
+				# if not it_people:
+				# 	cxo_people = data_for_ppt["data"].get("c-suite", [])
+				# 	if cxo_people:
+				# 		ppt_data = [cxo_people]
+				# 		
+				# 	if not cxo_people:
+				# 		gen_people = data_for_ppt["data"].get("people", [])
+				# 		if gen_people:
+				# 			ppt_data = [gen_people]
 				
-				if not it_people:
-					cxo_people = data_for_ppt["data"].get("c-suite", [])
-					if cxo_people:
-						ppt_data = [cxo_people]
-						
-					if not cxo_people:
-						gen_people = data_for_ppt["data"].get("people", [])
-						if gen_people:
-							ppt_data = [gen_people]
-				
-				data_for_ppt["data"] = ppt_data
+				# data_for_ppt["data"] = ppt_data
+				# import pdb
+				# pdb.set_trace()
+				if 'data' in data_for_ppt and 'people' in data_for_ppt['data']:
+					if not len(data_for_ppt['data'].keys()) == 1:
+						del data_for_ppt['data']['people']
 				print "\ncall to ppt worker sent ...\n",data_for_ppt
 				self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 		except Exception:

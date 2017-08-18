@@ -19,8 +19,10 @@ class KeyPeople(object):
         self.path = './web/docs/key_people/'
         self.pptx_layout = ""
         self.dept_map = collections.OrderedDict()
-        self.dept_map = json.load(open('ppt/department.json'), object_pairs_hook = collections.OrderedDict)
-        # with open("ppt/department.json","r") as main : self.dept_map  = json.load(main)
+        with open("ppt/department.json") as f:
+            self.dept_map = json.load(f,object_pairs_hook = collections.OrderedDict)
+        # self.dept_map = json.load(open('ppt/department.json'), object_pairs_hook = collections.OrderedDict)
+
         
     def downloadImage(self, url):
         image_path = self.default_image

@@ -21,18 +21,8 @@ class PeopleSender(object):
 		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.worker_names["people_sender"]), self.peopleSender)
-		self.dept_map = {
-			"tedd" : "TEDD",
-			"sales" : "Sales",
-			"marketing" : "Marketing",
-			"finance" : "Finance",
-			"human_resources" : "Human Resources",
-			"engineering_and_research" : "Engineering and Research",
-			"operations_and_administration" : "Operations and administration",
-			"information_technology" : "Information Technology",
-			"c-suite" : "C-suite",
-			"people" : "People"
-		}
+		with open("ppt/department.json") as f:
+			self.dept_map = json.load(f)
 		
 	
 	def getDeptPeople(self, people_list, dept_name):

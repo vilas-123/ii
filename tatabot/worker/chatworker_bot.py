@@ -25,6 +25,7 @@ from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from itertools import islice
 from worker.company_logo_crawler import LogoCrawler
+from helper.spell_corrector import SpellCorrector
 
 class TataChatClass(object):
     
@@ -58,6 +59,7 @@ class TataChatClass(object):
         self.req_obj_kable = pickle.dumps("")
         self.checkLoginObj()
         self.no_response = "DONT_SEND_RESPONSE"
+        self.spell_correct = SpellCorrector()
     
     def userClassifiedQuery(self,user_query,label):
         try:
@@ -182,6 +184,14 @@ class TataChatClass(object):
             
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]
+            
+            # print "#################################################################################################"
+            # print "--------before-----:",user_query 
+            # user_query = self.spell_correct.master(user_query, company_name, person_name)
+            # print "---- after----:",user_query
+            # 
+            # print "#################################################################################################"
+            
             if person_name:
                 user_query = self.substitutePersonContex(user_query, person_name)
             redis_data["user_query"] = user_query

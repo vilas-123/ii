@@ -42,6 +42,9 @@ class Runner(object):
         # self.sites_to_search = ["iv"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.multitask_obj = Multitasker()
+        self.req_obj_kable = self.login_cable()
+        self.req_obj_discover = self.login_discover()
+        self.req_obj_iv = ""
         self.ttl = 88000
         with open("helper/companies_dict.json") as check_company_file:
             self.check_company_dict = json.load(check_company_file)
@@ -111,6 +114,24 @@ class Runner(object):
             print "Exception occurred", e
             print traceback.format_exc()
 
+    def reqObjVerifier(self, req_obj, req_type ):
+        req_obj_map = {
+            "discover": "https://go.discoverydb.com/eui/api/rest/companies/5424",
+            "kable": "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id=facebook_inc"
+        }
+        login_map = {
+            "discover": self.login_discover,
+            "kable": self.login_cable
+        }
+        try:
+            res = req_obj.get(req_obj_map[req_type], proxies = self.proxy_dict, timeout=3)
+            res.json()
+        except:
+            print "\nSession Expired for " + req_type
+            print "Re-logging...."
+            req_obj = login_map[req_type]()
+        return req_obj
+    
     def run(self, gearman_job, job):
         print "in chat_worker run"
         json_data =  json.loads(job.data)
@@ -122,11 +143,12 @@ class Runner(object):
         try:
             if "_id" not in json_data:
                 self.req_obj_iv  = []
-                self.req_obj_kable = self.login_cable()
+                self.req_obj_kable = self.reqObjVerifier(self.req_obj_kable, "kable")
                 ## IV BYPASS
                 # self.req_obj_iv = self.login_iv()
                 self.req_obj_iv = ""
-                self.req_obj_discover = self.login_discover()
+                self.req_obj_discover = self.reqObjVerifier(self.req_obj_discover, "discover")
+                self.saveReqObj()
                 if str(json_data["channel"]).lower() == "ui":
                     company_name = self.com_name.getName(json_data["query"])
                 else:
@@ -157,13 +179,13 @@ class Runner(object):
                 self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                 # print json.dumps(results, indent = 4)
                 if results:
-                    with open("extract_company_name/learning_company_name.json","r") as readfile:
-                        jsonfile = json.load(readfile)
-                    for each in map(lambda x:x["stripped_name"],results):
-                        if each not in jsonfile:
-                            jsonfile.append(each)
-                    with open("extract_company_name/learning_company_name.json","w") as writefile:
-                        json.dump(jsonfile, writefile, indent = 4)
+                    # with open("extract_company_name/learning_company_name.json","r") as readfile:
+                    #     jsonfile = json.load(readfile)
+                    # for each in map(lambda x:x["stripped_name"],results):
+                    #     if each not in jsonfile:
+                    #         jsonfile.append(each)
+                    # with open("extract_company_name/learning_company_name.json","w") as writefile:
+                    #     json.dump(jsonfile, writefile, indent = 4)
                     returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
                     if str(json_data["channel"]) == "Calendar":
                         returnResult["returnvalue"] = results
@@ -184,6 +206,13 @@ class Runner(object):
             print traceback.format_exc()
         return json.dumps(returnResult)
 
+    def saveReqObj(self):
+        data = {
+            "req_obj_iv": pickle.dumps(self.req_obj_iv),
+            "req_obj_kable": pickle.dumps(self.req_obj_kable),
+            "req_obj_discover": pickle.dumps(self.req_obj_discover)
+        }
+        self.redis_obj.setex("LOGIN_REQ_OBJECTS", self.ttl, json.dumps(data))
 
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
@@ -280,15 +309,21 @@ class Runner(object):
             "uid":"Smriti.singh@tatacommunications.com"
             }
         req_obj = requests.Session()
-        # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
-        req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
+        try:
+            # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
+            req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
+            print "Logged in kable"
+        except Exception as e:
+            print "Error in Kable Login:\n", traceback.format_exc()
         return req_obj
 
     def login_iv(self):
-
         login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
         req_obj = requests.Session()
-        req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
+        try:
+            req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
+        except Exception as e:
+            print "Error in InsideView Login:\n", traceback.format_exc()
         return req_obj
 
     def login_discover(self):
@@ -299,7 +334,11 @@ class Runner(object):
         "_spring_security_remember_me":True,
         "submit":"Login"
         }
-        req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
+        try:
+            req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
+            print "Logged in discover"
+        except Exception as e:
+            print "Error in Discover Login:\n", traceback.format_exc()
         return req_obj
 
     def inSpecialCase(self, query):

@@ -199,7 +199,8 @@ class GeographicSender(object):
                                    final_json[continent].append(country)
 
                                    temp_country_list.append(org_country_name)
-                final_json["source_link"].extend(sd["source_link"])
+                if sv:
+                    final_json["source_link"].extend(sd["source_link"])
        except:
            print traceback.format_exc()
        temp_country_list = []

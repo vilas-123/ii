@@ -36,7 +36,7 @@ table td.centiments, table th.centiments {text-align: center; align-items: cente
 .grayBox .list-group-item , .user_Wrp .list-group-item {margin: 0px 0px 5px 0px; border-radius: 3px; cursor: pointer;}
 .grayBox .list-group.color_strips li:nth-child(even){background: #fff url(../../images/admin/blue.jpg) -3px 0px no-repeat;}
 .grayBox .list-group.color_strips li:nth-child(odd) {background: #fff url(../../images/admin/pink.jpg) -3px 0px no-repeat;}
-.grayBox {background: #cfd8e3; border-radius: 3px; box-shadow: 0px 0px 3px #2369bc; overflow: hidden;margin-bottom: 20px;}
+.grayBox {background: #cfd8e3; border-radius: 3px; box-shadow: 0px 0px 3px #2369bc; overflow: hidden;margin-bottom: 20px; min-height: 323px;}
 .grayBox .TableHeading {background: none;}
 .grayBox .list-group {padding: 0 20px; box-shadow: none;}
 .user_Wrp .list-group {box-shadow: none; margin-bottom: 0px;}
@@ -114,6 +114,20 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .btn:hover {background: #aacdf6; border-color: #aacdf6;}
 .btn.selected {background: #aacdf6;}
 button {outline: 0px!important;}
+.loader {
+  margin: 0% auto 0 auto;
+  min-width: 128px; 
+  min-height: 128px;
+  background: url(../../images/admin/icon/giphy.gif) center center no-repeat!important;
+  background-size: 50%;
+  display: block;
+}
+.alertMsg {    width: 100%;
+    text-align: center;
+    color: #E1434D;
+    font-weight: 400;
+    margin-top: 35%;
+    display: none;}
 
 /*************nice scrollbar style*********/
 #boxframe {

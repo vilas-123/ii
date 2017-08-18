@@ -20,6 +20,17 @@ function checkObject(object){
         return false;
     }
 }
+
+function showAlert (divId){  
+  setTimeout(function(){$("#" + divId).find(".alertMsg").show();}, 1500);
+}
+
+
+
+
+
+
+
 /*
 * this function converts string into capitalize also replce '_' with ' '
 * params string
@@ -64,6 +75,10 @@ function getTimeZone(){
 */
 $(document).ready(function(){
 
+  
+ 
+
+
   var protocol = getProtocol();
 
   var hdn_element = $("#host_port");
@@ -81,13 +96,13 @@ $(document).ready(function(){
     // TODO: handle error;
   }
 
-  $('.pg-div').twbsPagination({
-       totalPages: 35,
-       visiblePages: 7,
-       onPageClick: function (event, page) {
-          //  $('#page-content').text('Page ' + page);
-       }
-   });
+  // $('.pg-div').twbsPagination({
+  //      totalPages: 35,
+  //      visiblePages: 7,
+  //      onPageClick: function (event, page) {
+  //         //  $('#page-content').text('Page ' + page);
+  //      }
+  //  });
 
 
 });
@@ -97,12 +112,14 @@ $(document).ready(function(){
 * params data {}
 * return string (html of table)
 */
-function createTable(data){
+function createTable(data, divId){
+  setTimeout(function(){$("#"+ divId).find(".loader").hide();}, 1000);
   var html = '';
   if (checkObject(data)) {
+
     // create headings
     var headings = Object.keys(data[0]);
-      if (checkObject(headings)) {
+      if (checkObject(headings)) {         
         var hd_class_name  = '';
         html += '<thead><tr>';
         html += '<th style="padding-left: 20px;">No</th>';
@@ -157,11 +174,15 @@ function createTable(data){
         }
         html += '</tbody>';
       }
-    }
+    }else{            
+        showAlert (divId);
+
+      }
     return html;
 }
 
 function tableForGivenData(data, key , divId){
+   
     var html = createTable(data[key]);
     $('#' + divId).html(html);
   }
@@ -222,7 +243,6 @@ function tableForGivenData(data, key , divId){
   //  tableForGivenData(data, "feedbackData", "feedback_table");
    tableForGivenData(data, "failedQueryData", "failedQuery_table");
    tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-   tableForGivenData(data, "FailedownloadedData" , "topAccount_searches_table");
 
 
 

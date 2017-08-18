@@ -10,8 +10,13 @@
 * return string (html of list)
 */
 function createList(data, flag){
-  var html = '';
-  if (checkObject(data)) {   
+
+
+  var html = "";
+
+  if (checkObject(data)) { 
+
+    var html = ""; 
 
     for(var key in data){
 
@@ -52,9 +57,11 @@ function createList(data, flag){
           html += "<p>"+ data[key].shortDescription +"</p>";
         }
               
-      html += "</span><span class='clearfix'></span></li>"
+      html += "</span><span class='clearfix'></span></li>"        
 
       }
+
+      
       
     }else if(flag == 0){
       if(data[key].userId){
@@ -90,23 +97,30 @@ function createList(data, flag){
         }
               
       html += "</span><span class='clearfix'></span></li>"
+
+      
     }
-
-
          
     }
  
 }
-   return html;
+  return html; 
 }
 
 
 function createUserList(data, key, flag){
     
     if (checkObject(data[key])) {
+      setTimeout(function(){$(".loader").hide();}, 1000);
       var html = createList(data[key], flag);
         $('#chatUserList').html(html);
-    } 
+        $(".boxscroll").getNiceScroll().resize(); 
+        //console.log($(".boxscroll").height()); 
+    } else{    
+        setTimeout(function(){$(".loader").hide();}, 1500);
+        showAlert ("chatUserList");
+
+    }
   }
 
 
@@ -179,51 +193,93 @@ function createUserList(data, key, flag){
             }        
       } 
         }
+      
       }
       return html;
 
 }
 
-// <div class="textWrpRow OppUserTxt">
-//              <div class="userPhotoChat"><img src="images/admin/photo.jpg" /></div>
-//                <div class="textBox">
-//                  <h5>User</h5>
-//                  <p>Lorem Ipsum has been the industry's standard 
-//                     dummy text ever since the 1500s, when an
-//                     unknown printer took a galley 
-//                   </p>
-//                   <span class="pingTimeLeft">10.30 am</span>
-//                   <span class="triangle trngLeft"><img src="images/admin/triangleLeft.png"></span>
-//                </div>  
-//                <div class="clearfix"></div>                           
-//              </div>
+function onlinechat(messages){
+  var html = "";
 
+  if (checkObject(messages)) {
 
-//              <div class="textWrpRow userTxt">
-//              <div class="userPhotoChat"><img src="images/admin/photo.jpg" /></div>
-//                <div class="textBox">
-//                  <h5>User</h5>
-//                  <p>Lorem Ipsum has been the industry's standard 
-//                     dummy text ever since the 1500s, when an
-//                     unknown printer took a galley 
-//                   </p>
-//                   <span class="pingTimeRight">10.30 am</span>
-//                   <span class="triangle trngRight"><img src="images/admin/triangleRight.png"></span>
-//                </div> 
-//                <div class="clearfix"></div>              
-//              </div>
+    if (checkObject(messages["message"])) {
 
+      for(var row in messages["message"]){
 
-function onlinechat(data){
+        if(messages["message"][row].type && messages["message"][row].type == "user"){              
+             html = ""
+             html += "<div class='textWrpRow OppUserTxt'>"
+             if(messages["message"][row].photoLink){
+              html += "<div class='userPhotoChat'><img src='"+ messages["message"][row].photoLink +"' /></div>"
+             }
+             
+             html += "<div class='textBox'>"
 
+             if(messages["message"][row].username){
+              html += "<h5>"+ messages["message"][row].username +"</h5>"
+             }
 
-  for(var row in messages[message]){}
+             if(messages["message"][row].msg){
+              html += "<p>"+ messages["message"][row].msg +"</p>"
+             }
 
-  if(messages[message].type == "user"){
+             if(messages["message"][row].time){
+              html += "<span class='pingTimeLeft'>"+ messages["message"][row].time +"</span>"
+             }
+             
+             
+             
+             html += "<span class='triangle trngLeft'><img src='images/admin/triangleLeft.png'></span></div><div class='clearfix'></div></div>"
+             
+             //console.log("user  " + messages["message"][row].username);                   
 
-  }else if(messages[message].type == "bot"){
+             $('#chat_message_container').append(html);
 
+             $(".boxscroll").getNiceScroll().resize(); 
+             
+    
+        }else if(messages["message"][row].type && messages["message"][row].type == "bot"){      
+             //console.log("bot" + messages["message"][row].username);   
+             html = ""
+
+             html += "<div class='textWrpRow userTxt'>"
+             if(messages["message"][row].photoLink){
+              html += "<div class='userPhotoChat'><img src='"+ messages["message"][row].photoLink +"' /></div>"
+             }
+             
+             html += "<div class='textBox'>"
+
+             if(messages["message"][row].username){
+              html += "<h5>"+ messages["message"][row].username +"</h5>"
+             }
+
+             if(messages["message"][row].msg){
+              html += "<p>"+ messages["message"][row].msg +"</p>"
+             }
+
+             if(messages["message"][row].time){
+              html += "<span class='pingTimeRight'>"+ messages["message"][row].time +"</span>"
+             }
+             
+             
+             
+             html += "<span class='triangle trngRight'><img src='images/admin/triangleRight.png'></span></div><div class='clearfix'></div></div>"
+             
+             //console.log("user  " + messages["message"][row].username);                   
+
+             $('#chat_message_container').append(html);
+             $(".boxscroll").getNiceScroll().resize(); 
+
+        }
+      }
+
+    }
+      $(".boxscroll").getNiceScroll().resize(); 
+        console.log($(".boxscroll").height()); 
   }
+ 
 }
 
 
@@ -331,37 +387,44 @@ var chatUserData = {
 
 var messages = {
     message : [{
-        "username":"Johnathan Doe", 
+        "username":"User 1", 
         "photoLink":"../../images/admin/photo.jpg",        
-        "message":"Hi!",
+        "msg":"Hi Bot!",
         "time": "06:00 PM",
         "type": "user"        
       },
       {
-        "username":"bot",
+        "username":"bot 2",
         "photoLink":"../../images/admin/photo.jpg",         
-        "message":"Hi!",
+        "msg":"Hi User!",
         "time": "06:00 PM", 
         "type": "bot"        
       },
       {
-        "username":"Johnathan Doe",
+        "username":"User 3",
         "photoLink":"../../images/admin/photo.jpg",         
-        "message":"Hi!",
+        "msg":"Hi Bot!",
+        "time": "06:00 PM",
+        "type": "user"                
+      },
+      {
+        "username":"bot 4",
+        "photoLink":"../../images/admin/photo.jpg",         
+        "msg":"Hi User!",
         "time": "06:00 PM",
         "type": "bot"                
       },
       {
-        "username":"bot",
-        "photoLink":"../../images/admin/photo.jpg",         
-        "message":"Hi!",
-        "time": "06:00 PM",
-        "type": "bot"                
-      },
-      {
-        "username":"Johnathan Doe", 
+        "username":"User 5", 
         "photoLink":"../../images/admin/photo.jpg",        
-        "message":"Hi!",
+        "msg":"Hi Bot!",
+        "time": "06:00 PM",
+        "type": "user"                
+      },
+      {
+        "username":"bot 6",
+        "photoLink":"../../images/admin/photo.jpg",         
+        "msg":"Hi User!",
         "time": "06:00 PM",
         "type": "bot"                
       }]
@@ -405,7 +468,8 @@ $(document).on('click', '#allUsersList',function(){
   });
 
 
- createUserList(chatUserData, "UserInfo", 0); 
+  createUserList(chatUserData, "UserInfo", 1); 
 
+  onlinechat(messages);
 
 });

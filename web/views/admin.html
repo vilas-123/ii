@@ -24,6 +24,7 @@
     <![endif]-->
   </head>
   <body>
+
      <nav class="navbar">
       <div class="container">
         <div class="navbar-header">
@@ -40,7 +41,8 @@
       </div>
     </nav>
 
-    <div class="container">
+    <div class="container">      
+      
       <div class="row subHeader">
 
         <div class="col-xs-12">
@@ -75,13 +77,9 @@
               <span>Top Users <img src="images/admin/icon/topuser.png" /></span>
                <a href="#" class="pull-right"><img src="images/icon/plus.png"></a>
             </div>
-            <ul class="list-group color_strips" id="topUsersList">
-    <!-- <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">327</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">301</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">250</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li> -->
+            <ul class="list-group color_strips" id="topUsersList">              
+              <div class="alertMsg">Data not found</div>
+              <div class="loader"></div>    
   </ul>
           </div>
         </div>
@@ -91,14 +89,10 @@
               <span>Top Users Based on Session <img src="images/admin/icon/user-by-session.png" /></span>
                <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
             </div>
-            <ul class="list-group color_strips" id="topUsers_based_on_session">
-   <!--  <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">327</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">301</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">250</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#">Johnathan  Doe</a><span class="badge">3</span></li> -->
-  </ul>
+            <ul class="list-group color_strips" id="topUsers_based_on_session">                
+              <div class="alertMsg">Data not found</div>
+              <div class="loader"></div>
+            </ul>
           </div>
         </div>
         <div class="col-xs-12 col-md-4">
@@ -127,14 +121,10 @@
               <span>Top Account Searches <img src="images/admin/icon/account-searches.png" /></span>
                <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
             </div>
-            <ul class="list-group" id="top_account_searches">
-    <!-- <li class="list-group-item"><a href="#"> Cognizant Technology Limited Pune,  India</a><span class="badge">327</span></li>
-    <li class="list-group-item"><a href="#"> Tata Communication Pune,  India  </a> <span class="badge">301</span></li>
-    <li class="list-group-item"><a href="#"> IBM Technology Limited Pune,  India </a>  <span class="badge">250</span></li>
-    <li class="list-group-item"><a href="#"> IBM Technology Limited Pune,  India</a>   <span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#"> Cognizant Technology Limited Pune,  India </a>   <span class="badge">3</span></li>
-    <li class="list-group-item"><a href="#"> Infosys Technology Limited Pune,  India</a>   <span class="badge">3</span></li> -->
-  </ul>
+            <ul class="list-group" id="top_account_searches">              
+              <div class="alertMsg" style="margin-top: 16%;">Data not found</div>  
+              <div class="loader"></div>
+            </ul>
           </div>
         </div>
         <div class="col-xs-12 col-md-4">
@@ -190,11 +180,7 @@
 
     <div class="container">
     <div class="row">
-    <div class="col-xs-12">
-      <!-- <div class="TableHeading">
-        <span>User Feedback <img src="images/admin/icon/feedback.png" /></span>
-        <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
-      </div> -->
+    <div class="col-xs-12">      
     </div>
       <div class="col-xs-12">
         <div class="tableContainer">
@@ -204,7 +190,9 @@
         <a href="#" class="pull-right"><img src="images/admin/icon/plus.png"></a>
       </div>
       <table class="table table-hover" style="margin-top:3px;" id="feedback_table">
-
+        
+        <div class="alertMsg" style="margin-top: 13%;">Data not found</div>
+        <div class="loader"></div>
       </table>
     </div>
     </div>
@@ -221,16 +209,6 @@
     "></script>
     <script src="js/bootstrap-datepicker.js"></script>
     <script src="js/admin/common.js"></script>
-    <script src="js/admin/admin.js"></script>
-    <script type="text/javascript">
-            // When the document is ready
-            // $(document).ready(function () {
-            //
-            //     $('.input-daterange').datepicker({
-            //         todayBtn: "linked"
-            //     });
-            //
-            // });
-        </script>
+    <script src="js/admin/admin.js"></script>    
   </body>
 </html>

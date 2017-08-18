@@ -10,6 +10,7 @@
 * return string (html of list)
 */
 function createList(data){
+
   var html = '';
   if (checkObject(data)) {   
 
@@ -34,9 +35,19 @@ function createList(data){
 
 function createTopUserList(data, key, divId){
     
-    if (checkObject(data[key])) {
+    if (checkObject(data[key])) {      
+
+      setTimeout(function(){$("#"+ divId).find(".loader").hide();}, 1000);
+      
       var html = createList(data[key]);
         $('#'+ divId).html(html);
+
+    }else{
+
+      // console.log($(divId).find(".loader"));
+
+      setTimeout(function(){$("#"+ divId).find(".loader").hide();}, 1000);
+      showAlert (divId);
     }
     
   }
@@ -56,7 +67,7 @@ function noOfFiles(data ,key, divId){
       var text = data[key] ;
     $('#'+ divId).text(text);
   }
-    text = "";
+    $('#'+ divId).text("--");
 
   }
 

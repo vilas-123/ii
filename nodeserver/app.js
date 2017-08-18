@@ -172,7 +172,7 @@ app.get('/feedback', function(req, res) {
 });
 
 // for top_account_searches page
-app.get('/top_account_searches', function(req, res) {
+app.get('/topaccount', function(req, res) {
     if (req.session.admin_name) {
         res.render('top_account_searches', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
@@ -800,7 +800,7 @@ io.sockets.on("connection", function(socket) {
           }
 
       });
-      common.getTopAccountSearch(type, getStore,6,0, function(err,data){
+      common.getTopAccountSearch(type, getStore,6,0,'','', function(err,data){
           if (err) {
               console.log("error",err);
           } else{
@@ -811,6 +811,22 @@ io.sockets.on("connection", function(socket) {
 
       });
 
+  });
+
+  // event for get data for to account searches pages
+  socket.on('get_topaccount_dashboard', function(filter){
+    console.log("jfdhg ffdghs kjsdffghkd skdfjsgdfks ");
+
+    common.getTopAccountSearch(filter.type, getStore,filter.limit,filter.offset,filter.fromDate,filter.toDate, function(err,data){
+        if (err) {
+            console.log("error",err);
+        } else{
+            if (!common.isEmpty(data)) {
+                io.to(socket.id).emit("send_topaccount_dashboard", data);
+            }
+        }
+
+    });
   });
 
 });

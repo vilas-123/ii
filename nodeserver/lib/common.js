@@ -1,3 +1,4 @@
+var moment = require('moment');
 var Common = function () {};
 
     Common.prototype.log = function () {
@@ -248,11 +249,11 @@ var Common = function () {};
     * params type, limit, offset
     * return object
     */
-    Common.prototype.getTopAccountSearch = function(type,getStore,limit,offset ,cb){
+    Common.prototype.getTopAccountSearch = function(type,getStore,limit,offset, fromDate, toDate, cb){
 
 
         var final_list = [];
-        var param = {"type":type,"limit":limit,"offset":offset,"flag":0}
+        var param = {"type":type,"limit":limit,"offset":offset,"flag":0, fromDate:fromDate, toDate:toDate}
         getStore.userDb.getTopAccountSearch(param,function(err, data){
             if (err) {
                 console.log("error",err);

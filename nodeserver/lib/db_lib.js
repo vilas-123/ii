@@ -231,13 +231,29 @@ module.exports = function(connection) {
           /*get top account searches */
           getTopAccountSearch : function(data, cb) {
 
-            var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND userDb.type = ?  GROUP BY company LIMIT ? OFFSET ?';
 
-            var params = [
-                  data.type,
-                  data.limit,
-                  data.offset
-            ];
+            if (data.fromDate && data.toDate) {
+                var from_ts = moment(data.fromDate, "M/D/YYYY").valueOf();
+                var to_ts = moment(data.toDate, "M/D/YYYY").valueOf();
+                var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND queryDb.createdOn BETWEEN ? and ? AND userDb.type = ?  GROUP BY company LIMIT ? OFFSET ?';
+                var params = [
+                      from_ts,
+                      to_ts,
+                      data.type,
+                      data.limit,
+                      data.offset
+                ];
+            } else {
+              var params = [
+                    data.type,
+                    data.limit,
+                    data.offset
+              ];
+              var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND userDb.type = ?  GROUP BY company LIMIT ? OFFSET ?';
+            }
+
+
+
 
             getResult(sql, params,0, cb);
           }
@@ -247,14 +263,20 @@ module.exports = function(connection) {
       /**/
       this.queryDb = {
           setQuery: function(data,type,cb){
+            var ins_time;
+            ins_time = Date.now() ;
+            if (!(ins_time instanceof Date)) {
+              ins_time = new Date(ins_time);
+            }
+            ins_time = Math.round(ins_time.getTime() / 1000);
             switch (type) {
               case "platformInsert":
-                  var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
-                  var params = [ "queryDb", "channel", "company", "sessionId", "userId", data.channel, data.company, data.sessionId, data.userId ];
+                  var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?)';
+                  var params = [ "queryDb", "channel", "company", "sessionId", "userId", "createdOn" , data.channel, data.company, data.sessionId, data.userId, ins_time ];
                 break;
               case "botInsert":
-                    var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
-                    var params = [ "queryDb", "channel", "query", "sessionId", "userId", data.channel, data.query, data.sessionId, data.userId ];
+                    var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?)';
+                    var params = [ "queryDb", "channel", "query", "sessionId", "userId", "createdOn" , data.channel, data.query, data.sessionId, data.userId, ins_time ];
                 break;
               default:
 

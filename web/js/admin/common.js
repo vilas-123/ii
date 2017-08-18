@@ -80,6 +80,15 @@ $(document).ready(function(){
     // TODO: handle error;
   }
 
+  // initiaze dates
+  $('.input-daterange').datepicker({
+      todayBtn: "linked",
+      format:"dd/mm/yyyy",
+      autoclose: true,
+      clearBtn: true
+  });
+
+  
   // $('.pg-div').twbsPagination({
   //      totalPages: 35,
   //      visiblePages: 7,

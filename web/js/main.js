@@ -66,7 +66,7 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
         $(class_sec).siblings().hide();
         var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div>';
         $(class_sec).append(er_html);
-      }
+      } 
 
 
 
@@ -364,7 +364,7 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
     if(tata_strategy && checkObject(tata_strategy.strategy_data) && checkObject(tata_strategy.strategy_data.company_data.source_link)){
         setSource('sec4',tata_strategy.strategy_data.company_data.source_link);
     }
-    
+
     if(tata_strategy && checkObject(tata_strategy.strategy_data) && checkObject(tata_strategy.strategy_data.company_data.data)){
         tabFeedbackBtn("strategy", true)
         localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));

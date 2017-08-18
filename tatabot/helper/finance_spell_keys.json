@@ -1,0 +1,9 @@
+{
+"yearly":["year","annual","annually"],
+"quarterly":["quarter"],
+"income after tax":["iat"],
+"revenue":["revenue","return","returns","annuity","yield","emolument","proceeds"],
+"income before tax":["ibt"],
+"income":["income","earning", "earnings"],
+"financial" : ["finance","financial"]
+}

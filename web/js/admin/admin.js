@@ -12,9 +12,9 @@
 function createList(data){
 
   var html = '';
-  if (checkObject(data)) {   
+  if (checkObject(data)) {
 
-    for(var key in data){ 
+    for(var key in data){
 
         html += "<li class='list-group-item'>"
 
@@ -25,15 +25,16 @@ function createList(data){
         if (data[key].cnt) {
           html += "<span class='badge'>" + data[key].cnt+ "</span>";
         }
-              
-      "</li>"   
+
+      "</li>"
     }
- 
+
 }
    return html;
 }
 
 function createTopUserList(data, key, divId){
+
     
     if (checkObject(data[key])) {      
 
@@ -48,8 +49,9 @@ function createTopUserList(data, key, divId){
 
       setTimeout(function(){$("#"+ divId).find(".loader").hide();}, 1000);
       showAlert (divId);
+
     }
-    
+
   }
 
 
@@ -57,7 +59,7 @@ function createTopUserList(data, key, divId){
 * this function no of downloaded files
 * params data {}
 * return string ()
-*/  
+*/
 function noOfFiles(data ,key, divId){
   var text = "";
 
@@ -74,38 +76,96 @@ function noOfFiles(data ,key, divId){
     return text;
 }
 
-// function noOfDownloadedFiles(data , key , divId){
-//   var text;
-  
-// }
+/*
+* this function for send feedback request on page load
+* params type
+* return null
+*/
 
- 
+function sendFeedbackRequest(type){
+    var filter = {
+      "company":"",
+      "userIds":[],
+      "fromDate":0,
+      "toDate":0,
+      "socketId":"",
+      "limit":6,
+      "offset":0
+    };
+    filter['type'] = type;
+    socket.emit("get_feedback_dashboard",filter);
+}
 
+// send init request to server
+function sendInitRequest(type){
+  sendFeedbackRequest(type);
+  socket.emit('get_init_admin',type);
+}
 
+// used to map class names
+var mapping = {"top_users":"topUsersList","top_users_based_session":"topUsers_based_on_session","top_account_searches":"top_account_searches"};
 
 
 $(document).ready(function(){
   // initiaze dates
 
- 
+// get initail data from server
+
+
+  var type = $("#userType").val();
+  sendInitRequest(type);
+
+  //  event for get all data from server
+  socket.on("send_data_admin",function(data){
+      if (checkObject(data)) {
+          for (var row in data) {
+              createTopUserList(data , row , mapping[row]);
+          }
+
+      }
+  });
+
+  // EVENT FOR GET FEEDBACK DATA FROM SERVER
+  socket.on('receive_feedback_dashboard', function(data){
+    // TODO: process data here
+
+    if (checkObject(data)) {
+        // $('#feedback_table').html("");
+        console.log(data);
+        tableForGivenData({"feedbackData":data}, "feedbackData", "feedback_table");
+    } else {
+        // $('#feedback_table').html('<p class="bg-danger">No Data Found.</p>');
+        // $('#data_msg').html();
+    }
+
+
+  });
+
+  $("#userType").on('change',function(){
+      if ($(this).val()) {
+          sendInitRequest($(this).val());
+      };
+
+  });
+
 var admindata = {
           "top_users":[ {"name":"Johnathan Doe","cnt":10},
                         {"name":"Johnathan Doe","cnt":20},
-                        {"name":"Johnathan Doe","cnt":30}, 
+                        {"name":"Johnathan Doe","cnt":30},
                         {"name":"Johnathan Doe","cnt":60},
                         {"name":"Johnathan Doe","cnt":70},
                         {"name":"Johnathan Doe","cnt":80}
                       ],
           "top_users_based_session":[ {"name":"Johnathan Doe","cnt":10},
                                       {"name":"Johnathan Doe","cnt":20},
-                                      {"name":"Johnathan Doe","cnt":30}, 
+                                      {"name":"Johnathan Doe","cnt":30},
                                       {"name":"Johnathan Doe","cnt":60},
                                       {"name":"Johnathan Doe","cnt":70},
                                       {"name":"Johnathan Doe","cnt":80}
                                     ],
             "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
                                       {"name":"Tata Communication Pune, India","cnt":20},
-                                      {"name":"IBM Technology Limited Pune, India","cnt":30}, 
+                                      {"name":"IBM Technology Limited Pune, India","cnt":30},
                                       {"name":"IBM Technology Limited Pune, India","cnt":60},
                                       {"name":"Cognizant Technology Limited Pune, India","cnt":70},
                                       {"name":"Infosys Technology Limited Pune, India","cnt":80}
@@ -116,11 +176,66 @@ var admindata = {
         };
 
 
-createTopUserList(admindata , "top_users" , "topUsersList"); 
-createTopUserList(admindata , "top_users_based_session" , "topUsers_based_on_session"); 
-createTopUserList(admindata , "top_account_searches" , "top_account_searches"); 
+
 
 noOfFiles(admindata ,"file_download", "no_of_files_downloaded");
 noOfFiles(admindata ,"failed_quries", "no_of_failed_queris");
+
+
+var data = {"feedbackData": [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
+                             "analyst":"Swapnil",
+                             "date":"01-08-2017",
+                             "time":"08:00 AM",
+                             "sentiment":"0"},
+                             {"feedback":"this is test feedback this is test feedback this is test feedback ",
+                                         "analyst":"Swapnil",
+                                         "date":"01-08-2017",
+                                         "time":"08:00 AM",
+                                         "sentiment":"0"},
+                                         {"feedback":"this is test feedback this is test feedback this is test feedback ",
+                                                     "analyst":"Swapnil",
+                                                     "date":"01-08-2017",
+                                                     "time":"08:00 AM",
+                                                     "sentiment":"1"}],
+
+         "failedQueryData": [{"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
+                               "Name":"Swapnil",
+                               "Date":"01-08-2017",
+                               "Time":"08:00 AM"},
+                                               {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                               "Name":"Swapnil",
+                                               "Date":"01-08-2017",
+                                               "Time":"08:00 AM"},
+                                                                {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                                               "Name":"Swapnil",
+                                                               "Date":"01-08-2017",
+                                                               "Time":"08:00 AM"}],
+
+         "FailedDownloadedData": [{"Name":"Swapnil",
+                                 "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                 "Date":"01-08-2017",
+                                 "Time":"08:00 AM"},
+                                             {"Name":"Swapnil",
+                                             "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                             "Date":"01-08-2017",
+                                             "Time":"08:00 AM"},
+                                                           { "Name":"Swapnil",
+                                                             "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                                             "Date":"01-08-2017",
+                                                             "Time":"08:00 AM"}],
+         "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
+                                   {"name":"Tata Communication Pune, India","cnt":20},
+                                   {"name":"IBM Technology Limited Pune, India","cnt":30},
+                                   {"name":"IBM Technology Limited Pune, India","cnt":60},
+                                   {"name":"Cognizant Technology Limited Pune, India","cnt":70},
+                                   {"name":"Infosys Technology Limited Pune, India","cnt":80}
+                                 ]
+       };
+
+
+// tableForGivenData(data, "feedbackData", "feedback_table");
+tableForGivenData(data, "failedQueryData", "failedQuery_table");
+tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
+tableForGivenData(data, "top_account_searches" , "topAccount_searches_table");
 
 });

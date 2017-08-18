@@ -62,13 +62,7 @@ $(document).ready(function(){
     });
   /*******Socket events end************************************************-----------------------------------------*/
 
-  // initiaze dates
-  $('.input-daterange').datepicker({
-      todayBtn: "linked",
-      format:"dd/mm/yyyy",
-      autoclose: true,
-      clearBtn: true
-  });
+  
 
 
   // TODO: need to remove after intigration

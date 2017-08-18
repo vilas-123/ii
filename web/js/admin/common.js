@@ -1,5 +1,4 @@
 /* this file contains common functionality for admin panel*/
-
 var socket;
 /*
 * this function checks if object or array is empty
@@ -96,6 +95,17 @@ $(document).ready(function(){
     // TODO: handle error;
   }
 
+
+  // initiaze dates
+  $('.input-daterange').datepicker({
+      todayBtn: "linked",
+      format:"dd/mm/yyyy",
+      autoclose: true,
+      clearBtn: true
+  });
+
+  
+
   // $('.pg-div').twbsPagination({
   //      totalPages: 35,
   //      visiblePages: 7,
@@ -103,6 +113,15 @@ $(document).ready(function(){
   //         //  $('#page-content').text('Page ' + page);
   //      }
   //  });
+
+
+  $(document).on('click','.plus',function(e){
+      e.preventDefault();
+      var url = $(this).attr("data-url");
+      if (url) {
+          window.location = url;
+      }
+  });
 
 
 });
@@ -189,6 +208,7 @@ function tableForGivenData(data, key , divId){
 
 
 
+
    var data = {"feedbackData": [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
                                 "analyst":"Swapnil",
                                 "date":"01-08-2017",
@@ -243,7 +263,6 @@ function tableForGivenData(data, key , divId){
   //  tableForGivenData(data, "feedbackData", "feedback_table");
    tableForGivenData(data, "failedQueryData", "failedQuery_table");
    tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-
 
 
 /*

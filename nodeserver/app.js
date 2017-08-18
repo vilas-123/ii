@@ -68,172 +68,10 @@ app.use(bodyParser.json()); // support json encoded bodies
 app.use(bodyParser.urlencoded({ extended: true })); // support encoded bodies
 app.use(express.static('../web'));
 
-/***Common functions need to move it in module**/
-/*
-* function for genrate query id
-* params companyId companyName userId sessionId channel
-* return id
-*/
-function getQueryIdForPlatform(companyId, companyName, userId, sessionId, channel){
-  var id = 0;
-  if (companyId && companyName && userId && sessionId) {
-    var params = {"companyId":companyId, "company":companyName, "userId":userId,  "sessionId":sessionId, "channel":channel }
-    getStore.queryDb.setQuery(params,"platformInsert",function(err, data){
-        if(err){
-          console.log("erro occured",err);
-        } else {
-          id = data;
-        }
-    });
-  }
-  return id;
-
-}
 
 
 /*
-* function for genrate query id
-* params query userId sessionId channel
-* return id
-*/
-function getQueryIdForBot(query,userId, sessionId, channel){
-  var id = 0;
-  if (query && userId && sessionId) {
-    console.log("innnnnnnnnnn query");
-    var params = {"query":query, "userId":userId,  "sessionId":sessionId, "channel":channel }
-    getStore.queryDb.setQuery(params,"botInsert",function(err, data){
-        if(err){
-          console.log("erro occured",err);
-        } else {
-          id = data;
-        }
-    });
-  }
-  return id;
-
-}
-
-
-
-/*
-* function for genrate query id
-* params userType
-* return array of ids matched with type
-*/
-function getUserListBytype(userType, cb){
-
-  if (userType) {
-    getStore.userDb.getUserListBytype(userType,function(err, data){
-        if(err){
-          console.log("erro occured",err);
-          return cb(err, null);
-        } else {
-          console.log("ids list", data);
-          if (data) {
-              var ids = [];
-              for (var i = 0; i < data.length; i++) {
-                ids.push(data[i].id);
-              }
-          }
-          return cb(null, ids);
-        }
-    });
-  }
-
-}
-
-
-/*
-* this function checks if object or array is empty
-* params object or array
-* return boolean false if empty otherwise false
-*/
-function isEmpty(obj) {
-    // null and undefined are "empty"
-    if (obj == null) return true;
-
-    // Assume if it has a length property with a non-zero value
-    // that that property is correct.
-    if (obj.length && obj.length > 0)    return false;
-    if (obj.length === 0)  return true;
-
-    // Otherwise, does it have any properties of its own?
-    // Note that this doesn't handle
-    // toString and toValue enumeration bugs in IE < 9
-    for (var key in obj) {
-        if (hasOwnProperty.call(obj, key)) return false;
-    }
-
-    return true;
-}
-
-/*
-* this finds name mapping for id
-* params object or array
-* return string name
-*/
-function getName(data, id) {
-  var name = '';
-    for (var i = 0; i < data.length; i++) {
-        if (data[i].id == id) {
-            name = data[i].name;
-            return name;
-        }
-    }
-  return name;
-}
-
-
-
-/*
-* this function checks if object or array is empty
-* params object or array
-* return boolean false if empty otherwise false
-*/
-function processFeedback(data, cb){
-
-
-  var final_list = [];
-  var ids = [];
-  var socketId = data.socketId;
-  //create list of ids for name mapping
-  if (!isEmpty(data.data)) {
-    for (var i = 0; i <data.data.length; i++) {
-        if (data.data[i].user_id) {
-          ids.push(data.data[i].user_id)
-        }
-    }
-  }
-  if (!isEmpty(ids)) {
-    getStore.userDb.getUserListById(ids, function(err, list){
-        if (err) {
-            console.log("error",err);
-            cb(err,null);
-        } else {
-
-              for (var j = 0; j < data.data.length; j++) {
-                    var final_data = {};
-                    final_data['feedback'] = data.data[j].feedback_text[0];
-                    final_data['user'] = getName(list, data.data[j].user_id);
-                    final_data['company_name'] = data.data[j].company_name + ', ' +data.data[j].tab_name;
-                    final_data['sentiment'] = data.data[j].net_result > 0 ? "1" : "0";
-                    final_list.push(final_data);
-                }
-
-            console.log("list",final_list);
-            cb(null,final_list);
-        }
-    });
-  }
-}
-
-
-
-
-
-
-/*
-* Fucntionality for routing
+* Functionality for routing
 *
 */
 
@@ -305,7 +143,7 @@ app.post('/login', function(req, res) {
         } else {
           if (data) {
             req.session.admin_name = user_id;
-            getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
+            // getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
             res.redirect("/admin");
           } else {
               res.render('login', {message: '#error'});
@@ -334,7 +172,7 @@ app.get('/feedback', function(req, res) {
 });
 
 // for top_account_searches page
-app.get('/top_account_searches', function(req, res) {
+app.get('/topaccount', function(req, res) {
     if (req.session.admin_name) {
         res.render('top_account_searches', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
@@ -397,11 +235,16 @@ io.sockets.on("connection", function(socket) {
 
   socket.on("disconnect", function() {
     console.log('socket.io disconnect');
-    var user_id = socket.request.session.userId;
-    var session_id = socket.request.session.id;
-    if (socket.request.session.id && socket.request.session.username) {
-        getStore.userDb.updateSessionLog({user_id:user_id, session_id:session_id},function(err){});
+    var type = socket.request.session.type;
+    if (socket.request.session.admin_name) {
+      // do not update for admin user
+    } else {
+      var session_id = socket.request.session.id;
+      if (socket.request.session.id && socket.request.session.user_id) {
+          getStore.userDb.updateSessionLog({user_id:socket.request.session.user_id, session_id:session_id},function(err){});
+      }
     }
+
   });
   // io.to(socket.id).emit('server_connected', {"stats": {status:true}, "conId": socket.id});
   io.to(socket.id).emit('ur_id', { "stats": {status:true}, "conId": socket.id });
@@ -436,7 +279,7 @@ io.sockets.on("connection", function(socket) {
           var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui", "remote_ip":data.remote_ip};
       }else{
         console.log("innnnn conditions");
-          var qid = getQueryIdForPlatform(data._id, data.company, socket.request.session.user_id, socket.request.session.id, "platform");
+          var qid = common.getQueryIdForPlatform(data._id, data.company, socket.request.session.user_id, socket.request.session.id, "platform", getStore);
           var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
       }
        dataToSend = JSON.stringify(query_obj);
@@ -741,7 +584,7 @@ io.sockets.on("connection", function(socket) {
           var date = new Date();
           var input_timestamp = date.getTime();
 
-          var qid = getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot");
+          var qid = common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", getStore);
 
           if(data.channel === "ui"){
               var cust_info = {'firstName':'', 'lastName':''};
@@ -874,11 +717,11 @@ io.sockets.on("connection", function(socket) {
   socket.on('get_feedback_dashboard', function(data){
       var user_ids = [];
 
-      getUserListBytype(data['type'], function(err, ids){
+      common.getUserListBytype(data['type'],getStore,function(err, ids){
           if (err) {
 
           } else {
-              if (!isEmpty(ids)) {
+              if (!common.isEmpty(ids)) {
                   data['userIds'] = ids;
                   data['socketId'] = socket.id;
                   dataToSend = JSON.stringify(data);
@@ -887,10 +730,10 @@ io.sockets.on("connection", function(socket) {
                      job.on("end", function(){
                        try {
                           data = JSON.parse(data);
-                          if (!isEmpty(data)) {
+                          if (!common.isEmpty(data)) {
                               var socketId = data.socketId;
-                              if (!isEmpty(data.data)) {
-                                processFeedback(data,function(err, final_obj){
+                              if (!common.isEmpty(data.data)) {
+                                common.processFeedback(data, getStore,function(err, final_obj){
                                     if (err) {
                                         console.log("error in feedback", err);
                                     } else{
@@ -930,6 +773,60 @@ io.sockets.on("connection", function(socket) {
 
 
 
+
+  });
+  socket.on('get_init_admin', function(type){
+      console.log("call from admin",type);
+      var final_data  = {};
+      //limit offset for start page
+      common.getTopUsers(type, getStore,6,0, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              if (!common.isEmpty(data)) {
+                final_data['top_users'] = data;
+                io.to(socket.id).emit("send_data_admin", final_data);
+              }
+          }
+
+      });
+      common.getTopUsersSession(type, getStore,6,0, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              if (!common.isEmpty(data)) {
+                  io.to(socket.id).emit("send_data_admin", {'top_users_based_session':data});
+              }
+          }
+
+      });
+      common.getTopAccountSearch(type, getStore,6,0,'','', function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              if (!common.isEmpty(data)) {
+                  io.to(socket.id).emit("send_data_admin", {'top_account_searches':data});
+              }
+          }
+
+      });
+
+  });
+
+  // event for get data for to account searches pages
+  socket.on('get_topaccount_dashboard', function(filter){
+    console.log("jfdhg ffdghs kjsdffghkd skdfjsgdfks ");
+
+    common.getTopAccountSearch(filter.type, getStore,filter.limit,filter.offset,filter.fromDate,filter.toDate, function(err,data){
+        if (err) {
+            console.log("error",err);
+        } else{
+            if (!common.isEmpty(data)) {
+                io.to(socket.id).emit("send_topaccount_dashboard", data);
+            }
+        }
+
+    });
   });
 
 });

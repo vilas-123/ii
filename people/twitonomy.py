@@ -78,7 +78,7 @@ class twit(object):
             name  = gearman_data["screen_name"]
             search_user.send_keys(name)
             search_user.send_keys(Keys.RETURN)
-            WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "hashtagsTable")))
+            WebDriverWait(self.browser, 75).until(EC.presence_of_element_located((By.ID, "hashtagsTable")))
             html = self.browser.page_source
             html = html.replace('\\\"',"'")
             html = html.replace("\'","")

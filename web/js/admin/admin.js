@@ -26,20 +26,50 @@ function createList(data){
           html += "<span class='badge'>" + data[key].cnt+ "</span>";
         }
 
-      "</li>"
+      html += "</li>";
     }
 
 }
    return html;
 }
 
+
+/*
+* this function creates html list for online userlist
+* params data {}
+* return string (html of list)
+*/
+function createListUser(data){
+
+  var html = '';
+    if (checkObject(data)) {
+
+      for(var key in data){
+
+          html += '<li class="list-group-item" data-value="'+data[key].id+'"><span class="profileThum"><span class="status"></span></span>';
+
+          if (data[key].name) {
+            html += '<a href="/getprofile/'+data[key].id+'" class="profileName">' + data[key].name+ '</a>';
+          }
+          if (data[key].time) {
+            html += '<span class="online_status">Active from<br/>'+data[key].time+'</span>';
+          }
+
+        html +="</li>";
+      }
+   }
+   return html;
+}
+
+
+
 function createTopUserList(data, key, divId){
 
-    
-    if (checkObject(data[key])) {      
+
+    if (checkObject(data[key])) {
 
       setTimeout(function(){$("#"+ divId).find(".loader").hide();}, 1000);
-      
+
       var html = createList(data[key]);
         $('#'+ divId).html(html);
 

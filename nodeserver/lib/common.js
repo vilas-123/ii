@@ -313,7 +313,7 @@ var Common = function () {};
     * params type, data
     * return list of online users
     */
-    Common.prototype.setOnlineUsers = function(type,socket_id,flag,redisclient,cb){
+    Common.prototype.setOnlineUsers = function(type,id,socket_id,flag,redisclient,cb){
 
       redisclient.get(type, function(err, reply) {
         if (err) {

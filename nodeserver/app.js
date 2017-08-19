@@ -602,6 +602,7 @@ socket.on("connected", function(data) {
           var date = new Date();
           var input_timestamp = date.getTime();
 
+
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", getStore,function(err, qid){
 
             if(data.channel === "ui"){

@@ -40,9 +40,9 @@ class SpellCorrector():
         return suggested_word
     
     def swapper(self,misspelled,company_name,person_name):
-        company_name = company_name.translate(None, string.punctuation).lower().strip()
+        company_name = str(company_name).translate(None, string.punctuation).lower().strip()
         comp_name_token = word_tokenize(company_name)
-        person_name = person_name.translate(None, string.punctuation).lower().strip()
+        person_name = str(person_name).translate(None, string.punctuation).lower().strip()
         person_name_token = word_tokenize(person_name)
         swap_misspelled = set(sum([comp_name_token,person_name_token],[]))
         misspelled = (list(set(misspelled).difference(swap_misspelled)))
@@ -52,6 +52,7 @@ class SpellCorrector():
     def master(self,query,company_name,person_name):
         bing_query =""
         query = str(query).replace("'s","").lower()
+        
         try:
             query = query.translate(None, string.punctuation).lower().strip()
             bing_request = self.gm_client.submit_job("target_being_spell_check",json.dumps({"query":query}), poll_timeout = 2)
@@ -66,7 +67,9 @@ class SpellCorrector():
                 if suggested_list :
                     corct_query = map(lambda word: filter(lambda words_tuple: word == words_tuple[0],suggested_list)[0][-1] if word in misspelled else word , word_list)
                     query = " ".join(corct_query)
-            else: query = bing_query
+            else:
+                print "------corrected by bing------"
+                query = bing_query
             query = str(query).lower().strip()
         except Exception:
             pass

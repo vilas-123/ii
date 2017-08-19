@@ -49,13 +49,12 @@ class BingSpellChecker():
         try:
             conn = httplib.HTTPSConnection('api.cognitive.microsoft.com')
             conn.request("GET", "/bing/v7.0/spellcheck/?%s" % params, "", headers)
-            print conn.status
             response = conn.getresponse()
             data = response.read()
             conn.close()
         except Exception as e:
             print("[Errno {0}] {1}".format(e.errno, e.strerror))
-            return "query"
+            return ""
 
         corrected_query = self.postProcessing(query,data)
         print "==" * 50

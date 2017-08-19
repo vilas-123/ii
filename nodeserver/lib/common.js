@@ -39,6 +39,7 @@ var Common = function () {};
             if(err){
               console.log("erro occured",err);
             } else {
+              console.log("qdata",data);
               id = data;
             }
         });
@@ -249,7 +250,7 @@ var Common = function () {};
     * params type, limit, offset
     * return object
     */
-    Common.prototype.getTopAccountSearch = function(type,getStore,limit,offset, fromDate, toDate, cb){
+    Common.prototype.getTopAccountSearch = function(type,getStore,limit,offset, fromDate, toDate, search_type, cb){
 
 
         var final_list = [];
@@ -262,14 +263,94 @@ var Common = function () {};
                 if (!isEmpty(data)) {
                   for (var j = 0; j < data.length; j++) {
                         var final_data = {};
-                        final_data['name'] = data[j].company;
-                        final_data['cnt'] = data[j].count;
+                        if (search_type=="page") {
+                          final_data['name'] = data[j].company;
+                          final_data['cnt'] = data[j].count;
+                        } else {
+                          final_data['company_name'] = data[j].company;
+                          final_data['count'] = data[j].count;
+                        }
+
                         final_list.push(final_data);
                     }
                 }
                 cb(null,final_list);
             }
         });
+
+    };
+
+
+    /*
+    * this function used for get and set online users info
+    * params type, data
+    * return list of online users
+    */
+    Common.prototype.getOnlineUsers = function(type,cb){
+
+
+          redisclient.get(type, function(err, reply) {
+            if (err) {
+                console.log("error",err);
+                cb(err,null);
+            } else {
+                if (!isEmpty(reply)) {
+                  try {
+                    reply = JSON.parse(reply);
+                  } catch (e) {
+                      console.log("error",e);
+                  }
+                }
+                cb(null,reply);
+            }
+          });
+
+
+    };
+
+    /*
+    * this function used for set online users info
+    * params type, data
+    * return list of online users
+    */
+    Common.prototype.setOnlineUsers = function(type,socket_id,flag,redisclient,cb){
+
+      redisclient.get(type, function(err, reply) {
+        if (err) {
+            console.log("error",err);
+            cb(err,null);
+        } else {
+            if (!isEmpty(reply)) {
+              try {
+                reply = JSON.parse(reply);
+                if (flag) {
+                    var index = reply.indexOf(socket_id);
+                    console.log(index);
+                    if (index!=-1) {
+                          reply.splice(index, 1);
+                    }
+                    console.log("reply",reply);
+                } else {
+                  reply.push(socket_id);
+                }
+                redisclient.set(type, JSON.stringify(reply));
+
+              } catch (e) {
+                  console.log("error",e);
+              }
+            } else {
+              if (!flag) {
+                var reply = [];
+                reply.push(socket_id);
+                console.log(type, reply);
+                redisclient.set(type, JSON.stringify(reply));
+              }
+            }
+            cb(null,reply);
+        }
+      });
+
+
 
     };
 

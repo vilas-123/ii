@@ -1,6 +1,7 @@
 'use_strict'
 /*this is module for mysql operations*/
 var mysql = require('mysql');
+var moment = require('moment');
 var debug_log = require('debug')('db_lib:log');
 var debug_error = require('debug')('express-mysql-session:error');
 
@@ -109,8 +110,6 @@ module.exports = function(connection) {
                       "password",
                       password,
                 ];
-
-
               getResult(sql, params, 1, cb);
               },
 
@@ -151,11 +150,8 @@ module.exports = function(connection) {
 
 
               var starttime;
-              starttime = Date.now() ;
-              if (!(starttime instanceof Date)) {
-                starttime = new Date(starttime);
-              }
-              starttime = Math.round(starttime.getTime() / 1000);
+
+              starttime = moment().utc().unix();
 
               var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE ?? = VALUES(??)';
 
@@ -180,12 +176,12 @@ module.exports = function(connection) {
           /*update session log*/
           updateSessionLog : function(data, cb) {
 
-          		var end_time;
-          		end_time = Date.now() ;
-              if (!(end_time instanceof Date)) {
-          			end_time = new Date(end_time);
-          		}
-              end_time = Math.round(end_time.getTime() / 1000);
+          		// var end_time;
+          		// end_time = Date.now() ;
+              // if (!(end_time instanceof Date)) {
+          		// 	end_time = new Date(end_time);
+          		// }
+              end_time = moment().utc().unix();
               var sql = 'UPDATE ?? SET ?? = ? WHERE ?? = ? AND ?? = ? LIMIT 1';
 
           		var params = [
@@ -233,9 +229,10 @@ module.exports = function(connection) {
 
 
             if (data.fromDate && data.toDate) {
-                var from_ts = moment(data.fromDate, "M/D/YYYY").valueOf();
-                var to_ts = moment(data.toDate, "M/D/YYYY").valueOf();
-                var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND queryDb.createdOn BETWEEN ? and ? AND userDb.type = ?  GROUP BY company LIMIT ? OFFSET ?';
+                var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
+                //get the timestamp till the day
+                var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
+                var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND queryDb.createdOn BETWEEN ? AND ? AND userDb.type = ?  GROUP BY company LIMIT ? OFFSET ?';
                 var params = [
                       from_ts,
                       to_ts,
@@ -243,6 +240,7 @@ module.exports = function(connection) {
                       data.limit,
                       data.offset
                 ];
+                console.log("params",params);
             } else {
               var params = [
                     data.type,
@@ -264,11 +262,8 @@ module.exports = function(connection) {
       this.queryDb = {
           setQuery: function(data,type,cb){
             var ins_time;
-            ins_time = Date.now() ;
-            if (!(ins_time instanceof Date)) {
-              ins_time = new Date(ins_time);
-            }
-            ins_time = Math.round(ins_time.getTime() / 1000);
+
+            ins_time = moment().utc().unix();
             switch (type) {
               case "platformInsert":
                   var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?)';

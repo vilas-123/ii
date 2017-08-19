@@ -20,7 +20,7 @@ function checkObject(object){
     }
 }
 
-function showAlert (divId){  
+function showAlert (divId){
   setTimeout(function(){$("#" + divId).find(".alertMsg").show();}, 1500);
 }
 
@@ -74,8 +74,8 @@ function getTimeZone(){
 */
 $(document).ready(function(){
 
-  
- 
+
+
 
 
   var protocol = getProtocol();
@@ -94,7 +94,9 @@ $(document).ready(function(){
   } catch (e) {
     // TODO: handle error;
   }
-
+  socket.on("connect",function(data){
+      socket.emit("connected",{});
+  });
 
   // initiaze dates
   $('.input-daterange').datepicker({
@@ -104,7 +106,7 @@ $(document).ready(function(){
       clearBtn: true
   });
 
-  
+
 
   // $('.pg-div').twbsPagination({
   //      totalPages: 35,
@@ -138,7 +140,7 @@ function createTable(data, divId){
 
     // create headings
     var headings = Object.keys(data[0]);
-      if (checkObject(headings)) {         
+      if (checkObject(headings)) {
         var hd_class_name  = '';
         html += '<thead><tr>';
         html += '<th style="padding-left: 20px;">No</th>';
@@ -193,7 +195,7 @@ function createTable(data, divId){
         }
         html += '</tbody>';
       }
-    }else{            
+    }else{
         showAlert (divId);
 
       }
@@ -201,7 +203,7 @@ function createTable(data, divId){
 }
 
 function tableForGivenData(data, key , divId){
-   
+
     var html = createTable(data[key]);
     $('#' + divId).html(html);
   }

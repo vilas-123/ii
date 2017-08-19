@@ -62,7 +62,7 @@ $(document).ready(function(){
     });
   /*******Socket events end************************************************-----------------------------------------*/
 
-  
+
 
 
   // TODO: need to remove after intigration
@@ -84,10 +84,6 @@ $(document).ready(function(){
         submitFilters();
   });
 
-  //for text input event
-  $("#employee_type").on("change",function(event){
-        submitFilters();
-  });
   $('#from_date').datepicker()
     .on('changeDate', function(e) {
         // `e` here contains the extra attributes

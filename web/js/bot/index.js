@@ -57,6 +57,9 @@ function changeStats(stats) {
 
 socket.on('connect', function(){
     var timestmp = new Date().getHours();
+
+    socket.emit("connected",{});
+
     socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag});
     initial_flag = 1;
 });
@@ -564,7 +567,7 @@ $(document).ready(function () {
         }
 
     }
-    
+
     console.log("\n contexts_name_to_ui part over ");
 
   });

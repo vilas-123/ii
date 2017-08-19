@@ -69,6 +69,31 @@ app.use(bodyParser.urlencoded({ extended: true })); // support encoded bodies
 app.use(express.static('../web'));
 
 
+function sendCallToPlatform(query_obj){
+  var dataToSend = JSON.stringify(query_obj);
+
+  var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);
+  job.on("data", function(data){
+     var jsonContent = JSON.parse(data);
+     //console.log("\n data from chat worker = ",jsonContent);
+     var socket_id = jsonContent.sessionId;
+     if (!jsonContent.select_req) {
+         io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
+     }
+
+     job.on("end", function(){
+         value = JSON.parse(data);
+         sId = value["sessionId"];
+         console.log("ui entered");
+         console.log("ui entered 2");
+
+      });
+
+      job.on("error", function(error){
+         console.log(error.message);
+      });
+ });
+}
 
 /*
 * Functionality for routing
@@ -158,6 +183,7 @@ app.get('/admin', function(req, res) {
     if (req.session.admin_name) {
         res.render('admin', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
+      console.log("lognnnn",req.session);
       res.render('login', {message: ''});
     }
 });
@@ -233,22 +259,31 @@ io.use(function(socket, next) {
 
 io.sockets.on("connection", function(socket) {
 
+socket.on("connected", function(data) {
+  console.log('socket.io connect');
+  if (socket.request.session.admin_name) {
+    common.setOnlineUsers('admin',socket.id, 0, redisclient, function(err,data){});
+  } else if(socket.request.session.type){
+    common.setOnlineUsers(socket.request.session.type,socket.id, 0, redisclient, function(err,data){});
+  }
+});
+
   socket.on("disconnect", function() {
     console.log('socket.io disconnect');
-    var type = socket.request.session.type;
     if (socket.request.session.admin_name) {
-      // do not update for admin user
+        common.setOnlineUsers('admin',socket.id, 1, redisclient, function(err,data){});
     } else {
       var session_id = socket.request.session.id;
       if (socket.request.session.id && socket.request.session.user_id) {
           getStore.userDb.updateSessionLog({user_id:socket.request.session.user_id, session_id:session_id},function(err){});
+            common.setOnlineUsers(socket.request.session.type,socket.id, 1, redisclient, function(err,data){});
       }
     }
 
   });
+
   // io.to(socket.id).emit('server_connected', {"stats": {status:true}, "conId": socket.id});
   io.to(socket.id).emit('ur_id', { "stats": {status:true}, "conId": socket.id });
-
 
   /** paltform events started here* --------------------------------------------------------------*/
   socket.on("download_ppt_person", function(data){
@@ -277,34 +312,17 @@ io.sockets.on("connection", function(socket) {
       var input_timestamp = date.getTime();
       if (!data._id && !data.company){
           var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui", "remote_ip":data.remote_ip};
+          sendCallToPlatform(query_obj);
       }else{
         console.log("innnnn conditions");
-          var qid = common.getQueryIdForPlatform(data._id, data.company, socket.request.session.user_id, socket.request.session.id, "platform", getStore);
-          var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
+          common.getQueryIdForPlatform(data._id, data.company, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
+            var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
+            sendCallToPlatform(query_obj);
+
+          });
+
       }
-       dataToSend = JSON.stringify(query_obj);
 
-       var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);
-       job.on("data", function(data){
-          var jsonContent = JSON.parse(data);
-          //console.log("\n data from chat worker = ",jsonContent);
-          var socket_id = jsonContent.sessionId;
-          if (!jsonContent.select_req) {
-              io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
-          }
-
-          job.on("end", function(){
-              value = JSON.parse(data);
-              sId = value["sessionId"];
-              console.log("ui entered");
-              console.log("ui entered 2");
-
-           });
-
-           job.on("error", function(error){
-              console.log(error.message);
-           });
-      });
   });
 
   //get profile Event
@@ -584,79 +602,82 @@ io.sockets.on("connection", function(socket) {
           var date = new Date();
           var input_timestamp = date.getTime();
 
-          var qid = common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", getStore);
+          common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", getStore,function(err, qid){
 
-          if(data.channel === "ui"){
-              var cust_info = {'firstName':'', 'lastName':''};
+            if(data.channel === "ui"){
+                var cust_info = {'firstName':'', 'lastName':''};
 
-              var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip};
+                var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', "qid":qid, 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip};
 
-          }else{
-              var query_obj = JSON.parse(data);
-              query_obj.remote_ip = "sfb";
-          }
+            }else{
+                var query_obj = JSON.parse(data);
+                query_obj.remote_ip = "sfb";
+            }
 
-           dataToSend = JSON.stringify(query_obj);
-           var job = gearman_client.submitJob(bot_chat_worker, dataToSend);
-           job.on("data", function(data){
-              var jsonContent = JSON.parse(data);
-              // console.log("\n data from chat worker = ",jsonContent);
-              var socket_id = getSocketID(jsonContent.sessionId);
-              job.on("end", function(){
-                  value = JSON.parse(data);
-                  sId = value.sessionId;
-                  redisclient.get(sId, function(err, reply) {
-                      var redis_data = reply;
-                      var redis_obj = JSON.parse(redis_data);
-                      // console.log("redis_obj ::: ", redis_obj);
-                      socket.emit("contexts_name_to_ui", redis_obj, sId);
-                  });
-                  // console.log("ui entered");
+             dataToSend = JSON.stringify(query_obj);
+             var job = gearman_client.submitJob(bot_chat_worker, dataToSend);
+             job.on("data", function(data){
+                var jsonContent = JSON.parse(data);
+                // console.log("\n data from chat worker = ",jsonContent);
+                var socket_id = getSocketID(jsonContent.sessionId);
+                job.on("end", function(){
+                    value = JSON.parse(data);
+                    sId = value.sessionId;
+                    redisclient.get(sId, function(err, reply) {
+                        var redis_data = reply;
+                        var redis_obj = JSON.parse(redis_data);
+                        // console.log("redis_obj ::: ", redis_obj);
+                        socket.emit("contexts_name_to_ui", redis_obj, sId);
+                    });
+                    // console.log("ui entered");
 
-                  // console.log("-----------",jsonContent);
+                    // console.log("-----------",jsonContent);
 
-                  if(jsonContent !== undefined && 'response_text' in jsonContent){
-                    // console.log(">>>>>!>>>>>>>>>>>>>>>");
-                      var br_tag = jsonContent.response_text.indexOf('<br>') !== -1;
-                      if(jsonContent.escalated !== 1){
-                        // console.log(">>>>>2>>>>>>>>>>>>>>>");
-                          if (jsonContent.channel == "Calendar"){
-                              io.to(socket.id).emit('resp_message_outlook', jsonContent);
-                          }else{
-                            // console.log(">>>>>3>>>>>>>>>>>>>>>");
-                              if (jsonContent.response_text == "DONT_SEND_RESPONSE"){
-                                      //socket.on("platform_tab_data_bot", function(data){
-                                      //    data.user_query = jsonContent.user_query;
-                                      //    data.comp_data = jsonContent.comp_data;
-                                      //    dataToSend = JSON.stringify(data);
-                                      //    gearman_client.submitJob(responder, dataToSend, background=true);
-                                      //});
-                                      //
-                                      //socket.on("responder_data", function(jsonContent){
-                                      //    sid = jsonContent.socket_id;
-                                      //    io.to(sid).emit('resp_message', jsonContent);
-                                      //});
-                              }
-                              else{
-  //                              original command
-                                  //io.to(socket.id).emit('resp_message', jsonContent)
-                                  //console.log("DATA ===> " + JSON.stringify(jsonContent));
-                                  // console.log(">>>>>4>>>>>>>>>>>>>>>");
-                                  // console.log("Submitting job to response_decider");
-                                  var gjob = gearman_client.submitJob("tatabot_response_decider", JSON.stringify(jsonContent), background=true);
-                                  gjob.on("error", function(error){
-                                      console.log(error.message);
-                                   });
-                              }
-                          }
-                      }
-                  }
-               });
+                    if(jsonContent !== undefined && 'response_text' in jsonContent){
+                      // console.log(">>>>>!>>>>>>>>>>>>>>>");
+                        var br_tag = jsonContent.response_text.indexOf('<br>') !== -1;
+                        if(jsonContent.escalated !== 1){
+                          // console.log(">>>>>2>>>>>>>>>>>>>>>");
+                            if (jsonContent.channel == "Calendar"){
+                                io.to(socket.id).emit('resp_message_outlook', jsonContent);
+                            }else{
+                              // console.log(">>>>>3>>>>>>>>>>>>>>>");
+                                if (jsonContent.response_text == "DONT_SEND_RESPONSE"){
+                                        //socket.on("platform_tab_data_bot", function(data){
+                                        //    data.user_query = jsonContent.user_query;
+                                        //    data.comp_data = jsonContent.comp_data;
+                                        //    dataToSend = JSON.stringify(data);
+                                        //    gearman_client.submitJob(responder, dataToSend, background=true);
+                                        //});
+                                        //
+                                        //socket.on("responder_data", function(jsonContent){
+                                        //    sid = jsonContent.socket_id;
+                                        //    io.to(sid).emit('resp_message', jsonContent);
+                                        //});
+                                }
+                                else{
+    //                              original command
+                                    //io.to(socket.id).emit('resp_message', jsonContent)
+                                    //console.log("DATA ===> " + JSON.stringify(jsonContent));
+                                    // console.log(">>>>>4>>>>>>>>>>>>>>>");
+                                    // console.log("Submitting job to response_decider");
+                                    var gjob = gearman_client.submitJob("tatabot_response_decider", JSON.stringify(jsonContent), background=true);
+                                    gjob.on("error", function(error){
+                                        console.log(error.message);
+                                     });
+                                }
+                            }
+                        }
+                    }
+                 });
 
-               job.on("error", function(error){
-                  console.log(error.message);
-               });
+                 job.on("error", function(error){
+                    console.log(error.message);
+                 });
+            });
+
           });
+
       });
 
       socket.on("ppt_created",function(valz){
@@ -737,7 +758,7 @@ io.sockets.on("connection", function(socket) {
                                     if (err) {
                                         console.log("error in feedback", err);
                                     } else{
-                                        console.log("final",final_obj);
+                                        // console.log("final",final_obj);
                                         io.to(socketId).emit("receive_feedback_dashboard",final_obj);
                                     }
                                 });
@@ -745,7 +766,7 @@ io.sockets.on("connection", function(socket) {
                                 io.to(socketId).emit("receive_feedback_dashboard",{});
                               }
 
-                              console.log("data from feedback search",data);
+                              // console.log("data from feedback search",data);
 
                           } else {
                               io.to(socketId).emit("receive_feedback_dashboard",{});
@@ -800,7 +821,7 @@ io.sockets.on("connection", function(socket) {
           }
 
       });
-      common.getTopAccountSearch(type, getStore,6,0,'','', function(err,data){
+      common.getTopAccountSearch(type, getStore,6,0,'','','page', function(err,data){
           if (err) {
               console.log("error",err);
           } else{
@@ -815,9 +836,8 @@ io.sockets.on("connection", function(socket) {
 
   // event for get data for to account searches pages
   socket.on('get_topaccount_dashboard', function(filter){
-    console.log("jfdhg ffdghs kjsdffghkd skdfjsgdfks ");
 
-    common.getTopAccountSearch(filter.type, getStore,filter.limit,filter.offset,filter.fromDate,filter.toDate, function(err,data){
+    common.getTopAccountSearch(filter.type, getStore,filter.limit,filter.offset,filter.fromDate,filter.toDate,"account", function(err,data){
         if (err) {
             console.log("error",err);
         } else{

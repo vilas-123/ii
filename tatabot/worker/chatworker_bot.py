@@ -192,12 +192,10 @@ class TataChatClass(object):
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]
             
-            print "#################################################################################################"
-            print "--------before-----:",user_query 
-            user_query = self.spell_correct.master(user_query, company_name, person_name)
-            print "---- after----:",user_query
+            # print "#"*100, "\n --------Before-----:",user_query 
+            # user_query = self.spell_correct.master(user_query, company_name, person_name)
+            # print "---- After----:",user_query, "\n","#"*100
             
-            print "#################################################################################################"
             
             if person_name:
                 user_query = self.substitutePersonContex(user_query, person_name)

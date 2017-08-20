@@ -79,5 +79,5 @@ class SpellCorrector():
 if __name__ == '__main__':
     while(True):
         query = raw_input("-----------Query--------")
-        print SpellCorrector().master(query,"carlsberg","vishwvir singh#")
+        print SpellCorrector().master(query,"carlsbergs","vishwvir singh#")
         # print SpellCorrector().swapper(["oracl","is","this"],"oracl coraporation","vishwvir, singh")

@@ -82,10 +82,11 @@ module.exports = function(connection) {
           // check authentication
           checkAuth : function(userId, password, cb) {
 
-              var sql = 'SELECT ?? FROM ?? WHERE ?? = ? AND ?? = ? LIMIT 1';
+              var sql = 'SELECT ??, ?? FROM ?? WHERE ?? = ? AND ?? = ? LIMIT 1';
 
               var params = [
                     "userId",
+                    "id",
                     "AdminLoginDb",
                     "userId",
                     userId,
@@ -196,6 +197,7 @@ module.exports = function(connection) {
 
             getResult(sql, params,0, cb);
         	},
+          
           /*get top users on session*/
           getTopUsersOnQuery : function(data, cb) {
 

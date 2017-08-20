@@ -11,9 +11,12 @@
     "express": "^4.15.3",
     "express-mysql-session": "^1.2.1",
     "express-session": "^1.15.4",
+    "moment": "^2.18.1",
+    "moment-timezone": "^0.5.13",
     "mongodb": "^2.2.30",
     "node-gearman": "^0.2.2",
-    "socket.io": "^1.4.5"
+    "socket.io": "^1.4.5",
+    "sync": "^0.2.5"
   },
   "devDependencies": {},
   "scripts": {

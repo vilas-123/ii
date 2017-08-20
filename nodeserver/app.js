@@ -1,6 +1,7 @@
 var config_node = require('./config');
 var express = require('express');
 var mysql = require('mysql');
+var moment = require('moment');
 var db_lib = require('./lib/db_lib');
 var common = require('./lib/common');
 var app = module.exports = express();
@@ -116,6 +117,7 @@ app.post('/userlogin', function(req, res) {
           req.session.username = user_id;
           req.session.type = data.type;
           req.session.user_id = data.id;
+          req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
           getStore.userDb.setSessionLog({user_id:data.id, session_id:req.session.id},function(err){});
           if (req.session.type == "analyst") {
               res.redirect("/");
@@ -166,8 +168,10 @@ app.post('/login', function(req, res) {
         if (err) {
               res.render('login', { message: '#error' });
         } else {
-          if (data) {
+          if (!common.isEmpty(data)) {
             req.session.admin_name = user_id;
+            req.session.user_id = data.id;
+            req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
             // getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
             res.redirect("/admin");
           } else {
@@ -247,6 +251,7 @@ io.use(function(socket, next) {
   sessionMiddleware(socket.request, socket.request.res, next);
 });
 
+
 // io.set('authorization',function(hdata,accept){
 //   console.log("hdata",hdata.session.id);
 //   if (hdata.session.user_id) {
@@ -261,22 +266,25 @@ io.sockets.on("connection", function(socket) {
 
 socket.on("connected", function(data) {
   console.log('socket.io connect');
-  if (socket.request.session.admin_name) {
-    common.setOnlineUsers('admin',socket.id, 0, redisclient, function(err,data){});
+
+  if (socket.request.session.admin_name && socket.request.session.user_id) {
+    var starttime = socket.request.session.time_for_login;
+    common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});
   } else if(socket.request.session.type){
-    common.setOnlineUsers(socket.request.session.type,socket.id, 0, redisclient, function(err,data){});
+    var starttime = socket.request.session.time_for_login;
+    common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, starttime ,0, redisclient, function(err,data){});
   }
 });
 
   socket.on("disconnect", function() {
     console.log('socket.io disconnect');
-    if (socket.request.session.admin_name) {
-        common.setOnlineUsers('admin',socket.id, 1, redisclient, function(err,data){});
+    if (socket.request.session.admin_name && socket.request.session.user_id) {
+        common.setOnlineUsers('admin',socket.request.session.user_id,socket.id,0,1, redisclient, function(err,data){});
     } else {
       var session_id = socket.request.session.id;
       if (socket.request.session.id && socket.request.session.user_id) {
           getStore.userDb.updateSessionLog({user_id:socket.request.session.user_id, session_id:session_id},function(err){});
-            common.setOnlineUsers(socket.request.session.type,socket.id, 1, redisclient, function(err,data){});
+            common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, 0,1, redisclient, function(err,data){});
       }
     }
 
@@ -797,9 +805,11 @@ socket.on("connected", function(data) {
 
 
   });
-  socket.on('get_init_admin', function(type){
+  socket.on('get_init_admin', function(data){
       console.log("call from admin",type);
       var final_data  = {};
+      var type = data.type;
+      var t_zone = data.t_zone;
       //limit offset for start page
       common.getTopUsers(type, getStore,6,0, function(err,data){
           if (err) {
@@ -829,6 +839,18 @@ socket.on("connected", function(data) {
               if (!common.isEmpty(data)) {
                   io.to(socket.id).emit("send_data_admin", {'top_account_searches':data});
               }
+          }
+
+      });
+      common.getOnlineUsers("normal", getStore ,6,0,redisclient,t_zone, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              if (!common.isEmpty(data)) {
+                console.log("+++++",data);
+                io.to(socket.id).emit("send_data_admin", {'online_users':data});
+              }
+
           }
 
       });

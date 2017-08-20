@@ -43,20 +43,26 @@ function createListUser(data){
 
   var html = '';
     if (checkObject(data)) {
-
-      for(var key in data){
-
-          html += '<li class="list-group-item" data-value="'+data[key].id+'"><span class="profileThum"><span class="status"></span></span>';
-
-          if (data[key].name) {
-            html += '<a href="/getprofile/'+data[key].id+'" class="profileName">' + data[key].name+ '</a>';
-          }
-          if (data[key].time) {
-            html += '<span class="online_status">Active from<br/>'+data[key].time+'</span>';
-          }
-
-        html +="</li>";
+      // set total connect_count
+      if (data.total) {
+          $('#chats_count').text(data.total);
       }
+      if (checkObject(data.data)) {
+        for(var key in data.data){
+
+            html += '<li class="list-group-item" data-value="'+data.data[key].id+'"><span class="profileThum"><span class="status"></span></span>';
+
+            if (data.data[key].name) {
+              html += '<a href="/getprofile/'+data.data[key].id+'" class="profileName">' + data.data[key].name+ '</a>';
+            }
+            if (data.data[key].time) {
+              html += '<span class="online_status">Active from<br/>'+data.data[key].time+'</span>';
+            }
+
+          html +="</li>";
+        }
+      }
+
    }
    return html;
 }
@@ -69,9 +75,14 @@ function createTopUserList(data, key, divId){
     if (checkObject(data[key])) {
 
       setTimeout(function(){$("#"+ divId).find(".loader").hide();}, 1000);
+      if (key == "online_users") {
+        var html = createListUser(data[key]);
+          $('#'+ divId).html(html);
+      } else {
+        var html = createList(data[key]);
+          $('#'+ divId).html(html);
+      }
 
-      var html = createList(data[key]);
-        $('#'+ divId).html(html);
 
     }else{
 
@@ -128,12 +139,12 @@ function sendFeedbackRequest(type){
 
 // send init request to server
 function sendInitRequest(type){
-  sendFeedbackRequest(type);
+  sendFeedbackRequest(type.type);
   socket.emit('get_init_admin',type);
 }
 
 // used to map class names
-var mapping = {"top_users":"topUsersList","top_users_based_session":"topUsers_based_on_session","top_account_searches":"top_account_searches"};
+var mapping = {"top_users":"topUsersList","top_users_based_session":"topUsers_based_on_session","top_account_searches":"top_account_searches","online_users":"online_users"};
 
 
 $(document).ready(function(){
@@ -173,7 +184,7 @@ $(document).ready(function(){
 
   $("#userType").on('change',function(){
       if ($(this).val()) {
-          sendInitRequest($(this).val());
+          sendInitRequest({"type":$(this).val(),"t_zone":getTimeZone()});
       };
 
   });

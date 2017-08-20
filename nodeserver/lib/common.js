@@ -1,6 +1,15 @@
-var moment = require('moment');
+var moment = require('moment-timezone');
 var Common = function () {};
-
+  moment.locale('en', {
+  calendar : {
+      lastDay : '[Yesterday ] LT',
+      sameDay : '[Today ] LT',
+      nextDay : '[Tomorrow ] LT',
+      lastWeek : '[last] dddd  LT',
+      nextWeek : 'dddd LT',
+      sameElse : 'L'
+  }
+  });
     Common.prototype.log = function () {
       console.log('buz!');
     };
@@ -280,15 +289,36 @@ var Common = function () {};
 
     };
 
+    /*
+    * this function used for get online users ids
+    * params typ
+    * return list of online users ids
+    */
+    // function getUserOnlineUserIds(type, redisclient, ){
+    //
+    // }
+
+    /*
+    * this function used for sort array of object with given property
+    * params object, key
+    * return soretd array
+    */
+    function sortObject(data, key){
+      data.sort(function(a, b) {
+        return parseFloat(a[key]) - parseFloat(b[key]);
+      });
+      return data;
+    }
 
     /*
     * this function used for get and set online users info
     * params type, data
     * return list of online users
     */
-    Common.prototype.getOnlineUsers = function(type,cb){
+    Common.prototype.getOnlineUsers = function(type,getStore,limit,offset,redisclient,t_zone,cb){
 
-
+          var ids = [];
+          var final_list = [];
           redisclient.get(type, function(err, reply) {
             if (err) {
                 console.log("error",err);
@@ -297,11 +327,53 @@ var Common = function () {};
                 if (!isEmpty(reply)) {
                   try {
                     reply = JSON.parse(reply);
+
+                      // created for sorting
+                      var reply_array = [];
+                      for (var id in reply) {
+                        reply_array.push({"id":id,"scoket":id['scoket'],"time":id["time"]});
+                      }
+                      // sort array
+                      reply = sortObject(reply_array);
+                      var total_count = reply.length;
+                      // apply limit offset
+                      reply = reply.slice(offset, limit+1);
+                      //create list of ids for name mapping
+                        for (var i in reply) {
+
+                            if (reply[i].id) {
+                              ids.push(reply[i].id);
+                            }
+                        }
+                      console.log("idsssss",ids);
+                    if (!isEmpty(ids)) {
+
+
+                      getStore.userDb.getUserListById(ids, function(err, list){
+                          if (err) {
+                              console.log("error",err);
+                              cb(err,null);
+                          } else {
+
+                                for (var row in reply) {
+                                      var final_data = {};
+                                      final_data['name'] = getName(list, reply[row].id);
+                                      var time_login = moment.tz(reply[row].id.time, t_zone).calendar();
+                                      final_data['time'] =
+
+                                      final_list.push(final_data);
+                                  }
+                              console.log("list",final_list);
+                              cb(null,{"data":final_list,"total":total_count});
+                          }
+                      });
+                    }
+
                   } catch (e) {
                       console.log("error",e);
                   }
                 }
-                cb(null,reply);
+
             }
           });
 
@@ -313,35 +385,53 @@ var Common = function () {};
     * params type, data
     * return list of online users
     */
-    Common.prototype.setOnlineUsers = function(type,id,socket_id,flag,redisclient,cb){
+    Common.prototype.setOnlineUsers = function(type,id,socket_id,timestamp,flag,redisclient,cb){
 
-      redisclient.get(type, function(err, reply) {
+      redisclient.get(type, function(err, data) {
         if (err) {
             console.log("error",err);
             cb(err,null);
         } else {
-            if (!isEmpty(reply)) {
+            if (data) {
               try {
-                reply = JSON.parse(reply);
-                if (flag) {
-                    var index = reply.indexOf(socket_id);
-                    console.log(index);
-                    if (index!=-1) {
-                          reply.splice(index, 1);
-                    }
-                    console.log("reply",reply);
-                } else {
-                  reply.push(socket_id);
-                }
-                redisclient.set(type, JSON.stringify(reply));
+                var reply = JSON.parse(data);
+                if (!isEmpty(reply[id])) {
+                    // reply = reply[id]
+                  } else {
+                    reply[id] = {};
+                    reply[id]['socket'] = [];
+                  }
 
+                    if (flag) {
+                        var index = reply[id]['socket'].indexOf(socket_id);
+                        console.log(index);
+                        if (index!=-1) {
+                              reply[id]['socket'].splice(index, 1);
+                              if (!reply[id]['socket'].length) {
+                                delete reply[id];
+                              }
+                        }
+                        console.log("reply",reply);
+                    } else {
+
+                      reply[id]['socket'].push(socket_id);
+                      reply[id]['time'] = timestamp;
+                      console.log("-------",reply);
+                    }
+
+
+                  redisclient.set(type, JSON.stringify(reply));
               } catch (e) {
                   console.log("error",e);
               }
             } else {
               if (!flag) {
-                var reply = [];
-                reply.push(socket_id);
+                console.log("-------");
+                var reply = {};
+                reply[id] = {};
+                reply[id]['socket'] = [];
+                reply[id]['socket'].push(socket_id);
+                reply[id]['time'] = timestamp;
                 console.log(type, reply);
                 redisclient.set(type, JSON.stringify(reply));
               }

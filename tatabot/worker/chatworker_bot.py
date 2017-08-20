@@ -211,7 +211,7 @@ class TataChatClass(object):
                     #     redis_data["asked_company"] = True
                     #     redis_data["company_suggestion_asked"] = False
                     if self.checkReport(str(user_query)):
-                        response["response_text"] = self.handleReport(json_data, redis_data, company_name, person_name)
+                        response["response_text"] = self.handleReport(json_data, redis_data)
                     else:
                         # if special_person or not redis_data["classification"]:
                         if person_name and company_name and self.checkPersonTypeQuery(user_query, person_name):
@@ -497,7 +497,8 @@ class TataChatClass(object):
                         "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
                         "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
                         "channel":"SFB", "classifier":classifier_label, "timestamp" : json_data["timestamp"],
-                        "query" : user_query
+                        "query" : user_query,
+                        "ppt_flag": True
                     }
         if self.checkWho(user_query):
             response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
@@ -590,11 +591,14 @@ class TataChatClass(object):
         person_info = True if (person_name and ((person_name in query) or list(set(query_split).intersection(person_name_split)) or list(set(query_split).intersection(all_keys)))) else True if (list(set(query_split).intersection(specific_keys))) else False
         return person_info
 
-    def handleReport(self, json_data, redis_data, company_name, person_name):
+    def handleReport(self, json_data, redis_data):
         comp_data = redis_data["company_dict"]
+        company_id = comp_data[0]["id"]
+        company_name = comp_data[0]["company_name"]
+        person_name = redis_data["person_name"]
         if not self.personReport(json_data["query"], person_name, company_name):
             comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
-            flag, pptname = self.pptExistenceVerifier(comp_name_gen)
+            flag, pptname = self.pptExistenceVerifier(company_id)
             
             data_to_send = {
                             "company_data" : comp_data,
@@ -603,11 +607,13 @@ class TataChatClass(object):
                             "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
             }
             if flag:
-                response_text = "Please get the Report here :  http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + pptname + ".pptx"
+                ppt_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + company_id + "/"+ pptname + ".pptx"
+                response_text = "Please get the Report of <b>"+ company_name +"</b> here :" + ppt_path
             else:
+                ppt_name = self.getpptName(company_name)
                 mongo_obj = MongoClient()
                 db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
-                db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
+                db.insert_one(dict(company_id = company_id, company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = ppt_name))
                 mongo_obj.close()
                 self.callAllWorkers(data_to_send)
                 # response["response_text"] = "Please get the Report here : http://52.187.40.235:7054/docs/All/" + str(json_data["timestamp"]).replace(".", "") + ".pptx"
@@ -962,15 +968,20 @@ class TataChatClass(object):
         # pptName = re.sub(r'\s',r'',pptName)
         return pptName
     
-    def pptExistenceVerifier(self, company_name_gen):
+    def pptExistenceVerifier(self, company_id):
         mongo_obj = MongoClient()
         db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
-        mongo_doc = db.find_one({"company_name":company_name_gen})
+        mongo_doc = db.find_one({"company_id":company_id})
         mongo_obj.close()
         if mongo_doc:
             return True, mongo_doc["ppt_name"]
         else:
             return False, ""
+
+    def getpptName(self,company_name):
+        pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
+        pptName = pptName.strip("_").replace(" ", "_") + "_BGR"
+        return pptName
         
     def writeChatLog(self, query, response, redis_data , timestamp, remote_ip = ""):
         print "in writeChatLog"

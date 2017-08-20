@@ -39,9 +39,9 @@ class KeyPeople(object):
             os.makedirs(self.image_directory)
      
         
-    def saveFile(self,prs, ppt_name):        
+    def saveFile(self,prs, ppt_name, path):        
         # file_path = self.directory + '/' + self.profile_data["info"]["profile"]["name"] + '.pptx'
-        link = self.path + ppt_name+'.pptx'
+        link = path + ppt_name+'.pptx'
         prs.save(link)
         return link
     
@@ -405,10 +405,10 @@ class KeyPeople(object):
         prs.save(save_ppt_path)
         return save_ppt_path
 
-    def add_title_slide(self,title,ppt_name):        
+    def add_title_slide(self,title,ppt_name, path):        
         slides, shapes = self.slide_shapes(4)
         shapes.title.text = title
-        self.prs.save(self.path+ppt_name+'.pptx')    
+        self.prs.save(path+ppt_name+'.pptx')    
     
     def slide_shapes(self,layout,**kwargs):
         slide_layout = self.prs.slide_layouts[layout]
@@ -450,7 +450,7 @@ class KeyPeople(object):
         return slide , shapes
     
 
-    def run(self, data, func_to_call, ppt_name, prs, save_in_other = False):
+    def run(self, data, func_to_call, ppt_name, prs, company_id, tcsppt_obj, save_in_other = False):
         
         if "data" in data:
             root_emp = data["data"]
@@ -463,16 +463,18 @@ class KeyPeople(object):
                 if  isinstance(root_emp[0], dict):
                     emp_data = root_emp[0].get("children", [])
             
-            print "in ppt ppl", emp_data, root_emp
+            # print "in ppt ppl", emp_data, root_emp
+            path = tcsppt_obj.getPathWithID(self.path, company_id)
             if save_in_other:
                 # print "save_in_other", save_in_other, prs, company_name
-                self.path = './web/docs/All/'
+                path = './web/docs/All/'
+                path = tcsppt_obj.getPathWithID(path, company_id)
             else:
                 
-                prs = self.topic("./ppt/default.pptx",company_name, self.path + ppt_name + ".pptx")      
+                prs = self.topic("./ppt/default.pptx",company_name, path + ppt_name + ".pptx")      
             self.prs = Presentation(prs)
             
-            self.add_title_slide("Key People",ppt_name)
+            self.add_title_slide("Key People",ppt_name, path)
             
             # person_align = [
             #     
@@ -493,7 +495,7 @@ class KeyPeople(object):
             # root_emp = json.loads(root_emp)
             self.createPpt(self.prs, emp_data, data_link)
             self.createStagePpt(self.prs, emp_data, data_link);
-            link = self.saveFile(self.prs, ppt_name)
+            link = self.saveFile(self.prs, ppt_name, path)
             if not save_in_other:
                 self.deleteSlide(link, 0)
             # print "\n\npowerpoint created ... \n\n"

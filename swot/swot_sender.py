@@ -98,12 +98,13 @@ class SWOTSender(object):
         
         replica_swot, final_swot, old_swot = self.mergeSwot(swot_json)
         
-        if not ppt_found_flag:
+        if not ppt_found_flag and not "ppt_flag" in data_dict:
             if all(len(value)==0 for value in old_swot["swot"].values()):
                 old_swot = {}
            
             data_for_ppt = {
                     "data" : old_swot,
+                    "company_data": company_dict,
                     "ppt_name" : data_dict["timestamp"],
                     "tab_label" : "swot",
                     "channel" : data_dict["channel"],
@@ -131,17 +132,17 @@ class SWOTSender(object):
             socketIO.emit('tata_swot', {"company_data" : {}, "sId" : socket_id})
         
         if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot"]:
-            
-            bot_data_dict = {"timestamp": data_dict["timestamp"],
-                    "socket_id": data_dict["socket_id"],
-                    "query": data_dict["query"],
-                    "company_name": company_name,
-                    "data": old_swot,
-                    "tab_name": "swot",
-                    "company_dict": company_dict }
-            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-            del socketIOBot
+            if "ppt_flag" in data_dict:
+                bot_data_dict = {"timestamp": data_dict["timestamp"],
+                        "socket_id": data_dict["socket_id"],
+                        "query": data_dict["query"],
+                        "company_name": company_name,
+                        "data": old_swot,
+                        "tab_name": "swot",
+                        "company_dict": company_dict }
+                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                del socketIOBot
             
             # return json.dumps(old_swot)
             

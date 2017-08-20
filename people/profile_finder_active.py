@@ -82,6 +82,9 @@ class ProfileFinder(object):
             ppt_data = ppl_data["data_info"]
         else:
             ppt_data = ppl_data
+
+        if "company_id" not in ppt_data or not ppt_data["company_id"]:
+            ppt_data["company_id"] = data_dict.get("company_id", "")
             
         if ppl_data:
             if "company" in ppl_data and not ppl_data["company"]:
@@ -551,7 +554,10 @@ class ProfileFinder(object):
         self.logoutCheck()
         try:
             if "background" not in data_dict and data_to_send:
-                self.ppt_obj.run(data_to_send)
+                data_to_send["company_id"] = company_id
+                ppt_link = self.ppt_obj.run(data_to_send)
+                if ppt_link.strip():
+                    data_to_send["ppt_link"] = ppt_link
         except Exception, e:
             print traceback.format_exc()
         #     with open('profiles/' + name + '_' +company + '.json', 'w') as f:

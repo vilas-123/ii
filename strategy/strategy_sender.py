@@ -64,9 +64,10 @@ class StrategySender():
                                                  "company_id" : company_id,
                                                  "source_name": "sec"})
 
-            if not ppt_found_flag:
+            if not ppt_found_flag and not "ppt_flag" in data_dict:
                 data_for_ppt = {
                             "data" : clean_data,
+                            "company_data": data_dict.get("company_data",[]),
                             "ppt_name" : data_dict["timestamp"],
                             "tab_label" : "strategy",
                             "channel" : data_dict["channel"],
@@ -93,16 +94,17 @@ class StrategySender():
                 socketIO.emit('tata_strategy', {'strategy_data': {}, "sId" : data_dict["socket_id"]})
                 
             if data_dict["channel"] in ["SFB"]:
-                bot_data_dict = {"timestamp": data_dict["timestamp"],
-                    "socket_id": data_dict["socket_id"],
-                    "query": data_dict["query"],
-                    "company_name": company_name,
-                    "data": clean_data,
-                    "tab_name": "strategy",
-                    "company_dict": data_dict["company_data"] }
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                if "ppt_flag" in data_dict:
+                    bot_data_dict = {"timestamp": data_dict["timestamp"],
+                        "socket_id": data_dict["socket_id"],
+                        "query": data_dict["query"],
+                        "company_name": company_name,
+                        "data": clean_data,
+                        "tab_name": "strategy",
+                        "company_dict": data_dict["company_data"] }
+                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                    del socketIOBot
                 
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()

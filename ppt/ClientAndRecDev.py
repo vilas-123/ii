@@ -19,7 +19,7 @@ class CrAndRdPpt(object):
             }
         # with open("../web/ui_config.json") as config:
             # self.config = json.load(config)
-        
+
         self.font_name = 'Calibri'          
         self.legend_font_size  = Pt(8)
         self.lable_font_size  = Pt(8)        
@@ -316,7 +316,7 @@ class CrAndRdPpt(object):
         prs.save(save_ppt_path)
         return save_ppt_path
         
-    def genrate_ppt(self, data_json, function_name,ppt_name,prs_arg,save_in_other = False):
+    def genrate_ppt(self, data_json, function_name,ppt_name,prs_arg,company_id, tcsppt_obj, save_in_other = False):
         # print "In client relation ::", prs_arg
         # self.prs = Presentation(prs_arg)
         self.save_in_other = save_in_other
@@ -324,14 +324,13 @@ class CrAndRdPpt(object):
         company_name = data_json["company_name"]
         data_link = data_json["data_link"]
         path = self.path[function_name]
+        path = tcsppt_obj.getPathWithID(path, company_id)
         if save_in_other:
             path = "./web/docs/All"
+            path = tcsppt_obj.getPathWithID(path, company_id)
         else:
-            prs_arg = self.topic("ppt/default.pptx",company_name, self.path[function_name] + "/" + ppt_name + ".pptx")
+            prs_arg = self.topic("ppt/default.pptx",company_name, path + ppt_name + ".pptx")
         self.prs = Presentation(prs_arg)
-        if not os.path.exists(path) :
-            os.makedirs(path)
-        # print path
         if os.path.isfile(path +'/'+ppt_name+'.pptx'):
             os.remove(path +'/'+ppt_name+'.pptx')
         if function_name == 'recent_development':

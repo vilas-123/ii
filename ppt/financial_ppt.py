@@ -18,9 +18,9 @@ class Financial_Ppt(object):
         self.title = 'Financial Overview'
         directory_path = './web/docs/'
         folder = 'finance'
-        directory = directory_path + folder       
-        if not os.path.exists(directory) : os.makedirs(directory)
-        self.save_ppt_path = directory+'/'
+        self.directory = directory_path + folder + '/'       
+        # if not os.path.exists(directory) : os.makedirs(directory)
+        # self.save_ppt_path = directory+'/'
         # print self.title
 
     def text_style(self,text_frame,title) :              
@@ -274,18 +274,20 @@ class Financial_Ppt(object):
         # print prs_path, data
         prs.save(save_ppt_path)
         return save_ppt_path
-               
-    def main(self, json_data, function_name,ppt_name,prs_arg,save_in_other = False):
+       
+    def main(self, json_data, function_name,ppt_name,prs_arg,company_id,tcsppt_obj,save_in_other = False):
         self.save_in_other = save_in_other
         company_name = json_data["company_name"]
         ppt_data = json_data["data"]
         data_link = json_data["data_link"]
+        save_ppt_path = tcsppt_obj.getPathWithID(self.directory, company_id)
         if save_in_other:
-            self.save_ppt_path = './web/docs/All/'
+            save_ppt_path = './web/docs/All/'
+            save_ppt_path = tcsppt_obj.getPathWithID(save_ppt_path, company_id)
         else:
-           prs_arg =  self.topic("./ppt/default.pptx",company_name,self.save_ppt_path + ppt_name + ".pptx")
+           prs_arg =  self.topic("./ppt/default.pptx",company_name,save_ppt_path + ppt_name + ".pptx")
         self.prs = Presentation(prs_arg)
-        link = self.financial_overview(ppt_data, self.save_ppt_path + ppt_name +'.pptx', data_link)
+        link = self.financial_overview(ppt_data, save_ppt_path + ppt_name +'.pptx', data_link)
         if not save_in_other:
             self.deleteSlide(link, 0)
             # self.topic(link,company_name)

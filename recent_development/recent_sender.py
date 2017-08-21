@@ -65,9 +65,10 @@ class RecentDevSender(object):
             final_json, replica_json = self.mergeRecent(recent_json)
             recent_development = self.intoOldRecent(final_json)            
     
-            if not ppt_found_flag:
+            if not ppt_found_flag and not "ppt_flag" in data_dict:
                 data_for_ppt = {
                     "data" : recent_development,
+                    "company_data": company_dict,
                     "ppt_name" : data_dict["timestamp"],
                     "tab_label" : "recent_development",
                     "channel" : data_dict["channel"],
@@ -89,10 +90,10 @@ class RecentDevSender(object):
             if any(len(val)>0  for k, val in recent_development.iteritems()):
                 if channel in ["SFB"]:
                     # return json.dumps(recent_development)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                        
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    if "ppt_flag" in data_dict:
+                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                        del socketIOBot
                 else:
                     socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : recent_development},
                                                             "replica": {"company_data": replica_json, "company_name" : company_name },
@@ -113,10 +114,10 @@ class RecentDevSender(object):
                 socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id})
             else:
                 # return json.dumps(recent_development)
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                        
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                if "ppt_flag" in data_dict:
+                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                    del socketIOBot
         except Exception as e:
             print e
         return json.dumps({})

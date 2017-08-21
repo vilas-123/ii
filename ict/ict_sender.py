@@ -95,9 +95,10 @@ class IctSender(object):
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
             # print json.dumps(json_data, indent = 4)
             ppt_found_flag = json_data.get("ppt_found", False)
-            if not ppt_found_flag:
+            if not ppt_found_flag and not "ppt_flag" in json_data:
                 data_for_ppt = {
                             "data" : data_Visualize_dict,
+                            "company_data": json_data.get("company_data",[]),
                             "ppt_name" : json_data["timestamp"],
                             "tab_label" : "ict",
                             "channel" : json_data["channel"],
@@ -112,11 +113,11 @@ class IctSender(object):
                 print "Response sent"
                 if json_data["channel"] in ["SFB"]:
                     # return json.dumps(data_Visualize_dict)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-
-                    bot_data_dict["data"] = data_Visualize_dict
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    if "ppt_flag" in json_data:
+                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                        bot_data_dict["data"] = data_Visualize_dict
+                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                        del socketIOBot
                 else:
                     # print json.dumps(data_Visualize_dict["kable"], indent = 4)
                     # ui_data = {"company_data" : {}, "company_name" : "", "crawled_timestamp" : "", "source_name" : "", "replica" : {}}
@@ -133,11 +134,11 @@ class IctSender(object):
                 socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
             else:
                 # return json.dumps(data_Visualize_dict)
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-
-                bot_data_dict["data"] = data_Visualize_dict
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                if "ppt_flag" in json_data:
+                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                    bot_data_dict["data"] = data_Visualize_dict
+                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                    del socketIOBot
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()
         return json.dumps({})

@@ -59,10 +59,10 @@ class StrategyPpt():
         del prs.slides._sldIdLst[index]
         prs.save(prs_path)
         
-    def add_title_slide(self,title,ppt_name):        
+    def add_title_slide(self,title,ppt_name, path):        
         slides, shapes = self.slide_shapes(4)
         shapes.title.text = title
-        self.prs.save(self.path + ppt_name+'.pptx')    
+        self.prs.save(path + ppt_name+'.pptx')    
 
     
     def title_style(self, text_frame, title) :              
@@ -126,10 +126,10 @@ class StrategyPpt():
             paragraph.font.bold = False
             text_frame.word_wrap = True
 
-    def strategyDesign(self, strategy_data, ppt_name, data_link):
+    def strategyDesign(self, strategy_data, ppt_name, data_link, path):
         # print "in strategyDesign"
         if strategy_data:
-            self.add_title_slide("Strategy",ppt_name)
+            self.add_title_slide("Strategy",ppt_name, path)
         for data in strategy_data:
             slides, shapes = self.slide_shapes(11, source = data_link)
             text_frame = shapes.title.text_frame
@@ -160,9 +160,9 @@ class StrategyPpt():
                 self.designRectangleHead(slides, shapes, left_dim = 0.6, top_dim = 4.5, width_dim = 2.5, height_dim = 1.5, text = heading[1]["heading"], font_size = 18,rgb_line = [154, 205, 5], rgb_background = [154, 205, 5])
                 #right box lower            
                 self.designRectangleText(slides, shapes, left_dim = 3.1, top_dim = 4.2, width_dim = 10, height_dim = 2.5, text = heading[1]["subtext"] , font_size = 13, rgb_line = [154, 205, 50], rgb_background = [1, 1, 1], brightness_level = 1)
-        self.prs.save(self.path + ppt_name+'.pptx')
+        self.prs.save(path + ppt_name+'.pptx')
 
-        return self.path + ppt_name+'.pptx'
+        return path + ppt_name+'.pptx'
     
     def slide_shapes_1(self,layout, prs):
         slide_layout = prs.slide_layouts[layout]
@@ -180,19 +180,21 @@ class StrategyPpt():
         prs.save(save_ppt_path)
         return save_ppt_path    
     
-    def strategyPpt(self,json_data, func_to_call,ppt_name, prs, save_in_other = False):
+    def strategyPpt(self,json_data, func_to_call,ppt_name, prs, company_id, tcsppt_obj, save_in_other = False):
         self.save_in_other = save_in_other
         company_name = json_data["company_name"]
         ppt_data = json_data["data"]["data"]
         data_link = json_data["data_link"]
         # print ppt_data, " :: DATA"
+        path = tcsppt_obj.getPathWithID(self.path, company_id)
         if save_in_other:
-            self.path = './web/docs/All/'
+            path = './web/docs/All/'
+            path = tcsppt_obj.getPathWithID(path, company_id)
         else:
-            prs = self.topic('./ppt/default.pptx', company_name, self.path + ppt_name + ".pptx")
+            prs = self.topic('./ppt/default.pptx', company_name, path + ppt_name + ".pptx")
         self.prs = Presentation(prs)
         # print ppt_name
-        link = self.strategyDesign(ppt_data, ppt_name, data_link)
+        link = self.strategyDesign(ppt_data, ppt_name, data_link, path)
         if not save_in_other:
             self.deleteSlide(link, 0)
             # self.topic(link,company_name)

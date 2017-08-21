@@ -807,7 +807,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
         key_people_queries = ["key people","key executives","main people","important persons","important people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
         redis_data["fetched_data"]['key_people_list'] = new_people_json
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
-            dept_order_list = ["information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
+            dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
             for dept in dept_order_list:
                 if dept in dept_wise_people_json:
                     emp_list = dept_wise_people_json[dept]

@@ -383,7 +383,6 @@ class Runner(object):
 
     def searchResults(self, query, original_query):
         print "in searchResults"
-
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,

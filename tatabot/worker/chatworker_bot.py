@@ -25,6 +25,7 @@ from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from itertools import islice
 from worker.company_logo_crawler import LogoCrawler
+from helper.spell_corrector import SpellCorrector
 
 class TataChatClass(object):
     
@@ -58,6 +59,7 @@ class TataChatClass(object):
         self.req_obj_kable = pickle.dumps("")
         self.checkLoginObj()
         self.no_response = "DONT_SEND_RESPONSE"
+        self.spell_correct = SpellCorrector()
     
     def userClassifiedQuery(self,user_query,label):
         try:
@@ -106,6 +108,29 @@ class TataChatClass(object):
                 response["response_text"] = alice_response
                 redis_data["show_not_this_company"] = False
                 redis_data = self.callLightAPI(user_query, redis_data)
+           
+           ############################################################################################## 
+            elif redis_data["show_not_this_company"]:
+                redis_data["show_not_this_company"] = False
+                if json_data["query"].strip().lower() == "not this company":
+                    user_query = redis_data["query_context"]
+                    redis_data["classifier_user_query"] = user_query
+                    company_options = redis_data["searched_company"]
+                    selected_company_id = redis_data["company_dict"][0]["id"]
+                    remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options)
+                    return_text = self.createCompanyOptions(remaining_companies)
+                    response["suggestions"] = True
+                    response["response_text"] = "I've found more than one entity related to your query. Do select the one you wish to know more about. " + return_text
+                    redis_data["company_suggestion_asked"] = True
+                    redis_data = self.resetCompanyContext(redis_data)
+                    redis_data["fetched_data"]["person_profile"] = {}
+                else:
+                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data["classifier_user_query"] = user_query
+            
+            ####################################################################################################
+            
+            
             elif redis_data["company_suggestion_asked"]:
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Company Selection Block-=-=-=-=-=-=-=-", redis_data, "\n"
                 user_query = redis_data["query_context"]
@@ -150,23 +175,7 @@ class TataChatClass(object):
                 redis_data["classifier_user_query"] = user_query
                 redis_data["fetched_multiple_companies"] = False
                 redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
-            elif redis_data["show_not_this_company"]:
-                redis_data["show_not_this_company"] = False
-                if json_data["query"].strip().lower() == "not this company":
-                    user_query = redis_data["query_context"]
-                    redis_data["classifier_user_query"] = user_query
-                    company_options = redis_data["searched_company"]
-                    selected_company_id = redis_data["company_dict"][0]["id"]
-                    remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options)
-                    return_text = self.createCompanyOptions(remaining_companies)
-                    response["suggestions"] = True
-                    response["response_text"] = "I've found more than one entity related to your query. Do select the one you wish to know more about. " + return_text
-                    redis_data["company_suggestion_asked"] = True
-                    redis_data = self.resetCompanyContext(redis_data)
-                    redis_data["fetched_data"]["person_profile"] = {}
-                else:
-                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
-                    redis_data["classifier_user_query"] = user_query
+           
             else:
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
                 redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query )
@@ -182,6 +191,12 @@ class TataChatClass(object):
             
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]
+            
+            # print "#"*100, "\n --------Before-----:",user_query 
+            # user_query = self.spell_correct.master(user_query, company_name, person_name)
+            # print "---- After----:",user_query, "\n","#"*100
+            
+            
             if person_name:
                 user_query = self.substitutePersonContex(user_query, person_name)
             redis_data["user_query"] = user_query

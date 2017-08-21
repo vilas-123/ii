@@ -111,15 +111,18 @@ function createList(data, flag){
 function createUserList(data, key, flag){
     
     if (checkObject(data[key])) {
-      setTimeout(function(){$(".loader").hide();}, 1000);
+
+      setTimeout(function(){$("#chatUserList").find(".loader").hide();}, 1000);
+
       var html = createList(data[key], flag);
         $('#chatUserList').html(html);
         $(".boxscroll").getNiceScroll().resize(); 
         //console.log($(".boxscroll").height()); 
     } else{    
-        setTimeout(function(){$(".loader").hide();}, 1500);
-        showAlert ("chatUserList");
 
+        setTimeout(function(){$("#chatUserList").find(".loader").hide();}, 1500);
+        showAlert ("chatUserList");
+        
     }
   }
 
@@ -277,7 +280,7 @@ function onlinechat(messages){
 
     }
       $(".boxscroll").getNiceScroll().resize(); 
-        console.log($(".boxscroll").height()); 
+        //console.log($(".boxscroll").height()); 
   }
  
 }
@@ -285,151 +288,7 @@ function onlinechat(messages){
 
 
 $(document).ready(function(){
-  // initiaze dates  
-var chatUserData = {
-    "UserInfo":[{"photoLink":"../../images/admin/photo.jpg", 
-              "status":"online", 
-              "username":"Jayesh Doe",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting", 
-              "designation":"marketing Manager", 
-              "userId": "JD1204567", 
-              "no_feedback":"20", 
-              "positiveFeedback":"0", 
-              "negativeFeedback": "7", 
-              "no_of_downloads": "12", 
-              "full_description": "Lorem Ipsum is simply typesetting industry."
-            },
-            {"photoLink":"../../images/admin/photo.jpg", 
-              "status":"offline", 
-              "username":"Arati Phadtare",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting", 
-              "designation":"UI Developer", 
-              "userId": "JD1234967", 
-              "no_feedback":"20", 
-              "positiveFeedback":"3", 
-              "negativeFeedback": "9", 
-              "no_of_downloads": "12", 
-              "full_description": "Lorem Ipsum is simply typesetting industry.Lorem Ipsum is simply typesetting industry"
-            },
-            {"photoLink":"../../images/admin/photo.jpg", 
-              "status":"online", 
-              "username":"Johnathan Doe",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting", 
-              "designation":"Designer", 
-              "userId": "JD1235567", 
-              "no_feedback":"20", 
-              "positiveFeedback":"4", 
-              "negativeFeedback": "7", 
-              "no_of_downloads": "12", 
-              "full_description": "LoremLorem Ipsum is simply typesetting industry Ipsum is simply typesetting industry."
-            },
-            {"photoLink":"../../images/admin/photo.jpg", 
-              "status":"offline", 
-              "username":"Doe",
-              "shortDescription":"Lorem Ipsum industry dummy text of the printing and typesetting", 
-              "designation":"Manager", 
-              "userId": "JD1234467", 
-              "no_feedback":"30", 
-              "positiveFeedback":"6", 
-              "negativeFeedback": "9", 
-              "no_of_downloads": "1", 
-              "full_description": "Lorem Ipsum is simplyLorem  industry typesetting industry."
-            },
-            {"photoLink":"../../images/admin/photo.jpg", 
-              "status":"online", 
-              "username":"Jayesh Doe",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting", 
-              "designation":"marketing Manager", 
-              "userId": "JD8204567", 
-              "no_feedback":"20", 
-              "positiveFeedback":"0", 
-              "negativeFeedback": "7", 
-              "no_of_downloads": "12", 
-              "full_description": "Lorem Ipsum is simply typesetting industry."
-            },
-            {"photoLink":"../../images/admin/photo.jpg", 
-              "status":"offline", 
-              "username":"Arati Phadtare",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting", 
-              "designation":"UI Developer", 
-              "userId": "JD9234967", 
-              "no_feedback":"20", 
-              "positiveFeedback":"3", 
-              "negativeFeedback": "9", 
-              "no_of_downloads": "12", 
-              "full_description": "Lorem Ipsum is simply typesetting industry.Lorem Ipsum is simply typesetting industry"
-            },
-            {"photoLink":"../../images/admin/photo.jpg", 
-              "status":"online", 
-              "username":"Johnathan Doe",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting", 
-              "designation":"Designer", 
-              "userId": "JD0235567", 
-              "no_feedback":"20", 
-              "positiveFeedback":"4", 
-              "negativeFeedback": "7", 
-              "no_of_downloads": "12", 
-              "full_description": "LoremLorem Ipsum is simply typesetting industry Ipsum is simply typesetting industry."
-            },
-            {"photoLink":"../../images/admin/photo.jpg", 
-              "status":"offline", 
-              "username":"Doe",
-              "shortDescription":"Lorem Ipsum industry dummy text of the printing and typesetting", 
-              "designation":"Manager", 
-              "userId": "JD0234467", 
-              "no_feedback":"30", 
-              "positiveFeedback":"6", 
-              "negativeFeedback": "9", 
-              "no_of_downloads": "1", 
-              "full_description": "Lorem Ipsum is simplyLorem  industry typesetting industry."
-            }]
-          };
-
-var messages = {
-    message : [{
-        "username":"User 1", 
-        "photoLink":"../../images/admin/photo.jpg",        
-        "msg":"Hi Bot!",
-        "time": "06:00 PM",
-        "type": "user"        
-      },
-      {
-        "username":"bot 2",
-        "photoLink":"../../images/admin/photo.jpg",         
-        "msg":"Hi User!",
-        "time": "06:00 PM", 
-        "type": "bot"        
-      },
-      {
-        "username":"User 3",
-        "photoLink":"../../images/admin/photo.jpg",         
-        "msg":"Hi Bot!",
-        "time": "06:00 PM",
-        "type": "user"                
-      },
-      {
-        "username":"bot 4",
-        "photoLink":"../../images/admin/photo.jpg",         
-        "msg":"Hi User!",
-        "time": "06:00 PM",
-        "type": "bot"                
-      },
-      {
-        "username":"User 5", 
-        "photoLink":"../../images/admin/photo.jpg",        
-        "msg":"Hi Bot!",
-        "time": "06:00 PM",
-        "type": "user"                
-      },
-      {
-        "username":"bot 6",
-        "photoLink":"../../images/admin/photo.jpg",         
-        "msg":"Hi User!",
-        "time": "06:00 PM",
-        "type": "bot"                
-      }]
-};  
-
+  // initiaze dates 
 
    function UserProfileInfo( userId){
       var html = createUserProfile(chatUserData, userId);

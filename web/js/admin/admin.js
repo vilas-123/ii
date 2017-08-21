@@ -26,7 +26,7 @@ function createList(data){
           html += "<span class='badge'>" + data[key].cnt+ "</span>";
         }
 
-      "</li>"
+      html += "</li>"
     }
 
 }
@@ -104,6 +104,74 @@ function sendInitRequest(type){
 
 // used to map class names
 var mapping = {"top_users":"topUsersList","top_users_based_session":"topUsers_based_on_session","top_account_searches":"top_account_searches"};
+
+
+function active_chatUser_list(data){
+
+  var html = "";
+
+  if (checkObject(data)) { 
+
+    var html = ""; 
+
+    for(var key in data){
+    
+      if(data[key].status && data[key].status == "online"){
+        // console.log("1");        
+
+      if(data[key].userId){
+        html += "<li class='list-group-item'>"   
+      }             
+
+
+        if(data[key].photoLink){
+            html += "<span class='profileThum' style='background:url("+data[key].photoLink+") center center no-repeat'>"
+        } else{
+          html += "<span class='profileThum'>"
+        }
+
+
+        if(data[key].status && data[key].status == "online"){
+            html += "<span class='status online'></span>"
+        } else{
+          html += "<span class='status offline'></span>"
+        }
+          
+              
+        html += "</span>"
+
+        if (data[key].username) {
+          html += "<a href='#' class='profileName'>"+ data[key].username +"</a>"
+        }
+
+        if (data[key].active_from) {
+          html += "<span class='online_status'>Active from<br/>"+ data[key].active_from +"</span>";
+        }
+              
+      html += "<span class='clearfix'></span></li>"        
+
+      }         
+    }
+}
+  return html; 
+}
+
+function adminActiveUserList(data, key){
+    
+    if (checkObject(data[key])) {
+
+      setTimeout(function(){$(".loader").hide();}, 1000);
+
+      var html = active_chatUser_list(data[key]);
+        $('#admin_ongoing_chat').html(html);        
+    } else{    
+
+        setTimeout(function(){$("#admin_ongoing_chat").find(".loader").hide();}, 1000);
+        showAlert ("admin_ongoing_chat");
+        
+    }
+  }
+
 
 
 $(document).ready(function(){
@@ -201,28 +269,28 @@ var data = {"feedbackData": [{"feedback":"this is test feedback this is test fee
          "failedQueryData": [{"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
                                "Name":"Swapnil",
                                "Date":"01-08-2017",
-                               "Time":"08:00 AM"},
+                               "time":"08:00 AM"},
                                                {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
                                                "Name":"Swapnil",
                                                "Date":"01-08-2017",
-                                               "Time":"08:00 AM"},
+                                               "time":"08:00 AM"},
                                                                 {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
                                                                "Name":"Swapnil",
                                                                "Date":"01-08-2017",
-                                                               "Time":"08:00 AM"}],
+                                                               "time":"08:00 AM"}],
 
          "FailedDownloadedData": [{"Name":"Swapnil",
                                  "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
                                  "Date":"01-08-2017",
-                                 "Time":"08:00 AM"},
+                                 "time":"08:00 AM"},
                                              {"Name":"Swapnil",
                                              "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
                                              "Date":"01-08-2017",
-                                             "Time":"08:00 AM"},
+                                             "time":"08:00 AM"},
                                                            { "Name":"Swapnil",
                                                              "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
                                                              "Date":"01-08-2017",
-                                                             "Time":"08:00 AM"}],
+                                                             "time":"08:00 AM"}],
          "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
                                    {"name":"Tata Communication Pune, India","cnt":20},
                                    {"name":"IBM Technology Limited Pune, India","cnt":30},
@@ -237,5 +305,6 @@ var data = {"feedbackData": [{"feedback":"this is test feedback this is test fee
 tableForGivenData(data, "failedQueryData", "failedQuery_table");
 tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
 tableForGivenData(data, "top_account_searches" , "topAccount_searches_table");
+adminActiveUserList(chatUserData, "UserInfo"); 
 
 });

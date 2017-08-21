@@ -2,6 +2,11 @@ body {background: #3588e9; font-size: 13px; font-family: 'Roboto', sans-serif; f
 .navbar {background: #0073bb; margin-bottom: 0px;}
 .navbar-brand {padding: 20px 15px; height: 60px;}
 a.tataCommunicationLogo {color:#fff; font-size: 22px; padding: 20px auto;}
+a:focus, .bootstrap-select .dropdown-toggle:focus {outline:0px!important;}
+.dropdown-menu {margin: 0px;}
+.bootstrap-select.btn-group .dropdown-menu li.selected, .bootstrap-select.btn-group .dropdown-menu li a:hover {background: #ccc!important;}
+.btn-group.open .dropdown-toggle {box-shadow: none!important;}
+
 .usr {float: right; color: #fff; font-size: 14px; float: right; padding: 20px 0;}
 .usr .status { width: 10px; height: 10px;  border-radius: 10px; display: inline-block; margin-left: 5px;}
 .status.online {background: #0ae23d;}
@@ -44,6 +49,7 @@ table td.centiments, table th.centiments {text-align: center; align-items: cente
 .badge {border-radius: 3px; background: #dce3eb; width: 50px; text-align: center; color: #08314a; font-weight: 400; padding: 3px 0;}
 .displaBox {border-radius: 3px; border-bottom: 4px solid #b73f7c; background: #fff; padding: 20px;}
 .bordHeading {font-size: 15px; font-weight: 700; display: block;}
+.bord {min-height: 130px;}
 .download_no_box {background: url(../../images/admin/icon/dowload.png) left center no-repeat; border-bottom: 1px solid #98c2f3;}
 .query_no_box {background: url(../../images/admin/icon/failed-quries.png) left center no-repeat;}
 .displayNumber {font-size: 70px; font-weight: 700; width: 100%; text-align: center; display: inline-block;
@@ -91,8 +97,8 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 /*******chatBox style start********/
 .myTextWrp {position: absolute;bottom: 0px; width: calc(100% - 40px);}
 .myTextWrp .form-control {box-shadow: none;}
-.chatTextBoxWrp {position: absolute; bottom: 70px; width: calc(100% - 40px); 
-	/*border: 1px solid red;*/ max-height: 330px; /*overflow: auto;*/}
+.myTextWrp .form-group {margin-bottom: 20px;}
+.chatTextBoxWrp {position: absolute; bottom: 74px; width: calc(100% - 40px); max-height: 330px; overflow: auto;}
 .textWrpRow {display: block; width: 100%; padding: 10px 0;}	
 .textBox {width: calc(100% - 60px); border: 1px solid #d4dde5; padding: 10px 10px; background: #fff;
 	font-size: 12px; color: #08314a; border-radius: 4px; position: relative; 
@@ -115,12 +121,12 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .btn.selected {background: #aacdf6;}
 button {outline: 0px!important;}
 .loader {
-  margin: 0% auto 0 auto;
+  /*margin: 0% auto 0 auto;
   min-width: 128px; 
   min-height: 128px;
   background: url(../../images/admin/icon/giphy.gif) center center no-repeat!important;
   background-size: 50%;
-  display: block;
+  display: block;*/
 }
 .alertMsg {    width: 100%;
     text-align: center;
@@ -144,6 +150,7 @@ button {outline: 0px!important;}
   background-color: #505458!important;
 }
 /*************nice scrollbar style ends *********/
+
 
 
 

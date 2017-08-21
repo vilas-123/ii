@@ -119,7 +119,7 @@ class TataChatClass(object):
                     redis_data = self.resetCompanyContext(redis_data)
                     redis_data["fetched_data"]["person_profile"] = {}
                 else:
-                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
                     redis_data["classifier_user_query"] = user_query
             
             ####################################################################################################
@@ -143,7 +143,7 @@ class TataChatClass(object):
                     user_query = redis_data["query_context"]
                     redis_data["classifier_user_query"] = user_query
                     redis_data["classifier_label"] = ""
-                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
                 if redis_data["company_dict"]:
                     company_name = redis_data["company_dict"][0]["company_name"]
                     redis_data["company_name"] = company_name
@@ -163,16 +163,16 @@ class TataChatClass(object):
                     user_query = label
                     redis_data["classifier_user_query"] = user_query
                     redis_data["classifier_label"] = ""
-                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
             elif redis_data["fetched_multiple_companies"]:
                 user_query = redis_data["query_context"]
                 redis_data["classifier_user_query"] = user_query
                 redis_data["fetched_multiple_companies"] = False
-                redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+                redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
            
             else:
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
-                redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query )
+                redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query )
 
             # if redis_data["asked_company"]:
             #     redis_data["asked_company"] = False
@@ -186,10 +186,8 @@ class TataChatClass(object):
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]
             
-            #########################added spell corrector###########################
-            print "#"*100, "\n --------Before-----:",user_query 
-            user_query = self.spell_correct.master(user_query, company_name, person_name)
-            print "---- After----:",user_query, "\n","#"*100
+            #########################calling alice###########################
+
             
             alice_response = self.callAlice(str(user_query))
             if not filter(lambda x:x in alice_response, ["0","AIML"]):
@@ -406,7 +404,12 @@ class TataChatClass(object):
         print results
         if results:
             redis_data, response = self.nameCompanySetter(redis_data, results, response, json_data, user_query)
-        return redis_data, response
+        ##############################spell corrector###########################################   
+        print "#"*100, "\n --------Before-----:",user_query 
+        user_query = self.spell_correct.master(user_query, company_name, person_name)
+        print "---- After----:",user_query, "\n","#"*100
+        #########################################################################
+        return redis_data, response, user_query
 
     def nameCompanySetter(self, redis_data, results, response, json_data, user_query):
         person_name = redis_data["person_name"]

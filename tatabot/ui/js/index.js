@@ -556,7 +556,10 @@ $(document).ready(function () {
 
     console.log("\n company_name = ", show_person_name);
     console.log("\n person_name_val = ", person_name);
-
+    
+    if (!company_name){
+        $(".logo_middle").html("");
+    }
     if (company_name !== show_comp_name ) {
         show_comp_name = company_name;
 

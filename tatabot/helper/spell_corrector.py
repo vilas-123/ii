@@ -40,7 +40,7 @@ class SpellCorrector():
         # suggested_word = possibilities[0] if possibilities else word
         return suggested_word
     
-    def swapper(self,misspelled,company_name,person_name):
+    def swapper(self,misspelled,person_name,company_name):
         company_name = str(company_name).translate(None, string.punctuation).lower().strip()
         comp_name_token = word_tokenize(company_name)
         person_name = str(person_name).translate(None, string.punctuation).lower().strip()
@@ -50,7 +50,8 @@ class SpellCorrector():
         return misspelled
         
 
-    def master(self,query,company_name,person_name):
+    def master(self,query,person_name,company_name):
+        print "-------inside spell master with --qn--", query,"--cn--", company_name,"--pn--", person_name
         bing_query =""
         query = str(query).replace("'s","").lower()
         try:
@@ -58,6 +59,7 @@ class SpellCorrector():
             bing_request = self.gm_client.submit_job("target_being_spell_check",json.dumps({"query":query}), poll_timeout = 2)
             if bing_request.state == "COMPLETE" : bing_query = bing_request.result
             if not bing_query:
+                
                 word_list = word_tokenize(query)
                 word_list = map(lambda word : self.normalizer_keys[word] if word in self.normalizer_keys and self.normalizer_keys[word] else word, word_list)
                 query = " ".join(word_list)
@@ -80,5 +82,5 @@ class SpellCorrector():
 if __name__ == '__main__':
     while(True):
         query = raw_input("-----------Query--------")
-        print SpellCorrector().master(query,"carlsbergs","vishwvir singh#")
+        print SpellCorrector().master(query,"carlsbergs oracle","Thomas kurian")
         # print SpellCorrector().swapper(["oracl","is","this"],"oracl coraporation","vishwvir, singh")

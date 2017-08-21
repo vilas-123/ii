@@ -2,7 +2,7 @@ from pattern.en import singularize
 from nltk.stem import PorterStemmer
 from nltk import word_tokenize, pos_tag, ne_chunk
 import sys
-import spacy
+# import spacy
 # sentence = "Exl Pvt Ltd this Year Analysis"
 class Organisation(object):
     def __init__(self):

@@ -244,7 +244,8 @@ class Runner(object):
                     ppt_name = mongo_doc["ppt_name"]
                 else:
                     _ = db.delete_one({"company_id":company_id})
-                os.rmdir(path)
+                if not os.listdir(path+"/"):
+                    os.rmdir(path)
         except Exception as e:
             print "Error in checkPptInFolder:\n", traceback.format_exc()
         return ppt_exist_flag, ppt_name

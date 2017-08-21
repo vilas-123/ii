@@ -31,9 +31,9 @@ function submitFilters() {
     // if ($('#text_input').val()) {
     //     filter['company'] = $('#text_input').val();
     // }
-    if ($('#employee_type').val()) {
+    if ($('#userType').val()) {
         // TODO: get employee list using table for of now it will be static
-        filter['type'] = $('#employee_type').val();
+        filter['type'] = $('#userType').val();
     }
     if ($('#from_date').val() && $('#to_date').val()) {
       filter['fromDate'] = $('#from_date').val();
@@ -46,9 +46,30 @@ function submitFilters() {
 }
 
 $(document).ready(function(){
-
+  submitFilters();
   socket.on('send_topaccount_dashboard',function(data){
+      console.log("asdasdasdasdasd ",data);
       setData(data);
   });
-  submitFilters();
+
+  $('#from_date').datepicker()
+    .on('changeDate', function(e) {
+        // `e` here contains the extra attributes
+        if($('#to_date').val()){
+            submitFilters();
+        }
+  });
+  $('#to_date').datepicker()
+    .on('changeDate', function(e) {
+        // `e` here contains the extra attributes
+        if($('#from_date').val()){
+            submitFilters();
+        }
+  });
+
+  //for text input event
+  $("#userType").on("change",function(event){
+        submitFilters();
+  });
+
 });

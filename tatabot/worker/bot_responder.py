@@ -54,7 +54,8 @@ class BotResponder(object):
 		comp_data_received = bot_json.get("company_dict", [])
 		query_details = redis_data["query_details"]
 		query_details["data_json"] = bot_json["data"]
-		user_query = query_details["query"]
+		# user_query = query_details["query"]
+		user_query = redis_data["query_context"]
 		print "\nQuery: ", user_query
 		response_text = ""
 		try:

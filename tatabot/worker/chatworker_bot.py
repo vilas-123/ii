@@ -100,17 +100,11 @@ class TataChatClass(object):
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
-            alice_response = self.callAlice(str(user_query))
+            
             # print json.dumps(redis_data, indent =4)
-
-            if not filter(lambda x:x in alice_response, ["0","AIML"]):
-                if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
-                response["response_text"] = alice_response
-                redis_data["show_not_this_company"] = False
-                redis_data = self.callLightAPI(user_query, redis_data)
            
            ############################################################################################## 
-            elif redis_data["show_not_this_company"]:
+            if redis_data["show_not_this_company"]:
                 redis_data["show_not_this_company"] = False
                 if json_data["query"].strip().lower() == "not this company":
                     user_query = redis_data["query_context"]
@@ -192,9 +186,18 @@ class TataChatClass(object):
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]
             
-            # print "#"*100, "\n --------Before-----:",user_query 
-            # user_query = self.spell_correct.master(user_query, company_name, person_name)
-            # print "---- After----:",user_query, "\n","#"*100
+            #########################added spell corrector###########################
+            print "#"*100, "\n --------Before-----:",user_query 
+            user_query = self.spell_correct.master(user_query, company_name, person_name)
+            print "---- After----:",user_query, "\n","#"*100
+            
+            alice_response = self.callAlice(str(user_query))
+            if not filter(lambda x:x in alice_response, ["0","AIML"]):
+                if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
+                response["response_text"] = alice_response
+                redis_data["show_not_this_company"] = False
+                # redis_data = self.callLightAPI(user_query, redis_data)
+            #########################################################################
             
             
             if person_name:

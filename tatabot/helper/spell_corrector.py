@@ -14,7 +14,7 @@ class SpellCorrector():
         self.identifier = SpellChecker("en_US",filters=[EmailFilter,URLFilter])
         # self.bing_call = BingSpellChecker()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys = self.keywords()
+        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys ,self.normalizer_keys = self.keywords()
         self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys]
         
     def keywords(self):
@@ -24,7 +24,8 @@ class SpellCorrector():
         people_keys =  json.load(open("./helper/person_spell_keys.json", "r"))
         overview_keys = json.load(open("./helper/overview_spell_keys.json", "r"))
         recnt_dev_keys = json.load(open('./helper/recent_dev_spell_keys.json','r'))
-        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys
+        normalizer_keys = json.load(open('./helper/normalizer_keys.json','r'))
+        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,normalizer_keys
     
     def map_keyword(self,word):
         possibilities = sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: word if word == key_value[0] or word in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[])
@@ -52,14 +53,14 @@ class SpellCorrector():
     def master(self,query,company_name,person_name):
         bing_query =""
         query = str(query).replace("'s","").lower()
-        
         try:
             query = query.translate(None, string.punctuation).lower().strip()
             bing_request = self.gm_client.submit_job("target_being_spell_check",json.dumps({"query":query}), poll_timeout = 2)
             if bing_request.state == "COMPLETE" : bing_query = bing_request.result
-            # bing_query = self.bing_call.checkBeing(query)
             if not bing_query:
                 word_list = word_tokenize(query)
+                word_list = map(lambda word : self.normalizer_keys[word] if word in self.normalizer_keys and self.normalizer_keys[word] else word, word_list)
+                query = " ".join(word_list)
                 self.identifier.set_text(query)
                 misspelled = map(lambda x : x.word, self.identifier)
                 misspelled = self.swapper(misspelled,company_name,person_name)

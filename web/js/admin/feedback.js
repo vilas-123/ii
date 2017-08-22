@@ -17,7 +17,7 @@ function submitFilters() {
       "fromDate":0,
       "toDate":0,
       "socketId":"",
-      "limit":10,
+      "limit":20,
       "offset":0,
       "flag":"by_all"
     };
@@ -59,7 +59,7 @@ $(document).ready(function(){
           // $('#feedback_table').html('<p class="bg-danger">No Data Found.</p>');
           // $('#data_msg').html();
           setTimeout(function(){$("#feedback_table").find(".loader").hide();}, 1000);
-          showAlert('#feedback_table');
+          showAlert('feedback_table');
       }
 
 

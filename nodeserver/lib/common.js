@@ -165,7 +165,7 @@ var Common = function () {};
     * params object or array
     * return boolean false if empty otherwise false
     */
-    Common.prototype.processFeedback = function(data, getStore, cb){
+    Common.prototype.processFeedback = function(data,time_zone, getStore, cb){
 
 
       var final_list = [];
@@ -189,10 +189,12 @@ var Common = function () {};
                   for (var j = 0; j < data.data.length; j++) {
                         var final_data = {};
                         final_data['feedback'] = data.data[j].feedback_text[0];
-                        final_data['date'] = data.data[j].feedback_text[0];
-                        final_data['time'] = data.data[j].feedback_text[0];
-                        final_data['user'] = getName(list, data.data[j].user_id);
+                        final_data['analyst'] = getName(list, data.data[j].user_id);
                         final_data['company_name'] = data.data[j].company_name + ', ' +heading_processor(data.data[j].tab_name);
+                        var time_login = moment.unix(Math.round(data.data[j].created_at)).tz(time_zone).format('D-M-YYYY HH:mm A');
+                        var timestr = time_login.split(' ');
+                        final_data['date'] = timestr[0];;
+                        final_data['time'] = timestr[1]+' '+timestr[2];
                         final_data['sentiment'] = data.data[j].net_result > 0 ? "1" : "0";
                         final_list.push(final_data);
                     }
@@ -202,6 +204,47 @@ var Common = function () {};
             }
         });
       }
+    };
+
+    /*
+    * this function checks if object or array is empty
+    * params object or array
+    * return boolean false if empty otherwise false
+    */
+    Common.prototype.processUserProfile = function(data,time_zone,user_id, getStore, cb){
+
+
+      var final_list = [];
+      var ids = [user_id];
+      console.log("idsss",ids);
+      var params = {  "user_id":user_id }
+      var final_data = [];
+       getStore.logDb.getDownloadLog(params,function(err, count){
+          getStore.userDb.getUserListById(ids,1, function(err, list){
+              if (err) {
+                  console.log("error",err);
+                  cb(err,null);
+              } else {
+
+
+                          var final_data = {};
+                          final_data['username'] = getName(list, user_id);
+                          final_data['no_feedback'] = data.data.total_no_of_feedback;
+                          final_data['positiveFeedback'] = data.data.no_of_positive;
+                          final_data['negativeFeedback'] = data.data.no_of_negative;
+                          final_data['no_of_downloads'] = count[0].count;
+
+
+
+
+
+                  // console.log("list",final_list);
+                   cb(null,final_data);
+              }
+          });
+        });
+
+
     };
 
     /*
@@ -294,6 +337,7 @@ var Common = function () {};
 
                         final_list.push(final_data);
                     }
+                    console.log("account",final_list);
                 }
                 cb(null,final_list);
             }
@@ -419,7 +463,7 @@ var Common = function () {};
                               ids.push(reply[i].id);
                             }
                         }
-                      console.log("idsssss",ids, t_zone);
+
                     if (!isEmpty(ids)) {
 
 
@@ -486,19 +530,16 @@ var Common = function () {};
 
                     if (flag) {
                         var index = reply[id]['socket'].indexOf(socket_id);
-                        console.log(index);
                         if (index!=-1) {
                               reply[id]['socket'].splice(index, 1);
                               if (!reply[id]['socket'].length) {
                                 delete reply[id];
                               }
                         }
-                        console.log("reply",reply);
                     } else {
 
                       reply[id]['socket'].push(socket_id);
                       reply[id]['time'] = timestamp;
-                      console.log("-------",reply);
                     }
 
 
@@ -508,13 +549,12 @@ var Common = function () {};
               }
             } else {
               if (!flag) {
-                console.log("-------");
+                // console.log("-------");
                 var reply = {};
                 reply[id] = {};
                 reply[id]['socket'] = [];
                 reply[id]['socket'].push(socket_id);
                 reply[id]['time'] = timestamp;
-                console.log(type, reply);
                 redisclient.set(type, JSON.stringify(reply));
               }
             }
@@ -596,6 +636,84 @@ var Common = function () {};
         });
 
     };
+    /*
+    * this function used for get failedQueryData
+    * return null
+    */
+    Common.prototype.getFailedQuery = function(type, getStore, limit, offset, fromDate, toDate, t_zone, flag,cb){
+       var params = {"type":type,  "limit":limit, "offset":offset, "fromDate":fromDate, "toDate":toDate, "flag":flag}
+       var final_data = [];
+        getStore.queryDb.getFailedQuery(params,function(err, data){
+            if (err) {
+                console.log("error",err);
+            } else {
+              if (!isEmpty(data)) {
+                  if (flag) {
+                    console.log("innnn",t_zone, data);
+                    var final_list = {};
+                    for (var i = 0; i <data.length; i++) {
+                      final_list['queries'] = data[i].query;
+                      final_list['name'] = data[i].name;
+                      // final_list['qid'] = data[i].qid;
+                      var time_login = moment.unix(data[i].time).tz(t_zone).format('D-M-YYYY HH:mm A');
+                      var timestr = time_login.split(' ');
+                      final_list['date'] = timestr[0];
+                      final_list['time'] = timestr[1]+' '+timestr[2];
+
+                      final_data.push(final_list);
+                    }
+                    cb(null,final_data);
+
+                  } else {
+                    console.log("datttaa",data);
+                    cb(null, {'count':data[0].count});
+                  }
+              } else {
+                cb(null,{});
+              }
+
+            }
+        });
+      }
+        /*
+        * this function used for get failedQueryData
+        * return null
+        */
+        Common.prototype.getDownloadLog = function(type, getStore, limit, offset, fromDate, toDate, t_zone, flag,cb){
+           var params = {"type":type,  "limit":limit, "offset":offset, "fromDate":fromDate, "toDate":toDate, "flag":flag}
+           var final_data = [];
+            getStore.logDb.getDownloadLog(params,function(err, data){
+                if (err) {
+                    console.log("error",err);
+                } else {
+                  if (!isEmpty(data)) {
+                      if (flag) {
+                        var final_list = {};
+                        for (var i = 0; i <data.length; i++) {
+                          final_list['download'] = data[i].download;
+                          final_list['name'] = data[i].name;
+                          // final_list['qid'] = data[i].qid;
+                          var time_login = moment.unix(data[i].time).tz(t_zone).format('D-M-YYYY HH:mm A');
+                          var timestr = time_login.split(' ');
+                          final_list['date'] = timestr[0];
+                          final_list['time'] = timestr[1]+' '+timestr[2];
+
+                          final_data.push(final_list);
+                        }
+                        cb(null,final_data);
+
+                      } else {
+                        console.log("datttaa",data);
+                        cb(null, {'count':data[0].count});
+                      }
+                  } else {
+                    cb(null,{});
+                  }
+
+                }
+            });
+
+          };
 
 
 

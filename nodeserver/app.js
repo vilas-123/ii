@@ -172,6 +172,7 @@ app.post('/login', function(req, res) {
 
     getStore.userDb.checkAuth(user_id,  token ,function(err, data){
         if (err) {
+            console.log("error in auth",err);
               res.render('login', { message: '#error' });
         } else {
           if (!common.isEmpty(data)) {
@@ -218,7 +219,7 @@ app.get('/topaccount', function(req, res) {
 });
 
 // for failedDownload page
-app.get('/failed_Download', function(req, res) {
+app.get('/download', function(req, res) {
     if (req.session.admin_name) {
         res.render('failedDownload', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
@@ -227,7 +228,7 @@ app.get('/failed_Download', function(req, res) {
 });
 
 // for failedDownload page
-app.get('/failed_queries', function(req, res) {
+app.get('/failedqueries', function(req, res) {
     if (req.session.admin_name) {
         res.render('failedQueries', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
@@ -239,8 +240,8 @@ app.get('/failed_queries', function(req, res) {
 // for communication(chat) page
 app.get('/chats/:id?', function(req, res) {
     var user_id = 0;
-    if (req.id) {
-      user_id = req.id;
+    if (req.params.id) {
+      user_id = req.params.id;
     }
 
     if (req.session.admin_name) {
@@ -366,9 +367,10 @@ socket.on("connected", function(data) {
           var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui", "remote_ip":data.remote_ip};
           sendCallToPlatform(query_obj);
       }else{
-        console.log("innnnn conditions");
+
           common.getQueryIdForPlatform(data._id, data.company, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
             var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
+            console.log("innnnn conditions");
             sendCallToPlatform(query_obj);
 
           });
@@ -765,7 +767,7 @@ socket.on("connected", function(data) {
               var redis_obj = JSON.parse(redis_data);
               if (redis_obj.hasOwnProperty(context_name)) {
                   redis_obj[context_name] = "";
-              }
+              }err
               if ( redis_obj.hasOwnProperty("company_name") && context_name == "company_name_value") {
                   redis_obj.company_name = [];
               }
@@ -825,6 +827,7 @@ socket.on("connected", function(data) {
               if (!common.isEmpty(ids)) {
                   data['userIds'] = ids;
                   data['socketId'] = socket.id;
+                  var time_zone = data.timezone;
                   dataToSend = JSON.stringify(data);
                   var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
                   job.on("data", function(data){
@@ -835,7 +838,7 @@ socket.on("connected", function(data) {
                           if (!common.isEmpty(data)) {
                               var socketId = data.socketId;
                               if (!common.isEmpty(data.data)) {
-                                common.processFeedback(data, getStore,function(err, final_obj){
+                                common.processFeedback(data,time_zone, getStore,function(err, final_obj){
                                     if (err) {
                                         console.log("error in feedback", err);
                                     } else{
@@ -886,10 +889,12 @@ socket.on("connected", function(data) {
           if (err) {
               console.log("error",err);
           } else{
+              final_data['top_users'] = {}
               if (!common.isEmpty(data)) {
                 final_data['top_users'] = data;
-                io.to(socket.id).emit("send_data_admin", final_data);
               }
+                io.to(socket.id).emit("send_data_admin", final_data);
+
           }
 
       });
@@ -897,9 +902,13 @@ socket.on("connected", function(data) {
           if (err) {
               console.log("error",err);
           } else{
+
               if (!common.isEmpty(data)) {
                   io.to(socket.id).emit("send_data_admin", {'top_users_based_session':data});
+              } else {
+                io.to(socket.id).emit("send_data_admin", {'top_users_based_session':{}});
               }
+
           }
 
       });
@@ -907,9 +916,11 @@ socket.on("connected", function(data) {
           if (err) {
               console.log("error",err);
           } else{
+              var final_account_data = {};
               if (!common.isEmpty(data)) {
-                  io.to(socket.id).emit("send_data_admin", {'top_account_searches':data});
+                  final_account_data = data;
               }
+              io.to(socket.id).emit("send_data_admin", {'top_account_searches':final_account_data});
           }
 
       });
@@ -917,10 +928,42 @@ socket.on("connected", function(data) {
           if (err) {
               console.log("error",err);
           } else{
+            var final_online_data = {};
               if (!common.isEmpty(data)) {
                 console.log("+++++",data);
-                io.to(socket.id).emit("send_data_admin", {'online_users':data});
+                final_online_data = data;
               }
+              io.to(socket.id).emit("send_data_admin", {'online_users':final_online_data});
+
+          }
+
+      });
+      common.getFailedQuery(type, getStore ,6,0,'','',t_zone,0 ,function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+            var final_failed_queries_data = {};
+            final_failed_queries_data['failed_queries'] = {};
+              if (!common.isEmpty(data)) {
+                console.log("+++++ffff",data);
+                final_failed_queries_data['failed_queries'] = data;
+              }
+              io.to(socket.id).emit("send_data_admin", final_failed_queries_data);
+
+          }
+
+      });
+      common.getDownloadLog(type, getStore ,6,0,'','',t_zone,0 ,function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              var final_download_data = {};
+              final_download_data['file_download'] = {};
+              if (!common.isEmpty(data)) {
+                console.log("+++++ffff",data);
+                final_download_data['file_download'] = data;
+              }
+              io.to(socket.id).emit("send_data_admin", final_download_data);
 
           }
 
@@ -930,37 +973,38 @@ socket.on("connected", function(data) {
 
   // event for get data for to account searches pages
   socket.on('get_topaccount_dashboard', function(filter){
-
+    console.log("filter",filter);
     common.getTopAccountSearch(filter.type, getStore,filter.limit,filter.offset,filter.fromDate,filter.toDate,"account", function(err,data){
         if (err) {
             console.log("error",err);
         } else{
-            if (!common.isEmpty(data)) {
-                io.to(socket.id).emit("send_topaccount_dashboard", data);
-            }
+            io.to(socket.id).emit("send_topaccount_dashboard", data);
         }
 
     });
   });
 
 
+
   // event for get data for to account searches pages
   socket.on('init_chat_page', function(data){
+
     var limit = data.limit ? data.limit : 10;
     var offset = data.offset ? data.offset : 0;
     var user_id = data.user_id;
     var t_zone = data.t_zone;
     var flag = data.flag;
     var name = data.name ? data.name : '';
+
+    // TODO: add selected user on top
     if (flag == "online") {
       common.getOnlineUsers("normal", getStore ,limit,offset,redisclient,t_zone, function(err,data){
           if (err) {
               console.log("error",err);
           } else{
-              if (!common.isEmpty(data)) {
+
                 // console.log("+++++",data);
                  io.to(socket.id).emit("send_data_chat", {'online_users':data});
-              }
 
           }
 
@@ -970,15 +1014,75 @@ socket.on("connected", function(data) {
           if (err) {
               console.log("error",err);
           } else{
-              if (!common.isEmpty(data)) {
+
                 // console.log("+++++",data);
                  io.to(socket.id).emit("send_data_chat", {'online_users':data});
-              }
 
           }
 
       });
     }
+    // if user_id present then get profile and chats
+    if (user_id) {
+      var input = {"userId":user_id,"socketId": socket.id,"flag":"by_userid"}
+      dataToSend = JSON.stringify(input);
+      var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
+      job.on("data", function(data){
+         job.on("end", function(){
+           try {
+              data = JSON.parse(data);
+              console.log("reply from feedback dddd",data);
+              if (!common.isEmpty(data)) {
+                  var socketId = data.socketId;
+                  if (!common.isEmpty(data.data)) {
+                    common.processUserProfile(data,t_zone,user_id, getStore,function(err, final_obj){
+                        if (err) {
+                            console.log("error in profile", err);
+                        } else{
+                            console.log("final",final_obj);
+                            io.to(socketId).emit("send_data_chat",{"profile_info":final_obj});
+                        }
+                    });
+                  } else {
+                    io.to(socketId).emit("send_data_chat",{"profile_info":{}});
+                  }
+
+                  // console.log("data from feedback search",data);
+
+              } else {
+                  io.to(socketId).emit("send_data_chat",{"profile_info":{}});
+              }
+
+           } catch (e) {
+              console.log("error in parsing", e);
+           }
+
+
+
+
+       });
+     });
+      job.on("error", function(error){
+         console.log(error.message);
+      });
+    }
+
+  });
+
+  // event for get data for to failed_quries page
+  socket.on('get_failed_query', function(filter){
+    console.log("filter",filter);
+    common.getFailedQuery('normal', getStore ,filter.limit,filter.offset,filter.fromDate,filter.toDate,filter.timezone,1 ,function(err,data){
+        if (err) {
+            console.log("error",err);
+        } else{
+
+              io.to(socket.id).emit("failed_query", data);
+
+
+        }
+
+    });
   });
 
 

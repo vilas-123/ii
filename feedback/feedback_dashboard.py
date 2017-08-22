@@ -28,6 +28,7 @@ class FeedbackDashboard(object):
         try:
             result_list = []
             if "userIds" in data_dict and data_dict["userIds"]:
+                data_dict["userIds"] = map(lambda x : int(x), data_dict["userIds"])
                 mongo_query_dict["user_id"] = { "$in" : data_dict["userIds"] }
                 # print json.dumps(mongo_query_dict, indent = 4)
             for record in self.feedback_collection.find(mongo_query_dict).skip(data_dict["offset"]).limit(data_dict["limit"]).sort([("number", -1)]):
@@ -58,9 +59,10 @@ class FeedbackDashboard(object):
                 result_list = self.checkForUserId(data_dict, mongo_query_dict)
             # self.feedback_collection.find(mongo_query_dict)
             # result_list = map(lambda x : datetime.datetime.fromtimestamp(x["created_at"]), result_list)
-            for result_dict in result_list:
-                result_dict["date"] = pytz.utc.localize(datetime.datetime.utcfromtimestamp(time.time()), is_dst=None).astimezone(pytz.timezone(data_dict["timezone"])).strftime("%d/%m/%Y")
-                result_dict["time"] = pytz.utc.localize(datetime.datetime.utcfromtimestamp(time.time()), is_dst=None).astimezone(pytz.timezone(data_dict["timezone"])).strftime("%I:%M %p")
+
+            # for result_dict in result_list:
+                # result_dict["date"] = pytz.utc.localize(datetime.datetime.utcfromtimestamp(time.time()), is_dst=None).astimezone(pytz.timezone(data_dict["timezone"])).strftime("%d/%m/%Y")
+                # result_dict["time"] = pytz.utc.localize(datetime.datetime.utcfromtimestamp(time.time()), is_dst=None).astimezone(pytz.timezone(data_dict["timezone"])).strftime("%I:%M %p")
 
         except Exception as e:
             print "\n Error in prepareMongoQueryForAll : ", traceback.format_exc()
@@ -72,8 +74,8 @@ class FeedbackDashboard(object):
             result_dict = {"no_of_positive" : 0 , "no_of_negative" : 0, "total_no_of_feedback" : 0}
             mongo_query_dict = {}
             if "userId" in data_dict and data_dict["userId"]:
-                mongo_query_dict["user_id"] = data_dict["userId"]
-                result_dict["total_no_of_feedback"] = self.feedback_collection.find(mongo_query_dict)
+                mongo_query_dict["user_id"] = int(data_dict["userId"])
+                result_dict["total_no_of_feedback"] = self.feedback_collection.find(mongo_query_dict).count()
                 mongo_query_dict["sentiment"] = -1
                 result_dict["no_of_negative"] = self.feedback_collection.find(mongo_query_dict).count()
                 mongo_query_dict["sentiment"] = 1
@@ -87,6 +89,10 @@ class FeedbackDashboard(object):
             # a =
             result = []
             # a = {company:" ", userIds:[], fromDate:"", Todate:"" , socketId:"", limit:0, offset:0}
+            data_to_send = {
+                             "socketId" : "",
+                             "data" : []
+                             }
             print "\n received call inside feedback_dashboard : "
             data_dict = json.loads(gearman_data.data)
             print "\n received data : ", json.dumps(data_dict, indent = 4)
@@ -94,9 +100,12 @@ class FeedbackDashboard(object):
             if data_dict["flag"] in self.call_functions_dict:
                 result = self.call_functions_dict[data_dict["flag"]](data_dict)
 
+            data_to_send["socketId"] = data_dict["socketId"]
+            data_to_send["data"] = result
+            print "\n data to send : ", json.dumps(data_to_send, indent = 4)
         except Exception as e:
             print "\n Error in FeedbackDashboard : ", traceback.format_exc()
-        return json.dumps(result)
+        return json.dumps(data_to_send)
 
 if __name__ == "__main__":
     obj = FeedbackDashboard()

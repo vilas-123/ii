@@ -334,13 +334,40 @@ module.exports = function(connection) {
 
           },
           getFailedQuery: function(data, cb){
-            var sql = 'SELECT ANY_VALUE(user_id) as id,session_id, ANY_VALUE(CONCAT(userDb.firstName,\' \',userDb.lastName)) as name ,ANY_VALUE(max(end_time - start_time)) as d,COUNT(queryDb.id) as qcount FROM `user_session`, `userDb`,`queryDb` WHERE userDb.id = user_session.user_id AND queryDb.sessionId = user_session.session_id AND userDb.type = ?  group by session_id order by d desc LIMIT ? OFFSET ?';
+            if (data.flag) {
 
-            var params = [
-                  data.type,
-                  data.limit,
-                  data.offset
-            ];
+              if (data.fromDate && data.toDate) {
+                var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
+                //get the timestamp till the day
+                var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND type = ? AND queryDb.flag = \'Y\' AND queryDb.createdOn BETWEEN ? AND ?  LIMIT ? OFFSET ?';
+
+                var params = [
+                      data.type,
+                      from_ts,
+                      to_ts,
+                      data.limit,
+                      data.offset
+                ];
+              } else {
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, queryDb.query as query, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND type = ? AND queryDb.flag = \'Y\' LIMIT ? OFFSET ?';
+
+                var params = [
+                      data.type,
+                      data.limit,
+                      data.offset
+                ];
+              }
+
+            } else {
+
+              var sql = 'SELECT count(queryDb.id) as count  FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND type = ? AND queryDb.flag = \'Y\'';
+
+              var params = [
+                    data.type,
+              ];
+            }
+
 
             getResult(sql, params,0, cb);
 
@@ -389,7 +416,7 @@ module.exports = function(connection) {
             "caretedOn",
             "page",
             data.link,
-            data.usrId,
+            data.userId,
             data.sessionId,
             starttime,
             data.page
@@ -397,6 +424,54 @@ module.exports = function(connection) {
 
           getResult(sql, params,0, cb);
         },
+        getDownloadLog: function(data, cb){
+          console.log(data);
+          if (data.flag) {
+
+            if (data.fromDate && data.toDate) {
+              var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
+              //get the timestamp till the day
+              var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
+              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.link as download, downloadDb.createdOn as time FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id AND type = ? AND downloadDb.createdOn BETWEEN ? AND ?  LIMIT ? OFFSET ?';
+
+              var params = [
+                    data.type,
+                    from_ts,
+                    to_ts,
+                    data.limit,
+                    data.offset
+              ];
+            } else {
+              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.createdOn as time FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id AND type = ? LIMIT ? OFFSET ?';
+
+              var params = [
+                    data.type,
+                    data.limit,
+                    data.offset
+              ];
+            }
+
+          } else {
+            if (data.user_id) {
+              var sql = 'SELECT COUNT(downloadDb.id) as count  FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id AND userDb.id = ?';
+
+              var params = [
+                    data.user_id
+              ];
+            } else {
+              var sql = 'SELECT count(downloadDb.id) as count  FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id AND type = ?';
+
+              var params = [
+                    data.type
+              ];
+            }
+
+          }
+
+
+          getResult(sql, params,0, cb);
+
+        }
 
     }
 

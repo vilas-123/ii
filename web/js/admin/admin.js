@@ -55,7 +55,7 @@ function createListUser(data){
             html += '<li class="list-group-item" data-value="'+data.data[key].id+'"><span class="profileThum"><span class="status"></span></span>';
 
             if (data.data[key].name) {
-              html += '<a href="/getprofile/'+data.data[key].id+'" class="profileName">' + data.data[key].name+ '</a>';
+              html += '<a href="/chats/'+data.data[key].id+'" class="profileName">' + data.data[key].name+ '</a>';
             }
             if (data.data[key].time) {
               html += '<span class="online_status">Active from<br/>'+data.data[key].time+'</span>';
@@ -80,7 +80,11 @@ function createTopUserList(data, key, divId){
       if (key == "online_users") {
         var html = createListUser(data[key]);
           $('#'+ divId).html(html);
-      } else {
+      } else if (key == "failed_queries") {
+        noOfFiles(data ,"failed_queries", "no_of_failed_queris");
+      } else if (key == "file_download") {
+        noOfFiles(data ,"file_download", "no_of_files_downloaded");
+      }else {
         var html = createList(data[key]);
           $('#'+ divId).html(html);
       }
@@ -109,12 +113,16 @@ function noOfFiles(data ,key, divId){
   if (checkObject(data)) {
 
     if(data[key]){
-      var text = data[key] ;
+      var text = data[key].count ;
     $('#'+ divId).text(text);
-  }
+  } else {
     $('#'+ divId).text("--");
-
   }
+
+
+} else {
+  $('#'+ divId).text("--");
+}
 
     return text;
 }
@@ -136,6 +144,8 @@ function sendFeedbackRequest(type){
       "offset":0
     };
     filter['type'] = type;
+    filter['flag'] = "by_all";
+    filter['timezone'] = getTimeZone();
     socket.emit("get_feedback_dashboard",filter);
 }
 
@@ -146,7 +156,7 @@ function sendInitRequest(type){
 }
 
 // used to map class names
-var mapping = {"top_users":"topUsersList","top_users_based_session":"topUsers_based_on_session","top_account_searches":"top_account_searches","online_users":"online_users"};
+var mapping = {"top_users":"topUsersList","top_users_based_session":"topUsers_based_on_session","top_account_searches":"top_account_searches","online_users":"online_users", "failed_queries":"no_of_failed_queris","file_download":"no_of_files_downloaded"};
 
 
 function active_chatUser_list(data){
@@ -228,7 +238,10 @@ $(document).ready(function(){
 
   //  event for get all data from server
   socket.on("send_data_admin",function(data){
+    console.log("asdasdasasdasdasd");
       if (checkObject(data)) {
+
+          console.log("------------",data);
           for (var row in data) {
               createTopUserList(data , row , mapping[row]);
           }
@@ -239,14 +252,13 @@ $(document).ready(function(){
   // EVENT FOR GET FEEDBACK DATA FROM SERVER
   socket.on('receive_feedback_dashboard', function(data){
     // TODO: process data here
-
+    setTimeout(function(){$("#feedback_table").find(".loader").hide();}, 1000);
     if (checkObject(data)) {
         // $('#feedback_table').html("");
-        console.log(data);
         tableForGivenData({"feedbackData":data}, "feedbackData", "feedback_table");
     } else {
-        // $('#feedback_table').html('<p class="bg-danger">No Data Found.</p>');
-        // $('#data_msg').html();
+
+      showAlert ("feedback_table");
     }
 
 
@@ -289,8 +301,8 @@ var admindata = {
 
 
 
-noOfFiles(admindata ,"file_download", "no_of_files_downloaded");
-noOfFiles(admindata ,"failed_quries", "no_of_failed_queris");
+// noOfFiles(admindata ,"file_download", "no_of_files_downloaded");
+// noOfFiles(admindata ,"failed_quries", "no_of_failed_queris");
 
 
 var data = {"feedbackData": [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
@@ -345,9 +357,9 @@ var data = {"feedbackData": [{"feedback":"this is test feedback this is test fee
 
 
 // tableForGivenData(data, "feedbackData", "feedback_table");
-tableForGivenData(data, "failedQueryData", "failedQuery_table");
-tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-tableForGivenData(data, "top_account_searches" , "topAccount_searches_table");
+// tableForGivenData(data, "failedQueryData", "failedQuery_table");
+// tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
+// tableForGivenData(data, "top_account_searches" , "topAccount_searches_table");
 adminActiveUserList(chatUserData, "UserInfo");
 
 });

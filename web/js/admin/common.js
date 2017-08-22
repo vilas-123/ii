@@ -151,6 +151,7 @@ $(document).ready(function(){
                         var communication_list_maxHeight =   chatWrapHeight - 77;      
                         $(".chatTextBoxWrp").css('max-height', chatMaxHeight);
                         $(".commun_onlineUsersList").css('height', communication_list_maxHeight); 
+                        $(".boxscroll").getNiceScroll().resize();
 
             }else{
 
@@ -163,6 +164,10 @@ $(document).ready(function(){
                         $(".commun_onlineUsersList").css('height', 365); 
 
             }
+
+
+
+
                         
                           
                         
@@ -207,7 +212,7 @@ $(document).ready(function(){
                         $(".commun_onlineUsersList").css('height', 365); 
 
             } 
-            
+
             $(".boxscroll").getNiceScroll().resize(); 
 
 

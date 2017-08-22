@@ -80,12 +80,13 @@ class GeographicSender(object):
         # print "new_geo", json.dumps(new_geo, indent = 4)
         old_geo = self.intoOld(new_geo)
         
-        if not ppt_found_flag:
+        if not ppt_found_flag and not "ppt_flag" in data_dict:
             if not all(len(val)>0 for k, val in old_geo.iteritems()):
                 old_geo = {}
                 
             data_for_ppt = {
                 "data" : old_geo,
+                "company_data": company_dict,
                 "ppt_name" : data_dict["timestamp"],
                 "tab_label" : "geographic",
                 "channel" : data_dict["channel"],
@@ -105,10 +106,10 @@ class GeographicSender(object):
         if old_geo and any(len(val)>0 for k, val in old_geo.iteritems()):
             if channel in ["SFB"]:
                 # return json.dumps(geographic_presence)
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                if "ppt_flag" in data_dict:
+                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                    del socketIOBot
             else:
                 socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo},
                                                         "replica" : {"company_data": replica_geo, "company_name" : company_name },
@@ -133,10 +134,10 @@ class GeographicSender(object):
             socketIO.emit('tata_geographic_presence', {'geographic_presence_data': {}, "sId" : socket_id})
         else:
             # return json.dumps(geographic_presence)
-            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-            
-            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-            del socketIOBot
+            if "ppt_flag" in data_dict:
+                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                del socketIOBot
         return json.dumps({})
     
     

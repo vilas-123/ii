@@ -52,8 +52,8 @@ class OverviewSender(object):
             overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
 
         old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
-        
-        if not ppt_found_flag:
+
+        if not ppt_found_flag and not "ppt_flag" in data_dict:
             overviewToPpt = deepcopy(old_overview_json)
             
             if not ("overview" in old_overview_json and (old_overview_json["overview"] and any(value  for value in old_overview_json["overview"].values()))):
@@ -61,6 +61,7 @@ class OverviewSender(object):
                 
             data_for_ppt = {
                         "data" : overviewToPpt,
+                        "company_data": company_dict,
                         "ppt_name" : data_dict["timestamp"],
                         "tab_label" : "overview",
                         "channel" : data_dict["channel"],
@@ -94,10 +95,11 @@ class OverviewSender(object):
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())):
             if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
                 # return json.dumps(old_overview_json)
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+
+                if "ppt_flag" in data_dict:
+                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                    del socketIOBot
             elif data_dict["channel"] not in ["SFB"]:
                 print "data", json.dumps(old_overview_json, indent=3)
                 socketIO.emit('tata_overview', {"company_data" : old_overview_json,
@@ -112,10 +114,10 @@ class OverviewSender(object):
 
         if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
             # return json.dumps(old_overview_json)
-            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-            del socketIOBot
+            if "ppt_flag" in data_dict:
+                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                del socketIOBot
 
         return json.dumps({})
             

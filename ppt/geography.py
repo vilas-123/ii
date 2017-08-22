@@ -203,11 +203,11 @@ class GeographyDesign():
         # paragraph.font.bold = True
         # cell.text_frame.word_wrap = True  
         
-    def geographyMap(self,dict_of_countries,ppt_name, data_link):
+    def geographyMap(self,dict_of_countries,ppt_name, data_link, path):
         if "source_link" in dict_of_countries:
             del dict_of_countries["source_link"]
         # print "In Geography"
-        self.addTitleSlide("Geographical Presence", self.path + ppt_name)
+        self.addTitleSlide("Geographical Presence", path + ppt_name)
         slides, shapes = self.slideShapes(11, source = data_link)
         
         text_frame = shapes.title.text_frame
@@ -215,7 +215,7 @@ class GeographyDesign():
         shapes = slides.shapes
         self.addGeographyTable(shapes, dict_of_countries,left_dim = 0.5, top_dim = 2.8, width_dim = 5, height_dim = 2.5)
         # self.addHeadQuarterTable(shapes, {"headquarter" : "New Delhi, India"},left_dim = 3.2, top_dim = 2, width_dim = 7, height_dim = 0.25)
-        img_path = self.path + ppt_name + '.jpeg'
+        img_path = path + ppt_name + '.jpeg'
         self.geo_obj.generateMap(dict_of_countries, img_path)
         # slides, shapes = self.slideShapes(11)        
         # text_frame = shapes.title.text_frame
@@ -225,8 +225,8 @@ class GeographyDesign():
         # height = Inches(4)
         left, top, height  = Inches(5.6),Inches(2.8),Inches(2.9)
         pic = slides.shapes.add_picture(img_path, left, top, height=height)
-        self.prs.save(self.path + ppt_name+'.pptx')
-        return self.path + ppt_name+'.pptx'
+        self.prs.save(path + ppt_name+'.pptx')
+        return path + ppt_name+'.pptx'
     
     def deleteSlide(self,prs_path, index):   
         prs = Presentation(prs_path)
@@ -251,17 +251,19 @@ class GeographyDesign():
         prs.save(save_ppt_path)
         return save_ppt_path
         
-    def main(self,json_data, func_to_call,ppt_name, prs, save_in_other = False):
+    def main(self,json_data, func_to_call,ppt_name, prs, company_id, tcsppt_obj, save_in_other = False):
         ppt_data = json_data["data"]
         company_name = json_data["company_name"]
         data_link = json_data["data_link"]
         self.save_in_other = save_in_other
+        path = tcsppt_obj.getPathWithID(self.path, company_id)
         if save_in_other:
-            self.path = './web/docs/All/'
+            path = './web/docs/All/'
+            path = tcsppt_obj.getPathWithID(path, company_id)
         else:
-            prs = self.topic("./ppt/default.pptx" ,company_name, self.path + ppt_name + ".pptx")
+            prs = self.topic("./ppt/default.pptx" ,company_name, path + ppt_name + ".pptx")
         self.prs = Presentation(prs)
-        link = self.geographyMap(ppt_data, ppt_name, data_link)
+        link = self.geographyMap(ppt_data, ppt_name, data_link, path)
         if not save_in_other:
             self.deleteSlide(link, 0)
             # self.topic(link, company_name)

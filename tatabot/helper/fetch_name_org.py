@@ -5,7 +5,7 @@ from helper.pai_api import extractPersonOrgFromPAI
 from helper.person_name_classifier_query import ClassifierQueryPerson
 from extract_company_name.company_org_regex import CompanyExtractor
 import sys
-import spacy
+# import spacy
 import json
 # sentence = "Exl Pvt Ltd this Year Analysis"
 class Organisation(object):

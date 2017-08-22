@@ -352,7 +352,7 @@ class LinkedinRequests():
 		if "websites" in contact_resp and contact_resp["websites"]:
 			contact_info["website"] = [ each["url"] for each in contact_resp["websites"]]
 		if "emailAddress" in contact_resp and contact_resp["emailAddress"]:
-			contact_info["email"] = contact_resp["emailAddress"]	
+			contact_info["email"].append(contact_resp["emailAddress"])
 		user_info["contact"] = contact_info
 		return user_info
 
@@ -527,7 +527,7 @@ class LinkedinRequests():
 		return linkedin_id
 
 	def randomWait(self):
-		wait_time = random.uniform(1,3)
+		wait_time = random.uniform(1,4)
 		print "wait time : ",wait_time
 		time.sleep(wait_time)
 
@@ -556,7 +556,7 @@ if __name__ == '__main__':
 	obj = LinkedinRequests()
 	default_output = {
 			"profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-			"contact":{ "website":[], "twitter_id":[], "email":"", "linkedin":""},
+			"contact":{ "website":[], "twitter_id":[], "email":[], "linkedin":""},
 			"education":[],
 			"experience":[],
 			"skills" : [],

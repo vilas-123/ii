@@ -268,7 +268,7 @@ class PriorityCallandCheck(object):
                     # print "merged_data_with_changed_keys",merged_with_changed_keys_text
                     
                 
-            if not ppt_found_flag :  # need to remove false...kept just for testing and (merged_data_clean_text or final_data_clean_keys)
+            if not ppt_found_flag:  # need to remove false...kept just for testing and (merged_data_clean_text or final_data_clean_keys)
                 if merged_data_clean_text:
                     dataToSend_ppt = deepcopy(merged_data_clean_text)
                 if final_data_clean_keys:
@@ -283,6 +283,7 @@ class PriorityCallandCheck(object):
                         del dataToSend_ppt['insights']
                     data_for_ppt = {
                                     "data" : dataToSend_ppt,
+                                    "company_data": data_dict.get("company_data",[]),
                                     "ppt_name" : data_dict["timestamp"],
                                     "tab_label" : "finance",
                                     "channel" : data_dict["channel"],
@@ -294,6 +295,7 @@ class PriorityCallandCheck(object):
                 else:
                     data_for_ppt = {
                                     "data" : {},
+                                    "company_data": data_dict.get("company_data",[]),
                                     "ppt_name" : data_dict["timestamp"],
                                     "tab_label" : "finance",
                                     "channel" : data_dict["channel"],
@@ -303,7 +305,8 @@ class PriorityCallandCheck(object):
                                     # "req_obj_discover" : data_dict["req_obj_discover"]
                                     }
                 # print "dataToSend  ::  ", dataToSend_ppt
-                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+                if not "ppt_flag" in data_dict:
+                    self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
             if merged_with_changed_keys_text:
                 print "if merged_with_changed_keys_text data"
@@ -320,12 +323,11 @@ class PriorityCallandCheck(object):
                 #print "replica :: ", replica
                 if data_dict["channel"] in ["SFB"]:
                     # return json.dumps(dataToSend_ppt)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-                    bot_data_dict["data"] = dataToSend_ppt
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
-
+                    if "ppt_flag" in data_dict:
+                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                        bot_data_dict["data"] = dataToSend_ppt
+                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                        del socketIOBot
                 else:
                     # print "replica :: mongo\n",json.dumps(dataToSend, indent=2)
                     socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
@@ -365,11 +367,11 @@ class PriorityCallandCheck(object):
                     dataToSend["crawled_timestamp"] = data["crawled_timestamp"]
                     if data_dict["channel"] in ["SFB"]:
                         # return json.dumps(dataToSend_ppt)
-                        bot_data_dict["data"] = dataToSend_ppt
-                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                        del socketIOBot
+                        if "ppt_flag" in data_dict:
+                            bot_data_dict["data"] = dataToSend_ppt
+                            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                            del socketIOBot
                     else:
                         # print "replica :: crawled\n",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
@@ -378,11 +380,11 @@ class PriorityCallandCheck(object):
                 print "if nothing"
                 if data_dict["channel"] in ["SFB"]:
                     # return json.dumps(dataToSend_ppt)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-                    bot_data_dict["data"] = dataToSend_ppt
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    if "ppt_flag" in data_dict:
+                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                        bot_data_dict["data"] = dataToSend_ppt
+                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                        del socketIOBot
                 else:
                     # print "replica :: ",json.dumps(dataToSend, indent=2)
                     socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })

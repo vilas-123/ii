@@ -113,10 +113,10 @@ class ComapanyOverview():
         height = Inches( height_dim)
         pic = slides.shapes.add_picture(img_path, left, top, height=height)
     
-    def companyOverview(self, overview_json, ppt_name, data_link):
+    def companyOverview(self, overview_json, ppt_name, data_link, path):
         # print "in companyOverview"
         # self.deleteSlide(0)
-        self.add_title_slide("Company Overview", self.path + ppt_name)
+        self.add_title_slide("Company Overview", path + ppt_name)
         # overview_data = json.loads(overview_json)
         overview_data = overview_json
         slides, shapes = self.slide_shapes(11, source = data_link)
@@ -222,8 +222,8 @@ class ComapanyOverview():
                     paragraph.font.size = Pt(12.5)
         self.putImage(slides, left_dim = 0.9, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style") 
         self.putImage(slides, left_dim = 12.5, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style")         
-        self.prs.save(self.path + ppt_name+'.pptx')
-        return self.path + ppt_name+'.pptx'
+        self.prs.save(path + ppt_name+'.pptx')
+        return path + ppt_name+'.pptx'
     
     def topic(self,prs_path,company_name, save_ppt_path):
         prs = Presentation(prs_path)
@@ -233,17 +233,19 @@ class ComapanyOverview():
         prs.save(save_ppt_path)
         return save_ppt_path
 
-    def main(self,json_data, function_name,ppt_name, prs, save_in_other = False):
+    def main(self,json_data, function_name,ppt_name, prs, company_id,tcsppt_obj, save_in_other = False):
         self.save_in_other = save_in_other
         company_name = json_data["company_name"]
         ppt_data = json_data["data"]
         data_link = json_data["data_link"]
+        path = tcsppt_obj.getPathWithID(self.path, company_id)
         if save_in_other:
-            self.path = './web/docs/All/'
+            path = './web/docs/All/'
+            path = tcsppt_obj.getPathWithID(path, company_id)
         else:
-            prs = self.topic("./ppt/default.pptx",company_name, self.path + ppt_name + ".pptx")      
+            prs = self.topic("./ppt/default.pptx",company_name, path + ppt_name + ".pptx")      
         self.prs = Presentation(prs)
-        link = self.companyOverview(ppt_data, ppt_name, data_link)
+        link = self.companyOverview(ppt_data, ppt_name, data_link, path)
         if not save_in_other:
             self.deleteSlide(link, 0)
         return link

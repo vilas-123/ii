@@ -228,23 +228,30 @@ class Runner(object):
                 return False, ""
 
     def checkPptInFolder(self, comp_data):
-        company_name = comp_data[0]["company_name"]
-        company_name = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
-        mongo_obj = MongoClient()
-        db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-        mongo_doc = db.find_one({"company_name":company_name})
-        mongo_obj.close()
-        if mongo_doc:
-            if str(mongo_doc["ppt_name"])+".pptx" in os.listdir("web/docs/All/"):
-                return True, mongo_doc["ppt_name"]
-            else:
-                _ = db.delete_one({"company_name":company_name})
-                return False, ""
-        else:
-            return False, ""
+        ppt_exist_flag = False
+        ppt_name = ""
+        try:
+            company_id = comp_data[0]["id"]
+            mongo_obj = MongoClient()
+            db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
+            mongo_doc = db.find_one({"company_id":company_id})
+            mongo_obj.close()
+            if mongo_doc:
+                path = "web/docs/All/"+company_id
+                if not os.path.exists(path) : os.makedirs(path)
+                if str(mongo_doc["ppt_name"])+".pptx" in os.listdir(path+"/"):
+                    ppt_exist_flag = True
+                    ppt_name = mongo_doc["ppt_name"]
+                else:
+                    _ = db.delete_one({"company_id":company_id})
+                if not os.listdir(path+"/"):
+                    os.rmdir(path)
+        except Exception as e:
+            print "Error in checkPptInFolder:\n", traceback.format_exc()
+        return ppt_exist_flag, ppt_name
 
-    def sendPptToUI(self, ppt_name, socketid):
-        ppt_path = "/docs/All/"
+    def sendPptToUI(self, ppt_name, socketid, company_id):
+        ppt_path = "/docs/All/" + company_id + "/"
         socketIO = SocketIO('localhost', 8054, transports=['websocket'])
         socketIO.emit("tata_ppt",dict(path = ppt_path + str(ppt_name) + ".pptx", sId = socketid))
         socketIO.disconnect()
@@ -259,6 +266,7 @@ class Runner(object):
         else:
             redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
+        company_id = json_data["_id"]
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
@@ -282,8 +290,9 @@ class Runner(object):
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
         mongo_obj = MongoClient()
         db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-        if not db.find_one(dict(company_name = comp_name_gen)):
-            db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
+        if not db.find_one(dict(company_id = company_id)):
+            ppt_name = comp_name_gen.strip("_").replace(" ","_") + "_BGR"
+            db.insert_one(dict(company_id = company_id, company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = ppt_name))
         mongo_obj.close()
         self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
@@ -292,7 +301,7 @@ class Runner(object):
         self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
         if found_flag:
-            self.sendPptToUI(ppt_name, json_data["uId"])
+            self.sendPptToUI(ppt_name, json_data["uId"], company_id)
         print json.dumps(comp_data, indent = 4)
 
 
@@ -375,7 +384,6 @@ class Runner(object):
 
     def searchResults(self, query, original_query):
         print "in searchResults"
-
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,

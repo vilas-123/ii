@@ -133,7 +133,7 @@ class BloombergCrawl(object):
             for news in company_news:
                 if news['headline'].lower() == headline:
                     company_news_final.append(news)
-        company_news_final = list(set(company_news_final))
+        # company_news_final = list(set(company_news_final))
         return company_news_final #headline,link,date,tickers
 
     def pressReleases(self,ticker,country_code):
@@ -164,7 +164,7 @@ class BloombergCrawl(object):
             for news in press_releases:
                 if news['headline'].lower() == headline:
                     press_releases_final.append(news)
-        press_releases_final = list(set(press_releases_final))
+        # press_releases_final = list(set(press_releases_final))
         return press_releases_final #headline, link, date
     
     def securityDetailed(self,ticker,country_code):
@@ -210,6 +210,11 @@ class BloombergCrawl(object):
     def run(self, company_name, ticker='G',country_code='US', type = "company_news"):
         
         ctype = type
+        return_value = []
+        
+        if ctype in ["company_overview", "all"]:
+            return_value = {}
+                
         start_time = time.time()
         print "ticker : ",ticker
         print "attempting to get from bloomberg"
@@ -250,10 +255,7 @@ class BloombergCrawl(object):
                 
             obj.close()
             
-            if ctype in ["company_overview", "all"]:
-                return_value = {}
-            else:
-                return_value = []
+            
                 
             if ctype == "all":
                 del company_info["_id"]

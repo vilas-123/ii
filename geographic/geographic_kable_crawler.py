@@ -16,6 +16,7 @@ class GeographicKableCrawler(object):
         
         
     def extractCountrykable(self, gjob,gdata):
+        
         key_mapper = { "Locations" : "Country", "Subsidiaries" : "Country" }
         results = []
         data_dic = json.loads(gdata.data)
@@ -28,20 +29,24 @@ class GeographicKableCrawler(object):
         kable_source = data_dic["kable_source"]
         data_from_mongo = {}
         
-        if company_dict:
-            company_name = company_dict[0]["company_name"]
-            company_id = company_dict[0]["id"]
+        unique_id = data_dic["unique_id"]
+        data_from_mongo = data_dic[unique_id].get("kable", {})
+        crawl_status = data_dic[unique_id].get("kable_crawl_status", True)
         
-        req_obj = { "collection_name": self.config["geographic_collection"], "company_id": company_id }
-
-        for record in self.mongo_obj.getCompanyData(req_obj):
-            if "kable" in record.get("source_name", ""):
-                data_from_mongo = record["company_data"]
-                data_dic["data"]["country_list"] = data_from_mongo
-                data_dic["data"]["source_link"] = record.get("source_link", "")
-                break
-            
-        if not data_from_mongo:
+        # if company_dict:
+        #     company_name = company_dict[0]["company_name"]
+        #     company_id = company_dict[0]["id"]
+        
+        # req_obj = { "collection_name": self.config["geographic_collection"], "company_id": company_id }
+        # 
+        # for record in self.mongo_obj.getCompanyData(req_obj):
+        #     if "kable" in record.get("source_name", ""):
+        #         data_from_mongo = record["company_data"]
+        #         data_dic["data"]["country_list"] = data_from_mongo
+        #         data_dic["data"]["source_link"] = record.get("source_link", "")
+        #         break
+        #     
+        if crawl_status:
             data_dic["fresh_data"] = True
             try:
                 for key, inside_key in key_mapper.items():
@@ -51,6 +56,8 @@ class GeographicKableCrawler(object):
                 print "Exception in extractCountrykable", traceback.format_exc, e
             data_dic["data"]["country_list"] = list(set(results))
             data_dic["data"]["source_link"].append(kable_source)
+        else:
+            data_dic["data"] = data_from_mongo
         self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
         return json.dumps({})
 

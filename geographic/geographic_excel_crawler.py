@@ -33,6 +33,7 @@ class GeographicExcelCrawler(object):
         return companies_dict
     
     def extractCountryExcel(self, gjob, gdata):
+        
         excel_countries = []
         country_mapper = {
                         "presence_in_us" : "USA",
@@ -54,22 +55,25 @@ class GeographicExcelCrawler(object):
         company_dict = data_dic["company_data"]
         company_name , company_id = "",""
         data_from_mongo = {}
+        unique_id = data_dic["unique_id"]
+        data_from_mongo = data_dic[unique_id].get("excel", {})
+        crawl_status = data_dic[unique_id].get("excel_crawl_status", True)
         
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
             stripped_name = company_dict[0]["stripped_name"]
         
-        req_obj = { "collection_name": self.config["geographic_collection"], "company_id": company_id }
+        # req_obj = { "collection_name": self.config["geographic_collection"], "company_id": company_id }
 
-        for record in self.mongo_obj.getCompanyData(req_obj):
-            if "excel" in record.get("source_name", ""):
-                data_from_mongo = record["company_data"]
-                data_dic["data"]["country_list"] = data_from_mongo
-                data_dic["data"]["source_link"] = record.get("source_link", "")
-                break
+        # for record in self.mongo_obj.getCompanyData(req_obj):
+        #     if "excel" in record.get("source_name", ""):
+        #         data_from_mongo = record["company_data"]
+        #         data_dic["data"]["country_list"] = data_from_mongo
+        #         data_dic["data"]["source_link"] = record.get("source_link", "")
+        #         break
             
-        if not data_from_mongo:
+        if crawl_status:
             data_dic["fresh_data"] = True
             
             try:
@@ -83,6 +87,8 @@ class GeographicExcelCrawler(object):
                 print traceback.format_exc()
             data_dic["data"]["country_list"] = list(set(excel_countries))
             data_dic["data"]["source_link"].append("excel")
+        else:
+            data_dic["data"] = data_from_mongo
         # print excel_countries
         self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
         return json.dumps({})

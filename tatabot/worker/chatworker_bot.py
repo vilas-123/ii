@@ -74,7 +74,7 @@ class TataChatClass(object):
         login_obj = {}
         if "LOGIN_REQ_OBJECTS" in self.redis_obj_comp_list.keys():
             login_obj = json.loads(self.redis_obj_comp_list.get("LOGIN_REQ_OBJECTS"))
-        if not filter(lambda x: x, [self.req_obj_discover,self.req_obj_iv,self.req_obj_discover]):
+        
             self.req_obj_discover = pickle.loads(self.getPickleDumpsVal(login_obj.get("discover","")))
             self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
             self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
@@ -520,6 +520,7 @@ class TataChatClass(object):
                         "channel":"SFB", "classifier":classifier_label, "timestamp" : json_data["timestamp"],
                         "query" : user_query,
                         "ppt_flag": True
+
                     }
         if self.checkWho(user_query):
             response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])

@@ -1,5 +1,6 @@
 import gearman
 import json
+import datetime
 from common.mongo_get_store import MongoGetStore
 from common.bloombergCompanyInfo import BloombergCrawl
 
@@ -24,7 +25,12 @@ class RectDevBlmbergCrawler():
             for news in blmbrg_data:
                 if "source_link" in news: continue
                 
-                year = news["date"].split("/")[-1]
+                nyear = news["date"].split("/")[-1]
+                
+                if "hours ago" in nyear:
+                    now = datetime.datetime.now()
+                    nyear = now.year
+                    
                 if "link" in news and news["link"] :
                     link = news["link"]
                 else:
@@ -32,10 +38,10 @@ class RectDevBlmbergCrawler():
 
                 if "headline" in news and news["headline"] and news["headline"] not in all_appended_news:
                     string = news["headline"] + ". ( " +news["date"] +" ) Source : " + link
-                    if year not in blmbrg_recent:
-                        blmbrg_recent[year] = [string]
+                    if nyear not in blmbrg_recent:
+                        blmbrg_recent[nyear] = [string]
                     else:
-                        blmbrg_recent[year].append(string)
+                        blmbrg_recent[nyear].append(string)
                     all_appended_news.append(news["headline"])
         except:
             pass
@@ -52,7 +58,9 @@ class RectDevBlmbergCrawler():
         country_code = ""
         ticker_list = []
         blmbrg_data = {}
-        data_from_mongo = {}
+        unique_id = data_dict["unique_id"]
+        data_from_mongo = data_dict[unique_id].get("bloomberg", {})
+        crawl_status = data_dict[unique_id].get("bloomberg_crawl_status", True)
         
         
         if company_dict:
@@ -61,17 +69,9 @@ class RectDevBlmbergCrawler():
             ticker_list.extend(company_dict[0]["ticker"].split(","))
             ticker_list = list(set(ticker_list))
             country_code = company_dict[0]["stripped_country"]
-            
-        
-        req_obj = { "collection_name": self.config["recent_development_collection"], "company_id": company_id }
 
-        for record in self.mongo_obj.getCompanyData(req_obj):
-            if "bloomberg" in record.get("source_name", ""):
-                data_from_mongo = record["company_data"]
-                data_dict["data"] = data_from_mongo
-                break
             
-        if not data_from_mongo:
+        if crawl_status:
             data_dict["fresh_data"] = True
             try:
                 print "ticker_list ", ticker_list
@@ -99,6 +99,8 @@ class RectDevBlmbergCrawler():
                 print e
             data_dict["data"] = blmbrg_data
             # print blmbrg_data
+        else:
+            data_dict["data"] = data_from_mongo
         
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)
         return json.dumps({})

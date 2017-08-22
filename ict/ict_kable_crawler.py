@@ -92,53 +92,46 @@ class IctKableCrawler(object):
 
     def ictKableCrawler(self, job, gearman_job):
         try:
+            
             print "\n inside ictKableCrawler......"
-            data_Visualize_dict = {}
-            crawler_data = {"crawled_timestamp": str(time.time()).split()[0], "source_name" : "", "collection_name" : self.config["ict_collection"],"company_id" : "","company_name" : "", "company_data" : {}}
             json_data = json.loads(gearman_job.data)
+            data_Visualize_dict = {}
+            
+            
             print "\n received data : ", json.dumps(json_data, indent = 4)
-            json_data["data"] = {}
+            
             json_data["crawler_type"] = "ict"
             json_data["crawler_name"] = "kable"
             json_data["fresh_data"] = False
+            timestamp = json_data["timestamp"]
             company_dict = json_data["company_data"]
             company_name , company_id = "" , ""
-            data_from_mongo = []
-
-        # if company_dict:
-        #     company_name = company_dict[0]["company_name"]
-        #     company_id = company_dict[0]["id"]
-
-        # req_obj = { "collection_name": self.config["recent_development_collection"], "company_id": company_id }
-        #
-        # for record in self.mongo_obj.getCompanyData(req_obj):
-        #     if "source_name" in ["iv"]:
-        #         data_from_mongo = record["company_data"]
-        #         json_data["data"] = data_from_mongo
-        #         break
-
-        # if not data_from_mongo:
-        #     json_data["fresh_data"] = True
+            crawler_data = {"crawled_timestamp": timestamp, "source_name" : "", "collection_name" : self.config["ict_collection"],"company_id" : "","company_name" : "", "company_data" : {}}            
+            unique_id = json_data["unique_id"]
+            data_from_mongo = json_data[unique_id].get("kable", {})
+            crawl_status = json_data[unique_id].get("kable_crawl_status", True)
+            json_data["data"] = data_from_mongo
             original_company_name = ""
             comp_id = ""
-            data_Visualize_dict_list = [] #<======
             ppt_found_flag = json_data.get("ppt_found", False)
-            if len(json_data["company_data"]) >= 0:
+            
+            if json_data["company_data"]:
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
-                crawler_data = {"crawled_timestamp": str(time.time()).split()[0], "source_name" : "kable", "collection_name" : self.config["ict_collection"],"company_id" : comp_id,"company_name" : original_company_name, "company_data" : {}}
+                crawler_data = {"crawled_timestamp": timestamp, "source_name" : "kable", "collection_name" : self.config["ict_collection"],"company_id" : comp_id,"company_name" : original_company_name, "company_data" : {}}
 
-            data_Visualize_dict_list =  self.mongo_obj.getCompanyData( {"collection_name" : self.config["ict_collection"], "company_id" : comp_id})
-            if data_Visualize_dict_list:
-                print "\n ict data found for company ......"
-                for di in data_Visualize_dict_list:
-                    if "source_name" in di and di["source_name"] == "kable":
-                        if "_id" in di:
-                            del di["_id"]
-                        data_Visualize_dict = di
-                        json_data["data"] = data_Visualize_dict
-                        break
-            if not data_Visualize_dict_list:
+            # data_Visualize_dict_list =  self.mongo_obj.getCompanyData( {"collection_name" : self.config["ict_collection"], "company_id" : comp_id})
+            
+            # if data_Visualize_dict_list:
+            #     print "\n ict data found for company ......"
+            #     for di in data_Visualize_dict_list:
+            #         if "source_name" in di and di["source_name"] == "kable":
+            #             if "_id" in di:
+            #                 del di["_id"]
+            #             data_Visualize_dict = di
+            #             json_data["data"] = data_Visualize_dict
+            #             break
+            if crawl_status:
                 json_data["fresh_data"] = True
                 if "company_data" in json_data:
                     company_dict = json_data["company_data"]
@@ -164,13 +157,18 @@ class IctKableCrawler(object):
                     if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) and ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) and ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
                         data_Visualize_dict = {}
                         print "no data found"
-                    crawler_data = {"crawled_timestamp": str(time.time()).split()[0], "source_name" : "kable", "collection_name" : self.config["ict_collection"],"company_id" : comp_id,"company_name" : original_company_name, "company_data" : {"ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_kable" : data_Visualize_dict}}
+                    crawler_data = {"crawled_timestamp": timestamp, "source_name" : "kable",
+                                    "collection_name" : self.config["ict_collection"],"company_id" : comp_id,
+                                    "company_name" : original_company_name,
+                                    "company_data" : {"ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_kable" : data_Visualize_dict}}
                     self.mongo_obj.storeCompanyData(deepcopy(crawler_data))
                     # print "\n hello", json.dumps(crawler_data, indent = 4 )
                     # raw_input("===========")
-                    json_data["data"] = crawler_data
+                    json_data["data"] = crawler_data["company_data"]
+            else:
+                json_data["data"] = data_from_mongo
         except Exception as e:
-            json_data["data"] = crawler_data
+            json_data["data"] = crawler_data["company_data"]
             print "\n Error in ICT main : ", traceback.format_exc()
             print "ERROR !!! data not sent"
         self.gm_client.submit_job(str(self.worker_names["ict_accumulator"]), json.dumps(json_data), background= True)

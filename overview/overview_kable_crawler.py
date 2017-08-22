@@ -35,7 +35,10 @@ class OverviewKableCrawler(object):
         data_dict["fresh_data"] = False
         company_name = ""
         company_id = ""
-        data_from_mongo = {}
+        unique_id = data_dict["unique_id"]
+        data_from_mongo = data_dict[unique_id].get("kable", {})
+        crawl_status = data_dict[unique_id].get("kable_crawl_status", True)
+        
         kable_source = data_dict["kable_source"]
         summary_response = data_dict["kable_json"]
         summary_link = data_dict["summary_link"]
@@ -45,15 +48,10 @@ class OverviewKableCrawler(object):
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
             
-        req_obj = { "collection_name": self.config["overview_collection"], "company_id": company_id }
+        
 
-        for record in self.mongo_obj.getCompanyData(req_obj):
-            if "kable" in record.get("source_name", ""):
-                data_from_mongo = record["company_data"]
-                data_dict["data"] = data_from_mongo
-                break
             
-        if not data_from_mongo:
+        if crawl_status:
             data_dict["fresh_data"] = True
             overview_json = json.load(open("./overview/overview.json", "r"))
             try:
@@ -111,6 +109,8 @@ class OverviewKableCrawler(object):
                 print traceback.format_exc()
                 
             data_dict["data"] = overview_json
+        else:
+            data_dict["data"] = data_from_mongo
                 
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
         

@@ -20,6 +20,7 @@ from helper.cleaner import Cleaner
 from pymongo import MongoClient
 from socketIO_client import SocketIO
 import base64
+from tatabot.extractor.company_identifier import CompanyIdentifier
 
 
 
@@ -29,6 +30,7 @@ class Runner(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
+        self.comp_extractor_obj = CompanyIdentifier()
         self.com_name = CompanyName()
         self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
@@ -38,13 +40,15 @@ class Runner(object):
         self.gm_worker.register_task(str(self.config["feedback_reply"]),self.feedbackCall)
         self.gm_worker.register_task(str(self.config["refresh_call"]),self.refreshCall)
         self.sites_to_search = ["kable", "iv", "discover"]
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
+        self.req_obj_discover = ""
+        self.req_obj_iv = ""
+        self.req_obj_kable = ""
+        self.req_obj_agent3 = ""
         self.cln_obj = Cleaner()
         # self.sites_to_search = ["iv"]
-        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.multitask_obj = Multitasker()
-        self.req_obj_kable = self.login_cable()
-        self.req_obj_discover = self.login_discover()
-        self.req_obj_iv = ""
+        self.checkLoginObj()
         self.ttl = 88000
         with open("helper/companies_dict.json") as check_company_file:
             self.check_company_dict = json.load(check_company_file)
@@ -114,50 +118,62 @@ class Runner(object):
             print "Exception occurred", e
             print traceback.format_exc()
 
-    def reqObjVerifier(self, req_obj, req_type ):
-        req_obj_map = {
-            "discover": "https://go.discoverydb.com/eui/api/rest/companies/5424",
-            "kable": "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id=facebook_inc"
-        }
-        login_map = {
-            "discover": self.login_discover,
-            "kable": self.login_cable
-        }
-        try:
-            res = req_obj.get(req_obj_map[req_type], proxies = self.proxy_dict, timeout=3)
-            res.json()
-        except:
-            print "\nSession Expired for " + req_type
-            print "Re-logging...."
-            req_obj = login_map[req_type]()
-        return req_obj
+    # def reqObjVerifier(self, req_obj, req_type ):
+    #     req_obj_map = {
+    #         "discover": "https://go.discoverydb.com/eui/api/rest/companies/5424",
+    #         "kable": "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id=facebook_inc"
+    #     }
+    #     login_map = {
+    #         "discover": self.login_discover,
+    #         "kable": self.login_cable
+    #     }
+    #     try:
+    #         res = req_obj.get(req_obj_map[req_type], proxies = self.proxy_dict, timeout = 3)
+    #         res.json()
+    #     except:
+    #         print "\nSession Expired for " , req_type
+    #         print "Re-logging...."
+    #         req_obj = login_map[req_type]()
+    #     return req_obj
+    def getPickleDumpsVal(self, value):
+        if not value:
+            value = pickle.dumps("")
+        return value
+    
+    def checkLoginObj(self):
+        
+        login_obj = {}
+        if "LOGIN_REQ_OBJECTS" in self.redis_obj.keys():
+            login_obj = json.loads(self.redis_obj.get("LOGIN_REQ_OBJECTS"))
+          
+            self.req_obj_discover = pickle.loads(self.getPickleDumpsVal(login_obj.get("discover","")))
+            self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
+            self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
+            self.req_obj_agent3 = pickle.loads(self.getPickleDumpsVal(login_obj.get("agent3","")))
+            
+        self.gm_client.submit_job(str(self.config["login_request"]), json.dumps({}), background= True)
     
     def run(self, gearman_job, job):
+
         print "in chat_worker run"
         json_data =  json.loads(job.data)
-        print json_data
+
         socket_ID = json_data["uId"]
         self.writeChatLog(json_data)
         returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req" : False}
         returnvalue = []
         try:
+
             if "_id" not in json_data:
-                self.req_obj_iv  = []
-                self.req_obj_kable = self.reqObjVerifier(self.req_obj_kable, "kable")
-                ## IV BYPASS
-                # self.req_obj_iv = self.login_iv()
-                self.req_obj_iv = ""
-                self.req_obj_discover = self.reqObjVerifier(self.req_obj_discover, "discover")
-                self.saveReqObj()
+                self.checkLoginObj()
+
                 if str(json_data["channel"]).lower() == "ui":
-                    company_name = self.com_name.getName(json_data["query"])
-                else:
-                    company_name = json_data["query"]
-                print "*"*10
-                print "name identified is ", company_name
-                print "*"*10
+                    company_name = self.comp_extractor_obj.getCompany(json_data["query"], "ui")
+                    # company_name = self.com_name.getName(json_data["query"])
+
                 if not company_name:
                     company_name = json_data["query"]
+
                 results = self.mongo_obj.getCompanyList(company_name)
 
                 if not results:
@@ -169,7 +185,7 @@ class Runner(object):
                         company_id = base64.b64encode(generate_id_string)
                         comp_data["id"] = company_id
                     self.mongo_obj.storeCompanyList(company_name, results)
-
+                
                 # results = [res for res in results if "city" in res]
                 
                 # for comp_data in results:
@@ -194,9 +210,12 @@ class Runner(object):
                 req_obj_kable = pickle.dumps(self.req_obj_kable )
                 req_obj_iv = pickle.dumps(self.req_obj_iv)
                 req_obj_discover = pickle.dumps(self.req_obj_discover)
+                req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
+                
                 returnResult["req_objects"] = dict(kable = req_obj_kable,
                                                    discover = req_obj_discover,
-                                                   iv = req_obj_iv)
+                                                   iv = req_obj_iv,
+                                                   agent3 = req_obj_agent3)
             else:
                 self.loadrunner(json_data)
                 returnResult["select_req"] = True
@@ -206,13 +225,6 @@ class Runner(object):
             print traceback.format_exc()
         return json.dumps(returnResult)
 
-    def saveReqObj(self):
-        data = {
-            "req_obj_iv": pickle.dumps(self.req_obj_iv),
-            "req_obj_kable": pickle.dumps(self.req_obj_kable),
-            "req_obj_discover": pickle.dumps(self.req_obj_discover)
-        }
-        self.redis_obj.setex("LOGIN_REQ_OBJECTS", self.ttl, json.dumps(data))
 
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
@@ -228,30 +240,23 @@ class Runner(object):
                 return False, ""
 
     def checkPptInFolder(self, comp_data):
-        ppt_exist_flag = False
-        ppt_name = ""
-        try:
-            company_id = comp_data[0]["id"]
-            mongo_obj = MongoClient()
-            db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-            mongo_doc = db.find_one({"company_id":company_id})
-            mongo_obj.close()
-            if mongo_doc:
-                path = "web/docs/All/"+company_id
-                if not os.path.exists(path) : os.makedirs(path)
-                if str(mongo_doc["ppt_name"])+".pptx" in os.listdir(path+"/"):
-                    ppt_exist_flag = True
-                    ppt_name = mongo_doc["ppt_name"]
-                else:
-                    _ = db.delete_one({"company_id":company_id})
-                if not os.listdir(path+"/"):
-                    os.rmdir(path)
-        except Exception as e:
-            print "Error in checkPptInFolder:\n", traceback.format_exc()
-        return ppt_exist_flag, ppt_name
+        company_name = comp_data[0]["company_name"]
+        company_name = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
+        mongo_obj = MongoClient()
+        db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
+        mongo_doc = db.find_one({"company_name":company_name})
+        mongo_obj.close()
+        if mongo_doc:
+            if str(mongo_doc["ppt_name"])+".pptx" in os.listdir("web/docs/All/"):
+                return True, mongo_doc["ppt_name"]
+            else:
+                _ = db.delete_one({"company_name":company_name})
+                return False, ""
+        else:
+            return False, ""
 
-    def sendPptToUI(self, ppt_name, socketid, company_id):
-        ppt_path = "/docs/All/" + company_id + "/"
+    def sendPptToUI(self, ppt_name, socketid):
+        ppt_path = "/docs/All/"
         socketIO = SocketIO('localhost', 8054, transports=['websocket'])
         socketIO.emit("tata_ppt",dict(path = ppt_path + str(ppt_name) + ".pptx", sId = socketid))
         socketIO.disconnect()
@@ -266,7 +271,6 @@ class Runner(object):
         else:
             redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
-        company_id = json_data["_id"]
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
@@ -281,6 +285,7 @@ class Runner(object):
                         "req_obj_kable" : req_obj_kable,
                         "req_obj_iv" : req_obj_iv,
                         "req_obj_discover" : req_obj_discover,
+                        "req_obj_agent3": self.req_obj_agent3,
                         "socket_id" : json_data["uId"],
                         "channel":json_data["channel"],
                         "timestamp" : str(json_data["timestamp"]),
@@ -290,9 +295,8 @@ class Runner(object):
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
         mongo_obj = MongoClient()
         db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-        if not db.find_one(dict(company_id = company_id)):
-            ppt_name = comp_name_gen.strip("_").replace(" ","_") + "_BGR"
-            db.insert_one(dict(company_id = company_id, company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = ppt_name))
+        if not db.find_one(dict(company_name = comp_name_gen)):
+            db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
         mongo_obj.close()
         self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
@@ -301,54 +305,46 @@ class Runner(object):
         self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
         if found_flag:
-            self.sendPptToUI(ppt_name, json_data["uId"], company_id)
+            self.sendPptToUI(ppt_name, json_data["uId"])
         print json.dumps(comp_data, indent = 4)
 
 
 
-    def login_cable(self):
-        # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        #         "Connection":"keep-alive",
-        #         "Content-Type":	"application/x-www-form-urlencoded",
-        #         "User-Agent":"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:53.0) Gecko/20100101 Firefox/53.0"
-        #     }
-        auth = {
-            "pwd":"evs@1234",
-            "rme":"true",
-            "uid":"Smriti.singh@tatacommunications.com"
-            }
-        req_obj = requests.Session()
-        try:
-            # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
-            req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
-            print "Logged in kable"
-        except Exception as e:
-            print "Error in Kable Login:\n", traceback.format_exc()
-        return req_obj
-
-    def login_iv(self):
-        login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
-        req_obj = requests.Session()
-        try:
-            req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
-        except Exception as e:
-            print "Error in InsideView Login:\n", traceback.format_exc()
-        return req_obj
-
-    def login_discover(self):
-        req_obj = requests.Session()
-        auth = {
-        "username":"neeraj.jain@tatacommunications.com",
-        "password":"Insights@123",
-        "_spring_security_remember_me":True,
-        "submit":"Login"
-        }
-        try:
-            req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
-            print "Logged in discover"
-        except Exception as e:
-            print "Error in Discover Login:\n", traceback.format_exc()
-        return req_obj
+    # def login_cable(self):
+    #     # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    #     #         "Connection":"keep-alive",
+    #     #         "Content-Type":	"application/x-www-form-urlencoded",
+    #     #         "User-Agent":"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:53.0) Gecko/20100101 Firefox/53.0"
+    #     #     }
+    #     auth = {
+    #         "pwd":"evs@1234",
+    #         "rme":"true",
+    #         "uid":"Smriti.singh@tatacommunications.com"
+    #         }
+    #     req_obj = requests.Session()
+    #     # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
+    #     req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
+    #     print "Logged in kable"
+    #     return req_obj
+    # 
+    # def login_iv(self):
+    # 
+    #     login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
+    #     req_obj = requests.Session()
+    #     req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
+    #     return req_obj
+    # 
+    # def login_discover(self):
+    #     req_obj = requests.Session()
+    #     auth = {
+    #     "username":"neeraj.jain@tatacommunications.com",
+    #     "password":"Insights@123",
+    #     "_spring_security_remember_me":True,
+    #     "submit":"Login"
+    #     }
+    #     req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
+    #     print "Logged in discover"
+    #     return req_obj
 
     def inSpecialCase(self, query):
         print query
@@ -384,6 +380,7 @@ class Runner(object):
 
     def searchResults(self, query, original_query):
         print "in searchResults"
+
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,

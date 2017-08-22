@@ -1120,4 +1120,12 @@ jQuery( document ).ready(function() {
 
     });
 
+    $('.dwnld-btn').on('click',function(e){
+
+      var source = window.location.href;
+      var link = $(this).attr('href');
+      socket.emit('log_download',{"page":source, "link": link});
+
+    });
+
 });

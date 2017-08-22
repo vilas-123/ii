@@ -153,18 +153,18 @@ function active_chatUser_list(data){
 
   var html = "";
 
-  if (checkObject(data)) { 
+  if (checkObject(data)) {
 
-    var html = ""; 
+    var html = "";
 
     for(var key in data){
-    
+
       if(data[key].status && data[key].status == "online"){
-        // console.log("1");        
+        // console.log("1");
 
       if(data[key].userId){
-        html += "<li class='list-group-item'>"   
-      }             
+        html += "<li class='list-group-item'>"
+      }
 
 
         if(data[key].photoLink){
@@ -179,8 +179,8 @@ function active_chatUser_list(data){
         } else{
           html += "<span class='status offline'></span>"
         }
-          
-              
+
+
         html += "</span>"
 
         if (data[key].username) {
@@ -190,28 +190,28 @@ function active_chatUser_list(data){
         if (data[key].active_from) {
           html += "<span class='online_status'>Active from<br/>"+ data[key].active_from +"</span>";
         }
-              
-      html += "<span class='clearfix'></span></li>"        
 
-      }         
+      html += "<span class='clearfix'></span></li>"
+
+      }
     }
 }
-  return html; 
+  return html;
 }
 
 function adminActiveUserList(data, key){
-    
+
     if (checkObject(data[key])) {
 
       setTimeout(function(){$(".loader").hide();}, 1000);
 
       var html = active_chatUser_list(data[key]);
-        $('#admin_ongoing_chat').html(html);        
-    } else{    
+        $('#admin_ongoing_chat').html(html);
+    } else{
 
         setTimeout(function(){$("#admin_ongoing_chat").find(".loader").hide();}, 1000);
         showAlert ("admin_ongoing_chat");
-        
+
     }
   }
 
@@ -224,7 +224,7 @@ $(document).ready(function(){
 
 
   var type = $("#userType").val();
-  sendInitRequest(type);
+  sendInitRequest({"type":type,"t_zone":getTimeZone()});
 
   //  event for get all data from server
   socket.on("send_data_admin",function(data){
@@ -348,6 +348,6 @@ var data = {"feedbackData": [{"feedback":"this is test feedback this is test fee
 tableForGivenData(data, "failedQueryData", "failedQuery_table");
 tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
 tableForGivenData(data, "top_account_searches" , "topAccount_searches_table");
-adminActiveUserList(chatUserData, "UserInfo"); 
+adminActiveUserList(chatUserData, "UserInfo");
 
 });

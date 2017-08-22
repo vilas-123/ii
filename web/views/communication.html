@@ -8,13 +8,14 @@
     <title></title>
 
     <!-- Bootstrap -->
+
     <link href="css/bootstrap.min.css" rel="stylesheet">
     <link href="css/bootstrap-theme.min.css" rel="stylesheet">
-    <link href="css/datepicker.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.12.4/css/bootstrap-select.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet">
-     <link href="css/admin/jquery.scrollbar.css" rel="stylesheet">
+    <link href="css/admin/datepicker.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin/bootstrap-select.min.css">
+    <link rel="stylesheet" href="css/admin/font-awesome.min.css">
+    <link href="css/admin/css.css" rel="stylesheet">
+    <link href="css/admin/loader_style.css" rel="stylesheet">
     <link href="css/admin/stylesheet.css" rel="stylesheet">
 
     <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
@@ -26,19 +27,20 @@
 
   </head>
   <body>
+    <input type="hidden" id="host_port" data-host = "<%= host %>" data-port = "<%= port %>" data-user= "<%= user_id %>">
      <nav class="navbar">
       <div class="container">
-        <div class="navbar-header">          
+        <div class="navbar-header">
           <a class="navbar-brand tataCommunicationLogo" href="#">
-          <span><img src="images/admin/tataBotLogo.png" alt="tata communication" /></span>
+          <span><img src="/images/admin/tataBotLogo.png" alt="tata communication" /></span>
           <span>&nbsp|&nbsp Marketing Insights</span>
-          </a>          
+          </a>
         </div>
 
         <div class="usr">
-            <span>Johnathan Doe </span>
+            <span><%= username %></span>
             <span class="status"></span>
-        </div>              
+        </div>
       </div>
     </nav>
 
@@ -47,18 +49,18 @@
         <div class="col-xs-12">
 
           <ul class="breadCrumb pull-left">
-            <li><a href="#">Home</a></li>
+            <li><a href="/admin">Home</a></li>
             <li>Ongoing Chats </li>
           </ul>
 
-          <div class="pull-left communication_Filter">           
+          <div class="pull-left communication_Filter">
             <!-- <button type="button" class="btn selected" id="activeUserBtn" style="margin-right: 10px;">Active Users</button>
             <button type="button" class="btn btn-default" id="alluserListBtn">All Users</button> -->
 
             <button type="button" class="btn selected" id="activeUserBtn" style="margin-right: 10px;">Active Users</button>
             <button type="button" class="btn" id="allUsersList">All Users</button>
           </div>
-        </div>        
+        </div>
       </div>
     </div>
 
@@ -74,21 +76,22 @@
     <div class="container">
       <div class="row">
        <div class="col-xs-12">
-       <div class="row no-pad tableContainer">
+       <div class="row no-pad tableContainer" id="displayBord">
          <div class="col-xs-12 col-md-4">
            <div class="user_Wrp">
             <div class="form-group has-feedback">
-                <input type="text" placeholder="Search" class="form-control" id="inputSuccess2"/>
+                <input type="text" id="name_search" placeholder="Search" class="form-control" id="inputSuccess2"/>
                 <span class="glyphicon glyphicon-search form-control-feedback"></span>
             </div>
 
             <p>3 Selected</p>
 
             <div class="commun_onlineUsersList boxscroll">
+            <!-- <div class="commun_onlineUsersList"> -->
 
             <ul class="list-group color_strips" id="chatUserList">
 
-            <div class="kart-loader loader">
+            <!-- <div class="kart-loader loader">
               <div class="sheath">
                   <div class="segment"></div>
               </div>
@@ -126,10 +129,10 @@
                   <div class="segment"></div>
               </div>
             </div>
-            <div class="alertMsg">Data not found</div>
+            <div class="alertMsg">Data not found</div> -->
 
-              
-                                   
+
+
             </ul>
 
             </div>
@@ -138,9 +141,9 @@
          </div>
          <div class="col-xs-12 col-md-4">
            <div class="commun_profile_Wrp" id="userProfile">
-             
-             
-              
+
+
+
 
            </div>
          </div>
@@ -148,7 +151,7 @@
          <div class="col-xs-12 col-md-4">
            <div class="commun_Chat_Wrp">
              <div class="chatTextBoxWrp boxscroll" id="chat_message_container">
-            
+
              </div>
 
              <div class="myTextWrp">
@@ -160,39 +163,41 @@
              </div>
            </div>
          </div>
-       </div>        
+       </div>
       </div>
-      </div>        
+      </div>
     </div>
 
     <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script src="js/admin/jquery.min.js"></script>
     <!-- Include all compiled plugins (below), or include individual files as needed -->
+
     <script src="js/bootstrap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.12.4/js/bootstrap-select.min.js
-    "></script>
-    <script src="js/bootstrap-datepicker.js"></script>
-    <script src="js/admin/jquery.nicescroll.min.js"></script>
-    <script src="js/admin/common.js"></script>
-    <script src="js/admin/communication.js"></script>
-    
+    <script src="js/admin/bootstrap-select.min.js"></script>
+    <script src="/js/bootstrap-datepicker.js"></script>
+    <script src="/js/admin/jquery.nicescroll.min.js"></script>
+    <script src="/js/socket.js"></script>
+    <script src="/js/jstz.min.js"></script>
+    <script src="/js/admin/common.js"></script>
+    <script src="/js/admin/communication.js"></script>
+
 
     <script type="text/javascript">
             // When the document is ready
             $(document).ready(function () {
-                
+
                 $('.input-daterange').datepicker({
                     todayBtn: "linked"
-                });                            
+                });
             });
 
-              var nice = $("html").niceScroll();  // The document page (body)
+      var nice = $("html").niceScroll();  // The document page (body)          
+      $(".boxscroll").niceScroll({cursorborder:"",cursorcolor:"#00F",boxzoom:true});        
 
-              
-        
-      $(".boxscroll").niceScroll({cursorborder:"",cursorcolor:"#00F",boxzoom:true});    
 
-        
+
+
+
     </script>
   </body>
 </html>

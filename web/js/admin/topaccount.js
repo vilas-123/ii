@@ -13,7 +13,9 @@
 
 function setData(data){
   if (checkObject(data)) {
+    console.log("ttttttttttt",data);
     var html = createTable(data);
+    console.log(html);
     $('#topAccount_searches_table').html(html);
   } else {
     // TODO: add msg here

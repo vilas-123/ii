@@ -5,124 +5,87 @@
 
 
 /*
-* this function creates list of all communication User 
+* this function creates list of all communication User
 * params data {}
 * return string (html of list)
 */
 function createList(data, flag){
 
 
+  // var html = "<div class='kart-loader loader'><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div></div><div class='alertMsg'>Data not found</div>";
   var html = "";
 
-  if (checkObject(data)) { 
 
-    var html = ""; 
+
+  if (checkObject(data)) {
+
+    var html = "";
 
     for(var key in data){
 
-    if(flag == 1){
-      if(data[key].status && data[key].status == "online"){
-        // console.log("1");
-
-
-      if(data[key].userId){
-        html += "<li class='list-group-item' data-userId='" + data[key].userId + "'>"   
+      if(data[key].id){
+        html += "<li class='list-group-item' data-userId='" + data[key].userId + "'>"
       }
-             
+
 
         html += "<span class='profileThumWrp'>"
 
         if(data[key].photoLink){
             html += "<span class='profileThum' style='background:url("+data[key].photoLink+") center center no-repeat'>"
-        } else{
+        } else {
           html += "<span class='profileThum'>"
         }
 
-
         if(data[key].status && data[key].status == "online"){
             html += "<span class='status online'></span>"
-        } else{
+        } else {
           html += "<span class='status offline'></span>"
         }
-          
-          
-                
-        html += "</span></span><span class='profileNameWrp'>"
 
-        if (data[key].username) {
-          html += "<a href='#' class='profileName'>"+ data[key].username +"</a><br/>"
+
+
+
+
+        html += "</span></span><span class='profileNameWrp'>"
+        console.log(data[key]);
+        if (data[key].name) {
+          html += "<a href='#' class='profileName'>"+ data[key].name +"</a><br/>"
         }
 
         if (data[key].shortDescription) {
           html += "<p>"+ data[key].shortDescription +"</p>";
         }
-              
-      html += "</span><span class='clearfix'></span></li>"        
 
-      }
-
-      
-      
-    }else if(flag == 0){
-      if(data[key].userId){
-        html += "<li class='list-group-item' data-userId='" + data[key].userId + "'>"   
-      }
-             
-
-        html += "<span class='profileThumWrp'>"
-
-        if(data[key].photoLink){
-            html += "<span class='profileThum' style='background:url("+data[key].photoLink+") center center no-repeat'>"
-        } else{
-          html += "<span class='profileThum'>"
-        }
-
-
-        if(data[key].status && data[key].status == "online"){
-            html += "<span class='status online'></span>"
-        } else{
-          html += "<span class='status offline'></span>"
-        }
-          
-          
-                
-        html += "</span></span><span class='profileNameWrp'>"
-
-        if (data[key].username) {
-          html += "<a href='#' class='profileName'>"+ data[key].username +"</a><br/>"
-        }
-
-        if (data[key].shortDescription) {
-          html += "<p>"+ data[key].shortDescription +"</p>";
-        }
-              
       html += "</span><span class='clearfix'></span></li>"
 
-      
+
+
+
     }
-         
-    }
- 
-}
-  return html; 
+
+  }
+  return html;
+
 }
 
 
-function createUserList(data, key, flag){
-    
-    if (checkObject(data[key])) {
+function createUserList(data, flag){
+
+    if (checkObject(data)) {
 
       setTimeout(function(){$("#chatUserList").find(".loader").hide();}, 1000);
 
-      var html = createList(data[key], flag);
+      var html = createList(data, flag);
         $('#chatUserList').html(html);
-        $(".boxscroll").getNiceScroll().resize(); 
-        //console.log($(".boxscroll").height()); 
-    } else{    
+
+
+        $(".boxscroll").getNiceScroll().resize();
+
+    } else{
 
         setTimeout(function(){$("#chatUserList").find(".loader").hide();}, 1500);
         showAlert ("chatUserList");
-        
+
     }
   }
 
@@ -149,54 +112,54 @@ function createUserList(data, key, flag){
                 //console.log(chatUserData["UserInfo"][row].username);
 
                 if (chatUserData["UserInfo"][row].photoLink) {
-      html += "<div class='profileWrp' id='user_profile_info'><div class='userPic'><img src='"+ chatUserData["UserInfo"][row].photoLink +"' alt='userName' /></div>"
-    }else{
-      html += "<div class='userPic'><img src='images/admin/photo.jpg' alt='userName' /></div>"
-    }
+                    html += "<div class='profileWrp' id='user_profile_info'><div class='userPic'><img src='"+ chatUserData["UserInfo"][row].photoLink +"' alt='userName' /></div>"
+                  }else{
+                    html += "<div class='userPic'><img src='images/admin/photo.jpg' alt='userName' /></div>"
+                  }
 
-    html += "<div class='userInfo'>"
+                  html += "<div class='userInfo'>"
 
-    if (chatUserData["UserInfo"][row].username) {
-      html += "<span class='userName'>"+ chatUserData["UserInfo"][row].username +"</span>"
-    }
+                  if (chatUserData["UserInfo"][row].username) {
+                    html += "<span class='userName'>"+ chatUserData["UserInfo"][row].username +"</span>"
+                  }
 
-    if (chatUserData["UserInfo"][row].designation) {
-      html += "<span class='userDesignation'>"+ chatUserData["UserInfo"][row].designation +"</span>"
-    }
+                  if (chatUserData["UserInfo"][row].designation) {
+                    html += "<span class='userDesignation'>"+ chatUserData["UserInfo"][row].designation +"</span>"
+                  }
 
-    if (chatUserData["UserInfo"][row].userId) {
-      html += "<span class='userID'>"+ chatUserData["UserInfo"][row].userId +"</span>"
-    }
+                  if (chatUserData["UserInfo"][row].userId) {
+                    html += "<span class='userID'>"+ chatUserData["UserInfo"][row].userId +"</span>"
+                  }
 
-    html += "</div><div class='clearfix'></div></div><ul class='list-group'>"    
+                  html += "</div><div class='clearfix'></div></div><ul class='list-group'>"
 
-    if (chatUserData["UserInfo"][row].userId) {
-      html += "<li class=list-group-item>No of Feedback given <span class='badge' style='color: #08314a;'>"+ chatUserData["UserInfo"][row].no_feedback +"</span></li>"
-    }
+                  if (chatUserData["UserInfo"][row].userId) {
+                    html += "<li class=list-group-item>No of Feedback given <span class='badge' style='color: #08314a;'>"+ chatUserData["UserInfo"][row].no_feedback +"</span></li>"
+                  }
 
-    if (chatUserData["UserInfo"][row].userId) {
-      html += "<li class='list-group-item'>No of Possitive Feedback <span class='badge' style='color: #10922c;'>"+ chatUserData["UserInfo"][row].positiveFeedback +"</span></li> "
-    }
+                  if (chatUserData["UserInfo"][row].userId) {
+                    html += "<li class='list-group-item'>No of Possitive Feedback <span class='badge' style='color: #10922c;'>"+ chatUserData["UserInfo"][row].positiveFeedback +"</span></li> "
+                  }
 
-    if (chatUserData["UserInfo"][row].userId) {
-      html += "<li class='list-group-item'>No of Negative Feedback <span class='badge' style='color: #dc4f38;'>"+ chatUserData["UserInfo"][row].negativeFeedback +"</span></li>"
-    }
+                  if (chatUserData["UserInfo"][row].userId) {
+                    html += "<li class='list-group-item'>No of Negative Feedback <span class='badge' style='color: #dc4f38;'>"+ chatUserData["UserInfo"][row].negativeFeedback +"</span></li>"
+                  }
 
-    if (chatUserData["UserInfo"][row].userId) {
-      html += "<li class='list-group-item'>No of Downloads <span class='badge' style='color: #08314a;'>"+ chatUserData["UserInfo"][row].no_of_downloads +"</span></li>"
-    }
+                  if (chatUserData["UserInfo"][row].userId) {
+                    html += "<li class='list-group-item'>No of Downloads <span class='badge' style='color: #08314a;'>"+ chatUserData["UserInfo"][row].no_of_downloads +"</span></li>"
+                  }
 
-    html += "<li class='list-group-item'>How Active <span class='badge' style='color: #08314a;'>--</span></li></ul>"
+                  html += "<li class='list-group-item'>How Active <span class='badge' style='color: #08314a;'>--</span></li></ul>"
 
-    if (chatUserData["UserInfo"][row].full_description) {
-      html += "<p>" +chatUserData["UserInfo"][row].full_description+ "</p>"
-    }   
+                  if (chatUserData["UserInfo"][row].full_description) {
+                    html += "<p>" +chatUserData["UserInfo"][row].full_description+ "</p>"
+                  }
 
-              }  
-            }        
-      } 
+              }
+            }
+          }
         }
-      
+
       }
       return html;
 
@@ -211,13 +174,13 @@ function onlinechat(messages){
 
       for(var row in messages["message"]){
 
-        if(messages["message"][row].type && messages["message"][row].type == "user"){              
+        if(messages["message"][row].type && messages["message"][row].type == "user"){
              html = ""
              html += "<div class='textWrpRow OppUserTxt'>"
              if(messages["message"][row].photoLink){
               html += "<div class='userPhotoChat'><img src='"+ messages["message"][row].photoLink +"' /></div>"
              }
-             
+
              html += "<div class='textBox'>"
 
              if(messages["message"][row].username){
@@ -231,27 +194,28 @@ function onlinechat(messages){
              if(messages["message"][row].time){
               html += "<span class='pingTimeLeft'>"+ messages["message"][row].time +"</span>"
              }
-             
-             
-             
-             html += "<span class='triangle trngLeft'><img src='images/admin/triangleLeft.png'></span></div><div class='clearfix'></div></div>"
-             
-             //console.log("user  " + messages["message"][row].username);                   
+
+
+
+             html += "<span class='triangle trngLeft'><img src='/images/admin/triangleLeft.png'></span></div><div class='clearfix'></div></div>"
+
+             //console.log("user  " + messages["message"][row].username);
 
              $('#chat_message_container').append(html);
 
-             $(".boxscroll").getNiceScroll().resize(); 
-             
-    
-        }else if(messages["message"][row].type && messages["message"][row].type == "bot"){      
-             //console.log("bot" + messages["message"][row].username);   
+             $(".boxscroll").getNiceScroll().resize();
+
+
+        }else if(messages["message"][row].type && messages["message"][row].type == "bot"){
+             //console.log("bot" + messages["message"][row].username);
+
              html = ""
 
              html += "<div class='textWrpRow userTxt'>"
              if(messages["message"][row].photoLink){
               html += "<div class='userPhotoChat'><img src='"+ messages["message"][row].photoLink +"' /></div>"
              }
-             
+
              html += "<div class='textBox'>"
 
              if(messages["message"][row].username){
@@ -265,47 +229,80 @@ function onlinechat(messages){
              if(messages["message"][row].time){
               html += "<span class='pingTimeRight'>"+ messages["message"][row].time +"</span>"
              }
-             
-             
-             
-             html += "<span class='triangle trngRight'><img src='images/admin/triangleRight.png'></span></div><div class='clearfix'></div></div>"
-             
-             //console.log("user  " + messages["message"][row].username);                   
+
+
+
+             html += "<span class='triangle trngRight'><img src='/images/admin/triangleRight.png'></span></div><div class='clearfix'></div></div>"
+
+             //console.log("user  " + messages["message"][row].username);
 
              $('#chat_message_container').append(html);
-             $(".boxscroll").getNiceScroll().resize(); 
+
+             // $(".boxscroll").getNiceScroll().resize();
 
         }
       }
 
     }
-      $(".boxscroll").getNiceScroll().resize(); 
-        //console.log($(".boxscroll").height()); 
+
+      // $(".boxscroll").getNiceScroll().resize();
+        //console.log($(".boxscroll").height());
   }
- 
+
 }
 
 
+function initChats(flag){
+
+
+    var flag = "online";
+    if($('#allUsersList').hasClass("selected")){
+      flag = "all";
+    }
+    sendRequest(flag,'');
+}
+
+function sendRequest(flag, name){
+  var user_id = $('#host_port').attr('data-user');
+  if (!user_id) {
+    user_id = 0;
+  }
+
+  socket.emit("init_chat_page",{user_id:user_id,"t_zone":getTimeZone(),"flag":flag, "name":name});
+}
 
 $(document).ready(function(){
-  // initiaze dates 
+  // initiaze dates
 
    function UserProfileInfo( userId){
       var html = createUserProfile(chatUserData, userId);
-        $('#userProfile').html(html);    
-      }  
+        $('#userProfile').html(html);
+      }
 
+    //REQUEST DATA FROM SERVER
+    initChats();
+
+    //get data from server
+    socket.on("send_data_chat",function(data){
+      if (checkObject(data)) {
+          console.log("datta",data);
+          if (checkObject(data.online_users) && checkObject(data.online_users.data)) {
+              createUserList(data.online_users.data, 1);
+          }
+
+      }
+    });
 
 
 $(document).on('click', '#chatUserList .list-group-item',function(){
-    
+
     $('#chatUserList .list-group-item').removeClass("selected");
     $(this).toggleClass("selected");
 
-    var usrId = $(this).attr('data-userid');  
+    var usrId = $(this).attr('data-userid');
 
-UserProfileInfo(usrId);
-   
+    UserProfileInfo(usrId);
+
   });
 
 
@@ -314,20 +311,30 @@ $(document).on('click', '#activeUserBtn',function(){
   $(this).addClass('selected');
   $('#allUsersList').removeClass('selected');
 
-  createUserList(chatUserData, "UserInfo", 1); 
-   
+  sendRequest("online");
+
   });
 
 
 $(document).on('click', '#allUsersList',function(){
   $(this).addClass('selected');
   $('#activeUserBtn').removeClass('selected');
-  createUserList(chatUserData, "UserInfo", 0); 
-   
+  //createUserList(chatUserData, "UserInfo", 0);
+  sendRequest("all");
+
   });
+//for text input event
+$("#name_search").on("keypress",function(event){
+  var keycode = event.keyCode || event.which;
+  if(keycode == '13') {
+    if ($(this).val() && $(this).val().trim() !== '') {
+        sendRequest("all",$(this).val());
+    }
+
+  }
+});
 
 
-  createUserList(chatUserData, "UserInfo", 1); 
 
   onlinechat(messages);
 

@@ -18,7 +18,8 @@ function submitFilters() {
       "toDate":0,
       "socketId":"",
       "limit":10,
-      "offset":0
+      "offset":0,
+      "flag":"by_all"
     };
     if ($('#text_input').val()) {
         filter['company'] = $('#text_input').val();
@@ -52,10 +53,13 @@ $(document).ready(function(){
       console.log("got feedback from server",data);
       if (checkObject(data)) {
           $('#feedback_table').html("");
+          setTimeout(function(){$("#feedback_table").find(".loader").hide();}, 1000);
           createFeedback(data);
       } else {
           // $('#feedback_table').html('<p class="bg-danger">No Data Found.</p>');
           // $('#data_msg').html();
+          setTimeout(function(){$("#feedback_table").find(".loader").hide();}, 1000);
+          showAlert('#feedback_table');
       }
 
 

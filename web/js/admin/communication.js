@@ -12,7 +12,10 @@
 function createList(data, flag){
 
 
+  // var html = "<div class='kart-loader loader'><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div></div><div class='alertMsg'>Data not found</div>";
   var html = "";
+
+
 
   if (checkObject(data)) {
 
@@ -41,6 +44,8 @@ function createList(data, flag){
 
 
 
+
+
         html += "</span></span><span class='profileNameWrp'>"
         console.log(data[key]);
         if (data[key].name) {
@@ -58,8 +63,9 @@ function createList(data, flag){
 
     }
 
-}
+  }
   return html;
+
 }
 
 
@@ -71,8 +77,10 @@ function createUserList(data, flag){
 
       var html = createList(data, flag);
         $('#chatUserList').html(html);
+
+
         $(".boxscroll").getNiceScroll().resize();
-        //console.log($(".boxscroll").height());
+
     } else{
 
         setTimeout(function(){$("#chatUserList").find(".loader").hide();}, 1500);
@@ -200,6 +208,7 @@ function onlinechat(messages){
 
         }else if(messages["message"][row].type && messages["message"][row].type == "bot"){
              //console.log("bot" + messages["message"][row].username);
+
              html = ""
 
              html += "<div class='textWrpRow userTxt'>"
@@ -228,13 +237,15 @@ function onlinechat(messages){
              //console.log("user  " + messages["message"][row].username);
 
              $('#chat_message_container').append(html);
-             $(".boxscroll").getNiceScroll().resize();
+
+             // $(".boxscroll").getNiceScroll().resize();
 
         }
       }
 
     }
-      $(".boxscroll").getNiceScroll().resize();
+
+      // $(".boxscroll").getNiceScroll().resize();
         //console.log($(".boxscroll").height());
   }
 

@@ -40,6 +40,7 @@ class FinanceAccumulator(object):
         if unique_id not in self.all_calls_data:  self.all_calls_data[unique_id] = { "fresh_data_keys" : [] }
         if "submited" not in redis_data[unique_id]: redis_data[unique_id]["submited"] = False
         if "submited" not in self.all_calls_data[unique_id]:  self.all_calls_data[unique_id]["submited"] = False
+        
         if fresh_data and data:
             if crawler_name not in self.all_calls_data[unique_id]["fresh_data_keys"]:
                 self.all_calls_data[unique_id]["fresh_data_keys"].append(crawler_name)

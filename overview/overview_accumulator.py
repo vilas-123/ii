@@ -16,7 +16,7 @@ class OverviewAccumulator(object):
             
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
         self.all_calls_data = {}
-        self.total_sources = 4
+        self.total_sources = self.config["overview_sources"]
         self.ttl = 800000
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -49,17 +49,18 @@ class OverviewAccumulator(object):
                 self.all_calls_data[unique_id] = { "fresh_data_keys" : [] }
                 
             if fresh_data:
-                if "overview" in data and any(value for value in data["overview"].values()):
-                    if crawler_name not in self.all_calls_data[unique_id]["fresh_data_keys"]:
-                       self.all_calls_data[unique_id]["fresh_data_keys"].append(crawler_name)
-                    if crawler_name not in redis_data[unique_id]["fresh_data_keys"]:
-                       redis_data[unique_id]["fresh_data_keys"].append(crawler_name)
+                # if "overview" in data and any(value for value in data["overview"].values()):
+                if crawler_name not in self.all_calls_data[unique_id]["fresh_data_keys"]:
+                   self.all_calls_data[unique_id]["fresh_data_keys"].append(crawler_name)
+                if crawler_name not in redis_data[unique_id]["fresh_data_keys"]:
+                    redis_data[unique_id]["fresh_data_keys"].append(crawler_name)
                 
                 
             redis_data[unique_id][crawler_name] = data
             self.all_calls_data[unique_id][crawler_name] = data
-            
-            if len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys"]))) == self.total_sources:
+
+            if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
+            # if len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys"]))) == self.total_sources:
                 data_dict[unique_id] = self.all_calls_data[unique_id]
                 data_dict["unique_id"] = unique_id
                 print "*"*100

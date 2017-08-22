@@ -26,7 +26,7 @@ class MongoGetStore(object):
             source_collection = self.source_db[str(collection_name)]
             records = source_collection.find({"company_id": company_id})
             for record  in records:
-                print "Data retreived for! ", collection_name , "from mongo.",
+                # print "Data retreived for! ", collection_name , "from mongo.",
                 del record["_id"]
                 result.append(record)
         except:
@@ -107,9 +107,12 @@ class MongoGetStore(object):
         company_id = resp_obj["company_id"]
         collection_name = resp_obj["collection_name"]
         source_collection = self.source_db[str(collection_name)]
+        query_dict = {"source_name": resp_obj["source_name"], "company_id": resp_obj["company_id"]}
+        
         try:
             # if not source_collection.find({"company_name": company_name}).count():
-            source_collection.insert_one(resp_obj)
+            # source_collection.insert_one(resp_obj)
+            source_collection.update(query_dict, resp_obj, upsert = True)
             print resp_obj["company_id"], ":==>> data inserted in mongo!"
             # else: print "Data is already avaliable for: ", collection_name
         except:
@@ -198,7 +201,7 @@ class MongoGetStore(object):
             for record in records:
                 search_list = record["company_data_list"]
                 break
-            print "Data retreived for ", collection , "from mongo."
+            print "Data retreived for ", company_name , "from mongo."
         except:
             print "\t\t Exception in getComapnyList: ", traceback.format_exc()
 

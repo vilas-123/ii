@@ -73,6 +73,7 @@ class ProfileFinder(object):
         # self.seleniumLogin()
         self.linkedinLogin()
         print "Now ready ..."
+        self.twitter_threshold = 172800   #total seconds in 2 days
     
     def botPPTgen(self, ppl_data, data_dict):
         session_id = data_dict["session_id"]
@@ -374,7 +375,7 @@ class ProfileFinder(object):
     def getPerson(self, gearman_job, job):
         default_output = {
                 "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-                "contact":{ "website":[], "twitter_id":[], "email":"", "linkedin":""},
+                "contact":{"website" : [],"address_dict" : {"building":"","street" : "","locality":"","city" : "","state" : "","zip" : "","country" : ""},"mobile" : [],"twitter_id" : [],"linkedin" : "","phone" : [],"address" : "","email" : [],"fax": []},
                 "education":[],
                 "experience":[],
                 "skills" : [],
@@ -384,7 +385,9 @@ class ProfileFinder(object):
                 "honors":[],
                 "interests":{"influencers":[],"companies":[],"groups":[],"schools":[]},
                 "company_overview": {},
-                "existing_customer": False
+                "news":[],
+                "existing_customer": False,
+                "excel_info":{}
             }
         print "inside getPerson... "
         data_dict = json.loads(job.data)
@@ -435,6 +438,7 @@ class ProfileFinder(object):
                         data_to_send['info'] = result
                 if not data_to_send:
                     data_to_send = self.getData(data_dict, name, company)
+                        
 
                 # if not data_to_send:
                 #     blank_flag = self.mongo_obj.checkInBlankCollection(name, company)
@@ -477,7 +481,7 @@ class ProfileFinder(object):
                                     "linkedIn_handle" : link
                                     }, default_output)
                         #--------added becoz linkedin handle recevied from discover is sometimes wrong end---
-                        
+
                         if not data_to_send:
                             data_to_send = self.bloomberg_obj.start(name,company, default_output)
                 # if data_to_send:
@@ -489,7 +493,7 @@ class ProfileFinder(object):
                     data_to_send["name"] = name
                 if "company" not in data_to_send:
                     data_to_send["company"] = company
-                
+
                 #------- save db data for twitter start-----
                 # twitonomy_data_from_db = {"most_retweeted" : {}, "hashtags_most_used" : {}}
                 # twitter_data_from_db = {}
@@ -503,24 +507,33 @@ class ProfileFinder(object):
                 #------- save db data for twitter end -----
  
                 if data_to_send["info"]["profile"]["name"]:
-                    #--------------add tweets start----------------
-                    if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
-                        print "Found twitter_link from linkedin.py"
-                        twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]
-            
-                        data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
-
-                    if not data_to_send["info"]['twitter_details']:
-                        # twitter_link = "billgates"
-                        if twitter_link:
-                            print "Found twitter_link from get_linkedin.py"
+                    crawled_timestamp = data_to_send.get("crawled_timestamp",0)
+                    current_timestamp = int(time.time())
+                    timestamp_diff = current_timestamp - crawled_timestamp
+                    print "Crawled Time difference (in seconds): ", timestamp_diff
+                    if timestamp_diff > self.twitter_threshold:
+                        #--------------add tweets start----------------
+                        if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
+                            print "Found twitter_link from linkedin.py"
+                            twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]
+                
                             data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
-                        else:
-                            twitter_link = self.obj_twitter_search.search_person(name, company)
+    
+                        if not data_to_send["info"]['twitter_details']:
+                            # twitter_link = "billgates"
                             if twitter_link:
-                                print "Found twitter_link from get_twitter.py"
+                                print "Found twitter_link from get_linkedin.py"
                                 data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
-
+                            else:
+                                twitter_link = self.obj_twitter_search.search_person(name, company)
+                                if twitter_link:
+                                    print "Found twitter_link from get_twitter.py"
+                                    data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
+    
+                        print "twitter_link----------",twitter_link
+                        if "news" not in data_to_send["info"]:
+                            data_to_send["info"]["news"] = self.news_obj.main(company, name)
+                        data_to_send["crawled_timestamp"] = int(time.time())
                     #--- add twitter data from db if no data found start----
                     # if not data_to_send["info"]['twitter_details']:
                     #     data_to_send["info"]['twitter_details'] = twitter_data_from_db
@@ -529,13 +542,13 @@ class ProfileFinder(object):
                     #     data_to_send["info"]['twitter_details']["most_retweeted"] = twitonomy_data_from_db["most_retweeted"]
                     #--- add twitter data from db if no data found end----
                     #--------------add tweets end----------------
-                    print "twitter_link----------",twitter_link
-                    if "news" not in data_to_send["info"]:
-                        data_to_send["info"]["news"] = self.news_obj.main(company, name)
+
                     if company_overview:
                         data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
                     if company.strip():
                         data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
+                    if company_id:
+                        data_to_send["company_id"] = company_id
                     self.mongo_obj.insert(data_to_send)
                 else:
                     print "no data found for :",name,",",company

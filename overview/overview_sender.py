@@ -9,8 +9,11 @@ from copy import deepcopy
 from bs4 import BeautifulSoup as bs
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
+from common.crawl_status_provider import cleanData
 import traceback
 from socketIO_client import SocketIO
+from common.data_analyzer import DataAnalyzer
+from common.platform_redis import PlatfromCacheDb
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class OverviewSender(object):
@@ -23,6 +26,8 @@ class OverviewSender(object):
             self.worker_names = json.load(worker_names)
     
         self.threshold = -5
+        self.cache_obj = PlatfromCacheDb()
+        self.data_analyzer_obj = DataAnalyzer()
         self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
@@ -37,22 +42,48 @@ class OverviewSender(object):
         timestamp = data_dict["timestamp"]
         overview_dict = data_dict[unique_id]
         fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
-        del data_dict[unique_id]["fresh_data_keys"]
+        data_dict = cleanData(data_dict, unique_id)
         ppt_found_flag = data_dict.get("ppt_found", False)
         company_dict = data_dict["company_data"]
         socket_id = data_dict["socket_id"]
-        
         company_name , company_id = "" , ""
+        crawled_timestamp_dict = {}
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
+
+        try:
+            if not data_dict["platform_redis_data"]:
+                crawled_timestamp_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
+                
+                if fresh_data_keys:
+                    overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
+                
+                overview_dict, data_changed = self.data_analyzer_obj.overviewAnalyzer(data_dict["stored_data"], overview_dict)
+                old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
+
+                if fresh_data_keys:
+                    for data_key, data_val in overview_dict.items():
+                        if data_key in fresh_data_keys:
+                            crawled_timestamp_dict[data_key] = timestamp
+                        # if data_key in fresh_data_keys and "overview" in data_val and (data_val["overview"] and any(value for value in data_val["overview"].values())):
+                            self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name": self.config["overview_collection"],
+                                                             "company_name": company_name, "company_id": company_id,
+                                                             "company_data": data_val, "source_name" : data_key})
+
+                self.cache_obj.storeTabData("overview", company_id, old_overview_json, replica_json, crawled_timestamp_dict)
+
+            else:
+                old_overview_json = data_dict["platform_redis_data"]["company_data"]
+                replica_json = data_dict["platform_redis_data"]["replica"]
+                company_id = data_dict["platform_redis_data"]["company_id"]
+        except Exception as e:
+            print "Exception in overview sender", e
+
+
+        if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
+            data_changed = [ True ]
         
-        print "fresh_data_keys", fresh_data_keys
-        if fresh_data_keys:
-            overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
-
-        old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
-
         if not ppt_found_flag and not "ppt_flag" in data_dict:
             overviewToPpt = deepcopy(old_overview_json)
             
@@ -71,16 +102,7 @@ class OverviewSender(object):
                         "req_obj_discover" : data_dict["req_obj_discover"]
                         }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-
-
-        if fresh_data_keys:
-            for data_key, data_val in overview_dict.items():
-                if data_key in fresh_data_keys and "overview" in data_val and (data_val["overview"] and any(value for value in data_val["overview"].values())):
-                    self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name": self.config["overview_collection"],
-                                                     "company_name": company_name, "company_id": company_id,
-                                                     "company_data": data_val, "source_name" : data_key})
-        
-        
+            
         bot_data_dict = {"timestamp": data_dict["timestamp"],
                     "socket_id": data_dict["socket_id"],
                     "query": data_dict["query"],
@@ -89,18 +111,16 @@ class OverviewSender(object):
                     "tab_name": "overview",
                     "company_dict": company_dict }
             
-            
-        
-            
-        if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())):
-            if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
+        if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())) :
+            if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
                 # return json.dumps(old_overview_json)
 
                 if "ppt_flag" in data_dict:
                     socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
                     del socketIOBot
-            elif data_dict["channel"] not in ["SFB"]:
+            elif data_dict["channel"] not in ["SFB"] and any(data_changed):
+
                 print "data", json.dumps(old_overview_json, indent=3)
                 socketIO.emit('tata_overview', {"company_data" : old_overview_json,
                                                 "replica" : {"company_data": replica_json, "company_name" : company_name } ,
@@ -108,20 +128,26 @@ class OverviewSender(object):
                                                 "crawled_timestamp" : timestamp,
                                                 "source_name" : "kable",
                                                 "sId" : socket_id})
-                
+
         elif data_dict["channel"] not in ["SFB"]:
             socketIO.emit('tata_overview', {"company_data" : {}, "sId" : socket_id})
 
-        if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"]:
+        if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
             # return json.dumps(old_overview_json)
             if "ppt_flag" in data_dict:
                 socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                 socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
                 del socketIOBot
 
+
         return json.dumps({})
             
-            
+    def getCrawledTimestamp(self, overview_dict, crawled_timestamp_dict):
+        for source, source_val in overview_dict.items():
+            if "_crawled_timestamp" in source:
+                temp_source = source.split("_crawled_timestamp")[0]
+                crawled_timestamp_dict[temp_source] = source_val
+        return crawled_timestamp_dict
     
     def dataConversionOverview(self, total_data, mongo_company_name, timestamp, fresh_data_keys ):
         # total_data = {}
@@ -213,7 +239,6 @@ class OverviewSender(object):
             except:
                 continue
             
-        # 
         if tmp_dct:
             highest_score = max(tmp_dct.keys(), key=int)
             if int(highest_score) > self.threshold:

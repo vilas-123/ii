@@ -56,7 +56,6 @@ class OverviewWikiCrawler(object):
         
     def overviewWikiCrawler(self, gjob, gdata):
         
-        # def overviewWikiCrawler(self, original_comp_name, company, comp_url, overview, req_obj):
         data_dict = json.loads(gdata.data)
         company_dict = data_dict["company_data"]
         comp_url = ""
@@ -68,8 +67,10 @@ class OverviewWikiCrawler(object):
         data_dict["fresh_data"] = False
         company_name = ""
         company_id = ""
+        unique_id = data_dict["unique_id"]
         company_dict = data_dict["company_data"]
-        data_from_mongo = {}
+        data_from_mongo = data_dict[unique_id].get("wikipedia", {})
+        crawl_status = data_dict[unique_id].get("wikipedia_crawl_status", True)
         
         if company_dict:
             company_name = company_dict[0]["company_name"]
@@ -77,16 +78,8 @@ class OverviewWikiCrawler(object):
             comp_url = company_dict[0]["stripped_url"]
             search_term = company_dict[0]["search_term"]
             
-        req_obj = { "collection_name": self.config["overview_collection"],  "company_id": company_id }
-        
-        for record in self.mongo_obj.getCompanyData(req_obj):
             
-            if "wikipedia" in record.get("source_name", ""):
-                data_from_mongo = record["company_data"]
-                data_dict["data"] = data_from_mongo
-                break
-            
-        if not data_from_mongo:
+        if crawl_status:
             try:
                 try:
                     final_link = ""
@@ -109,6 +102,8 @@ class OverviewWikiCrawler(object):
                 data_dict["data"] = overview_json
             except Exception as e:
                 print e
+        else:
+            data_dict["data"] = data_from_mongo
             
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
 

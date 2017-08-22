@@ -8,6 +8,7 @@ from copy import deepcopy
 import pymongo
 from pymongo import MongoClient
 import time
+from common.platform_redis import PlatfromCacheDb
 
 class UpdateFeedback(object):
 
@@ -16,6 +17,7 @@ class UpdateFeedback(object):
             self.config = json.load(filename)
         mongo_client = MongoClient()
         self.cln_obj = Cleaner()
+        self.cache_db = PlatfromCacheDb()
         print "\n Inside UpdateFeedback Worker....."
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -204,11 +206,14 @@ class UpdateFeedback(object):
                 for key in data_dict["data"]:
                     if key in check_keys:
                         dump_doc[key] = data_dict["data"][key]
+                
                 print json.dumps(dump_doc, indent = 4)
                 self.updateFeedbackCollection(dump_doc)
                 self.updateCompanyCollection(dump_doc)
+                self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
                 self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
                 print "\n call sent to feedback : ", data_to_send
+                
             else:
                 # {"company_name" : "", "tab_name" : "", "feedback_text": "", "flag" : "",  "socket_id" : ""}
                 print "\n received data for tab feedback functionality : ", json.dumps(data_dict, indent = 4)

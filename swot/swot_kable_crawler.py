@@ -34,22 +34,17 @@ class SWOTKableCrawler(object):
         company_name = ""
         company_id = ""
         company_dict = data_dict["company_data"]
-        data_from_mongo = {}
+        unique_id = data_dict["unique_id"]
+        data_from_mongo = data_dict[unique_id].get("kable", {})
+        crawl_status = data_dict[unique_id].get("kable_crawl_status", True)
+        
         try:
             if company_dict:
                 company_name = company_dict[0]["company_name"]
                 company_id = company_dict[0]["id"]
                 
-            req_obj = { "collection_name": self.config["swot_collection"], "company_id": company_id }
-    
-            for record in self.mongo_obj.getCompanyData(req_obj):
-                if "kable" in record.get("source_name", ""):
-                    data_from_mongo = record["company_data"]
-                    data_dict["data"] = data_from_mongo
-                    break
-                
             
-            if not data_from_mongo:
+            if crawl_status:
                 data_dict["fresh_data"] = True
                 kable_json = data_dict["kable_json"]
                 summary_link = data_dict["summary_link"]
@@ -60,6 +55,8 @@ class SWOTKableCrawler(object):
                 except Exception as e:
                     print "Error in Swot", e
                 data_dict["data"] = swot_json
+            else:
+                data_dict["data"] = data_from_mongo
         except Exception as e:
             print "Exception in Swot kable crawler", e
 

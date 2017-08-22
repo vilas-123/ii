@@ -77,6 +77,8 @@ class AskReport(object):
 		return temp_data
 		
 	def getCountries(self, gjob, gdata):
+		
+		
 		print "call received"
 		sources = []
 		data_dic = json.loads(gdata.data)
@@ -92,6 +94,11 @@ class AskReport(object):
 		output = []
 		check_url = ""
 		stripped_check_url = ""
+		
+		unique_id = data_dic["unique_id"]
+		data_from_mongo = data_dic[unique_id].get("ask", {})
+		crawl_status = data_dic[unique_id].get("ask_crawl_status", True)
+
 		if company_dict:
 			company_name = company_dict[0]["stripped_name"]
 			company_id = company_dict[0]["id"]
@@ -105,17 +112,17 @@ class AskReport(object):
 				stripped_check_url = check_url
 			# print check_url, "\n", stripped_check_url
 			print json.dumps(company_dict[0], indent = 4)
-		req_obj = { "collection_name": self.config["geographic_collection"], "company_id": company_id }
-		
-		for record in self.mongo_obj.getCompanyData(req_obj):
-			if "ask" in record.get("source_name", ""):
-				data_from_mongo = record["company_data"]
-				data_dic["data"]["country_list"] = data_from_mongo
-				data_dic["data"]["source_link"] = record.get("source_link", "")
-				print "data received from mongo...!!!"
-				break
+		# req_obj = { "collection_name": self.config["geographic_collection"], "company_id": company_id }
+		# 
+		# for record in self.mongo_obj.getCompanyData(req_obj):
+		# 	if "ask" in record.get("source_name", ""):
+		# 		data_from_mongo = record["company_data"]
+		# 		data_dic["data"]["country_list"] = data_from_mongo
+		# 		data_dic["data"]["source_link"] = record.get("source_link", "")
+		# 		print "data received from mongo...!!!"
+		# 		break
 
-		if not data_from_mongo:
+		if crawl_status:
 			try:
 				st = time.time()
 				data_dic["fresh_data"] = True
@@ -210,6 +217,9 @@ class AskReport(object):
 				print stime
 			except Exception as e:
 				print traceback.format_exc()
+		else:
+		   data_dic["data"] = data_from_mongo
+		   
 		self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
 		print "send to---------------------> accumulator"
 		return json.dumps({})

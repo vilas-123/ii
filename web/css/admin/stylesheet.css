@@ -70,9 +70,9 @@ filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#0073bb', end
  no-repeat; float: left; margin: -7px 20px -7px 0;position: absolute;  left: 10px;margin-top: -5px;}
 a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .communication_Filter {padding: 8px 0; margin-left: 30px;}
-.user_Wrp {background: #cfd8e3; min-height: 420px; padding: 20px 10px;}
+.user_Wrp {background: #cfd8e3; padding: 20px 10px;}
 .commun_profile_Wrp {background: #fcfdfe; min-height: 420px; padding: 20px;}
-.commun_Chat_Wrp {background: #e0e6ed; min-height: 420px; padding: 20px; position: relative;}
+.commun_Chat_Wrp {background: #e0e6ed; /*min-height: 420px;*/ padding: 20px; position: relative;}
 .profileWrp {border-bottom: 1px solid #d4d4d5; padding-bottom: 20px; margin-bottom: 20px;}
 .userPic {float: left; width: 41px; height: 52px; margin-right: 20px;}
 .userInfo {float: left;}
@@ -83,7 +83,7 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .commun_profile_Wrp .list-group-item {font-size: 12px; padding: 5px 15px;}
 .commun_profile_Wrp .list-group-item .badge {padding: 3px 7px; width: 150px; border-radius: 0px;
     background: none;}
-.commun_onlineUsersList {padding-right: 10px; height: 303px; /*overflow-y: auto;*/} 
+.commun_onlineUsersList {padding-right: 10px; /*height: 303px; */overflow-y: auto;} 
 .commun_onlineUsersList .profileThum {width: 40px; height: 40px; border-radius: 40px; 
 	background: url(../../images/admin/photo.jpg) center center no-repeat;} 
 .commun_onlineUsersList .list-group-item span {display: block;}	  
@@ -98,7 +98,7 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .myTextWrp {position: absolute;bottom: 0px; width: calc(100% - 40px);}
 .myTextWrp .form-control {box-shadow: none;}
 .myTextWrp .form-group {margin-bottom: 20px;}
-.chatTextBoxWrp {position: absolute; bottom: 74px; width: calc(100% - 40px); max-height: 330px; overflow: auto;}
+.chatTextBoxWrp {position: absolute; bottom: 74px; width: calc(100% - 40px); /*max-height: 330px;*/ overflow: auto;}
 .textWrpRow {display: block; width: 100%; padding: 10px 0;}	
 .textBox {width: calc(100% - 60px); border: 1px solid #d4dde5; padding: 10px 10px; background: #fff;
 	font-size: 12px; color: #08314a; border-radius: 4px; position: relative; 
@@ -133,7 +133,8 @@ button {outline: 0px!important;}
     color: #E1434D;
     font-weight: 400;
     margin-top: 35%;
-    display: none;}
+    display: none;
+  }
 
 /*************nice scrollbar style*********/
 #boxframe {

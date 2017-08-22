@@ -12,7 +12,9 @@
 function createList(data, flag){
 
 
+  // var html = "<div class='kart-loader loader'><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div><div class='sheath'><div class='segment'></div></div></div><div class='alertMsg'>Data not found</div>";
   var html = "";
+
 
   if (checkObject(data)) { 
 
@@ -57,7 +59,11 @@ function createList(data, flag){
           html += "<p>"+ data[key].shortDescription +"</p>";
         }
               
-      html += "</span><span class='clearfix'></span></li>"        
+      html += "</span><span class='clearfix'></span></li>"   
+
+      //$(".boxscroll").getNiceScroll().resize(); 
+
+
 
       }
 
@@ -98,13 +104,18 @@ function createList(data, flag){
               
       html += "</span><span class='clearfix'></span></li>"
 
+      //$(".boxscroll").getNiceScroll().resize(); 
+
+
       
     }
          
     }
+
+    $(".boxscroll").getNiceScroll().resize(); 
  
 }
-  return html; 
+  return html;   
 }
 
 
@@ -116,8 +127,9 @@ function createUserList(data, key, flag){
 
       var html = createList(data[key], flag);
         $('#chatUserList').html(html);
-        $(".boxscroll").getNiceScroll().resize(); 
-        //console.log($(".boxscroll").height()); 
+        
+        $(".boxscroll").getNiceScroll().resize();         
+
     } else{    
 
         setTimeout(function(){$("#chatUserList").find(".loader").hide();}, 1500);
@@ -240,7 +252,7 @@ function onlinechat(messages){
 
              $('#chat_message_container').append(html);
 
-             $(".boxscroll").getNiceScroll().resize(); 
+             // $(".boxscroll").getNiceScroll().resize(); 
              
     
         }else if(messages["message"][row].type && messages["message"][row].type == "bot"){      
@@ -273,13 +285,13 @@ function onlinechat(messages){
              //console.log("user  " + messages["message"][row].username);                   
 
              $('#chat_message_container').append(html);
-             $(".boxscroll").getNiceScroll().resize(); 
+             // $(".boxscroll").getNiceScroll().resize(); 
 
         }
       }
 
     }
-      $(".boxscroll").getNiceScroll().resize(); 
+      // $(".boxscroll").getNiceScroll().resize(); 
         //console.log($(".boxscroll").height()); 
   }
  

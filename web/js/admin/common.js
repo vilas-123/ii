@@ -69,10 +69,8 @@ function getTimeZone(){
 * params --
 * return --
 */
+
 $(document).ready(function(){
-
-
-
 
 
 
@@ -92,9 +90,9 @@ $(document).ready(function(){
   } catch (e) {
     // TODO: handle error;
   }
-  socket.on("connect",function(data){
-      socket.emit("connected",{});
-  });
+  // socket.on("connect",function(data){
+  //     socket.emit("connected",{});
+  // });
 
   // initiaze dates
   $('.input-daterange').datepicker({
@@ -125,21 +123,124 @@ $(document).ready(function(){
   });
 
 
-  /*********  Calculating display bord's height   *********/      
 
-      var WindowHeight = $(window).innerHeight();
-            var headerHeight = $(".subHeader").height() + $(".navbar").height();
-            var Height =  (WindowHeight - headerHeight) - 80;                    
+
+  /*********  Calculating display bord's height   *********/ 
+
+                        var WindowHeight = $(window).innerHeight();
+                        var windowWidth = $(window).innerWidth();
+                        var headerHeight = $(".subHeader").height() + $(".navbar").height();
+                        var Height =  (WindowHeight - headerHeight) - 80;  
+
+                        var windowWidth = $(window).innerWidth();                  
+                        var WindowHeight = $(window).innerHeight();
+                        var headerHeight = $(".subHeader").height() + $(".navbar").height();
+                        var Height =  (WindowHeight - headerHeight) - 80;  
+                        //console.log(Height);                  
+
+            if(windowWidth >= 992) {   
+
+                        $("#displayBord").height(Height);
+                        $(".commun_profile_Wrp").height(Height - 40);
+                        $(".user_Wrp").height(Height - 40);
+                         $(".commun_Chat_Wrp").height(Height - 40);
+                        //$(".commun_Chat_Wrp").css("max-height", (Height - 40));
+
+                        var chatWrapHeight =  $(".commun_Chat_Wrp").height()
+                        var chatMaxHeight = chatWrapHeight - 74;     
+                        var communication_list_maxHeight =   chatWrapHeight - 77;      
+                        $(".chatTextBoxWrp").css('max-height', chatMaxHeight);
+                        $(".commun_onlineUsersList").css('height', communication_list_maxHeight); 
+
+            }else{
+
+                        $("#displayBord").height("auto");
+                        $(".commun_profile_Wrp").height(487);
+                        $(".user_Wrp").height(487);
+                         $(".commun_Chat_Wrp").height(487);
+                        //$(".commun_Chat_Wrp").css("max-height", (Height - 40));
+                        $(".chatTextBoxWrp").css('max-height', 373);
+                        $(".commun_onlineUsersList").css('height', 365); 
+
+            }
+                        
+                          
+                        
               
-            $("#displayBord").height(Height);
-      //       $(".commun_profile_Wrp").height(Height - 40);
-      //       $(".user_Wrp").height(Height - 40);
-      //       $(".commun_Chat_Wrp").height(Height - 40);
-
-      //       var chatWrapHeight =  $(".commun_Chat_Wrp").height()
-      //       var chatMaxHeight = chatWrapHeight - 74;             
-      //       $(".chatTextBoxWrp").css('height', chatMaxHeight);
             
+            
+            
+            $(window).resize(function(){
+                        var WindowHeight = $(window).innerHeight();
+                        var windowWidth = $(window).innerWidth();
+                        var headerHeight = $(".subHeader").height() + $(".navbar").height();
+                        var Height =  (WindowHeight - headerHeight) - 80;  
+
+                        var windowWidth = $(window).innerWidth();                  
+                        var WindowHeight = $(window).innerHeight();
+                        var headerHeight = $(".subHeader").height() + $(".navbar").height();
+                        var Height =  (WindowHeight - headerHeight) - 80;  
+                        //console.log(Height);                  
+
+            if(windowWidth >= 992) {   
+
+                        $("#displayBord").height(Height);
+                        $(".commun_profile_Wrp").height(Height - 40);
+                        $(".user_Wrp").height(Height - 40);
+                         $(".commun_Chat_Wrp").height(Height - 40);
+                        //$(".commun_Chat_Wrp").css("max-height", (Height - 40));
+
+                        var chatWrapHeight =  $(".commun_Chat_Wrp").height()
+                        var chatMaxHeight = chatWrapHeight - 74;     
+                        var communication_list_maxHeight =   chatWrapHeight - 77;      
+                        $(".chatTextBoxWrp").css('max-height', chatMaxHeight);
+                        $(".commun_onlineUsersList").css('height', communication_list_maxHeight); 
+
+            }else{
+
+                        $("#displayBord").height("auto");
+                        $(".commun_profile_Wrp").height(487);
+                        $(".user_Wrp").height(487);
+                         $(".commun_Chat_Wrp").height(487);
+                        //$(".commun_Chat_Wrp").css("max-height", (Height - 40));
+                        $(".chatTextBoxWrp").css('max-height', 373);
+                        $(".commun_onlineUsersList").css('height', 365); 
+
+            } 
+            
+            $(".boxscroll").getNiceScroll().resize(); 
+
+
+                      
+
+
+            });
+
+  
+
+
+
+        /***************
+        function to Load more table rows 
+        in multiple of 15 
+        ********************************/
+
+
+        var Scroll_offset = 15;
+
+        $("#displayBord").on('scroll' , function(){
+        var scrollTop    = this.scrollTop;
+        var scrollHeight = $(this).prop("scrollHeight") - 50;
+               
+            if(scrollHeight <= (scrollTop + Height)){
+            console.log("load More Items");
+
+               
+           }
+        });
+
+
+
 
 
 
@@ -164,7 +265,7 @@ function createTable(data, divId){
     var headings = Object.keys(data[0]);
       if (checkObject(headings)) {
         var hd_class_name  = '';
-        html += '<thead><tr>';
+        html += '<table class="table table-hover"><thead><tr>';
         html += '<th style="padding-left: 20px;">No</th>';
         for(row in headings){
           if (headings[row] == "sentiment") {
@@ -179,7 +280,7 @@ function createTable(data, divId){
         html += '</tr></thead>';
 
       // create row
-        html += '<tbody>';
+        html += '<tbody id="tableList">';
         var cnt = 1;
         var sh_cnt = '';''
         for(row in data){
@@ -215,7 +316,7 @@ function createTable(data, divId){
           cnt++;
           html += '</tr>';
         }
-        html += '</tbody>';
+        html += '</tbody></table>';
       }
     }else{
         showAlert (divId);
@@ -226,7 +327,7 @@ function createTable(data, divId){
 
 function tableForGivenData(data, key , divId){
 
-    var html = createTable(data[key]);
+    var html = createTable(data[key], divId);
     $('#' + divId).html(html);
   }
 
@@ -262,18 +363,105 @@ function tableForGivenData(data, key , divId){
                                                                   "Date":"01-08-2017",
                                                                   "Time":"08:00 AM"}],
 
-            "FailedDownloadedData": [{"Name":"Swapnil",
-                                    "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                    "Date":"01-08-2017",
-                                    "Time":"08:00 AM"},
-                                                {"Name":"Swapnil",
-                                                "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                                "Date":"01-08-2017",
-                                                "Time":"08:00 AM"},
-                                                              { "Name":"Swapnil",
-                                                                "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                                                "Date":"01-08-2017",
-                                                                "Time":"08:00 AM"}],
+            "FailedDownloadedData": [{ "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                       { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                       { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                       { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                       { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                       { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                       { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                       { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"},
+                                     { "Name":"Swapnil",
+                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                       "Date":"01-08-2017",
+                                       "Time":"08:00 AM"}
+
+                                       ],
+
             "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
                                       {"name":"Tata Communication Pune, India","cnt":20},
                                       {"name":"IBM Technology Limited Pune, India","cnt":30},
@@ -387,6 +575,31 @@ var chatUserData = {
               "negativeFeedback": "9", 
               "no_of_downloads": "1", 
               "full_description": "Lorem Ipsum is simplyLorem  industry typesetting industry.",
+              "active_from": "8:00 pm"
+            }, {"photoLink":"../../images/admin/photo.jpg", 
+              "status":"offline", 
+              "username":"Arati Phadtare",
+              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting", 
+              "designation":"UI Developer", 
+              "userId": "JD9234967", 
+              "no_feedback":"20", 
+              "positiveFeedback":"3", 
+              "negativeFeedback": "9", 
+              "no_of_downloads": "12", 
+              "full_description": "Lorem Ipsum is simply typesetting industry.Lorem Ipsum is simply typesetting industry",
+              "active_from": "8:00 pm"
+            },
+            {"photoLink":"../../images/admin/photo.jpg", 
+              "status":"online", 
+              "username":"Johnathan Doe",
+              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting", 
+              "designation":"Designer", 
+              "userId": "JD0235567", 
+              "no_feedback":"20", 
+              "positiveFeedback":"4", 
+              "negativeFeedback": "7", 
+              "no_of_downloads": "12", 
+              "full_description": "LoremLorem Ipsum is simply typesetting industry Ipsum is simply typesetting industry.",
               "active_from": "8:00 pm"
             }]
           };

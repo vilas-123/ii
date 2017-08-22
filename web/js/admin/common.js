@@ -70,6 +70,8 @@ function getTimeZone(){
 * return --
 */
 
+var no_of_tablerow = 0 ;
+
 $(document).ready(function(){
 
 
@@ -125,6 +127,9 @@ $(document).ready(function(){
 
 
 
+
+
+
   /*********  Calculating display bord's height   *********/
 
                         var WindowHeight = $(window).innerHeight();
@@ -152,6 +157,7 @@ $(document).ready(function(){
                         $(".chatTextBoxWrp").css('max-height', chatMaxHeight);
                         $(".commun_onlineUsersList").css('height', communication_list_maxHeight);
 
+
             }else{
 
                         $("#displayBord").height("auto");
@@ -163,11 +169,6 @@ $(document).ready(function(){
                         $(".commun_onlineUsersList").css('height', 365);
 
             }
-
-
-
-
-
 
 
             $(window).resize(function(){
@@ -210,11 +211,9 @@ $(document).ready(function(){
 
             // $(".boxscroll").getNiceScroll().resize();
 
+  }
 
 
-
-
-            });
 
 
 
@@ -228,24 +227,33 @@ $(document).ready(function(){
 
         var Scroll_offset = 15;
 
+/***************
+        function to Load more table rows
+        in multiple of 15
+        ********************************/
+
         $("#displayBord").on('scroll' , function(){
         var scrollTop    = this.scrollTop;
         var scrollHeight = $(this).prop("scrollHeight") - 50;
 
+
             if(scrollHeight <= (scrollTop + Height)){
-            console.log("load More Items");
 
-
-           }
+            tableForGivenData(data, "failedQueryData", "failedQuery_table");
+            tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
+            tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
+            //console.log("again Callled");
+          }
         });
 
 
 
 
-
-
-
 });
+
+
+
+
 
 /*
 * this function creates html table for given data
@@ -255,9 +263,9 @@ $(document).ready(function(){
 function createTable(data, divId){
 
   setTimeout(function(){$("#"+ divId).find(".loader").hide();}, 1000);
-  //console.log(divId);
 
   var html = '';
+  var  no_of_tablerow = 0;
   if (checkObject(data)) {
 
 
@@ -283,16 +291,27 @@ function createTable(data, divId){
         html += '<tbody id="tableList">';
         var cnt = 1;
         var sh_cnt = '';''
+
         for(row in data){
+
           if (cnt < 10) {
             sh_cnt = "0"+cnt;
           } else {
             sh_cnt = cnt;
           }
-          html += '<td style="padding-left: 20px;">'+sh_cnt+'</td>';
+
+
+          console.log("aaa" , no_of_tablerow);
+
+
+
+
+          html += '<tr><td style="padding-left: 20px;">'+sh_cnt+'</td>';
           var rw_class_name = "";
           var rw_html = '';
+          console.log(data[row]);
           for(sub_row in data[row]){
+
             if (data[row][sub_row]) {
               rw_html = data[row][sub_row];
               if (sub_row == "sentiment") {
@@ -314,9 +333,16 @@ function createTable(data, divId){
             }
           }
           cnt++;
+          no_of_tablerow++;
           html += '</tr>';
+          console.log("----" , no_of_tablerow % 15);
+           if(no_of_tablerow % 15  == 0){
+            break;
+          }
         }
+
         html += '</tbody></table>';
+
       }
     }else{
         showAlert (divId);
@@ -334,133 +360,133 @@ function tableForGivenData(data, key , divId){
 
 
 
-   var data = {"feedbackData": [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
+  var data = {"feedbackData": [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
                                 "analyst":"Swapnil",
                                 "date":"01-08-2017",
                                 "time":"08:00 AM",
                                 "sentiment":"0"},
-                                {"feedback":"this is test feedback this is test feedback this is test feedback ",
-                                            "analyst":"Swapnil",
-                                            "date":"01-08-2017",
-                                            "time":"08:00 AM",
-                                            "sentiment":"0"},
-                                            {"feedback":"this is test feedback this is test feedback this is test feedback ",
-                                                        "analyst":"Swapnil",
-                                                        "date":"01-08-2017",
-                                                        "time":"08:00 AM",
-                                                        "sentiment":"1"}],
+                               {"feedback":"this is test feedback this is test feedback this is test feedback ",
+                                "analyst":"Swapnil",
+                                "date":"01-08-2017",
+                                "time":"08:00 AM",
+                                "sentiment":"0"},
+                               {"feedback":"this is test feedback this is test feedback this is test feedback ",
+                                "analyst":"Swapnil",
+                                "date":"01-08-2017",
+                                "time":"08:00 AM",
+                                "sentiment":"1"}
+                              ],
 
             "failedQueryData": [{"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
                                   "Name":"Swapnil",
                                   "Date":"01-08-2017",
                                   "Time":"08:00 AM"},
-                                                  {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                                  "Name":"Swapnil",
-                                                  "Date":"01-08-2017",
-                                                  "Time":"08:00 AM"},
-                                                                   {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                                                  "Name":"Swapnil",
-                                                                  "Date":"01-08-2017",
-                                                                  "Time":"08:00 AM"}],
+                                 {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                  "Name":"Swapnil",
+                                  "Date":"01-08-2017",
+                                  "Time":"08:00 AM"},
+                                 {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
+                                  "Name":"Swapnil",
+                                  "Date":"01-08-2017",
+                                  "Time":"08:00 AM"}
+                                ],
 
-            "FailedDownloadedData": [{ "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                       { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                       { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                       { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                       { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                       { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                       { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                       { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"},
-                                     { "Name":"Swapnil",
-                                       "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                       "Date":"01-08-2017",
-                                       "Time":"08:00 AM"}
-
-                                       ],
+            "FailedDownloadedData": [{
+                                        "Name": "a",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "b",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "c",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "d",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "e",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "f",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "g",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "h",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "i",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "j",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "k",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "l",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "m",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "n",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "o",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      },
+                                    {
+                                        "Name": "p",
+                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
+                                        "Date": "01-08-2017",
+                                        "Time": "08:00 AM"
+                                      }],
 
             "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
                                       {"name":"Tata Communication Pune, India","cnt":20},
@@ -656,6 +682,7 @@ var messages = {
   //  tableForGivenData(data, "feedbackData", "feedback_table");
   //  tableForGivenData(data, "failedQueryData", "failedQuery_table");
    tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
+   tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
 
 
 /*

@@ -294,43 +294,7 @@
                     <div class="segment"></div>
                 </div>
               </div>
-
-              <li class="list-group-item">
-                <span class="profileThum"><span class="status"></span></span>
-                <a href="#" class="profileName">Johnathan  Doe</a>
-                <span class="online_status">Active from<br/>08:00 am</span>
-                <span class="clearfix"></span>
-              </li>
-              <li class="list-group-item">
-                <span class="profileThum"><span class="status"></span></span>
-                <a href="#" class="profileName">Johnathan  Doe</a>
-                <span class="online_status">Active from<br/>08:00 am</span>
-                <span class="clearfix"></span>
-              </li>
-              <li class="list-group-item">
-                <span class="profileThum"><span class="status"></span></span>
-                <a href="#" class="profileName">Johnathan  Doe</a>
-                <span class="online_status">Active from<br/>08:00 am</span>
-                <span class="clearfix"></span>
-              </li>
-              <li class="list-group-item">
-                <span class="profileThum"><span class="status"></span></span>
-                <a href="#" class="profileName">Johnathan  Doe</a>
-                <span class="online_status">Active from<br/>08:00 am</span>
-                <span class="clearfix"></span>
-              </li>
-              <li class="list-group-item">
-                <span class="profileThum"><span class="status"></span></span>
-                <a href="#" class="profileName">Johnathan  Doe</a>
-                <span class="online_status">Active from<br/>08:00 am</span>
-                <span class="clearfix"></span>
-              </li>
-              <li class="list-group-item">
-                <span class="profileThum"><span class="status"></span></span>
-                <a href="#" class="profileName">Johnathan  Doe</a>
-                <span class="online_status">Active from<br/>08:00 am</span>
-                <span class="clearfix"></span>
-              </li>
+             
           </ul>
 
           </div>
@@ -409,9 +373,23 @@
     <script src="js/bootstrap.min.js"></script>
     <script src="js/admin/bootstrap-select.min.js"></script>
     <script src="/js/bootstrap-datepicker.js"></script>
+    <script src="/js/admin/enscroll-0.6.2.min.js"></script>
     <script src="/js/socket.js"></script>
     <script src="/js/jstz.min.js"></script>
     <script src="/js/admin/common.js"></script>
     <script src="/js/admin/admin.js"></script>
+    <script type="text/javascript">
+            // When the document is ready
+            $(document).ready(function () {
+
+                /***********EnScroller*****************/
+              $('.scrollbox3').enscroll({
+                      showOnHover: true,
+                      verticalTrackClass: 'track3',
+                      verticalHandleClass: 'handle3'
+              });
+
+            });
+    </script>
   </body>
 </html>

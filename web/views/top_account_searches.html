@@ -44,14 +44,14 @@
 
     <div class="container">
       <div class="row subHeader">
-        <div class="col-xs-12 col-sm-12 col-md-2">
+        <div class="col-xs-12 col-sm-12 col-md-3">
           <ul class="breadCrumb">
   <li><a href="/admin">Home</a></li>
   <li>Top Account Searches</li>
 </ul>
         </div>
 
-        <div class="col-xs-12 col-sm-12 col-md-10">
+        <div class="col-xs-12 col-sm-12 col-md-9">
 
 
         <form class="navbar-form  filters" id="search_form">
@@ -88,52 +88,54 @@
     <div class="container">
     <div class="row">
       <div class="col-xs-12">
-        <div class="tableContainer" id="displayBord">
+        <div class="tableContainer scrollbox3" id="displayBord">
     <div class="table-responsive">
-      <table class="table table-hover" id="topAccount_searches_table">
 
+       <div id="topAccount_searches_table">
 
-<!-- <div class="alertMsg" style="margin-top: 13%;">Data not found</div>
-<div class="kart-loader loader" style="margin-top: 225px;">
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-  <div class="sheath">
-      <div class="segment"></div>
-  </div>
-</div> -->
+        <div class="alertMsg" style="margin-top: 13%;">Data not found</div>
 
-      </table>
+  <div class="kart-loader loader" style="margin-top: 225px;">
+
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+  <div class="sheath">
+      <div class="segment"></div>
+  </div>
+</div>
+
+      </div>
     </div>
     </div>
       </div>
@@ -145,12 +147,25 @@
     <script src="js/admin/jquery.min.js"></script>
     <!-- Include all compiled plugins (below), or include individual files as needed -->
     <script src="js/bootstrap.min.js"></script>
-    <script src="js/admin/bootstrap-select.min.js
-    "></script>
+    <script src="js/admin/bootstrap-select.min.js"></script>
+    <script src="js/admin/enscroll-0.6.2.min.js"></script>
     <script src="js/bootstrap-datepicker.js"></script>
     <script src="js/socket.js"></script>
     <script src="js/jstz.min.js"></script>
     <script src="js/admin/common.js"></script>
     <script src="js/admin/topaccount.js"></script>
+    <script type="text/javascript">
+
+            $(document).ready(function () {
+
+                /***********EnScroller*****************/
+              $('.scrollbox3').enscroll({
+                      showOnHover: true,
+                      verticalTrackClass: 'track3',
+                      verticalHandleClass: 'handle3'
+              });
+
+            });
+    </script>
   </body>
 </html>

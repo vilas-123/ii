@@ -210,18 +210,19 @@ function active_chatUser_list(data){
 }
 
 function adminActiveUserList(data, key){
+  
 
     if (checkObject(data[key])) {
 
       setTimeout(function(){$(".loader").hide();}, 1000);
+
 
       var html = active_chatUser_list(data[key]);
         $('#admin_ongoing_chat').html(html);
     } else{
 
         setTimeout(function(){$("#admin_ongoing_chat").find(".loader").hide();}, 1000);
-        showAlert ("admin_ongoing_chat");
-
+        showAlert ("admin_ongoing_chat");     
     }
   }
 

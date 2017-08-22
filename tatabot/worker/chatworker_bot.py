@@ -26,6 +26,8 @@ from nltk.stem import WordNetLemmatizer
 from itertools import islice
 from worker.company_logo_crawler import LogoCrawler
 from helper.spell_corrector import SpellCorrector
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class TataChatClass(object):
     
@@ -182,6 +184,18 @@ class TataChatClass(object):
             #         redis_data['classifier_user_query'] = user_query
             #     elif check_name[0]:
             #         redis_data["query_context"] = user_query
+            
+            called_alice_flag = False
+            alice_response = self.callAlice(str(user_query))
+            if not filter(lambda x:x in alice_response, ["0","AIML"]):
+                if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
+                response["response_text"] = alice_response
+                redis_data["show_not_this_company"] = False
+                called_alice_flag = True
+                # redis_data = self.callLightAPI(user_query, redis_data,query_id)
+            
+            if not called_alice_flag and redis_data["company_dict"]:
+                self.update_company_dashboard(redis_data["company_dict"], query_id)
             
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]
@@ -1112,6 +1126,21 @@ class TataChatClass(object):
                     person_list = [temp_name]
                     company_list = []
         return person_list, company_list
+
+    def update_company_dashboard(self, company_dict, qid):
+        try:
+            data_for_dashboard = {
+                "company": company_dict[0]["company_name"],
+                "country": company_dict[0]["country"],
+                "city": company_dict[0]["city"],
+                "qid": qid,
+                "flag": False
+            }
+            socketIO.emit("update_query_bot", data_for_dashboard)
+        except Exception, e:
+            print "Exception in update_company_dashboard:\n", traceback.format_exc()
+        
+        
         
 if __name__ == '__main__':
     obj = TataChatClass()

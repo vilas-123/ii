@@ -1,15 +1,6 @@
 var moment = require('moment-timezone');
 var Common = function () {};
-  moment.locale('en', {
-  calendar : {
-      lastDay : '[Yesterday ] LT',
-      sameDay : '[Today ] LT',
-      nextDay : '[Tomorrow ] LT',
-      lastWeek : '[last] dddd  LT',
-      nextWeek : 'dddd LT',
-      sameElse : 'L'
-  }
-  });
+
     Common.prototype.log = function () {
       console.log('buz!');
     };
@@ -151,6 +142,25 @@ var Common = function () {};
     };
 
     /*
+    * this function converts string into capitalize also replce '_' with ' '
+    * params string
+    * return string
+    */
+    function heading_processor(key){
+       split_list = [];
+       split_list = key.split("_");
+       final_key = "";
+       if(split_list){
+            for (var i in split_list){
+               f= split_list[i].charAt(0).toUpperCase() + split_list[i].slice(1);
+               final_key += f + " ";
+            }
+       }
+       return final_key;
+    }
+
+
+    /*
     * this function checks if object or array is empty
     * params object or array
     * return boolean false if empty otherwise false
@@ -170,7 +180,7 @@ var Common = function () {};
         }
       }
       if (!isEmpty(ids)) {
-        getStore.userDb.getUserListById(ids, function(err, list){
+        getStore.userDb.getUserListById(ids,1, function(err, list){
             if (err) {
                 console.log("error",err);
                 cb(err,null);
@@ -179,8 +189,10 @@ var Common = function () {};
                   for (var j = 0; j < data.data.length; j++) {
                         var final_data = {};
                         final_data['feedback'] = data.data[j].feedback_text[0];
+                        final_data['date'] = data.data[j].feedback_text[0];
+                        final_data['time'] = data.data[j].feedback_text[0];
                         final_data['user'] = getName(list, data.data[j].user_id);
-                        final_data['company_name'] = data.data[j].company_name + ', ' +data.data[j].tab_name;
+                        final_data['company_name'] = data.data[j].company_name + ', ' +heading_processor(data.data[j].tab_name);
                         final_data['sentiment'] = data.data[j].net_result > 0 ? "1" : "0";
                         final_list.push(final_data);
                     }
@@ -311,6 +323,68 @@ var Common = function () {};
     }
 
     /*
+    * this function used for get all users info
+    * params type, getStore, limit, offset ,redisclient, t_zone
+    * return list of all users
+    */
+    Common.prototype.getAllUsers = function(type,getStore,name,limit,offset,redisclient,t_zone,cb){
+
+          var ids = [];
+          var final_list = [];
+
+
+              var params = {"limit":limit, "offset":offset, "type":type, "name":name};
+              getStore.userDb.getUserList(params, function(err, list){
+                  if (err) {
+                      console.log("error",err);
+                      cb(err,null);
+                  } else {
+                      if (!isEmpty(list)) {
+                        redisclient.get(type, function(err, reply) {
+                          if (err) {
+                              console.log("error",err);
+                              cb(err,null);
+                          } else {
+                            if (reply) {
+                                reply = JSON.parse(reply);
+                                if (!isEmpty(reply)) {
+                                  //create list of ids for name mapping
+                                    for (var i in reply) {
+
+                                        if (i) {
+                                          ids.push(parseInt(i));
+                                        }
+                                    }
+                                }
+
+                            }
+                            for (var row in list) {
+                                  var final_data = {};
+                                  final_data['name'] = list[row].name;
+                                  if (ids.indexOf(list[row].id) !== -1) {
+                                      final_data['status'] = "online";
+                                  } else {
+                                      final_data['status'] = "offline";
+                                  }
+                                  final_data["id"] = list[row].id;
+
+                                  final_list.push(final_data);
+                              }
+                              console.log("list",final_list);
+                              cb(null,{"data":final_list});
+                          }
+                      });
+
+
+
+                  }
+              }
+            });
+
+    };
+
+
+    /*
     * this function used for get and set online users info
     * params type, data
     * return list of online users
@@ -331,7 +405,7 @@ var Common = function () {};
                       // created for sorting
                       var reply_array = [];
                       for (var id in reply) {
-                        reply_array.push({"id":id,"scoket":id['scoket'],"time":id["time"]});
+                        reply_array.push({"id":id,"scoket":reply[id]['socket'],"time":reply[id]["time"]});
                       }
                       // sort array
                       reply = sortObject(reply_array);
@@ -345,11 +419,11 @@ var Common = function () {};
                               ids.push(reply[i].id);
                             }
                         }
-                      console.log("idsssss",ids);
+                      console.log("idsssss",ids, t_zone);
                     if (!isEmpty(ids)) {
 
 
-                      getStore.userDb.getUserListById(ids, function(err, list){
+                      getStore.userDb.getUserListById(ids,1, function(err, list){
                           if (err) {
                               console.log("error",err);
                               cb(err,null);
@@ -358,8 +432,16 @@ var Common = function () {};
                                 for (var row in reply) {
                                       var final_data = {};
                                       final_data['name'] = getName(list, reply[row].id);
-                                      var time_login = moment.tz(reply[row].id.time, t_zone).calendar();
-                                      final_data['time'] =
+                                      final_data['status'] = "online";
+                                      var time_login = moment.unix(reply[row].time).tz(t_zone).calendar(null,{
+                                        sameDay: '[Today] LT',
+                                        nextDay: '[Tomorrow]',
+                                        nextWeek: 'dddd MMM DD',
+                                        lastDay: '[Yesterday] LT',
+                                        lastWeek: '[Last] dddd LT',
+                                        sameElse: 'D/M/YYYY LT'});
+                                      final_data['time'] = time_login;
+                                      final_data["id"] = reply[row].id;
 
                                       final_list.push(final_data);
                                   }
@@ -441,6 +523,77 @@ var Common = function () {};
       });
 
 
+
+    };
+
+
+    /*
+    * this function used for update query information for bot
+    * params data object
+    * return null
+    */
+    Common.prototype.updateQuaryBot = function(data){
+        var final_list = [];
+        var params ={};
+        if (data.company) {
+          if(data.city){
+            sub_name += data[row].city.charAt(0).toUpperCase() + data[row].city.slice(1) +',';
+          }
+          if(data[row].country){
+            sub_name += ' '+data[row].country.charAt(0).toUpperCase() + data[row].country.slice(1);
+          }
+          params['company'] = sub_name;
+        }
+        if (data.flag) {
+          params['flag'] = data.flag;
+        }
+        params['qid'] = data.qid;
+        getStore.queryDb.updateQuery(params,function(err, data){
+            if (err) {
+                console.log("error",err);
+            } else {
+
+            }
+        });
+
+    };
+
+    /*
+    * this function used for update query information for bot
+    * params data object
+    * return null
+    */
+    Common.prototype.updateAnswerLog = function(data){
+        var final_list = [];
+        var params ={};
+
+        params['qid'] = data.qid;
+        params['answer'] = data.answer;
+        params['source'] = '';
+        getStore.logDb.setLog(params,function(err, data){
+            if (err) {
+                console.log("error",err);
+            } else {
+
+            }
+        });
+
+    };
+
+    /*
+    * this function used for update query information for bot
+    * params data object
+    * return null
+    */
+    Common.prototype.setDownloadLog = function(data){
+
+        getStore.logDb.setDownloadLog(data,function(err, data){
+            if (err) {
+                console.log("error",err);
+            } else {
+
+            }
+        });
 
     };
 

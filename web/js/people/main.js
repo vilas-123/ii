@@ -573,8 +573,8 @@ function createSectionTwitterDetails(Info,div_class){
             html += '<div class="eventSec-block-inner row" ><div class="col-lg-6 col-md-6 col-sm-6" style="height:350px; overflow:auto">';
         }  else {
              html += '<div class="eventSec-block-inner row" >';
-        }          
-				
+        }
+
     html += '<ul>';
     if(checkObject(Info.tweets)){
         for(var twit in Info.tweets ){
@@ -845,6 +845,13 @@ function exportToPdf(){
 jQuery( document ).ready(function() {
 
   // CreateProfileHtml();
+  $('.dwnld-btn').on('click',function(e){
+
+    var source = window.location.href;
+    var link = $(this).attr('href');
+    socket.emit('log_download',{"page":source, "link": link});
+
+  });
 
 
 });

@@ -131,17 +131,35 @@ module.exports = function(connection) {
 
                 },
                 // get userDeatils by id
-                getUserListById : function(Ids, cb) {
+                getUserListById : function(Ids,flag, cb) {
 
-                    var sql = 'SELECT ??, CONCAT(userDb.firstName,\' \',userDb.lastName) as name FROM ?? WHERE ?? IN (?)';
+                      var sql = 'SELECT ??, CONCAT(userDb.firstName,\' \',userDb.lastName) as name FROM ?? WHERE ?? IN (?)';
+                      var params = [
+                            "id",
+                            "userDb",
+                            "id",
+                            Ids,
+                      ];
 
-                    var params = [
-                          "id",
-                          "userDb",
-                          "id",
-                          Ids,
-                    ];
                     getResult(sql, params, 0, cb);
+
+                  },
+
+                  // get userDeatils by id
+                  getUserList : function(data, cb) {
+
+                      var sql = 'SELECT ??, CONCAT(userDb.firstName,\' \',userDb.lastName) as name FROM ?? WHERE type = ?';
+                      var params = ["id", "userDb", data.type ];
+                      if (data.name) {
+                          sql += ' AND (firstName LIKE ? OR lastName LIKE ?) ';
+                          params.push('%'+data.name+'%');
+                          params.push('%'+data.name+'%');
+                      }
+                      sql += ' LIMIT ? OFFSET ?';
+                      params.push(data.limit);
+                      params.push(data.offset);
+
+                      getResult(sql, params, 0, cb);
 
                   },
 
@@ -197,7 +215,7 @@ module.exports = function(connection) {
 
             getResult(sql, params,0, cb);
         	},
-          
+
           /*get top users on session*/
           getTopUsersOnQuery : function(data, cb) {
 
@@ -287,18 +305,41 @@ module.exports = function(connection) {
           },
           updateQuery: function(data,cb){
 
-            var sql = 'UPDATE ?? SET ?? = ?, ?? = ?  WHERE ?? = ? AND ?? = ? LIMIT 1';
+            var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? = ?  LIMIT 1';
+
+            if (data.company) {
+              var params = [
+                "queryDb",
+                "company",
+                data.company,
+                "id",
+                data.qid,
+
+              ];
+            } else {
+              var params = [
+                "queryDb",
+                "flag",
+                data.flag,
+                "id",
+                data.qid,
+
+              ];
+            }
+
+
+
+
+            getResult(sql, params,0, cb);
+
+          },
+          getFailedQuery: function(data, cb){
+            var sql = 'SELECT ANY_VALUE(user_id) as id,session_id, ANY_VALUE(CONCAT(userDb.firstName,\' \',userDb.lastName)) as name ,ANY_VALUE(max(end_time - start_time)) as d,COUNT(queryDb.id) as qcount FROM `user_session`, `userDb`,`queryDb` WHERE userDb.id = user_session.user_id AND queryDb.sessionId = user_session.session_id AND userDb.type = ?  group by session_id order by d desc LIMIT ? OFFSET ?';
 
             var params = [
-              "queryDb",
-              "company",
-              data.company,
-              "flag",
-              data.flag,
-              "sessionId",
-              data.session_id,
-              "userId",
-              data.user_id,
+                  data.type,
+                  data.limit,
+                  data.offset
             ];
 
             getResult(sql, params,0, cb);
@@ -306,6 +347,58 @@ module.exports = function(connection) {
           }
 
       }
+
+      /*
+      *used to store logs (answers from bot)
+      */
+      this.logDb = {
+        setLog: function(data, cb) {
+
+          var starttime;
+          starttime = moment().utc().unix();
+
+          var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+
+          var params = [
+            "logDb",
+            "qid",
+            "answer",
+            "source",
+            "caretedOn",
+            data.qid,
+            data.answer,
+            data.source,
+            starttime,
+
+          ];
+
+          getResult(sql, params,0, cb);
+        },
+        setDownloadLog: function(data, cb) {
+
+          var starttime;
+          starttime = moment().utc().unix();
+
+          var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??) VALUES (?, ?, ?, ?,?)';
+
+          var params = [
+            "downloadDb",
+            "link",
+            "userId",
+            "sessionId",
+            "caretedOn",
+            "page",
+            data.link,
+            data.usrId,
+            data.sessionId,
+            starttime,
+            data.page
+          ];
+
+          getResult(sql, params,0, cb);
+        },
+
+    }
 
 
 }

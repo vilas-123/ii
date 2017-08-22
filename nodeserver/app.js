@@ -42,7 +42,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 
 
 
-
+// add all middlewares
 
 app.use(cookieParser());
 
@@ -52,7 +52,6 @@ app.set('view engine', 'html');
 app.set('views', '../web/views')
 
 var connection = mysql.createPool(config_node.db);
-
 var sessionStore = new MySQLStore({},connection);
 var getStore =  new db_lib(connection);
 var sessionMiddleware = session({
@@ -68,8 +67,15 @@ app.use(sessionMiddleware);
 app.use(bodyParser.json()); // support json encoded bodies
 app.use(bodyParser.urlencoded({ extended: true })); // support encoded bodies
 app.use(express.static('../web'));
+app.use('/css',express.static('../web/css'));
+app.use('/js',express.static('../web/js'));
 
 
+
+
+
+
+//used for send call to platform worker
 function sendCallToPlatform(query_obj){
   var dataToSend = JSON.stringify(query_obj);
 
@@ -201,6 +207,7 @@ app.get('/feedback', function(req, res) {
     }
 });
 
+
 // for top_account_searches page
 app.get('/topaccount', function(req, res) {
     if (req.session.admin_name) {
@@ -230,12 +237,32 @@ app.get('/failed_queries', function(req, res) {
 
 
 // for communication(chat) page
-app.get('/communication', function(req, res) {
+app.get('/chats/:id?', function(req, res) {
+    var user_id = 0;
+    if (req.id) {
+      user_id = req.id;
+    }
+
     if (req.session.admin_name) {
-        res.render('communication', {username:req.session.admin_name,  host: serverIp, port: serverPort});
+        res.render('communication', {username:req.session.admin_name,  host: serverIp, port: serverPort, user_id:user_id});
     } else{
       res.render('login', {message: ''});
     }
+});
+
+/*
+* added for people page
+*/
+app.get('/people',function(req,res){
+      // TODO: add auth code here
+
+      if (req.session.username) {
+          res.render('people', {message: ''});
+      } else {
+          res.render('userlogin', {message: ''});
+      }
+
+
 });
 
 
@@ -292,6 +319,23 @@ socket.on("connected", function(data) {
 
   // io.to(socket.id).emit('server_connected', {"stats": {status:true}, "conId": socket.id});
   io.to(socket.id).emit('ur_id', { "stats": {status:true}, "conId": socket.id });
+
+
+  /*
+  * event for log downloads
+  */
+  socket.on("log_download", function(data) {
+      if (!isEmpty(data)) {
+          if (socket.request.session.user_id) {
+              data['userId'] = socket.request.session.user_id;
+              data['sessionId'] = socket.request.session.id;
+              common.setDownloadLog(data);
+          }
+
+
+      }
+  });
+
 
   /** paltform events started here* --------------------------------------------------------------*/
   socket.on("download_ppt_person", function(data){
@@ -416,14 +460,15 @@ socket.on("connected", function(data) {
 
   socket.on('get_tab_feedback', function(data){
       // console.log('dattaaaa',data);
-
+    if (socket.request.session.user_id) {
+      dataToSend["user_id"] =  socket.request.session.user_id;
        dataToSend = JSON.stringify(data);
 
        var job = gearman_client.submitJob('feedback_new', dataToSend, background = true);
            job.on("error", function(error){
               console.log(error.message);
            });
-
+    }s
   });
 
 
@@ -568,6 +613,10 @@ socket.on("connected", function(data) {
 
   });
   /** paltform events ends here*-------------------------------------------------------------------------------------------*/
+
+// =============================================================
+
+  /** bot events starts here*-------------------------------------------------------------------------------------------*/
 
 
       // save socket Id
@@ -741,6 +790,28 @@ socket.on("connected", function(data) {
 
       });
 
+      /*
+      * this event added for update quary information from bot
+      */
+      socket.on("update_query_bot", function(data){
+          // console.log("received response from response_decider" + data);
+          if (!common.isEmpty(data)) {
+            common.updateQuaryBot(data);
+          }
+
+      });
+
+
+      /*
+      * this event added for update log (answer) information from bot
+      */
+      socket.on("update_answer_bot", function(data){
+          // console.log("received response from response_decider" + data);
+          if (!common.isEmpty(data)) {
+            common.updateAnswerLog(data);
+          }
+
+      });
 
 
   /** dashboard events starts here*-------------------------------------------------------------------------------------------*/
@@ -760,6 +831,7 @@ socket.on("connected", function(data) {
                      job.on("end", function(){
                        try {
                           data = JSON.parse(data);
+                          console.log("reply from feedback",data);
                           if (!common.isEmpty(data)) {
                               var socketId = data.socketId;
                               if (!common.isEmpty(data.data)) {
@@ -806,7 +878,6 @@ socket.on("connected", function(data) {
 
   });
   socket.on('get_init_admin', function(data){
-      console.log("call from admin",type);
       var final_data  = {};
       var type = data.type;
       var t_zone = data.t_zone;
@@ -871,6 +942,48 @@ socket.on("connected", function(data) {
 
     });
   });
+
+
+  // event for get data for to account searches pages
+  socket.on('init_chat_page', function(data){
+    var limit = data.limit ? data.limit : 10;
+    var offset = data.offset ? data.offset : 0;
+    var user_id = data.user_id;
+    var t_zone = data.t_zone;
+    var flag = data.flag;
+    var name = data.name ? data.name : '';
+    if (flag == "online") {
+      common.getOnlineUsers("normal", getStore ,limit,offset,redisclient,t_zone, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              if (!common.isEmpty(data)) {
+                // console.log("+++++",data);
+                 io.to(socket.id).emit("send_data_chat", {'online_users':data});
+              }
+
+          }
+
+      });
+    } else {
+      common.getAllUsers("normal", getStore,  name, limit,offset,redisclient,t_zone, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              if (!common.isEmpty(data)) {
+                // console.log("+++++",data);
+                 io.to(socket.id).emit("send_data_chat", {'online_users':data});
+              }
+
+          }
+
+      });
+    }
+  });
+
+
+
+
 
 });
 

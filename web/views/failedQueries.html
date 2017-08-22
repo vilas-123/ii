@@ -82,7 +82,7 @@
     <div class="row">
       <div class="col-xs-12">
         <div class="tableContainer">
-    <div class="table-responsive" id="displayBord">      
+    <div class="table-responsive scrollbox3" id="displayBord">      
 
        <div id="failedQuery_table">
 
@@ -141,9 +141,22 @@
     <script src="js/admin/jquery.min.js"></script>
     <!-- Include all compiled plugins (below), or include individual files as needed -->
     <script src="js/bootstrap.min.js"></script>
-    <script src="js/admin/bootstrap-select.min.js
-    "></script>
+    <script src="js/admin/bootstrap-select.min.js"></script>
+    <script src="js/admin/enscroll-0.6.2.min.js"></script>
     <script src="js/bootstrap-datepicker.js"></script>
     <script src="js/admin/common.js"></script>
+    <script type="text/javascript">
+
+            $(document).ready(function () {
+
+                /***********EnScroller*****************/
+              $('.scrollbox3').enscroll({
+                      showOnHover: true,
+                      verticalTrackClass: 'track3',
+                      verticalHandleClass: 'handle3'
+              });
+
+            });
+    </script>
   </body>
 </html>

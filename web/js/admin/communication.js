@@ -78,9 +78,6 @@ function createUserList(data, flag){
       var html = createList(data, flag);
         $('#chatUserList').html(html);
 
-
-        $(".boxscroll").getNiceScroll().resize();
-
     } else{
 
         setTimeout(function(){$("#chatUserList").find(".loader").hide();}, 1500);
@@ -203,7 +200,7 @@ function onlinechat(messages){
 
              $('#chat_message_container').append(html);
 
-             $(".boxscroll").getNiceScroll().resize();
+             
 
 
         }else if(messages["message"][row].type && messages["message"][row].type == "bot"){
@@ -238,15 +235,13 @@ function onlinechat(messages){
 
              $('#chat_message_container').append(html);
 
-             // $(".boxscroll").getNiceScroll().resize();
+            
 
         }
       }
 
     }
 
-      // $(".boxscroll").getNiceScroll().resize();
-        //console.log($(".boxscroll").height());
   }
 
 }

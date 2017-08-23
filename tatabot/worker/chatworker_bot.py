@@ -306,6 +306,12 @@ class TataChatClass(object):
 
     def getRecentRedisData(self, session_id, redis_data):
         updated_redis = self.getRedisData(session_id)
+        updated_company_name = updated_redis["person_name"]
+        updated_person_name = updated_redis["company_name"]
+        if updated_company_name.strip():
+            redis_data["company_name"] = updated_company_name
+        if updated_person_name.strip():
+            redis_data["person_name"] = updated_person_name
         modified_fetched_data = updated_redis["fetched_data"]
         for key,data in modified_fetched_data.items():
             if data:

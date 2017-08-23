@@ -793,6 +793,8 @@ def openMonthSyn():
 def personQueries(result_json, redis_data, user_query, session_id):
     response_text = ""
     try:
+        with open("tatabot/helper/key_people_variations.json", "r") as fr:
+            key_people_queries = json.load(fr)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         comp_data = redis_data["company_dict"][0]
@@ -806,7 +808,6 @@ def personQueries(result_json, redis_data, user_query, session_id):
             each_dept_res = handle_element(dept_emp, [])
             new_people_json.extend(each_dept_res)
             dept_wise_people_json[dept] = each_dept_res
-        key_people_queries = ["key people","key peoples","key executive","key executives","main people","main peoples","main person", "main persons","important persons","important people","imp people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
         redis_data["fetched_data"]['key_people_list'] = new_people_json
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
             dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]

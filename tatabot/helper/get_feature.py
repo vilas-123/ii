@@ -1,6 +1,7 @@
 import json
 import re
 import traceback
+import itertools
 from nltk import pos_tag
 import time
 from datetime import datetime
@@ -793,6 +794,8 @@ def openMonthSyn():
 def personQueries(result_json, redis_data, user_query, session_id):
     response_text = ""
     try:
+        with open("tatabot/helper/key_people_variations.json", "r") as fr:
+            key_people_queries = json.load(fr)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         comp_data = redis_data["company_dict"][0]
@@ -805,9 +808,9 @@ def personQueries(result_json, redis_data, user_query, session_id):
                 dept_emp = [dept_emp]
             each_dept_res = handle_element(dept_emp, [])
             new_people_json.extend(each_dept_res)
-            dept_wise_people_json[dept] = each_dept_res
-        key_people_queries = ["key people","key peoples","key executive","key executives","main people","main peoples","main person", "main persons","important persons","important people","imp people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
-        redis_data["fetched_data"]['key_people_list'] = new_people_json
+            if each_dept_res:
+                dept_wise_people_json[dept] = each_dept_res
+        redis_data["fetched_data"]['key_people_dict'] = dept_wise_people_json
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
             dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
             for dept in dept_order_list:
@@ -827,7 +830,8 @@ def personQueries(result_json, redis_data, user_query, session_id):
             result_value = peopleFeature(new_people_json, desgn_query, comp_data, person_name)
             if result_value:
                 response_text = result_value["fullName"] + " is the " + result_value["title"] + ' of ' + comp_data['company_name']
-                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in redis_data["fetched_data"]['key_people_list']]:
+                key_people_list = list(itertools.chain.from_iterable(redis_data["fetched_data"]['key_people_dict'].values()))
+                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in key_people_list]:
                     redis_data['person_name'] = result_value['fullName'].strip().lower()
             elif person_name and company_name and session_id:
                 response_text = callProfileFinderActive(redis_data, user_query, session_id)

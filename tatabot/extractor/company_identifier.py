@@ -155,7 +155,7 @@ class CompanyIdentifier(object):
 
         if not company_name:
             for x in learned_list:
-                if x in sentence:
+                if bool(re.search(r"\b"+ x +r"\b", sentence)):
                     company_name = x
                     mapper[sentence] = x
         return mapper

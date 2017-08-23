@@ -211,7 +211,7 @@ $(document).ready(function(){
 
             // $(".boxscroll").getNiceScroll().resize();
 
-  }
+  });
 
 
 
@@ -239,9 +239,9 @@ $(document).ready(function(){
 
             if(scrollHeight <= (scrollTop + Height)){
 
-            tableForGivenData(data, "failedQueryData", "failedQuery_table");
-            tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-            tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
+            // tableForGivenData(data, "failedQueryData", "failedQuery_table");
+            // tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
+            // tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
             //console.log("again Callled");
           }
         });
@@ -681,8 +681,8 @@ var messages = {
 
   //  tableForGivenData(data, "feedbackData", "feedback_table");
   //  tableForGivenData(data, "failedQueryData", "failedQuery_table");
-   tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-   tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
+  //  tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
+  //  tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
 
 
 /*

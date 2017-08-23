@@ -233,7 +233,7 @@ module.exports = function(connection) {
           /*get top users on query*/
           getTopUsersOnSession : function(data, cb) {
 
-            var sql = 'SELECT ANY_VALUE(user_id) as id,session_id, ANY_VALUE(CONCAT(userDb.firstName,\' \',userDb.lastName)) as name ,ANY_VALUE(max(end_time - start_time)) as d,COUNT(queryDb.id) as qcount FROM `user_session`, `userDb`,`queryDb` WHERE userDb.id = user_session.user_id AND queryDb.sessionId = user_session.session_id AND userDb.type = ?  group by session_id order by d desc LIMIT ? OFFSET ?';
+            var sql = 'SELECT ANY_VALUE(user_id) as id,session_id, ANY_VALUE(CONCAT(userDb.firstName,\' \',userDb.lastName)) as name ,ANY_VALUE(max(end_time - start_time)) as d,COUNT(queryDb.id) as qcount FROM `user_session`, `userDb`,`queryDb` WHERE userDb.id = user_session.user_id AND queryDb.sessionId = user_session.session_id AND userDb.type = ?  group by session_id order by qcount desc LIMIT ? OFFSET ?';
 
             var params = [
                   data.type,
@@ -252,7 +252,7 @@ module.exports = function(connection) {
                 var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
                 //get the timestamp till the day
                 var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
-                var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND queryDb.createdOn BETWEEN ? AND ? AND userDb.type = ?  GROUP BY company LIMIT ? OFFSET ?';
+                var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND queryDb.createdOn BETWEEN ? AND ? AND userDb.type = ?  GROUP BY company ORDER BY count DESC LIMIT ? OFFSET ?';
                 var params = [
                       from_ts,
                       to_ts,
@@ -267,7 +267,7 @@ module.exports = function(connection) {
                     data.limit,
                     data.offset
               ];
-              var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND userDb.type = ?  GROUP BY company LIMIT ? OFFSET ?';
+              var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND userDb.type = ?  GROUP BY company ORDER BY count DESC LIMIT ? OFFSET ?';
             }
 
 
@@ -442,7 +442,7 @@ module.exports = function(connection) {
                     data.offset
               ];
             } else {
-              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.createdOn as time FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id AND type = ? LIMIT ? OFFSET ?';
+              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.createdOn as time, downloadDb.link as download FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id AND type = ? LIMIT ? OFFSET ?';
 
               var params = [
                     data.type,
@@ -471,7 +471,27 @@ module.exports = function(connection) {
 
           getResult(sql, params,0, cb);
 
-        }
+        },
+        /*get top users on query*/
+        getChatLog : function(data, cb) {
+
+          if (data.time_stamp) {
+            var sql = 'SELECT * FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? LIMIT ?';
+
+            var params = [
+                  data.type,
+                  data.limit,
+            ];
+          }
+          var sql = 'SELECT * FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? LIMIT ?';
+
+          var params = [
+                data.type,
+                data.limit,
+          ];
+
+          getResult(sql, params,0, cb);
+        },
 
     }
 

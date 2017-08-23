@@ -19,7 +19,7 @@ function createList(data){
         html += "<li class='list-group-item'>"
 
         if (data[key].name) {
-          html += "<a href='#'>" + data[key].name+ "</a>"
+          html += "<a href='chats/"+data[key].id+"'>" + data[key].name+ "</a>"
         }
 
         if (data[key].cnt) {
@@ -210,7 +210,7 @@ function active_chatUser_list(data){
 }
 
 function adminActiveUserList(data, key){
-  
+
 
     if (checkObject(data[key])) {
 
@@ -222,7 +222,7 @@ function adminActiveUserList(data, key){
     } else{
 
         setTimeout(function(){$("#admin_ongoing_chat").find(".loader").hide();}, 1000);
-        showAlert ("admin_ongoing_chat");     
+        showAlert ("admin_ongoing_chat");
     }
   }
 
@@ -239,7 +239,6 @@ $(document).ready(function(){
 
   //  event for get all data from server
   socket.on("send_data_admin",function(data){
-    console.log("asdasdasasdasdasd");
       if (checkObject(data)) {
 
           console.log("------------",data);
@@ -361,6 +360,6 @@ var data = {"feedbackData": [{"feedback":"this is test feedback this is test fee
 // tableForGivenData(data, "failedQueryData", "failedQuery_table");
 // tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
 // tableForGivenData(data, "top_account_searches" , "topAccount_searches_table");
-adminActiveUserList(chatUserData, "UserInfo");
+// adminActiveUserList(chatUserData, "UserInfo");
 
 });

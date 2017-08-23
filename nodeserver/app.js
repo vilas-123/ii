@@ -1023,7 +1023,7 @@ socket.on("connected", function(data) {
       });
     }
     // if user_id present then get profile and chats
-    if (user_id) {
+    if (user_id > 0) {
       var input = {"userId":user_id,"socketId": socket.id,"flag":"by_userid"}
       dataToSend = JSON.stringify(input);
       var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
@@ -1078,6 +1078,22 @@ socket.on("connected", function(data) {
         } else{
 
               io.to(socket.id).emit("failed_query", data);
+
+
+        }
+
+    });
+  });
+
+  // event for get data for to download page
+  socket.on('get_download_log', function(filter){
+    console.log("filter",filter);
+    common.getDownloadLog('normal', getStore ,filter.limit,filter.offset,filter.fromDate,filter.toDate,filter.timezone,1 ,function(err,data){
+        if (err) {
+            console.log("error",err);
+        } else{
+
+              io.to(socket.id).emit("download_log", data);
 
 
         }

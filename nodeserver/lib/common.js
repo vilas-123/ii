@@ -10,19 +10,21 @@ var Common = function () {};
     * params companyId companyName userId sessionId channel
     * return id
     */
-    Common.prototype.getQueryIdForPlatform = function (companyId, companyName, userId, sessionId, channel, getStore){
+    Common.prototype.getQueryIdForPlatform = function (companyId, companyName, userId, sessionId, channel, getStore, cb){
       var id = 0;
       if (companyId && companyName && userId && sessionId) {
         var params = {"companyId":companyId, "company":companyName, "userId":userId,  "sessionId":sessionId, "channel":channel }
         getStore.queryDb.setQuery(params,"platformInsert",function(err, data){
             if(err){
               console.log("erro occured",err);
+              cb(err,null);
             } else {
               id = data;
+              cb(null,data);
             }
         });
       }
-      return id;
+
 
     };
 
@@ -31,20 +33,22 @@ var Common = function () {};
     * params query userId sessionId channel
     * return id
     */
-     Common.prototype.getQueryIdForBot = function(query,userId, sessionId, channel, getStore){
+     Common.prototype.getQueryIdForBot = function(query,userId, sessionId, channel, getStore, cb){
       var id = 0;
       if (query && userId && sessionId) {
         var params = {"query":query, "userId":userId,  "sessionId":sessionId, "channel":channel }
         getStore.queryDb.setQuery(params,"botInsert",function(err, data){
             if(err){
               console.log("erro occured",err);
+              cb(err,null);
             } else {
               console.log("qdata",data);
               id = data;
+              cb(null,data);
             }
         });
       }
-      return id;
+    
 
     };
 
@@ -687,23 +691,25 @@ var Common = function () {};
                     console.log("error",err);
                 } else {
                   if (!isEmpty(data)) {
+                      console.log("download link",data);
                       if (flag) {
                         var final_list = {};
                         for (var i = 0; i <data.length; i++) {
-                          final_list['download'] = data[i].download;
                           final_list['name'] = data[i].name;
+                          final_list['download'] = data[i].download;
                           // final_list['qid'] = data[i].qid;
-                          var time_login = moment.unix(data[i].time).tz(t_zone).format('D-M-YYYY HH:mm A');
+                          var time_login = moment.unix(data[i].time).tz(t_zone).format('D-M-YYYY hh:mm A');
                           var timestr = time_login.split(' ');
                           final_list['date'] = timestr[0];
                           final_list['time'] = timestr[1]+' '+timestr[2];
 
                           final_data.push(final_list);
                         }
+                        console.log("datttaa=============",final_data);
                         cb(null,final_data);
 
                       } else {
-                        console.log("datttaa",data);
+
                         cb(null, {'count':data[0].count});
                       }
                   } else {

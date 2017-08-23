@@ -6,238 +6,301 @@ import re
 from copy import deepcopy
 import traceback
 from stemming.porter2 import stem
-from nltk.corpus import stopwords
-from urllib import urlopen
 import nltk
-import time
 from overview.validate_url import AskReport
 from common.mongo_get_store import MongoGetStore
 from preprocess.summarization_gensim import Summarize
+# import pdb
+import os
 
 class ScrapOverview(object):
     def __init__(self):
-        with open("./web/config.json") as filename:
+        with open("./web/config.json", "r") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
+        with open("./common/worker_name.config", "r") as worker_names:
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
         self.summarize_obj = Summarize()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_ask_search"]),self.main)
+        self.clening_phrase = ["read more", "see more", "show more", "click here", "for more details click here", "click here for more details",
+                               "visit this", "see this"]
+        self.change = {"&nbsp;":" ",
+                       "&amp;":"&",
+                       '""':'"',
+                       '&lt;'   : '<',
+                       '&gt;'  : '>',
+                       '&quot;' : '"'}
         
         self.stemmed_phrase_list = self.phrase()
         self.getValidUrl = AskReport()
-    
+
+
     def main(self, gjob, gdata):
-        import pdb
         
+        print "--------inside main------"
         data_dict = json.loads(gdata.data)
-        company_dict = data_dict["company_data"]
-        comp_url = ""
-        orginal_com_name = ""
-        search_term = ""
         data_dict["data"] = {}
         data_dict["crawler_type"] = "overview"
         data_dict["crawler_name"] = "ask_search"
         data_dict["fresh_data"] = False
         company_name = ""
         company_id = ""
-        company_dict = data_dict["company_data"]
-        data_from_mongo = {}
+        unique_id = data_dict["unique_id"]
+        data_from_mongo = data_dict[unique_id].get("ask_search", {})
+        crawl_status = data_dict[unique_id].get("ask_search_crawl_status", True)
         
+
+        company_dict = data_dict["company_data"]
+        company_url = ""
+        search_term = ""
+        ask_search_data = {}
+        # data_from_mongo = {}
+        company_stripped_url = ""
+
         if company_dict:
+            # print company_dict
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-            comp_url = company_dict[0]["stripped_url"]
+            company_stripped_url = company_dict[0]["stripped_url"]
             search_term = company_dict[0]["search_term"]
-            
+            company_url = company_dict[0]["company_url"]
+            print company_stripped_url , "================="
+
         req_obj = { "collection_name": self.config["overview_collection"],  "company_id": company_id }
-        
-        for record in self.mongo_obj.getCompanyData(req_obj):
-            
-            if "ask_search" in record.get("source_name", ""):
-                data_from_mongo = record["company_data"]
-                data_dict["data"] = data_from_mongo
-                break
 
+        # for record in self.mongo_obj.getCompanyData(req_obj):
+        #
+        #     if "ask_search" in record.get("source_name", ""):
+        #         data_from_mongo = record["company_data"]
+        #         data_dict["data"] = data_from_mongo
+        #         break
 
-        if not data_from_mongo:
+        if crawl_status:
             list_extracted_overview = []
             data_dict["fresh_data"] = True
             try:
-                dict_url = self.getValidUrl.validate(company_name)
+                dict_url = self.getValidUrl.validate(company_name, company_url, company_stripped_url)
                 for url in dict_url:
                     text_data_list = self.extractTextData(url)
                     for text_data in text_data_list:
-                        stemmed_text_data = " ".join(map(lambda word : stem(word), nltk.word_tokenize(text_data)))
-                        count = 0
-                        for stemmed_phrase in self.stemmed_phrase_list:
-                            if " "+stemmed_phrase+ " " in  " "+stemmed_text_data+" " :
-                                count+= 1
-                        if count:        
-                             list_extracted_overview.append((text_data , url , count))
-
+                        if text_data:
+                            stemmed_text_data = " ".join(map(lambda word : stem(word), nltk.word_tokenize(text_data)))
+                            count = 0
+                            for stemmed_phrase in self.stemmed_phrase_list:
+                                if " " + stemmed_phrase + " " in  " " + stemmed_text_data + " " :
+                                    count+= 1
+                            if count:
+                                list_extracted_overview.append((text_data , url , count))
             except Exception as e:
                 print "\n Error in ScrapOverview main : ", traceback.format_exc()
-            
-            top_maximum_phrase_overview = self.sortedMaximumPhrase(list_extracted_overview)
-            sorted_length_overview = self.sortedLengthElemnt(top_maximum_phrase_overview)
-            merged_extracted_overview =  self.mergingData(sorted_length_overview)
-            
-            data_dict["data"] = self.dataFormater(merged_extracted_overview)
-            import pdb
-            
-            
+            if list_extracted_overview:
+                try:
+                    sorted_length_overview = []
+                    # print "top_maximum_phrase_overview--------------",list_extracted_overview ,
+                    merged_extracted_overview =  self.mergingData(list_extracted_overview)
+                    top_maximum_phrase_overview = self.topSortedMaximumPhrase(merged_extracted_overview)
+                    print "top_maximum_phrase_overview--------------",top_maximum_phrase_overview , "\n\n\nn\n\n\n"
+                    sorted_length_overview = self.sortedLengthElemnt(top_maximum_phrase_overview)
+                    print "sorted_length_overviewr--------------",sorted_length_overview
+                    print "data_dict--------------",data_dict["data"]
+                except Exception as e:
+                    print "\n Error in ScrapOverview main : ", traceback.format_exc()
+                
+                data_dict["data"] = self.dataFormater(sorted_length_overview)
+            else:
+                data_dict["data"] = {}
+        else:
+            data_dict["data"] = data_from_mongo
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
-        
         return json.dumps({})
-        
-        
+
+    def removeUnwantedText(self, cleaned_summary_text):
+        try:
+            # print "\n clean the extracted news text : "
+            cleaned_summary_text = cleaned_summary_text.encode('ascii','ignore')
+            for k,v in self.change.items():
+                cleaned_summary_text = cleaned_summary_text.replace(k, v)
+        except Exception as e:
+            print "\n Error in remove Unwanted text : ", traceback.format_exc()
+        return cleaned_summary_text
+
     def phrase(self):
         try:
-            word_list= {"we":["company" ,"we"],
-                        "company":["company" ,"we"],
+            phrase_list = []
+            stemmed_phrase_list = []
+            word_list= {
+                            "we":["company"],
+                            "company":["we"],
                         }
             with open('overview/overview_phrases.json') as dct:
                 phrase_list = json.load(dct)
-                
-            phrase_list = map(lambda x:x.lower().strip(),phrase_list)
+
+            phrase_list = map(lambda x : x.lower().strip(), phrase_list)
             final_list = []
             temp_phrase_list = deepcopy(phrase_list)
-            
-            for word_key , word_value in word_list.items():
+
+            for word_key, word_value in word_list.items():
                 for phrase in temp_phrase_list:
-                        phrase = phrase.lower()
-                        if bool(re.search(r"\b"+ word_key +r"\b", phrase)):
-                           for word in word_value:
-                                data =  phrase.replace(word_key, word)
-                                phrase_list.append(data)
-                                
+                    phrase = phrase.lower().strip()
+                    if " " + word_key + " " in  " " + phrase+ " ":
+                        for word in word_value:
+                            data =  phrase.replace( " " + word_key + " ", " " + word + " ")
+                            data = re.sub("\s+", " ", data).lower().strip()
+                            phrase_list.append(data)
+
             phrase_list = list(set(phrase_list))
-            with open('orignal.json' , "w") as files:
-                json.dump(phrase_list , files)
-            stemmed_phrase_list = []
+            # with open('overview/orignal.json' , "w") as files:
+            #     json.dump(phrase_list , files)
+            
             for phrase in phrase_list:
                 stemmed_phrase = " ".join(map(lambda word : stem(word), nltk.word_tokenize(phrase)))
                 stemmed_phrase_list.append(stemmed_phrase)
-            with open('stemmed_phrase_file.json', 'w') as fw:
-                json.dump(stemmed_phrase_list , fw , indent = 4)
-            with open('stemmed_phrase_file.json') as dct:
-                stemmed_phrase_list = json.load(dct)        
-            
+
+            # with open('overview/stemmed_phrase_file.json', 'w') as fw:
+            #     json.dump(stemmed_phrase_list , fw , indent = 4)
+            # with open('stemmed_phrase_file.json') as dct:
+            #     stemmed_phrase_list = json.load(dct)
         except Exception as e:
-            print "\n Error in ScrapOverview main : ", traceback.format_exc()
-        return stemmed_phrase_list    
+            print "\n Error in ScrapOverview phrase : ", traceback.format_exc()
+        return stemmed_phrase_list
 
     def extractTextData(self, url):
+        print "----------------Entered extractTextData----------------"
         text_data_list =[]
         try:
             if not url.startswith('http'):
                 try:
                     url = "http://" + url
-                except HandleableErrors:
+                    response_from_url = requests.get(url, timeout = 5)
+                except Exception as e:
                     url = "https://" + url
-                    
-            response_from_url = requests.get(url)
-            html_data = response_from_url.text
-            encoded_html_data = html_data.strip().encode('utf8')
-            soup = BeautifulSoup(encoded_html_data)
-            text_data_list = soup.find_all(text=True)
-            text_data_list = filter(lambda x: x not in ["\n", " ", "."], text_data_list)
-            
+                    response_from_url = requests.get(url, timeout = 5)
+            else:
+                response_from_url = requests.get(url, timeout = 5)
+            print "crawling for ----->   ", url
+            # response_from_url = requests.get(url)
+            if response_from_url.status_code == 200:
+                html_data = response_from_url.text
+                encoded_html_data = html_data.strip().encode('utf8')
+                soup = BeautifulSoup(encoded_html_data)
+                for script in soup(["script", "style"]): #"tr" , "td" , "table"   #>> Change
+                    script.extract()
+                # for script in soup(["script", "style"]):
+                    # script.extract()
+                # text_data_list = soup.get_text(separator = "\n")
+                # text_data_list = text_data_list.split('\n')
+                # print json.dumps(text_data_list, indent = 4)
+                # raw_input('===')
+                # text_data_list = [each for each in text_data_list if each]
+                # text_data_list = filter(lambda x: x not in ["\n", " ", "."], text_data_list)
+                # text_data_list = filter(lambda x: x not in ["\n", " ", "."], text_data_list)
+                text_data_list = soup.find_all(text=True)
+                # print text_data_list , "--------------"
+                d1 = dict((k,v) for v,k in enumerate(reversed(text_data_list)))
+
+                text_data_list = sorted(d1, key=d1.get, reverse=True)
+                text_data_list = map(lambda x : self.removeUnwantedText(x.lower().strip()), text_data_list)
+                text_data_list = filter(lambda x: x not in ["\n", " ", "."], text_data_list)
+
         except Exception as e:
             print "\n Error in extractTextData : ", traceback.format_exc()
         return text_data_list
 
-    
+
     def sortedLengthElemnt(self , list_extracted_overview):
         sorted_length_overview = []
         try:
             cnt = 0
             for all_data_extracted_overview in list_extracted_overview:
-                    (extracted_overview  ,url, count ) = all_data_extracted_overview
-                    each_extracted_len = len(extracted_overview.split())
-                    
+                (extracted_overview  ,url, count, phrase_count ) = all_data_extracted_overview
+                cleanr = re.compile('<.*?>')
+                extracted_overview = re.sub(cleanr, '', extracted_overview)
+                extracted_overview = " " + extracted_overview
+                extracted_overview = re.sub("\s\s+", " ", extracted_overview)
+                extracted_overview = re.sub("\n+", "\n", extracted_overview)
+                extracted_overview = extracted_overview.encode('ascii','ignore')
+                # extracted_ovearview = extracted_overview.encode('utf-8')
+                # extracted_overview = extracted_overview.decode('unicode_escape').encode('ascii','ignore')
+                each_extracted_len = len(extracted_overview.split())
+                cnt = each_extracted_len
+                if cnt >= 50:
                     sorted_length_overview.append((extracted_overview , url))
-                    cnt = cnt + each_extracted_len
-                    if cnt >= 200:
-                        break
+                    break
         except Exception as e:
-            print "\n Error in ScrapOverview main : ", traceback.format_exc()       
+            print "\n Error in ScrapOverview sortedLengthElemnt : ", traceback.format_exc()
         return  sorted_length_overview
-    
-    def mergingData(self ,sorted_length_overview):
-        merged_text_same_url = dict()
-        for text_data, url in sorted_length_overview:
-            if url in merged_text_same_url:
-                text_data = " " +text_data
-                text_data = re.sub("\s\s+", " ", text_data)
-                merged_text_same_url[url] += text_data
-            else:
-                merged_text_same_url[url] = text_data
-        
-        merged_extracted_overview = [(text,url) for url,text in merged_text_same_url.iteritems()]
-        return merged_extracted_overview
-    
-    def dataFormater(self ,merged_extracted_overview):
-        import pdb
-        
-        
-        if merged_extracted_overview:
-            get_description = merged_extracted_overview[0][0]
-            get_url = merged_extracted_overview[0][1]
-        
-        with open('overview/overview.json') as dct:
-            overview_json = json.load(dct)
-    
-        overview_json["overview"]["description"]  =  get_description
-        overview_json["source_link"].append(get_url)
-        
-        if "description" in overview_json["overview"] and overview_json["overview"]["description"]:
-            overview_json["overview"]["description"] = overview_json["overview"]["description"].replace('"', '&quot;')
-            overview_json["overview"]["summarized_description"] = self.summarize_obj.run(overview_json["overview"]["description"])
-            
-        if isinstance(overview_json["overview"]["founder"], list):
-            overview_json["overview"]["founder"] = ", ".join(overview_json["overview"]["founder"])
-        
-        geo_string = ""
-        if overview_json["overview"]["geographic_presence"]:
-            geo_string = "Located in " + ", ".join(overview_json["overview"]["geographic_presence"])
-        overview_json["overview"]["geographic_presence"] = geo_string
-            
-        
-        
-        return overview_json
-        
-    def sortedMaximumPhrase(self ,list_extracted_overview ):
+
+    def mergingData(self, list_extracted_overview):
+        merged_extracted_overview = []
         try:
-            # print "list_extracted_overview--------", "\n" ,list_extracted_overview , "\n\n\n\n\n\n\n\n"
-            top_Maximum_Phrase_overview = sorted(list_extracted_overview, key=lambda a: (a[2], a[1], a[0]), reverse=True)[:1]
-            # print "sorted_extracted_overview--------", "\n" , sorted_extracted_overview
+            tmp_dct = {}
+            tmp_count_dct = {}
+            for tpl in list_extracted_overview:
+               text = tpl[0]
+               link = tpl[1]
+               count = tpl[2]
+               if link not in tmp_dct:
+                   tmp_dct[link] = []
+                   tmp_count_dct[link] = 0
+               tmp_dct[link].append(text)
+               tmp_count_dct[link] += count
+
+            for link, data in tmp_dct.items():
+               tpl_elem = (" ".join(data), link, len(data), tmp_count_dct[link])
+               merged_extracted_overview.append(tpl_elem)
         except Exception as e:
-            print "\n Error in ScrapOverview main : ", traceback.format_exc()
+            print "\n Error in ScrapOverview mergingData : ", traceback.format_exc()
+        return merged_extracted_overview
+
+    def finalCleaner(self, final_overview_text):
+        try:
+            final_overview_text = final_overview_text.lower().strip()
+            for phrase in self.clening_phrase:
+                final_overview_text = final_overview_text.rstrip(phrase)
+        except Exception as e:
+            print "\n Error in final cleaner :", traceback.format_exc()
+        return final_overview_text
+
+    def dataFormater(self ,sorted_length_overview):
+        try:
+            with open('overview/overview.json') as dct:
+                overview_json = json.load(dct)
+
+            get_description = ""
+            get_url = ""
+            if sorted_length_overview:
+                get_description = self.finalCleaner(sorted_length_overview[0][0])
+                get_url = sorted_length_overview[0][1]
+
+
+            overview_json["overview"]["description"]  =  get_description
+            overview_json["source_link"].append(get_url)
+
+            if "description" in overview_json["overview"] and overview_json["overview"]["description"]:
+                # overview_json["overview"]["description"] = overview_json["overview"]["description"].replace('"', '&quot;')
+                overview_json["overview"]["summarized_description"] = self.summarize_obj.run(overview_json["overview"]["description"])
+
+            if isinstance(overview_json["overview"]["founder"], list):
+                overview_json["overview"]["founder"] = ", ".join(overview_json["overview"]["founder"])
+
+            geo_string = ""
+            if overview_json["overview"]["geographic_presence"]:
+                geo_string = "Located in " + ", ".join(overview_json["overview"]["geographic_presence"])
+            overview_json["overview"]["geographic_presence"] = geo_string
+        except Exception as e:
+            print "\n Error in ScrapOverview dataFormater : ", traceback.format_exc()
+        return overview_json
+
+    def topSortedMaximumPhrase(self, merged_extracted_overview ):
+        try:
+            top_Maximum_Phrase_overview = sorted(merged_extracted_overview, key=lambda a: (a[3], a[2]), reverse=True)[:3]
+        except Exception as e:
+            print "\n Error in ScrapOverview topSortedMaximumPhrase : ", traceback.format_exc()
         return top_Maximum_Phrase_overview
-        
+
 if __name__ == "__main__" :
+    print "waiting company name :\n"
     obj = ScrapOverview()
     obj.gm_worker.work()
-    # obj.main("sgi")
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    

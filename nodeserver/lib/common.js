@@ -48,7 +48,7 @@ var Common = function () {};
             }
         });
       }
-    
+
 
     };
 
@@ -720,6 +720,63 @@ var Common = function () {};
             });
 
           };
+
+
+          /*
+          * this function used for get formated time
+          * return data object
+          */
+          function createCalander(time, t_zone){
+            var time_login = moment.unix(time).tz(t_zone).calendar(null,{
+              sameDay: 'LT',
+              nextDay: '[Tomorrow]',
+              nextWeek: 'dddd MMM DD',
+              lastDay: '[Yesterday] LT',
+              lastWeek: '[Last] dddd LT',
+              sameElse: 'D/M/YYYY LT'});
+              return time_login;
+          }
+
+
+          /*
+          * this function used for get chat logs
+          * return data object
+          */
+          Common.prototype.getChatLog = function(type, getStore,user_id, limit, time_stamp, t_zone,cb){
+             var params = {"type":type,  "limit":limit, "time_stamp":time_stamp, "user_id":user_id};
+             console.log("params", t_zone);
+             var final_data = [];
+              getStore.logDb.getChatLog(params,function(err, data){
+                  if (err) {
+                      console.log("error",err);
+                  } else {
+                    console.log("chat",data);
+                    if (!isEmpty(data)) {
+
+
+                          for (var i = 0; i <data.length; i++) {
+                            var final_list = {};
+                            console.log("dddd",data[i].answertime);
+                            final_list['query'] = data[i].query;
+                            final_list['answer'] = data[i].answer;
+                            final_list['answertime'] = createCalander(data[i].answertime, t_zone);
+                            final_list['querytime'] = createCalander(data[i].querytime, t_zone);
+
+
+                            final_data.push(final_list);
+                          }
+                          console.log("all_chat",final_list);
+                          cb(null,final_data);
+
+
+                    } else {
+                      cb(null,{});
+                    }
+
+                  }
+              });
+
+            };
 
 
 

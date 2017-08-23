@@ -476,17 +476,21 @@ module.exports = function(connection) {
         getChatLog : function(data, cb) {
 
           if (data.time_stamp) {
-            var sql = 'SELECT * FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? LIMIT ?';
+            console.log("here");
+            var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? AND logDb.createdOn <= ?';
 
             var params = [
-                  data.type,
+                  data.user_id,
                   data.limit,
+                  data.time_stamp
             ];
+          } else {
+
           }
-          var sql = 'SELECT * FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? LIMIT ?';
+          var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? LIMIT ?';
 
           var params = [
-                data.type,
+                data.user_id,
                 data.limit,
           ];
 

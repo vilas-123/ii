@@ -302,7 +302,7 @@ class CompanyIdentifier(object):
         try:
             company_search_data = self.company_search_collection.find({})
             for each_comp in company_search_data:
-                company_list.append(each_comp.get("company_name",""))
+                # company_list.append(each_comp.get("company_name",""))
                 company_names = [[i.get("company_name",""),i.get("stripped_name","")] for i in each_comp["company_data_list"]]
                 company_names = list(set(itertools.chain.from_iterable(company_names)))
                 company_list.extend(company_names)

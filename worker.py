@@ -238,23 +238,27 @@ class Runner(object):
                 return False, ""
 
     def checkPptInFolder(self, comp_data):
-        company_name = comp_data[0]["company_name"]
-        company_name = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
+        found_ppt = False
+        ppt_name = ""
+        company_id = comp_data[0]["id"]
         mongo_obj = MongoClient()
         db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-        mongo_doc = db.find_one({"company_name":company_name})
+        mongo_doc = db.find_one({"company_id":company_id})
         mongo_obj.close()
         if mongo_doc:
-            if str(mongo_doc["ppt_name"])+".pptx" in os.listdir("web/docs/All/"):
-                return True, mongo_doc["ppt_name"]
+            ppt_path = "web/docs/All/"+company_id
+            if not os.path.exists(ppt_path) : os.makedirs(ppt_path)
+            if str(mongo_doc["ppt_name"])+".pptx" in os.listdir(ppt_path+"/"):
+                found_ppt = True
+                ppt_name = mongo_doc["ppt_name"]
             else:
-                _ = db.delete_one({"company_name":company_name})
-                return False, ""
-        else:
-            return False, ""
+                _ = db.delete_one({"company_id":company_id})
+            if not os.listdir(ppt_path+"/"):
+                os.rmdir(ppt_path)
+        return found_ppt, ppt_name
 
-    def sendPptToUI(self, ppt_name, socketid):
-        ppt_path = "/docs/All/"
+    def sendPptToUI(self, ppt_name, socketid, company_id):
+        ppt_path = "/docs/All/" + company_id + "/"
         socketIO = SocketIO('localhost', 8054, transports=['websocket'])
         socketIO.emit("tata_ppt",dict(path = ppt_path + str(ppt_name) + ".pptx", sId = socketid))
         socketIO.disconnect()
@@ -292,11 +296,11 @@ class Runner(object):
                         "query" : ""
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
-        mongo_obj = MongoClient()
-        db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-        if not db.find_one(dict(company_name = comp_name_gen)):
-            db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
-        mongo_obj.close()
+        # mongo_obj = MongoClient()
+        # db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
+        # if not db.find_one(dict(company_name = comp_name_gen)):
+        #     db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
+        # mongo_obj.close()
         self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
@@ -304,7 +308,7 @@ class Runner(object):
         self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
         if found_flag:
-            self.sendPptToUI(ppt_name, json_data["uId"])
+            self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)
 
 

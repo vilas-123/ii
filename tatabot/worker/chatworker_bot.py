@@ -104,8 +104,6 @@ class TataChatClass(object):
             if redis_data["company_name"]: company_name = redis_data["company_name"]
             
             # print json.dumps(redis_data, indent =4)
-           
-           ############################################################################################## 
             if redis_data["show_not_this_company"]:
                 redis_data["show_not_this_company"] = False
                 if json_data["query"].strip().lower() == "not this company":
@@ -123,10 +121,6 @@ class TataChatClass(object):
                 else:
                     redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
                     redis_data["classifier_user_query"] = user_query
-            
-            ####################################################################################################
-            
-            
             elif redis_data["company_suggestion_asked"]:
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Company Selection Block-=-=-=-=-=-=-=-", redis_data, "\n"
                 user_query = redis_data["query_context"]
@@ -330,19 +324,19 @@ class TataChatClass(object):
                           "person_name":person_name,
                           "company_name": company_name,
                           "channel": "light"}
-        if not self.allStopwordQuery(user_query):
-            print "Background call to LightAPI"
-            if person_name:
-                user_query = self.substitutePersonContex(user_query, person_name)
-            if company_name:
-                user_query = self.substituteCompanyContext(user_query, company_name)
-            data_for_decider["query"] = user_query
-            self.gm_client.submit_job(str(self.worker_name_config["call_light_api"]), json.dumps(data_for_decider), background = True)
-        else:
-            print "All Stopwords query, calling RandomBot"
-            data_for_decider["response_text"] = self.callRandomBot(user_query)
-            data_for_decider["channel"] = "random_bot"
-            self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data_for_decider), background = True)
+        # if not self.allStopwordQuery(user_query):
+        print "Background call to LightAPI"
+        if person_name:
+            user_query = self.substitutePersonContex(user_query, person_name)
+        if company_name:
+            user_query = self.substituteCompanyContext(user_query, company_name)
+        data_for_decider["query"] = user_query
+        self.gm_client.submit_job(str(self.worker_name_config["call_light_api"]), json.dumps(data_for_decider), background = True)
+        # else:
+        #     print "All Stopwords query, calling RandomBot"
+        #     data_for_decider["response_text"] = self.callRandomBot(user_query)
+        #     data_for_decider["channel"] = "random_bot"
+        #     self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data_for_decider), background = True)
         redis_data["query_details"] = data_for_decider
         redis_data["query_details"]["channel"] = "SFB"
         print "----"*10
@@ -368,7 +362,8 @@ class TataChatClass(object):
         print "Name extraction completed"
         if redis_data["fetched_data"]["key_people_list"]:
             key_people_name = [ re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
-            match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', user_query.lower())
+            cleaned_user_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',user_query.strip().lower()))
+            match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', cleaned_user_query)
             if match_name_list:
                 person_name_list = match_name_list
                 #added this to give priority to key_peoples because company extraction is failing sometimes
@@ -432,8 +427,9 @@ class TataChatClass(object):
             redis_data["fetched_data"]["person_profile"] = {}
             # redis_data["classification"] = False
             if redis_data["fetched_data"]['key_people_list']:
-                key_people_name = [val['fullName'].strip().lower() for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
-                if person_name.strip().lower() in key_people_name:
+                cleaned_person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',person_name.strip().lower()))
+                key_people_name = [re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
+                if cleaned_person_name in key_people_name:
                     company_name = redis_data["company_name"]
                 else:
                     # redis_data['new_person'] = True

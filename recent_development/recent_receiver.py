@@ -66,7 +66,7 @@ class RecentDevelopmentReceiver():
             # self.gm_client.submit_job(str(self.worker_names["recent_development_iv"]), json.dumps(data_dict), background= True) # data is ambiguous so not using
             self.gm_client.submit_job(str(self.worker_names["recent_development_bloomberg"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_prnews"]), json.dumps(data_dict), background= True)
-            
+            self.gm_client.submit_job(str(self.worker_names["recent_development_agent3"]), json.dumps(data_dict), background= True)
             print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
         
         if data_dict[unique_id] or data_dict["platform_redis_data"]:

@@ -461,11 +461,11 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         desg_key = match[0]
         check_designations = desg_syn[desg_key]
     for each in people_json:
-        designations = []
-        for valz in conj_list:
-            if valz in each["title"]:
-                designations = each["title"].split(valz)
-                break
+        designations = re.split(r'|'.join(conj_list), each["title"])
+        # for valz in conj_list:
+        #     if valz in each["title"]:
+        #         designations = each["title"].split(valz)
+        #         break
         if not designations:
             designations = [ each["title"] ]
 
@@ -474,7 +474,7 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
             return each
         for each_valz in designations:
             each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.lower()))
-            if re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
+            if each_valz and re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
                 finalize_designation_list.append([each_valz,each])
                 break
     # print "###################", finalize_designation_list
@@ -482,7 +482,9 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         finalize_designation_list = sorted(finalize_designation_list,key = lambda x:len(x[0].split()), reverse = True)
         return finalize_designation_list[0][1]
     for each in people_json:
-        if str(each["fullName"].encode("utf-8")).lower() in user_query.lower():
+        cleaned_user_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',user_query.strip().lower()))
+        person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',str(each["fullName"].encode("utf-8")).strip().lower()))
+        if person_name in cleaned_user_query:
             return each
     # for each in people_json:
     #     if str(each["fullName"].encode("utf-8")).lower().split()[0] in user_query.lower():

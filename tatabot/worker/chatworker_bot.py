@@ -23,7 +23,7 @@ from tatabot.get_proxy import GetProxyClass
 from nltk import word_tokenize, pos_tag
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
-from itertools import islice
+import itertools
 from tatabot.worker.company_logo_crawler import LogoCrawler
 from tatabot.helper.spell_corrector import SpellCorrector
 from socketIO_client import SocketIO
@@ -306,6 +306,12 @@ class TataChatClass(object):
 
     def getRecentRedisData(self, session_id, redis_data):
         updated_redis = self.getRedisData(session_id)
+        updated_company_name = updated_redis["company_name"]
+        updated_person_name = updated_redis["person_name"]
+        if updated_company_name.strip():
+            redis_data["company_name"] = updated_company_name
+        if updated_person_name.strip():
+            redis_data["person_name"] = updated_person_name
         modified_fetched_data = updated_redis["fetched_data"]
         for key,data in modified_fetched_data.items():
             if data:
@@ -360,8 +366,9 @@ class TataChatClass(object):
         #     if person_name_list and person_name_list[0] and person_name_list[0] != person_name:
         #         redis_data["person_name"] = ""
         print "Name extraction completed"
-        if redis_data["fetched_data"]["key_people_list"]:
-            key_people_name = [ re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
+        if redis_data["fetched_data"]["key_people_dict"]:
+            key_people_list = list(itertools.chain.from_iterable(redis_data["fetched_data"]['key_people_dict'].values()))
+            key_people_name = [ re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in key_people_list if val['fullName']]
             cleaned_user_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',user_query.strip().lower()))
             match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', cleaned_user_query)
             if match_name_list:
@@ -426,9 +433,10 @@ class TataChatClass(object):
             person_name = results[0]["name"]
             redis_data["fetched_data"]["person_profile"] = {}
             # redis_data["classification"] = False
-            if redis_data["fetched_data"]['key_people_list']:
+            if redis_data["fetched_data"]['key_people_dict']:
+                key_people_list = list(itertools.chain.from_iterable(redis_data["fetched_data"]['key_people_dict'].values()))
                 cleaned_person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',person_name.strip().lower()))
-                key_people_name = [re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
+                key_people_name = [re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in key_people_list if val['fullName']]
                 if cleaned_person_name in key_people_name:
                     company_name = redis_data["company_name"]
                 else:
@@ -440,7 +448,7 @@ class TataChatClass(object):
                 redis_data = self.resetCompanyContext(redis_data)
                 company_name = ""
                 
-        if "company" in results[0] and results[0]["company"] and not redis_data["fetched_data"]['key_people_list'] and not company_name:
+        if "company" in results[0] and results[0]["company"] and not redis_data["fetched_data"]['key_people_dict'] and not company_name:
             special_person = True
             # redis_data["classification"] = False
             company_list = [ each["company"].strip().lower() for each in results if "company" in each and each["company"] ]
@@ -796,7 +804,7 @@ class TataChatClass(object):
         return suggested_company
 
     def createNgrams(self, splitted_data, n):
-        z = (islice(splitted_data, i, None) for i in range(n))
+        z = (itertools.islice(splitted_data, i, None) for i in range(n))
         return zip(*z)
 
     def matchedCompanyByGrams(self, all_options, user_query, n):
@@ -1044,11 +1052,8 @@ class TataChatClass(object):
 
     def handlePersonTypeQuery(self, data_to_send, redis_data, user_query, session_id):
         response_text = self.no_response
-        if redis_data["fetched_data"]["key_people_list"]:
-            key_people_list = redis_data["fetched_data"]["key_people_list"]
-            key_peoples = {}
-            key_peoples["people"] = key_people_list
-            response_text, redis_data = personQueries(key_peoples, redis_data, user_query, session_id)
+        if redis_data["fetched_data"]["key_people_dict"]:
+            response_text, redis_data = personQueries(redis_data["fetched_data"]["key_people_dict"], redis_data, user_query, session_id)
         else:
             print "------------------Submitting job to getKeyPeople--------"
             self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)
@@ -1084,7 +1089,7 @@ class TataChatClass(object):
         redis_data["company_dict"] = []
         redis_data["fetched_data"] = {
             "person_profile":{},
-            "key_people_list" : [],
+            "key_people_dict" : {},
             "overview": {},
             "geographic": {},
             "recent_development":{},

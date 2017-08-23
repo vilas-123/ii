@@ -368,7 +368,8 @@ class TataChatClass(object):
         print "Name extraction completed"
         if redis_data["fetched_data"]["key_people_list"]:
             key_people_name = [ re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
-            match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', user_query.lower())
+            cleaned_user_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',user_query.strip().lower()))
+            match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', cleaned_user_query)
             if match_name_list:
                 person_name_list = match_name_list
                 #added this to give priority to key_peoples because company extraction is failing sometimes
@@ -432,8 +433,9 @@ class TataChatClass(object):
             redis_data["fetched_data"]["person_profile"] = {}
             # redis_data["classification"] = False
             if redis_data["fetched_data"]['key_people_list']:
-                key_people_name = [val['fullName'].strip().lower() for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
-                if person_name.strip().lower() in key_people_name:
+                cleaned_person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',person_name.strip().lower()))
+                key_people_name = [re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
+                if cleaned_person_name in key_people_name:
                     company_name = redis_data["company_name"]
                 else:
                     # redis_data['new_person'] = True

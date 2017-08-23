@@ -33,7 +33,6 @@ class CompanyIdentifier(object):
         self.black_list = self.blacklistFile()
         with open("./tata_n_abbr_comp.json", "r") as data:
             self.abbreviation_dict = json.load(data)
-        print len(self.abbreviation_dict)
         with open("helper/companies_dict.json") as check_company_file:
             self.check_company_dict = json.load(check_company_file)
         with open("helper/companylist.json") as check_company_file2:

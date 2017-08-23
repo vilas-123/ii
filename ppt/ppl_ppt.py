@@ -467,7 +467,7 @@ class KeyPeople(object):
     
     def addDeptSlide(self, prs, department, employees, data_link):
         # Only for level one
-        print department 
+        print "\t", department 
         lavel = 1
         data = self.getLevelData(employees)
         blank_slide_layout = self.prs.slide_layouts[11]
@@ -518,15 +518,12 @@ class KeyPeople(object):
         pass
 
     def run(self, data, func_to_call, ppt_name, prs, company_id, tcsppt_obj, save_in_other = False):
-        print func_to_call, ppt_name, 
-        print "\n\ncall to people ppt function ...\n\n"
+        # print "\n\ncall to people ppt function ...\n\n"
         if "data" in data:
             path = tcsppt_obj.getPathWithID(self.path, company_id)
             self.prs = Presentation(prs)
             self.add_title_slide("Key People",ppt_name, path)
-            import pdb
-            pdb.set_trace()
-            for dept in [dept for dept in self.dept_map if dept in data['data'].keys()]:   
+            for dept in [dept for dept in self.dept_map if dept in data['data'].keys()]:
                 # if dept != "information_technology":
                 #     continue
                 root_emp = data["data"][dept]
@@ -558,4 +555,4 @@ if __name__ == '__main__':
     # with open('ppt.json') as f:
         # profile_data = json.load(f)
     obj = KeyPeople()
-    obj.run('sdsd')
+    # obj.run('sdsd')

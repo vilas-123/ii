@@ -6,6 +6,11 @@ import time
 from time import sleep
 from common.get_proxy import GetProxyClass
 import traceback
+from copy import deepcopy
+from common.mongo_get_store import MongoGetStore
+from common.crawl_status_provider import retreiveCrawlStatus
+from common.platform_redis import PlatfromCacheDb
+
 
 class GeographicReceiver():
     def __init__(self):
@@ -14,16 +19,62 @@ class GeographicReceiver():
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
+        self.mongo_obj = MongoGetStore()
+        self.cache_obj = PlatfromCacheDb()
+        self.source_names = self.config["geographic_sources"]
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic"]), self.geographicReceiver )
         
     def geographicReceiver(self, gjob, gdata):
+        
         data_dict = json.loads(gdata.data)
-        self.gm_client.submit_job(str(self.worker_names["geographic_kable"]), json.dumps(data_dict), background= True)
-        # self.gm_client.submit_job(str(self.worker_names["geographic_iv"]), json.dumps(data_dict), background= True)
-        self.gm_client.submit_job(str(self.worker_names["geographic_excel"]), json.dumps(data_dict), background= True)
-        self.gm_client.submit_job(str(self.worker_names["geographic_ask"]), json.dumps(data_dict), background= True)
+        company_id = ""
+        company_dict = data_dict["company_data"]
+        timestamp = data_dict["timestamp"]
+        socket_id = data_dict["socket_id"]
+        unique_id = socket_id + "_" + str(timestamp)
+        data_dict["unique_id"] = unique_id
+        data_dict[unique_id] = {}
+        data_dict["stored_data"] = []
+        crawl_status_list = []
+        
+        if company_dict:
+            company_id = company_dict[0]["id"]
+        try:
+            data_dict["platform_redis_data"] = self.cache_obj.getTabData("geographic", company_id)
+            if data_dict["platform_redis_data"]:
+                crawl_status_list = data_dict["platform_redis_data"]["crawled_timestamp_dict"].values()
+                
+            if not data_dict["platform_redis_data"] or any(crawl_status_list):
+                req_obj = { "collection_name": self.config["geographic_collection"],  "company_id": company_id }
+                records = self.mongo_obj.getCompanyData(req_obj)
+                data_dict["stored_data"] = records
+                for source in self.source_names:
+                    for record in records:
+                        if source in record.get("source_name", ""):
+                            data_dict[unique_id][source] = {}
+                            data_dict[unique_id][source]["country_list"] = record["company_data"]
+                            data_dict[unique_id][source+"_crawled_timestamp"] = record["crawled_timestamp"]
+                            data_dict[unique_id][source]["source_link"] = record.get("source_link", "")
+                            crawl_status = retreiveCrawlStatus(record, source, "geographic")
+                            data_dict[unique_id][source+"_crawl_status"] = crawl_status
+                            crawl_status_list.append(crawl_status)
+                            break
+        except Exception as e:
+            print "Exception in Geo receiver", e
+            
+        if any(crawl_status_list) or not crawl_status_list:
+            self.gm_client.submit_job(str(self.worker_names["geographic_kable"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["geographic_excel"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["geographic_ask"]), json.dumps(data_dict), background= True)
+        
+        if data_dict[unique_id] or data_dict["platform_redis_data"]:
+            data_dict_sender = deepcopy(data_dict)
+            data_dict_sender[unique_id]["fresh_data_keys"] = []
+            data_dict_sender["bypass_crawler"] = True
+            self.gm_client.submit_job(str(self.worker_names["geographic_sender"]), json.dumps(data_dict_sender), background= True)
+            
         return json.dumps({})
 
 if __name__ == '__main__':

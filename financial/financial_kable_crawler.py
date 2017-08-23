@@ -144,7 +144,7 @@ class FinancialDetailsKable(object):
         mongo_company_name = data_dict["mongo_company_name"]
         original_company_name = data_dict["original_company_name"]
         company_id = data_dict["company_id"]
-        if not data_dict["mongo_data"]:
+        if not data_dict["mongo_data"] or data_dict["recrawling"]:
             data_dict["fresh_data"] = True
             if req_obj_kable:
                 self.req_obj_kable = pickle.loads(req_obj_kable)

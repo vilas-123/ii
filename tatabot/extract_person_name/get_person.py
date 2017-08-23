@@ -6,9 +6,9 @@ import traceback
 class PersonFinder():
 	
 	def __init__(self):
-		with open("helper/key_ppl_comp.json", "r") as fr:
+		with open("tatabot/helper/key_ppl_comp.json", "r") as fr:
 			self.celebrities = json.load(fr)
-		with open("helper/key_people_list.txt", "r") as fr:
+		with open("tatabot/helper/key_people_list.txt", "r") as fr:
 			self.key_people_list = fr.readlines()
 		self.mongo_client = pymongo.MongoClient("localhost", 27017)
 		self.mongo_db = self.mongo_client["tata_comm"]

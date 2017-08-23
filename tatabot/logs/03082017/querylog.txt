@@ -1,4 +1,0 @@
-{"timestamp": "2017-08-03 23:16:29", "person": "", "company_name": "", "ip": "localhost", "query": "hi", "response": "Hi, how may I help you?"}
-
-{"timestamp": "2017-08-03 23:16:34", "person": "", "company_name": "", "ip": "localhost", "query": "bye", "response": "Goodbye"}
-

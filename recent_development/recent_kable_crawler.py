@@ -15,6 +15,7 @@ class RectDevKableCrawler():
         self.gm_worker.register_task(str(self.worker_names["recent_development_kable"]), self.extractRecentDevelopmentKable)
     
     def extractRecentDevelopmentKable(self,gjob, gdata):
+        
         data_dict =  json.loads(gdata.data)
         recent_development_data = {}
         data_dict["data"] = {}
@@ -26,21 +27,16 @@ class RectDevKableCrawler():
         kable_json = data_dict["kable_json"]
         summary_link = data_dict["summary_link"]
         company_name , company_id = "",""
-        data_from_mongo = {}
+        unique_id = data_dict["unique_id"]
+        data_from_mongo = data_dict[unique_id].get("kable", {})
+        crawl_status = data_dict[unique_id].get("kable_crawl_status", True)
         
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
         
-        req_obj = { "collection_name": self.config["recent_development_collection"], "company_id": company_id }
-
-        for record in self.mongo_obj.getCompanyData(req_obj):
-            if "kable" in record.get("source_name", ""):
-                data_from_mongo = record["company_data"]
-                data_dict["data"] = data_from_mongo
-                break
             
-        if not data_from_mongo:
+        if crawl_status:
             data_dict["fresh_data"] = True
             try:
                 if "History" in kable_json and kable_json["History"]:
@@ -55,8 +51,9 @@ class RectDevKableCrawler():
                     del recent_development_data[years]
                 
             data_dict["data"] = recent_development_data
-
-    
+        else:
+            data_dict["data"] = data_from_mongo
+        json.dumps(data_dict["data"], indent = 4)
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True)
         
         return json.dumps({})

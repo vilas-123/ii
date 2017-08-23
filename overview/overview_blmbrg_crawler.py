@@ -31,7 +31,7 @@ class OverviewBloombergCrawler():
         self.gm_worker.register_task(str(self.worker_names["overview_bloomberg"]), self.overviewBloombergCrawler )
         
     def overviewBloombergCrawler(self, gjob, gdata ):
-        
+    
         data_dict = json.loads(gdata.data)
         company_dict = data_dict["company_data"]
         country_code = ""
@@ -42,25 +42,18 @@ class OverviewBloombergCrawler():
         data_dict["fresh_data"] = False
         company_name = ""
         company_id = ""
-        data_from_mongo = {}
+        unique_id = data_dict["unique_id"]
+        data_from_mongo = data_dict[unique_id].get("bloomberg", {})
+        crawl_status = data_dict[unique_id].get("bloomberg_crawl_status", True)
         blmbrg_data = {}
-        
+
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
             country_code = company_dict[0]["stripped_country"]
             ticker_list.extend(company_dict[0]["ticker"].split(","))
             
-        req_obj = { "collection_name": self.config["overview_collection"],  "company_id": company_id }
-
-        for record in self.mongo_obj.getCompanyData(req_obj):
-            if "bloomberg" in record.get("source_name", ""):
-                data_from_mongo = record["company_data"]
-                data_dict["data"] = data_from_mongo
-                break
-        
-        # def OverviewBloombergCrawler(self, country_code, mongo_compnay_name, ticker_list ):
-        if not data_from_mongo:
+        if crawl_status:
             data_dict["fresh_data"] = True
             if "us" in country_code.lower():
                 try:
@@ -77,6 +70,9 @@ class OverviewBloombergCrawler():
                 except:
                     print "Error in bloomberg!", traceback.format_exc()
             data_dict["data"] = blmbrg_data
+        else:
+            data_dict["data"] = data_from_mongo
+            
         print blmbrg_data
             
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)

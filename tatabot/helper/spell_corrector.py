@@ -10,21 +10,22 @@ import json
 class SpellCorrector():
     
     def __init__(self):
-        self.config = json.load(open("./config.json"))
+        self.config = json.load(open("tatabot/config.json"))
         self.identifier = SpellChecker("en_US",filters=[EmailFilter,URLFilter])
         # self.bing_call = BingSpellChecker()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys = self.keywords()
+        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys ,self.normalizer_keys = self.keywords()
         self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys]
         
     def keywords(self):
-        swot_keys =  json.load(open("./helper/swot_spell_keys.json",'r'))
-        finance_keys = json.load(open("./helper/finance_spell_keys.json",'r'))
-        ict_keys = json.load(open("./helper/ict_spell_keys.json",'r'))
-        people_keys =  json.load(open("./helper/person_spell_keys.json", "r"))
-        overview_keys = json.load(open("./helper/overview_spell_keys.json", "r"))
-        recnt_dev_keys = json.load(open('./helper/recent_dev_spell_keys.json','r'))
-        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys
+        swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
+        finance_keys = json.load(open("tatabot/helper/finance_spell_keys.json",'r'))
+        ict_keys = json.load(open("tatabot/helper/ict_spell_keys.json",'r'))
+        people_keys =  json.load(open("tatabot/helper/person_spell_keys.json", "r"))
+        overview_keys = json.load(open("tatabot/helper/overview_spell_keys.json", "r"))
+        recnt_dev_keys = json.load(open('tatabot/helper/recent_dev_spell_keys.json','r'))
+        normalizer_keys = json.load(open('tatabot/helper/normalizer_keys.json','r'))
+        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,normalizer_keys
     
     def map_keyword(self,word):
         possibilities = sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: word if word == key_value[0] or word in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[])
@@ -39,26 +40,29 @@ class SpellCorrector():
         # suggested_word = possibilities[0] if possibilities else word
         return suggested_word
     
-    def swapper(self,misspelled,company_name,person_name):
-        company_name = company_name.translate(None, string.punctuation).lower().strip()
+    def swapper(self,misspelled,person_name,company_name):
+        company_name = str(company_name).translate(None, string.punctuation).lower().strip()
         comp_name_token = word_tokenize(company_name)
-        person_name = person_name.translate(None, string.punctuation).lower().strip()
+        person_name = str(person_name).translate(None, string.punctuation).lower().strip()
         person_name_token = word_tokenize(person_name)
         swap_misspelled = set(sum([comp_name_token,person_name_token],[]))
         misspelled = (list(set(misspelled).difference(swap_misspelled)))
         return misspelled
         
 
-    def master(self,query,company_name,person_name):
+    def master(self,query,person_name,company_name):
+        print "-------inside spell master with --qn--", query,"--cn--", company_name,"--pn--", person_name
         bing_query =""
         query = str(query).replace("'s","").lower()
         try:
             query = query.translate(None, string.punctuation).lower().strip()
             bing_request = self.gm_client.submit_job("target_being_spell_check",json.dumps({"query":query}), poll_timeout = 2)
             if bing_request.state == "COMPLETE" : bing_query = bing_request.result
-            # bing_query = self.bing_call.checkBeing(query)
             if not bing_query:
+                
                 word_list = word_tokenize(query)
+                word_list = map(lambda word : self.normalizer_keys[word] if word in self.normalizer_keys and self.normalizer_keys[word] else word, word_list)
+                query = " ".join(word_list)
                 self.identifier.set_text(query)
                 misspelled = map(lambda x : x.word, self.identifier)
                 misspelled = self.swapper(misspelled,company_name,person_name)
@@ -66,7 +70,9 @@ class SpellCorrector():
                 if suggested_list :
                     corct_query = map(lambda word: filter(lambda words_tuple: word == words_tuple[0],suggested_list)[0][-1] if word in misspelled else word , word_list)
                     query = " ".join(corct_query)
-            else: query = bing_query
+            else:
+                print "------corrected by bing------"
+                query = bing_query
             query = str(query).lower().strip()
         except Exception:
             pass
@@ -76,5 +82,5 @@ class SpellCorrector():
 if __name__ == '__main__':
     while(True):
         query = raw_input("-----------Query--------")
-        print SpellCorrector().master(query,"carlsberg","vishwvir singh#")
+        print SpellCorrector().master(query,"carlsbergs oracle","Thomas kurian")
         # print SpellCorrector().swapper(["oracl","is","this"],"oracl coraporation","vishwvir, singh")

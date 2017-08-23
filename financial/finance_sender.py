@@ -6,6 +6,7 @@ from copy import deepcopy
 from financial.fin import GeneratePattern
 from financial.cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
 from common.mongo_get_store import MongoGetStore
+from financial.financial_analyzer import FinancialAnalyser
 import threading
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -29,6 +30,7 @@ class PriorityCallandCheck(object):
         self.generate_pattern_obj = GeneratePattern()
         self.clean_data_obj = cleanDataOfKableInsideYahoo()
         self.mongo_obj = MongoGetStore()
+        self.finance_analyser_obj = FinancialAnalyser()
         self.original_keys = { "kable": {}, "insideview" : {}, "yahoo" : {}}
         self.attribute_list = ["Net Income", "Income After Tax", "Total Revenue","Cost of Revenue",
                           "Income Before Tax", "Gross Profit","Operating Income"]
@@ -139,11 +141,14 @@ class PriorityCallandCheck(object):
     
     def run(self, gearman_job, gearman_data):
         print "in run"
-        
+        send_data_flag = True
         crawled_data = []
         mongo_data = []
         data_dict =  json.loads(gearman_data.data)
         dataToSend_ppt = {}
+        
+        
+        
         dataToSend = {}
         bot_data_dict = {"timestamp": data_dict["timestamp"],
                     "socket_id": data_dict["socket_id"],
@@ -184,7 +189,7 @@ class PriorityCallandCheck(object):
             # 			]
             mongo_data = data_dict["mongo_data"]
             #if company data not present in mongo, we have to crawl
-            if not mongo_data:
+            if not mongo_data or data_dict["recrawling"]:
                 print "step 1"
                 source_data = data_dict["source_data"]
                 original_source_data = [self.original_keys[key] for key in source_data]
@@ -211,6 +216,28 @@ class PriorityCallandCheck(object):
                             value['insights'][modified_key] = self.generate_pattern_obj.insight_process(company_id, mongo_company_name, value["source_name"][0])
                             # print "insights  : : ", value['insights'][modified_key]
                             # value['insights'][modified_key] = ["Hi","How are you"]
+                            
+                        
+                        if mongo_data:
+                            target_dic = {
+                                 value["source_name"][0] : value
+                            }
+                            stored_data =   filter(lambda data_dic : "source_name" in data_dic and not (list(set(data_dic["source_name"]).difference(set(value["source_name"])))) , mongo_data)
+                            if not(not value["yearly"] and not yearly["quarterly"]):
+                                target_dic, is_diff = self.finance_analyser_obj.financial_analyzer(stored_data, target_dic)
+                                value = target_dic[value["source_name"][0]]
+                                if not is_diff:
+                                    send_data_flag = False
+                                else:
+                                    send_data_flag = True
+                            # print "source_data" , source_data
+                            # print "target_dic", target_dic
+                            # print "+-+-+"*50
+                            # print value
+                            # print "+-+-+"*50
+                            # print is_diff
+                            # print "+-+-+"*50
+                            
                         self.mongo_obj.storeCompanyData({
                             "collection_name" : self.config["finance_collection"],
                             "company_id" : company_id,
@@ -268,7 +295,7 @@ class PriorityCallandCheck(object):
                     # print "merged_data_with_changed_keys",merged_with_changed_keys_text
                     
                 
-            if not ppt_found_flag :  # need to remove false...kept just for testing and (merged_data_clean_text or final_data_clean_keys)
+            if not ppt_found_flag or send_data_flag:  # need to remove false...kept just for testing and (merged_data_clean_text or final_data_clean_keys)
                 if merged_data_clean_text:
                     dataToSend_ppt = deepcopy(merged_data_clean_text)
                 if final_data_clean_keys:
@@ -283,6 +310,7 @@ class PriorityCallandCheck(object):
                         del dataToSend_ppt['insights']
                     data_for_ppt = {
                                     "data" : dataToSend_ppt,
+                                    "company_data": data_dict.get("company_data",[]),
                                     "ppt_name" : data_dict["timestamp"],
                                     "tab_label" : "finance",
                                     "channel" : data_dict["channel"],
@@ -294,6 +322,7 @@ class PriorityCallandCheck(object):
                 else:
                     data_for_ppt = {
                                     "data" : {},
+                                    "company_data": data_dict.get("company_data",[]),
                                     "ppt_name" : data_dict["timestamp"],
                                     "tab_label" : "finance",
                                     "channel" : data_dict["channel"],
@@ -303,9 +332,10 @@ class PriorityCallandCheck(object):
                                     # "req_obj_discover" : data_dict["req_obj_discover"]
                                     }
                 # print "dataToSend  ::  ", dataToSend_ppt
-                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+                if not "ppt_flag" in data_dict or send_data_flag:
+                    self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
-            if merged_with_changed_keys_text:
+            if merged_with_changed_keys_text and send_data_flag:
                 print "if merged_with_changed_keys_text data"
                 #print "mergedData : : ", mergedData
                 dataToSend = {"company_data":{},"company_name":"","source_name":"","crawled_timestamp":"","replica":{}}
@@ -320,17 +350,16 @@ class PriorityCallandCheck(object):
                 #print "replica :: ", replica
                 if data_dict["channel"] in ["SFB"]:
                     # return json.dumps(dataToSend_ppt)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-                    bot_data_dict["data"] = dataToSend_ppt
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
-
+                    if "ppt_flag" in data_dict:
+                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                        bot_data_dict["data"] = dataToSend_ppt
+                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                        del socketIOBot
                 else:
                     # print "replica :: mongo\n",json.dumps(dataToSend, indent=2)
                     socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                     print "Socket Emitted"
-            elif final_data_changed_keys:
+            elif final_data_changed_keys and send_data_flag:
                 print "if crawled data"
                 for dt in final_data_changed_keys:
                     if dt['yearly'] and dt['quarterly']:
@@ -365,24 +394,24 @@ class PriorityCallandCheck(object):
                     dataToSend["crawled_timestamp"] = data["crawled_timestamp"]
                     if data_dict["channel"] in ["SFB"]:
                         # return json.dumps(dataToSend_ppt)
-                        bot_data_dict["data"] = dataToSend_ppt
-                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                        del socketIOBot
+                        if "ppt_flag" in data_dict:
+                            bot_data_dict["data"] = dataToSend_ppt
+                            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                            del socketIOBot
                     else:
                         # print "replica :: crawled\n",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                         print "Socket Emitted"
-            else:
+            elif not data_dict["recrawling"]:
                 print "if nothing"
                 if data_dict["channel"] in ["SFB"]:
                     # return json.dumps(dataToSend_ppt)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    
-                    bot_data_dict["data"] = dataToSend_ppt
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    if "ppt_flag" in data_dict:
+                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                        bot_data_dict["data"] = dataToSend_ppt
+                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                        del socketIOBot
                 else:
                     # print "replica :: ",json.dumps(dataToSend, indent=2)
                     socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })

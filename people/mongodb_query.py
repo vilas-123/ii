@@ -62,8 +62,8 @@ class DBQuery(object):
             if "info" in data and data["info"] and "profile" in data["info"] and data["info"]["profile"] and "name" in data["info"]["profile"] and data["info"]["profile"]["name"]:
                 name = data["name"]
                 company = data["company"]
-                count = self.checkPersonExistsByName(name, company)
-                count = count["count"]
+                result = self.checkPersonExistsByName(name, company)
+                count = result["count"]
                 if not count:
                     if self.server_flag:
                         print "starting remote server ..."
@@ -78,6 +78,21 @@ class DBQuery(object):
                     else:
                         self.mongo_db[self.collection].insert(data)
                     print "data inserted in Mongo DB for : ",name
+                elif "crawled_timestamp" not in result["profile"] or result["profile"].get("crawled_timestamp",int(time.time())) != data["crawled_timestamp"]:
+                    mongo_id = result["profile"]["_id"]
+                    if self.server_flag:
+                        print "starting remote server ..."
+                        self.server.start()
+                        print "started remote server ..."
+                        client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
+                        server_db = client[self.MONGO_DB]
+                        server_db[self.collection].update({"_id" : mongo_id},data)
+                        print "stopping remote server ..."
+                        self.server.stop()
+                        print "stopped remote server ..."
+                    else:
+                        self.mongo_db[self.collection].update({"_id" : mongo_id},data)
+                    print "updated Twitter details and New in Mongo DB for : ", name
                 else:
                     print "data not inserted due to duplicate data"
             else:

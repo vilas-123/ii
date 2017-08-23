@@ -30,7 +30,7 @@ class PriorityCallandCheck(object):
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
 
 
-    def parallelCrawling(self, company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict):
+    def parallelCrawling(self, company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag):
         print "in parallelCrawling"
         company_json = {}
         company_json['ticker'] = ""
@@ -62,12 +62,25 @@ class PriorityCallandCheck(object):
         data_dict["socket_id"] = socket_id
         data_dict["company_id"] =  company_id
         data_dict["mongo_data" ] =  mongo_data
-        data_dict["original_company_name" ] =  original_company_name  
-        print "step 2"
-        self.gm_client.submit_job(str(self.worker_names["yahooCrawl"]), json.dumps(data_dict), background= True)
-        print "step 3"
-        self.gm_client.submit_job(str(self.worker_names["kableCrawl"]), json.dumps(data_dict), background= True)
-
+        data_dict["original_company_name" ] =  original_company_name
+        data_dict["recrawling" ] =  False
+        time1 = 0
+        for doc in mongo_data:
+            if doc["crawled_timestamp"] > time:
+                time1 = doc["crawled_timestamp"]
+        print "time--------",float(time.time()) - float(time1)
+        if float(time.time()) - float(time1) > 5260000.0 :
+            data_dict["recrawling" ] =  True
+        if data_dict["recrawling" ] or not mongo_data:
+            print "step 2"
+            self.gm_client.submit_job(str(self.worker_names["yahooCrawl"]), json.dumps(data_dict), background= True)
+            print "step 3"
+            self.gm_client.submit_job(str(self.worker_names["kableCrawl"]), json.dumps(data_dict), background= True)
+        if mongo_flag:
+            data_dict["recrawling" ] =  False
+            print "Data Found In DataBase"
+            self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
+ 
 
     def run(self, gearman_job, gearman_data):
         print "in run"
@@ -112,7 +125,8 @@ class PriorityCallandCheck(object):
 
             if mongo_data:
                 mongo_flag = True
-            self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict)
+                
+            self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag)
             
         except Exception as e:
             print "Exception in financial worker run : ", e

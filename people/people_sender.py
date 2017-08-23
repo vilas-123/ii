@@ -349,7 +349,7 @@ class PeopleSender(object):
 	def pptCall(self, data_for_ppt):
 		try:
 			ppt_data = []
-			if not data_for_ppt["ppt_found"]:
+			if not data_for_ppt["ppt_found"] and not data_for_ppt["ppt_flag"]:
 				#remove this later
 				# it_people = data_for_ppt["data"].get("information_technology", [])
 				# if it_people:
@@ -385,6 +385,7 @@ class PeopleSender(object):
 		socket_id = data_dict.get("socket_id","")
 		channel = data_dict.get("channel","")
 		ppt_found_flag = False
+		ppt_flag = data_dict.get("ppt_flag", False)
 		if unique_id:
 			for source in data_dict[unique_id].keys():
 				ppt_found_flag = data_dict[unique_id][source].get('ppt_found', False)
@@ -403,11 +404,13 @@ class PeopleSender(object):
 		
 		data_for_ppt = {
 								"data" : {},
+								"company_data": [{"company_name": company_name, "id": company_id}],
 								"ppt_name" : received_timestamp,
 								"tab_label" : "key_people",
 								"channel" : channel,
 								"socket_id" : socket_id,
-								"ppt_found" : ppt_found_flag
+								"ppt_found" : ppt_found_flag,
+								"ppt_flag": ppt_flag
 						}
 		
 		dept_people = {}
@@ -441,6 +444,7 @@ class PeopleSender(object):
 
 				if "people_data" in data_to_node:
 					data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
+
 				self.pptCall(data_for_ppt)
 
 				if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data'] and 'people' in data_to_node['people_data']['company_data']:
@@ -457,12 +461,13 @@ class PeopleSender(object):
 			socketIO.emit('tata_people', json.dumps(data_to_node))
 			print "emitting to ui"
 		elif channel.strip().lower() == "sfb":
-			socketIO_bot = SocketIO('localhost', 8077, transports=['websocket'])
-			company_data_bot = data_to_node["people_data"].get("company_data",[])
-			bot_data_dict["data"] = company_data_bot
-			socketIO_bot.emit('platform_tab_data_bot', bot_data_dict)
-			del socketIO_bot
-			print "emitting to bot"
+			if ppt_flag:
+				socketIO_bot = SocketIO('localhost', 8077, transports=['websocket'])
+				company_data_bot = data_to_node["people_data"].get("company_data",[])
+				bot_data_dict["data"] = company_data_bot
+				socketIO_bot.emit('platform_tab_data_bot', bot_data_dict)
+				del socketIO_bot
+				print "emitting to bot"
 		
 		return json.dumps({})
 

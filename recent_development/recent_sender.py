@@ -14,7 +14,11 @@ from common.mongo_get_store import MongoGetStore
 from recent_development.extract_source import GetSource
 from socketIO_client import SocketIO
 from nltk.stem.porter import PorterStemmer
+from common.crawl_status_provider import cleanData
+from common.data_analyzer import DataAnalyzer
+from common.platform_redis import PlatfromCacheDb
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
 
 class RecentDevSender(object):
 
@@ -25,7 +29,9 @@ class RecentDevSender(object):
             self.worker_names = json.load(worker_names)
         self.extract_source_obj = GetSource()
         self.threshold = -5
+        self.cache_obj = PlatfromCacheDb()
         self.mongo_obj = MongoGetStore()
+        self.data_analyzer_obj = DataAnalyzer()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -48,26 +54,61 @@ class RecentDevSender(object):
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["socket_id"]
             fresh_data_keys = list(set(deepcopy(data_dict[unique_id]["fresh_data_keys"])))
-            del data_dict[unique_id]["fresh_data_keys"]
+            data_dict = cleanData(data_dict, unique_id)
+            crawled_timestamp_dict = {}
             
             if company_dict:
                 company_name = company_dict[0]["company_name"]
                 company_id = company_dict[0]["id"]
             
             print "fresh_data_keys", fresh_data_keys
-            if fresh_data_keys:
-                for sk, sv in recent_json.items():
-                    if sk in fresh_data_keys and sk != "bloomberg":
-                        sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
+            
+            try:
+                if not data_dict["platform_redis_data"]:
+                    
+                    crawled_timestamp_dict, recent_json = self.getCrawledTimestamp(recent_json, crawled_timestamp_dict)
+                    
+                    if fresh_data_keys:
+                        for sk, sv in recent_json.items():
+                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews"]:
+                                sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
+        
+                            recent_json[sk] = self.recentConversion(sv, timestamp)
+                    
+                    recent_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], recent_json, "recent_development")
+                    
+                    
+                    final_json, replica_json = self.mergeRecent(recent_json)
+                    recent_development = self.intoOldRecent(final_json)
+                    
+                    if fresh_data_keys:
+                        for nk, nv in recent_json.items():
+                            if nk in fresh_data_keys:
+                                crawled_timestamp_dict[nk] = timestamp
+                                self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
+                                                         "crawled_timestamp" : timestamp, "source_name" : nk,
+                                                         "company_name" : company_name, "company_data" : nv,
+                                                         "company_id": company_id
+                                                         })
                         
-                    recent_json[sk] = self.recentConversion(sv, timestamp)
+                    self.cache_obj.storeTabData("recent_development", company_id, recent_development, replica_json, crawled_timestamp_dict)
+                else:
+                    recent_development = data_dict["platform_redis_data"]["company_data"]
+                    replica_json = data_dict["platform_redis_data"]["replica"]
+                    company_id = data_dict["platform_redis_data"]["company_id"]
+                
+            except Exception as e:
+                print "Exception in recent sender", e
 
-            final_json, replica_json = self.mergeRecent(recent_json)
-            recent_development = self.intoOldRecent(final_json)            
-    
-            if not ppt_found_flag:
+
+            if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
+                data_changed = [ True ]
+                        
+            if not ppt_found_flag and not "ppt_flag" in data_dict:
+
                 data_for_ppt = {
                     "data" : recent_development,
+                    "company_data": company_dict,
                     "ppt_name" : data_dict["timestamp"],
                     "tab_label" : "recent_development",
                     "channel" : data_dict["channel"],
@@ -86,13 +127,13 @@ class RecentDevSender(object):
                         "company_dict": company_dict }
                 
     
-            if any(len(val)>0  for k, val in recent_development.iteritems()):
+            if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
                 if channel in ["SFB"]:
                     # return json.dumps(recent_development)
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                        
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    if "ppt_flag" in data_dict:
+                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                        del socketIOBot
                 else:
                     socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : recent_development},
                                                             "replica": {"company_data": replica_json, "company_name" : company_name },
@@ -100,28 +141,33 @@ class RecentDevSender(object):
                                                             "crawled_timestamp" : timestamp,
                                                             "source_name" : "kable",
                                                             "sId" : socket_id})
-                if fresh_data_keys:
-                    for nk, nv in recent_json.items():
-                        if nk in fresh_data_keys:
-                            self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
-                                                     "crawled_timestamp" : timestamp, "source_name" : nk,
-                                                     "company_name" : company_name, "company_data" : nv,
-                                                     "company_id": company_id
-                                                     })
     
-            elif channel not in ["SFB"]:
+            elif channel not in ["SFB"] and any(data_changed):
                 socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id})
-            else:
+            elif any(data_changed):
                 # return json.dumps(recent_development)
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                        
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                if "ppt_flag" in data_dict:
+                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                    del socketIOBot
+
         except Exception as e:
             print e
+            
+        
         return json.dumps({})
     
-    
+    def getCrawledTimestamp(self, recent_dict, crawled_timestamp_dict):
+        for source, source_val in recent_dict.items():
+            if "_crawled_timestamp" in source:
+                temp_source = source.split("_crawled_timestamp")[0]
+                crawled_timestamp_dict[temp_source] = source_val
+                
+        for k, v in recent_dict.items():
+            if "_crawled_timestamp" in k:
+                del recent_dict[k]
+                
+        return crawled_timestamp_dict, recent_dict
     
     def dataMerger(self, recent_json):
         final_dict = {}

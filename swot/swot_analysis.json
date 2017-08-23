@@ -2,12 +2,14 @@
     "summary"  : "",
     "swot" : {
             "strengths" : [ ],
-            
+            "strengths_summarized" : [ ],
             "weaknesses" : [ ],
-            
+            "weaknesses_summarized" : [ ],
             "opportunities" : [ ],
-            
-            "threats" : [ ]
+            "opportunities_summarized" : [ ],
+            "threats" : [ ],
+	    "threats_summarized" : [ ]
+
     },
     "source_link" : [ ]
 }

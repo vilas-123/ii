@@ -12,31 +12,34 @@ import pickle
 from copy import deepcopy
 from unidecode import unidecode
 from pymongo import MongoClient
-from helper.fetch_name_org import Organisation
+from tatabot.helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
-from helper.log_reg_clf_multilab import LogisticClassifier
-from light_api.call_light_api import CallLightAPI
-from helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive
-from extract_person_name.get_person import PersonFinder
-from helper.get_feature import personQueries
-from get_proxy import GetProxyClass
+from tatabot.helper.log_reg_clf_multilab import LogisticClassifier
+from tatabot.light_api.call_light_api import CallLightAPI
+from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive
+from tatabot.extract_person_name.get_person import PersonFinder
+from tatabot.helper.get_feature import personQueries
+from tatabot.get_proxy import GetProxyClass
 from nltk import word_tokenize, pos_tag
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from itertools import islice
-from worker.company_logo_crawler import LogoCrawler
+from tatabot.worker.company_logo_crawler import LogoCrawler
+from tatabot.helper.spell_corrector import SpellCorrector
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class TataChatClass(object):
     
     def __init__(self):
         self.ttl = 80000
-        with open("config.json","r") as config_file:
+        with open("tatabot/config.json","r") as config_file:
             self.config = json.load(config_file)
-        with open("worker_name.config","r") as config_file:
+        with open("tatabot/worker_name.config","r") as config_file:
             self.worker_name_config = json.load(config_file)
-        with open("helper/pre_classifier_keys.json", "r") as fr1:
+        with open("tatabot/helper/pre_classifier_keys.json", "r") as fr1:
             self.pre_classifier_keys = json.load(fr1)
-        with open("helper/syn2.json", "r") as fr2:
+        with open("tatabot/helper/syn2.json", "r") as fr2:
             self.designation_keys = json.load(fr2)
         self.lemmatizer = WordNetLemmatizer()
         self.debug = 0
@@ -58,6 +61,7 @@ class TataChatClass(object):
         self.req_obj_kable = pickle.dumps("")
         self.checkLoginObj()
         self.no_response = "DONT_SEND_RESPONSE"
+        self.spell_correct = SpellCorrector()
     
     def userClassifiedQuery(self,user_query,label):
         try:
@@ -72,7 +76,7 @@ class TataChatClass(object):
         login_obj = {}
         if "LOGIN_REQ_OBJECTS" in self.redis_obj_comp_list.keys():
             login_obj = json.loads(self.redis_obj_comp_list.get("LOGIN_REQ_OBJECTS"))
-        if not filter(lambda x: x, [self.req_obj_discover,self.req_obj_iv,self.req_obj_discover]):
+        
             self.req_obj_discover = pickle.loads(self.getPickleDumpsVal(login_obj.get("discover","")))
             self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
             self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
@@ -98,14 +102,31 @@ class TataChatClass(object):
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
-            alice_response = self.callAlice(str(user_query))
+            
             # print json.dumps(redis_data, indent =4)
-
-            if not filter(lambda x:x in alice_response, ["0","AIML"]):
-                if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
-                response["response_text"] = alice_response
+           
+           ############################################################################################## 
+            if redis_data["show_not_this_company"]:
                 redis_data["show_not_this_company"] = False
-                redis_data = self.callLightAPI(user_query, redis_data)
+                if json_data["query"].strip().lower() == "not this company":
+                    user_query = redis_data["query_context"]
+                    redis_data["classifier_user_query"] = user_query
+                    company_options = redis_data["searched_company"]
+                    selected_company_id = redis_data["company_dict"][0]["id"]
+                    remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options)
+                    return_text = self.createCompanyOptions(remaining_companies)
+                    response["suggestions"] = True
+                    response["response_text"] = "I've found more than one entity related to your query. Do select the one you wish to know more about. " + return_text
+                    redis_data["company_suggestion_asked"] = True
+                    redis_data = self.resetCompanyContext(redis_data)
+                    redis_data["fetched_data"]["person_profile"] = {}
+                else:
+                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data["classifier_user_query"] = user_query
+            
+            ####################################################################################################
+            
+            
             elif redis_data["company_suggestion_asked"]:
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Company Selection Block-=-=-=-=-=-=-=-", redis_data, "\n"
                 user_query = redis_data["query_context"]
@@ -124,7 +145,7 @@ class TataChatClass(object):
                     user_query = redis_data["query_context"]
                     redis_data["classifier_user_query"] = user_query
                     redis_data["classifier_label"] = ""
-                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
                 if redis_data["company_dict"]:
                     company_name = redis_data["company_dict"][0]["company_name"]
                     redis_data["company_name"] = company_name
@@ -144,32 +165,16 @@ class TataChatClass(object):
                     user_query = label
                     redis_data["classifier_user_query"] = user_query
                     redis_data["classifier_label"] = ""
-                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
             elif redis_data["fetched_multiple_companies"]:
                 user_query = redis_data["query_context"]
                 redis_data["classifier_user_query"] = user_query
                 redis_data["fetched_multiple_companies"] = False
-                redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
-            elif redis_data["show_not_this_company"]:
-                redis_data["show_not_this_company"] = False
-                if json_data["query"].strip().lower() == "not this company":
-                    user_query = redis_data["query_context"]
-                    redis_data["classifier_user_query"] = user_query
-                    company_options = redis_data["searched_company"]
-                    selected_company_id = redis_data["company_dict"][0]["id"]
-                    remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options)
-                    return_text = self.createCompanyOptions(remaining_companies)
-                    response["suggestions"] = True
-                    response["response_text"] = "I've found more than one entity related to your query. Do select the one you wish to know more about. " + return_text
-                    redis_data["company_suggestion_asked"] = True
-                    redis_data = self.resetCompanyContext(redis_data)
-                    redis_data["fetched_data"]["person_profile"] = {}
-                else:
-                    redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query)
-                    redis_data["classifier_user_query"] = user_query
+                redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
+           
             else:
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
-                redis_data, response = self.coreExtraction(json_data, redis_data, response, user_query )
+                redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query )
 
             # if redis_data["asked_company"]:
             #     redis_data["asked_company"] = False
@@ -180,8 +185,29 @@ class TataChatClass(object):
             #     elif check_name[0]:
             #         redis_data["query_context"] = user_query
             
+            called_alice_flag = False
+            alice_response = self.callAlice(str(user_query))
+            if not filter(lambda x:x in alice_response, ["0","AIML"]):
+                if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
+                response["response_text"] = alice_response
+                redis_data["show_not_this_company"] = False
+                called_alice_flag = True
+                # redis_data = self.callLightAPI(user_query, redis_data,query_id)
+            
+            # if not called_alice_flag and redis_data["company_dict"]:
+            #     self.update_company_dashboard(redis_data["company_dict"], query_id)
+            
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]
+            
+            #moved alice call here to pass corrected query to alice
+            alice_response = self.callAlice(str(user_query))
+            if not filter(lambda x:x in alice_response, ["0","AIML"]):
+                if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
+                response["response_text"] = alice_response
+                redis_data["show_not_this_company"] = False
+                # redis_data = self.callLightAPI(user_query, redis_data)
+            
             if person_name:
                 user_query = self.substitutePersonContex(user_query, person_name)
             redis_data["user_query"] = user_query
@@ -211,7 +237,7 @@ class TataChatClass(object):
                     #     redis_data["asked_company"] = True
                     #     redis_data["company_suggestion_asked"] = False
                     if self.checkReport(str(user_query)):
-                        response["response_text"] = self.handleReport(json_data, redis_data, company_name, person_name)
+                        response["response_text"] = self.handleReport(json_data, redis_data)
                     else:
                         # if special_person or not redis_data["classification"]:
                         if person_name and company_name and self.checkPersonTypeQuery(user_query, person_name):
@@ -253,12 +279,15 @@ class TataChatClass(object):
             response["data_json"] = redis_data["query_details"].get("data_json",{})
             response["person_name"] = person_name
             response["company_name"] = company_name
-            redis_data["query_details"] = response
-            
-            if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and redis_data["show_not_this_company"]:
+
+            if redis_data["show_not_this_company"]:
                 not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
-                response["response_text"] = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>" + response["response_text"]
-             
+                not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
+                response["not_this_comp_btn_resp"] = not_this_comp_btn_resp
+                if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE"):
+                    response["response_text"] = not_this_comp_btn_resp + response["response_text"]
+
+            redis_data["query_details"] = response             
             try:
                 company_domain = redis_data["company_dict"][0]["company_url"] if "company_dict" in redis_data and redis_data["company_dict"] and redis_data["company_dict"][0] and redis_data["company_dict"][0]["company_url"] else ""            
                 company_domain = re.search(r'www.(.+)',company_domain).groups()[0] if re.search(r'www.(.+)',company_domain) else ""
@@ -339,7 +368,8 @@ class TataChatClass(object):
         print "Name extraction completed"
         if redis_data["fetched_data"]["key_people_list"]:
             key_people_name = [ re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
-            match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', user_query.lower())
+            cleaned_user_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',user_query.strip().lower()))
+            match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', cleaned_user_query)
             if match_name_list:
                 person_name_list = match_name_list
                 #added this to give priority to key_peoples because company extraction is failing sometimes
@@ -353,10 +383,10 @@ class TataChatClass(object):
             #         company_name = redis_data['company_name']
         #need to remove bypass_flag after improving person, company extraction
         if company_name_list:
-            if redis_data['people_error_flag']:
-                response["response_text"] = "Sorry, expected a person name but found company name. Please rephrase the search query."
-                redis_data['people_error_flag'] = False
-            elif len(company_name_list)>1:
+            # if redis_data['people_error_flag']:
+            #     response["response_text"] = "Sorry, expected a person name but found company name. Please rephrase the search query."
+            #     redis_data['people_error_flag'] = False
+            if len(company_name_list)>1:
                 redis_data["fetched_multiple_companies"] = True
                 buttons = ""
                 for btn_id, btn_name in enumerate(company_name_list):
@@ -388,7 +418,12 @@ class TataChatClass(object):
         print results
         if results:
             redis_data, response = self.nameCompanySetter(redis_data, results, response, json_data, user_query)
-        return redis_data, response
+        ##############################spell corrector###########################################   
+        print "-"*100, "\nBefore : ",user_query 
+        user_query = self.spell_correct.master(user_query, redis_data["company_name"], redis_data["person_name"])
+        print "After : ",user_query, "\n","-"*100
+        #########################################################################
+        return redis_data, response, user_query
 
     def nameCompanySetter(self, redis_data, results, response, json_data, user_query):
         person_name = redis_data["person_name"]
@@ -398,8 +433,9 @@ class TataChatClass(object):
             redis_data["fetched_data"]["person_profile"] = {}
             # redis_data["classification"] = False
             if redis_data["fetched_data"]['key_people_list']:
-                key_people_name = [val['fullName'].strip().lower() for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
-                if person_name.strip().lower() in key_people_name:
+                cleaned_person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',person_name.strip().lower()))
+                key_people_name = [re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in redis_data["fetched_data"]['key_people_list'] if val['fullName']]
+                if cleaned_person_name in key_people_name:
                     company_name = redis_data["company_name"]
                 else:
                     # redis_data['new_person'] = True
@@ -452,8 +488,8 @@ class TataChatClass(object):
             if matched_keyword:
                 user_query = user_query.replace(matched_keyword,"keyword")
             person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query)
-            if not person_name_list and company_name_list:
-                redis_data['people_error_flag'] = True
+            # if not person_name_list and company_name_list:
+            #     redis_data['people_error_flag'] = True
         # person_name_list, company_name_list = self.nameValidator(user_query, company_name_list, person_name_list)
         classifier_user_query = user_query
         if person_name_list and person_name_list[0]:
@@ -497,7 +533,9 @@ class TataChatClass(object):
                         "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
                         "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
                         "channel":"SFB", "classifier":classifier_label, "timestamp" : json_data["timestamp"],
-                        "query" : user_query
+                        "query" : user_query,
+                        "ppt_flag": True
+
                     }
         if self.checkWho(user_query):
             response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
@@ -590,11 +628,14 @@ class TataChatClass(object):
         person_info = True if (person_name and ((person_name in query) or list(set(query_split).intersection(person_name_split)) or list(set(query_split).intersection(all_keys)))) else True if (list(set(query_split).intersection(specific_keys))) else False
         return person_info
 
-    def handleReport(self, json_data, redis_data, company_name, person_name):
+    def handleReport(self, json_data, redis_data):
         comp_data = redis_data["company_dict"]
+        company_id = comp_data[0]["id"]
+        company_name = comp_data[0]["company_name"]
+        person_name = redis_data["person_name"]
         if not self.personReport(json_data["query"], person_name, company_name):
             comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
-            flag, pptname = self.pptExistenceVerifier(comp_name_gen)
+            flag, pptname = self.pptExistenceVerifier(company_id)
             
             data_to_send = {
                             "company_data" : comp_data,
@@ -603,14 +644,15 @@ class TataChatClass(object):
                             "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
             }
             if flag:
-                response_text = "Please get the Report here :  http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + pptname + ".pptx"
+                ppt_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + company_id + "/"+ pptname + ".pptx"
+                response_text = "Please get the Report of <b>"+ company_name +"</b> here :" + ppt_path
             else:
+                ppt_name = self.getpptName(company_name)
                 mongo_obj = MongoClient()
                 db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
-                db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
+                db.insert_one(dict(company_id = company_id, company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = ppt_name))
                 mongo_obj.close()
                 self.callAllWorkers(data_to_send)
-                # response["response_text"] = "Please get the Report here : http://52.187.40.235:7054/docs/All/" + str(json_data["timestamp"]).replace(".", "") + ".pptx"
                 response_text = "We are generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company"
         else:
             data_to_send = {
@@ -927,7 +969,7 @@ class TataChatClass(object):
         return user_query
     
     def readRedisJson(self):
-        with open("db/redis_config_bot.json", "r") as f:
+        with open("tatabot/db/redis_config_bot.json", "r") as f:
             return json.load(f)
 
     def getRedisData(self, session_id):
@@ -962,15 +1004,20 @@ class TataChatClass(object):
         # pptName = re.sub(r'\s',r'',pptName)
         return pptName
     
-    def pptExistenceVerifier(self, company_name_gen):
+    def pptExistenceVerifier(self, company_id):
         mongo_obj = MongoClient()
         db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
-        mongo_doc = db.find_one({"company_name":company_name_gen})
+        mongo_doc = db.find_one({"company_id":company_id})
         mongo_obj.close()
         if mongo_doc:
             return True, mongo_doc["ppt_name"]
         else:
             return False, ""
+
+    def getpptName(self,company_name):
+        pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
+        pptName = pptName.strip("_").replace(" ", "_") + "_BGR"
+        return pptName
         
     def writeChatLog(self, query, response, redis_data , timestamp, remote_ip = ""):
         print "in writeChatLog"
@@ -1080,7 +1127,23 @@ class TataChatClass(object):
                     person_list = [temp_name]
                     company_list = []
         return person_list, company_list
+
+    def update_company_dashboard(self, company_dict, qid):
+        try:
+            data_for_dashboard = {
+                "company": company_dict[0]["company_name"],
+                "country": company_dict[0]["country"],
+                "city": company_dict[0]["city"],
+                "qid": qid,
+                "flag": False
+            }
+            socketIO.emit("update_query_bot", data_for_dashboard)
+        except Exception, e:
+            print "Exception in update_company_dashboard:\n", traceback.format_exc()
+        
+        
         
 if __name__ == '__main__':
     obj = TataChatClass()
+    print "waiting for call"
     obj.gm_worker.work()

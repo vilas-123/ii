@@ -94,7 +94,8 @@ class KeyPeople(object):
                         "timestamp" : data_dict["timestamp"],
                         "total_calls": total_calls,
                         "channel": data_dict["channel"],
-                        "ppt_found" : ppt_found_flag
+                        "ppt_found" : ppt_found_flag,
+                        "ppt_flag" : data_dict.get("ppt_flag", False)
                     }
 
                 print "submitting request to insideview"

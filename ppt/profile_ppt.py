@@ -45,9 +45,9 @@ class PersonProfile(object):
     def createFolders(self):
         cwd = os.getcwd()
         # print "Directory: ", cwd
-        self.directory = "web/docs/profile_ppts/" + self.profile_data["company"]
+        self.directory = "web/docs/profile_ppts/" + self.profile_data["company_id"]
         if cwd.split('/')[-1] == 'ppt':
-            self.directory = "profile_ppts/" + self.profile_data["company"]
+            self.directory = "profile_ppts/" + self.profile_data["company_id"]
         if not os.path.exists(self.directory):
             os.makedirs(self.directory)
         self.image_directory = self.directory + '/images'
@@ -55,10 +55,13 @@ class PersonProfile(object):
             os.makedirs(self.image_directory)
      
         
-    def saveFile(self,prs):
+    def saveFile(self,prs, data):
         file_path = ""
         try:
-            file_path = self.directory + '/' + self.profile_data["name"].replace(" ","_") + '.pptx'
+            person_name = data["name"].strip().replace(" ","_")
+            company_name = data["company"].strip().replace(" ","_")
+            ppt_name = person_name + "_" + company_name + '_BGR.pptx'
+            file_path = self.directory + '/' + ppt_name
             # print "save filepath >> ",file_path
             if not os.path.exists(file_path):
                 prs.save(file_path)
@@ -664,29 +667,30 @@ class PersonProfile(object):
         except Exception, e:
             print 'createSlide4 :: ',e, traceback.format_exc()
 
-    def checkMongo(self, name, company):
+    def checkMongo(self, name, company_id):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
         name = re.sub("[^A-Za-z0-9]","",name)
-        company = re.sub("[^A-Za-z0-9]","",company)
-        return_value = coll_obj.find_one(dict(name = name, company = company))
+        return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
         mongo_obj.close()
         if return_value:
             return return_value["link"]
         else:
             return ""    
     
-    def saveMongo(self,name, company, link):
+    def saveMongo(self,name, company, company_id, link):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
         name = re.sub("[^A-Za-z0-9]","",name)
-        company = re.sub("[^A-Za-z0-9]","",company)
-        coll_obj.insert_one(dict(name = name, company = company, link = link))
+        company = re.sub("[^A-Za-z0-9 ]","",company)
+        coll_obj.insert_one(dict(name = name, company_id = company_id, company_name = company, link = link))
         mongo_obj.close()
         
     def run(self, data):
         print "call to pppt ===================>>>>>-=-=-=-=-="
-        link = self.checkMongo(data["name"], data["company"])
+        company_id = data.get("company_id", "")
+        company = data.get("company", "")
+        link = self.checkMongo(data["name"], company_id)
         if not link:
             print "generating powerpoint ...\n"
             self.profile_data = data
@@ -698,10 +702,10 @@ class PersonProfile(object):
                 #self.createSlide3(prs)
                 self.createSlide4(prs)
                 self.delete_slide(prs,0)
-                file_path = self.saveFile(prs)
+                file_path = self.saveFile(prs, data)
                 link = file_path   #if any changes needed in link to be returned -=- do it here
                 print "powerpoint created ... \n", link
-                self.saveMongo(data["name"], data["company"], link)
+                self.saveMongo(data["name"],company, company_id, link)
             except Exception, e:
                 print "Exception in ppt : ", e
         return link

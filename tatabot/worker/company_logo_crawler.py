@@ -7,48 +7,52 @@ class LogoCrawler():
         pass
     
     def exists_locally(self,company_domain):
+        image_link = ""
         try:
-            return "logo_images/"+company_domain+".png" if glob.glob("ui/logo_images/"+company_domain+".png") else ""
+            image_link = "logo_images/"+company_domain+".png" if glob.glob("ui/logo_images/"+company_domain+".png") else ""
         except Exception:
-            return ""
+            print "Error while check in Local"
+        return image_link
     
     def store_locally(self,logo_dict):
-        image_path = "ui/logo_images"
+        image_path = "tatabot/ui/logo_images"
         try:
             if "logo" in logo_dict and logo_dict["logo"]:
                 image = requests.get(logo_dict["logo"])
                 if image.status_code == 200:
-                    download_path = image_path + '/' + str(logo_dict["domain"]).lower()+".png"
+                    download_path = image_path + '/' + str(logo_dict["domain"])+".png"
                     with open(download_path, 'wb') as imageFile:imageFile.write(image.content)
         except Exception as e:
-            print e
+            print "SF,DNFDSF",e
     
-    def image_crawler(self,company_domain):
-        image_link = ""
-        data_found = False
+    
+    def postman(self,company_domain):
+        response_list = []
         try:
             response_list = requests.get("https://autocomplete.clearbit.com/v1/companies/suggest?query="+company_domain).json()
         except Exception:
-            response_list = []
+            print "Error in logo_cralwer"
+        return response_list
+    
+    
+    def image_crawler(self,company_domain):
+        image_link,data_found = "",False
+        response_list = self.postman(company_domain)
+        # if not response_list : "need to use logic"
         if response_list:
             for logo_dict in response_list:
                 self.store_locally(logo_dict)
                 if logo_dict["domain"] == company_domain:
-                    image_link = "logo_images/"+str(logo_dict["domain"]).lower()+".png"
+                    image_link = "logo_images/"+str(logo_dict["domain"])+".png"
                     break
         return image_link
     
     def image_link(self,company_domain):
-        company_domain = company_domain.lower()
         image_link = self.exists_locally(company_domain)
         if not image_link : image_link = self.image_crawler(company_domain)
-        print "image_link ----------------", image_link
+        print "::--> image_link ---------------->", image_link
         return image_link
  
-
-
-
-   
 if __name__ == '__main__':
     while True:LogoCrawler().image_link(raw_input("-----enter domain----"))
     

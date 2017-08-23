@@ -18,9 +18,9 @@ class Swot_Ppt(object):
         self.title = 'SWOT Analysis'
         directory_path = './web/docs/'
         folder = 'swot'
-        directory = directory_path + folder       
-        if not os.path.exists(directory) : os.makedirs(directory)
-        self.save_ppt_path = directory+'/'
+        self.directory = directory_path + folder + '/'  
+        # if not os.path.exists(directory) : os.makedirs(directory)
+        # self.save_ppt_path = directory+'/'
         # print self.title
         
     def swot_bullet_style1(self,text_frame,title,font_size,k) :
@@ -234,22 +234,33 @@ class Swot_Ppt(object):
         shapes.title.text = data.title()
         # print prs_path, data
         prs.save(save_ppt_path)
-        return save_ppt_path 
+        return save_ppt_path
+
+    def getPathWithID(self, path, company_id):
+        try:
+            path = str(path).rstrip("/") + "/" + str(company_id)
+            if not os.path.exists(path) : os.makedirs(path)
+            path = path + "/"
+        except Exception,e:
+            print "Error in getPathWithID"
+        return path
         
-    def main(self,json_data, func_to_call,ppt_name, prs, save_in_other = False):
+    def main(self,json_data, func_to_call,ppt_name, prs,company_id, tcsppt_obj, save_in_other = False):
         self.save_in_other = save_in_other
         ppt_data = json_data["data"]
         data_link = json_data["data_link"]
         company_name = json_data["company_name"]
+        save_ppt_path = tcsppt_obj.getPathWithID(self.directory, company_id)
         if save_in_other:
-            self.save_ppt_path = './web/docs/All/'
+            save_ppt_path = './web/docs/All/'
+            save_ppt_path = tcsppt_obj.getPathWithID(save_ppt_path, company_id)
         else:
-           prs = self.topic('./ppt/default.pptx',company_name, self.save_ppt_path+ ppt_name + ".pptx")
+           prs = self.topic('./ppt/default.pptx',company_name, save_ppt_path+ ppt_name + ".pptx")
         self.prs = Presentation(prs)
-        link = self.swot_analysis(ppt_data, self.save_ppt_path + ppt_name+'.pptx', data_link)
+        link = self.swot_analysis(ppt_data, save_ppt_path + ppt_name+'.pptx', data_link)
         if not save_in_other:
             self.deleteSlide(link , 0)
-            # self.topic(self.save_ppt_path + ppt_name+'.pptx',company_name)
+            # self.topic(save_ppt_path + ppt_name+'.pptx',company_name)
         return link
 
 if __name__ == '__main__':

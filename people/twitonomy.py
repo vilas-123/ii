@@ -101,6 +101,7 @@ class twit(object):
         
         self.browser.get("http://www.twitonomy.com/dashboard.php")
         print json.dumps(twit_analysis, indent=4)
+        print "Processing Time: ", time.time() - current_time
         return json.dumps(twit_analysis)
 
     def restartWorker(self):

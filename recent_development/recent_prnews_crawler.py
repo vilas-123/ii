@@ -256,7 +256,7 @@ class PrnewsCrawler(object):
             crawl_status = data_dict[unique_id].get("prnews_crawl_status", True)
 
             if company_dict:
-                company_name = company_dict[0]["company_name"]
+                company_name = company_dict[0]["stripped_name"]
                 company_id = company_dict[0]["id"]
             if crawl_status:
                 data_dict["fresh_data"] = True

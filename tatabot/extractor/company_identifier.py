@@ -155,7 +155,7 @@ class CompanyIdentifier(object):
 
         if not company_name:
             for x in learned_list:
-                if x in sentence:
+                if bool(re.search(r"\b"+ x +r"\b", sentence)):
                     company_name = x
                     mapper[sentence] = x
         return mapper
@@ -683,11 +683,11 @@ if __name__ == '__main__':
                 "carlsberg iot"
             ]
     
-    for query in queries[::-1]:
+    # for query in queries[::-1]:
         
     # print "\n query: >> ", query
     # while True:
         # query = raw_input("\n\nEnter Company-=-=-= ")
-        CompanyIdentifier().getCompany(query, "ui")
+        # CompanyIdentifier().getCompany(query, "ui")
         # CompanyIdentifier().checkSparql(query)
         # raw_input("-=-=-=-=>>> press enter")

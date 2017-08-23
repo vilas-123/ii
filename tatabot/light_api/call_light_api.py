@@ -11,9 +11,9 @@ import gearman
 
 class CallLightAPI():
     def __init__(self):
-        with open("./config.json") as filename:
+        with open("tatabot/config.json") as filename:
             self.config = json.load(filename)
-        with open("./worker_name.config") as worker_names:
+        with open("tatabot/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["call_light_api"]), self.callResponser)

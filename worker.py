@@ -13,7 +13,8 @@ from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 import pickle
-from getCompanyName import CompanyName
+# from getCompanyName import CompanyName
+from tatabot.extractor.company_identifier import CompanyIdentifier
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
 from helper.cleaner import Cleaner
@@ -22,8 +23,6 @@ from socketIO_client import SocketIO
 import base64
 from tatabot.extractor.company_identifier import CompanyIdentifier
 
-
-
 class Runner(object):
     def __init__(self):
         with open("./web/config.json") as filename:
@@ -31,7 +30,7 @@ class Runner(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.comp_extractor_obj = CompanyIdentifier()
-        self.com_name = CompanyName()
+        # self.com_name = CompanyName()
         self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -162,15 +161,14 @@ class Runner(object):
         self.writeChatLog(json_data)
         returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req" : False}
         returnvalue = []
+        company_name = ""
         try:
 
             if "_id" not in json_data:
                 self.checkLoginObj()
-
                 if str(json_data["channel"]).lower() == "ui":
                     company_name = self.comp_extractor_obj.getCompany(json_data["query"], "ui")
                     # company_name = self.com_name.getName(json_data["query"])
-
                 if not company_name:
                     company_name = json_data["query"]
 

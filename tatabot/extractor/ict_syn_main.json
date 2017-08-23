@@ -1,0 +1,19 @@
+{
+    "byFunction":[
+        "byfunction",
+        "function",
+        "functional"
+        ],
+    "bySegment":[
+        "bysegment",
+        "segment",
+        "compartment",
+        "section"
+        ],
+    "byChannel":[
+        "bychannel",
+        "channel",
+        "type",
+        "route"
+        ]
+}

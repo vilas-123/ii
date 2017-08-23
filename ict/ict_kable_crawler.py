@@ -34,6 +34,7 @@ class IctKableCrawler(object):
 
     def searchCompanyData(self, intermediate_res = {}, companyName = "" , company_id = "", comp_id = ""):
         try:
+            
             companyList = intermediate_res['ClientProspectors']
             companyData = {}
             for company in companyList:
@@ -92,7 +93,6 @@ class IctKableCrawler(object):
 
     def ictKableCrawler(self, job, gearman_job):
         try:
-            
             print "\n inside ictKableCrawler......"
             json_data = json.loads(gearman_job.data)
             data_Visualize_dict = {}

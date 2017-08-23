@@ -10,17 +10,17 @@ from gearman import GearmanClient, GearmanWorker
 import sys
 reload(sys)
 sys.setdefaultencoding('utf-8')
-from helper.strategy_feature_extractor import StrategyFeatureExtractor
+from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
 
-with open("config.json","r") as config_file:
+with open("tatabot/config.json","r") as config_file:
     config = json.load(config_file)
 
-with open("worker_name.config","r") as config_file:
+with open("tatabot/worker_name.config","r") as config_file:
     worker_name_config = json.load(config_file)    
 
 gm_client = GearmanClient([ str(config["gearmanip"]) + ":" + str(config["gearmanport"]) ])
 
-with open("./helper/country_db.json","r") as country:
+with open("tatabot/helper/country_db.json","r") as country:
     country_db = json.load(country)["country"]
 
 def generate_html(input_dict):
@@ -28,7 +28,7 @@ def generate_html(input_dict):
     return string
 
 def openSwotKeyFile():
-    with open ("./helper/swotKeys.json",'r')as file:
+    with open ("tatabot/helper/swotKeys.json",'r')as file:
         data = json.load(file)
         return data
     
@@ -112,7 +112,7 @@ def swotFeature(swot_json, user_query, comp_data):
         print traceback.format_exc()
 
 def openFinanceKeyFile():
-    with open ("./helper/financeKeys.json",'r')as file:
+    with open ("tatabot/helper/financeKeys.json",'r')as file:
         data = json.load(file)
         return data
 
@@ -348,12 +348,12 @@ def ictFeature(ict_json, query, comp_data):
     if ict_json:
         try:
             priorities = ["bySegment","byFunction","byChannel"]
-            with open("./helper/ict_syn_main.json") as ict_syn_main_file:
+            with open("tatabot/helper/ict_syn_main.json") as ict_syn_main_file:
                 ict_syn_main = json.load(ict_syn_main_file)
                 outer_keys_match = list(set(list(set(sum(ict_syn_main.values(),[])))).intersection(query.split()))
                 if outer_keys_match : outer_keys_match = sorted(list(set(filter(lambda x : list(set(outer_keys_match).intersection(ict_syn_main[x])), ict_syn_main.keys())).intersection(ict_json.keys())), key = priorities.index)
                 if outer_keys_match : selected_main  = outer_keys_match[0]
-            with open("./helper/ict_syn.json") as ict_syn_file:
+            with open("tatabot/helper/ict_syn.json") as ict_syn_file:
                 ict_syn = json.load(ict_syn_file)
                 inner_keys_match = sorted(filter(lambda x: x in query, sorted(list(set(sum(ict_syn.values(),[]))), key = len)[-1::-1]) , key = len)[-1::-1]
                 selected_inner_keys = filter(lambda x : list(set(inner_keys_match).intersection(ict_syn[x])), ict_syn.keys())
@@ -449,7 +449,7 @@ def ictFeature(ict_json, query, comp_data):
     return response_text, attributes
 
 def peopleFeature(people_json, user_query, comp_data, person_name_in_query = ""):
-    with open("./helper/syn2.json", "r") as fr:
+    with open("tatabot/helper/syn2.json", "r") as fr:
         desg_syn = json.load(fr)
     conj_list = ["&","and",","]
     returnvalue = {}
@@ -744,7 +744,7 @@ def methodCaller(value):
 
 def modifyRecDevJson(rec_dev_json):
     return_value = {}
-    with open('./helper/recent_dev_keys.json','r') as f:
+    with open('tatabot/helper/recent_dev_keys.json','r') as f:
         keys_json_format = json.load(f)
     for key in rec_dev_json:
         keys_json = deepcopy(keys_json_format)
@@ -776,7 +776,7 @@ def modifyRecDevJsonInsideList(value,keys_json):
     return keys_json
                     
 def openMonthSyn():
-    with open('./helper/month_syn.json','r') as f:
+    with open('tatabot/helper/month_syn.json','r') as f:
         month_json = json.load(f)
     last_month_syn_list = ['last month','past month','previous month','last mon','past mon','previous mon']
     this_month_syn_list = ['this month','recent month','present month','current month','this mon','recent mon','present mon','current mon','now']
@@ -804,7 +804,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
             each_dept_res = handle_element(dept_emp, [])
             new_people_json.extend(each_dept_res)
             dept_wise_people_json[dept] = each_dept_res
-        key_people_queries = ["key people","key executives","main people","important persons","important people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
+        key_people_queries = ["key people","key peoples","key executive","key executives","main people","main peoples","main person", "main persons","important persons","important people","imp people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
         redis_data["fetched_data"]['key_people_list'] = new_people_json
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
             dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]

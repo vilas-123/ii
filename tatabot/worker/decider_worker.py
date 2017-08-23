@@ -146,6 +146,7 @@ class Decider():
                         if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
                             response_text = meanwhile_resp + response_text
                         else:
+                            append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
                             response_text = append_light_resp + response_text
                     elif "random_bot" in redis_data and redis_data["random_bot"]["response_text"]:
                         response_text = redis_data["random_bot"]["response_text"]
@@ -163,6 +164,7 @@ class Decider():
                         if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
                             response_text = meanwhile_resp + channel_response
                         else:
+                            append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
                             response_text = append_light_resp + channel_response
                         send_answer_flag = True
                         log_data["channel"] = "light"

@@ -112,7 +112,7 @@ class DataAnalyzer(object):
 
     def ictAnalyzer(self, stored_list, target_dict):
         # impo
-        data_diff = True if stored_list else False
+        data_diff = True if not stored_list else False
         # data_diff = False
         target_key_map = {}
         

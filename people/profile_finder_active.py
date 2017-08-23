@@ -553,7 +553,7 @@ class ProfileFinder(object):
                 else:
                     print "no data found for :",name,",",company
                     print "\nEntering data to blank collection in mongo"
-                    self.mongo_obj.insertBlankProfile(data_to_send)
+                    # self.mongo_obj.insertBlankProfile(data_to_send)
                 if "_id" in data_to_send:
                     del data_to_send["_id"]
             

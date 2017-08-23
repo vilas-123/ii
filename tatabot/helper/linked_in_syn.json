@@ -132,6 +132,22 @@
    "publications" : [
       "publications",
       "publication"
+   ],
+   "mobile":[
+      "mobile",
+      "cell"
+   ],
+   "phone":[
+      "phone",
+      "telephone",
+      "landline"
+   ],
+   "fax":[
+      "fax"
+   ],
+   "address":[
+      "address",
+      "residential details"
    ]
 }
 

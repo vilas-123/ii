@@ -15,7 +15,7 @@ class LogoCrawler():
         return image_link
     
     def store_locally(self,logo_dict):
-        image_path = "ui/logo_images"
+        image_path = "tatabot/ui/logo_images"
         try:
             if "logo" in logo_dict and logo_dict["logo"]:
                 image = requests.get(logo_dict["logo"])
@@ -23,7 +23,7 @@ class LogoCrawler():
                     download_path = image_path + '/' + str(logo_dict["domain"])+".png"
                     with open(download_path, 'wb') as imageFile:imageFile.write(image.content)
         except Exception as e:
-            print e
+            print "SF,DNFDSF",e
     
     
     def postman(self,company_domain):

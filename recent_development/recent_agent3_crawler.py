@@ -74,7 +74,7 @@ class Agent3Crawler(object):
         res = []
         try:
             url = "https://tata.agent3.net/api/accounts/" + company_id +"/articles?limit=20&orderDirection=Descending&dateFrom=" + from_date + "&dateTo=" + to_date
-            res = self.session.get(url, headers=self.headers, proxies = self.proxy_dict)
+            res = self.session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 20)
             res = res.json()
             res = res.get("articles", [])
         except Exception:

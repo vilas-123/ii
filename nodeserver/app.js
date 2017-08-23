@@ -329,7 +329,7 @@ socket.on("connected", function(data) {
           if (socket.request.session.user_id) {
               data['userId'] = socket.request.session.user_id;
               data['sessionId'] = socket.request.session.id;
-              common.setDownloadLog(data);
+              common.setDownloadLog(data, getStore);
           }
 
 
@@ -809,7 +809,7 @@ socket.on("connected", function(data) {
       socket.on("update_answer_bot", function(data){
           // console.log("received response from response_decider" + data);
           if (!common.isEmpty(data)) {
-            common.updateAnswerLog(data);
+            common.updateAnswerLog(data, getStore);
           }
 
       });

@@ -391,7 +391,7 @@ module.exports = function(connection) {
             "qid",
             "answer",
             "source",
-            "caretedOn",
+            "createdOn",
             data.qid,
             data.answer,
             data.source,

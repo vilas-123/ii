@@ -579,6 +579,7 @@ var Common = function () {};
     Common.prototype.updateQuaryBot = function(data){
         var final_list = [];
         var params ={};
+        var sub_name = '';
         if (data.company) {
           if(data.city){
             sub_name += data[row].city.charAt(0).toUpperCase() + data[row].city.slice(1) +',';
@@ -607,7 +608,7 @@ var Common = function () {};
     * params data object
     * return null
     */
-    Common.prototype.updateAnswerLog = function(data){
+    Common.prototype.updateAnswerLog = function(data, getStore){
         var final_list = [];
         var params ={};
 
@@ -629,7 +630,7 @@ var Common = function () {};
     * params data object
     * return null
     */
-    Common.prototype.setDownloadLog = function(data){
+    Common.prototype.setDownloadLog = function(data, getStore){
 
         getStore.logDb.setDownloadLog(data,function(err, data){
             if (err) {

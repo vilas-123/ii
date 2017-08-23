@@ -18,6 +18,7 @@ from tatabot.extractor.company_regex import CompanyExtractor
 from tatabot.helper.cleaner import Cleaner
 from tatabot.extractor.search_company_name import check_company_name
 
+
 class CompanyIdentifier(object):
     
     def __init__(self):
@@ -29,16 +30,38 @@ class CompanyIdentifier(object):
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
+        self.black_list = self.blacklistFile()
         with open("./tata_n_abbr_comp.json", "r") as data:
             self.abbreviation_dict = json.load(data)
-        print len(self.abbreviation_dict)
         with open("helper/companies_dict.json") as check_company_file:
             self.check_company_dict = json.load(check_company_file)
         with open("helper/companylist.json") as check_company_file2:
             self.check_company_uk = json.load(check_company_file2)
         self.abbreviation_dict = self.readFile(self.abbreviation_dict)
-        print len(self.abbreviation_dict)
         
+        
+    def blacklistFile(self):
+        blacklist = ["strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk"]
+        swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
+        finance_keys = json.load(open("tatabot/helper/finance_spell_keys.json",'r'))
+        ict_keys = json.load(open("tatabot/helper/ict_spell_keys.json",'r'))
+        people_keys =  json.load(open("tatabot/helper/person_spell_keys.json", "r"))
+        overview_keys = json.load(open("tatabot/helper/overview_spell_keys.json", "r"))
+        recnt_dev_keys = json.load(open('tatabot/helper/recent_dev_spell_keys.json','r'))
+        total_keys = swot_keys.keys() + finance_keys.keys() + ict_keys.keys() + people_keys.keys() + overview_keys.keys() + recnt_dev_keys.keys()
+        total_values = []
+        total_values.extend(swot_keys.values())
+        total_values.extend(finance_keys.values())
+        total_values.extend(ict_keys.values())
+        total_values.extend(people_keys.values())
+        total_values.extend(overview_keys.values())
+        total_values.extend(recnt_dev_keys.values())
+        new_values = []
+        for elem in total_values:
+            new_values.extend(elem)
+        blacklist.extend(total_keys + new_values)
+        
+        return blacklist
     def readFile(self, abbreviation_dict):
         file_paths = ["helper/companieslist.json", "helper/companylist.json"]
         company_dict = {}
@@ -49,7 +72,7 @@ class CompanyIdentifier(object):
                 try:
                     for company in data_list:
                         # print "-=-=-", company
-                        if company not in company_dict:
+                        if company not in company_dict and company.lower() not in self.black_list:
                             company_dict[company] = company
                 except Exception as er1:
                         continue
@@ -62,7 +85,7 @@ class CompanyIdentifier(object):
                 data_dict = json.load(fp2)
             for dct in data_dict:
                 try:
-                    if "account_name" in dct and dct["account_name"]:
+                    if "account_name" in dct and dct["account_name"] and dct["account_name"].lower() not in self.black_list:
                         # print "=====",dct["account_name"]
                         if dct["account_name"] not in company_dict:
                             company_dict[dct["account_name"]] = dct["account_name"]
@@ -110,7 +133,7 @@ class CompanyIdentifier(object):
             company_name = self.checkSparql(intermediate_company_name)
             print "\nSparql check sql_company_name: ", company_name
 
-        print "Company Name: ", company_name
+        print "Company Name:=================> ", company_name
         if channel == "ui":
             return company_name
         else:
@@ -660,11 +683,11 @@ if __name__ == '__main__':
                 "carlsberg iot"
             ]
     
-    # for query in queries[::-1]:
+    for query in queries[::-1]:
         
     # print "\n query: >> ", query
-    while True:
-        query = raw_input("\n\nEnter Company-=-=-= ")
-        CompanyIdentifier().getCompany(query)
+    # while True:
+        # query = raw_input("\n\nEnter Company-=-=-= ")
+        CompanyIdentifier().getCompany(query, "ui")
         # CompanyIdentifier().checkSparql(query)
         # raw_input("-=-=-=-=>>> press enter")

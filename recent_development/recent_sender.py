@@ -11,7 +11,6 @@ import gearman
 import redis
 from recent_development.extract_source import GetSource
 from common.mongo_get_store import MongoGetStore
-from recent_development.extract_source import GetSource
 from socketIO_client import SocketIO
 from nltk.stem.porter import PorterStemmer
 from common.crawl_status_provider import cleanData
@@ -70,13 +69,12 @@ class RecentDevSender(object):
                     
                     if fresh_data_keys:
                         for sk, sv in recent_json.items():
-                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews"]:
+                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable"]:
                                 sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
         
                             recent_json[sk] = self.recentConversion(sv, timestamp)
                     
                     recent_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], recent_json, "recent_development")
-                    
                     
                     final_json, replica_json = self.mergeRecent(recent_json)
                     recent_development = self.intoOldRecent(final_json)

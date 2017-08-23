@@ -157,6 +157,13 @@ class GenPPT(object):
             
             self.util_func["delete"](link, 0)
             self.redis_obj.delete(company_id)
+            mongo_obj = MongoClient()
+            db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
+            if not db.find_one(dict(company_id = company_id)):
+                comp_name_gen = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
+                db.insert_one(dict(company_id = company_id, company_name = comp_name_gen, original_company_name = company_name, ppt_name = ppt_name))
+                print "Inserted ppt info in DB"
+            mongo_obj.close()
             print "Final ppt :: ", link
             print "-----"*10
             

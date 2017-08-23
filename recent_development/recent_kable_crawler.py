@@ -1,6 +1,7 @@
 import gearman
 import json
 from common.mongo_get_store import MongoGetStore
+from recent_development.extract_source import GetSource
 
 class RectDevKableCrawler():
     
@@ -10,6 +11,7 @@ class RectDevKableCrawler():
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
+        self.extract_source_obj = GetSource()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development_kable"]), self.extractRecentDevelopmentKable)
@@ -50,6 +52,8 @@ class RectDevKableCrawler():
                 for years in sorted(recent_development_data.keys(), reverse = True)[1:]:
                     del recent_development_data[years]
                 
+            recent_development_data = self.extract_source_obj.getSource(kable_source, recent_development_data, company_name, summary_link)
+            
             data_dict["data"] = recent_development_data
         else:
             data_dict["data"] = data_from_mongo

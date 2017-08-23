@@ -74,7 +74,7 @@ class Agent3Crawler(object):
         res = []
         try:
             url = "https://tata.agent3.net/api/accounts/" + company_id +"/articles?limit=20&orderDirection=Descending&dateFrom=" + from_date + "&dateTo=" + to_date
-            res = self.session.get(url, headers=self.headers, proxies = self.proxy_dict)
+            res = self.session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 20)
             res = res.json()
             res = res.get("articles", [])
         except Exception:
@@ -127,7 +127,7 @@ class Agent3Crawler(object):
         
         for agent_dict in comp_id_list:
             agent_comp = ' ' + agent_dict["name"] + ' '
-            score = fuzz.partial_ratio(comp, agent_comp)
+            score = fuzz.token_sort_ratio(comp, agent_comp)
             agent_dict.update({"score" : score})
         comp_id_list = sorted(comp_id_list, key=lambda x:x["score"], reverse = True)
         # score_list = [i for i in score_list if i[1] > 90]
@@ -137,11 +137,12 @@ class Agent3Crawler(object):
         return top_scorer
     
     def cleanString(self, comp_name):
-        comp_name = comp_name.lower().strip()
-        comp_name = re.sub(r"&", "and", comp_name)
-        comp_name = re.sub(r"[^a-z]", " ", comp_name)
-        comp_name = re.sub(r"\s+", " ", comp_name)
-        return comp_name
+       comp_name = comp_name.lower().strip()
+       comp_name = re.sub(r"&", "and", comp_name)
+       comp_name = re.sub(r"[^a-z\d]", " ", comp_name)
+       comp_name = re.sub(r"\s+", " ", comp_name)
+       comp_name = comp_name.strip()
+       return comp_name
     
     
     def getMatchedId(self, stripped_comp_name):

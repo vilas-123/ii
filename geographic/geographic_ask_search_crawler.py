@@ -13,18 +13,18 @@ import gearman
 import codecs
 import time
 import json
-import re 
+import re
 
 class AskReport(object):
 	def __init__(self):
 		self.link_list = []
-		with codecs.open("./geographic/country_city.json", "r",encoding='utf-8', errors='ignore') as fdata: 
+		with codecs.open("./geographic/country_city.json", "r",encoding='utf-8', errors='ignore') as fdata:
 			self.city_syn = json.loads(fdata.read())
 			self.city_syn = self.cityStateCleaner(self.city_syn)
-		with codecs.open("./geographic/state_country.json", "r",encoding='utf-8', errors='ignore') as fdata1: 
+		with codecs.open("./geographic/state_country.json", "r",encoding='utf-8', errors='ignore') as fdata1:
 			self.state_country_syn = json.loads(fdata1.read())
 			self.state_country_syn = self.cityStateCleaner(self.state_country_syn)
-		with codecs.open("./geographic/countries.json", "r",encoding='utf-8', errors='ignore') as fdata2: 
+		with codecs.open("./geographic/countries.json", "r",encoding='utf-8', errors='ignore') as fdata2:
 			self.country_syn = json.loads(fdata2.read())
 			self.country_syn = [ " " + each + " "for each in self.country_syn]
 		with open('./extract_company_name/abbrev.json', 'r') as fr:
@@ -37,7 +37,7 @@ class AskReport(object):
 		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.worker_names["geographic_ask"]), self.getCountries)
-	
+
 	def cityStateCleaner(self, data):
 		to_send = {}
 		for each in data:
@@ -47,13 +47,13 @@ class AskReport(object):
 				temp_data.append(val)
 			to_send[each] = temp_data
 		return to_send
-	
+
 	def getData(self, company, url):
 		return_link = ""
 		self.link_list = []
 		try:
 			temp_data = {}
-			response_from_ask = requests.get(url)
+			response_from_ask = requests.get(url, timeout = 5)
 			print "link crawling------------>  ", response_from_ask.status_code
 			soup = BeautifulSoup(response_from_ask.content, 'lxml')
 			main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
@@ -75,10 +75,10 @@ class AskReport(object):
 			print "Error: ", e
 			print traceback.format_exc()
 		return temp_data
-		
+
 	def getCountries(self, gjob, gdata):
-		
-		
+
+
 		print "call received"
 		sources = []
 		data_dic = json.loads(gdata.data)
@@ -94,7 +94,7 @@ class AskReport(object):
 		output = []
 		check_url = ""
 		stripped_check_url = ""
-		
+
 		unique_id = data_dic["unique_id"]
 		data_from_mongo = data_dic[unique_id].get("ask", {})
 		crawl_status = data_dic[unique_id].get("ask_crawl_status", True)
@@ -113,7 +113,7 @@ class AskReport(object):
 			# print check_url, "\n", stripped_check_url
 			print json.dumps(company_dict[0], indent = 4)
 		# req_obj = { "collection_name": self.config["geographic_collection"], "company_id": company_id }
-		# 
+		#
 		# for record in self.mongo_obj.getCompanyData(req_obj):
 		# 	if "ask" in record.get("source_name", ""):
 		# 		data_from_mongo = record["company_data"]
@@ -161,7 +161,7 @@ class AskReport(object):
 									response = requests.get(key, timeout = 5)
 									new_key = key
 								else:
-									response = requests.get( "http://" + key, timeout = 10)
+									response = requests.get( "http://" + key, timeout = 5)
 									print "link crawling  " + key + "  ------------>", response
 									new_key =   "http://" + key
 								if response.content:
@@ -175,7 +175,7 @@ class AskReport(object):
 									if (not c_id and cities_id) or (c_id and not temp_output and len(c_id) < 10 and cities_id):
 										temp_output = self.cityChecker(response)
 										# temp_output = self.getLocations(response, general_list, c_id)
-										
+
 								if temp_output:
 									general_list.extend(temp_output)
 									# print json.dumps(general_list, indent = 4)
@@ -219,11 +219,11 @@ class AskReport(object):
 				print traceback.format_exc()
 		else:
 		   data_dic["data"] = data_from_mongo
-		   
+
 		self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
 		print "send to---------------------> accumulator"
 		return json.dumps({})
-	
+
 	def cityChecker(self, response):
 		print "----------check for city-------------"
 		return_data = []
@@ -290,7 +290,7 @@ class AskReport(object):
 		country_mentions = []
 		country_matched = [each for each in self.country_syn if each in phrase]
 		return country_matched
-	
+
 	def dataMerger(self, general_list, a_tag_output, second_rule_output, state_city_output):
 		result = []
 		to_send = []
@@ -310,7 +310,7 @@ class AskReport(object):
 		# 	if temp and temp.name:
 		# 		to_send.append(temp.name)
 		return to_send
-	
+
 	def removeSelect(self, response):
 		response = BeautifulSoup(response.text, 'lxml')
 		html_data = response.text
@@ -340,7 +340,7 @@ class AskReport(object):
 		except Exception as e:
 			print e, traceback.format_exc()
 		return response
-		
+
 	def checkForState(self, response):
 		print "-----checkForState-------"
 		return_data = []
@@ -373,7 +373,7 @@ class AskReport(object):
 		except Exception as e:
 			print traceback.format_exc()
 		return return_data
-	
+
 	def getCountryCodes(self, data):
 		return_data = []
 		for each in data:
@@ -386,7 +386,7 @@ class AskReport(object):
 				continue
 			return_data = list(set(return_data))
 		return return_data
-	
+
 	def getFromATag(self, response, key):
 		print "--------getFromATag----------"
 		output = []
@@ -416,7 +416,7 @@ class AskReport(object):
 							if match[0] in str(each['href']) or re.search(r'\b'+ '|'.join(check_keywords) + r'\b', each['href']):
 								if list(set(a_mentioned_country))[0] and list(set(a_mentioned_country))[0] not in output and filter(lambda x: " " + x.lower() + " " in " " + each['href'].text.strip().lower() + " ", self.getCountryNames(list(set(a_mentioned_country))[0])):
 									output.append(list(set(a_mentioned_country))[0])
-									
+
 						elif "text" in dir(each):
 							a_mentioned_country = GeoText(each.text).country_mentions
 							if not a_mentioned_country:
@@ -431,10 +431,10 @@ class AskReport(object):
 		print json.dumps(output, indent = 4)
 		print "exiting -getFromATag---"
 		return output
-				
+
 	def snipVerifier(self, data, company):
 		return_flag = False
-		to_check_keys = [ 'locations', 'offices', 'global presence', 'branches', 'worldwide' ] 
+		to_check_keys = [ 'locations', 'offices', 'global presence', 'branches', 'worldwide' ]
 		to_check_keys.extend(company.split())
 		snip = ""
 		if "snip" in data:
@@ -442,7 +442,7 @@ class AskReport(object):
 		if len(set(snip.split()) & set(to_check_keys)) >= len(company.split()):
 			return_flag = True
 		return return_flag
-	
+
 	def countryVerifier(self, company_name, country_link_dict, data_dic, company_url):
 		try:
 			new_dict = {}
@@ -463,13 +463,13 @@ class AskReport(object):
 				if abbr_name:
 					for key in merged_dict:
 						to_check = re.findall(r'(?:https?:\/\/|www.|\.|worldwide.|)(.*?)(?:.com|)\/.*', key)
-						if to_check: 
+						if to_check:
 							if re.search(r'\b' + str(abbr_name[0] + r'\b'), to_check[0]):
 								abbr_dict[key] = merged_dict[key]
 				if abbr_dict:
 					final_dict = abbr_dict
 
-			if not final_dict and company_url:						
+			if not final_dict and company_url:
 				for each in country_link_dict:
 					for key in country_link_dict[each]:
 						if self.checkLink(key, to_remove_words):
@@ -505,7 +505,7 @@ class AskReport(object):
 		except Exception as e:
 			print traceback.format_exc()
 		return final_dict
-	
+
 	def dictMerger(self, data):
 		return_data = {}
 		for each in data.values():
@@ -513,7 +513,7 @@ class AskReport(object):
 				if val not in return_data:
 					return_data[val] = each[val]
 		return return_data
-	
+
 	def newLocationFinder(self, response, general_list, c_id):
 		print "----------newLocationFinder---------------"
 		return_data = []
@@ -599,7 +599,7 @@ class AskReport(object):
 					if result_cid:
 						result_cid = [ " " + val + " " for val in result_cid if val]
 						result_cids[i] = result_cid
-					
+
 			# resp = resp.splitlines()
 			resp = re.sub(r'\n+', '\n', resp)
 			resp = resp.splitlines()
@@ -620,7 +620,7 @@ class AskReport(object):
 		except Exception as e:
 			print e, traceback.format_exc()
 		return output
-	
+
 	def checkState(self, line, ids, index, response):
 		return_flag = False
 		n_ids = [each.strip() for each in ids]
@@ -633,7 +633,7 @@ class AskReport(object):
 			if not return_flag:
 				return_flag = self.checkAbove(line, cities,index,response)
 		return return_flag
-	
+
 	def secondRule(self, response):
 		print "<---secondRule--->"
 		secondRule_output = []
@@ -667,7 +667,7 @@ class AskReport(object):
 		print json.dumps(secondRule_output, indent = 4)
 		print "exiting secondRule"
 		return secondRule_output
-	
+
 	def secondRuleCountryCheck(self, line, index, response, verified_key):
 		return_data = []
 		try:
@@ -704,7 +704,7 @@ class AskReport(object):
 		except Exception as e:
 			print traceback.format_exc()
 		return return_data
-		
+
 	def checkLink(self, link, to_remove_words):
 		return_flag = True
 		# to_check = re.findall(r'\/(.*)', link)
@@ -716,7 +716,7 @@ class AskReport(object):
 			if re.search(r''+'|'.join(to_remove_words), to_check):
 				return_flag = False
 		return return_flag
-		
+
 	def checkInSameLine(self, line, cities):
 		return_flag = False
 		line = self.cleaner(line)
@@ -728,8 +728,8 @@ class AskReport(object):
 					break
 			except Exception as e :
 				continue
-		return return_flag	
-	
+		return return_flag
+
 	def checkAbove(self, line, cities, index, response):
 		return_flag = False
 		for i in range(index+1, index+5):
@@ -746,7 +746,7 @@ class AskReport(object):
 						return_flag = True
 						break
 		return return_flag
-	
+
 	def checkBelow(self, line, cities, index, response):
 		return_flag = False
 		for i in range(index-1, index-5,-1):
@@ -763,13 +763,13 @@ class AskReport(object):
 						return_flag = True
 						break
 		return return_flag
-	
+
 	def cleaner(self, line):
 		line = re.sub(r'[^a-zA-Z0-9 ]', ' ', line.lower())
 		line = re.sub(r'\s+', ' ', line)
 		line = line.strip()
 		return line
-		
+
 	def getCountryNames(self, c_id):
 		returnvalue = ""
 		for country in pycountry.countries:
@@ -777,7 +777,7 @@ class AskReport(object):
 			if country_match and c_id in country_match:
 				returnvalue =  country_match
 		return returnvalue
-					
+
 if __name__ == '__main__':
 	ask_obj = AskReport()
 	ask_obj.gm_worker.work()

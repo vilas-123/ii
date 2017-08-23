@@ -12,13 +12,25 @@
 */
 
 function setData(data){
+
+  $('#topAccount_searches_table').siblings(".loaderOverlay").show();
   if (checkObject(data)) {
-    console.log("ttttttttttt",data);
+
+    setTimeout(function(){
+        $("#topAccount_searches_table").siblings(".loaderOverlay").hide();
+        $("#topAccount_searches_table").siblings(".errorOverlay").hide();
+      }, 1000);
+
+    //console.log("ttttttttttt",data);
     var html = createTable(data);
-    console.log(html);
+    //console.log(html);
     $('#topAccount_searches_table').html(html);
   } else {
     // TODO: add msg here
+     setTimeout(function(){
+              $("#topAccount_searches_table").siblings(".loaderOverlay").hide();
+              $("#topAccount_searches_table").siblings(".errorOverlay").show();
+            } , 1000); 
   }
 }
 
@@ -42,7 +54,7 @@ function submitFilters() {
       filter['toDate'] = $('#to_date').val();
     }
     filter["timezone"] = getTimeZone();
-    console.log("kjsddhff sddfkjsaddfhsd");
+    //console.log("kjsddhff sddfkjsaddfhsd");
     socket.emit("get_topaccount_dashboard",filter);
 
 }
@@ -50,7 +62,7 @@ function submitFilters() {
 $(document).ready(function(){
   submitFilters();
   socket.on('send_topaccount_dashboard',function(data){
-      console.log("asdasdasdasdasd ",data);
+      //console.log("asdasdasdasdasd ",data);
       setData(data);
   });
 

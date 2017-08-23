@@ -20,9 +20,16 @@ function checkObject(object){
     }
 }
 
-function showAlert (divId){
-  setTimeout(function(){$("#" + divId).find(".alertMsg").show();}, 1500);
-}
+// function showAlert (divId){
+//   setTimeout(function(){$("#" + divId).find(".alertMsg").show();}, 1500);
+// }
+
+
+
+
+  var loader = "<div class='loaderOverlay'></div>";
+  var alert = "<div class='errorOverlay'>Data not found</div>";
+ 
 
 
 
@@ -211,7 +218,7 @@ $(document).ready(function(){
 
             // $(".boxscroll").getNiceScroll().resize();
 
-  }
+  });
 
 
 
@@ -225,7 +232,7 @@ $(document).ready(function(){
         ********************************/
 
 
-        var Scroll_offset = 15;
+        var no_of_tablerow = 15;
 
 /***************
         function to Load more table rows
@@ -262,11 +269,19 @@ $(document).ready(function(){
 */
 function createTable(data, divId){
 
-  setTimeout(function(){$("#"+ divId).find(".loader").hide();}, 1000);
+  
 
   var html = '';
   var  no_of_tablerow = 0;
+
+  $("#" + divId).siblings(".loaderOverlay").show(); 
+
   if (checkObject(data)) {
+
+    setTimeout(function(){
+        $("#" + divId).siblings(".loaderOverlay").hide();
+        $("#" + divId).siblings(".errorOverlay").hide();
+      }, 1000);
 
 
     // create headings
@@ -301,7 +316,7 @@ function createTable(data, divId){
           }
 
 
-          console.log("aaa" , no_of_tablerow);
+          //console.log("aaa" , no_of_tablerow);
 
 
 
@@ -309,7 +324,7 @@ function createTable(data, divId){
           html += '<tr><td style="padding-left: 20px;">'+sh_cnt+'</td>';
           var rw_class_name = "";
           var rw_html = '';
-          console.log(data[row]);
+          //console.log(data[row]);
           for(sub_row in data[row]){
 
             if (data[row][sub_row]) {
@@ -335,7 +350,7 @@ function createTable(data, divId){
           cnt++;
           no_of_tablerow++;
           html += '</tr>';
-          console.log("----" , no_of_tablerow % 15);
+          //console.log("----" , no_of_tablerow % 15);
            if(no_of_tablerow % 15  == 0){
             break;
           }
@@ -345,7 +360,10 @@ function createTable(data, divId){
 
       }
     }else{
-        showAlert (divId);
+        setTimeout(function(){
+        $("#" + divId).siblings(".loaderOverlay").hide();
+        $("#" + divId).siblings(".errorOverlay").show();
+      } , 1000); 
 
       }
     return html;
@@ -682,7 +700,7 @@ var messages = {
   //  tableForGivenData(data, "feedbackData", "feedback_table");
   //  tableForGivenData(data, "failedQueryData", "failedQuery_table");
    tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-   tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
+   //tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
 
 
 /*

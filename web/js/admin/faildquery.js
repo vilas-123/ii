@@ -8,16 +8,23 @@
 
 function setData(data){
 
-  setTimeout(function(){$("#failedQuery_table").find(".loader").hide();}, 1000);
+
+  $('#failedQuery_table').siblings(".loaderOverlay").show();
+
   if (checkObject(data)) {
 
-    console.log("ttttttttttt",data);
+    setTimeout(function(){
+        $("#failedQuery_table").siblings(".loaderOverlay").hide();
+        $("#failedQuery_table").siblings(".errorOverlay").hide();
+      }, 1000);
     var html = createTable(data);
-    console.log(html);
+   // console.log(html);
     $('#failedQuery_table').html(html);
   } else {
-    console.log("sasasasasa");
-    showAlert ("failedQuery_table");
+    setTimeout(function(){
+              $("#failedQuery_table").siblings(".loaderOverlay").hide();
+              $("#failedQuery_table").siblings(".errorOverlay").show();
+            } , 1000); 
   }
 }
 
@@ -52,7 +59,7 @@ function submitFilters() {
 $(document).ready(function(){
   submitFilters();
   socket.on('failed_query',function(data){
-      console.log("asdasdasdasdasd ",data);
+      //console.log("asdasdasdasdasd ",data);
       setData(data);
   });
 

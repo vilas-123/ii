@@ -276,6 +276,7 @@ class Runner(object):
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
+        req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
         found_flag, ppt_name = self.checkPptInFolder(comp_data)
         print "ppt found in folder", found_flag, ppt_name
         # if comp_data:
@@ -287,7 +288,7 @@ class Runner(object):
                         "req_obj_kable" : req_obj_kable,
                         "req_obj_iv" : req_obj_iv,
                         "req_obj_discover" : req_obj_discover,
-                        "req_obj_agent3": self.req_obj_agent3,
+                        "req_obj_agent3": req_obj_agent3,
                         "socket_id" : json_data["uId"],
                         "channel":json_data["channel"],
                         "timestamp" : str(json_data["timestamp"]),
@@ -382,7 +383,6 @@ class Runner(object):
 
     def searchResults(self, query, original_query):
         print "in searchResults"
-
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,

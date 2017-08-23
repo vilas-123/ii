@@ -177,7 +177,7 @@ class FinancialDetailsYahoo(object):
         mongo_company_name = data_dict["mongo_company_name"]
         original_company_name = data_dict["original_company_name"]
         company_id = data_dict["company_id"]
-        if not data_dict["mongo_data"]:
+        if not data_dict["mongo_data"] or data_dict["recrawling"]:
             data_dict["fresh_data"] = True
             data_dict["data"] = self.getYahooFinancials(company_json, mongo_company_name, company_id, original_company_name)
         

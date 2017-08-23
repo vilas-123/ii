@@ -6,7 +6,6 @@ import re
 from fuzzywuzzy import fuzz
 import gearman
 import time
-from BeautifulSoup import BeautifulSoup, Tag
 from dateutil.parser import parse
 from common.mongo_get_store import MongoGetStore
 import time

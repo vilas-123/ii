@@ -22,7 +22,7 @@ function createList(data){
         html += "<li class='list-group-item'>";
 
         if (data[key].name) {
-          html += "<a href='#'>" + data[key].name+ "</a>"
+          html += "<a href='chats/"+data[key].id+"'>" + data[key].name+ "</a>"
         }
 
         if (data[key].cnt) {
@@ -248,10 +248,13 @@ function active_chatUser_list(data){
 }
 
 function adminActiveUserList(data, key){
+
     if (checkObject(data[key])) {
       var html = active_chatUser_list(data[key]);
         $('#admin_ongoing_chat').html(html);
-    } else{    
+    } else{
+        setTimeout(function(){$("#admin_ongoing_chat").find(".loader").hide();}, 1000);
+        showAlert ("admin_ongoing_chat");
     }
   }
 
@@ -268,7 +271,6 @@ $(document).ready(function(){
 
   //  event for get all data from server
   socket.on("send_data_admin",function(data){
-    //console.log("asdasdasasdasdasd");
       if (checkObject(data)) {
 
           //console.log("------------",data);
@@ -300,96 +302,4 @@ $(document).ready(function(){
       };
 
   });
-
-var admindata = {
-          "top_users":[ {"name":"Johnathan Doe","cnt":10},
-                        {"name":"Johnathan Doe","cnt":20},
-                        {"name":"Johnathan Doe","cnt":30},
-                        {"name":"Johnathan Doe","cnt":60},
-                        {"name":"Johnathan Doe","cnt":70},
-                        {"name":"Johnathan Doe","cnt":80}
-                      ],
-          "top_users_based_session":[ {"name":"Johnathan Doe","cnt":10},
-                                      {"name":"Johnathan Doe","cnt":20},
-                                      {"name":"Johnathan Doe","cnt":30},
-                                      {"name":"Johnathan Doe","cnt":60},
-                                      {"name":"Johnathan Doe","cnt":70},
-                                      {"name":"Johnathan Doe","cnt":80}
-                                    ],
-            "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
-                                      {"name":"Tata Communication Pune, India","cnt":20},
-                                      {"name":"IBM Technology Limited Pune, India","cnt":30},
-                                      {"name":"IBM Technology Limited Pune, India","cnt":60},
-                                      {"name":"Cognizant Technology Limited Pune, India","cnt":70},
-                                      {"name":"Infosys Technology Limited Pune, India","cnt":80}
-                                    ],
-
-          "file_download":500,
-          "failed_quries":400
-        };
-
-
-
-
-// noOfFiles(admindata ,"file_download", "no_of_files_downloaded");
-// noOfFiles(admindata ,"failed_quries", "no_of_failed_queris");
-
-
-var data = {"feedbackData": [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
-                             "analyst":"Swapnil",
-                             "date":"01-08-2017",
-                             "time":"08:00 AM",
-                             "sentiment":"0"},
-                             {"feedback":"this is test feedback this is test feedback this is test feedback ",
-                                         "analyst":"Swapnil",
-                                         "date":"01-08-2017",
-                                         "time":"08:00 AM",
-                                         "sentiment":"0"},
-                                         {"feedback":"this is test feedback this is test feedback this is test feedback ",
-                                                     "analyst":"Swapnil",
-                                                     "date":"01-08-2017",
-                                                     "time":"08:00 AM",
-                                                     "sentiment":"1"}],
-
-         "failedQueryData": [{"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                               "Name":"Swapnil",
-                               "Date":"01-08-2017",
-                               "time":"08:00 AM"},
-                                               {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                               "Name":"Swapnil",
-                                               "Date":"01-08-2017",
-                                               "time":"08:00 AM"},
-                                                                {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                                               "Name":"Swapnil",
-                                                               "Date":"01-08-2017",
-                                                               "time":"08:00 AM"}],
-
-         "FailedDownloadedData": [{"Name":"Swapnil",
-                                 "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                 "Date":"01-08-2017",
-                                 "time":"08:00 AM"},
-                                             {"Name":"Swapnil",
-                                             "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                             "Date":"01-08-2017",
-                                             "time":"08:00 AM"},
-                                                           { "Name":"Swapnil",
-                                                             "Download":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                                             "Date":"01-08-2017",
-                                                             "time":"08:00 AM"}],
-         "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
-                                   {"name":"Tata Communication Pune, India","cnt":20},
-                                   {"name":"IBM Technology Limited Pune, India","cnt":30},
-                                   {"name":"IBM Technology Limited Pune, India","cnt":60},
-                                   {"name":"Cognizant Technology Limited Pune, India","cnt":70},
-                                   {"name":"Infosys Technology Limited Pune, India","cnt":80}
-                                 ]
-       };
-
-
-// tableForGivenData(data, "feedbackData", "feedback_table");
-// tableForGivenData(data, "failedQueryData", "failedQuery_table");
-// tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-// tableForGivenData(data, "top_account_searches" , "topAccount_searches_table");
-//adminActiveUserList(chatUserData, "UserInfo");
-
 });

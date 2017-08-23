@@ -140,7 +140,7 @@ app.post('/userlogin', function(req, res) {
 app.get('/',function(req,res){
       // TODO: add auth code here
 
-      if (req.session.username) {
+      if (req.session.username && req.session.type == "analyst") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
       } else {
@@ -154,8 +154,7 @@ app.get('/',function(req,res){
 */
 app.get('/bot',function(req,res){
       // TODO: add auth code here
-
-      if (req.session.username) {
+      if (req.session.username && req.session.type == "normal") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('bot', {message: ''});
       } else {
@@ -257,7 +256,7 @@ app.get('/chats/:id?', function(req, res) {
 app.get('/people',function(req,res){
       // TODO: add auth code here
 
-      if (req.session.username) {
+      if (req.session.username && req.session.type == "analyst") {
           res.render('people', {message: ''});
       } else {
           res.render('userlogin', {message: ''});
@@ -330,7 +329,7 @@ socket.on("connected", function(data) {
           if (socket.request.session.user_id) {
               data['userId'] = socket.request.session.user_id;
               data['sessionId'] = socket.request.session.id;
-              common.setDownloadLog(data);
+              common.setDownloadLog(data, getStore);
           }
 
 
@@ -810,7 +809,7 @@ socket.on("connected", function(data) {
       socket.on("update_answer_bot", function(data){
           // console.log("received response from response_decider" + data);
           if (!common.isEmpty(data)) {
-            common.updateAnswerLog(data);
+            common.updateAnswerLog(data, getStore);
           }
 
       });
@@ -834,7 +833,7 @@ socket.on("connected", function(data) {
                      job.on("end", function(){
                        try {
                           data = JSON.parse(data);
-                          console.log("reply from feedback",data);
+                          // console.log("reply from feedback",data);
                           if (!common.isEmpty(data)) {
                               var socketId = data.socketId;
                               if (!common.isEmpty(data.data)) {
@@ -969,6 +968,7 @@ socket.on("connected", function(data) {
 
       });
 
+
   });
 
   // event for get data for to account searches pages
@@ -1023,7 +1023,7 @@ socket.on("connected", function(data) {
       });
     }
     // if user_id present then get profile and chats
-    if (user_id) {
+    if (user_id > 0) {
       var input = {"userId":user_id,"socketId": socket.id,"flag":"by_userid"}
       dataToSend = JSON.stringify(input);
       var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
@@ -1065,6 +1065,20 @@ socket.on("connected", function(data) {
       job.on("error", function(error){
          console.log(error.message);
       });
+
+
+      var time_stamp = data.time_stamp ? data.time_stamp : 0;
+      common.getChatLog('normal', getStore ,user_id,limit,time_stamp,t_zone, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+
+                io.to(socket.id).emit("send_data_chat", {"user_chat":data});
+
+          }
+
+      });
+
     }
 
   });
@@ -1079,6 +1093,38 @@ socket.on("connected", function(data) {
 
               io.to(socket.id).emit("failed_query", data);
 
+
+        }
+
+    });
+  });
+
+  // event for get data for to download page
+  socket.on('get_download_log', function(filter){
+    console.log("filter",filter);
+    common.getDownloadLog('normal', getStore ,filter.limit,filter.offset,filter.fromDate,filter.toDate,filter.timezone,1 ,function(err,data){
+        if (err) {
+            console.log("error",err);
+        } else{
+
+              io.to(socket.id).emit("download_log", data);
+
+
+        }
+
+    });
+  });
+
+  // event for get data for to download page
+  socket.on('get_chat_log', function(filter){
+    console.log("filter",filter);
+    var time_stamp = filter.time_stamp ? filter.time_stamp : 0;
+    common.getDownloadLog('normal', getStore ,filter.limit,time_stamp,filter.timezone, function(err,data){
+        if (err) {
+            console.log("error",err);
+        } else{
+
+              io.to(socket.id).emit("chat_log", data);
 
         }
 

@@ -97,7 +97,7 @@ function createUserList(data, flag){
   * return string (html of list)
   */
     function createUserProfile(chatUserData){
-      // console.log(chatUserData);
+
       var html = '';
       if (checkObject(chatUserData)) {
                 html+= "<div class='profileWrp' id='user_profile_info'>";
@@ -145,34 +145,32 @@ function createUserList(data, flag){
 
 }
 
-function onlinechat(messages){
+function onlinechat(messages, type){
   var html = "";
 
   if (checkObject(messages)) {
 
-    if (checkObject(messages["message"])) {
+    console.log("msg",messages);
 
-      for(var row in messages["message"]){
 
-        if(messages["message"][row].type && messages["message"][row].type == "user"){
+
+        if(type == "user"){
              html = ""
-             html += "<div class='textWrpRow OppUserTxt'>"
-             if(messages["message"][row].photoLink){
-              html += "<div class='userPhotoChat'><img src='"+ messages["message"][row].photoLink +"' /></div>"
+             html += "<div class='textWrpRow OppUserTxt'>";
+
+              html += "<div class='userPhotoChat'><img src='./../images/admin/photo.jpg' /></div>";
+
+
+             html += "<div class='textBox'>";
+
+              html += "<h5>User</h5>"
+
+             if(messages.msg){
+              html += "<p>"+ messages.msg +"</p>"
              }
 
-             html += "<div class='textBox'>"
-
-             if(messages["message"][row].username){
-              html += "<h5>"+ messages["message"][row].username +"</h5>"
-             }
-
-             if(messages["message"][row].msg){
-              html += "<p>"+ messages["message"][row].msg +"</p>"
-             }
-
-             if(messages["message"][row].time){
-              html += "<span class='pingTimeLeft'>"+ messages["message"][row].time +"</span>"
+             if(messages.time){
+              html += "<span class='pingTimeLeft'>"+ messages.time +"</span>"
              }
 
 
@@ -186,28 +184,24 @@ function onlinechat(messages){
 
 
 
-        }else if(messages["message"][row].type && messages["message"][row].type == "bot"){
+        }else if(type == "bot"){
              //console.log("bot" + messages["message"][row].username);
 
              html = ""
 
              html += "<div class='textWrpRow userTxt'>"
-             if(messages["message"][row].photoLink){
-              html += "<div class='userPhotoChat'><img src='"+ messages["message"][row].photoLink +"' /></div>"
-             }
+              html += "<div class='userPhotoChat'><img src='./../images/admin/photo.jpg' /></div>";
 
              html += "<div class='textBox'>"
 
-             if(messages["message"][row].username){
-              html += "<h5>"+ messages["message"][row].username +"</h5>"
+            html += "<h5>Bot</h5>"
+
+             if(messages.msg){
+              html += "<p>"+ messages.msg +"</p>"
              }
 
-             if(messages["message"][row].msg){
-              html += "<p>"+ messages["message"][row].msg +"</p>"
-             }
-
-             if(messages["message"][row].time){
-              html += "<span class='pingTimeRight'>"+ messages["message"][row].time +"</span>"
+             if(messages.time){
+              html += "<span class='pingTimeRight'>"+ messages.time +"</span>"
              }
 
 
@@ -221,9 +215,9 @@ function onlinechat(messages){
 
 
         }
-      }
 
-    }
+
+
 
   }
 
@@ -247,6 +241,22 @@ function initChats(){
 
 function getProfile(id, flag){
   socket.emit("init_chat_page",{user_id:id,"t_zone":getTimeZone(),"flag":'', "name":''});
+}
+
+function createChats(data){
+  if (checkObject(data)) {
+       for(var row in data){
+          var msg = {};
+          msg['type'] = 'user';
+          msg['msg'] = data[row].query;
+          msg['time'] = data[row].querytime;
+          onlinechat(msg, 'user');
+
+          msg['msg'] = data[row].answer;
+          msg['time'] = data[row].answertime;
+          onlinechat(msg, 'bot');
+       }
+  }
 }
 
 
@@ -278,10 +288,12 @@ $(document).ready(function(){
           if (checkObject(data.online_users) && checkObject(data.online_users.data)) {
               createUserList(data.online_users.data, 1);
           }
-          if (data.profile_info) {
-            // set profile_info if any
-            createUserProfile(data.profile_info);
-          }
+          // set profile_info if any
+          createUserProfile(data.profile_info);
+          createChats(data.user_chat);
+
+
+
 
 
       }else{

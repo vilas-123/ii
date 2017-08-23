@@ -10,19 +10,21 @@ var Common = function () {};
     * params companyId companyName userId sessionId channel
     * return id
     */
-    Common.prototype.getQueryIdForPlatform = function (companyId, companyName, userId, sessionId, channel, getStore){
+    Common.prototype.getQueryIdForPlatform = function (companyId, companyName, userId, sessionId, channel, getStore, cb){
       var id = 0;
       if (companyId && companyName && userId && sessionId) {
         var params = {"companyId":companyId, "company":companyName, "userId":userId,  "sessionId":sessionId, "channel":channel }
         getStore.queryDb.setQuery(params,"platformInsert",function(err, data){
             if(err){
               console.log("erro occured",err);
+              cb(err,null);
             } else {
               id = data;
+              cb(null,data);
             }
         });
       }
-      return id;
+
 
     };
 
@@ -31,20 +33,22 @@ var Common = function () {};
     * params query userId sessionId channel
     * return id
     */
-     Common.prototype.getQueryIdForBot = function(query,userId, sessionId, channel, getStore){
+     Common.prototype.getQueryIdForBot = function(query,userId, sessionId, channel, getStore, cb){
       var id = 0;
       if (query && userId && sessionId) {
         var params = {"query":query, "userId":userId,  "sessionId":sessionId, "channel":channel }
         getStore.queryDb.setQuery(params,"botInsert",function(err, data){
             if(err){
               console.log("erro occured",err);
+              cb(err,null);
             } else {
               console.log("qdata",data);
               id = data;
+              cb(null,data);
             }
         });
       }
-      return id;
+
 
     };
 
@@ -575,6 +579,7 @@ var Common = function () {};
     Common.prototype.updateQuaryBot = function(data){
         var final_list = [];
         var params ={};
+        var sub_name = '';
         if (data.company) {
           if(data.city){
             sub_name += data[row].city.charAt(0).toUpperCase() + data[row].city.slice(1) +',';
@@ -603,7 +608,7 @@ var Common = function () {};
     * params data object
     * return null
     */
-    Common.prototype.updateAnswerLog = function(data){
+    Common.prototype.updateAnswerLog = function(data, getStore){
         var final_list = [];
         var params ={};
 
@@ -625,7 +630,7 @@ var Common = function () {};
     * params data object
     * return null
     */
-    Common.prototype.setDownloadLog = function(data){
+    Common.prototype.setDownloadLog = function(data, getStore){
 
         getStore.logDb.setDownloadLog(data,function(err, data){
             if (err) {
@@ -687,23 +692,25 @@ var Common = function () {};
                     console.log("error",err);
                 } else {
                   if (!isEmpty(data)) {
+                      console.log("download link",data);
                       if (flag) {
                         var final_list = {};
                         for (var i = 0; i <data.length; i++) {
-                          final_list['download'] = data[i].download;
                           final_list['name'] = data[i].name;
+                          final_list['download'] = data[i].download;
                           // final_list['qid'] = data[i].qid;
-                          var time_login = moment.unix(data[i].time).tz(t_zone).format('D-M-YYYY HH:mm A');
+                          var time_login = moment.unix(data[i].time).tz(t_zone).format('D-M-YYYY hh:mm A');
                           var timestr = time_login.split(' ');
                           final_list['date'] = timestr[0];
                           final_list['time'] = timestr[1]+' '+timestr[2];
 
                           final_data.push(final_list);
                         }
+                        console.log("datttaa=============",final_data);
                         cb(null,final_data);
 
                       } else {
-                        console.log("datttaa",data);
+
                         cb(null, {'count':data[0].count});
                       }
                   } else {
@@ -714,6 +721,63 @@ var Common = function () {};
             });
 
           };
+
+
+          /*
+          * this function used for get formated time
+          * return data object
+          */
+          function createCalander(time, t_zone){
+            var time_login = moment.unix(time).tz(t_zone).calendar(null,{
+              sameDay: 'LT',
+              nextDay: '[Tomorrow]',
+              nextWeek: 'dddd MMM DD',
+              lastDay: '[Yesterday] LT',
+              lastWeek: '[Last] dddd LT',
+              sameElse: 'D/M/YYYY LT'});
+              return time_login;
+          }
+
+
+          /*
+          * this function used for get chat logs
+          * return data object
+          */
+          Common.prototype.getChatLog = function(type, getStore,user_id, limit, time_stamp, t_zone,cb){
+             var params = {"type":type,  "limit":limit, "time_stamp":time_stamp, "user_id":user_id};
+             console.log("params", t_zone);
+             var final_data = [];
+              getStore.logDb.getChatLog(params,function(err, data){
+                  if (err) {
+                      console.log("error",err);
+                  } else {
+                    console.log("chat",data);
+                    if (!isEmpty(data)) {
+
+
+                          for (var i = 0; i <data.length; i++) {
+                            var final_list = {};
+                            console.log("dddd",data[i].answertime);
+                            final_list['query'] = data[i].query;
+                            final_list['answer'] = data[i].answer;
+                            final_list['answertime'] = createCalander(data[i].answertime, t_zone);
+                            final_list['querytime'] = createCalander(data[i].querytime, t_zone);
+
+
+                            final_data.push(final_list);
+                          }
+                          console.log("all_chat",final_list);
+                          cb(null,final_data);
+
+
+                    } else {
+                      cb(null,{});
+                    }
+
+                  }
+              });
+
+            };
 
 
 

@@ -25,6 +25,7 @@
     <![endif]-->
   </head>
   <body>
+    <input type="hidden" id="host_port" data-host = "<%= host %>" data-port = "<%= port %>">
      <nav class="navbar">
       <div class="container">
         <div class="navbar-header">
@@ -36,7 +37,7 @@
 
         <div class="usr">
             <span><%= username %></span>
-            <span class="status"></span>
+            <span class="status online"></span>
         </div>
       </div>
     </nav>
@@ -101,10 +102,13 @@
     <script src="js/admin/jquery.min.js"></script>
     <!-- Include all compiled plugins (below), or include individual files as needed -->
     <script src="js/bootstrap.min.js"></script>
+    <script src="/js/socket.js"></script>
     <script src="js/admin/bootstrap-select.min.js"></script>
     <script src="/js/admin/enscroll-0.6.2.min.js"></script>
     <script src="js/bootstrap-datepicker.js"></script>
-    <script src="js/admin/common.js"></script>
+      <script src="/js/jstz.min.js"></script>
+      <script src="js/admin/common.js"></script>
+    <script src="js/admin/download.js"></script>
 
 
     <script type="text/javascript">

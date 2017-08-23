@@ -31,10 +31,49 @@ class CompanyIdentifier(object):
         list(self.manyStopWords).extend(stopwords.words('english'))
         with open("./tata_n_abbr_comp.json", "r") as data:
             self.abbreviation_dict = json.load(data)
+        print len(self.abbreviation_dict)
         with open("helper/companies_dict.json") as check_company_file:
             self.check_company_dict = json.load(check_company_file)
         with open("helper/companylist.json") as check_company_file2:
             self.check_company_uk = json.load(check_company_file2)
+        self.abbreviation_dict = self.readFile(self.abbreviation_dict)
+        print len(self.abbreviation_dict)
+        
+    def readFile(self, abbreviation_dict):
+        file_paths = ["helper/companieslist.json", "helper/companylist.json"]
+        company_dict = {}
+        try:
+            for path in file_paths:
+                with open(path, "r") as fp:
+                    data_list = json.load(fp)
+                try:
+                    for company in data_list:
+                        # print "-=-=-", company
+                        if company not in company_dict:
+                            company_dict[company] = company
+                except Exception as er1:
+                        continue
+                    
+        except Exception as e:
+            pass
+        
+        try:
+            with open("companies_list.json", "r") as fp2:
+                data_dict = json.load(fp2)
+            for dct in data_dict:
+                try:
+                    if "account_name" in dct and dct["account_name"]:
+                        # print "=====",dct["account_name"]
+                        if dct["account_name"] not in company_dict:
+                            company_dict[dct["account_name"]] = dct["account_name"]
+                except Exception as er2:
+                    continue
+                        
+        except Exception as er:
+            pass
+        
+        abbreviation_dict.update(company_dict)
+        return abbreviation_dict
             
     def getCompany(self, query, channel):
         company_name = ""

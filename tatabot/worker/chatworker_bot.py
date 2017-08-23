@@ -194,8 +194,8 @@ class TataChatClass(object):
                 called_alice_flag = True
                 # redis_data = self.callLightAPI(user_query, redis_data,query_id)
             
-            if not called_alice_flag and redis_data["company_dict"]:
-                self.update_company_dashboard(redis_data["company_dict"], query_id)
+            # if not called_alice_flag and redis_data["company_dict"]:
+            #     self.update_company_dashboard(redis_data["company_dict"], query_id)
             
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]

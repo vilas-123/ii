@@ -48,7 +48,7 @@ class Decider():
                 "source": log_data["channel"]
             }
             socketIO.emit("update_answer_bot", data_for_dashboard)
-            if data_for_dashboard["channel"] != "SFB":
+            if data_for_dashboard["source"] != "SFB":
                 data_for_dashboard["company"] = ""
                 data_for_dashboard["country"] = ""
                 data_for_dashboard["city"] = ""
@@ -84,9 +84,9 @@ class Decider():
             today = time.strftime("%d%m%Y")
             if not os.path.exists("logs/" + today):os.makedirs("logs/" + today)
             fs = open("logs/"+ today+"/querylog.txt", "a") if os.path.exists("logs/"+ today +"/querylog.txt") else open("logs/"+ today+ "/querylog.txt", "w+")
-            timestamp = int(log_data.get("query_id","").split("_")[-1])
-            timestamp = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(timestamp)/1000))
-            log_data["timestamp"] = timestamp
+            # timestamp = int(log_data.get("query_id","").split("_")[-1])
+            # timestamp = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(timestamp)/1000))
+            # log_data["timestamp"] = timestamp
             stringtowrite = json.dumps(log_data)
             fs.write(stringtowrite.encode("utf-8")+"\n")
             fs.write("\n")
@@ -130,7 +130,7 @@ class Decider():
                 "person_name": person_name,
                 "query_id": unique_id,
                 "sessionId": sessionId,
-                "timestamp" : timestamp,
+                # "timestamp" : timestamp,
                 "channel" : channel
             }
 

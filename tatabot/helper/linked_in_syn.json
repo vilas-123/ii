@@ -5,7 +5,9 @@
       "description",
       "about",
       "personal details",
-      "detail"
+      "detail",
+      "info",
+      "information"
    ],
    "existing_customer":[
 		"existing customer"

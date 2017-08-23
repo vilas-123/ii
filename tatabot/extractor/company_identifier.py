@@ -683,11 +683,11 @@ if __name__ == '__main__':
                 "carlsberg iot"
             ]
     
-    for query in queries[::-1]:
+    # for query in queries[::-1]:
         
     # print "\n query: >> ", query
     # while True:
         # query = raw_input("\n\nEnter Company-=-=-= ")
-        CompanyIdentifier().getCompany(query, "ui")
+        # CompanyIdentifier().getCompany(query, "ui")
         # CompanyIdentifier().checkSparql(query)
         # raw_input("-=-=-=-=>>> press enter")

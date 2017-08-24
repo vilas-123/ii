@@ -8,13 +8,16 @@ class FinancialAnalyser():
         pass
     
     def dic_diff(self,stored_value,target_value,is_diff):
+        temp_diff = False
         return_dic = {}
         common_key_dic = dict(map(lambda key: (key,target_value[key]) if key in target_value and target_value[key] == stored_value[key] else  (key,target_value[key])  if key in target_value and target_value[key] else  (key,stored_value[key]) ,stored_value.keys()))
         unique_key_dic = dict([ (key,target_value[key]) for key in target_value if key not in common_key_dic])
         return_dic = dict(itertools.chain(common_key_dic.iteritems(), unique_key_dic.iteritems()))
         diff_keys = filter(lambda key : key in target_value and target_value[key] != stored_value[key] , stored_value.keys())
-        is_diff = True if diff_keys or (len(stored_value.keys()) != len(target_value.keys())) else is_diff
-        return return_dic,is_diff
+        temp_diff = True if diff_keys or (len(stored_value.keys()) != len(target_value.keys())) else temp_diff
+        is_diff = is_diff if is_diff else temp_diff
+        change_key = False if temp_diff else True
+        return return_dic,is_diff,change_key
         
     
     def financial_analyzer(self,stored_list,target_dic):
@@ -33,7 +36,11 @@ class FinancialAnalyser():
                             for target_fk in target_data[key]:
                                 if re.sub(r"@#@upvote.*$", "", stored_fk) == re.sub(r"@#@upvote.*$", "", target_fk):
                                     has_fk = True
-                                    target_dic[source_name][key][target_fk],is_diff = self.dic_diff(stored_data[key][stored_fk],target_data[key][target_fk],is_diff)
+                                    target_dic[source_name][key][target_fk],is_diff,change_key = self.dic_diff(stored_data[key][stored_fk],target_data[key][target_fk],is_diff)
+                                    if change_key:
+                                        value = target_dic[source_name][key][target_fk]
+                                        del target_dic[source_name][key][target_fk]
+                                        target_dic[source_name][key][stored_fk] = value
                             if not has_fk:
                                 is_diff = True
                                 target_dic[source_name][key][stored_fk] = stored_data[key][stored_fk]
@@ -45,7 +52,7 @@ class FinancialAnalyser():
             elif target_dic:
                 is_diff = True
                 
-        print is_diff
+        
         return target_dic , is_diff
                 
 if __name__ == '__main__':
@@ -76,7 +83,7 @@ if __name__ == '__main__':
                     "2014" : "2279438",
                     "2016" : "2570756"
                 },
-                "Gross Profit@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1502886134_32" : {
+                "Gross Profit@#@upvote:0@#@downvote:0@#@net_result:0@#@id:AAAAAAAAAAAAAAA" : {
                     "2015" : "967497",
                     "2014" : "901350",
                     "2016" : "1016049"
@@ -219,7 +226,7 @@ if __name__ == '__main__':
         "currency" : "",
         "company_name" : "genpact limited",
         "quarterly" : {
-            "Income After Tax@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1502886134_35" : {
+            "Income After Tax@#@upvote:0@#@downvote:0@#@net_result:0@#@id:MMMMMMMMMMMMMMM" : {
                 "Q1'2017" : "52440.0",
                 "Q3'2016" : "68045.0",
                 "Q2'2016" : "64120.0",
@@ -280,4 +287,4 @@ if __name__ == '__main__':
     }
     }
     
-    FinancialAnalyser().financial_analyzer(stored,recent)
+    print FinancialAnalyser().financial_analyzer(stored,recent)

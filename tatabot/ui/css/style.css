@@ -360,6 +360,18 @@ width: 100%;
   right: 18px;
   margin: 10px 0px 10px 10px;
 }
+.bottom .mic {
+  position: fixed;
+  /* height: 35px; */
+  /* width: 75px; */
+  /* border-radius: 25px 25px 25px 25px!important; */
+  border: 0;
+  /* background: #3588e9; */
+  color: #ffffff;
+  bottom: -1px;
+  right: 10px;
+  margin: 10px 0px 10px 10px;
+}
 /*.bottom .send:before {
   content: ' ';
   background-size: 25.6px;

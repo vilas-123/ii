@@ -7,7 +7,7 @@
     "company_dict":[],
     "fetched_data": {
         "person_profile":{},
-        "key_people_list" : [],
+        "key_people_dict" : {},
         "overview": {},
         "geographic": {},
         "recent_development":{},

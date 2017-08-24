@@ -6,9 +6,9 @@ import traceback
 class PersonFinder():
 	
 	def __init__(self):
-		with open("helper/key_ppl_comp.json", "r") as fr:
+		with open("tatabot/helper/key_ppl_comp.json", "r") as fr:
 			self.celebrities = json.load(fr)
-		with open("helper/key_people_list.txt", "r") as fr:
+		with open("tatabot/helper/key_people_list.txt", "r") as fr:
 			self.key_people_list = fr.readlines()
 		self.mongo_client = pymongo.MongoClient("localhost", 27017)
 		self.mongo_db = self.mongo_client["tata_comm"]
@@ -31,13 +31,18 @@ class PersonFinder():
 
 	def getPersonName(self, query):
 		person_name = ""
+		cleaned_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',query.strip().lower()))
 		billionaires_cursor = self.billionaires_collection.find({},{"name":1})
 		people_cursor = self.people_collection.find({},{"name":1})
 		for each in chain(billionaires_cursor, people_cursor):
 			if "name" in each and each["name"]:
 				db_name = each["name"]
 				db_name = db_name.strip().lower()
-				if re.findall(r'\b(' + db_name + r')\b',query):
+				clened_db_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',db_name))
+				if db_name and re.findall(r'\b(' + db_name + r')\b',query):
+					person_name = db_name
+					break
+				elif clened_db_name and re.findall(r'\b(' + clened_db_name + r')\b',cleaned_query):
 					person_name = db_name
 					break
 		if not person_name:
@@ -45,7 +50,11 @@ class PersonFinder():
 			celebrities = [ each["name"].lower().strip() for each in self.celebrities if "name" in each and each["name"].strip() ]
 			people_names = list(set( key_peoples + celebrities ))
 			for each in people_names:
-				if re.findall(r'\b(' + each + r')\b',query):
+				clened_person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',each))
+				if each and re.findall(r'\b(' + each + r')\b',query):
+					person_name = each
+					break
+				elif clened_person_name and re.findall(r'\b(' + clened_person_name + r')\b',cleaned_query):
 					person_name = each
 					break
 		return person_name

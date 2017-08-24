@@ -10,7 +10,7 @@ import json
 class SpellCorrector():
     
     def __init__(self):
-        self.config = json.load(open("./config.json"))
+        self.config = json.load(open("tatabot/config.json"))
         self.identifier = SpellChecker("en_US",filters=[EmailFilter,URLFilter])
         # self.bing_call = BingSpellChecker()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -18,13 +18,13 @@ class SpellCorrector():
         self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys]
         
     def keywords(self):
-        swot_keys =  json.load(open("./helper/swot_spell_keys.json",'r'))
-        finance_keys = json.load(open("./helper/finance_spell_keys.json",'r'))
-        ict_keys = json.load(open("./helper/ict_spell_keys.json",'r'))
-        people_keys =  json.load(open("./helper/person_spell_keys.json", "r"))
-        overview_keys = json.load(open("./helper/overview_spell_keys.json", "r"))
-        recnt_dev_keys = json.load(open('./helper/recent_dev_spell_keys.json','r'))
-        normalizer_keys = json.load(open('./helper/normalizer_keys.json','r'))
+        swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
+        finance_keys = json.load(open("tatabot/helper/finance_spell_keys.json",'r'))
+        ict_keys = json.load(open("tatabot/helper/ict_spell_keys.json",'r'))
+        people_keys =  json.load(open("tatabot/helper/person_spell_keys.json", "r"))
+        overview_keys = json.load(open("tatabot/helper/overview_spell_keys.json", "r"))
+        recnt_dev_keys = json.load(open('tatabot/helper/recent_dev_spell_keys.json','r'))
+        normalizer_keys = json.load(open('tatabot/helper/normalizer_keys.json','r'))
         return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,normalizer_keys
     
     def map_keyword(self,word):

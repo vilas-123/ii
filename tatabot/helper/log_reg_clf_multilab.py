@@ -18,7 +18,7 @@ Class to perform pickle operations
 """
 class LogisticClassifier():
     def __init__(self):
-        self.labels = filter(lambda x: not (x.endswith("~") or x.startswith("client")), os.listdir("./data/training/"))
+        self.labels = filter(lambda x: not (x.endswith("~") or x.startswith("client")), os.listdir("tatabot/data/training/"))
         self.vectorizer = TfidfVectorizer( max_features = None, strip_accents = 'unicode',
                             analyzer = "word", ngram_range=(1,1), use_idf = 1, smooth_idf = 1, tokenizer=self.tokenize, stop_words='english') 
     
@@ -40,7 +40,7 @@ class LogisticClassifier():
     def getData(self,):
         xdata = []
         ydata = []
-        train_path = "./data/training/"
+        train_path = "tatabot/data/training/"
         try:
             for ifile in self.labels:
                 with open(train_path+ifile,"r") as tf:

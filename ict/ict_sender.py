@@ -73,7 +73,6 @@ class IctSender(object):
     def main(self, job, gearman_job):
         print "working................"
         try:
-            
             data_changed = [True]
             json_data = json.loads(gearman_job.data)
             unique_id = json_data["unique_id"]
@@ -100,7 +99,7 @@ class IctSender(object):
 
                     kable_data = json_data[unique_id]["kable"]
                     #add sort and merge logic
-                    data_Visualize_dict, replica_dict  = self.cleanData(json_data[unique_id]["kable"], json_data["crawler_name"])
+                    data_Visualize_dict, replica_dict  = self.cleanData(json_data[unique_id]["kable"], "kable")
                     # {"results" : data_Visualize_dict}
                     #print "\n data inside main...", json.dumps(json_data, indent = 4)
 
@@ -119,7 +118,7 @@ class IctSender(object):
             
             if "bypass_crawler" in json_data and json_data["bypass_crawler"]:
                 data_changed = [ True ]
-            data_changed = [ True ]            
+                       
             bot_data_dict = {"timestamp": json_data["timestamp"],
                     "socket_id": json_data["socket_id"],
                     "query": json_data.get("query",""),

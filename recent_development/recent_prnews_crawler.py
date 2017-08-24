@@ -6,14 +6,13 @@ import re
 from fuzzywuzzy import fuzz
 import gearman
 import time
-from BeautifulSoup import BeautifulSoup, Tag
 from dateutil.parser import parse
 from common.mongo_get_store import MongoGetStore
-from common.get_proxy import GetProxyClass
+import time
+from datetime import datetime
 
 class PrnewsCrawler(object):
     def __init__(self):
-        
         print "\n Inside PrnewsCrawler "
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -32,6 +31,11 @@ class PrnewsCrawler(object):
             self.abbrev_data = json.load(fr)
         self.gm_worker.register_task(str(self.worker_names["recent_development_prnews"]), self.main)
 
+    def cleaner(self, line):
+        line = re.sub(r'[^a-zA-Z0-9 ]', ' ', line.lower())
+        line = re.sub(r'\s+', ' ', line)
+        line = line.strip()
+        return line
 
     def getMarkText(self, mark_list, raw_text ):
         try:
@@ -65,7 +69,7 @@ class PrnewsCrawler(object):
 
     def getNewsContent(self, news_item, company):
         try:
-            # print "\n get each news heading, summary and link : "
+            print "\n get each news heading, summary and link : "
             company_name = ""
             content_dict = {}
             date  = ""
@@ -82,23 +86,29 @@ class PrnewsCrawler(object):
             link = news_item.find('a')
             heading = link.text
             company_name = self.extractCompany(company)     #get company abrv list
+            company_name = map(lambda x : x.strip().lower(), company_name)
             heading = heading.encode('ascii','ignore').lower()
             heading = self.removeUnwantedText(heading)
             heading = re.sub("\s+", " ", heading).lower().strip()
             company = re.sub("\s+", " ", company).lower().strip()
             company_name = map(lambda x: re.sub("\s+", " ", x).lower().strip(), company_name)
             # import pdb; pdb.set_trace()
-
-            for word in company_name :            #validate news
-                if " " + word.encode('ascii','ignore').lower() + " " in " " + heading + " " or " " + company + " " in " " + heading + " ":
-                    news_link = link['href']
-                    # news_text = self.extractData(news_link)     #extracting all news text from extracted link
-                    # summary = news_item.find("p", attrs={'class':'summary'} )
-                    if news_link and heading and date:
-                        # summary_text = summary.text.encode('ascii','ignore').lower().strip()
-                        # cleaned_summary_text = self.removeUnwantedText(summary_text)
-                        content_dict = { "date": date, "heading" : heading.capitalize(), "link" : news_link }
-                        break
+            cleaned_heading = self.cleaner(heading)
+            if (" " + company + " " in " " + cleaned_heading + " ") or (" " + company + "'" in " " + cleaned_heading + " "):
+                news_link = link['href']
+                if news_link and heading and date:
+                    content_dict = { "date": date, "heading" : heading.capitalize(), "link" : news_link }
+            else:
+                for word in company_name :            #validate news
+                    if (" " + word.encode('ascii','ignore').lower() + " " in " " + cleaned_heading + " ") or (" " + word.encode('ascii','ignore').lower() + "'" in " " + cleaned_heading + " ") :
+                        news_link = link['href']
+                        # news_text = self.extractData(news_link)     #extracting all news text from extracted link
+                        # summary = news_item.find("p", attrs={'class':'summary'} )
+                        if news_link and heading and date:
+                            # summary_text = summary.text.encode('ascii','ignore').lower().strip()
+                            # cleaned_summary_text = self.removeUnwantedText(summary_text)
+                            content_dict = { "date": date, "heading" : heading.capitalize(), "link" : news_link }
+                            break
         except Exception as e:
             print "\n Error in get News Content : ", traceback.format_exc()
         return content_dict
@@ -125,7 +135,7 @@ class PrnewsCrawler(object):
             prnews_data = {}
             # print "\n get company related news based on company name : "
             url = "http://www.prnewswire.com/search-results/news/" + company +"-dateScore-all-Show%20All-page-0-pagesize-100"
-            response_data = requests.get(url)
+            response_data = requests.get(url, timeout = 5)
             html_data = response_data.text
             html_data= re.sub("<!--.*?-->", "", html_data)
             encoded_html_data = html_data.strip().encode('utf8')
@@ -211,6 +221,13 @@ class PrnewsCrawler(object):
                 changedate = ",".join(outputdate)
                 new_date = parse(changedate)
                 final_date = new_date.strftime('%m/%d/%Y')
+                if "/" not in final_date:      #<---change
+                    date = datetime.utcnow()
+                    eastern = pytz.timezone('US/Eastern')
+                    gmt = pytz.timezone('GMT')
+                    dategmt = gmt.localize(date)
+                    dateeastern = dategmt.astimezone(eastern)
+                    final_date = dateeastern.strftime('%m/%d/%Y')
                 # import pdb; pdb.set_trace()
                 if "date" in dict_element and dict_element["date"] and len(dict_element["date"].split(",")) == 3:
                     if dict_element["date"].split(",")[1].strip() not in data_dict:
@@ -225,7 +242,6 @@ class PrnewsCrawler(object):
         return data_dict
 
     def main(self, gjob, gdata):
-        
         try:
             data_dict = json.loads(gdata.data)
             data_dict["data"] = {}
@@ -236,18 +252,16 @@ class PrnewsCrawler(object):
             news_list = []
             prnews_data = {}
             unique_id = data_dict["unique_id"]
-            stripped_name = ""
             data_from_mongo = data_dict[unique_id].get("prnews", {})
             crawl_status = data_dict[unique_id].get("prnews_crawl_status", True)
 
             if company_dict:
-                company_name = company_dict[0]["company_name"]
+                company_name = company_dict[0]["stripped_name"]
                 company_id = company_dict[0]["id"]
-                stripped_name = company_dict[0]["stripped_name"]
             if crawl_status:
                 data_dict["fresh_data"] = True
                 try:
-                    news_list = self.extractNews(stripped_name)
+                    news_list = self.extractNews(company_name)
                     prnews_data = self.formatChanger(news_list)
                 except Exception as e:
                     print "\n Error in prnews crawler : ", traceback.format_exc()

@@ -11,22 +11,22 @@ import redis
 from copy import deepcopy
 from unidecode import unidecode
 from pymongo import MongoClient
-from helper.fetch_name_org import Organisation
+from tatabot.helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
-from helper.get_feature import financeFeature, personQueries, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures
-from extract_person_name.get_person import PersonFinder
-from get_proxy import GetProxyClass
+from tatabot.helper.get_feature import financeFeature, personQueries, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures
+from tatabot.extract_person_name.get_person import PersonFinder
+from tatabot.get_proxy import GetProxyClass
 from socketIO_client import SocketIO
-from light_api.call_light_api import CallLightAPI
+from tatabot.light_api.call_light_api import CallLightAPI
 socketIO = SocketIO('localhost', 8077, transports=['websocket'])
 	
 class BotResponder(object):
 	
 	def __init__(self):
 		self.ttl = 80000
-		with open("config.json","r") as config_file:
+		with open("tatabot/config.json","r") as config_file:
 			self.config = json.load(config_file)
-		with open("worker_name.config","r") as config_file:
+		with open("tatabot/worker_name.config","r") as config_file:
 			self.worker_name_config = json.load(config_file)
 		self.light_api_obj = CallLightAPI()
 		self.debug = 1
@@ -70,12 +70,17 @@ class BotResponder(object):
 			query_details["person_name"] = redis_data["person_name"]
 			query_details["company_name"] = redis_data["company_name"]
 			redis_data["query_details"] = query_details
-	
-			if response_text and not response_text.startswith("DONT_SEND_RESPONSE") and redis_data["show_not_this_company"]:
+
+			
+
+			if redis_data["show_not_this_company"]:
 				not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
-				response_text = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>" + response_text
-				query_details["suggestion"] = True
-	
+				not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
+				query_details["not_this_comp_btn_resp"] = not_this_comp_btn_resp
+				if response_text and not response_text.startswith("DONT_SEND_RESPONSE"):
+					response_text = not_this_comp_btn_resp + response_text
+					query_details["suggestion"] = True
+
 			if not response_text == "DONT_SEND_RESPONSE":
 				query_details["response_text"] = response_text
 				# print json.dumps(query_details, indent=4)
@@ -94,7 +99,7 @@ class BotResponder(object):
 		return json.dumps({})
 	
 	def readRedisJson(self):
-		with open("db/redis_config_bot.json", "r") as f:
+		with open("tatabot/db/redis_config_bot.json", "r") as f:
 			return json.load(f)
 	
 	def getRedisData(self, session_id):
@@ -107,7 +112,5 @@ class BotResponder(object):
 		return redis_data
 
 if __name__ == '__main__':
+	print "waiting for call.."
 	BotResponder().gm_worker.work()
-
-
-

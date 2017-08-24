@@ -5,7 +5,9 @@
       "description",
       "about",
       "personal details",
-      "detail"
+      "detail",
+      "info",
+      "information"
    ],
    "existing_customer":[
 		"existing customer"
@@ -132,6 +134,22 @@
    "publications" : [
       "publications",
       "publication"
+   ],
+   "mobile":[
+      "mobile",
+      "cell"
+   ],
+   "phone":[
+      "phone",
+      "telephone",
+      "landline"
+   ],
+   "fax":[
+      "fax"
+   ],
+   "address":[
+      "address",
+      "residential details"
    ]
 }
 

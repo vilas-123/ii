@@ -1,6 +1,7 @@
 import json
 import re
 import traceback
+import itertools
 from nltk import pos_tag
 import time
 from datetime import datetime
@@ -10,17 +11,17 @@ from gearman import GearmanClient, GearmanWorker
 import sys
 reload(sys)
 sys.setdefaultencoding('utf-8')
-from helper.strategy_feature_extractor import StrategyFeatureExtractor
+from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
 
-with open("config.json","r") as config_file:
+with open("tatabot/config.json","r") as config_file:
     config = json.load(config_file)
 
-with open("worker_name.config","r") as config_file:
+with open("tatabot/worker_name.config","r") as config_file:
     worker_name_config = json.load(config_file)    
 
 gm_client = GearmanClient([ str(config["gearmanip"]) + ":" + str(config["gearmanport"]) ])
 
-with open("./helper/country_db.json","r") as country:
+with open("tatabot/helper/country_db.json","r") as country:
     country_db = json.load(country)["country"]
 
 def generate_html(input_dict):
@@ -28,7 +29,7 @@ def generate_html(input_dict):
     return string
 
 def openSwotKeyFile():
-    with open ("./helper/swotKeys.json",'r')as file:
+    with open ("tatabot/helper/swotKeys.json",'r')as file:
         data = json.load(file)
         return data
     
@@ -112,7 +113,7 @@ def swotFeature(swot_json, user_query, comp_data):
         print traceback.format_exc()
 
 def openFinanceKeyFile():
-    with open ("./helper/financeKeys.json",'r')as file:
+    with open ("tatabot/helper/financeKeys.json",'r')as file:
         data = json.load(file)
         return data
 
@@ -348,12 +349,12 @@ def ictFeature(ict_json, query, comp_data):
     if ict_json:
         try:
             priorities = ["bySegment","byFunction","byChannel"]
-            with open("./helper/ict_syn_main.json") as ict_syn_main_file:
+            with open("tatabot/helper/ict_syn_main.json") as ict_syn_main_file:
                 ict_syn_main = json.load(ict_syn_main_file)
                 outer_keys_match = list(set(list(set(sum(ict_syn_main.values(),[])))).intersection(query.split()))
                 if outer_keys_match : outer_keys_match = sorted(list(set(filter(lambda x : list(set(outer_keys_match).intersection(ict_syn_main[x])), ict_syn_main.keys())).intersection(ict_json.keys())), key = priorities.index)
                 if outer_keys_match : selected_main  = outer_keys_match[0]
-            with open("./helper/ict_syn.json") as ict_syn_file:
+            with open("tatabot/helper/ict_syn.json") as ict_syn_file:
                 ict_syn = json.load(ict_syn_file)
                 inner_keys_match = sorted(filter(lambda x: x in query, sorted(list(set(sum(ict_syn.values(),[]))), key = len)[-1::-1]) , key = len)[-1::-1]
                 selected_inner_keys = filter(lambda x : list(set(inner_keys_match).intersection(ict_syn[x])), ict_syn.keys())
@@ -449,7 +450,7 @@ def ictFeature(ict_json, query, comp_data):
     return response_text, attributes
 
 def peopleFeature(people_json, user_query, comp_data, person_name_in_query = ""):
-    with open("./helper/syn2.json", "r") as fr:
+    with open("tatabot/helper/syn2.json", "r") as fr:
         desg_syn = json.load(fr)
     conj_list = ["&","and",","]
     returnvalue = {}
@@ -461,11 +462,11 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         desg_key = match[0]
         check_designations = desg_syn[desg_key]
     for each in people_json:
-        designations = []
-        for valz in conj_list:
-            if valz in each["title"]:
-                designations = each["title"].split(valz)
-                break
+        designations = re.split(r'|'.join(conj_list), each["title"])
+        # for valz in conj_list:
+        #     if valz in each["title"]:
+        #         designations = each["title"].split(valz)
+        #         break
         if not designations:
             designations = [ each["title"] ]
 
@@ -474,7 +475,7 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
             return each
         for each_valz in designations:
             each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.lower()))
-            if re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
+            if each_valz and re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
                 finalize_designation_list.append([each_valz,each])
                 break
     # print "###################", finalize_designation_list
@@ -482,7 +483,12 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         finalize_designation_list = sorted(finalize_designation_list,key = lambda x:len(x[0].split()), reverse = True)
         return finalize_designation_list[0][1]
     for each in people_json:
-        if str(each["fullName"].encode("utf-8")).lower() in user_query.lower():
+        cleaned_user_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',user_query.strip().lower()))
+        person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',str(each["fullName"].encode("utf-8")).strip().lower()))
+        short_person_name = " ".join([word for word in person_name.split() if len(word)>1])
+        if person_name in cleaned_user_query:
+            return each
+        elif short_person_name in cleaned_user_query:
             return each
     # for each in people_json:
     #     if str(each["fullName"].encode("utf-8")).lower().split()[0] in user_query.lower():
@@ -744,7 +750,7 @@ def methodCaller(value):
 
 def modifyRecDevJson(rec_dev_json):
     return_value = {}
-    with open('./helper/recent_dev_keys.json','r') as f:
+    with open('tatabot/helper/recent_dev_keys.json','r') as f:
         keys_json_format = json.load(f)
     for key in rec_dev_json:
         keys_json = deepcopy(keys_json_format)
@@ -776,7 +782,7 @@ def modifyRecDevJsonInsideList(value,keys_json):
     return keys_json
                     
 def openMonthSyn():
-    with open('./helper/month_syn.json','r') as f:
+    with open('tatabot/helper/month_syn.json','r') as f:
         month_json = json.load(f)
     last_month_syn_list = ['last month','past month','previous month','last mon','past mon','previous mon']
     this_month_syn_list = ['this month','recent month','present month','current month','this mon','recent mon','present mon','current mon','now']
@@ -791,6 +797,8 @@ def openMonthSyn():
 def personQueries(result_json, redis_data, user_query, session_id):
     response_text = ""
     try:
+        with open("tatabot/helper/key_people_variations.json", "r") as fr:
+            key_people_queries = json.load(fr)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         comp_data = redis_data["company_dict"][0]
@@ -803,9 +811,9 @@ def personQueries(result_json, redis_data, user_query, session_id):
                 dept_emp = [dept_emp]
             each_dept_res = handle_element(dept_emp, [])
             new_people_json.extend(each_dept_res)
-            dept_wise_people_json[dept] = each_dept_res
-        key_people_queries = ["key people","key executives","main people","important persons","important people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
-        redis_data["fetched_data"]['key_people_list'] = new_people_json
+            if each_dept_res:
+                dept_wise_people_json[dept] = each_dept_res
+        redis_data["fetched_data"]['key_people_dict'] = dept_wise_people_json
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
             dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
             for dept in dept_order_list:
@@ -825,7 +833,8 @@ def personQueries(result_json, redis_data, user_query, session_id):
             result_value = peopleFeature(new_people_json, desgn_query, comp_data, person_name)
             if result_value:
                 response_text = result_value["fullName"] + " is the " + result_value["title"] + ' of ' + comp_data['company_name']
-                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in redis_data["fetched_data"]['key_people_list']]:
+                key_people_list = list(itertools.chain.from_iterable(redis_data["fetched_data"]['key_people_dict'].values()))
+                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in key_people_list]:
                     redis_data['person_name'] = result_value['fullName'].strip().lower()
             elif person_name and company_name and session_id:
                 response_text = callProfileFinderActive(redis_data, user_query, session_id)

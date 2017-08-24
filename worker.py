@@ -13,7 +13,8 @@ from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 import pickle
-from getCompanyName import CompanyName
+# from getCompanyName import CompanyName
+from tatabot.extractor.company_identifier import CompanyIdentifier
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
 from helper.cleaner import Cleaner
@@ -22,8 +23,6 @@ from socketIO_client import SocketIO
 import base64
 from tatabot.extractor.company_identifier import CompanyIdentifier
 
-
-
 class Runner(object):
     def __init__(self):
         with open("./web/config.json") as filename:
@@ -31,7 +30,7 @@ class Runner(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.comp_extractor_obj = CompanyIdentifier()
-        self.com_name = CompanyName()
+        # self.com_name = CompanyName()
         self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -162,15 +161,14 @@ class Runner(object):
         self.writeChatLog(json_data)
         returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req" : False}
         returnvalue = []
+        company_name = ""
         try:
 
             if "_id" not in json_data:
                 self.checkLoginObj()
-
                 if str(json_data["channel"]).lower() == "ui":
                     company_name = self.comp_extractor_obj.getCompany(json_data["query"], "ui")
                     # company_name = self.com_name.getName(json_data["query"])
-
                 if not company_name:
                     company_name = json_data["query"]
 
@@ -240,23 +238,27 @@ class Runner(object):
                 return False, ""
 
     def checkPptInFolder(self, comp_data):
-        company_name = comp_data[0]["company_name"]
-        company_name = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
+        found_ppt = False
+        ppt_name = ""
+        company_id = comp_data[0]["id"]
         mongo_obj = MongoClient()
         db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-        mongo_doc = db.find_one({"company_name":company_name})
+        mongo_doc = db.find_one({"company_id":company_id})
         mongo_obj.close()
         if mongo_doc:
-            if str(mongo_doc["ppt_name"])+".pptx" in os.listdir("web/docs/All/"):
-                return True, mongo_doc["ppt_name"]
+            ppt_path = "web/docs/All/"+company_id
+            if not os.path.exists(ppt_path) : os.makedirs(ppt_path)
+            if str(mongo_doc["ppt_name"])+".pptx" in os.listdir(ppt_path+"/"):
+                found_ppt = True
+                ppt_name = mongo_doc["ppt_name"]
             else:
-                _ = db.delete_one({"company_name":company_name})
-                return False, ""
-        else:
-            return False, ""
+                _ = db.delete_one({"company_id":company_id})
+            if not os.listdir(ppt_path+"/"):
+                os.rmdir(ppt_path)
+        return found_ppt, ppt_name
 
-    def sendPptToUI(self, ppt_name, socketid):
-        ppt_path = "/docs/All/"
+    def sendPptToUI(self, ppt_name, socketid, company_id):
+        ppt_path = "/docs/All/" + company_id + "/"
         socketIO = SocketIO('localhost', 8054, transports=['websocket'])
         socketIO.emit("tata_ppt",dict(path = ppt_path + str(ppt_name) + ".pptx", sId = socketid))
         socketIO.disconnect()
@@ -274,6 +276,7 @@ class Runner(object):
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
+        req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
         found_flag, ppt_name = self.checkPptInFolder(comp_data)
         print "ppt found in folder", found_flag, ppt_name
         # if comp_data:
@@ -285,7 +288,7 @@ class Runner(object):
                         "req_obj_kable" : req_obj_kable,
                         "req_obj_iv" : req_obj_iv,
                         "req_obj_discover" : req_obj_discover,
-                        "req_obj_agent3": self.req_obj_agent3,
+                        "req_obj_agent3": req_obj_agent3,
                         "socket_id" : json_data["uId"],
                         "channel":json_data["channel"],
                         "timestamp" : str(json_data["timestamp"]),
@@ -293,11 +296,11 @@ class Runner(object):
                         "query" : ""
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
-        mongo_obj = MongoClient()
-        db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-        if not db.find_one(dict(company_name = comp_name_gen)):
-            db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
-        mongo_obj.close()
+        # mongo_obj = MongoClient()
+        # db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
+        # if not db.find_one(dict(company_name = comp_name_gen)):
+        #     db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
+        # mongo_obj.close()
         self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
         self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
@@ -305,7 +308,7 @@ class Runner(object):
         self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
         if found_flag:
-            self.sendPptToUI(ppt_name, json_data["uId"])
+            self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)
 
 
@@ -380,7 +383,6 @@ class Runner(object):
 
     def searchResults(self, query, original_query):
         print "in searchResults"
-
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
         req = dict(req_obj_kable = self.req_obj_kable,

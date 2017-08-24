@@ -20,11 +20,11 @@ function createList(data, flag){
   if (checkObject(data)) {
 
     var html = "";
-
+    html += "<ul class='list-group color_strips'>";
     for(var key in data){
 
       if(data[key].id){
-        html += "<ul class='list-group color_strips'><li class='list-group-item' data-userId='" + data[key].id + "'>"
+        html += "<li class='list-group-item' data-userId='" + data[key].id + "'>"
       }
 
 
@@ -52,12 +52,14 @@ function createList(data, flag){
           html += "<p>"+ data[key].shortDescription +"</p>";
         }
 
-      html += "</span><span class='clearfix'></span></li></ul>"
+      html += "</span><span class='clearfix'></span></li>"
 
 
 
 
     }
+
+    html+= "</ul>"
 
   }
   return html;
@@ -153,7 +155,7 @@ function onlinechat(messages, type, flag){
 
   if (checkObject(messages)) {
 
-    console.log("msg",messages);
+    //console.log("msg",messages);
 
         var org_div_old = $('.chatTextBoxWrp').prop("scrollHeight");
 
@@ -324,9 +326,15 @@ function sendRequest(flag, name){
   socket.emit("init_chat_page",{"t_zone":getTimeZone(),"flag":flag, "name":name});
 }
 
+
+
+var no_of_selected = 0;
+var arrayOf_selectedUsers = [];
+
 function clearchat(){
       $('#chat_message_container').html("");
 }
+
 
 $(document).ready(function(){
   // initiaze dates
@@ -365,6 +373,7 @@ $(document).ready(function(){
             $("#chatUserList").siblings(".loaderOverlay").hide();
             $("#chatUserList").siblings(".errorOverlay").hide();
           } , 1000);
+
           if (checkObject(data.online_users) && checkObject(data.online_users.data)) {
               createUserList(data.online_users.data, 1);
           }
@@ -399,7 +408,44 @@ $(document).ready(function(){
     // });
 
 
-$(document).on('click', '#chatUserList .list-group-item',function(){
+//Total selected users on chat page
+$("#noOfselectedUser").text(no_of_selected + " selected");
+
+
+//
+$(document).on('click', '#chatUserList .list-group-item',function(event){
+      no_of_selected = 0;
+      arrayOf_selectedUsers;
+
+    if(event.ctrlKey){
+      //$(this).toggleClass("selected");
+
+      if($(this).hasClass("selected")){
+        console.log("true");
+        $(this).removeClass("selected");
+        var inx = arrayOf_selectedUsers.indexOf($(this).attr("data-userid"));
+        console.log("value:" + $(this).attr("data-userid") + "  index: " + inx);
+        arrayOf_selectedUsers.splice(inx, 1);
+      }else{
+        //console.log("false");
+        $(this).addClass("selected");
+        arrayOf_selectedUsers.push($(this).attr("data-userid"));
+      }
+
+    }else{
+        $(this).addClass("selected");
+        arrayOf_selectedUsers = [];
+        arrayOf_selectedUsers.push($(this).attr("data-userid"));
+
+        $(this).siblings().removeClass("selected");
+        var usrId = $(this).attr('data-userid');
+
+    }
+
+    no_of_selected = $(".list-group-item.selected").length;
+    $("#noOfselectedUser").text(no_of_selected + " selected");
+
+    console.log(arrayOf_selectedUsers);
 
     $('#chatUserList .list-group-item').removeClass("selected");
     $(this).toggleClass("selected");
@@ -410,7 +456,9 @@ $(document).on('click', '#chatUserList .list-group-item',function(){
     //UserProfileInfo(usrId);
     getProfile(usrId,"");
 
+
   });
+
 
 
 
@@ -440,7 +488,6 @@ $("#name_search").on("keypress",function(event){
 
   }
 });
-
 
 
 

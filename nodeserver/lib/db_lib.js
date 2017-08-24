@@ -487,7 +487,7 @@ module.exports = function(connection) {
           } else {
 
           }
-          var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? LIMIT ?';
+          var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? ORDER BY logDb.createdOn DESC LIMIT ?';
 
           var params = [
                 data.user_id,

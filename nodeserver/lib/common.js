@@ -33,9 +33,9 @@ var Common = function () {};
     * params query userId sessionId channel
     * return id
     */
-     Common.prototype.getQueryIdForBot = function(query,userId, sessionId, channel, getStore, cb){
+     Common.prototype.getQueryIdForBot = function(query,userId, sessionId, channel, flag, getStore,cb){
       var id = 0;
-      if (query && userId && sessionId) {
+      if (query && userId && sessionId && flag) {
         var params = {"query":query, "userId":userId,  "sessionId":sessionId, "channel":channel }
         getStore.queryDb.setQuery(params,"botInsert",function(err, data){
             if(err){
@@ -47,6 +47,8 @@ var Common = function () {};
               cb(null,data);
             }
         });
+      } else {
+        cb(null,id);
       }
 
 
@@ -576,18 +578,18 @@ var Common = function () {};
     * params data object
     * return null
     */
-    Common.prototype.updateQuaryBot = function(data){
+    Common.prototype.updateQuaryBot = function(data, getStore){
         var final_list = [];
         var params ={};
         var sub_name = '';
         if (data.company) {
           if(data.city){
-            sub_name += data[row].city.charAt(0).toUpperCase() + data[row].city.slice(1) +',';
+            sub_name += data.city.charAt(0).toUpperCase() + data.city.slice(1) +',';
           }
-          if(data[row].country){
-            sub_name += ' '+data[row].country.charAt(0).toUpperCase() + data[row].country.slice(1);
+          if(data.country){
+            sub_name += ' '+data.country.charAt(0).toUpperCase() + data.country.slice(1);
           }
-          params['company'] = sub_name;
+          params['company'] = data.company +" "+sub_name;
         }
         if (data.flag) {
           params['flag'] = data.flag;
@@ -738,6 +740,21 @@ var Common = function () {};
               return time_login;
           }
 
+          /*
+          * this function used check key exists in array of objects
+          * return data object
+          */
+          function checkValue(data, key, value){
+            for (var i = 0; i < data.length; i++) {
+
+                if (data[i][key] == value) {
+                    console.log("**********",i,value);
+                    return i;
+                }
+            }
+            return "not"
+          }
+
 
           /*
           * this function used for get chat logs
@@ -751,22 +768,37 @@ var Common = function () {};
                   if (err) {
                       console.log("error",err);
                   } else {
-                    console.log("chat",data);
                     if (!isEmpty(data)) {
+                        var query_obj_list = [];
 
-
+                          data = sortObject(data, 'answertime');
                           for (var i = 0; i <data.length; i++) {
-                            var final_list = {};
-                            console.log("dddd",data[i].answertime);
-                            final_list['query'] = data[i].query;
-                            final_list['answer'] = data[i].answer;
-                            final_list['answertime'] = createCalander(data[i].answertime, t_zone);
-                            final_list['querytime'] = createCalander(data[i].querytime, t_zone);
+                            var final_obj = {};
+                            final_obj['answers'] = [];
+                            // console.log("+++++++++++",JSON.stringify(final_data));
+                            var indx = checkValue(final_data, 'qid', data[i].qid);
+                            if (indx == "not") {
+                                final_obj['qid'] = data[i].qid;
+                                final_obj['querytime'] = createCalander(data[i].querytime, t_zone);
+                                final_obj['query'] = data[i].query;
+                                final_obj['answers'].push({
+                                  "aid":data[i].aid,
+                                  "answer":data[i].answer,
+                                  "answertime": createCalander(data[i].answertime, t_zone),
+                                });
+                                final_data.push(final_obj);
+                            } else {
+                              console.log("()()()",data[i].qid,final_data[indx]['answers']);
+                              final_data[indx]['answers'].push({
+                                "aid":data[i].aid,
+                                "answer":data[i].answer,
+                                "answertime": createCalander(data[i].answertime, t_zone),
+                              });
+                            }
 
 
-                            final_data.push(final_list);
                           }
-                          console.log("all_chat",final_list);
+                          console.log("all_chat",final_data);
                           cb(null,final_data);
 
 

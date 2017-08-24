@@ -46,10 +46,6 @@ var io = require('socket.io').listen(ui_config.serverport);
 
 app.use(cookieParser());
 
-/** render html with error msg**/
-app.engine('html', require('ejs').renderFile);
-app.set('view engine', 'html');
-app.set('views', '../web/views')
 
 var connection = mysql.createPool(config_node.db);
 var sessionStore = new MySQLStore({},connection);
@@ -64,6 +60,12 @@ var sessionMiddleware = session({
     cookie: { secure: false,  }
 });
 app.use(sessionMiddleware);
+/** render html with error msg**/
+app.engine('html', require('ejs').renderFile);
+app.set('view engine', 'html');
+app.set('views', '../web/views')
+
+
 app.use(bodyParser.json()); // support json encoded bodies
 app.use(bodyParser.urlencoded({ extended: true })); // support encoded bodies
 app.use(express.static('../web'));
@@ -125,11 +127,14 @@ app.post('/userlogin', function(req, res) {
           req.session.user_id = data.id;
           req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
           getStore.userDb.setSessionLog({user_id:data.id, session_id:req.session.id},function(err){});
-          if (req.session.type == "analyst") {
-              res.redirect("/");
-          } else {
-            res.redirect("/bot");
-          }
+          req.session.save(function(err) {
+              if (req.session.type == "analyst") {
+                  res.redirect("/");
+              } else {
+                res.redirect("/bot");
+              }
+          });
+
 
         }
       });
@@ -179,7 +184,9 @@ app.post('/login', function(req, res) {
             req.session.user_id = data.id;
             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
             // getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
-            res.redirect("/admin");
+            req.session.save(function(err) {
+              res.redirect("/admin");
+            });
           } else {
               res.render('login', {message: '#error'});
           }
@@ -659,9 +666,16 @@ socket.on("connected", function(data) {
           var cust_chat_data = {"chat_text": data.query , "username": "customer" , "escpSendId": socket.id};
           var date = new Date();
           var input_timestamp = date.getTime();
+          var is_query = true;
+          if (data.button_click) {
+              if (data.button_click == 'classifier') {
+                is_query = true;
+              } else {
+                is_query = false;
+              }
+          }
 
-
-          common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", getStore,function(err, qid){
+          common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
 
             if(data.channel === "ui"){
                 var cust_info = {'firstName':'', 'lastName':''};
@@ -797,7 +811,7 @@ socket.on("connected", function(data) {
       socket.on("update_query_bot", function(data){
           // console.log("received response from response_decider" + data);
           if (!common.isEmpty(data)) {
-            common.updateQuaryBot(data);
+            common.updateQuaryBot(data, getStore);
           }
 
       });
@@ -1009,7 +1023,7 @@ socket.on("connected", function(data) {
           }
 
       });
-    } else {
+    } else if(flag == "all") {
       common.getAllUsers("normal", getStore,  name, limit,offset,redisclient,t_zone, function(err,data){
           if (err) {
               console.log("error",err);

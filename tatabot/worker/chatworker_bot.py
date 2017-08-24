@@ -367,8 +367,7 @@ class TataChatClass(object):
         #         redis_data["person_name"] = ""
         print "Name extraction completed"
         if redis_data["fetched_data"]["key_people_dict"]:
-            key_people_list = list(itertools.chain.from_iterable(redis_data["fetched_data"]['key_people_dict'].values()))
-            key_people_name = [ re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in key_people_list if val['fullName']]
+            key_people_name = self.getCleanedKeyPeopleList(redis_data["fetched_data"]["key_people_dict"])
             cleaned_user_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',user_query.strip().lower()))
             match_name_list = re.findall(r'\b('+'|'.join(key_people_name)+r')\b', cleaned_user_query)
             if match_name_list:
@@ -434,9 +433,8 @@ class TataChatClass(object):
             redis_data["fetched_data"]["person_profile"] = {}
             # redis_data["classification"] = False
             if redis_data["fetched_data"]['key_people_dict']:
-                key_people_list = list(itertools.chain.from_iterable(redis_data["fetched_data"]['key_people_dict'].values()))
+                key_people_name = self.getCleanedKeyPeopleList(redis_data["fetched_data"]["key_people_dict"])
                 cleaned_person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',person_name.strip().lower()))
-                key_people_name = [re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in key_people_list if val['fullName']]
                 if cleaned_person_name in key_people_name:
                     company_name = redis_data["company_name"]
                 else:
@@ -1139,9 +1137,15 @@ class TataChatClass(object):
             socketIO.emit("update_query_bot", data_for_dashboard)
         except Exception, e:
             print "Exception in update_company_dashboard:\n", traceback.format_exc()
+
+    def getCleanedKeyPeopleList(self, key_people_dict):
+        key_people_list = list(itertools.chain.from_iterable(key_people_dict.values()))
+        key_people_names = [ re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',val['fullName'].strip().lower())) for val in key_people_list if val['fullName']]
+        key_people_short_names = [" ".join([i for i in name.split() if len(i)>1]) for name in key_people_names]
+        key_peoples = list(set(key_people_names + key_people_short_names))
+        return key_peoples
         
-        
-        
+
 if __name__ == '__main__':
     obj = TataChatClass()
     print "waiting for call"

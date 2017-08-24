@@ -476,23 +476,24 @@ module.exports = function(connection) {
         getChatLog : function(data, cb) {
 
           if (data.time_stamp) {
-            console.log("here");
-            var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? AND logDb.createdOn <= ?';
+
+            var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? AND logDb.createdOn < ? ORDER BY logDb.createdOn DESC LIMIT ?';
+
+            var params = [
+                  data.user_id,
+                  data.time_stamp,
+                  data.limit
+            ];
+            console.log("here",params);
+          } else {
+            var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? ORDER BY logDb.createdOn DESC LIMIT ?';
 
             var params = [
                   data.user_id,
                   data.limit,
-                  data.time_stamp
             ];
-          } else {
-
           }
-          var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? ORDER BY logDb.createdOn DESC LIMIT ?';
 
-          var params = [
-                data.user_id,
-                data.limit,
-          ];
 
           getResult(sql, params,0, cb);
         },

@@ -764,6 +764,7 @@ var Common = function () {};
              var params = {"type":type,  "limit":limit, "time_stamp":time_stamp, "user_id":user_id};
              console.log("params", t_zone);
              var final_data = [];
+             var last_timestamp = 0;
               getStore.logDb.getChatLog(params,function(err, data){
                   if (err) {
                       console.log("error",err);
@@ -771,11 +772,10 @@ var Common = function () {};
                     if (!isEmpty(data)) {
                         var query_obj_list = [];
 
-                          data = sortObject(data, 'answertime');
+                          // data = sortObject(data, 'answertime');
                           for (var i = 0; i <data.length; i++) {
                             var final_obj = {};
                             final_obj['answers'] = [];
-                            // console.log("+++++++++++",JSON.stringify(final_data));
                             var indx = checkValue(final_data, 'qid', data[i].qid);
                             if (indx == "not") {
                                 final_obj['qid'] = data[i].qid;
@@ -788,19 +788,19 @@ var Common = function () {};
                                 });
                                 final_data.push(final_obj);
                             } else {
-                              console.log("()()()",data[i].qid,final_data[indx]['answers']);
                               final_data[indx]['answers'].push({
                                 "aid":data[i].aid,
                                 "answer":data[i].answer,
                                 "answertime": createCalander(data[i].answertime, t_zone),
                               });
                             }
-
+                            if (last_timestamp <= 0 || last_timestamp > data[i].answertime) {
+                                last_timestamp = data[i].answertime;
+                            }
 
                           }
-                          console.log("all_chat",final_data);
-                          cb(null,final_data);
-
+                          console.log("all_chat",final_data,last_timestamp);
+                          cb(null,{"data":final_data, "timestamp":last_timestamp});
 
                     } else {
                       cb(null,{});

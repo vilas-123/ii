@@ -1038,50 +1038,54 @@ socket.on("connected", function(data) {
     }
     // if user_id present then get profile and chats
     if (user_id > 0) {
-      var input = {"userId":user_id,"socketId": socket.id,"flag":"by_userid"}
-      dataToSend = JSON.stringify(input);
-      var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
-      job.on("data", function(data){
-         job.on("end", function(){
-           try {
-              data = JSON.parse(data);
-              console.log("reply from feedback dddd",data);
-              if (!common.isEmpty(data)) {
-                  var socketId = data.socketId;
-                  if (!common.isEmpty(data.data)) {
-                    common.processUserProfile(data,t_zone,user_id, getStore,function(err, final_obj){
-                        if (err) {
-                            console.log("error in profile", err);
-                        } else{
-                            console.log("final",final_obj);
-                            io.to(socketId).emit("send_data_chat",{"profile_info":final_obj});
-                        }
-                    });
-                  } else {
+      if (data.time_stamp <= 0) {
+        var input = {"userId":user_id,"socketId": socket.id,"flag":"by_userid"}
+        dataToSend = JSON.stringify(input);
+        var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
+        job.on("data", function(data){
+           job.on("end", function(){
+             try {
+                data = JSON.parse(data);
+                // console.log("reply from feedback dddd",data);
+                if (!common.isEmpty(data)) {
+                    var socketId = data.socketId;
+                    if (!common.isEmpty(data.data)) {
+                      common.processUserProfile(data,t_zone,user_id, getStore,function(err, final_obj){
+                          if (err) {
+                              console.log("error in profile", err);
+                          } else{
+                              // console.log("final",final_obj);
+                              io.to(socketId).emit("send_data_chat",{"profile_info":final_obj});
+                          }
+                      });
+                    } else {
+                      io.to(socketId).emit("send_data_chat",{"profile_info":{}});
+                    }
+
+                    // console.log("data from feedback search",data);
+
+                } else {
                     io.to(socketId).emit("send_data_chat",{"profile_info":{}});
-                  }
+                }
 
-                  // console.log("data from feedback search",data);
-
-              } else {
-                  io.to(socketId).emit("send_data_chat",{"profile_info":{}});
-              }
-
-           } catch (e) {
-              console.log("error in parsing", e);
-           }
+             } catch (e) {
+                console.log("error in parsing", e);
+             }
 
 
 
 
+         });
        });
-     });
-      job.on("error", function(error){
-         console.log(error.message);
-      });
+        job.on("error", function(error){
+           console.log(error.message);
+        });
+      }
+
 
 
       var time_stamp = data.time_stamp ? data.time_stamp : 0;
+      console.log("timeeeeeeeeeee",time_stamp);
       common.getChatLog('normal', getStore ,user_id,limit,time_stamp,t_zone, function(err,data){
           if (err) {
               console.log("error",err);

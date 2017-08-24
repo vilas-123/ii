@@ -5,7 +5,7 @@ $(document).ready(function() {
     var moretext = "show more";
     var lesstext = "show less";
     var flag = false;
-   
+
 
 
 //tab feedback
@@ -846,22 +846,22 @@ function createICTchart(type, data, title)
     }else if(type == 'bySegment'){
         gtitle = "Expenditure By Segment";
     }
-    
+
     // add browser data
     if (type == "bySegment") {
         browserData.push({
             name: data[i].name,
             y: parseFloat(data[i].value),
             color: colors[i]
-        });    
+        });
     }else{
         browserData.push({
             name: data[i].name,
             y: parseFloat(data[i].y),
             color: colors[i]
-        });    
+        });
     }
-    
+
 
 }
 

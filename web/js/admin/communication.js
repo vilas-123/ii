@@ -2,8 +2,8 @@
 *Add all Communication (chat) related functionality goes here
 */
 
-
-
+  var timestamp = 0;
+  var scroll_flag = false;
 /*
 * this function creates list of all communication User
 * params data {}
@@ -41,10 +41,6 @@ function createList(data, flag){
         } else {
           html += "<span class='status offline'></span>"
         }
-
-
-
-
 
         html += "</span></span><span class='profileNameWrp'>"
         //console.log(data[key]);
@@ -186,7 +182,7 @@ function onlinechat(messages, type, flag){
 
              //console.log("user  " + messages["message"][row].username);
              if (flag) {
-                 $('#chat_message_container').preppend(html);
+                 $('#chat_message_container').prepend(html);
              } else {
                 $('#chat_message_container').append(html);
              }
@@ -222,15 +218,18 @@ function onlinechat(messages, type, flag){
              //console.log("user  " + messages["message"][row].username);
 
              if (flag) {
-                 $('#chat_message_container').preppend(html);
+                 $('#chat_message_container').prepend(html);
              } else {
                 $('#chat_message_container').append(html);
              }
 
         }
-        $('.chatTextBoxWrp').animate({
-               scrollTop: org_div_old - 100},
-               30);
+
+          $('.chatTextBoxWrp').animate({
+                 scrollTop: org_div_old - 100},
+                 30);
+
+
         resetButtons();
   }
 
@@ -263,29 +262,57 @@ function initChats(){
 }
 
 function getProfile(id, flag){
+  timestamp = 0;
+  scroll_flag = true;
   socket.emit("init_chat_page",{user_id:id,"t_zone":getTimeZone(),"flag":flag, "name":''});
 }
 
 function createChats(data){
   if (checkObject(data)) {
-       for(var row in data){
-          var msg = {};
 
-          msg['msg'] = data[row].query;
-          msg['qid'] = data[row].qid;
-          msg['time'] = data[row].querytime;
-          onlinechat(msg, 'user');
-          if (data[row].answers) {
-              for(var sub_row in data[row].answers){
-                msg['msg'] = data[row].answers[sub_row].answer;
-                msg['aid'] = data[row].answers[sub_row].aid;
-                msg['time'] = data[row].answers[sub_row].answertime;
+    scroll_flag = true;
+    console.log(data.timestamp);
+    if (timestamp>0) {
+      if(!jQuery(".scroll-div").length)
+          jQuery("#chat_message_container").find(".OppUserTxt:first").addClass("scroll-div");
 
-                onlinechat(msg, 'bot');
-              }
-          }
+    }
+    timestamp = data.timestamp;
+    if (data.data) {
 
-       }
+
+      data = data.data;
+      for(var row in data){
+         var msg = {};
+         if (data[row].answers) {
+             for(var sub_row in data[row].answers){
+               msg['msg'] = data[row].answers[sub_row].answer;
+               msg['aid'] = data[row].answers[sub_row].aid;
+               msg['time'] = data[row].answers[sub_row].answertime;
+
+               onlinechat(msg, 'bot',1);
+             }
+         }
+         msg['msg'] = data[row].query;
+         msg['qid'] = data[row].qid;
+         msg['time'] = data[row].querytime;
+         onlinechat(msg, 'user',1);
+
+
+      }
+
+      if ($('.scroll-div').length) {
+        $('.chatTextBoxWrp').animate({
+               scrollTop:$('.scroll-div').offset().top - 100 },
+               30);
+      }
+      if(jQuery(".scroll-div").length)
+          jQuery("#chat_message_container").find(".OppUserTxt").removeClass("scroll-div");
+    } else {
+
+    }
+
+
   }
 }
 
@@ -293,7 +320,7 @@ function createChats(data){
 
 function sendRequest(flag, name){
 
-
+  $("#chatUserList").siblings(".loaderOverlay").show();
   socket.emit("init_chat_page",{"t_zone":getTimeZone(),"flag":flag, "name":name});
 }
 
@@ -305,14 +332,32 @@ $(document).ready(function(){
   // initiaze dates
 
 
+  /***********EnScroller*****************/
+    $('.scrollbox3').enscroll({
+        showOnHover: true,
+        verticalTrackClass: 'track3',
+        verticalHandleClass: 'handle3'
+    }).bind('scroll', function() {
+    if (this.scrollTop === 0 && !scroll_flag) {
+      scroll_flag = true;
+      var user_id = $('#host_port').attr('data-user');
+      socket.emit("init_chat_page",{user_id:user_id,"t_zone":getTimeZone(),"flag":"","limit":10, "time_stamp": timestamp, "name":''});
+    } else {
+      scroll_flag = false;
+    }
+    });;
+
+
+
     //REQUEST DATA FROM SERVER
     initChats();
 
     //get data from server
     socket.on("send_data_chat",function(data){
 
+      scroll_flag = true;
 
-      $("#chatUserList").siblings(".loaderOverlay").show();
+
 
       if (checkObject(data)) {
           //console.log("datta",data);
@@ -339,17 +384,19 @@ $(document).ready(function(){
 
       }
     });
-    var scroll_flag = false;
-    $('#chat_message_container').on('scroll',function(){
-        console.log($(this).scrollTop());
 
-        if ($(this).scrollTop() <= 100 && !scroll_flag) {
-            // TODO: call for history
-              scroll_flag = true;
-        } else {
-          scroll_flag = false;
-        }
-    });
+    // $('#chat_message_container').on('scroll',function(){
+    //   var hg = $(this).prop('scrollHeight') * 10/100;
+    //     console.log("$('.handle3').offset().top",$('.handle3').offset(), hg);
+    //
+    //     if ($('.handle3').offset().top <= hg && !scroll_flag) {
+    //         // TODO: call for history
+    //
+    //
+    //     } else {
+    //       // scroll_flag = false;
+    //     }
+    // });
 
 
 $(document).on('click', '#chatUserList .list-group-item',function(){
@@ -358,6 +405,7 @@ $(document).on('click', '#chatUserList .list-group-item',function(){
     $(this).toggleClass("selected");
     clearchat();
     var usrId = $(this).attr('data-userid');
+    $('#host_port').attr('data-user', usrId);
 
     //UserProfileInfo(usrId);
     getProfile(usrId,"");
@@ -395,6 +443,5 @@ $("#name_search").on("keypress",function(event){
 
 
 
-  onlinechat(messages);
 
 });

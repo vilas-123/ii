@@ -78,7 +78,11 @@
        <div class="col-xs-12">
        <div class="row no-pad tableContainer" id="displayBord">
          <div class="col-xs-12 col-md-4">
-           <div class="user_Wrp">
+           <div class="user_Wrp" style="position:relative;">
+            
+            <div class="loaderOverlay" style="width: calc(100% - 20px); height: calc(100%-40px);"></div>
+            <div class="errorOverlay">Data not found</div>
+            
             <div class="form-group has-feedback">
                 <input type="text" id="name_search" placeholder="Search" class="form-control" id="inputSuccess2"/>
                 <span class="glyphicon glyphicon-search form-control-feedback"></span>
@@ -86,54 +90,7 @@
 
             <p>3 Selected</p>
 
-            <div class="commun_onlineUsersList scrollbox3">
-            <!-- <div class="commun_onlineUsersList"> -->
-
-            <ul class="list-group color_strips" id="chatUserList">
-
-            <!-- <div class="kart-loader loader">
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-              <div class="sheath">
-                  <div class="segment"></div>
-              </div>
-            </div>
-            <div class="alertMsg">Data not found</div> -->
-
-
-
-            </ul>
+            <div class="commun_onlineUsersList scrollbox3" id="chatUserList">
 
             </div>
 
@@ -141,9 +98,6 @@
          </div>
          <div class="col-xs-12 col-md-4">
            <div class="commun_profile_Wrp" id="userProfile">
-
-
-
 
            </div>
          </div>

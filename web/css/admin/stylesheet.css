@@ -41,7 +41,7 @@ table td.centiments, table th.centiments {text-align: center; align-items: cente
 .grayBox .list-group-item , .user_Wrp .list-group-item {margin: 0px 0px 5px 0px; border-radius: 3px; cursor: pointer;}
 .grayBox .list-group.color_strips li:nth-child(even){background: #fff url(../../images/admin/blue.jpg) -3px 0px no-repeat;}
 .grayBox .list-group.color_strips li:nth-child(odd) {background: #fff url(../../images/admin/pink.jpg) -3px 0px no-repeat;}
-.grayBox {background: #cfd8e3; border-radius: 3px; box-shadow: 0px 0px 3px #2369bc; overflow: hidden;margin-bottom: 20px; min-height: 323px;}
+.grayBox {position:relative; background: #cfd8e3; border-radius: 3px; box-shadow: 0px 0px 3px #2369bc; overflow: hidden;margin-bottom: 20px; min-height: 323px;}
 .grayBox .TableHeading {background: none;}
 .grayBox .list-group {padding: 0 20px; box-shadow: none;}
 .user_Wrp .list-group {box-shadow: none; margin-bottom: 0px;}
@@ -135,6 +135,9 @@ button {outline: 0px!important;}
     margin-top: 35%;
     display: none;
   }
+  .loaderOverlay {position: absolute; width: 100%; height: 100%; 
+    background: #fff url(../../images/45.gif) center center no-repeat; z-index: 999; opacity: 0.5;}
+  .errorOverlay {position: absolute; width: 100%; margin-top: 45%; text-align: center; color: #E1434D; display: none;}
 
 /*************nice scrollbar style*********/
 /*#boxframe {

@@ -24,7 +24,7 @@ function createList(data, flag){
     for(var key in data){
 
       if(data[key].id){
-        html += "<li class='list-group-item' data-userId='" + data[key].id + "'>"
+        html += "<ul class='list-group color_strips'><li class='list-group-item' data-userId='" + data[key].id + "'>"
       }
 
 
@@ -47,7 +47,7 @@ function createList(data, flag){
 
 
         html += "</span></span><span class='profileNameWrp'>"
-        console.log(data[key]);
+        //console.log(data[key]);
         if (data[key].name) {
           html += "<a href='#' class='profileName'>"+ data[key].name +"</a><br/>"
         }
@@ -56,7 +56,7 @@ function createList(data, flag){
           html += "<p>"+ data[key].shortDescription +"</p>";
         }
 
-      html += "</span><span class='clearfix'></span></li>"
+      html += "</span><span class='clearfix'></span></li></ul>"
 
 
 
@@ -70,6 +70,8 @@ function createList(data, flag){
 
 
 function createUserList(data, flag){
+
+  $("#chatUserList").siblings(".loaderOverlay").show();
 
     if (checkObject(data)) {
 
@@ -95,6 +97,7 @@ function createUserList(data, flag){
   * return string (html of list)
   */
     function createUserProfile(chatUserData){
+
       var html = '';
       if (checkObject(chatUserData)) {
                 html+= "<div class='profileWrp' id='user_profile_info'>";
@@ -308,8 +311,15 @@ $(document).ready(function(){
     //get data from server
     socket.on("send_data_chat",function(data){
 
+
+      $("#chatUserList").siblings(".loaderOverlay").show();
+
       if (checkObject(data)) {
-          console.log("datta",data);
+          //console.log("datta",data);
+          setTimeout(function(){
+            $("#chatUserList").siblings(".loaderOverlay").hide();
+            $("#chatUserList").siblings(".errorOverlay").hide();
+          } , 1000);
           if (checkObject(data.online_users) && checkObject(data.online_users.data)) {
               createUserList(data.online_users.data, 1);
           }
@@ -320,6 +330,12 @@ $(document).ready(function(){
 
 
 
+
+      }else{
+        setTimeout(function(){
+        $("#" + divId).siblings(".loaderOverlay").hide();
+        $("#" + divId).siblings(".errorOverlay").show();
+      } , 1000);
 
       }
     });

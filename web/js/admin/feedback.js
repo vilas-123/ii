@@ -50,16 +50,24 @@ $(document).ready(function(){
   /*******Socket events start************************************************-----------------------------------------*/
     socket.on('receive_feedback_dashboard', function(data){
       // TODO: process data here
-      console.log("got feedback from server",data);
+      //console.log("got feedback from server",data);
+
+      $('#feedback_table').siblings(".loaderOverlay").show();
+      
       if (checkObject(data)) {
-          $('#feedback_table').html("");
-          setTimeout(function(){$("#feedback_table").find(".loader").hide();}, 1000);
+          $('#feedback_table').html("");          
           createFeedback(data);
+
+          setTimeout(function(){
+        $("#feedback_table").siblings(".loaderOverlay").hide();
+        $("#feedback_table").siblings(".errorOverlay").hide();
+      }, 1000);
+
       } else {
-          // $('#feedback_table').html('<p class="bg-danger">No Data Found.</p>');
-          // $('#data_msg').html();
-          setTimeout(function(){$("#feedback_table").find(".loader").hide();}, 1000);
-          showAlert('feedback_table');
+          setTimeout(function(){
+              $("#feedback_table").siblings(".loaderOverlay").hide();
+              $("#feedback_table").siblings(".errorOverlay").show();
+            } , 1000); 
       }
 
 

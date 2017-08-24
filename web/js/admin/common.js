@@ -20,9 +20,16 @@ function checkObject(object){
     }
 }
 
-function showAlert (divId){
-  setTimeout(function(){$("#" + divId).find(".alertMsg").show();}, 1500);
-}
+// function showAlert (divId){
+//   setTimeout(function(){$("#" + divId).find(".alertMsg").show();}, 1500);
+// }
+
+
+
+
+  var loader = "<div class='loaderOverlay'></div>";
+  var alert = "<div class='errorOverlay'>Data not found</div>";
+ 
 
 
 
@@ -225,7 +232,7 @@ $(document).ready(function(){
         ********************************/
 
 
-        var Scroll_offset = 15;
+        var no_of_tablerow = 15;
 
 /***************
         function to Load more table rows
@@ -262,11 +269,19 @@ $(document).ready(function(){
 */
 function createTable(data, divId){
 
-  setTimeout(function(){$("#"+ divId).find(".loader").hide();}, 1000);
+  
 
   var html = '';
   var  no_of_tablerow = 0;
+
+  $("#" + divId).siblings(".loaderOverlay").show(); 
+
   if (checkObject(data)) {
+
+    setTimeout(function(){
+        $("#" + divId).siblings(".loaderOverlay").hide();
+        $("#" + divId).siblings(".errorOverlay").hide();
+      }, 1000);
 
 
     // create headings
@@ -301,7 +316,7 @@ function createTable(data, divId){
           }
 
 
-          console.log("aaa" , no_of_tablerow);
+          //console.log("aaa" , no_of_tablerow);
 
 
 
@@ -309,7 +324,7 @@ function createTable(data, divId){
           html += '<tr><td style="padding-left: 20px;">'+sh_cnt+'</td>';
           var rw_class_name = "";
           var rw_html = '';
-          console.log(data[row]);
+          //console.log(data[row]);
           for(sub_row in data[row]){
 
             if (data[row][sub_row]) {
@@ -335,7 +350,7 @@ function createTable(data, divId){
           cnt++;
           no_of_tablerow++;
           html += '</tr>';
-          console.log("----" , no_of_tablerow % 15);
+          //console.log("----" , no_of_tablerow % 15);
            if(no_of_tablerow % 15  == 0){
             break;
           }
@@ -345,7 +360,10 @@ function createTable(data, divId){
 
       }
     }else{
-        showAlert (divId);
+        setTimeout(function(){
+        $("#" + divId).siblings(".loaderOverlay").hide();
+        $("#" + divId).siblings(".errorOverlay").show();
+      } , 1000); 
 
       }
     return html;
@@ -360,331 +378,4 @@ function tableForGivenData(data, key , divId){
 
 
 
-  var data = {"feedbackData": [{"feedback":"this is test feedback this is test feedback this is test feedback his is test feedback  this is test feedback this is test feedback this is test feedback",
-                                "analyst":"Swapnil",
-                                "date":"01-08-2017",
-                                "time":"08:00 AM",
-                                "sentiment":"0"},
-                               {"feedback":"this is test feedback this is test feedback this is test feedback ",
-                                "analyst":"Swapnil",
-                                "date":"01-08-2017",
-                                "time":"08:00 AM",
-                                "sentiment":"0"},
-                               {"feedback":"this is test feedback this is test feedback this is test feedback ",
-                                "analyst":"Swapnil",
-                                "date":"01-08-2017",
-                                "time":"08:00 AM",
-                                "sentiment":"1"}
-                              ],
 
-            "failedQueryData": [{"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                  "Name":"Swapnil",
-                                  "Date":"01-08-2017",
-                                  "Time":"08:00 AM"},
-                                 {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                  "Name":"Swapnil",
-                                  "Date":"01-08-2017",
-                                  "Time":"08:00 AM"},
-                                 {"Queries":"Lorem ipsum company ratio not correctd as per marketing repor",
-                                  "Name":"Swapnil",
-                                  "Date":"01-08-2017",
-                                  "Time":"08:00 AM"}
-                                ],
-
-            "FailedDownloadedData": [{
-                                        "Name": "a",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "b",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "c",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "d",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "e",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "f",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "g",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "h",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "i",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "j",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "k",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "l",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "m",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "n",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "o",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      },
-                                    {
-                                        "Name": "p",
-                                        "Download": "Lorem ipsum company ratio not correctd as per marketing repor",
-                                        "Date": "01-08-2017",
-                                        "Time": "08:00 AM"
-                                      }],
-
-            "top_account_searches":[  {"name":"Cognizant Technology Limited Pune, India","cnt":10},
-                                      {"name":"Tata Communication Pune, India","cnt":20},
-                                      {"name":"IBM Technology Limited Pune, India","cnt":30},
-                                      {"name":"IBM Technology Limited Pune, India","cnt":60},
-                                      {"name":"Cognizant Technology Limited Pune, India","cnt":70},
-                                      {"name":"Infosys Technology Limited Pune, India","cnt":80}
-                                    ]
-          };
-
-
-var chatUserData = {
-    "UserInfo":[{"photoLink":"../../images/admin/photo.jpg",
-              "status":"online",
-              "username":"Jayesh Doe",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting",
-              "designation":"marketing Manager",
-              "userId": "JD1204567",
-              "no_feedback":"20",
-              "positiveFeedback":"0",
-              "negativeFeedback": "7",
-              "no_of_downloads": "12",
-              "full_description": "Lorem Ipsum is simply typesetting industry.",
-              "active_from": "8:00 pm"
-            },
-            {"photoLink":"../../images/admin/photo.jpg",
-              "status":"offline",
-              "username":"Arati Phadtare",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting",
-              "designation":"UI Developer",
-              "userId": "JD1234967",
-              "no_feedback":"20",
-              "positiveFeedback":"3",
-              "negativeFeedback": "9",
-              "no_of_downloads": "12",
-              "full_description": "Lorem Ipsum is simply typesetting industry.Lorem Ipsum is simply typesetting industry",
-              "active_from": "8:00 pm"
-            },
-            {"photoLink":"../../images/admin/photo.jpg",
-              "status":"online",
-              "username":"Johnathan Doe",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting",
-              "designation":"Designer",
-              "userId": "JD1235567",
-              "no_feedback":"20",
-              "positiveFeedback":"4",
-              "negativeFeedback": "7",
-              "no_of_downloads": "12",
-              "full_description": "LoremLorem Ipsum is simply typesetting industry Ipsum is simply typesetting industry.",
-              "active_from": "8:00 pm"
-            },
-            {"photoLink":"../../images/admin/photo.jpg",
-              "status":"offline",
-              "username":"Doe",
-              "shortDescription":"Lorem Ipsum industry dummy text of the printing and typesetting",
-              "designation":"Manager",
-              "userId": "JD1234467",
-              "no_feedback":"30",
-              "positiveFeedback":"6",
-              "negativeFeedback": "9",
-              "no_of_downloads": "1",
-              "full_description": "Lorem Ipsum is simplyLorem  industry typesetting industry.",
-              "active_from": "8:00 pm"
-            },
-            {"photoLink":"../../images/admin/photo.jpg",
-              "status":"online",
-              "username":"Jayesh Doe",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting",
-              "designation":"marketing Manager",
-              "userId": "JD8204567",
-              "no_feedback":"20",
-              "positiveFeedback":"0",
-              "negativeFeedback": "7",
-              "no_of_downloads": "12",
-              "full_description": "Lorem Ipsum is simply typesetting industry.",
-              "active_from": "8:00 pm"
-            },
-            {"photoLink":"../../images/admin/photo.jpg",
-              "status":"offline",
-              "username":"Arati Phadtare",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting",
-              "designation":"UI Developer",
-              "userId": "JD9234967",
-              "no_feedback":"20",
-              "positiveFeedback":"3",
-              "negativeFeedback": "9",
-              "no_of_downloads": "12",
-              "full_description": "Lorem Ipsum is simply typesetting industry.Lorem Ipsum is simply typesetting industry",
-              "active_from": "8:00 pm"
-            },
-            {"photoLink":"../../images/admin/photo.jpg",
-              "status":"online",
-              "username":"Johnathan Doe",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting",
-              "designation":"Designer",
-              "userId": "JD0235567",
-              "no_feedback":"20",
-              "positiveFeedback":"4",
-              "negativeFeedback": "7",
-              "no_of_downloads": "12",
-              "full_description": "LoremLorem Ipsum is simply typesetting industry Ipsum is simply typesetting industry.",
-              "active_from": "8:00 pm"
-            },
-            {"photoLink":"../../images/admin/photo.jpg",
-              "status":"offline",
-              "username":"Doe",
-              "shortDescription":"Lorem Ipsum industry dummy text of the printing and typesetting",
-              "designation":"Manager",
-              "userId": "JD0234467",
-              "no_feedback":"30",
-              "positiveFeedback":"6",
-              "negativeFeedback": "9",
-              "no_of_downloads": "1",
-              "full_description": "Lorem Ipsum is simplyLorem  industry typesetting industry.",
-              "active_from": "8:00 pm"
-            }, {"photoLink":"../../images/admin/photo.jpg",
-              "status":"offline",
-              "username":"Arati Phadtare",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting",
-              "designation":"UI Developer",
-              "userId": "JD9234967",
-              "no_feedback":"20",
-              "positiveFeedback":"3",
-              "negativeFeedback": "9",
-              "no_of_downloads": "12",
-              "full_description": "Lorem Ipsum is simply typesetting industry.Lorem Ipsum is simply typesetting industry",
-              "active_from": "8:00 pm"
-            },
-            {"photoLink":"../../images/admin/photo.jpg",
-              "status":"online",
-              "username":"Johnathan Doe",
-              "shortDescription":"Lorem Ipsum is simply dummy text of the printing and typesetting",
-              "designation":"Designer",
-              "userId": "JD0235567",
-              "no_feedback":"20",
-              "positiveFeedback":"4",
-              "negativeFeedback": "7",
-              "no_of_downloads": "12",
-              "full_description": "LoremLorem Ipsum is simply typesetting industry Ipsum is simply typesetting industry.",
-              "active_from": "8:00 pm"
-            }]
-          };
-
-
-
-var messages = {
-    message : [{
-        "username":"User 1",
-        "photoLink":"../../images/admin/photo.jpg",
-        "msg":"Hi Bot!",
-        "time": "06:00 PM",
-        "type": "user"
-      },
-      {
-        "username":"bot 2",
-        "photoLink":"../../images/admin/photo.jpg",
-        "msg":"Hi User!",
-        "time": "06:00 PM",
-        "type": "bot"
-      },
-      {
-        "username":"User 3",
-        "photoLink":"../../images/admin/photo.jpg",
-        "msg":"Hi Bot!",
-        "time": "06:00 PM",
-        "type": "user"
-      },
-      {
-        "username":"bot 4",
-        "photoLink":"../../images/admin/photo.jpg",
-        "msg":"Hi User!",
-        "time": "06:00 PM",
-        "type": "bot"
-      },
-      {
-        "username":"User 5",
-        "photoLink":"../../images/admin/photo.jpg",
-        "msg":"Hi Bot!",
-        "time": "06:00 PM",
-        "type": "user"
-      },
-      {
-        "username":"bot 6",
-        "photoLink":"../../images/admin/photo.jpg",
-        "msg":"Hi User!",
-        "time": "06:00 PM",
-        "type": "bot"
-      }]
-};
-
-
-
-  //  tableForGivenData(data, "feedbackData", "feedback_table");
-  //  tableForGivenData(data, "failedQueryData", "failedQuery_table");
-  //  tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-  //  tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
-
-
-/*
-* data for feedback table
-*/

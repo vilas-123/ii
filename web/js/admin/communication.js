@@ -142,14 +142,21 @@ function createUserList(data, flag){
 
 }
 
-function onlinechat(messages, type){
+/*
+ * this function creates html for online chats
+ * params data {}
+ * return null
+ */
+
+
+function onlinechat(messages, type, flag){
   var html = "";
 
   if (checkObject(messages)) {
 
     console.log("msg",messages);
 
-
+        var org_div_old = $('.chatTextBoxWrp').prop("scrollHeight");
 
         if(type == "user"){
              html = ""
@@ -175,8 +182,12 @@ function onlinechat(messages, type){
              html += "<span class='triangle trngLeft'><img src='/images/admin/triangleLeft.png'></span></div><div class='clearfix'></div></div>"
 
              //console.log("user  " + messages["message"][row].username);
+             if (flag) {
+                 $('#chat_message_container').preppend(html);
+             } else {
+                $('#chat_message_container').append(html);
+             }
 
-             $('#chat_message_container').append(html);
 
 
 
@@ -207,19 +218,31 @@ function onlinechat(messages, type){
 
              //console.log("user  " + messages["message"][row].username);
 
-             $('#chat_message_container').append(html);
-
-
+             if (flag) {
+                 $('#chat_message_container').preppend(html);
+             } else {
+                $('#chat_message_container').append(html);
+             }
 
         }
-
-
-
-
+        $('.chatTextBoxWrp').animate({
+               scrollTop: org_div_old - 100},
+               30);
+        resetButtons();
   }
 
 }
 
+/*
+ * this function resets buttons in msgs
+ * params data {}
+ * return string (html of list)
+ */
+
+function resetButtons(){
+  $('.userTxt input[type=button]').prop("disabled",true);
+  $('.userTxt input[type=button]').css("width","100%");
+}
 
 function initChats(){
 
@@ -232,26 +255,33 @@ function initChats(){
     if (!user_id) {
       user_id = 0;
     }
-    getProfile(user_id);
+    getProfile(user_id,flag);
 
 }
 
 function getProfile(id, flag){
-  socket.emit("init_chat_page",{user_id:id,"t_zone":getTimeZone(),"flag":'', "name":''});
+  socket.emit("init_chat_page",{user_id:id,"t_zone":getTimeZone(),"flag":flag, "name":''});
 }
 
 function createChats(data){
   if (checkObject(data)) {
        for(var row in data){
           var msg = {};
-          msg['type'] = 'user';
+
           msg['msg'] = data[row].query;
+          msg['qid'] = data[row].qid;
           msg['time'] = data[row].querytime;
           onlinechat(msg, 'user');
+          if (data[row].answers) {
+              for(var sub_row in data[row].answers){
+                msg['msg'] = data[row].answers[sub_row].answer;
+                msg['aid'] = data[row].answers[sub_row].aid;
+                msg['time'] = data[row].answers[sub_row].answertime;
 
-          msg['msg'] = data[row].answer;
-          msg['time'] = data[row].answertime;
-          onlinechat(msg, 'bot');
+                onlinechat(msg, 'bot');
+              }
+          }
+
        }
   }
 }
@@ -264,6 +294,10 @@ function sendRequest(flag, name){
   socket.emit("init_chat_page",{"t_zone":getTimeZone(),"flag":flag, "name":name});
 }
 
+function clearchat(){
+      $('#chat_message_container').html("");
+}
+
 $(document).ready(function(){
   // initiaze dates
 
@@ -273,6 +307,7 @@ $(document).ready(function(){
 
     //get data from server
     socket.on("send_data_chat",function(data){
+
       if (checkObject(data)) {
           console.log("datta",data);
           if (checkObject(data.online_users) && checkObject(data.online_users.data)) {
@@ -288,17 +323,28 @@ $(document).ready(function(){
 
       }
     });
+    var scroll_flag = false;
+    $('#chat_message_container').on('scroll',function(){
+        console.log($(this).scrollTop());
+
+        if ($(this).scrollTop() <= 100 && !scroll_flag) {
+            // TODO: call for history
+              scroll_flag = true;
+        } else {
+          scroll_flag = false;
+        }
+    });
 
 
 $(document).on('click', '#chatUserList .list-group-item',function(){
 
     $('#chatUserList .list-group-item').removeClass("selected");
     $(this).toggleClass("selected");
-
+    clearchat();
     var usrId = $(this).attr('data-userid');
 
     //UserProfileInfo(usrId);
-    getProfile(usrId);
+    getProfile(usrId,"");
 
   });
 

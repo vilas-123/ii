@@ -12,6 +12,7 @@ from ppt.ppl_ppt import KeyPeople
 import os, re
 import redis
 import json
+import base64
 from socketIO_client import SocketIO
 from pptx import Presentation
 import traceback
@@ -78,8 +79,8 @@ class GenPPT(object):
             channel = json_data["channel"]
             gen_ppt = False
             if company_id:
-                company_name, original_company_name = self.find_in_mongo(company_id)
-                print "call for ", func_to_call, original_company_name
+                company_name = self.find_in_mongo(company_id)
+                print "call for ", func_to_call, company_name
                 # gen_ppt = json_data['gen_ppt']
                 socket = json_data["socket_id"]
                 if gen_ppt:
@@ -133,7 +134,7 @@ class GenPPT(object):
             prs = self.getPathWithID(self.all_dir, company_id)
             prs = prs + ppt_name + ".pptx"
             response = dict(
-                response_text = "Please get the Report of <b>" + company_name + "</b> here : http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + company_id + "/" + str(ppt_name) + ".pptx",
+                response_text = "Please get the Report of <b>" + company_name + "</b> here: http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + company_id + "/" + str(ppt_name) + ".pptx",
                 socket_id = socket,
                 channel = channel,
                 return_flag = "0",
@@ -156,6 +157,13 @@ class GenPPT(object):
             
             self.util_func["delete"](link, 0)
             self.redis_obj.delete(company_id)
+            mongo_obj = MongoClient()
+            db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
+            if not db.find_one(dict(company_id = company_id)):
+                comp_name_gen = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
+                db.insert_one(dict(company_id = company_id, company_name = comp_name_gen, original_company_name = company_name, ppt_name = ppt_name))
+                print "Inserted ppt info in DB"
+            mongo_obj.close()
             print "Final ppt :: ", link
             print "-----"*10
             
@@ -188,19 +196,21 @@ class GenPPT(object):
         item = ""
         original_item = ""
         try:
-            client = MongoClient()
-            source_db = client[str(self.config["mongo_data_dump_db"])]
-            source_collection = source_db["ppt_company_list"]
-            records = source_collection.find({"company_id": company_id})
-            for record  in records:
-                del record["_id"]
-                item = record["company_name"].replace("_", " ")
-                original_item = record["original_company_name"]
-                break
-            client.close()
+            decoded_comp = base64.b64decode(company_id)
+            original_item = decoded_comp.split("_")[0]
+            # client = MongoClient()
+            # source_db = client[str(self.config["mongo_data_dump_db"])]
+            # source_collection = source_db["ppt_company_list"]
+            # records = source_collection.find({"company_id": company_id})
+            # for record  in records:
+            #     del record["_id"]
+            #     item = record["company_name"].replace("_", " ")
+            #     original_item = record["original_company_name"]
+            #     break
+            # client.close()
         except:
             pass
-        return item, original_item
+        return original_item
 
     def getPathWithID(self, path, company_id):
         try:

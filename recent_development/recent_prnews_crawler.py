@@ -6,10 +6,8 @@ import re
 from fuzzywuzzy import fuzz
 import gearman
 import time
-from BeautifulSoup import BeautifulSoup, Tag
 from dateutil.parser import parse
 from common.mongo_get_store import MongoGetStore
-from common.get_proxy import GetProxyClass
 import time
 from datetime import datetime
 
@@ -137,7 +135,7 @@ class PrnewsCrawler(object):
             prnews_data = {}
             # print "\n get company related news based on company name : "
             url = "http://www.prnewswire.com/search-results/news/" + company +"-dateScore-all-Show%20All-page-0-pagesize-100"
-            response_data = requests.get(url)
+            response_data = requests.get(url, timeout = 5)
             html_data = response_data.text
             html_data= re.sub("<!--.*?-->", "", html_data)
             encoded_html_data = html_data.strip().encode('utf8')
@@ -258,7 +256,7 @@ class PrnewsCrawler(object):
             crawl_status = data_dict[unique_id].get("prnews_crawl_status", True)
 
             if company_dict:
-                company_name = company_dict[0]["company_name"]
+                company_name = company_dict[0]["stripped_name"]
                 company_id = company_dict[0]["id"]
             if crawl_status:
                 data_dict["fresh_data"] = True

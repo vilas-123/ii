@@ -3,15 +3,14 @@ import traceback
 def retreiveCrawlStatus( record, source, tab_name):
     
     crawl_threshold = {
-        "overview" : { "kable": 2592000, "bloomberg": 2592000, "wikipedia": 2592000, "iv": 2592000},
+        "overview" : { "kable": 2592000, "bloomberg": 2592000, "wikipedia": 2592000, "iv": 2592000, "ask_search": 2592000},
         "swot" : {"kable": 2592000},
-        "recent_development" : {"kable": 604800, "bloomberg": 604800, "prnews": 604800},
+        "recent_development" : {"kable": 604800, "bloomberg": 604800, "prnews": 604800, "agent3": 604800},
         "geographic" : {"kable": 2592000, "ask": 10368000, "excel": 10368000},
         "ict" : {"kable": 2592000},
         "strategy" : {"sec" : 2592000},
-        "finance" : {"kable" : 2592000, "yahoo": 2592000 },
+        "finance" : {"kable" : 5260000, "yahoo": 5260000 },
         "people" : {"discover" : 1296000, "kable" : 1296000, "insideview" : 1296000, "zaubacorp" : 1296000, "bloomberg" : 1296000}
-        
     }
     crawl_status = False
     data = record.get("company_data", {})

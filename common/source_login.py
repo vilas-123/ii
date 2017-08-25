@@ -23,7 +23,7 @@ class SourceLogins():
         self.req_obj_kable = self.login_cable()
         self.req_obj_discover = self.login_discover()
         self.req_obj_iv = ""
-        self.redis_obj_agent3 = ""
+        self.redis_obj_agent3 = self.agent3Login()
         self.ttl = 880000000
         self.saveLogin()
     
@@ -107,7 +107,7 @@ class SourceLogins():
             self.req_obj_kable = self.reqObjVerifier(self.req_obj_kable, "kable")
             self.req_obj_iv = ""
             self.req_obj_discover = self.reqObjVerifier(self.req_obj_discover, "discover")
-            self.redis_obj_agent3 = ""
+            self.redis_obj_agent3 = self.agent3Login()
             self.saveLogin()
         except Exception as e:
             print "Exception in login"

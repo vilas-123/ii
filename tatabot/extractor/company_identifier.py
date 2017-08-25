@@ -33,7 +33,6 @@ class CompanyIdentifier(object):
         self.black_list = self.blacklistFile()
         with open("./tata_n_abbr_comp.json", "r") as data:
             self.abbreviation_dict = json.load(data)
-        print len(self.abbreviation_dict)
         with open("helper/companies_dict.json") as check_company_file:
             self.check_company_dict = json.load(check_company_file)
         with open("helper/companylist.json") as check_company_file2:
@@ -156,7 +155,7 @@ class CompanyIdentifier(object):
 
         if not company_name:
             for x in learned_list:
-                if x in sentence:
+                if bool(re.search(r"\b"+ x +r"\b", sentence)):
                     company_name = x
                     mapper[sentence] = x
         return mapper
@@ -303,7 +302,7 @@ class CompanyIdentifier(object):
         try:
             company_search_data = self.company_search_collection.find({})
             for each_comp in company_search_data:
-                company_list.append(each_comp.get("company_name",""))
+                # company_list.append(each_comp.get("company_name",""))
                 company_names = [[i.get("company_name",""),i.get("stripped_name","")] for i in each_comp["company_data_list"]]
                 company_names = list(set(itertools.chain.from_iterable(company_names)))
                 company_list.extend(company_names)
@@ -684,11 +683,11 @@ if __name__ == '__main__':
                 "carlsberg iot"
             ]
     
-    for query in queries[::-1]:
+    # for query in queries[::-1]:
         
     # print "\n query: >> ", query
     # while True:
         # query = raw_input("\n\nEnter Company-=-=-= ")
-        CompanyIdentifier().getCompany(query, "ui")
+        # CompanyIdentifier().getCompany(query, "ui")
         # CompanyIdentifier().checkSparql(query)
         # raw_input("-=-=-=-=>>> press enter")

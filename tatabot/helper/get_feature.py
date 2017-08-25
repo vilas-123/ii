@@ -1,6 +1,7 @@
 import json
 import re
 import traceback
+import itertools
 from nltk import pos_tag
 import time
 from datetime import datetime
@@ -461,20 +462,22 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         desg_key = match[0]
         check_designations = desg_syn[desg_key]
     for each in people_json:
-        designations = []
-        for valz in conj_list:
-            if valz in each["title"]:
-                designations = each["title"].split(valz)
-                break
+        designations = re.split(r'|'.join(conj_list), each["title"])
+        # for valz in conj_list:
+        #     if valz in each["title"]:
+        #         designations = each["title"].split(valz)
+        #         break
         if not designations:
             designations = [ each["title"] ]
 
         designations = [ i.strip().lower() for i in designations]
         if bool(set(designations) & set(check_designations)):
             return each
+
         for each_valz in designations:
-            each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.lower()))
-            if re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
+            each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.strip().lower()))
+            cleaned_user_query = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', user_query.strip().lower()))
+            if each_valz and re.findall(r'\b('+each_valz+r')\b', cleaned_user_query):
                 finalize_designation_list.append([each_valz,each])
                 break
     # print "###################", finalize_designation_list
@@ -482,7 +485,12 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         finalize_designation_list = sorted(finalize_designation_list,key = lambda x:len(x[0].split()), reverse = True)
         return finalize_designation_list[0][1]
     for each in people_json:
-        if str(each["fullName"].encode("utf-8")).lower() in user_query.lower():
+        cleaned_user_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',user_query.strip().lower()))
+        person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',str(each["fullName"].encode("utf-8")).strip().lower()))
+        short_person_name = " ".join([word for word in person_name.split() if len(word)>1])
+        if person_name in cleaned_user_query:
+            return each
+        elif short_person_name in cleaned_user_query:
             return each
     # for each in people_json:
     #     if str(each["fullName"].encode("utf-8")).lower().split()[0] in user_query.lower():
@@ -791,6 +799,8 @@ def openMonthSyn():
 def personQueries(result_json, redis_data, user_query, session_id):
     response_text = ""
     try:
+        with open("tatabot/helper/key_people_variations.json", "r") as fr:
+            key_people_queries = json.load(fr)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         comp_data = redis_data["company_dict"][0]
@@ -803,9 +813,9 @@ def personQueries(result_json, redis_data, user_query, session_id):
                 dept_emp = [dept_emp]
             each_dept_res = handle_element(dept_emp, [])
             new_people_json.extend(each_dept_res)
-            dept_wise_people_json[dept] = each_dept_res
-        key_people_queries = ["key people","key peoples","key executive","key executives","main people","main peoples","main person", "main persons","important persons","important people","imp people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
-        redis_data["fetched_data"]['key_people_list'] = new_people_json
+            if each_dept_res:
+                dept_wise_people_json[dept] = each_dept_res
+        redis_data["fetched_data"]['key_people_dict'] = dept_wise_people_json
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
             dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
             for dept in dept_order_list:
@@ -825,7 +835,8 @@ def personQueries(result_json, redis_data, user_query, session_id):
             result_value = peopleFeature(new_people_json, desgn_query, comp_data, person_name)
             if result_value:
                 response_text = result_value["fullName"] + " is the " + result_value["title"] + ' of ' + comp_data['company_name']
-                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in redis_data["fetched_data"]['key_people_list']]:
+                key_people_list = list(itertools.chain.from_iterable(redis_data["fetched_data"]['key_people_dict'].values()))
+                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in key_people_list]:
                     redis_data['person_name'] = result_value['fullName'].strip().lower()
             elif person_name and company_name and session_id:
                 response_text = callProfileFinderActive(redis_data, user_query, session_id)

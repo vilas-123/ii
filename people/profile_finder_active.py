@@ -2,6 +2,7 @@ import time
 import json,gearman
 import traceback
 import pickle
+import redis
 import os, requests, random, re
 from socketIO_client import SocketIO
 from selenium import webdriver
@@ -61,7 +62,7 @@ class ProfileFinder(object):
         self.obj_twitter_search = TwitterSearch()
         self.companies_dict = self.getCompaniesJSON()
         self.go_on_linkedin = True
-        
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
@@ -86,7 +87,6 @@ class ProfileFinder(object):
 
         if "company_id" not in ppt_data or not ppt_data["company_id"]:
             ppt_data["company_id"] = data_dict.get("company_id", "")
-            
         if ppl_data:
             if "company" in ppl_data and not ppl_data["company"]:
                 ppl_data["company"] = "direct_person"
@@ -322,23 +322,24 @@ class ProfileFinder(object):
             print traceback.format_exc()
         return output
     
-    def getCompanyOverview(self, comp_strip_name, company_id):
+    def getCompanyOverview(self, company_id):
         print "\n\nhitting Mongo for company OverView ... \n\n"
         company_overview = {}
         try:
-            if self.server_flag:
-                company_overview = self.overview_obj.getCompanyDataServer({
-                    "collection_name" : self.config["overview_collection"],
-                    "company_name" : comp_strip_name
-                    })
-            else:
-                company_overview = self.overview_obj.getCompanyData({
-                    "collection_name" : self.config["overview_collection"],
-                    "company_name" : comp_strip_name,
-                    "company_id" : company_id
-                    })
-            if not company_overview:
-                company_overview = {}
+            overview_data = json.loads(self.redis_obj.get(company_id + "_overview"))
+            if "company_data" in overview_data and overview_data["company_data"]:
+                company_overview = overview_data["company_data"]
+            # if self.server_flag:
+            #     company_overview = self.overview_obj.getCompanyDataServer({
+            #         "collection_name" : self.config["overview_collection"],
+            #         "company_name" : comp_strip_name
+            #         })
+            # else:
+            #     company_overview = self.overview_obj.getCompanyData({
+            #         "collection_name" : self.config["overview_collection"],
+            #         "company_name" : comp_strip_name,
+            #         "company_id" : company_id
+            #         })
         except Exception:
             print traceback.format_exc()
         return company_overview
@@ -413,7 +414,7 @@ class ProfileFinder(object):
             print "company overview already present"
         else:
             print "company overview not present"
-            company_overview = self.getCompanyOverview(comp_strip_name, company_id)
+            company_overview = self.getCompanyOverview(company_id)
         name = ""
         if "name" in data_dict and data_dict["name"]:
             name = data_dict["name"]
@@ -542,9 +543,12 @@ class ProfileFinder(object):
                     #     data_to_send["info"]['twitter_details']["most_retweeted"] = twitonomy_data_from_db["most_retweeted"]
                     #--- add twitter data from db if no data found end----
                     #--------------add tweets end----------------
-
                     if company_overview:
-                        data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
+                        overview_from_bot = data_dict.get("query",{}).get("data_json",{})
+                        if overview_from_bot:
+                            data_to_send["info"]["company_overview"] = overview_from_bot
+                        else:
+                            data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
                     if company.strip():
                         data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
                     if company_id:
@@ -597,10 +601,9 @@ class ProfileFinder(object):
                 
         if "background" in data_dict:
             output = { "data_info" : data_to_send, "company": company, "name" : name}
-            
             self.botPPTgen(json.dumps(output), data_dict)
 
-        if call_from_tatabot and start_crawling_flag:
+        if call_from_tatabot and start_crawling_flag and not "person_ppt_call" in data_dict:
             feature_data = {
                 "query": data_dict["query"],
                 "person_info": data_to_send,

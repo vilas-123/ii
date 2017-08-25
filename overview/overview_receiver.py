@@ -70,7 +70,7 @@ class OverviewReceiver():
             self.gm_client.submit_job(str(self.worker_names["overview_iv"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview_wikipedia"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview_bloomberg"]), json.dumps(data_dict), background= True)
-            # self.gm_client.submit_job(str(self.worker_names["overview_ask_search"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_ask_search"]), json.dumps(data_dict), background= True)
         
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
             data_dict_sender = deepcopy(data_dict)

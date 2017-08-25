@@ -514,7 +514,10 @@ class PeopleSender(object):
 									"company_name" :company_name,
 									"data" : [],
 									"tab_name" : "people",
-									"socket_id" : socket_id
+									"socket_id" : socket_id,
+									"replica_data": replica, 
+									"company_id" : company_id
+
 								}
 			# try:
 				
@@ -564,6 +567,7 @@ class PeopleSender(object):
 				socketIO_bot = SocketIO('localhost', 8077, transports=['websocket'])
 				company_data_bot = data_to_node["people_data"].get("company_data",[])
 				bot_data_dict["data"] = company_data_bot
+				bot_data_dict["replica_data"] = replica
 				socketIO_bot.emit('platform_tab_data_bot', bot_data_dict)
 				del socketIO_bot
 				print "emitting to bot"

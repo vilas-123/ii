@@ -84,6 +84,7 @@ class CompanyExtractor(object):
 
 
     def run(self, query):
+        send_flag = False
         query = self.cleanQuery(query)
         match = ""
         for pattern in self.patterns:

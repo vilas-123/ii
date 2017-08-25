@@ -473,9 +473,11 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         designations = [ i.strip().lower() for i in designations]
         if bool(set(designations) & set(check_designations)):
             return each
+
         for each_valz in designations:
-            each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.lower()))
-            if each_valz and re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
+            each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.strip().lower()))
+            cleaned_user_query = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', user_query.strip().lower()))
+            if each_valz and re.findall(r'\b('+each_valz+r')\b', cleaned_user_query):
                 finalize_designation_list.append([each_valz,each])
                 break
     # print "###################", finalize_designation_list

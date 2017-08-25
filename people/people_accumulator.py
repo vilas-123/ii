@@ -12,7 +12,7 @@ class PeopleAccumulator():
 		with open("./web/config.json") as filename:
 			self.config = json.load(filename)
 		with open("./common/worker_name.config") as worker_names:
-			self.worker_names = json.load(worker_names)
+			self.worker_name = json.load(worker_names)
 			
 		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
 		self.all_calls_data = {}
@@ -21,7 +21,7 @@ class PeopleAccumulator():
 		self.redis_key = "tata_people"
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-		self.gm_worker.register_task(str(self.worker_names["people_accumulator"]),self.peopleAccumulator)
+		self.gm_worker.register_task(str(self.worker_name["people_accumulator"]),self.peopleAccumulator)
 	
 	def peopleAccumulator(self, gearman_job, job):
 		print "call received"
@@ -32,6 +32,7 @@ class PeopleAccumulator():
 			data = data_dict["data"]
 			data.update({"ppt_found" : ppt_found_flag})
 			data.update({"ppt_flag" : ppt_flag})
+			data.update({"fresh_data" : data_dict["fresh_data"]})
 			total_calls = data_dict["total_calls"]
 			self.total_sources = total_calls
 			socket_id = data_dict["socket_id"]
@@ -53,7 +54,16 @@ class PeopleAccumulator():
 			if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
 				data_dict[unique_id] = self.all_calls_data[unique_id]
 				data_dict["unique_id"] = unique_id
-				self.gm_client.submit_job(str(self.worker_names["people_sender"]), json.dumps(data_dict), background= True)
+				# print "*"*50
+				# print json.dumps(data_dict, indent = 4)
+				# print "*"*50
+				
+				data_dict.update({"call_from": "accumulator"})
+				data_dict.update({"company_dict" : data_dict['company_dict']})
+				if "data" in data_dict: 	#removing redundent key before sending to sender
+					del data_dict["data"]
+				print "call sent to ",str(self.worker_name["people_sender"]),"\n"
+				self.gm_client.submit_job(str(self.worker_name["people_sender"]), json.dumps(data_dict), background= True)
 				self.clearRedisData(unique_id)
 		except Exception:
 			print "ERROR in peopleAccumulator\n",traceback.format_exc()

@@ -54,7 +54,7 @@ class OverviewSender(object):
 
         try:
             if not data_dict["platform_redis_data"]:
-                crawled_timestamp_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
+                crawled_timestamp_dict, overview_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
                 
                 if fresh_data_keys:
                     overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
@@ -108,6 +108,8 @@ class OverviewSender(object):
                     "query": data_dict["query"],
                     "company_name": company_name,
                     "data": old_overview_json,
+                    "replica_data": replica_json,
+                    "company_id": company_id,
                     "tab_name": "overview",
                     "company_dict": company_dict }
             
@@ -147,7 +149,12 @@ class OverviewSender(object):
             if "_crawled_timestamp" in source:
                 temp_source = source.split("_crawled_timestamp")[0]
                 crawled_timestamp_dict[temp_source] = source_val
-        return crawled_timestamp_dict
+                
+        for k, v in overview_dict.items():
+            if "_crawled_timestamp" in k:
+                del overview_dict[k]
+                
+        return crawled_timestamp_dict, overview_dict
     
     def dataConversionOverview(self, total_data, mongo_company_name, timestamp, fresh_data_keys ):
         # total_data = {}

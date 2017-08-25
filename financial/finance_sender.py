@@ -142,6 +142,8 @@ class PriorityCallandCheck(object):
         
     
     def run(self, gearman_job, gearman_data):
+        # import pdb
+        # # pdb.set_trace()
         print "in run"
         send_data_flag = True
         crawled_data = []
@@ -162,6 +164,8 @@ class PriorityCallandCheck(object):
                         "query": data_dict["query"],
                         "company_name": data_dict["company_data"][0]["company_name"] if data_dict["company_data"] else "",
                         "tab_name": "finance",
+                        "replica_data": "",
+                        "company_id": "",
                         "company_dict": data_dict["company_data"]}
                     
             
@@ -362,6 +366,8 @@ class PriorityCallandCheck(object):
                         if "ppt_flag" in data_dict:
                             socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                             bot_data_dict["data"] = dataToSend_ppt
+                            bot_data_dict["replica_data"] = dataToSend["replica"]
+                            bot_data_dict["company_id"] = company_id
                             socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
                             del socketIOBot
                     else:
@@ -405,6 +411,8 @@ class PriorityCallandCheck(object):
                             # return json.dumps(dataToSend_ppt)
                             if "ppt_flag" in data_dict:
                                 bot_data_dict["data"] = dataToSend_ppt
+                                bot_data_dict["replica_data"] = dataToSend["replica"]
+                                bot_data_dict["company_id"] = company_id
                                 socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                                 socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
                                 del socketIOBot
@@ -418,7 +426,9 @@ class PriorityCallandCheck(object):
                         # return json.dumps(dataToSend_ppt)
                         if "ppt_flag" in data_dict:
                             socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                            bot_data_dict["data"] = dataToSend_ppt
+                            bot_data_dict["data"] = ""
+                            bot_data_dict["replica_data"] = ""
+                            bot_data_dict["company_id"] = company_id
                             socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
                             del socketIOBot
                     else:

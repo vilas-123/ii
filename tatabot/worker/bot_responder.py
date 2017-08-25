@@ -46,6 +46,7 @@ class BotResponder(object):
 	
 	def botResponder(self, gjob, gdata):
 		bot_json = json.loads(gdata.data)
+		
 		data = bot_json["data"]
 		tab_name = bot_json["tab_name"]
 		socket_id = bot_json["socket_id"]
@@ -54,6 +55,8 @@ class BotResponder(object):
 		comp_data_received = bot_json.get("company_dict", [])
 		query_details = redis_data["query_details"]
 		query_details["data_json"] = bot_json["data"]
+		query_details["replica_data"] = bot_json["replica_data"]
+		query_details["company_id"] = bot_json["company_id"]
 		# user_query = query_details["query"]
 		user_query = redis_data["query_context"]
 		print "\nQuery: ", user_query
@@ -86,6 +89,7 @@ class BotResponder(object):
 				query_details["person_name"] = redis_data["person_name"]
 				query_details["company_name"] = redis_data["company_name"]
 				redis_data["query_details"] = query_details
+
 	
 				if redis_data["show_not_this_company"]:
 					not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''

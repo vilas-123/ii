@@ -26,6 +26,7 @@ from nltk.stem import WordNetLemmatizer
 import itertools
 from tatabot.worker.company_logo_crawler import LogoCrawler
 from tatabot.helper.spell_corrector import SpellCorrector
+from common.platform_redis import PlatfromCacheDb
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -55,6 +56,7 @@ class TataChatClass(object):
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj_comp_list = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
+        self.cache_obj = PlatfromCacheDb()
         self.gm_worker.register_task(str(self.config["chat_worker"]), self.gearmanMain)
         self.req_obj_discover = pickle.dumps("")
         self.req_obj_iv = pickle.dumps("")
@@ -72,6 +74,10 @@ class TataChatClass(object):
             print traceback.format_exc()    
             print "Exception, while storing manually classified queries"
 
+    def fetchFromCache(self, tab_name, company_id):
+        self.cache_obj.getTabData()
+        pass
+    
     def checkLoginObj(self):
         login_obj = {}
         if "LOGIN_REQ_OBJECTS" in self.redis_obj_comp_list.keys():
@@ -271,6 +277,7 @@ class TataChatClass(object):
             response["attributes"] = redis_data["query_details"].get("attributes",{})
             response["data_json"] = redis_data["query_details"].get("data_json",{})
             response["company_suggestions"] = redis_data["company_suggestion_asked"]
+            response["replica_data"] = redis_data["query_details"].get("replica_data",{})
             response["person_name"] = person_name
             response["company_name"] = company_name
 
@@ -296,7 +303,7 @@ class TataChatClass(object):
             print "******"*10
             
             redis_data = self.getRecentRedisData(session_id, redis_data)
-
+            
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
             # self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
         except Exception as e:
@@ -565,9 +572,15 @@ class TataChatClass(object):
     def callWorker(self, classifier_label, data_to_send, user_query, redis_data):
         response_text = self.no_response
         comp_data = redis_data["company_dict"]
+        company_id = ""
+        if comp_data: company_id = comp_data[0]["id"]
+        
         if classifier_label in redis_data["fetched_data"] and redis_data["fetched_data"][classifier_label] and classifier_label in self.callFeatureFunc:
             data = redis_data["fetched_data"][classifier_label]
+            replica_data = redis_data["fetched_data"][classifier_label+"_replica"]
+            redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = data
+            redis_data["query_details"]["replica_data"] = replica_data
             response_text, redis_data["query_details"]["attributes"] = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
         else:
             try:

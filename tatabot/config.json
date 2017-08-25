@@ -19,6 +19,7 @@
   "redis_db" : "11",
   "tata_extractor_server_port" : 7054,
   "initial_msg_worker" : "tatacomm_initial_msg_worker",
-  "bot_responder" : "tatacomm_bot_responder"
+  "bot_responder" : "tatacomm_bot_responder",
+  "bot_feedback_data_gearman": "tata_bot_feedback_data_gearman"
 }
 

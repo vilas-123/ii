@@ -8,6 +8,7 @@ var gearmanip = config.gearmanip;
 var gearmanport = config.gearmanport;
 var chat_worker = config.chat_worker;
 var responder = config.bot_responder;
+var bot_feedback_data = config.bot_feedback_data_gearman;
 var bot_name = ui_config.bot_name;
 var initial_msg_worker = config.initial_msg_worker;
 var db_obj = {db:redis_db_name};
@@ -308,6 +309,14 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         console.log("platform_tab_data_bot",data);
         dataToSend = JSON.stringify(data);
         gearman_client.submitJob(responder, dataToSend, background=true);
+         
+    });
+    
+    
+    socket.on("bot_feedback_data_from_ui", function(data){
+        console.log("bot_feedback_data_from_ui",data);
+        dataToSend = JSON.stringify(data);
+        gearman_client.submitJob(bot_feedback_data, dataToSend, background=true);
          
     });
   

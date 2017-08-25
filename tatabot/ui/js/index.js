@@ -12,6 +12,9 @@ var show_comp_name = ""
 var show_person_name = ""
 var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><img src="images/icon1.png"><img src="image/typing.gif"></div>';
+var data_json = "";
+var replica_json = "";
+var company_id = "";
 
 $.ajax({
     type: 'GET',
@@ -66,7 +69,30 @@ socket.on('connect', function(){
  }
 
 
+function botFeedback(feedback_val){
+    var choice = $('#feedback_text').attr('data-choice');
+    var tab_name = $('#feedback_text').attr('data-sec');
+    var key_name = $('#feedback_text').attr('data-key');
 
+    console.log("feedback_val", feedback_val, "choice", choice, "key_name", key_name, "tab_name", tab_name);
+    
+    var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
+                    "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
+                    "data_json": data_json, "replica_json": replica_json}
+                    
+    console.log("data", data)
+    socket.emit('bot_feedback_data_from_ui',data);
+    
+    $('.alert-success').fadeIn("slow");
+    $(this).prop("disabled",true);
+    setTimeout(function(){
+        $('.alert-success').fadeOut();
+        $('#feedback_submit').prop("disabled",false);
+        //$('#feedback_modal').modal('hide');
+        resetAttributes();
+    },200);
+    
+}
 
 socket.on('disc_count', function(data) { //connected event
     stats = data.stats;
@@ -507,8 +533,24 @@ $(document).ready(function () {
   socket.on('resp_message_bot', function(data) {
     receiveMessage(data)
     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
-    
     clearHtml()
+    if (data.hasOwnProperty("data_json")) {
+        data_json = data.data_json;
+    }else{
+        data_json = "";
+    }
+    
+    if (data.hasOwnProperty("replica_json")) {
+        replica_json = data.replica_json;
+    }else{
+        replica_json = "";
+    }
+    
+    if (data.hasOwnProperty("company_id")) {
+        company_id = data.company_id;
+    }else{
+        company_id = "";
+    }
     
     if (data.hasOwnProperty("attributes") && checkObject(data.attributes) && data.attributes.json_type !== "undefined") {
         

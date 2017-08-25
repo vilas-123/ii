@@ -19,7 +19,7 @@ def retreiveCrawlStatus( record, source, tab_name):
     
     try:
         if last_crawled_time:
-
+            last_crawled_time = last_crawled_time if isinstance(last_crawled_time,str) else repr(float(str(last_crawled_time)))
             if len(last_crawled_time)>10:
                 last_crawled_time = last_crawled_time[:10]
             last_crawled_time = int(last_crawled_time)
@@ -31,6 +31,11 @@ def retreiveCrawlStatus( record, source, tab_name):
     except Exception as e:
         print "Exception in Crawl status", traceback.format_exc()
     return crawl_status
+
+
+
+
+
 
 def cleanData(data_dict, unique_id):
     for remove_k in ["fresh_data_keys", "crawl_status"]:

@@ -38,8 +38,11 @@ class Decider():
         self.redis_obj.setex(redis_key, self.ttl, json.dumps(redis_data))
         return redis_data
 
-    def emitToUI(self, response_text, sessionId, suggestion, attributes, data_json, log_data):
-        data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json}
+    def emitToUI(self, response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id):
+        data_to_send = {"response_text": response_text, "sessionId": sessionId,
+                        "suggestions": suggestion, "attributes": attributes,
+                        "data_json": data_json, "company_id": company_id,
+                        "replica_json": replica_json}
         socketIO.emit(self.emit_on, data_to_send)
         try:
             data_for_dashboard = {
@@ -96,6 +99,7 @@ class Decider():
             print traceback.format_exc()
 
     def decider(self, gjob,gdata):
+        
         print "call received"
         data_dict = json.loads(gdata.data)
         log_data = {}
@@ -115,7 +119,9 @@ class Decider():
             unique_id = data_dict.get("query_id","failed")
             attributes = data_dict.get("attributes", {})
             data_json = data_dict.get("data_json", "")
+            replica_json = data_dict.get("replica_data", "")
             send_to_ui = data_dict.get("send_to_ui", False)
+            company_id = data_dict.get("company_id", "")
             response_text = ""
             send_answer_flag = False
             append_light_resp = "<b>I have found the following from an external source.</b> <br>"
@@ -139,7 +145,7 @@ class Decider():
             if send_to_ui:
                 response_text = not_this_comp_btn_resp + channel_response
                 # if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
-                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data)
+                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id)
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
                 self.writeChatLog(log_data)
@@ -147,7 +153,7 @@ class Decider():
             if company_suggestions:
                 response_text = channel_response
                 if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
-                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data)
+                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id)
                 data_dict["response_text"] = ""
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
@@ -195,7 +201,7 @@ class Decider():
             if send_answer_flag:
                 redis_data["data_to_ui"] = True
                 if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
-                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data)
+                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id)
                 self.writeChatLog(log_data)
             
             if "SFB" in redis_data and redis_data["SFB"].get("company_suggestions", False):

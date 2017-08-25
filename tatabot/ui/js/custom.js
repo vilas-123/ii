@@ -9,6 +9,34 @@ $(document).ready(function() {
 
 
 //tab feedback
+function heading_processor(key){
+       split_list = [];
+       split_list = key.split("_");
+       final_key = "";
+       if(split_list){
+            for (var i in split_list){
+               f= split_list[i].charAt(0).toUpperCase() + split_list[i].slice(1);
+               final_key += f + " ";
+            }
+       }
+       return final_key;
+   }
+   
+   
+function checkObject(object){
+        if(object){
+            if(object instanceof Object){
+                return $.isEmptyObject(object) ? false : true;
+            }
+            else if(object instanceof Array)
+                return object.length > 0 ? true : false;
+        } else {
+
+            return false;
+        }
+    }
+    
+
 
 $(document).on('click','.tabfeedback_btn',function(e){
         e.preventDefault();
@@ -32,6 +60,8 @@ $(document).on('click','.tabfeedback_btn',function(e){
         resetAttributes();
         $('#feedback_text').val('');
         var like_class = $(this).prop('class');
+        
+        $('.modal-title').attr('modal-type', "bot_feedback")
         if(like_class == 'up-btn'){
             $('#feedback_text').attr('data-choice',1);
         } else {
@@ -49,8 +79,8 @@ $(document).on('click','.tabfeedback_btn',function(e){
         var sec = $(this).attr('data-value');
         $('#feedback_text').attr('data-sec',sec);
         $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
-        $('#feedback_modal').modal({backdrop: 'static',
-    keyboard: false},'show');
+    //    $('#feedback_modal').modal({backdrop: 'static',
+    //keyboard: false},'show');
     });
 
 
@@ -61,16 +91,18 @@ $(document).on('click','.tabfeedback_btn',function(e){
 
 
     $('#feedback_form').on('submit',function(e){
+        
         e.preventDefault();
         var feedback_val="";
         feedback_val = $('#feedback_text').val();
         var source = $('#source_url').val();
         var fdbk_type = $('.modal-title').attr('modal-type');
         $('#feedback_text').val("");
-
         console.log("fdbk_type", fdbk_type);
-
-        if (fdbk_type && fdbk_type == "tab_feedback") {
+        if (fdbk_type == "bot_feedback") {
+            botFeedback(feedback_val);
+        }
+        else if (fdbk_type && fdbk_type == "tab_feedback") {
             console.log("submitted for feddback", feedback_val)
             var sid = $('#search_bar').attr('data-com_id');
             //var tab_name = $('.modal-title').val()
@@ -113,7 +145,8 @@ $(document).on('click','.tabfeedback_btn',function(e){
                 },200);
             }
 
-        }else{
+        }
+        else{
 
         // if(feedback_val && feedback_val.length > 0){
             $('#helpBlock2').hide();

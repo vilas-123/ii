@@ -124,6 +124,8 @@ class IctSender(object):
                     "query": json_data.get("query",""),
                     "company_name": json_data["company_data"][0]["company_name"] if json_data["company_data"] else "" ,
                     "tab_name": "ict",
+                    "replica_data": replica_dict,
+                    "company_id": company_id,
                     "company_dict": json_data["company_data"]}
 
             if len(json_data["company_data"]) >= 0:

@@ -9,7 +9,8 @@ def retreiveCrawlStatus( record, source, tab_name):
         "geographic" : {"kable": 2592000, "ask": 10368000, "excel": 10368000},
         "ict" : {"kable": 2592000},
         "strategy" : {"sec" : 2592000},
-        "finance" : {"kable" : 2592000, "yahoo": 2592000 }
+        "finance" : {"kable" : 2592000, "yahoo": 2592000 },
+        "people" : {"discover" : 1296000, "kable" : 1296000, "insideview" : 1296000, "zaubacorp" : 1296000, "bloomberg" : 1296000}
         
     }
     crawl_status = False

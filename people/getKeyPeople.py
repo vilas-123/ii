@@ -3,7 +3,8 @@ import gearman
 import requests
 import pickle
 import traceback
-import re, time
+import re
+import time,datetime
 from copy import deepcopy
 from people.traverse_tree import TraverseTree
 from people.discoverPeople import KeyPeopleDiscover
@@ -14,6 +15,7 @@ from people.insideViewApi import InsideViewApi
 from people.constructTree import ConstructTree
 from bs4 import BeautifulSoup
 from common.mongo_get_store import MongoGetStore
+from common.platform_redis import PlatfromCacheDb
 from socketIO_client import SocketIO
 from common.bloombergCompanyInfo import BloombergCrawl
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -36,6 +38,7 @@ class KeyPeople(object):
         self.obj_kable = KeyPeopleKable()
         self.obj_zauba = KeyPeopleZauba()
         self.obj_insideview = InsideViewEmployees()
+        self.cache_obj = PlatfromCacheDb()
         self.obj_iv_api = InsideViewApi()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -46,6 +49,48 @@ class KeyPeople(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
         self.bloom_obj = BloombergCrawl()
+
+    def createSourceWiseData(self, db_data):
+        output = {}
+        try:
+            for item in db_data:
+                output[item["source_name"]] = item
+                item.update({"fresh_data" : False})
+        except Exception:
+            print "ERROR in createSourceWiseData\n",traceback.format_exc()
+        return output
+    
+    def getRecrawlFlagRedis(self, redis_data):
+        Flag = False
+        try:
+            if "crawled_timestamp_dict" in redis_data:
+                for source, last_crawl_time in redis_data["crawled_timestamp_dict"].iteritems():
+                    # time_now = int(time.time())
+                    # time_diff = datetime.timedelta(seconds = time_now - last_crawl_time)
+                    # time_diff = time_diff.days
+                    # if time_diff > 15:
+                    if last_crawl_time:
+                        Flag = True
+                        break
+        except Exception:
+            print "ERROR in getRecrawlFlag\n",traceback.format_exc()
+        return Flag
+
+    def getRecrawlFlagMongo(self, mongo_data):
+        Flag = False
+        try:
+            for item in mongo_data:
+                last_crawl_time = item["crawled_timestamp"]
+                # last_crawl_time = 1501686234 #epoch time of 2nd August, 2017
+                time_now = int(time.time())
+                time_diff = datetime.timedelta(seconds = time_now - last_crawl_time)
+                time_diff = time_diff.days
+                if time_diff > 15:
+                    Flag = True
+                    break
+        except Exception:
+            print "ERROR in getRecrawlFlagMongo",traceback.format_exc()
+        return Flag
 
     def getKeyPeople(self, gearman_job, job):
         discover_url = ""
@@ -59,6 +104,8 @@ class KeyPeople(object):
         print "*"*30
         print json.dumps(data_dict, indent = 4)
         print "*"*30
+        mongo_recrawl_flag = False
+        
         try:
             company_dict = []
             country_code = ""
@@ -66,7 +113,12 @@ class KeyPeople(object):
             socket_id = data_dict["socket_id"]
             if "company_data" in data_dict and data_dict["company_data"]:
                 company_dict = data_dict["company_data"]
-
+                
+            company_id = company_dict[0]["id"]
+            redis_data = self.cache_obj.getTabData("people", company_id)
+            redis_recrawl_flag = self.getRecrawlFlagRedis(redis_data)
+            
+            
             if "req_obj_discover" in data_dict:
                 discover_session = pickle.loads(data_dict["req_obj_discover"])
             if "req_obj_kable" in data_dict:
@@ -85,9 +137,8 @@ class KeyPeople(object):
                 #     iv_url = company_dict[0]["site_link"]["iv"]
                 if "kable" in company_dict[0]["site_link"]:
                     kable_url = company_dict[0]["site_link"]["kable"]
-
-                total_calls = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session)
                 ppt_found_flag = data_dict.get("ppt_found", False)
+                total_calls = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session)
                 data_to_send = {
                         "company_dict" : company_dict,
                         "socket_id": socket_id,
@@ -97,25 +148,66 @@ class KeyPeople(object):
                         "ppt_found" : ppt_found_flag,
                         "ppt_flag" : data_dict.get("ppt_flag", False)
                     }
-
-                print "submitting request to insideview"
-                self.gm_client.submit_job(str(self.worker_config["people_insideview"]), json.dumps(data_to_send), background = True)
-                if country_code == "IN":
-                    print "submitting request to zauba"
-                    self.gm_client.submit_job(str(self.worker_config["people_zauba"]), json.dumps(data_to_send), background = True)
-                if country_code and ticker:
-                    print "submitting request to bloomberg"
-                    self.gm_client.submit_job(str(self.worker_config["people_bloomberg"]), json.dumps(data_to_send), background = True)
-
-                if discover_url and discover_session:
-                    print "submitting request to discover"
-                    data_to_send["session"] = pickle.dumps(discover_session)
-                    self.gm_client.submit_job(str(self.worker_config["people_discover"]), json.dumps(data_to_send), background = True)
+                unique_id = str(socket_id) + "_" + str(data_dict["timestamp"])
+                #---- get all source data from mongo start ----
+                # if not redis_data or redis_recrawl_flag:
+                db_data = {}
+                db_data_source = ""
+                if redis_data:
+                    db_data = redis_data
+                    db_data_source = "redis"
+                    data_to_sender = deepcopy(data_to_send)
+                    data_to_sender.update({
+                        "unique_id" : unique_id,
+                        unique_id : db_data,
+                        "from_db" : True,
+                        "call_from": "receiver",
+                        "db_data_source" : db_data_source
+                    })
+                    print "call sent to ",str(self.worker_config["people_sender"])," got data from redis","\n"
+                    self.gm_client.submit_job(str(self.worker_config["people_sender"]), json.dumps(data_to_sender), background= True)
+                if not db_data:
+                    db_data = self.mongo_obj.getAllPeopleData({
+                        "collection_name" : self.config["people_collection"],
+                        "company_id" : company_dict[0]["id"],
+                        })
+                if db_data and db_data_source != "redis":
+                    db_data_source = "mongo"
+                    sourcewise_dict = self.createSourceWiseData(db_data)
+                    mongo_recrawl_flag = self.getRecrawlFlagMongo(db_data)
+                    data_to_sender = deepcopy(data_to_send)
+                    data_to_sender.update({
+                        "unique_id" : unique_id,
+                        unique_id : sourcewise_dict,
+                        "from_db" : True,
+                        "call_from": "receiver",
+                        "db_data_source" : db_data_source
+                    })
+                    data_to_send.update({"db_data" : sourcewise_dict})
+                    print "call sent to ",str(self.worker_config["people_sender"])," got data from mongo","\n"
+                    self.gm_client.submit_job(str(self.worker_config["people_sender"]), json.dumps(data_to_sender), background= True)
+                #---- get all source data from mongo end ----
                 
-                if kable_url and kable_session:
-                    print "submitting request to kable"
-                    data_to_send["session"] =  pickle.dumps(kable_session)
-                    self.gm_client.submit_job(str(self.worker_config["people_kable"]), json.dumps(data_to_send), background = True)
+                if redis_recrawl_flag or mongo_recrawl_flag or not db_data: 
+                    print "submitting request to insideview"
+                    self.gm_client.submit_job(str(self.worker_config["people_insideview"]), json.dumps(data_to_send), background = True)
+                    if country_code == "IN":
+                        print "submitting request to zauba"
+                        self.gm_client.submit_job(str(self.worker_config["people_zauba"]), json.dumps(data_to_send), background = True)
+                    
+                    if country_code and ticker:
+                        print "submitting request to bloomberg"
+                        self.gm_client.submit_job(str(self.worker_config["people_bloomberg"]), json.dumps(data_to_send), background = True)
+    
+                    if discover_url and discover_session:
+                        print "submitting request to discover"
+                        data_to_send["session"] = pickle.dumps(discover_session)
+                        self.gm_client.submit_job(str(self.worker_config["people_discover"]), json.dumps(data_to_send), background = True)
+                    
+                    if kable_url and kable_session:
+                        print "submitting request to kable"
+                        data_to_send["session"] =  pickle.dumps(kable_session)
+                        self.gm_client.submit_job(str(self.worker_config["people_kable"]), json.dumps(data_to_send), background = True)
 
         except Exception:
             print "Error in getKey People:\n", traceback.format_exc()

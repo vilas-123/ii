@@ -327,6 +327,80 @@ $(document).ready(function () {
         messenger.recieve(urlify(received_obj.response_text));
     }
   }
+  
+  function sendChatVoice(chat_text) {
+        console.log("send-chat");
+        var text = chat_text;
+        if (stats.status === true) {
+    
+          if (text.trim() !== '') {
+    
+            var date = new Date();
+            var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+            date = new Date(timestamp);
+            var time_stamp = date.getTime();
+            time_stamp = time_stamp /1000;
+    
+            var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
+    
+            socket.emit('message_bot', dataTosSend);
+            messenger.send(text);
+            $input.val('');
+            $input.focus();
+            $("input.company_list").attr("disabled", true);
+            //$("#msgbox").append(typingHtml);
+          }
+        } else {
+          console.log("\n Communication status is offline!!!");
+          //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
+        }
+    }
+     //for voice conversion to text
+    function startConverting () {
+        if('webkitSpeechRecognition' in window){
+            var speechRecognizer = new webkitSpeechRecognition();
+            speechRecognizer.continuous = true;
+            speechRecognizer.interimResults = true;
+            speechRecognizer.lang = 'en-IN';
+            speechRecognizer.start();
+
+            var finalTranscripts = '';
+
+            speechRecognizer.onresult = function(event){
+                var interimTranscripts = '';
+                for(var i = event.resultIndex; i < event.results.length; i++){
+                    var transcript = event.results[i][0].transcript;
+                    transcript.replace("\n", "<br>");
+                    if(event.results[i].isFinal){
+                        finalTranscripts += transcript;
+                    }else{
+                        interimTranscripts += transcript;
+                    }
+                }
+                //r.innerHTML = finalTranscripts + '<span style="color:#999">' + interimTranscripts + '</span>';
+                console.log("====="+finalTranscripts);
+                //document.getElementById("input_text").value = finalTranscripts;
+                if(finalTranscripts.length !== 0){
+                sendChatVoice(finalTranscripts);
+                console.log(finalTranscripts);
+                finalTranscripts = '';
+                }
+            };
+            speechRecognizer.onspeechend = function() {
+                console.log('Speech has stopped being detected');
+                
+            };
+            speechRecognizer.onerror = function (event) {
+                console.log("error: ",event.error);
+            };
+            
+            
+        }else{
+            //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
+            console.log("Your browser is not supported. If google chrome, please upgrade!");
+        }
+        
+    }
 
 
  //  setTimeout(function () {
@@ -344,6 +418,10 @@ $(document).ready(function () {
     sendMessage();
   });
 
+  $('.mic').on('click', function (e) {
+    startConverting();
+  });
+  
   $input.on('keydown', function (e) {
     var key = e.which || e.keyCode;
 
@@ -396,8 +474,8 @@ $(document).ready(function () {
     $('#addText_byChannel').html('');
     $('#addText_byFunction').html('');
     $('#addText_bySegment').html('');
-    $('#logo_middle').html('');
-    
+    //$('.logo_middle').html('');
+    $('.source_links').html('');
   }
     
     function converPercentageFormat(data_to_convert) {
@@ -444,8 +522,17 @@ $(document).ready(function () {
         var tab_data = data.data_json;
         
         if (data.attributes.json_type == "finance") {
+            if (tab_data.source_link !== "undefined"){
+                console.log("tab_data", tab_data);
+                var source_links = "Source Link(s): ";
+                for (var link_index in tab_data.source_link){
+                    var source_number = parseInt(link_index)+1;
+                    source_links += `<a href="` +(tab_data.source_link)[link_index]+ `" target="_blank" style="color:#fff;"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+                }
             
-
+                $(".source_links").append(source_links);
+            }
+            
             if(outer_keys.length > 0 ){
                 if (outer_keys[0] == "yearly"){
                     for (var k in tab_data.yearly){
@@ -541,21 +628,24 @@ $(document).ready(function () {
 
 
   socket.on('contexts_name_to_ui', function(redis_obj, sid){
-    var company_name = redis_obj.company_name
-    var person_name = redis_obj.person_name
+    var company_name = redis_obj.company_name;
+    var person_name = redis_obj.person_name;
     logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
     console.log("\n person_name_val = ", person_name);
-
+    
+    if (!company_name){
+        $(".logo_middle").html("");
+    }
     if (company_name !== show_comp_name ) {
-        show_comp_name = company_name
+        show_comp_name = company_name;
 
         $("#comp_btn_out").remove();
         if (company_name) {
             console.log("comp context: ", logo_path);
-            $(".logo_middle").html("")
-            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;position: fixed;'></img>") }
+            $(".logo_middle").html("");
+            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;position: fixed;'></img>"); }
             
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
@@ -563,11 +653,11 @@ $(document).ready(function () {
 
     
     if (person_name !== show_person_name) {
-        show_person_name = person_name
+        show_person_name = person_name;
         $("#prsn_btn_out").remove();
         if (person_name) {
             
-            $(".filter-wrap").append('<div class="btn-flat2" id="prsn_btn_out" ><span>'+person_name+'</span><span  id="prsn_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
+            $(".filter-wrap").append('<div class="btn-flat2" id="prsn_btn_out" ><span>'+person_name+'</span><span  id="prsn_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
         
     }
@@ -588,8 +678,8 @@ $(document).ready(function () {
         var val = $(this).attr('data-value');
         $("#comp_btn_out").remove();
         logo_path = "";
-        clearHtml()
-        $(".logo_middle").html("")
+        clearHtml();
+        $(".logo_middle").html("");
         removeName(val, "company_name");
         
   });

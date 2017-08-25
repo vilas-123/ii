@@ -69,9 +69,10 @@ class ClientRelation(object):
                         if key in ["annual_revenue_converted"]:
                             company_account[key] = str(company_account[key]) + " USD"
                         client_relation_dict[key] = company_account[key]
-            if not ppt_found_flag:
+            if not ppt_found_flag and not "ppt_flag" in data_dict:
                 data_for_ppt = {
                             "data" : client_relation_dict,
+                            "company_data": company_dict,
                             "ppt_name" : data_dict["timestamp"],
                             "tab_label" : "client_relation",
                             "channel" : data_dict["channel"],

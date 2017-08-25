@@ -13,6 +13,9 @@ socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 import redis
 import gearman
 import re
+from common.data_analyzer import DataAnalyzer
+from common.crawl_status_provider import cleanData
+from common.platform_redis import PlatfromCacheDb
 
 class GeographicSender(object):
 
@@ -27,15 +30,18 @@ class GeographicSender(object):
         # self.bing_api_obj = SearchBing()
         self.iv_api = InsideViewApi()
         self.threshold = -5
+        self.cache_obj = PlatfromCacheDb()
+        self.data_analyzer_obj = DataAnalyzer()
         self.mongo_obj = MongoGetStore()
+        self.sources_name = self.config["geographic_sources"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic_sender"]), self.geographicSender )
-        
-        
+
+
     def geographicSender (self, gjob, gdata):
-        
+
         data_dict = json.loads(gdata.data)
         # copy paste emit logic
         unique_id = data_dict["unique_id"]
@@ -43,7 +49,7 @@ class GeographicSender(object):
         ppt_found_flag = data_dict.get("ppt_found", False)
         company_dict = data_dict["company_data"]
         fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
-        del data_dict[unique_id]["fresh_data_keys"]
+        data_dict = cleanData(data_dict, unique_id)
         kable_source = data_dict["kable_source"]
         summary_link = data_dict["summary_link"]
         timestamp = data_dict["timestamp"]
@@ -51,41 +57,79 @@ class GeographicSender(object):
         channel = data_dict["channel"]
         bot_data_dict ={}
         company_name ,company_id = "" , ""
-        
+        crawled_timestamp_dict = {}
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-        
-        if fresh_data_keys:
-            for sk, sd in geo_json.items():
-                sv = sd["country_list"]
-                if sk not in fresh_data_keys:
-                    continue
-                sv = self.arrangeCountry(sv)
-                new_geo_dct = {}
-                
-                for continent, cont_list in sv.items():
-                    if isinstance(cont_list, list):
-                        country_code = []
-                        for country_name in cont_list:
-                            cc = nameChanger(country_name)
-                            if cc not in country_code:
-                                country_code.append(cc)
-                        new_geo_dct[continent] = country_code
-                sv = new_geo_dct
-                sv = self.geographicConversion(sv, timestamp)
-                geo_json[sk]["country_list"] = sv
-        # print "after conversion ", json.dumps(geo_json, indent = 4)
-        new_geo, replica_geo = self.mergeGeography(geo_json)
-        # print "new_geo", json.dumps(new_geo, indent = 4)
-        old_geo = self.intoOld(new_geo)
-        
-        if not ppt_found_flag:
+
+        try:
+            if not data_dict["platform_redis_data"]:
+                crawled_timestamp_dict, geo_json = self.getCrawledTimestamp(geo_json, crawled_timestamp_dict)
+
+
+                if fresh_data_keys:
+                    for sk, sd in geo_json.items():
+
+                        sv = sd["country_list"]
+                        if sk not in fresh_data_keys:
+                            continue
+                        sv = self.arrangeCountry(sv)
+                        new_geo_dct = {}
+
+                        for continent, cont_list in sv.items():
+                            if isinstance(cont_list, list):
+                                country_code = []
+                                for country_name in cont_list:
+                                    cc = nameChanger(country_name)
+                                    if cc not in country_code:
+                                        country_code.append(cc)
+                                new_geo_dct[continent] = country_code
+                        sv = new_geo_dct
+                        sv = self.geographicConversion(sv, timestamp)
+                        geo_json[sk]["country_list"] = sv
+                # print "after conversion ", json.dumps(geo_json, indent = 4)
+
+                geo_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], geo_json, "geographic")
+                new_geo, replica_geo = self.mergeGeography(geo_json)
+
+                old_geo = self.intoOld(new_geo)
+
+                if fresh_data_keys:
+                    for source, source_data_dct in geo_json.items():
+                        source_data = source_data_dct["country_list"]
+                        source_link = source_data_dct["source_link"]
+                        if source in fresh_data_keys:
+                            crawled_timestamp_dict[source] = timestamp
+                            self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp,
+                                                    "source_name" : source,
+                                                    "collection_name" : self.config["geographic_collection"],
+                                                    "company_name" : company_name,
+                                                    "source_link": source_link,
+                                                    "company_data" : source_data,
+                                                    "company_id" : company_id
+                                                    })
+
+                self.cache_obj.storeTabData("geographic", company_id, old_geo, replica_geo, crawled_timestamp_dict, old_geo.get("source_link", []))
+            else:
+                source_link = data_dict["platform_redis_data"]["source_link"]
+                old_geo = data_dict["platform_redis_data"]["company_data"]
+                replica_geo = data_dict["platform_redis_data"]["replica"]
+                company_id = data_dict["platform_redis_data"]["company_id"]
+
+        except Exception as e:
+            print "Exception in geo sender", e
+
+
+        if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
+                data_changed = [ True ]
+
+        if not ppt_found_flag and not "ppt_flag" in data_dict:
             if not all(len(val)>0 for k, val in old_geo.iteritems()):
                 old_geo = {}
-                
+
             data_for_ppt = {
                 "data" : old_geo,
+                "company_data": company_dict,
                 "ppt_name" : data_dict["timestamp"],
                 "tab_label" : "geographic",
                 "channel" : data_dict["channel"],
@@ -95,18 +139,19 @@ class GeographicSender(object):
                 "req_obj_discover" : data_dict["req_obj_discover"]
                 }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-            
+
         bot_data_dict = {"timestamp": data_dict["timestamp"],
                          "company_name" :company_name,
                          "data" : old_geo,
                          "tab_name" : "geographic",
                          "socket_id" : socket_id}
 
-        if old_geo and any(len(val)>0 for k, val in old_geo.iteritems()):
+        if old_geo and any(len(val)>0 for k, val in old_geo.iteritems()) and any(data_changed):
             if channel in ["SFB"]:
                 # return json.dumps(geographic_presence)
-                    
-                socketIO.emit('platform_tab_data_bot', bot_data_dict)
+
+                if "ppt_flag" in data_dict:
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
             else:
                 socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo},
                                                         "replica" : {"company_data": replica_geo, "company_name" : company_name },
@@ -114,28 +159,29 @@ class GeographicSender(object):
                                                         "crawled_timestamp" : timestamp,
                                                         "source_name" : "kable",
                                                         "sId" : socket_id})
-            if fresh_data_keys:
-                for source, source_data_dct in geo_json.items():
-                    source_data = source_data_dct["country_list"]
-                    source_link = source_data_dct["source_link"]
-                    if source in fresh_data_keys:
-                        self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp,
-                                                "source_name" : source,
-                                                "collection_name" : self.config["geographic_collection"],
-                                                "company_name" : company_name,
-                                                "source_link": source_link, 
-                                                "company_data" : source_data,
-                                                "company_id" : company_id
-                                                })
-        elif channel not in ["SFB"]:
+
+        elif channel not in ["SFB"] and any(data_changed):
             socketIO.emit('tata_geographic_presence', {'geographic_presence_data': {}, "sId" : socket_id})
-        else:
+        elif  any(data_changed):
             # return json.dumps(geographic_presence)
-            
-            socketIO.emit('platform_tab_data_bot', bot_data_dict)
+
+            if "ppt_flag" in data_dict:
+                socketIO.emit('platform_tab_data_bot', bot_data_dict)
+
         return json.dumps({})
-    
-    
+
+    def getCrawledTimestamp(self, geo_dict, crawled_timestamp_dict):
+        for source, source_val in geo_dict.items():
+            if "_crawled_timestamp" in source:
+                temp_source = source.split("_crawled_timestamp")[0]
+                crawled_timestamp_dict[temp_source] = source_val
+
+        for k, v in geo_dict.items():
+            if "_crawled_timestamp" in k:
+                del geo_dict[k]
+        return crawled_timestamp_dict, geo_dict
+
+
     def dataMerger(self, recent_json):
         final_dict = {}
         kable_data = recent_json.get("kable", {})
@@ -160,7 +206,7 @@ class GeographicSender(object):
                 del final_dict[years]
 
         return final_dict
-    
+
     def arrangeCountry(self, country_list):
         # print "country_list",country_list
         arrange = {}
@@ -175,11 +221,11 @@ class GeographicSender(object):
             print traceback.format_exc()
 
         return arrange
-    
-    
+
+
     def mergeGeography(self, geo_json):
        final_json = { "source_link": [] }
-       
+
        temp_country_list = []
        try:
            for sk, sd in geo_json.items():
@@ -191,18 +237,20 @@ class GeographicSender(object):
                            if net_result > self.threshold:
                                if continent not in final_json:
                                    final_json[continent] = []
-                               if country not in final_json[continent] and org_country_name not in temp_country_list: 
+                               if country not in final_json[continent] and org_country_name not in temp_country_list:
                                    final_json[continent].append(country)
 
                                    temp_country_list.append(org_country_name)
-                final_json["source_link"].extend(sd["source_link"])
+                if sv:
+                    final_json["source_link"].extend(sd["source_link"])
        except:
            print traceback.format_exc()
        temp_country_list = []
+       final_json["source_link"] = list(set(final_json["source_link"]))
        replica_json = self.replicaJson(final_json)
        return final_json, replica_json
-    
-            
+
+
     def getParameter(self, return_key):
         id_val = ""
         down_vote = ""
@@ -262,7 +310,7 @@ class GeographicSender(object):
                     replica_json[continent][re.sub(r"@#@upvote.*$", "", each)] = dct
 
         return replica_json
-   
+
 
     def intoOld(self, geo_data):
         old_data = {}
@@ -376,7 +424,7 @@ class GeographicSender(object):
 
         return sorted(list(set(results)))
 
-   
+
 
     def getCountryIV(self, iv_dict):
         try:

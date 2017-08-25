@@ -15,7 +15,7 @@ class SWOTAccumulator(object):
             self.worker_names = json.load(worker_names)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
         self.all_calls_data = {}
-        self.total_sources = 1
+        self.total_sources = self.config["swot_sources"]
         self.ttl = 800000
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -25,7 +25,6 @@ class SWOTAccumulator(object):
     def swotAccumulator(self, gjob, gdata):
     
         data_dict = json.loads(gdata.data)
-        
         data = data_dict["data"]
         crawler_type = data_dict["crawler_type"]
         crawler_name = data_dict["crawler_name"]
@@ -36,20 +35,31 @@ class SWOTAccumulator(object):
         
         redis_data = self.getRedisData(unique_id)
         
-        if unique_id not in self.all_calls_data: self.all_calls_data = redis_data
-        if unique_id not in redis_data: redis_data[unique_id] = {}
-        if unique_id not in self.all_calls_data:  self.all_calls_data[unique_id] = {}
+        if unique_id not in self.all_calls_data:
+            self.all_calls_data = redis_data
             
+        if unique_id not in redis_data:
+            redis_data[unique_id] = { "fresh_data_keys" : []}
+        if unique_id not in self.all_calls_data:
+            self.all_calls_data[unique_id] = { "fresh_data_keys" : []}
+            
+            
+        if fresh_data:
+            if crawler_name not in self.all_calls_data[unique_id]["fresh_data_keys"]:
+                self.all_calls_data[unique_id]["fresh_data_keys"].append(crawler_name)
+            if crawler_name not in redis_data[unique_id]["fresh_data_keys"]:
+                redis_data[unique_id]["fresh_data_keys"].append(crawler_name)
+                                                                       
         redis_data[unique_id][crawler_name] = data
         self.all_calls_data[unique_id][crawler_name] = data
         
-        if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
+        if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
+        # if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
             data_dict[unique_id] = self.all_calls_data[unique_id]
             data_dict["unique_id"] = unique_id
             self.gm_client.submit_job(str(self.worker_names["swot_sender"]), json.dumps(data_dict), background= True)
             #call to worker
             print ">>>>>>>>>>>>>>>>>>>>>>>"
-            pass
         self.redis_obj.setex("tata_swot", self.ttl, json.dumps(redis_data))
         
         return json.dumps({})

@@ -19,7 +19,7 @@ class CrAndRdPpt(object):
             }
         # with open("../web/ui_config.json") as config:
             # self.config = json.load(config)
-        
+
         self.font_name = 'Calibri'          
         self.legend_font_size  = Pt(8)
         self.lable_font_size  = Pt(8)        
@@ -127,8 +127,8 @@ class CrAndRdPpt(object):
 
 
     
-    def clientRelation(self,overview_json,data_link, ppt_name):
-        self.add_title_slide("Client Relation",ppt_name)
+    def clientRelation(self,overview_json, data_link, ppt_name):
+        
         data = overview_json
         ft2=["annual_revenue_converted", "vpn", "ucc_sip_t", "ethernet", "ill",
                              "ipl_lease", "colo_ind", "idc_hosting", "colo_intl", "international_ip",
@@ -143,6 +143,9 @@ class CrAndRdPpt(object):
             ft1 = [ft2[:len(ft2)/2],ft2[len(ft2)/2+1:]]
         else:
             ft1 = [ft2]
+        
+        if ft1:
+            self.add_title_slide("Client Relation",ppt_name)
         
         for d in ft1:
             slides, shapes = self.slide_shapes(11, source = data_link)
@@ -220,7 +223,8 @@ class CrAndRdPpt(object):
          return  chunks 
    
     def recentDev(self,redevdata, data_link, ppt_name):
-        self.add_title_slide("Recent Developments",ppt_name)
+        if redevdata:
+            self.add_title_slide("Recent Developments",ppt_name)
         max_rows= 8
         min_rows = 5
         dev_data = collections.OrderedDict(sorted(redevdata.items()))
@@ -312,7 +316,7 @@ class CrAndRdPpt(object):
         prs.save(save_ppt_path)
         return save_ppt_path
         
-    def genrate_ppt(self, data_json, function_name,ppt_name,prs_arg,save_in_other = False):
+    def genrate_ppt(self, data_json, function_name,ppt_name,prs_arg,company_id, tcsppt_obj, save_in_other = False):
         # print "In client relation ::", prs_arg
         # self.prs = Presentation(prs_arg)
         self.save_in_other = save_in_other
@@ -320,14 +324,13 @@ class CrAndRdPpt(object):
         company_name = data_json["company_name"]
         data_link = data_json["data_link"]
         path = self.path[function_name]
+        path = tcsppt_obj.getPathWithID(path, company_id)
         if save_in_other:
             path = "./web/docs/All"
+            path = tcsppt_obj.getPathWithID(path, company_id)
         else:
-            prs_arg = self.topic("ppt/default.pptx",company_name, self.path[function_name] + "/" + ppt_name + ".pptx")
+            prs_arg = self.topic("ppt/default.pptx",company_name, path + ppt_name + ".pptx")
         self.prs = Presentation(prs_arg)
-        if not os.path.exists(path) :
-            os.makedirs(path)
-        # print path
         if os.path.isfile(path +'/'+ppt_name+'.pptx'):
             os.remove(path +'/'+ppt_name+'.pptx')
         if function_name == 'recent_development':

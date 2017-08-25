@@ -26,7 +26,7 @@ class MongoGetStore(object):
             source_collection = self.source_db[str(collection_name)]
             records = source_collection.find({"company_id": company_id})
             for record  in records:
-                print "Data retreived for! ", collection_name , "from mongo.",
+                # print "Data retreived for! ", collection_name , "from mongo.",
                 del record["_id"]
                 result.append(record)
         except:
@@ -107,9 +107,12 @@ class MongoGetStore(object):
         company_id = resp_obj["company_id"]
         collection_name = resp_obj["collection_name"]
         source_collection = self.source_db[str(collection_name)]
+        query_dict = {"source_name": resp_obj["source_name"], "company_id": resp_obj["company_id"]}
+        
         try:
             # if not source_collection.find({"company_name": company_name}).count():
-            source_collection.insert_one(resp_obj)
+            # source_collection.insert_one(resp_obj)
+            source_collection.update(query_dict, resp_obj, upsert = True)
             print resp_obj["company_id"], ":==>> data inserted in mongo!"
             # else: print "Data is already avaliable for: ", collection_name
         except:
@@ -179,26 +182,26 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in storePeopleData: ", traceback.format_exc()
 
-    def storeCompanyList(self, company_id, company_list):
+    def storeCompanyList(self, company_name, company_list):
         print "in mongo_get_store.storeCompanyList"
         # print "company_list",company_list, company_name
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
-            if not collection.find({"company_id": company_id}).count():
-                collection.insert_one({ "company_id" : company_id, "company_data_list" : company_list })
+            if not collection.find({"company_name": company_name}).count():
+                collection.insert_one({ "company_name" : company_name, "company_data_list" : company_list })
             else: print "Search Data is already avaliable for: ", company_name
         except:
             print "\t\t Exception in storeComapnyList: ", traceback.format_exc()
 
-    def getCompanyList(self, company_id):
+    def getCompanyList(self, company_name):
         search_list = []
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
-            records = collection.find({"company_id": company_id})
+            records = collection.find({"company_name": company_name})
             for record in records:
                 search_list = record["company_data_list"]
                 break
-            print "Data retreived for ", collection , "from mongo."
+            print "Data retreived for ", company_name , "from mongo."
         except:
             print "\t\t Exception in getComapnyList: ", traceback.format_exc()
 

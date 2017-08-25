@@ -202,31 +202,81 @@ class GeographyDesign():
         # paragraph.alignment = PP_ALIGN.CENTER
         # paragraph.font.bold = True
         # cell.text_frame.word_wrap = True  
+    
+    def grouped_dict(self,data):        
+        big_dict={}
+        for each in data:
+            for k,v in each.items():
+                if not big_dict.has_key(k):big_dict.update({k:[v]})
+                else:
+                    lists = []
+                    lists = big_dict.get(k)
+                    lists.append(v)
+                    big_dict.update({k:lists})
+        return big_dict
+    
+    def grouped_slide_data(self,data):
+        matrix=[]
+        grouped_slide_data = list()
+        limit1 =30
+        limit2 = 120
+        for key in data:
+            for value in data.get(key,list()) : matrix.append({str(key):str(value)})
+        if len(matrix) > limit1:
+            grouped_slide_data.append(self.grouped_dict([matrix[i]for i in range(0,limit1)]))
+            lists = [matrix[i]for i in range(limit1,len(matrix))]
+            chunked_list = list(self.chunks(lists,limit2))          
+            for each in chunked_list:
+                grouped_slide_data.append(self.grouped_dict(each))
+        else : grouped_slide_data.append(data)
+        return grouped_slide_data
         
-    def geographyMap(self,dict_of_countries,ppt_name, data_link):
+    def chunks(self,l, n):
+        for i in range(0, len(l), n):
+            yield l[i:i + n]
+            
+    def geographyMap(self,dict_of_countries,ppt_name, data_link, path):
         if "source_link" in dict_of_countries:
             del dict_of_countries["source_link"]
         # print "In Geography"
-        self.addTitleSlide("Geographical Presence", self.path + ppt_name)
-        slides, shapes = self.slideShapes(11, source = data_link)
+                       
+        self.addTitleSlide("Geographical Presence", path + ppt_name)
+        slides_data = self.grouped_slide_data(dict_of_countries)
+        i=0
+        for each in slides_data :
+            dict_of_countries = each
+            slides, shapes = self.slideShapes(11, source = data_link)
         
-        text_frame = shapes.title.text_frame
-        self.titleStyle(text_frame, "Geographical Presence")
-        shapes = slides.shapes
-        self.addGeographyTable(shapes, dict_of_countries,left_dim = 0.5, top_dim = 2.8, width_dim = 5, height_dim = 2.5)
-        # self.addHeadQuarterTable(shapes, {"headquarter" : "New Delhi, India"},left_dim = 3.2, top_dim = 2, width_dim = 7, height_dim = 0.25)
-        img_path = self.path + ppt_name + '.jpeg'
-        self.geo_obj.generateMap(dict_of_countries, img_path)
-        # slides, shapes = self.slideShapes(11)        
-        # text_frame = shapes.title.text_frame
-        # self.titleStyle(text_frame, "Geographical Presence")
-        # left = Inches(1.5)
-        # top = Inches(2)
-        # height = Inches(4)
-        left, top, height  = Inches(5.6),Inches(2.8),Inches(2.9)
-        pic = slides.shapes.add_picture(img_path, left, top, height=height)
-        self.prs.save(self.path + ppt_name+'.pptx')
-        return self.path + ppt_name+'.pptx'
+            text_frame = shapes.title.text_frame
+            self.titleStyle(text_frame, "Geographical Presence")
+            shapes = slides.shapes
+            if i > 0:
+                # if i == (len(slides_data)-1):
+                #     hie = 4.5
+                #     count_h = len(each)/2
+                #     if count_h < 30 : hie = 1.5
+                #     elif count_h < 40 : hie = 2.5
+                #     elif count_h < 50 : hie = 3.5
+                #     self.addGeographyTable(shapes, dict_of_countries,left_dim = 0.5, top_dim = 1.4, width_dim = 12.4, height_dim = hie)
+                # else:
+                    self.addGeographyTable(shapes, dict_of_countries,left_dim = 0.5, top_dim = 1.4, width_dim = 12.4, height_dim = 1.5)
+            # self.addHeadQuarterTable(shapes, {"headquarter" : "New Delhi, India"},left_dim = 3.2, top_dim = 2, width_dim = 7, height_dim = 0.25)
+            
+            if i==0:
+                self.addGeographyTable(shapes, dict_of_countries,left_dim = 0.5, top_dim = 2.8, width_dim = 5, height_dim = 1.5)
+                img_path = path + ppt_name + '.jpeg'
+                self.geo_obj.generateMap(dict_of_countries, img_path)
+                # slides, shapes = self.slideShapes(11)        
+                # text_frame = shapes.title.text_frame
+                # self.titleStyle(text_frame, "Geographical Presence")
+                # left = Inches(1.5)
+                # top = Inches(2)
+                # height = Inches(4)
+                left, top, height  = Inches(5.6),Inches(2.8),Inches(2.9)
+                pic = slides.shapes.add_picture(img_path, left, top, height=height)
+            i += 1
+        self.prs.save(path + ppt_name+'.pptx')
+        return path + ppt_name+'.pptx'
     
     def deleteSlide(self,prs_path, index):   
         prs = Presentation(prs_path)
@@ -251,17 +301,19 @@ class GeographyDesign():
         prs.save(save_ppt_path)
         return save_ppt_path
         
-    def main(self,json_data, func_to_call,ppt_name, prs, save_in_other = False):
+    def main(self,json_data, func_to_call,ppt_name, prs, company_id, tcsppt_obj, save_in_other = False):
         ppt_data = json_data["data"]
         company_name = json_data["company_name"]
         data_link = json_data["data_link"]
         self.save_in_other = save_in_other
+        path = tcsppt_obj.getPathWithID(self.path, company_id)
         if save_in_other:
-            self.path = './web/docs/All/'
+            path = './web/docs/All/'
+            path = tcsppt_obj.getPathWithID(path, company_id)
         else:
-            prs = self.topic("./ppt/default.pptx" ,company_name, self.path + ppt_name + ".pptx")
+            prs = self.topic("./ppt/default.pptx" ,company_name, path + ppt_name + ".pptx")
         self.prs = Presentation(prs)
-        link = self.geographyMap(ppt_data, ppt_name, data_link)
+        link = self.geographyMap(ppt_data, ppt_name, data_link, path)
         if not save_in_other:
             self.deleteSlide(link, 0)
             # self.topic(link, company_name)

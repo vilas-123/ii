@@ -1,0 +1,237 @@
+{
+    "communications":[
+        "communication",
+        "communications",
+        "comms"
+    ],
+    "data":[
+        "data"
+    ],
+    "centre":[
+        "centre",
+        "centres",
+        "warehouse",
+        "zone"
+    ],
+    "applications":[
+        "applications",
+        "application",
+        "apps",
+        "app"
+    ],
+    
+    "ict":[
+        "ict"
+    ],
+    "expenditure":[
+        "expenditure",
+        "expense"
+    ],
+    "management":[
+        "management",
+        "mgmt",
+        "mgmt"
+    ],
+    "network":[
+        "network",
+        "net"
+    ],
+    
+    "end-user":[
+        "user",
+        "users"
+    ],
+    
+    "computing":[
+        "comp"
+    ],
+    "service":[
+        "support",
+        "service"
+    ],
+    "consulting":[
+        "consultation",
+        "consulting",
+        "consult"
+    ],
+    "design":[
+        "design"
+    ],
+    "systems":[
+        "systems",
+        "system"
+    ],
+    "disaster":[
+        "disaster",
+        "crisis"
+    ],
+    "recovery":[
+        "recovery"
+    ],
+    "business":[
+        "business"
+    ],
+    "training":[
+        "training",
+        "train"
+    ],
+    
+    "education":[
+        "education"
+   ],
+    
+    "hardware":[
+        "hardware"
+    ],
+    "infrastructure":[
+        "infrastructure",
+        "iaas"
+    ],
+    "security":[
+        "security"
+    ],
+    "peripherals":[
+        "apparel",
+        "peripherals",
+        "peripheral"
+    ],
+    "desktops":[
+        "desktops",
+        "laptops"
+    ],
+    "servers":[
+        "servers"
+    ],
+    "devices":[
+        "devices"
+    ],
+    
+    "mobile":[
+        "mobile",
+        "cell"
+    ],
+    "storage":[
+        "storage"
+    ],
+    "ux":[
+          "ux"
+    ],
+    
+    "integration":[
+        "integration"
+    ],
+    "hosting":[
+        "hosting"
+    ],
+   
+    "privacy":[
+        "privacy"
+    ],
+        
+    
+    "broadband":[
+        "broadband"
+    ],
+    
+    
+    "voice":[
+        "voice"
+    ],
+    "fixed":[
+        "fixed"
+    ],
+    "conferencing":[
+        "conferencing",
+        "conference",
+        "conferences"
+    ],
+    "sd-wan":[
+        "wan",
+        "sd"
+    ],
+    "sd":[
+        "sd"
+    ],
+    "wan":[
+        "wan"
+    ],
+    
+    "ip":[
+        "ip"
+    ],
+    "pbx":[
+        "pbx"
+    ],
+    
+    
+    "software":[
+        "software",
+        "softwares"
+    ],
+    "infrastructure":[
+        "infrastructure",
+        "architecture"
+    ],
+    
+    "enterprise":[
+        "enterprise"
+    ],
+    "information":[
+        "information",
+        "info",
+        "infos"
+    ],
+    "telcos":[
+        "telcos",
+        "telecommunications"
+    ],
+    "technology":[
+        "technology",
+        "technologies"
+    ],
+    
+    "technology(product)vendors(direct)":[
+        "technology(product)vendors(direct)"
+    ],
+    
+    
+    "vendors":[
+        "vendors",
+        "vender"
+    ],
+    
+    "specialist":[
+        "specialist"
+    ],
+    
+    "outsourcers":[
+        "outsourcing"
+    ],
+    
+    "byfunction":[
+        "byfunction",
+        "function",
+        "functional"
+        ],
+    
+    "bysegment":[
+        "bysegment",
+        "segment",
+        "compartment",
+        "section"
+        ],
+    
+    "bychannel":[
+        "bychannel",
+        "channel",
+        "type",
+        "route"
+        ]
+}
+    
+    
+    
+    
+    
+    
+    

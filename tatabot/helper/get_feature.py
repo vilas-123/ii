@@ -1,6 +1,7 @@
 import json
 import re
 import traceback
+import itertools
 from nltk import pos_tag
 import time
 from datetime import datetime
@@ -10,16 +11,18 @@ from gearman import GearmanClient, GearmanWorker
 import sys
 reload(sys)
 sys.setdefaultencoding('utf-8')
-from helper.strategy_feature_extractor import StrategyFeatureExtractor
-with open("../web/config.json","r") as config_file:
+from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
+
+
+with open("./web/config.json","r") as config_file:
     config = json.load(config_file)
 
-with open("worker_name.config","r") as config_file:
-    worker_name_config = json.load(config_file)    
+with open("tatabot/worker_name.config","r") as config_file:
+    worker_name_config = json.load(config_file)
 
 gm_client = GearmanClient([ str(config["gearmanip"]) + ":" + str(config["gearmanport"]) ])
 
-with open("./helper/country_db.json","r") as country:
+with open("tatabot/helper/country_db.json","r") as country:
     country_db = json.load(country)["country"]
 
 def generate_html(input_dict):
@@ -27,10 +30,10 @@ def generate_html(input_dict):
     return string
 
 def openSwotKeyFile():
-    with open ("./helper/swotKeys.json",'r')as file:
+    with open ("tatabot/helper/swotKeys.json",'r')as file:
         data = json.load(file)
         return data
-    
+
 def callAlice(query, topic = "unknown"):
         result = "0"
         query = re.sub("\!", "", query)
@@ -39,7 +42,7 @@ def callAlice(query, topic = "unknown"):
         if job_request and job_request.complete:
             result = job_request.result
         return result
-    
+
 def geographyFeature(geography_json, query, comp_data):
     company_name = comp_data[0]['company_name'].title()
     country_list = []
@@ -50,14 +53,14 @@ def geographyFeature(geography_json, query, comp_data):
             for country in country_db:
                 if country_code in country_db[country]:
                     country_list.append(country)
-    
+
     if country_list:
         country_list = list(set(country_list))
         print country_list
         final_answer = company_name + " is located in "
         final_answer += join.join(country_list)
     return final_answer, {}
-    
+
 def swotFeature(swot_json, user_query, comp_data):
     all_keys = []
     result = []
@@ -83,9 +86,9 @@ def swotFeature(swot_json, user_query, comp_data):
 
 
         if len(found_outer_keys)>0:
-            
+
             if "swot" in swot_json:
-                
+
                 for heading in ["strengths", "weaknesses", "opportunities", "threats"]:
                     output = list(map(lambda x: generate_html(x), swot_json["swot"][heading]))
                     init_string = "<b>" + heading.capitalize() +"</b><br>"
@@ -111,7 +114,7 @@ def swotFeature(swot_json, user_query, comp_data):
         print traceback.format_exc()
 
 def openFinanceKeyFile():
-    with open ("./helper/financeKeys.json",'r')as file:
+    with open ("tatabot/helper/financeKeys.json",'r')as file:
         data = json.load(file)
         return data
 
@@ -138,7 +141,7 @@ def quarterYearExtractor(query):
             "Q2" : ["(?:2\w{2}?|second) ?(qrtr|qtr|quarterl?y?) ?"],
             "Q3" : [r"(?:3\w{2}?|third) ?(qrtr|qtr|quarterl?y?) ?"],
             "Q4" : [r"(?:4\w{2}?|fourth) ?(qrtr|qtr|quarterl?y?) ?"]
-    }    
+    }
     for rex_key, rex_patrn in regex_dct.items():
         for pattern in rex_patrn:
             val = ', '.join(re.findall(pattern , query))
@@ -166,7 +169,7 @@ def getCurrentQuareter():
     month = int(time.strftime("%m")) - 1
     quarter = month / 3 + 1
     quarter_str = "Q" + str(quarter)
-    
+
     return quarter_str, quarter
 
 def financeFeature(finance_json, user_query, comp_data):
@@ -195,12 +198,12 @@ def financeFeature(finance_json, user_query, comp_data):
                     for keys in synonyms[keyword]:
                         if bool(re.search(r'\b' + str(keys.lower()) + r'\b', user_query.lower())):
                                 found_keys.append(keyword)
-    
+
             found_outer_keys = list(set(outer_keys)&set(found_keys))
             found_inner_keys = list(set(found_keys)-set(outer_keys))
-            
+
             print found_inner_keys, found_outer_keys
-    
+
             if len(found_outer_keys)>0:
                 pattern = ""
                 for inner_k in found_inner_keys:
@@ -208,7 +211,7 @@ def financeFeature(finance_json, user_query, comp_data):
                         pattern +=  found_outer_keys[0].upper()
                         inner_dict_list = finance_json[found_outer_keys[0]][inner_k]
                         if year:
-                            
+
                             for list_dict in inner_dict_list:
                                 if quarter_list:
                                     for qrtr in  quarter_list:
@@ -224,7 +227,7 @@ def financeFeature(finance_json, user_query, comp_data):
                                 else:
                                     if year in list_dict:
                                         return_val += "For " + "".join(list_dict.keys()) +" it is "+ " ".join(list_dict.values()) + " "
-                                        pattern += " " + str(year) + " COMPANY " + company_name + " " + re.sub(' +', '', inner_k.upper()) + " " + str(crncy) + " ".join(list_dict.values()) 
+                                        pattern += " " + str(year) + " COMPANY " + company_name + " " + re.sub(' +', '', inner_k.upper()) + " " + str(crncy) + " ".join(list_dict.values())
                                         patterns.append(pattern)
                                         break
                             if not return_val:
@@ -247,7 +250,7 @@ def financeFeature(finance_json, user_query, comp_data):
                                         patterns.append(pattern)
                                         break
                         break
-    
+
             else:
                 out_k = "yearly"
                 inner_dict = {}
@@ -274,7 +277,7 @@ def financeFeature(finance_json, user_query, comp_data):
                             if return_val:
                                 break
                         elif inner_k in inner_dict and len(inner_dict[inner_k]) > 4:
-                            
+
                             return_val = "It is " + str(crncy) + " ".join(inner_dict[inner_k][4].values())
                             pattern += out_k.upper() + " " + " ".join(inner_dict[inner_k][4].keys())
                             pattern +=  " COMPANY" +" " + company_name + " " + re.sub(' +', '', inner_k.upper()) + " " + str(crncy) + " ".join(inner_dict[inner_k][4].values())
@@ -284,7 +287,7 @@ def financeFeature(finance_json, user_query, comp_data):
                 else:
                     priority = ["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"]
                     type_of_period = ["yearly", "quarterly"]
-                    
+
                     for period in type_of_period:
                         if period in finance_json and finance_json[period]:
                             for finance_key in priority:
@@ -299,25 +302,25 @@ def financeFeature(finance_json, user_query, comp_data):
                                     break
                             if response_text:
                                     break
-                    
+
             print "patterns\n ",json.dumps( patterns , indent = 4)
         except Exception as e:
             print "Exception in finace get feature: ", e
             print traceback.format_exc()
-        
-        
+
+
         for p in patterns:
             alice_res = callAlice(p, topic = "FINANCE")
             if alice_res not in  ["0", 0] and "unknown" not in response_text:
                 response_text += alice_res + "<br>"
-        
+
         if response_text:
             if crncy.lower() not in response_text.lower():
                 float_val = re.findall("\d+\.\d+", response_text)
                 if float_val:
                     response_text = response_text.replace(float_val[0], str(crncy)+str(float_val[0]) )
     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
-    
+
     attributes = {
         "json_type": "finance",
         "attributes_data": {
@@ -347,17 +350,17 @@ def ictFeature(ict_json, query, comp_data):
     if ict_json:
         try:
             priorities = ["bySegment","byFunction","byChannel"]
-            with open("./helper/ict_syn_main.json") as ict_syn_main_file:
+            with open("tatabot/helper/ict_syn_main.json") as ict_syn_main_file:
                 ict_syn_main = json.load(ict_syn_main_file)
                 outer_keys_match = list(set(list(set(sum(ict_syn_main.values(),[])))).intersection(query.split()))
                 if outer_keys_match : outer_keys_match = sorted(list(set(filter(lambda x : list(set(outer_keys_match).intersection(ict_syn_main[x])), ict_syn_main.keys())).intersection(ict_json.keys())), key = priorities.index)
                 if outer_keys_match : selected_main  = outer_keys_match[0]
-            with open("./helper/ict_syn.json") as ict_syn_file:
+            with open("tatabot/helper/ict_syn.json") as ict_syn_file:
                 ict_syn = json.load(ict_syn_file)
                 inner_keys_match = sorted(filter(lambda x: x in query, sorted(list(set(sum(ict_syn.values(),[]))), key = len)[-1::-1]) , key = len)[-1::-1]
                 selected_inner_keys = filter(lambda x : list(set(inner_keys_match).intersection(ict_syn[x])), ict_syn.keys())
             selected_middle_keys = list(set(selected_inner_keys).intersection(ict_json["bySegment"].keys() if "bySegment" in ict_json else []))
-            if  ("bySegment" in selected_main or selected_inner_keys or selected_middle_keys) and ("bySegment" in ict_json):    
+            if  ("bySegment" in selected_main or selected_inner_keys or selected_middle_keys) and ("bySegment" in ict_json):
                 if selected_middle_keys:
                     for selected_middle in selected_middle_keys:
                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json["bySegment"][selected_middle]["subSegment"]):
@@ -369,7 +372,7 @@ def ictFeature(ict_json, query, comp_data):
                         if selected_main and ("bySegment" not in selected_main):
                             for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
                                 return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
-                                if return_value:    
+                                if return_value:
                                     channels.append(selected_main)
                         else:
                             for selected_middle in selected_middle_keys:
@@ -433,10 +436,10 @@ def ictFeature(ict_json, query, comp_data):
                 response_text = "The Expenditure on " + text_val + "."
                 if "Total ICT" in text_val:
                     response_text = text_val + "."
-                    
-                
+
+
     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
-    
+
     attributes = {
         "json_type": "ict",
         "attributes_data": {
@@ -444,11 +447,11 @@ def ictFeature(ict_json, query, comp_data):
             "inner_keys": list(set(segments))
         }
     }
-    
+
     return response_text, attributes
 
 def peopleFeature(people_json, user_query, comp_data, person_name_in_query = ""):
-    with open("./helper/syn2.json", "r") as fr:
+    with open("tatabot/helper/syn2.json", "r") as fr:
         desg_syn = json.load(fr)
     conj_list = ["&","and",","]
     returnvalue = {}
@@ -460,11 +463,11 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         desg_key = match[0]
         check_designations = desg_syn[desg_key]
     for each in people_json:
-        designations = []
-        for valz in conj_list:
-            if valz in each["title"]:
-                designations = each["title"].split(valz)
-                break
+        designations = re.split(r'|'.join(conj_list), each["title"])
+        # for valz in conj_list:
+        #     if valz in each["title"]:
+        #         designations = each["title"].split(valz)
+        #         break
         if not designations:
             designations = [ each["title"] ]
 
@@ -473,7 +476,7 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
             return each
         for each_valz in designations:
             each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.lower()))
-            if re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
+            if each_valz and re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
                 finalize_designation_list.append([each_valz,each])
                 break
     # print "###################", finalize_designation_list
@@ -481,7 +484,12 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         finalize_designation_list = sorted(finalize_designation_list,key = lambda x:len(x[0].split()), reverse = True)
         return finalize_designation_list[0][1]
     for each in people_json:
-        if str(each["fullName"].encode("utf-8")).lower() in user_query.lower():
+        cleaned_user_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',user_query.strip().lower()))
+        person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',str(each["fullName"].encode("utf-8")).strip().lower()))
+        short_person_name = " ".join([word for word in person_name.split() if len(word)>1])
+        if person_name in cleaned_user_query:
+            return each
+        elif short_person_name in cleaned_user_query:
             return each
     # for each in people_json:
     #     if str(each["fullName"].encode("utf-8")).lower().split()[0] in user_query.lower():
@@ -717,7 +725,7 @@ def generalKeys(user_query):
     if bool(re.search(r"(?:major|important|latest|recent|hot|)\s?(?:about|in|)\s?(?:company|)\s?(?:new information|new info|headlines?|news|occurances?|developments|development|devs?|happenings?trending|trends?|happened|recentl?y?)" , query)):
         general_keys.append('general')
     return general_keys
-        
+
 def modifyJson(json_value_list, to_be_json):
     try:
         modified_json = {}
@@ -743,7 +751,7 @@ def methodCaller(value):
 
 def modifyRecDevJson(rec_dev_json):
     return_value = {}
-    with open('./helper/recent_dev_keys.json','r') as f:
+    with open('tatabot/helper/recent_dev_keys.json','r') as f:
         keys_json_format = json.load(f)
     for key in rec_dev_json:
         keys_json = deepcopy(keys_json_format)
@@ -773,9 +781,9 @@ def modifyRecDevJsonInsideList(value,keys_json):
             keys_json[key].extend([value])
     keys_json["general"].extend([value])
     return keys_json
-                    
+
 def openMonthSyn():
-    with open('./helper/month_syn.json','r') as f:
+    with open('tatabot/helper/month_syn.json','r') as f:
         month_json = json.load(f)
     last_month_syn_list = ['last month','past month','previous month','last mon','past mon','previous mon']
     this_month_syn_list = ['this month','recent month','present month','current month','this mon','recent mon','present mon','current mon','now']
@@ -790,6 +798,8 @@ def openMonthSyn():
 def personQueries(result_json, redis_data, user_query, session_id):
     response_text = ""
     try:
+        with open("tatabot/helper/key_people_variations.json", "r") as fr:
+            key_people_queries = json.load(fr)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         comp_data = redis_data["company_dict"][0]
@@ -802,11 +812,11 @@ def personQueries(result_json, redis_data, user_query, session_id):
                 dept_emp = [dept_emp]
             each_dept_res = handle_element(dept_emp, [])
             new_people_json.extend(each_dept_res)
-            dept_wise_people_json[dept] = each_dept_res
-        key_people_queries = ["key people","key executives","main people","important persons","important people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
-        redis_data["fetched_data"]['key_people_list'] = new_people_json
+            if each_dept_res:
+                dept_wise_people_json[dept] = each_dept_res
+        redis_data["fetched_data"]['key_people_dict'] = dept_wise_people_json
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
-            dept_order_list = ["information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
+            dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
             for dept in dept_order_list:
                 if dept in dept_wise_people_json:
                     emp_list = dept_wise_people_json[dept]
@@ -824,7 +834,8 @@ def personQueries(result_json, redis_data, user_query, session_id):
             result_value = peopleFeature(new_people_json, desgn_query, comp_data, person_name)
             if result_value:
                 response_text = result_value["fullName"] + " is the " + result_value["title"] + ' of ' + comp_data['company_name']
-                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in redis_data["fetched_data"]['key_people_list']]:
+                key_people_list = list(itertools.chain.from_iterable(redis_data["fetched_data"]['key_people_dict'].values()))
+                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in key_people_list]:
                     redis_data['person_name'] = result_value['fullName'].strip().lower()
             elif person_name and company_name and session_id:
                 response_text = callProfileFinderActive(redis_data, user_query, session_id)
@@ -890,38 +901,38 @@ def callProfileFinderActive(redis_data, user_query, session_id):
     return response_text
 
 
-    
+
 ict_json =  {
                 "company_data" : {
-                    "byFunction" : [ 
+                    "byFunction" : [
                         {
                             "y" : "12.04",
                             "name" : "Communications"
-                        }, 
+                        },
                         {
                             "y" : "18.07",
                             "name" : "Data centre"
-                        }, 
+                        },
                         {
                             "y" : "14.18",
                             "name" : "Applications"
-                        }, 
+                        },
                         {
                             "y" : "0.8",
                             "name" : "Total ICT Expenditure"
-                        }, 
+                        },
                         {
                             "y" : "11.93",
                             "name" : "Management"
-                        }, 
+                        },
                         {
                             "y" : "15.13",
                             "name" : "Network"
-                        }, 
+                        },
                         {
                             "y" : "13.88",
                             "name" : "End-user computing"
-                        }, 
+                        },
                         {
                             "y" : "14.77",
                             "name" : "Service desk"
@@ -929,15 +940,15 @@ ict_json =  {
                     ],
                     "bySegment" : {
                         "Consulting" : {
-                            "subSegment" : [ 
+                            "subSegment" : [
                                 {
                                     "name" : "Systems planning & design consulting",
                                     "value" : "0.03"
-                                }, 
+                                },
                                 {
                                     "name" : "Disaster recovery & business continuity planning",
                                     "value" : "0.03"
-                                }, 
+                                },
                                 {
                                     "name" : "Training, education, and other consulting",
                                     "value" : "0.03"
@@ -946,35 +957,35 @@ ict_json =  {
                             "value" : "0.09"
                         },
                         "Hardware" : {
-                            "subSegment" : [ 
+                            "subSegment" : [
                                 {
                                     "name" : "Infrastructure as a service",
                                     "value" : "0.01"
-                                }, 
+                                },
                                 {
                                     "name" : "Security",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Peripherals",
                                     "value" : "0.01"
-                                }, 
+                                },
                                 {
                                     "name" : "Network & communications",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Desktops/laptops/thin clients",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Servers",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Mobile devices",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Storage",
                                     "value" : "0.01"
@@ -983,31 +994,31 @@ ict_json =  {
                             "value" : "0.14"
                         },
                         "IT services" : {
-                            "subSegment" : [ 
+                            "subSegment" : [
                                 {
                                     "name" : "Desktop services & user support",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Storage services",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Systems integration",
                                     "value" : "0.01"
-                                }, 
+                                },
                                 {
                                     "name" : "Other",
                                     "value" : "0.01"
-                                }, 
+                                },
                                 {
                                     "name" : "Hosting & data centre services",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Application services",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Security & privacy services",
                                     "value" : "0.02"
@@ -1020,39 +1031,39 @@ ict_json =  {
                             "value" : "0.06"
                         },
                         "Communications services" : {
-                            "subSegment" : [ 
+                            "subSegment" : [
                                 {
                                     "name" : "Broadband",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Other",
                                     "value" : "0.003461"
-                                }, 
+                                },
                                 {
                                     "name" : "Network services",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Mobile data",
                                     "value" : "0.01"
-                                }, 
+                                },
                                 {
                                     "name" : "Fixed voice",
                                     "value" : "0.01"
-                                }, 
+                                },
                                 {
                                     "name" : "Conferencing services",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "SD-WAN",
                                     "value" : "0.01"
-                                }, 
+                                },
                                 {
                                     "name" : "Mobile voice",
                                     "value" : "0.01"
-                                }, 
+                                },
                                 {
                                     "name" : "Managed & hosted IP PBX",
                                     "value" : "0.01"
@@ -1061,27 +1072,27 @@ ict_json =  {
                             "value" : "0.11"
                         },
                         "Software" : {
-                            "subSegment" : [ 
+                            "subSegment" : [
                                 {
                                     "name" : "Software infrastructure",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Other",
                                     "value" : "0.01"
-                                }, 
+                                },
                                 {
                                     "name" : "IT Management software",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Enterprise applications",
                                     "value" : "0.03"
-                                }, 
+                                },
                                 {
                                     "name" : "Information management",
                                     "value" : "0.02"
-                                }, 
+                                },
                                 {
                                     "name" : "Security",
                                     "value" : "0.02"
@@ -1094,40 +1105,40 @@ ict_json =  {
                 },
                 "company_name" : "intex recreation"
             }
-# 
+#
 # recent_json = {
-#    
+#
 #     "company_data" : {
-#         "2017" : [ 
+#         "2017" : [
 #             "In February, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
 #              "In june, Citrix Cloud won Best Bot making award",
 #              "in november , Citrix cloud , had a patternship with nuclear software.",
 #              "in april , real tech became its partner."
-#              
-#             
+#
+#
 #         ],
-#         "2015" : [ 
-#             "In nov, Citrix Cloud, playing zoozoo. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
-#             
+#         "2015" : [
+#             "In nov, Citrix Cloud, playing zoozoo. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
+#
 #         ],
-#         "2003" : [ 
-#             "In March, Citrix Cloud, making chat bot. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
-#             "In February, Citrix Systems merged and announced a spin-off of its GoTo family of service offerings to LogMeIn. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
-#             
+#         "2003" : [
+#             "In March, Citrix Cloud, making chat bot. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
+#             "In February, Citrix Systems merged and announced a spin-off of its GoTo family of service offerings to LogMeIn. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
+#
 #         ],
-#         
-#         "2010" : [ 
+#
+#         "2010" : [
 #             "In september, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
 #              "In january, Citrix Cloud won Best Bot making award",
 #              "In august, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
 #              "In december, Citrix Cloud won Best Bot making award"
-#             
+#
 #         ],
-#       
+#
 #     },
 #     "company_name" : "citrix systems"
 # }
-# 
+#
 # while(True):
 #     query = raw_input("---query----")
 #     print ictFeature(ict_json["company_data"],query,{})

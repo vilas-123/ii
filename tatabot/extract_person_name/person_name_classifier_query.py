@@ -1,0 +1,110 @@
+from pymongo import MongoClient
+from nltk import word_tokenize, pos_tag
+import traceback
+import json
+import nltk
+from nltk.corpus import stopwords
+from collections import Counter
+import many_stop_words
+import time
+import re
+
+class ClassifierQueryPerson(object):
+
+    def __init__(self):
+        self.client = MongoClient()
+        self.source_db = self.client["tata_company_data"]
+        self.manyStopWords = many_stop_words.get_stop_words()
+        list(self.manyStopWords).extend(stopwords.words('english'))
+        self.company_dict = self.getCompanyData()
+
+    def getCompanyData(self):
+        company_data = {}
+        with open("tatabot/helper/tata_n_abbr_comp.json", "r") as data:
+            company_data = json.load(data)
+        return company_data
+
+    def getPeopleData(self):
+        result = {}
+        collection_name = "tata_people_name_collection"
+        try:
+            source_collection = self.source_db[collection_name]
+            records = source_collection.find()
+            for record  in records:
+                if record["people_name"] not in result:
+                    name = str(record["people_name"]).lower()
+                    result[name] = name
+        except:
+            print "\t\t Exception in getPeopleData: ", traceback.format_exc()
+        # print "result", result
+        return result
+
+    def find_ngrams(self, input_list, n):
+       return zip(*[input_list[i:] for i in range(n)])
+
+    def getGrams(self, query, min_g, max_g):
+        query = str(query).lower()
+        filter_gram_list = []
+        for i in range(min_g, (max_g+ 1)):
+            ngrams_list = self.find_ngrams(query.split(), i)
+            for _tuple in ngrams_list:
+                if _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:
+                    filter_gram_list.append(" ".join(_tuple))
+
+        return list(set(sorted(filter_gram_list, key=lambda x: len(x.split()), reverse=True)))
+
+    def matchedVal(self, abbreviation_dict, sentence):
+        rcvd_value = []
+        return_val = []
+        query_key_grams = sentence.lower().split()
+        rcvd_value = list(set(query_key_grams) & set(abbreviation_dict.keys()))
+        if not rcvd_value:
+            query_value_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.values(), key=len).split()))
+            rcvd_value = list(set(query_value_grams) & set(abbreviation_dict.values()))
+        # if rcvd_value:
+        #     rcvd_value = rcvd_value[0]
+        query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
+        for value in rcvd_value:
+            if value in abbreviation_dict:
+                return_val.append(abbreviation_dict[value])
+        return return_val
+
+    def run(self, query):
+        person_name = []
+        name_dict = self.getPeopleData()
+        if name_dict:
+            person_name = self.matchedVal(name_dict, query)
+        if not person_name:
+            person_name = self.nameMatchfromJson(query)
+        return person_name
+    
+    def nameMatchfromJson(self, query):
+        set_of_names = set(json.load(open('tatabot/helper/names_all.json','r'))['names'])
+        return_value = []
+        tmpstr = ""
+        query_tokens = nltk.word_tokenize(query)
+        query_tokens_set = set(nltk.word_tokenize(query))
+        names_found = filter(lambda x : x in query_tokens, set_of_names)
+        if names_found:
+            pos_tag_query = nltk.pos_tag(query.split())
+            tmpstr = ""
+            for each in pos_tag_query:
+                if each[1].startswith("NN") or each[1].startswith("JJ"):
+                    tmpstr += each[0] + " "
+                elif tmpstr:
+                    vz= filter(lambda x: x in tmpstr, names_found)
+                    if vz:
+                        return_value.append(tmpstr.strip().lower())
+                        tmpstr = ""
+                        break
+                    else:
+                        tmpstr = ""
+        if tmpstr:
+            return_value.append(tmpstr.strip().lower())
+        return return_value
+
+if __name__ == '__main__':
+    obj = ClassifierQueryPerson()
+    # print obj.nameMatchfromJson("who is mark sunday of oracle systems")
+    print obj.run("tell me about mark zuckerberg of oracle")
+    # obj.getCompanyData()

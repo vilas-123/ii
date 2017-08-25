@@ -9,6 +9,7 @@ import pymongo
 from pymongo import MongoClient
 import time
 from datetime import datetime
+from common.platform_redis import PlatfromCacheDb
 
 class UpdateFeedback(object):
 
@@ -17,6 +18,7 @@ class UpdateFeedback(object):
             self.config = json.load(filename)
         mongo_client = MongoClient()
         self.cln_obj = Cleaner()
+        self.cache_db = PlatfromCacheDb()
         print "\n Inside UpdateFeedback Worker....."
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -87,7 +89,31 @@ class UpdateFeedback(object):
                                 for k in value[key]:
                                     if "@#@id:" + dump_doc["id"] in k:# or "@#@id : " + dump_doc["id"] in k:
                                         temp_val = value[key][k]
-                                        new_key = k.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                        new_key = k.split                                        print "Before : ", value[key]
+                                        del tmp_dict[delete_key]
+                                        tmp_dict[new_key] = temp_val
+                                        value[key] = tmp_dict
+                                        print "after : ", value[key]
+                                        print "\n 7777777777"
+                                    # company_flag = False
+                                        # break
+                            elif isinstance(value[key], str) or isinstance(value[key], unicode):
+                                if "@#@id:" + dump_doc["id"] in value[key]:
+                                    value[key] = value[key].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                    self.update_flag = True
+                            elif isinstance(value[key], list):
+                                for v in value[key]:
+                                    if (isinstance(v, str) or isinstance(v, unicode)) and "@#@id:" + dump_doc["id"] in v:
+                                        new_val = v.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                        value[key][value[key].index(v)] = new_val
+                                        self.update_flag = True
+                                        value[key] = value[key]
+                                        break
+                    _items.extend(self.flatten_items(value.items(),dump_doc, flag, sep=sep,prefix=_prefix+sep))
+                else:
+                    _items.append((_prefix, value))
+        except Exception:
+            print "---->",traceback.format_exc()("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                                         # value[key][new_key] = temp_val
                                         delete_key = k
                                         self.update_flag = True
@@ -222,12 +248,15 @@ class UpdateFeedback(object):
                 for key in data_dict["data"]:
                     if key in check_keys:
                         dump_doc[key] = data_dict["data"][key]
+
                 print json.dumps(dump_doc, indent = 4)
 
                 self.feedback_collection.insert_one(dump_doc)
                 self.updateCompanyCollection(dump_doc)
+                self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
                 self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
                 print "\n call sent to feedback : ", data_to_send
+
             else:
                 dump_doc = {
                                     "company_name" : "",

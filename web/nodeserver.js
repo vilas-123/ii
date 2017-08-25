@@ -402,23 +402,27 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         delete data.sId;
         io.to(socket_id).emit("tata_profile_socket_to_ui", data);
         console.log("got socket call to download person ppt..");
-        if (data && data.profile_data && data.profile_data.name) {
-            console.log(data.profile_data);
-            MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
-                db.collection('person_ppt', function (err, collection) {
-                    var name_value = data.profile_data.name.replace(/[^A-Za-z0-9]/g,"");
-                    var company_value = data.profile_data.company.replace(/[^A-Za-z0-9]/g,"");
-                    console.log(name_value, company_value);
-                    collection.find({name:name_value, company:company_value}).toArray(function(err, items) {
-                        if(err) throw err;
-                        console.log(items);
-                        if (items[0] !== undefined){
-                            my_link = items[0].link.replace("web/","");
-                            io.to(socket_id).emit("tata_download_link_to_ui",items[0].link);
-                        }
-                    });
-                });
-            });
+        //if (data && data.profile_data && data.profile_data.name) {
+        //    console.log(data.profile_data);
+        //    MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+        //        db.collection('person_ppt', function (err, collection) {
+        //            var name_value = data.profile_data.name.replace(/[^A-Za-z0-9]/g,"");
+        //            var company_value = data.profile_data.company_id;
+        //            console.log(name_value, company_value);
+        //            collection.find({name:name_value, company_id:company_value}).toArray(function(err, items) {
+        //                if(err) throw err;
+        //                console.log(items);
+        //                if (items[0] !== undefined){
+        //                    my_link = items[0].link.replace("web/","");
+        //                    io.to(socket_id).emit("tata_download_link_to_ui",items[0].link);
+        //                }
+        //            });
+        //        });
+        //    });
+        //}
+        if (data && data.profile_data && data.profile_data.ppt_link){
+            link = data.profile_data.ppt_link;
+            io.to(socket_id).emit("tata_download_link_to_ui",link);
         }
 
 

@@ -8,13 +8,16 @@ from ict.ict_data_transformation import IctDataTransformation
 from common.mongo_get_store import MongoGetStore
 import os
 import pickle
+from copy import deepcopy
 from ict.dataToDisplay import DisplayData
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 from common.get_proxy import GetProxyClass
 import re
 import time
-
+from common.platform_redis import PlatfromCacheDb
+from common.crawl_status_provider import cleanData
+from common.data_analyzer import DataAnalyzer
 
 class SocketConnection(object):
     def connect(self):
@@ -35,6 +38,8 @@ class IctSender(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
+        self.cache_obj = PlatfromCacheDb()
+        self.data_analyzer_obj = DataAnalyzer()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["ict_sender"]), self.main)
         self.proxy_dict = GetProxyClass().getProxy()
@@ -68,18 +73,51 @@ class IctSender(object):
     def main(self, job, gearman_job):
         print "working................"
         try:
-
+            data_changed = [True]
             json_data = json.loads(gearman_job.data)
-            print json.dumps(json_data,indent =2)
-            ####################
             unique_id = json_data["unique_id"]
-            #add sort and merge logic here
-            json_data = json_data[unique_id]["kable"]
-            ####################
+            timestamp = json_data["timestamp"]
+            fresh_data_keys = deepcopy(json_data[unique_id]["fresh_data_keys"])
+            json_data = cleanData(json_data, unique_id)
+
             ppt_found_flag = json_data.get("ppt_found", False)
-            data_Visualize_dict, replica_dict  = self.cleanData(json_data["data"]["company_data"], json_data["data"]["source_name"])
-            # {"results" : data_Visualize_dict}
-            #print "\n data inside main...", json.dumps(json_data, indent = 4)
+            crawled_timestamp_dict = {}
+            ppt_found_flag = json_data.get("ppt_found", False)
+            comp_id = ""
+            mongo_company_name = ""
+            original_company_name = ""
+
+            if json_data["company_data"]:
+                if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
+                if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
+                if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
+
+            try:
+                if not json_data["platform_redis_data"]:
+                    json_data[unique_id], data_changed = self.data_analyzer_obj.ictAnalyzer(json_data["stored_data"], json_data[unique_id])
+                    crawled_timestamp_dict = self.getCrawledTimestamp(json_data[unique_id], crawled_timestamp_dict)
+
+                    kable_data = json_data[unique_id]["kable"]
+                    #add sort and merge logic
+                    data_Visualize_dict, replica_dict  = self.cleanData(json_data[unique_id]["kable"], "kable")
+                    # {"results" : data_Visualize_dict}
+                    #print "\n data inside main...", json.dumps(json_data, indent = 4)
+
+                    if fresh_data_keys:
+                        for data_key, data_val in json_data[unique_id].items():
+                            if data_key in fresh_data_keys:
+                                crawled_timestamp_dict[data_key] = timestamp
+                    self.cache_obj.storeTabData("ict", comp_id, data_Visualize_dict, replica_dict, crawled_timestamp_dict)
+                else:
+                    data_Visualize_dict = json_data["platform_redis_data"]["company_data"]
+                    replica_dict = json_data["platform_redis_data"]["replica"]
+                    company_id = json_data["platform_redis_data"]["company_id"]
+
+            except Exception as e:
+                print "Exception in ict sender"
+
+            if "bypass_crawler" in json_data and json_data["bypass_crawler"]:
+                data_changed = [ True ]
 
             bot_data_dict = {"timestamp": json_data["timestamp"],
                     "socket_id": json_data["socket_id"],
@@ -88,16 +126,18 @@ class IctSender(object):
                     "tab_name": "ict",
                     "company_dict": json_data["company_data"]}
 
-
             if len(json_data["company_data"]) >= 0:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
             # print json.dumps(json_data, indent = 4)
             ppt_found_flag = json_data.get("ppt_found", False)
-            if not ppt_found_flag:
+
+            if not ppt_found_flag and not "ppt_flag" in json_data:
+
                 data_for_ppt = {
                             "data" : data_Visualize_dict,
+                            "company_data": json_data.get("company_data",[]),
                             "ppt_name" : json_data["timestamp"],
                             "tab_label" : "ict",
                             "channel" : json_data["channel"],
@@ -109,35 +149,47 @@ class IctSender(object):
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
             if data_Visualize_dict:
+
                 print "Response sent"
-                if json_data["channel"] in ["SFB"]:
+                if json_data["channel"] in ["SFB"] and any(data_changed):
                     # return json.dumps(data_Visualize_dict)
+                    if "ppt_flag" in json_data:
 
-                    bot_data_dict["data"] = data_Visualize_dict
-                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                        bot_data_dict["data"] = data_Visualize_dict
+                        socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
-                else:
+
+                elif any(data_changed):
                     # print json.dumps(data_Visualize_dict["kable"], indent = 4)
                     # ui_data = {"company_data" : {}, "company_name" : "", "crawled_timestamp" : "", "source_name" : "", "replica" : {}}
-                    ui_data = {"company_id": str(json_data["company_data"][0]["id"]),
+                    ui_data = {"company_id": comp_id,
                                "company_data" : data_Visualize_dict,
-                               "company_name" : json_data["data"]["company_name"],
-                               "crawled_timestamp" : json_data["data"]["crawled_timestamp"],
-                               "source_name" : json_data["data"]["source_name"], "replica" : {"company_data" : replica_dict}}
+                               "company_name" : original_company_name,
+                               "crawled_timestamp" : json_data["timestamp"],
+                               "source_name" : "kable", "replica" : {"company_data" : replica_dict}}
                     # print json.dumps({'ict_data': ui_data, "sId" : json_data["socket_id"]},indent =4)
                     # raw_input("--------")
                     socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : json_data["socket_id"]})
-            elif json_data["channel"] not in ["SFB"]:
+            elif json_data["channel"] not in ["SFB"] and any(data_changed):
                 print "\n inside blank response : ", data_Visualize_dict
                 socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
-            else:
+            elif any(data_changed):
                 # return json.dumps(data_Visualize_dict)
-
-                bot_data_dict["data"] = data_Visualize_dict
-                socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                if "ppt_flag" in json_data:
+                    bot_data_dict["data"] = data_Visualize_dict
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()
+
+
         return json.dumps({})
+
+    def getCrawledTimestamp(self, ict_dict, crawled_timestamp_dict):
+        for source, source_val in ict_dict.items():
+            if "_crawled_timestamp" in source:
+                temp_source = source.split("_crawled_timestamp")[0]
+                crawled_timestamp_dict[temp_source] = source_val
+        return crawled_timestamp_dict
 
 if __name__ == "__main__":
     IctSender().gm_worker.work()

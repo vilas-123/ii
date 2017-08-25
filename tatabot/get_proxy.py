@@ -3,7 +3,7 @@ import json
 class GetProxyClass(object):
     
     def __init__(self):
-        with open("./proxy_config.json", "r") as pf:
+        with open("tatabot/proxy_config.json", "r") as pf:
             self.proxy_dict = json.load(pf)
     
     def getProxy(self):

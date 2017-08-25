@@ -1,5 +1,5 @@
-import sys # sys.setdefaultencoding() does not exist, here! 
-reload(sys) # Reload does the trick! 
+import sys # sys.setdefaultencoding() does not exist, here!
+reload(sys) # Reload does the trick!
 sys.setdefaultencoding('UTF8')
 import json
 import pdb
@@ -11,10 +11,13 @@ import gearman
 import redis
 from recent_development.extract_source import GetSource
 from common.mongo_get_store import MongoGetStore
-from recent_development.extract_source import GetSource
 from socketIO_client import SocketIO
 from nltk.stem.porter import PorterStemmer
+from common.crawl_status_provider import cleanData
+from common.data_analyzer import DataAnalyzer
+from common.platform_redis import PlatfromCacheDb
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
 
 class RecentDevSender(object):
 
@@ -25,7 +28,9 @@ class RecentDevSender(object):
             self.worker_names = json.load(worker_names)
         self.extract_source_obj = GetSource()
         self.threshold = -5
+        self.cache_obj = PlatfromCacheDb()
         self.mongo_obj = MongoGetStore()
+        self.data_analyzer_obj = DataAnalyzer()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -33,7 +38,7 @@ class RecentDevSender(object):
         self.porter_stemmer = PorterStemmer()
         with open("recent_development/keyword.json","r") as main:
             self.keywords = json.load(main)
-        
+
     def recentDevSender(self, gjob, gdata):
         try:
             data_dict = json.loads(gdata.data)
@@ -48,26 +53,60 @@ class RecentDevSender(object):
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["socket_id"]
             fresh_data_keys = list(set(deepcopy(data_dict[unique_id]["fresh_data_keys"])))
-            del data_dict[unique_id]["fresh_data_keys"]
-            
+            data_dict = cleanData(data_dict, unique_id)
+            crawled_timestamp_dict = {}
+
             if company_dict:
                 company_name = company_dict[0]["company_name"]
                 company_id = company_dict[0]["id"]
-            
-            print "fresh_data_keys", fresh_data_keys
-            if fresh_data_keys:
-                for sk, sv in recent_json.items():
-                    if sk in fresh_data_keys and sk != "bloomberg":
-                        sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
-                        
-                    recent_json[sk] = self.recentConversion(sv, timestamp)
 
-            final_json, replica_json = self.mergeRecent(recent_json)
-            recent_development = self.intoOldRecent(final_json)            
-    
-            if not ppt_found_flag:
+            print "fresh_data_keys", fresh_data_keys
+
+            try:
+                if not data_dict["platform_redis_data"]:
+
+                    crawled_timestamp_dict, recent_json = self.getCrawledTimestamp(recent_json, crawled_timestamp_dict)
+
+                    if fresh_data_keys:
+                        for sk, sv in recent_json.items():
+                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable"]:
+                                sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
+
+                            recent_json[sk] = self.recentConversion(sv, timestamp)
+
+                    recent_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], recent_json, "recent_development")
+
+                    final_json, replica_json = self.mergeRecent(recent_json)
+                    recent_development = self.intoOldRecent(final_json)
+
+                    if fresh_data_keys:
+                        for nk, nv in recent_json.items():
+                            if nk in fresh_data_keys:
+                                crawled_timestamp_dict[nk] = timestamp
+                                self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
+                                                         "crawled_timestamp" : timestamp, "source_name" : nk,
+                                                         "company_name" : company_name, "company_data" : nv,
+                                                         "company_id": company_id
+                                                         })
+
+                    self.cache_obj.storeTabData("recent_development", company_id, recent_development, replica_json, crawled_timestamp_dict)
+                else:
+                    recent_development = data_dict["platform_redis_data"]["company_data"]
+                    replica_json = data_dict["platform_redis_data"]["replica"]
+                    company_id = data_dict["platform_redis_data"]["company_id"]
+
+            except Exception as e:
+                print "Exception in recent sender", e
+
+
+            if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
+                data_changed = [ True ]
+
+            if not ppt_found_flag and not "ppt_flag" in data_dict:
+
                 data_for_ppt = {
                     "data" : recent_development,
+                    "company_data": company_dict,
                     "ppt_name" : data_dict["timestamp"],
                     "tab_label" : "recent_development",
                     "channel" : data_dict["channel"],
@@ -84,14 +123,13 @@ class RecentDevSender(object):
                         "data": recent_development,
                         "tab_name": "recent_development",
                         "company_dict": company_dict }
-                
-    
-            if any(len(val)>0  for k, val in recent_development.iteritems()):
+
+
+            if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
                 if channel in ["SFB"]:
                     # return json.dumps(recent_development)
-                        
-                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
-
+                    if "ppt_flag" in data_dict:
+                        socketIO.emit('platform_tab_data_bot', bot_data_dict)
                 else:
                     socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : recent_development},
                                                             "replica": {"company_data": replica_json, "company_name" : company_name },
@@ -99,29 +137,33 @@ class RecentDevSender(object):
                                                             "crawled_timestamp" : timestamp,
                                                             "source_name" : "kable",
                                                             "sId" : socket_id})
-                if fresh_data_keys:
-                    for nk, nv in recent_json.items():
-                        if nk in fresh_data_keys:
-                            self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
-                                                     "crawled_timestamp" : timestamp, "source_name" : nk,
-                                                     "company_name" : company_name, "company_data" : nv,
-                                                     "company_id": company_id
-                                                     })
-    
-            elif channel not in ["SFB"]:
+
+            elif channel not in ["SFB"] and any(data_changed):
                 socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id})
-            else:
+            elif any(data_changed):
                 # return json.dumps(recent_development)
 
-                        
-                socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                if "ppt_flag" in data_dict:
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
         except Exception as e:
             print e
+
+
         return json.dumps({})
-    
-    
-    
+
+    def getCrawledTimestamp(self, recent_dict, crawled_timestamp_dict):
+        for source, source_val in recent_dict.items():
+            if "_crawled_timestamp" in source:
+                temp_source = source.split("_crawled_timestamp")[0]
+                crawled_timestamp_dict[temp_source] = source_val
+
+        for k, v in recent_dict.items():
+            if "_crawled_timestamp" in k:
+                del recent_dict[k]
+
+        return crawled_timestamp_dict, recent_dict
+
     def dataMerger(self, recent_json):
         final_dict = {}
         kable_data = recent_json.get("kable", {})
@@ -146,12 +188,12 @@ class RecentDevSender(object):
                 del final_dict[years]
 
         return final_dict
-    
+
     def intoOldRecent(self, recent_development):
         old_recent = {}
         for year, info_list in recent_development.items():
             for each in info_list:
-                
+
                 each = re.sub(r"@#@upvote.*$", "", each)
                 if year not in old_recent:
                     old_recent[year] = [each]
@@ -160,7 +202,7 @@ class RecentDevSender(object):
         # print json.dumps(old_recent, indent = 4)
 
         return old_recent
-    
+
     def getParameter(self, return_key):
         id_val = ""
         down_vote = ""
@@ -178,7 +220,7 @@ class RecentDevSender(object):
 
     def mergeRecent(self, recent_json):
         final_json = {}
-        
+
         for sk, sv in recent_json.items():
             for year, news_data in sv.items():
                 for news in news_data:
@@ -187,34 +229,34 @@ class RecentDevSender(object):
                         if year not in final_json:
                             final_json[year] = []
                         final_json[year].append(news)
-                    
-        try:          
+
+        try:
             final_json = self.sorted_news_by_keywords(final_json)
             print ""
             print json.dumps(final_json)
         except:
-            print "error in sorting by keyword!"            
+            print "error in sorting by keyword!"
         replica_json = self.replicaJson(final_json)
         return final_json, replica_json
-    
+
     def sorted_news_by_keywords(self, news, grouping_flag = 1):
         formated_sorted_news=dict()
         sorted_news = {}
-        group_keywords = dict()        
+        group_keywords = dict()
         news_list_dict = []
         for keyword,elements in self.keywords.items():
             sorted_news.update({str(keyword):[]})
-            group = []            
+            group = []
             group.append(str(" ".join(map(lambda x : self.porter_stemmer.stem(x), keyword.split('_')))))
             if elements:
-                for phrase in elements:  
+                for phrase in elements:
                     group.append(str(" ".join(map(lambda x : self.porter_stemmer.stem(x), phrase.split()))))
-            group_keywords.update({keyword : group})            
-        
-        other_keyword_index = len(group_keywords.keys())      
+            group_keywords.update({keyword : group})
+
+        other_keyword_index = len(group_keywords.keys())
         i = 0
         for year, news_list in news.items():
-            for single_news in news_list:                
+            for single_news in news_list:
                 stemmed_string = str(" ".join(map(lambda x : self.porter_stemmer.stem(x), single_news.split())))
                 if stemmed_string:
                     others_flag = 1
@@ -222,33 +264,33 @@ class RecentDevSender(object):
                         found_flag = 0
                         for element in group_list :
                             if re.findall('\\b'+element+'\\b', stemmed_string) and  found_flag == 0 :
-                                others_flag = 0  
+                                others_flag = 0
                                 news_dict = {}
                                 keyword_index = group_keywords.keys().index(str(keyword))
-                                news_dict.update({'news_id':i, 'key':year, 'news': single_news,'keyword_index':keyword_index,'keyword': str(keyword)})                                
+                                news_dict.update({'news_id':i, 'key':year, 'news': single_news,'keyword_index':keyword_index,'keyword': str(keyword)})
                                 news_list_dict.append(news_dict)
                     if others_flag == 1 :
                         news_dict = {}
-                        news_dict.update({'news_id':i,'key':year,'news': single_news,'keyword_index':other_keyword_index,'keyword': "others"})                    
-                        news_list_dict.append(news_dict)    
+                        news_dict.update({'news_id':i,'key':year,'news': single_news,'keyword_index':other_keyword_index,'keyword': "others"})
+                        news_list_dict.append(news_dict)
                     i += 1
-        
-        if  news_list_dict :                       
+
+        if  news_list_dict :
             for news_dictionary in news_list_dict:
                 keyword = ""
                 if news_dictionary.get('keyword') == 'others': keyword ='others'
-                else : keyword = str(news_dictionary.get('keyword'))            
+                else : keyword = str(news_dictionary.get('keyword'))
                 if sorted_news.has_key(keyword):
                     keyword_group = sorted_news.get(keyword)
                     keyword_group.append(news_dictionary)
                     if keyword_group : sorted_news.update({keyword : keyword_group})
                 else : sorted_news.update({keyword : [news_dictionary]})
-            
+
             for keyword in group_keywords.keys():
                 if sorted_news.has_key(keyword):
                     pass
                 else : sorted_news.update({keyword : []})
-                
+
             grouped = 0
             if grouping_flag == 0 and sorted_news:
                 keyword_matched_news=[]
@@ -259,7 +301,7 @@ class RecentDevSender(object):
                     keyword_matched_news += value
                 sorted_news = {'keyword': keyword_matched_news,'others':other_news}
                 grouped = 1
-                
+
             if grouped == 1:
                 new_d = []
                 d = sorted_news.get('keyword')
@@ -270,22 +312,22 @@ class RecentDevSender(object):
                     keyword = [str(d.get('keyword')) for d in d_list ]
                     keyword_index = (',').join([str(d.get('keyword_index')) for d in d_list])
                     news_dict.update({'news_id':news_id, 'key':d_list[0].get('key'), 'news': d_list[0].get('news'),'keyword_index':keyword_index,'keyword': (',').join(keyword),'keyword_count':len(keyword)})
-                    new_d.append(news_dict)                
+                    new_d.append(news_dict)
                 if new_d: sorted_news.update({'keyword':sorted(new_d, key=lambda k: k['keyword_count'], reverse=True)})
-                
+
             news_year_list = news.keys()
-            for year in news_year_list:                           
+            for year in news_year_list:
                 grouped_news = []
                 grouped_other_news = []
                 for key, news_list in sorted_news.items():
                     if key == 'others' :
-                        grouped_other_news = [str(news_dict.get('news')) for news_dict in  news_list if news_dict.get('key') == year]               
+                        grouped_other_news = [str(news_dict.get('news')) for news_dict in  news_list if news_dict.get('key') == year]
                     else :
-                        grouped_news += [str(news_dict.get('news')) for news_dict in  news_list if news_dict.get('key') == year]      
+                        grouped_news += [str(news_dict.get('news')) for news_dict in  news_list if news_dict.get('key') == year]
                 grouped_news += grouped_other_news
-                if grouped_news: formated_sorted_news.update({str(year):grouped_news})             
-        
-        return formated_sorted_news            
+                if grouped_news: formated_sorted_news.update({str(year):grouped_news})
+
+        return formated_sorted_news
 
 
     def replicaJson(self, recent_data):
@@ -338,14 +380,11 @@ class RecentDevSender(object):
                     new_data[year] = [each]
                 elif year in new_data:
                     new_data[year].append(each)
-        
+
         return new_data
-    
-    
-    
+
+
+
 if __name__ == '__main__':
-    
+
     RecentDevSender().gm_worker.work()
-
-
-    

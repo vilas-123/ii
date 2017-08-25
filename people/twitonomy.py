@@ -23,8 +23,8 @@ class twit(object):
     def login(self):
         try:
             print "in login"
-            display = Display(visible=0, size=(1024, 768))
-            display.start()
+            self.display = Display(visible=0, size=(1024, 768))
+            self.display.start()
             # chromedriver = '/usr/local/bin/chromedriver'
             chrome_options = webdriver.ChromeOptions()
             chrome_options.add_argument('--no-sandbox')
@@ -49,6 +49,7 @@ class twit(object):
             print "login successful"
         except Exception as e:
             print traceback.format_exc()
+            self.restartWorker()
 
     def extract(self,job,gearman_job):
         current_time = time.time()
@@ -78,7 +79,7 @@ class twit(object):
             name  = gearman_data["screen_name"]
             search_user.send_keys(name)
             search_user.send_keys(Keys.RETURN)
-            WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "hashtagsTable")))
+            WebDriverWait(self.browser, 75).until(EC.presence_of_element_located((By.ID, "hashtagsTable")))
             html = self.browser.page_source
             html = html.replace('\\\"',"'")
             html = html.replace("\'","")
@@ -100,10 +101,13 @@ class twit(object):
         
         self.browser.get("http://www.twitonomy.com/dashboard.php")
         print json.dumps(twit_analysis, indent=4)
+        print "Processing Time: ", time.time() - current_time
         return json.dumps(twit_analysis)
 
     def restartWorker(self):
         print "\nRestarting worker.."
+        self.browser.quit()
+        self.display.stop()
         subprocess.call(['chmod', 'u+x', "people/killall.sh"])
         subprocess.call("people/killall.sh", shell=True)
         print "Done"

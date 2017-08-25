@@ -41,7 +41,7 @@ class CompanyIdentifier(object):
         
         
     def blacklistFile(self):
-        blacklist = ["strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk"]
+        blacklist = ["strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch"]
         swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
         finance_keys = json.load(open("tatabot/helper/finance_spell_keys.json",'r'))
         ict_keys = json.load(open("tatabot/helper/ict_spell_keys.json",'r'))

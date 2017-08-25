@@ -58,43 +58,55 @@ class BotResponder(object):
 		user_query = redis_data["query_context"]
 		print "\nQuery: ", user_query
 		response_text = ""
-		try:
-			if tab_name in self.callFeatureFunc:
-				if tab_name == "people":
-					if redis_data["company_dict"]:
-						response_text, redis_data = personQueries(data, redis_data, user_query, socket_id)
-				else:
-					redis_data["fetched_data"][tab_name] = data
-					response_text, query_details["attributes"] = self.callFeatureFunc[tab_name](data, user_query, comp_data)
+		if "person_ppt_call" in bot_json and bot_json["person_ppt_call"]:
+			data_to_send = {
+				"name": redis_data.get("person_name",""),
+				"company": comp_data[0].get("company_name",""),
+				"query": redis_data["query_details"],
+				"session_id" : socket_id,
+				"company_id" : comp_data[0].get("id",""),
+				"background" : True,
+				"person_ppt_call": True,
+				"channel": "SFB"
+			}
+			print "Name: ", data_to_send["name"]
+			print "Company: ",data_to_send["company"]
+			print "Calling profile_finder_active to get person_ppt..."
+			self.gm_client.submit_job(str(self.worker_name_config["person_2"]), json.dumps(data_to_send), background = True)
+		else:
+			try:
+				if tab_name in self.callFeatureFunc:
+					if tab_name == "people":
+						if redis_data["company_dict"]:
+							response_text, redis_data = personQueries(data, redis_data, user_query, socket_id)
+					else:
+						redis_data["fetched_data"][tab_name] = data
+						response_text, query_details["attributes"] = self.callFeatureFunc[tab_name](data, user_query, comp_data)
+		
+				query_details["person_name"] = redis_data["person_name"]
+				query_details["company_name"] = redis_data["company_name"]
+				redis_data["query_details"] = query_details
 	
-			query_details["person_name"] = redis_data["person_name"]
-			query_details["company_name"] = redis_data["company_name"]
-			redis_data["query_details"] = query_details
-
-			
-
-			if redis_data["show_not_this_company"]:
-				not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
-				not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
-				query_details["not_this_comp_btn_resp"] = not_this_comp_btn_resp
-				if response_text and not response_text.startswith("DONT_SEND_RESPONSE"):
-					response_text = not_this_comp_btn_resp + response_text
-					query_details["suggestion"] = True
-
-			if not response_text == "DONT_SEND_RESPONSE":
-				query_details["response_text"] = response_text
-				# print json.dumps(query_details, indent=4)
-				print "Response: ", response_text
-				print "Submitting background job to decider.."
+				if redis_data["show_not_this_company"]:
+					not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
+					not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
+					query_details["not_this_comp_btn_resp"] = not_this_comp_btn_resp
+					if response_text and not response_text.startswith("DONT_SEND_RESPONSE"):
+						response_text = not_this_comp_btn_resp + response_text
+						query_details["suggestion"] = True
+	
+				if not response_text == "DONT_SEND_RESPONSE":
+					query_details["response_text"] = response_text
+					# print json.dumps(query_details, indent=4)
+					print "Response: ", response_text
+					print "Submitting background job to decider.."
+					self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
+	
+			except Exception as e:
+				print "Error in bot_responder:\n", traceback.format_exc()
+				query_details["response_text"] = ""
 				self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
 
-		except Exception as e:
-			print "Error in bot_responder:\n", traceback.format_exc()
-			query_details["response_text"] = ""
-			self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
-
-		# if comp_data and comp_data_received:
-		# 	if str(comp_data[0]["id"]) == str(comp_data_received[0]["id"]):
 		self.redis_obj.setex(socket_id, self.ttl, json.dumps(redis_data))
 		return json.dumps({})
 	

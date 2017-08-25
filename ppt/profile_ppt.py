@@ -68,7 +68,7 @@ class PersonProfile(object):
     def checkMongo(self, name, company_id):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
-        name = re.sub("[^A-Za-z0-9]","",name)
+        name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
         return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
         mongo_obj.close()
         if return_value:
@@ -79,7 +79,7 @@ class PersonProfile(object):
     def saveMongo(self,name, company, company_id, link):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
-        name = re.sub("[^A-Za-z0-9]","",name)
+        name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
         company = re.sub("[^A-Za-z0-9 ]","",company)
         coll_obj.insert_one(dict(name = name, company_id = company_id, company_name = company, link = link))
         mongo_obj.close()   
@@ -529,8 +529,6 @@ class PersonProfile(object):
         print "call to pppt ===================>>>>>-=-=-=-=-="
         company_id = data.get("company_id", "")
         company = data.get("company", "")
-        import pdb
-        pdb.set_trace()
         link = self.checkMongo(data["name"], company_id)
         if not link:
             print "generating powerpoint ...\n"

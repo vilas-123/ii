@@ -920,6 +920,10 @@ function clearData(){
     $('#sec8').removeClass('active');
     $('#sec9').removeClass('active');
 
+    $('.swot-sec-overlay').fadeOut();
+    $('.swot-sec-overlay').removeClass('animated zoomIn');
+    $('.swot-sec-overlay').addClass('animated zoomOut');
+
     var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations"];
     for(var row in ar){
         $('#'+ar[row]).addClass('disabled');
@@ -1046,6 +1050,9 @@ jQuery( document ).ready(function() {
     $('.nav-tabs li').on('click',function(){
         //$(".tab-pane").each(function () { $(this).highcharts().reflow()})
         $(window).trigger('resize');
+        $('.swot-sec-overlay').fadeOut();
+        $('.swot-sec-overlay').removeClass('animated zoomIn');
+        $('.swot-sec-overlay').addClass('animated zoomOut');
         //$(".readmore-limit").niceScroll();
 
     });

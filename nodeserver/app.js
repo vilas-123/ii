@@ -47,19 +47,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 app.use(cookieParser());
 
 
-var connection = mysql.createPool(config_node.db);
-var sessionStore = new MySQLStore({},connection);
-var getStore =  new db_lib(connection);
-var sessionMiddleware = session({
 
-    key: 'tata_login',
-    secret: 'tata',
-    store: sessionStore,
-    resave: false,
-    saveUninitialized: false,
-    cookie: { secure: false,  }
-});
-app.use(sessionMiddleware);
 /** render html with error msg**/
 app.engine('html', require('ejs').renderFile);
 app.set('view engine', 'html');
@@ -73,7 +61,19 @@ app.use('/css',express.static('../web/css'));
 app.use('/js',express.static('../web/js'));
 
 
+var connection = mysql.createPool(config_node.db);
+var sessionStore = new MySQLStore({},connection);
+var getStore =  new db_lib(connection);
+var sessionMiddleware = session({
 
+    key: 'tata_login',
+    secret: 'tata',
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { secure: false,  }
+});
+app.use(sessionMiddleware);
 
 
 
@@ -103,6 +103,43 @@ function sendCallToPlatform(query_obj){
       });
  });
 }
+
+/*
+*
+*/
+
+function emitToAllSockets(sid, id, type, data, event_name){
+  console.log("=========***************",id, type, data);
+  common.getOnlineSockets(type,redisclient,id,function(err, sdata){
+      if (err) {
+        console.log("errr",err);
+        if (sid) {
+              io.to(sid).emit(event_name, data);
+        }
+
+      } else {
+        if (!common.isEmpty(sdata)) {
+            for (var id in sdata) {
+              if (sdata[id]) {
+                console.log("list of socket", id);
+                  if (sdata[id] != sid) {
+                      io.to(sdata[id]).emit(event_name, data);
+                  }
+              }
+            }
+        } else {
+          if (sid) {
+                io.to(sid).emit(event_name, data);
+          }
+        }
+      }
+
+  });
+}
+
+
+
+
 
 /*
 * Functionality for routing
@@ -205,12 +242,12 @@ app.get('/admin', function(req, res) {
     }
 });
 
-// for feedback page
+// for feedback pagemitToAllSocketse
 app.get('/feedback', function(req, res) {
     if (req.session.admin_name) {
         res.render('feedback', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
-      res.render('login', {message: ''});
+    res.redirect("/admin");
     }
 });
 
@@ -220,7 +257,7 @@ app.get('/topaccount', function(req, res) {
     if (req.session.admin_name) {
         res.render('top_account_searches', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
-      res.render('login', {message: ''});
+      res.redirect("/admin");
     }
 });
 
@@ -229,7 +266,7 @@ app.get('/download', function(req, res) {
     if (req.session.admin_name) {
         res.render('failedDownload', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
-      res.render('login', {message: ''});
+      res.redirect("/admin");
     }
 });
 
@@ -238,7 +275,7 @@ app.get('/failedqueries', function(req, res) {
     if (req.session.admin_name) {
         res.render('failedQueries', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
-      res.render('login', {message: ''});
+      res.redirect("/admin");
     }
 });
 
@@ -253,7 +290,7 @@ app.get('/chats/:id?', function(req, res) {
     if (req.session.admin_name) {
         res.render('communication', {username:req.session.admin_name,  host: serverIp, port: serverPort, user_id:user_id});
     } else{
-      res.render('login', {message: ''});
+      res.redirect("/admin");
     }
 });
 
@@ -302,9 +339,11 @@ socket.on("connected", function(data) {
   console.log('socket.io connect');
 
   if (socket.request.session.admin_name && socket.request.session.user_id) {
+    console.log("connected------------------", socket.request.session.admin_name);
     var starttime = socket.request.session.time_for_login;
     common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});
   } else if(socket.request.session.type){
+    console.log("connected------------------");
     var starttime = socket.request.session.time_for_login;
     common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, starttime ,0, redisclient, function(err,data){});
   }
@@ -674,6 +713,9 @@ socket.on("connected", function(data) {
                 is_query = false;
               }
           }
+          var send_data = {"answer_text":data.query, "type":"user"}
+          emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+          emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
 
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
 
@@ -767,9 +809,14 @@ socket.on("connected", function(data) {
       });
 
       socket.on("response_decider", function(data){
-          // console.log("received response from response_decider" + data);
+          console.log("received response from response_decider",data);
           sid = data.sessionId;
-          io.to(sid).emit('resp_message_bot', data);
+          console.log("SESSION",socket.request.session.type);
+          emitToAllSockets(sid, socket.request.session.user_id, socket.request.session.type, data, "resp_message_bot");
+          //send updated answer to admin also
+          data['type'] = "bot";
+          emitToAllSockets(null, 0, 'admin', data, "resp_message_bot_to_admin");
+
 
       });
 
@@ -1009,6 +1056,7 @@ socket.on("connected", function(data) {
     var t_zone = data.t_zone;
     var flag = data.flag;
     var name = data.name ? data.name : '';
+    var time_stamp = data.time_stamp ? data.time_stamp : 0;
 
     // TODO: add selected user on top
     if (flag == "online") {
@@ -1038,7 +1086,8 @@ socket.on("connected", function(data) {
     }
     // if user_id present then get profile and chats
     if (user_id > 0) {
-      if (data.time_stamp <= 0) {
+      console.log();
+      if (time_stamp <= 0) {
         var input = {"userId":user_id,"socketId": socket.id,"flag":"by_userid"}
         dataToSend = JSON.stringify(input);
         var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
@@ -1084,7 +1133,7 @@ socket.on("connected", function(data) {
 
 
 
-      var time_stamp = data.time_stamp ? data.time_stamp : 0;
+
       console.log("timeeeeeeeeeee",time_stamp);
       common.getChatLog('normal', getStore ,user_id,limit,time_stamp,t_zone, function(err,data){
           if (err) {

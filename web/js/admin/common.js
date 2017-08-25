@@ -29,7 +29,7 @@ function checkObject(object){
 
   var loader = "<div class='loaderOverlay'></div>";
   var alert = "<div class='errorOverlay'>Data not found</div>";
- 
+
 
 
 
@@ -99,9 +99,9 @@ $(document).ready(function(){
   } catch (e) {
     // TODO: handle error;
   }
-  // socket.on("connect",function(data){
-  //     socket.emit("connected",{});
-  // });
+  socket.on("connect",function(data){
+      socket.emit("connected",{});
+  });
 
   // initiaze dates
   $('.input-daterange').datepicker({
@@ -269,12 +269,12 @@ $(document).ready(function(){
 */
 function createTable(data, divId){
 
-  
+
 
   var html = '';
   var  no_of_tablerow = 0;
 
-  $("#" + divId).siblings(".loaderOverlay").show(); 
+  $("#" + divId).siblings(".loaderOverlay").show();
 
   if (checkObject(data)) {
 
@@ -363,7 +363,7 @@ function createTable(data, divId){
         setTimeout(function(){
         $("#" + divId).siblings(".loaderOverlay").hide();
         $("#" + divId).siblings(".errorOverlay").show();
-      } , 1000); 
+      } , 1000);
 
       }
     return html;
@@ -374,8 +374,3 @@ function tableForGivenData(data, key , divId){
     var html = createTable(data[key], divId);
     $('#' + divId).html(html);
   }
-
-
-
-
-

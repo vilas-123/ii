@@ -435,6 +435,45 @@ var Common = function () {};
 
 
     /*
+    * this function used for get and set online socket list
+    * params type, data
+    * return list of online sockets
+    */
+    Common.prototype.getOnlineSockets = function(type,redisclient,id,cb){
+      var socket_list = [];
+      redisclient.get(type, function(err, reply) {
+        if (err) {
+            console.log("error",err);
+            cb(err,null);
+        } else {
+
+              if (!isEmpty(reply)) {
+                  try {
+                      reply = JSON.parse(reply);
+                      for (var ids in reply) {
+                          if (id !=0 && id == ids) {
+                              socket_list = reply[ids]['socket'];
+                              break;
+                          } else if (id == 0){
+                            socket_list.push.apply(socket_list, reply[ids]['socket']);
+                          }
+                      }
+                      console.log("found sockets",socket_list, type);
+                      cb(null,socket_list);
+                  } catch (e) {
+                     console.log("error in parsing online users",e);
+                  }
+            } else {
+              cb(null,socket_list);
+            }
+        }
+      });
+    };
+
+
+
+
+    /*
     * this function used for get and set online users info
     * params type, data
     * return list of online users
@@ -748,7 +787,7 @@ var Common = function () {};
             for (var i = 0; i < data.length; i++) {
 
                 if (data[i][key] == value) {
-                    console.log("**********",i,value);
+                    // console.log("**********",i,value);
                     return i;
                 }
             }
@@ -762,7 +801,7 @@ var Common = function () {};
           */
           Common.prototype.getChatLog = function(type, getStore,user_id, limit, time_stamp, t_zone,cb){
              var params = {"type":type,  "limit":limit, "time_stamp":time_stamp, "user_id":user_id};
-             console.log("params", t_zone);
+            //  console.log("params", t_zone);
              var final_data = [];
              var last_timestamp = 0;
               getStore.logDb.getChatLog(params,function(err, data){
@@ -799,7 +838,7 @@ var Common = function () {};
                             }
 
                           }
-                          console.log("all_chat",final_data,last_timestamp);
+                          // console.log("all_chat",final_data,last_timestamp);
                           cb(null,{"data":final_data, "timestamp":last_timestamp});
 
                     } else {

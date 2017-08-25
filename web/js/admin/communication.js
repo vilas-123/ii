@@ -229,7 +229,7 @@ function onlinechat(messages, type, flag){
 
           $('.chatTextBoxWrp').animate({
                  scrollTop: org_div_old - 100},
-                 30);
+                 10);
 
 
         resetButtons();
@@ -248,6 +248,26 @@ function resetButtons(){
   $('.userTxt input[type=button]').css("width","100%");
 }
 
+
+/*
+ * this function gets id of current user
+ * params null
+ * return userID if any otherwise 0
+ */
+function getUserId(){
+  var user_id = $('#host_port').attr('data-user');
+  if (!user_id) {
+    user_id = 0;
+  }
+  return user_id;
+}
+
+
+/*
+ * send initail requaest to server
+ * params null
+ * return null
+ */
 function initChats(){
 
 
@@ -255,26 +275,37 @@ function initChats(){
     if($('#allUsersList').hasClass("selected")){
       flag = "all";
     }
-    var user_id = $('#host_port').attr('data-user');
-    if (!user_id) {
-      user_id = 0;
-    }
+    var user_id = getUserId();
     getProfile(user_id,flag);
 
 }
 
+
+
+/*
+ * send server requast call for profile only
+ * params null
+ * return null
+ */
 function getProfile(id, flag){
   timestamp = 0;
   scroll_flag = true;
   socket.emit("init_chat_page",{user_id:id,"t_zone":getTimeZone(),"flag":flag, "name":''});
 }
 
+
+/*
+ * send load history of msgs from server
+ * params null
+ * return null
+ */
+
 function createChats(data){
   if (checkObject(data)) {
 
     scroll_flag = true;
     console.log(data.timestamp);
-    if (timestamp>0) {
+    if (timestamp > 0) {
       if(!jQuery(".scroll-div").length)
           jQuery("#chat_message_container").find(".OppUserTxt:first").addClass("scroll-div");
 
@@ -305,8 +336,8 @@ function createChats(data){
 
       if ($('.scroll-div').length) {
         $('.chatTextBoxWrp').animate({
-               scrollTop:$('.scroll-div').offset().top - 100 },
-               30);
+               scrollTop:$('.scroll-div').offset().top - 150 },
+               10);
       }
       if(jQuery(".scroll-div").length)
           jQuery("#chat_message_container").find(".OppUserTxt").removeClass("scroll-div");
@@ -319,21 +350,77 @@ function createChats(data){
 }
 
 
-
+/*
+ * send load userlist from server when searched by name
+ * params flag for online or offline users
+ * return null
+ */
 function sendRequest(flag, name){
 
   $("#chatUserList").siblings(".loaderOverlay").show();
   socket.emit("init_chat_page",{"t_zone":getTimeZone(),"flag":flag, "name":name});
 }
 
+/*
+ * get current time for append msgs
+ * params null
+ * return curent time string
+ */
+function getCurrentTime(){
+  var date = new Date();
+   var timestamp = date.toLocaleString('en-US', { hour: 'numeric',minute:'numeric', hour12: true });
+   return timestamp;
+}
 
 
+
+/*
+ * append realtime msgs
+ * params data object from server
+ * return null
+ */
+function createAppendChat(data){
+  var msg = {};
+  if (checkObject(data)) {
+      if (data.answer_text) {
+          msg['msg'] = data.answer_text;
+      }
+      if (data.response_text) {
+          msg['msg'] = data.response_text;
+      }
+
+    console.log(getCurrentTime());
+      msg['time'] = getCurrentTime();
+      onlinechat(msg, data.type,0);
+
+  }
+}
+
+
+// variables are used for select users
 var no_of_selected = 0;
 var arrayOf_selectedUsers = [];
 
+/*
+ * clear chat when user changes
+ * params null
+ * return null
+ */
 function clearchat(){
       $('#chat_message_container').html("");
 }
+
+
+/*
+ * clear send comment to bot
+ * params text
+ * return null
+ */
+function sendComment(msg){
+  var user_id = getUserId();
+  socket.emit("send_msg_to_bot_from_admin",{user_id:user_id,"t_zone":getTimeZone()});
+}
+
 
 
 $(document).ready(function(){
@@ -346,9 +433,10 @@ $(document).ready(function(){
         verticalTrackClass: 'track3',
         verticalHandleClass: 'handle3'
     }).bind('scroll', function() {
+      // load history on scroll
     if (this.scrollTop === 0 && !scroll_flag) {
       scroll_flag = true;
-      var user_id = $('#host_port').attr('data-user');
+      var user_id = getUserId();
       socket.emit("init_chat_page",{user_id:user_id,"t_zone":getTimeZone(),"flag":"","limit":10, "time_stamp": timestamp, "name":''});
     } else {
       scroll_flag = false;
@@ -360,6 +448,11 @@ $(document).ready(function(){
     //REQUEST DATA FROM SERVER
     initChats();
 
+    //get updates of chat from server
+    socket.on("resp_message_bot_to_admin",function(data){
+      createAppendChat(data);
+      console.log("()()()()",data);
+    });
     //get data from server
     socket.on("send_data_chat",function(data){
 
@@ -378,7 +471,12 @@ $(document).ready(function(){
               createUserList(data.online_users.data, 1);
           }
           // set profile_info if any
-          createUserProfile(data.profile_info);
+          if (data.profile_info) {
+              createUserProfile(data.profile_info);
+          } else{
+
+          }
+
           createChats(data.user_chat);
 
 
@@ -394,19 +492,6 @@ $(document).ready(function(){
       }
     });
 
-    // $('#chat_message_container').on('scroll',function(){
-    //   var hg = $(this).prop('scrollHeight') * 10/100;
-    //     console.log("$('.handle3').offset().top",$('.handle3').offset(), hg);
-    //
-    //     if ($('.handle3').offset().top <= hg && !scroll_flag) {
-    //         // TODO: call for history
-    //
-    //
-    //     } else {
-    //       // scroll_flag = false;
-    //     }
-    // });
-
 
 //Total selected users on chat page
 $("#noOfselectedUser").text(no_of_selected + " selected");
@@ -416,7 +501,7 @@ $("#noOfselectedUser").text(no_of_selected + " selected");
 $(document).on('click', '#chatUserList .list-group-item',function(event){
       no_of_selected = 0;
       arrayOf_selectedUsers;
-
+      timestamp = 0;
     if(event.ctrlKey){
       //$(this).toggleClass("selected");
 
@@ -478,8 +563,19 @@ $(document).on('click', '#allUsersList',function(){
   sendRequest("all");
 
   });
-//for text input event
+//for serach text input event
 $("#name_search").on("keypress",function(event){
+  var keycode = event.keyCode || event.which;
+  if(keycode == '13') {
+    if ($(this).val() && $(this).val().trim() !== '') {
+        sendRequest("all",$(this).val());
+    }
+
+  }
+});
+
+//for  input event
+$("#comment").on("keypress",function(event){
   var keycode = event.keyCode || event.which;
   if(keycode == '13') {
     if ($(this).val() && $(this).val().trim() !== '') {

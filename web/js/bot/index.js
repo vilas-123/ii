@@ -57,7 +57,7 @@ function changeStats(stats) {
 
 socket.on('connect', function(){
     var timestmp = new Date().getHours();
-
+    console.log("in connect event");
     socket.emit("connected",{});
 
     socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag});
@@ -90,6 +90,7 @@ socket.on('cli_connected', function(data) { //connected event
 
 socket.on('ur_id', function(data) { //connected event
     stats = data.stats;
+    console.log("in urrrrrrrrrrrrr");
     changeStats(stats);
     myId = data.conId;
 });

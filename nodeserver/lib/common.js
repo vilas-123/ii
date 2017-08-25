@@ -471,6 +471,44 @@ var Common = function () {};
     };
 
 
+    /*
+    * this function used for get online user ids
+    * params type
+    * return list of online users
+    */
+    Common.prototype.getOnlineIDs = function(type, redisclient, id, msg, getStore, cb){
+      var id_list = [];
+      var flag = false;
+      redisclient.get(type, function(err, reply) {
+        if (err) {
+            console.log("error",err);
+            cb(err,null);
+        } else {
+          if (reply) {
+            try {
+              reply = JSON.parse(reply);
+              for (var row in reply) {
+                if (row) {
+                    id_list.push(parseInt(row));
+                }
+              }
+              console.log("also here",id_list, id);
+              if (id_list.indexOf(id) === -1) {
+                  flag = true;
+                  getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg}, function(){});
+              }
+
+          }
+          catch (e) {
+              console.log("error",e);
+          }
+          cb(null,flag);
+        }
+      }
+      });
+    };
+
+
 
 
     /*
@@ -655,7 +693,7 @@ var Common = function () {};
 
         params['qid'] = data.qid;
         params['answer'] = data.answer;
-        params['source'] = '';
+        params['source'] = data.source ? data.source : '';
         getStore.logDb.setLog(params,function(err, data){
             if (err) {
                 console.log("error",err);
@@ -850,6 +888,52 @@ var Common = function () {};
 
             };
 
+            /*
+            * this function used for save notification if user is offline and send online users socket
+            * return list of sockets
+            */
+            Common.prototype.sendComments = function(params, getStore, redisclient, type, cb){
 
+               var final_data = [];
+               var ofline_users = [];
+               var online_users = [];
+               redisclient.get(type, function(err, reply) {
+                 if (err) {
+                     console.log("error",err);
+                     cb(err,null);
+                 } else {
+                     if (!isEmpty(reply)) {
+                       try {
+                         reply = JSON.parse(reply);
+
+                           // created for sorting
+                           var reply_array = [];
+                           for (var id in reply) {
+                             var indx = params.user_list.indexOf(id);
+                             if (indx !== -1) {
+                                  online_users.push(id);
+                             } else {
+
+                               ofline_users.push(params.user_list[indx]);
+                             }
+
+                           }
+                           console.log("&&&&&&&&&&&&uuuuuuuuuuu", online_users);
+                           if (!isEmpty(ofline_users)) {
+                              getStore.logDb.setNotificationLog({user_list: ofline_users, id:params.id, comment:params.comment}, function(){});
+                           }
+
+
+                         } catch (e) {
+                             console.log("error",e);
+                         }
+
+                         cb(null, online_users);
+
+                       }
+                  }
+                });
+
+            }
 
     module.exports = new Common();

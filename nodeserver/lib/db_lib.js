@@ -497,6 +497,52 @@ module.exports = function(connection) {
 
           getResult(sql, params,0, cb);
         },
+        /*get top users on query*/
+        setNotificationLog : function(data, cb) {
+
+
+          var starttime;
+          starttime = moment().utc().unix();
+
+          var sql = 'INSERT INTO ?? (??, ??, ??) VALUES (?, ?, ?)';
+
+          var params = [
+            "notificationDB",
+            "notification",
+            "userId",
+            "createdOn",
+            data.comment,
+            data.id,
+            starttime
+          ];
+
+          getquery(sql, params, function(err, sdata){
+               if(err){
+                  return cb && cb(error);
+               } else{
+                 console.log("&&&&&&&&&&&&&",sdata);
+                 if (data && sdata.insertId) {
+                    var nid = sdata.insertId;
+                    var sub_sql = 'INSERT INTO ?? (??, ??) VALUES (?, ?)';
+                    var values = [];
+                    for (var i = 0; i < data.user_list.length; i++) {
+                        values.push([nid, data.user_list[i]]);
+                    }
+                    var sub_params = ["notification_userDB","notificationId", "userId", [values]];
+                    getResult(sql, params,0, function(err, data){
+                      if (err) {
+                        console.log("error in notification",err);
+                      }
+                    });
+
+                 }
+
+                 cb(null, data);
+               }
+
+          },"insert");
+
+        },
 
     }
 

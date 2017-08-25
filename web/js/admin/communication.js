@@ -175,7 +175,7 @@ function onlinechat(messages, type, flag){
              }
 
              if(messages.time){
-              html += "<span class='pingTimeLeft'>"+ messages.time +"</span>"
+              html += "<span class='pingTimeLeft' data-qid='"+messages.qid+"'>"+ messages.time +"</span>"
              }
 
 
@@ -361,6 +361,8 @@ function sendRequest(flag, name){
   socket.emit("init_chat_page",{"t_zone":getTimeZone(),"flag":flag, "name":name});
 }
 
+
+
 /*
  * get current time for append msgs
  * params null
@@ -382,6 +384,10 @@ function getCurrentTime(){
 function createAppendChat(data){
   var msg = {};
   if (checkObject(data)) {
+    var uid = getUserId();
+    console.log("-----------",uid, data.user_id);
+    // add msg if user is selected
+    if (uid == data.user_id) {
       if (data.answer_text) {
           msg['msg'] = data.answer_text;
       }
@@ -392,6 +398,8 @@ function createAppendChat(data){
     console.log(getCurrentTime());
       msg['time'] = getCurrentTime();
       onlinechat(msg, data.type,0);
+    }
+
 
   }
 }
@@ -412,14 +420,43 @@ function clearchat(){
 
 
 /*
+* function for get last qid
+* params null
+* returns qid
+*/
+function getQid(){
+  var qid = 0;
+  if($(".pingTimeLeft").length){
+    console.log("66666666666666666666", $("#chat_message_container").find(".pingTimeLeft:last"));
+    qid = $("#chat_message_container").find(".pingTimeLeft:last").attr('data-qid');
+  }
+
+  return qid;
+}
+
+
+/*
  * clear send comment to bot
  * params text
  * return null
  */
 function sendComment(msg){
   var user_id = getUserId();
-  socket.emit("send_msg_to_bot_from_admin",{user_id:user_id,"t_zone":getTimeZone()});
-}
+  var qid = getQid();
+  if (arrayOf_selectedUsers.length > 0) {
+
+        if (arrayOf_selectedUsers.length == 1 && user_id == arrayOf_selectedUsers[0] && qid > 0) {
+            console.log("called qith");
+            socket.emit("send_msg_to_bot_from_admin",{user_id:[user_id],qid:qid,"t_zone":getTimeZone(),"comment":msg});
+
+          } else {
+            socket.emit("send_msg_to_bot_from_admin",{user_id:arrayOf_selectedUsers,qid:qid,"t_zone":getTimeZone(),"comment":msg});
+          }
+    } else{
+
+
+    }
+}    
 
 
 
@@ -451,7 +488,6 @@ $(document).ready(function(){
     //get updates of chat from server
     socket.on("resp_message_bot_to_admin",function(data){
       createAppendChat(data);
-      console.log("()()()()",data);
     });
     //get data from server
     socket.on("send_data_chat",function(data){
@@ -499,8 +535,8 @@ $("#noOfselectedUser").text(no_of_selected + " selected");
 
 //
 $(document).on('click', '#chatUserList .list-group-item',function(event){
-      no_of_selected = 0;
-      arrayOf_selectedUsers;
+      // no_of_selected = 0;
+      // arrayOf_selectedUsers = [];
       timestamp = 0;
     if(event.ctrlKey){
       //$(this).toggleClass("selected");
@@ -509,7 +545,6 @@ $(document).on('click', '#chatUserList .list-group-item',function(event){
         console.log("true");
         $(this).removeClass("selected");
         var inx = arrayOf_selectedUsers.indexOf($(this).attr("data-userid"));
-        console.log("value:" + $(this).attr("data-userid") + "  index: " + inx);
         arrayOf_selectedUsers.splice(inx, 1);
       }else{
         //console.log("false");
@@ -517,13 +552,21 @@ $(document).on('click', '#chatUserList .list-group-item',function(event){
         arrayOf_selectedUsers.push($(this).attr("data-userid"));
       }
 
+
+
     }else{
         $(this).addClass("selected");
         arrayOf_selectedUsers = [];
         arrayOf_selectedUsers.push($(this).attr("data-userid"));
 
         $(this).siblings().removeClass("selected");
+
+        clearchat();
         var usrId = $(this).attr('data-userid');
+        $('#host_port').attr('data-user', usrId);
+
+        //UserProfileInfo(usrId);
+        getProfile(usrId,"");
 
     }
 
@@ -532,14 +575,9 @@ $(document).on('click', '#chatUserList .list-group-item',function(event){
 
     console.log(arrayOf_selectedUsers);
 
-    $('#chatUserList .list-group-item').removeClass("selected");
-    $(this).toggleClass("selected");
-    clearchat();
-    var usrId = $(this).attr('data-userid');
-    $('#host_port').attr('data-user', usrId);
+    // $('#chatUserList .list-group-item').removeClass("selected");
+    // $(this).toggleClass("selected");
 
-    //UserProfileInfo(usrId);
-    getProfile(usrId,"");
 
 
   });
@@ -579,7 +617,8 @@ $("#comment").on("keypress",function(event){
   var keycode = event.keyCode || event.which;
   if(keycode == '13') {
     if ($(this).val() && $(this).val().trim() !== '') {
-        sendRequest("all",$(this).val());
+      console.log("0000000000000000",$(this).val());
+        sendComment($(this).val());
     }
 
   }

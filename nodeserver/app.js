@@ -109,32 +109,35 @@ function sendCallToPlatform(query_obj){
 */
 
 function emitToAllSockets(sid, id, type, data, event_name){
-  console.log("=========***************",id, type, data);
-  common.getOnlineSockets(type,redisclient,id,function(err, sdata){
-      if (err) {
-        console.log("errr",err);
-        if (sid) {
-              io.to(sid).emit(event_name, data);
-        }
-
-      } else {
-        if (!common.isEmpty(sdata)) {
-            for (var id in sdata) {
-              if (sdata[id]) {
-                console.log("list of socket", id);
-                  if (sdata[id] != sid) {
-                      io.to(sdata[id]).emit(event_name, data);
-                  }
-              }
-            }
-        } else {
+  console.log("=========***************",id, type, data, event_name);
+  if (type && data && event_name) {
+    common.getOnlineSockets(type,redisclient,id,function(err, sdata){
+        if (err) {
+          console.log("errr",err);
           if (sid) {
                 io.to(sid).emit(event_name, data);
           }
-        }
-      }
 
-  });
+        } else {
+          if (!common.isEmpty(sdata)) {
+              for (var id in sdata) {
+                if (sdata[id]) {
+                  console.log("list of socket", sdata[id]);
+                    // if (sdata[id] != sid) {
+                        io.to(sdata[id]).emit(event_name, data);
+                    // }
+                }
+              }
+          } else {
+            if (sid) {
+                  io.to(sid).emit(event_name, data);
+            }
+          }
+        }
+
+    });
+  }
+
 }
 
 
@@ -713,7 +716,7 @@ socket.on("connected", function(data) {
                 is_query = false;
               }
           }
-          var send_data = {"answer_text":data.query, "type":"user"}
+          var send_data = {"answer_text":data.query, "type":"user", user_id:socket.request.session.user_id }
           emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
           emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
 
@@ -722,7 +725,7 @@ socket.on("connected", function(data) {
             if(data.channel === "ui"){
                 var cust_info = {'firstName':'', 'lastName':''};
 
-                var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', "qid":qid, 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip};
+                var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', "qid":qid, 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip ,"user_id":socket.request.session.user_id};
 
             }else{
                 var query_obj = JSON.parse(data);
@@ -811,8 +814,19 @@ socket.on("connected", function(data) {
       socket.on("response_decider", function(data){
           console.log("received response from response_decider",data);
           sid = data.sessionId;
-          console.log("SESSION",socket.request.session.type);
-          emitToAllSockets(sid, socket.request.session.user_id, socket.request.session.type, data, "resp_message_bot");
+          common.getOnlineIDs('normal',redisclient, data.user_id,data.response_text, getStore, function(err, sdata){
+              if (err) {
+
+              } else{
+                console.log("called here", sdata);
+                if (!sdata) { // user is offline so no need to send msgs
+                    emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
+                }
+
+              }
+
+          });
+
           //send updated answer to admin also
           data['type'] = "bot";
           emitToAllSockets(null, 0, 'admin', data, "resp_message_bot_to_admin");
@@ -1196,6 +1210,41 @@ socket.on("connected", function(data) {
         }
 
     });
+  });
+
+  // event for get data for to download page
+  socket.on('send_msg_to_bot_from_admin', function(data){
+    console.log("filterrrrrrrrrrrrrrrrr",data);
+    var user_list = data.user_id ? data.user_id : 0;
+    var qid = data.qid ? data.qid : 0;
+    var t_zone = data.t_zone ? data.t_zone : 0;
+    var comment = data.comment ? data.comment : 0;
+    var params = {};
+    if (qid > 0) {
+        params = {"qid":qid, "answer":comment , "source": "admin"}
+        common.updateAnswerLog(params, getStore);
+    }
+    var id = 0;
+    if (socket.request.session.user_id) {
+        id = socket.request.session.user_id;
+    }
+    var params = {"user_list":user_list, t_zone:t_zone, comment:comment, id: id}
+    common.sendComments(params, getStore, redisclient,'normal',function(err, sdata){
+      if (err) {
+          console.log("error in sending notification", err);
+      }
+      if (!common.isEmpty(sdata)) {
+          console.log("data--------",sdata);
+          var send_data = {"response_text":comment, "type":"bot", "notification": true}
+          for (var i = 0; i < sdata.length; i++) {
+            if (sdata[i]) {
+                emitToAllSockets(null, sdata[i], 'normal', send_data, "resp_message_bot");
+            }
+
+          }
+      }
+    });
+
   });
 
 

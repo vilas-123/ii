@@ -97,6 +97,7 @@ class TataChatClass(object):
             session_id = json_data["uId"]
             user_query = json_data["query"]
             query_id = json_data["qid"]
+            user_id = json_data["user_id"]
             redis_data = self.getRedisData(session_id)
             self.checkLoginObj()
             redis_data["session_id"] = session_id
@@ -110,6 +111,7 @@ class TataChatClass(object):
                 redis_data["show_not_this_company"] = False
                 if json_data["query"].strip().lower() == "not this company":
                     user_query = redis_data["query_context"]
+                    query_id = redis_data["query_context_id"]
                     redis_data["classifier_user_query"] = user_query
                     company_options = redis_data["searched_company"]
                     selected_company_id = redis_data["company_dict"][0]["id"]
@@ -121,7 +123,7 @@ class TataChatClass(object):
                     redis_data = self.resetCompanyContext(redis_data)
                     redis_data["fetched_data"]["person_profile"] = {}
                 else:
-                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query, query_id, user_id)
                     redis_data["classifier_user_query"] = user_query
             elif redis_data["company_suggestion_asked"]:
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Company Selection Block-=-=-=-=-=-=-=-", redis_data, "\n"
@@ -144,7 +146,7 @@ class TataChatClass(object):
                     redis_data["classifier_user_query"] = user_query
                     redis_data["classifier_label"] = ""
 
-                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query, query_id, user_id)
                 if redis_data["company_dict"]:
                     company_name = redis_data["company_dict"][0]["company_name"]
                     redis_data["company_name"] = company_name
@@ -166,18 +168,18 @@ class TataChatClass(object):
                     redis_data["classifier_user_query"] = user_query
                     redis_data["classifier_label"] = ""
 
-                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
+                    redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query, query_id, user_id)
             elif redis_data["fetched_multiple_companies"]:
                 user_query = redis_data["query_context"]
                 query_id = redis_data["query_context_id"]
                 redis_data["classifier_user_query"] = user_query
                 redis_data["fetched_multiple_companies"] = False
 
-                redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
+                redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query, query_id, user_id)
 
             else:
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
-                redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query )
+                redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query, query_id, user_id )
 
             # if redis_data["asked_company"]:
             #     redis_data["asked_company"] = False
@@ -285,6 +287,7 @@ class TataChatClass(object):
             response["data_json"] = redis_data["query_details"].get("data_json",{})
             response["person_name"] = person_name
             response["company_name"] = company_name
+            response["user_id"] = redis_data["query_details"].get("user_id",0)
 
             if redis_data["show_not_this_company"]:
                 not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
@@ -330,7 +333,7 @@ class TataChatClass(object):
                 redis_data["fetched_data"][key] = data
         return redis_data
 
-    def callLightAPI(self, user_query, redis_data,query_id):
+    def callLightAPI(self, user_query, redis_data,query_id, user_id):
         print "----"*10
         session_id = redis_data["session_id"]
         person_name = redis_data["person_name"]
@@ -341,6 +344,7 @@ class TataChatClass(object):
                           "sessionId":session_id,
                           "person_name":person_name,
                           "company_name": company_name,
+                          "user_id": user_id,
                           "channel": "light"}
         # if not self.allStopwordQuery(user_query):
         print "Background call to LightAPI"
@@ -366,8 +370,8 @@ class TataChatClass(object):
         if filter(lambda word: word not in stop_on,word_tokenize(query.lower())):flag = False
         return flag
 
-    def coreExtraction(self, json_data, redis_data, response, user_query,query_id):
-        redis_data = self.callLightAPI(user_query, redis_data,query_id)
+    def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id):
+        redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         redis_data["resolved_company_names"] = []

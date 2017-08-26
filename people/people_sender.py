@@ -2,6 +2,8 @@ import json, gearman, re
 import traceback
 from people.constructTree import ConstructTree
 from people.discoverPeople import KeyPeopleDiscover
+from common.mongo_get_store import MongoGetStore
+from common.platform_redis import PlatfromCacheDb
 from copy import deepcopy
 from socketIO_client import SocketIO
 from pprint import pprint
@@ -17,6 +19,8 @@ class PeopleSender(object):
 		# with open("./people/department_list.json") as f:
 		# 	self.department_list = json.load(f)
 		self.make_tree = ConstructTree()
+		self.mongo_obj = MongoGetStore()
+		self.cache_obj = PlatfromCacheDb()
 		self.discover_obj = KeyPeopleDiscover()
 		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -366,8 +370,6 @@ class PeopleSender(object):
 				# 			ppt_data = [gen_people]
 				
 				# data_for_ppt["data"] = ppt_data
-				# import pdb
-				# pdb.set_trace()
 				if 'data' in data_for_ppt and 'people' in data_for_ppt['data']:
 					if not len(data_for_ppt['data'].keys()) == 1:
 						del data_for_ppt['data']['people']
@@ -376,95 +378,196 @@ class PeopleSender(object):
 		except Exception:
 			print "ERROR in pptCall\n",traceback.format_exc()
 	
+	def createSourceWiseData(self, db_data):
+		output = {}
+		try:
+			for item in db_data:
+				output[item["source_name"]] = item
+		except Exception:
+			print "ERROR in createSourceWiseData\n",traceback.format_exc()
+		return output
+	
+	def analyzer(self,stored_list,new_data):
+		print "in analyzer !!!\n"
+		crawled_dic = {}
+		output = deepcopy(stored_list)
+		is_diff  = False
+		selected_data = {}
+		try:
+			for k,v in new_data.iteritems():
+				crawled_dic[k] = v["company_data"]
+			parse,is_diff = (True,False) if stored_list and crawled_dic else (True,True) if stored_list else (False,True)
+			if parse:
+				for each_std_source in stored_list:
+					source_name = each_std_source["source_name"]
+					source_std_data = each_std_source["company_data"]
+					if source_name and source_name in crawled_dic and crawled_dic[source_name]:
+						is_diff = True if len(crawled_dic[source_name]) != len(source_std_data) else is_diff
+						if source_name not in selected_data : selected_data[source_name] = []
+						for each_std_dic in source_std_data:
+							got_fullName = False
+							for index,each_crl_dic in enumerate(crawled_dic[source_name]):
+								if "fullName" in each_crl_dic and "fullName" in each_std_dic and (re.sub(r"@#@upvote.*$", "", each_crl_dic["fullName"] ) == re.sub(r"@#@upvote.*$", "", each_std_dic["fullName"])):
+									got_fullName = True                             
+									is_diff = True if (((list(set(each_crl_dic.keys()).difference(set(each_std_dic.keys())))) or (list(set(each_std_dic.keys()).difference(set(each_crl_dic.keys()))))) or not all(map(lambda key: True if ((key in each_std_dic) and ((re.sub(r"@#@upvote.*$", "", each_crl_dic[key] ) == re.sub(r"@#@upvote.*$", "", each_std_dic[key])) if key == "fullName" else (each_std_dic[key] == each_crl_dic[key]))) else False ,each_crl_dic.keys()))) else is_diff
+									crawled_dic[source_name][index] = (each_crl_dic if (((list(set(each_crl_dic.keys()).difference(set(each_std_dic.keys())))) or (list(set(each_std_dic.keys()).difference(set(each_crl_dic.keys()))))) or not all(map(lambda key: True if ((key in each_std_dic) and ((re.sub(r"@#@upvote.*$", "", each_crl_dic[key] ) == re.sub(r"@#@upvote.*$", "", each_std_dic[key])) if key == "fullName" else (each_std_dic[key] == each_crl_dic[key]))) else False ,each_crl_dic.keys()))) else each_std_dic)
+							if (not got_fullName) and ("fullName" in each_std_dic and each_std_dic["fullName"]):
+								is_diff = True
+								# crawled_dic[source_name].append(each_std_dic)
+								crawled_dic[source_name].append(each_std_dic)
+					elif source_name and source_std_data:
+						is_diff = True
+						crawled_dic[source_name] = source_std_data
+						# selected_data[source_name] = source_std_data
+			
+			for source,val in crawled_dic.iteritems():
+				new_data[source]["company_data"] = val
+			output = new_data
+		except Exception:
+			print "\nERROR in analyzer : \n",traceback.format_exc()
+		return output,is_diff
+
 	def peopleSender(self, gearman_job, job):
 		print "call received"
+		# import pdb
+		# pdb.set_trace()
 		data_dict = json.loads(job.data)
 		unique_id = data_dict.get("unique_id", "")
 		crawled_data = data_dict.get(unique_id, {})
+		fresh_data_flag = False
+		is_diff = False
+		crawled_timestamp_dict = {}
 		received_timestamp = data_dict.get("timestamp", "")
 		socket_id = data_dict.get("socket_id","")
 		channel = data_dict.get("channel","")
-		ppt_found_flag = False
-		ppt_flag = data_dict.get("ppt_flag", False)
-		if unique_id:
-			for source in data_dict[unique_id].keys():
-				ppt_found_flag = data_dict[unique_id][source].get('ppt_found', False)
-				if ppt_found_flag:
-					break
-		company_name = data_dict["data"].get("company_name", "")
-		company_id =  data_dict["data"].get("company_id", "")
-		source_link = [] 
-		data_to_node = {
-			'people_data': {
-				"company_name" : company_name,
-				"company_id" : company_id,
-				"source_link" : source_link
-							},
-			"sId" : socket_id}
-		
-		data_for_ppt = {
-								"data" : {},
-								"company_data": [{"company_name": company_name, "id": company_id}],
-								"ppt_name" : received_timestamp,
-								"tab_label" : "key_people",
-								"channel" : channel,
-								"socket_id" : socket_id,
-								"ppt_found" : ppt_found_flag,
-								"ppt_flag": ppt_flag
-						}
-		
-		dept_people = {}
-		replica = {}
-		
-		
-		bot_data_dict = {
-							"timestamp": data_dict.get("timestamp",""),
-							"company_name" :data_dict["data"].get("company_name",""),
-							"data" : [],
-							"tab_name" : "people",
-							"socket_id" : socket_id
-						}
+		data_from_redis = data_dict.get("db_data_source",False)
+		new_company_flag = False
 		try:
+			call_from = data_dict["call_from"]
 			
-			company_data = []
-			if crawled_data:
-				source_link = self.fetchLinks(crawled_data)
-				data_to_node['people_data']['source_link'] = source_link
-				people_list = []
-				for source, emp_list in crawled_data.iteritems():
-					data = emp_list.get("company_data", [])
-					people_list.extend(data)
-				people_list = [emp for emp in people_list if "root" not in emp]
-				replica = self.createReplica(people_list, source_link)
-				data_to_node['people_data']['replica'] = replica
+			if data_from_redis == "redis":
+				print "Data received from redis !!!"
+				data_to_node = data_dict[unique_id]["company_data"]
+				data_to_node["sId"] = socket_id
+			else:
+				for source, val in data_dict[unique_id].iteritems():
+					crawled_timestamp_dict[source] = str(val['crawled_timestamp'])
+				company_name = data_dict["company_dict"][0]["company_name"]
+				company_id =  data_dict["company_dict"][0]["id"]
 				
-				dept_people = self.prepareDeptwiseData(crawled_data, company_name)
+				for source in crawled_data.iterkeys():
+					if crawled_data[source]["fresh_data"]:
+						fresh_data_flag = True
+						break
+				if fresh_data_flag:
+					db_data = self.mongo_obj.getAllPeopleData({
+							"collection_name" : self.config["people_collection"],
+							"company_id" : company_id,
+							})
+					if db_data:
+						crawled_data,is_diff = self.analyzer(db_data, crawled_data)
+					else:
+						new_company_flag = True
+						
+					if is_diff or new_company_flag:
+						for source,data in crawled_data.iteritems():
+							# if data_dict["call_from"] != "receiver":
+							if "fresh_data" in data:
+								del data['fresh_data']
+							self.mongo_obj.storeCompanyDataWithSource(data)
+					
 				
-				data_to_node = self.createDataForUI(dept_people, data_to_node)
-
-				if "people_data" in data_to_node:
-					data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
-
-				self.pptCall(data_for_ppt)
-
-				if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data'] and 'people' in data_to_node['people_data']['company_data']:
-					if not len(data_to_node['people_data']['company_data'].keys()) == 1:
-						del data_to_node['people_data']['company_data']['people']
+				ppt_found_flag = False
+				ppt_flag = data_dict.get("ppt_flag", False)
+				if unique_id:
+					for source in data_dict[unique_id].keys():
+						ppt_found_flag = data_dict[unique_id][source].get('ppt_found', False)
+						if ppt_found_flag:
+							break
 				
+				source_link = [] 
+				data_to_node = {
+					'people_data': {
+						"company_name" : company_name,
+						"company_id" : company_id,
+						"source_link" : source_link
+									},
+					"sId" : socket_id}
+				
+				data_for_ppt = {
+										"data" : {},
+										"company_data": data_dict["company_dict"],
+										"ppt_name" : received_timestamp,
+										"tab_label" : "key_people",
+										"channel" : channel,
+										"socket_id" : socket_id,
+										"ppt_found" : ppt_found_flag,
+										"ppt_flag": ppt_flag
+								}
+				
+				dept_people = {}
+				replica = {}
+				
+				
+				bot_data_dict = {
+									"timestamp": data_dict.get("timestamp",""),
+									"company_name" :company_name,
+									"data" : [],
+									"tab_name" : "people",
+									"socket_id" : socket_id,
+									"replica_data": replica, 
+									"company_id" : company_id
 
-			# with open("output.json", "w") as f:
-			# 	json.dump(data_to_node, f, indent = 4)
+								}
+			# try:
+				
+				company_data = []
+				if crawled_data:
+					source_link = self.fetchLinks(crawled_data)
+					data_to_node['people_data']['source_link'] = source_link
+					people_list = []
+					for source, emp_list in crawled_data.iteritems():
+						data = emp_list.get("company_data", [])
+						people_list.extend(data)
+					people_list = [emp for emp in people_list if "root" not in emp]
+					replica = self.createReplica(people_list, source_link)
+					data_to_node['people_data']['replica'] = replica
+					
+					dept_people = self.prepareDeptwiseData(crawled_data, company_name)
+					
+					data_to_node = self.createDataForUI(dept_people, data_to_node)
+	
+					if "people_data" in data_to_node:
+						data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
+	
+					self.pptCall(data_for_ppt)
+	
+					if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data'] and 'people' in data_to_node['people_data']['company_data']:
+						if not len(data_to_node['people_data']['company_data'].keys()) == 1:
+							del data_to_node['people_data']['company_data']['people']
+					
+	
+				# with open("output.json", "w") as f:
+				# 	json.dump(data_to_node, f, indent = 4)
+				redis_data = self.cache_obj.getTabData("people", company_id)
+				if (call_from == "receiver") or (call_from == "accumulator" and is_diff) or not redis_data:
+					print "saving data in redis ..."
+					self.cache_obj.storeTabData("people", company_id, data_to_node, replica, crawled_timestamp_dict)
+				
+				
 		except Exception:
 			print "ERROR in peopleSender", traceback.format_exc()
 
 		if channel.strip().lower() == "ui":
-			socketIO.emit('tata_people', json.dumps(data_to_node))
-			print "emitting to ui"
+			if (call_from == "receiver") or (call_from == "accumulator" and is_diff) or new_company_flag:
+				socketIO.emit('tata_people', json.dumps(data_to_node))
+				print "emitting to ui"
 		elif channel.strip().lower() == "sfb":
 			if ppt_flag:
 				socketIO_bot = SocketIO('localhost', 8077, transports=['websocket'])
 				company_data_bot = data_to_node["people_data"].get("company_data",[])
 				bot_data_dict["data"] = company_data_bot
+				bot_data_dict["replica_data"] = replica
 				socketIO_bot.emit('platform_tab_data_bot', bot_data_dict)
 				del socketIO_bot
 				print "emitting to bot"

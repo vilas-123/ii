@@ -24,7 +24,7 @@ class ScrapOverview(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_ask_search"]),self.main)
-        self.clening_phrase = ["read more", "see more", "show more", "click here", "for more details click here", "click here for more details",
+        self.cleaning_phrase = ["read more", "see more", "show more", "click here", "for more details click here", "click here for more details",
                                "visit this", "see this"]
         self.change = {"&nbsp;":" ",
                        "&amp;":"&",
@@ -32,13 +32,13 @@ class ScrapOverview(object):
                        '&lt;'   : '<',
                        '&gt;'  : '>',
                        '&quot;' : '"'}
-        
+
         self.stemmed_phrase_list = self.phrase()
         self.getValidUrl = AskReport()
 
 
     def main(self, gjob, gdata):
-        
+
         print "--------inside main------"
         data_dict = json.loads(gdata.data)
         data_dict["data"] = {}
@@ -50,7 +50,7 @@ class ScrapOverview(object):
         unique_id = data_dict["unique_id"]
         data_from_mongo = data_dict[unique_id].get("ask_search", {})
         crawl_status = data_dict[unique_id].get("ask_search_crawl_status", True)
-        
+
 
         company_dict = data_dict["company_data"]
         company_url = ""
@@ -107,7 +107,7 @@ class ScrapOverview(object):
                     print "data_dict--------------",data_dict["data"]
                 except Exception as e:
                     print "\n Error in ScrapOverview main : ", traceback.format_exc()
-                
+
                 data_dict["data"] = self.dataFormater(sorted_length_overview)
             else:
                 data_dict["data"] = {}
@@ -153,7 +153,7 @@ class ScrapOverview(object):
             phrase_list = list(set(phrase_list))
             # with open('overview/orignal.json' , "w") as files:
             #     json.dump(phrase_list , files)
-            
+
             for phrase in phrase_list:
                 stemmed_phrase = " ".join(map(lambda word : stem(word), nltk.word_tokenize(phrase)))
                 stemmed_phrase_list.append(stemmed_phrase)
@@ -256,9 +256,13 @@ class ScrapOverview(object):
 
     def finalCleaner(self, final_overview_text):
         try:
+            final_overview_text_list = []
             final_overview_text = final_overview_text.lower().strip()
-            for phrase in self.clening_phrase:
+            for phrase in self.cleaning_phrase:
                 final_overview_text = final_overview_text.rstrip(phrase)
+            if not final_overview_text.endswith("."):
+                final_overview_text_list = nltk.sent_tokenize(final_overview_text)
+                final_overview_text = " ".join(final_overview_text_list[:-1])
         except Exception as e:
             print "\n Error in final cleaner :", traceback.format_exc()
         return final_overview_text

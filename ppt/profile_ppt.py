@@ -17,17 +17,12 @@ import re
 class PersonProfile(object):
     def __init__(self):       
         self.font = 'Calibri'
-        self.proxy_dict = GetProxyClass().getProxy()
         self.default_image = 'web/images/icon-person1.png'
-        #colors:
-            #70,130,180 - steelblue
-            #0,0,128 - navy blue
-            #0,0,139 - dark blue
-            #0,0,102 - dark2 blue
-            #0,0,0 - black
-            #255,255,255 - white
-        # self.default_image = '../web/images/icon-person1.png'
-    
+        self.slide_width = 340
+        self.slide_height = 190
+        self.left = 3
+        self.line = 0.2
+        self.proxy_dict=GetProxyClass().getProxy()
     def downloadImage(self, url):
         image_path = self.default_image
         try:
@@ -53,8 +48,7 @@ class PersonProfile(object):
         self.image_directory = self.directory + '/images'
         if not os.path.exists(self.image_directory):
             os.makedirs(self.image_directory)
-     
-        
+             
     def saveFile(self,prs, data):
         file_path = ""
         try:
@@ -71,620 +65,465 @@ class PersonProfile(object):
             print "Error in saveFile : \n",traceback.format_exc()
         return file_path
     
-    def addImage(self, slide):
-        img_path = self.default_image
-        url = ""
-        if "profile" in self.profile_data['info'] and self.profile_data['info']["profile"] and "img_url" in self.profile_data['info']["profile"] and self.profile_data['info']["profile"]["img_url"]:
-            url = self.profile_data['info']["profile"]["img_url"]
-            img_path = self.downloadImage(url)
-        left = Mm(4)
-        top = Mm(4)
-        height = Mm(25)
-        width = Mm(21)
-        pic = slide.shapes.add_picture(img_path, left, top, height=height, width=width)
-    
-    def addName(self, slide):
-        name = self.profile_data["info"]['profile']['name']
-        if len(name) > 17:
-            left = 25
-        else:
-            left = 15
-        tf = self.addTextBox(slide, [Mm(left),Mm(-6),Mm(80),Inches(2)])
-        tf.word_wrap = False
-        p = tf.add_paragraph()
-        name = name.title()
-        p.text = name
-        p.font.bold = True
-        p.font.color.rgb = RGBColor(70,130,180)
-        p.font.size = Pt(18)
-
-    def addDesignation(self, slide):
-        tf = self.addTextBox(slide, [Mm(30),Mm(2),Inches(3),Mm(51)])  #Mm(70)
-        self.addParaText(tf, self.profile_data["info"]["profile"]["position"],size = 12)
-    
-    def takeFiveSentence(self, para):
-        para_list = para.split(".")
-        threshold = 5
-        final_list = []
-        returnvalue = ''
-        if len(para_list) > 5:
-            for i in para_list:
-                if len(i) > 5 and threshold != 0:
-                    final_list.append(i)
-                    threshold = threshold - 1
-                elif threshold != 0:
-                    if final_list:
-                        final_list[-1] = final_list[-1] + " " + i
-                    else:
-                        final_list.append(i)
-            returnvalue = ". ".join(final_list)
-        else:
-            returnvalue = para
-        return returnvalue
-    
-    def addExecSummary(self, slide, top = 24):
-        tf = self.addTextBox(slide, [Mm(1),Mm(top),Mm(252),Mm(2)])
-        exec_summary = self.takeFiveSentence(self.profile_data["info"]["profile"]["exec_summary"])
-        self.addParaText(tf, exec_summary,size = 12)
-        
-    def addCompanyOverview(self, slide, top = 60):
-        tf = self.addTextBox(slide, [Mm(1),Mm(top),Mm(252),Inches(2)])
-        if "company_overview" in self.profile_data['info'] and self.profile_data['info']['company_overview']:
-            if 'summarized_description' in self.profile_data['info']['company_overview'] and self.profile_data['info']['company_overview']['summarized_description']:
-                self.addParaText(tf, self.profile_data['info']['profile']['company'] + " Overview",color = [70,130,180], size = 14, bold = True )
-                company_summary = self.takeFiveSentence(self.profile_data["info"]["company_overview"]["summarized_description"])
-                self.addParaText(tf, company_summary, size = 12)
-            if 'headquarter' in self.profile_data['info']['company_overview'] and self.profile_data['info']['company_overview']['headquarter']:
-                self.addHeading(slide, "Headquarter" , [Mm(1),Mm(top+40),Mm(60),Mm(10)])
-                tf = self.addTextBox(slide, [Mm(1),Mm(top+47),Mm(160),Inches(2)])
-                text = self.profile_data['info']['company_overview']['headquarter']
-                self.addParaText(tf, text, color = [30, 144,255], size = 12, bold = False)
-            if 'key_financials' in self.profile_data['info'] and self.profile_data['info']['key_financials']:
-                if 'revenue' in self.profile_data['info']['key_financials'] and self.profile_data['info']['key_financials']['revenue']:
-                    self.addHeading(slide, "Revenue" , [Mm(95),Mm(top+40),Mm(60),Mm(10)])
-                    tf = self.addTextBox(slide, [Mm(95),Mm(top+47),Mm(160),Inches(2)])
-                    text = self.profile_data['info']['key_financials']['revenue']
-                    self.addParaText(tf, text, color = [30, 144,255], size = 12, bold = False)
-            if 'employees' in self.profile_data['info']['company_overview'] and self.profile_data['info']['company_overview']['employees']:
-                self.addHeading(slide, "Employees" , [Mm(175),Mm(top+40),Mm(60),Mm(10)])
-                tf = self.addTextBox(slide, [Mm(175),Mm(top+47),Mm(160),Inches(2)])
-                text = self.profile_data['info']['company_overview']['employees']
-                self.addParaText(tf, text, color = [30, 144,255], size = 12, bold = False)
-                    
-    def placeExecAndOverview(self, slide1):
-        exec_found = False
-        overview_found = False
-        if 'profile' in self.profile_data['info'] and self.profile_data['info']['profile']:
-            if "exec_summary" in self.profile_data['info']['profile'] and self.profile_data['info']['profile']['exec_summary']:
-                exec_found = True
-        if 'company_overview' in self.profile_data['info'] and self.profile_data['info']['company_overview']:
-            if 'summarized_description' in self.profile_data['info']['company_overview'] and self.profile_data['info']['company_overview']['summarized_description']:
-                overview_found = True
-        
-        if exec_found and overview_found:
-            self.addExecSummary(slide1)
-            self.addCompanyOverview(slide1)
-        else:
-            if exec_found:
-                self.addExecSummary(slide1)
-            elif overview_found:
-                self.addCompanyOverview(slide1, top = 24)
-            else:
-                self.addCompanyOverview(slide1,top = 0)
-                    
-    def addSkillsandMembership(self, slide):
-        if 'skills' in self.profile_data['info'] and self.profile_data['info']['skills']:
-            self.addHeading(slide, "Skills", [Mm(2),Mm(24),Mm(245),Mm(10)])
-            skills = self.profile_data['info']['skills']
-            if len(skills) > 5:
-                num_skills = 5
-                skills = ", ".join(skills[:5])
-            else:
-                skills = ", ".join(skills)
-            tf = self.addTextBox(slide, [Mm(3),Mm(31),Mm(245),Mm(10)])
-            self.addParaText(tf, skills, size = 12)
-        if 'membership' in self.profile_data['info'] and self.profile_data['info']['membership']:
-            self.addHeading(slide, "Memberships", [Mm(2),Mm(41),Mm(245),Mm(10)])
-            memberships = self.profile_data['info']['membership']
-            num_memberships = len(memberships)
-            tf = self.addTextBox(slide, [Mm(2),Mm(50),Mm(245),Mm(10)])
-            if len(memberships) > 5 :
-                num_memberships = 5
-            for membership in memberships[:num_memberships]:
-                self.addParaText(tf, "          -- " + membership['position'],size = 12)
-                self.addParaText(tf, "                " + membership['company'] + '\n',size = 10, bold=True)
-            
-    def addHeading(self, slide, text, dimension_list):
-        tf = self.addTextBox(slide, dimension_list)
-        p = tf.add_paragraph()
-        p.text = text
-        p.font.size = Pt(14)
-        p.font.bold = True
-        p.font.color.rgb = RGBColor(70,130, 180)
-        
-    def addTextBox(self, slide, dimensions):
-        left = dimensions[0]
-        top = dimensions[1]
-        width = dimensions[2]
-        height = dimensions[3]
-        txBox = slide.shapes.add_textbox(left, top, width, height)
-        tf = txBox.text_frame
-        tf.word_wrap = True
-        return tf
-        
-    def addParaText(self, tf, text, color = [30, 144,255], size = 10, bold = False):
-        p = tf.add_paragraph()
-        p.text = text
-        p.font.bold = bold
-        p.font.color.rgb = RGBColor(color[0], color[1], color[2])
-        p.font.size = Pt(size)
-        
-    def addLine(self, slide, left, top, width, height):
-        left = Mm(28)
-        top = Mm(29)
-        width = Mm(220)
-        height = Mm(0.2)
-        shape = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, top, width, height)
-        line = shape.line
-        line.color.rgb = RGBColor(0, 0, 128)
-        line.width = Pt(2.0)
-        
-    def addBackgroundRectangle(self, slide):
-        img_path = "ppt/royal_blue.png"
-        left = Mm(1)
-        top = Mm(1)
-        width = Mm(252)
-        height = Mm(188)
-        slide.shapes.add_picture(img_path, left, top, height=height, width=width)
-        
-    def addContactDetails(self, slide):
-        tf = self.addTextBox(slide, [Mm(170),Mm(-6),Mm(80),Mm(40)])
-        if "contact" in self.profile_data['info'] and self.profile_data['info']['contact']:
-            if 'linkedin' in self.profile_data['info']['contact'] and self.profile_data['info']['contact']['linkedin']:
-                self.addParaText(tf, 'Contact Info',color = [70,130,180], size = 14, bold = True)
-                text = "Linkedin : " + self.profile_data['info']['contact']['linkedin']
-                self.addParaText(tf, text, size = 12)
-            if 'email' in self.profile_data['info']['contact'] and self.profile_data['info']['contact']['email']:
-                text = "Email : " + self.profile_data['info']['contact']['email']
-                self.addParaText(tf, text, size = 12)
-            if 'twitter' in self.profile_data['info']['contact'] and self.profile_data['info']['contact']['twitter']:
-                text = "Twitter : "
-                for value in self.profile_data['info']['contact']['twitter']:
-                    text = text + value
-                    break
-                self.addParaText(tf, text, size = 12)
-                
-    def addExperienceTable(self, slide, top = 84, row = 5):
-        if not self.flagExp:
-            self.addHeading(slide, "Experience", [Mm(4),Mm(top),Mm(80),Mm(10)])
-            shapes = slide.shapes
-            length = len(self.profile_data['info']['experience'])
-            num_of_rows = length  
-            if length > row:
-                num_of_rows = row
-                self.profile_data['info']['experience'] = self.profile_data['info']['experience'][:num_of_rows]
-            num_of_columns = 4
-            left = Mm(6)
-            top = Mm(top+20)
-            width = Mm(240)
-            height = Mm(40)
-            table = shapes.add_table(num_of_rows+1, num_of_columns, left, top, width, height).table
-            table.columns[0].width = Mm(100)
-            table.columns[1].width = Mm(60)
-            table.columns[2].width = Mm(30)
-            table.columns[3].width = Mm(50)
-            header = ['position','company','period','year']
-            p = table.cell(0, 0).text_frame.paragraphs[0]
-            p.text = 'Position'
-            p.font.size = Pt(14)
-            p.font.color.rgb = RGBColor(255,255,255)
-            p.font.bold = True
-            p = table.cell(0, 1).text_frame.paragraphs[0]
-            p.text = 'Company'
-            p.font.size = Pt(14)
-            p.font.color.rgb = RGBColor(255,255,255)
-            p.font.bold = True
-            p = table.cell(0, 2).text_frame.paragraphs[0]
-            p.text = 'Period'
-            p.font.size = Pt(14)
-            p.font.color.rgb  = RGBColor(255,255,255)
-            p.font.bold = True
-            p = table.cell(0, 3).text_frame.paragraphs[0]
-            p.text = 'Year'
-            p.font.size = Pt(14)
-            p.font.color.rgb  = RGBColor(255,255,255)
-            p.font.bold = True
-            table.rows[0].height = Mm(13) 
-            for i in range(1,num_of_rows+1):
-                table.rows[i].height = Mm(8)
-                for j in range(num_of_columns):
-                    cell = table.cell(i,j)
-                    p = cell.text_frame.paragraphs[0]
-                    p.text = self.profile_data['info']['experience'][i-1][header[j]]
-                    p.font.size = Pt(12)
-                    p.font.color.rgb = RGBColor(255,255,255)
-                
-    def addEducationTable(self, slide, top = 24, row = 2):
-        self.addHeading(slide, "Education", [Mm(4),Mm(top),Mm(80),Mm(10)])
-        shapes = slide.shapes
-        length = len(self.profile_data['info']['education'])
-        num_of_rows = length
-        if length > row:
-            num_of_rows = row
-            self.profile_data['info']['education'] = self.profile_data['info']['education'][-num_of_rows:]
-        num_of_columns = 4
-        left = Mm(6)
-        top = Mm(top+20)
-        width = Mm(240)
-        height = Mm(40)
-        table = shapes.add_table(num_of_rows+1, num_of_columns, left, top, width, height).table
-        table.columns[0].width = Mm(80)
-        table.columns[1].width = Mm(40)
-        table.columns[2].width = Mm(80)
-        table.columns[3].width = Mm(40)
-        header = ['institute','specialization','degree','year']
-        p = table.cell(0, 0).text_frame.paragraphs[0]
-        p.text = 'Institute'
-        p.font.size = Pt(14)
-        p.font.color.rgb  = RGBColor(255,255,255)
-        p.font.bold = True
-        p = table.cell(0, 1).text_frame.paragraphs[0]
-        p.text = 'Specialization'
-        p.font.size = Pt(14)
-        p.font.color.rgb  = RGBColor(255,255,255)
-        p.font.bold = True
-        p = table.cell(0, 2).text_frame.paragraphs[0]
-        p.text = 'Degree'
-        p.font.size = Pt(14)
-        p.font.color.rgb  = RGBColor(255,255,255)
-        p.font.bold = True
-        p = table.cell(0, 3).text_frame.paragraphs[0]
-        p.text = 'Year'
-        p.font.size = Pt(14)
-        p.font.color.rgb  = RGBColor(255,255,255)
-        p.font.bold = True
-        table.rows[0].height = Mm(13) 
-        for i in range(1,num_of_rows+1):
-            table.rows[i].height = Mm(8)
-            for j in range(num_of_columns):
-                cell = table.cell(i,j)
-                p = cell.text_frame.paragraphs[0]
-                p.text = self.profile_data['info']['education'][i-1][header[j]]
-                p.font.size = Pt(12)
-                p.font.color.rgb  = RGBColor(255,255,255)
-                
-    def placeEduAndExp(self, prs):
-        try:
-            returnvalue = 0
-            self.edu_found = False
-            self.exp_found = False
-            self.pub_found = False
-            if "education" in self.profile_data['info'] and self.profile_data['info']['education']:
-                self.edu_found = True
-            if 'experience' in self.profile_data['info'] and self.profile_data['info']['experience']:
-                self.exp_found = True
-            if 'publications' in self.profile_data['info'] and self.profile_data['info']['publications']:
-                self.pub_found = True
-            if self.edu_found or self.pub_found or self.exp_found:
-                blank_slide_layout = prs.slide_layouts[0]
-                self.slide2 = prs.slides.add_slide(blank_slide_layout)
-                self.addImage(self.slide2)
-                self.addName(self.slide2)
-                self.addContactDetails(self.slide2)
-                self.addDesignation(self.slide2)
-                self.addLine(self.slide2, 1,1,1,1)
-                if self.edu_found and self.exp_found:
-                    returnvalue = 1
-                    self.addPublications(self.slide2)
-                    if self.pub_found:
-                        self.addHonors(self.slide2)
-                    else:
-                        self.addHonors(self.slide2, top=24 , num = len(self.profile_data['info'].get('honors',[])))
-                    if len(self.profile_data['info']['education']) >= len(self.profile_data['info']['experience']):
-                        self.addEducationTable(self.slide2)
-                        self.addExperienceTable(self.slide2)
-                    else:
-                        self.addEducationTable(self.slide2)
-                        self.addExperienceTable(self.slide2)
-                else:
-                    if self.edu_found:
-                        self.addEducationTable(self.slide2,top = 24 ,row = 5)
-                        self.addPublications1(self.slide2, top = 95)
-                        self.addHonors(self.slide2,top=5)
-                        returnvalue = 2
-                    elif self.exp_found:
-                        self.addExperienceTable(self.slide2,top = 24,row = 6)
-                        self.addPublications1(self.slide2, top = 95)
-                        self.addHonors(self.slide2,top=5)
-                        returnvalue = 2
-        except Exception, e:
-            print traceback.format_exc()
-            print "Exception in placing edu and exp : : ", e
-        return returnvalue
-    
-    def addPublications1(self, slide, top = 24, row=4):
-        if 'publications' in self.profile_data['info'] and self.profile_data['info']['publications']:
-            self.addHeading(slide, "Publications", [Mm(4),Mm(top),Mm(80),Mm(10)])
-            publications = self.profile_data['info']['publications']
-            num_publications = len(publications)
-            tf = self.addTextBox(slide, [Mm(4),Mm(top+10),Mm(240), Mm(10)])
-            if len(publications) > 5 :
-                num_publications = row
-            for publication in publications[:num_publications]:
-                p = tf.add_paragraph()
-                r = p.add_run()
-                r.text = "-- " + publication['title'] + "\n"
-                hlink = r.hyperlink
-                hlink.address = publication['link']
-                p.font.color.rgb = RGBColor(30, 144, 255)
-                p.font.size = Pt(12)
-                p.level = 1
-                self.addParaText(tf, publication['date'] + '\n',size = 10, bold=True)
-            
-    def addNews(self, slide,height_value = 90):
-        if 'news' in self.profile_data['info'] and self.profile_data['info']['news']:
-            tf = self.addTextBox(slide, [Mm(3),Mm(height_value),Mm(245),Inches(2)])
-            news_heading = "Latest News\n"
-            self.addParaText(tf, news_heading, size=14,bold=True)
-            num_of_news = len(self.profile_data['info']['news'])
-            if num_of_news > 7:
-                num_of_news = 7
-            for i in range(num_of_news):
-                p = tf.add_paragraph()
-                r = p.add_run()
-                r.text = "-- " + self.profile_data['info']['news'][i]['heading'] + "\n"
-                hlink = r.hyperlink
-                hlink.address = self.profile_data['info']['news'][i]['link']
-                p.font.color.rgb = RGBColor(30, 144, 255)
-                p.font.size = Pt(12)
-                p.level = 1
-                
-    def addNews1(self, slide):
-        if 'news' in self.profile_data['info'] and self.profile_data['info']['news']:
-            tf = self.addTextBox(slide, [Mm(1),Mm(120),Mm(245), Inches(2)])
-            news_heading = "Latest News\n"
-            self.addParaText(tf, news_heading,color=[70,130,180], size=14,bold=True)
-            num_of_news = len(self.profile_data['info']['news'])
-            if num_of_news > 5:
-                num_of_news = 5
-            for i in range(num_of_news):
-                p = tf.add_paragraph()
-                r = p.add_run()
-                r.text = "-- " + self.profile_data['info']['news'][i]['heading'] + "\n"
-                hlink = r.hyperlink
-                hlink.address = self.profile_data['info']['news'][i]['link']
-                p.font.color.rgb = RGBColor(30, 144, 255)
-                p.font.size = Pt(12)
-                p.level = 1
-
-    def addTweets(self, slide, height_value = 90):
-        if 'twitter_details' in self.profile_data['info'] and self.profile_data['info']['twitter_details']:
-            twitter = self.profile_data['info']['twitter_details']
-            if 'tweets' in twitter and twitter['tweets'] :
-                tf = self.addTextBox(slide, [Mm(3),Mm(height_value),Mm(245), Inches(2)])
-                tweet_heading = "Recent Tweets\n"
-                self.addParaText(tf, tweet_heading, size=14,bold=True)
-                num_of_tweets = len(self.profile_data['info']['twitter_details']['tweets'])
-                if num_of_tweets > 5:
-                    num_of_tweets = 5
-                for i in range(num_of_tweets):
-                    p = tf.add_paragraph()
-                    p.text = "-- " + self.profile_data['info']['twitter_details']['tweets'][i]['tweet']
-                    p.font.color.rgb = RGBColor(30, 144, 255)
-                    p.font.size = Pt(12)
-                    p.level = 1
-                    p = tf.add_paragraph()
-                    p.text = self.profile_data['info']['twitter_details']['tweets'][i]['time'].split()[0]
-                    p.font.color.rgb = RGBColor(30, 144, 255)
-                    p.font.size = Pt(10)
-                    p.alignment = PP_ALIGN.RIGHT
-                    
-    def addTweets1(self, slide, height_value = 90):
-        if 'twitter_details' in self.profile_data['info'] and self.profile_data['info']['twitter_details']:
-            twitter = self.profile_data['info']['twitter_details']
-            if 'tweets' in twitter and twitter['tweets'] :
-                tf = self.addTextBox(slide, [Inches(10),Inches(0.15),Inches(2.75), Inches(1.5)])
-                tweet_heading = "Recent Tweets\n"
-                self.addParaText(tf, tweet_heading,color=[70,130,180], size=14,bold=True)
-                num_of_tweets = len(self.profile_data['info']['twitter_details']['tweets'])
-                if num_of_tweets > 5:
-                    num_of_tweets = 5
-                for i in range(num_of_tweets):
-                    # if i==(num_of_tweets-1):
-                    #     p = tf.add_paragraph()
-                    #     r = p.add_run()
-                    #     r.text = "Read More..."
-                    #     hlink = r.hyperlink
-                    #     hlink.address = "ppt/profile_ppts/direct_person/Mark_Zuckerberg.pptx/slides/slide2.xml"
-                    #     p.font.color.rgb = RGBColor(30, 144, 255)
-                    #     p.font.size = Pt(12)
-                    #     break
-                    p = tf.add_paragraph()
-                    p.text = "-- " + self.profile_data['info']['twitter_details']['tweets'][i]['tweet']
-                    p.font.color.rgb = RGBColor(30, 144, 255)
-                    p.font.size = Pt(12)
-                    p.level = 1
-                    p = tf.add_paragraph()
-                    p.text = self.profile_data['info']['twitter_details']['tweets'][i]['time'].split()[0]
-                    p.font.color.rgb = RGBColor(30, 144, 255)
-                    p.font.size = Pt(10)
-                    p.alignment = PP_ALIGN.RIGHT
-                    
-    def placeNewsAndTweets(self,prs):
-        news_found = False
-        tweets_found = False
-        if "news" in self.profile_data['info'] and self.profile_data['info']['news']:
-            news_found = True
-        if 'twitter_details' in self.profile_data['info'] and self.profile_data['info']['twitter_details']:
-            if 'tweets' in self.profile_data['info']['twitter_details'] and self.profile_data['info']['twitter_details']['tweets']:
-                tweets_found = True
-        if news_found or tweets_found:
-            blank_slide_layout = prs.slide_layouts[0]
-            self.slide3 = prs.slides.add_slide(blank_slide_layout)
-            self.addImage(self.slide3)
-            self.addName(self.slide3)
-            self.addContactDetails(self.slide3)
-            self.addDesignation(self.slide3)
-            self.addLine(self.slide3, 1,1,1,1)
-            # self.addBackgroundRectangle(slide3)
-        if news_found and tweets_found:
-            if len(self.profile_data['info']['news']) >= len(self.profile_data['info']['twitter_details']['tweets']):
-                self.addNews(self.slide3,-2)
-                self.addTweets(self.slide3)
-            else:
-                self.addTweets(self.slide3,-2)
-                self.addNews(self.slide3)
-        else:
-            if news_found:
-                self.addNews(self.slide3,-2)
-            elif tweets_found:
-                self.addTweets(self.slide3, -2)
-                
-    def placeSkillAndMembership(self,prs):
-        if 'membership' in self.profile_data['info'] and self.profile_data['info']['membership']:
-                blank_slide_layout = prs.slide_layouts[0]   #0=blank,2=textbox,3=bullet_text_box
-                self.slide4 = prs.slides.add_slide(blank_slide_layout)
-                self.addImage(self.slide4)
-                self.addName(self.slide4)
-                self.addContactDetails(self.slide4)
-                self.addDesignation(self.slide4)
-                self.addLine(self.slide4, 1,1,1,1)
-                self.addSkillsandMembership(self.slide4)
-        else:
-            if 'skills' in self.profile_data['info'] and self.profile_data['info']['skills']:
-                if 'news' in self.profile_data['info'] and self.profile_data['info']['news']:
-                    self.addSkills(self.slide1)
-                else:
-                    self.addSkills(self.slide1, left= 1,width=245 )                   
-    
-    def addSkills(self, slide, left=175 ,width=60):
-        if 'skills' in self.profile_data['info'] and self.profile_data['info']['skills']:
-            self.addHeading(slide, "Skills", [Mm(left),Mm(120),Mm(width),Mm(10)])
-            skills = self.profile_data['info']['skills']
-            if len(skills) > 5:
-                num_skills = 5
-                skills = ", ".join(skills[:5])
-            else:
-                skills = ", ".join(skills)
-            tf = self.addTextBox(slide, [Mm(left),Mm(128),Mm(width),Mm(10)])
-            self.addParaText(tf, skills, size = 12)
-            
-    def addSkills1(self, slide):
-        if 'skills' in self.profile_data['info'] and self.profile_data['info']['skills']:
-            self.addHeading(slide, "Skills", [Inches(10),Mm(125),Inches(2.75), Inches(1.5)])
-            skills = self.profile_data['info']['skills']
-            num_skills = len(skills)
-            if len(skills) > 5:
-                num_skills = 5
-            tf = self.addTextBox(slide, [Inches(10),Mm(135),Inches(2.75), Inches(1.5)])
-            for skill in skills[:num_skills]:
-                self.addParaText(tf, "-- " + skill,size = 12)
-            
-    def addMemberships(self, slide):
-        if 'membership' in self.profile_data['info'] and self.profile_data['info']['membership']:
-            self.addHeading(slide, "Memberships", [Inches(10),Mm(5),Inches(2.75), Inches(1.5)])
-            memberships = self.profile_data['info']['membership']
-            num_memberships = len(memberships)
-            tf = self.addTextBox(slide, [Inches(10),Mm(15),Inches(2.75), Inches(1.5)])
-            if len(memberships) > 10 :
-                num_memberships = 10
-            for membership in memberships[:num_memberships]:
-                self.addParaText(tf, "-- " + membership['position'],size = 12)
-                self.addParaText(tf, "     " + membership['company'] + '\n',size = 10, bold=True)
-    
-    def addHonors(self, slide, top = 125, num=2):
-        if 'honors' in self.profile_data['info'] and self.profile_data['info']['honors']:
-            self.addHeading(slide, "Honors", [Inches(10),Mm(top),Inches(2.75), Inches(1.5)])
-            honors = self.profile_data['info']['honors']
-            num_honors = num
-            if len(honors) < num:
-                num_honors = len(honors)
-            tf = self.addTextBox(slide, [Inches(10),Mm(top+10),Inches(2.75), Inches(1.5)])
-            for honor in honors[:num_honors]:
-                self.addParaText(tf, "-- " + honor['title'],size = 12)
-                self.addParaText(tf, honor['date'] + '\n',size = 10, bold=True)
-                
-    def addPublications(self, slide):
-        if 'publications' in self.profile_data['info'] and self.profile_data['info']['publications']:
-            self.addHeading(slide, "Publications", [Inches(10),Mm(5),Inches(2.75), Inches(1.5)])
-            publications = self.profile_data['info']['publications']
-            num_publications = len(publications)
-            tf = self.addTextBox(slide, [Inches(10),Mm(15),Inches(2.75), Inches(1.5)])
-            if len(publications) > 5 :
-                num_publications = 5
-            for publication in publications[:num_publications]:
-                p = tf.add_paragraph()
-                r = p.add_run()
-                r.text = "-- " + publication['title'] + "\n"
-                hlink = r.hyperlink
-                hlink.address = publication['link']
-                p.font.color.rgb = RGBColor(30, 144, 255)
-                p.font.size = Pt(12)
-                p.level = 1
-                self.addParaText(tf, "\n"+publication['date'] + '\n',size = 10, bold=True)
-        
-    def delete_slide(self,prs,i):
-        xml_slides = prs.slides._sldIdLst
-        rId = prs.slides._sldIdLst[i].rId
-        prs.part.drop_rel(rId)
-        del prs.slides._sldIdLst[i]
-    
-    def createSlide1(self, prs):
-        try:
-            blank_slide_layout = prs.slide_layouts[0]   #0=blank,2=textbox,3=bullet_text_box
-            self.slide1 = prs.slides.add_slide(blank_slide_layout)
-            self.addImage(self.slide1)
-            self.addName(self.slide1)
-            self.addContactDetails(self.slide1)
-            self.addDesignation(self.slide1)
-            self.addLine(self.slide1, 1,1,1,1)
-            self.placeExecAndOverview(self.slide1)
-            self.addTweets1(self.slide1)
-            self.addNews1(self.slide1)
-            self.placeExpIfSlide1Blank()
-        except Exception, e:
-            print "createSlide1 : : ",  e, traceback.format_exc()
-        
-    def createSlide2(self, prs):
-        try:
-            flag = self.placeEduAndExp(prs)
-            if self.flagExp and (not self.edu_found) and (not self.exp_found):
-                self.delete_slide(prs,1)
-            if flag == 0 and self.slide2:
-                self.addPublications1(self.slide2,top = 24, row=10)
-        except Exception, e:
-            print "createSlide2 : : ",  e, traceback.format_exc()
-        
-    def createSlide3(self, prs):
-        try:
-            self.placeNewsAndTweets(prs)
-        except Exception, e:
-            print 'createSlide3 :: ',e, traceback.format_exc()
-        
-    def createSlide4(self, prs):
-        try:
-            self.placeSkillAndMembership(prs)
-        except Exception, e:
-            print 'createSlide4 :: ',e, traceback.format_exc()
-
     def checkMongo(self, name, company_id):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
-        name = re.sub("[^A-Za-z0-9]","",name)
+        name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
         return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
         mongo_obj.close()
         if return_value:
             return return_value["link"]
         else:
-            return ""    
-    
+            return ""
+        
     def saveMongo(self,name, company, company_id, link):
         mongo_obj = MongoClient()
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
-        name = re.sub("[^A-Za-z0-9]","",name)
+        name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
         company = re.sub("[^A-Za-z0-9 ]","",company)
         coll_obj.insert_one(dict(name = name, company_id = company_id, company_name = company, link = link))
-        mongo_obj.close()
+        mongo_obj.close()   
+             
+    def delete_slide(self,prs,i):
+        xml_slides = prs.slides._sldIdLst
+        rId = prs.slides._sldIdLst[i].rId
+        prs.part.drop_rel(rId)
+        del prs.slides._sldIdLst[i]
+        
+    def slide_and_shapes(self,prs,layout=0):
+    	'''return slide and shapes for presentation'''
+    	slide_layout = prs.slide_layouts[layout]
+    	slide = prs.slides.add_slide(slide_layout)
+    	shapes = slide.shapes	
+    	return slide, shapes
+    
+    def paragraph_objects(self,p,**kwargs):
+        if kwargs is not None:
+           if kwargs.get('text') : p.text = kwargs.get('text')
+           if kwargs.get('alignment') : p.alignment = kwargs.get('alignment')
+           if kwargs.get('level') : p.level  = kwargs.get('level')
+           if kwargs.get('line_spacing') : p.line_spacing = kwargs.get('line_spacing')
+           if kwargs.get('space_after') : p.space_after  = kwargs.get('space_after')
+           if kwargs.get('space_before') : p.space_before = kwargs.get('space_before')
+    
+    def text_frame_objects(self,tf,**kwargs):
+        if kwargs is not None:
+           if kwargs.get('text') : tf.text = kwargs.get('text')
+           if kwargs.get('auto_size') :tf.auto_size = kwargs.get('auto_size')
+           if kwargs.get('fit_text') : tf.fit_text  = kwargs.get('fit_text')
+           if kwargs.get('word_wrap') : tf.word_wrap = kwargs.get('word_wrap')
+           if kwargs.get('margin_bottom') : tf.margin_bottom  = kwargs.get('margin_bottom')
+           if kwargs.get('margin_left') : tf.margin_left = kwargs.get('margin_left')
+           if kwargs.get('margin_right') : tf.margin_right = kwargs.get('margin_right')
+           if kwargs.get('vertical_anchor') : tf.vertical_anchor = kwargs.get('vertical_anchor')       
+
+    def shape_objects(self,shape,**kwargs):   
+        fill = shape.fill
+        line = shape.line
+        if kwargs is not None:
+            if kwargs.get('background') : shape.fill.background() 
+            if kwargs.get('solid') : fill.solid()
+            if kwargs.get('rgb_color') : fill.fore_color.rgb = kwargs.get('rgb_color')
+            if kwargs.get('theme_color') : fill.fore_color.theme_color = kwargs.get('theme_color')
+            if kwargs.get('brightness') : fill.fore_color.brightness = kwargs.get('brightness')
+            if kwargs.get('transparency') : fill.transparency = kwargs.get('transparency')        
+            if kwargs.get('line_background') : line.fill.background()
+            if kwargs.get('line_solid') : line.fill.solid()
+            if kwargs.get('line_fill_fore') : line.fill.fore_color = kwargs.get('line_fill_fore')
+            if kwargs.get('line_rgb_color') : line.color.rgb =  kwargs.get('line_rgb_color')
+            if kwargs.get('line_theme_color') : line.color.theme_color =  kwargs.get('line_theme_color')
+            if kwargs.get('line_brightness') : line.color.brightness =  kwargs.get('line_brightness')  # 50% lighter
+            if kwargs.get('line_width') : line.width = kwargs.get('line_width')
+            if kwargs.get('rotation') : shape.rotation = kwargs.get('rotation')
+        
+    def run_objects(self,paragraph,**kwargs):
+        run = paragraph.add_run()
+        font = run.font
+        if kwargs is not None:
+            if kwargs.get('text') : run.text = kwargs.get('text')
+            if kwargs.get('hyperlink') : run.hyperlink.address = kwargs.get('hyperlink')
+            if kwargs.get('bold') : font.bold = kwargs.get('bold')
+            if kwargs.get('italic') : font.italic  = kwargs.get('italic')
+            if kwargs.get('underline') : font.underline = kwargs.get('underline')
+            if kwargs.get('name') : font.name = kwargs.get('name')
+            if kwargs.get('size') : font.size = kwargs.get('size')
+            if kwargs.get('rgb_color') : font.color.rgb  = kwargs.get('rgb_color')
+            if kwargs.get('theme_color') : font.color.theme_color  = kwargs.get('theme_color')
+            if kwargs.get('language_id') : font.font.language_id  = kwargs.get('language_id')
+
+    def dynamic_data(self,para,limit):
+        if len(para) > limit :
+            para_list = para.split(".")
+            text =""
+            if len(para_list) > 1 :
+                new_para =""
+                para_list_len =[len(sent) for sent in para_list]
+                c=0
+                index = 0
+                for i in para_list_len:
+                    c += i
+                    if c > limit: break
+                    new_para += para_list[index]+" "
+                    index +=1
+                para = new_para
+        return para
+    def dynamic_list_data(self,data_list,word_limit):
+        content_len = 0
+        data = []
+        if data_list and word_limit :
+            for item in data_list:
+                content_len += len(item)
+                if content_len > word_limit : break
+                data.append(item)
+        return data        
+    
+    def profile_block(self,data):
+        print '''Profile for presentation'''
+        slides = self.slide1
+        shapes = self.slide1_shapes
+        
+        # url = self.profile_data['info']["profile"]["img_url"]
+        # img_path = self.downloadImage(url)        
+        img_url = data.get('img_url',"")
+        print img_url
+        if img_url : img_path = self.downloadImage(img_url)
+        else : img_path = self.default_image        
+        margin_left = 1.5; margin_top = 2
+        left = self.left ;top = 0; width = 22;height = 30
+        shapes.add_picture(img_path, Mm(left), Mm(top), Mm(width), Mm(height))
+        
+        middle_left = left + width + margin_left;
+        middle_top = top + margin_top;
+        middle_width = 75 ;
+        middle_box = shapes.add_textbox(Mm(middle_left), Mm(middle_top), Mm(middle_width), Mm(height))
+        middle_tf = middle_box.text_frame
+        name_para = middle_tf.paragraphs[0]
+        self.text_frame_objects(middle_tf,auto_size=True,fit_text=True,word_wrap=True )
+        self.run_objects(name_para,text = data.get('name',""),bold =True, size=Pt(16),rgb_color=RGBColor(255,255,255))
+        self.run_objects(middle_tf.add_paragraph(),text = data.get('position',""),size=Pt(12),rgb_color=RGBColor(255,255,255))
+                
+        limit = 300
+        font_size = 12
+        exec_summary = data.get('exec_summary',"")
+        new_exec_summary = self.dynamic_data(exec_summary,limit)
+        if not new_exec_summary : font_size = 6.5
+        else :
+            line_left = middle_left+middle_width
+            line_top = top + 4
+            self.add_line(shapes,RGBColor(255,255,255),line_left,line_top,(self.line+1),(height - line_top)) 
+            exec_summary = new_exec_summary
+            
+        right_left = middle_left + middle_width + margin_left
+        right_width = 125
+        right_box = shapes.add_textbox(Mm(right_left), Mm(middle_top), Mm(right_width), Mm(height))
+        right_tf = right_box.text_frame
+        right_para = right_tf.paragraphs[0]
+        self.text_frame_objects(right_tf,auto_size=True,fit_text=True,word_wrap=True )
+        self.run_objects(right_para,text = exec_summary, size=Pt(font_size),rgb_color=RGBColor(255,255,255))                
+                
+        self.other_details_top = height
+        self.experience_block_width = right_left + right_width
+        self.talking_points_block_left =  self.experience_block_width
+        self.experience_block_top = height
+
+    def experience_data(self,data):
+        experience_list=[]
+        for item in data:
+            string=""
+            position = item.get("position","")
+            company = item.get("company","")
+            year = item.get("year","")
+            if "unknown" in year.lower():
+                year.replace('unknown',"")
+                year.replace('-',"")
+            if "present" in year.lower(): string="Working"
+            else : string ="Worked"
+            if position :string +=" as "+position.title()
+            if company :string +=" in "+company.title()
+            if year: string += " from "+ year
+            if string : experience_list.append(string)
+        return experience_list
+    
+    def experience_block(self,data):
+        print '''Experience for presentation'''
+        slides = self.slide1
+        shapes = self.slide1_shapes
+        left = self.left
+        top = self.experience_block_top -5 
+        width = self.experience_block_width
+        height = self.experience_block_top
+        data = self.experience_data(data)
+        
+        box = shapes.add_textbox(Mm(left), Mm(top), Mm(width), Mm(height))
+        tf = box.text_frame            
+        self.text_frame_objects(tf,auto_size=True,fit_text=True,word_wrap=True )
+        c = 0
+        limit = 4
+        word_limit = 600
+        striped_data = self.dynamic_list_data(data,word_limit)
+        if striped_data : data = striped_data
+        else : data = data[0]
+        for line in data:
+            if c == limit: break
+            p = tf.add_paragraph()
+            self.run_objects(p,text = " *  ",size=Pt(12),rgb_color = RGBColor(0,191,255), bold=True)
+            self.run_objects(p,text = line,size=Pt(10),rgb_color = RGBColor(66,66,66), bold=True)
+            c += 1
+        
+        self.other_details_top += height        
+        self.add_line(shapes,RGBColor(204,229,250),left,self.other_details_top,width,self.line)
+
+    def other_detail_data(self,info):
+        list_dict = []
+        other_detail_list = ['education','honors','membership','publications','skills']
+        i=0
+        for detail_key in other_detail_list :
+            data = info.get(detail_key,list())
+            if data :
+                if detail_key == 'education' : data = [item.get('degree',"") if not item.get('institute',"") else item.get('degree',"")+" from "+item.get('institute',"") for item in data if item.get('degree',"")]
+                
+                if detail_key == 'honors': data = [str(unicode(item.get('title',""))) if not item.get('date',"") else str(unicode(item.get('title',"")))+" in "+str(unicode(item.get('date',""))) for item in data if item.get('title',"")]
+
+                if detail_key == 'membership': data = [item.get('company',"") if not item.get('position',"") else item.get('position',"")+" of "+item.get('company',"") for item in data if item.get('company',"")]
+                
+                if detail_key == 'publications': data = [item.get('title',"") if not item.get('publisher',"") else item.get('title',"")+" published in "+item.get('publisher',"") for item in data if item.get('title',"")]
+                
+                list_dict.append({"key":str(detail_key),"data" :data})
+                i += 1                       
+        contact_dict = info.get('contact',dict())
+        if contact_dict :
+            contact = list()
+            social = list()
+            
+            twitter_list = contact_dict.get('twitter_id', list())
+            linkedin = contact_dict.get('linkedin', "")
+            if twitter_list : social.append("Active on Twitter")
+            else : social.append("Not found on Twitter")
+            if linkedin : social.append("Active on Linkedin")
+            else : social.append("Not found on Linkedin")
+            if social : list_dict.append({"key":"social","data" : social}) 
+
+            for key in ["website","mobile","phone","email"]:
+                value = [str(i) for i in contact_dict.get(key,[])]               
+                if value : contact.append(key+" : "+', '.join(value))  
+            if contact : list_dict.append({"key":"contact","data" : contact})  
+            
+        return list_dict
+        
+    def other_details_block(self,data):                                 
+        print '''Other Detail for presentation'''
+                
+        slides = self.slide1
+        shapes = self.slide1_shapes
+        left = self.left
+        top = self.other_details_top
+        width = self.experience_block_width
+        height = self.slide_height - top
+        
+        count = len(data)
+        if count > 3:
+            block_width = width/3
+            block_height = height/2
+            limit = 5            
+            word_limit = 300
+        else :
+            block_width = width/count;
+            block_height = height - 10
+            limit = 10            
+            word_limit = 600
+       
+        for i in range(0,count):
+            if i == 6 :break
+            box_heading = data[i]['key'].upper()
+            box_data = data[i]['data']
+            striped_data = self.dynamic_list_data(box_data,word_limit)
+            if striped_data : box_data = striped_data
+            else : box_data = box_data[0]
+            if i == 3 :
+                top += block_height
+                left = self.left
+                top_line_left = left
+                for j in range(0,3):
+                    self.add_line(shapes,RGBColor(204,229,250),top_line_left + 2,top - 2,block_width - 5,(self.line - 0.1))
+                    top_line_left += block_width
+            if i in range(1,6) and i != 3 : left += block_width
+
+            box = shapes.add_textbox(Mm(left), Mm(top), Mm(block_width), Mm(block_height))
+            tf = box.text_frame            
+            self.text_frame_objects(tf,auto_size=True,fit_text=True,word_wrap=True )
+            para = tf.paragraphs[0]
+            self.run_objects(para,text = box_heading,bold =True, size=Pt(12),rgb_color=RGBColor(0,191,255))
+            self.run_objects(tf.add_paragraph(),text = "",size=Pt(10),rgb_color = RGBColor(0,191,255), bold=True)
+            c = 0
+            for line in box_data:
+                if c == limit: break
+                p = tf.add_paragraph()
+                self.run_objects(p,text = " -  ",size=Pt(12),rgb_color = RGBColor(0,191,255), bold=True)
+                self.run_objects(p,text = line,size=Pt(10),rgb_color = RGBColor(66,66,66), bold=True)
+                c += 1
+                
+            if i in [0,1,3,4] and i != count-1:
+                line_left = left+block_width
+                line_top = top + 2
+                self.add_line(shapes,RGBColor(204,229,250),line_left,line_top,(self.line - 0.1),block_height-5)
+    
+    def talking_points_data(self,news,twitter_details):
+        tweets = twitter_details.get('tweets',list())
+        data_dict = dict()
+        if tweets:
+            data = [tweet.get('tweet',"") for tweet in tweets if tweet.get('tweet',"")]
+            if data : data_dict.update({'tweets':data})
+        if news :            
+            data = [n.get('heading',"") for n in news ]
+            if data : data_dict.update({'news':data})            
+        return data_dict
+    
+    def talking_points_block(self,data):
+        print '''Talking Points Block for presentation'''
+        slides = self.slide1
+        shapes = self.slide1_shapes
+        left = self.talking_points_block_left + 6
+        top = 2
+        width = self.slide_width - self.experience_block_width - 8
+        height = self.other_details_top + 1
+        margin = 2
+        
+        rectangle = shapes.add_shape(MSO_SHAPE.RECTANGLE,Mm(left),Mm(top),Mm(width),Mm(height))
+        self.shape_objects(rectangle,solid = True,rgb_color=RGBColor(255,255,255),line_background=True,line_solid=True,line_rgb_color=RGBColor(176,196,222))
+        
+        for i in [0,1]:
+            left += margin
+            top += margin
+            width -= margin*2
+            height -= margin*2
+            if i == 0:
+                inner_rectangle = shapes.add_shape(MSO_SHAPE.RECTANGLE,Mm(left),Mm(top),Mm(width),Mm(height))
+                self.shape_objects(inner_rectangle,solid = True,rgb_color=RGBColor(204,229,250),line_background=True,line_solid=True,line_rgb_color=RGBColor(204,229,250))
+            if i == 1:
+                tweets =  data.get('tweets',list())
+                if tweets :
+                    heading = "Tweets"
+                    data_list = tweets
+                else :
+                    heading = "News"
+                    data_list = data.get('news',list())
+                                                    
+                box = shapes.add_textbox(Mm(left), Mm(top), Mm(width), Mm(height))
+                tf = box.text_frame
+                self.text_frame_objects(tf,auto_size=True,fit_text=True,word_wrap=True )                
+                para = tf.paragraphs[0]
+                self.run_objects(para,text = heading ,bold =True, size=Pt(16),rgb_color=RGBColor(0,191,255))
+                
+                word_limit = 300
+                striped_data = self.dynamic_list_data(data_list,word_limit)
+                if striped_data : data_list = striped_data
+                else : data = data_list[0]
+                
+                for line in data_list:
+                    p = tf.add_paragraph()
+                    self.run_objects(p,text = " -  ",size=Pt(12),rgb_color = RGBColor(0,191,255), bold=True)
+                    split_line = line.split(' ')
+                    regex = re.compile(r'^(http:\/\/www\.|https:\/\/www\.|http:\/\/|https:\/\/)?[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,5}(:[0-9]{1,5})?(\/.*)?$')
+                    url = filter(regex.search,split_line)
+                    if url:
+                        line_list=[]
+                        split_line = line.split(str(url[0]))
+                        line_list = [split_line[0],str(url[0]),split_line[1]]
+                    else : line_list=[line]                
+                    for l in  line_list:
+                        if line_list.index(l)==1:
+                            self.run_objects(p,text = l,size=Pt(10),rgb_color = RGBColor(66,66,66), bold=True,hyperlink=l)
+                        else :
+                            self.run_objects(p,text = l,size=Pt(10),rgb_color = RGBColor(66,66,66), bold=True)
+                                                        
+    def company_details_data(self,data):
+        company_detail = []        
+        for d in ['email','mobile','phone','website','revenue','employees','headquarter','geographic_presence','address']:
+            if data.get(d,"") :
+                company_detail.append([d.replace("_", " ").title(),data.get(d)])
+
+        summarized_description = data.get('summarized_description',"")
+        description = data.get('description',"")
+        if company_detail: limit = 300
+        else : limit = 600
+        if summarized_description : company_description = self.dynamic_data(summarized_description,limit)
+        elif description : company_description = self.dynamic_data(description,limit)
+        else :  company_description = ""
+        
+        return company_detail,company_description
+                        
+    def company_details_block(self,data,company_name):
+        print '''Company Detailsfor presentation'''
+        slides = self.slide1
+        shapes = self.slide1_shapes
+        left = self.talking_points_block_left + 6
+        top = self.other_details_top + 5
+        width = self.slide_width - self.experience_block_width - 14
+        height = self.slide_height - top
+        margin = 2        
+        company_detail,company_description = self.company_details_data(data)
+        if company_description or company_detail:            
+            middle_box = shapes.add_textbox(Mm(left), Mm(top), Mm(width), Mm(10))
+            tf = middle_box.text_frame
+            self.text_frame_objects(tf,auto_size=True,fit_text=True,word_wrap=True )
+            p = tf.add_paragraph()
+            self.run_objects(p,text = company_name.title(),size=Pt(14),rgb_color = RGBColor(66,66,66), bold=True)
+            top += 10
+            
+        if company_description:
+            middle_height = height 
+            if company_detail : middle_height = height - 77
+            middle_box = shapes.add_textbox(Mm(left), Mm(top), Mm(width), Mm(middle_height))
+            tf = middle_box.text_frame
+            self.text_frame_objects(tf,auto_size=True,fit_text=True,word_wrap=True )
+            p = tf.add_paragraph()
+            self.run_objects(p,text = company_description,size=Pt(10),rgb_color = RGBColor(66,66,66), bold=True)
+            top += middle_height
+            
+        if company_detail:
+            if company_description :
+                self.add_line(shapes,RGBColor(176,196,222),left,(top),width,(self.line - 0.1))
+                middle_height = height - middle_height
+            else : middle_height = height
+            
+            middle_box = shapes.add_textbox(Mm(left), Mm(top), Mm(width), Mm(middle_height))
+            tf = middle_box.text_frame
+            self.text_frame_objects(tf,auto_size=True,fit_text=True,word_wrap=True )
+            for line in company_detail:
+                p = tf.add_paragraph()
+                self.run_objects(p,text = line[0]+' : ',size=Pt(10),rgb_color = RGBColor(66,66,66), bold=True)
+                self.run_objects(p,text = line[1],size=Pt(10),rgb_color = RGBColor(66,66,66), bold=True)
+                           
+    def blue_background (self,shapes):       
+        left = top = Mm(0)
+        rectangle = shapes.add_shape(MSO_SHAPE.RECTANGLE,left,top,Mm(self.slide_width), Mm(self.slide_height))
+        self.shape_objects(rectangle)
+           
+    def white_background (self,shapes):
+        top = self.experience_block_top
+        left = self.left - 1
+        width = self.slide_width - left - 6.2
+        height = self.slide_height - self.experience_block_top - left 
+        rectangle = shapes.add_shape(MSO_SHAPE.RECTANGLE,Mm(left),Mm(top),Mm(width),Mm(height))
+        self.shape_objects(rectangle,solid = True,rgb_color=RGBColor(255,255,255))
+   
+    def add_line(self,shapes,rgb_color,left,top,width,height): 
+        rectangle = shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE,Mm(left),Mm(top),Mm(width),Mm(height))
+        self.shape_objects(rectangle,solid = True,rgb_color=rgb_color,line_background=True,line_solid=True,line_rgb_color=rgb_color)
+        
+    def createSlide(self,prs):
+        self.slide1, self.slide1_shapes = self.slide_and_shapes(prs)
+        info = self.profile_data.get('info',dict())                
+        self.blue_background(self.slide1_shapes)
+        self.profile_block(info.get('profile',dict()))       
+        self.white_background(self.slide1_shapes)
+        self.experience_block(info.get('experience',list()))
+        self.other_details_block(self.other_detail_data(info))
+        talking_points_data = self.talking_points_data(info.get('news',list()),info.get('twitter_details',dict()))
+        if talking_points_data : self.talking_points_block(talking_points_data)
+        else : self.other_details_top -= 15
+        self.company_details_block(info.get('company_overview',dict()),self.profile_data.get('company',""))
+        self.delete_slide(prs,0)
         
     def run(self, data):
         print "call to pppt ===================>>>>>-=-=-=-=-="
@@ -697,11 +536,7 @@ class PersonProfile(object):
             prs = Presentation('ppt/profile_template.pptx')
             self.createFolders()
             try:
-                self.createSlide1(prs)
-                self.createSlide2(prs) 
-                #self.createSlide3(prs)
-                self.createSlide4(prs)
-                self.delete_slide(prs,0)
+                self.createSlide(prs)
                 file_path = self.saveFile(prs, data)
                 link = file_path   #if any changes needed in link to be returned -=- do it here
                 print "powerpoint created ... \n", link
@@ -709,27 +544,8 @@ class PersonProfile(object):
             except Exception, e:
                 print "Exception in ppt : ", e
         return link
-            
-    def placeExpIfSlide1Blank(self):
-        try:
-            exec_found = False
-            summary_found = False
-            self.flagExp = False
-            if 'exec_summary' in self.profile_data['info']['profile'] and self.profile_data['info']['profile']['exec_summary']:
-                exec_found = True
-            if 'summarized_description' in self.profile_data['info']['company_overview'] and self.profile_data['info']['company_overview']['summarized_description']:
-                summary_found = True
-            if (not exec_found) and (not summary_found):
-                if 'experience' in self.profile_data['info'] and self.profile_data['info']['experience']:
-                    self.addExperienceTable(self.slide1,top=24)
-                    self.flagExp = True
-        except Exception, e:
-            print traceback.format_exc()
-
+    
 if __name__ == '__main__':
     obj = PersonProfile()
-    # for file in os.listdir('./twitter/'):
-    #     f = open('./twitter/'+file)
-    #     profile_data = json.load(f)
-    #     obj.run(profile_data)
+
     

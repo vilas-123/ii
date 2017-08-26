@@ -473,9 +473,11 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         designations = [ i.strip().lower() for i in designations]
         if bool(set(designations) & set(check_designations)):
             return each
+
         for each_valz in designations:
-            each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.lower()))
-            if each_valz and re.findall(r'\b('+each_valz.lower()+r')\b', user_query.lower()):
+            each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.strip().lower()))
+            cleaned_user_query = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', user_query.strip().lower()))
+            if each_valz and re.findall(r'\b('+each_valz+r')\b', cleaned_user_query):
                 finalize_designation_list.append([each_valz,each])
                 break
     # print "###################", finalize_designation_list
@@ -485,7 +487,10 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
     for each in people_json:
         cleaned_user_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',user_query.strip().lower()))
         person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',str(each["fullName"].encode("utf-8")).strip().lower()))
+        short_person_name = " ".join([word for word in person_name.split() if len(word)>1])
         if person_name in cleaned_user_query:
+            return each
+        elif short_person_name in cleaned_user_query:
             return each
     # for each in people_json:
     #     if str(each["fullName"].encode("utf-8")).lower().split()[0] in user_query.lower():

@@ -44,7 +44,22 @@ class MongoGetStore(object):
         return all_source_data
     
     
-    
+    def getAllPeopleData(self, req_obj):
+        result = []
+        company_id = req_obj["company_id"]
+        collection_name = req_obj["collection_name"]
+        try:
+            source_collection = self.source_db[str(collection_name)]
+            records = source_collection.find({"company_id" : company_id})
+            
+            for record  in records:
+                print "Data retreived for! ", collection_name , "from mongo."
+                del record["_id"]
+                result.append(record)
+        except:
+            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+        return result
+
 
     def getCompanyDataWithSource(self, req_obj):
         result = []
@@ -99,7 +114,8 @@ class MongoGetStore(object):
                     source_collection.insert_one(resp_obj)
                     print resp_obj["company_id"], ":==>> data inserted in mongo!"
                 else:
-                    print "Data not inserted, already avaliable for: ", collection_name
+                    source_collection.update({"company_id" : company_id, "source_name" : source_name}, resp_obj, upsert = True)
+                    print "Data not inserted, But updated in DB: ", collection_name
         except Exception:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
 

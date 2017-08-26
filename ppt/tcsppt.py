@@ -134,7 +134,7 @@ class GenPPT(object):
             prs = self.getPathWithID(self.all_dir, company_id)
             prs = prs + ppt_name + ".pptx"
             response = dict(
-                response_text = "Please get the Report of <b>" + company_name + "</b> here : http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + company_id + "/" + str(ppt_name) + ".pptx",
+                response_text = "Please get the Report of <b>" + company_name + "</b> here: http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + company_id + "/" + str(ppt_name) + ".pptx",
                 socket_id = socket,
                 channel = channel,
                 return_flag = "0",

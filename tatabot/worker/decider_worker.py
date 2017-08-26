@@ -109,7 +109,9 @@ class Decider():
             person_name = data_dict.get("person_name","")
             company_name = data_dict.get("company_name","")
             suggestion  = data_dict.get("suggestions",False)
+            company_suggestions = data_dict.get("company_suggestions",False)
             channel_response = data_dict.get("response_text","")
+            not_this_comp_btn_resp = data_dict.get("not_this_comp_btn_resp", "")
             unique_id = data_dict.get("query_id","failed")
             attributes = data_dict.get("attributes", {})
             data_json = data_dict.get("data_json", "")
@@ -135,14 +137,14 @@ class Decider():
             }
 
             if send_to_ui:
-                response_text = channel_response
+                response_text = not_this_comp_btn_resp + channel_response
                 # if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data)
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
                 self.writeChatLog(log_data)
 
-            if suggestion:
+            if company_suggestions:
                 response_text = channel_response
                 if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data)
@@ -150,12 +152,12 @@ class Decider():
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
                 self.writeChatLog(log_data)
-            
+
             if not redis_data["data_to_ui"] and not suggestion: 
-                if channel in ["SFB"] and channel_response:
+                if channel in ["SFB", "sharepointbot"] and channel_response:
                     response_text = channel_response
                     send_answer_flag = True
-                    log_data["channel"] = "SFB"
+                    log_data["channel"] = channel
                     log_data["response_text"] = response_text
                 elif channel in ["SFB"] and not channel_response:
                     if "light" in redis_data and redis_data["light"]["response_text"]:
@@ -196,7 +198,7 @@ class Decider():
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data)
                 self.writeChatLog(log_data)
             
-            if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
+            if "SFB" in redis_data and redis_data["SFB"].get("company_suggestions", False):
                 redis_data["data_to_ui"] = False
         except Exception, e:
             print "Error in Decider Worker:\n", traceback.format_exc()

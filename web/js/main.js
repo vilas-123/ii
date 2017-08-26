@@ -703,10 +703,10 @@ function createInsightTable(table_json) {
            table_html += '<tr><td><strong>'+ table_json[key] +'</strong></td></tr>';
         }
     }
-    if (table_html) {
-    var final_html = '<table><tbody>' + table_html + '</tbody></table>';
     $('#insight_table').html("");
     $('#finance-table-div').html("");
+    if (table_html) {
+    var final_html = '<table><tbody>' + table_html + '</tbody></table>';
 
     var thead = '<div class="row" style="width:100%; margin-left:0%"><span><strong>Insights</strong></span>' + button_htm +'</div>';
     $('#finance-table-div').html(thead);

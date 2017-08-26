@@ -727,6 +727,9 @@ function finance(data){
     data = data.company_data;
     if(data.insights && checkObject(data.insights) && checkObject(data.insights.insights)) {
         createInsightTable(data.insights.insights);
+    } else {
+        $('#insight_table').html("");
+        $('#finance-table-div').html("");
     }
     if(data.yearly && !$.isEmptyObject(data.yearly)){
         if(data.quarterly && !$.isEmptyObject(data.quarterly)){

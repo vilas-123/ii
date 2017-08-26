@@ -161,10 +161,10 @@ class Decider():
                 self.writeChatLog(log_data)
 
             if not redis_data["data_to_ui"] and not company_suggestions:
-                if channel in ["SFB"] and channel_response:
+                if channel in ["SFB", "sharepointbot"] and channel_response:
                     response_text = channel_response
                     send_answer_flag = True
-                    log_data["channel"] = "SFB"
+                    log_data["channel"] = channel
                     log_data["response_text"] = response_text
                 elif channel in ["SFB"] and not channel_response:
                     if "light" in redis_data and redis_data["light"]["response_text"]:

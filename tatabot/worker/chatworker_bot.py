@@ -91,6 +91,7 @@ class TataChatClass(object):
         try:
             json_data = json.loads(gearman_data.data)
             response = { "response_text" : "", "sessionId" : json_data["sessionId"], "channel" : json_data["channel"] , "suggestions": False}
+            channel = json_data["channel"]
             company_name = ""
             person_name = ""
             special_person = False
@@ -232,6 +233,17 @@ class TataChatClass(object):
                     #     redis_data["company_suggestion_asked"] = False
                     if self.checkReport(str(user_query)):
                         response["response_text"] = self.handleReport(json_data, redis_data)
+                    elif channel == "sharepointbot":
+                        stripped_name = ""
+                        if redis_data["company_dict"]: stripped_name = redis_data["company_dict"][0]["stripped_name"]
+                        #TODO call sharepoint script
+                        response["response_text"] = ""
+                        data_for_sharepoint = {"query": user_query, "company": stripped_name}
+                        sharepoint_result = self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint))
+                        sharepoint_result_list = json.loads(sharepoint_result.result)
+                        for result in sharepoint_result_list:
+                            response["response_text"] += result[1] + " <br> <b>" + result[2] + "</b> <br> " + result[3] + " for the SharePoint file <br> <br>"
+                        print "\n\n\n\n\ncalling sharepoint", response["response_text"], "\n\n\n\n\n"
                     else:
                         # if special_person or not redis_data["classification"]:
                         if person_name and company_name and self.checkPersonTypeQuery(user_query, person_name):

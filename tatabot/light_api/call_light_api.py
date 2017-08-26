@@ -21,7 +21,7 @@ class CallLightAPI():
         self.gm_worker_name = str(self.worker_names["decider"])
         
     def callLight(self, query):
-        print "\nsending request to light api.."
+        print "sending request to light api.."
         api_query = urllib2.quote(query)
         url_query =  "http://lightstaging.cloudapp.net/webquery/apiNew?query="+api_query+"&API_KEY=rokid"
         print url_query
@@ -45,7 +45,6 @@ class CallLightAPI():
                 print traceback.format_exc()
         output_time = int(datetime.now().strftime("%s"))
         print "Time Taken : ", output_time - input_time
-        print "ANSWER ::", answer
         return answer
     
     def callResponser(self,gjob,gdata):
@@ -58,9 +57,11 @@ class CallLightAPI():
             response_text = self.callLight(query) if query else ""
             data_dict["response_text"] =  response_text if response_text else "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
         except Exception as e :
-            data_dict["response_text"] = ""
+            data_dict["response_text"] = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+        print json.dumps(data_dict, indent=4)
         self.gm_client.submit_job(self.gm_worker_name, json.dumps(data_dict), background= True)
-        print "\nData sent to decider worker"
+        print "Data sent to decider worker"
+        print "-----"*15
         return json.dumps({})
 
 if __name__ == '__main__':

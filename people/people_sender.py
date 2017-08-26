@@ -429,8 +429,6 @@ class PeopleSender(object):
 
 	def peopleSender(self, gearman_job, job):
 		print "call received"
-		# import pdb
-		# pdb.set_trace()
 		data_dict = json.loads(job.data)
 		unique_id = data_dict.get("unique_id", "")
 		crawled_data = data_dict.get(unique_id, {})
@@ -441,10 +439,24 @@ class PeopleSender(object):
 		socket_id = data_dict.get("socket_id","")
 		channel = data_dict.get("channel","")
 		data_from_redis = data_dict.get("db_data_source",False)
+		ppt_flag = data_dict.get("ppt_flag", False)
 		new_company_flag = False
+		dept_people = {}
+		replica = {}
 		try:
+			company_name = data_dict["company_dict"][0]["company_name"]
+			company_id =  data_dict["company_dict"][0]["id"]
 			call_from = data_dict["call_from"]
-			
+			bot_data_dict = {
+				"timestamp": data_dict.get("timestamp",""),
+				"company_name" :company_name,
+				"data" : [],
+				"tab_name" : "people",
+				"socket_id" : socket_id,
+				"replica_data": replica, 
+				"company_id" : company_id
+				}
+
 			if data_from_redis == "redis":
 				print "Data received from redis !!!"
 				data_to_node = data_dict[unique_id]["company_data"]
@@ -452,8 +464,6 @@ class PeopleSender(object):
 			else:
 				for source, val in data_dict[unique_id].iteritems():
 					crawled_timestamp_dict[source] = str(val['crawled_timestamp'])
-				company_name = data_dict["company_dict"][0]["company_name"]
-				company_id =  data_dict["company_dict"][0]["id"]
 				
 				for source in crawled_data.iterkeys():
 					if crawled_data[source]["fresh_data"]:
@@ -478,7 +488,6 @@ class PeopleSender(object):
 					
 				
 				ppt_found_flag = False
-				ppt_flag = data_dict.get("ppt_flag", False)
 				if unique_id:
 					for source in data_dict[unique_id].keys():
 						ppt_found_flag = data_dict[unique_id][source].get('ppt_found', False)
@@ -505,20 +514,6 @@ class PeopleSender(object):
 										"ppt_flag": ppt_flag
 								}
 				
-				dept_people = {}
-				replica = {}
-				
-				
-				bot_data_dict = {
-									"timestamp": data_dict.get("timestamp",""),
-									"company_name" :company_name,
-									"data" : [],
-									"tab_name" : "people",
-									"socket_id" : socket_id,
-									"replica_data": replica, 
-									"company_id" : company_id
-
-								}
 			# try:
 				
 				company_data = []

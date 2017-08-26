@@ -119,6 +119,7 @@ class TataChatClass(object):
                     redis_data["company_suggestion_asked"] = True
                     redis_data = self.resetCompanyContext(redis_data)
                     redis_data["fetched_data"]["person_profile"] = {}
+                    redis_data = self.callLightAPI(user_query, redis_data)
                 else:
                     redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query)
                     redis_data["classifier_user_query"] = user_query
@@ -211,12 +212,12 @@ class TataChatClass(object):
             tmp_query_list = redis_data["classifier_user_query"].split()
             if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"]:
                 response["response_text"] = "Please specify, what do you want to know about this company?"
-            
+
             #added this bcoz sometimes bot_responder receives call before we save redis_data
             if user_query: redis_data["query_context"] = user_query
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
             if not response["response_text"]:
-                if company_name:
+                if company_name or channel == "sharepointbot" :
                     # if not redis_data['classifier_label']:
                     #     print "\nCalling Light API..."
                     #     response["response_text"] = self.light_api_obj.callLight(user_query)
@@ -241,7 +242,7 @@ class TataChatClass(object):
                         sharepoint_result = self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint))
                         sharepoint_result_list = json.loads(sharepoint_result.result)
                         for result in sharepoint_result_list:
-                            response["response_text"] += result[1] + " <br> <b>" + result[2] + "</b> <br> " + result[3] + " for the SharePoint file <br> <br>"
+                            response["response_text"] += result[1] + " <br> <b>" + result[2] + "</b> <br> " + result[3] + " <br> <br>"
                         print "\n\n\n\n\ncalling sharepoint", response["response_text"], "\n\n\n\n\n"
                     else:
                         # if special_person or not redis_data["classification"]:

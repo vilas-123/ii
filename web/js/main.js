@@ -401,7 +401,7 @@ socket.on("tata_swot_to_ui", function(tata_swot){
 
 socket.on("tata_finance_to_ui", function(tata_finance){
     console.log("tata_finance.finance_data::: ", tata_finance);
-    if(checkObject(tata_finance) && checkObject(tata_finance.finance)){
+    if(checkObject(tata_finance) && checkObject(tata_finance.finance) && checkObject(tata_finance.finance.company_data)){
       console.log("finance inner");
         tabFeedbackBtn("finance", true)
         finance(tata_finance.finance);

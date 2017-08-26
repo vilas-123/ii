@@ -217,7 +217,7 @@ class TataChatClass(object):
             if user_query: redis_data["query_context"] = user_query
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
             if not response["response_text"]:
-                if company_name:
+                if company_name or channel == "sharepointbot" :
                     # if not redis_data['classifier_label']:
                     #     print "\nCalling Light API..."
                     #     response["response_text"] = self.light_api_obj.callLight(user_query)
@@ -242,7 +242,7 @@ class TataChatClass(object):
                         sharepoint_result = self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint))
                         sharepoint_result_list = json.loads(sharepoint_result.result)
                         for result in sharepoint_result_list:
-                            response["response_text"] += result[1] + " <br> <b>" + result[2] + "</b> <br> " + result[3] + " for the SharePoint file <br> <br>"
+                            response["response_text"] += result[1] + " <br> <b>" + result[2] + "</b> <br> " + result[3] + " <br> <br>"
                         print "\n\n\n\n\ncalling sharepoint", response["response_text"], "\n\n\n\n\n"
                     else:
                         # if special_person or not redis_data["classification"]:

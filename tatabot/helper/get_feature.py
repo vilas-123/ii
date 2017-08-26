@@ -526,7 +526,7 @@ def overviewFeature(overview_json, user_query, comp_data):
     overview_data = overview_json.get("overview", {})
     synonyms = {
                      "founded" : ["founded", "created", "opened", "arrived", "foundation year", "foundation date"],
-                     "headquarter" : ["head quarter", "headquarter", "head office", "headoffice", "base office", "main office", "root branch", "main branch", "head branch", "located", "location"],
+                     "headquarter" : ["head quarter", "headquarter", "head office", "headoffice", "base office", "main office", "root branch", "main branch", "head branch", "located", "location", "hq"],
                      "description" : ["description", "specification", "overview", "specs", "statement", "information", "info", "summary","tell me about","brief","about"],
                      "address" : ["address", "location", "physical address", "located", "situated"],
                      "website" : ["web portal", "site portal", "site address", "url", "net address", "website", "site", "internet site", "portal site"],

@@ -93,7 +93,7 @@ class BotResponder(object):
 					query_details["not_this_comp_btn_resp"] = not_this_comp_btn_resp
 					if response_text and not response_text.startswith("DONT_SEND_RESPONSE"):
 						response_text = not_this_comp_btn_resp + response_text
-						query_details["suggestion"] = True
+						query_details["suggestions"] = True
 	
 				if not response_text == "DONT_SEND_RESPONSE":
 					query_details["response_text"] = response_text

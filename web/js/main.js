@@ -933,6 +933,8 @@ function clearData(){
         $('#'+ar[row]).addClass('disabled');
         $('#'+ar[row]).removeClass('active');
         $('#'+ar[row]+' a').removeAttr('data-toggle');
+        $('#'+ar[row]+ ' .source .source-span').html("");
+
     }
     
     

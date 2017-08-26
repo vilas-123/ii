@@ -149,8 +149,11 @@ class PriorityCallandCheck(object):
         data_dict =  json.loads(gearman_data.data)
         if "redis_flag" in data_dict and data_dict["redis_flag"]:
             print "redis data received"
+            company_name = ""
+            if data_dict["redis_data"]["company_data"] :
+                company_name = data_dict["redis_data"]["company_data"]["company_name"]
             redis_data = {"company_data": data_dict["redis_data"]["company_data"], "replica": data_dict["redis_data"]["replica"],
-                          "company_id" : data_dict["redis_data"]["company_id"], "company_name": data_dict["redis_data"]["company_data"]["company_name"]}
+                          "company_id" : data_dict["redis_data"]["company_id"], "company_name": company_name}
             socketIO.emit('tata_finance', {'finance': redis_data , 'sId': data_dict["socket_id"] })
             print "Socket Emitted" 
             return json.dumps(data_dict["redis_data"]["replica"])

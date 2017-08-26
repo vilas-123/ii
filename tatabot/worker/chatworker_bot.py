@@ -217,7 +217,7 @@ class TataChatClass(object):
             if user_query: redis_data["query_context"] = user_query
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
             if not response["response_text"]:
-                if company_name or channel == "sharepointbot":
+                if company_name or channel == "sharepointbot" :
                     # if not redis_data['classifier_label']:
                     #     print "\nCalling Light API..."
                     #     response["response_text"] = self.light_api_obj.callLight(user_query)

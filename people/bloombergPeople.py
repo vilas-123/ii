@@ -107,7 +107,6 @@ class GetBloomberg(object):
             bloomberg_link = "https://www.bloomberg.com"
             output = {
                 "company_id": company_dict[0]["id"],
-                "company_dict" : company_dict,
                 "source_name" : self.source_name,
                 "company_name" : company_name,
                 "source_link" : [ 

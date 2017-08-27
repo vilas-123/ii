@@ -585,7 +585,8 @@ class TataChatClass(object):
             response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
        
         if not response_text and not self.checkWho(user_query):
-            response_text = "Sorry I couldnt find the information you wanted " + "( "+classifier_label+" )"
+            # response_text = "Sorry I couldnt find the information you wanted " + "( "+classifier_label+" )"
+            response_text = self.no_response
                 
         return response_text, redis_data
     

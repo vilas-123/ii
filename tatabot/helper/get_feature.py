@@ -732,8 +732,8 @@ def recentDevFeatures(recent_dev_json, user_query, comp_data):
                         response_text = response_text + "<br>"+ news+ "&nbsp; "+ button_htm
              
             # returnvalue = " \n <br> ".join(returnvalue)
-        if data_not_found or (not response_text):
-            response_text = data_not_found[0] if data_not_found and isinstance(returnvalue,list) else str(data_not_found[0]) + "\n <br>" + str(returnvalue) if returnvalue else "Sorry, we don't have data for "+ company_name if company_name else "this company"
+        # if data_not_found or (not response_text):
+        #     response_text = data_not_found[0] if data_not_found and isinstance(returnvalue,list) else str(data_not_found[0]) + "\n <br>" + str(returnvalue) if returnvalue else "Sorry, we don't have data for "+ company_name if company_name else "this company"
             
     except Exception, e:
         print "Exception : : ", e

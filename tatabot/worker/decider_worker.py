@@ -144,9 +144,9 @@ class Decider():
                 "channel" : channel
             }
             
-            print "******"*10
-            print "Response: ", channel_response
-            print json.dumps(log_data, indent=4)
+            # print "******"*10
+            # print "Response: ", channel_response
+            # print json.dumps(log_data, indent=4)
 
             if selection_type in ["proactive_question"]:
                 response_text = channel_response

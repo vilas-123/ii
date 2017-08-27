@@ -153,17 +153,11 @@ class OverviewSender(object):
                 temp_source = source.split("_crawled_timestamp")[0]
                 crawled_timestamp_dict[temp_source] = source_val
                 
-<<<<<<< HEAD
         for k, v in overview_dict.items():
             if "_crawled_timestamp" in k:
                 del overview_dict[k]
                 
-=======
-                
-        for k, v in overview_dict.items():
-            if "_crawled_timestamp" in k:
-                del overview_dict[k]
->>>>>>> 53a3f44703bfcede33a80f5faa37dbefde7b775c
+
         return crawled_timestamp_dict, overview_dict
     
     def dataConversionOverview(self, total_data, mongo_company_name, timestamp, fresh_data_keys ):

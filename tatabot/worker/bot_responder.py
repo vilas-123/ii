@@ -88,7 +88,7 @@ class BotResponder(object):
 					if tab_name == "people":
 						if redis_data["company_dict"]:
 							response_text, redis_data, catched_keywords = personQueries(data, redis_data, user_query, socket_id)
-							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords)
+							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data)
 					else:
 						redis_data["fetched_data"][tab_name] = data
 						response_text, query_details["attributes"], catched_keywords = self.callFeatureFunc[tab_name](data, user_query, comp_data)

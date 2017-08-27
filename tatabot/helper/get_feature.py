@@ -63,12 +63,7 @@ def geographyFeature(geography_json, query, comp_data):
             btn_htm = ""
             if c in count_dict:
                 cc = count_dict[c]
-                btn_htm = """
-                    <div class="like-btn">
-                    <a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                    <a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                    </div>
-                    """
+                btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
             final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
     return final_answer, {}, country_list
     
@@ -107,25 +102,15 @@ def swotFeature(swot_json, user_query, comp_data):
                 for heading in ["strengths", "weaknesses", "opportunities", "threats"]:
                     catched_keywords.append(heading)
                     output = list(map(lambda x: generate_html(x, heading), swot_json["swot"][heading]))
-                    button_htm = """
-                            <div class="like-btn">
-                            <a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                            <a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                            </div>
-                            """
-                    init_string = "<b>" + heading.capitalize() +"&nbsp;&nbsp;&nbsp;"+ button_htm  +"</b><br>" 
+                    button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+                    init_string = "<b>" + heading.capitalize() +"&nbsp;"+ button_htm  +"</b><br>" 
                     output.insert(0,init_string)
                     result.extend(output)
                 return "<br>".join(result), {}, catched_keywords
             else:
                 catched_keywords.append("summary")
                 init_string = "<b>" + "SWOT SUMMARY" +"</b><br>"
-                button_htm = """
-                        <div class="like-btn">
-                        <a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                        <a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                        </div>
-                        """
+                button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
         
                 output=[init_string,swot_json["summary"], button_htm]
                 return "<br>".join(output), {}, catched_keywords
@@ -135,12 +120,7 @@ def swotFeature(swot_json, user_query, comp_data):
             for heading in found_inner_keys:
                 catched_keywords.append(heading)
                 output = list(map(lambda x: generate_html(x, heading), swot_json["swot"][heading]))
-                button_htm = """
-                            <div class="like-btn">
-                            <a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                            <a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                            </div>
-                            """
+                button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
                 init_string = "<b>" + heading +"&nbsp;&nbsp;&nbsp;"+ button_htm  +"</b><br>"
                 output.insert(0,init_string)
                 result.extend(output)
@@ -214,7 +194,7 @@ def financeFeature(finance_json, user_query, comp_data):
     
     response_text = ""
     company_name = ""
-    print finance_json
+    # print finance_json
     found_outer_keys = []
     found_inner_keys = []
     ptrn_dct = {}
@@ -244,7 +224,7 @@ def financeFeature(finance_json, user_query, comp_data):
             found_outer_keys = list(set(outer_keys)&set(found_keys))
             found_inner_keys = list(set(found_keys)-set(outer_keys))
             
-            print found_inner_keys, found_outer_keys
+            # print found_inner_keys, found_outer_keys
     
             if len(found_outer_keys)>0:
                 pattern = ""
@@ -276,7 +256,7 @@ def financeFeature(finance_json, user_query, comp_data):
                                         break
 
                             if not return_val:
-                                print "==", pattern
+                                # print "==", pattern
                                 for qdict_list in inner_dict_list:
                                     if year in "".join(qdict_list.keys()):
                                         return_val += "For " + "".join(qdict_list.keys()) +" it is "+ str(crncy)  + ", ".join(qdict_list.values()) + " "
@@ -289,7 +269,7 @@ def financeFeature(finance_json, user_query, comp_data):
                             if not return_val:
                                 # check this part
                                 for qdict_list in inner_dict_list:
-                                    print "".join(qdict_list.keys())
+                                    # print "".join(qdict_list.keys())
                                     if year in "".join(qdict_list.keys()):
                                         return_val += "For " + "".join(qdict_list.keys()) +" it is "+ str(crncy)  + ", ".join(qdict_list.values()) + " "
                                         pattern += " " + str(year) + " COMPANY " + company_name + " " + re.sub(' +', '', inner_k.upper()) + " " + str(crncy)  + " ".join(qdict_list.values())
@@ -308,7 +288,7 @@ def financeFeature(finance_json, user_query, comp_data):
                 #     out_k = "quarterly"
                 #     inner_dict =  finance_json[out_k]
                 if len(found_keys) > 0:
-                    print "=>>="
+                    # print "=>>="
                     for inner_k in found_keys:
                         pattern = ""
                         if inner_k in inner_dict and year:
@@ -347,10 +327,7 @@ def financeFeature(finance_json, user_query, comp_data):
                                             
                                             data_k = period+"_"+finance_key
                                             button_htm = """
-                                            <div class="like-btn">
-                                            <a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +data_k+"""' data-type='""" +data_k+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                                            <a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +data_k+"""' data-type='""" +data_k+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                                            </div>
+                                            <div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +data_k+"""' data-type='""" +data_k+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +data_k+"""' data-type='""" +data_k+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>
                                             """
                                             
                                             response_text = dct["text"] + "&nbsp;&nbsp;" + button_htm
@@ -362,7 +339,7 @@ def financeFeature(finance_json, user_query, comp_data):
                             if response_text:
                                     break
                     
-            print "patterns\n ",json.dumps( patterns , indent = 4)
+            # print "patterns\n ",json.dumps( patterns , indent = 4)
         except Exception as e:
             print "Exception in finace get feature: ", e
             print traceback.format_exc()
@@ -370,12 +347,7 @@ def financeFeature(finance_json, user_query, comp_data):
         
         for pkey, p in ptrn_dct.items():
             alice_res = callAlice(p, topic = "FINANCE")
-            button_htm = """
-                        <div class="like-btn">
-                        <a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                        <a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                        </div>
-                        """
+            button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
             if alice_res not in  ["0", 0] and "unknown" not in response_text:
                 response_text += alice_res +"&nbsp;"+button_htm +"<br>"
         
@@ -402,7 +374,7 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
         all_names.append(each_dic["name"])
         value = "<b>" + each_dic["name"] + "</b> is "+each_dic[key] + " million dollars"
         if value not in return_value: return_value.append(value)
-        print all_names,"-----------------------------------------"
+        # print all_names,"-----------------------------------------"
     return return_value
 
 def ictFeature(ict_json, query, comp_data):
@@ -491,12 +463,7 @@ def ictFeature(ict_json, query, comp_data):
             print "ict feature extraction exception occurred"
             print traceback.format_exc()
             
-        button_htm = """
-                    <div class="like-btn">
-                    <a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                    <a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                    </div>
-                    """
+        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
         if return_value:
             if len(return_value) > 1:
                 return_value = list(set(return_value))
@@ -587,13 +554,11 @@ def handle_element(elem, output):
     for each in elem:
         
             if "title" in each and each["title"]:
-                button_htm = """
-                                <div class="like-btn">
-                                        <a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                                        <a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                                </div>
-                            """
-                output.append(dict(title = each["title"],fullName = each["fullName"],email = each["email"], people_id=each["id"], button_html = button_htm))
+                button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+                
+                output.append(dict(title = each["title"],fullName = each["fullName"],email = each["email"],
+                                   people_id=each["id"], button_html = button_htm, geography = each["geography"],
+                                   contact =each["contact"]))
             if "children" in each:
                 msg = each["children"]
                 output = handle_element(msg, output)
@@ -646,12 +611,7 @@ def overviewFeature(overview_json, user_query, comp_data):
     
                     
     for pkey, p in ptrn_dct.items():
-        button_htm = """
-                <div class="like-btn">
-                        <a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                        <a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                </div>
-                    """
+        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
 
         alice_res = callAlice(p, topic = "OVERVIEW")
         
@@ -660,10 +620,10 @@ def overviewFeature(overview_json, user_query, comp_data):
             if not str(overview_data.get("description","")):
                 alice_res = "0"
             else: 
-                alice_res += " &nbsp;&nbsp;&nbsp;"+button_htm
+                alice_res += "&nbsp;"+button_htm
                
         else:
-            alice_res += " &nbsp;&nbsp;&nbsp;"+button_htm
+            alice_res += "&nbsp;"+button_htm
             
         if alice_res not in  ["0", 0, ""] and "unknown" not in response_text and "unknown" not in alice_res:
             response_text +=  alice_res + "<br>"
@@ -767,14 +727,9 @@ def recentDevFeatures(recent_dev_json, user_query, comp_data):
                     if news in returnvalue:
                         index_val = news_list.index(news)
                         recent_id = year+"_"+str(index_val)
-                        button_htm = """
-                        <div class="like-btn">
-                        <a href="" class="up-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""''><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ ></i></a>
-                        <a href="" class="down-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                        </div>
-                        """
+                        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""''><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ ></i></a><a href="" class="down-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
                         news = handleSourceLink(news)
-                        response_text = response_text + "<br>"+ news+ "&nbsp;&nbsp&nbsp"+ button_htm
+                        response_text = response_text + "<br>"+ news+ "&nbsp; "+ button_htm
              
             # returnvalue = " \n <br> ".join(returnvalue)
         if data_not_found or (not response_text):
@@ -946,11 +901,13 @@ def getFlattenDict(result_json):
 def personQueries(result_json, redis_data, user_query, session_id):
     response_text = ""
     try:
+        checked_keywords = []
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         comp_data = redis_data["company_dict"][0]
         people_json = result_json
         new_people_json , dept_wise_people_json = getFlattenDict(result_json)
+        
         # for dept,emp in result_json.items():
         #     dept_emp = result_json[dept]
         #     if isinstance(dept_emp, dict):
@@ -960,20 +917,60 @@ def personQueries(result_json, redis_data, user_query, session_id):
         #     dept_wise_people_json[dept] = each_dept_res
         redis_data["fetched_data"]["key_people_dict"] = dept_wise_people_json
         key_people_queries = ["key people","key peoples","key executive","key executives","main people","main peoples","main person", "main persons","important persons","important people","imp people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
+        contact_list_wise = ["contact list", "mobile number", "phone number", "phone no", "phone no.", "contacts"]
+        region_list_wise = ["region wise", "location wise", "regional", "location", "geography"]
 
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
-            dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
-            for dept in dept_order_list:
-                if dept in dept_wise_people_json:
-                    emp_list = dept_wise_people_json[dept]
-                    dept_show = ""
-                    if dept != "people":
-                        dept_show = "<b>" + str(dept).replace("_"," ").title() +":</b>"
+            # checked_keywords.append("key executive")
+            if filter(lambda x:x in user_query.lower(), region_list_wise ):
+                checked_keywords.append("region")
+                new_dct = {}
+                for emp_dct in new_people_json:
+                    if emp_dct["geography"] not in new_dct:
+                        new_dct[emp_dct["geography"]] = []
+                    new_dct[emp_dct["geography"]].append(emp_dct)
+
+                for region, each_list in new_dct.items():
+                    response_text += "<b>"+region+"</b><br><br>"
+                    for each in each_list[:10]:
+                        
+                        name_html = "Name : "+ each["fullName"]
+                        title_html = "Title : "+each["title"]
+                        btn_html = "&nbsp;"+ each["button_html"]
+                        break_html = "<br>"
+                        response_text += name_html+break_html+title_html+ btn_html+ break_html
+            else:
+                dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
+                
+                contact_list_flag = False
+                if filter(lambda x:x in user_query.lower(), contact_list_wise ):
+                    contact_list_flag = True
                     
-                    response_text += dept_show + "<br>".join([ "<br> Name : "+ each["fullName"] +" <br> Title : "+each["title"] + "&nbsp;&nbsp;"+ each["button_html"] for each in emp_list[:10] ])
-                    response_text = response_text + "<br><br>"
+                    
+                for dept in dept_order_list:
+                    if dept in dept_wise_people_json:
+                        emp_list = dept_wise_people_json[dept]
+                        dept_show = ""
+                        if dept != "people": dept_show = "<b>" + str(dept).replace("_"," ").title() +":</b>"
+                    
+                        if not contact_list_flag: response_text += dept_show+"<br><br>"
+                        for each in emp_list[:10]:
+                            name_html = "Name : "+ each["fullName"]
+                            title_html = "Title : "+each["title"]
+                            btn_html = "&nbsp;"+ each["button_html"]
+                            contact_html = "Contact : "+str(each["contact"])
+                            break_html = "<br>"
+
+                            if contact_list_flag:
+                                if "contact" not in checked_keywords: checked_keywords.append("contact")
+                                if each["contact"]:
+                                    response_text += name_html + break_html + title_html + break_html+ contact_html + btn_html + break_html
+                            else:
+                                if "department" not in checked_keywords: checked_keywords.append("department")
+                                response_text +=  name_html+break_html+title_html+ btn_html+ break_html      
 
         elif checkWho(user_query):
+            checked_keywords.append("who")
             to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
             modified_query = re.sub('[^A-Za-z0-9 ]', "",user_query)
             desgn_query = " ".join([ i for i in modified_query.lower().split() if i not in to_remove_company.lower().split() ])
@@ -990,7 +987,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
             #     response_text = "Sorry I couldnt find the information you wanted."
     except Exception as e:
         print "Error in personQueries: \n", traceback.format_exc()
-    return response_text, redis_data, []
+    return response_text, redis_data, checked_keywords
 
 def checkWho(query):
     return_flag = False

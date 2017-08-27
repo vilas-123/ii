@@ -57,12 +57,7 @@ class StrategyFeatureExtractor(object):
                 catched_keywords.append(main_title)
                 main_heading = item["subtext"]["sub_heading"]
                 catched_keywords.append(main_heading)
-                btn_html = """&nbsp; &nbsp; &nbsp;
-                    <div class="like-btn">
-                    <a href="" class="up-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                    <a href="" class="down-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                    </div>
-                    """
+                btn_html = """&nbsp;<div class="like-btn"><a href="" class="up-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
                     
                 output.append([main_title+btn_html, ""])
                 every_text.append([main_title+btn_html, ""])

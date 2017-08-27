@@ -115,8 +115,11 @@ class TataChatClass(object):
             if json_data["selection_type"] == "proactive_question":
                 user_query = user_query.strip()
                 if user_query in redis_data["proactive_questions"]:
-                    response["response_text"] = redis_data["proactive_questions"][user_query]
+                    response["response_text"] = redis_data["proactive_questions"][user_query]["answer_text"]
                     response["selection_type"] = "proactive_question"
+                    redis_data["query_details"]["attributes"] = redis_data["proactive_questions"][user_query]["attributes"]
+                    redis_data["query_details"]["data_json"] = redis_data["proactive_questions"][user_query]["json_data"]
+                    redis_data["query_details"]["replica_data"] = redis_data["proactive_questions"][user_query]["replica_data"]
             elif redis_data["show_not_this_company"]:
                 redis_data["show_not_this_company"] = False
                 if json_data["query"].strip().lower() == "not this company":
@@ -437,7 +440,7 @@ class TataChatClass(object):
             results = self.person_finder_obj.getCompany( person_name_list[0] )
         else:
             results = self.person_finder_obj.main(user_query)
-        print results
+        # print results
         if results:
             redis_data, response = self.nameCompanySetter(redis_data, results, response, json_data, user_query)
         ##############################spell corrector###########################################   
@@ -619,7 +622,7 @@ class TataChatClass(object):
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
             except Exception, e:
                 print traceback.format_exc()
-        print classifier_label, response_text
+        # print classifier_label, response_text
         return response_text, redis_data
     
     def callAllWorkers(self, data_to_send):
@@ -1133,7 +1136,8 @@ class TataChatClass(object):
             redis_data["query_details"]["replica_data"] = platform_cache["replica"]
             
             response_text, redis_data, catched_keywords = personQueries(ppl_dict, redis_data, user_query, session_id)
-            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, redis_data["company_dict"], catched_keywords)
+            
+            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, redis_data["company_dict"], catched_keywords, session_id, redis_data)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:
             print "------------------Submitting job to getKeyPeople--------"
@@ -1252,7 +1256,7 @@ class TataChatClass(object):
                         matched_by_grams[word].append(name)
             
             if matched_by_grams:
-                print json.dumps(matched_by_grams, indent=4)
+                # print json.dumps(matched_by_grams, indent=4)
                 matched_sets = [set(i) for i in matched_by_grams.values() if i ]
                 if matched_sets:
                     final_matched_names = list(set.intersection(*matched_sets))

@@ -246,7 +246,7 @@ class Decider():
                 if answer:
                     response_text += '''<input class= 'company_list'  id= ' ''' +question+ ''' ' comp-data= ' ''' +question+ ''' ' selection-type= 'proactive_question'  comp-name= ' ''' +question+ ''' ' type="button" value = ' ''' +question+ ''' ' /><br>'''
         log_data["channel"] = "SFB"
-        if response_text: response_text = "I have found some results for you: <br>" + response_text
+        if response_text: response_text = "I have some suggestions for you: <br>" + response_text
         log_data["response_text"] = response_text
         
         return response_text , log_data

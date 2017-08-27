@@ -33,7 +33,7 @@
                         "geographic":["q0","q1","q2"]
                         },
             "overview" : {
-                        "overview" : ["q3","q4","q5","q6"],
+                        "overview" : ["q3","q4","q5","q6", "q2", "q22", "q12"],
                         "recent_development":["q7"]
                         },
             "finance" : {

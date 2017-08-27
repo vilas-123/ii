@@ -54,24 +54,27 @@ class OverviewSender(object):
 
         try:
             if not data_dict["platform_redis_data"]:
-                crawled_timestamp_dict,overview_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
-                
-                if fresh_data_keys:
-                    overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
-                
-                overview_dict, data_changed = self.data_analyzer_obj.overviewAnalyzer(data_dict["stored_data"], overview_dict)
-                old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
-
-                if fresh_data_keys:
-                    for data_key, data_val in overview_dict.items():
-                        if data_key in fresh_data_keys:
-                            crawled_timestamp_dict[data_key] = timestamp
-                        # if data_key in fresh_data_keys and "overview" in data_val and (data_val["overview"] and any(value for value in data_val["overview"].values())):
-                            self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name": self.config["overview_collection"],
-                                                             "company_name": company_name, "company_id": company_id,
-                                                             "company_data": data_val, "source_name" : data_key})
-
-                self.cache_obj.storeTabData("overview", company_id, old_overview_json, replica_json, crawled_timestamp_dict)
+                try:
+                    crawled_timestamp_dict, overview_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
+                    
+                    if fresh_data_keys:
+                        overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
+                    
+                    overview_dict, data_changed = self.data_analyzer_obj.overviewAnalyzer(data_dict["stored_data"], overview_dict)
+                    old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
+    
+                    if fresh_data_keys:
+                        for data_key, data_val in overview_dict.items():
+                            if data_key in fresh_data_keys:
+                                crawled_timestamp_dict[data_key] = timestamp
+                            # if data_key in fresh_data_keys and "overview" in data_val and (data_val["overview"] and any(value for value in data_val["overview"].values())):
+                                self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name": self.config["overview_collection"],
+                                                                 "company_name": company_name, "company_id": company_id,
+                                                                 "company_data": data_val, "source_name" : data_key})
+    
+                    self.cache_obj.storeTabData("overview", company_id, old_overview_json, replica_json, crawled_timestamp_dict)
+                except Exception as er1:
+                    print "Exception in overview merging", er1
 
             else:
                 old_overview_json = data_dict["platform_redis_data"]["company_data"]
@@ -108,6 +111,8 @@ class OverviewSender(object):
                     "query": data_dict["query"],
                     "company_name": company_name,
                     "data": old_overview_json,
+                    "replica_data": replica_json,
+                    "company_id": company_id,
                     "tab_name": "overview",
                     "company_dict": company_dict }
             
@@ -148,10 +153,17 @@ class OverviewSender(object):
                 temp_source = source.split("_crawled_timestamp")[0]
                 crawled_timestamp_dict[temp_source] = source_val
                 
+<<<<<<< HEAD
+        for k, v in overview_dict.items():
+            if "_crawled_timestamp" in k:
+                del overview_dict[k]
+                
+=======
                 
         for k, v in overview_dict.items():
             if "_crawled_timestamp" in k:
                 del overview_dict[k]
+>>>>>>> 53a3f44703bfcede33a80f5faa37dbefde7b775c
         return crawled_timestamp_dict, overview_dict
     
     def dataConversionOverview(self, total_data, mongo_company_name, timestamp, fresh_data_keys ):

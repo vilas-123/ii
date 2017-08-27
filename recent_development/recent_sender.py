@@ -55,7 +55,7 @@ class RecentDevSender(object):
             fresh_data_keys = list(set(deepcopy(data_dict[unique_id]["fresh_data_keys"])))
             data_dict = cleanData(data_dict, unique_id)
             crawled_timestamp_dict = {}
-            
+            recent_development = {}
             if company_dict:
                 company_name = company_dict[0]["company_name"]
                 company_id = company_dict[0]["id"]
@@ -121,10 +121,12 @@ class RecentDevSender(object):
                         "query": data_dict["query"],
                         "company_name": company_name,
                         "data": recent_development,
+                        "replica_data": replica_json,
+                        "company_id": company_id,
                         "tab_name": "recent_development",
                         "company_dict": company_dict }
                 
-    
+            print json.dumps(bot_data_dict, indent = 4)
             if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
                 if channel in ["SFB"]:
                     # return json.dumps(recent_development)
@@ -232,7 +234,7 @@ class RecentDevSender(object):
                         if year not in final_json:
                             final_json[year] = []
                         final_json[year].append(news)
-                    
+
         try:          
             final_json = self.sorted_news_by_keywords(final_json)
             print ""
@@ -342,6 +344,7 @@ class RecentDevSender(object):
 
             for each in news_list:
                 i+=1
+                recent_id = year + "_" + str(i)
                 id_val = ""
                 down_vote = ""
                 net_result = ""
@@ -366,7 +369,7 @@ class RecentDevSender(object):
                     "net_result" : net_result
                 }
 
-                replica_json[str(i-1)] = dct
+                replica_json[recent_id] = dct
         # print json.dumps(replica_json, indent = 4)
         return replica_json
 

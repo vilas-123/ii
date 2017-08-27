@@ -18,6 +18,7 @@ from tatabot.extract_person_name.get_person import PersonFinder
 from tatabot.get_proxy import GetProxyClass
 from socketIO_client import SocketIO
 from tatabot.light_api.call_light_api import CallLightAPI
+from tatabot.proactive_feature.proactive_questions import SuggestQuest
 socketIO = SocketIO('localhost', 8077, transports=['websocket'])
 	
 class BotResponder(object):
@@ -30,6 +31,7 @@ class BotResponder(object):
 			self.worker_name_config = json.load(config_file)
 		self.light_api_obj = CallLightAPI()
 		self.debug = 1
+		self.proactive_obj = SuggestQuest()
 		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
 		self.callFeatureFunc = {"strategy" : strategyFeature,
 								"finance": financeFeature,
@@ -46,6 +48,7 @@ class BotResponder(object):
 	
 	def botResponder(self, gjob, gdata):
 		bot_json = json.loads(gdata.data)
+		
 		data = bot_json["data"]
 		tab_name = bot_json["tab_name"]
 		socket_id = bot_json["socket_id"]
@@ -54,10 +57,16 @@ class BotResponder(object):
 		comp_data_received = bot_json.get("company_dict", [])
 		query_details = redis_data["query_details"]
 		query_details["data_json"] = bot_json["data"]
+		query_details["replica_data"] = bot_json["replica_data"]
+		query_details["company_id"] = bot_json["company_id"]
 		# user_query = query_details["query"]
 		user_query = redis_data["query_context"]
 		print "\nQuery: ", user_query
 		response_text = ""
+		company_id = ""
+		if comp_data:
+			company_id = comp_data[0]["id"]
+			
 		if "person_ppt_call" in bot_json and bot_json["person_ppt_call"]:
 			data_to_send = {
 				"name": redis_data.get("person_name",""),
@@ -78,14 +87,18 @@ class BotResponder(object):
 				if tab_name in self.callFeatureFunc:
 					if tab_name == "people":
 						if redis_data["company_dict"]:
-							response_text, redis_data = personQueries(data, redis_data, user_query, socket_id)
+							response_text, redis_data, catched_keywords = personQueries(data, redis_data, user_query, socket_id)
+							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data)
 					else:
 						redis_data["fetched_data"][tab_name] = data
-						response_text, query_details["attributes"] = self.callFeatureFunc[tab_name](data, user_query, comp_data)
-		
+						response_text, query_details["attributes"], catched_keywords = self.callFeatureFunc[tab_name](data, user_query, comp_data)
+						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords)
+
+				query_details["proactive_questions"] = redis_data["proactive_questions"]
 				query_details["person_name"] = redis_data["person_name"]
 				query_details["company_name"] = redis_data["company_name"]
 				redis_data["query_details"] = query_details
+
 	
 				if redis_data["show_not_this_company"]:
 					not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''

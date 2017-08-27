@@ -133,6 +133,8 @@ class StrategySender():
                         "query": data_dict["query"],
                         "company_name": company_name,
                         "data": clean_data,
+                        "replica_data": replica,
+                        "company_id": company_id,
                         "tab_name": "strategy",
                         "company_dict": data_dict["company_data"] }
                     socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])

@@ -8,6 +8,7 @@ var gearmanip = config.gearmanip;
 var gearmanport = config.gearmanport;
 var chat_worker = config.chat_worker;
 var responder = config.bot_responder;
+var bot_feedback_data = config.bot_feedback_data_gearman;
 var bot_name = ui_config.bot_name;
 var initial_msg_worker = config.initial_msg_worker;
 var db_obj = {db:redis_db_name};
@@ -212,7 +213,10 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         
         if(data.channel === "ui"){
             var cust_info = {'firstName':'', 'lastName':''};
-            var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip};
+            
+            
+            var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB",
+            "sessionId": socket.id,"remote_ip":data.remote_ip};
             
         } else if (data.channel === "sharepointbot") {
             console.log("share point", data.query);
@@ -223,6 +227,15 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
             var query_obj = JSON.parse(data);
             query_obj.remote_ip = "sfb";
         }
+        
+        query_obj.selection_type = data.selection_type;
+        if (data.selection_type == undefined) {
+            query_obj.selection_type = "";
+        }
+        
+        
+        
+        console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
         
          dataToSend = JSON.stringify(query_obj);
          var job = gearman_client.submitJob(chat_worker, dataToSend);
@@ -328,6 +341,14 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         console.log("platform_tab_data_bot",data);
         dataToSend = JSON.stringify(data);
         gearman_client.submitJob(responder, dataToSend, background=true);
+         
+    });
+    
+    
+    socket.on("bot_feedback_data_from_ui", function(data){
+        console.log("bot_feedback_data_from_ui",data);
+        dataToSend = JSON.stringify(data);
+        gearman_client.submitJob(bot_feedback_data, dataToSend, background=true);
          
     });
   

@@ -27,7 +27,7 @@ class RectDevBlmbergCrawler():
                 
                 nyear = news["date"].split("/")[-1]
                 
-                if "hours ago" in nyear:
+                if "hours ago" in nyear or "am" in nyear or "pm" in nyear:
                     now = datetime.datetime.now()
                     nyear = now.year
                     

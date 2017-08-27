@@ -18,6 +18,7 @@ from tatabot.extract_person_name.get_person import PersonFinder
 from tatabot.get_proxy import GetProxyClass
 from socketIO_client import SocketIO
 from tatabot.light_api.call_light_api import CallLightAPI
+from tatabot.proactive_feature.proactive_questions import SuggestQuest
 socketIO = SocketIO('localhost', 8077, transports=['websocket'])
 	
 class BotResponder(object):
@@ -30,6 +31,7 @@ class BotResponder(object):
 			self.worker_name_config = json.load(config_file)
 		self.light_api_obj = CallLightAPI()
 		self.debug = 1
+		self.proactive_obj = SuggestQuest()
 		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
 		self.callFeatureFunc = {"strategy" : strategyFeature,
 								"finance": financeFeature,
@@ -61,6 +63,10 @@ class BotResponder(object):
 		user_query = redis_data["query_context"]
 		print "\nQuery: ", user_query
 		response_text = ""
+		company_id = ""
+		if comp_data:
+			company_id = comp_data[0]["id"]
+			
 		if "person_ppt_call" in bot_json and bot_json["person_ppt_call"]:
 			data_to_send = {
 				"name": redis_data.get("person_name",""),
@@ -81,11 +87,14 @@ class BotResponder(object):
 				if tab_name in self.callFeatureFunc:
 					if tab_name == "people":
 						if redis_data["company_dict"]:
-							response_text, redis_data = personQueries(data, redis_data, user_query, socket_id)
+							response_text, redis_data, catched_keywords = personQueries(data, redis_data, user_query, socket_id)
+							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords)
 					else:
 						redis_data["fetched_data"][tab_name] = data
-						response_text, query_details["attributes"] = self.callFeatureFunc[tab_name](data, user_query, comp_data)
-		
+						response_text, query_details["attributes"], catched_keywords = self.callFeatureFunc[tab_name](data, user_query, comp_data)
+						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords)
+
+				query_details["proactive_questions"] = redis_data["proactive_questions"]
 				query_details["person_name"] = redis_data["person_name"]
 				query_details["company_name"] = redis_data["company_name"]
 				redis_data["query_details"] = query_details
@@ -97,7 +106,7 @@ class BotResponder(object):
 					query_details["not_this_comp_btn_resp"] = not_this_comp_btn_resp
 					if response_text and not response_text.startswith("DONT_SEND_RESPONSE"):
 						response_text = not_this_comp_btn_resp + response_text
-						query_details["suggestion"] = True
+						query_details["suggestions"] = True
 	
 				if not response_text == "DONT_SEND_RESPONSE":
 					query_details["response_text"] = response_text

@@ -70,11 +70,12 @@ def geographyFeature(geography_json, query, comp_data):
                     </div>
                     """
             final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
-    return final_answer, {}
+    return final_answer, {}, country_list
     
 def swotFeature(swot_json, user_query, comp_data):
     all_keys = []
     result = []
+    catched_keywords = []
     found_keys = []
     outer_keys = ["swot"]
     all_keys.extend(outer_keys)
@@ -97,14 +98,14 @@ def swotFeature(swot_json, user_query, comp_data):
         found_outer_keys = list(set(outer_keys)&set(found_keys))
         found_inner_keys = list(set(found_keys)-set(outer_keys))
 
-
+        
         if len(found_outer_keys)>0:
             
                     
             if "swot" in swot_json:
-                
+                catched_keywords.append("swot")
                 for heading in ["strengths", "weaknesses", "opportunities", "threats"]:
-                    
+                    catched_keywords.append(heading)
                     output = list(map(lambda x: generate_html(x, heading), swot_json["swot"][heading]))
                     button_htm = """
                             <div class="like-btn">
@@ -115,8 +116,9 @@ def swotFeature(swot_json, user_query, comp_data):
                     init_string = "<b>" + heading.capitalize() +"&nbsp;&nbsp;&nbsp;"+ button_htm  +"</b><br>" 
                     output.insert(0,init_string)
                     result.extend(output)
-                return "<br>".join(result), {}
+                return "<br>".join(result), {}, catched_keywords
             else:
+                catched_keywords.append("summary")
                 init_string = "<b>" + "SWOT SUMMARY" +"</b><br>"
                 button_htm = """
                         <div class="like-btn">
@@ -126,10 +128,12 @@ def swotFeature(swot_json, user_query, comp_data):
                         """
         
                 output=[init_string,swot_json["summary"], button_htm]
-                return "<br>".join(output), {}
+                return "<br>".join(output), {}, catched_keywords
 
         elif len(found_inner_keys)>0:
+            catched_keywords.append("swot")
             for heading in found_inner_keys:
+                catched_keywords.append(heading)
                 output = list(map(lambda x: generate_html(x, heading), swot_json["swot"][heading]))
                 button_htm = """
                             <div class="like-btn">
@@ -140,7 +144,7 @@ def swotFeature(swot_json, user_query, comp_data):
                 init_string = "<b>" + heading +"&nbsp;&nbsp;&nbsp;"+ button_htm  +"</b><br>"
                 output.insert(0,init_string)
                 result.extend(output)
-            return "<br>".join(result), {}
+            return "<br>".join(result), {}, catched_keywords
 
 
     except Exception as e:
@@ -214,6 +218,7 @@ def financeFeature(finance_json, user_query, comp_data):
     found_outer_keys = []
     found_inner_keys = []
     ptrn_dct = {}
+    catched_keywords = []
     
     if finance_json:
         crncy = finance_json.get("currency", "")
@@ -388,7 +393,8 @@ def financeFeature(finance_json, user_query, comp_data):
             "inner_keys": list(set(found_inner_keys))
         }
     }
-    return response_text, attributes
+    catched_keywords.extend(list(set(found_outer_keys))+ list(set(found_inner_keys)) )
+    return response_text, attributes, catched_keywords
 
 
 def ictFeatureValue(each_dic,key,return_value,all_names):
@@ -402,6 +408,7 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
 def ictFeature(ict_json, query, comp_data):
     response_text = ""
     company_name = ""
+    catched_keywords = []
     ict_json,company_name = ict_json if isinstance(ict_json,dict) else ict_json[0]["company_data"] , comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
     query,selected_main,outer_keys_match ,all_names,response_text ,return_value = query.lower(),"",[],[],[],[]
     selected_middle_keys = []
@@ -516,8 +523,9 @@ def ictFeature(ict_json, query, comp_data):
     }
     
     
+    catched_keywords.extend(list(set(channels)) + list(set(segments)))
     
-    return response_text, attributes
+    return response_text, attributes, catched_keywords
 
 def peopleFeature(people_json, user_query, comp_data, person_name_in_query = ""):
     with open("tatabot/helper/syn2.json", "r") as fr:
@@ -575,18 +583,20 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         # designation_dict[each["title"]] =
 
 def handle_element(elem, output):
+    
     for each in elem:
-        if "title" in each and each["title"]:
-            button_htm = """
-                            <div class="like-btn">
-                                    <a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-                                    <a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
-                            </div>
-                        """
-            output.append(dict(title = each["title"],fullName = each["fullName"],email = each["email"], people_id=each["id"], button_html = button_htm))
-        if "children" in each:
-            msg = each["children"]
-            output = handle_element(msg, output)
+        
+            if "title" in each and each["title"]:
+                button_htm = """
+                                <div class="like-btn">
+                                        <a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
+                                        <a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
+                                </div>
+                            """
+                output.append(dict(title = each["title"],fullName = each["fullName"],email = each["email"], people_id=each["id"], button_html = button_htm))
+            if "children" in each:
+                msg = each["children"]
+                output = handle_element(msg, output)
     return output
 
 
@@ -594,13 +604,14 @@ def overviewFeature(overview_json, user_query, comp_data):
     response_text = ""
     print "call to overview feature :::"
     company_name = comp_data[0].get("company_name", "")
+    catched_keys = []
     extracted_data = []
     patterns = []
     ptrn_dct = {}
     overview_data = overview_json.get("overview", {})
     synonyms = {
                      "founded" : ["founded", "created", "opened", "arrived", "foundation year", "foundation date"],
-                     "headquarter" : ["head quarter", "headquarter", "head office", "headoffice", "base office", "main office", "root branch", "main branch", "head branch", "located", "location"],
+                     "headquarter" : ["head quarter", "headquarter", "head office", "headoffice", "base office", "main office", "root branch", "main branch", "head branch", "located", "location", "hq"],
                      "description" : ["description", "specification", "overview", "specs", "statement", "information", "info", "summary","tell me about","brief","about"],
                      "address" : ["address", "location", "physical address", "located", "situated"],
                      "website" : ["web portal", "site portal", "site address", "url", "net address", "website", "site", "internet site", "portal site"],
@@ -656,18 +667,24 @@ def overviewFeature(overview_json, user_query, comp_data):
             
         if alice_res not in  ["0", 0, ""] and "unknown" not in response_text and "unknown" not in alice_res:
             response_text +=  alice_res + "<br>"
+    
+    
+    try:
+        catched_keys = ptrn_dct.keys()
+    except Exception as e:
+        pass
 
-    return response_text, {}
+    return response_text, {}, catched_keys
 
 # def strategyFeature(strategy_list = [], query = "" , comp_data):
 def strategyFeature(strategy_data, query , comp_data):
     response_text = ""
-    import pdb
-    #  
+    
+    catched_keywords = []
     try:
         strategy_list = strategy_data.get("data", [])
         strategy_obj = StrategyFeatureExtractor()
-        response_text  = strategy_obj.fetch_feature(strategy_list, query)
+        response_text, catched_keywords  = strategy_obj.fetch_feature(strategy_list, query)
         if response_text:
             response_and_query_token = response_text.split(">>>")
             strategy_response = response_and_query_token[0]
@@ -684,7 +701,7 @@ def strategyFeature(strategy_data, query , comp_data):
         #     response_text = "Sorry we don't have information for strategy"
     except Exception as e:
         print traceback.format_exc()
-    return response_text, {}
+    return response_text, {}, catched_keywords
 
 def appendlimitedData(data_to_append):
     return_value = []
@@ -696,7 +713,6 @@ def modifyRecentDevKey(recent_dev_json):
     return recent_dev_json
 
 def recentDevFeatures(recent_dev_json, user_query, comp_data):
-    import pdb
      
     original_json = deepcopy(recent_dev_json)
     returnvalue = ""
@@ -753,7 +769,7 @@ def recentDevFeatures(recent_dev_json, user_query, comp_data):
                         recent_id = year+"_"+str(index_val)
                         button_htm = """
                         <div class="like-btn">
-                        <a href="" class="up-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""''><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
+                        <a href="" class="up-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""''><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ ></i></a>
                         <a href="" class="down-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
                         </div>
                         """
@@ -767,7 +783,7 @@ def recentDevFeatures(recent_dev_json, user_query, comp_data):
     except Exception, e:
         print "Exception : : ", e
         print traceback.format_exc()
-    return response_text, {}
+    return response_text, {}, returnvalue
 
 def handleSourceLink(data):
     try:
@@ -914,6 +930,18 @@ def openMonthSyn():
         month_json[str(last_month)].extend(last_month_syn_list)
     return month_json
 
+def getFlattenDict(result_json):
+    new_people_json = []
+    dept_wise_people_json = {}
+    for dept,emp in result_json.items():
+        dept_emp = result_json[dept]
+        if isinstance(dept_emp, dict):
+            dept_emp = [dept_emp]
+        each_dept_res = handle_element(dept_emp, [])
+        new_people_json.extend(each_dept_res)
+        dept_wise_people_json[dept] = each_dept_res
+    return new_people_json, dept_wise_people_json
+
 
 def personQueries(result_json, redis_data, user_query, session_id):
     response_text = ""
@@ -922,18 +950,17 @@ def personQueries(result_json, redis_data, user_query, session_id):
         company_name = redis_data["company_name"]
         comp_data = redis_data["company_dict"][0]
         people_json = result_json
-        new_people_json = []
-        dept_wise_people_json = {}
-        for dept,emp in result_json.items():
-            dept_emp = result_json[dept]
-            if isinstance(dept_emp, dict):
-                dept_emp = [dept_emp]
-            each_dept_res = handle_element(dept_emp, [])
-            new_people_json.extend(each_dept_res)
-            dept_wise_people_json[dept] = each_dept_res
-        
+        new_people_json , dept_wise_people_json = getFlattenDict(result_json)
+        # for dept,emp in result_json.items():
+        #     dept_emp = result_json[dept]
+        #     if isinstance(dept_emp, dict):
+        #         dept_emp = [dept_emp]
+        #     each_dept_res = handle_element(dept_emp, [])
+        #     new_people_json.extend(each_dept_res)
+        #     dept_wise_people_json[dept] = each_dept_res
+        redis_data["fetched_data"]["key_people_dict"] = dept_wise_people_json
         key_people_queries = ["key people","key peoples","key executive","key executives","main people","main peoples","main person", "main persons","important persons","important people","imp people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
-        redis_data["fetched_data"]['key_people_list'] = new_people_json
+        
         
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
             dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
@@ -944,7 +971,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
                     if dept != "people":
                         dept_show = "<b>" + str(dept).replace("_"," ").title() +":</b>"
                     
-                    response_text += dept_show + "<br>".join([ "<br> Name : "+ each["fullName"] +"&nbsp;&nbsp;"+ each["button_html"]+" <br> Title : "+each["title"] for each in emp_list[:10] ])
+                    response_text += dept_show + "<br>".join([ "<br> Name : "+ each["fullName"] +" <br> Title : "+each["title"] + "&nbsp;&nbsp;"+ each["button_html"] for each in emp_list[:10] ])
                     response_text = response_text + "<br><br>"
         elif checkWho(user_query):
             to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
@@ -955,7 +982,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
             result_value = peopleFeature(new_people_json, desgn_query, comp_data, person_name)
             if result_value:
                 response_text = result_value["fullName"] + " is the " + result_value["title"] + ' of ' + comp_data['company_name'] + "&nbsp;&nbsp;&nbsp;" + result_value["button_html"]
-                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in redis_data["fetched_data"]['key_people_list']]:
+                if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in new_people_json]:
                     redis_data['person_name'] = result_value['fullName'].strip().lower()
             elif person_name and company_name and session_id:
                 response_text = callProfileFinderActive(redis_data, user_query, session_id)
@@ -963,7 +990,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
             #     response_text = "Sorry I couldnt find the information you wanted."
     except Exception as e:
         print "Error in personQueries: \n", traceback.format_exc()
-    return response_text, redis_data
+    return response_text, redis_data, []
 
 def checkWho(query):
     return_flag = False
@@ -1021,245 +1048,258 @@ def callProfileFinderActive(redis_data, user_query, session_id):
     return response_text
 
 
+
+if __name__ == '__main__':
     
-ict_json =  {
-                "company_data" : {
-                    "byFunction" : [ 
-                        {
-                            "y" : "12.04",
-                            "name" : "Communications"
-                        }, 
-                        {
-                            "y" : "18.07",
-                            "name" : "Data centre"
-                        }, 
-                        {
-                            "y" : "14.18",
-                            "name" : "Applications"
-                        }, 
-                        {
-                            "y" : "0.8",
-                            "name" : "Total ICT Expenditure"
-                        }, 
-                        {
-                            "y" : "11.93",
-                            "name" : "Management"
-                        }, 
-                        {
-                            "y" : "15.13",
-                            "name" : "Network"
-                        }, 
-                        {
-                            "y" : "13.88",
-                            "name" : "End-user computing"
-                        }, 
-                        {
-                            "y" : "14.77",
-                            "name" : "Service desk"
-                        }
-                    ],
-                    "bySegment" : {
-                        "Consulting" : {
-                            "subSegment" : [ 
-                                {
-                                    "name" : "Systems planning & design consulting",
-                                    "value" : "0.03"
-                                }, 
-                                {
-                                    "name" : "Disaster recovery & business continuity planning",
-                                    "value" : "0.03"
-                                }, 
-                                {
-                                    "name" : "Training, education, and other consulting",
-                                    "value" : "0.03"
-                                }
-                            ],
-                            "value" : "0.09"
+    
+    
+    
+    finance_data = {u'yearly': {u'Income After Tax': [{u'2015': u'9938000'}, {u'2016': u'8901000'}, {u'2017': u'9335000'}, {u'text': u'Total income after tax was 9335000 in 2017'}], u'Total Revenue': [{u'2015': u'38226000'}, {u'2016': u'37047000'}, {u'2017': u'37728000'}, {u'text': u'Total Revenue 2017 was 37728000'}], u'Income Before Tax': [{u'2015': u'12834000'}, {u'2016': u'11442000'}, {u'2017': u'11517000'}, {u'text': u'Income before tax in 2017 was 11517000'}], u'Cost of Revenue': [{u'2015': u'7532000'}, {u'2016': u'7479000'}, {u'2017': u'7469000'}, {u'text': u'Cost of Revenue in 2017 was 7469000'}], u'Gross Profit': [{u'2015': u'30694000'}, {u'2016': u'29568000'}, {u'2017': u'30259000'}, {u'text': u'Gross Profit has increased by 691000 from 2016 to 2017'}], u'Net Income': [{u'2015': u'9938000'}, {u'2016': u'8901000'}, {u'2017': u'9335000'}, {u'text': u'Net Income was 9335000 in 2017'}], u'Operating Income': [{u'2015': u'13871000'}, {u'2016': u'12604000'}, {u'2017': u'12710000'}, {u'text': u'Operating Income for 2017 was 12710000'}]}, u'source_name': [u'yahoo'], u'format': u'THOUSANDS', u'source_link': [u'https://in.finance.yahoo.com/quote/orcl/financials?p=orcl'], u'company_id': u'b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E=', u'currency': u'', u'company_name': u'oracle corporation', u'quarterly': {u'Income After Tax': [{u"Q3'2016": u'1832000.0'}, {u"Q4'2016": u'2032000.0'}, {u"Q1'2017": u'2239000.0'}, {u"Q2'2017": u'3232000.0'}, {u'text': u"Income After Tax for the company for the Q2'2017 quarter was 3232000.0 ."}], u'Total Revenue': [{u"Q3'2016": u'8595000'}, {u"Q4'2016": u'9035000'}, {u"Q1'2017": u'9205000'}, {u"Q2'2017": u'10893000'}, {u'text': u"Total Revenue for the Q2'2017 quarter was 10893000 ."}], u'Income Before Tax': [{u"Q3'2016": u'2373000'}, {u"Q4'2016": u'2685000'}, {u"Q1'2017": u'2698000'}, {u"Q2'2017": u'3761000'}, {u'text': u"Income Before Tax for the company for the Q2'2017 quarter was 3761000 ."}], u'Cost of Revenue': [{u"Q3'2016": u'1776000'}, {u"Q4'2016": u'1797000'}, {u"Q1'2017": u'1893000'}, {u"Q2'2017": u'2003000'}, {u'text': u"Cost of Revenue for the Q2'2017 and Q1'2017 quarter was increased by 110000"}], u'Gross Profit': [{u"Q3'2016": u'6819000'}, {u"Q4'2016": u'7238000'}, {u"Q1'2017": u'7312000'}, {u"Q2'2017": u'8890000'}, {u'text': u"Gross Profit is 8890000 for Q2'2017."}], u'Net Income': [{u"Q3'2016": u'1832000'}, {u"Q4'2016": u'2032000'}, {u"Q1'2017": u'2239000'}, {u"Q2'2017": u'3232000'}, {u'text': u"Net Income for the company for the Q2'2017 quarter was 3232000 ."}], u'Operating Income': [{u"Q3'2016": u'2641000'}, {u"Q4'2016": u'3037000'}, {u"Q1'2017": u'2958000'}, {u"Q2'2017": u'4074000'}, {u'text': u"Operating Income for the Q2'2017 and Q1'2017 quarter was increased by 1116000"}]}, u'crawled_timestamp': 1503738667913, u'insights': {u'insights': [u"Selling general and administrative for the Q1'2017 and Q2'2017 quarter was decreased by 386000 thousands.", u'Minority interest was 386000 thousands in year 2017', u'Non-recurring has increased by 66000 thousands from 2016 to 2017', u"Income tax expense for the Q1'2017 quarter was 459000 thousands.", u"Research development for the Q1'2017 quarter was 1521000 thousands.", u'Net income applicable to common shares 2017 was 9335000 thousands', u"Minority interest for the Q1'2017 quarter was 408000 thousands.", u'Earnings before interest and taxes 2017 was 13315000 thousands', u'Research development in 2017 was 6159000 thousands', u"Non-recurring for the company for the Q1'2017 quarter was 191000 thousands."]}}
+    print financeFeature(finance_data,"total revenue of last year",[])
+    
+    
+    
+    
+    
+        
+    ict_json =  {
+                    "company_data" : {
+                        "byFunction" : [ 
+                            {
+                                "y" : "12.04",
+                                "name" : "Communications"
+                            }, 
+                            {
+                                "y" : "18.07",
+                                "name" : "Data centre"
+                            }, 
+                            {
+                                "y" : "14.18",
+                                "name" : "Applications"
+                            }, 
+                            {
+                                "y" : "0.8",
+                                "name" : "Total ICT Expenditure"
+                            }, 
+                            {
+                                "y" : "11.93",
+                                "name" : "Management"
+                            }, 
+                            {
+                                "y" : "15.13",
+                                "name" : "Network"
+                            }, 
+                            {
+                                "y" : "13.88",
+                                "name" : "End-user computing"
+                            }, 
+                            {
+                                "y" : "14.77",
+                                "name" : "Service desk"
+                            }
+                        ],
+                        "bySegment" : {
+                            "Consulting" : {
+                                "subSegment" : [ 
+                                    {
+                                        "name" : "Systems planning & design consulting",
+                                        "value" : "0.03"
+                                    }, 
+                                    {
+                                        "name" : "Disaster recovery & business continuity planning",
+                                        "value" : "0.03"
+                                    }, 
+                                    {
+                                        "name" : "Training, education, and other consulting",
+                                        "value" : "0.03"
+                                    }
+                                ],
+                                "value" : "0.09"
+                            },
+                            "Hardware" : {
+                                "subSegment" : [ 
+                                    {
+                                        "name" : "Infrastructure as a service",
+                                        "value" : "0.01"
+                                    }, 
+                                    {
+                                        "name" : "Security",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Peripherals",
+                                        "value" : "0.01"
+                                    }, 
+                                    {
+                                        "name" : "Network & communications",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Desktops/laptops/thin clients",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Servers",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Mobile devices",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Storage",
+                                        "value" : "0.01"
+                                    }
+                                ],
+                                "value" : "0.14"
+                            },
+                            "IT services" : {
+                                "subSegment" : [ 
+                                    {
+                                        "name" : "Desktop services & user support",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Storage services",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Systems integration",
+                                        "value" : "0.01"
+                                    }, 
+                                    {
+                                        "name" : "Other",
+                                        "value" : "0.01"
+                                    }, 
+                                    {
+                                        "name" : "Hosting & data centre services",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Application services",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Security & privacy services",
+                                        "value" : "0.02"
+                                    }
+                                ],
+                                "value" : "0.12"
+                            },
+                            "Other" : {
+                                "subSegment" : [],
+                                "value" : "0.06"
+                            },
+                            "Communications services" : {
+                                "subSegment" : [ 
+                                    {
+                                        "name" : "Broadband",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Other",
+                                        "value" : "0.003461"
+                                    }, 
+                                    {
+                                        "name" : "Network services",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Mobile data",
+                                        "value" : "0.01"
+                                    }, 
+                                    {
+                                        "name" : "Fixed voice",
+                                        "value" : "0.01"
+                                    }, 
+                                    {
+                                        "name" : "Conferencing services",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "SD-WAN",
+                                        "value" : "0.01"
+                                    }, 
+                                    {
+                                        "name" : "Mobile voice",
+                                        "value" : "0.01"
+                                    }, 
+                                    {
+                                        "name" : "Managed & hosted IP PBX",
+                                        "value" : "0.01"
+                                    }
+                                ],
+                                "value" : "0.11"
+                            },
+                            "Software" : {
+                                "subSegment" : [ 
+                                    {
+                                        "name" : "Software infrastructure",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Other",
+                                        "value" : "0.01"
+                                    }, 
+                                    {
+                                        "name" : "IT Management software",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Enterprise applications",
+                                        "value" : "0.03"
+                                    }, 
+                                    {
+                                        "name" : "Information management",
+                                        "value" : "0.02"
+                                    }, 
+                                    {
+                                        "name" : "Security",
+                                        "value" : "0.02"
+                                    }
+                                ],
+                                "value" : "0.13"
+                            }
                         },
-                        "Hardware" : {
-                            "subSegment" : [ 
-                                {
-                                    "name" : "Infrastructure as a service",
-                                    "value" : "0.01"
-                                }, 
-                                {
-                                    "name" : "Security",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Peripherals",
-                                    "value" : "0.01"
-                                }, 
-                                {
-                                    "name" : "Network & communications",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Desktops/laptops/thin clients",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Servers",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Mobile devices",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Storage",
-                                    "value" : "0.01"
-                                }
-                            ],
-                            "value" : "0.14"
-                        },
-                        "IT services" : {
-                            "subSegment" : [ 
-                                {
-                                    "name" : "Desktop services & user support",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Storage services",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Systems integration",
-                                    "value" : "0.01"
-                                }, 
-                                {
-                                    "name" : "Other",
-                                    "value" : "0.01"
-                                }, 
-                                {
-                                    "name" : "Hosting & data centre services",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Application services",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Security & privacy services",
-                                    "value" : "0.02"
-                                }
-                            ],
-                            "value" : "0.12"
-                        },
-                        "Other" : {
-                            "subSegment" : [],
-                            "value" : "0.06"
-                        },
-                        "Communications services" : {
-                            "subSegment" : [ 
-                                {
-                                    "name" : "Broadband",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Other",
-                                    "value" : "0.003461"
-                                }, 
-                                {
-                                    "name" : "Network services",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Mobile data",
-                                    "value" : "0.01"
-                                }, 
-                                {
-                                    "name" : "Fixed voice",
-                                    "value" : "0.01"
-                                }, 
-                                {
-                                    "name" : "Conferencing services",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "SD-WAN",
-                                    "value" : "0.01"
-                                }, 
-                                {
-                                    "name" : "Mobile voice",
-                                    "value" : "0.01"
-                                }, 
-                                {
-                                    "name" : "Managed & hosted IP PBX",
-                                    "value" : "0.01"
-                                }
-                            ],
-                            "value" : "0.11"
-                        },
-                        "Software" : {
-                            "subSegment" : [ 
-                                {
-                                    "name" : "Software infrastructure",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Other",
-                                    "value" : "0.01"
-                                }, 
-                                {
-                                    "name" : "IT Management software",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Enterprise applications",
-                                    "value" : "0.03"
-                                }, 
-                                {
-                                    "name" : "Information management",
-                                    "value" : "0.02"
-                                }, 
-                                {
-                                    "name" : "Security",
-                                    "value" : "0.02"
-                                }
-                            ],
-                            "value" : "0.13"
-                        }
+                        "source" : "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=intex recreation corp.&n=1912469"
                     },
-                    "source" : "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=intex recreation corp.&n=1912469"
-                },
-                "company_name" : "intex recreation"
-            }
-# 
-# recent_json = {
-#    
-#     "company_data" : {
-#         "2017" : [ 
-#             "In February, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
-#              "In june, Citrix Cloud won Best Bot making award",
-#              "in november , Citrix cloud , had a patternship with nuclear software.",
-#              "in april , real tech became its partner."
-#              
-#             
-#         ],
-#         "2015" : [ 
-#             "In nov, Citrix Cloud, playing zoozoo. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
-#             
-#         ],
-#         "2003" : [ 
-#             "In March, Citrix Cloud, making chat bot. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
-#             "In February, Citrix Systems merged and announced a spin-off of its GoTo family of service offerings to LogMeIn. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
-#             
-#         ],
-#         
-#         "2010" : [ 
-#             "In september, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
-#              "In january, Citrix Cloud won Best Bot making award",
-#              "In august, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
-#              "In december, Citrix Cloud won Best Bot making award"
-#             
-#         ],
-#       
-#     },
-#     "company_name" : "citrix systems"
-# }
-# 
-# while(True):
-#     query = raw_input("---query----")
-#     print ictFeature(ict_json["company_data"],query,{})
-    # print recentDevFeatures(recent_json["company_data"] , query,[{"company_name":"citrix systems"}])
+                    "company_name" : "intex recreation"
+                }
+    # 
+    # recent_json = {
+    #    
+    #     "company_data" : {
+    #         "2017" : [ 
+    #             "In February, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
+    #              "In june, Citrix Cloud won Best Bot making award",
+    #              "in november , Citrix cloud , had a patternship with nuclear software.",
+    #              "in april , real tech became its partner."
+    #              
+    #             
+    #         ],
+    #         "2015" : [ 
+    #             "In nov, Citrix Cloud, playing zoozoo. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
+    #             
+    #         ],
+    #         "2003" : [ 
+    #             "In March, Citrix Cloud, making chat bot. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
+    #             "In February, Citrix Systems merged and announced a spin-off of its GoTo family of service offerings to LogMeIn. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
+    #             
+    #         ],
+    #         
+    #         "2010" : [ 
+    #             "In september, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
+    #              "In january, Citrix Cloud won Best Bot making award",
+    #              "In august, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
+    #              "In december, Citrix Cloud won Best Bot making award"
+    #             
+    #         ],
+    #       
+    #     },
+    #     "company_name" : "citrix systems"
+    # }
+    # 
+    # while(True):
+    #     query = raw_input("---query----")
+    #     print ictFeature(ict_json["company_data"],query,{})
+        # print recentDevFeatures(recent_json["company_data"] , query,[{"company_name":"citrix systems"}])

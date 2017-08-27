@@ -534,6 +534,7 @@ $(document).ready(function () {
     receiveMessage(data)
     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     clearHtml()
+    
     if (data.hasOwnProperty("data_json")) {
         data_json = data.data_json;
     }else{
@@ -745,7 +746,7 @@ $(document).ready(function () {
         var time_stamp = date.getTime();
         time_stamp = time_stamp /1000;
         clearHtml()
-        var dataTosSend = {'query': comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip};
+        var dataTosSend = {'query': comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
         socket.emit('message_bot', dataTosSend);
         
         var company_header_text = ["I'm really glad to know that you are looking for ","I'd be glad to help you for collecting information about "];

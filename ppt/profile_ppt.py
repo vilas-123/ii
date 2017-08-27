@@ -40,7 +40,7 @@ class PersonProfile(object):
     def createFolders(self):
         cwd = os.getcwd()
         # print "Directory: ", cwd
-        self.directory = "web/docs/profile_ppts/" + self.profile_data["company_id"]
+        self.directory = "web/docs/profile_ppts/" + self.profile_data.get("company_id","")
         if cwd.split('/')[-1] == 'ppt':
             self.directory = "profile_ppts/" + self.profile_data["company_id"]
         if not os.path.exists(self.directory):
@@ -280,15 +280,16 @@ class PersonProfile(object):
         for detail_key in other_detail_list :
             data = info.get(detail_key,list())
             if data :
-                if detail_key == 'education' : data = [item.get('degree',"") if not item.get('institute',"") else item.get('degree',"")+" from "+item.get('institute',"") for item in data if item.get('degree',"")]
-                
+                # if detail_key == 'education' : data = [item.get('degree',"") if not item.get('institute',"") else item.get('degree',"")+" from "+item.get('institute',"") for item in data if item.get('degree',"")]
+                if detail_key == 'education' : data = [item.get('degree',"")+" from "+ item.get('institute',"") if item.get('institute',"") and item.get('degree',"") else "Completed "+ item.get('degree',"") if not item.get('institute',"") else  "Attended "+ item.get('institute',"") for item in data if item.get('degree',"") or item.get('institute',"") ]
+ 
                 if detail_key == 'honors': data = [str(unicode(item.get('title',""))) if not item.get('date',"") else str(unicode(item.get('title',"")))+" in "+str(unicode(item.get('date',""))) for item in data if item.get('title',"")]
 
                 if detail_key == 'membership': data = [item.get('company',"") if not item.get('position',"") else item.get('position',"")+" of "+item.get('company',"") for item in data if item.get('company',"")]
                 
                 if detail_key == 'publications': data = [item.get('title',"") if not item.get('publisher',"") else item.get('title',"")+" published in "+item.get('publisher',"") for item in data if item.get('title',"")]
                 
-                list_dict.append({"key":str(detail_key),"data" :data})
+                if data : list_dict.append({"key":str(detail_key),"data" :data})
                 i += 1                       
         contact_dict = info.get('contact',dict())
         if contact_dict :
@@ -527,9 +528,10 @@ class PersonProfile(object):
         
     def run(self, data):
         print "call to pppt ===================>>>>>-=-=-=-=-="
+
         company_id = data.get("company_id", "")
         company = data.get("company", "")
-        link = self.checkMongo(data["name"], company_id)
+        link = self.checkMongo(data.get("name",""), company_id)
         if not link:
             print "generating powerpoint ...\n"
             self.profile_data = data
@@ -540,7 +542,7 @@ class PersonProfile(object):
                 file_path = self.saveFile(prs, data)
                 link = file_path   #if any changes needed in link to be returned -=- do it here
                 print "powerpoint created ... \n", link
-                self.saveMongo(data["name"],company, company_id, link)
+                self.saveMongo(data.get("name",""),company, company_id, link)
             except Exception, e:
                 print "Exception in ppt : ", e
         return link

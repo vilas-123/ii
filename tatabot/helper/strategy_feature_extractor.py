@@ -44,8 +44,7 @@ class StrategyFeatureExtractor(object):
         return query
 
     def fetch_feature(self, strategy_list, query):
-        import pdb
-        pdb.set_trace()
+        catched_keywords = []
         output = []
         every_text = []
         query = str(query).encode("utf-8")
@@ -55,7 +54,9 @@ class StrategyFeatureExtractor(object):
         if query_token_stemmed:
             for item in strategy_list:
                 main_title = item["text"]
+                catched_keywords.append(main_title)
                 main_heading = item["subtext"]["sub_heading"]
+                catched_keywords.append(main_heading)
                 btn_html = """&nbsp; &nbsp; &nbsp;
                     <div class="like-btn">
                     <a href="" class="up-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
@@ -93,7 +94,7 @@ class StrategyFeatureExtractor(object):
                 output = "<br>".join(list(map(lambda x: self.generate_html(x), output))) + ">>>" + "onlystrategy" 
         
         print "outputoutput: ", output
-        return output
+        return output, catched_keywords
 
     def generate_html(self, input_list):
         html_string = "<br><b>" + input_list[0] + "</b><br>" + "<br>".join(input_list[1])

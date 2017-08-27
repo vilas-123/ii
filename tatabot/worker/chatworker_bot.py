@@ -113,6 +113,7 @@ class TataChatClass(object):
             
             # print json.dumps(redis_data, indent =4
             if json_data["selection_type"] == "proactive_question":
+                redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
                 if user_query in redis_data["proactive_questions"]:
                     response["response_text"] = redis_data["proactive_questions"][user_query]["answer_text"]

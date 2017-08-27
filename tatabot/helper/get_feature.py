@@ -826,6 +826,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
                         dept_show = "<b>" + str(dept).replace("_"," ").title() +":</b>"
                     response_text += dept_show + "<br>".join([ "<br> Name : "+ each["fullName"] + " <br> Title : "+each["title"] for each in emp_list[:10] ])
                     response_text = response_text + "<br><br>"
+
         elif checkWho(user_query):
             to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
             modified_query = re.sub('[^A-Za-z0-9 ]', "",user_query)

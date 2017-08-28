@@ -253,6 +253,13 @@ class getLinkedData():
 		
 	def synMatch(self, query, key, keyz, flatten_data):
 		to_send = ""
+		people_id = "not_found"
+		button_htm = """
+				<div class="like-btn">
+						<a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
+						<a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
+				</div>
+					"""
 		try:
 			for check_key in keyz:
 				if bool(re.search(r'\b' + str(check_key.lower()) + r'\b', query.lower())):
@@ -333,6 +340,8 @@ class getLinkedData():
 						to_send += str(unidecode(flatten_data[key])) + ' <br>'
 					if img_url_div:
 						to_send = img_url_div + "<br>"+ to_send
+					if to_send:
+						to_send = button_htm + "<br>" + to_send
 		except Exception:
 			print "Exception in synMatch", traceback.format_exc()
 			print traceback.format_exc()

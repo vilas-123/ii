@@ -22,6 +22,7 @@ def retreiveCrawlStatus( record, source, tab_name):
             last_crawled_time = repr(float(str(last_crawled_time)))
             
             last_crawled_time = last_crawled_time.split(".")[0]
+            
             if len(last_crawled_time)>10:
                 last_crawled_time = last_crawled_time[:10]
                 

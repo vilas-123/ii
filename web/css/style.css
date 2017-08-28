@@ -356,7 +356,7 @@ border-right: 15px solid #fff !important;
 .ict-table .table > tbody > tr > td.blue-bg{background:#3D86C6;color:#fff;}
 
 
-.development-table{text-align:center;}
+/*.development-table{text-align:center;}*/
 .development-table .table-bordered{border-color:#fff;width: 90%;margin: 0 auto;}
 .development-table .table thead tr th{text-align:center;background:#2C6596;color:#fff;border-color:#fff;padding:6px;font-size:14px;font-weight:500;}
 .development-table .table tbody tr td{border-color:#fff;padding:6px;font-size:12px;font-weight:400;}

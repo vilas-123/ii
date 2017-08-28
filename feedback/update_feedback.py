@@ -212,7 +212,7 @@ class UpdateFeedback(object):
 
             dump_tab_doc = {"company_name" : "", "tab_name" : "", "feedback_text" : "", "company_id" : ""}
             if "flag" not in data_dict:
-                if "channel" not in data_dict:
+                if "channel" in data_dict and data_dict["channel"] == "ui":
                     dump_doc = { "company_name" : "", "tab_name" : "", "id" : "",  "feedback_text" : "",
                     "upvote" : 0, "downvote" : 0, "net_result" : 0, "source_name" : "", "company_id" : ""}
                     print "\n received data for upvote downvote feedback functionality for platform: ", json.dumps(data_dict, indent = 4)

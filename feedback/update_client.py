@@ -17,7 +17,7 @@ class FeedbackUpdateClient(object):
                         "financial_revenue":{
                         "yearly_Income After Tax":{
                         "downvote":"55",
-                        "source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance",
+                        "source_link":"https://technology.globaldata.com/Company/Summary/oracle_corporation#Finance",
                         "source_name":"kable",
                         "upvote":"555",
                         "id" : "timestamp_100",

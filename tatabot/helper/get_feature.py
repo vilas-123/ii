@@ -1258,7 +1258,7 @@ if __name__ == '__main__':
                                 "value" : "0.13"
                             }
                         },
-                        "source" : "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=intex recreation corp.&n=1912469"
+                        "source" : "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=intex recreation corp.&n=1912469"
                     },
                     "company_name" : "intex recreation"
                 }
@@ -1267,7 +1267,7 @@ if __name__ == '__main__':
     #    
     #     "company_data" : {
     #         "2017" : [ 
-    #             "In February, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
+    #             "In February, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
     #              "In june, Citrix Cloud won Best Bot making award",
     #              "in november , Citrix cloud , had a patternship with nuclear software.",
     #              "in april , real tech became its partner."
@@ -1275,19 +1275,19 @@ if __name__ == '__main__':
     #             
     #         ],
     #         "2015" : [ 
-    #             "In nov, Citrix Cloud, playing zoozoo. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
+    #             "In nov, Citrix Cloud, playing zoozoo. Source : https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
     #             
     #         ],
     #         "2003" : [ 
-    #             "In March, Citrix Cloud, making chat bot. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
-    #             "In February, Citrix Systems merged and announced a spin-off of its GoTo family of service offerings to LogMeIn. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
+    #             "In March, Citrix Cloud, making chat bot. Source : https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
+    #             "In February, Citrix Systems merged and announced a spin-off of its GoTo family of service offerings to LogMeIn. Source : https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
     #             
     #         ],
     #         
     #         "2010" : [ 
-    #             "In september, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
+    #             "In september, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
     #              "In january, Citrix Cloud won Best Bot making award",
-    #              "In august, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
+    #              "In august, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
     #              "In december, Citrix Cloud won Best Bot making award"
     #             
     #         ],

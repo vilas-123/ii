@@ -539,7 +539,7 @@ class Chatterbot(object):
                     else:
                         print "calling respective worker", str(self.worker_name_config[classifier_label])
                         orginal_com_name = comp_data[0]["company_name"]
-                        kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + str(orginal_com_name) + "&n=" + str(comp_data[0]["pid"])
+                        kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + str(orginal_com_name) + "&n=" + str(comp_data[0]["pid"])
                         result_value = ""
                         if str(self.worker_name_config[classifier_label]) == "tata_finance":
                             response_text = self.callWorker(classifier_label, data_to_send, redis_data["context_query"], comp_data)
@@ -561,7 +561,7 @@ class Chatterbot(object):
                             if comp_data and "kable" in comp_data[0]["site_link"]:
                                 node_name = comp_data[0]["site_link"]["kable"]
                             if node_name:
-                                summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+ str(node_name)
+                                summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
                                 summary_response = self.req_obj_kable.get(summary_link, proxies = self.proxy_dict).json()
                                 datatosend = { "kable_source":kable_source ,"summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : "", "company_dict" : comp_data, "timestamp" : json_data["timestamp"], "mongo_result" : {"tata_geographic_collection":{}}, "channel": "SFB", "req_obj_dict" : data_to_send}
                             response_text = self.callWorker(classifier_label, datatosend, redis_data["context_query"], comp_data)
@@ -579,7 +579,7 @@ class Chatterbot(object):
                             if comp_data and "kable" in comp_data[0]["site_link"]:
                                 node_name = comp_data[0]["site_link"]["kable"]
                             if node_name:
-                                summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+ str(node_name)
+                                summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
                                 summary_response = self.req_obj_kable.get(summary_link, proxies = self.proxy_dict).json()
                                 datatosend = { "kable_source":kable_source , "summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : "", "company_dict" : comp_data, "timestamp" : json_data["timestamp"], "mongo_result" : {"tata_recent_development_collection":{}}, "channel": "SFB", "req_obj_dict" : data_to_send}
 

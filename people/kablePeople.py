@@ -67,7 +67,7 @@ class KeyPeopleKable():
 			session = pickle.loads(gearman_data["session"])
 			url = company_dict[0]["site_link"]["kable"]
 			company_name = company_dict[0]["company_name"]
-			kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + str(company_name) + "&n=" + str(company_dict[0]["pid"])
+			kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + str(company_name) + "&n=" + str(company_dict[0]["pid"])
 			output = {
 				"company_id": company_dict[0]["id"],
 				"source_name" : self.source_name,
@@ -98,7 +98,7 @@ class KeyPeopleKable():
 				try:
 					company_data = []
 					node_name = ""
-					summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+url
+					summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+url
 					resp = session.get(summary_link, proxies = self.proxy_dict)
 					if resp.status_code == 200 and "json" in dir(resp):
 						summary_response = resp.json()

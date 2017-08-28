@@ -5,6 +5,7 @@ import json
 import nltk
 from nltk.corpus import stopwords
 from collections import Counter
+from tatabot.extract_person_name.get_person import PersonFinder
 import many_stop_words
 import time
 import re
@@ -17,6 +18,7 @@ class ClassifierQueryPerson(object):
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
         self.company_dict = self.getCompanyData()
+        self.get_person_obj = PersonFinder()
 
     def getCompanyData(self):
         company_data = {}
@@ -40,7 +42,7 @@ class ClassifierQueryPerson(object):
         return result
 
     def find_ngrams(self, input_list, n):
-       return zip(*[input_list[i:] for i in range(n)])
+        return zip(*[input_list[i:] for i in range(n)])
 
     def getGrams(self, query, min_g, max_g):
         query = str(query).lower()
@@ -72,10 +74,14 @@ class ClassifierQueryPerson(object):
     def run(self, query):
         person_name = []
         name_dict = self.getPeopleData()
-        if name_dict:
+        person_from_ppl_db = self.get_person_obj.getPersonName(query)
+        if person_from_ppl_db.strip():
+            person_name.append(person_from_ppl_db)
+        if not person_name and name_dict:
             person_name = self.matchedVal(name_dict, query)
         if not person_name:
             person_name = self.nameMatchfromJson(query)
+        
         return person_name
     
     def nameMatchfromJson(self, query):

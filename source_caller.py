@@ -41,8 +41,8 @@ class OverviewSWOTCaller():
         if data_dict["company_data"] and not crawl_status:
             print "scrapped kable"
             node_name = company_dict[0]["site_link"]["kable"]    
-            summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+ str(node_name)
-            kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])
+            summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
+            kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])
             
             try:
                 resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
@@ -116,8 +116,8 @@ class OverviewSWOTCaller():
 #                 if "site_link" in cdict and "kable" in cdict["site_link"]:  node_name = cdict["site_link"]["kable"]
 # 
 #             if node_name:
-#                 summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+ str(node_name)
-#                 kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + str(orginal_com_name) + "&n=" + str(company_dict[0]["pid"])
+#                 summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
+#                 kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + str(orginal_com_name) + "&n=" + str(company_dict[0]["pid"])
 # 
 #             mongo_result = self.getDataFromMongo(mongo_compnay_name, self.config["overview_collection"], company_id)
 # 

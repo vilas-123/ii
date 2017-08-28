@@ -53,7 +53,10 @@ class SWOTReceiver(object):
                             data_dict[unique_id][source+"_crawled_timestamp"] = record["crawled_timestamp"]
                             crawl_status = retreiveCrawlStatus(record, source, "swot")
                             data_dict[unique_id][source+"_crawl_status"] = crawl_status
+                            crawl_status_list.append(crawl_status)
                             break
+                    else:
+                        crawl_status_list.append(True)
 
         except Exception as e:
             print "Exception in swot receiver", e

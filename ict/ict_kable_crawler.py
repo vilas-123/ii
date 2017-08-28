@@ -20,7 +20,7 @@ class IctKableCrawler(object):
     def __init__(self):
         print "\nInside ICT Kable Crawler....."
         self.mongo_obj = MongoGetStore()
-        self.company_search_link  = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery"
+        self.company_search_link  = "https://technology.globaldata.com/ict-client-prospector/Summary?Id=facebook_inc/ict-client-prospector/ClientProspectorQuery"
         self.ict_data_transformation = IctDataTransformation()
         self.display_data = DisplayData()
         self.proxy_dict = GetProxyClass().getProxy()
@@ -142,7 +142,7 @@ class IctKableCrawler(object):
                         if "company_name" in company_dict[0] and company_dict[0]['company_name']:
                             query_name = str(company_dict[0]['company_name']).lower().strip()
                             print "\n crawl company : ",query_name, original_company_name
-                            source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
+                            source = "https://technology.globaldata.com/ict-client-prospector/Summary?Id=facebook_inc/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
                         else:
                             source = "Kable"
                     if not os.path.exists('./ict/data/'+ comp_id + "/" ):

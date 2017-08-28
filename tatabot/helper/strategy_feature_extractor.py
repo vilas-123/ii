@@ -44,6 +44,7 @@ class StrategyFeatureExtractor(object):
         return query
 
     def fetch_feature(self, strategy_list, query):
+        
         catched_keywords = []
         output = []
         every_text = []
@@ -70,8 +71,10 @@ class StrategyFeatureExtractor(object):
                 processed_list = [data for data in processed_list if data]
                 if processed_list:
                     output.extend(processed_list)
+                else:
+                    output = output[:-1] if output else output
             
-        print "output", output, every_text
+        # print "output", output, every_text
         if len(query_token_stemmed) == 1 and "strategi" in query_token_stemmed :
             # temp_list = [data for data in output if "strategi" in self.stem_text(data[0])]
             # if temp_list:
@@ -88,11 +91,11 @@ class StrategyFeatureExtractor(object):
             else:
                 output = "<br>".join(list(map(lambda x: self.generate_html(x), output))) + ">>>" + "onlystrategy" 
         
-        print "outputoutput: ", output
+        # print "outputoutput: ", output
         return output, catched_keywords
 
     def generate_html(self, input_list):
-        html_string = "<br><b>" + input_list[0] + "</b><br>" + "<br>".join(input_list[1])
+        html_string = "<b>" + input_list[0] + "</b><br>" + "<br>".join(input_list[1])
         return html_string
 
 if __name__ == "__main__":

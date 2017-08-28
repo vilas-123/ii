@@ -32,7 +32,7 @@ class ICTMain(object):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         self.mongo_obj = MongoGetStore()
-        self.company_search_link  = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery"
+        self.company_search_link  = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery"
         self.company_search_param = {
                                         "DimensionIdNumber" : "",
                                         "AppliedDimensions" : "",
@@ -187,7 +187,7 @@ class ICTMain(object):
                         if "company_name" in company_dict[0] and company_dict[0]['company_name']:
                             query_name = str(company_dict[0]['company_name']).lower().strip()
                             print "\n crawl company : ",query_name
-                            source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
+                            source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
                         else:
                             source = "Kable"
                     if company_id:

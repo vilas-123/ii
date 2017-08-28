@@ -8,6 +8,7 @@ from copy import deepcopy
 from fuzzywuzzy.fuzz import ratio
 from gearman import GearmanClient, GearmanWorker
 import sys
+import random
 reload(sys)
 sys.setdefaultencoding('utf-8')
 from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
@@ -34,13 +35,13 @@ def openSwotKeyFile():
         return data
     
 def callAlice(query, topic = "unknown"):
-        result = "0"
-        query = re.sub("\!", "", query)
-        user_data = {'query':query, 'topic':topic}
-        job_request = gm_client.submit_job(str(config["alice"]), json.dumps(user_data))
-        if job_request and job_request.complete:
-            result = job_request.result
-        return result
+    result = "0"
+    query = re.sub("\!", "", query)
+    user_data = {'query':query, 'topic':topic}
+    job_request = gm_client.submit_job(str(config["alice"]), json.dumps(user_data))
+    if job_request and job_request.complete:
+        result = job_request.result
+    return result
     
 def geographyFeature(geography_json, query, comp_data):
     company_name = comp_data[0]['company_name'].title()
@@ -190,7 +191,120 @@ def getCurrentQuareter():
     
     return quarter_str, quarter
 
+
+    
 def financeFeature(finance_json, user_query, comp_data):
+    response_text = ""
+    company_name = ""
+    # print finance_json
+    found_outer_keys = []
+    found_inner_keys = []
+    ptrn_dct = {}
+    catched_keywords = []
+    pre_fix = False
+    if finance_json:
+        try:
+            crncy = finance_json.get("currency", "")
+            if crncy.startswith("STATEMENT") :
+                crncy = ""
+            company_name = comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
+            insights_pattern = [
+                "<b>Financial Insights for "+company_name+ " are as follows: </b><br><br>",
+                "<b>Financial Insights are : </b><br><br>"
+                ]
+
+            if re.findall(r"(insights|outcomes|insight|outcome)" , user_query):
+                if "insights" in finance_json and "insights" in finance_json["insights"] and isinstance(finance_json["insights"]["insights"], list) and finance_json["insights"]["insights"]:
+                    ptrn_dct["insights"] = random.choice(insights_pattern) +"<br>".join(finance_json["insights"]["insights"])
+                    pre_fix = True
+            else:
+                all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""
+                all_keys.extend(outer_keys)
+                # added
+                synonyms,patterns,response_text = openFinanceKeyFile(),[],""
+                quarter_list, year = quarterYearExtractor(user_query)
+                all_keys.extend(list(set(sum(map(lambda x : finance_json[x].keys(),list(set(outer_keys).intersection(finance_json.keys()))),[]))))
+                for keyword in all_keys:
+                    if bool(re.search(r'\b' + str(keyword.lower()) + r'\b', user_query.lower())):
+                        found_keys.append(keyword)
+                    # added
+                    elif keyword in synonyms:
+                        for keys in synonyms[keyword]:
+                            if bool(re.search(r'\b' + str(keys.lower()) + r'\b', user_query.lower())):
+                                    found_keys.append(keyword)
+        
+                found_outer_keys = list(set(outer_keys)&set(found_keys))
+                found_inner_keys = list(set(found_keys)-set(outer_keys))
+                
+                print found_inner_keys, found_outer_keys
+
+                if not found_outer_keys: found_outer_keys.append("yearly")
+                if not found_inner_keys: found_inner_keys.extend(["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"])
+                if not year:
+                    now = datetime.now()
+                    year = str(now.year)
+                
+                for outer_key in found_outer_keys:
+                    if outer_key in finance_json and isinstance(finance_json[outer_key], dict):
+                        for inner_key in found_inner_keys:
+                            if inner_key in finance_json[outer_key] and isinstance(finance_json[outer_key][inner_key], list):
+                                if quarter_list:
+                                    qrtr_resp = []
+                                    if year:
+                                        for quarter in quarter_list:
+                                            full_key =  quarter+"'"+year
+                                            for dct in finance_json[outer_key][inner_key]:
+                                                if full_key in dct:
+                                                    qrtr_resp.append(full_key +" : "+crncy+ " " +dct[full_key])
+
+                                    if qrtr_resp:
+                                        ptrn_dct[outer_key+"_"+inner_key] = inner_key +" "+ ", ".join(qrtr_resp)
+                                elif year:
+                                    for dct in finance_json[outer_key][inner_key]:
+                                        if year in dct:
+                                            ptrn_dct[outer_key+"_"+inner_key] = inner_key+ "(Yearly) : "+crncy+ " " +dct[year]
+                                            break
+                                    else:
+                                        if "text" in dct:
+                                            if crncy.lower() not in dct["text"].lower():
+                                                float_val = re.findall("\d+\.\d+", dct["text"])
+                                                if float_val:
+                                                    dct["text"] = dct["text"].replace(float_val[0], str(crncy)+str(float_val[0]) )
+                                            ptrn_dct[outer_key+"_"+inner_key] = dct["text"]
+                                
+
+        except Exception as e:
+            print "Exception in finace get feature: ", e
+            print traceback.format_exc()
+        
+        
+        for pkey, p in ptrn_dct.items():
+            # button_htm = ""
+            button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+            response_text += p +"&nbsp;"+button_htm +"<br>"
+        
+        if response_text:
+            response_text = "<b>The Financial Information for " +company_name+ " : </b><br><br>" + response_text if not pre_fix else response_text
+            
+    # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
+    
+    attributes = {
+        "json_type": "finance",
+        "attributes_data": {
+            "outer_keys": list(set(found_outer_keys)),
+            "inner_keys": list(set(found_inner_keys))
+        }
+    }
+    catched_keywords.extend(list(set(found_outer_keys))+ list(set(found_inner_keys)) )
+    
+    
+    print response_text
+    return response_text, attributes, catched_keywords
+
+
+
+
+def financeFeature11(finance_json, user_query, comp_data):
     
     response_text = ""
     company_name = ""
@@ -344,7 +458,9 @@ def financeFeature(finance_json, user_query, comp_data):
             print "Exception in finace get feature: ", e
             print traceback.format_exc()
         
+        print ptrn_dct
         
+        print "\n",return_val
         for pkey, p in ptrn_dct.items():
             alice_res = callAlice(p, topic = "FINANCE")
             button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
@@ -564,14 +680,78 @@ def handle_element(elem, output):
                 output = handle_element(msg, output)
     return output
 
+def overviewResp( company, word, word_resp):
+    resp_map = {
+        "description": [
+            "The "+company+" overview is as follows : "+ word_resp,
+            "The summary descrption of the "+company+" is as follows : "+ word_resp,
+            "The summary of the "+company+" is as follows : "+ word_resp,
+            "Some basic information about "+company+" is as follows : "+ word_resp,
+            "The brief info of "+company+" is "+ word_resp,
+            "The Basic information about "+company+" is : "+ word_resp,
+            "The brief summary of the "+company+" is : "+ word_resp,
+            "The summary description of the "+company+" is as follows  : "+ word_resp,
+            "The brief description of the "+company+" is : "+ word_resp,
+            "The summary of the "+company+" is as follows  : "+ word_resp,
+            "The description of the "+company+" is as follows : "+ word_resp,
+            "The "+company+" details are as follows : "+ word_resp,
+            "The details of the  "+company+" are : "+ word_resp
+            ],
+        "founded": [
+            "The "+company+" is founded on "+ word_resp,
+            "The foundation day of the "+company+" is "+ word_resp,
+            "The "+company+" established on "+ word_resp,
+            "The foundation date of the "+company+" is "+ word_resp,
+            "The "+company+" founded on "+ word_resp,
+            "The opening date of the "+company+" is "+ word_resp,
+            word_resp+" is the foundation date of the "+company
+            ],
+        "headquarter": [
+            "The headquarter of the "+company+" is "+ word_resp,
+            "The head office of the "+company+" is "+ word_resp,
+            "The headquarter location of the "+company+" is "+ word_resp,
+            "The "+company+" headquarter location of the <star/> is "+ word_resp,
+            "The "+company+" based in "+ word_resp,
+            "The "+company+" headquarter is at "+ word_resp,
+            "The "+company+" head office is at "+ word_resp
+            ],
+        "address": [
+            "The Address of the "+company+" is "+ word_resp,
+            word_resp+" is the "+company+" address",
+            "The registered address of the "+company+" is "+ word_resp,
+            "The location of the "+company+" is "+ word_resp,
+            "The "+company+" is situated at "+ word_resp
+            ],
+        "website": [
+            "The URL of the  "+company+" is "+ word_resp,
+            "The website of the "+company+" is "+ word_resp,
+            "The netlink of the "+company+" is "+ word_resp,
+            "The net addrees of the "+company+" "+ word_resp,
+            "The "+company+"'s website is "+ word_resp,
+            "The website link of the "+company+" is "+ word_resp,
+            "The "+company+" URL is "+ word_resp
+            ],
+        "employees": [
+            "There are "+ word_resp+" employees in the "+company,
+            "The employees strength of the  "+company+" is "+ word_resp,
+            "Total strength of the  "+company+" employees is "+ word_resp,
+            "Total number of employees in "+company+" are "+ word_resp,
+            "Employees strengh of the "+company+" is "+ word_resp,
+            "Total number of employees in the "+company+" are "+ word_resp,
+            word_resp+" is the employee strength of the "+company,
+            company+" has "+ word_resp+" number of employees"
+        ]
+    }
+    
+    return random.choice(resp_map[word])
+    
+
 
 def overviewFeature(overview_json, user_query, comp_data):
     response_text = ""
     print "call to overview feature :::"
     company_name = comp_data[0].get("company_name", "")
     catched_keys = []
-    extracted_data = []
-    patterns = []
     ptrn_dct = {}
     overview_data = overview_json.get("overview", {})
     synonyms = {
@@ -587,48 +767,24 @@ def overviewFeature(overview_json, user_query, comp_data):
             for synonym in word_syn:
                 if bool(re.search(r'\b' + str(synonym.lower()) + r'\b', user_query.lower())):
                     if word in overview_data:
-                        data_string = str(overview_data[word])
-
-                        if word.upper() in ["DESCRIPTION"]:
-                            data_string = "DESCRIPTIONREPLACEPATTERN"
-
-                        ptrn = "COMPANY " + company_name.title() + " " + word.upper() + " " + data_string
-                        patterns.append(ptrn)
-                        ptrn_dct[word] = ptrn
-                        extracted_data.append(word +" : "+str(overview_data[word]))
-                        break
+                        data_string = overview_data[word]
+                        if data_string:
+                            ptrn_dct[word] = overviewResp(company_name, word, data_string)
+                            break
     except:
         print traceback.format_exc()
 
-    if not extracted_data:
-        # extracted_data.append(overview_data.get("description",""))
-        ptrn = "COMPANY " + company_name.title() + " " + "DESCRIPTION" + " " + "DESCRIPTIONREPLACEPATTERN"
-        ptrn_dct["description"] = ptrn
-        patterns.append(ptrn)
+    if not ptrn_dct:
+        data_string = overview_data.get("description","")
+        if data_string:
+            ptrn_dct["description"] = overviewResp(company_name, "description", data_string)
         
     response_text = ""
-    
-    
                     
     for pkey, p in ptrn_dct.items():
         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
-
-        alice_res = callAlice(p, topic = "OVERVIEW")
-        
-        if "DESCRIPTIONREPLACEPATTERN" in alice_res:
-            alice_res = alice_res.replace("DESCRIPTIONREPLACEPATTERN", str(overview_data.get("description","")))
-            if not str(overview_data.get("description","")):
-                alice_res = "0"
-            else: 
-                alice_res += "&nbsp;"+button_htm
-               
-        else:
-            alice_res += "&nbsp;"+button_htm
+        response_text += p +"&nbsp;"+button_htm + "<br>"
             
-        if alice_res not in  ["0", 0, ""] and "unknown" not in response_text and "unknown" not in alice_res:
-            response_text +=  alice_res + "<br>"
-    
-    
     try:
         catched_keys = ptrn_dct.keys()
     except Exception as e:
@@ -637,9 +793,52 @@ def overviewFeature(overview_json, user_query, comp_data):
     return response_text, {}, catched_keys
 
 # def strategyFeature(strategy_list = [], query = "" , comp_data):
+
+
+def strategyResp(word):
+    word = re.sub(r'[^A-Za-z]',"",word)
+    resp_prefix = ""
+    resp_dict = {
+        "STRATEGI" : [
+            "<b>The information for strategy is :</b><br><br>"
+            ],
+        "COMPETIT" : [
+            "<b>The information related to competiton is:</b><br><br>"
+            ],
+        "RESEARCH" : [
+            "<b>Research related information is as follows:</b><br><br>"
+            ],
+        "DEVELOP" : [
+            "<b>Information concerning developments in company is:</b><br><br>"
+            ],
+        "MARKET" : [
+            "<b>Information related to marketing is as follows: </b><br><br>"
+            ],
+        "DISTRIBUT" : [
+            "<b>Information about distribution is:</b><br><br>"
+            ],
+        "FUTUR" : [
+            "<b>Future scope of the company is:</b><br><br>"
+            ],
+        "ENHANC" : [
+            "<b>Enhacements activty of the company is as follows:</b><br><br>"
+            ],
+        "HIGHLIGHT" : [
+            "<b>Highlights are given below:</b><br><br>"
+            ],
+        "RISK" : [
+            "<b>Risk concerning the enterprise is as follows:</b><br><br>"
+            ],
+        "GENERAL" : [
+            "<b>The information you requested is as follows:</b><br><br>"
+        ]
+    }
+    resp_prefix = random.choice(resp_dict[word])
+    return resp_prefix
+    
+
 def strategyFeature(strategy_data, query , comp_data):
     response_text = ""
-    
     catched_keywords = []
     try:
         strategy_list = strategy_data.get("data", [])
@@ -656,11 +855,14 @@ def strategyFeature(strategy_data, query , comp_data):
                 pattern_to_ask = "STRATEGI"
             else:
                 pattern_to_ask = modi_query_token[0].upper()
-            response_text = callAlice(pattern_to_ask, topic = "STRATEGY") + strategy_response
+            
+            # response_text = callAlice(pattern_to_ask, topic = "STRATEGY") + strategy_response
+            response_text = strategyResp(pattern_to_ask) + strategy_response
         # else:
         #     response_text = "Sorry we don't have information for strategy"
     except Exception as e:
         print traceback.format_exc()
+    response_text = response_text +">" if response_text and response_text[-3:] in ["<br"] else response_text
     return response_text, {}, catched_keywords
 
 def appendlimitedData(data_to_append):
@@ -672,56 +874,64 @@ def modifyRecentDevKey(recent_dev_json):
     for to_be_change in filter(lambda x: not x.isdigit(), recent_dev_json.keys()):recent_dev_json[str(datetime.now().year)] = recent_dev_json.pop(to_be_change)
     return recent_dev_json
 
-def recentDevFeatures(recent_dev_json, user_query, comp_data):
-     
-    original_json = deepcopy(recent_dev_json)
-    returnvalue = ""
+def recentDevFeatures(recent_json, user_query, comp_data):
+    original_json = deepcopy(recent_json)
+    recent_dev_json = deepcopy(recent_json)
     response_text = ""
     print "in recentDevFeatures"
+    returnvalue,data_not_found,company_name = [],[],comp_data[0].get("company_name", "") if comp_data and comp_data[0] and ("company_name" in comp_data[0]) else ""
+    pre_fix = ""
+    
     try:
-        returnvalue,data_not_found,company_name = [],[],comp_data[0].get("company_name", "") if comp_data and comp_data[0] and ("company_name" in comp_data[0]) else ""
-        
-        if recent_dev_json and recent_dev_json.keys():
-            recent_dev_json = modifyRecentDevKey(recent_dev_json)
-            suggestion,month_json,user_query,this_month,modified_recent_dev = False,openMonthSyn(),re.sub('\s+',' ',user_query.strip()),datetime.now().month,modifyRecDevJson(recent_dev_json)
-            general_keys,year_keys = generalKeys(user_query), whichYear(user_query)
-            month_keys,acquisition_keys,merger_keys,partner_keys,award_keys = methodCaller(user_query)
-            if this_month in [1,01]: year_keys.append(str(datetime.now().year-1))
-            keys_list = [acquisition_keys,merger_keys,partner_keys,award_keys]
-            if year_keys and (any([x in modified_recent_dev for x in year_keys])): year = list(set(year_keys).intersection(modified_recent_dev.keys()))[0]
-            else:
-                year_list = map(int, modified_recent_dev.keys())
-                year_list.sort(reverse=True)
-                if year_keys : data_not_found.extend(["Sorry, we don't have data for requested year."])
-                if year_keys : suggestion,month_keys,acquisition_keys,merger_keys,partner_keys,award_keys = True, [],[],[],[],[]
-                year = str(year_list[0]) if year_list else ""
-            if year:
-                for key in keys_list:
-                    if key and month_keys and year:
-                        key_value,month_value = [],[]
-                        if key[0] in modified_recent_dev[year] and modified_recent_dev[year][key[0]]:key_value.append(appendlimitedData(modified_recent_dev[year][key[0]]))
-                        for month in month_keys:
-                            if month in modified_recent_dev[year] and modified_recent_dev[year][month]:month_value.append(appendlimitedData(modified_recent_dev[year][month]))
-                        if key_value and month_value:
-                            key_value,month_value =  set(sum(key_value,[])),set(sum(month_value,[]))
-                            returnvalue.append(appendlimitedData(list(key_value & month_value)))
-                        else:data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
-                    elif key and year:
-                        if key[0] in modified_recent_dev[year] and modified_recent_dev[year][key[0]]: returnvalue.append(appendlimitedData(modified_recent_dev[year][key[0]]))
-                        else:data_not_found.extend(["Sorry, we don't have data for {0} in {1}.".format(key[0].title(),year)])
-                if not returnvalue:
-                    if (month_keys and year) or generalKeys:
-                        for month in month_keys:
-                            if month in modified_recent_dev[year] and modified_recent_dev[year][month]:returnvalue.append(appendlimitedData(modified_recent_dev[year][month]))
+
+        if re.findall(r"(trending|popular|mostly|intents|intent|interests|trend)" , user_query):
+            if "intent_data" in recent_dev_json:
+                pre_fix = "Trendings for " + company_name + " are as follows :"
+                returnvalue.append(recent_dev_json["intent_data"])
+        else:
+            
+            if "trending_data" in recent_dev_json: del recent_dev_json["intent_data"]
+            if recent_dev_json and recent_dev_json.keys():
+                pre_fix = "The recent developments of " + company_name + " are as follows :"
+                recent_dev_json = modifyRecentDevKey(recent_dev_json)
+                suggestion,month_json,user_query,this_month,modified_recent_dev = False,openMonthSyn(),re.sub('\s+',' ',user_query.strip()),datetime.now().month,modifyRecDevJson(recent_dev_json)
+                general_keys,year_keys = generalKeys(user_query), whichYear(user_query)
+                month_keys,acquisition_keys,merger_keys,partner_keys,award_keys = methodCaller(user_query)
+                if this_month in [1,01]: year_keys.append(str(datetime.now().year-1))
+                keys_list = [acquisition_keys,merger_keys,partner_keys,award_keys]
+                if year_keys and (any([x in modified_recent_dev for x in year_keys])): year = list(set(year_keys).intersection(modified_recent_dev.keys()))[0]
+                else:
+                    year_list = map(int, modified_recent_dev.keys())
+                    year_list.sort(reverse=True)
+                    if year_keys : data_not_found.extend(["Sorry, we don't have data for requested year."])
+                    if year_keys : suggestion,month_keys,acquisition_keys,merger_keys,partner_keys,award_keys = True, [],[],[],[],[]
+                    year = str(year_list[0]) if year_list else ""
+                if year:
+                    for key in keys_list:
+                        if key and month_keys and year:
+                            key_value,month_value = [],[]
+                            if key[0] in modified_recent_dev[year] and modified_recent_dev[year][key[0]]:key_value.append(appendlimitedData(modified_recent_dev[year][key[0]]))
+                            for month in month_keys:
+                                if month in modified_recent_dev[year] and modified_recent_dev[year][month]:month_value.append(appendlimitedData(modified_recent_dev[year][month]))
+                            if key_value and month_value:
+                                key_value,month_value =  set(sum(key_value,[])),set(sum(month_value,[]))
+                                returnvalue.append(appendlimitedData(list(key_value & month_value)))
+                            else:data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
+                        elif key and year:
+                            if key[0] in modified_recent_dev[year] and modified_recent_dev[year][key[0]]: returnvalue.append(appendlimitedData(modified_recent_dev[year][key[0]]))
+                            else:data_not_found.extend(["Sorry, we don't have data for {0} in {1}.".format(key[0].title(),year)])
+                    if not returnvalue:
+                        if (month_keys and year) or generalKeys:
+                            for month in month_keys:
+                                if month in modified_recent_dev[year] and modified_recent_dev[year][month]:returnvalue.append(appendlimitedData(modified_recent_dev[year][month]))
+                                else : data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
+                        if (year and (not returnvalue)):
+                            if year in recent_dev_json : returnvalue.append(appendlimitedData(recent_dev_json[year]))
                             else : data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
-                    if (year and (not returnvalue)):
-                        if year in recent_dev_json : returnvalue.append(appendlimitedData(recent_dev_json[year]))
-                        else : data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
         if returnvalue:
             # returnvalue = handleSourceLink(list(set(sum(returnvalue, []))))
             returnvalue = list(set(sum(returnvalue, [])))
-            returnvalue.insert(0,"The recent developments of " + company_name + " are as follows :")
-             
+            returnvalue.insert(0,pre_fix)
             for year , news_list in original_json.items():
                 for news in news_list:
                     if news in returnvalue:
@@ -730,7 +940,8 @@ def recentDevFeatures(recent_dev_json, user_query, comp_data):
                         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""''><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ ></i></a><a href="" class="down-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
                         news = handleSourceLink(news)
                         response_text = response_text + "<br>"+ news+ "&nbsp; "+ button_htm
-             
+        if response_text:
+            response_text = pre_fix + "<br>"  +str(response_text)
             # returnvalue = " \n <br> ".join(returnvalue)
         # if data_not_found or (not response_text):
         #     response_text = data_not_found[0] if data_not_found and isinstance(returnvalue,list) else str(data_not_found[0]) + "\n <br>" + str(returnvalue) if returnvalue else "Sorry, we don't have data for "+ company_name if company_name else "this company"
@@ -1043,260 +1254,3 @@ def callProfileFinderActive(redis_data, user_query, session_id):
     except Exception as e:
         print "Error in callProfileFinderActive:\n", traceback.format_exc()
     return response_text
-
-
-
-if __name__ == '__main__':
-    
-    
-    
-    
-    finance_data = {u'yearly': {u'Income After Tax': [{u'2015': u'9938000'}, {u'2016': u'8901000'}, {u'2017': u'9335000'}, {u'text': u'Total income after tax was 9335000 in 2017'}], u'Total Revenue': [{u'2015': u'38226000'}, {u'2016': u'37047000'}, {u'2017': u'37728000'}, {u'text': u'Total Revenue 2017 was 37728000'}], u'Income Before Tax': [{u'2015': u'12834000'}, {u'2016': u'11442000'}, {u'2017': u'11517000'}, {u'text': u'Income before tax in 2017 was 11517000'}], u'Cost of Revenue': [{u'2015': u'7532000'}, {u'2016': u'7479000'}, {u'2017': u'7469000'}, {u'text': u'Cost of Revenue in 2017 was 7469000'}], u'Gross Profit': [{u'2015': u'30694000'}, {u'2016': u'29568000'}, {u'2017': u'30259000'}, {u'text': u'Gross Profit has increased by 691000 from 2016 to 2017'}], u'Net Income': [{u'2015': u'9938000'}, {u'2016': u'8901000'}, {u'2017': u'9335000'}, {u'text': u'Net Income was 9335000 in 2017'}], u'Operating Income': [{u'2015': u'13871000'}, {u'2016': u'12604000'}, {u'2017': u'12710000'}, {u'text': u'Operating Income for 2017 was 12710000'}]}, u'source_name': [u'yahoo'], u'format': u'THOUSANDS', u'source_link': [u'https://in.finance.yahoo.com/quote/orcl/financials?p=orcl'], u'company_id': u'b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E=', u'currency': u'', u'company_name': u'oracle corporation', u'quarterly': {u'Income After Tax': [{u"Q3'2016": u'1832000.0'}, {u"Q4'2016": u'2032000.0'}, {u"Q1'2017": u'2239000.0'}, {u"Q2'2017": u'3232000.0'}, {u'text': u"Income After Tax for the company for the Q2'2017 quarter was 3232000.0 ."}], u'Total Revenue': [{u"Q3'2016": u'8595000'}, {u"Q4'2016": u'9035000'}, {u"Q1'2017": u'9205000'}, {u"Q2'2017": u'10893000'}, {u'text': u"Total Revenue for the Q2'2017 quarter was 10893000 ."}], u'Income Before Tax': [{u"Q3'2016": u'2373000'}, {u"Q4'2016": u'2685000'}, {u"Q1'2017": u'2698000'}, {u"Q2'2017": u'3761000'}, {u'text': u"Income Before Tax for the company for the Q2'2017 quarter was 3761000 ."}], u'Cost of Revenue': [{u"Q3'2016": u'1776000'}, {u"Q4'2016": u'1797000'}, {u"Q1'2017": u'1893000'}, {u"Q2'2017": u'2003000'}, {u'text': u"Cost of Revenue for the Q2'2017 and Q1'2017 quarter was increased by 110000"}], u'Gross Profit': [{u"Q3'2016": u'6819000'}, {u"Q4'2016": u'7238000'}, {u"Q1'2017": u'7312000'}, {u"Q2'2017": u'8890000'}, {u'text': u"Gross Profit is 8890000 for Q2'2017."}], u'Net Income': [{u"Q3'2016": u'1832000'}, {u"Q4'2016": u'2032000'}, {u"Q1'2017": u'2239000'}, {u"Q2'2017": u'3232000'}, {u'text': u"Net Income for the company for the Q2'2017 quarter was 3232000 ."}], u'Operating Income': [{u"Q3'2016": u'2641000'}, {u"Q4'2016": u'3037000'}, {u"Q1'2017": u'2958000'}, {u"Q2'2017": u'4074000'}, {u'text': u"Operating Income for the Q2'2017 and Q1'2017 quarter was increased by 1116000"}]}, u'crawled_timestamp': 1503738667913, u'insights': {u'insights': [u"Selling general and administrative for the Q1'2017 and Q2'2017 quarter was decreased by 386000 thousands.", u'Minority interest was 386000 thousands in year 2017', u'Non-recurring has increased by 66000 thousands from 2016 to 2017', u"Income tax expense for the Q1'2017 quarter was 459000 thousands.", u"Research development for the Q1'2017 quarter was 1521000 thousands.", u'Net income applicable to common shares 2017 was 9335000 thousands', u"Minority interest for the Q1'2017 quarter was 408000 thousands.", u'Earnings before interest and taxes 2017 was 13315000 thousands', u'Research development in 2017 was 6159000 thousands', u"Non-recurring for the company for the Q1'2017 quarter was 191000 thousands."]}}
-    print financeFeature(finance_data,"total revenue of last year",[])
-    
-    
-    
-    
-    
-        
-    ict_json =  {
-                    "company_data" : {
-                        "byFunction" : [ 
-                            {
-                                "y" : "12.04",
-                                "name" : "Communications"
-                            }, 
-                            {
-                                "y" : "18.07",
-                                "name" : "Data centre"
-                            }, 
-                            {
-                                "y" : "14.18",
-                                "name" : "Applications"
-                            }, 
-                            {
-                                "y" : "0.8",
-                                "name" : "Total ICT Expenditure"
-                            }, 
-                            {
-                                "y" : "11.93",
-                                "name" : "Management"
-                            }, 
-                            {
-                                "y" : "15.13",
-                                "name" : "Network"
-                            }, 
-                            {
-                                "y" : "13.88",
-                                "name" : "End-user computing"
-                            }, 
-                            {
-                                "y" : "14.77",
-                                "name" : "Service desk"
-                            }
-                        ],
-                        "bySegment" : {
-                            "Consulting" : {
-                                "subSegment" : [ 
-                                    {
-                                        "name" : "Systems planning & design consulting",
-                                        "value" : "0.03"
-                                    }, 
-                                    {
-                                        "name" : "Disaster recovery & business continuity planning",
-                                        "value" : "0.03"
-                                    }, 
-                                    {
-                                        "name" : "Training, education, and other consulting",
-                                        "value" : "0.03"
-                                    }
-                                ],
-                                "value" : "0.09"
-                            },
-                            "Hardware" : {
-                                "subSegment" : [ 
-                                    {
-                                        "name" : "Infrastructure as a service",
-                                        "value" : "0.01"
-                                    }, 
-                                    {
-                                        "name" : "Security",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Peripherals",
-                                        "value" : "0.01"
-                                    }, 
-                                    {
-                                        "name" : "Network & communications",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Desktops/laptops/thin clients",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Servers",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Mobile devices",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Storage",
-                                        "value" : "0.01"
-                                    }
-                                ],
-                                "value" : "0.14"
-                            },
-                            "IT services" : {
-                                "subSegment" : [ 
-                                    {
-                                        "name" : "Desktop services & user support",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Storage services",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Systems integration",
-                                        "value" : "0.01"
-                                    }, 
-                                    {
-                                        "name" : "Other",
-                                        "value" : "0.01"
-                                    }, 
-                                    {
-                                        "name" : "Hosting & data centre services",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Application services",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Security & privacy services",
-                                        "value" : "0.02"
-                                    }
-                                ],
-                                "value" : "0.12"
-                            },
-                            "Other" : {
-                                "subSegment" : [],
-                                "value" : "0.06"
-                            },
-                            "Communications services" : {
-                                "subSegment" : [ 
-                                    {
-                                        "name" : "Broadband",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Other",
-                                        "value" : "0.003461"
-                                    }, 
-                                    {
-                                        "name" : "Network services",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Mobile data",
-                                        "value" : "0.01"
-                                    }, 
-                                    {
-                                        "name" : "Fixed voice",
-                                        "value" : "0.01"
-                                    }, 
-                                    {
-                                        "name" : "Conferencing services",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "SD-WAN",
-                                        "value" : "0.01"
-                                    }, 
-                                    {
-                                        "name" : "Mobile voice",
-                                        "value" : "0.01"
-                                    }, 
-                                    {
-                                        "name" : "Managed & hosted IP PBX",
-                                        "value" : "0.01"
-                                    }
-                                ],
-                                "value" : "0.11"
-                            },
-                            "Software" : {
-                                "subSegment" : [ 
-                                    {
-                                        "name" : "Software infrastructure",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Other",
-                                        "value" : "0.01"
-                                    }, 
-                                    {
-                                        "name" : "IT Management software",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Enterprise applications",
-                                        "value" : "0.03"
-                                    }, 
-                                    {
-                                        "name" : "Information management",
-                                        "value" : "0.02"
-                                    }, 
-                                    {
-                                        "name" : "Security",
-                                        "value" : "0.02"
-                                    }
-                                ],
-                                "value" : "0.13"
-                            }
-                        },
-                        "source" : "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=intex recreation corp.&n=1912469"
-                    },
-                    "company_name" : "intex recreation"
-                }
-    # 
-    # recent_json = {
-    #    
-    #     "company_data" : {
-    #         "2017" : [ 
-    #             "In February, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
-    #              "In june, Citrix Cloud won Best Bot making award",
-    #              "in november , Citrix cloud , had a patternship with nuclear software.",
-    #              "in april , real tech became its partner."
-    #              
-    #             
-    #         ],
-    #         "2015" : [ 
-    #             "In nov, Citrix Cloud, playing zoozoo. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
-    #             
-    #         ],
-    #         "2003" : [ 
-    #             "In March, Citrix Cloud, making chat bot. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
-    #             "In February, Citrix Systems merged and announced a spin-off of its GoTo family of service offerings to LogMeIn. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329", 
-    #             
-    #         ],
-    #         
-    #         "2010" : [ 
-    #             "In september, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
-    #              "In january, Citrix Cloud won Best Bot making award",
-    #              "In august, Citrix Cloud, a cloud-based workspace services management platform of Citrix Systems, got selected by InTown Suites to safely manage apps and data. Source : http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329",
-    #              "In december, Citrix Cloud won Best Bot making award"
-    #             
-    #         ],
-    #       
-    #     },
-    #     "company_name" : "citrix systems"
-    # }
-    # 
-    # while(True):
-    #     query = raw_input("---query----")
-    #     print ictFeature(ict_json["company_data"],query,{})
-        # print recentDevFeatures(recent_json["company_data"] , query,[{"company_name":"citrix systems"}])

@@ -208,7 +208,7 @@ class Agent3Crawler(object):
                 
                 news = self.getNews(agent3_id)
                 news = self.convertToFormat(news)
-                news["trending_data"] = trending_data
+                news["intent_data"] = trending_data
                 data_dict["data"] = news
             except Exception as e:
                 print "Exception in recent agent3", traceback.format_exc()

@@ -67,6 +67,8 @@ class IctReceiver(object):
                             data_dict[unique_id][source+"_crawl_status"] = crawl_status
                             crawl_status_list.append(crawl_status)
                             break
+                    else:
+                        crawl_status_list.append(True)
         except Exception as e:
             print "Exception in ict receiver", e
             

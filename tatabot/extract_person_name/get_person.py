@@ -30,33 +30,54 @@ class PersonFinder():
 		return result
 
 	def getPersonName(self, query):
+		query = query.lower().strip()
 		person_name = ""
-		cleaned_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',query.strip().lower()))
-		billionaires_cursor = self.billionaires_collection.find({},{"name":1})
-		people_cursor = self.people_collection.find({},{"name":1})
-		for each in chain(billionaires_cursor, people_cursor):
-			if "name" in each and each["name"]:
-				db_name = each["name"]
-				db_name = db_name.strip().lower()
-				clened_db_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',db_name))
-				if db_name and re.findall(r'\b(' + db_name + r')\b',query):
+		try:
+			cleaned_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',query.strip().lower()))
+			splitted_query = [re.escape(i.lower()) for i in query.split()]
+	
+			billionaires_cursor = self.billionaires_collection.find({"name":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
+			people_cursor = self.people_collection.find({"name":{"$regex":"\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
+			names_to_check = []
+			clean_names_to_check= []
+			for each in chain(billionaires_cursor, people_cursor):
+				if "name" in each and each["name"]:
+					db_name = each["name"]
+					db_name = db_name.strip().lower()
+					cleaned_db_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',db_name))
+					names_to_check.append(db_name)
+					clean_names_to_check.append(cleaned_db_name)
+			
+			names_to_check = list(set(names_to_check))
+			names_to_check.sort(key=len, reverse= True)
+			clean_names_to_check = list(set(clean_names_to_check))
+			clean_names_to_check.sort(key=len, reverse= True)
+	
+			for db_name in names_to_check:
+				if db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',query):
 					person_name = db_name
 					break
-				elif clened_db_name and re.findall(r'\b(' + clened_db_name + r')\b',cleaned_query):
-					person_name = db_name
-					break
-		if not person_name:
-			key_peoples = [ each.lower().strip() for each in self.key_people_list if each.strip()]
-			celebrities = [ each["name"].lower().strip() for each in self.celebrities if "name" in each and each["name"].strip() ]
-			people_names = list(set( key_peoples + celebrities ))
-			for each in people_names:
-				clened_person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',each))
-				if each and re.findall(r'\b(' + each + r')\b',query):
-					person_name = each
-					break
-				elif clened_person_name and re.findall(r'\b(' + clened_person_name + r')\b',cleaned_query):
-					person_name = each
-					break
+					
+			if not person_name:
+				for cleaned_db_name in clean_names_to_check:
+					if cleaned_db_name and re.findall(r'\b(' + re.escape(cleaned_db_name) + r')\b',cleaned_query):
+						person_name = db_name
+						break
+	
+			if not person_name:
+				key_peoples = [ each.lower().strip() for each in self.key_people_list if each.strip()]
+				celebrities = [ each["name"].lower().strip() for each in self.celebrities if "name" in each and each["name"].strip() ]
+				people_names = list(set( key_peoples + celebrities ))
+				for each in people_names:
+					clened_person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',each))
+					if each and re.findall(r'\b(' + re.escape(each) + r')\b',query):
+						person_name = each
+						break
+					elif clened_person_name and re.findall(r'\b(' + re.escape(clened_person_name) + r')\b',cleaned_query):
+						person_name = each
+						break
+		except Exception, e:
+			print "Error in getPersonName:\n", traceback.format_exc()
 		return person_name
 
 	def identifyPersonQuery(self, query):
@@ -112,7 +133,7 @@ class PersonFinder():
 		print "in findPerson"
 		try:
 			search_res = []
-			cursor = self.people_collection.find({"name" : {'$regex': '^'+ person_name + '$',"$options":'i'}}, {"company":1, "name":1, "info.contact.linkedin": 1 })
+			cursor = self.people_collection.find({"name" : {'$regex': '^'+ re.escape(person_name) + '$',"$options":'i'}}, {"company":1, "name":1, "info.contact.linkedin": 1 })
 			count = cursor.count()
 			if not count:
 				cursor = self.people_collection.find({"name" : person_name }, {"company":1, "name":1, "info.contact.linkedin": 1})

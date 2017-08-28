@@ -121,6 +121,8 @@ class OverviewSender(object):
                 # return json.dumps(old_overview_json)
 
                 if "ppt_flag" in data_dict:
+                    if "person_ppt_call" in data_dict:
+                        bot_data_dict["person_ppt_call"] = True
                     socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
                     del socketIOBot
@@ -140,6 +142,8 @@ class OverviewSender(object):
         if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
             # return json.dumps(old_overview_json)
             if "ppt_flag" in data_dict:
+                if "person_ppt_call" in data_dict:
+                    bot_data_dict["person_ppt_call"] = True
                 socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                 socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
                 del socketIOBot

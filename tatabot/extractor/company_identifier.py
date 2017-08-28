@@ -39,7 +39,6 @@ class CompanyIdentifier(object):
             self.check_company_uk = json.load(check_company_file2)
         self.abbreviation_dict = self.readFile(self.abbreviation_dict)
         
-        
     def blacklistFile(self):
         blacklist = ["strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch", "total"]
         swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
@@ -63,7 +62,7 @@ class CompanyIdentifier(object):
         
         return blacklist
     def readFile(self, abbreviation_dict):
-        file_paths = ["helper/companieslist.json", "helper/companylist.json"]
+        file_paths = ["helper/companieslist.json", "helper/companylist.json", "helper/excel_companies.json"]
         company_dict = {}
         try:
             for path in file_paths:
@@ -73,7 +72,7 @@ class CompanyIdentifier(object):
                     for company in data_list:
                         # print "-=-=-", company
                         if company not in company_dict and company.lower() not in self.black_list:
-                            company_dict[company] = company
+                            company_dict[company.strip().lower()] = company.strip().lower()
                 except Exception as er1:
                         continue
                     

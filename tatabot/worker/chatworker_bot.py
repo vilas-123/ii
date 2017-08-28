@@ -584,15 +584,14 @@ class TataChatClass(object):
         elif self.worker_name_config[classifier_label] in ["tata_people"]:
             response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
        
-        if not response_text and not self.checkWho(user_query):
+        # if not response_text and not self.checkWho(user_query):
             # response_text = "Sorry I couldnt find the information you wanted " + "( "+classifier_label+" )"
-            response_text = self.no_response
+            # response_text = self.no_response
                 
         return response_text, redis_data
     
     def callWorker(self, classifier_label, data_to_send, user_query, redis_data):
-        
-        response_text = self.no_response
+        response_text = ""
         comp_data = redis_data["company_dict"]
         company_id = ""
         if comp_data: company_id = comp_data[0]["id"]
@@ -606,7 +605,7 @@ class TataChatClass(object):
             # replica_data = redis_data["fetched_data"][classifier_label+"_replica"]
             data = platform_cache.get("company_data", {})
             if classifier_label == "finance" :
-                replica_data = platform_cache["replica"]["company_data"]
+                replica_data = platform_cache["replica"].get("company_data",{})
             else:
                 replica_data = platform_cache.get("replica", {})
 
@@ -622,6 +621,7 @@ class TataChatClass(object):
                 worker_name = str(self.worker_name_config[classifier_label])
                 if classifier_label in ["geographic", "recent_development", "overview", "swot"]: worker_name = "tata_source_caller"
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
+                response_text = self.no_response
             except Exception, e:
                 print traceback.format_exc()
         # print classifier_label, response_text

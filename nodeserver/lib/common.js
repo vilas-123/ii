@@ -520,6 +520,7 @@ var Common = function () {};
 
           var ids = [];
           var final_list = [];
+          var total_count = 0;
           redisclient.get(type, function(err, reply) {
             if (err) {
                 console.log("error",err);
@@ -536,7 +537,7 @@ var Common = function () {};
                       }
                       // sort array
                       reply = sortObject(reply_array);
-                      var total_count = reply.length;
+                      total_count = reply.length;
                       // apply limit offset
                       reply = reply.slice(offset, limit+1);
                       //create list of ids for name mapping
@@ -573,8 +574,9 @@ var Common = function () {};
                                       final_list.push(final_data);
                                   }
                               console.log("list",final_list);
-                              cb(null,{"data":final_list,"total":total_count});
+
                           }
+                          cb(null,{"data":final_list,"total":total_count});
                       });
                     }
 
@@ -584,6 +586,7 @@ var Common = function () {};
                 }
 
             }
+
           });
 
 
@@ -733,13 +736,13 @@ var Common = function () {};
             } else {
               if (!isEmpty(data)) {
                   if (flag) {
-                    console.log("innnn",t_zone, data);
+                    // console.log("innnn",t_zone, data);
                     var final_list = {};
                     for (var i = 0; i <data.length; i++) {
                       final_list['queries'] = data[i].query;
                       final_list['name'] = data[i].name;
                       // final_list['qid'] = data[i].qid;
-                      var time_login = moment.unix(data[i].time).tz(t_zone).format('D-M-YYYY HH:mm A');
+                      var time_login = moment.unix(data[i].time).tz(t_zone).format('D-M-YYYY hh:mm A');
                       var timestr = time_login.split(' ');
                       final_list['date'] = timestr[0];
                       final_list['time'] = timestr[1]+' '+timestr[2];
@@ -930,10 +933,107 @@ var Common = function () {};
 
                          cb(null, online_users);
 
+                       } else {
+                         //  no user is onlines
+                          if (!isEmpty(params.user_list)) {
+                             getStore.logDb.setNotificationLog({user_list: params.user_list, id:params.id, comment:params.comment}, function(){});
+                          }
                        }
+
                   }
                 });
 
-            }
+            };
+
+
+            /*
+            * this function used set outlook users if new then store also find type using analystDB
+            * params object
+            * return userId
+            */
+            Common.prototype.setOutlookUsers = function(param , getStore, cb){
+
+
+
+                getStore.userDb.checkAuthUser(param.email,function(err, data){
+                    if (err) {
+                        console.log("error",err);
+                        cb(err,null);
+                    } else {
+                        if (!isEmpty(data)) {
+                          //user found
+                              var user_id = data.id;
+                              var type = data.type;
+                              var name = data.firstName;
+                              cb(null, {"user_id":user_id, "type": type, "name":name});
+                        } else {
+                            // user not found
+                            // check type if it is analyst
+                            getStore.userDb.checktype(param.email,function(err, tdata){
+                                if (err) {
+                                    console.log("error",err);
+                                    cb(err,null);
+                                } else {
+                                    var type = "normal";
+                                    if (!isEmpty(tdata)) {
+                                          type = "analyst";
+                                    }
+                                    getStore.userDb.setUser(type, param.email, param.displayName, function(err, udata){
+
+                                        if (err) {
+                                            return cb && cb(err, null);
+                                        }
+                                        if (!isEmpty(udata)) {
+                                            console.log("uuadats",udata);
+                                            cb(null, {"id":udata, "type": type});
+                                        }
+
+                                    });
+                                }
+                            });
+                        }
+
+                    }
+                });
+
+            };
+            /*
+            * this function used set outlook users if new then store also find type using analystDB
+            * params object
+            * return userId
+            */
+            Common.prototype.setPassportData = function(param , redisclient, cb){
+              // var user = {};
+              if (param.flag == "get") {
+                redisclient.get(param.oid, function(err, reply) {
+                  if (err) {
+                      console.log("error",err);
+                      cb(err,null);
+                  } else {
+                      try {
+                        console.log("parse",reply);
+                        var user = JSON.parse(reply);
+
+                          return cb(null, user);
+
+                      } catch (e) {
+                        console.log("error in user parse",e);
+                      }
+                  }
+                  return cb(null, null);
+                });
+              } else if(param.flag == "set"){
+                  console.log("dataaaaa",param);
+                  delete param.profile.name;
+                  delete param.profile.emails;
+                  redisclient.set(param.oid,JSON.stringify(param.profile), function(err, data){
+                  });
+
+              }
+
+
+                return cb(null, null);
+
+            };
 
     module.exports = new Common();

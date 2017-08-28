@@ -416,6 +416,7 @@ var arrayOf_selectedUsers = [];
  */
 function clearchat(){
       $('#chat_message_container').html("");
+      $('#userProfile').html("");
 }
 
 
@@ -427,7 +428,6 @@ function clearchat(){
 function getQid(){
   var qid = 0;
   if($(".pingTimeLeft").length){
-    console.log("66666666666666666666", $("#chat_message_container").find(".pingTimeLeft:last"));
     qid = $("#chat_message_container").find(".pingTimeLeft:last").attr('data-qid');
   }
 
@@ -443,20 +443,33 @@ function getQid(){
 function sendComment(msg){
   var user_id = getUserId();
   var qid = getQid();
-  if (arrayOf_selectedUsers.length > 0) {
 
+
+console.log("userrrrr", user_id);
         if (arrayOf_selectedUsers.length == 1 && user_id == arrayOf_selectedUsers[0] && qid > 0) {
             console.log("called qith");
+            var msg1 = [];
+            msg1['msg'] = msg;
+            msg1['time'] = getCurrentTime();
+            onlinechat(msg1, "bot",0);
             socket.emit("send_msg_to_bot_from_admin",{user_id:[user_id],qid:qid,"t_zone":getTimeZone(),"comment":msg});
 
-          } else {
+          } else  if (arrayOf_selectedUsers.length) {
+            console.log("called mmmmqith");
             socket.emit("send_msg_to_bot_from_admin",{user_id:arrayOf_selectedUsers,qid:qid,"t_zone":getTimeZone(),"comment":msg});
+          } else if (qid > 0 || user_id > 0) {
+                var msg1 = [];
+                msg1['msg'] = msg;
+                msg1['time'] = getCurrentTime();
+                onlinechat(msg1, "bot",0);
+                socket.emit("send_msg_to_bot_from_admin",{user_id:[user_id],qid:qid,"t_zone":getTimeZone(),"comment":msg});
           }
-    } else{
+
+          
 
 
-    }
-}    
+
+}
 
 
 
@@ -551,7 +564,8 @@ $(document).on('click', '#chatUserList .list-group-item',function(event){
         $(this).addClass("selected");
         arrayOf_selectedUsers.push($(this).attr("data-userid"));
       }
-
+      clearchat();
+      scroll_flag = true;
 
 
     }else{
@@ -566,7 +580,9 @@ $(document).on('click', '#chatUserList .list-group-item',function(event){
         $('#host_port').attr('data-user', usrId);
 
         //UserProfileInfo(usrId);
-        getProfile(usrId,"");
+        if (arrayOf_selectedUsers.length == 1 && usrId == arrayOf_selectedUsers[0]) {
+            getProfile(usrId,"");
+        }
 
     }
 
@@ -589,7 +605,7 @@ $(document).on('click', '#activeUserBtn',function(){
   $(this).addClass('selected');
   $('#allUsersList').removeClass('selected');
 
-  sendRequest("online");
+  sendRequest("online", '');
 
   });
 
@@ -598,7 +614,7 @@ $(document).on('click', '#allUsersList',function(){
   $(this).addClass('selected');
   $('#activeUserBtn').removeClass('selected');
   //createUserList(chatUserData, "UserInfo", 0);
-  sendRequest("all");
+  sendRequest("all", '');
 
   });
 //for serach text input event
@@ -613,14 +629,19 @@ $("#name_search").on("keypress",function(event){
 });
 
 //for  input event
-$("#comment").on("keypress",function(event){
+$("#comment").on("keyup",function(event){
   var keycode = event.keyCode || event.which;
   if(keycode == '13') {
     if ($(this).val() && $(this).val().trim() !== '') {
-      console.log("0000000000000000",$(this).val());
-        sendComment($(this).val());
-    }
+        var chatMsg = $('#comment').val().replace(/\n/, '');
+        sendComment(chatMsg);
+        $('#comment').val("");
+        $("#comment").val($("#comment").val().replace(/^\s(\n)\s$/, ''));
 
+    } else {
+      $('#comment').val("");
+      $("#comment").val($("#comment").val().replace(/^\s(\n)\s$/, ''));
+    }
   }
 });
 

@@ -2,7 +2,7 @@
 *Add all adminPage related functionality here
 */
 
-
+var offset = 0;
 
 /*
 * this function creates html list for given data
@@ -13,11 +13,11 @@ function createList(data){
 
   var html = "";
 
-  if (checkObject(data)) {  
+  if (checkObject(data)) {
 
 
        html+= "<ul class='list-group color_strips'>"
-      for(var key in data){        
+      for(var key in data){
 
         html += "<li class='list-group-item'>";
 
@@ -30,10 +30,10 @@ function createList(data){
         }
 
       html += "</li>"
-      
+
     }
     html+="</ul>";
- 
+
 
 }
    return html;
@@ -45,7 +45,7 @@ function createList(data){
 * params data {}
 * return string (html of list)
 */
-function createListUser(data){  
+function createListUser(data){
 
   var html = "";
 
@@ -77,9 +77,9 @@ function createListUser(data){
 
 
 function createTopUserList(data, key, divId){
-  var html = ""; 
+  var html = "";
 
-   
+
 
     if (checkObject(data[key])) {
 
@@ -89,7 +89,6 @@ function createTopUserList(data, key, divId){
       }, 1000);
 
       if (key == "online_users") {
-
           var html = createListUser(data[key]);
           $('#'+ divId).html(html);
           $("#" + divId).siblings(".loaderOverlay").show();
@@ -100,15 +99,16 @@ function createTopUserList(data, key, divId){
               $("#" + divId).siblings(".loaderOverlay").hide();
               $("#" + divId).siblings(".errorOverlay").hide();
             }, 1000);
-            
+            console.log("innnnnnnnnnnnnnnnnnn",html);
+
           }else{
 
             setTimeout(function(){
               $("#" + divId).siblings(".loaderOverlay").hide();
               $("#" + divId).siblings(".errorOverlay").show();
-            } , 1000); 
-            
-          }        
+            } , 1000);
+
+          }
 
       } else if (key == "failed_queries") {
 
@@ -130,7 +130,7 @@ function createTopUserList(data, key, divId){
       setTimeout(function(){
         $("#" + divId).siblings(".loaderOverlay").hide();
         $("#" + divId).siblings(".errorOverlay").show();
-      } , 1000); 
+      } , 1000);
 
     }
 
@@ -286,11 +286,38 @@ $(document).ready(function(){
     // TODO: process data here
     //setTimeout(function(){$("#feedback_table").find(".loader").hide();}, 1000);
     if (checkObject(data)) {
+
         // $('#feedback_table').html("");
-        tableForGivenData({"feedbackData":data}, "feedbackData", "feedback_table");
+        tableForGivenData({"feedbackData":data}, "feedbackData", "feedback_table", offset);
+        setTimeout(function(){
+            $("#feedback_table").siblings(".loaderOverlay").hide();
+            $("#feedback_table").siblings(".errorOverlay").hide();
+          }, 1000);
+
+        //console.log("ttttttttttt",data);
+        var old_offset = offset;
+        offset = offset + data.length;
+        var html = createTable(data , 'feedback_table', old_offset);
+        //console.log(html);
+
+
+        if (old_offset <= 0) {
+            $('#feedback_table').html(html);
+        } else {
+
+           $('#feedback_table').append(html);
+        }
     } else {
 
-      //showAlert ("feedback_table");
+      setTimeout(function(){
+
+                $("#feedback_table").siblings(".loaderOverlay").hide();
+                if (offset<=0) {
+                      $("#feedback_table").html("");
+                    $("#feedback_table").siblings(".errorOverlay").show();
+                }
+
+              } , 1000);
     }
 
 

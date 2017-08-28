@@ -14,7 +14,7 @@ module.exports = function(connection) {
           // console.log("-----",sql,params);
           if (error) {
             // console.log('this.sql', this.sql); //command/query
-            console.log("failed in db",error);
+            console.log("failed in db",error, this.sql);
           }
           var session;
           try {
@@ -97,19 +97,57 @@ module.exports = function(connection) {
               getResult(sql, params,1, cb);
 
             },
-            // check authentication for user
-            checkAuthUser : function(username, password, cb) {
 
-                var sql = 'SELECT ??,?? FROM ?? WHERE ?? = ? AND ?? = ? LIMIT 1';
+            // check authentication
+            checktype : function(email, cb) {
+
+                var sql = 'SELECT ?? FROM analystMappingDb WHERE ?? = ? LIMIT 1';
+
+                var params = [
+                      "Emailid",
+                      "Emailid",
+                      email,
+                ];
+                // console.log(params);
+                getResult(sql, params,1, cb);
+
+              },
+
+              // check authentication
+              setUser : function(type, email, name ,cb) {
+
+                  var sql = 'INSERT INTO userDb (??, ??, ??) VALUES (?, ?, ?)';
+
+                  var params = [
+                        "firstName",
+                        "emailId",
+                        "type",
+                        name,
+                        email,
+                        type
+                  ];
+                  // console.log(params);
+                  getquery(sql, params, function(err, data){
+                       if(err){
+                          return cb && cb(error);
+                       }
+                       cb && cb(null, data.insertId);
+                  },"insert");
+
+                },
+            // check authentication for user
+            checkAuthUser : function(email, cb) {
+
+                var sql = 'SELECT ??,??,?? FROM ?? WHERE ?? = ? LIMIT 1';
 
                 var params = [
                       "id",
                       "type",
+                      "firstName",
                       "userDb",
-                      "username",
-                      username,
-                      "password",
-                      password,
+                      "emailId",
+                      email,
+
                 ];
               getResult(sql, params, 1, cb);
               },
@@ -340,20 +378,20 @@ module.exports = function(connection) {
                 var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
                 //get the timestamp till the day
                 var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
-                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND type = ? AND queryDb.flag = \'Y\' AND queryDb.createdOn BETWEEN ? AND ?  LIMIT ? OFFSET ?';
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id  AND queryDb.flag = \'Y\' AND queryDb.createdOn BETWEEN ? AND ?  ORDER BY qid DESC LIMIT ? OFFSET ?';
 
                 var params = [
-                      data.type,
+                      //data.type,
                       from_ts,
                       to_ts,
                       data.limit,
                       data.offset
                 ];
               } else {
-                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, queryDb.query as query, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND type = ? AND queryDb.flag = \'Y\' LIMIT ? OFFSET ?';
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, queryDb.query as query, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ORDER BY qid DESC LIMIT ? OFFSET ?';
 
                 var params = [
-                      data.type,
+                      //data.type,
                       data.limit,
                       data.offset
                 ];
@@ -361,10 +399,10 @@ module.exports = function(connection) {
 
             } else {
 
-              var sql = 'SELECT count(queryDb.id) as count  FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND type = ? AND queryDb.flag = \'Y\'';
+              var sql = 'SELECT count(queryDb.id) as count  FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ';
 
               var params = [
-                    data.type,
+                    //data.type,
               ];
             }
 
@@ -432,20 +470,20 @@ module.exports = function(connection) {
               var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
               //get the timestamp till the day
               var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
-              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.link as download, downloadDb.createdOn as time FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id AND type = ? AND downloadDb.createdOn BETWEEN ? AND ?  LIMIT ? OFFSET ?';
+              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.link as download, downloadDb.createdOn as time FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id  AND downloadDb.createdOn BETWEEN ? AND ?  LIMIT ? OFFSET ?';
 
               var params = [
-                    data.type,
+                    //data.type,
                     from_ts,
                     to_ts,
                     data.limit,
                     data.offset
               ];
             } else {
-              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.createdOn as time, downloadDb.link as download FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id AND type = ? LIMIT ? OFFSET ?';
+              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.createdOn as time, downloadDb.link as download FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id  LIMIT ? OFFSET ?';
 
               var params = [
-                    data.type,
+                    //data.type,
                     data.limit,
                     data.offset
               ];
@@ -459,10 +497,10 @@ module.exports = function(connection) {
                     data.user_id
               ];
             } else {
-              var sql = 'SELECT count(downloadDb.id) as count  FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id AND type = ?';
+              var sql = 'SELECT count(downloadDb.id) as count  FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id ';
 
               var params = [
-                    data.type
+                    //data.type
               ];
             }
 
@@ -523,13 +561,13 @@ module.exports = function(connection) {
                  console.log("&&&&&&&&&&&&&",sdata);
                  if (data && sdata.insertId) {
                     var nid = sdata.insertId;
-                    var sub_sql = 'INSERT INTO ?? (??, ??) VALUES (?, ?)';
+                    var sub_sql = 'INSERT INTO notification_userDB (notificationId, userId, send_flag) VALUES ?';
                     var values = [];
                     for (var i = 0; i < data.user_list.length; i++) {
-                        values.push([nid, data.user_list[i]]);
+                        values.push([nid, parseInt(data.user_list[i])]);
                     }
-                    var sub_params = ["notification_userDB","notificationId", "userId", [values]];
-                    getResult(sql, params,0, function(err, data){
+
+                    getResult(sub_sql, [values],0, function(err, data){
                       if (err) {
                         console.log("error in notification",err);
                       }
@@ -542,6 +580,49 @@ module.exports = function(connection) {
 
           },"insert");
 
+        },
+        getNotificationforUser: function(type, user_id, cb){
+            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\'';
+
+            var params = [
+                  user_id,
+            ];
+        getResult(sql, params,0, function(err, data){
+            if (err) {
+              return cb && cb(err, null);
+            }
+            var nids = [];
+
+            if (data) {
+              for(row in data){
+                  nids.push(data[row].nid);
+              }
+              if (nids && nids.length) {
+                  var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?)';
+
+                    var params = [
+                      "notification_userDB",
+                      "send_flag",
+                      "Y",
+                      "id",
+                      nids,
+
+                    ];
+                  getResult(sql, params,0, function(err, sdata){
+                      if (err) {
+                          console.log("Errrr",err);
+                          return cb && cb(err, null);
+                      } else{
+                          console.log("get data", data);
+                          cb(null, data);
+                      }
+
+                  });
+
+                }
+            }
+
+        });
         },
 
     }

@@ -40,6 +40,18 @@ class FeedbackDashboard(object):
             print "\n Error in checkForUserId : ",traceback.format_exc()
         return result_list
 
+    # handle time zone to search
+    def convertToUtc(self, timezone, date, call_from):
+       local = pytz.timezone (timezone)
+       naive = datetime.datetime.strptime (date, "%d/%m/%Y")
+       local_dt = local.localize(naive, is_dst=None)
+       utc_dt = local_dt.astimezone (pytz.utc)
+       if call_from == "fromDate":
+           timestamp = time.mktime(utc_dt.timetuple())
+       else:
+           timestamp = time.mktime(utc_dt.replace(hour=23, minute=59).timetuple())
+       return timestamp
+
     def prepareMongoQueryForAll(self, data_dict):
         try:
             result_list = []
@@ -50,9 +62,13 @@ class FeedbackDashboard(object):
                 mongo_query_dict["company_name"] = {"$regex" : "."}
             if "fromDate" in data_dict and data_dict["fromDate"] and "toDate" in data_dict and data_dict["toDate"]:
                 print time.mktime(datetime.datetime.strptime(data_dict["fromDate"], "%d/%m/%Y").timetuple())
+                # mongo_query_dict["created_at"] = {
+                #                                     "$gte" : time.mktime(datetime.datetime.strptime(data_dict["fromDate"], "%d/%m/%Y").utctimetuple()),
+                #                                     "$lte" : time.mktime(datetime.datetime.strptime(data_dict["toDate"], "%d/%m/%Y").replace(hour=23, minute=59).utctimetuple())
+                #                                 }
                 mongo_query_dict["created_at"] = {
-                                                    "$gte" : time.mktime(datetime.datetime.strptime(data_dict["fromDate"], "%d/%m/%Y").utctimetuple()),
-                                                    "$lte" : time.mktime(datetime.datetime.strptime(data_dict["toDate"], "%d/%m/%Y").replace(hour=23, minute=59).utctimetuple())
+                                                    "$gte" : convertToUtc(data_dict['timezone'],data_dict['fromDate'], 'fromDate'),
+                                                    "$lte" : convertToUtc(data_dict['timezone'],data_dict['toDate'], 'toDate'),
                                                 }
                 result_list = self.checkForUserId(data_dict, mongo_query_dict)
             else:

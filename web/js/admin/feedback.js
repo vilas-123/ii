@@ -2,6 +2,7 @@
 *Add all feedback related functionality here
 */
 
+var offset = 0;
 /*
 
 
@@ -18,7 +19,7 @@ function submitFilters() {
       "toDate":0,
       "socketId":"",
       "limit":20,
-      "offset":0,
+      "offset":offset,
       "flag":"by_all"
     };
     if ($('#text_input').val()) {
@@ -34,6 +35,7 @@ function submitFilters() {
     }
     filter["timezone"] = getTimeZone();
     socket.emit("get_feedback_dashboard",filter);
+    $('#feedback_table').siblings(".loaderOverlay").show();
 
 }
 
@@ -47,16 +49,51 @@ $(document).ready(function(){
 
   // first call for the feedback
   submitFilters();
+
+
+  // added for scroll to bottom for all apges
+    $('.scrollbox3').enscroll({
+        showOnHover: true,
+        verticalTrackClass: 'track3',
+        verticalHandleClass: 'handle3'
+    }).bind('scroll', function() {
+      // load history on scroll
+
+      var scrollTop    = this.scrollTop;
+      var scrollHeight = $(this).prop("scrollHeight");
+      // console.log( scrollHeight, scrollTop, $('.track3').height());
+
+    if(scrollHeight <= (scrollTop + $('.track3').height())){
+
+      submitFilters();
+    }
+    });
+
   /*******Socket events start************************************************-----------------------------------------*/
     socket.on('receive_feedback_dashboard', function(data){
       // TODO: process data here
       //console.log("got feedback from server",data);
 
-      $('#feedback_table').siblings(".loaderOverlay").show();
-      
+
+
       if (checkObject(data)) {
-          $('#feedback_table').html("");          
-          createFeedback(data);
+
+
+
+          //console.log("ttttttttttt",data);
+          var old_offset = offset;
+          offset = offset + data.length;
+          var html = createTable(data , 'feedback_table', old_offset);
+          //console.log(html);
+
+
+          if (old_offset <= 0) {
+              $('#feedback_table').html(html);
+          } else {
+
+             $('#feedback_table').append(html);
+          }
+
 
           setTimeout(function(){
         $("#feedback_table").siblings(".loaderOverlay").hide();
@@ -64,10 +101,14 @@ $(document).ready(function(){
       }, 1000);
 
       } else {
+
           setTimeout(function(){
               $("#feedback_table").siblings(".loaderOverlay").hide();
-              $("#feedback_table").siblings(".errorOverlay").show();
-            } , 1000); 
+                if (offset<=0) {
+                    $('#feedback_table').html("");
+                    $("#feedback_table").siblings(".errorOverlay").show();
+                }
+            } , 1000);
       }
 
 
@@ -85,6 +126,7 @@ $(document).ready(function(){
     var keycode = event.keyCode || event.which;
     if(keycode == '13') {
       if ($(this).val() && $(this).val().trim() !== '') {
+          offset = 0;
           submitFilters();
       }
 
@@ -93,6 +135,7 @@ $(document).ready(function(){
 
   //for user type change event
   $("#employee_type").on("change",function(event){
+      offset = 0;
         submitFilters();
   });
 
@@ -100,6 +143,7 @@ $(document).ready(function(){
     .on('changeDate', function(e) {
         // `e` here contains the extra attributes
         if($('#to_date').val()){
+          offset = 0;
             submitFilters();
         }
   });
@@ -107,6 +151,7 @@ $(document).ready(function(){
     .on('changeDate', function(e) {
         // `e` here contains the extra attributes
         if($('#from_date').val()){
+          offset = 0;
             submitFilters();
         }
   });

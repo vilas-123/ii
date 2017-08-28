@@ -137,6 +137,7 @@ $(document).ready(function(){
 
 
 
+
   /*********  Calculating display bord's height   *********/
 
                         var WindowHeight = $(window).innerHeight();
@@ -239,19 +240,19 @@ $(document).ready(function(){
         in multiple of 15
         ********************************/
 
-        $("#displayBord").on('scroll' , function(){
-        var scrollTop    = this.scrollTop;
-        var scrollHeight = $(this).prop("scrollHeight") - 50;
-
-
-            if(scrollHeight <= (scrollTop + Height)){
-
-            // tableForGivenData(data, "failedQueryData", "failedQuery_table");
-            // tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
-            // tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
-            //console.log("again Callled");
-          }
-        });
+        // $("#displayBord").on('scroll' , function(){
+        // // var scrollTop    = this.scrollTop;
+        // // var scrollHeight = $(this).prop("scrollHeight") - 50;
+        // //
+        // //
+        // //     if(scrollHeight <= (scrollTop + Height)){
+        //
+        //     // tableForGivenData(data, "failedQueryData", "failedQuery_table");
+        //     // tableForGivenData(data, "FailedDownloadedData", "fileDownloaded_table");
+        //     // tableForGivenData(data, "top_account_searches", "topAccount_searches_table");
+        //     //console.log("again Callled");
+        //   }
+        // });
 
 
 
@@ -267,14 +268,14 @@ $(document).ready(function(){
 * params data {}
 * return string (html of table)
 */
-function createTable(data, divId){
+function createTable(data, divId, offset){
 
 
 
   var html = '';
   var  no_of_tablerow = 0;
 
-  $("#" + divId).siblings(".loaderOverlay").show();
+
 
   if (checkObject(data)) {
 
@@ -283,29 +284,31 @@ function createTable(data, divId){
         $("#" + divId).siblings(".errorOverlay").hide();
       }, 1000);
 
-
-    // create headings
-    var headings = Object.keys(data[0]);
-      if (checkObject(headings)) {
-        var hd_class_name  = '';
-        html += '<table class="table table-hover"><thead><tr>';
-        html += '<th style="padding-left: 20px;">No</th>';
-        for(row in headings){
-          if (headings[row] == "sentiment") {
-              hd_class_name = "centiments";
-          } else {
-              hd_class_name = "";
+    if (offset <= 0) {
+      // create headings
+      var headings = Object.keys(data[0]);
+        if (checkObject(headings)) {
+          var hd_class_name  = '';
+          html += '<thead><tr>';
+          html += '<th style="padding-left: 20px;">No</th>';
+          for(row in headings){
+            if (headings[row] == "sentiment") {
+                hd_class_name = "centiments";
+            } else {
+                hd_class_name = "";
+            }
+            if (headings[row]) {
+                  html += '<th class="'+hd_class_name+'">'+heading_processor(headings[row])+'</th>';
+            }
           }
-          if (headings[row]) {
-                html += '<th class="'+hd_class_name+'">'+heading_processor(headings[row])+'</th>';
-          }
+          html += '</tr></thead>';
         }
-        html += '</tr></thead>';
+    }
 
       // create row
         html += '<tbody id="tableList">';
-        var cnt = 1;
-        var sh_cnt = '';''
+        var cnt = offset + 1;
+        var sh_cnt = '';
 
         for(row in data){
 
@@ -314,51 +317,14 @@ function createTable(data, divId){
           } else {
             sh_cnt = cnt;
           }
-
-
-          //console.log("aaa" , no_of_tablerow);
-
-
-
-
-          html += '<tr><td style="padding-left: 20px;">'+sh_cnt+'</td>';
-          var rw_class_name = "";
-          var rw_html = '';
-          //console.log(data[row]);
-          for(sub_row in data[row]){
-
-            if (data[row][sub_row]) {
-              rw_html = data[row][sub_row];
-              if (sub_row == "sentiment") {
-                  rw_class_name = "centiments";
-                  if (data[row][sub_row] == "0") {
-                      rw_html = '<img src="images/admin/icon/thumps-down.png" alt="like"/>';
-                  } else {
-                      rw_html = '<img src="images/admin/icon/thumpsup.png" alt="like"/>';
-                  }
-
-              } else if (sub_row == "feedback") {
-                  rw_class_name = "feedbackRow";
-              }
-              else {
-                  rw_class_name = "";
-              }
-
-              html += '<td class="'+rw_class_name+'">'+rw_html+'</td>';
-            }
-          }
+          html += createRow(data[row], sh_cnt);
           cnt++;
           no_of_tablerow++;
-          html += '</tr>';
-          //console.log("----" , no_of_tablerow % 15);
-           if(no_of_tablerow % 15  == 0){
-            break;
-          }
+          //console.log("aaa" , no_of_tablerow);
         }
-
         html += '</tbody></table>';
 
-      }
+
     }else{
         setTimeout(function(){
         $("#" + divId).siblings(".loaderOverlay").hide();
@@ -369,7 +335,46 @@ function createTable(data, divId){
     return html;
 }
 
-function tableForGivenData(data, key , divId){
+function createRow(data, sh_cnt){
+  var html = '';
+  html += '<tr><td style="padding-left: 20px;">'+sh_cnt+'</td>';
+  var rw_class_name = "";
+  var rw_html = '';
+  //console.log(data[row]);
+  for(sub_row in data){
+
+    if (data[sub_row]) {
+      rw_html = data[sub_row];
+      if (sub_row == "sentiment") {
+          rw_class_name = "centiments";
+          if (data[sub_row] == "0") {
+              rw_html = '<img src="images/admin/icon/thumps-down.png" alt="like"/>';
+          } else {
+              rw_html = '<img src="images/admin/icon/thumpsup.png" alt="like"/>';
+          }
+
+      } else if (sub_row == "feedback") {
+          rw_class_name = "feedbackRow";
+      }
+      else {
+          rw_class_name = "";
+      }
+
+      html += '<td class="'+rw_class_name+'">'+rw_html+'</td>';
+    }
+  }
+
+  html += '</tr>';
+  return html;
+  //console.log("----" , no_of_tablerow % 15);
+
+}
+
+
+
+
+
+function tableForGivenData(data, key , divId, offset){
 
     var html = createTable(data[key], divId);
     $('#' + divId).html(html);

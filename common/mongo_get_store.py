@@ -1,7 +1,7 @@
 import pymongo
 from pymongo import MongoClient
 import traceback
-import json
+import json, time
 from sshtunnel import SSHTunnelForwarder
 
 
@@ -134,6 +134,31 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
 
+    def getAgent3Data(self, company_id, collection_name):
+        output = []
+        try:
+            doc = self.source_db[collection_name].find_one({"id": company_id})
+            output = doc
+        except Exception:
+            print "ERROR in getAgent3TopicScores",traceback.format_exc()
+        return output
+
+
+    def saveAgent3Data(self, company_id, comp_name, collection_name, data):
+        
+        source_collection = self.source_db[collection_name]
+        try:
+            doc = {"id" : company_id, "name":comp_name, "topic_data" : data, "crawled_time" : int(time.time())}
+            if not source_collection.find({"id": company_id}).count():
+                source_collection.insert_one(doc)
+                print "data inserted in mongo"
+            else:
+                source_collection.update({"id": company_id}, doc)
+                print "data already present, so updated in mongo"
+                
+        except Exception:
+            print "ERROR in saveAgent3TopicScores", traceback.format_exc()
+        
 
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----

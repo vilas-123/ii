@@ -8,6 +8,7 @@ from dateutil import relativedelta
 import pymongo
 from common.mongo_get_store import MongoGetStore
 from fuzzywuzzy import fuzz
+from recent_development.agent3_script import Agent3Functions
 
 class Agent3Crawler(object):
     def __init__(self):
@@ -16,6 +17,7 @@ class Agent3Crawler(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
+        self.agent3_obj = Agent3Functions()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development_agent3"]), self.extractAgent3)
@@ -109,7 +111,6 @@ class Agent3Crawler(object):
         return output
 
     def updateCompanyMapp(self):
-        
         doc = self.mongo_db["agent3CompaniesMap"].find_one()
         if doc and "crawled_time" in doc:
             last_crawl_time = doc["crawled_time"]
@@ -120,6 +121,7 @@ class Agent3Crawler(object):
                 self.saveCompaniesMapping()
         else:
             self.saveCompaniesMapping()
+            
             
     def matchName(self, stripped_comp_name, comp_id_list):
         top_scorer = {}
@@ -147,18 +149,27 @@ class Agent3Crawler(object):
     
     def getMatchedId(self, stripped_comp_name):
         
-        matched_id = ""
-        cursor = self.mongo_db["agent3CompaniesMap"].find()
-        comp_id_list = []
-        for item in cursor:
-            curr_dict = {}
-            curr_dict["id"] = item["id"]
-            curr_dict["name"] = self.cleanString(item["name"])
-            comp_id_list.append(curr_dict)
-        matched_dict = self.matchName(stripped_comp_name, comp_id_list)
-        if matched_dict:
-            matched_id = matched_dict["id"]
-        return matched_id
+        output = {
+            "matched_id" : "",
+            "agent3_comp_name" : "" 
+                  }
+        try:
+            matched_id = ""
+            cursor = self.mongo_db["agent3CompaniesMap"].find()
+            comp_id_list = []
+            for item in cursor:
+                curr_dict = {}
+                curr_dict["id"] = item["id"]
+                curr_dict["name"] = self.cleanString(item["name"])
+                comp_id_list.append(curr_dict)
+            matched_dict = self.matchName(stripped_comp_name, comp_id_list)
+            if matched_dict:
+                output["matched_id"] = matched_dict["id"]
+                output["agent3_comp_name"] = matched_dict["name"]
+                
+        except Exception:
+            print "ERROR in getMatchedId", traceback.format_exc()
+        return output
 
     def extractAgent3(self, gearmanjob, gearmandata ):
         print "call received........\n"
@@ -183,14 +194,24 @@ class Agent3Crawler(object):
             try:
                 self.session = pickle.loads(data_dict["req_obj_agent3"])
                 
-                #add funtion to match company and return agent3Id
                 self.updateCompanyMapp()
-                agent3_id = self.getMatchedId(stripped_comp_name)
+                agent3_out = self.getMatchedId(stripped_comp_name) #funtion to match company and return agent3Id
+                agent3_id = agent3_out["matched_id"]
+                agent3_comp_name = agent3_out["agent3_comp_name"]
+                # self.topics_map = self.updateTopicsMapp()
+                
+                self.agent3_obj.topics_map = self.agent3_obj.updateTopicsMapp() # don't remove this call as this ensures auto update
+                trending_data = self.agent3_obj.getTrending(agent3_id, agent3_comp_name, self.agent3_obj.interest_ids)
+                trending_data = trending_data.get("topic_data",{})
+                trending_data = self.agent3_obj.selectNotificationData(trending_data)
+                trending_data = self.agent3_obj.frameSentencesForTrending(trending_data)
+                
                 news = self.getNews(agent3_id)
                 news = self.convertToFormat(news)
+                news["trending_data"] = trending_data
                 data_dict["data"] = news
             except Exception as e:
-                print "Exception in recent agent3", e
+                print "Exception in recent agent3", traceback.format_exc()
         else:
             data_dict["data"] = data_from_mongo
         # print json.dumps(news, indent = 4)

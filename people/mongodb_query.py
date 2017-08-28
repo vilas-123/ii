@@ -45,6 +45,7 @@ class DBQuery(object):
     
     def insertBlankProfile(self, data):
         try:
+            profile = {}
             name = data["name"]
             company = data["company"]
             data["info"] = {}
@@ -52,8 +53,12 @@ class DBQuery(object):
                                                             "name" : {'$regex': name,"$options":'i'},
                                                             "company" : {'$regex': company,"$options":'i'}
                                                         })
+            profile = self.getProfile(profile, cursor, cursor.count())
             if not cursor.count():
                 self.mongo_db[self.collection_blank].insert(data)
+            elif profile and "crawled_timestamp" not in profile or profile.get("crawled_timestamp",int(time.time())) != data["crawled_timestamp"]:
+                mongo_id = profile["_id"]
+                self.mongo_db[self.collection_blank].update({"_id" : mongo_id},data)
         except Exception:
             print "ERROR in insertBlankProfile",traceback.format_exc()
             
@@ -124,16 +129,18 @@ class DBQuery(object):
         return profile
     
     def checkInBlankCollection(self, name, company):
-        flag = False
+        profile = {}
+        # flag = False
         cursor = self.mongo_db[self.collection_blank].find({
                                         "name" : {'$regex': name,"$options":'i'},
                                         "company" : {'$regex': company,"$options":'i'}
                                     })
         count = cursor.count()
         if count:
-            flag = True
-        print "Blank DB count : ",count,flag
-        return flag
+            # flag = True
+            profile = self.getProfile(profile, cursor, count)
+        print "Blank DB count : ",count
+        return profile
     
     def checkPersonExistsByName(self, name, company):
         profile = {}

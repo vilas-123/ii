@@ -75,6 +75,7 @@ class ProfileFinder(object):
         self.linkedinLogin()
         print "Now ready ..."
         self.twitter_threshold = 172800   #total seconds in 2 days
+        self.blank_profile_threshold = 1036800   #total seconds in 6 days
     
     def botPPTgen(self, ppl_data, data_dict):
         session_id = data_dict["session_id"]
@@ -440,11 +441,17 @@ class ProfileFinder(object):
                 if not data_to_send:
                     data_to_send = self.getData(data_dict, name, company)
                         
-
-                # if not data_to_send:
-                #     blank_flag = self.mongo_obj.checkInBlankCollection(name, company)
-                #     if blank_flag:
-                #         return json.dumps({})
+                if not data_to_send:
+                    blank_profile = self.mongo_obj.checkInBlankCollection(name, company)
+                    if blank_profile:
+                        blank_crawled_timestamp = blank_profile.get("crawled_timestamp",0)
+                        crnt_timestamp = int(time.time())
+                        time_diff = crnt_timestamp - blank_crawled_timestamp
+                        print "Found in tata_people_profile_blank"
+                        print "Crawled Time difference (in seconds): ", time_diff
+                        if time_diff < self.blank_profile_threshold:
+                            print "Not crawling"
+                            start_crawling_flag = False
 
                 if not data_to_send and start_crawling_flag:
                     print "Data not found in DB"
@@ -557,7 +564,8 @@ class ProfileFinder(object):
                 else:
                     print "no data found for :",name,",",company
                     print "\nEntering data to blank collection in mongo"
-                    # self.mongo_obj.insertBlankProfile(data_to_send)
+                    data_to_send["crawled_timestamp"] = int(time.time())
+                    self.mongo_obj.insertBlankProfile(data_to_send)
                 if "_id" in data_to_send:
                     del data_to_send["_id"]
             

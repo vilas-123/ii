@@ -14,7 +14,7 @@
         "q10" : {"key":"Partnerships", "key_var": ["Partnerships"]},
         "q12" : {"key":"Strategy", "key_var": ["Strategy"]},
         "q13" : {"key":"Key Strengths", "key_var": ["Key Strengths"]},
-        "q14" : {"key":"Key Weakness ", "key_var": ["Key Weakness "]},
+        "q14" : {"key":"Key Weakness", "key_var": ["Key Weakness"]},
         "q15" : {"key":"Key Threats", "key_var": ["Key Threats"]},
         "q16" : {"key":"Key Opportunities", "key_var": ["Key Opportunities"]},
         "q17" : {"key":"ICT spend", "key_var": ["ICT spend"]},
@@ -33,7 +33,7 @@
                         "geographic":["q0","q1","q2"]
                         },
             "overview" : {
-                        "overview" : ["q3","q4","q5","q6", "q2", "q22", "q12"],
+                        "overview" : ["q3","q4","q5", "q2", "q22"],
                         "recent_development":["q7"]
                         },
             "finance" : {

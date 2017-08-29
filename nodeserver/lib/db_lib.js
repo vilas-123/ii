@@ -451,7 +451,7 @@ module.exports = function(connection) {
             "link",
             "userId",
             "sessionId",
-            "caretedOn",
+            "createdOn",
             "page",
             data.link,
             data.userId,

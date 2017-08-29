@@ -41,6 +41,9 @@ class Decider():
         return redis_data
 
     def emitToUI(self, response_text, sessionId, suggestion, attributes, data_json, log_data,replica_json, company_id, unique_id):
+        print "emitted to ui"
+        print "channel: ", log_data["channel"]
+        print "Response: ", response_text
         data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json, "qid": unique_id, "user_id":log_data['user_id'], "company_id": company_id,
         "replica_json": replica_json }
 
@@ -154,14 +157,12 @@ class Decider():
             # print "******"*10
             # print "Response: ", channel_response
             # print json.dumps(log_data, indent=4)
-
             if selection_type in ["proactive_question"]:
                 response_text = channel_response
             if send_to_ui:
                 redis_data["data_to_ui"] = True
                 response_text = not_this_comp_btn_resp + channel_response
                 # if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
-
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
@@ -171,17 +172,17 @@ class Decider():
                 response_text = channel_response
                 if channel == "light":
                     response_text = meanwhile_resp + response_text
-                if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                if channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):
+                    response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                    
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
                 data_dict["response_text"] = ""
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
                 self.writeChatLog(log_data)
 
-
             if not redis_data["data_to_ui"] and not company_suggestions:
                 if channel in ["SFB", "sharepointbot"] and channel_response:
-
                     response_text = channel_response
                     send_answer_flag = True
                     log_data["channel"] = channel
@@ -224,14 +225,14 @@ class Decider():
 
             if send_answer_flag or selection_type in ["proactive_question"]:
                 redis_data["data_to_ui"] = True
-                if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
-
+                if  channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
                 self.writeChatLog(log_data)
                 if not company_suggestions and selection_type not in ["proactive_question"]:
                     response_proactive, log_data_proactive =  self.createProactiveButtons(redis_data, log_data)
-                    self.writeChatLog(log_data_proactive)
-                    self.emitToUI(response_proactive, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
+                    if response_proactive:
+                        self.writeChatLog(log_data_proactive)
+                        self.emitToUI(response_proactive, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
 
 
             if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):

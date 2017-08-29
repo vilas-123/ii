@@ -114,7 +114,7 @@ class TataChatClass(object):
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
 
-
+            
             # print json.dumps(redis_data, indent =4
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
@@ -140,7 +140,7 @@ class TataChatClass(object):
                     redis_data["company_suggestion_asked"] = True
                     redis_data = self.resetCompanyContext(redis_data)
                     redis_data["fetched_data"]["person_profile"] = {}
-                    redis_data = self.callLightAPI(user_query, redis_data)
+                    redis_data = self.callLightAPI(user_query, redis_data, query_id, user_id)
                 else:
                     redis_data, response, user_query = self.coreExtraction(json_data, redis_data, response, user_query, query_id, user_id)
                     redis_data["classifier_user_query"] = user_query
@@ -336,7 +336,8 @@ class TataChatClass(object):
 
             print redis_data["logo_path"]
 
-
+            print "Response ==>", response["response_text"]
+            
             redis_data = self.getRecentRedisData(session_id, redis_data)
 
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
@@ -655,7 +656,7 @@ class TataChatClass(object):
 
                 data_to_send["classifier"] = keys
                 worker_name = str(self.worker_name_config[keys])
-
+                print keys
                 if keys in ["geographic", "recent_development", "overview", "swot"]:
                     worker_name = "tata_source_caller"
                 print "calling for ppt ", worker_name

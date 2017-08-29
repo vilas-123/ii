@@ -15,7 +15,7 @@ class LogoCrawler():
         return image_link
 
     def store_locally(self,logo_dict):
-        image_path = "../web/logo_images"
+        image_path = "./web/logo_images"
 
         try:
             if "logo" in logo_dict and logo_dict["logo"]:

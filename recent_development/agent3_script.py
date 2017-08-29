@@ -16,7 +16,7 @@ class Agent3Functions(object):
         self.proxy_dict = GetProxyClass().getProxy()
         self.session = requests.Session()
         # self.agent3Login()
-        self.getSession()
+        # self.getSession()
         self.mongo_obj = MongoGetStore()        
         # self.fetchData()
         # self.readData()
@@ -36,9 +36,9 @@ class Agent3Functions(object):
         self.interest_ids = [i["id"] for i in self.interest_topics]
         self.topics_map = self.updateTopicsMapp()
     
-    def getSession(self):
-        with open('recent_development/agent3session') as f:
-            self.session = pickle.load(f)
+    # def getSession(self):
+    #     with open('recent_development/agent3session') as f:
+    #         self.session = pickle.load(f)
     
     def agent3Login(self):
         try:
@@ -456,12 +456,12 @@ class Agent3Functions(object):
             spiked_topics = [i for i in spiked_topics if i not in engg_topics]
             if engg_topics:
                 if len(engg_topics) > 3:
-                    string = "Engagement oppotunities in following areas has been identified :<br><br>"
+                    string = "Engagement opportunities in following areas has been identified :<br><br>"
                     for i in engg_topics:
                         string += "- " + i + "<br>"
                 else:
                     if len(engg_topics) > 1:
-                        string = "Engagement oppotunities in " 
+                        string = "Engagement opportunities in " 
                         for index,i in enumerate(engg_topics):
                             if index == len(engg_topics) -1:
                                 string += "and " + i
@@ -469,7 +469,7 @@ class Agent3Functions(object):
                                 string += i + " "
                         string += " has been identified in the last few days."
                     else:
-                        string = "Engagement oppotunity in " + engg_topics[0] + " has been identified."
+                        string = "Engagement opportunities in " + engg_topics[0] + " has been identified."
                 output.append(string)
             if spiked_topics:
                 if len(spiked_topics) > 3:

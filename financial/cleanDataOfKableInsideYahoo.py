@@ -143,6 +143,8 @@ class cleanDataOfKableInsideYahoo(object):
                     value =self.quarters[value[0][0]]+'\''+value[0][1]
                 elif value and value[0][0] and  value[0][1]:
                     value = self.unpredictiveQuarter(str(value[0][0]))+'\''+value[0][1]
+            if check == "thsd_mill":
+                value = str(float(value)/1000) if value.isdigit() else value
         except Exception as e:
             print "Exception in valueModifier : : ", e
             print traceback.format_exc()
@@ -195,13 +197,14 @@ class cleanDataOfKableInsideYahoo(object):
                             newInnerKey=self.valueModifier(innerKey,"kableQuarterly")                        
                             self.cleanedData["quarterly"][self.kableKeyFormat[keys]].update({newInnerKey:(self.valueModifier(data["FinanceDISL"][keys][innerKey]))})
             except Exception as e:
-                print "Exception in kable vir : : ", e
+                print "Exception in kable : : ", e
                 print traceback.format_exc()
         return self.cleanedData
         
     
     def yahooFinance(self,data):        
         self.initializer(data)
+
         # print json.dumps(data,indent =4 )
         for keys in self.yahooKeyFormat:            
             try:                
@@ -210,19 +213,19 @@ class cleanDataOfKableInsideYahoo(object):
                 for innerKey in data["yearly"][keys]:
                     innerKey = innerKey.strip()
                     if innerKey != 0 and innerKey != "":
-                        value =self.valueModifier(data["yearly"][keys][innerKey])
+                        value =self.valueModifier(data["yearly"][keys][innerKey],"thsd_mill")
                         newInnerKey =self.valueModifier(innerKey,"yahooYearly")
                     # print innerKey,newInnerKey , value
                         self.cleanedData["yearly"][self.yahooKeyFormat[keys]].update({newInnerKey:value})
                 for innerKey in data["quarterly"][keys]:
                     innerKey = innerKey.strip()
                     if innerKey != 0 and innerKey != "":
-                        value=self.valueModifier(data["quarterly"][keys][innerKey])
+                        value=self.valueModifier(data["quarterly"][keys][innerKey],"thsd_mill")
                         newInnerKey=self.valueModifier(innerKey,"yahooQuarterly")
                         # print innerKey,newInnerKey 
                         self.cleanedData["quarterly"][self.yahooKeyFormat[keys]].update({newInnerKey:value})
             except Exception as e:
-                print "Exception in yahooFinance vir  :: ", e
+                print "Exception in yahooFinance  :: ", e
                 print traceback.format_exc()
         try:
             self.cleanedData["yearly"]["Income After Tax"]={}
@@ -231,14 +234,14 @@ class cleanDataOfKableInsideYahoo(object):
                 innerKey = innerKey.strip()
                 if innerKey != 0 and innerKey != "":
                     newInnerKey=self.valueModifier(innerKey,"yahooYearly")
-                    self.cleanedData["yearly"]["Income After Tax"].update({newInnerKey:(str(int(self.valueModifier(data["yearly"]["Income before tax"][innerKey]))-int(self.valueModifier(data["yearly"]["Income tax expense"][innerKey]))))})            
+                    self.cleanedData["yearly"]["Income After Tax"].update({newInnerKey:(str(float(self.valueModifier(data["yearly"]["Income before tax"][innerKey],"thsd_mill"))-float(self.valueModifier(data["yearly"]["Income tax expense"][innerKey],"thsd_mill"))))})            
             for innerKey in data["quarterly"]["Income before tax"]:
                 innerKey = innerKey.strip()
                 if innerKey != 0 and innerKey != "":
                     newInnerKey=self.valueModifier(innerKey,"yahooQuarterly")
-                    self.cleanedData["quarterly"]["Income After Tax"].update({newInnerKey:(str(float(self.valueModifier(data["quarterly"]["Income before tax"][innerKey]))-float(self.valueModifier(data["quarterly"]["Income tax expense"][innerKey]))))})
+                    self.cleanedData["quarterly"]["Income After Tax"].update({newInnerKey:(str(float(self.valueModifier(data["quarterly"]["Income before tax"][innerKey],"thsd_mill"))-float(self.valueModifier(data["quarterly"]["Income tax expense"][innerKey],"thsd_mill"))))})
         except Exception as e:
-            print "Exception in yahoofinance vir 2 : : ", e
+            print "Exception in yahoofinance : : ", e
             print traceback.format_exc()
     
         return self.cleanedData
@@ -332,7 +335,7 @@ class cleanDataOfKableInsideYahoo(object):
                             self.cleanedData1["FinanceDISL"][keys].update({newInnerKey:(self.valueModifier(data["FinanceDISL"][keys][innerKey]))})
                         
             except Exception as e:
-                print "Exception in kable vir : : ", e
+                print "Exception in kable : : ", e
                 print traceback.format_exc()       
         return self.cleanedData1       
     
@@ -357,7 +360,7 @@ class cleanDataOfKableInsideYahoo(object):
                         # print innerKey,newInnerKey 
                         self.cleanedData["quarterly"][keys].update({newInnerKey:value})
             except Exception as e:
-                print "Exception in yahooFinance vir  :: ", e
+                print "Exception in yahooFinance  :: ", e
                 print traceback.format_exc()
         return self.cleanedData
     

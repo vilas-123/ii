@@ -235,7 +235,7 @@ class UpdateFeedback(object):
                                     'user': 'customer',
                                     "channel": "ui",
                                     "remote_ip": data_dict["remote_ip"],
-                                    "_id" : data_dict["data"]["company_id"],
+                                    "_id" : data_dict["_id"],
                                     "uId" : data_dict["socket_id"],
                                     # "timestamp" : data_dict["timestamp"]
                                     "timestamp" : int(time.time())
@@ -244,10 +244,11 @@ class UpdateFeedback(object):
                     check_keys = ["company_name", "feedback_text", "company_id", "sentiment" ]
                     flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
                     dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
-
+                    
                     for key in data_dict["data"]:
                         if key in check_keys:
                             dump_doc[key] = data_dict["data"][key]
+                    dump_doc["company_id"] = data_dict["_id"]        
                     self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
                     print "\n call sent to feedback : ", data_to_send
                 else:

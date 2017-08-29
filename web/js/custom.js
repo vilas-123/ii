@@ -1,4 +1,48 @@
+
+var selected_tab_list = []; 
 $(document).ready(function() {
+    
+    
+    
+    //tabs checkbox values collected in array
+
+             
+
+    $(document).on('change','input[name=tabList]',function(){
+      if($(this).prop('checked')==true){        
+        selected_tab_list.push($(this).val());        
+      }else if($(this).prop('checked')!==true){
+        var indx = selected_tab_list.indexOf($(this).val());
+        selected_tab_list.splice(indx, 1);       
+      }
+      console.log(selected_tab_list);
+    });
+
+    
+
+
+    $(document).on('click','.dwnld-btn',function(e){
+      e.preventDefault();     
+      var href = $(this).attr('href');
+      var link = encodeURIComponent(href);
+      var tabLength = selected_tab_list.length;
+
+      if(tabLength == 0 || tabLength == 9){
+        window.open(decodeURIComponent(link),'_blank');
+      }else{
+        console.log("some tabs are selected");
+
+        var data = {
+        "selected_tab_flag": true,
+        "file_path" : decodeURIComponent(link),
+        "selected_tab_list":selected_tab_list
+        }
+        console.log(data);
+
+         socket.emit("get_selected_ppt_platform", data); 
+      }
+
+    });
     // Configure/customize these variables.
     var showChar = 200;  // How many characters are shown by default
     var ellipsestext = "...";
@@ -529,10 +573,10 @@ var getAll = {
       }
       var data_to_send = {};
       var tmp_data_to_send = {};
-      var key_added = key.split("_");
+      //var key_added = key.split("_");
       if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data)) {
-           if (checkObject(data.replica.company_data[key_added[1]])) {
-                tmp_data_to_send[key] = data.replica.company_data[key_added[1]];
+           if (checkObject(data.replica.company_data[key])) {
+                tmp_data_to_send[key] = data.replica.company_data[key];
                 data_to_send["company_name"] = data.company_name;
                 data_to_send["company_id"] = data.company_id;
                 data_to_send[sec] = tmp_data_to_send;
@@ -1509,8 +1553,37 @@ function geograph(data){
 
 function createDownloadLink(link){
     //link  = "images/bar-graph.png";
+    selected_tab_list = [];
+    console.log("data given",link);
     var btn = $('.dwnld-btn');
+    var checkboxContainer = $(".tabs_checkbox");
+    selected_tab_list = [];
     btn.show();
-    btn.prop('href',link);
-
+    //checkboxContainer.show();
+    //setTimeout(function(){
+    //      checkboxContainer.css('visibility' , 'visible');
+    // 
+    //for(var row in map_dct_tab){
+    //    
+    //    var sec_name = map_dct_tab_sec[row];
+    //    var class_sec = ".class_" + sec_name;
+    //    console.log(class_sec,"---------",$(class_sec).siblings().css('visibility'));
+    //    if ($(class_sec).siblings().css('visibility') === 'hidden') {
+    //      
+    //    }
+    //}
+    // },2000);
+    
+    if (link.flag && link.flag == 'selected') {
+        window.open(link.link, '_blank');
+    } else {
+      if (link.link) {
+         console.log("lllllllllinkrrrrrr",typeof link);
+        btn.prop('href',link.link);  
+      } else {
+        console.log("lllllllllink",link);
+        btn.prop('href',link);
+      }
+        
+    }  
 }

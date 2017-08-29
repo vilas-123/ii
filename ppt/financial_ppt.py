@@ -115,140 +115,127 @@ class Financial_Ppt(object):
 
     def financial_overview(self, financial_json, ppt_name, data_link):
         # print "Finance"
-        if financial_json:
-            self.add_title_slide(self.title, ppt_name)
         findata = financial_json
-        slides, shapes = self.slide_shapes(11, source = data_link)
-        text_frame = shapes.title.text_frame
-        shapes.title.text = self.title
-        z=0
-        txt=[]
-        for d_data in [findata.get('yearly',{}),findata.get('quarterly',{})]:
-            if d_data:            
-                cat= d_data.keys()
-                
-                result=[]        
-                for c in cat:          
-                    for d in d_data[c]:
-                        for k,v in d.items():                    
-                            result.append([c,k,v])
-                            
-                n_df= [d for d in result if str(d[1])!="text"]
-                txt_df = [d[2] for d in result if str(d[1]) =="text"]
-                txt.append(txt_df)
-                
-                years = [d[1] for d in n_df ]
-                graph_title = [d[0] for d in n_df ]
-    
-                chart_data = ChartData()       
-                chart_data.categories = set(years)
-                for i in set(graph_title):                
-                    # print df.loc[df[1] == i][2];print ""
-                    values = [d[2] for d in n_df if str(d[0])== i]
-                    # print i
-                    # print [d[1] for d in n_df if str(d[0])== i]
-                    # print values
-                    
-                    chart_data.add_series(i, values)
-                    
-                    y, cx, cy = Inches(2.0), Inches(6), Inches(4.5)
-                if z==0:
-                    x = Inches(1)
-                    c_til="Yearly"
-                else:
-                    x =Inches(7)
-                    c_til="Quarterly"
-                z+=1
-                chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_MARKERS_STACKED, x, y, cx, cy, chart_data).chart
-                #chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_STACKED, x, y, cx, cy, chart_data).chart
-                
-                chart.has_title = True
-                chart.chart_title.has_text_frame= True
-                tf=chart.chart_title.text_frame
-                p = tf.add_paragraph()
-                run = p.add_run()
-                run.text = c_til
-                font = run.font
-                font.size = Pt(8) 
-                font.bold = False
-                
-                category_axis = chart.category_axis
-                #category_axis.has_major_gridlines = True
-                category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
-                category_axis.tick_labels.font.italic = True
-                category_axis.tick_labels.font.size = Pt(10)
-                category_axis.tick_labels.font.bold = True
-                
-                value_axis = chart.value_axis
-                #value_axis.maximum_scale =100000.0
-                value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
-                value_axis.has_minor_gridlines = True
-                
-                tick_labels = value_axis.tick_labels
-                #tick_labels.number_format = '0"%"'
-                tick_labels.font.bold = True
-                tick_labels.font.size = Pt(10)
-                tick_labels.font.italic = True
-                
-                chart.has_legend = True
-                chart.legend.include_in_layout = False
-                chart.series[0].smooth = False
-                chart.legend.position = XL_LEGEND_POSITION.RIGHT
-                chart.legend.font.size = Pt(8) 
-                
-                plot = chart.plots[0]
-                plot.has_data_labels = True
-                data_labels = plot.data_labels
-                
-                data_labels.font.size = Pt(6)
-                #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
-                data_labels.position = XL_LABEL_POSITION.INSIDE_END        
+        yearly = findata.get('yearly',{})
+        quarterly = findata.get('quarterly',{})
+        insights = findata.get('insights',{})
+        insights = insights.get('insights',[])
         
-        #print txt
-        # slides1, shapes1 = self.slide_shapes(11, source = data_link)
-        # text_frame1 = shapes1.title.text_frame
-        # text_frame1.text = self.title
-        # body_shape = shapes1.placeholders[1]
-        # #tf = body_shape.text_frame
-        # k=0
-        # width, height = Inches(2),Inches(1.5)
-        # left,top = Inches(1.0), Inches(2.5)
-        # rgb = [RGBColor(210,105,30),RGBColor(154,205,50)]
-        # for item in txt:
-        #     if k == 0 :ttl="Yearly"
-        #     if k == 1 :
-        #         top += height + Inches(1.0)
-        #         ttl="Quarterly"
-        #     
-        #     box = shapes1.add_shape(MSO_SHAPE.ROUND_2_DIAG_RECTANGLE, left, top , width, height)
-        #     #box.fill.background()
-        #     line = box.line
-        #     line.color.rgb = rgb[k]
-        #     line.color.brightness = 0.5  # 50% lighter
-        #     line.width = Pt(2.5)
-        #     fill = box.fill
-        #     fill.solid()
-        #     fill.fore_color.rgb = rgb[k]
-        #     fill.fore_color.brightness = 0.1
-        #     fill.transparency = 0.25
-        #     #txt_box = slides1.shapes.add_textbox(left, top, width, height)
-        #     tf = box.text_frame
-        #     tf.word_wrap = True
-        #     self.bullet_style1(tf,ttl)
-        #     
-        #     box1 = shapes1.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left + width, top - Inches(0.5), width + Inches(7.5), height + Inches(0.9))
-        #     box1.fill.background()
-        #     line1 = box1.line
-        #     line1.color.rgb = rgb[k]
-        #     line1.color.brightness = 0.5  # 50% lighter
-        #     line1.width = Pt(2.5)
-        #     
-        #     txt_box1 = slides1.shapes.add_textbox(left + width, top - Inches(0.5), width + Inches(7.5), height + Inches(0.9))            
-        #     tf1 = txt_box1.text_frame
-        #     tf1.word_wrap = True
-        #     for it in item:
-        #         self.bullet_style2(tf1,it)
-        #     k += 1    
+        if yearly or quarterly or insights:
+            self.add_title_slide(self.title, ppt_name)
+            
+            if yearly or quarterly :
+                slides, shapes = self.slide_shapes(11, source = data_link)
+                text_frame = shapes.title.text_frame
+                shapes.title.text = self.title
+                z=0
+                txt=[]
+                for d_data in [yearly,quarterly]:
+                    if d_data:            
+                        cat= d_data.keys()
+                        
+                        result=[]        
+                        for c in cat:          
+                            for d in d_data[c]:
+                                for k,v in d.items():                    
+                                    result.append([c,k,v])
+                                    
+                        n_df= [d for d in result if str(d[1])!="text"]
+                        txt_df = [d[2] for d in result if str(d[1]) =="text"]
+                        txt.append(txt_df)
+                        
+                        years = [d[1] for d in n_df ]
+                        graph_title = [d[0] for d in n_df ]
+            
+                        chart_data = ChartData()       
+                        chart_data.categories = set(years)
+                        for i in set(graph_title):                
+                            # print df.loc[df[1] == i][2];print ""
+                            values = [d[2] for d in n_df if str(d[0])== i]
+                            # print i
+                            # print [d[1] for d in n_df if str(d[0])== i]
+                            # print values
+                            
+                            chart_data.add_series(i, values)
+                            
+                            y, cx, cy = Inches(2.0), Inches(6), Inches(4.5)
+                        if z==0:
+                            x = Inches(1)
+                            c_til="Yearly"
+                        else:
+                            x =Inches(7)
+                            c_til="Quarterly"
+                        z+=1
+                        chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_MARKERS_STACKED, x, y, cx, cy, chart_data).chart
+                        #chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_STACKED, x, y, cx, cy, chart_data).chart
+                        
+                        chart.has_title = True
+                        chart.chart_title.has_text_frame= True
+                        tf=chart.chart_title.text_frame
+                        p = tf.add_paragraph()
+                        run = p.add_run()
+                        run.text = c_til
+                        font = run.font
+                        font.size = Pt(8) 
+                        font.bold = False
+                        
+                        category_axis = chart.category_axis
+                        #category_axis.has_major_gridlines = True
+                        category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+                        category_axis.tick_labels.font.italic = True
+                        category_axis.tick_labels.font.size = Pt(10)
+                        category_axis.tick_labels.font.bold = True
+                        
+                        value_axis = chart.value_axis
+                        #value_axis.maximum_scale =100000.0
+                        value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+                        value_axis.has_minor_gridlines = True
+                        
+                        tick_labels = value_axis.tick_labels
+                        #tick_labels.number_format = '0"%"'
+                        tick_labels.font.bold = True
+                        tick_labels.font.size = Pt(10)
+                        tick_labels.font.italic = True
+                        
+                        chart.has_legend = True
+                        chart.legend.include_in_layout = False
+                        chart.series[0].smooth = False
+                        chart.legend.position = XL_LEGEND_POSITION.RIGHT
+                        chart.legend.font.size = Pt(8) 
+                        
+                        plot = chart.plots[0]
+                        plot.has_data_labels = True
+                        data_labels = plot.data_labels
+                        
+                        data_labels.font.size = Pt(6)
+                        #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
+                        data_labels.position = XL_LABEL_POSITION.INSIDE_END        
+                
+            if insights :                
+                insights = ["Insights"] + insights
+                slides, shapes = self.slide_shapes(11, source = data_link)
+                text_frame = shapes.title.text_frame
+                shapes.title.text = self.title 
+                cols = 1
+                rows = len(insights)
+                left = Inches(0.5)
+                top = Inches(1.4)
+                width = Inches(12.5)
+                height = Inches(0.5)       
+                table = shapes.add_table(rows, cols, left, top, width, height).table    
+                table.columns[0].width = width
+                
+                cell = table.rows[0].cells[0]
+                paragraph = cell.text_frame.paragraphs[0]
+                table.cell(0, 0).text = str(insights[0])
+                for line in range(1,rows):
+                    if line:
+                        cell = table.rows[line].cells[0]
+                        paragraph = cell.text_frame.paragraphs[0]
+                        paragraph.font.size = Pt(14)
+                        paragraph.alignment = PP_ALIGN.JUSTIFY
+                        paragraph.level = 1
+                        table.cell(line, 0).text = str(insights[line])
         self.prs.save(ppt_name)
         return ppt_name
     

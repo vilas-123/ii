@@ -109,7 +109,7 @@ class SourceLogins():
             self.req_obj_iv = ""
             self.req_obj_discover = self.reqObjVerifier(self.req_obj_discover, "discover")
             self.redis_obj_agent3 = self.agent3Login()
-            self.redis_obj_agent3 = self.reqObjVerifier(self.req_obj_discover, "agent3")
+            self.redis_obj_agent3 = self.reqObjVerifier(self.redis_obj_agent3, "agent3")
             self.saveLogin()
         except Exception as e:
             print "Exception in login"

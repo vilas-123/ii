@@ -27,8 +27,8 @@ class PeopleSender(object):
 		self.gm_worker.register_task(str(self.worker_names["people_sender"]), self.peopleSender)
 		with open("ppt/department.json") as f:
 			self.dept_map = json.load(f)
-		
-	
+
+
 	def getDeptPeople(self, people_list, dept_name):
 		output = []
 		try:
@@ -39,7 +39,7 @@ class PeopleSender(object):
 		except Exception:
 			print "ERROR in getDeptPeople : \n",traceback.format_exc()
 		return output
-	
+
 	def checkSamePerson(self,):
 		pass
 
@@ -56,7 +56,7 @@ class PeopleSender(object):
 					name = name[0] + " " + name[-1]  #whatever be the length of name we'll be picking first and last name
 				else:
 					name = original_name
-					
+
 				name_index[index] = [name, item[1]]
 		except Exception:
 			print traceback.format_exc()
@@ -68,7 +68,7 @@ class PeopleSender(object):
 		name_index_new = [[value["fullName"], index] for index,value in enumerate(employees_from_new_source)]
 		name_index_new = [value for value in name_index_new if value[0]]
 		name_index_new = self.getNameNIndex(name_index_new)
-		
+
 		name_index_old = [[value["fullName"], index] for index,value in enumerate(employees_from_previous_sources)]
 		name_index_old = self.getNameNIndex(name_index_old)
 		name_old = [i[0] for i in name_index_old]
@@ -89,7 +89,7 @@ class PeopleSender(object):
 		# 	print json.dumps(employees_from_new_source, indent = 4),"\n",len(employees_from_new_source)
 		return employees_from_new_source
 
-	
+
 	def addNetResult(self, employee_list):
 		try:
 			for emp in employee_list:
@@ -118,7 +118,7 @@ class PeopleSender(object):
 	# 		remove_ids += remove_children_ids
 	# 		self.remove_children_ids = deepcopy(remove_ids)
 	# 		self.removeChildren(remove_ids, temp_emp_list)
-	
+
 	# def removeChildren(self, remove_ids, temp_emp_list):
 	# 	remove_id_emp = [i for i in temp_emp_list if i["id"] in remove_ids]
 	# 	new_list = []
@@ -134,7 +134,7 @@ class PeopleSender(object):
 	# 		break
 	# 	if remove_ids:
 	# 		self.removeChildren(remove_ids, new_list)
-	
+
 	def removeChildren(self, remove_ids, temp_emp_list):
 		all_children = []
 		all_children_len = len(all_children)
@@ -167,7 +167,7 @@ class PeopleSender(object):
 				all_children.extend(children)
 		all_children_ids = [i["id"] for i in all_children]
 		return all_children_ids
-	
+
 	def getChildren(self, emp_list, emp):
 		children = []
 		try:
@@ -177,7 +177,7 @@ class PeopleSender(object):
 		except Exception:
 			print "ERROR in getChildren", traceback.format_exc()
 		return children
-	
+
 	# def removeDownvotedCxoFromOtherDept(self, remove_emp ,emp_list):
 	# 	output = deepcopy(remove_emp)
 	# 	try:
@@ -193,9 +193,9 @@ class PeopleSender(object):
 	# 	except Exception:
 	# 		print "ERROR in removeDownvotedCxoFromOtherDept", traceback.format_exc()
 	# 	return output
-		
+
 	def removeDownvotedEmp(self, emp_list):
-		
+
 		output = []
 		all_remove_ids = []
 		try:
@@ -216,7 +216,7 @@ class PeopleSender(object):
 			all_remove_ids.extend(remove_emp_ids)
 			all_remove_ids = list(set(all_remove_ids))
 			# print "all remove ids ",json.dumps(all_remove_ids, indent = 4)
-			
+
 			emp_list = [emp for emp in emp_list if emp["id"] not in all_remove_ids]
 			output = emp_list
 			# print "emps to keep ",json.dumps(output, indent = 4),len(output)
@@ -234,10 +234,10 @@ class PeopleSender(object):
 		return name
 
 	def sortData(self, dept_data):
-		
+
 		try:
 			all_remove_names = []
-			
+
 			for dept, employees in dept_data.iteritems():
 				dept_data[dept] = self.addNetResult(dept_data[dept])
 				curr_dept_data = deepcopy(dept_data[dept])
@@ -249,21 +249,21 @@ class PeopleSender(object):
 					if i["id"] in remove_dept_ids:
 						name = self.getCleanName(i['fullName'])
 						remove_names.append(name)
-				
+
 				if not dept_data[dept]: #if all are downvoted restore whole data
 					dept_data[dept] = curr_dept_data
 					remove_names = []
-					
+
 				all_remove_names.extend(remove_names)
-				
+
 			if all_remove_names:
 				for dept, employees in dept_data.iteritems():
 					curr_dept_data = deepcopy(dept_data[dept])
 					dept_data[dept] = [i for i in dept_data[dept] if self.getCleanName(i['fullName']) not in all_remove_names]
-					
+
 					if not dept_data[dept]: #if all are removed restore whole data
 						dept_data[dept] = curr_dept_data
-				
+
 		except Exception:
 			print "ERROR, Data not sorted\n\n",traceback.format_exc()
 		return dept_data
@@ -316,14 +316,14 @@ class PeopleSender(object):
 								"children":[]
 					}
 					dept_people[dept] = self.constructTree(root, emp, dept)
-					
+
 				# with open("output.json", "w") as f:
 				# 	json.dump(dept_people, f, indent = 4)
 		except Exception:
 			print "\nError in prepareDeptwiseData\n", traceback.format_exc()
-						
+
 		return dept_people
-		
+
 	def constructTree(self, root_node, people_list, dept):
 		data = {}
 		try :
@@ -354,6 +354,7 @@ class PeopleSender(object):
 		try:
 			ppt_data = []
 			if not data_for_ppt["ppt_found"] and not data_for_ppt["ppt_flag"]:
+
 				if 'data' in data_for_ppt and 'people' in data_for_ppt['data']:
 					if not len(data_for_ppt['data'].keys()) == 1:
 						del data_for_ppt['data']['people']
@@ -361,7 +362,8 @@ class PeopleSender(object):
 				self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 		except Exception:
 			print "ERROR in pptCall\n",traceback.format_exc()
-	
+
+
 	def createSourceWiseData(self, db_data):
 		output = {}
 		try:
@@ -370,7 +372,7 @@ class PeopleSender(object):
 		except Exception:
 			print "ERROR in createSourceWiseData\n",traceback.format_exc()
 		return output
-	
+
 	def analyzer(self,stored_list,new_data):
 		print "in analyzer !!!\n"
 		crawled_dic = {}
@@ -392,7 +394,7 @@ class PeopleSender(object):
 							got_fullName = False
 							for index,each_crl_dic in enumerate(crawled_dic[source_name]):
 								if "fullName" in each_crl_dic and "fullName" in each_std_dic and (re.sub(r"@#@upvote.*$", "", each_crl_dic["fullName"] ) == re.sub(r"@#@upvote.*$", "", each_std_dic["fullName"])):
-									got_fullName = True                             
+									got_fullName = True
 									is_diff = True if (((list(set(each_crl_dic.keys()).difference(set(each_std_dic.keys())))) or (list(set(each_std_dic.keys()).difference(set(each_crl_dic.keys()))))) or not all(map(lambda key: True if ((key in each_std_dic) and ((re.sub(r"@#@upvote.*$", "", each_crl_dic[key] ) == re.sub(r"@#@upvote.*$", "", each_std_dic[key])) if key == "fullName" else (each_std_dic[key] == each_crl_dic[key]))) else False ,each_crl_dic.keys()))) else is_diff
 									crawled_dic[source_name][index] = (each_crl_dic if (((list(set(each_crl_dic.keys()).difference(set(each_std_dic.keys())))) or (list(set(each_std_dic.keys()).difference(set(each_crl_dic.keys()))))) or not all(map(lambda key: True if ((key in each_std_dic) and ((re.sub(r"@#@upvote.*$", "", each_crl_dic[key] ) == re.sub(r"@#@upvote.*$", "", each_std_dic[key])) if key == "fullName" else (each_std_dic[key] == each_crl_dic[key]))) else False ,each_crl_dic.keys()))) else each_std_dic)
 							if (not got_fullName) and ("fullName" in each_std_dic and each_std_dic["fullName"]):
@@ -403,7 +405,7 @@ class PeopleSender(object):
 						is_diff = True
 						crawled_dic[source_name] = source_std_data
 						# selected_data[source_name] = source_std_data
-			
+
 			for source,val in crawled_dic.iteritems():
 				new_data[source]["company_data"] = val
 			output = new_data
@@ -431,7 +433,7 @@ class PeopleSender(object):
 			company_name = data_dict["company_dict"][0]["company_name"]
 			company_id =  data_dict["company_dict"][0]["id"]
 			call_from = data_dict["call_from"]
-			
+
 			# --- get ppt flag start---
 			# ppt_found_flag = False
 			# if unique_id:
@@ -440,17 +442,17 @@ class PeopleSender(object):
 			# 		if ppt_found_flag:
 			# 			break
 			# --- get ppt flag end---
-			
+
 			bot_data_dict = {
 								"timestamp": data_dict.get("timestamp",""),
 								"company_name" :company_name,
 								"data" : [],
 								"tab_name" : "people",
 								"socket_id" : socket_id,
-								"replica_data": replica, 
+								"replica_data": replica,
 								"company_id" : company_id
 							}
-			
+
 			data_for_ppt = {
 								"data" : {},
 								"company_data": data_dict["company_dict"],
@@ -461,9 +463,10 @@ class PeopleSender(object):
 								"ppt_found" : ppt_flag,
 								"ppt_flag": ppt_flag
 							}
-			
+
+
 			if data_from_redis == "redis":
-				
+
 				print "Data received from redis !!!"
 				data_to_node = data_dict[unique_id]["company_data"]
 				data_to_node["sId"] = socket_id
@@ -474,7 +477,7 @@ class PeopleSender(object):
 			else:
 				for source, val in data_dict[unique_id].iteritems():
 					crawled_timestamp_dict[source] = str(val['crawled_timestamp'])
-				
+
 				for source in crawled_data.iterkeys():
 					if crawled_data[source]["fresh_data"]:
 						fresh_data_flag = True
@@ -488,15 +491,16 @@ class PeopleSender(object):
 						crawled_data,is_diff = self.analyzer(db_data, crawled_data)
 					else:
 						new_company_flag = True
-						
+
 					if is_diff or new_company_flag:
 						for source,data in crawled_data.iteritems():
 							# if data_dict["call_from"] != "receiver":
 							if "fresh_data" in data:
 								del data['fresh_data']
 							self.mongo_obj.storeCompanyDataWithSource(data)
-				
-				source_link = [] 
+
+				source_link = []
+
 				data_to_node = {
 					'people_data': {
 						"company_name" : company_name,
@@ -504,7 +508,7 @@ class PeopleSender(object):
 						"source_link" : source_link
 									},
 					"sId" : socket_id}
-				
+
 				data_for_ppt = {
 										"data" : {},
 										"company_data": data_dict["company_dict"],
@@ -515,9 +519,9 @@ class PeopleSender(object):
 										"ppt_found" : ppt_flag,
 										"ppt_flag": ppt_flag
 								}
-				
+
 			# try:
-				
+
 				company_data = []
 				if crawled_data:
 					source_link = self.fetchLinks(crawled_data)
@@ -529,29 +533,29 @@ class PeopleSender(object):
 					people_list = [emp for emp in people_list if "root" not in emp]
 					replica = self.createReplica(people_list, source_link)
 					data_to_node['people_data']['replica'] = replica
-					
+
 					dept_people = self.prepareDeptwiseData(crawled_data, company_name)
-					
+
 					data_to_node = self.createDataForUI(dept_people, data_to_node)
-	
+
 					if "people_data" in data_to_node:
 						data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
-	
+
 					self.pptCall(data_for_ppt)
-	
+
 					if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data'] and 'people' in data_to_node['people_data']['company_data']:
 						if not len(data_to_node['people_data']['company_data'].keys()) == 1:
 							del data_to_node['people_data']['company_data']['people']
-					
-	
+
+
 				# with open("output.json", "w") as f:
 				# 	json.dump(data_to_node, f, indent = 4)
 				redis_data = self.cache_obj.getTabData("people", company_id)
 				if (call_from == "receiver") or (call_from == "accumulator" and is_diff) or not redis_data:
 					print "saving data in redis ..."
 					self.cache_obj.storeTabData("people", company_id, data_to_node, replica, crawled_timestamp_dict)
-				
-				
+
+
 		except Exception:
 			print "ERROR in peopleSender", traceback.format_exc()
 
@@ -561,14 +565,13 @@ class PeopleSender(object):
 				print "emitting to ui"
 		elif channel.strip().lower() == "sfb":
 			if ppt_flag:
-				socketIO_bot = SocketIO('localhost', 8077, transports=['websocket'])
 				company_data_bot = data_to_node["people_data"].get("company_data",[])
 				bot_data_dict["data"] = company_data_bot
 				bot_data_dict["replica_data"] = replica
-				socketIO_bot.emit('platform_tab_data_bot', bot_data_dict)
-				del socketIO_bot
+				socketIO.emit('platform_tab_data_bot', bot_data_dict)
+
 				print "emitting to bot"
-		
+
 		return json.dumps({})
 
 	def createDataForUI(self, dept_people, data_to_node):
@@ -578,10 +581,10 @@ class PeopleSender(object):
 				if dept_people[k]["company_data"]:
 					company_data[k] = dept_people[k]["company_data"][0]
 			data_to_node["people_data"]["company_data"] = company_data
-			
+
 		except Exception:
 			print "ERROR in createDataForUI\n", traceback.format_exc()
-		
+
 		return data_to_node
 
 	def createTreeOthers(self, emp_list):
@@ -605,16 +608,16 @@ class PeopleSender(object):
 		# 	source_name = "iv"
 		# elif "zauba" in source_link:
 		# 	source_name = "zauba"
-	
+
 		for person_dict in person_list:
 			keys = person_dict["fullName"].split("@#@")
 			name = keys[0]
-	
+
 			upvote = int(keys[1].split(":")[-1])
 			downvote = int(keys[2].split(":")[-1])
 			net_result = int(keys[3].split(":")[-1])
 			curr_id = keys[4].split(":")[-1]
-	
+
 			replica[curr_id] = {
 				"id" : curr_id,
 				"net_result" : net_result,
@@ -625,7 +628,7 @@ class PeopleSender(object):
 				"tab_name" : "people"
 			}
 		return replica
-				
+
 if __name__ == '__main__':
 	obj = PeopleSender()
 	PeopleSender().gm_worker.work()

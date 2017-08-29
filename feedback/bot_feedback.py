@@ -4,7 +4,7 @@ import gearman
 class BotFeedback(object):
     
     def __init__(self):
-        with open("./tatabot/config.json") as filename:
+        with open("./web/config.json") as filename:
             self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -82,7 +82,7 @@ class BotFeedback(object):
         if key in replica and isinstance(replica[key], dict):
             prototype_dict["data"][key] = replica[key]
         elif "swot" in replica and isinstance(replica["swot"], dict):
-            if key in replica and isinstance(replica["swot"][key], dict):
+            if key in replica["swot"] and isinstance(replica["swot"][key], dict):
                 prototype_dict["data"][key] = replica["swot"][key]
 
         return prototype_dict

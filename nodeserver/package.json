@@ -1,0 +1,32 @@
+{
+  "name": "nodeserver",
+  "version": "1.0.0",
+  "description": "this is for node",
+  "main": "app.js",
+  "dependencies": {
+    "body-parser": "^1.17.2",
+    "cookie-parser": "^1.4.3",
+    "ejs": "^2.5.7",
+    "envs": "^0.1.6",
+    "express": "^4.15.3",
+    "express-mysql-session": "^1.2.1",
+    "express-session": "^1.15.4",
+    "moment": "^2.18.1",
+    "moment-timezone": "^0.5.13",
+    "mongodb": "^2.2.30",
+    "node-gearman": "^0.2.2",
+    "redis": "^2.8.0",
+    "socket.io": "^1.4.5",
+    "sync": "^0.2.5"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "test": "test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "gitrepos"
+  },
+  "author": "light",
+  "license": "ISC"
+}

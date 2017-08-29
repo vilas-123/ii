@@ -67,6 +67,58 @@ $(document).ready(function() {
         source: bestMatches
 
     });
+
+    //tabs checkbox values collected in array
+
+    // var selectedTabList = [];
+   
+
+    // $("input[name=tabList]").change(function(){{
+
+    //   if($(this).prop('checked')==true){        
+    //     selectedTabList.push($(this).val());
+
+    //   }else if($(this).prop('checked')!==true){
+
+    //     var indx = selectedTabList.indexOf($(this).val());
+    //     selectedTabList.splice(indx, 1)
+
+    //   }
+
+    //   console.log(selectedTabList);
+      
+    // }});
+
+    // console.log("+++", selectedTabList);
+
+    function selectTabList(){
+      var selectedTabList = [];
+   
+
+    $("input[name=tabList]").change(function(){{
+
+      if($(this).prop('checked')==true){        
+        selectedTabList.push($(this).val());
+
+      }else if($(this).prop('checked')!==true){
+
+        var indx = selectedTabList.indexOf($(this).val());
+        selectedTabList.splice(indx, 1)
+
+      }
+
+      console.log("selectTabList:", selectedTabList);
+      
+    }});
+
+    }
+
+    selectTabList();
+    
+    
+
+
+
       // auto complete fuctionality stop
 
     //avoid disabled tabs
@@ -88,6 +140,7 @@ $(document).ready(function() {
 
 $(document).on('click','.tabfeedback_btn',function(e){
         e.preventDefault();
+
         $('#feedback_text').removeAttr("data-val","");
         $('#feedback_modal').modal({backdrop: 'static',
             keyboard: false},'show');
@@ -288,8 +341,9 @@ $(document).on('click','.tabfeedback_btn',function(e){
     //client_relation();
     //geograph();
     // finance();
-    //testIct();
-    //testpeople();
+
+    // testIct();
+    // testpeople();
     //testrecent();
     // enableTabs('sw','sec3');
     // testgeo();

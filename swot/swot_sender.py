@@ -31,19 +31,19 @@ class SWOTSender(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["swot_sender"]), self.swotSender )
-        
 
-    
+
+
     def swotSender(self, gjob, gdata):
         
         data_dict = json.loads(gdata.data)
-        
+
         unique_id = data_dict["unique_id"]
         fresh_data_keys = data_dict[unique_id]["fresh_data_keys"]
         data_dict = cleanData(data_dict, unique_id)
         swot_format = json.load(open("./swot/swot_analysis.json", "r"))
         # swot_json = data_dict[unique_id].get("kable", swot_format)
-        
+
         swot_json = data_dict[unique_id]
         ppt_found_flag = data_dict.get("ppt_found", False)
         company_dict = data_dict["company_data"]
@@ -56,16 +56,16 @@ class SWOTSender(object):
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-        
+
         try:
             if not data_dict["platform_redis_data"]:
                 crawled_timestamp_dict, swot_json = self.getCrawledTimestamp(swot_json, crawled_timestamp_dict)
-                
+
                 if fresh_data_keys:
                     for skey, sval in swot_json.items():
                         if skey in fresh_data_keys:
                             swot_json[skey] = self.swotConversion(sval, timestamp)
-                
+
                 swot_json, data_changed = self.data_analyzer_obj.swotAnalyzer(data_dict["stored_data"], swot_json)
                 replica_swot, final_swot, old_swot = self.mergeSwot(swot_json)
 
@@ -82,22 +82,23 @@ class SWOTSender(object):
             else:
                 old_swot = data_dict["platform_redis_data"]["company_data"]
                 replica_swot = data_dict["platform_redis_data"]["replica"]
+
                 company_id = data_dict["platform_redis_data"]["company_id"]
-            
+
         except Exception as e:
             print "Exception in swot sender", e
-        
 
-        
+
+
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
-        
+
         if not ppt_found_flag and not "ppt_flag" in data_dict:
 
             if all(len(value)==0 for value in old_swot["swot"].values()):
                 old_swot = {}
-           
+
             data_for_ppt = {
                     "data" : old_swot,
                     "company_data": company_dict,
@@ -119,10 +120,10 @@ class SWOTSender(object):
                             "crawled_timestamp" : timestamp,
                             "source_name" : "kable",
                             "sId" : socket_id})
-            
+
         elif data_dict["channel"] not in ["SFB"] and any(data_changed):
             socketIO.emit('tata_swot', {"company_data" : {}, "sId" : socket_id})
-        
+
         if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot"] and any(data_changed):
             if "ppt_flag" in data_dict:
                 bot_data_dict = {"timestamp": data_dict["timestamp"],
@@ -134,26 +135,24 @@ class SWOTSender(object):
                         "company_id": company_id,
                         "tab_name": "swot",
                         "company_dict": company_dict }
-                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                del socketIOBot
+                socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
             # return json.dumps(old_swot)
-            
+
         return json.dumps({})
-    
+
     def getCrawledTimestamp(self, swot_dict, crawled_timestamp_dict):
         for source, source_val in swot_dict.items():
             if "_crawled_timestamp" in source:
                 temp_source = source.split("_crawled_timestamp")[0]
                 crawled_timestamp_dict[temp_source] = source_val
-                
+
         for k, v in swot_dict.items():
             if "_crawled_timestamp" in k:
                 del swot_dict[k]
         return crawled_timestamp_dict, swot_dict
-    
-    
+
+
     def swotConversion(self, swot_json, timestamp):
         swot_replica = deepcopy(swot_json)
         i = 0
@@ -181,8 +180,8 @@ class SWOTSender(object):
 
         tmp_dct = {}
         return_key = ""
-        
-        
+
+
         for k in all_keys:
             try:
                 net_result = k.split("@#@")[3].split(":")[-1]
@@ -192,7 +191,7 @@ class SWOTSender(object):
                     tmp_dct[net_result].append(k)
             except:
                 continue
-            
+
         if tmp_dct:
             highest_score = max(tmp_dct.keys(), key=int)
             if int(highest_score) > self.threshold:
@@ -205,12 +204,12 @@ class SWOTSender(object):
         down_vote = ""
         net_result = ""
         upvote = ""
-        
+
         if return_key:
             id_val, down_vote, net_result, upvote = self.getParameter(return_key)
 
         return return_key, source_name, id_val, down_vote, upvote, net_result
-    
+
     def mergeSwot(self, swot_json):
         # import pdb
         # pdb.set_trace()
@@ -218,14 +217,14 @@ class SWOTSender(object):
         replica_swot = deepcopy(swot_format)
         old_swot = deepcopy(swot_format)
         new_swot = deepcopy(swot_format)
-        
+
         swot_keys = swot_format["swot"].keys() + ["summary"]
-        
+
         for swot_key in swot_keys:
             sort_dict = {}
             for skey, sval in swot_json.items():
                 sort_dict[skey] = {}
-            
+
                 if swot_key in ["summary"]:
                     for inner_k, inner_v in sval.items():
                         if swot_key == re.sub(r"@#@upvote.*$", "", inner_k) and inner_v:
@@ -259,14 +258,14 @@ class SWOTSender(object):
                     new_swot["swot"][best_score_key] = best_value
                     old_swot["swot"][swot_key] = best_value
                     replica_swot["swot"][swot_key] = replica_element
-                
+
                 old_swot["source_link"] = list(set( old_swot["source_link"] + swot_json[source_name]["source_link"] ))
                 new_swot["source_link"] = list(set( new_swot["source_link"] + swot_json[source_name]["source_link"] ))
                 replica_swot["source_link"] = list(set( replica_swot["source_link"] + swot_json[source_name]["source_link"] ))
 
         return replica_swot, new_swot, old_swot
-    
-    
+
+
     def getParameter(self, return_key):
 
         id_val = ""
@@ -298,10 +297,10 @@ class SWOTSender(object):
     #         swot_db = True
     #         new_swot = mongo_result
     #         replica_swot, final_swot, old_swot = self.mergeSwot(new_swot)
-    # 
+    #
     #     if all(len(value)==0 for value in old_swot["swot"].values()):
     #        old_swot = {}
-    # 
+    #
     #     if not ppt_found_flag:
     #         data_for_ppt = {
     #                 "data" : old_swot,
@@ -314,7 +313,7 @@ class SWOTSender(object):
     #                 "req_obj_discover" : req_obj_dict["req_obj_discover"]
     #                 }
     #         self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-    # 
+    #
     #     if old_swot and not all(len(value)==0 for value in old_swot["swot"].values()):
     #         if data_dict["channel"] not in ["SFB"]:
     #             socketIO.emit('tata_swot', {'swot_data': {"company_data" : old_swot},
@@ -330,9 +329,8 @@ class SWOTSender(object):
     #                                              "source_name" : "kable"})
     #     elif data_dict["channel"] not in ["SFB"]:
     #         socketIO.emit('tata_swot', {"company_data" : {}, "sId" : socket_id})
-    # 
-    #     return old_swot  
+    #
+    #     return old_swot
 
 if __name__ == '__main__':
     SWOTSender().gm_worker.work()
-    

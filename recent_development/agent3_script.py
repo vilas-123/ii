@@ -15,15 +15,14 @@ class Agent3Functions(object):
         self.passwd = "Coldplay2017"
         self.proxy_dict = GetProxyClass().getProxy()
         self.session = requests.Session()
-        # self.agent3Login()
-        # self.getSession()
+        
+        
         self.mongo_obj = MongoGetStore()        
         # self.fetchData()
         # self.readData()
         user_agents_list = [
                 "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
-                # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
-                # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
                 
                 ]
         self.user_agent = random.choice(user_agents_list)
@@ -31,11 +30,13 @@ class Agent3Functions(object):
                 'Connection':'close',
                 "User-Agent": self.user_agent
                 }
+        # self.agent3Login()
+        # self.getSession()
         with open('recent_development/agent3topic_of_interest.json') as f:
             self.interest_topics = json.load(f)
         self.interest_ids = [i["id"] for i in self.interest_topics]
         self.topics_map = self.updateTopicsMapp()
-    
+       
     # def getSession(self):
     #     with open('recent_development/agent3session') as f:
     #         self.session = pickle.load(f)
@@ -44,10 +45,10 @@ class Agent3Functions(object):
         try:
             self.profile_counter = 0
             self.csrf_token = ""
-            print "in login"
+            print "in login>>>"
             url_1 = "https://tata.agent3.net/"
             
-            
+            print "ooooooo",self.headers
             
             
             
@@ -293,6 +294,8 @@ class Agent3Functions(object):
             "crawled_time" : int(time.time())
             }
         try:
+            import pdb
+            pdb.set_trace()
             url = "https://tata.agent3.net/api/keywords"
             res = self.session.get(url, headers=self.headers, proxies = self.proxy_dict)
             res = res.json()
@@ -315,11 +318,13 @@ class Agent3Functions(object):
                     time_diff = time_diff.days
                     if time_diff > 7:
                         doc = self.hitTopicsMappingApi()
-                        self.saveJson("topics_map", doc)
+                        if "data" in doc and doc["data"]:
+                            self.saveJson("topics_map", doc)
                         print "Crawled new topics map and saved in json ..."
             else:
                 doc = self.hitTopicsMappingApi()
-                self.saveJson("topics_map", doc)
+                if "data" in doc and doc["data"]:
+                    self.saveJson("topics_map", doc)
                 print "Crawled topics map for first time"
             doc = doc["data"]
         except Exception:
@@ -359,6 +364,10 @@ class Agent3Functions(object):
             url = "https://tata.agent3.net/api/intent/results/account/" + agent3_id + "/trending?fromWeek="+ from_date +"&toWeek="+ to_date +"&keywords=" + topics_string
             # url = "https://tata.agent3.net/api/intent/results/account/" + company_id + "/trending?fromWeek=" + from_date + "&toWeek=" + to_date #+ ??? what if drop the keywords"&keywords=DFj7qbQ6hEeUZTDU7ze6JQ&keywords=C6wscqcmXEyc14N4qAMfJA"
             res = self.session.get(url, headers=self.headers, proxies = self.proxy_dict)
+            if res.status_code == 401:
+                print "ERROR : Unauthorised Access on agent 3, Please check the agent3 session supplied by source_login worker."
+            if res.status_code != 200:
+                print "ERROR : Unable to access Agent3 API, Reason :",res.reason,"response code :", res.status_code
             res = res.json()
             if res:
                 res = self.adjustApiDates(res)
@@ -415,6 +424,7 @@ class Agent3Functions(object):
         all_topic_list = all_topic_list[:20]
         
     def selectNotificationData(self, trending_data):
+        print json.dumps(trending_data, indent = 4)
         output_dict = {
             "spike" : [],
             "engagement" : []
@@ -424,7 +434,7 @@ class Agent3Functions(object):
                 data = data[-2:]
                 this_week_data = data[-1]
                 if this_week_data["score"] > 50:
-                    if i["topic_name"] not in output_dict["engagement"]:
+                    if this_week_data["topic_name"] not in output_dict["engagement"]:
                         output_dict["engagement"].append(this_week_data["topic_name"])
                 for i in data:
                     if i["diff_slope"] > 0.5:
@@ -502,8 +512,10 @@ class Agent3Functions(object):
             # all_topics = self.getAllTopicsData("Buexlr8vpEWbNnjFosVHdQ")
             # top_topics_list = self.getTopTopics(all_topics)
             # company_id = "Buexlr8vpEWbNnjFosVHdQ" # ali baba's id
-            company_id = "LzIjDVbj80OQfrU0-INhGw" # Amazon's id
-            comp_name = "Amazon"
+            # company_id = "LzIjDVbj80OQfrU0-INhGw" # Amazon's id
+            # comp_name = "Amazon"
+            company_id = "e4mIZha9L0Wl3iPL260mZg" #oracle's id
+            comp_name = "oracle"
             
             trending_data = self.getTrending(company_id, comp_name, self.interest_ids)
             trending_data = trending_data.get("topic_data",{})
@@ -518,5 +530,5 @@ class Agent3Functions(object):
     
     
 if __name__ == '__main__':
-    obj = Agent3Crawler()
+    obj = Agent3Functions()
     obj.start()

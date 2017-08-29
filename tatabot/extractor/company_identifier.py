@@ -40,13 +40,14 @@ class CompanyIdentifier(object):
         self.abbreviation_dict = self.readFile(self.abbreviation_dict)
         
     def blacklistFile(self):
-        blacklist = ["strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch", "total"]
+        blacklist = ["total","tell","strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch", "total"]
         swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
         finance_keys = json.load(open("tatabot/helper/finance_spell_keys.json",'r'))
         ict_keys = json.load(open("tatabot/helper/ict_spell_keys.json",'r'))
         people_keys =  json.load(open("tatabot/helper/person_spell_keys.json", "r"))
         overview_keys = json.load(open("tatabot/helper/overview_spell_keys.json", "r"))
         recnt_dev_keys = json.load(open('tatabot/helper/recent_dev_spell_keys.json','r'))
+        key_peopel_values = json.load(open('tatabot/helper/key_people_variations.json','r'))
         total_keys = swot_keys.keys() + finance_keys.keys() + ict_keys.keys() + people_keys.keys() + overview_keys.keys() + recnt_dev_keys.keys()
         total_values = []
         total_values.extend(swot_keys.values())
@@ -55,6 +56,7 @@ class CompanyIdentifier(object):
         total_values.extend(people_keys.values())
         total_values.extend(overview_keys.values())
         total_values.extend(recnt_dev_keys.values())
+        total_values.extend(key_peopel_values)
         new_values = []
         for elem in total_values:
             new_values.extend(elem)
@@ -98,10 +100,16 @@ class CompanyIdentifier(object):
         return abbreviation_dict
             
     def getCompany(self, query, channel):
+        tmp_sent= []
+        exclude_nouns = [self.stm.stem(singularize(i)) for i in self.black_list]
+        for i in word_tokenize(query):
+            if self.stm.stem(singularize(i)) not in exclude_nouns:
+                tmp_sent.append(i)
+
         company_name = ""
         person_name = ""
         company_mapped = ""
-
+        query = " ".join(tmp_sent)
         mapper = self.checkDb(query)
         company_mapped = " ".join(mapper.keys())
         company_name = " ".join(mapper.values())

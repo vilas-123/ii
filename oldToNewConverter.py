@@ -40,7 +40,7 @@ def financial(company_data):
             new_dictionary['source_name'] = ['yahoo']
     else:
         new_dictionary['source_name'] = ['kable', 'yahoo']
-        new_dictionary['source_link'] = ["http://intelligence.kable.co.uk/Company/Summary/, https://in.finance.yahoo.com/quote/"]
+        new_dictionary['source_link'] = ["https://technology.globaldata.com/Company/Summary/, https://in.finance.yahoo.com/quote/"]
     new_dictionary['company_name'] = company_data['company_name']
     new_dictionary['format'] = company_data['format']
     new_dictionary['currency'] = company_data['currency']

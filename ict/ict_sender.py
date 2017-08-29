@@ -111,7 +111,8 @@ class IctSender(object):
                 else:
                     data_Visualize_dict = json_data["platform_redis_data"]["company_data"]
                     replica_dict = json_data["platform_redis_data"]["replica"]
-                    company_id = json_data["platform_redis_data"]["company_id"]
+
+                    comp_id = json_data["platform_redis_data"]["company_id"]
 
             except Exception as e:
                 print "Exception in ict sender"
@@ -124,6 +125,8 @@ class IctSender(object):
                     "query": json_data.get("query",""),
                     "company_name": json_data["company_data"][0]["company_name"] if json_data["company_data"] else "" ,
                     "tab_name": "ict",
+                    "replica_data": replica_dict,
+                    "company_id": comp_id,
                     "company_dict": json_data["company_data"]}
 
             if len(json_data["company_data"]) >= 0:

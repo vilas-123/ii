@@ -29,14 +29,16 @@ body {
 }
 
 input.company_list {
-	cursor:pointer;
-	padding:3px 3px;
-	max-width: 95%;
-	font-size: 11px;
-    background:#ccc;
-    box-shadow: 0 0 5px #000;
-
-	/*background:#35b128;*/
+    cursor: pointer;
+    padding: 4px 9px;
+    max-width: 100%;
+    font-size: 11px;
+    background: #c4d8eb;
+    box-shadow: 0 0 1px #000;
+    /*background: #35b128;*/
+    border: none;
+    display: inline-block;
+    margin: 5px 1px 5px;
 }
 
 .loading{
@@ -101,7 +103,9 @@ margin: 0 auto;
 }
 .morelink {
     display: block;
-    border: 1px ;
+    border: 1px;
+    color: #ea1c0d;
+    text-decoration: none;
 }
 
 .more a{color: #11688C;padding-top: 10px;text-decoration: none;font-size: 12px;}
@@ -137,11 +141,15 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   width: 50%;
 /* height: 460px;*/
   /*height:auto;*/
- height: 460px!important;
+ height: 90%!important;
+
   /*overflow: auto;*/
   /*height: calc(100% - 135px);*/
   display: block;
-   position: relative;
+   /*position: relative;*/
+
+       position: absolute;
+    bottom: 0!important;
  }
 
 .download{ display: inline-block;width:auto;float: left;padding-top: 15px;}
@@ -164,14 +172,14 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 }
 
 .wrapper_graph {
-    height: 460px;
-    width: 48%;
+    height: 80%;
+    width: 45%;
     float: right;
     overflow-y: scroll;
     position: absolute;
     right: 0;
-    top: 111px;
-
+    top: 10%;
+    padding: 20px 0px;
 }
 
 .logo_middle{
@@ -180,7 +188,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   left: 200px;
   top: 180px
 }
-.logoTop {width: 75px; height: 75px; margin: 0 0 20px 0; position: static; top: auto; left: auto; float: right;}
+.logoTop {width: 75px; height: 75px; margin: 40px 0 20px 0; position: static; top: auto; left: auto; float: right;}
 .logoTop img {width: 75px!important; height: 75px!important;}
 
 .highcharts-background{
@@ -195,7 +203,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   position: relative;
   margin: -1px 0%;
   top:0%;
-  height: 72%;
+  height: 80%;
   overflow: auto;
   padding:0px  0;
   -moz-box-sizing: border-box ;
@@ -217,12 +225,13 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   /*height: 335px!important;*/
   /*overflow: auto;
   height: calc(100% - 135px);*/
-
+width: 100%;
    overflow: auto;
    height: 100%;
    padding: 10px 10px 0px 0px;
-
-}
+   position: absolute;
+   bottom: 10px;
+   }
 .nav {
   position: fixed;
   top: 0;
@@ -295,8 +304,15 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 .bot-welcome-msg span{ font-weight: 600 }
 
-.filter-wrap{ display: block;border-top: 1px solid #699edc; margin-top: 0px;
-padding-top: 10px; position: fixed;width: 100%;bottom: 15%; }
+.filter-wrap {
+    display: block;
+    border-top: 0px solid #699edc;
+    margin-top: 0px;
+    padding-top: 10px;
+    position: fixed;
+    width: 100%;
+    bottom: 12%;
+}
 
 .bottom {
   position: fixed;
@@ -344,6 +360,18 @@ padding-top: 10px; position: fixed;width: 100%;bottom: 15%; }
   right: 18px;
   margin: 10px 0px 10px 10px;
 }
+.bottom .mic {
+  position: fixed;
+  /* height: 35px; */
+  /* width: 75px; */
+  /* border-radius: 25px 25px 25px 25px!important; */
+  border: 0;
+  /* background: #3588e9; */
+  color: #ffffff;
+  bottom: -1px;
+  right: 10px;
+  margin: 10px 0px 10px 10px;
+}
 /*.bottom .send:before {
   content: ' ';
   background-size: 25.6px;
@@ -376,7 +404,7 @@ padding-top: 10px; position: fixed;width: 100%;bottom: 15%; }
   border-radius: 50%;
   background: url(../../images/bot/icon1.png) no-repeat!important;
 }
-.time{color: #aec9f4;font-size: 9px; position: absolute;border: 1px solid red;right: 0}
+.time{color: #aec9f4;font-size: 9px; position: absolute;right: 0}
 
 /*<div class="status"></div>*/
 .message-wrapper .circle-wrapper .status{
@@ -485,7 +513,7 @@ padding-top: 10px; position: fixed;width: 100%;bottom: 15%; }
 .btn-flat{
   width: 98%;
   border:1px solid #00b4fd;
-  background: url(../../images/bot/btnbg.jpg) repeat-x center;
+  background: url(../../bot/images/btnbg.jpg) repeat-x center;
   height: 38px;
   color: #0695cb;
   font-size: 13px;

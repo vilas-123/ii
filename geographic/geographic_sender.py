@@ -144,6 +144,8 @@ class GeographicSender(object):
                          "company_name" :company_name,
                          "data" : old_geo,
                          "tab_name" : "geographic",
+                         "replica_data": replica_geo,
+                         "company_id": company_id,
                          "socket_id" : socket_id}
 
         if old_geo and any(len(val)>0 for k, val in old_geo.iteritems()) and any(data_changed):

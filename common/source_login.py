@@ -42,7 +42,7 @@ class SourceLogins():
         req_obj = requests.Session()
         try:
             # req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
-            req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
+            req_obj.get("https://technology.globaldata.com/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
             print "Logged in kable"
         except Exception as e:
             print "Error in Kable Login:\n", traceback.format_exc()
@@ -75,7 +75,7 @@ class SourceLogins():
     def reqObjVerifier(self, req_obj, req_type ):
         req_obj_map = {
             "discover": "https://go.discoverydb.com/eui/api/rest/companies/5424",
-            "kable": "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id=facebook_inc",
+            "kable": "https://technology.globaldata.com/ict-client-prospector/Summary?Id=facebook_inc",
             "agent3" : "https://tata.agent3.net/api/regions?limit=10"
         }
         login_map = {

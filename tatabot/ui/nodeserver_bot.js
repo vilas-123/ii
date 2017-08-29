@@ -8,6 +8,7 @@ var gearmanip = config.gearmanip;
 var gearmanport = config.gearmanport;
 var chat_worker = config.chat_worker;
 var responder = config.bot_responder;
+var bot_feedback_data = config.bot_feedback_data_gearman;
 var bot_name = ui_config.bot_name;
 var initial_msg_worker = config.initial_msg_worker;
 var db_obj = {db:redis_db_name};
@@ -17,8 +18,8 @@ var Gearman = require("node-gearman");
 var gearman_client = new Gearman(gearmanip, gearmanport);
 var fb_socket_id = "";
 var initial_msg_worker = config.initial_msg_worker;
-var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
-var iIds = {allId: [], nlpbotId: [], botId: [] , lightId: []};
+var stats = {status: false, nlpbot: 0, bot: 0 , light: 0, sharepointbot: 0};
+var iIds = {allId: [], nlpbotId: [], botId: [] , lightId: [], sharepointbotId: []};
 
 var updateStats = function(username, connect_count, socket_id) {
     if (username == bot_name) {
@@ -57,8 +58,20 @@ var updateStats = function(username, connect_count, socket_id) {
             var index_AL = iIds.allId.indexOf(socket_id);
             iIds.allId.splice(index_AL, 1);
         }
+    } else if(username == "sharepointbot") {
+        if (connect_count == 1) {
+            stats.sharepointbot = stats.sharepointbot + 1;
+            iIds.sharepointbotId.push(socket_id);
+            iIds.allId.push(socket_id);
+        } else {
+            stats.sharepointbot = stats.sharepointbot - 1;
+            var index_SP = iIds.sharepointbotId.indexOf(socket_id);
+            iIds.sharepointbotId.splice(index_SP, 1);
+            var index_ASP = iIds.allId.indexOf(socket_id);
+            iIds.allId.splice(index_ASP, 1);
+        }
     }
-    if (stats.nlpbot >= 1) {
+    if (stats.nlpbot >= 1 || stats.sharepointbot >=1 ) {
         stats.status = true;
     } else {
         stats.status = false;
@@ -66,7 +79,7 @@ var updateStats = function(username, connect_count, socket_id) {
 
 
     console.log("===== --- ===== --- UPDATE ===== --- ===== --- =====");
-    console.log(bot_name + " : " + stats.nlpbot + " B : " + stats.bot + " L : " + stats.light + " S : " + stats.status + ", U : " + username );
+    console.log(bot_name + " : " + stats.nlpbot + " B : " + stats.bot + " L : " + stats.light + " S : " + stats.status + ", U : " + username + " Sharepoint : " + stats.sharepointbot );
     console.log("===== --- ===== ---        ===== --- ===== --- =====\n");
 };
 
@@ -75,7 +88,7 @@ var checkAuthToken = function(token, callback){
     if (token == bot_name) {
         authenticate_this = true;
     }
-    if (token == "bot" || token == "light") {
+    if (token == "bot" || token == "light" || token == "sharepointbot") {
         authenticate_this = true;
     }
     return callback(null, authenticate_this);
@@ -131,9 +144,9 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
                 });
                 updateStats(data.token, 1, socket.id);
                 
-                io.to(socket.id).emit('ur_id', {"connected": data.token, "stats": stats, "conId": socket.id, nlpbotId: iIds.nlpbotId, lightId: iIds.lightId});
+                io.to(socket.id).emit('ur_id', {"connected": data.token, "stats": stats, "conId": socket.id, nlpbotId: iIds.nlpbotId, lightId: iIds.lightId, sharepointbotId: iIds.sharepointbotId});
                 console.log('connected');
-                socket.broadcast.emit('cli_connected', {"connected": data.token, "stats": stats, "conId": socket.id, nlpbotId: iIds.nlpbotId, lightId: iIds.lightId});
+                socket.broadcast.emit('cli_connected', {"connected": data.token, "stats": stats, "conId": socket.id, nlpbotId: iIds.nlpbotId, lightId: iIds.lightId, sharepointbotId: iIds.sharepointbotId});
             }
         });
         console.log("authenticate - " , socket.id, data.initial_flag);
@@ -168,6 +181,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         indSAid = iIds.nlpbotId.indexOf(socket.id);
         indBid = iIds.botId.indexOf(socket.id);
         indLid = iIds.lightId.indexOf(socket.id);
+        indSPid = iIds.sharepointbotId.indexOf(socket.id);
     
         if (indSAid != -1) {
             disconnectType = bot_name;
@@ -175,6 +189,8 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
             disconnectType = "bot";
         } else if (indLid != -1) {
             disconnectType = "light";
+        } else if (indSPid != -1) {
+            disconnectType = "sharepointbot";
         } 
         if (disconnectType !== "") {
             console.log("disconnect Type " + disconnectType);
@@ -197,12 +213,29 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         
         if(data.channel === "ui"){
             var cust_info = {'firstName':'', 'lastName':''};
-            var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip};
             
-        }else{
+            
+            var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB",
+            "sessionId": socket.id,"remote_ip":data.remote_ip};
+            
+        } else if (data.channel === "sharepointbot") {
+            console.log("share point", data.query);
+            var cust_info = {'firstName':'', 'lastName':''};
+            var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": data.channel, "sessionId": socket.id,"remote_ip":data.remote_ip};
+            
+        } else{
             var query_obj = JSON.parse(data);
             query_obj.remote_ip = "sfb";
         }
+        
+        query_obj.selection_type = data.selection_type;
+        if (data.selection_type == undefined) {
+            query_obj.selection_type = "";
+        }
+        
+        
+        
+        console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
         
          dataToSend = JSON.stringify(query_obj);
          var job = gearman_client.submitJob(chat_worker, dataToSend);
@@ -308,6 +341,14 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         console.log("platform_tab_data_bot",data);
         dataToSend = JSON.stringify(data);
         gearman_client.submitJob(responder, dataToSend, background=true);
+         
+    });
+    
+    
+    socket.on("bot_feedback_data_from_ui", function(data){
+        console.log("bot_feedback_data_from_ui",data);
+        dataToSend = JSON.stringify(data);
+        gearman_client.submitJob(bot_feedback_data, dataToSend, background=true);
          
     });
   

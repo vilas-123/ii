@@ -402,7 +402,7 @@ socket.on("tata_swot_to_ui", function(tata_swot){
 
 socket.on("tata_finance_to_ui", function(tata_finance){
     console.log("tata_finance.finance_data::: ", tata_finance);
-    if(checkObject(tata_finance) && checkObject(tata_finance.finance)){
+    if(checkObject(tata_finance) && checkObject(tata_finance.finance) && checkObject(tata_finance.finance.company_data)){
       console.log("finance inner");
         tabFeedbackBtn("finance", true)
         finance(tata_finance.finance);
@@ -704,8 +704,11 @@ function createInsightTable(table_json) {
            table_html += '<tr><td><strong>'+ table_json[key] +'</strong></td></tr>';
         }
     }
+    $('#insight_table').html("");
+    $('#finance-table-div').html("");
     if (table_html) {
     var final_html = '<table><tbody>' + table_html + '</tbody></table>';
+
     var thead = '<div class="row" style="width:100%; margin-left:0%"><span><strong>Insights</strong></span>' + button_htm +'</div>';
     $('#finance-table-div').html(thead);
     $("#insight_table").html(final_html);
@@ -725,6 +728,9 @@ function finance(data){
     data = data.company_data;
     if(data.insights && checkObject(data.insights) && checkObject(data.insights.insights)) {
         createInsightTable(data.insights.insights);
+    } else {
+        $('#insight_table').html("");
+        $('#finance-table-div').html("");
     }
     if(data.yearly && !$.isEmptyObject(data.yearly)){
         if(data.quarterly && !$.isEmptyObject(data.quarterly)){
@@ -935,6 +941,8 @@ function clearData(){
         $('#'+ar[row]).addClass('disabled');
         $('#'+ar[row]).removeClass('active');
         $('#'+ar[row]+' a').removeAttr('data-toggle');
+        $('#'+ar[row]+ ' .source .source-span').html("");
+
     }
 
 

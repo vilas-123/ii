@@ -120,7 +120,7 @@ class Runner(object):
     # def reqObjVerifier(self, req_obj, req_type ):
     #     req_obj_map = {
     #         "discover": "https://go.discoverydb.com/eui/api/rest/companies/5424",
-    #         "kable": "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id=facebook_inc"
+    #         "kable": "https://technology.globaldata.com/ict-client-prospector/Summary?Id=facebook_inc"
     #     }
     #     login_map = {
     #         "discover": self.login_discover,

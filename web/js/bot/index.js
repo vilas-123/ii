@@ -12,10 +12,12 @@ var show_comp_name = ""
 var show_person_name = ""
 var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><img src="images/bot/icon1.png"><img src="images/bot/typing.gif"></div>';
-
+var data_json = "";
+var replica_json = "";
+var company_id = "";
 $.ajax({
     type: 'GET',
-    url: '../ui_config.json',
+    url: '../../ui_config_bot.json',
     dataType: 'json',
     success: function(config) {
         serverIp = config.serverip;
@@ -68,11 +70,32 @@ socket.on('connect', function(){
     return data;
  }
 
-socket.on('initial_msg', function(initial_msg){
-    console.log("\n initial_msg = ", initial_msg);
-    $(".bot-welcome-text").append(initial_msg.response_text)
-});
 
+
+function botFeedback(feedback_val){
+    var choice = $('#feedback_text').attr('data-choice');
+    var tab_name = $('#feedback_text').attr('data-sec');
+    var key_name = $('#feedback_text').attr('data-key');
+
+    console.log("feedback_val", feedback_val, "choice", choice, "key_name", key_name, "tab_name", tab_name);
+
+    var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
+                    "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
+                    "data_json": data_json, "replica_json": replica_json}
+
+    console.log("data", data)
+    socket.emit('bot_feedback_data_from_ui',data);
+
+    $('.alert-success').fadeIn("slow");
+    $(this).prop("disabled",true);
+    setTimeout(function(){
+        $('.alert-success').fadeOut();
+        $('#feedback_submit').prop("disabled",false);
+        //$('#feedback_modal').modal('hide');
+        resetAttributes();
+    },200);
+
+}
 
 socket.on('disc_count', function(data) { //connected event
     stats = data.stats;
@@ -198,7 +221,7 @@ var BuildHTML = function () {
   }
 //<div class="time">2.00 PM</div>
   BuildHTML.prototype._build = function _build(text, who) {
-    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated bounceIn"></div>\n              <div class="' + this.textWrapper + '"></div>\n            </div>';
+    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated bounceIn"></div>\n              <div class="' + this.textWrapper + '"></div>\n            </div><div class="clear"></div>';
   };
 
   BuildHTML.prototype.me = function me(text) {
@@ -236,9 +259,14 @@ $(document).ready(function () {
 
     console.log("\n urlify text = ",text);
     var urlRegex = /(https?:\/\/[^\s]+)/g;
-    return text.replace(urlRegex, function(url) {
+    if ( text.includes("<img src=")){
+        return text;
+    }else{
+        console.log("3423423423");
+        return text.replace(urlRegex, function(url) {
         return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
-    });
+        });
+    }
   }
 
   function scrollBottom() {
@@ -251,7 +279,10 @@ $(document).ready(function () {
       duration: 'ease'
     });
   }
-
+  socket.on('initial_msg', function(initial_msg){
+      console.log("\n initial_msg = ", initial_msg);
+      messenger.recieve(initial_msg.response_text);
+  });
   function buildSent(message) {
     console.log('sending: ', message.text);
 
@@ -330,6 +361,80 @@ $(document).ready(function () {
     }
   }
 
+  function sendChatVoice(chat_text) {
+        console.log("send-chat");
+        var text = chat_text;
+        if (stats.status === true) {
+
+          if (text.trim() !== '') {
+
+            var date = new Date();
+            var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+            date = new Date(timestamp);
+            var time_stamp = date.getTime();
+            time_stamp = time_stamp /1000;
+
+            var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
+
+            socket.emit('message_bot', dataTosSend);
+            messenger.send(text);
+            $input.val('');
+            $input.focus();
+            $("input.company_list").attr("disabled", true);
+            //$("#msgbox").append(typingHtml);
+          }
+        } else {
+          console.log("\n Communication status is offline!!!");
+          //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
+        }
+    }
+     //for voice conversion to text
+    function startConverting () {
+        if('webkitSpeechRecognition' in window){
+            var speechRecognizer = new webkitSpeechRecognition();
+            speechRecognizer.continuous = true;
+            speechRecognizer.interimResults = true;
+            speechRecognizer.lang = 'en-IN';
+            speechRecognizer.start();
+
+            var finalTranscripts = '';
+
+            speechRecognizer.onresult = function(event){
+                var interimTranscripts = '';
+                for(var i = event.resultIndex; i < event.results.length; i++){
+                    var transcript = event.results[i][0].transcript;
+                    transcript.replace("\n", "<br>");
+                    if(event.results[i].isFinal){
+                        finalTranscripts += transcript;
+                    }else{
+                        interimTranscripts += transcript;
+                    }
+                }
+                //r.innerHTML = finalTranscripts + '<span style="color:#999">' + interimTranscripts + '</span>';
+                console.log("====="+finalTranscripts);
+                //document.getElementById("input_text").value = finalTranscripts;
+                if(finalTranscripts.length !== 0){
+                sendChatVoice(finalTranscripts);
+                console.log(finalTranscripts);
+                finalTranscripts = '';
+                }
+            };
+            speechRecognizer.onspeechend = function() {
+                console.log('Speech has stopped being detected');
+
+            };
+            speechRecognizer.onerror = function (event) {
+                console.log("error: ",event.error);
+            };
+
+
+        }else{
+            //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
+            console.log("Your browser is not supported. If google chrome, please upgrade!");
+        }
+
+    }
+
 
  //  setTimeout(function () {
  //   ////messenger.recieve('Lorem Ipsum is simply dummy text of the printing and typesetting industry.');
@@ -344,6 +449,10 @@ $(document).ready(function () {
 
   $send.on('click', function (e) {
     sendMessage();
+  });
+
+  $('.mic').on('click', function (e) {
+    startConverting();
   });
 
   $input.on('keydown', function (e) {
@@ -398,8 +507,8 @@ $(document).ready(function () {
     $('#addText_byChannel').html('');
     $('#addText_byFunction').html('');
     $('#addText_bySegment').html('');
-    $('#logo_middle').html('');
-
+    //$('.logo_middle').html('');
+    $('.source_links').html('');
   }
 
     function converPercentageFormat(data_to_convert) {
@@ -429,6 +538,24 @@ $(document).ready(function () {
 
     clearHtml()
 
+    if (data.hasOwnProperty("data_json")) {
+        data_json = data.data_json;
+    }else{
+        data_json = "";
+    }
+
+    if (data.hasOwnProperty("replica_json")) {
+        replica_json = data.replica_json;
+    }else{
+        replica_json = "";
+    }
+
+    if (data.hasOwnProperty("company_id")) {
+        company_id = data.company_id;
+    }else{
+        company_id = "";
+    }
+
     if (data.hasOwnProperty("attributes") && checkObject(data.attributes) && data.attributes.json_type !== "undefined") {
 
 
@@ -441,7 +568,16 @@ $(document).ready(function () {
         var tab_data = data.data_json;
 
         if (data.attributes.json_type == "finance") {
+            if (tab_data.source_link !== "undefined"){
+                console.log("tab_data", tab_data);
+                var source_links = "Source Link(s): ";
+                for (var link_index in tab_data.source_link){
+                    var source_number = parseInt(link_index)+1;
+                    source_links += `<a href="` +(tab_data.source_link)[link_index]+ `" target="_blank" style="color:#fff;"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+                }
 
+                $(".source_links").append(source_links);
+            }
 
             if(outer_keys.length > 0 ){
                 if (outer_keys[0] == "yearly"){
@@ -545,6 +681,9 @@ $(document).ready(function () {
     console.log("\n company_name = ", show_person_name);
     console.log("\n person_name_val = ", person_name);
 
+    if (!company_name){
+        $(".logo_middle").html("");
+    }
     if (company_name !== show_comp_name ) {
         show_comp_name = company_name
 
@@ -611,7 +750,7 @@ $(document).ready(function () {
         var time_stamp = date.getTime();
         time_stamp = time_stamp /1000;
         clearHtml()
-        var dataTosSend = {'query': comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip,"button_click":selection_type};
+        var dataTosSend = {'query': comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
         socket.emit('message_bot', dataTosSend);
 
         var company_header_text = ["I'm really glad to know that you are looking for ","I'd be glad to help you for collecting information about "];

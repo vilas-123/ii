@@ -6,7 +6,11 @@
     "bot_name" : "nlpbot",
     "title_page" : "Bot",
     "title_header" : "Tata Communications Marketing Insights Bot",
-    "dashboard_header":"Tata Communications Marketing Insights"
+    "dashboard_header":"Tata Communications Marketing Insights",
+    "bot_name_sharepoint" : "sharepointbot",
+    "title_page_sharepoint" : "Share Point Bot",
+    "title_header_sharepoint" : "Tata Communications SharePoint Search Bot",
+    "dashboard_header_sharepoint":"Tata Communications SharePoint"
     
 }
 

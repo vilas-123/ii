@@ -9,8 +9,8 @@ def retreiveCrawlStatus( record, source, tab_name):
         "geographic" : {"kable": 2592000, "ask": 10368000, "excel": 10368000},
         "ict" : {"kable": 2592000},
         "strategy" : {"sec" : 2592000},
-        "finance" : {"kable" : 5260000, "yahoo": 5260000 }
-        
+        "finance" : {"kable" : 5260000, "yahoo": 5260000 },
+        "people" : {"discover" : 1296000, "kable" : 1296000, "insideview" : 1296000, "zaubacorp" : 1296000, "bloomberg" : 1296000}
     }
     crawl_status = False
     data = record.get("company_data", {})
@@ -19,9 +19,13 @@ def retreiveCrawlStatus( record, source, tab_name):
     
     try:
         if last_crawled_time:
-
+            last_crawled_time = repr(float(str(last_crawled_time)))
+            
+            last_crawled_time = last_crawled_time.split(".")[0]
+            
             if len(last_crawled_time)>10:
                 last_crawled_time = last_crawled_time[:10]
+                
             last_crawled_time = int(last_crawled_time)
             
             if current_time-last_crawled_time >= crawl_threshold[tab_name][source]:
@@ -31,6 +35,11 @@ def retreiveCrawlStatus( record, source, tab_name):
     except Exception as e:
         print "Exception in Crawl status", traceback.format_exc()
     return crawl_status
+
+
+
+
+
 
 def cleanData(data_dict, unique_id):
     for remove_k in ["fresh_data_keys", "crawl_status"]:

@@ -53,24 +53,28 @@ class OverviewSender(object):
 
         try:
             if not data_dict["platform_redis_data"]:
-                crawled_timestamp_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
 
-                if fresh_data_keys:
-                    overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
+                try:
+                    crawled_timestamp_dict, overview_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
 
-                overview_dict, data_changed = self.data_analyzer_obj.overviewAnalyzer(data_dict["stored_data"], overview_dict)
-                old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
+                    if fresh_data_keys:
+                        overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
 
-                if fresh_data_keys:
-                    for data_key, data_val in overview_dict.items():
-                        if data_key in fresh_data_keys:
-                            crawled_timestamp_dict[data_key] = timestamp
-                        # if data_key in fresh_data_keys and "overview" in data_val and (data_val["overview"] and any(value for value in data_val["overview"].values())):
-                            self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name": self.config["overview_collection"],
-                                                             "company_name": company_name, "company_id": company_id,
-                                                             "company_data": data_val, "source_name" : data_key})
+                    overview_dict, data_changed = self.data_analyzer_obj.overviewAnalyzer(data_dict["stored_data"], overview_dict)
+                    old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
 
-                self.cache_obj.storeTabData("overview", company_id, old_overview_json, replica_json, crawled_timestamp_dict)
+                    if fresh_data_keys:
+                        for data_key, data_val in overview_dict.items():
+                            if data_key in fresh_data_keys:
+                                crawled_timestamp_dict[data_key] = timestamp
+                            # if data_key in fresh_data_keys and "overview" in data_val and (data_val["overview"] and any(value for value in data_val["overview"].values())):
+                                self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name": self.config["overview_collection"],
+                                                                 "company_name": company_name, "company_id": company_id,
+                                                                 "company_data": data_val, "source_name" : data_key})
+
+                    self.cache_obj.storeTabData("overview", company_id, old_overview_json, replica_json, crawled_timestamp_dict)
+                except Exception as er1:
+                    print "Exception in overview merging", er1
 
             else:
                 old_overview_json = data_dict["platform_redis_data"]["company_data"]
@@ -107,6 +111,8 @@ class OverviewSender(object):
                     "query": data_dict["query"],
                     "company_name": company_name,
                     "data": old_overview_json,
+                    "replica_data": replica_json,
+                    "company_id": company_id,
                     "tab_name": "overview",
                     "company_dict": company_dict }
 
@@ -116,6 +122,9 @@ class OverviewSender(object):
                 # return json.dumps(old_overview_json)
 
                 if "ppt_flag" in data_dict:
+
+                    if "person_ppt_call" in data_dict:
+                        bot_data_dict["person_ppt_call"] = True
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
             elif data_dict["channel"] not in ["SFB"] and any(data_changed):
 
@@ -133,10 +142,12 @@ class OverviewSender(object):
         if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
             # return json.dumps(old_overview_json)
             # socketIOBot = SocketIO('localhost', 8054, transports=['websocket'])
-
-            # del socketIOBot
             if "ppt_flag" in data_dict:
+                if "person_ppt_call" in data_dict:
+                    bot_data_dict["person_ppt_call"] = True
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
+
+
 
         return json.dumps({})
 
@@ -145,7 +156,13 @@ class OverviewSender(object):
             if "_crawled_timestamp" in source:
                 temp_source = source.split("_crawled_timestamp")[0]
                 crawled_timestamp_dict[temp_source] = source_val
-        return crawled_timestamp_dict
+
+        for k, v in overview_dict.items():
+            if "_crawled_timestamp" in k:
+                del overview_dict[k]
+
+
+        return crawled_timestamp_dict, overview_dict
 
     def dataConversionOverview(self, total_data, mongo_company_name, timestamp, fresh_data_keys ):
         # total_data = {}

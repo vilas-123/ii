@@ -471,6 +471,20 @@ app.get('/people',function(req,res){
 
 });
 
+/*
+* added for share point page
+*/
+app.get('/sharepoint',function(req,res){
+      // TODO: add auth code here
+      res.render('index_sharepoint', {message: ''});
+      // if (req.session.username && req.session.type == "analyst") {
+      //     res.render('people', {message: ''});
+      // } else {
+      //     res.render('userlogin', {message: ''});
+      // }
+
+
+});
 
 
 /*
@@ -592,7 +606,7 @@ socket.on("connected", function(data) {
       }else{
 
           common.getQueryIdForPlatform(data._id, data.company, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
-            var query_obj = {'query':"", 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
+            var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
             console.log("innnnn conditions");
             sendCallToPlatform(query_obj);
 
@@ -885,7 +899,7 @@ socket.on("connected", function(data) {
           var input_timestamp = date.getTime();
           var is_query = true;
           if (data.button_click) {
-              if (data.button_click == 'classifier') {
+              if (data.button_click == 'classifier' && data.channel === "sharepointbot") {
                 is_query = true;
               } else {
                 is_query = false;
@@ -897,21 +911,38 @@ socket.on("connected", function(data) {
 
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
 
+
+
             if(data.channel === "ui"){
                 var cust_info = {'firstName':'', 'lastName':''};
 
-                var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', "qid":qid, 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip ,"user_id":socket.request.session.user_id};
 
-            }else{
+              var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', "qid":qid, 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip ,"user_id":socket.request.session.user_id};
+
+            } else if (data.channel === "sharepointbot") {
+                console.log("share point", data.query);
+                var cust_info = {'firstName':'', 'lastName':''};
+                var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": data.channel, "sessionId": socket.id,"remote_ip":data.remote_ip};
+
+            } else{
                 var query_obj = JSON.parse(data);
                 query_obj.remote_ip = "sfb";
             }
+
+            query_obj.selection_type = data.selection_type;
+            if (data.selection_type == undefined) {
+                query_obj.selection_type = "";
+            }
+
+
+
+            console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 
              dataToSend = JSON.stringify(query_obj);
              var job = gearman_client.submitJob(bot_chat_worker, dataToSend);
              job.on("data", function(data){
                 var jsonContent = JSON.parse(data);
-                // console.log("\n data from chat worker = ",jsonContent);
+                console.log("\n data from chat worker = ",jsonContent);
                 var socket_id = getSocketID(jsonContent.sessionId);
                 job.on("end", function(){
                     value = JSON.parse(data);
@@ -919,22 +950,17 @@ socket.on("connected", function(data) {
                     redisclient.get(sId, function(err, reply) {
                         var redis_data = reply;
                         var redis_obj = JSON.parse(redis_data);
-                        // console.log("redis_obj ::: ", redis_obj);
+                        console.log("redis_obj", redis_obj);
                         socket.emit("contexts_name_to_ui", redis_obj, sId);
                     });
-                    // console.log("ui entered");
-
-                    // console.log("-----------",jsonContent);
+                    console.log("ui entered");
 
                     if(jsonContent !== undefined && 'response_text' in jsonContent){
-                      // console.log(">>>>>!>>>>>>>>>>>>>>>");
                         var br_tag = jsonContent.response_text.indexOf('<br>') !== -1;
                         if(jsonContent.escalated !== 1){
-                          // console.log(">>>>>2>>>>>>>>>>>>>>>");
                             if (jsonContent.channel == "Calendar"){
                                 io.to(socket.id).emit('resp_message_outlook', jsonContent);
                             }else{
-                              // console.log(">>>>>3>>>>>>>>>>>>>>>");
                                 if (jsonContent.response_text == "DONT_SEND_RESPONSE"){
                                         //socket.on("platform_tab_data_bot", function(data){
                                         //    data.user_query = jsonContent.user_query;
@@ -952,8 +978,7 @@ socket.on("connected", function(data) {
     //                              original command
                                     //io.to(socket.id).emit('resp_message', jsonContent)
                                     //console.log("DATA ===> " + JSON.stringify(jsonContent));
-                                    // console.log(">>>>>4>>>>>>>>>>>>>>>");
-                                    // console.log("Submitting job to response_decider");
+                                    console.log("Submitting job to response_decider");
                                     var gjob = gearman_client.submitJob("tatabot_response_decider", JSON.stringify(jsonContent), background=true);
                                     gjob.on("error", function(error){
                                         console.log(error.message);
@@ -1030,6 +1055,13 @@ socket.on("connected", function(data) {
           // console.log("platform_tab_data_bot",data);
           dataToSend = JSON.stringify(data);
           gearman_client.submitJob(responder, dataToSend, background=true);
+
+      });
+
+      socket.on("bot_feedback_data_from_ui", function(data){
+          console.log("bot_feedback_data_from_ui",data);
+          dataToSend = JSON.stringify(data);
+          gearman_client.submitJob(bot_feedback_data, dataToSend, background=true);
 
       });
 

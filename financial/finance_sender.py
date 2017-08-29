@@ -142,6 +142,8 @@ class PriorityCallandCheck(object):
 
 
     def run(self, gearman_job, gearman_data):
+        # import pdb
+        # # pdb.set_trace()
         print "in run"
         send_data_flag = True
         crawled_data = []
@@ -149,8 +151,11 @@ class PriorityCallandCheck(object):
         data_dict =  json.loads(gearman_data.data)
         if "redis_flag" in data_dict and data_dict["redis_flag"]:
             print "redis data received"
+            company_name = ""
+            if data_dict["redis_data"]["company_data"] :
+                company_name = data_dict["redis_data"]["company_data"]["company_name"]
             redis_data = {"company_data": data_dict["redis_data"]["company_data"], "replica": data_dict["redis_data"]["replica"],
-                          "company_id" : data_dict["redis_data"]["company_id"], "company_name": data_dict["redis_data"]["company_data"]["company_name"]}
+                          "company_id" : data_dict["redis_data"]["company_id"], "company_name": company_name}
             socketIO.emit('tata_finance', {'finance': redis_data , 'sId': data_dict["socket_id"] })
             print "Socket Emitted"
             return json.dumps(data_dict["redis_data"]["replica"])
@@ -162,6 +167,8 @@ class PriorityCallandCheck(object):
                         "query": data_dict["query"],
                         "company_name": data_dict["company_data"][0]["company_name"] if data_dict["company_data"] else "",
                         "tab_name": "finance",
+                        "replica_data": "",
+                        "company_id": "",
                         "company_dict": data_dict["company_data"]}
 
 
@@ -363,6 +370,8 @@ class PriorityCallandCheck(object):
 
                             bot_data_dict["data"] = dataToSend_ppt
 
+                            bot_data_dict["replica_data"] = dataToSend["replica"]
+                            bot_data_dict["company_id"] = company_id
                             socketIO.emit('platform_tab_data_bot', bot_data_dict)
                     else:
                         # print "replica :: mongo\n",json.dumps(dataToSend, indent=2)
@@ -406,6 +415,9 @@ class PriorityCallandCheck(object):
                             # return json.dumps(dataToSend_ppt)
                             if "ppt_flag" in data_dict:
                                 bot_data_dict["data"] = dataToSend_ppt
+
+                                bot_data_dict["replica_data"] = dataToSend["replica"]
+                                bot_data_dict["company_id"] = company_id
                                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
                         else:
                             # print "replica :: crawled\n",json.dumps(dataToSend, indent=2)
@@ -416,7 +428,11 @@ class PriorityCallandCheck(object):
                     if data_dict["channel"] in ["SFB"]:
                         # return json.dumps(dataToSend_ppt)
                         if "ppt_flag" in data_dict:
-                            bot_data_dict["data"] = dataToSend_ppt
+
+
+                            bot_data_dict["data"] = ""
+                            bot_data_dict["replica_data"] = ""
+                            bot_data_dict["company_id"] = company_id
                             socketIO.emit('platform_tab_data_bot', bot_data_dict)
                     else:
                         # print "replica :: ",json.dumps(dataToSend, indent=2)

@@ -346,7 +346,7 @@ if __name__ == '__main__':
         ],
         "format" : "MILLION",
         "source_link" : [ 
-            "http://intelligence.kable.co.uk/Company/Summary/, https://in.finance.yahoo.com/quote/"
+            "https://technology.globaldata.com/Company/Summary/, https://in.finance.yahoo.com/quote/"
         ],
         "currency" : "USD",
         "company_name" : "oracle corporation",

@@ -83,6 +83,8 @@ class SWOTSender(object):
                 old_swot = data_dict["platform_redis_data"]["company_data"]
                 replica_swot = data_dict["platform_redis_data"]["replica"]
 
+                company_id = data_dict["platform_redis_data"]["company_id"]
+
         except Exception as e:
             print "Exception in swot sender", e
 
@@ -129,6 +131,8 @@ class SWOTSender(object):
                         "query": data_dict["query"],
                         "company_name": company_name,
                         "data": old_swot,
+                        "replica_data": replica_swot,
+                        "company_id": company_id,
                         "tab_name": "swot",
                         "company_dict": company_dict }
             socketIO.emit('platform_tab_data_bot', bot_data_dict)

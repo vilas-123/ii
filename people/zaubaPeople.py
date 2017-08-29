@@ -4,7 +4,7 @@ import requests
 import re, traceback
 import json, time
 from gearman import GearmanWorker, GearmanClient
-from datetime import datetime
+import time,datetime
 from copy import deepcopy
 from common.mongo_get_store import MongoGetStore
 from people.name_checker import GetCompany
@@ -35,6 +35,7 @@ class KeyPeopleZauba():
         ppt_found_flag = gearman_data.get("ppt_found", False)
         ppt_flag = gearman_data.get("ppt_flag", False)
         try:
+            crawl_flag = True
             channel = gearman_data.get("channel","")
             socket_id = gearman_data["socket_id"]
             company_dict = gearman_data["company_dict"]
@@ -47,14 +48,25 @@ class KeyPeopleZauba():
                     "https://www.zaubacorp.com"
                 ],
                 "company_data" : [],
-                "crawled_timestamp" : 0
+                "crawled_timestamp" : int(datetime.datetime.utcnow().strftime("%s"))
             }
             search_link = ""
-            db_data = self.mongo_obj.getCompanyDataWithSource({ "collection_name" : self.config["people_collection"], "company_id" : output["company_id"], "source": output["source_name"]})
+            db_data = []
+            if "db_data" in gearman_data and self.source_name in gearman_data["db_data"]:
+                db_data = gearman_data["db_data"][self.source_name]
             if db_data:
-                output = db_data[0]
+                output = db_data
                 print "Got data from ", self.config["people_collection"]
-            else:
+                last_crawl_time = output["crawled_timestamp"]
+                # last_crawl_time = 1501686234 #epoch time of 2nd August, 2017
+                time_now = int(time.time())
+                time_diff = datetime.timedelta(seconds = time_now - last_crawl_time)
+                time_diff = time_diff.days
+                if time_diff <= 15:
+                    crawl_flag = False
+                    print " not going to crawl...\n"
+                
+            if crawl_flag:
                 print "getting data.."
                 try:
                     company_info_list = []
@@ -97,7 +109,7 @@ class KeyPeopleZauba():
                         #     company_url = company_info_list[0]["site_link"]
                         if company_url:
                             output["company_data"] = self.extractInfoZ(company_url)
-                            output["crawled_timestamp"] = int(datetime.utcnow().strftime("%s"))
+                            output["crawled_timestamp"] = int(datetime.datetime.utcnow().strftime("%s"))
                             output["source_link"] = [ company_url ]
                 except Exception:
                     print "ERROR in crawl",traceback.format_exc()
@@ -105,7 +117,7 @@ class KeyPeopleZauba():
             
             output["collection_name"] = self.config["people_collection"]
             print json.dumps(output, indent=4)
-            self.mongo_obj.storeCompanyDataWithSource(output)
+            # self.mongo_obj.storeCompanyDataWithSource(output)
             if "_id" in output:
                 del output["_id"]
             data_to_send = {
@@ -115,7 +127,9 @@ class KeyPeopleZauba():
                 "total_calls": gearman_data["total_calls"],
                 "channel" : channel,
                 "ppt_found" : ppt_found_flag,
-                "ppt_flag": ppt_flag
+                "ppt_flag": ppt_flag,
+                "fresh_data" : crawl_flag,
+                "company_dict" : company_dict
             }
         except Exception:
             print "Error in searchZauba\n", traceback.format_exc()
@@ -123,7 +137,7 @@ class KeyPeopleZauba():
                 'source_link': [],
                 'source_name': 'zaubacorp',
                 'company_data': [],
-                'crawled_timestamp': ""
+                'crawled_timestamp': int(datetime.datetime.utcnow().strftime("%s"))
             }
             total_calls = gearman_data.get("total_calls", "")
             socket_id = gearman_data.get("socket_id", "")
@@ -136,8 +150,11 @@ class KeyPeopleZauba():
                 "total_calls": total_calls,
                 "channel" : channel,
                 "ppt_found" : ppt_found_flag,
-                "ppt_flag": ppt_flag
+                "ppt_flag": ppt_flag,
+                "fresh_data" : crawl_flag,
+                "company_dict" : company_dict
             }
+        print "call sent to people_accumulator ...\n"
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
     
         return json.dumps({})

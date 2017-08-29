@@ -26,7 +26,7 @@ class ICTMain(object):
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         with open("../common/worker_name.config", "r") as cj:
             config_json = json.load(cj)
-        self.company_search_link  = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery"
+        self.company_search_link  = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery"
         self.company_search_param = {
                                         "DimensionIdNumber" : "",
                                         "AppliedDimensions" : "",

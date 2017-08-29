@@ -1,7 +1,7 @@
 import pymongo
 from pymongo import MongoClient
 import traceback
-import json
+import json, time
 from sshtunnel import SSHTunnelForwarder
 
 
@@ -44,7 +44,22 @@ class MongoGetStore(object):
         return all_source_data
     
     
-    
+    def getAllPeopleData(self, req_obj):
+        result = []
+        company_id = req_obj["company_id"]
+        collection_name = req_obj["collection_name"]
+        try:
+            source_collection = self.source_db[str(collection_name)]
+            records = source_collection.find({"company_id" : company_id})
+            
+            for record  in records:
+                print "Data retreived for! ", collection_name , "from mongo."
+                del record["_id"]
+                result.append(record)
+        except:
+            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+        return result
+
 
     def getCompanyDataWithSource(self, req_obj):
         result = []
@@ -99,7 +114,8 @@ class MongoGetStore(object):
                     source_collection.insert_one(resp_obj)
                     print resp_obj["company_id"], ":==>> data inserted in mongo!"
                 else:
-                    print "Data not inserted, already avaliable for: ", collection_name
+                    source_collection.update({"company_id" : company_id, "source_name" : source_name}, resp_obj, upsert = True)
+                    print "Data not inserted, But updated in DB: ", collection_name
         except Exception:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
 
@@ -118,6 +134,31 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
 
+    def getAgent3Data(self, company_id, collection_name):
+        output = []
+        try:
+            doc = self.source_db[collection_name].find_one({"id": company_id})
+            output = doc
+        except Exception:
+            print "ERROR in getAgent3TopicScores",traceback.format_exc()
+        return output
+
+
+    def saveAgent3Data(self, company_id, comp_name, collection_name, data):
+        
+        source_collection = self.source_db[collection_name]
+        try:
+            doc = {"id" : company_id, "name":comp_name, "topic_data" : data, "crawled_time" : int(time.time())}
+            if not source_collection.find({"id": company_id}).count():
+                source_collection.insert_one(doc)
+                print "data inserted in mongo"
+            else:
+                source_collection.update({"id": company_id}, doc)
+                print "data already present, so updated in mongo"
+                
+        except Exception:
+            print "ERROR in saveAgent3TopicScores", traceback.format_exc()
+        
 
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----

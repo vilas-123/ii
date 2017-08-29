@@ -22,8 +22,8 @@ if __name__ == '__main__':
         }
     req_obj = requests.Session()
     req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, headers = headers)
-    company_search_link  = "http://intelligence.kable.co.uk/ict-client-prospector/ClientProspectorQuery"
-    summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary"
+    company_search_link  = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery"
+    summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary"
     query = sys.argv[1]
     node_name = ""
     company_search_param = {

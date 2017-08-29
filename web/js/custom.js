@@ -798,7 +798,7 @@ function createRecentDevelopmentTable(data){
             rowspan = data[year].length;
 
             html_div += '<tr>';
-            html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+year+'</td>';
+            html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
             rowspan += 1;
             for ( var i = 0 ; i < data[year].length; i++){
             //for ( var i =  data[year].length -1 ; i >= 0; i--){
@@ -813,7 +813,7 @@ function createRecentDevelopmentTable(data){
                     //if(link[1].indexOf("kable") !== -1){
                          //str = link[0]+'&nbsp;Source:[kable]';
                     //} else {
-                         str = link[0]+'&nbsp;Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
+                         str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
                     //}
 
                 } else{

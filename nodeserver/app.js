@@ -20,6 +20,7 @@ var ui_config = JSON.parse(fs.readFileSync('../web/ui_config.json', 'utf8'));
 var worker_config = JSON.parse(fs.readFileSync('../common/worker_name.config', 'utf8'));
 //var redis_config = JSON.parse(fs.readFileSync('../db/redis_config.json', 'utf8'));
 var person_linkedin_ip = config.person_linkedin_ip
+var bot_feedback_data = config.bot_feedback_data_gearman;
 var serverIp = ui_config.serverip;
 var serverPort = ui_config.serverport;
 var gearmanip = config.gearmanip;
@@ -563,7 +564,7 @@ socket.on("connected", function(data) {
   * event for log downloads
   */
   socket.on("log_download", function(data) {
-      if (!isEmpty(data)) {
+      if (!common.isEmpty(data)) {
           if (socket.request.session.user_id) {
               data['userId'] = socket.request.session.user_id;
               data['sessionId'] = socket.request.session.id;
@@ -953,7 +954,7 @@ socket.on("connected", function(data) {
                         console.log("redis_obj", redis_obj);
                         socket.emit("contexts_name_to_ui", redis_obj, sId);
                     });
-                    console.log("ui entered");
+                    console.log("ui entered>>>>>>>>>>>>>>>>>>>>>>>>>>", jsonContent);
 
                     if(jsonContent !== undefined && 'response_text' in jsonContent){
                         var br_tag = jsonContent.response_text.indexOf('<br>') !== -1;
@@ -1052,7 +1053,7 @@ socket.on("connected", function(data) {
 
 
       socket.on("platform_tab_data_bot", function(data){
-          // console.log("platform_tab_data_bot",data);
+           console.log("platform_tab_data_bot",data);
           dataToSend = JSON.stringify(data);
           gearman_client.submitJob(responder, dataToSend, background=true);
 

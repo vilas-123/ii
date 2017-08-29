@@ -136,7 +136,7 @@ class StrategySender():
                         "company_id": company_id,
                         "tab_name": "strategy",
                         "company_dict": data_dict["company_data"] }
-                socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
                 
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()

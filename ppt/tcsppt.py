@@ -61,12 +61,12 @@ class GenPPT(object):
         return pptName
 
     def run(self, gearman_job, job):
-
+        
         try :
             map(lambda x : self.make_all_dir(x), self.dir_list)
             out = None
             json_data  = json.loads(job.data)
-            ppt_data = json_data["data"]ppt/tcsppt.py
+            ppt_data = json_data["data"]
 
             company_name = ""
             company_id = ""
@@ -115,6 +115,7 @@ class GenPPT(object):
                         self.redis_obj.setex(company_id, self.ttl, json.dumps(existing_labels))
                         existing_labels = json.loads(self.redis_obj.get(company_id))
                     if len(existing_labels.keys()) == self.max_calls :
+                        
                         print "Final ppt generation started"
                         self.ppt_vendor(company_name, json_data, ppt_name, company_id)
         except Exception as e:

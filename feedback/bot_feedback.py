@@ -4,7 +4,7 @@ import gearman
 class BotFeedback(object):
     
     def __init__(self):
-        with open("./tatabot/config.json") as filename:
+        with open("./web/config.json") as filename:
             self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])

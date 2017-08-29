@@ -90,31 +90,7 @@ class UpdateFeedback(object):
                                 for k in value[key]:
                                     if "@#@id:" + dump_doc["id"] in k:# or "@#@id : " + dump_doc["id"] in k:
                                         temp_val = value[key][k]
-                                        new_key = k.split                                        print "Before : ", value[key]
-                                        del tmp_dict[delete_key]
-                                        tmp_dict[new_key] = temp_val
-                                        value[key] = tmp_dict
-                                        print "after : ", value[key]
-                                        print "\n 7777777777"
-                                    # company_flag = False
-                                        # break
-                            elif isinstance(value[key], str) or isinstance(value[key], unicode):
-                                if "@#@id:" + dump_doc["id"] in value[key]:
-                                    value[key] = value[key].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
-                                    self.update_flag = True
-                            elif isinstance(value[key], list):
-                                for v in value[key]:
-                                    if (isinstance(v, str) or isinstance(v, unicode)) and "@#@id:" + dump_doc["id"] in v:
-                                        new_val = v.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
-                                        value[key][value[key].index(v)] = new_val
-                                        self.update_flag = True
-                                        value[key] = value[key]
-                                        break
-                    _items.extend(self.flatten_items(value.items(),dump_doc, flag, sep=sep,prefix=_prefix+sep))
-                else:
-                    _items.append((_prefix, value))
-        except Exception:
-            print "---->",traceback.format_exc()("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                        new_key = k.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                                         # value[key][new_key] = temp_val
                                         delete_key = k
                                         self.update_flag = True

@@ -82,7 +82,7 @@ class BotFeedback(object):
         if key in replica and isinstance(replica[key], dict):
             prototype_dict["data"][key] = replica[key]
         elif "swot" in replica and isinstance(replica["swot"], dict):
-            if key in replica and isinstance(replica["swot"][key], dict):
+            if key in replica["swot"] and isinstance(replica["swot"][key], dict):
                 prototype_dict["data"][key] = replica["swot"][key]
 
         return prototype_dict

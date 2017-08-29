@@ -40,7 +40,7 @@ class StrategySender():
 
     def strategySender(self, gearman_job, gearman_data):
         try:
-            
+
             data_dict = json.loads(gearman_data.data)
             page_number = ""
             company_name = ""
@@ -50,7 +50,7 @@ class StrategySender():
             unique_id = data_dict["unique_id"]
             fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
             data_dict = cleanData(data_dict, unique_id)
-        
+
             ppt_found_flag = data_dict .get("ppt_found", False)
             crawled_time = data_dict["timestamp"]
             timestamp = data_dict["timestamp"]
@@ -61,16 +61,16 @@ class StrategySender():
                 company_name = data_dict["company_data"][0]["company_name"]
                 company_id = data_dict["company_data"][0]["id"]
 
-        
+
             try:
                 if not data_dict["platform_redis_data"]:
                     crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
                     # data_dict[unique_id], data_changed = self.data_analyzer_obj.strategyAnalyzer(data_dict["stored_data"], data_dict[unique_id])
-                    
-                    
+
+
                     strategy_json = data_dict[unique_id].get("sec", { "data" : [], "source_link" : [] })
                     clean_data, replica = self.getTranformedData(strategy_json)
-                   
+
                     if fresh_data_keys:
                         for data_key, data_val in data_dict[unique_id].items():
                             if data_key in fresh_data_keys:
@@ -81,20 +81,20 @@ class StrategySender():
                                                          "crawled_timestamp":crawled_time,
                                                          "company_id" : company_id,
                                                          "source_name": data_key})
-                            
+
                     self.cache_obj.storeTabData("strategy", company_id, clean_data, replica, crawled_timestamp_dict)
                 else:
                     clean_data = data_dict["platform_redis_data"]["company_data"]
                     replica = data_dict["platform_redis_data"]["replica"]
                     company_id = data_dict["platform_redis_data"]["company_id"]
-                    
+
             except Exception as e:
                 print "Exception in strategy", e
 
             data_changed = [ True ]
             if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
                 data_changed = [ True ]
-            
+
             if not ppt_found_flag and not "ppt_flag" in data_dict:
 
                 data_for_ppt = {
@@ -111,9 +111,9 @@ class StrategySender():
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
             if clean_data and any(data_changed):
-                
+
                 crawled_time = data_dict["timestamp"]
-                    
+
                 strategy_data_dct = {"company_name" : company_name,
                                  "company_data" : clean_data,
                                  "crawled_timestamp": crawled_time,
@@ -121,10 +121,9 @@ class StrategySender():
                                  "replica": replica
                                  }
                 socketIO.emit('tata_strategy', {'strategy_data': strategy_data_dct, "sId" : data_dict["socket_id"]})
-                    
+
             elif data_dict["channel"] not in ["SFB"] and any(data_changed):
                 socketIO.emit('tata_strategy', {'strategy_data': {}, "sId" : data_dict["socket_id"]})
-                
 
             if data_dict["channel"] in ["SFB"] and any(data_changed):
                 if "ppt_flag" in data_dict:
@@ -137,24 +136,22 @@ class StrategySender():
                         "company_id": company_id,
                         "tab_name": "strategy",
                         "company_dict": data_dict["company_data"] }
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                socketIO.emit('platform_tab_data_bot', bot_data_dict)
                 
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()
         print "Response send"
-        
+
         return json.dumps(clean_data)
-    
+
     def getCrawledTimestamp(self, strategy_dict, crawled_timestamp_dict):
         for source, source_val in strategy_dict.items():
             if "_crawled_timestamp" in source:
                 temp_source = source.split("_crawled_timestamp")[0]
                 crawled_timestamp_dict[temp_source] = source_val
         return crawled_timestamp_dict
-    
-    
+
+
     def getTranformedData(self,record):
         record_0 = deepcopy(record)
         replica =  {
@@ -193,4 +190,3 @@ class StrategySender():
 
 if __name__ == '__main__':
     StrategySender().gm_worker.work()
-  

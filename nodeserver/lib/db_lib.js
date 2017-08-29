@@ -1,0 +1,631 @@
+'use_strict'
+/*this is module for mysql operations*/
+var mysql = require('mysql');
+var moment = require('moment');
+var debug_log = require('debug')('db_lib:log');
+var debug_error = require('debug')('express-mysql-session:error');
+
+module.exports = function(connection) {
+
+      this.connection = connection;
+      var getquery = function(sql, params, cbf, type){
+        type = type || "";
+        connection.query(sql, params, function(error, rows) {
+          // console.log("-----",sql,params);
+          if (error) {
+            // console.log('this.sql', this.sql); //command/query
+            console.log("failed in db",error, this.sql);
+          }
+          var session;
+          try {
+            if (type == "insert") {
+                session = rows;
+            } else{
+                // console.log(rows);
+                var session = rows ? rows : null;
+            }
+
+          } catch (error) {
+            debug_error(error);
+            return cbf(new Error('Failed to parse data for session: '));
+          }
+          cbf(null, session);
+      });
+    };
+    var getResult = function(sql, params, flag, cb){
+      getquery(sql, params, function(err, data){
+           if(err){
+             cb(err,null);
+           } else {
+               try {
+                    if (flag) {
+                        cb(null,data[0]);
+                    } else {
+                        cb(null,data);
+                    }
+
+               } catch (e) {
+                    console.log(e);
+                    cb(new Error("no recoed found"),null);
+               }
+
+           }
+      });
+    };
+      /*user related queries*/
+      this.userDb = {
+        getSession : function(session_id, cb) {
+
+            var sql = 'SELECT ?? AS data FROM ?? WHERE ?? = ? LIMIT 1';
+
+            var params = [
+              "session_id",
+              "sessions",
+              "session_id",
+              session_id
+            ];
+
+            getquery(sql, params, function(err, data){
+                 if(err){
+                   cb(err,null);
+                 } else {
+                     try {
+                          var row = data[0] ? data[0] : null;
+                          cb(null,row);
+                     } catch (e) {
+                          cb(new Error("failed to parse data"),null);
+                     }
+
+                 }
+            });
+          },
+          // check authentication
+          checkAuth : function(userId, password, cb) {
+
+              var sql = 'SELECT ??, ?? FROM ?? WHERE ?? = ? AND ?? = ? LIMIT 1';
+
+              var params = [
+                    "userId",
+                    "id",
+                    "AdminLoginDb",
+                    "userId",
+                    userId,
+                    "password",
+                    password,
+              ];
+              // console.log(params);
+              getResult(sql, params,1, cb);
+
+            },
+
+            // check authentication
+            checktype : function(email, cb) {
+
+                var sql = 'SELECT ?? FROM analystMappingDb WHERE ?? = ? LIMIT 1';
+
+                var params = [
+                      "Emailid",
+                      "Emailid",
+                      email,
+                ];
+                // console.log(params);
+                getResult(sql, params,1, cb);
+
+              },
+
+              // check authentication
+              setUser : function(type, email, name ,cb) {
+
+                  var sql = 'INSERT INTO userDb (??, ??, ??) VALUES (?, ?, ?)';
+
+                  var params = [
+                        "firstName",
+                        "emailId",
+                        "type",
+                        name,
+                        email,
+                        type
+                  ];
+                  // console.log(params);
+                  getquery(sql, params, function(err, data){
+                       if(err){
+                          return cb && cb(error);
+                       }
+                       cb && cb(null, data.insertId);
+                  },"insert");
+
+                },
+            // check authentication for user
+            checkAuthUser : function(email, cb) {
+
+                var sql = 'SELECT ??,??,?? FROM ?? WHERE ?? = ? LIMIT 1';
+
+                var params = [
+                      "id",
+                      "type",
+                      "firstName",
+                      "userDb",
+                      "emailId",
+                      email,
+
+                ];
+              getResult(sql, params, 1, cb);
+              },
+
+
+              // get user list by type
+              getUserListBytype : function(type, cb) {
+
+                  var sql = 'SELECT ?? FROM ?? WHERE ?? = ?';
+
+                  var params = [
+                        "id",
+                        "userDb",
+                        "type",
+                        type,
+
+                  ];
+                  getResult(sql, params, 0, cb);
+
+                },
+                // get userDeatils by id
+                getUserListById : function(Ids,flag, cb) {
+
+                      var sql = 'SELECT ??, CONCAT(userDb.firstName,\' \',userDb.lastName) as name FROM ?? WHERE ?? IN (?)';
+                      var params = [
+                            "id",
+                            "userDb",
+                            "id",
+                            Ids,
+                      ];
+
+                    getResult(sql, params, 0, cb);
+
+                  },
+
+                  // get userDeatils by id
+                  getUserList : function(data, cb) {
+
+                      var sql = 'SELECT ??, CONCAT(userDb.firstName,\' \',userDb.lastName) as name FROM ?? WHERE type = ?';
+                      var params = ["id", "userDb", data.type ];
+                      if (data.name) {
+                          sql += ' AND (firstName LIKE ? OR lastName LIKE ?) ';
+                          params.push('%'+data.name+'%');
+                          params.push('%'+data.name+'%');
+                      }
+                      sql += ' LIMIT ? OFFSET ?';
+                      params.push(data.limit);
+                      params.push(data.offset);
+
+                      getResult(sql, params, 0, cb);
+
+                  },
+
+
+          /*store start timestamp to session*/
+          setSessionLog : function(data, cb) {
+
+
+              var starttime;
+
+              starttime = moment().utc().unix();
+
+              var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE ?? = VALUES(??)';
+
+              var params = [
+                "user_session",
+                "user_id",
+                "session_id",
+                "start_time",
+                "end_time",
+                data.user_id,
+                data.session_id,
+                starttime,
+                starttime,
+                "end_time",
+                "end_time",
+
+              ];
+
+              getResult(sql, params,0, cb);
+
+          },
+          /*update session log*/
+          updateSessionLog : function(data, cb) {
+
+          		// var end_time;
+          		// end_time = Date.now() ;
+              // if (!(end_time instanceof Date)) {
+          		// 	end_time = new Date(end_time);
+          		// }
+              end_time = moment().utc().unix();
+              var sql = 'UPDATE ?? SET ?? = ? WHERE ?? = ? AND ?? = ? LIMIT 1';
+
+          		var params = [
+          			"user_session",
+          			"end_time",
+                end_time,
+          			"session_id",
+                data.session_id,
+          			"user_id",
+          			data.user_id,
+          		];
+
+            getResult(sql, params,0, cb);
+        	},
+
+          /*get top users on session*/
+          getTopUsersOnQuery : function(data, cb) {
+
+            var sql = 'SELECT userDb.id as id, CONCAT(userDb.firstName,\' \',userDb.lastName) as name , COUNT(queryDb.id) as qcount FROM `userDb`,`queryDb` WHERE queryDb.userId = userDb.id AND userDb.type = ? group by userDb.id order by qcount DESC LIMIT ? OFFSET ?';
+
+            var params = [
+                  data.type,
+                  data.limit,
+                  data.offset
+            ];
+
+            getResult(sql, params,0, cb);
+          },
+
+          /*get top users on query*/
+          getTopUsersOnSession : function(data, cb) {
+
+            var sql = 'SELECT ANY_VALUE(user_id) as id,session_id, ANY_VALUE(CONCAT(userDb.firstName,\' \',userDb.lastName)) as name ,ANY_VALUE(max(end_time - start_time)) as d,COUNT(queryDb.id) as qcount FROM `user_session`, `userDb`,`queryDb` WHERE userDb.id = user_session.user_id AND queryDb.sessionId = user_session.session_id AND userDb.type = ?  group by session_id order by qcount desc LIMIT ? OFFSET ?';
+
+            var params = [
+                  data.type,
+                  data.limit,
+                  data.offset
+            ];
+
+            getResult(sql, params,0, cb);
+          },
+
+          /*get top account searches */
+          getTopAccountSearch : function(data, cb) {
+
+
+            if (data.fromDate && data.toDate) {
+                var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
+                //get the timestamp till the day
+                var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
+                var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND queryDb.createdOn BETWEEN ? AND ? AND userDb.type = ?  GROUP BY company ORDER BY count DESC LIMIT ? OFFSET ?';
+                var params = [
+                      from_ts,
+                      to_ts,
+                      data.type,
+                      data.limit,
+                      data.offset
+                ];
+                console.log("params",params);
+            } else {
+              var params = [
+                    data.type,
+                    data.limit,
+                    data.offset
+              ];
+              var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND userDb.type = ?  GROUP BY company ORDER BY count DESC LIMIT ? OFFSET ?';
+            }
+
+
+
+
+            getResult(sql, params,0, cb);
+          }
+      }
+
+
+      /**/
+      this.queryDb = {
+          setQuery: function(data,type,cb){
+            var ins_time;
+
+            ins_time = moment().utc().unix();
+            switch (type) {
+              case "platformInsert":
+                  var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?)';
+                  var params = [ "queryDb", "channel", "company", "sessionId", "userId", "createdOn" , data.channel, data.company, data.sessionId, data.userId, ins_time ];
+                break;
+              case "botInsert":
+                    var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?)';
+                    var params = [ "queryDb", "channel", "query", "sessionId", "userId", "createdOn" , data.channel, data.query, data.sessionId, data.userId, ins_time ];
+                break;
+              default:
+
+            }
+            getquery(sql, params, function(err, data){
+                 if(err){
+                    return cb && cb(error);
+                 }
+                 cb && cb(null, data.insertId);
+            },"insert");
+          },
+          updateQuery: function(data,cb){
+
+            var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? = ?  LIMIT 1';
+
+            if (data.company) {
+              var params = [
+                "queryDb",
+                "company",
+                data.company,
+                "id",
+                data.qid,
+
+              ];
+            } else {
+              var params = [
+                "queryDb",
+                "flag",
+                data.flag,
+                "id",
+                data.qid,
+
+              ];
+            }
+
+
+
+
+            getResult(sql, params,0, cb);
+
+          },
+          getFailedQuery: function(data, cb){
+            if (data.flag) {
+
+              if (data.fromDate && data.toDate) {
+                var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
+                //get the timestamp till the day
+                var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id  AND queryDb.flag = \'Y\' AND queryDb.createdOn BETWEEN ? AND ?  ORDER BY qid DESC LIMIT ? OFFSET ?';
+
+                var params = [
+                      //data.type,
+                      from_ts,
+                      to_ts,
+                      data.limit,
+                      data.offset
+                ];
+              } else {
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, queryDb.query as query, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ORDER BY qid DESC LIMIT ? OFFSET ?';
+
+                var params = [
+                      //data.type,
+                      data.limit,
+                      data.offset
+                ];
+              }
+
+            } else {
+
+              var sql = 'SELECT count(queryDb.id) as count  FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ';
+
+              var params = [
+                    //data.type,
+              ];
+            }
+
+
+            getResult(sql, params,0, cb);
+
+          }
+
+      }
+
+      /*
+      *used to store logs (answers from bot)
+      */
+      this.logDb = {
+        setLog: function(data, cb) {
+
+          var starttime;
+          starttime = moment().utc().unix();
+
+          var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+
+          var params = [
+            "logDb",
+            "qid",
+            "answer",
+            "source",
+            "createdOn",
+            data.qid,
+            data.answer,
+            data.source,
+            starttime,
+
+          ];
+
+          getResult(sql, params,0, cb);
+        },
+        setDownloadLog: function(data, cb) {
+
+          var starttime;
+          starttime = moment().utc().unix();
+
+          var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??) VALUES (?, ?, ?, ?,?)';
+
+          var params = [
+            "downloadDb",
+            "link",
+            "userId",
+            "sessionId",
+            "caretedOn",
+            "page",
+            data.link,
+            data.userId,
+            data.sessionId,
+            starttime,
+            data.page
+          ];
+
+          getResult(sql, params,0, cb);
+        },
+        getDownloadLog: function(data, cb){
+          console.log(data);
+          if (data.flag) {
+
+            if (data.fromDate && data.toDate) {
+              var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
+              //get the timestamp till the day
+              var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
+              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.link as download, downloadDb.createdOn as time FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id  AND downloadDb.createdOn BETWEEN ? AND ?  LIMIT ? OFFSET ?';
+
+              var params = [
+                    //data.type,
+                    from_ts,
+                    to_ts,
+                    data.limit,
+                    data.offset
+              ];
+            } else {
+              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.createdOn as time, downloadDb.link as download FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id  LIMIT ? OFFSET ?';
+
+              var params = [
+                    //data.type,
+                    data.limit,
+                    data.offset
+              ];
+            }
+
+          } else {
+            if (data.user_id) {
+              var sql = 'SELECT COUNT(downloadDb.id) as count  FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id AND userDb.id = ?';
+
+              var params = [
+                    data.user_id
+              ];
+            } else {
+              var sql = 'SELECT count(downloadDb.id) as count  FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id ';
+
+              var params = [
+                    //data.type
+              ];
+            }
+
+          }
+
+
+          getResult(sql, params,0, cb);
+
+        },
+        /*get top users on query*/
+        getChatLog : function(data, cb) {
+
+          if (data.time_stamp) {
+
+            var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? AND logDb.createdOn < ? ORDER BY logDb.createdOn DESC LIMIT ?';
+
+            var params = [
+                  data.user_id,
+                  data.time_stamp,
+                  data.limit
+            ];
+            console.log("here",params);
+          } else {
+            var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? ORDER BY logDb.createdOn DESC LIMIT ?';
+
+            var params = [
+                  data.user_id,
+                  data.limit,
+            ];
+          }
+
+
+          getResult(sql, params,0, cb);
+        },
+        /*get top users on query*/
+        setNotificationLog : function(data, cb) {
+
+
+          var starttime;
+          starttime = moment().utc().unix();
+
+          var sql = 'INSERT INTO ?? (??, ??, ??) VALUES (?, ?, ?)';
+
+          var params = [
+            "notificationDB",
+            "notification",
+            "userId",
+            "createdOn",
+            data.comment,
+            data.id,
+            starttime
+          ];
+
+          getquery(sql, params, function(err, sdata){
+               if(err){
+                  return cb && cb(error);
+               } else{
+                 console.log("&&&&&&&&&&&&&",sdata);
+                 if (data && sdata.insertId) {
+                    var nid = sdata.insertId;
+                    var sub_sql = 'INSERT INTO notification_userDB (notificationId, userId, send_flag) VALUES ?';
+                    var values = [];
+                    for (var i = 0; i < data.user_list.length; i++) {
+                        values.push([nid, parseInt(data.user_list[i])]);
+                    }
+
+                    getResult(sub_sql, [values],0, function(err, data){
+                      if (err) {
+                        console.log("error in notification",err);
+                      }
+                    });
+
+                 }
+
+                 cb(null, data);
+               }
+
+          },"insert");
+
+        },
+        getNotificationforUser: function(type, user_id, cb){
+            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\'';
+
+            var params = [
+                  user_id,
+            ];
+        getResult(sql, params,0, function(err, data){
+            if (err) {
+              return cb && cb(err, null);
+            }
+            var nids = [];
+
+            if (data) {
+              for(row in data){
+                  nids.push(data[row].nid);
+              }
+              if (nids && nids.length) {
+                  var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?)';
+
+                    var params = [
+                      "notification_userDB",
+                      "send_flag",
+                      "Y",
+                      "id",
+                      nids,
+
+                    ];
+                  getResult(sql, params,0, function(err, sdata){
+                      if (err) {
+                          console.log("Errrr",err);
+                          return cb && cb(err, null);
+                      } else{
+                          console.log("get data", data);
+                          cb(null, data);
+                      }
+
+                  });
+
+                }
+            }
+
+        });
+        },
+
+    }
+
+
+}

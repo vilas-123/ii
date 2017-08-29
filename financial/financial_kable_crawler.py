@@ -66,7 +66,7 @@ class FinancialDetailsKable(object):
         print "in getKableFinancialDetails"
         company_financial_json = {}
         try:
-            url_finance = 'http://intelligence.kable.co.uk/Company/Summary/' + company_json['kable_url'] + '#Finance'
+            url_finance = 'https://technology.globaldata.com/Company/Summary/' + company_json['kable_url'] + '#Finance'
             # print url_finance
             summary_url_resp = self.req_obj_kable.get(url_finance, proxies = self.proxy_dict)
             html = summary_url_resp.content
@@ -75,7 +75,7 @@ class FinancialDetailsKable(object):
                 url_id = url_id[-1]
             else:
                 url_id = ""
-            self.financial_kable_url = "http://intelligence.kable.co.uk/Company/FinancialData/" + company_json["pid"] + "/" + url_id
+            self.financial_kable_url = "https://technology.globaldata.com/Company/FinancialData/" + company_json["pid"] + "/" + url_id
             # print self.financial_kable_url
             try:
                 res = self.req_obj_kable.get(self.financial_kable_url, proxies = self.proxy_dict)

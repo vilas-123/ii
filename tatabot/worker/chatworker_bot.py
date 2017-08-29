@@ -569,11 +569,11 @@ class TataChatClass(object):
             #     node_name = ""
             #     summary_link = ""
             #     summary_response = {}
-            #     kable_source = "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=" + str(comp_data[0]["company_name"]) + "&n=" + str(comp_data[0]["pid"])
+            #     kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + str(comp_data[0]["company_name"]) + "&n=" + str(comp_data[0]["pid"])
             #     if comp_data and "kable" in comp_data[0]["site_link"]:
             #         node_name = comp_data[0]["site_link"]["kable"]
             #     if node_name:
-            #         summary_link = "http://intelligence.kable.co.uk/ict-client-prospector/Summary?Id="+ str(node_name)
+            #         summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
             #         summary_response = self.req_obj_kable.get(summary_link, proxies = self.proxy_dict).json()
             #         
             #     data_to_send = { "kable_source": kable_source ,"summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : json_data["uId"],

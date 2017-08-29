@@ -16,7 +16,7 @@ class Agent3Functions(object):
         self.proxy_dict = GetProxyClass().getProxy()
         self.session = requests.Session()
         # self.agent3Login()
-        self.getSession()
+        # self.getSession()
         self.mongo_obj = MongoGetStore()        
         # self.fetchData()
         # self.readData()
@@ -36,9 +36,9 @@ class Agent3Functions(object):
         self.interest_ids = [i["id"] for i in self.interest_topics]
         self.topics_map = self.updateTopicsMapp()
     
-    def getSession(self):
-        with open('recent_development/agent3session') as f:
-            self.session = pickle.load(f)
+    # def getSession(self):
+    #     with open('recent_development/agent3session') as f:
+    #         self.session = pickle.load(f)
     
     def agent3Login(self):
         try:

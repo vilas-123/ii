@@ -1254,15 +1254,3 @@ def callProfileFinderActive(redis_data, user_query, session_id):
     except Exception as e:
         print "Error in callProfileFinderActive:\n", traceback.format_exc()
     return response_text
-
-
-
-
-
-
-    
-    
-    
-    
-        
-    

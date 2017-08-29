@@ -114,8 +114,8 @@ var sessionMiddleware = session({
 //     });
 //   }
 // ));
-
-
+//
+//
 // passport.serializeUser(function(user, done) {
 //
 //   done(null, user.oid);
@@ -225,16 +225,16 @@ function emitToAllSockets(sid, id, type, data, event_name){
 
 
 
-/*
-* Functionality for routing
-*
-*/
-
-/*
-* added for user login
-*/
-
-
+// /*
+// * Functionality for routing
+// *
+// */
+//
+// /*
+// * added for user login
+// */
+//
+//
 // app.get('/',
 //   function(req, res, next) {
 //     passport.authenticate('azuread-openidconnect',
@@ -289,7 +289,7 @@ function emitToAllSockets(sid, id, type, data, event_name){
 //
 //
 //
-//     app.get('/userlogin', function(req, res) {
+//     app.get('/userlogin',ensureAuthenticated, function(req, res) {
 //         console.log("user",req.user);
 //
 //         if (req.session.passport && req.session.passport.user) {
@@ -332,15 +332,60 @@ function emitToAllSockets(sid, id, type, data, event_name){
 //
 //           });
 //
-//         } else {
-//            //res.redirect("/");
 //         }
 //
 //         });
+//
+//         app.post('/userlogin',ensureAuthenticated, function(req, res) {
+//             console.log("user",req.user);
+//
+//             if (req.session.passport && req.session.passport.user) {
+//               var oid = req.session.passport.user;
+//               findByOid(oid,function(err, data){
+//
+//                 if (err) {
+//                     console.log("err in oid",err);
+//                 } else if(data){
+//
+//                 if (!req.session.user_id && !common.isEmpty(data)) {
+//                   var u_data = {"user":data.oid,"displayName":data.displayName, "email":data.upn};
+//                     common.setOutlookUsers(u_data, getStore, function(err, sdata){
+//                         if (err) {
+//                           console.log("error in auth",err);
+//                         } else {
+//                             console.log("here are we");
+//                             req.session.type = sdata.type;
+//                             req.session.username = sdata.name;
+//                             req.session.user_id = sdata.user_id;
+//                             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+//                             // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+//                             console.log("session", req.session);
+//                               if (req.session.type && req.session.type == "normal") {
+//                                   res.redirect("/bot");
+//                               } else if (req.session.type && req.session.type == "analyst") {
+//                                   res.redirect("/platform");
+//                               }
+//                         }
+//
+//                     });
+//                   } else {
+//                     if (req.session.type && req.session.type == "normal") {
+//                         res.redirect("/bot");
+//                     } else if (req.session.type && req.session.type == "analyst") {
+//                         res.redirect("/platform");
+//                     }
+//                   }
+//                 }
+//
+//               });
+//
+//             }
+//
+//             });
 /*
 * added for redirect to platform page with auth
 */
-app.get('/',function(req,res){
+app.get('/', function(req,res){
       // TODO: add auth code here
       req.session.username = 'demouser';
       req.session.type = "analyst"
@@ -355,7 +400,7 @@ app.get('/',function(req,res){
 /*
 * added for bot page
 */
-app.get('/bot', function(req,res){
+app.get('/bot',  function(req,res){
       // TODO: add auth code here
       req.session.username = 'noramaluser';
       req.session.type = "normal"
@@ -563,7 +608,7 @@ socket.on("connected", function(data) {
   * event for log downloads
   */
   socket.on("log_download", function(data) {
-      if (!isEmpty(data)) {
+      if (!common.isEmpty(data)) {
           if (socket.request.session.user_id) {
               data['userId'] = socket.request.session.user_id;
               data['sessionId'] = socket.request.session.id;
@@ -1026,10 +1071,12 @@ socket.on("connected", function(data) {
               }
 
           });
+          if (data.response_text) {
+            //send updated answer to admin also
+            data['type'] = "bot";
+            emitToAllSockets(null, 0, 'admin', data, "resp_message_bot_to_admin");
+          }
 
-          //send updated answer to admin also
-          data['type'] = "bot";
-          emitToAllSockets(null, 0, 'admin', data, "resp_message_bot_to_admin");
 
 
       });

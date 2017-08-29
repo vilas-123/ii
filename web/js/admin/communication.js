@@ -4,6 +4,9 @@
 
   var timestamp = 0;
   var scroll_flag = false;
+  var offset = 0;
+  var arrayOf_selectedUsers = [];
+
 /*
 * this function creates list of all communication User
 * params data {}
@@ -73,15 +76,38 @@ function createUserList(data, flag){
 
     if (checkObject(data)) {
 
-      setTimeout(function(){$("#chatUserList").find(".loader").hide();}, 1000);
+      setTimeout(function(){
+          $("#fileDownloaded_table").siblings(".loaderOverlay").hide();
+          $("#fileDownloaded_table").siblings(".errorOverlay").hide();
+        }, 1000);
+      var old_offset = offset;
+      offset = offset + data.length;
+
 
       var html = createList(data, flag);
-        $('#chatUserList').html(html);
+      // console.log(html);
+      if (old_offset <= 0) {
+
+           $('#chatUserList').html(html);
+      } else {
+
+
+         $('#chatUserList').append(html);
+      }
+
 
     } else{
 
-        setTimeout(function(){$("#chatUserList").find(".loader").hide();}, 1500);
-        showAlert ("chatUserList");
+      setTimeout(function(){
+
+        $("#chatUserList").siblings(".loaderOverlay").hide();
+
+        if (offset<=0) {
+            $("#chatUserList").html("");
+            $("#chatUserList").siblings(".errorOverlay").show();
+        }
+
+      } , 1000);
 
     }
   }
@@ -163,7 +189,7 @@ function onlinechat(messages, type, flag){
              html = ""
              html += "<div class='textWrpRow OppUserTxt'>";
 
-              html += "<div class='userPhotoChat'><img src='./../images/admin/photo.jpg' /></div>";
+              html += "<div class='userPhotoChat'><img src='./../images/admin/user-icon.png' /></div>";
 
 
              html += "<div class='textBox'>";
@@ -199,7 +225,7 @@ function onlinechat(messages, type, flag){
              html = ""
 
              html += "<div class='textWrpRow userTxt'>"
-              html += "<div class='userPhotoChat'><img src='./../images/admin/photo.jpg' /></div>";
+              html += "<div class='userPhotoChat'><img src='./../images/admin/bot-icon-2.png' /></div>";
 
              html += "<div class='textBox'>"
 
@@ -356,9 +382,10 @@ function createChats(data){
  * return null
  */
 function sendRequest(flag, name){
-
+  var limit = 10;
+  setSelected();
   $("#chatUserList").siblings(".loaderOverlay").show();
-  socket.emit("init_chat_page",{"t_zone":getTimeZone(),"flag":flag, "name":name});
+  socket.emit("init_chat_page",{"t_zone":getTimeZone(),"flag":flag, "name":name,"limit":limit, "offset":offset});
 }
 
 
@@ -385,13 +412,12 @@ function createAppendChat(data){
   var msg = {};
   if (checkObject(data)) {
     var uid = getUserId();
-    console.log("-----------",uid, data.user_id);
+    console.log("-----------",uid, data.user_id, data);
     // add msg if user is selected
     if (uid == data.user_id) {
       if (data.answer_text) {
           msg['msg'] = data.answer_text;
-      }
-      if (data.response_text) {
+      } else if (data.response_text) {
           msg['msg'] = data.response_text;
       }
 
@@ -406,7 +432,7 @@ function createAppendChat(data){
 
 
 // variables are used for select users
-var no_of_selected = 0;
+// var no_of_selected = 0;
 var arrayOf_selectedUsers = [];
 
 /*
@@ -435,6 +461,10 @@ function getQid(){
 }
 
 
+function setSelected(){
+  $("#noOfselectedUser").text(arrayOf_selectedUsers.length + " selected");
+}
+
 /*
  * clear send comment to bot
  * params text
@@ -446,26 +476,24 @@ function sendComment(msg){
 
 
 console.log("userrrrr", user_id);
+var msg1 = [];
+msg1['msg'] = msg;
+msg1['time'] = getCurrentTime();
+onlinechat(msg1, "bot",0);
         if (arrayOf_selectedUsers.length == 1 && user_id == arrayOf_selectedUsers[0] && qid > 0) {
             console.log("called qith");
-            var msg1 = [];
-            msg1['msg'] = msg;
-            msg1['time'] = getCurrentTime();
-            onlinechat(msg1, "bot",0);
+
             socket.emit("send_msg_to_bot_from_admin",{user_id:[user_id],qid:qid,"t_zone":getTimeZone(),"comment":msg});
 
           } else  if (arrayOf_selectedUsers.length) {
             console.log("called mmmmqith");
             socket.emit("send_msg_to_bot_from_admin",{user_id:arrayOf_selectedUsers,qid:qid,"t_zone":getTimeZone(),"comment":msg});
           } else if (qid > 0 || user_id > 0) {
-                var msg1 = [];
-                msg1['msg'] = msg;
-                msg1['time'] = getCurrentTime();
-                onlinechat(msg1, "bot",0);
+
                 socket.emit("send_msg_to_bot_from_admin",{user_id:[user_id],qid:qid,"t_zone":getTimeZone(),"comment":msg});
           }
 
-          
+
 
 
 
@@ -484,13 +512,31 @@ $(document).ready(function(){
         verticalHandleClass: 'handle3'
     }).bind('scroll', function() {
       // load history on scroll
-    if (this.scrollTop === 0 && !scroll_flag) {
-      scroll_flag = true;
-      var user_id = getUserId();
-      socket.emit("init_chat_page",{user_id:user_id,"t_zone":getTimeZone(),"flag":"","limit":10, "time_stamp": timestamp, "name":''});
-    } else {
-      scroll_flag = false;
+    if (this.id == "chat_message_container") {
+      if (this.scrollTop === 0 && !scroll_flag) {
+
+
+          scroll_flag = true;
+          var user_id = getUserId();
+          socket.emit("init_chat_page",{user_id:user_id,"t_zone":getTimeZone(),"flag":"","limit":10, "time_stamp": timestamp, "name":''});
+
+
+      } else {
+        scroll_flag = false;
+      }
     }
+
+      if (this.id == "chatUserList") {
+          var scrollTop    = this.scrollTop;
+          var scrollHeight = $(this).prop("scrollHeight");
+          // console.log( scrollHeight, scrollTop, $('.track3').height());
+
+          if(scrollHeight <= (scrollTop + $('.track3').height())){
+
+            loadUsers();
+          }
+      }
+
     });;
 
 
@@ -510,6 +556,7 @@ $(document).ready(function(){
 
 
       if (checkObject(data)) {
+
           //console.log("datta",data);
           setTimeout(function(){
             $("#chatUserList").siblings(".loaderOverlay").hide();
@@ -517,6 +564,8 @@ $(document).ready(function(){
           } , 1000);
 
           if (checkObject(data.online_users) && checkObject(data.online_users.data)) {
+              arrayOf_selectedUsers = [];
+              setSelected();
               createUserList(data.online_users.data, 1);
           }
           // set profile_info if any
@@ -542,8 +591,7 @@ $(document).ready(function(){
     });
 
 
-//Total selected users on chat page
-$("#noOfselectedUser").text(no_of_selected + " selected");
+
 
 
 //
@@ -585,9 +633,8 @@ $(document).on('click', '#chatUserList .list-group-item',function(event){
         }
 
     }
+    setSelected();
 
-    no_of_selected = $(".list-group-item.selected").length;
-    $("#noOfselectedUser").text(no_of_selected + " selected");
 
     console.log(arrayOf_selectedUsers);
 
@@ -604,7 +651,7 @@ $(document).on('click', '#chatUserList .list-group-item',function(event){
 $(document).on('click', '#activeUserBtn',function(){
   $(this).addClass('selected');
   $('#allUsersList').removeClass('selected');
-
+  offset = 0;
   sendRequest("online", '');
 
   });
@@ -614,6 +661,7 @@ $(document).on('click', '#allUsersList',function(){
   $(this).addClass('selected');
   $('#activeUserBtn').removeClass('selected');
   //createUserList(chatUserData, "UserInfo", 0);
+  offset = 0;
   sendRequest("all", '');
 
   });
@@ -621,6 +669,7 @@ $(document).on('click', '#allUsersList',function(){
 $("#name_search").on("keypress",function(event){
   var keycode = event.keyCode || event.which;
   if(keycode == '13') {
+    offset = 0;
     if ($(this).val() && $(this).val().trim() !== '') {
         sendRequest("all",$(this).val());
     }

@@ -274,6 +274,7 @@ var Common = function () {};
                         final_data['id'] = data[j].id;
                         final_data['name'] = data[j].name;
                         final_data['cnt'] = data[j].qcount;
+                        final_data['type'] = data[j].type;
                         final_list.push(final_data);
                     }
                 }
@@ -306,6 +307,7 @@ var Common = function () {};
                         final_data['id'] = data[j].id;
                         final_data['name'] = data[j].name;
                         final_data['cnt'] = data[j].qcount;
+                        final_data['type'] = data[j].type;
                         final_list.push(final_data);
                     }
                 }

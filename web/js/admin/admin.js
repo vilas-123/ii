@@ -19,10 +19,15 @@ function createList(data){
        html+= "<ul class='list-group color_strips'>"
       for(var key in data){
 
-        html += "<li class='list-group-item'>";
+        html += "<li class='list-group-item' data-url='chats/"+data[key].id+"'>";
 
         if (data[key].name) {
-          html += "<a href='chats/"+data[key].id+"'>" + data[key].name+ "</a>"
+          if (data[key].type && data[key].type == "normal") {
+              html += "<a href='/chats/"+data[key].id+"'>" + data[key].name+ "</a>"
+          } else {
+              html += "<a >" + data[key].name+ "</a>"
+          }
+
         }
 
         if (data[key].cnt) {
@@ -288,7 +293,7 @@ $(document).ready(function(){
     if (checkObject(data)) {
 
         // $('#feedback_table').html("");
-        tableForGivenData({"feedbackData":data}, "feedbackData", "feedback_table", offset);
+        // tableForGivenData({"feedbackData":data}, "feedbackData", "feedback_table", offset);
         setTimeout(function(){
             $("#feedback_table").siblings(".loaderOverlay").hide();
             $("#feedback_table").siblings(".errorOverlay").hide();

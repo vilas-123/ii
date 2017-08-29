@@ -12,7 +12,7 @@ a:focus, .bootstrap-select .dropdown-toggle:focus {outline:0px!important;}
 .status.online {background: #0ae23d;}
 .status.offline {background: #666;}
 .subHeaderBorder {border-bottom: 1px solid #5da0ed; margin-bottom: 20px;}
-.breadCrumb {color: #fff; font-size: 15px;padding: 15px 0px; margin:0px; list-style: none; 
+.breadCrumb {color: #fff; font-size: 15px;padding: 15px 0px; margin:0px; list-style: none;
 	background-color: none; border-radius: 4px;}
 ul.breadCrumb li {display: inline;}
 ul.breadCrumb li+li:before {padding: 2px;color: #fff;content: "/\00a0";}
@@ -23,14 +23,14 @@ ul.breadCrumb li a:hover {color: #fff;text-decoration: underline;}
 .date {font-size: 14px; color: #fff; padding-left: 20px;}
 .date span {margin-right: 10px;}
 thead {background: #cfd8e3;}
-.tableContainer {padding: 0px 0 0 0; border-radius: 3px; 
+.tableContainer {padding: 0px 0 0 0; border-radius: 3px;
 	box-shadow: 0px 1px 5px #2369bc; background: #fcfdfe; overflow: hidden;}
 .table>thead>tr>th {border-bottom: 0px;}
 table td.centiments, table th.centiments {text-align: center; align-items: center; }
 .feedbackRow {color: #1970a7;}
 .form-control {box-shadow: 0px 0px 3px #2369bc;}
 .input-daterange {width: 220px; /*padding: 0px 10px; background: #1a59a2; border-radius: 3px;*/}
-.input-daterange input {width: 50%; background: #1a59a2 url(../../images/admin/icon/callendar.png) 90px center no-repeat; 
+.input-daterange input {width: 50%; background: #1a59a2 url(../../images/admin/icon/callendar.png) 90px center no-repeat;
 	color: #fff; font-size: 12px; text-align: left;}
 .navbar-form .input-daterange>.form-control {width: 50%; border:0px;}
 .filters {margin-right: -10px; margin-left: -10px;}
@@ -38,14 +38,14 @@ table td.centiments, table th.centiments {text-align: center; align-items: cente
 .subHeader .navbar-form {float: right;}
 .TableHeading {background: #c4cfdc; font-weight: 700; padding: 15px 20px; font-size: 14px; margin-bottom: 3px solid #fff;}
 .TableHeading img {margin-left: 10px;}
-.grayBox .list-group-item , .user_Wrp .list-group-item {margin: 0px 0px 5px 0px; border-radius: 3px; cursor: pointer;}
+.grayBox .list-group-item , .user_Wrp .list-group-item {margin: 0px 0px 5px 0px; border-radius: 3px; }
 .grayBox .list-group.color_strips li:nth-child(even){background: #fff url(../../images/admin/blue.jpg) -3px 0px no-repeat;}
 .grayBox .list-group.color_strips li:nth-child(odd) {background: #fff url(../../images/admin/pink.jpg) -3px 0px no-repeat;}
 .grayBox {position:relative; background: #cfd8e3; border-radius: 3px; box-shadow: 0px 0px 3px #2369bc; overflow: hidden;margin-bottom: 20px; min-height: 323px;}
 .grayBox .TableHeading {background: none;}
 .grayBox .list-group {padding: 0 20px; box-shadow: none;}
 .user_Wrp .list-group {box-shadow: none; margin-bottom: 0px;}
-.grayBox .list-group-item , .user_Wrp .list-group-item{border:0px; cursor: pointer;}
+.grayBox .list-group-item , .user_Wrp .list-group-item{border:0px;}
 .badge {border-radius: 3px; background: #dce3eb; width: 50px; text-align: center; color: #08314a; font-weight: 400; padding: 3px 0;}
 .displaBox {border-radius: 3px; border-bottom: 4px solid #b73f7c; background: #fff; padding: 20px;}
 .bordHeading {font-size: 15px; font-weight: 700; display: block;}
@@ -63,10 +63,10 @@ filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#0073bb', end
     color:transparent;
     -webkit-background-clip: text;
     background-clip: text;}
-.online_status {font-size: 10px; color: #08314a; float: right; line-height: 9px;}    
-.profileThum .status {width: 10px;height: 10px; border-radius: 10px; display: inline-block; 
+.online_status {font-size: 10px; color: #08314a; float: right; line-height: 9px;}
+.profileThum .status {width: 10px;height: 10px; border-radius: 10px; display: inline-block;
 	margin: 20px 0px 0 20px;}
-.profileThum {width: 30px; height: 30px; border-radius: 30px; background: url(../../images/admin/photo.jpg) center center
+.profileThum {width: 30px; height: 30px; border-radius: 30px; background: url(../../images/admin/user-icon.png) center center
  no-repeat; float: left; margin: -7px 20px -7px 0;position: absolute;  left: 10px;margin-top: -5px;}
 a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .communication_Filter {padding: 8px 0; margin-left: 30px;}
@@ -83,10 +83,10 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .commun_profile_Wrp .list-group-item {font-size: 12px; padding: 5px 15px;}
 .commun_profile_Wrp .list-group-item .badge {padding: 3px 7px; width: 150px; border-radius: 0px;
     background: none;}
-.commun_onlineUsersList {padding-right: 10px; /*height: 303px; */overflow-y: auto;} 
-.commun_onlineUsersList .profileThum {width: 40px; height: 40px; border-radius: 40px; 
-	background: url(../../images/admin/photo.jpg) center center no-repeat;} 
-.commun_onlineUsersList .list-group-item span {display: block;}	  
+.commun_onlineUsersList {padding-right: 10px; /*height: 303px; */overflow-y: auto;}
+.commun_onlineUsersList .profileThum {width: 40px; height: 40px; border-radius: 40px;
+	background: url(../../images/admin/user-icon.png) center center no-repeat;}
+.commun_onlineUsersList .list-group-item span {display: block;}
 .commun_onlineUsersList a.profileName {margin-left: 0px;}
 .profileThumWrp {width: 40px; display: block; float: left; height: 40px; margin-right: 20px;}
 .profileNameWrp {width: 70%; display: block; float: left; text-align: left;}
@@ -99,12 +99,12 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .myTextWrp .form-control {box-shadow: none;}
 .myTextWrp .form-group {margin-bottom: 20px;}
 .chatTextBoxWrp {position: absolute; bottom: 74px; width: calc(100% - 40px); /*max-height: 330px;*/ overflow: auto;}
-.textWrpRow {display: block; width: 100%; padding: 10px 0;}	
+.textWrpRow {display: block; width: 100%; padding: 10px 0;}
 .textBox {width: calc(100% - 60px); border: 1px solid #d4dde5; padding: 10px 10px; background: #fff;
-	font-size: 12px; color: #08314a; border-radius: 4px; position: relative; 
+	font-size: 12px; color: #08314a; border-radius: 4px; position: relative;
 	box-shadow: 0px 0px 3px #d4dde5;
 	margin-top: 10px;}
-.textBox p {font-weight: 400;}	
+.textBox p {font-weight: 400;}
 .textBox h5 {margin:0px;}
 .pingTimeLeft {left: 0px; bottom: -20px; position: absolute; font-size: 10px;}
 .pingTimeRight {right: 0px; bottom: -20px; position: absolute; font-size: 10px;}
@@ -122,7 +122,7 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 button {outline: 0px!important;}
 .loader {
   /*margin: 0% auto 0 auto;
-  min-width: 128px; 
+  min-width: 128px;
   min-height: 128px;
   background: url(../../images/admin/icon/giphy.gif) center center no-repeat!important;
   background-size: 50%;
@@ -146,7 +146,7 @@ button {outline: 0px!important;}
     margin-top: 35%;
     display: none;
   }
-  .loaderOverlay {position: absolute; width: 100%; height: 100%; 
+  .loaderOverlay {position: absolute; width: 100%; height: 100%;
     background: #fff url(../../images/45.gif) center center no-repeat; z-index: 999; opacity: 0.5;}
   .errorOverlay {position: absolute; width: 100%; margin-top: 45%; text-align: center; color: #E1434D; display: none;}
 
@@ -213,7 +213,7 @@ button {outline: 0px!important;}
 
 @media only screen and (max-width: 767px) {
 	.usr {float: left;}
-	
+
 	.date {padding-left: 0px;}
 	.navbar-form {border: 0px; box-shadow: none;}
 	.subHeader .navbar-form {float: left;}

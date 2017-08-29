@@ -171,7 +171,7 @@ module.exports = function(connection) {
                 // get userDeatils by id
                 getUserListById : function(Ids,flag, cb) {
 
-                      var sql = 'SELECT ??, CONCAT(userDb.firstName,\' \',userDb.lastName) as name FROM ?? WHERE ?? IN (?)';
+                      var sql = 'SELECT ??, CONCAT(userDb.firstName) as name, type FROM ?? WHERE ?? IN (?)';
                       var params = [
                             "id",
                             "userDb",
@@ -186,7 +186,7 @@ module.exports = function(connection) {
                   // get userDeatils by id
                   getUserList : function(data, cb) {
 
-                      var sql = 'SELECT ??, CONCAT(userDb.firstName,\' \',userDb.lastName) as name FROM ?? WHERE type = ?';
+                      var sql = 'SELECT ??, CONCAT(userDb.firstName) as name, type FROM ?? WHERE type = ?';
                       var params = ["id", "userDb", data.type ];
                       if (data.name) {
                           sql += ' AND (firstName LIKE ? OR lastName LIKE ?) ';
@@ -257,7 +257,7 @@ module.exports = function(connection) {
           /*get top users on session*/
           getTopUsersOnQuery : function(data, cb) {
 
-            var sql = 'SELECT userDb.id as id, CONCAT(userDb.firstName,\' \',userDb.lastName) as name , COUNT(queryDb.id) as qcount FROM `userDb`,`queryDb` WHERE queryDb.userId = userDb.id AND userDb.type = ? group by userDb.id order by qcount DESC LIMIT ? OFFSET ?';
+            var sql = 'SELECT userDb.id as id, CONCAT(userDb.firstName) as name , userDb.type as type, COUNT(queryDb.id) as qcount FROM `userDb`,`queryDb` WHERE queryDb.userId = userDb.id AND userDb.type = ? group by userDb.id order by qcount DESC LIMIT ? OFFSET ?';
 
             var params = [
                   data.type,
@@ -271,7 +271,7 @@ module.exports = function(connection) {
           /*get top users on query*/
           getTopUsersOnSession : function(data, cb) {
 
-            var sql = 'SELECT ANY_VALUE(user_id) as id,session_id, ANY_VALUE(CONCAT(userDb.firstName,\' \',userDb.lastName)) as name ,ANY_VALUE(max(end_time - start_time)) as d,COUNT(queryDb.id) as qcount FROM `user_session`, `userDb`,`queryDb` WHERE userDb.id = user_session.user_id AND queryDb.sessionId = user_session.session_id AND userDb.type = ?  group by session_id order by qcount desc LIMIT ? OFFSET ?';
+            var sql = 'SELECT ANY_VALUE(user_id) as id,session_id, ANY_VALUE(CONCAT(userDb.firstName)) as name, userDb.type as type ,ANY_VALUE(max(end_time - start_time)) as d,COUNT(queryDb.id) as qcount FROM `user_session`, `userDb`,`queryDb` WHERE userDb.id = user_session.user_id AND queryDb.sessionId = user_session.session_id AND userDb.type = ?  group by session_id order by qcount desc LIMIT ? OFFSET ?';
 
             var params = [
                   data.type,

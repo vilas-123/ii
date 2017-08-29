@@ -1,5 +1,5 @@
 import json, gearman, re
-import traceback
+import traceback, os
 from people.constructTree import ConstructTree
 from people.discoverPeople import KeyPeopleDiscover
 from common.mongo_get_store import MongoGetStore
@@ -354,22 +354,6 @@ class PeopleSender(object):
 		try:
 			ppt_data = []
 			if not data_for_ppt["ppt_found"] and not data_for_ppt["ppt_flag"]:
-				#remove this later
-				# it_people = data_for_ppt["data"].get("information_technology", [])
-				# if it_people:
-				# 	ppt_data = [it_people]
-				# 
-				# if not it_people:
-				# 	cxo_people = data_for_ppt["data"].get("c-suite", [])
-				# 	if cxo_people:
-				# 		ppt_data = [cxo_people]
-				# 		
-				# 	if not cxo_people:
-				# 		gen_people = data_for_ppt["data"].get("people", [])
-				# 		if gen_people:
-				# 			ppt_data = [gen_people]
-				
-				# data_for_ppt["data"] = ppt_data
 				if 'data' in data_for_ppt and 'people' in data_for_ppt['data']:
 					if not len(data_for_ppt['data'].keys()) == 1:
 						del data_for_ppt['data']['people']
@@ -447,20 +431,46 @@ class PeopleSender(object):
 			company_name = data_dict["company_dict"][0]["company_name"]
 			company_id =  data_dict["company_dict"][0]["id"]
 			call_from = data_dict["call_from"]
+			
+			# --- get ppt flag start---
+			# ppt_found_flag = False
+			# if unique_id:
+			# 	for source in data_dict[unique_id].keys():
+			# 		ppt_found_flag = data_dict[unique_id][source].get('ppt_found', False)
+			# 		if ppt_found_flag:
+			# 			break
+			# --- get ppt flag end---
+			
 			bot_data_dict = {
-				"timestamp": data_dict.get("timestamp",""),
-				"company_name" :company_name,
-				"data" : [],
-				"tab_name" : "people",
-				"socket_id" : socket_id,
-				"replica_data": replica, 
-				"company_id" : company_id
-				}
-
+								"timestamp": data_dict.get("timestamp",""),
+								"company_name" :company_name,
+								"data" : [],
+								"tab_name" : "people",
+								"socket_id" : socket_id,
+								"replica_data": replica, 
+								"company_id" : company_id
+							}
+			
+			data_for_ppt = {
+								"data" : {},
+								"company_data": data_dict["company_dict"],
+								"ppt_name" : received_timestamp,
+								"tab_label" : "key_people",
+								"channel" : channel,
+								"socket_id" : socket_id,
+								"ppt_found" : ppt_flag,
+								"ppt_flag": ppt_flag
+							}
+			
 			if data_from_redis == "redis":
+				
 				print "Data received from redis !!!"
 				data_to_node = data_dict[unique_id]["company_data"]
 				data_to_node["sId"] = socket_id
+				print "ppt flag : ",ppt_flag
+				if "people_data" in data_to_node and not ppt_flag:
+					data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
+					self.pptCall(data_for_ppt)
 			else:
 				for source, val in data_dict[unique_id].iteritems():
 					crawled_timestamp_dict[source] = str(val['crawled_timestamp'])
@@ -485,14 +495,6 @@ class PeopleSender(object):
 							if "fresh_data" in data:
 								del data['fresh_data']
 							self.mongo_obj.storeCompanyDataWithSource(data)
-					
-				
-				ppt_found_flag = False
-				if unique_id:
-					for source in data_dict[unique_id].keys():
-						ppt_found_flag = data_dict[unique_id][source].get('ppt_found', False)
-						if ppt_found_flag:
-							break
 				
 				source_link = [] 
 				data_to_node = {
@@ -510,7 +512,7 @@ class PeopleSender(object):
 										"tab_label" : "key_people",
 										"channel" : channel,
 										"socket_id" : socket_id,
-										"ppt_found" : ppt_found_flag,
+										"ppt_found" : ppt_flag,
 										"ppt_flag": ppt_flag
 								}
 				

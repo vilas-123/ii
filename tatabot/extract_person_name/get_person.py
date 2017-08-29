@@ -38,32 +38,27 @@ class PersonFinder():
 	
 			billionaires_cursor = self.billionaires_collection.find({"name":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
 			people_cursor = self.people_collection.find({"name":{"$regex":"\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
-			names_to_check = []
-			clean_names_to_check= []
+			names_to_check = {}
 			for each in chain(billionaires_cursor, people_cursor):
 				if "name" in each and each["name"]:
 					db_name = each["name"]
 					db_name = db_name.strip().lower()
 					cleaned_db_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',db_name))
-					names_to_check.append(db_name)
-					clean_names_to_check.append(cleaned_db_name)
-			
-			names_to_check = list(set(names_to_check))
-			names_to_check.sort(key=len, reverse= True)
-			clean_names_to_check = list(set(clean_names_to_check))
-			clean_names_to_check.sort(key=len, reverse= True)
-	
-			for db_name in names_to_check:
+					names_to_check[db_name] = db_name
+					if db_name != cleaned_db_name:
+						names_to_check[cleaned_db_name] = db_name
+
+			sorted_check_names_list = names_to_check.keys()
+			sorted_check_names_list.sort(key=lambda x:len(x.split()), reverse= True)
+
+			for db_name in sorted_check_names_list:
 				if db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',query):
-					person_name = db_name
+					person_name = names_to_check[db_name]
 					break
-					
-			if not person_name:
-				for cleaned_db_name in clean_names_to_check:
-					if cleaned_db_name and re.findall(r'\b(' + re.escape(cleaned_db_name) + r')\b',cleaned_query):
-						person_name = db_name
-						break
-	
+				elif db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',cleaned_query):
+					person_name = names_to_check[db_name]
+					break
+
 			if not person_name:
 				key_peoples = [ each.lower().strip() for each in self.key_people_list if each.strip()]
 				celebrities = [ each["name"].lower().strip() for each in self.celebrities if "name" in each and each["name"].strip() ]

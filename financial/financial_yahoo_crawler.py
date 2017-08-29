@@ -67,7 +67,7 @@ class FinancialDetailsYahoo(object):
                 format1= str(span.text).split()[-1].strip().upper()
                 break
         if not format1:
-            format1="THOUSANDS"
+            format1="MILLION"
         return str(currency).upper(),format1
 
     def getYahooFinancials(self, company_json, mongo_company_name, org_company_id, original_company_name):

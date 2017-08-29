@@ -17,6 +17,7 @@ from socketIO_client import SocketIO
 from pptx import Presentation
 import traceback
 from pymongo import MongoClient
+from ppt.selected_tab_ppt import Selected_Tab_Ppt
 
 class GenPPT(object):
     
@@ -66,56 +67,62 @@ class GenPPT(object):
             map(lambda x : self.make_all_dir(x), self.dir_list)
             out = None
             json_data  = json.loads(job.data)
-            ppt_data = json_data["data"]
-            company_name = ""
-            company_id = ""
-            company_data = json_data.get("company_data",[])
-            if company_data:
-                #other parameters are not available in company_data
-                company_name = company_data[0].get("company_name","")
-                company_id = company_data[0].get("id","")
-            ppt_name = self.getpptName(company_name)
-            func_to_call = str(json_data["tab_label"])
-            channel = json_data["channel"]
-            gen_ppt = False
-            if company_id:
-                company_name = self.find_in_mongo(company_id)
-                print "call for ", func_to_call, company_name
-                # gen_ppt = json_data['gen_ppt']
-                socket = json_data["socket_id"]
-                if gen_ppt:
-                    self.ppt_vendor(company_name, json_data, ppt_name, company_id)
-                else:
-                    data_link = ""
-                    type_dct = {"overview" : "company_overview", "finance" : "financial_overview",
-                                "swot" : "swot", "strategy" : "strategy", "ict" : "ict",
-                                "key_people" : "key_people", "recent_development" : "recent_development",
-                                "geographic" : "geographical_presence", "client_relation" : "client_relations"}
-                    if company_name:
-                        data_link = "http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/?company="+ company_name+"&section="+type_dct[func_to_call]
-                    data = {
-                        "company_name":company_name,
-                        "data" : ppt_data,
-                        "data_link" : data_link
-                    }
-                    
-                    if ppt_data:
-                        tcsppt_obj = GenPPT()
-                        link = self.functionCall[func_to_call](data,func_to_call,ppt_name, self.prs_default, company_id, tcsppt_obj)
-                    # check if ppt_name exists in redis
-                    redis_keys = self.redis_obj.keys(pattern = company_id)
-    
-                    if company_id not in redis_keys:
-                        self.redis_obj.setex(company_id, self.ttl, json.dumps({func_to_call:data}))
-                    # if present this will reflect the number of calls to be made
-                    existing_labels  = json.loads(self.redis_obj.get(company_id))
-                    if func_to_call not in existing_labels.keys():
-                        existing_labels[func_to_call] = data
-                        self.redis_obj.setex(company_id, self.ttl, json.dumps(existing_labels))
-                        existing_labels = json.loads(self.redis_obj.get(company_id))
-                    if len(existing_labels.keys()) == self.max_calls :
-                        print "Final ppt generation started"
+            if json_data.get("selected_tab_flag",False):      
+                return Selected_Tab_Ppt().main(json_data)
+            else :
+                ppt_data = json_data["data"]
+                company_name = ""
+                company_id = ""
+                company_data = json_data.get("company_data",[])
+                if company_data:
+                    #other parameters are not available in company_data
+                    company_name = company_data[0].get("company_name","")
+                    company_id = company_data[0].get("id","")
+                ppt_name = self.getpptName(company_name)
+                func_to_call = str(json_data["tab_label"])
+                channel = json_data["channel"]
+                gen_ppt = False
+                if company_id:
+                    company_name = self.find_in_mongo(company_id)
+                    print "call for ", func_to_call, company_name
+                    # gen_ppt = json_data['gen_ppt']
+                    socket = json_data["socket_id"]
+                    if gen_ppt:
                         self.ppt_vendor(company_name, json_data, ppt_name, company_id)
+                    else:
+                        data_link = ""
+                        type_dct = {"overview" : "company_overview", "finance" : "financial_overview",
+                                    "swot" : "swot", "strategy" : "strategy", "ict" : "ict",
+                                    "key_people" : "key_people", "recent_development" : "recent_development",
+                                    "geographic" : "geographical_presence", "client_relation" : "client_relations"}
+                        if company_name:
+                            data_link = "http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/?company="+ company_name+"&section="+type_dct[func_to_call]
+                        data = {
+                            "company_name":company_name,
+                            "data" : ppt_data,
+                            "data_link" : data_link
+                        }
+                        
+                        if ppt_data:
+                            tcsppt_obj = GenPPT()
+                            link = self.functionCall[func_to_call](data,func_to_call,ppt_name, self.prs_default, company_id, tcsppt_obj)
+                        # check if ppt_name exists in redis
+                        redis_keys = self.redis_obj.keys(pattern = company_id)
+        
+                        if company_id not in redis_keys:
+                            self.redis_obj.setex(company_id, self.ttl, json.dumps({func_to_call:data}))
+                        # if present this will reflect the number of calls to be made
+                        existing_labels  = json.loads(self.redis_obj.get(company_id))
+                        if func_to_call not in existing_labels.keys():
+                            existing_labels[func_to_call] = data
+                            self.redis_obj.setex(company_id, self.ttl, json.dumps(existing_labels))
+                            existing_labels = json.loads(self.redis_obj.get(company_id))
+                        print existing_labels.keys(),len(existing_labels.keys())
+                        if len(existing_labels.keys()) == self.max_calls :
+                            print "Final ppt generation started"
+                            self.ppt_vendor(company_name, json_data, ppt_name, company_id)
+                            print "call returned from ppt_vendor, clearing data from redis ..."
+                            self.redis_obj.delete(company_id)
         except Exception as e:
             print e, traceback.format_exc()
             # print json.loads(job.data)
@@ -154,7 +161,6 @@ class GenPPT(object):
                                       "data_link" : existing_labels[label]["data_link"]}
                     tcsppt_obj = GenPPT()
                     link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, company_id, tcsppt_obj, save_in_other = True)
-            
             self.util_func["delete"](link, 0)
             self.redis_obj.delete(company_id)
             mongo_obj = MongoClient()

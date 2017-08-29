@@ -52,12 +52,15 @@ class StrategyPpt():
                 font.bold = False  
         return slide , shapes 
 
-    def deleteSlide(self,prs_path, index):   
-        prs = Presentation(prs_path)
-        rId = prs.slides._sldIdLst[index].rId
-        prs.part.drop_rel(rId)
-        del prs.slides._sldIdLst[index]
-        prs.save(prs_path)
+    def deleteSlide(self,prs_path, index):
+        try:
+            prs = Presentation(prs_path)
+            rId = prs.slides._sldIdLst[index].rId
+            prs.part.drop_rel(rId)
+            del prs.slides._sldIdLst[index]
+            prs.save(prs_path)
+        except Exception:
+            print "ERROR in deleteSlide",traceback.format_exc()
         
     def add_title_slide(self,title,ppt_name, path):        
         slides, shapes = self.slide_shapes(4)

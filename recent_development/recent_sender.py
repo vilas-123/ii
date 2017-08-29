@@ -99,7 +99,7 @@ class RecentDevSender(object):
                 print "Exception in recent sender", e
 
 
-            if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
+            if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
                 data_changed = [ True ]
                         
             if not ppt_found_flag and not "ppt_flag" in data_dict:

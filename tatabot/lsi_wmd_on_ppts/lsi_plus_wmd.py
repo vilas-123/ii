@@ -26,6 +26,8 @@ from sklearn.feature_extraction.text import CountVectorizer
 
 class Model(object):
     def __init__(self):
+        with open("../worker_name.config","r") as config_file:
+            self.worker_name_config = json.load(config_file)
         self.first_init = 0
         self.wnl = WordNetLemmatizer()
         self.min_sent_size = 2
@@ -394,10 +396,39 @@ class LsiWmd(Helper, Model):
                     final_res = [final_res[0]]
         except Exception:
             print traceback.format_exc()
-        if not final_res:
-            no_resp_text = random.choice(self.randomResp)
-            final_res = [[0, (0, no_resp_text), "", ""]]
+        # if not final_res:
+        #     no_resp_text = random.choice(self.randomResp)
+        #     final_res = [[0, (0, ""), "", ""]]
+            
+        self.finalRespGen(final_res, data)
         return json.dumps(final_res)
+
+
+    
+    def finalRespGen(self, sharepoint_result_list, data):
+        print "sharepoint_result_list", sharepoint_result_list
+        data["response_text"] = ""
+        data["channel"] = "sharepoint"
+        append_text = ""
+        if len(sharepoint_result_list) == 1:
+            if sharepoint_result_list[0][0] != 0:
+                append_text = random.choice(["Please have a look at below document", "I found the following document in my knowledge base", "I think below document might be useful", "Have a look at this", "You may like this", "I have this document for you to check", "Have a quick glance at this"])
+        elif sharepoint_result_list:
+            append_text = random.choice([ "Have a look at these docs", "It may be helpful", "I am not sure but this is what I found", "May be these might help you", "May be these are something you are looking for"])
+        for result in sharepoint_result_list:
+            prop_file = result[2].replace("sharepoint/test_propensity/", "")
+            pdf_file = "test_pdf_files/" + prop_file
+            wo_extension = os.path.splitext(pdf_file)[0]
+            wo_extension = wo_extension + ".pdf#page=" + str(result[1][0] + 1)
+            if result[0] != 0:
+                hyper_link = 'Preview - <a href="javascript:void(0)" class="iframe_open" data_file="' + wo_extension + '">'+prop_file+'</a>'
+                data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + " <br><br>"
+            else:
+                data["response_text"] += result[1][1] + " <br><br>"
+        if data["response_text"]:
+            data["response_text"] = append_text + "<br>" + data["response_text"]
+        print "\n\n\n\n\ncalling decider", data["response_text"], "\n\n\n\n\n"
+        self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data), background = True)
 
 if __name__ == '__main__':
     lsi_wmd_obj = LsiWmd()

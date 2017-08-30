@@ -113,8 +113,11 @@ class TataChatClass(object):
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
-
             
+            sharepoint_query = self.checkSharepoint(user_query)
+            if sharepoint_query: json_data["selection_type"] = "sharepoint"
+            print "SHAREPOINT ===>", sharepoint_query
+
             # print json.dumps(redis_data, indent =4
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
@@ -242,7 +245,7 @@ class TataChatClass(object):
             #added this bcoz sometimes bot_responder receives call before we save redis_data
             if user_query: redis_data["query_context"] = user_query
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
-            if not response["response_text"]:
+            if not response["response_text"] and not sharepoint_query:
                 if company_name or channel == "sharepointbot" :
                     # if not redis_data['classifier_label']:
                     #     print "\nCalling Light API..."
@@ -259,33 +262,6 @@ class TataChatClass(object):
                     #     redis_data["company_suggestion_asked"] = False
                     if self.checkReport(str(user_query)):
                         response["response_text"] = self.handleReport(json_data, redis_data)
-                    elif channel == "sharepointbot":
-                        stripped_name = ""
-                        if redis_data["company_dict"]: stripped_name = redis_data["company_dict"][0]["stripped_name"]
-                        #TODO call sharepoint script
-                        response["response_text"] = ""
-                        data_for_sharepoint = {"query": user_query, "company": stripped_name}
-                        sharepoint_result = self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint))
-                        sharepoint_result_list = json.loads(sharepoint_result.result)
-                        print "sharepoint_result_list", sharepoint_result_list
-                        append_text = ""
-                        if len(sharepoint_result_list) == 1:
-                            if sharepoint_result_list[0][0] != 0:
-                                append_text = random.choice(["Please have a look at below document", "I found the following document in my knowledge base", "I think below document might be useful", "Have a look at this", "You may like this", "I have this document for you to check", "Have a quick glance at this"])
-                        else:
-                            append_text = random.choice(["This is what I found for you", "Have a look at these docs", "It may be helpful", "I am not sure but this is what I found", "May be these might help you", "May be these are something you are looking for"])
-                        for result in sharepoint_result_list:
-                            prop_file = result[2].replace("sharepoint/test_propensity/", "")
-                            pdf_file = "test_pdf_files/" + prop_file
-                            wo_extension = os.path.splitext(pdf_file)[0]
-                            wo_extension = wo_extension + ".pdf#page=" + str(result[1][0] + 1)
-                            if result[0] != 0:
-                                hyper_link = 'Preview - <a href="javascript:void(0)" class="iframe_open" data_file="' + wo_extension + '">'+prop_file+'</a>'
-                                response["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + " <br><br>"
-                            else:
-                                response["response_text"] += result[1][1] + " <br><br>"
-                        response["response_text"] = append_text + "<br>" + response["response_text"]
-                        print "\n\n\n\n\ncalling sharepoint", response["response_text"], "\n\n\n\n\n"
                     else:
                         # if special_person or not redis_data["classification"]:
                         if person_name and company_name and self.checkPersonTypeQuery(user_query, person_name):
@@ -416,6 +392,7 @@ class TataChatClass(object):
         return flag
 
     def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id):
+        
         redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
@@ -477,6 +454,15 @@ class TataChatClass(object):
         # print results
         if results:
             redis_data, response = self.nameCompanySetter(redis_data, results, response, json_data, user_query)
+            
+        data_for_sharepoint = deepcopy(json_data)
+        data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
+        if redis_data["company_dict"]:
+            data_for_sharepoint["company"] = redis_data["company_dict"][0].get("stripped_name","")
+        else:
+            data_for_sharepoint["company"] = user_query
+            
+        self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
         ##############################spell corrector###########################################
         print "-"*100, "\nBefore : ",user_query
         user_query = self.spell_correct.master(user_query, redis_data["company_name"], redis_data["person_name"])
@@ -570,6 +556,18 @@ class TataChatClass(object):
         if re.search(r'' + '|'.join(regex_pattern), query):
             report_flag = True
         return report_flag
+    
+    def checkSharepoint(self, query):
+        
+        query = re.sub(r'\s+', ' ', query)
+        query = query.strip()
+        report_flag = False
+
+        regex_pattern = [ "@sharepoint", "#sharepoint"]
+        if re.search(r'' + '|'.join(regex_pattern), query):
+            report_flag = True
+        return report_flag
+    
 
     def handleClassifiedQuery(self, user_query, json_data, redis_data):
         response_text = ""
@@ -646,6 +644,7 @@ class TataChatClass(object):
             redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = data
             redis_data["query_details"]["replica_data"] = replica_data
+            
             response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]

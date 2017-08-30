@@ -113,7 +113,7 @@ class TataChatClass(object):
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
-
+            
             sharepoint_query = self.checkSharepoint(user_query)
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
             print "SHAREPOINT ===>", sharepoint_query
@@ -392,6 +392,7 @@ class TataChatClass(object):
         return flag
 
     def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id):
+        
         redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
@@ -455,7 +456,7 @@ class TataChatClass(object):
             redis_data, response = self.nameCompanySetter(redis_data, results, response, json_data, user_query)
             
         data_for_sharepoint = deepcopy(json_data)
-        
+        data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
         if redis_data["company_dict"]:
             data_for_sharepoint["company"] = redis_data["company_dict"][0].get("stripped_name","")
         else:
@@ -557,7 +558,7 @@ class TataChatClass(object):
         return report_flag
     
     def checkSharepoint(self, query):
-        query = re.sub(r'[^a-z0-9 ]', ' ', query.lower())
+        
         query = re.sub(r'\s+', ' ', query)
         query = query.strip()
         report_flag = False
@@ -643,6 +644,7 @@ class TataChatClass(object):
             redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = data
             redis_data["query_details"]["replica_data"] = replica_data
+            
             response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]

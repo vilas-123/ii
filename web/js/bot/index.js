@@ -275,7 +275,12 @@ $(document).ready(function () {
     }else{
         console.log("3423423423");
         return text.replace(urlRegex, function(url) {
-        return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+            if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
+                return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
+            } else {
+                return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';       
+            }
+        
         });
     }
   }

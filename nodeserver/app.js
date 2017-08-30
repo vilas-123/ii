@@ -843,7 +843,7 @@ socket.on("connected", function(data) {
   socket.on('tata_ppt', function(data){
       console.log("\n\t path", data.path);
       socket_id = data.sId;
-      io.to(socket_id).emit("tata_download_link_to_ui", data.path);
+      io.to(socket_id).emit("tata_download_link_to_ui", {"link_str":data.path});
   });
   socket.on('tata_profile', function(data){
       // console.log("\n\t profile", data);
@@ -1526,7 +1526,7 @@ socket.on("connected", function(data) {
               data = JSON.parse(data);
               console.log("000000000000",data);
               var final_data = {};
-              final_data['link'] = data.link;
+              final_data['link_str'] = data.link;
               final_data['flag'] = "selected";
 
               socket.emit("tata_download_link_to_ui", final_data);

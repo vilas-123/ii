@@ -71,11 +71,11 @@ $(document).ready(function() {
     //tabs checkbox values collected in array
 
     // var selectedTabList = [];
-   
+
 
     // $("input[name=tabList]").change(function(){{
 
-    //   if($(this).prop('checked')==true){        
+    //   if($(this).prop('checked')==true){
     //     selectedTabList.push($(this).val());
 
     //   }else if($(this).prop('checked')!==true){
@@ -86,18 +86,18 @@ $(document).ready(function() {
     //   }
 
     //   console.log(selectedTabList);
-      
+
     // }});
 
     // console.log("+++", selectedTabList);
 
     function selectTabList(){
       var selectedTabList = [];
-   
+
 
     $("input[name=tabList]").change(function(){{
 
-      if($(this).prop('checked')==true){        
+      if($(this).prop('checked')==true){
         selectedTabList.push($(this).val());
 
       }else if($(this).prop('checked')!==true){
@@ -108,14 +108,14 @@ $(document).ready(function() {
       }
 
       console.log("selectTabList:", selectedTabList);
-      
+
     }});
 
     }
 
     selectTabList();
-    
-    
+
+
 
 
 
@@ -1838,11 +1838,11 @@ function createDownloadLink(link){
     // },2000);
 
     if (link.flag && link.flag == 'selected') {
-        window.open(link.link, '_blank');
+        window.open(link.link_str, '_blank');
     } else {
-      if (link.link) {
+      if (link.link_str) {
          console.log("lllllllllinkrrrrrr",typeof link);
-        btn.prop('href',link.link);
+        btn.prop('href',link.link_str);
       } else {
         console.log("lllllllllink",link);
         btn.prop('href',link);

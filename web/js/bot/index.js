@@ -47,6 +47,19 @@ if (headers.split("\n").length > 4) {
     console.log(remote_ip)
 }
 
+function clearHtml() {
+    $('#anual_financial').html('');
+    $('#quarterly').html('');
+    $('#byFunction').html('');
+    $('#byChannel').html('');
+    $('#bySegment').html('');
+    $('#addText_byChannel').html('');
+    $('#addText_byFunction').html('');
+    $('#addText_bySegment').html('');
+    //$('.logo_middle').html('');
+    $('.source_links').html('');
+  }
+  
 function changeStats(stats) {
     var status = stats.status;
     console.log("going ot change status")
@@ -527,18 +540,7 @@ $(document).ready(function () {
         }
     }
 
-  function clearHtml() {
-    $('#anual_financial').html('');
-    $('#quarterly').html('');
-    $('#byFunction').html('');
-    $('#byChannel').html('');
-    $('#bySegment').html('');
-    $('#addText_byChannel').html('');
-    $('#addText_byFunction').html('');
-    $('#addText_bySegment').html('');
-    //$('.logo_middle').html('');
-    $('.source_links').html('');
-  }
+  
 
     function converPercentageFormat(data_to_convert) {
         if (data_to_convert instanceof Array){

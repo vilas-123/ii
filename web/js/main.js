@@ -122,6 +122,9 @@ function convertDataForIntentChart(data){
             text: ''
         }
     },
+    credits: {
+       enabled: false
+   },
     legend: {
         layout: 'vertical',
         align: 'right',

@@ -1450,7 +1450,10 @@ def feedbackPattern(product_list,cat_index,ven_index):
         temp_list.append(each_str.strip()+button_htm)
     return temp_list
 
-def vendorFeature(vendor_json, user_query, comp_data):
+def vendorFeature(vendor_data, user_query, comp_data):
+    vendor_json = []
+    if "company_data" in vendor_data and vendor_data["company_data"]:
+        vendor_json = vendor_data["company_data"] 
     print "inside vendorfeature"
     # with open("vendor.json") as fr:
     #     vendor_json = json.load(fr)
@@ -1459,7 +1462,7 @@ def vendorFeature(vendor_json, user_query, comp_data):
         sequence = "<br><br>".join(map(lambda vendor: "<b>" + vendor[1]["category"] + "</b><br>&nbsp;&nbsp;" + vendorPattern(vendor[1]["vendorList"],vendor[0]) if "vendorList" in vendor[1] and vendor[1]["vendorList"] else "",enumerate(vendor_json)))
     except Exception, e:
         print "Error in vendorFeature:\n", traceback.format_exc()
-    return sequence
+    return sequence, {}, []
 
 
 # def vendorFeature(vendor_json, user_query, comp_data):

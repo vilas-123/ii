@@ -43,7 +43,7 @@
     "initial_msg_worker" : "tatacomm_initial_msg_worker",
     "bot_responder" : "tatacomm_bot_responder",
     "swot_sources": ["kable"],
-    "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search"],
+    "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search", "pivotal"],
     "recent_sources": ["bloomberg", "kable", "prnews", "agent3", "press_release"],
     "geographic_sources": ["kable", "excel", "ask"],
     "ict_sources": ["kable"],

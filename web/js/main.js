@@ -39,12 +39,12 @@ if (headers.split("\n").length > 4) {
  var map_dct_tab_sec= {
             "overview" : "sec1", "finance" : "sec2", "swot" : "sec3",
             "strategy" : "sec4", "ict" : "sec5", "people" : "sec6",
-            "development" : "sec7", "geographical_presence" : "sec8", "client_relations" : "sec9"
+            "development" : "sec7", "geographical_presence" : "sec8", "client_relations" : "sec9", "vendor": "sec10"
     }
     var map_dct_tab = {
             "overview" : "overview", "finance" : "finance", "swot" : "swot",
             "strategy" : "strategy", "ict" : "ict", "people" : "people",
-            "development" : "recent_development", "geographical_presence" : "geographical_presence", "client_relations" : "client_relation"
+            "development" : "recent_development", "geographical_presence" : "geographical_presence", "client_relations" : "client_relation","vendor":"vendor"
 
         }
 
@@ -52,7 +52,7 @@ if (headers.split("\n").length > 4) {
 
 function tabFeedbackBtn(tab_name, not_empty_data) {
 
-   
+
 
     var sec_name = map_dct_tab_sec[tab_name];
     var tab_orig_name = map_dct_tab[tab_name]
@@ -66,14 +66,14 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 
 
       if(!not_empty_data){
-        
+
         $(class_sec).siblings().hide();
         var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div>';
         $(class_sec).append(er_html);
       } else {
         $(class_sec).siblings().show();
       }
-    
+
 
 
 
@@ -144,6 +144,7 @@ function setSource(sec, source){
 
           for(var key in table_json.overview){
               if (table_json.overview[key] && table_json.overview[key] !== '' && table_json.overview[key].length > 0){
+
                   btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                   if(key == "description"){
                       if(table_json.overview['summarized_description'] !== ''){
@@ -164,6 +165,11 @@ function setSource(sec, source){
                       }
 
                   }
+                  if (key == "subsidiary") {
+                    if (checkObject(table_json.overview[key])) {
+                        createSubsidery(table_json.overview[key], btn_html);
+                    }
+                  }
               }
           }
               if (table_html.length > 0) {
@@ -177,6 +183,7 @@ function setSource(sec, source){
               }
 
         }
+
 
 
 
@@ -201,7 +208,7 @@ function setSource(sec, source){
 
     // swot analysis
     function swot(swot_json) {
-    
+
         //swot_json = {"company_data":{"source_link":["http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329"],"summary":"Citrix Systems, Inc. (Citrix) is a provider of virtualization, networking and cloud infrastructure solutions. It undertakes the designing, development and marketing of technology solutions that enable information technology (IT), services to be securely delivered on demand. The company extensive sales channel partners, research and development activities and technology alliances are its strengths, while patent infringement concerns could be cause for concern. The company could benefit from strategic acquisitions, growing cloud computing markets and strategic initiatives. Nevertheless, its performance could be affected by competitive environment, rapid technological changes and foreign exchange risks.","swot":{"weaknesses_summarized":[{"Description":"The company was involved in patent infringement litigations with some of Digital Verifications Systems, Collaborative Agreements, Xanthus Data Technologies and Clouding Corp among others.","Sequence":"2","Type":"Weaknesses","Id":"284161","Title":"Patent Infringement Concerns"}],"opportunities_summarized":[{"Description":"In January, the company acquired Unidesk, technological company.","Sequence":"1","Type":"Opportunities","Id":"284162","Title":"Strategic Acquisitions"},{"Description":"In May, the company announced the expansion of its strategic partnership with Microsoft, to help businesses embrace digital transformation with cloud and mobility.In February 2016, the company entered into Citrix Service Providers (CSP) agreement with Cloud DC Inc., a cloud company.","Sequence":"1","Type":"Opportunities","Id":"284164","Title":"Growth initiatives"},{"Description":"In terms of variants of cloud, Software-as-a-Service (SaaS) is projected to remain the most popular cloud computing solution among enterprises with 56.9% of the market share by 2020, followed by Infrastructure-as-a-Service (IaaS) and Platform-as-a-Service (PaaS) with 24.8% and 18.3% market share, respectively.","Sequence":"4","Type":"Opportunities","Id":"284163","Title":"Cloud Computing Markets "}],"strengths_summarized":[{"Description":"The company markets and licenses its products and services through multi-channels worldwide.","Sequence":"2","Type":"Strengths","Id":"284158","Title":"Extensive Sales Channel Partners "},{"Description":"Citrix research and development (R&D) activities focuses on the development of new products and core technologies and also to enhance the performance, functionality, reliability and flexibility of its solutions. In FY2016, the company incurred expenditure of US$489.2 million on its R&D activities, which accounted for 14.5% of the company’s total revenue. The company software development teams expertise spans across extensible markup language based software development, multi-tier web-based application development and deployment, SSL secure access, hypervisor technologies, networking technologies, VoIP based audio technology, web-based video technology and building SaaS. Such strong focus on R&D enabled the company to develop technologies such as Citrix HDX, Citrix Smart Access, NetScaler Software packet engine, NetScalern Core Technology, Xen Mobile, Citrix Internet Overlay Platform, Citrix PST/VoIP bridge and HD faces in GoToMeeting, GoTo Webinar and GoToTraining. ","Sequence":"2","Type":"Strengths","Id":"284159","Title":"Research and Development"},{"Description":"Strong partnerships and alliances such as these facilitate the company in developing and offering critical end-use solutions.","Sequence":"2","Type":"Strengths","Id":"284160","Title":"Technology Alliances "}],"weaknesses":[{"Title":"Patent Infringement Concerns","Id":"284161","Type":"Weaknesses","Description":"Citrix was involved in patent infringement issues, which led to litigations. Lawsuits, including regulatory actions and patent infringement issues, may lead to adverse verdicts and recovery of large and indeterminate amounts or otherwise limit its operations.  The company was involved in patent infringement litigations with some of Digital Verifications Systems, Collaborative Agreements, Xanthus Data Technologies and Clouding Corp among others.  In May 2016, Digital Verification Systems filed a patent infringement lawsuit against Citrix for infringement of U.S. Patent No. 9,054,860. Patent infringement litigations are expensive to defend and can result in the award of damages and injunctions that could prevent the manufacture and sale of products or force the company to make royalty payments in order to continue selling the affected products.","Sequence":"2"}],"threats_summarized":[{"Description":"In mobility application market, the company faces competition from Adobe Connect, Cisco, WebEx, TeamViewer, Microsoft Lync and Skype, BlueJeans, AT&T, BT, Intercall, PGi, RingCentral, Verizon and Vonage.","Sequence":"4","Type":"Threats","Id":"284165","Title":"Competitive Environment"},{"Description":"To minimize risks from currency fluctuations, the company could involve in foreign exchange hedging activities by entering into foreign exchange forward contracts.","Sequence":"5","Type":"Threats","Id":"284167","Title":"Foreign Exchange Risks"},{"Description":"The technology market is subject to rapid changes, and to compete effectively, the company must continually introduce new products that achieve market acceptance. The IT enabled communication equipment industry is characterized by fast technological changes, evolving industry standards, changing market conditions and frequent new product and service introductions and enhancements. The introduction of products using new technologies or the adoption of new industry standards can make the existing products or products under development obsolete or unmarketable. In order to remain competitive and increase its sales, the company needs to adapt to the rapidly changing business environment.","Sequence":"6","Type":"Threats","Id":"284166","Title":"Technological Changes"},{"Description":"The company operates in an industry, where security and privacy of the information used in the transactions is major to the provision of services. The firm employs information security and forensics firms and advanced technologies to address issues related to the processing system security. Any unauthorized access to its processing system may adversely affect the company's business and lead to the loss of clients.","Sequence":"8","Type":"Threats","Id":"340568","Title":"Breach of Privacy and Security"}],"opportunities":[{"Title":"Strategic Acquisitions","Id":"284162","Type":"Opportunities","Description":"Citrix continues to view acquisitions as a major part of its growth strategy. These acquisitions are intended to augment growth, expand its business with new technologies and products, and enhance its geographical reach. In September, the company announced the acquisition of Norskale, a privately held user environment management company. This could help the company to serve mobility solutions for end users. In January 2016, the company acquired Comtrade’s management packs for Microsoft System Center Operations Manager from Comtrade Systems Software & Tools (Comtrade), a provider of IT infrastructure and application management and monitoring solutions. In January, the company acquired Unidesk, technological company. This could enable the company to grow its solution,.","Sequence":"1"},{"Title":"Growth initiatives","Id":"284164","Type":"Opportunities","Description":"The company implemented certain strategic initiatives aimed at enhancing business operations. The partnership could help the company to meet the requirements of the modern workforce with application and desktop virtualization in the cloud, network delivery and enterprise mobility management In August 2016, Citrix introduced NetScaler CPX Express, a free developer version of NetScaler CPX, that delivers a battle-tested load balancer for microservices app developers. In May, the company announced the expansion of its strategic partnership with Microsoft, to help businesses embrace digital transformation with cloud and mobility.In February 2016, the company entered into Citrix Service Providers (CSP) agreement with Cloud DC Inc., a cloud company. Through this agreement Cloud DC will be a distributor of Citrix licensing. The company expanded its partnership with Microsoft, a technology based company that develops, licenses, and supports software products, services, and devices. ","Sequence":"1"},{"Title":"Cloud Computing Markets ","Id":"284163","Type":"Opportunities","Description":"Cloud-based operations enable enterprises to scale their operations instantly, handle demand fluctuations, and access systems and services over a variety of devices at a lower cost. According to in-house research, the global cloud computing market is expected to grow at a CAGR of 35.1% to reach US$297.2 billion by 2020 from US$66.0 billion in 2015. During the forecast period, public cloud is expected to attract the major share of investments from enterprises with a market share of 58.4%, followed by private cloud (27%) and hybrid cloud (14.6%). In terms of variants of cloud, Software-as-a-Service (SaaS) is projected to remain the most popular cloud computing solution among enterprises with 56.9% of the market share by 2020, followed by Infrastructure-as-a-Service (IaaS) and Platform-as-a-Service (PaaS) with 24.8% and 18.3% market share, respectively. North America is expected to account for 60.3% market share, followed by Europe (20.6%), Asia-Pacific (13.5%), Central and Latin America (4.2%), and the Middle East and Africa (1.4%) during the forecast period. Citrix’s mobility business unit comprises communication cloud and workflow cloud products. ","Sequence":"4"}],"threats":[{"Title":"Competitive Environment","Id":"284165","Type":"Threats","Description":"Though Citrix is one of the leading market players, it faces intense competition from many large and small firms both in the domestic as well as in the international market. Since many of its competitors have a longer operating history, greater brand recognition, established customer and supplier relationships and greater financial resources, it could become difficult for the company to compete with them. Its Windows App Delivery solutions face competition from VMware’s Horizon View product. Its enterprise mobility management product line XenMobile faces competition from VMware, MobileIron,B BlackBerry and others. Citrix delivery networking product NetScaler faces competition from F5 Networks, Inc., Radware and A10 networks. In mobility application market, the company faces competition from Adobe Connect, Cisco, WebEx, TeamViewer, Microsoft Lync and Skype, BlueJeans, AT&T, BT, Intercall, PGi, RingCentral, Verizon and Vonage.  Intense competition could pose challenges to the company. Failure in handling such competition could adversely affect its financial performance and market position.","Sequence":"4"},{"Title":"Foreign Exchange Risks","Id":"284167","Type":"Threats","Description":"Citrix operates in many parts of the world and is exposed to fluctuations in foreign exchange rates. The company reports financials in the US dollar and therefore its revenue is exposed to volatility of the US dollar against other functional currencies. The company denominated its revenues in other currencies such as Australian dollar, Brazilian Real, British Pounds, Canadian dollars, Chinese renminbi, Danish Krone, Euro, Hong Kong dollars, Indian rupees, Japanese yen, Singapore dollars and Swiss francs. Major elements exposed to exchange rate risks include the company’s investments in overseas subsidiaries and affiliates and monetary assets and liabilities arising from business transactions in foreign currencies. To minimize risks from currency fluctuations, the company could involve in foreign exchange hedging activities by entering into foreign exchange forward contracts. However, there could be no assurance that such hedging activities or measures would limit the impact of movements in exchange rates on the company’s results of operations.","Sequence":"5"},{"Title":"Technological Changes","Id":"284166","Type":"Threats","Description":"The technology market is subject to rapid changes, and to compete effectively, the company must continually introduce new products that achieve market acceptance. The IT enabled communication equipment industry is characterized by fast technological changes, evolving industry standards, changing market conditions and frequent new product and service introductions and enhancements. The introduction of products using new technologies or the adoption of new industry standards can make the existing products or products under development obsolete or unmarketable. In order to remain competitive and increase its sales, the company needs to adapt to the rapidly changing business environment.","Sequence":"6"},{"Title":"Breach of Privacy and Security","Id":"340568","Type":"Threats","Description":"The company operates in an industry, where security and privacy of the information used in the transactions is major to the provision of services. The firm employs information security and forensics firms and advanced technologies to address issues related to the processing system security. Any unauthorized access to its processing system may adversely affect the company's business and lead to the loss of clients.","Sequence":"8"}],"strengths":[{"Title":"Extensive Sales Channel Partners ","Id":"284158","Type":"Strengths","Description":"The company markets and licenses its products and services through multi-channels worldwide. Its products and services are marketed and licensed through multi-channels such as value added resellers (VARs), system integrators (SIs), channel distributors, independent software vendors (ISVs), original equipment manufacturers (OEMs), and websites. The company’s SI partners include Accenture, Capgemini, Computer Science Corporation, Dimension Data, Fujitsu, Hewlett Packard, IBM Global Service and Wipro among others. Its ISV program has strong representation in targeted industries including telecommunications, healthcare, and financial services. Its channel partners include Microsoft, Epic Systems Corporation, SAP AG, ESRI, McKesson Corporation, Cerner Corporation, Oracle Corporation, and Siemens Medical Health Solutions, among many others. Also, it has multi-channel distribution agreement with Ingram Micro. Extensive channel network helps the company to serve various enterprises and hundreds of thousands of small businesses worldwide.","Sequence":"2"},{"Title":"Research and Development","Id":"284159","Type":"Strengths","Description":"Citrix research and development (R&D) activities focuses on the development of new products and core technologies and also to enhance the performance, functionality, reliability and flexibility of its solutions. In FY2016, the company incurred expenditure of US$489.2 million on its R&D activities, which accounted for 14.5% of the company’s total revenue. The company software development teams expertise spans across extensible markup language based software development, multi-tier web-based application development and deployment, SSL secure access, hypervisor technologies, networking technologies, VoIP based audio technology, web-based video technology and building SaaS. Such strong focus on R&D enabled the company to develop technologies such as Citrix HDX, Citrix Smart Access, NetScaler Software packet engine, NetScalern Core Technology, Xen Mobile, Citrix Internet Overlay Platform, Citrix PST/VoIP bridge and HD faces in GoToMeeting, GoTo Webinar and GoToTraining. ","Sequence":"2"},{"Title":"Technology Alliances ","Id":"284160","Type":"Strengths","Description":"Citrix has strong alliances with various companies globally in developing robust products and solutions. It signed partnership agreements with the players such as Microsoft, Google and Intel. The company also has alliances with Hewlett-Packard Company, Dell, IBM and Fujitsu which offer workspace services solutions and delivery networking products.  To complement its offerings, the company entered into partnership with companies such as SAP, Samsung, Nutanix and NVIDIA. Through Citrix Ready program, the company has verified over 27,000 products that work with Citrix technologies. Strong partnerships and alliances such as these facilitate the company in developing and offering critical end-use solutions.","Sequence":"2"}]}},"company_name":"citrix systems","crawled_timestamp":"","source_name":"","replica":{"company_data":{"source_link":["https://intelligence.kable.co.uk"],"summary":{"downvote":0,"source_link":"https://intelligence.kable.co.uk","source_name":"kable","upvote":0},"swot":{"weaknesses_summarized":{"downvote":0,"source_link":"https://intelligence.kable.co.uk","source_name":"kable","upvote":0},"opportunities_summarized":{"downvote":0,"source_link":"https://intelligence.kable.co.uk","source_name":"kable","upvote":0},"strengths_summarized":{"downvote":0,"source_link":"https://intelligence.kable.co.uk","source_name":"kable","upvote":0},"weaknesses":{"downvote":0,"source_link":"https://intelligence.kable.co.uk","source_name":"kable","upvote":0},"threats_summarized":{"downvote":0,"source_link":"https://intelligence.kable.co.uk","source_name":"kable","upvote":0},"opportunities":{"downvote":0,"source_link":"https://intelligence.kable.co.uk","source_name":"kable","upvote":0},"threats":{"downvote":0,"source_link":"https://intelligence.kable.co.uk","source_name":"kable","upvote":0},"strengths":{"downvote":0,"source_link":"https://intelligence.kable.co.uk","source_name":"kable","upvote":0}}},"company_name":"oracle"}};
         swot_html = '';
         for1_html = '';
@@ -322,7 +329,7 @@ function enableTabs(tab,sec)
 {
     $('#'+tab).removeClass('disabled');
     $('#'+tab+' a').attr('data-toggle','tab');
-    if($('#'+tab).siblings(':not(.active)').length === 8){
+    if($('#'+tab).siblings(':not(.active)').length === 9){
         console.log("first tab",tab);
         $('#'+tab+' a').click();
     }
@@ -377,7 +384,7 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
     if(tata_strategy && checkObject(tata_strategy.strategy_data) && checkObject(tata_strategy.strategy_data.company_data.source_link)){
         setSource('sec4',tata_strategy.strategy_data.company_data.source_link);
     }
-    
+
     if(tata_strategy && checkObject(tata_strategy.strategy_data) && checkObject(tata_strategy.strategy_data.company_data.data)){
         $('#checkbox_strategy').closest(".tabs_checkbox").css('visibility','visible');
 
@@ -501,7 +508,6 @@ socket.on("tata_ict_to_ui", function(ict_data){
 
             $('#data_msg').html('<p classpdf bg-danger">No Data Found.</p>');
         }
-
         setTimeout(function(){
         $('.loader').hide();
     },1000);
@@ -512,7 +518,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
     }
 });
 function testpeople(){
-  
+
 
   ui_people_data = people_data.people_data;
   // TODO: json .parse in actual data
@@ -634,7 +640,7 @@ function testrecent(){
 socket.on("tata_recent_development_data_to_ui", function(recent_dev){
     console.log("tata_recent_development_data_to_ui .data::: ", recent_dev);
     if(recent_dev && recent_dev.recent_development_data && !$.isEmptyObject(recent_dev.recent_development_data)){
-        
+
         if(checkObject(recent_dev.recent_development_data.company_data)){
             tabFeedbackBtn("development", true)
             createRecentDevelopmentTable(recent_dev.recent_development_data.company_data);
@@ -714,6 +720,25 @@ socket.on("tata_download_link_to_ui", function(link){
     }
 });
 
+socket.on("tata_vendor_data_to_ui", function(data){
+    console.log("tata_vendor_data_to_ui .data::: ", data);
+     if(checkObject(data)){
+        if (checkObject(data.company_data)) {
+          enableTabs('vendor','sec10');
+         call_accordian(data.company_data , "#vendor_data");
+         tabFeedbackBtn("vendor", true);
+         localStorage.setItem('vendor',JSON.stringify(datas));
+         setTimeout(function(){
+         $('.loader').hide();
+        },1000);
+       } else {
+         tabFeedbackBtn("vendor", false);
+       }
+
+    }
+});
+
+
 
 function createInsightTable(table_json) {
 
@@ -777,6 +802,9 @@ function finance(data){
         setTimeout(function(){
             createFinancialData(data.quarterly, 'quarterly');
         },1000);
+   }
+   if (checkObject(data.country_pie_dict)) {
+          createNormalPie(data.country_pie_dict,"Country Wise Revenue", "country_pie");
    }
 }
 
@@ -903,7 +931,7 @@ function insertParam(urlObject)
 }
 
 function clearLocalStorage(){
-    var ar = ["swot","company_overview","strategy", "financial_overview", "ict", "key_people", "recent_development", "client_relations", "geographical_presence", "init_time","swot_data"];
+    var ar = ["swot","company_overview","strategy", "financial_overview", "ict", "key_people", "recent_development", "client_relations", "geographical_presence", "init_time","swot_data", "vendor"];
     for(var row in ar){
        localStorage.removeItem(ar[row]);
     }
@@ -917,6 +945,8 @@ function clearData(){
     $('#overlay_html').html('');
     $('#strengths').html('');
     $('#weaknesses').html('');
+    $('#subsidiary').html('');
+      $('#vendor_data').html('');
     $('#opportunities').html('');
     $('#threats').html('');
     $('#byFunction').html('');
@@ -932,6 +962,7 @@ function clearData(){
     $('#stratergy_div').html('<div class="item active"></div> <!--/slideSec-->');
     $(".ui-autocomplete").html('');
     $("#development_table").html('');
+    $("#country_pie").html('');
     $("#geographical_presence_graph").html('');
     $("#client_table").html('');
     $(".class_sec1").html('');
@@ -943,6 +974,7 @@ function clearData(){
     $(".class_sec7").html('');
     $(".class_sec8").html('');
     $(".class_sec9").html('');
+    $(".class_sec10").html('');
     $(".dwnld-btn").hide();
     $('#sec1').removeClass('active');
     $('#sec2').removeClass('active');
@@ -952,12 +984,13 @@ function clearData(){
     $('#sec7').removeClass('active');
     $('#sec8').removeClass('active');
     $('#sec9').removeClass('active');
-    
+    $('#sec10').removeClass('active');
+
     var checkboxContainer = $(".tabs_checkbox");
-  
+
     checkboxContainer.css('visibility' , 'hidden');
     selected_tab_list = [];
-    var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations"];
+    var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations", "vendor"];
     for(var row in ar){
         $('#'+ar[row]).addClass('disabled');
         $('#'+ar[row]).removeClass('active');
@@ -966,9 +999,9 @@ function clearData(){
         $('#checkbox_'+ar[row]).prop('checked',false);
         selected_tab_list = [];
     }
-    
-    
-    
+
+
+
 
 }
 
@@ -1122,7 +1155,7 @@ jQuery( document ).ready(function() {
                 date = new Date(timestamp);
                 var time_stamp = date.getTime();
                 time_stamp = time_stamp /1000;
-                
+
                 var dataTosSend = {'query': chatMsg, 'timestamp': time_stamp, "remote_ip":remote_ip };
                 clearLocalStorage();
                 localStorage.setItem("init_time",time_stamp);

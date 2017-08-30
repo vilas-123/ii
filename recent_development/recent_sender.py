@@ -78,6 +78,13 @@ class RecentDevSender(object):
                     recent_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], recent_json, "recent_development")
 
                     final_json, replica_json = self.mergeRecent(recent_json)
+                    #---------patch for repeated data in intent data-------
+                    if 'intent_data' in final_json and final_json['intent_data']:
+                        temp_intent = []
+                        for sent in final_json['intent_data']:
+                            if (sent.startswith("Engagement opportunities") or sent.startswith("A recent rise")) and sent not in temp_intent:
+                                temp_intent.append(sent)
+                        final_json['intent_data'] = temp_intent
                     recent_development = self.intoOldRecent(final_json)
 
                     if fresh_data_keys:
@@ -100,7 +107,7 @@ class RecentDevSender(object):
                 print "Exception in recent sender", e
 
 
-            if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
+            if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
                 data_changed = [ True ]
 
             if not ppt_found_flag and not "ppt_flag" in data_dict:

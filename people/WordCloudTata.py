@@ -28,9 +28,9 @@ class GenerateWordCloud(object):
         return word_cloud_string
         
     def generateWordCloud(self, word_string, person_name, company_id):
+        word_cloud_link = ""
         try:
             # word_string = self.processDict(word_cloud_dict)
-            word_cloud_link = ""
             matplotlib.use("Agg")
             print "in gen word cloud"
             img_path = "./web/people_word_cloud/"
@@ -53,7 +53,7 @@ class GenerateWordCloud(object):
         except Exception as e:
             print "=-=-=-=-=-ERROR=-=-=-=-=-=-"
             print traceback.format_exc()
-            return word_cloud_link
+        return word_cloud_link
 
 if __name__ == '__main__':
     obj = GenerateWordCloud()

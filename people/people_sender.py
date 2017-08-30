@@ -358,7 +358,7 @@ class PeopleSender(object):
 				if 'data' in data_for_ppt and 'people' in data_for_ppt['data']:
 					if not len(data_for_ppt['data'].keys()) == 1:
 						del data_for_ppt['data']['people']
-				print "\ncall to ppt worker sent ...\n",data_for_ppt
+				print "\ncall to ppt worker sent ...\n"
 				self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 		except Exception:
 			print "ERROR in pptCall\n",traceback.format_exc()

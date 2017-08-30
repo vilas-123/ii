@@ -39,12 +39,12 @@ var remote_ip = "default-user";
  var map_dct_tab_sec= {
             "overview" : "sec1", "finance" : "sec2", "swot" : "sec3",
             "strategy" : "sec4", "ict" : "sec5", "people" : "sec6",
-            "development" : "sec7", "geographical_presence" : "sec8", "client_relations" : "sec9"
+            "development" : "sec7", "geographical_presence" : "sec8", "client_relations" : "sec9", "vendor": "sec10"
     }
     var map_dct_tab = {
             "overview" : "overview", "finance" : "finance", "swot" : "swot",
             "strategy" : "strategy", "ict" : "ict", "people" : "people",
-            "development" : "recent_development", "geographical_presence" : "geographical_presence", "client_relations" : "client_relation"
+            "development" : "recent_development", "geographical_presence" : "geographical_presence", "client_relations" : "client_relation","vendor":"vendor"
 
         }
 
@@ -144,6 +144,7 @@ function setSource(sec, source){
 
           for(var key in table_json.overview){
               if (table_json.overview[key] && table_json.overview[key] !== '' && table_json.overview[key].length > 0){
+
                   btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                   if(key == "description"){
                       if(table_json.overview['summarized_description'] !== ''){
@@ -164,6 +165,11 @@ function setSource(sec, source){
                       }
 
                   }
+                  if (key == "subsidiary") {
+                    if (checkObject(table_json.overview[key])) {
+                        createSubsidery(table_json.overview[key], btn_html);
+                    }
+                  }
               }
           }
               if (table_html.length > 0) {
@@ -177,6 +183,7 @@ function setSource(sec, source){
               }
 
         }
+
 
 
 
@@ -323,7 +330,7 @@ function enableTabs(tab,sec)
 {
     $('#'+tab).removeClass('disabled');
     $('#'+tab+' a').attr('data-toggle','tab');
-    if($('#'+tab).siblings(':not(.active)').length === 8){
+    if($('#'+tab).siblings(':not(.active)').length === 9){
         console.log("first tab",tab);
         $('#'+tab+' a').click();
     }
@@ -502,7 +509,6 @@ socket.on("tata_ict_to_ui", function(ict_data){
 
             $('#data_msg').html('<p classpdf bg-danger">No Data Found.</p>');
         }
-
         setTimeout(function(){
         $('.loader').hide();
     },1000);
@@ -715,6 +721,25 @@ socket.on("tata_download_link_to_ui", function(link){
     }
 });
 
+socket.on("tata_vendor_data_to_ui", function(data){
+    console.log("tata_vendor_data_to_ui .data::: ", data);
+     if(checkObject(data)){
+        if (checkObject(data.company_data)) {
+          enableTabs('vendor','sec10');
+         call_accordian(data.company_data , "#vendor_data");
+         tabFeedbackBtn("vendor", true);
+         localStorage.setItem('vendor',JSON.stringify(datas));
+         setTimeout(function(){
+         $('.loader').hide();
+        },1000);
+       } else {
+         tabFeedbackBtn("vendor", false);
+       }
+
+    }
+});
+
+
 
 function createInsightTable(table_json) {
 
@@ -778,6 +803,9 @@ function finance(data){
         setTimeout(function(){
             createFinancialData(data.quarterly, 'quarterly');
         },1000);
+   }
+   if (checkObject(data.country_pie_dict)) {
+          createNormalPie(data.country_pie_dict,"Country Wise Revenue", "country_pie");
    }
 }
 
@@ -907,7 +935,7 @@ function insertParam(urlObject)
 }
 
 function clearLocalStorage(){
-    var ar = ["swot","company_overview","strategy", "financial_overview", "ict", "key_people", "recent_development", "client_relations", "geographical_presence", "init_time","swot_data"];
+    var ar = ["swot","company_overview","strategy", "financial_overview", "ict", "key_people", "recent_development", "client_relations", "geographical_presence", "init_time","swot_data", "vendor"];
     for(var row in ar){
        localStorage.removeItem(ar[row]);
     }
@@ -921,6 +949,8 @@ function clearData(){
     $('#overlay_html').html('');
     $('#strengths').html('');
     $('#weaknesses').html('');
+    $('#subsidiary').html('');
+      $('#vendor_data').html('');
     $('#opportunities').html('');
     $('#threats').html('');
     $('#byFunction').html('');
@@ -936,6 +966,7 @@ function clearData(){
     $('#stratergy_div').html('<div class="item active"></div> <!--/slideSec-->');
     $(".ui-autocomplete").html('');
     $("#development_table").html('');
+    $("#country_pie").html('');
     $("#geographical_presence_graph").html('');
     $("#client_table").html('');
     $(".class_sec1").html('');
@@ -947,6 +978,7 @@ function clearData(){
     $(".class_sec7").html('');
     $(".class_sec8").html('');
     $(".class_sec9").html('');
+    $(".class_sec10").html('');
     $(".dwnld-btn").hide();
     $('#sec1').removeClass('active');
     $('#sec2').removeClass('active');
@@ -957,6 +989,8 @@ function clearData(){
     $('#sec8').removeClass('active');
     $('#sec9').removeClass('active');
 
+    $('#sec10').removeClass('active');
+
     var checkboxContainer = $(".tabs_checkbox");
 
     checkboxContainer.css('visibility' , 'hidden');
@@ -966,7 +1000,7 @@ function clearData(){
     $('.swot-sec-overlay').removeClass('animated zoomIn');
     $('.swot-sec-overlay').addClass('animated zoomOut');
 
-    var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations"];
+    var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations", "vendor"];
     for(var row in ar){
         $('#'+ar[row]).addClass('disabled');
         $('#'+ar[row]).removeClass('active');

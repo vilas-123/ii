@@ -16,7 +16,7 @@ class FinanceAccumulator(object):
             
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
         self.all_calls_data = {}
-        self.total_sources = 2
+        self.total_sources = 3
         self.ttl = 80000
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -63,7 +63,8 @@ class FinanceAccumulator(object):
                 data_dict["unique_id"] = unique_id
                 data_dict["source_data"] = {
                     "kable": self.all_calls_data[unique_id].get("kable",{}),
-                    "yahoo" : self.all_calls_data[unique_id].get("yahoo",{})
+                    "yahoo" : self.all_calls_data[unique_id].get("yahoo",{}),
+                    "pivotal" : self.all_calls_data[unique_id].get("pivotal",{})
                 }
                 if not self.all_calls_data[unique_id]["submited"] :
                     self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
@@ -78,7 +79,8 @@ class FinanceAccumulator(object):
             data_dict["unique_id"] = unique_id
             data_dict["source_data"] = {
                 "kable": self.all_calls_data[unique_id].get("kable",{}),
-                "yahoo" : self.all_calls_data[unique_id].get("yahoo",{})
+                "yahoo" : self.all_calls_data[unique_id].get("yahoo",{}),
+                "pivotal" : self.all_calls_data[unique_id].get("yahoo",{})
             }
             if not self.all_calls_data[unique_id]["submited"] :
                 self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)

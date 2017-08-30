@@ -165,6 +165,13 @@
                     	</div>
                     	<a href="#sec9" aria-controls="settings" role="tab"  >Client Relations</a>
 					</li>
+					<li role="presentation" class="disabled" id="vendor" >
+						<!-- <div class="tabs_checkbox">
+                        	<input id="checkbox_vendor" name="tabList" value="vendor" type="checkbox">
+                        	<label for="checkbox_vendor"></label>
+                    	</div> -->
+                    	<a href="#sec10" aria-controls="settings" role="tab"  >Vendor Landscape</a>
+					</li>
 				</ul>
 				<!-- <iframe src="https://docs.google.com/gview?url=http://52.163.95.175:7054/docs/All/1498491150788.pptx&embedded=true" style="width:800px; height:500px;" frameborder="0"></iframe> -->
 				<!-- Tab panes -->
@@ -190,6 +197,9 @@
 							<div class="table-responsive keyfact-table">
 								<table class="table table-bordered table-hover" id="overview_table">
 								</table>
+								<div class="accordian_container" id="subsidiary">
+
+								</div>
 							</div> <!--/table-responsive-->
 
 					</div> <!--/tab1-->
@@ -213,6 +223,11 @@
 							</table>
 						</div>
 						<div class="row financial-sec-outer">
+							<div class="col-lg-12 col-md-12 col-sm-12" id="country_pie">
+
+							</div> <!--/col-md-6-->
+						</div>
+						<div class="row financial-sec-outer">
 							<div class="col-lg-6 col-md-6 col-sm-12" id="anual_financial">
 
 							</div> <!--/col-md-6-->
@@ -220,6 +235,7 @@
 							<div class="col-lg-6 col-md-6 col-sm-12" id="quarterly_financial">
 
 							</div> <!--/col-md-6-->
+
 						</div> <!--/row financial-sec-outer-->
 					</div> <!--/tab2-->
 
@@ -531,6 +547,27 @@
 						</div> <!--/table-responsive-->
 					</div> <!--/tab9-->
 
+					<div role="tabpanel" class="tab-pane" id="sec10" >
+						<div class="class_sec10"></div>
+						<div class="tab-title">
+							<h4>Vendor Landscape</h4>
+							<a id="vendor_tab" style="float:right;"></a>
+							<div class="clearfix"></div>
+						</div> <!--/tab-title-->
+						<div class="row source">
+							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
+						</div>
+
+
+
+							<div class="accordian_container" id="vendor_data">
+
+
+							</div>
+
+
+					</div> <!--/tab10-->
+
 				</div> <!--/tab-content-->
 			</div> <!--/tabSec-->
 
@@ -561,8 +598,11 @@
 
 <script src="js/typeahead.bundle.js"></script>
 <script src="js/dotdotdot.js"></script>
+<script src="js/helper.js"></script>
 <script src="js/custom.js"></script>
+
 <script src="js/main.js"></script>
+
 
 
 </body>

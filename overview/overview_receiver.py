@@ -66,13 +66,14 @@ class OverviewReceiver():
                         crawl_status_list.append(True)
         except Exception as e:
             print "Exception in overview receiver", e
-
+        
         if any(crawl_status_list) or not crawl_status_list :
             self.gm_client.submit_job(str(self.worker_names["overview_kable"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview_iv"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview_wikipedia"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview_bloomberg"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview_ask_search"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_pivotal"]), json.dumps(data_dict), background= True)   
         
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
             data_dict_sender = deepcopy(data_dict)

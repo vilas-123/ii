@@ -17,7 +17,7 @@ var replica_json = "";
 var company_id = "";
 $.ajax({
     type: 'GET',
-    url: '../../ui_config_bot.json',
+    url: '../../tata_bot/ui_config_bot.json',
     dataType: 'json',
     success: function(config) {
         serverIp = config.serverip;
@@ -30,6 +30,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+serverUrl = "wss://thelightapp.com"
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -47,6 +48,19 @@ if (headers.split("\n").length > 4) {
     console.log(remote_ip)
 }
 
+function clearHtml() {
+    $('#anual_financial').html('');
+    $('#quarterly').html('');
+    $('#byFunction').html('');
+    $('#byChannel').html('');
+    $('#bySegment').html('');
+    $('#addText_byChannel').html('');
+    $('#addText_byFunction').html('');
+    $('#addText_bySegment').html('');
+    //$('.logo_middle').html('');
+    $('.source_links').html('');
+  }
+  
 function changeStats(stats) {
     var status = stats.status;
     console.log("going ot change status")
@@ -237,6 +251,8 @@ var BuildHTML = function () {
 
 
   $(document).on("click", ".iframe_open", function(){
+    clearHtml()
+    $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
     $("#pdf_show").attr("src", "").html("");
     $("#pdf_show").show();
@@ -526,18 +542,7 @@ $(document).ready(function () {
         }
     }
 
-  function clearHtml() {
-    $('#anual_financial').html('');
-    $('#quarterly').html('');
-    $('#byFunction').html('');
-    $('#byChannel').html('');
-    $('#bySegment').html('');
-    $('#addText_byChannel').html('');
-    $('#addText_byFunction').html('');
-    $('#addText_bySegment').html('');
-    //$('.logo_middle').html('');
-    $('.source_links').html('');
-  }
+  
 
     function converPercentageFormat(data_to_convert) {
         if (data_to_convert instanceof Array){

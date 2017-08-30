@@ -6,7 +6,8 @@ module.exports =  {
         user:"root",
         password:"root",
         connectionLimit:2, //mysql connection pool length
-        database:"tataDb"
+        database:"tataDb",
+	socketPath: '/var/lib/mysql/mysql.sock'
 
 
     }

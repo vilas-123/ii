@@ -1,4 +1,5 @@
 from bs4 import BeautifulSoup
+from common.get_proxy import GetProxyClass
 from fuzzywuzzy import fuzz
 import traceback
 import requests
@@ -11,7 +12,7 @@ class AskReport(object):
             self.dict_comp = json.load(comp_file)
         self.key_list_all_check = ["services","service", "about", "companyinformation", "profileinside","information", "about us", "corporate", "profile", "overview", "corporate profile",  "aboutus" , "companyprofile"]
         self.key_list_all_check.extend(["info" , "who we are"])
-
+        self.proxy_dict = GetProxyClass().getProxy()
         self.remove_words = ["topics", "pdf", "files", "directors", "members", "reports", "policy", "careers", "article", "faq", "business", "phonenumbers", "feedback", "support", "online",       "contact", "locations","facts", "offices", "location","legal", "stock information"]
 
         self.remove_words.extend(["investor" , "research" , "shareholders" , "principle" ,  "facilities","docx" ,"downloads", "download" ,"security", "privacy" ,"page","contactus", "conditions",  "customercare" , "java", "citizenship", "management","tools", "storage"])
@@ -43,7 +44,7 @@ class AskReport(object):
                     url = "http://www.ask.com/web?q=" + company_url +" "+ word
                 else:
                     url = "http://www.ask.com/web?q=" + company +" "+ word
-                response_from_ask = requests.get(url, timeout = 5)
+                response_from_ask = requests.get(url, self.proxy_dict, timeout = 5)
                 soup = BeautifulSoup(response_from_ask.content, 'lxml')
                 main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
                 req_div = main_div.find_all('div', {'class' : 'PartialSearchResults-item'})

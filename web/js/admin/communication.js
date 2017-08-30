@@ -272,6 +272,7 @@ function onlinechat(messages, type, flag){
 function resetButtons(){
   $('.userTxt input[type=button]').prop("disabled",true);
   $('.userTxt input[type=button]').css("width","100%");
+  $('.userTxt .like-btn').remove();
 }
 
 

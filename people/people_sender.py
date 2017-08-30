@@ -467,7 +467,7 @@ class PeopleSender(object):
 				print "Data received from redis !!!"
 				data_to_node = data_dict[unique_id]["company_data"]
 				data_to_node["sId"] = socket_id
-				print "ppt flag : ",ppt_flag
+				print "ppt flag : ",ppt_flag,
 				if "people_data" in data_to_node and not ppt_flag:
 					data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
 					self.pptCall(data_for_ppt)
@@ -536,8 +536,9 @@ class PeopleSender(object):
 	
 					if "people_data" in data_to_node:
 						data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
-	
-					self.pptCall(data_for_ppt)
+					
+					if (call_from == "receiver" and ppt_flag) or (call_from == "accumulator" and is_diff):
+						self.pptCall(data_for_ppt)
 	
 					if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data'] and 'people' in data_to_node['people_data']['company_data']:
 						if not len(data_to_node['people_data']['company_data'].keys()) == 1:

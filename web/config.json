@@ -32,5 +32,5 @@
     "recent_sources": ["bloomberg", "kable", "prnews", "agent3"],
     "geographic_sources": ["kable", "excel", "ask"],
     "ict_sources": ["kable"],
-    "strategy_sources": ["sec"]
+    "vendor_sources" : ["pivotal"]
 }

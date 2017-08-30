@@ -322,8 +322,8 @@ class PriorityCallandCheck(object):
                             elif value['yearly'] or value['quarterly']:
                                 dataToSend_ppt = deepcopy(value)
                     if dataToSend_ppt:
-                        if 'insights' in dataToSend_ppt:
-                            del dataToSend_ppt['insights']
+                        # if 'insights' in dataToSend_ppt:
+                        #     del dataToSend_ppt['insights']
                         data_for_ppt = {
                                         "data" : dataToSend_ppt,
                                         "company_data": data_dict.get("company_data",[]),

@@ -224,7 +224,8 @@ class UpdateFeedback(object):
                                     "_id" : data_dict["_id"],
                                     "uId" : data_dict["socket_id"],
                                     # "timestamp" : data_dict["timestamp"]
-                                    "timestamp" : int(time.time())
+                                    "timestamp" : int(time.time()),
+                                    "feedback_flag" : True
                                     }
 
                     print json.dumps(data_dict, indent = 4)

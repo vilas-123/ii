@@ -83,11 +83,19 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 function convertDataForIntentChart(data){
   var categories_data =  [];
   var series_data = [];
+  $('#intent_chart').show();
+  var cnt = 1;
   for (var row in data) {
     //console.log("_____________",data[row]);
         var sub_series = {};
         sub_series["name"] = heading_processor(row);
         sub_series["data"] = [];
+        if (cnt <= 3) {
+          sub_series["visible"] = true;
+        } else {
+          sub_series["visible"] = false;
+        }
+        cnt++;
       for(var sub_row in data[row]){
         //console.log(data[row][sub_row],"========", row);
         categories_data.push(data[row][sub_row].week);
@@ -547,7 +555,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
             setSource('sec5',ict_data.ict_data.source_link);
         }
         if (ict_data.ict_data.country_list) {
-            
+
         }
 
         tabFeedbackBtn("ict", true)

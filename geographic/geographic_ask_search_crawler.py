@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from common.mongo_get_store import MongoGetStore
 from incf.countryutils import transformations
+from common.get_proxy import GetProxyClass
 from difflib import SequenceMatcher
 from unidecode import unidecode
 from bs4 import BeautifulSoup
@@ -18,6 +19,7 @@ import re
 class AskReport(object):
 	def __init__(self):
 		self.link_list = []
+		self.proxy_dict = GetProxyClass().getProxy()
 		with codecs.open("./geographic/country_city.json", "r",encoding='utf-8', errors='ignore') as fdata:
 			self.city_syn = json.loads(fdata.read())
 			self.city_syn = self.cityStateCleaner(self.city_syn)
@@ -38,6 +40,7 @@ class AskReport(object):
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.worker_names["geographic_ask"]), self.getCountries)
 
+
 	def cityStateCleaner(self, data):
 		to_send = {}
 		for each in data:
@@ -51,9 +54,10 @@ class AskReport(object):
 	def getData(self, company, url):
 		return_link = ""
 		self.link_list = []
+
 		try:
 			temp_data = {}
-			response_from_ask = requests.get(url, timeout = 5)
+			response_from_ask = requests.get(url, self.proxy_dict, timeout = 5)
 			print "link crawling------------>  ", response_from_ask.status_code
 			soup = BeautifulSoup(response_from_ask.content, 'lxml')
 			main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
@@ -77,7 +81,6 @@ class AskReport(object):
 		return temp_data
 
 	def getCountries(self, gjob, gdata):
-
 
 		print "call received"
 		sources = []
@@ -158,10 +161,11 @@ class AskReport(object):
 							to_check = to_check.strip()
 							if re.search(r''+'|'.join(location_synm), to_check.lower()):
 								if key.startswith("https://"):
-									response = requests.get(key, timeout = 5)
+									response = requests.get(key, self.proxy_dict, timeout = 5)
 									new_key = key
 								else:
-									response = requests.get( "http://" + key, timeout = 5)
+
+									response = requests.get("http://" + key, self.proxy_dict, timeout = 5)
 									print "link crawling  " + key + "  ------------>", response
 									new_key =   "http://" + key
 								if response.content:

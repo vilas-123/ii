@@ -48,6 +48,6 @@
     "geographic_sources": ["kable", "excel", "ask"],
     "ict_sources": ["kable"],
     "vendor_sources" : ["pivotal"],
-    "strategy_sources": ["sec"],
+    "strategy_sources": ["sec", "investor_release"],
     "bot_feedback_data_gearman": "tata_bot_feedback_data_gearman"
 }

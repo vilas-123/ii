@@ -20,7 +20,7 @@ from common.get_proxy import GetProxyClass
 class ScrapEdgar(object):
 
     def __init__(self):
-        
+
         self.headings_to_explore = {
             "business":["description of business"],
             "risk factors":["risks related to our business"],
@@ -28,7 +28,7 @@ class ScrapEdgar(object):
             "unresolved staff comments" : ["unresolved sec staff comments"],
             "operating and financial review and prospects" : [],
             "properties" : ["description of property"],
-            
+
         }
         self.url_prefix = "https://www.sec.gov"
         self.business_headings = ['strategi', 'competit', 'research', 'develop', 'market', 'distribut', 'futur', 'enhanc','polici','strateg']
@@ -69,7 +69,7 @@ class ScrapEdgar(object):
             all_rows = table.find_all("tr")
             if self.it_is_a_table(all_rows):
                 table.extract()
-            else:    
+            else:
                 tr_with_content = [tag for tag in all_rows if not self.empty_tag(tag,extract=True)]
                 for row in tr_with_content:
                     cols = row.find_all("td")
@@ -87,7 +87,7 @@ class ScrapEdgar(object):
                 output = key
         return output
 
-    def split_list(self,bold_tags): 
+    def split_list(self,bold_tags):
         res = {}
         try:
             output = {}
@@ -165,7 +165,7 @@ class ScrapEdgar(object):
             # print new_heading_list
             if match and index < len(headings_subheadings_ending_data)-1:
                 new_heading_list.append([headings_subheadings_ending_data[index],headings_subheadings_ending_data[index+1]])
-                    
+
         return new_heading_list
 
     def getHeadings(self,headings_subheadings_ending):
@@ -187,7 +187,7 @@ class ScrapEdgar(object):
         if temp_text:
             regexp = re.compile(r"item\s?(?:\d{1,2}?)[a-c]?\.?", re.I)
             text = re.sub(regexp, "",text).strip()
-            if text: 
+            if text:
                 sent_tokens = sent_tokenize(text)
                 tokens = nltk.word_tokenize(sent_tokens[0])
                 if len(tokens)>4:
@@ -212,7 +212,7 @@ class ScrapEdgar(object):
                      text = re.sub(r"\s{2,}"," ",text).strip()
                      if text:
                          out_text.append(text)
-                         # out_text = out_text + text 
+                         # out_text = out_text + text
                      tag = tag.next_element
                  else:
                      tag = tag.next_element
@@ -249,7 +249,7 @@ class ScrapEdgar(object):
             sent_tokens_text = [x for x in sent_tokens if x[-1] != ":"]
             sent_tokens = sent_tokenize(heading)
             heading_token = heading.split()
-            
+
             if heading and text and not("history" in heading) and len(heading_token) <7 and len(sent_tokens) < 2  and sent_tokens_text:
                 output = {"heading":heading.title().strip(), "text" :text}
 
@@ -313,11 +313,11 @@ class ScrapEdgar(object):
                     company_name = process.extractOne(input_name, not_clean_comp)
                     url = self.form_10k[company_name[0]]
                 else:
-                    
+
                     url = self.form_10k[not_clean_comp[0]]
         try:
             print url
-            resp = requests.get(url,proxies = self.proxy_dict)
+            resp = requests.get(url,proxies = self.proxy_dict, timeout = 10)
             soup = bs(resp.content,"lxml")
             rows = soup.find("table", {"class":"tableFile"}).find_all("tr")
             url = rows[1].find("a")["href"]
@@ -326,7 +326,7 @@ class ScrapEdgar(object):
         if url:
             url =  self.url_prefix + url
         try:
-            resp = requests.get(url,proxies = self.proxy_dict)
+            resp = requests.get(url,proxies = self.proxy_dict, timeout = 10)
             soup = bs(resp.content,"lxml")
             soup = self.cleanTables(soup)
             comments=soup.find_all(string=lambda text:isinstance(text,Comment))
@@ -336,11 +336,11 @@ class ScrapEdgar(object):
             # print "all_bold_tags : : : ",all_bold_tags
             # extend the list for bold and strong tags
             other_bold_tags = soup.find_all("b")
-            if all(list(map(lambda x : bool(x),[all_bold_tags, other_bold_tags]))): 
+            if all(list(map(lambda x : bool(x),[all_bold_tags, other_bold_tags]))):
                 all_bold_tags = self.merge_bold_tags(str(soup),list(set(all_bold_tags)), list(set(other_bold_tags)))
             else:
                 all_bold_tags = other_bold_tags if not all_bold_tags else all_bold_tags
-            
+
             all_bold_tags = [ data for data in all_bold_tags if unidecode(data.text).translate(None, string.punctuation).lower().strip() != "" ]
             # print all_bold_tags
             headings_subheadings_ending = self.split_list(all_bold_tags)
@@ -379,7 +379,7 @@ class ScrapEdgar(object):
         if not output:
             output_dict["source_link"] = []
         return output_dict
-    
+
     def create_sub_text(self,key, list_of_data_dict):
         len_of_list = len(list_of_data_dict)
         if len_of_list > 2 and key != "risk factors":
@@ -409,14 +409,14 @@ class ScrapEdgar(object):
         if key == "risk factors":
             sub_heading = ""
         else:
-            sub_heading = " and ".join(sub_heading) 
-        
+            sub_heading = " and ".join(sub_heading)
+
         output = {
             "subtext":sub_text,
             "sub_heading": sub_heading
         }
         return output
-    
+
     def contd_format(self, key, list_of_data_dict,vote_string):
         len_of_list = len(list_of_data_dict)
         if len_of_list > 3:
@@ -432,9 +432,9 @@ class ScrapEdgar(object):
                 "text":key.title() + " Continued" + vote_string + "1",
                 "subtext": self.create_sub_text(key, list_of_data_dict[2:index])
             }
-        ]  
+        ]
         return data_template
-    
+
     def format_changer(self, output_dict):
         diff_format_output = []
         vote_string = "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"
@@ -475,10 +475,10 @@ class ScrapEdgar(object):
                         diff_format_output.append(data)
                     if len(diff_format_output) == 2 :
                         break
-                    
+
 
         return diff_format_output
-    
+
 if __name__ == "__main__":
     obj = ScrapEdgar()
     # f = open('Rev_File_Sample.csv', 'rb')
@@ -502,7 +502,7 @@ if __name__ == "__main__":
     # print "=-=--=-=--=-=-=--=\n",json.dumps(output,indent = 4)
     # result.append(output)
     reader = ["infosys limited"]
-    # reader = ["sky solar holdings, ltd.","himax technologies, inc."] 
+    # reader = ["sky solar holdings, ltd.","himax technologies, inc."]
     # reader = ["group simec sa de cv"]
     # from random import shuffle
     # reader = json.load(open('strategy/20-F.json','r'))

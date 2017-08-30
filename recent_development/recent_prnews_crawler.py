@@ -8,6 +8,7 @@ import gearman
 import time
 from dateutil.parser import parse
 from common.mongo_get_store import MongoGetStore
+from common.get_proxy import GetProxyClass
 import time
 from datetime import datetime
 
@@ -19,6 +20,7 @@ class PrnewsCrawler(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
+        self.proxy_dict = GetProxyClass().getProxy()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.change = {"&nbsp;":" ",
@@ -89,18 +91,21 @@ class PrnewsCrawler(object):
             company_name = map(lambda x : x.strip().lower(), company_name)
             heading = heading.encode('ascii','ignore').lower()
             heading = self.removeUnwantedText(heading)
+            heading = re.sub('\"', " ", heading).lower().strip() #-------clean data (\")in heading
             heading = re.sub("\s+", " ", heading).lower().strip()
             company = re.sub("\s+", " ", company).lower().strip()
             company_name = map(lambda x: re.sub("\s+", " ", x).lower().strip(), company_name)
             # import pdb; pdb.set_trace()
             cleaned_heading = self.cleaner(heading)
-            if (" " + company + " " in " " + cleaned_heading + " ") or (" " + company + "'" in " " + cleaned_heading + " "):
+            summary = news_item.find("p", attrs={'class':'summary'} )
+            summary_text = self.cleaner(summary.text.encode('ascii','ignore').lower().strip())
+            if (" " + company + " " in " " + cleaned_heading + " ") or (" " + company + " " in " " + summary_text + " "):
                 news_link = link['href']
                 if news_link and heading and date:
                     content_dict = { "date": date, "heading" : heading.capitalize(), "link" : news_link }
             else:
                 for word in company_name :            #validate news
-                    if (" " + word.encode('ascii','ignore').lower() + " " in " " + cleaned_heading + " ") or (" " + word.encode('ascii','ignore').lower() + "'" in " " + cleaned_heading + " ") :
+                    if (" " + word.encode('ascii','ignore').lower() + " " in " " + cleaned_heading + " ") or (" " + word.encode('ascii','ignore').lower() + " " in " " + summary_text + " " ) :
                         news_link = link['href']
                         # news_text = self.extractData(news_link)     #extracting all news text from extracted link
                         # summary = news_item.find("p", attrs={'class':'summary'} )
@@ -135,7 +140,7 @@ class PrnewsCrawler(object):
             prnews_data = {}
             # print "\n get company related news based on company name : "
             url = "http://www.prnewswire.com/search-results/news/" + company +"-dateScore-all-Show%20All-page-0-pagesize-100"
-            response_data = requests.get(url, timeout = 5)
+            response_data = requests.get(url, self.proxy_dict, timeout = 5)
             html_data = response_data.text
             html_data= re.sub("<!--.*?-->", "", html_data)
             encoded_html_data = html_data.strip().encode('utf8')
@@ -173,7 +178,7 @@ class PrnewsCrawler(object):
     def extractData(self, news_link):
         try:
             print "\n from each news link extract text : "
-            response_data = requests.get(news_link)
+            response_data = requests.get(news_link, self.proxy_dict, timeout = 5)
             print "news_link : ", news_link
             cleaned_text  = ""
             html_data = response_data.text
@@ -216,24 +221,22 @@ class PrnewsCrawler(object):
             data_dict = {}
             for dict_element in news_list:
                 list_element = ""
-                inputdate = dict_element["date"].split(",")
-                outputdate = inputdate[0:2]
-                changedate = ",".join(outputdate)
-                new_date = parse(changedate)
-                final_date = new_date.strftime('%m/%d/%Y')
-                if "/" not in final_date:      #<---change
-                    date = datetime.utcnow()
-                    eastern = pytz.timezone('US/Eastern')
-                    gmt = pytz.timezone('GMT')
-                    dategmt = gmt.localize(date)
-                    dateeastern = dategmt.astimezone(eastern)
-                    final_date = dateeastern.strftime('%m/%d/%Y')
-                # import pdb; pdb.set_trace()
-                if "date" in dict_element and dict_element["date"] and len(dict_element["date"].split(",")) == 3:
-                    if dict_element["date"].split(",")[1].strip() not in data_dict:
-                        data_dict[dict_element["date"].split(",")[1].strip()] = []
-                    list_element = dict_element["heading"] + " (" + final_date + ") Source : " + dict_element["link"]
-                    data_dict[dict_element["date"].split(",")[1].strip()].append(list_element)
+                try:
+                    final_date = parse(dict_element["date"]).strftime('%m/%d/%Y')
+                except Exception as e:
+                    final_date = ""
+                if "heading" in dict_element and dict_element["heading"] and "link" in dict_element and dict_element["link"]:
+                    if final_date:
+                        if final_date.split("/")[-1].strip() not in data_dict:
+                            data_dict[str(final_date.split("/")[-1].strip())] = []
+                        list_element = dict_element["heading"] + " (" + final_date + ") Source : " + dict_element["link"]
+                        if list_element:
+                            data_dict[str(final_date.split("/")[-1].strip())].append(list_element)
+                    else:
+                        list_element = dict_element["heading"] + " Source : " + dict_element["link"]
+                        if list_element:
+                            data_dict["2017"].append(list_element)
+
         except Exception as e:
             print "heading : ", dict_element["heading"]
             print "date : ", final_date

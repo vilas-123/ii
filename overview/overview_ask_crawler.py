@@ -11,7 +11,9 @@ from overview.validate_url import AskReport
 from common.mongo_get_store import MongoGetStore
 from preprocess.summarization_gensim import Summarize
 # import pdb
+from common.get_proxy import GetProxyClass
 import os
+from nltk.tokenize import sent_tokenize
 
 class ScrapOverview(object):
     def __init__(self):
@@ -19,6 +21,7 @@ class ScrapOverview(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config", "r") as worker_names:
             self.worker_names = json.load(worker_names)
+        self.proxy_dict = GetProxyClass().getProxy()
         self.mongo_obj = MongoGetStore()
         self.summarize_obj = Summarize()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -29,6 +32,7 @@ class ScrapOverview(object):
         self.change = {"&nbsp;":" ",
                        "&amp;":"&",
                        '""':'"',
+                        "&ndash;":" ",
                        '&lt;'   : '<',
                        '&gt;'  : '>',
                        '&quot;' : '"'}
@@ -36,6 +40,16 @@ class ScrapOverview(object):
         self.stemmed_phrase_list = self.phrase()
         self.getValidUrl = AskReport()
 
+    def removeUnwantedPara(self, para = ""):
+        after_removing_unwanted_data_list = []
+        try:
+            unwanted_data_list = ["looks like you are using a browser" , "not fully supported" , "you download the newest version" ,"We detect you are using" ,"using an older browser" ,"upgrading to a modern browser" ,"your current browser Is Outdated" , "using an older version of Chrome" , "update to stay secure" , "We have detected that you are using"]
+
+            after_removing_unwanted_data_list = [el for el in para if not any(" "+ignore+" " in " "+el+" " for ignore in unwanted_data_list)]
+
+        except Exception as e:
+            print "\n Error in removeUnwantedPara : ", traceback.format_exc()
+        return after_removing_unwanted_data_list
 
     def main(self, gjob, gdata):
 
@@ -76,14 +90,15 @@ class ScrapOverview(object):
         #         data_from_mongo = record["company_data"]
         #         data_dict["data"] = data_from_mongo
         #         break
-
         if crawl_status:
             list_extracted_overview = []
             data_dict["fresh_data"] = True
             try:
                 dict_url = self.getValidUrl.validate(company_name, company_url, company_stripped_url)
                 for url in dict_url:
+                    print "\n url : ", url
                     text_data_list = self.extractTextData(url)
+                    text_data_list = self.removeUnwantedPara(text_data_list)
                     for text_data in text_data_list:
                         if text_data:
                             stemmed_text_data = " ".join(map(lambda word : stem(word), nltk.word_tokenize(text_data)))
@@ -91,7 +106,9 @@ class ScrapOverview(object):
                             for stemmed_phrase in self.stemmed_phrase_list:
                                 if " " + stemmed_phrase + " " in  " " + stemmed_text_data + " " :
                                     count+= 1
-                            if count:
+
+                            if count and len(text_data.split()) > 5: #change
+
                                 list_extracted_overview.append((text_data , url , count))
             except Exception as e:
                 print "\n Error in ScrapOverview main : ", traceback.format_exc()
@@ -101,7 +118,7 @@ class ScrapOverview(object):
                     # print "top_maximum_phrase_overview--------------",list_extracted_overview ,
                     merged_extracted_overview =  self.mergingData(list_extracted_overview)
                     top_maximum_phrase_overview = self.topSortedMaximumPhrase(merged_extracted_overview)
-                    print "top_maximum_phrase_overview--------------",top_maximum_phrase_overview , "\n\n\nn\n\n\n"
+                    # print "top_maximum_phrase_overview--------------",top_maximum_phrase_overview , "\n\n\nn\n\n\n"
                     sorted_length_overview = self.sortedLengthElemnt(top_maximum_phrase_overview)
                     print "sorted_length_overviewr--------------",sorted_length_overview
                     print "data_dict--------------",data_dict["data"]
@@ -109,6 +126,7 @@ class ScrapOverview(object):
                     print "\n Error in ScrapOverview main : ", traceback.format_exc()
 
                 data_dict["data"] = self.dataFormater(sorted_length_overview)
+                print "\n overview : ", json.dumps(data_dict["data"], indent = 4)
             else:
                 data_dict["data"] = {}
         else:
@@ -173,19 +191,21 @@ class ScrapOverview(object):
             if not url.startswith('http'):
                 try:
                     url = "http://" + url
-                    response_from_url = requests.get(url, timeout = 5)
+                    response_from_url = requests.get(url, self.proxy_dict, timeout = 5)
                 except Exception as e:
                     url = "https://" + url
-                    response_from_url = requests.get(url, timeout = 5)
+                    response_from_url = requests.get(url, self.proxy_dict, timeout = 5)
             else:
-                response_from_url = requests.get(url, timeout = 5)
+                response_from_url = requests.get(url, self.proxy_dict, timeout = 5)
             print "crawling for ----->   ", url
             # response_from_url = requests.get(url)
             if response_from_url.status_code == 200:
                 html_data = response_from_url.text
                 encoded_html_data = html_data.strip().encode('utf8')
+                for k,v in self.change.items():          #<---change
+                    encoded_html_data = encoded_html_data.replace(k, v)
                 soup = BeautifulSoup(encoded_html_data)
-                for script in soup(["script", "style"]): #"tr" , "td" , "table"   #>> Change
+                for script in soup(["script", "style", "footer", "DOCTYPE", "head", "!--...--", "em", "img", "map", "area", "canvas", "figcaption", "figure", "picture", "audio", "source", "track", "video", "meta" , "base" , "basefont" , "script" , "noscript" , "applet" , "embed" ,"object" ,"param" ,"menu", "menuitem" , "nav"]): #"tr" , "td" , "table"   #>> Change
                     script.extract()
                 # for script in soup(["script", "style"]):
                     # script.extract()
@@ -246,10 +266,9 @@ class ScrapOverview(object):
                    tmp_count_dct[link] = 0
                tmp_dct[link].append(text)
                tmp_count_dct[link] += count
-
             for link, data in tmp_dct.items():
-               tpl_elem = (" ".join(data), link, len(data), tmp_count_dct[link])
-               merged_extracted_overview.append(tpl_elem)
+                tpl_elem = (" ".join(data), link, len(data), tmp_count_dct[link])
+                merged_extracted_overview.append(tpl_elem)
         except Exception as e:
             print "\n Error in ScrapOverview mergingData : ", traceback.format_exc()
         return merged_extracted_overview
@@ -263,6 +282,7 @@ class ScrapOverview(object):
             if not final_overview_text.endswith("."):
                 final_overview_text_list = nltk.sent_tokenize(final_overview_text)
                 final_overview_text = " ".join(final_overview_text_list[:-1])
+            final_overview_text = "<br>".join(map(lambda x : x.capitalize(), sent_tokenize(final_overview_text)))
         except Exception as e:
             print "\n Error in final cleaner :", traceback.format_exc()
         return final_overview_text
@@ -276,6 +296,8 @@ class ScrapOverview(object):
             get_url = ""
             if sorted_length_overview:
                 get_description = self.finalCleaner(sorted_length_overview[0][0])
+                # sentences = (sent_tokenize(get_description))
+                # get_description = " ".join([sent.capitalize() for sent in sentences])   #<==--change
                 get_url = sorted_length_overview[0][1]
 
 

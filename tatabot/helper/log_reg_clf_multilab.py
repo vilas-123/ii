@@ -79,7 +79,8 @@ class LogisticClassifier():
             "overview.txt":"overview",
             "strategy.txt":"strategy",
             # "client_relation.txt":"client_relation",
-            "recent_development.txt":"recent_development"
+            "recent_development.txt":"recent_development",
+            "vendor_landscape.txt":"vendor_landscape"
         }
         self.train()
         classifier_result = []

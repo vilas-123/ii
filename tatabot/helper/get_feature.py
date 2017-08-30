@@ -224,6 +224,11 @@ def financeFeature(finance_json, user_query, comp_data):
                 if "insights" in finance_json and "insights" in finance_json["insights"] and isinstance(finance_json["insights"]["insights"], list) and finance_json["insights"]["insights"]:
                     ptrn_dct["insights"] = random.choice(insights_pattern) +"<br>".join(finance_json["insights"]["insights"])
                     pre_fix = True
+            elif re.findall(r"(country wise|region wise)" , user_query):
+               if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
+                   country_wise_pattern = ""
+                   for cntry_dct in finance_json["country_pie_dict"]: country_wise_pattern += finance_json["country_pie_dict"]["country_name"] + " : " + finance_json["country_pie_dict"]["revenue"] + "<br>"
+                   ptrn_dct["country_pie_dict"] = country_wise_pattern
             else:
                 all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""
                 all_keys.extend(outer_keys)
@@ -691,6 +696,7 @@ def handle_element(elem, output):
 
 def overviewResp( company, word, word_resp):
     resp_map = {
+        "subsidiary" : ["Subsidiaries are : " + word_resp],
         "description": [
             "The "+company+" overview is as follows : "+ word_resp,
             "The summary descrption of the "+company+" is as follows : "+ word_resp,
@@ -754,6 +760,17 @@ def overviewResp( company, word, word_resp):
 
     return random.choice(resp_map[word])
 
+def subsidiaryfeature(subsidiary,sequence,steps,lenght):
+    formating= " "
+    for each_sub in subsidiary:
+        lenght -= 1
+        sequence += formating*steps + each_sub["name"] + " | " + each_sub["country"] + ",\n"
+        if "children" in each_sub:
+            steps += 1
+            lenght = len(each_sub["children"])
+            sequence = subsidiaryfeature(each_sub["children"],sequence,steps,lenght)
+        elif not lenght: steps-=1
+    return sequence
 
 
 def overviewFeature(overview_json, user_query, comp_data):
@@ -776,7 +793,12 @@ def overviewFeature(overview_json, user_query, comp_data):
             for synonym in word_syn:
                 if bool(re.search(r'\b' + str(synonym.lower()) + r'\b', user_query.lower())):
                     if word in overview_data:
-                        data_string = overview_data[word]
+                        if word == "subsidiary":
+                            data_string = ""
+                            if overview_data[word]:
+                                data_string = subsidiaryfeature(overview_data[word], "", 0, len(overview_data[word]))
+                        else:
+                            data_string = overview_data[word]
                         if data_string:
                             ptrn_dct[word] = overviewResp(company_name, word, data_string)
                             break
@@ -1262,5 +1284,33 @@ def callProfileFinderActive(redis_data, user_query, session_id):
         #     response_text= "Sorry couldnt find the information you were looking for"
     except Exception as e:
         print "Error in callProfileFinderActive:\n", traceback.format_exc()
-
     return response_text
+
+
+def vendorPattern(vender,cat_index):
+        sequence = "<br>&nbsp;&nbsp;".join([ each["vendor_name"] + "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + " <br>&nbsp;&nbsp;&nbsp;&nbsp;".join(feedbackPattern(each["product_list"],cat_index,vendor_index)) for vendor_index,each in enumerate(vender) if each["vendor_name"]])
+        return sequence
+
+def feedbackPattern(product_list,cat_index,ven_index):
+    temp_list =[]
+    for prod_index,each_str in enumerate(product_list):
+        pkey = str(cat_index)+"vendorList__"+str(ven_index)+"product_list__"+str(prod_index)
+        button_htm = """<div class="like-btn" style = "display: inline-block;line-height: 20px;"><a href="" class="up-btn" data-value="vendor" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div><div>"""
+        temp_list.append(each_str.strip()+button_htm)
+    return temp_list
+
+def vendorFeature(vendor_json, user_query, comp_data):
+    print "inside vendorfeature"
+    # with open("vendor.json") as fr:
+    #     vendor_json = json.load(fr)
+    #     vendor_json = vendor_json['company_data']
+    try:
+        sequence = "<br><br>".join(map(lambda vendor: "<b>" + vendor[1]["category"] + "</b><br>&nbsp;&nbsp;" + vendorPattern(vendor[1]["vendorList"],vendor[0]) if "vendorList" in vendor[1] and vendor[1]["vendorList"] else "",enumerate(vendor_json)))
+    except Exception, e:
+        print "Error in vendorFeature:\n", traceback.format_exc()
+    return sequence
+
+
+# def vendorFeature(vendor_json, user_query, comp_data):
+#     print vendorFeature
+#     return "neeed to complete"

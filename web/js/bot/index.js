@@ -17,7 +17,7 @@ var replica_json = "";
 var company_id = "";
 $.ajax({
     type: 'GET',
-    url: '../../ui_config_bot.json',
+    url: '../../tata_bot/ui_config_bot.json',
     dataType: 'json',
     success: function(config) {
         serverIp = config.serverip;
@@ -30,6 +30,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+serverUrl = "wss://thelightapp.com"
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -47,6 +48,19 @@ if (headers.split("\n").length > 4) {
     console.log(remote_ip)
 }
 
+function clearHtml() {
+    $('#anual_financial').html('');
+    $('#quarterly').html('');
+    $('#byFunction').html('');
+    $('#byChannel').html('');
+    $('#bySegment').html('');
+    $('#addText_byChannel').html('');
+    $('#addText_byFunction').html('');
+    $('#addText_bySegment').html('');
+    //$('.logo_middle').html('');
+    $('.source_links').html('');
+  }
+  
 function changeStats(stats) {
     var status = stats.status;
     console.log("going ot change status")
@@ -237,6 +251,8 @@ var BuildHTML = function () {
 
 
   $(document).on("click", ".iframe_open", function(){
+    clearHtml()
+    $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
     $("#pdf_show").attr("src", "").html("");
     $("#pdf_show").show();
@@ -245,6 +261,7 @@ var BuildHTML = function () {
     }, 1000);
   })
   
+
 
 $(document).ready(function () {
   var messenger = new Messenger();
@@ -275,7 +292,15 @@ $(document).ready(function () {
     }else{
         console.log("3423423423");
         return text.replace(urlRegex, function(url) {
-        return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+            if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
+                return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
+            }else if (url.indexOf("get the Report") !== -1) {
+                return '<a class = "dwnld-btn" href="' + url + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
+            }
+            else {
+                return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';       
+            }
+        
         });
     }
   }
@@ -517,18 +542,7 @@ $(document).ready(function () {
         }
     }
 
-  function clearHtml() {
-    $('#anual_financial').html('');
-    $('#quarterly').html('');
-    $('#byFunction').html('');
-    $('#byChannel').html('');
-    $('#bySegment').html('');
-    $('#addText_byChannel').html('');
-    $('#addText_byFunction').html('');
-    $('#addText_bySegment').html('');
-    //$('.logo_middle').html('');
-    $('.source_links').html('');
-  }
+  
 
     function converPercentageFormat(data_to_convert) {
         if (data_to_convert instanceof Array){
@@ -758,6 +772,14 @@ $(document).ready(function () {
         $("#prsn_btn_out").remove();
         removeName(val, "person_name");
   });
+  
+  $('.dwnld-btn').on('click',function(e){
+
+     var source = window.location.href;
+     var link = $(this).attr('href');
+     socket.emit('log_download',{"page":source, "link": link});
+
+   });
 
   $(document).on('click','.company_list', function(){
         var comp_data = $(this).attr('comp-data');

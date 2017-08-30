@@ -321,6 +321,11 @@ class CrAndRdPpt(object):
         # self.prs = Presentation(prs_arg)
         self.save_in_other = save_in_other
         ppt_data = data_json["data"]
+        
+        if 'intent_data' in ppt_data:
+            del ppt_data['intent_data']
+        if 'intent_data_graph' in ppt_data:
+            del ppt_data['intent_data_graph']
         company_name = data_json["company_name"]
         data_link = data_json["data_link"]
         path = self.path[function_name]

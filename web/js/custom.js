@@ -1853,7 +1853,7 @@ function createDownloadLink(link){
 
     if (link.flag && link.flag == 'selected') {
       var source = window.location.href;
-      var link = $(this).attr('href');
+     
       socket.emit('log_download',{"page":source, "link": link.link_str});
         window.open(link.link_str, '_blank');
     } else {

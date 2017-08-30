@@ -39,6 +39,7 @@ class StrategySender():
 
 
     def strategySender(self, gearman_job, gearman_data):
+
         try:
 
             data_dict = json.loads(gearman_data.data)
@@ -68,7 +69,12 @@ class StrategySender():
                     # data_dict[unique_id], data_changed = self.data_analyzer_obj.strategyAnalyzer(data_dict["stored_data"], data_dict[unique_id])
 
 
-                    strategy_json = data_dict[unique_id].get("sec", { "data" : [], "source_link" : [] })
+                    # strategy_json = data_dict[unique_id].get("investor_release", { "data" : [], "source_link" : [] })
+
+                    #######patch to merge data ######
+                    strategy_json = self.mergeData(data_dict[unique_id])
+
+
                     clean_data, replica = self.getTranformedData(strategy_json)
 
                     if fresh_data_keys:
@@ -125,6 +131,7 @@ class StrategySender():
             elif data_dict["channel"] not in ["SFB"] and any(data_changed):
                 socketIO.emit('tata_strategy', {'strategy_data': {}, "sId" : data_dict["socket_id"]})
 
+
             if data_dict["channel"] in ["SFB"] and any(data_changed):
                 if "ppt_flag" in data_dict:
                     bot_data_dict = {"timestamp": data_dict["timestamp"],
@@ -136,8 +143,10 @@ class StrategySender():
                         "company_id": company_id,
                         "tab_name": "strategy",
                         "company_dict": data_dict["company_data"] }
-                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                
+                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
+                    del socketIOBot
+
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()
         print "Response send"
@@ -185,7 +194,14 @@ class StrategySender():
         result = record_0
         return result,replica_dict
 
+    def mergeData(self,gross_dict):
+        temp_dict ={ "data" : [], "source_link" : [] }
+        for key in ["sec", "investor_release"]:
+            if key in gross_dict:
+                temp_dict["source_link"].extend(gross_dict[key]["source_link"])
+                temp_dict["data"].extend(gross_dict[key]["data"])
 
+        return temp_dict
 
 
 if __name__ == '__main__':

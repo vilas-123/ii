@@ -140,7 +140,12 @@ class PersonProfile(object):
         run = paragraph.add_run()
         font = run.font
         if kwargs is not None:
-            if kwargs.get('text') : run.text = kwargs.get('text')
+            
+            if kwargs.get('text') :
+                if isinstance(kwargs.get('text'), int):
+                    run.text = str(kwargs.get('text'))
+                else:
+                    run.text = kwargs.get('text')
             if kwargs.get('hyperlink') : run.hyperlink.address = kwargs.get('hyperlink')
             if kwargs.get('bold') : font.bold = kwargs.get('bold')
             if kwargs.get('italic') : font.italic  = kwargs.get('italic')
@@ -513,22 +518,26 @@ class PersonProfile(object):
         self.shape_objects(rectangle,solid = True,rgb_color=rgb_color,line_background=True,line_solid=True,line_rgb_color=rgb_color)
         
     def createSlide(self,prs):
-        self.slide1, self.slide1_shapes = self.slide_and_shapes(prs)
-        info = self.profile_data.get('info',dict())                
-        self.blue_background(self.slide1_shapes)
-        self.profile_block(info.get('profile',dict()))       
-        self.white_background(self.slide1_shapes)
-        self.experience_block(info.get('experience',list()))
-        self.other_details_block(self.other_detail_data(info))
-        talking_points_data = self.talking_points_data(info.get('news',list()),info.get('twitter_details',dict()))
-        if talking_points_data : self.talking_points_block(talking_points_data)
-        else : self.other_details_top -= 15
-        self.company_details_block(info.get('company_overview',dict()),self.profile_data.get('company',""))
-        self.delete_slide(prs,0)
+        try:
+            self.slide1, self.slide1_shapes = self.slide_and_shapes(prs)
+            info = self.profile_data.get('info',dict())                
+            self.blue_background(self.slide1_shapes)
+            self.profile_block(info.get('profile',dict()))       
+            self.white_background(self.slide1_shapes)
+            self.experience_block(info.get('experience',list()))
+            self.other_details_block(self.other_detail_data(info))
+            talking_points_data = self.talking_points_data(info.get('news',list()),info.get('twitter_details',dict()))
+            if talking_points_data : self.talking_points_block(talking_points_data)
+            else : self.other_details_top -= 15
+            company_overview = info.get('company_overview',dict())
+            company = self.profile_data.get('company',"")
+            self.company_details_block(company_overview, company)
+            self.delete_slide(prs,0)
+        except Exception:
+            print "ERROR in createSlide",traceback.format_exc()
         
     def run(self, data):
         print "call to pppt ===================>>>>>-=-=-=-=-="
-
         company_id = data.get("company_id", "")
         company = data.get("company", "")
         link = self.checkMongo(data.get("name",""), company_id)
@@ -544,7 +553,7 @@ class PersonProfile(object):
                 print "powerpoint created ... \n", link
                 self.saveMongo(data.get("name",""),company, company_id, link)
             except Exception, e:
-                print "Exception in ppt : ", e
+                print "Exception in ppt : ", traceback.format_exc()
         return link
     
 if __name__ == '__main__':

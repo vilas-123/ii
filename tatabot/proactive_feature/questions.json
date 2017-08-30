@@ -29,6 +29,9 @@
 
         },
     "question_mapping": {
+            "vendor" : {
+                "finance":["q8","q11"]
+            },
             "geographic" : {
                         "geographic":["q0","q1","q2"]
                         },

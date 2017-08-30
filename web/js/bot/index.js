@@ -354,11 +354,16 @@ $(document).ready(function () {
   messenger.onRecieve = buildRecieved;
 
   function receiveMessage(received_obj) {
-    if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
-        messenger.recieve(received_obj.response_text);
-    }else{
-        messenger.recieve(urlify(received_obj.response_text));
+    if (received_obj.answer_text) { // added for append multiple tabs query
+        messenger.send(received_obj.answer_text);
+    } else {
+      if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
+          messenger.recieve(received_obj.response_text);
+      }else{
+          messenger.recieve(urlify(received_obj.response_text));
+      }
     }
+
   }
 
   function sendChatVoice(chat_text) {

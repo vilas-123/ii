@@ -28,6 +28,11 @@ $(document).ready(function() {
       var tabLength = selected_tab_list.length;
 
       if(tabLength == 0 || tabLength == 9){
+
+          var source = window.location.href;
+          var link = $(this).attr('href');
+          socket.emit('log_download',{"page":source, "link": decodeURIComponent(link)});
+
         window.open(decodeURIComponent(link),'_blank');
       }else{
         console.log("some tabs are selected");
@@ -628,7 +633,7 @@ function createNormalPie(data, title, divId){
 
 function createSubsidery(data, btn_html){
 var html = "";
-
+console.log("sssssssssssssssssssssss",data);
 if(checkObject(data)){
 	console.log("cccc");
 
@@ -942,11 +947,12 @@ function createStratergy(data){
                         html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                         html += '</div> <!--/slideSec-title-->';
                         html +=	'<div class="slideSec-inner">';
-                        html += '<p>'+data[row].subtext.sub_heading+'</p>';
+                        var hd = data[row].subtext.sub_heading ? data[row].subtext.sub_heading : '';
+                        html += '<p>'+hd+'</p>';
                         html += '<ul class="swot-parent slideSec-parent">';
                     for(var sub_row in data[row].subtext.subtext){
-
-                            html += '<li>'+data[row].subtext.subtext[sub_row].heading;
+                        var sub_hd = data[row].subtext.subtext[sub_row].heading ? data[row].subtext.subtext[sub_row].heading : '';
+                            html += '<li>'+sub_hd;
                                     var list = data[row].subtext.subtext[sub_row].subtext;
                                     html += '<ul class="swot-child">';
                                     for(var line in list){
@@ -1048,35 +1054,43 @@ function createRecentDevelopmentTable(data){
         if(data[year] instanceof Object){
 
             //if(data[row].subSegment.length > 0) {
-            rowspan = data[year].length;
+            if (year == "intent_data_graph") {
+              if (checkObject(data[year])) {
+                    convertDataForIntentChart(data[year]);
+              }
 
-            html_div += '<tr>';
-            html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
-            rowspan += 1;
-            for ( var i = 0 ; i < data[year].length; i++){
-            //for ( var i =  data[year].length -1 ; i >= 0; i--){
-                if(cnt > 0){
-                    html_div += '<tr>';
-                }
-                var str = '';
-                if(data[year][i].indexOf("Source") !== -1){
+            } else {
+              rowspan = data[year].length;
 
-                    var link = data[year][i].split(/Source\s?:\s?/);
+              html_div += '<tr>';
+              html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
+              rowspan += 1;
+              for ( var i = 0 ; i < data[year].length; i++){
+              //for ( var i =  data[year].length -1 ; i >= 0; i--){
+                  if(cnt > 0){
+                      html_div += '<tr>';
+                  }
+                  var str = '';
+                  if(data[year][i].indexOf("Source") !== -1){
 
-                    //if(link[1].indexOf("kable") !== -1){
-                         //str = link[0]+'&nbsp;Source:[kable]';
-                    //} else {
-                         str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
-                    //}
+                      var link = data[year][i].split(/Source\s?:\s?/);
 
-                } else{
-                    str = data[year][i];
-                }
-                var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+i+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+i+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
-                html_div += '<td class="v-align " >'+str+str1+'</td>';
-                html_div += "</tr>";
-                cnt = cnt +1;
+                      //if(link[1].indexOf("kable") !== -1){
+                           //str = link[0]+'&nbsp;Source:[kable]';
+                      //} else {
+                           str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
+                      //}
+
+                  } else{
+                      str = data[year][i];
+                  }
+                  var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  html_div += '<td class="v-align " >'+str+str1+'</td>';
+                  html_div += "</tr>";
+                  cnt = cnt +1;
+              }
             }
+
         }
     }
     //console.log(html_div);
@@ -1838,6 +1852,9 @@ function createDownloadLink(link){
     // },2000);
 
     if (link.flag && link.flag == 'selected') {
+      var source = window.location.href;
+      var link = $(this).attr('href');
+      socket.emit('log_download',{"page":source, "link": link.link_str});
         window.open(link.link_str, '_blank');
     } else {
       if (link.link_str) {

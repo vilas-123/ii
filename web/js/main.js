@@ -80,6 +80,55 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 
 }
 
+function convertDataForIntentChart(data){
+  var categories_data =  [];
+  var series_data = [];
+  for (var row in data) {
+    //console.log("_____________",data[row]);
+        var sub_series = {};
+        sub_series["name"] = heading_processor(row);
+        sub_series["data"] = [];
+      for(var sub_row in data[row]){
+        //console.log(data[row][sub_row],"========", row);
+        categories_data.push(data[row][sub_row].week);
+        sub_series["data"].push(data[row][sub_row].score);
+
+
+      }
+    series_data.push(sub_series);
+
+  }
+  console.log("data",series_data);
+  Highcharts.chart('intent_chart', {
+
+    title: {
+        text: 'Weekly Intent Chart'
+    },
+
+    subtitle: {
+        text: ''
+    },
+
+    yAxis: {
+        title: {
+            text: ''
+        }
+    },
+    legend: {
+        layout: 'vertical',
+        align: 'right',
+        verticalAlign: 'middle'
+    },
+    xAxis: { categories: categories_data},
+
+
+
+    series: series_data
+
+});
+
+  };
+
 
 function heading_processor(key){
        split_list = [];
@@ -143,33 +192,41 @@ function setSource(sec, source){
         if(checkObject(table_json.overview)) {
 
           for(var key in table_json.overview){
-              if (table_json.overview[key] && table_json.overview[key] !== '' && table_json.overview[key].length > 0){
+              if (table_json.overview[key] && table_json.overview[key] !== ''){
 
-                  btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
-                  if(key == "description"){
-                      if(table_json.overview['summarized_description'] !== ''){
-
-                          table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center" style="cursor: pointer;text-align: justify;" data-toggle="popover" title="'+heading_processor(key.toString())+'" data-content="'+table_json.overview[key]+'" >'+ table_json.overview['summarized_description'] + btn_html +'</td></tr>';
+                  if (typeof table_json.overview[key] === "Array") {
+                      if (table_json.overview[key].length < 0) {
+                          continue;
                       }
-                      else{
-                          table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] + btn_html +'</td></tr>';
-                      }
-                  }else if(key != "summarized_description"){
-
-                      if(key == 'website')
-                      {
-                          var link = '<a href="http://'+table_json.overview[key]+'" >'+table_json.overview[key]+'</a>';
-                          table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ link + btn_html + '</td></tr>';
-                      } else {
-                          table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] + btn_html +'</td></tr>';
-                      }
-
                   }
+                  btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                   if (key == "subsidiary") {
                     if (checkObject(table_json.overview[key])) {
-                        createSubsidery(table_json.overview[key], btn_html);
+                        createSubsidery([table_json.overview[key]], btn_html);
+                    }
+                  } else {
+                    if(key == "description"){
+                        if(table_json.overview['summarized_description'] !== '' ){
+
+                            table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center" style="cursor: pointer;text-align: justify;" data-toggle="popover" title="'+heading_processor(key.toString())+'" data-content="'+table_json.overview[key]+'" >'+ table_json.overview['summarized_description'] + btn_html +'</td></tr>';
+                        }
+                        else{
+                            table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] + btn_html +'</td></tr>';
+                        }
+                    }else if(key != "summarized_description" ){
+
+                        if(key == 'website')
+                        {
+                            var link = '<a href="http://'+table_json.overview[key]+'" >'+table_json.overview[key]+'</a>';
+                            table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ link + btn_html + '</td></tr>';
+                        } else {
+                            table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] + btn_html +'</td></tr>';
+                        }
+
                     }
                   }
+
+
               }
           }
               if (table_html.length > 0) {
@@ -488,6 +545,9 @@ socket.on("tata_ict_to_ui", function(ict_data){
         ict_data.ict_data = ict_data.ict_data.company_data;
         if(ict_data.ict_data.source_link){
             setSource('sec5',ict_data.ict_data.source_link);
+        }
+        if (ict_data.ict_data.country_list) {
+            
         }
 
         tabFeedbackBtn("ict", true)
@@ -950,7 +1010,9 @@ function clearData(){
     $('#strengths').html('');
     $('#weaknesses').html('');
     $('#subsidiary').html('');
-      $('#vendor_data').html('');
+    $('#vendor_data').html('');
+    $('#intent_chart').html('');
+      $('#select_country').html('');
     $('#opportunities').html('');
     $('#threats').html('');
     $('#byFunction').html('');
@@ -980,6 +1042,7 @@ function clearData(){
     $(".class_sec9").html('');
     $(".class_sec10").html('');
     $(".dwnld-btn").hide();
+    $("#ict_country").hide();
     $('#sec1').removeClass('active');
     $('#sec2').removeClass('active');
     $('#sec3').removeClass('active');
@@ -1205,12 +1268,6 @@ jQuery( document ).ready(function() {
 
     });
 
-    $('.dwnld-btn').on('click',function(e){
 
-      var source = window.location.href;
-      var link = $(this).attr('href');
-      socket.emit('log_download',{"page":source, "link": link});
-
-    });
 
 });

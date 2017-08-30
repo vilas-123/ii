@@ -378,7 +378,7 @@ module.exports = function(connection) {
                 var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
                 //get the timestamp till the day
                 var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
-                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id  AND queryDb.flag = \'Y\' AND queryDb.createdOn BETWEEN ? AND ?  ORDER BY qid DESC LIMIT ? OFFSET ?';
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName) as name, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id  AND queryDb.flag = \'Y\' AND queryDb.createdOn BETWEEN ? AND ?  ORDER BY qid DESC LIMIT ? OFFSET ?';
 
                 var params = [
                       //data.type,
@@ -388,7 +388,7 @@ module.exports = function(connection) {
                       data.offset
                 ];
               } else {
-                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, queryDb.query as query, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ORDER BY qid DESC LIMIT ? OFFSET ?';
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName) as name, queryDb.query as query, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ORDER BY qid DESC LIMIT ? OFFSET ?';
 
                 var params = [
                       //data.type,
@@ -470,7 +470,7 @@ module.exports = function(connection) {
               var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
               //get the timestamp till the day
               var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
-              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.link as download, downloadDb.createdOn as time FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id  AND downloadDb.createdOn BETWEEN ? AND ?  LIMIT ? OFFSET ?';
+              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName) as name, downloadDb.link as download, downloadDb.createdOn as time FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id  AND downloadDb.createdOn BETWEEN ? AND ?  LIMIT ? OFFSET ?';
 
               var params = [
                     //data.type,
@@ -480,7 +480,7 @@ module.exports = function(connection) {
                     data.offset
               ];
             } else {
-              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName,\' \',userDb.lastName) as name, downloadDb.createdOn as time, downloadDb.link as download FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id  LIMIT ? OFFSET ?';
+              var sql = 'SELECT downloadDb.id as did,CONCAT(userDb.firstName) as name, downloadDb.createdOn as time, downloadDb.link as download FROM downloadDb, userDb WHERE downloadDb.userId = userDb.id  LIMIT ? OFFSET ?';
 
               var params = [
                     //data.type,

@@ -313,6 +313,7 @@ class Runner(object):
         self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
+        self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
         if found_flag:
             self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)

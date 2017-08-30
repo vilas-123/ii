@@ -252,6 +252,7 @@ var BuildHTML = function () {
 
   $(document).on("click", ".iframe_open", function(){
     clearHtml()
+    $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
     $("#pdf_show").attr("src", "").html("");
     $("#pdf_show").show();

@@ -252,8 +252,24 @@ class TataChatClass(object):
                         data_for_sharepoint = {"query": user_query, "company": stripped_name}
                         sharepoint_result = self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint))
                         sharepoint_result_list = json.loads(sharepoint_result.result)
+                        print "sharepoint_result_list", sharepoint_result_list
+                        append_text = ""
+                        if len(sharepoint_result_list) == 1:
+                            if sharepoint_result_list[0][0] != 0:
+                                append_text = random.choice(["Please have a look at below document", "I found the following document in my knowledge base", "I think below document might be useful", "Have a look at this", "You may like this", "I have this document for you to check", "Have a quick glance at this"])
+                        else:
+                            append_text = random.choice(["This is what I found for you", "Have a look at these docs", "It may be helpful", "I am not sure but this is what I found", "May be these might help you", "May be these are something you are looking for"])
                         for result in sharepoint_result_list:
-                            response["response_text"] += result[1] + " <br> <b>" + result[2] + "</b> <br> " + result[3] + " <br> <br>"
+                            prop_file = result[2].replace("sharepoint/test_propensity/", "")
+                            pdf_file = "test_pdf_files/" + prop_file
+                            wo_extension = os.path.splitext(pdf_file)[0]
+                            wo_extension = wo_extension + ".pdf#page=" + str(result[1][0] + 1)
+                            if result[0] != 0:
+                                hyper_link = 'Preview - <a href="javascript:void(0)" class="iframe_open" data_file="' + wo_extension + '">'+prop_file+'</a>'
+                                response["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + " <br><br>"
+                            else:
+                                response["response_text"] += result[1][1] + " <br><br>"
+                        response["response_text"] = append_text + "<br>" + response["response_text"]
                         print "\n\n\n\n\ncalling sharepoint", response["response_text"], "\n\n\n\n\n"
                     else:
                         # if special_person or not redis_data["classification"]:
@@ -301,7 +317,7 @@ class TataChatClass(object):
             response["person_name"] = person_name
             response["company_name"] = company_name
 
-            if redis_data["show_not_this_company"]:
+            if redis_data["show_not_this_company"] and channel != "sharepointbot":
                 not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
                 not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
                 response["not_this_comp_btn_resp"] = not_this_comp_btn_resp

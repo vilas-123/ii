@@ -88,23 +88,25 @@ class PriorityCallandCheck(object):
 
     def run(self, gearman_job, gearman_data):
         print "in run"
-        mongo_data = []
-        data_dict =  json.loads(gearman_data.data)
-        time_stamp = data_dict['timestamp']
-        req_obj_iv_pkl = data_dict["req_obj_iv"]
-        req_obj_kable_pkl = data_dict["req_obj_kable"]
-        company_dict = data_dict["company_data"]
-        ppt_found_flag = data_dict.get("ppt_found", False)
-        channel = data_dict["channel"]
-        socket_id = data_dict["socket_id"]
-        # company_id = company_dict["company_id"]
-        company_id = company_dict[0]["id"]
-        duns_id = company_dict[0]["duns"]
-        mongo_company_name = ""
-        original_company_name = company_dict[0]["company_name"]
-        mongo_flag = False
-        redis_dict = {}
+        
         try:
+            mongo_data = []
+            data_dict =  json.loads(gearman_data.data)
+            time_stamp = data_dict['timestamp']
+            req_obj_iv_pkl = data_dict["req_obj_iv"]
+            req_obj_kable_pkl = data_dict["req_obj_kable"]
+            company_dict = data_dict["company_data"]
+            ppt_found_flag = data_dict.get("ppt_found", False)
+            channel = data_dict["channel"]
+            socket_id = data_dict["socket_id"]
+            # company_id = company_dict["company_id"]
+            company_id = company_dict[0]["id"]
+            duns_id = company_dict[0].get("duns", "")
+            mongo_company_name = ""
+            original_company_name = company_dict[0]["company_name"]
+            mongo_flag = False
+            redis_dict = {}
+            
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
             # company_dict = [
@@ -132,8 +134,12 @@ class PriorityCallandCheck(object):
             if redis_dict["redis_data"]:
                 crawl_status_list = redis_dict["redis_data"]["crawled_timestamp_dict"].values()
                 print redis_dict["redis_data"]["crawled_timestamp_dict"], crawl_status_list
-                if not any(crawl_status_list):
+                print "ppt_found_flag : ",ppt_found_flag
+                if not any(crawl_status_list) :
                     flow_status = True
+            if not ppt_found_flag:
+                flow_status = False
+            
             if flow_status:
                 print "redis data found"
                 redis_dict["socket_id"] = socket_id
@@ -149,7 +155,7 @@ class PriorityCallandCheck(object):
                 self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag, duns_id)
             
         except Exception as e:
-            print "Exception in financial worker run : ", e
+            print "Exception in financial worker run : ", traceback.format_exc()
             print traceback.format_exc()
             socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
         return ""

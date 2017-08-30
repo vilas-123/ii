@@ -18,7 +18,7 @@ class SocketConnection(object):
 
     def disconnect(self):
         socketIO.disconnect()
-        
+
 
 class PriorityCallandCheck(object):
     def __init__(self):
@@ -40,7 +40,7 @@ class PriorityCallandCheck(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finance_sender"]), self.run )
-    
+
     def allCompanyJson(self):
         print "in allCompanyJson"
         all_company_json = []
@@ -74,9 +74,9 @@ class PriorityCallandCheck(object):
                         empty_list_quarterly.append(key)
                         returnvalue = True
                     else:
-                        filled_list_quarterly.append(key) 
+                        filled_list_quarterly.append(key)
         return returnvalue, empty_list_yearly, empty_list_quarterly , filled_list_yearly, filled_list_quarterly
-        
+
     def fillEmptyValues(self, empty_list_yearly, empty_list_quarterly, filled_list_yearly1, filled_list_quarterly1, company_financial_info, company_financial_info1):
         print "in fillEmptyValues"
         try:
@@ -85,7 +85,7 @@ class PriorityCallandCheck(object):
         except Exception, e:
             print "Exception in fillEmptyValues >> ", e
         return empty_list_yearly, empty_list_quarterly, company_financial_info
-        
+
     def matchKey(self, empty_list, filled_list, company_info_before, company_info_after,type1 = 'yearly'):
         print "in matchKey"
         try:
@@ -100,13 +100,13 @@ class PriorityCallandCheck(object):
         except Exception as e:
             print "Exception in matchKey >> ", e
         return empty_list, company_info_before
-    
+
     def checkEmptyData(self, data_to_send):
         print "in checkEmptyData"
         filled_list = []
         flag_flush1 = False
         flag_flush2 = False
-        
+
         if "yearly" in data_to_send and data_to_send["yearly"] :
             for key,value in data_to_send["yearly"].items():
                 if value:
@@ -135,12 +135,12 @@ class PriorityCallandCheck(object):
                 flag_flush2 = True
         else:
             flag_flush2 = True
-        # print "\n\nflags", flag_flush1 , flag_flush2    
+        # print "\n\nflags", flag_flush1 , flag_flush2
         if (flag_flush1 and flag_flush2):
             data_to_send = {}
         return data_to_send
-        
-    
+
+
     def run(self, gearman_job, gearman_data):
         # import pdb
         # # pdb.set_trace()
@@ -157,7 +157,7 @@ class PriorityCallandCheck(object):
             redis_data = {"company_data": data_dict["redis_data"]["company_data"], "replica": data_dict["redis_data"]["replica"],
                           "company_id" : data_dict["redis_data"]["company_id"], "company_name": company_name}
             socketIO.emit('tata_finance', {'finance': redis_data , 'sId': data_dict["socket_id"] })
-            print "Socket Emitted" 
+            print "Socket Emitted"
             return json.dumps(data_dict["redis_data"]["replica"])
         else:
             dataToSend_ppt = {}
@@ -170,8 +170,8 @@ class PriorityCallandCheck(object):
                         "replica_data": "",
                         "company_id": "",
                         "company_dict": data_dict["company_data"]}
-                    
-            
+
+
             # data_dict = data_dict[data_dict["unique_id"]]
             time_stamp = data_dict['timestamp']
             ppt_found_flag = data_dict["ppt_found_flag"]
@@ -183,21 +183,21 @@ class PriorityCallandCheck(object):
             try:
                 # company_dict = [
                 # 				{
-                # 					"city": "minato-ku", 
-                # 					"stripped_country": "JP", 
+                # 					"city": "minato-ku",
+                # 					"stripped_country": "JP",
                 # 					"company_url": "oracle.com/jp",
-                # 					"country": "japan", 
-                # 					"pid": "1624", 
+                # 					"country": "japan",
+                # 					"pid": "1624",
                 # 					"site_link": {
-                # 						"kable": "oracle_corporation_japan", 
+                # 						"kable": "oracle_corporation_japan",
                 # 						"iv": "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=814073&searchString=oracle&searchIndex=13&pageIndex=0"
-                # 					}, 
-                # 					"stripped_name": "oracle corporation", 
-                # 					"company_name": "oracle corporation japan", 
-                # 					"address": "2-5-8 kita-aoyama,minato-ku,tokyo,japan", 
-                # 					"result_page": 1, 
-                # 					"search_term": "oracle", 
-                # 					"ticker": "4716, 4716.tyo, 4716:tyo, tyo.4716, tyo:4716", 
+                # 					},
+                # 					"stripped_name": "oracle corporation",
+                # 					"company_name": "oracle corporation japan",
+                # 					"address": "2-5-8 kita-aoyama,minato-ku,tokyo,japan",
+                # 					"result_page": 1,
+                # 					"search_term": "oracle",
+                # 					"ticker": "4716, 4716.tyo, 4716:tyo, tyo.4716, tyo:4716",
                 # 					"id": 0
                 # 				}
                 # 			]
@@ -249,8 +249,8 @@ class PriorityCallandCheck(object):
                                 value['insights'][modified_key] = self.generate_pattern_obj.insight_process(company_id, mongo_company_name, value["source_name"][0])
                                 # print "insights  : : ", value['insights'][modified_key]
                                 # value['insights'][modified_key] = ["Hi","How are you"]
-                                
-                            
+
+
                             if mongo_data:
                                 target_dic = {
                                      value["source_name"][0] : value
@@ -288,7 +288,7 @@ class PriorityCallandCheck(object):
                             # print "\n\n.==.=.=.=.=."
                             if value:
                                 crawled_data.append(value)
-                            
+
                     #At this point we have data either from mongo or from crawling
                 final_data_clean_keys = []
                 final_data_changed_keys = []
@@ -304,7 +304,7 @@ class PriorityCallandCheck(object):
                             final_data_clean_keys.append(clean_key_value)
                     # print "final_data_changed_keys  : ", final_data_changed_keys
                     # print "final_data_clean_keys : ", final_data_clean_keys
-                #we added text in the last section        
+                #we added text in the last section
                 mergedData = {}
                 merged_with_changed_keys_text = {}
                 merged_data_clean_text = {}
@@ -328,8 +328,8 @@ class PriorityCallandCheck(object):
                         merged_data_clean_text = self.cleanKeys(mergedData)
                         # print "merged data with text : : ", merged_data_clean_text
                         # print "merged_data_with_changed_keys",merged_with_changed_keys_text
-                        
-                    
+
+
                 if not ppt_found_flag or send_data_flag:  # need to remove false...kept just for testing and (merged_data_clean_text or final_data_clean_keys)
                     if merged_data_clean_text:
                         dataToSend_ppt = deepcopy(merged_data_clean_text)
@@ -341,8 +341,8 @@ class PriorityCallandCheck(object):
                             elif value['yearly'] or value['quarterly']:
                                 dataToSend_ppt = deepcopy(value)
                     if dataToSend_ppt:
-                        if 'insights' in dataToSend_ppt:
-                            del dataToSend_ppt['insights']
+                        # if 'insights' in dataToSend_ppt:
+                        #     del dataToSend_ppt['insights']
                         data_for_ppt = {
                                         "data" : dataToSend_ppt,
                                         "company_data": data_dict.get("company_data",[]),
@@ -369,7 +369,8 @@ class PriorityCallandCheck(object):
                     # print "dataToSend  ::  ", dataToSend_ppt
                     if not "ppt_flag" in data_dict or send_data_flag:
                         self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-                
+
+
                 if merged_with_changed_keys_text and send_data_flag:
                     print "if merged_with_changed_keys_text data"
                     #print "mergedData : : ", mergedData
@@ -385,17 +386,17 @@ class PriorityCallandCheck(object):
                     #print "replica :: ", replica
                     if data_dict["channel"] in ["SFB"]:
                         # return json.dumps(dataToSend_ppt)
-                        if "ppt_flag" in data_dict:
-                            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+
                             bot_data_dict["data"] = dataToSend_ppt
+
                             bot_data_dict["replica_data"] = dataToSend["replica"]
                             bot_data_dict["company_id"] = company_id
-                            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                            del socketIOBot
+                            socketIO.emit('platform_tab_data_bot', bot_data_dict)
                     else:
                         # print "replica :: mongo\n",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                         print "Socket Emitted"
+
                 elif final_data_changed_keys and send_data_flag:
                     print "if crawled data"
                     for dt in final_data_changed_keys:
@@ -433,11 +434,10 @@ class PriorityCallandCheck(object):
                             # return json.dumps(dataToSend_ppt)
                             if "ppt_flag" in data_dict:
                                 bot_data_dict["data"] = dataToSend_ppt
+
                                 bot_data_dict["replica_data"] = dataToSend["replica"]
                                 bot_data_dict["company_id"] = company_id
-                                socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                                socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                                del socketIOBot
+                                socketIO.emit('platform_tab_data_bot', bot_data_dict)
                         else:
                             # print "replica :: crawled\n",json.dumps(dataToSend, indent=2)
                             socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
@@ -447,12 +447,12 @@ class PriorityCallandCheck(object):
                     if data_dict["channel"] in ["SFB"]:
                         # return json.dumps(dataToSend_ppt)
                         if "ppt_flag" in data_dict:
-                            socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+
+
                             bot_data_dict["data"] = ""
                             bot_data_dict["replica_data"] = ""
                             bot_data_dict["company_id"] = company_id
-                            socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                            del socketIOBot
+                            socketIO.emit('platform_tab_data_bot', bot_data_dict)
                     else:
                         # print "replica :: ",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
@@ -471,11 +471,11 @@ class PriorityCallandCheck(object):
                 old_overview_json = dataToSend["company_data"]
             # print "\n\n\ncrawled_timestamp_dict"  , crawled_timestamp_dict
             self.cache_obj.storeTabData("finance", company_id, old_overview_json, replica_json, crawled_timestamp_dict)
-            
-            return json.dumps(replica)
-        
 
-    
+            return json.dumps(replica)
+
+
+
     def getDataFromFile(self,source_name, mongo_company_name):
         data = {}
         for filename in os.listdir("./financial/"):
@@ -492,7 +492,7 @@ class PriorityCallandCheck(object):
                         data = info
                         break
         return data
-                
+
 
     def changeKeys(self, dictionary):
         print "in change Keys"
@@ -504,7 +504,7 @@ class PriorityCallandCheck(object):
                 new_dict[key] = value
                 self.i = self.i + 1
         return new_dict
-    
+
     def createSourceDict(self, data_dict, attr):
         print "in createSourceDict"
         data = {}
@@ -519,7 +519,7 @@ class PriorityCallandCheck(object):
             print "Exception in createSourceDict :: ", e
             print traceback.format_exc()
         return data
-    
+
     def mergeData(self, dataToSend, mongo_company_name, company_id):
         print "in mergeData"
         final_dict = {}
@@ -568,7 +568,7 @@ class PriorityCallandCheck(object):
             print "Exception in mergedata : : ", e
             print traceback.format_exc()
         return final_dict, source, yearly_source_dict, quarterly_source_dict
-            
+
     def chooseGreater(self, val1, val2, val1_source, val2_source):
         print "in chooseGreater"
         val = {}
@@ -589,14 +589,14 @@ class PriorityCallandCheck(object):
             print "Exception in chooseGreater  : : ", e
             print traceback.format_exc()
         return val, val_source_dict
-    
+
     def chooseInsights(self, val1, val2):
         val = {}
         try:
             for k1 in val1:
                 for k2 in val2:
                     if k1.startswith(k2.split("@#@")[0]):
-                        if int((k1.split("@#@")[3]).split(":")[-1]) >= int((k2.split("@#@")[3]).split(":")[-1]): 
+                        if int((k1.split("@#@")[3]).split(":")[-1]) >= int((k2.split("@#@")[3]).split(":")[-1]):
                             val[k1] = val1[k1]
                         else:
                             val[k2] = val2[k2]
@@ -604,8 +604,8 @@ class PriorityCallandCheck(object):
             print "Exception in chooseInsights :  : ", e
             print traceback.format_exc()
         return val
-            
-    
+
+
     def cleanKeys(self, replica):
         yearly = {}
         quarterly = {}
@@ -624,7 +624,7 @@ class PriorityCallandCheck(object):
         replica['quarterly'] = quarterly
         replica['insights'] = insights
         return replica
-    
+
     def generateReplica(self, data, source, yearly_source_dict, quarterly_source_dict,original_company_name, company_id):
         replica = {'company_data' : {}}
         yearly = {}
@@ -638,7 +638,7 @@ class PriorityCallandCheck(object):
             for key, value in data['insights'].items():
                 if key.startswith("insights"):
                     insights = self.insightReplica(data, key)
-        replica['company_data']['insights'] = insights    
+        replica['company_data']['insights'] = insights
         replica['company_data']['yearly'] = yearly
         replica['company_data']['quarterly'] = quarterly
         replica['company_data']['format'] = data['format']
@@ -659,7 +659,7 @@ class PriorityCallandCheck(object):
                 if key.startswith(k):
                     key_dict = {val.split(":")[0]:val.split(":")[-1] for val in key.split("@#@")[1:]}
                     # print "key_dict : : ",key_dict
-                    if k in source_dict and source_dict[k] and source_dict[k] in source and source[source_dict[k]]: 
+                    if k in source_dict and source_dict[k] and source_dict[k] in source and source[source_dict[k]]:
                         key_dict['source_name'] = source_dict[k]
                         key_dict['source_link'] = source[source_dict[k]]
                     key_dict['tab_name'] = 'finance'
@@ -667,7 +667,7 @@ class PriorityCallandCheck(object):
                         key_dict[key] = int(key_dict[key])
                     new_dict[k] = key_dict
         return new_dict
-    
+
     def insightReplica(self, data, key):
         new_dict = {"insights":{}}
         try:
@@ -681,8 +681,8 @@ class PriorityCallandCheck(object):
         except Exception as e:
             print "exception in insightsreplica ", e
         return new_dict
-        
-        
+
+
 if __name__=='__main__':
     print "waiting for request:\n"
     try:
@@ -703,4 +703,3 @@ if __name__=='__main__':
 # 			"source": "yahoo"
 #         }
 # 	obj.getFinancialdata(company_json)
-		

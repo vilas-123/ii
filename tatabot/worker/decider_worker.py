@@ -5,12 +5,13 @@ import json
 import traceback
 import time
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 import os
 
 class Decider():
     def __init__(self):
-        with open("./config.json") as filename:
+
+        with open("../web/config.json") as filename:
             self.config = json.load(filename)
         with open("./worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
@@ -22,28 +23,30 @@ class Decider():
         self.emit_on = "response_decider"
         self.total_sources = 2
         self.suggestion = False
-    
+
     def getRedisData(self,key_in_redis):
         redis_data = {}
         if self.redis_obj.exists(key_in_redis):
             redis_data = json.loads(self.redis_obj.get(key_in_redis))
         return redis_data
-    
+
     def deleteRedisData(self,key_in_redis):
         self.redis_obj.delete(key_in_redis)
-        
-    
+
+
     def storeRedisData(self,redis_key,data_source,data_to_store):
         redis_data = self.getRedisData(redis_key)
         redis_data[data_source] = data_to_store
         self.redis_obj.setex(redis_key, self.ttl, json.dumps(redis_data))
         return redis_data
 
-    def emitToUI(self, response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id):
-        data_to_send = {"response_text": response_text, "sessionId": sessionId,
-                        "suggestions": suggestion, "attributes": attributes,
-                        "data_json": data_json, "company_id": company_id,
-                        "replica_json": replica_json}
+    def emitToUI(self, response_text, sessionId, suggestion, attributes, data_json, log_data,replica_json, company_id, unique_id):
+        print "emitted to ui"
+        print "channel: ", log_data["channel"]
+        print "Response: ", response_text
+        data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json, "qid": unique_id, "user_id":log_data['user_id'], "company_id": company_id,
+        "replica_json": replica_json }
+
         socketIO.emit(self.emit_on, data_to_send)
         try:
             data_for_dashboard = {
@@ -52,6 +55,7 @@ class Decider():
                 "source": log_data["channel"]
             }
             socketIO.emit("update_answer_bot", data_for_dashboard)
+
             if data_for_dashboard["source"] != "SFB":
                 data_for_dashboard["company"] = ""
                 data_for_dashboard["country"] = ""
@@ -64,23 +68,23 @@ class Decider():
 
     def emitResponse(self,data_to_send):
         socketIO.emit(self.emit_on, data_to_send)
-    
+
     def addResponses(self,data_dict):
         pass
-        
-   
+
+
     def bot_response(self,data_dict):
         pass
-    
+
     def light_response(self,data_dict):
         pass
-    
+
     def make_ui_call(self,redis_data,channel):
         data_to_send = self.addResponses(redis_data[channel])
         self.emitResponse(data_to_send)
         return  redis_data
-    
-    
+
+
     def writeChatLog(self,log_data):
         # [u'response_text', u'person_name', u'suggestions', u'sessionId', u'query_id', u'company_name', u'suggestion', u'query', u'data_json', u'attributes', u'channel']
         print "in writeChatLog"
@@ -88,6 +92,7 @@ class Decider():
             today = time.strftime("%d%m%Y")
             if not os.path.exists("logs/" + today):os.makedirs("logs/" + today)
             fs = open("logs/"+ today+"/querylog.txt", "a") if os.path.exists("logs/"+ today +"/querylog.txt") else open("logs/"+ today+ "/querylog.txt", "w+")
+
             # timestamp = int(log_data.get("query_id","").split("_")[-1])
             # timestamp = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(timestamp)/1000))
             # log_data["timestamp"] = timestamp
@@ -100,14 +105,11 @@ class Decider():
             print traceback.format_exc()
 
     def decider(self, gjob,gdata):
-        
+
         print "call received"
         data_dict = json.loads(gdata.data)
         log_data = {}
-        
-        # print "******"*10
-        # print json.dumps(data_dict, indent=4)
-        # print "******"*10
+
         try:
             sessionId = data_dict.get("sessionId", "")
             channel = data_dict.get("channel","")
@@ -116,6 +118,11 @@ class Decider():
             suggestion  = data_dict.get("suggestions",False)
             company_suggestions = data_dict.get("company_suggestions",False)
             channel_response = data_dict.get("response_text","")
+            # unique_id = data_dict.get("unique_id","failed")
+            user_id = data_dict.get("user_id",0)
+            timestamp = data_dict.get("timestamp","")
+            # unique_id = str(sessionId) + str(timestamp)
+            send_flag_type = True
             not_this_comp_btn_resp = data_dict.get("not_this_comp_btn_resp", "")
             unique_id = data_dict.get("query_id","failed")
             attributes = data_dict.get("attributes", {})
@@ -128,8 +135,11 @@ class Decider():
             send_answer_flag = False
             append_light_resp = "<b>I have found the following from an external source.</b> <br>"
             meanwhile_resp = "<b>Here you go. Meanwhile I've got following information from external sources:</b><br><br>"
-            redis_data = self.storeRedisData(unique_id, channel, data_dict)
             
+            append_sharepoint_resp = "<b>I have found the following from sharepoint.</b> <br>"
+            meanwhile_resp_sharepoint = "<b>Here you go. Meanwhile I've got following information from sharepoint:</b><br><br>"
+            redis_data = self.storeRedisData(unique_id, channel, data_dict)
+
             if company_name and ("company_name" not in redis_data) : redis_data["company_name"] = company_name.lower()
             if company_name and channel in ["SFB"] : redis_data["company_name"] = company_name.lower()
             if "data_to_ui" not in redis_data : redis_data["data_to_ui"] = False
@@ -139,91 +149,118 @@ class Decider():
                 "company_name": redis_data.get("company_name",company_name),
                 "person_name": person_name,
                 "query_id": unique_id,
+                "user_id": user_id,
                 "sessionId": sessionId,
+
                 # "timestamp" : timestamp,
                 "channel" : channel
             }
-            
-            # print "******"*10
-            # print "Response: ", channel_response
-            # print json.dumps(log_data, indent=4)
 
+            
+            # print json.dumps(log_data, indent=4)
             if selection_type in ["proactive_question"]:
                 response_text = channel_response
             if send_to_ui:
                 redis_data["data_to_ui"] = True
                 response_text = not_this_comp_btn_resp + channel_response
                 # if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
-                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id)
+                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
                 self.writeChatLog(log_data)
-
+            
             if company_suggestions:
                 response_text = channel_response
                 if channel == "light":
                     response_text = meanwhile_resp + response_text
-                if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
-                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id)
+                if channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):
+                    response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                    
+                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
                 data_dict["response_text"] = ""
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
                 self.writeChatLog(log_data)
 
             if not redis_data["data_to_ui"] and not company_suggestions:
-                if channel in ["SFB", "sharepointbot"] and channel_response:
-
+                if channel in ["SFB"] and channel_response:
                     response_text = channel_response
                     send_answer_flag = True
                     log_data["channel"] = channel
                     log_data["response_text"] = response_text
                 elif channel in ["SFB"] and not channel_response:
-                    if "light" in redis_data and redis_data["light"]["response_text"]:
-                        response_text = redis_data["light"]["response_text"]
-                        send_answer_flag = True
-                        # if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
-                        #     response_text = meanwhile_resp + response_text
-                        # else:
-                        append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
-                        response_text = append_light_resp + response_text
+                    # if "sharepoint" in redis_data and redis_data["sharepoint"]["response_text"]:
+                    #     response_text = redis_data["sharepoint"]["response_text"]
+                    #     send_answer_flag = True
+                    # 
+                    #     log_data["channel"] = "sharepoint"
+                    #     log_data["response_text"] = response_text
+                    if not selection_type in ["sharepoint"]:
+                        if "light" in redis_data and redis_data["light"]["response_text"]:
+                            response_text = redis_data["light"]["response_text"]
+                            send_answer_flag = True
+                            # if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
+                            #     response_text = meanwhile_resp + response_text
+                            # else:
+                            append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
+                            response_text = append_light_resp + response_text
+    
+                            log_data["channel"] = "light"
+                            log_data["response_text"] = response_text
+                        elif "random_bot" in redis_data and redis_data["random_bot"]["response_text"]:
+                            response_text = redis_data["random_bot"]["response_text"]
+                            send_answer_flag = True
+                            log_data["channel"] = "light"
+                            log_data["response_text"] = response_text
+                elif channel in ["sharepoint"] and channel_response:
+                    
+                    if "SFB" in redis_data and not redis_data["SFB"]["response_text"] and channel_response:
+                        append_sharepoint_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_sharepoint_resp
+                        response_text = append_sharepoint_resp + channel_response
 
-                        log_data["channel"] = "light"
-                        log_data["response_text"] = response_text
-                    elif "random_bot" in redis_data and redis_data["random_bot"]["response_text"]:
-                        response_text = redis_data["random_bot"]["response_text"]
                         send_answer_flag = True
-                        log_data["channel"] = "light"
+                        log_data["channel"] = "sharepoint"
                         log_data["response_text"] = response_text
-
+                    elif "SFB" not in redis_data and channel_response:
+                        if selection_type in ["sharepoint"]:
+                            response_text = append_sharepoint_resp + channel_response
+                        else:
+                            response_text = meanwhile_resp_sharepoint + channel_response
+                        send_answer_flag = True
+                        send_flag_type = False
+                        log_data["channel"] = "sharepoint"
+                        log_data["response_text"] = response_text
+                        
                 elif channel in ["light"] and channel_response:
                     if "SFB" in redis_data and redis_data["SFB"]["response_text"] and redis_data["SFB"].get("show_buttons", False):
                         response_text = redis_data["SFB"]["response_text"]
                         send_answer_flag = True
                         log_data["channel"] = "SFB"
                         log_data["response_text"] = response_text
-                    elif "SFB" in redis_data and not redis_data["SFB"]["response_text"]:
-                        # if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
-                        #     response_text = meanwhile_resp + channel_response
-                        # else:
-                        append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
-                        response_text = append_light_resp + channel_response
-                            
-                        send_answer_flag = True
-                        log_data["channel"] = "light"
-                        log_data["response_text"] = response_text
-            
+                # elif "SFB" in redis_data and not redis_data["SFB"]["response_text"]:
+                #     # if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
+                #     #     response_text = meanwhile_resp + channel_response
+                #     # else:
+                #     append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
+                #     response_text = append_light_resp + channel_response
+                # 
+                #     send_answer_flag = True
+                #     log_data["channel"] = "light"
+                #     log_data["response_text"] = response_text
+
             if send_answer_flag or selection_type in ["proactive_question"]:
-                redis_data["data_to_ui"] = True
-                if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
-                
-                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id)
+                if send_flag_type: redis_data["data_to_ui"] = True
+
+                if  channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
                 self.writeChatLog(log_data)
                 if not company_suggestions and selection_type not in ["proactive_question"]:
                     response_proactive, log_data_proactive =  self.createProactiveButtons(redis_data, log_data)
-                    self.writeChatLog(log_data_proactive)
-                    self.emitToUI(response_proactive, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id)
-                
-            
+                    if response_proactive:
+                        self.writeChatLog(log_data_proactive)
+                        self.emitToUI(response_proactive, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
+
+
             if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
                 redis_data["data_to_ui"] = False
                 redis_data["show_buttons"] = True
@@ -232,13 +269,14 @@ class Decider():
             print "Company Suggestion: ", company_suggestions
             print "REDIS ==>", redis_data["data_to_ui"]
             print "******"*10
-            
+
         except Exception, e:
             print "Error in Decider Worker:\n", traceback.format_exc()
         finally:
             self.redis_obj.setex(unique_id, self.ttl, json.dumps(redis_data))
-        return json.dumps({})        
-        
+
+        return json.dumps({})
+
     def createProactiveButtons(self, redis_data, log_data):
         response_text = ""
         if "SFB" in redis_data and redis_data["SFB"] and "proactive_questions" in redis_data["SFB"] and redis_data["SFB"]["proactive_questions"]:
@@ -248,17 +286,9 @@ class Decider():
         log_data["channel"] = "SFB"
         if response_text: response_text = "I have some suggestions for you: <br>" + response_text
         log_data["response_text"] = response_text
-        
+
         return response_text , log_data
-            
+
 if __name__ == '__main__':
     print "waiting for call.."
-    Decider().gm_worker.work()        
-        
-        
-        
-    
-    
-    
-    
-    
+    Decider().gm_worker.work()

@@ -108,7 +108,9 @@ function convertDataForIntentChart(data){
   }
   console.log("data",series_data);
   Highcharts.chart('intent_chart', {
-
+    chart:{
+      height: 400,
+    },
     title: {
         text: 'Weekly Intent Chart'
     },

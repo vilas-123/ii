@@ -25,7 +25,7 @@ class getLinkedData():
 			'twitter_name' : 'Twitter Name',
 			'twitter_details' : 'Twitter Details'
 		}
-		with open("../config.json","r") as config_file:
+		with open("../../web/config.json","r") as config_file:
 			self.config = json.load(config_file)
 		with open("../worker_name.config","r") as config_file:
 			self.worker_name_config = json.load(config_file)

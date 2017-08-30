@@ -4,5 +4,8 @@
     "gearmanport":"4730",
     "serverip":"52.163.95.175",
     "serverport":"8054",
-    "bot_name":"tata"
+    "bot_name":"tata",
+    "title_page" : "Bot",
+    "title_header" : "Tata Communications Marketing Insights Bot",
+    "dashboard_header":"Tata Communications Marketing Insights"
 }

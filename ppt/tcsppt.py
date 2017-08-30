@@ -8,7 +8,7 @@ from ppt.strategy import StrategyPpt
 from ppt.ict import Ict_Ppt
 from ppt.financial_ppt import Financial_Ppt
 from ppt.swot_ppt import Swot_Ppt
-from ppt.ppl_ppt import KeyPeople 
+from ppt.ppl_ppt import KeyPeople
 import os, re
 import redis
 import json
@@ -20,7 +20,7 @@ from pymongo import MongoClient
 from ppt.selected_tab_ppt import Selected_Tab_Ppt
 
 class GenPPT(object):
-    
+
     def __init__(self):
         self.dir_path = "./web/docs"
         self.all_dir = "./web/docs/All/"
@@ -47,7 +47,7 @@ class GenPPT(object):
         )
         self.prs_default = "./ppt/default.pptx"
         self.max_calls = 9
-        
+
         self.util_func = dict(
             delete = StrategyPpt().deleteSlide,
             topic = StrategyPpt().topic
@@ -62,12 +62,12 @@ class GenPPT(object):
         return pptName
 
     def run(self, gearman_job, job):
-        
+
         try :
             map(lambda x : self.make_all_dir(x), self.dir_list)
             out = None
             json_data  = json.loads(job.data)
-            if json_data.get("selected_tab_flag",False):      
+            if json_data.get("selected_tab_flag",False):
                 return Selected_Tab_Ppt().main(json_data)
             else :
                 ppt_data = json_data["data"]
@@ -102,13 +102,13 @@ class GenPPT(object):
                             "data" : ppt_data,
                             "data_link" : data_link
                         }
-                        
+
                         if ppt_data:
                             tcsppt_obj = GenPPT()
                             link = self.functionCall[func_to_call](data,func_to_call,ppt_name, self.prs_default, company_id, tcsppt_obj)
                         # check if ppt_name exists in redis
                         redis_keys = self.redis_obj.keys(pattern = company_id)
-        
+
                         if company_id not in redis_keys:
                             self.redis_obj.setex(company_id, self.ttl, json.dumps({func_to_call:data}))
                         # if present this will reflect the number of calls to be made
@@ -126,9 +126,9 @@ class GenPPT(object):
         except Exception as e:
             print e, traceback.format_exc()
             # print json.loads(job.data)
-        
+
         return "complete"
-        
+
     def ppt_vendor(self, company_name, json_data, ppt_name, company_id):
         try:
             # ppt_name= str(json_data["ppt_name"])
@@ -153,7 +153,7 @@ class GenPPT(object):
             # creating the first slide with company name
             # print self.all_dir + ppt_name + ".pptx" , "Ordered labels", ordered_labels
             self.util_func["topic"](self.prs_default, company_name, prs)
-            
+
             for label in ordered_labels:
                 if existing_labels[label]["data"]:
                     final_ppt_data = {"data":existing_labels[label]["data"],
@@ -161,6 +161,7 @@ class GenPPT(object):
                                       "data_link" : existing_labels[label]["data_link"]}
                     tcsppt_obj = GenPPT()
                     link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, company_id, tcsppt_obj, save_in_other = True)
+
             self.util_func["delete"](link, 0)
             self.redis_obj.delete(company_id)
             mongo_obj = MongoClient()
@@ -172,7 +173,7 @@ class GenPPT(object):
             mongo_obj.close()
             print "Final ppt :: ", link
             print "-----"*10
-            
+
         except Exception:
             print "Error in final ppt generation", traceback.format_exc()
             response = dict(
@@ -182,22 +183,24 @@ class GenPPT(object):
                 return_flag = "0",
                 data_present_flag = False
             )
-        
-        if channel == "ui": # emit ppt to the location - tata   
+
+        if channel == "ui": # emit ppt to the location - tata
             socketIO = SocketIO('localhost', 8054, transports=['websocket'])
             socketIO.emit("tata_ppt",dict(path = self.path + company_id + "/" + str(ppt_name) + ".pptx", sId = socket))
             socketIO.disconnect()
             del socketIO
         else:# emit ppt to the location - tatabot
-            socketIO = SocketIO('localhost', 8077, transports=['websocket'])
+            print "emitting", response
+            socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
             socketIO.emit("ppt_created",json.dumps(response))
             socketIO.disconnect()
             del socketIO
-            
+
     def make_all_dir(self, x):
         if not os.path.exists(os.path.join(self.dir_path,x)):
             os.makedirs(os.path.join(self.dir_path,x))
-    
+
     def find_in_mongo(self, company_id):
         item = ""
         original_item = ""

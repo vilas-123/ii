@@ -4,47 +4,49 @@
   <meta charset="UTF-8">
   <title>Tata Comm Marketing Insights</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  
-  
+
+
   <!--<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>-->
   <!--<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>-->
-  
-  
+
+
   <link rel="stylesheet" href="css/normalize.min.css">
   <link rel='stylesheet prefetch' href='css/animate.min.css'>
-  
-  
+
+
   <link rel="stylesheet" href="css/bootstrap.css">
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/modernizr.js" type="text/javascript"></script>
-  
+  <script src="voice_tata/js/modernizr.js" type="text/javascript"></script>
+
+
   <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css?family=Ubuntu:300,400,500,700" rel="stylesheet">
   <script src="js/jquery.min.js" type="text/javascript"></script>
      <script src="js/bootstrap.min.js" type="text/javascript"></script>
 
- 
-  <script src="js/d3.js"></script>
+
+  <script src="voice_tata/js/d3.js"></script>
   <script src="https://responsivevoice.org/responsivevoice/responsivevoice.js"></script>
 
-  <script type="text/javascript" src="node_modules/highcharts/highcharts.js"></script>
-  <script type="text/javascript" src="node_modules/highcharts/highcharts-3d.js"></script>
-  <script type="text/javascript" src="node_modules/highcharts/modules/map.js"></script>
-  <script src="node_modules/highcharts/modules/data.js"></script>
-  
-  <script src="js/socket.js"></script>
-  <script src="js/index.js"></script>
-  <script src="js/custom.js"></script>
+  <script type="text/javascript" src="voice_tata/node_modules/highcharts/highcharts.js"></script>
+  <script type="text/javascript" src="voice_tata/node_modules/highcharts/highcharts-3d.js"></script>
+  <script type="text/javascript" src="voice_tata/node_modules/highcharts/modules/map.js"></script>
+  <script src="voice_tata/node_modules/highcharts/modules/data.js"></script>
+
+  <script src="voice_tata/js/socket.js"></script>
+  <script src="voice_tata/js/index.js"></script>
+  <script src="voice_tata/js/custom.js"></script>
+
 
 
 </head>
 <body>
- 
- 
+
+
 
 <div class="page-wrapper">
- 
- 
+
+
 <!-- /modal- for get feed back -->
 	<div class="modal fade" id="feedback_modal" tabindex="-1" role="dialog">
 		<div class="modal-dialog" role="document">
@@ -52,7 +54,7 @@
 			<div class="modal-header">
 			  <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 			  <h4 class="modal-title" modal-type= "">Modal title</h4>
-			  
+
 			</div>
 			<div class="modal-body">
 				<form class="form-horizontal" id="feedback_form">
@@ -83,9 +85,9 @@
 		  </div><!-- /.modal-content -->
 		</div><!-- /.modal-dialog -->
 	</div><!-- /.modal -->
-	
-	
-	
+
+
+
 <header>
  <nav class="nav" id="nav">
     <div class="default-nav">
@@ -93,7 +95,9 @@
         <!-- <div class="toggle"></div> -->
         <div class="main-nav-item"><a class="main-nav-item-link" href="#"><img src="images/logo.png" alt="logo" class="site-logo"></a></div><span>|</span>
         <div class="nav-mktng">Marketing Insights (Beta)</div>
-        <div class="options">Communication Status <span><img class = "communications_status" src="images/red-dot.png" align="Communication Status"></span></div>
+        <div class="options">Communication Status <span><img class = "communications_status" src="voice_tata/images/red-dot.png" align="Communication Status"></span></div>
+
+
       </div>
     </div>
   </nav>
@@ -110,30 +114,30 @@
     <div class="bot-welcome"><img src="images/icon6.png" alt="bot"></div>
     <div class="bot-welcome-text"></div>
   </div>-->
-  
+
     <div class="wrapper">
-     
+
       <div class="inner" id="inner">
 	      <div class="content" id="content"><!-- style="display: none;" -->
 		     <div style="height: 80%"></div>
           </div>
           <div class="bottom" id="bottom">
-           
+
               <div class="filter-wrap" ><!-- style="display: none;" -->
-   
-   
+
+
               </div>
               <textarea class="input" id="input" cols="1" placeholder = "Type in any company name and I will fetch awesome information for you!"></textarea>
 														<div class="mic" id="mic" style="right: 70px"><img src="images/cHidSVu.gif"></div>
              <div class="send" id="send"><img src="images/icon5.png"></div>
           </div>
       </div>
-   
-         
-      
-      
+
+
+
+
      </div>
-    
+
     </div>
          <div class="wrapper_graph">
           <div class= "source_links"></div>
@@ -148,14 +152,14 @@
 
 							</div> <!--/col-md-6-->
 							<div id="addText_byChannel" style="position:absolute; left:0px; top:0px;"></div>
-                            
+
                             <div class="col-lg-6 col-md-6 col-sm-12 text-center" id="bySegment">
 
 							</div> <!--/col-md-6-->
 							<div id="addText_bySegment" style="position:absolute; left:0px; top:0px;"></div>
-                            
+
 			   </div>
-             
+
               <div class="row financial-sec-outer">
                      <div class="col-lg-6 col-md-6 col-sm-12" id="anual_financial">
 
@@ -165,11 +169,11 @@
 
                      </div> <!--/col-md-6-->
 			  </div>
-              
-            
+
+
          </div>
     </div>
-   
+
 
   <script src='js/jquery.min.js'></script>
 

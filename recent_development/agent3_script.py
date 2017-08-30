@@ -31,7 +31,7 @@ class Agent3Functions(object):
                 "User-Agent": self.user_agent
                 }
         # self.agent3Login()
-        self.getSession()
+        # self.getSession()
         with open('recent_development/agent3topic_of_interest.json') as f:
             self.interest_topics = json.load(f)
         self.interest_ids = [i["id"] for i in self.interest_topics]
@@ -40,9 +40,6 @@ class Agent3Functions(object):
     # def getSession(self):
     #     with open('recent_development/agent3session') as f:
     #         self.received_session = pickle.load(f)
-    def getSession(self):
-        with open('recent_development/agent3session') as f:
-            self.session = pickle.load(f)
     
     def agent3Login(self):
         try:

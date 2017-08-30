@@ -23,7 +23,6 @@
     "company_crawled_list" : "tata_company_crawled_list",
     "people_name_collection" : "tata_people_name_collection",
     "sfbbot_node_port": 8054,
-    "bot_feedback_data_gearman": "tata_bot_feedback_data_gearman",
     "login_request": "tata_login_request",
     "feedback_reply" : "tatacomm_feedback_reply",
     "refresh_call" : "tatacomm_refresh_reply",
@@ -43,10 +42,11 @@
     "initial_msg_worker" : "tatacomm_initial_msg_worker",
     "bot_responder" : "tatacomm_bot_responder",
     "swot_sources": ["kable"],
-    "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal"],
+    "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search"],
     "recent_sources": ["bloomberg", "kable", "prnews", "agent3"],
     "geographic_sources": ["kable", "excel", "ask"],
     "ict_sources": ["kable"],
+    "vendor_sources" : ["pivotal"],
     "strategy_sources": ["sec"],
     "bot_feedback_data_gearman": "tata_bot_feedback_data_gearman"
 }

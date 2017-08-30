@@ -64,7 +64,12 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
 .accordion-toggle:hover {
       text-decoration: none;
     }
-
+    #intent_chart {
+      min-width: 310px;
+      /*max-width: 800px;*/
+      height: 400px;
+      margin: 0 auto
+    }
 
 /* Tab Section */
 

@@ -52,6 +52,14 @@ class RecentDevSender(object):
             summary_link = data_dict["summary_link"]
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["socket_id"]
+
+            intent_data_graph = {}
+            for temp_source_name , temp_source_val in recent_json.items():
+                if temp_source_name == "agent3":
+                    if "intent_data_graph" in recent_json["agent3"]:
+                        intent_data_graph = deepcopy(recent_json["agent3"]["intent_data_graph"])
+                        del recent_json["agent3"]["intent_data_graph"]
+
             fresh_data_keys = list(set(deepcopy(data_dict[unique_id]["fresh_data_keys"])))
             data_dict = cleanData(data_dict, unique_id)
             crawled_timestamp_dict = {}
@@ -78,6 +86,7 @@ class RecentDevSender(object):
                     recent_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], recent_json, "recent_development")
 
                     final_json, replica_json = self.mergeRecent(recent_json)
+
                     #---------patch for repeated data in intent data-------
                     if 'intent_data' in final_json and final_json['intent_data']:
                         temp_intent = []
@@ -86,11 +95,13 @@ class RecentDevSender(object):
                                 temp_intent.append(sent)
                         final_json['intent_data'] = temp_intent
                     recent_development = self.intoOldRecent(final_json)
-
+                    recent_development["intent_data_graph"] = intent_data_graph
                     if fresh_data_keys:
                         for nk, nv in recent_json.items():
                             if nk in fresh_data_keys:
                                 crawled_timestamp_dict[nk] = timestamp
+                                if nk == "agent3":
+                                        nv["intent_data_graph"] = intent_data_graph
                                 self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
                                                          "crawled_timestamp" : timestamp, "source_name" : nk,
                                                          "company_name" : company_name, "company_data" : nv,

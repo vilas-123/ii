@@ -28,7 +28,7 @@
     "feedback_reply" : "tatacomm_feedback_reply",
     "refresh_call" : "tatacomm_refresh_reply",
     "swot_sources": ["kable"],
-    "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search"],
+    "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal"],
     "recent_sources": ["bloomberg", "kable", "prnews", "agent3"],
     "geographic_sources": ["kable", "excel", "ask"],
     "ict_sources": ["kable"],

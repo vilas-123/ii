@@ -33,7 +33,7 @@ class PriorityCallandCheck(object):
         self.mongo_obj = MongoGetStore()
         self.finance_analyser_obj = FinancialAnalyser()
         self.cache_obj = PlatfromCacheDb()
-        self.original_keys = { "kable": {}, "insideview" : {}, "yahoo" : {}}
+        self.original_keys = { "kable": {}, "insideview" : {}, "yahoo" : {}, "pivotal": {}}
         self.attribute_list = ["Net Income", "Income After Tax", "Total Revenue","Cost of Revenue",
                           "Income Before Tax", "Gross Profit","Operating Income"]
         self.path = './financial/all_company_info.json'
@@ -209,7 +209,20 @@ class PriorityCallandCheck(object):
                     original_source_data = [self.original_keys[key] for key in source_data]
                     # print "original_source_data\n", original_source_data,"\n\n"
                     # print "source_data : : \n", source_data,"\n\n"
+                    pivotal_flag = False
+                    pivotal_source_link = ''
+                    pivotal_source_name = ''
+                    pivotal_duns_id = ''
+                    pivotal_country_pie_dict = {}
+                    if "pivotal" in source_data and source_data["pivotal"]:
+                        pivotal_source_link = source_data["pivotal"]["source_link"][0]
+                        pivotal_source_name = source_data["pivotal"]["source_name"][0]
+                        pivotal_duns_id = source_data["pivotal"]["duns_id"]
+                        pivotal_country_pie_dict = source_data["pivotal"]["country_pie_dict"]
+                        pivotal_flag = True
                     for key, value in source_data.items():
+                        if key == "pivotal":
+                            continue
                         if value:
                             if 'yearly' not in value:
                                 value['yearly'] = {}
@@ -224,7 +237,13 @@ class PriorityCallandCheck(object):
                             modified_key = "insights" + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + str(self.i + 1)
                             self.i = self.i + 1
                             value['insights'] = {modified_key:[]}
+                            if pivotal_flag and "country_pie_dict" not in value:
+                                value["country_pie_dict"] = pivotal_country_pie_dict
                             if value["source_name"]:
+                                if pivotal_source_name not in value["source_name"] and pivotal_flag:
+                                    value["source_name"].append(pivotal_source_name)
+                                    value["source_link"].append(pivotal_source_link)
+                                    value["duns"] = pivotal_duns_id
                                 # data = self.getDataFromFile(value["source_name"],mongo_company_name)
                                 # if data:
                                 value['insights'][modified_key] = self.generate_pattern_obj.insight_process(company_id, mongo_company_name, value["source_name"][0])

@@ -143,5 +143,5 @@ class MongoConvert(object):
 if __name__ == '__main__':
     obj = MongoConvert()
     coll_name = "tata_people_collection"
-    # obj.peopleData(coll_name)
-    # obj.processGeoData()
+    obj.peopleData(coll_name)
+    obj.processGeoData()

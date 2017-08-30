@@ -21,6 +21,7 @@ from nltk.corpus import stopwords
 import gearman
 import traceback
 import dill
+import random
 from sklearn.feature_extraction.text import CountVectorizer
 
 class Model(object):
@@ -34,6 +35,7 @@ class Model(object):
         self.num_topics_lsi = 100
         self.small_factor_mul = 30
         super(Model, self).__init__()
+        self.randomResp = ["I am sorry pal, unfortunately I did not find any information from my knowledge base.", "That was a tough one. I dont have any thing available.", "Sorry I dont have information available with me."]
         self.gm_worker = gearman.GearmanWorker(['localhost:4730'])
         self.gm_worker.register_task("lsi_wmd_worker_sharepoint", self.getAnswer)
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
@@ -49,7 +51,7 @@ class Helper(object):
 
     def word_token(self, tokens, lemma=False):
         wordnet = False
-        tokens = tokens.decode("utf-8")
+        tokens = tokens
         tokens = re.sub(r"([\w].)([\~\!\@\#\$\%\^\&\*\(\)\-\+\[\]\{\}\/\"\'\:\;])([\s\w].)", "\\1 \\2 \\3", tokens)
         tokens = re.sub(r"\s+", " ", tokens)
         if lemma:
@@ -61,20 +63,31 @@ class Helper(object):
             return [token for token in word_tokenize(tokens.lower()) if token not in self.stop_words and token.isalpha()]
 
     def read_dataset(self, file_name, dont_touch_wmd=False):
+        print "file_name",file_name
         dataset = []
         with open(file_name) as o_f:
-            dataset = o_f.readlines()
-            dataset = [re.sub(r"\s+", " ", i.replace("\n","")) for i in dataset]
-            dataset = [d for d in dataset if d.strip()]
-            dataset = list(set(dataset))
+            data_pkl = dill.load(o_f)
+            for d_i, dd_p in enumerate(data_pkl):
+                dataset_tmp = []
+                for d_p in dd_p:
+                    if len(nltk.word_tokenize(d_p.strip())) >= 5:
+                        dataset_tmp.append((d_p.strip(), d_i))
+                if dataset_tmp:
+                    dataset.append(dataset_tmp)
+                else:
+                    dataset.append([('', d_i)])
+            # dataset = o_f.readlines()
+            dataset = [(di, re.sub(r"\s+", " ", i.replace("\n",""))) for dii in dataset for i, di in dii]
+            # dataset = [(di, d) for di, d in dataset if d.strip()]
+            # dataset = list(set(dataset))
 
         if not dont_touch_wmd:
             dataset_wmd = []
-            for dtset in dataset:
+            for di, dtset in dataset:
                 dataset_wmd.extend(re.split(r"(?<=[^\d]),", dtset))
             dataset_wmd = list(set(dataset_wmd))
             corpus_wmd = list(map(lambda sent: self.word_token(sent), dataset_wmd))
-        corpus_lsi = list(map(lambda sent: self.word_token(sent, lemma=True), dataset))
+        corpus_lsi = list(map(lambda sent: self.word_token(sent[1], lemma=True), dataset))
         if not dont_touch_wmd:
             word_corpus = [item for subitem in corpus_wmd for item in subitem]
         if not dont_touch_wmd:
@@ -174,35 +187,45 @@ class LsiWmd(Helper, Model):
     def run_wmd(self, query, data_flag):
         query_token = self.word_token(query)
         similar_docs_new = []
-        if data_flag in self.all_trained_data:
-            sims_wmd = self.all_trained_data[data_flag]["instance_wmd"][query_token]
-            sims_wmd = sorted(enumerate(sims_wmd), key=lambda item: -item[1])
-            similar_docs = [(s, self.all_trained_data[data_flag]["dataset_wmd"][ind]) for (ind, s) in sims_wmd if len(self.all_trained_data[data_flag]["dataset_wmd"][ind].split()) > self.min_sent_size]
-            similar_docs = similar_docs[0:self.max_num_docs_wmd]
-            for (s, sent_comma) in similar_docs:
-                gotit = ""
-                for dt in self.all_trained_data[data_flag]["dataset_wmd"]:
-                    if sent_comma in dt:
-                        gotit = dt
-                        break
-                if gotit:
-                    similar_docs_new.append((s, gotit))
-                else:
-                    similar_docs_new.append((s, sent_comma))
-            print "\n\tRunning WMD :: "
+        try:
+            if data_flag in self.all_trained_data:
+                sims_wmd = self.all_trained_data[data_flag]["instance_wmd"][query_token]
+                sims_wmd = sorted(enumerate(sims_wmd), key=lambda item: -item[1])
+                similar_docs = [(s, self.all_trained_data[data_flag]["dataset_wmd"][ind]) for (ind, s) in sims_wmd if len(self.all_trained_data[data_flag]["dataset_wmd"][ind]) > 1 and len(self.all_trained_data[data_flag]["dataset_wmd"][ind][1].split()) > self.min_sent_size]
+                similar_docs = similar_docs[0:self.max_num_docs_wmd]
+                for (s, sent_comma) in similar_docs:
+                    gotit = ""
+                    for dt in self.all_trained_data[data_flag]["dataset_wmd"]:
+                        if sent_comma in dt:
+                            gotit = dt
+                            break
+                    if gotit:
+                        similar_docs_new.append((s, gotit))
+                    else:
+                        similar_docs_new.append((s, sent_comma))
+                # print "\n\tRunning WMD :: "
+        except:
+            for (ind, s) in sims_wmd:
+                print "-", self.all_trained_data[data_flag]["dataset_wmd"][ind]
+                if len(self.all_trained_data[data_flag]["dataset_wmd"][ind][1].split()) > self.min_sent_size:
+                    print (s, self.all_trained_data[data_flag]["dataset_wmd"][ind])
+                    raw_input("----")
         return similar_docs_new
 
     def run_lsi(self, data_flag, query):
         similar_docs = []
-        if data_flag in self.all_trained_data:
-            query_tokens = self.word_token(query, lemma=True)
-            query_corpus = self.all_trained_data[data_flag]["dictionary"].doc2bow(query_tokens)
-            query_vec = self.all_trained_data[data_flag]["lsi"][query_corpus]
-            sims_lsi = self.all_trained_data[data_flag]["lsi_index"][query_vec]
-            sims_lsi = sorted(enumerate(sims_lsi), key=lambda item: -item[1])
-            similar_docs = [(s, self.all_trained_data[data_flag]["dataset"][ind]) for (ind, s) in sims_lsi if len(self.all_trained_data[data_flag]["dataset"][ind].split()) > self.min_sent_size]
-            # print("similar_docs_lsi", similar_docs)
-            print "\n\tRunning LSI :: "
+        try:
+            if data_flag in self.all_trained_data:
+                query_tokens = self.word_token(query, lemma=True)
+                query_corpus = self.all_trained_data[data_flag]["dictionary"].doc2bow(query_tokens)
+                query_vec = self.all_trained_data[data_flag]["lsi"][query_corpus]
+                sims_lsi = self.all_trained_data[data_flag]["lsi_index"][query_vec]
+                sims_lsi = sorted(enumerate(sims_lsi), key=lambda item: -item[1])
+                similar_docs = [(s, self.all_trained_data[data_flag]["dataset"][ind]) for (ind, s) in sims_lsi if len(self.all_trained_data[data_flag]["dataset"][ind]) > 1 and len(self.all_trained_data[data_flag]["dataset"][ind][1].split()) > self.min_sent_size]
+                # print("similar_docs_lsi", similar_docs)
+                # print "\n\tRunning LSI :: "
+        except:
+            pass
         return similar_docs
 
     def merge_similar_docs(self, similar_docs_wmd, similar_docs_lsi, similar_docs_lsi_train):
@@ -245,7 +268,7 @@ class LsiWmd(Helper, Model):
             final_ans = lsi_result[0: self.max_ans_list]
             self.lsi_results = lsi_result[0: self.max_ans_list]
             lsi_final_ans = lsi_result[0: self.max_ans_list]
-        print "LSI Or WMD RESULT  ::", final_ans
+        # print "LSI Or WMD RESULT  ::", final_ans
         return (final_ans, wmd_final_ans, lsi_final_ans)
 
     def scoreMapping(self, wmd_final_ans, lsi_final_ans):
@@ -265,30 +288,32 @@ class LsiWmd(Helper, Model):
                 for wrd in query_ele:
                     if wrd not in self.word2vec_data: flag_wmd = False
                 final_ans, wmd_final_ans, lsi_final_ans = self.lsi_or_wmd(query, flag_wmd, data_flag)
-                wmd_res_var = [wmd_final_ans[i] for i in range(0, len(wmd_final_ans)) if wmd_final_ans[i][0] >= 0.5 ]
-                wmd_res_var = [( ( res[0]*10000)/50, res[1], pptx, link) for res in wmd_res_var]
-                lsi_res_var = [lsi_final_ans[i] for i in range(0, len(lsi_final_ans)) if lsi_final_ans[i][0] >= 0.65 ]
-                lsi_res_var = [( ( res[0]*10000)/65, res[1], pptx, link) for res in lsi_res_var]
+                
+                # print "wmd_final_ans", wmd_final_ans
+                # print "lsi_final_ans", lsi_final_ans
+                
+                wmd_res_var = [wmd_final_ans[i] for i in range(0, len(wmd_final_ans)) if wmd_final_ans[i][0] >= 0.45 ]
+                wmd_res_var = [( ( res[0]*10000)/45, res[1], pptx, link) for res in wmd_res_var]
+                lsi_res_var = [lsi_final_ans[i] for i in range(0, len(lsi_final_ans)) if lsi_final_ans[i][0] >= 0.55 ]
+                lsi_res_var = [( ( res[0]*10000)/55, res[1], pptx, link) for res in lsi_res_var]
+                
+                if not wmd_res_var and not lsi_res_var:
+                    wmd_res_var = [wmd_final_ans[i] for i in range(0, len(wmd_final_ans)) if wmd_final_ans[i][0] >= 0.25 ]
+                    wmd_res_var = [( ( res[0]*10000)/25, res[1], pptx, link) for res in wmd_res_var]
+                    lsi_res_var = [lsi_final_ans[i] for i in range(0, len(lsi_final_ans)) if lsi_final_ans[i][0] >= 0.3 ]
+                    lsi_res_var = [( ( res[0]*10000)/30, res[1], pptx, link) for res in lsi_res_var]
                 lsi_wmd_res_var = []
                 lsi_wmd_res_var.extend(wmd_res_var)
                 lsi_wmd_res_var.extend(lsi_res_var)
                 lsi_wmd_res_var = sorted(lsi_wmd_res_var, key=lambda x: x[0], reverse=True)
                 ltr_lsi_wmd_ans.extend(lsi_wmd_res_var)
                 print "\n---lsi_wmd_res_var = ",lsi_wmd_res_var
-
+        
         return ltr_lsi_wmd_ans
 
-    def find_answer_cols(self, query, company, matched_companies):
+    def find_answer_cols(self, query, company, matched_companies, ngrams):
+        newmatched_companies = []
         final_res = []
-        query_tokens = word_tokenize(query)
-        qt_len = len(query_tokens)
-        if qt_len > 5:
-            qt_len = 5
-        bigram_vectorizer = CountVectorizer(ngram_range=(1, qt_len),token_pattern=r'\b\w+\#?\b', min_df=1,strip_accents=False)
-        ngrams = bigram_vectorizer.fit_transform([query]).toarray()
-        ngrams = bigram_vectorizer.get_feature_names()
-        ngrams =  sorted(ngrams, key=lambda x: len(x.split()),reverse=True)
-        ngrams = [g for g in ngrams if nltk.word_tokenize(g)[-1] not in self.stop_words and nltk.word_tokenize(g)[0] not in self.stop_words]
         with open("content_tags_synnonyms.json") as rf:
             content_tags = json.load(rf)
         found_transaction = []
@@ -304,7 +329,8 @@ class LsiWmd(Helper, Model):
             for data_flag, pptx, content_tag, link in matched_companies:
                 if set(found_transaction) & set(content_tag):
                     final_res.append([100, "Information is available in the below ppt", pptx, link])
-        return final_res
+                    newmatched_companies.append((data_flag, pptx, content_tag, link))
+        return newmatched_companies
 
     def getAnswer(self, gearman_job, query):
         final_res = []
@@ -312,22 +338,66 @@ class LsiWmd(Helper, Model):
             data = json.loads(query.data)
             query = data["query"]
             company = data["company"]
+            print "query", query, "company", company
             q_company = nltk.word_tokenize(company.lower())
+            
+            
+            query_tokens = nltk.word_tokenize(query)
+            qt_len = len(query_tokens)
+            if qt_len > 5:
+                qt_len = 5
+            bigram_vectorizer = CountVectorizer(ngram_range=(1, qt_len),token_pattern=r'\b\w+\#?\b', min_df=1,strip_accents=False)
+            ngrams = bigram_vectorizer.fit_transform([query]).toarray()
+            ngrams = bigram_vectorizer.get_feature_names()
+            ngrams =  sorted(ngrams, key=lambda x: len(x.split()),reverse=True)
+            ngrams = [g for g in ngrams if nltk.word_tokenize(g)[-1] not in self.stop_words and nltk.word_tokenize(g)[0] not in self.stop_words]
+            
+            matched_comp_flg = 0
             matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in q_company]), enumerate(self.companies))
             if not matched_companies:
-                matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in q_company]), enumerate([comp_data["tokenz"] for comp_data in self.companies_list]))
+                print "company not in Account"
+                matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in ngrams]), enumerate(self.companies))
+                
+                # if not matched_companies:
+                #     print "company not in Tokens"
+                #     matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in (ngrams + q_company)]), enumerate([comp_data["file_tokenz"] for comp_data in self.companies_list]))
+
+                if not matched_companies:
+                    print "company not in query"
+                    matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in q_company]), enumerate([comp_data["tokenz"] for comp_data in self.companies_list]))
+                    matched_comp_flg = 1
+            if len(matched_companies) > 3:
+                matched_comp_flg = 2
             matched_companies = [(self.companies_list[i[0]]["corpus"], self.companies_list[i[0]]["pptx"], self.companies_list[i[0]]["content_tag"], self.companies_list[i[0]]["link"]) for i in matched_companies]
-            # print "\n====", query, company, matched_companies, "\n===="
-            final_res = self.find_answer_cols(query, company, matched_companies)
+            print "\n====", query, matched_companies, "\n====", matched_comp_flg
+            newmatched_companies = self.find_answer_cols(query, company, matched_companies, ngrams)
+            if newmatched_companies:
+                matched_companies = newmatched_companies
             if not final_res:
                 final_res = self.process_answer(query, company, matched_companies)
             if final_res:
                 final_res = sorted(final_res, key = lambda x: x[0], reverse = True)
-            if not final_res:
-                final_res = [[0, "No information available", "", ""]]
+                
+                lsi_files = []
+                final_res_unique = []
+                for lsi_wmd in final_res:
+                    if lsi_wmd[2] not in lsi_files:
+                        lsi_files.append(lsi_wmd[2])
+                        final_res_unique.append(lsi_wmd)
+                final_res = final_res_unique
+                
+                if matched_comp_flg == 1:
+                    final_res = final_res[0:2]
+                elif matched_comp_flg == 2:
+                    final_res = final_res[0:random.randint(3,5)]
+                else:
+                    final_res = [final_res[0]]
         except Exception:
             print traceback.format_exc()
-        return json.dumps(final_res[0:3])
+        if not final_res:
+            no_resp_text = random.choice(self.randomResp)
+            final_res = [[0, (0, no_resp_text), "", ""]]
+        return json.dumps(final_res)
 
 if __name__ == '__main__':
     lsi_wmd_obj = LsiWmd()

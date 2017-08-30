@@ -77,6 +77,13 @@ class RecentDevSender(object):
                     recent_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], recent_json, "recent_development")
                     
                     final_json, replica_json = self.mergeRecent(recent_json)
+                    #---------patch for repeated data in intent data-------
+                    if 'intent_data' in final_json and final_json['intent_data']:
+                        temp_intent = []
+                        for sent in final_json['intent_data']:
+                            if (sent.startswith("Engagement opportunities") or sent.startswith("A recent rise")) and sent not in temp_intent:
+                                temp_intent.append(sent)
+                        final_json['intent_data'] = temp_intent
                     recent_development = self.intoOldRecent(final_json)
                     
                     if fresh_data_keys:
@@ -225,7 +232,6 @@ class RecentDevSender(object):
 
     def mergeRecent(self, recent_json):
         final_json = {}
-        
         for sk, sv in recent_json.items():
             for year, news_data in sv.items():
                 for news in news_data:

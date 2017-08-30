@@ -3,6 +3,7 @@ import re
 import redis
 import traceback
 import requests
+import random
 from socketIO_client import SocketIO
 from unidecode import unidecode
 from gearman import GearmanClient, GearmanWorker
@@ -54,11 +55,14 @@ class getLinkedData():
 								  "twitter_name":"<b>Twitter name is</b>:  <br>",
 								  "influencer":"<b>Linkedin influencer</b>:  <br>",
 								  "tweet":"<b>Latest tweets available are</b>: <br>",
+								  "tweets":"<b>Latest tweets available are</b>: <br>",
 								  "mobile":"<b>Mobile Number: </b>",
 								  "phone": "<b>Phone Number: </b>",
 								  "fax": "<b>Fax Number: </b>",
 								  "address":"<b>Address: </b>",
-								  "contact":"<b>Contact Details are: </b>"}
+								  "contact":"<b>Contact Details are: </b>",
+								  "hashtags_most_used":"<b>Most used hashtags are: </b>",
+								  "most_retweeted":"<b>Most retweeted twitter handles are: </b>"}
 				
 	def getInfo(self, gearman_job, gearman_data):
 	# def getInfo(self, query, json_data):
@@ -123,12 +127,12 @@ class getLinkedData():
 					al = ""
 					if key in self.pattern_responder:
 						al = self.pattern_responder[key] + ' ' + temp_to_send[key]
-					if not al:
-						new_key = key.replace('_',' ')
-						query =  new_key.upper() + ' ' + temp_to_send[key]
-						query = query.replace('!','.')
-						al = self.callAlice(str(query), topic = 'key_people')
-					if not al.strip().startswith("0"):
+					# if not al:
+					# 	new_key = key.replace('_',' ')
+					# 	query =  new_key.upper() + ' ' + temp_to_send[key]
+					# 	query = query.replace('!','.')
+					# 	al = self.callAlice(str(query), topic = 'key_people')
+					if al.strip():
 						alice_reply.append(al)
 			for key in alice_dict:
 				if alice_dict[key] and key in to_send_key:
@@ -188,6 +192,27 @@ class getLinkedData():
 		# socketIO.disconnect()
 		# del socketIO
 
+	def responseGenerator(self, key, pattern, data_dict):
+		pattern = pattern.strip().lower()
+		function_dict = {
+			"education": self.educationResp,
+			"experience":self.experienceResp,
+			"news":self.newsResp,
+			"tweets":self.tweetsResp
+		}
+		response = function_dict[key](pattern)
+		if response:
+			try:
+				if key == "experience" and pattern.startswith("present"):
+					pattern = re.sub(r'\bpresent\b','', pattern)
+					pattern = pattern.strip()
+				keys_list = pattern.split()
+				resp_values = [data_dict[k] for k in keys_list if k in data_dict]
+				response = response.format(*resp_values)
+			except Exception, e:
+				print "Error in responseGenerator:\n", traceback.format_exc()
+		return response
+
 	def directAlice(self, query, key, keyz, flatten_data):
 		return_flag = False
 		temp_resp = []
@@ -203,49 +228,64 @@ class getLinkedData():
 							education_keys = [ "degree" ,"specialization" ,"institute" ,"year" ]
 							return_flag = True
 							for ed_val in flatten_data[key]:
-								catched_education_keys = [ check_val.upper() + " " + ed_val[check_val] for check_val in education_keys if check_val in ed_val and ed_val[check_val] ]
+								# catched_education_keys = [ check_val.upper() + " " + ed_val[check_val] for check_val in education_keys if check_val in ed_val and ed_val[check_val] ]
+								catched_education_keys = [ check_val for check_val in education_keys if check_val in ed_val and ed_val[check_val] ]
 								pattern = " ".join(catched_education_keys)
-								reply = self.callAlice(pattern, topic = 'key_people')
-								if not reply.strip().startswith('0'):
+								reply = self.responseGenerator(key, pattern, ed_val)
+								if reply.strip():
 									temp_resp.append(reply)
+								# reply = self.callAlice(pattern, topic = 'key_people')
+								# if not reply.strip().startswith('0'):
+								# 	temp_resp.append(reply)
 					elif key == "experience" and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
 						if len(flatten_data[key]) <=2 : 
 							self.pattern_keys.append(key)
 							return_flag = True
 							experience_keys = [ "position" ,"company" ,"period" ,"year" ]
 							for ed_val in flatten_data[key]:
+								# catched_experience_keys = [ check_val.upper() + " " + ed_val[check_val] for check_val in experience_keys if check_val in ed_val and ed_val[check_val] ]
+								catched_experience_keys = [ check_val for check_val in experience_keys if check_val in ed_val and ed_val[check_val] ]
 								if 'year' in ed_val and ed_val['year'] and bool(re.search(r'present', ed_val['year'].lower())):
-									catched_experience_keys = [ check_val.upper() + " " + ed_val[check_val] for check_val in experience_keys if check_val in ed_val and ed_val[check_val] ]
 									pattern = " ".join(catched_experience_keys)
 									pattern = 'PRESENT' + ' ' + pattern
 								else:
-									catched_experience_keys = [ check_val.upper() + " " + ed_val[check_val] for check_val in experience_keys if check_val in ed_val and ed_val[check_val] ]
 									pattern = " ".join(catched_experience_keys)
-								reply = self.callAlice(pattern, topic = 'key_people')
-								if not reply.strip().startswith('0'):
+								reply = self.responseGenerator(key, pattern, ed_val)
+								if reply.strip():
 									temp_resp.append(reply)
+								# reply = self.callAlice(pattern, topic = 'key_people')
+								# if not reply.strip().startswith('0'):
+								# 	temp_resp.append(reply)
 					elif key == "news" and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
 						if len(flatten_data[key]) <=2:
 							self.pattern_keys.append(key)
 							return_flag = True
 							news_keys = [ "heading" ,"publish_date" ,"link" ]
 							for ed_val in flatten_data[key]:
-								catched_news_keys = [ check_val.upper() + " " + ed_val[check_val] for check_val in news_keys if check_val in ed_val and ed_val[check_val] ]
+								# catched_news_keys = [ check_val.upper() + " " + ed_val[check_val] for check_val in news_keys if check_val in ed_val and ed_val[check_val] ]
+								catched_news_keys = [ check_val for check_val in news_keys if check_val in ed_val and ed_val[check_val] ]
 								pattern = " ".join(catched_news_keys)
-								reply = self.callAlice(pattern, topic = 'key_people')
-								if not reply.strip().startswith('0'):
+								reply = self.responseGenerator(key, pattern, ed_val)
+								if reply.strip():
 									temp_resp.append(reply)
+								# reply = self.callAlice(pattern, topic = 'key_people')
+								# if not reply.strip().startswith('0'):
+								# 	temp_resp.append(reply)
 					elif key == "tweets" and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
 						if len(flatten_data[key]) <=2:
 							self.pattern_keys.append(key)
 							return_flag = True
 							tweets_keys = [ "tweet" ,"time" ]
 							for ed_val in flatten_data[key]:
-								catched_tweets_keys = [ check_val.upper() + " " + ed_val[check_val] for check_val in tweets_keys if check_val in ed_val and ed_val[check_val] ]
+								# catched_tweets_keys = [ check_val.upper() + " " + ed_val[check_val] for check_val in tweets_keys if check_val in ed_val and ed_val[check_val] ]
+								catched_tweets_keys = [ check_val for check_val in tweets_keys if check_val in ed_val and ed_val[check_val] ]
 								pattern = " ".join(catched_tweets_keys)
-								reply = self.callAlice(pattern, topic = 'key_people')
-								if not reply.strip().startswith('0'):
+								reply = self.responseGenerator(key, pattern, ed_val)
+								if reply.strip():
 									temp_resp.append(reply)
+								# reply = self.callAlice(pattern, topic = 'key_people')
+								# if not reply.strip().startswith('0'):
+								# 	temp_resp.append(reply)
 		except Exception:
 			print "Exception in directAliceMatch", traceback.format_exc()
 			print traceback.format_exc()
@@ -261,6 +301,7 @@ class getLinkedData():
 				</div>
 					"""
 		try:
+			
 			for check_key in keyz:
 				if bool(re.search(r'\b' + str(check_key.lower()) + r'\b', query.lower())):
 					if key == "profile":
@@ -290,6 +331,8 @@ class getLinkedData():
 					if not to_send and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], dict):
 						if "address_dict" in flatten_data[key]:
 							del flatten_data[key]["address_dict"]
+						if "word_cloud_link" in flatten_data[key]:
+							del flatten_data[key]["word_cloud_link"]
 						for k,v in flatten_data[key].iteritems():
 							if v and isinstance(v, list) and all(isinstance(x, str) for x in v):
 								if k in self.key_syn:
@@ -310,6 +353,15 @@ class getLinkedData():
 												to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(temp_v)) + ' <br>'
 								else:
 									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + ' <br>'
+
+							elif v and isinstance(v, dict):
+								to_send += '<b>' + str(unidecode(k.title())) + '</b>:<br>'
+								for key_name, value in v.iteritems():
+									to_send += str(unidecode(key_name)) + ':   ' + str(value) + ' <br>'
+							
+							elif v and isinstance(v, int):
+								to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + ' <br>'
+								# print to_send
 							elif v:
 								if k in self.key_syn:
 									if k == "img_url":
@@ -322,6 +374,8 @@ class getLinkedData():
 										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' +  str(unidecode(v)) + ' <br>'
 								else:
 									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+							if key == "twitter_details" and to_send:
+								to_send += "<br>"
 						# break
 					if key in flatten_data and flatten_data[key] and not to_send and isinstance(flatten_data[key], list) and isinstance(flatten_data[key][0], dict):
 						for val in flatten_data[key]:
@@ -386,189 +440,177 @@ class getLinkedData():
 			patternResponse = patternResponse.replace('<br>','\n')
 		return patternResponse
 
+	def educationResp(self, pattern):
+		resp = ""
+		eduRespMap = {
+			"degree institute year":[
+				"The person is {0} from {1} in {2}",
+				"The person has degree of {0} from {1} in {2}",
+				"The degree of person is {0} from the {1} completed in {2}"
+			],
+			"specialization institute year":[
+				"The person has specialization in {0} from {1} in {2}",
+				"The area of specialization of person is {0} from {1} in {2}",
+				"Specialization area of person is {0} from the {1} completed in {2}"
+			],
+			"degree year":[
+				"The person is {0} passed in {1}",
+				"The person has degree of {0} which is completed in {1}"
+			],
+			"degree specialization":[
+				"The person is {0} in {1}",
+				"The person is {0} has done specialization in {1}",
+				"The person completed {0} with area of specialization in {1}",
+				"The person has degree of {0} and specialization in {1}"
+			],
+			"degree specialization institute":[
+				"The person is {0} in {1} from {2}.",
+				"The person is {0} has done specialization in {1} from {2}.",
+				"The person completed {0} with area of specialization in {1} from {2}.",
+				"The person has degree of {0} and specialization in {1} from {2}."
+			],
+			"degree specialization institute year":[
+				"The person is {0} in {1} from {2} in {3}.",
+				"The person is {0} has done specialization in {1} from {2} in {3}.",
+				"The person completed {0} with area of specialization in {1} from {2} in {3}.",
+				"The person has degree of {0} and specialization in {1} from {2} in {3}."
+			],
+			"degree institute":[
+				"The person has degree of {0} from {1}",
+				"The degree information of the person is {0} from {1}",
+				"The person is {0} from {1}"
+			],
+			"specialization institute":[
+				"The person is specialized in {0} from {1}",
+				"The person has specialization in {0} from {1}",
+				"The person has done specialization in {0} from {1}",
+				"The person's area of specialization in {0} from {1}"
+			],
+			"specialization year":[
+				"The person specialized in {0} in {1}",
+				"The person specialized in {0} completed in {1}",
+				"The person specialization in {0} in the year of {1}",
+				"The person has done specialization in {0} in {1}",
+				"The person has done specialization in {0} in the year of{1}",
+				"The area of specialization in {0} in {1}"
+			],
+			"institute year":[
+				"The person educated from {0} in {1}",
+				"Person is educated from {0} in the year {1}",
+				"The person completed the education from {0} in {1}",
+				"Person has attendend {0} in the year {1}"
+			],
+			"institute":[
+				"The person educated from {0}",
+				"Person has attendend {0}"
+			]
+		}
+		if pattern in eduRespMap:
+			resp = random.choice(eduRespMap[pattern])
+		return resp
+
+	def experienceResp(self, pattern):
+		resp = ""
+		expRespMap = {
+			"position company period year":[
+					"The person worked as {0} in {1} for {2} from {3}.",
+					"The person worked at {1} as {0} for {2} from {3}.",
+					"The person served as {0} for {3} in {1} from {2}.",
+					"He has been working as {0} in {1} for {2} from {3}."
+			],
+			"position company period":[
+					"The person worked as {0} in {1} for {2}.",
+					"The person worked at {1} as {0} for {2}.",
+					"The person served as {0} for {2} in {1}.",
+					"The person has been working as {0} in {1} for {2}."
+			],
+			"position company year":[
+					"The person worked as {0} in {1} from {2}.",
+					"The person worked at {0} in {1} from {2}.",
+					"The person served as {0} from {2} in {1}.",
+					"The person has been working as {0} in {1} from {2}."
+			],
+			"position company":[
+					"The person worked as {0} at {1}.",
+					"The person worked at {1} as {0}.",
+					"The person served as {0} in {1}.",
+					"The person has been working as {0} in {1}."
+			],
+			"present position company period year":[
+					"The person has been working as {0} in {1} for {2} from {3}.",
+					"The person is working at {1} as {0} for {2} from {3}."
+			],
+			"present position company period":[
+					"The person has been working as {0} in {1} for {2}.",
+					"The person is working at {1} as {0} for {2}."
+			],
+			"present position company year":[
+					"The person is working as {0} in {1} from {2}.",
+					"The person has been working as {0} in {1} from {2}.",
+					"The person is serving as {0} from {2} in {1}."
+			],
+			"present position company":[
+					"The person is working as {0} at {1}.",
+					"The person is working at {1} as {0}.",
+					"The person has been working as {0} in {1}."
+			]
+		}
+		if pattern in expRespMap:
+			resp = random.choice(expRespMap[pattern])
+		return resp
+		
+	def newsResp(self, pattern):
+		resp = ""
+		newsRespMap = {
+			"heading publish_date link":[
+				  "News: ([(br)]) {0} and is published in {1} and you can read more at {2}",
+				  "Latest News regarding this person: ([(br)]){0} and is published in {1} and you can read more at {2}",
+				  "Latest News invloving this person: ([(br)]){0} which is published in {1} read more at {2}",
+				  "Latest News about this person: ([(br)]){0} published in {1} for more information {2}"
+			],
+			"heading publish_date":[
+				  "News: ([(br)]) {0} and is published in {1}",
+				  "Latest News regarding this person: ([(br)]){0} and is published in {1}",
+				  "Latest News invloving this person: ([(br)]){0} which is published in {1}",
+				  "Latest News about this person: ([(br)]){0} published in {1}"
+			],
+			"heading link":[
+				  "News: ([(br)]) {0} and you can read more at {1}",
+				  "Latest News regarding this person: ([(br)]){0} and you can read more at {1}",
+				  "Latest News invloving this person: ([(br)]){0}  read more at {1}",
+				  "Latest News about this person: ([(br)]){0}  for more information {1}"
+			],
+			"heading":[
+				  "News: ([(br)]) {0}",
+				  "Latest News regarding this person: ([(br)]){0}",
+				  "Latest News invloving this person: ([(br)]){0}",
+				  "Latest News about this person: ([(br)]){0}"
+			]
+		}
+		if pattern in newsRespMap:
+			resp = random.choice(newsRespMap[pattern])
+		return resp
+
+	def tweetsResp(self,pattern):
+		resp = ""
+		tweetsRespMap = {
+			"tweet time":[
+			"([(b)])Latest tweets available are([(/b)]): ([(br)]){0} and it was tweeted at {1}."
+			],
+			"tweet":[
+			"([(b)])Following are the latest tweets([(/b)]): ([(br)]){0}"
+			]
+		}
+		if pattern in tweetsRespMap:
+			resp = random.choice(tweetsRespMap[pattern])
+		return resp
+
+
 if __name__ == '__main__':
 	get_obj = getLinkedData()
 	print "waiting for call..."
 	get_obj.gm_worker.work()
-# 	data = {
-# 		"info" : {
-# 			"profile" : {
-# 				"name" : "Keshav Dubal",
-# 				"company" : "Beumer Technology Private Limited",
-# 				"exec_summary" : "8+ years of IT experience in Agile, development, management & training. Currently working with Beumer Technology India Pvt. Ltd. as Sr. SQL Developer, areas of skill Microsoft Technologies -SQL Server, SSRS , SSIS ,Java Core/Advance,.",
-# 				"influencer" : 0,
-# 				"position" : "Manager - IT (Automation Engineering Center)",
-# 				"img_url" : ""
-# 			},
-# 			"interests" : {
-# 				"schools" : [],
-# 				"companies" : [ 
-# 					{
-# 						"link" : "/company-beta/1539/",
-# 						"name" : "Amdocs"
-# 					}, 
-# 					{
-# 						"link" : "/company-beta/1900/",
-# 						"name" : "McKesson"
-# 					}, 
-# 					{
-# 						"link" : "/company-beta/2703/",
-# 						"name" : "NIIT Limited"
-# 					}, 
-# 					{
-# 						"link" : "/company-beta/7190/",
-# 						"name" : "ITC Infotech"
-# 					}, 
-# 					{
-# 						"link" : "/company-beta/11902/",
-# 						"name" : "Nagarro"
-# 					}, 
-# 					{
-# 						"link" : "/company-beta/28480/",
-# 						"name" : "TRS Staffing Solutions"
-# 					}, 
-# 					{
-# 						"link" : "/company-beta/40783/",
-# 						"name" : "Inceed"
-# 					}, 
-# 					{
-# 						"link" : "/company-beta/47391/",
-# 						"name" : "Overture Partners"
-# 					}, 
-# 					{
-# 						"link" : "/company-beta/53994/",
-# 						"name" : "Advanced Legal Inc."
-# 					}, 
-# 					{
-# 						"link" : "/company-beta/165058/",
-# 						"name" : "MSI International"
-# 					}
-# 				],
-# 				"groups" : [],
-# 				"influencers" : []
-# 			},
-# 			"existing_customer" : False,
-# 			"skills" : [ 
-# 				"Microsoft SQL Server", 
-# 				"SSRS", 
-# 				"SSIS", 
-# 				"T-SQL", 
-# 				"Core Java", 
-# 				"XML", 
-# 				".NET", 
-# 				"Advance Java", 
-# 				"Employee Training", 
-# 				"Team Management"
-# 			],
-# 			"company_overview" : {},
-# 			"excel_info" : {
-# 				"account_id" : "",
-# 				"rtm" : "Direct",
-# 				"region" : "",
-# 				"contact_owner" : "",
-# 				"contact_id" : "",
-# 				"salutation" : "Mr.",
-# 				"department" : "",
-# 				"segment" : "",
-# 				"decision_making_role" : ""
-# 			},
-# 			"experience" : [ 
-# 				{
-# 					"position" : "Manager Automation -IT",
-# 					"company" : "BEUMER Corporation",
-# 					"period" : "3 yrs 4 mos",
-# 					"year" : "Apr 2014 - Present"
-# 				}, 
-# 				{
-# 					"position" : "Sr. Executive",
-# 					"company" : "BEUMER Corporation",
-# 					"period" : "1 yrs 10 mos",
-# 					"year" : "Jun 2012 - Apr 2014"
-# 				}, 
-# 				{
-# 					"position" : "Assistant Manager",
-# 					"company" : "NIIT Limited",
-# 					"period" : "1 yrs 2 mos",
-# 					"year" : "Feb 2011 - Apr 2012"
-# 				}, 
-# 				{
-# 					"position" : "South Ex",
-# 					"company" : "NIIT Limited",
-# 					"period" : "1 yrs 10 mos",
-# 					"year" : "Apr 2008 - Feb 2010"
-# 				}, 
-# 				{
-# 					"position" : "Freelancer Software Developer",
-# 					"company" : "Freelancer Software Developer",
-# 					"period" : "3 yrs 2 mos",
-# 					"year" : "Mar 2005 - May 2008"
-# 				}
-# 			],
-# 			"membership" : [],
-# 			"contact" : {
-# 				"website" : [ 
-# 					"www.beumergroup.com"
-# 				],
-# 				"fax" : [],
-# 				"address_dict" : {
-# 					"building" : "Plot No 52, Batra House",
-# 					"city" : "Gurgaon",
-# 					"zip" : "122001",
-# 					"locality" : "Sector - 32",
-# 					"country" : "India",
-# 					"state" : "Haryana",
-# 					"street" : ""
-# 				},
-# 				"mobile" : [ 
-# 					"9899384722"
-# 				],
-# 				"twitter_id" : [],
-# 				"linkedin" : "keshav-dubal-0924443a",
-# 				"phone" : [ 
-# 					"020-24512582"
-# 				],
-# 				"address" : "Plot No 52, Batra House, Sector - 32, Gurgaon, Haryana, 122001, India",
-# 				"email" : [ 
-# 					"ke.du@beumergroup.com"
-# 				]
-# 			},
-# 			"twitter_details" : {},
-# 			"news" : [],
-# 			"education" : [ 
-# 				{
-# 					"institute" : "Kuvempu University",
-# 					"specialization" : "Information Technology",
-# 					"degree" : "Master's Degree",
-# 					"year" : "2008 - 2010"
-# 				}, 
-# 				{
-# 					"institute" : "LBS, R.K.Puram",
-# 					"specialization" : "",
-# 					"degree" : "High School",
-# 					"year" : "1983 - 1995"
-# 				}
-# 			],
-# 			"honors" : [ 
-# 				{
-# 					"date" : "Nov, 2010",
-# 					"source" : "NIIT Ltd.",
-# 					"description" : "",
-# 					"title" : "Power2NIIT"
-# 				}, 
-# 				{
-# 					"date" : "Jan, 2009",
-# 					"source" : "NIIT Ltd",
-# 					"description" : "",
-# 					"title" : "Power2NIIT"
-# 				}
-# 			],
-# 			"publications" : []
-# 		},
-# 		"name" : "Keshav Dubal",
-# 		"company" : "Beumer Technology Private Limited"
-# 		}
-# #
-# 
-# 	get_obj.getInfo('show me his contact details', data)
-# # 	get_obj.getInfo('tell me about sachin bansal and his twitter name  and about membership details and study and some latest news', data)
-# # 	
+
+	# while True:
+	# 	q = raw_input("\nEnter Query: ")
+	# 	get_obj.getInfo(q, data)

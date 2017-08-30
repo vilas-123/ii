@@ -24,9 +24,10 @@ class RecentDevelopmentReceiver():
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development"]), self.recentDevelopmentReceiver )
-        
+
     def recentDevelopmentReceiver(self, gjob, gdata):
         data_dict = json.loads(gdata.data)
+
         company_dict = data_dict["company_data"]
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]
@@ -35,14 +36,14 @@ class RecentDevelopmentReceiver():
         data_dict[unique_id] = {}
         data_dict["stored_data"] = []
         crawl_status_list = []
-        
+
         if company_dict:
             company_id = company_dict[0]["id"]
         try:
             data_dict["platform_redis_data"] = self.cache_obj.getTabData("recent_development", company_id)
             if data_dict["platform_redis_data"]:
                 crawl_status_list = data_dict["platform_redis_data"]["crawled_timestamp_dict"].values()
-                
+
             if not data_dict["platform_redis_data"] or any(crawl_status_list):
                 req_obj = { "collection_name": self.config["recent_development_collection"],  "company_id": company_id }
                 records = self.mongo_obj.getCompanyData(req_obj)
@@ -60,8 +61,8 @@ class RecentDevelopmentReceiver():
                         crawl_status_list.append(True)
         except Exception as e:
             print "Exception in recent receiver", e
-            
-        if any(crawl_status_list) or not crawl_status_list:   
+
+        if any(crawl_status_list) or not crawl_status_list:
             self.gm_client.submit_job(str(self.worker_names["recent_development_kable"]), json.dumps(data_dict), background= True)
             # self.gm_client.submit_job(str(self.worker_names["recent_development_iv"]), json.dumps(data_dict), background= True) # data is ambiguous so not using
             self.gm_client.submit_job(str(self.worker_names["recent_development_bloomberg"]), json.dumps(data_dict), background= True)
@@ -70,7 +71,7 @@ class RecentDevelopmentReceiver():
             self.gm_client.submit_job(str(self.worker_names["recent_development_press_release"]), json.dumps(data_dict), background= True)
 
             print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
-        
+
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
             data_dict_sender = deepcopy(data_dict)
             data_dict_sender[unique_id]["fresh_data_keys"] = []
@@ -80,7 +81,3 @@ class RecentDevelopmentReceiver():
 
 if __name__ == '__main__':
     RecentDevelopmentReceiver().gm_worker.work()
-    
-    
-    
-    

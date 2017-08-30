@@ -1,33 +1,38 @@
 
-var selected_tab_list = []; 
+var selected_tab_list = [];
 $(document).ready(function() {
-    
-    
-    
+
+
+
     //tabs checkbox values collected in array
 
-             
+
 
     $(document).on('change','input[name=tabList]',function(){
-      if($(this).prop('checked')==true){        
-        selected_tab_list.push($(this).val());        
+      if($(this).prop('checked')==true){
+        selected_tab_list.push($(this).val());
       }else if($(this).prop('checked')!==true){
         var indx = selected_tab_list.indexOf($(this).val());
-        selected_tab_list.splice(indx, 1);       
+        selected_tab_list.splice(indx, 1);
       }
       console.log(selected_tab_list);
     });
 
-    
+
 
 
     $(document).on('click','.dwnld-btn',function(e){
-      e.preventDefault();     
+      e.preventDefault();
       var href = $(this).attr('href');
       var link = encodeURIComponent(href);
       var tabLength = selected_tab_list.length;
 
       if(tabLength == 0 || tabLength == 9){
+
+          var source = window.location.href;
+          var link = $(this).attr('href');
+          socket.emit('log_download',{"page":source, "link": decodeURIComponent(link)});
+
         window.open(decodeURIComponent(link),'_blank');
       }else{
         console.log("some tabs are selected");
@@ -39,7 +44,7 @@ $(document).ready(function() {
         }
         console.log(data);
 
-         socket.emit("get_selected_ppt_platform", data); 
+         socket.emit("get_selected_ppt_platform", data);
       }
 
     });
@@ -67,6 +72,58 @@ $(document).ready(function() {
         source: bestMatches
 
     });
+
+    //tabs checkbox values collected in array
+
+    // var selectedTabList = [];
+
+
+    // $("input[name=tabList]").change(function(){{
+
+    //   if($(this).prop('checked')==true){
+    //     selectedTabList.push($(this).val());
+
+    //   }else if($(this).prop('checked')!==true){
+
+    //     var indx = selectedTabList.indexOf($(this).val());
+    //     selectedTabList.splice(indx, 1)
+
+    //   }
+
+    //   console.log(selectedTabList);
+
+    // }});
+
+    // console.log("+++", selectedTabList);
+
+    function selectTabList(){
+      var selectedTabList = [];
+
+
+    $("input[name=tabList]").change(function(){{
+
+      if($(this).prop('checked')==true){
+        selectedTabList.push($(this).val());
+
+      }else if($(this).prop('checked')!==true){
+
+        var indx = selectedTabList.indexOf($(this).val());
+        selectedTabList.splice(indx, 1)
+
+      }
+
+      console.log("selectTabList:", selectedTabList);
+
+    }});
+
+    }
+
+    selectTabList();
+
+
+
+
+
       // auto complete fuctionality stop
 
     //avoid disabled tabs
@@ -88,6 +145,7 @@ $(document).ready(function() {
 
 $(document).on('click','.tabfeedback_btn',function(e){
         e.preventDefault();
+
         $('#feedback_text').removeAttr("data-val","");
         $('#feedback_modal').modal({backdrop: 'static',
             keyboard: false},'show');
@@ -172,6 +230,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
                           "tab_name" : tab_name+"_tab",
                           "feedback_text": feedback_val,
                           "flag" : "tab_feedback",
+                          "sentimant": -1,
                           "socket_id" : sid}
             }
             if (checkObject(data)) {
@@ -213,9 +272,9 @@ $(document).on('click','.tabfeedback_btn',function(e){
                       var get_data = getData(sec_con, key);
                       if (checkObject(get_data)) {
                           if (choice !="0") {
-                              get_data[sec_con][key].upvote = get_data[sec_con][key].upvote + 1;
+                              get_data[sec_con][key]["sentiment"] = 1;
                           } else {
-                              get_data[sec_con][key].downvote = get_data[sec_con][key].downvote + 1;
+                            get_data[sec_con][key]["sentiment"] = 0;
                           }
                           get_data["feedback_text"] = feedback_val;
                           data["data"] = get_data;
@@ -288,14 +347,18 @@ $(document).on('click','.tabfeedback_btn',function(e){
     //client_relation();
     //geograph();
     // finance();
-    //testIct();
-    //testpeople();
+
+    // testIct();
+    // testpeople();
     //testrecent();
     // enableTabs('sw','sec3');
     // testgeo();
     // teststartegy();
     //createDownloadLink();
-
+    // createSubsidery(data_sub, '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="subsidiary" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>');
+    // enableTabs('finance','sec2');
+    // createNormalPie(country_pie_dict, "test", "country_pie")
+    // call_accordian(category_list.company_data , "#vendor_data");
     // SWOT
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){
@@ -357,8 +420,6 @@ $(document).on('click','.tabfeedback_btn',function(e){
     // mScustomScroll
 
 
-
-
     $('.more').each(function() {
         var content = $(this).html();
 
@@ -401,6 +462,189 @@ function resetAttributes(){
   text_box.removeAttr("data-choice","");
   $('.modal-title').attr("modal-type", "");
 }
+
+
+
+ var createSubsideryHtml  = function(data , parent, btn_html){
+  var html = "";
+  for (var key in data){
+    if(data[key]){
+      html += "<div class='panel panel-default' id='"+parent+"_parent'>";
+      var togle = "";
+      var arrow = "";
+      if (checkObject(data[key].children)) {
+          togle = "data-toggle='collapse'";
+          arrow = "<span class='glyphicon  glyphicon-chevron-down'></span>";
+      }
+
+      html += "<div class='panel-heading accordion-toggle'><h4 class='panel-title'><a "+togle+" data-parent='#"+parent+"_parent' href='#"+data[key].duns+"'>"+data[key].name+" "+arrow+"</a>"+btn_html+"</h4>  </div>"
+      html += "<div id='"+data[key].duns+"' class='panel-collapse collapse'><div class='panel-body'id='"+data[key].duns+"_body"+"'>"
+      if (checkObject(data[key].children)) {
+
+
+          html += createSubsideryHtml(data[key].children, data[key].duns, '');
+
+      }
+
+      html += "</div></div></div>";
+
+    }
+
+}
+return html;
+}
+
+
+
+function create_inner_accordian3(data3 , k , vendername , category, c_key, v_key){
+					var html ="";
+					var i= 0;
+					if(checkObject(data3)){
+						html += "<div class='panel-group' id='product_list_"+vendername+category+k+"'>"
+						for (var key in data3){
+							console.log("----" , key);
+              var bn_key = c_key+'vendorList__'+v_key+'product_list__'+key;
+              var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+							html += "<div class='panel panel-default'>"
+							html += "<div class='panel-heading'><h4 class='panel-title'><a data-toggle='collapse' data-parent='#product_list_"+vendername+category+k+"' href='#"+cleanId(data3[key])+"'>"+data3[key]+" "+btn+"</a></h4></div>"
+							html += "<div id='"+cleanId(data3[key])+"' class='panel-collapse collapse'>";
+
+							html += "</div></div>";
+							i++;
+						}
+						html += "</div>"
+					}
+					return html;
+
+					}
+
+function create_inner_accordian(data2 , j , category, c_key){
+			var html ="";
+			if(checkObject(data2)){
+          var k = 0;
+          html += "<div class='panel-group' id='vendor_list_"+category+j+"'>";
+            var arrow = "<span class='glyphicon  glyphicon-chevron-down'></span>";
+          for (var key in data2){
+            html += "<div class='panel panel-default'>"
+            html += "<div class='panel-heading'><h4 class='panel-title'><a data-toggle='collapse' data-parent='#vendor_list_"+category+j+"' href='#"+cleanId(data2[key]["vendor_name"])+"'>"+data2[key]["vendor_name"]+" "+arrow+"</a></h4></div>"
+            html += "<div id='"+cleanId(data2[key]["vendor_name"])+"' class='panel-collapse collapse'><div class='panel-body'id='"+cleanId(data2[key]["vendor_name"])+"_body"+"'>"
+
+
+
+            html += create_inner_accordian3(data2[key]["product_list"] , k , cleanId(data2[key]["vendor_name"]) , category , c_key, key);
+            html += "</div></div></div>";
+            k++;
+          }
+          html += "</div>"
+
+
+			}
+			return html;
+
+			}
+
+function cleanId(a){
+    return a.replace(new RegExp("[ >/\(\)\-\.\,]", 'g'), "_");
+}
+function create_accordian (data){
+var html = "";
+
+if(checkObject(data)){
+	console.log("cccc");
+
+	html += "<h5>Category List</h5>";
+	html += "<div class='panel-group' id='category_list'>"
+  var arrow = "<span class='glyphicon  glyphicon-chevron-down'></span>";
+	var j = 0;
+	for (var key in data){
+		if(data[key]["category"]){
+			html += "<div class='panel panel-default'>"
+			html += "<div class='panel-heading'><h4 class='panel-title'><a data-toggle='collapse' data-parent='#category_list' href='#"+cleanId(data[key]["category"])+"'>"+data[key]["category"]+" "+arrow+"</a></h4></div>"
+			html += "<div id='"+cleanId(data[key]["category"])+"' class='panel-collapse collapse'><div class='panel-body' id='"+cleanId(data[key]["category"])+"_body"+"'>"
+
+			html += create_inner_accordian(data[key]["vendorList"] , j , cleanId(data[key]["category"]), key);
+			html += "</div></div></div>";
+			j++;
+		}
+	}
+
+	html += "</div>"
+}
+return html;
+
+}
+
+function call_accordian(data , divId){
+	var html ="";
+
+	html = create_accordian(data);
+	$(divId).html(html);
+}
+
+
+
+
+
+
+function createNormalPie(data, title, divId){
+  var make_data = [];
+  for (var i = 0; i < data.length; i++) {
+    make_data.push({"name": data[i].country_name, "y": data[i].revenue});
+  }
+  console.log("graaaaa", make_data);
+  Highcharts.chart(divId, {
+    chart: {
+        plotBackgroundColor: null,
+        plotBorderWidth: null,
+        plotShadow: false,
+        type: 'pie',
+        height: 350
+    },
+    title: {
+        text: title
+    },
+    tooltip: {
+        pointFormat: '<b>{point.percentage:.1f}%</b>'
+    },
+    plotOptions: {
+        pie: {
+            allowPointSelect: true,
+            cursor: 'pointer',
+            dataLabels: {
+                enabled: true,
+                format: '<b>{point.name}</b>: {point.percentage:.1f} %',
+                style: {
+                    color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
+                }
+            }
+        }
+    },
+    credits: {
+        enabled: false
+    },
+    series: [{
+
+        colorByPoint: true,
+        data:make_data
+    }]
+});
+}
+
+
+function createSubsidery(data, btn_html){
+var html = "";
+console.log("sssssssssssssssssssssss",data);
+if(checkObject(data)){
+	console.log("cccc");
+
+	html += "<h5>Subsidiary</h5>";
+	html += "<div class='panel-group' id='subsidiary_list'>";
+  html += createSubsideryHtml(data, 'subsidiary_list', btn_html);
+	html += "</div>"
+}
+$('#subsidiary').html(html);
+
+}
 function getData(sec, key){
     switch (sec) {
       case "company_overview":
@@ -426,6 +670,9 @@ function getData(sec, key){
       break;
       case "geographical_presence":
           return getAll.getDataForpresence(sec, key);
+      break;
+      case "vendor":
+          return getAll.getDataForVendor(sec, key);
       break;
       default:
 
@@ -617,6 +864,27 @@ var getAll = {
       }
       return data_to_send;
     },
+    getDataForVendor: function(sec, key){
+      var data = {}
+      data = localStorage.getItem(sec);
+      if(data) {
+          data = JSON.parse(data);
+      } else {
+        return data;
+      }
+      var data_to_send = {};
+      var tmp_data_to_send = {};
+      //var key_added = key.split("_");
+      if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data)) {
+           if (checkObject(data.replica.company_data[key])) {
+                tmp_data_to_send[key] = data.replica.company_data[key];
+                data_to_send["company_name"] = data.company_name;
+                data_to_send["company_id"] = data.company_id;
+                data_to_send[sec] = tmp_data_to_send;
+           }
+      }
+      return data_to_send;
+    },
 }
 
 function getStorageData(key){
@@ -679,11 +947,12 @@ function createStratergy(data){
                         html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                         html += '</div> <!--/slideSec-title-->';
                         html +=	'<div class="slideSec-inner">';
-                        html += '<p>'+data[row].subtext.sub_heading+'</p>';
+                        var hd = data[row].subtext.sub_heading ? data[row].subtext.sub_heading : '';
+                        html += '<p>'+hd+'</p>';
                         html += '<ul class="swot-parent slideSec-parent">';
                     for(var sub_row in data[row].subtext.subtext){
-
-                            html += '<li>'+data[row].subtext.subtext[sub_row].heading;
+                        var sub_hd = data[row].subtext.subtext[sub_row].heading ? data[row].subtext.subtext[sub_row].heading : '';
+                            html += '<li>'+sub_hd;
                                     var list = data[row].subtext.subtext[sub_row].subtext;
                                     html += '<ul class="swot-child">';
                                     for(var line in list){
@@ -785,35 +1054,43 @@ function createRecentDevelopmentTable(data){
         if(data[year] instanceof Object){
 
             //if(data[row].subSegment.length > 0) {
-            rowspan = data[year].length;
+            if (year == "intent_data_graph") {
+              if (checkObject(data[year])) {
+                    convertDataForIntentChart(data[year]);
+              }
 
-            html_div += '<tr>';
-            html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
-            rowspan += 1;
-            for ( var i = 0 ; i < data[year].length; i++){
-            //for ( var i =  data[year].length -1 ; i >= 0; i--){
-                if(cnt > 0){
-                    html_div += '<tr>';
-                }
-                var str = '';
-                if(data[year][i].indexOf("Source") !== -1){
+            } else {
+              rowspan = data[year].length;
 
-                    var link = data[year][i].split(/Source\s?:\s?/);
+              html_div += '<tr>';
+              html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
+              rowspan += 1;
+              for ( var i = 0 ; i < data[year].length; i++){
+              //for ( var i =  data[year].length -1 ; i >= 0; i--){
+                  if(cnt > 0){
+                      html_div += '<tr>';
+                  }
+                  var str = '';
+                  if(data[year][i].indexOf("Source") !== -1){
 
-                    //if(link[1].indexOf("kable") !== -1){
-                         //str = link[0]+'&nbsp;Source:[kable]';
-                    //} else {
-                         str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
-                    //}
+                      var link = data[year][i].split(/Source\s?:\s?/);
 
-                } else{
-                    str = data[year][i];
-                }
-                var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+i+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+i+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
-                html_div += '<td class="v-align " >'+str+str1+'</td>';
-                html_div += "</tr>";
-                cnt = cnt +1;
+                      //if(link[1].indexOf("kable") !== -1){
+                           //str = link[0]+'&nbsp;Source:[kable]';
+                      //} else {
+                           str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
+                      //}
+
+                  } else{
+                      str = data[year][i];
+                  }
+                  var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  html_div += '<td class="v-align " >'+str+str1+'</td>';
+                  html_div += "</tr>";
+                  cnt = cnt +1;
+              }
             }
+
         }
     }
     //console.log(html_div);
@@ -1562,28 +1839,31 @@ function createDownloadLink(link){
     //checkboxContainer.show();
     //setTimeout(function(){
     //      checkboxContainer.css('visibility' , 'visible');
-    // 
+    //
     //for(var row in map_dct_tab){
-    //    
+    //
     //    var sec_name = map_dct_tab_sec[row];
     //    var class_sec = ".class_" + sec_name;
     //    console.log(class_sec,"---------",$(class_sec).siblings().css('visibility'));
     //    if ($(class_sec).siblings().css('visibility') === 'hidden') {
-    //      
+    //
     //    }
     //}
     // },2000);
-    
+
     if (link.flag && link.flag == 'selected') {
-        window.open(link.link, '_blank');
+      var source = window.location.href;
+      var link = $(this).attr('href');
+      socket.emit('log_download',{"page":source, "link": link.link_str});
+        window.open(link.link_str, '_blank');
     } else {
-      if (link.link) {
+      if (link.link_str) {
          console.log("lllllllllinkrrrrrr",typeof link);
-        btn.prop('href',link.link);  
+        btn.prop('href',link.link_str);
       } else {
         console.log("lllllllllink",link);
         btn.prop('href',link);
       }
-        
-    }  
+
+    }
 }

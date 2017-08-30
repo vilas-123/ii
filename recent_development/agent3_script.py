@@ -31,7 +31,7 @@ class Agent3Functions(object):
                 "User-Agent": self.user_agent
                 }
         # self.agent3Login()
-        self.getSession()
+        # self.getSession()
         with open('recent_development/agent3topic_of_interest.json') as f:
             self.interest_topics = json.load(f)
         self.interest_ids = [i["id"] for i in self.interest_topics]
@@ -40,9 +40,6 @@ class Agent3Functions(object):
     # def getSession(self):
     #     with open('recent_development/agent3session') as f:
     #         self.received_session = pickle.load(f)
-    def getSession(self):
-        with open('recent_development/agent3session') as f:
-            self.session = pickle.load(f)
     
     def agent3Login(self):
         try:
@@ -430,13 +427,36 @@ class Agent3Functions(object):
         print "in getTopTopics"
         all_topic_list = sorted(all_topic_list, key = lambda x:x["score"], reverse = True)
         all_topic_list = all_topic_list[:20]
-        
+    
+    def processDates(self, graph_data):
+        output = deepcopy(graph_data)
+        try:
+            for k,v in graph_data.iteritems():
+                for item in v:
+                    item["week"] =  item["week"].split("T")[0]
+                    item["week"] = datetime.datetime.strptime("2013-1-25", '%Y-%m-%d').strftime('%d %b %Y')
+                    
+            output = graph_data
+        except Exception:
+            print "ERROR in processDates : ",traceback.format_exc()
+        return output
+    
     def selectNotificationData(self, trending_data):
+        
         output_dict = {
             "spike" : [],
             "engagement" : []
                 }
+        graph_data = {}
+        
+        
         try:
+            # --- for graph data ----
+            for k,v in trending_data.iteritems():
+                topic_name = v[0]["topic_name"]
+                graph_data[topic_name] = v
+            #----------------------------
+            
             for topic, data in trending_data.iteritems():
                 data = data[-2:]
                 this_week_data = data[-1]
@@ -449,10 +469,25 @@ class Agent3Functions(object):
                             output_dict["spike"].append(i["topic_name"])
             for k,v in output_dict.iteritems():
                 output_dict[k] = sorted(v, key = lambda x : len(x))
+            
+            # --- for graph data ----
+            all_selected_names = []
+            all_selected_names.extend(output_dict["spike"])
+            all_selected_names.extend(output_dict["engagement"])
+            all_names = graph_data.keys()
+            remove_names = list(set(all_names).symmetric_difference(all_selected_names))
+            for name in remove_names:
+                if name in graph_data:
+                    del graph_data[name]
+            
+            #for removing time stamp
+            graph_data = self.processDates(graph_data) 
+                    
+            #----------------------------
         except Exception:
             print "ERROR in selectNotificationData",traceback.format_exc()
         # print "sorted words : ",json.dumps(output_dict,indent = 4)
-        return output_dict
+        return output_dict, graph_data
     
     def frameSentencesForTrending(self, trending_data):
         # trending_data = {

@@ -15,7 +15,7 @@ socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 from common.get_proxy import GetProxyClass
 import re
 import time
-from common.platform_redis import PlatfromCacheDb   
+from common.platform_redis import PlatfromCacheDb
 from common.crawl_status_provider import cleanData
 from common.data_analyzer import DataAnalyzer
 
@@ -79,19 +79,19 @@ class IctSender(object):
             timestamp = json_data["timestamp"]
             fresh_data_keys = deepcopy(json_data[unique_id]["fresh_data_keys"])
             json_data = cleanData(json_data, unique_id)
-            
+
             ppt_found_flag = json_data.get("ppt_found", False)
             crawled_timestamp_dict = {}
             ppt_found_flag = json_data.get("ppt_found", False)
             comp_id = ""
             mongo_company_name = ""
             original_company_name = ""
-            
+
             if json_data["company_data"]:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
-                
+
             try:
                 if not json_data["platform_redis_data"]:
                     json_data[unique_id], data_changed = self.data_analyzer_obj.ictAnalyzer(json_data["stored_data"], json_data[unique_id])
@@ -111,14 +111,15 @@ class IctSender(object):
                 else:
                     data_Visualize_dict = json_data["platform_redis_data"]["company_data"]
                     replica_dict = json_data["platform_redis_data"]["replica"]
+
                     comp_id = json_data["platform_redis_data"]["company_id"]
-                
+
             except Exception as e:
                 print "Exception in ict sender"
-            
+
             if "bypass_crawler" in json_data and json_data["bypass_crawler"]:
                 data_changed = [ True ]
-                       
+
             bot_data_dict = {"timestamp": json_data["timestamp"],
                     "socket_id": json_data["socket_id"],
                     "query": json_data.get("query",""),
@@ -134,7 +135,7 @@ class IctSender(object):
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
             # print json.dumps(json_data, indent = 4)
             ppt_found_flag = json_data.get("ppt_found", False)
-            
+
             if not ppt_found_flag and not "ppt_flag" in json_data:
 
                 data_for_ppt = {
@@ -151,15 +152,15 @@ class IctSender(object):
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
             if data_Visualize_dict:
-                
+
                 print "Response sent"
                 if json_data["channel"] in ["SFB"] and any(data_changed):
                     # return json.dumps(data_Visualize_dict)
                     if "ppt_flag" in json_data:
-                        socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+
                         bot_data_dict["data"] = data_Visualize_dict
-                        socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                        del socketIOBot
+                        socketIO.emit('platform_tab_data_bot', bot_data_dict)
+
 
                 elif any(data_changed):
                     # print json.dumps(data_Visualize_dict["kable"], indent = 4)
@@ -178,16 +179,14 @@ class IctSender(object):
             elif any(data_changed):
                 # return json.dumps(data_Visualize_dict)
                 if "ppt_flag" in json_data:
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     bot_data_dict["data"] = data_Visualize_dict
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()
-            
-        
+
+
         return json.dumps({})
-    
+
     def getCrawledTimestamp(self, ict_dict, crawled_timestamp_dict):
         for source, source_val in ict_dict.items():
             if "_crawled_timestamp" in source:

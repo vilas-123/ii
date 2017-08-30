@@ -392,9 +392,11 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         io.to(socket_id).emit("tata_client_relation_socket_to_ui", client_relation_data);
     });
     socket.on('tata_ppt', function(data){
-        console.log("\n\t path", data.path);
+        console.log("\n\t path--------------", data.path);
         socket_id = data.sId;
-        io.to(socket_id).emit("tata_download_link_to_ui", {"link":data.path});
+        var send_data = {};
+        send_data['link_str'] = data.path;
+        io.to(socket_id).emit("tata_download_link_to_ui", send_data);
     });
     socket.on('tata_profile', function(data){
         console.log("\n\t profile", data);
@@ -452,7 +454,7 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
              });
 
     });
-    
+
     //get ppt for selected tabs (sections)
   socket.on('get_selected_ppt_platform', function(data){
       console.log("in get ppt platform")
@@ -465,27 +467,27 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
       var query_obj = data;
       var job;
        dataToSend = JSON.stringify(query_obj);
-     
+
       job = gearman_client.submitJob("tata_ppt", dataToSend, background = false);
-       
+
           job.on("data", function(data){
            job.on("end", function(){
             if (data) {
-              
+
               data = JSON.parse(data);
               var final_data = {};
-              final_data['link'] = data.link;
+              final_data['link_str'] = data.link;
               final_data['flag'] = "selected";
-              
+
               socket.emit("tata_download_link_to_ui", final_data);
             }
-            
+
            job.on("error", function(error){
               console.log(error.message);
            });
 
          });
-        });   
+        });
 
   });
 

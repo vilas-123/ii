@@ -5,17 +5,18 @@ import glob
 class LogoCrawler():
     def __init__(self):
         pass
-    
     def exists_locally(self,company_domain):
         image_link = ""
         try:
-            image_link = "logo_images/"+company_domain+".png" if glob.glob("ui/logo_images/"+company_domain+".png") else ""
+
+            image_link = "logo_images/"+company_domain+".png" if glob.glob("./web/logo_images/"+company_domain+".png") else ""
         except Exception:
             print "Error while check in Local"
         return image_link
-    
+
     def store_locally(self,logo_dict):
-        image_path = "tatabot/ui/logo_images"
+        image_path = "./web/logo_images"
+
         try:
             if "logo" in logo_dict and logo_dict["logo"]:
                 image = requests.get(logo_dict["logo"])
@@ -24,8 +25,8 @@ class LogoCrawler():
                     with open(download_path, 'wb') as imageFile:imageFile.write(image.content)
         except Exception as e:
             print "SF,DNFDSF",e
-    
-    
+
+
     def postman(self,company_domain):
         response_list = []
         try:
@@ -33,8 +34,8 @@ class LogoCrawler():
         except Exception:
             print "Error in logo_cralwer"
         return response_list
-    
-    
+
+
     def image_crawler(self,company_domain):
         image_link,data_found = "",False
         response_list = self.postman(company_domain)
@@ -46,14 +47,12 @@ class LogoCrawler():
                     image_link = "logo_images/"+str(logo_dict["domain"])+".png"
                     break
         return image_link
-    
+
     def image_link(self,company_domain):
         image_link = self.exists_locally(company_domain)
         if not image_link : image_link = self.image_crawler(company_domain)
         print "::--> image_link ---------------->", image_link
         return image_link
- 
+
 if __name__ == '__main__':
     while True:LogoCrawler().image_link(raw_input("-----enter domain----"))
-    
-    

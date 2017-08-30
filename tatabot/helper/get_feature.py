@@ -13,11 +13,12 @@ reload(sys)
 sys.setdefaultencoding('utf-8')
 from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
 
-with open("tatabot/config.json","r") as config_file:
+
+with open("./web/config.json","r") as config_file:
     config = json.load(config_file)
 
 with open("tatabot/worker_name.config","r") as config_file:
-    worker_name_config = json.load(config_file)    
+    worker_name_config = json.load(config_file)
 
 gm_client = GearmanClient([ str(config["gearmanip"]) + ":" + str(config["gearmanport"]) ])
 
@@ -33,8 +34,9 @@ def openSwotKeyFile():
     with open ("tatabot/helper/swotKeys.json",'r')as file:
         data = json.load(file)
         return data
-    
+
 def callAlice(query, topic = "unknown"):
+
     result = "0"
     query = re.sub("\!", "", query)
     user_data = {'query':query, 'topic':topic}
@@ -42,12 +44,12 @@ def callAlice(query, topic = "unknown"):
     if job_request and job_request.complete:
         result = job_request.result
     return result
-    
+
 def geographyFeature(geography_json, query, comp_data):
     company_name = comp_data[0]['company_name'].title()
     country_list = []
     count_dict = {}
-    
+
     final_answer = ""
     for continent in geography_json:
         for country_code in geography_json[continent]:
@@ -55,10 +57,11 @@ def geographyFeature(geography_json, query, comp_data):
                 if country_code in country_db[country]:
                     count_dict[country] = country_code
                     country_list.append(country)
-    
+
     if country_list:
         country_list = list(set(country_list))
-        
+
+
         final_answer = company_name + " is located in: <br>"
         for c in country_list:
             btn_htm = ""
@@ -67,7 +70,7 @@ def geographyFeature(geography_json, query, comp_data):
                 btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
             final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
     return final_answer, {}, country_list
-    
+
 def swotFeature(swot_json, user_query, comp_data):
     all_keys = []
     result = []
@@ -77,7 +80,7 @@ def swotFeature(swot_json, user_query, comp_data):
     all_keys.extend(outer_keys)
     synonyms = openSwotKeyFile()
     ptrn_dict = {}
-    
+
     try:
         for key in outer_keys:
             all_keys.extend(swot_json[key].keys())
@@ -94,26 +97,29 @@ def swotFeature(swot_json, user_query, comp_data):
         found_outer_keys = list(set(outer_keys)&set(found_keys))
         found_inner_keys = list(set(found_keys)-set(outer_keys))
 
-        
+
         if len(found_outer_keys)>0:
-            
-                    
+
+
+
             if "swot" in swot_json:
                 catched_keywords.append("swot")
                 for heading in ["strengths", "weaknesses", "opportunities", "threats"]:
                     catched_keywords.append(heading)
                     output = list(map(lambda x: generate_html(x, heading), swot_json["swot"][heading]))
-                    button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
-                    init_string = "<b>" + heading.capitalize() +"&nbsp;"+ button_htm  +"</b><br>" 
-                    output.insert(0,init_string)
-                    result.extend(output)
+                    if output:
+                        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+                        init_string = "<b>" + heading.capitalize() +"&nbsp;"+ button_htm  +"</b><br>"
+                        output.insert(0,init_string)
+                        result.extend(output)
                 return "<br>".join(result), {}, catched_keywords
             else:
-                catched_keywords.append("summary")
-                init_string = "<b>" + "SWOT SUMMARY" +"</b><br>"
-                button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
-        
-                output=[init_string,swot_json["summary"], button_htm]
+                output = []
+                if swot_json["summary"]:
+                    catched_keywords.append("summary")
+                    init_string = "<b>" + "SWOT SUMMARY" +"</b><br>"
+                    button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+                    output=[init_string,swot_json["summary"], button_htm]
                 return "<br>".join(output), {}, catched_keywords
 
         elif len(found_inner_keys)>0:
@@ -121,10 +127,11 @@ def swotFeature(swot_json, user_query, comp_data):
             for heading in found_inner_keys:
                 catched_keywords.append(heading)
                 output = list(map(lambda x: generate_html(x, heading), swot_json["swot"][heading]))
-                button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
-                init_string = "<b>" + heading +"&nbsp;&nbsp;&nbsp;"+ button_htm  +"</b><br>"
-                output.insert(0,init_string)
-                result.extend(output)
+                if output:
+                    button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+                    init_string = "<b>" + heading +"&nbsp;&nbsp;&nbsp;"+ button_htm  +"</b><br>"
+                    output.insert(0,init_string)
+                    result.extend(output)
             return "<br>".join(result), {}, catched_keywords
 
 
@@ -160,7 +167,7 @@ def quarterYearExtractor(query):
             "Q2" : ["(?:2\w{2}?|second) ?(qrtr|qtr|quarterl?y?) ?"],
             "Q3" : [r"(?:3\w{2}?|third) ?(qrtr|qtr|quarterl?y?) ?"],
             "Q4" : [r"(?:4\w{2}?|fourth) ?(qrtr|qtr|quarterl?y?) ?"]
-    }    
+    }
     for rex_key, rex_patrn in regex_dct.items():
         for pattern in rex_patrn:
             val = ', '.join(re.findall(pattern , query))
@@ -188,11 +195,11 @@ def getCurrentQuareter():
     month = int(time.strftime("%m")) - 1
     quarter = month / 3 + 1
     quarter_str = "Q" + str(quarter)
-    
+
     return quarter_str, quarter
 
 
-    
+
 def financeFeature(finance_json, user_query, comp_data):
     response_text = ""
     company_name = ""
@@ -232,10 +239,10 @@ def financeFeature(finance_json, user_query, comp_data):
                         for keys in synonyms[keyword]:
                             if bool(re.search(r'\b' + str(keys.lower()) + r'\b', user_query.lower())):
                                     found_keys.append(keyword)
-        
+
                 found_outer_keys = list(set(outer_keys)&set(found_keys))
                 found_inner_keys = list(set(found_keys)-set(outer_keys))
-                
+
                 print found_inner_keys, found_outer_keys
 
                 if not found_outer_keys: found_outer_keys.append("yearly")
@@ -243,7 +250,7 @@ def financeFeature(finance_json, user_query, comp_data):
                 if not year:
                     now = datetime.now()
                     year = str(now.year)
-                
+
                 for outer_key in found_outer_keys:
                     if outer_key in finance_json and isinstance(finance_json[outer_key], dict):
                         for inner_key in found_inner_keys:
@@ -271,23 +278,23 @@ def financeFeature(finance_json, user_query, comp_data):
                                                 if float_val:
                                                     dct["text"] = dct["text"].replace(float_val[0], str(crncy)+str(float_val[0]) )
                                             ptrn_dct[outer_key+"_"+inner_key] = dct["text"]
-                                
+
 
         except Exception as e:
             print "Exception in finace get feature: ", e
             print traceback.format_exc()
-        
-        
+
+
         for pkey, p in ptrn_dct.items():
             # button_htm = ""
             button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
             response_text += p +"&nbsp;"+button_htm +"<br>"
-        
+
         if response_text:
             response_text = "<b>The Financial Information for " +company_name+ " : </b><br><br>" + response_text if not pre_fix else response_text
-            
+
     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
-    
+
     attributes = {
         "json_type": "finance",
         "attributes_data": {
@@ -296,8 +303,8 @@ def financeFeature(finance_json, user_query, comp_data):
         }
     }
     catched_keywords.extend(list(set(found_outer_keys))+ list(set(found_inner_keys)) )
-    
-    
+
+
     print response_text
     return response_text, attributes, catched_keywords
 
@@ -305,7 +312,7 @@ def financeFeature(finance_json, user_query, comp_data):
 
 
 def financeFeature11(finance_json, user_query, comp_data):
-    
+
     response_text = ""
     company_name = ""
     # print finance_json
@@ -313,7 +320,7 @@ def financeFeature11(finance_json, user_query, comp_data):
     found_inner_keys = []
     ptrn_dct = {}
     catched_keywords = []
-    
+
     if finance_json:
         crncy = finance_json.get("currency", "")
         if crncy.startswith("STATEMENT") :
@@ -334,12 +341,10 @@ def financeFeature11(finance_json, user_query, comp_data):
                     for keys in synonyms[keyword]:
                         if bool(re.search(r'\b' + str(keys.lower()) + r'\b', user_query.lower())):
                                 found_keys.append(keyword)
-    
+
             found_outer_keys = list(set(outer_keys)&set(found_keys))
             found_inner_keys = list(set(found_keys)-set(outer_keys))
-            
-            # print found_inner_keys, found_outer_keys
-    
+
             if len(found_outer_keys)>0:
                 pattern = ""
                 for inner_k in found_inner_keys:
@@ -347,7 +352,7 @@ def financeFeature11(finance_json, user_query, comp_data):
                         pattern +=  found_outer_keys[0].upper()
                         inner_dict_list = finance_json[found_outer_keys[0]][inner_k]
                         if year:
-                            
+
                             for list_dict in inner_dict_list:
                                 if quarter_list:
                                     for qrtr in  quarter_list:
@@ -391,7 +396,7 @@ def financeFeature11(finance_json, user_query, comp_data):
                                         patterns.append(pattern)
                                         break
                         break
-    
+
             else:
                 out_k = "yearly"
                 inner_dict = {}
@@ -408,7 +413,7 @@ def financeFeature11(finance_json, user_query, comp_data):
                         if inner_k in inner_dict and year:
                             pattern += out_k.upper() + " " + year
                             pattern +=  " Company" +" " + company_name + " " + re.sub(' +', '', inner_k.upper())
-                            
+
                             for ydct in inner_dict[inner_k]:
                                 if year in ydct:
                                     return_val += ydct[year]
@@ -420,7 +425,7 @@ def financeFeature11(finance_json, user_query, comp_data):
                             if return_val:
                                 break
                         elif inner_k in inner_dict and len(inner_dict[inner_k]) > 4:
-                            
+
                             return_val = "It is " + str(crncy) + " ".join(inner_dict[inner_k][4].values())
                             pattern += out_k.upper() + " " + " ".join(inner_dict[inner_k][4].keys())
                             pattern +=  " COMPANY" +" " + company_name + " " + re.sub(' +', '', inner_k.upper()) + " " + str(crncy) + " ".join(inner_dict[inner_k][4].values())
@@ -431,19 +436,19 @@ def financeFeature11(finance_json, user_query, comp_data):
                 else:
                     priority = ["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"]
                     type_of_period = ["yearly", "quarterly"]
-                    
+
                     for period in type_of_period:
                         if period in finance_json and finance_json[period]:
                             for finance_key in priority:
                                 if finance_key in finance_json[period]:
                                     for dct in finance_json[period][finance_key]:
                                         if "text" in dct:
-                                            
+
                                             data_k = period+"_"+finance_key
                                             button_htm = """
                                             <div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +data_k+"""' data-type='""" +data_k+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +data_k+"""' data-type='""" +data_k+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>
                                             """
-                                            
+
                                             response_text = dct["text"] + "&nbsp;&nbsp;" + button_htm
                                             found_outer_keys.append(period)
                                             found_inner_keys.append(finance_key)
@@ -452,28 +457,30 @@ def financeFeature11(finance_json, user_query, comp_data):
                                     break
                             if response_text:
                                     break
-                    
+
+
             # print "patterns\n ",json.dumps( patterns , indent = 4)
         except Exception as e:
             print "Exception in finace get feature: ", e
             print traceback.format_exc()
-        
+
         print ptrn_dct
-        
+
         print "\n",return_val
         for pkey, p in ptrn_dct.items():
             alice_res = callAlice(p, topic = "FINANCE")
             button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
             if alice_res not in  ["0", 0] and "unknown" not in response_text:
+
                 response_text += alice_res +"&nbsp;"+button_htm +"<br>"
-        
+
         if response_text:
             if crncy.lower() not in response_text.lower():
                 float_val = re.findall("\d+\.\d+", response_text)
                 if float_val:
                     response_text = response_text.replace(float_val[0], str(crncy)+str(float_val[0]) )
     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
-    
+
     attributes = {
         "json_type": "finance",
         "attributes_data": {
@@ -515,7 +522,7 @@ def ictFeature(ict_json, query, comp_data):
                 inner_keys_match = sorted(filter(lambda x: x in query, sorted(list(set(sum(ict_syn.values(),[]))), key = len)[-1::-1]) , key = len)[-1::-1]
                 selected_inner_keys = filter(lambda x : list(set(inner_keys_match).intersection(ict_syn[x])), ict_syn.keys())
             selected_middle_keys = list(set(selected_inner_keys).intersection(ict_json["bySegment"].keys() if "bySegment" in ict_json else []))
-            if  ("bySegment" in selected_main or selected_inner_keys or selected_middle_keys) and ("bySegment" in ict_json):    
+            if  ("bySegment" in selected_main or selected_inner_keys or selected_middle_keys) and ("bySegment" in ict_json):
                 if selected_middle_keys:
                     for selected_middle in selected_middle_keys:
                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json["bySegment"][selected_middle]["subSegment"]):
@@ -527,7 +534,7 @@ def ictFeature(ict_json, query, comp_data):
                         if selected_main and ("bySegment" not in selected_main):
                             for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
                                 return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
-                                if return_value:    
+                                if return_value:
                                     channels.append(selected_main)
                         else:
                             for selected_middle in selected_middle_keys:
@@ -578,7 +585,7 @@ def ictFeature(ict_json, query, comp_data):
         except Exception:
             print "ict feature extraction exception occurred"
             print traceback.format_exc()
-            
+
         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
         if return_value:
             if len(return_value) > 1:
@@ -592,11 +599,12 @@ def ictFeature(ict_json, query, comp_data):
                 text_val = "".join(return_value)
                 response_text = "The Expenditure on "+button_htm + text_val + "."
                 if "Total ICT" in text_val:
+
                     response_text = text_val + ". &nbsp;&nbsp;" +button_htm
-                    
-                
+
+
     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
-    
+
     attributes = {
         "json_type": "ict",
         "attributes_data": {
@@ -604,10 +612,11 @@ def ictFeature(ict_json, query, comp_data):
             "inner_keys": list(set(segments))
         }
     }
-    
-    
+
+
+
     catched_keywords.extend(list(set(channels)) + list(set(segments)))
-    
+
     return response_text, attributes, catched_keywords
 
 def peopleFeature(people_json, user_query, comp_data, person_name_in_query = ""):
@@ -666,12 +675,12 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "")
         # designation_dict[each["title"]] =
 
 def handle_element(elem, output):
-    
+
     for each in elem:
-        
+
             if "title" in each and each["title"]:
                 button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
-                
+
                 output.append(dict(title = each["title"],fullName = each["fullName"],email = each["email"],
                                    people_id=each["id"], button_html = button_htm, geography = each["geography"],
                                    contact =each["contact"]))
@@ -742,9 +751,9 @@ def overviewResp( company, word, word_resp):
             company+" has "+ word_resp+" number of employees"
         ]
     }
-    
+
     return random.choice(resp_map[word])
-    
+
 
 
 def overviewFeature(overview_json, user_query, comp_data):
@@ -778,13 +787,13 @@ def overviewFeature(overview_json, user_query, comp_data):
         data_string = overview_data.get("description","")
         if data_string:
             ptrn_dct["description"] = overviewResp(company_name, "description", data_string)
-        
+
     response_text = ""
-                    
+
     for pkey, p in ptrn_dct.items():
         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
         response_text += p +"&nbsp;"+button_htm + "<br>"
-            
+
     try:
         catched_keys = ptrn_dct.keys()
     except Exception as e:
@@ -835,7 +844,7 @@ def strategyResp(word):
     }
     resp_prefix = random.choice(resp_dict[word])
     return resp_prefix
-    
+
 
 def strategyFeature(strategy_data, query , comp_data):
     response_text = ""
@@ -855,7 +864,7 @@ def strategyFeature(strategy_data, query , comp_data):
                 pattern_to_ask = "STRATEGI"
             else:
                 pattern_to_ask = modi_query_token[0].upper()
-            
+
             # response_text = callAlice(pattern_to_ask, topic = "STRATEGY") + strategy_response
             response_text = strategyResp(pattern_to_ask) + strategy_response
         # else:
@@ -881,7 +890,7 @@ def recentDevFeatures(recent_json, user_query, comp_data):
     print "in recentDevFeatures"
     returnvalue,data_not_found,company_name = [],[],comp_data[0].get("company_name", "") if comp_data and comp_data[0] and ("company_name" in comp_data[0]) else ""
     pre_fix = ""
-    
+
     try:
 
         if re.findall(r"(trending|popular|mostly|intents|intent|interests|trend)" , user_query):
@@ -889,7 +898,7 @@ def recentDevFeatures(recent_json, user_query, comp_data):
                 pre_fix = "Trendings for " + company_name + " are as follows :"
                 returnvalue.append(recent_dev_json["intent_data"])
         else:
-            
+
             if "trending_data" in recent_dev_json: del recent_dev_json["intent_data"]
             if recent_dev_json and recent_dev_json.keys():
                 pre_fix = "The recent developments of " + company_name + " are as follows :"
@@ -945,7 +954,7 @@ def recentDevFeatures(recent_json, user_query, comp_data):
             # returnvalue = " \n <br> ".join(returnvalue)
         # if data_not_found or (not response_text):
         #     response_text = data_not_found[0] if data_not_found and isinstance(returnvalue,list) else str(data_not_found[0]) + "\n <br>" + str(returnvalue) if returnvalue else "Sorry, we don't have data for "+ company_name if company_name else "this company"
-            
+
     except Exception, e:
         print "Exception : : ", e
         print traceback.format_exc()
@@ -1027,7 +1036,7 @@ def generalKeys(user_query):
     if bool(re.search(r"(?:major|important|latest|recent|hot|)\s?(?:about|in|)\s?(?:company|)\s?(?:new information|new info|headlines?|news|occurances?|developments|development|devs?|happenings?trending|trends?|happened|recentl?y?)" , query)):
         general_keys.append('general')
     return general_keys
-        
+
 def modifyJson(json_value_list, to_be_json):
     try:
         modified_json = {}
@@ -1083,7 +1092,7 @@ def modifyRecDevJsonInsideList(value,keys_json):
             keys_json[key].extend([value])
     keys_json["general"].extend([value])
     return keys_json
-                    
+
 def openMonthSyn():
     with open('tatabot/helper/month_syn.json','r') as f:
         month_json = json.load(f)
@@ -1118,7 +1127,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
         comp_data = redis_data["company_dict"][0]
         people_json = result_json
         new_people_json , dept_wise_people_json = getFlattenDict(result_json)
-        
+
         # for dept,emp in result_json.items():
         #     dept_emp = result_json[dept]
         #     if isinstance(dept_emp, dict):
@@ -1144,7 +1153,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
                 for region, each_list in new_dct.items():
                     response_text += "<b>"+region+"</b><br><br>"
                     for each in each_list[:10]:
-                        
+
                         name_html = "Name : "+ each["fullName"]
                         title_html = "Title : "+each["title"]
                         btn_html = "&nbsp;"+ each["button_html"]
@@ -1152,18 +1161,18 @@ def personQueries(result_json, redis_data, user_query, session_id):
                         response_text += name_html+break_html+title_html+ btn_html+ break_html
             else:
                 dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
-                
+
                 contact_list_flag = False
                 if filter(lambda x:x in user_query.lower(), contact_list_wise ):
                     contact_list_flag = True
-                    
-                    
+
+
                 for dept in dept_order_list:
                     if dept in dept_wise_people_json:
                         emp_list = dept_wise_people_json[dept]
                         dept_show = ""
                         if dept != "people": dept_show = "<b>" + str(dept).replace("_"," ").title() +":</b>"
-                    
+
                         if not contact_list_flag: response_text += dept_show+"<br><br>"
                         for each in emp_list[:10]:
                             name_html = "Name : "+ each["fullName"]
@@ -1178,7 +1187,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
                                     response_text += name_html + break_html + title_html + break_html+ contact_html + btn_html + break_html
                             else:
                                 if "department" not in checked_keywords: checked_keywords.append("department")
-                                response_text +=  name_html+break_html+title_html+ btn_html+ break_html      
+                                response_text +=  name_html+break_html+title_html+ btn_html+ break_html
 
         elif checkWho(user_query):
             checked_keywords.append("who")
@@ -1253,4 +1262,5 @@ def callProfileFinderActive(redis_data, user_query, session_id):
         #     response_text= "Sorry couldnt find the information you were looking for"
     except Exception as e:
         print "Error in callProfileFinderActive:\n", traceback.format_exc()
+
     return response_text

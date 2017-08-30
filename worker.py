@@ -143,20 +143,20 @@ class Runner(object):
         if not value:
             value = pickle.dumps("")
         return value
-    
+
     def checkLoginObj(self):
-        
+
         login_obj = {}
         if "LOGIN_REQ_OBJECTS" in self.redis_obj.keys():
             login_obj = json.loads(self.redis_obj.get("LOGIN_REQ_OBJECTS"))
-          
+
             self.req_obj_discover = pickle.loads(self.getPickleDumpsVal(login_obj.get("discover","")))
             self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
             self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
             self.req_obj_agent3 = pickle.loads(self.getPickleDumpsVal(login_obj.get("agent3","")))
-            
+
         self.gm_client.submit_job(str(self.config["login_request"]), json.dumps({}), background= True)
-    
+
     def run(self, gearman_job, job):
 
         print "in chat_worker run"
@@ -188,9 +188,10 @@ class Runner(object):
                         company_id = base64.b64encode(generate_id_string)
                         comp_data["id"] = company_id
                     self.mongo_obj.storeCompanyList(company_name, results)
-                
+
+
                 # results = [res for res in results if "city" in res]
-                
+
                 # for comp_data in results:
                 #     generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
                 #     company_id = base64.b64encode(generate_id_string)
@@ -214,7 +215,7 @@ class Runner(object):
                 req_obj_iv = pickle.dumps(self.req_obj_iv)
                 req_obj_discover = pickle.dumps(self.req_obj_discover)
                 req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
-                
+
                 returnResult["req_objects"] = dict(kable = req_obj_kable,
                                                    discover = req_obj_discover,
                                                    iv = req_obj_iv,
@@ -312,6 +313,7 @@ class Runner(object):
         self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
+        self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
         if found_flag:
             self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)
@@ -334,14 +336,14 @@ class Runner(object):
     #     req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
     #     print "Logged in kable"
     #     return req_obj
-    # 
+    #
     # def login_iv(self):
-    # 
+    #
     #     login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
     #     req_obj = requests.Session()
     #     req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
     #     return req_obj
-    # 
+    #
     # def login_discover(self):
     #     req_obj = requests.Session()
     #     auth = {

@@ -207,20 +207,13 @@ class Agent3Crawler(object):
                 self.agent3_obj.topics_map = self.agent3_obj.updateTopicsMapp(self.session) # don't remove this call as this ensures auto update
                 trending_data = self.agent3_obj.getTrending(agent3_id, agent3_comp_name, self.agent3_obj.interest_ids, self.session)
                 # trending_data = trending_data.get("topic_data",{})
-                
-                #conflict
-
-                #self.agent3_obj.session = self.session
-                #self.agent3_obj.topics_map = self.agent3_obj.updateTopicsMapp() # don't remove this call as this ensures auto update
-                #trending_data = self.agent3_obj.getTrending(agent3_id, agent3_comp_name, self.agent3_obj.interest_ids)
-                #trending_data = trending_data.get("topic_data",{})
-
-                trending_data = self.agent3_obj.selectNotificationData(trending_data)
+                trending_data, graph_data = self.agent3_obj.selectNotificationData(trending_data)
                 trending_data = self.agent3_obj.frameSentencesForTrending(trending_data)
                 print "trending data : ",trending_data
                 news = self.getNews(agent3_id)
                 news = self.convertToFormat(news)
                 news["intent_data"] = trending_data
+                news["intent_data_graph"] = graph_data
                 data_dict["data"] = news
                 # if news:
                 #     print "got news : ",news

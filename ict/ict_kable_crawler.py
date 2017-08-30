@@ -20,7 +20,8 @@ class IctKableCrawler(object):
     def __init__(self):
         print "\nInside ICT Kable Crawler....."
         self.mongo_obj = MongoGetStore()
-        self.company_search_link  = "https://technology.globaldata.com/ict-client-prospector/Summary?Id=facebook_inc/ict-client-prospector/ClientProspectorQuery"
+
+        self.company_search_link  = "http://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery"
         self.ict_data_transformation = IctDataTransformation()
         self.display_data = DisplayData()
         self.proxy_dict = GetProxyClass().getProxy()
@@ -34,7 +35,7 @@ class IctKableCrawler(object):
 
     def searchCompanyData(self, intermediate_res = {}, companyName = "" , company_id = "", comp_id = ""):
         try:
-            
+
             companyList = intermediate_res['ClientProspectors']
             companyData = {}
             for company in companyList:
@@ -96,17 +97,17 @@ class IctKableCrawler(object):
             print "\n inside ictKableCrawler......"
             json_data = json.loads(gearman_job.data)
             data_Visualize_dict = {}
-            
-            
+
+
             print "\n received data : ", json.dumps(json_data, indent = 4)
-            
+
             json_data["crawler_type"] = "ict"
             json_data["crawler_name"] = "kable"
             json_data["fresh_data"] = False
             timestamp = json_data["timestamp"]
             company_dict = json_data["company_data"]
             company_name , company_id = "" , ""
-            crawler_data = {"crawled_timestamp": timestamp, "source_name" : "", "collection_name" : self.config["ict_collection"],"company_id" : "","company_name" : "", "company_data" : {}}            
+            crawler_data = {"crawled_timestamp": timestamp, "source_name" : "", "collection_name" : self.config["ict_collection"],"company_id" : "","company_name" : "", "company_data" : {}}
             unique_id = json_data["unique_id"]
             data_from_mongo = json_data[unique_id].get("kable", {})
             crawl_status = json_data[unique_id].get("kable_crawl_status", True)
@@ -114,14 +115,14 @@ class IctKableCrawler(object):
             original_company_name = ""
             comp_id = ""
             ppt_found_flag = json_data.get("ppt_found", False)
-            
+
             if json_data["company_data"]:
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
                 crawler_data = {"crawled_timestamp": timestamp, "source_name" : "kable", "collection_name" : self.config["ict_collection"],"company_id" : comp_id,"company_name" : original_company_name, "company_data" : {}}
 
             # data_Visualize_dict_list =  self.mongo_obj.getCompanyData( {"collection_name" : self.config["ict_collection"], "company_id" : comp_id})
-            
+
             # if data_Visualize_dict_list:
             #     print "\n ict data found for company ......"
             #     for di in data_Visualize_dict_list:
@@ -142,13 +143,14 @@ class IctKableCrawler(object):
                         if "company_name" in company_dict[0] and company_dict[0]['company_name']:
                             query_name = str(company_dict[0]['company_name']).lower().strip()
                             print "\n crawl company : ",query_name, original_company_name
-                            source = "https://technology.globaldata.com/ict-client-prospector/Summary?Id=facebook_inc/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
+                            source = "http://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
                         else:
                             source = "Kable"
                     if not os.path.exists('./ict/data/'+ comp_id + "/" ):
                         os.makedirs('./ict/data/'+ comp_id + "/")
                         req_obj = pickle.loads(json_data["req_obj_kable"])
                         self.scrap(page_number, company_name, company_id, req_obj, comp_id)
+
                     if os.path.isfile('./ict/data/' + comp_id + '/ict_raw_data.json'):
                         self.ict_data_transformation.main(comp_id + "/")
                     self.display_data.main( comp_id + "/", source )

@@ -792,11 +792,11 @@ socket.on("tata_download_link_to_ui", function(link){
 socket.on("tata_vendor_data_to_ui", function(data){
     console.log("tata_vendor_data_to_ui .data::: ", data);
      if(checkObject(data)){
-        if (checkObject(data.company_data)) {
+        if (checkObject(data.company_data.company_data)) {
           enableTabs('vendor','sec10');
-         call_accordian(data.company_data , "#vendor_data");
+         call_accordian(data.company_data.company_data , "#vendor_data");
          tabFeedbackBtn("vendor", true);
-         localStorage.setItem('vendor',JSON.stringify(datas));
+         localStorage.setItem('vendor',JSON.stringify(data));
          setTimeout(function(){
          $('.loader').hide();
         },1000);

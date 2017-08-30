@@ -103,6 +103,8 @@
       "academic"
    ],
    "twitter_details":[
+      "twitter account details",
+      "twitter account detail",
       "twitter details",
       "twitter detail"
    ],
@@ -137,6 +139,7 @@
    ],
    "mobile":[
       "mobile",
+      "mob",
       "cell"
    ],
    "phone":[
@@ -150,6 +153,21 @@
    "address":[
       "address",
       "residential details"
+   ],
+   "most_retweeted":[
+      "retweets",
+      "most retweeted",
+      "retweet",
+      "twitter analysis",
+      "analysis on twitter"
+   ],
+   "hashtags_most_used":[
+      "most used hashtags",
+      "hashtags most used",
+      "most used hashtag",
+      "hashtag most used",
+      "twitter analysis",
+      "analysis on twitter"
    ]
 }
 

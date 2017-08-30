@@ -297,7 +297,7 @@ $(document).ready(function () {
 
         var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
 
-        socket.emit('message', dataTosSend);
+        socket.emit('message_bot', dataTosSend);
         messenger.send(text);
         $input.val('');
         $input.focus();
@@ -346,7 +346,7 @@ $(document).ready(function () {
     }
   });
 
-  socket.on('resp_message', function(data) {
+  socket.on('resp_message_bot', function(data) {
     receiveMessage(data)
   });
 
@@ -417,7 +417,7 @@ $(document).ready(function () {
         time_stamp = time_stamp /1000;
 
         var dataTosSend = {'query': comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip};
-        socket.emit('message', dataTosSend);
+        socket.emit('message_bot', dataTosSend);
         
         //var company_header_text = ["I'm really glad to know that you are looking for ","I'd be glad to help you for collecting information about "];
         //var classifier_header_text = ["I would be glad to answer your query related to ","Tata MI Bot will be glad to answer your question regarding the ","I will be glad to assist your query related to ","I'm really glad to know that you are looking for "];

@@ -4,7 +4,7 @@ import json
 from common.get_proxy import GetProxyClass
 import requests
 import pickle
-import re
+import re, os
 import pickle, traceback, random
 from bs4 import BeautifulSoup
 from common.get_proxy import GetProxyClass
@@ -20,13 +20,43 @@ class SourceLogins():
         self.gm_worker.register_task(str(self.config["login_request"]),self.request_accepter)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.proxy_dict = GetProxyClass().getProxy()
-        self.req_obj_kable = self.login_cable()
-        self.req_obj_discover = self.login_discover()
-        self.req_obj_iv = ""
-        self.redis_obj_agent3 = self.agent3Login()
+        self.initializeLogins()
+            
+        # self.req_obj_kable = self.login_cable()
+        # self.req_obj_discover = self.login_discover()
+        # self.req_obj_iv = ""
+        # self.redis_obj_agent3 = self.agent3Login()
         self.ttl = 880000000
         self.saveLogin()
     
+    def initializeLogins(self):
+        if not os.path.exists("common/session_files"):
+            os.mkdir("common/session_files")
+        
+        if os.path.exists("common/session_files/agent3session"):
+            with open('common/session_files/agent3session') as f:
+                self.redis_obj_agent3 = pickle.load(f)
+                print "got agent3 session from directory..."
+        else:
+            self.redis_obj_agent3 = self.agent3Login()
+        
+        if os.path.exists("common/session_files/discoversession"):
+            with open('common/session_files/discoversession') as f:
+                self.req_obj_discover = pickle.load(f)
+        else:
+            self.req_obj_discover = self.login_discover()
+        
+        if os.path.exists("common/session_files/ivsession"):
+            with open('common/session_files/ivsession') as f:
+                self.req_obj_iv = pickle.load(f)
+        else:
+            self.req_obj_iv = ""  
+        
+        if os.path.exists("common/session_files/kablesession"):
+            with open('common/session_files/kablesession') as f:
+                self.req_obj_kable = pickle.load(f)
+        else:
+            self.req_obj_kable = self.login_cable()
     
     def login_cable(self):
         # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -87,7 +117,8 @@ class SourceLogins():
         try:
             res = req_obj.get(req_obj_map[req_type], proxies = self.proxy_dict, timeout=3)
             res.json()
-        except:
+            print "response code : ",res.status_code
+        except Exception:
             print "\nSession Expired for " + req_type
             print "Re-logging...."
             req_obj = login_map[req_type]()
@@ -101,6 +132,14 @@ class SourceLogins():
                 "agent3": pickle.dumps(self.redis_obj_agent3)
             }
         self.redis_obj.setex("LOGIN_REQ_OBJECTS", self.ttl, json.dumps(data))
+        with open('common/session_files/agent3session', 'w') as f:
+            pickle.dump(self.redis_obj_agent3, f)
+        with open('common/session_files/discoversession', 'w') as f:
+            pickle.dump(self.req_obj_discover, f)
+        with open('common/session_files/ivsession', 'w') as f:
+            pickle.dump(self.req_obj_iv, f)
+        with open('common/session_files/kablesession', 'w') as f:
+            pickle.dump(self.redis_obj_agent3, f)
             
     def request_accepter(self, gjob, gdata):
         try:
@@ -165,6 +204,7 @@ class SourceLogins():
             access_token = soup.find("input",{"name":"access_token"}).attrs["value"]
             token_type = soup.find("input",{"name":"token_type"}).attrs["value"]
             expires_in = soup.find("input",{"name":"expires_in"}).attrs["value"]
+            print "expires_in",expires_in
             scope = soup.find("input",{"name":"scope"}).attrs["value"]
             state = soup.find("input",{"name":"state"}).attrs["value"]
             session_state = soup.find("input",{"name":"session_state"}).attrs["value"]

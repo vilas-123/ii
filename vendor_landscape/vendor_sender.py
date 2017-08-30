@@ -1,0 +1,204 @@
+import json
+import pdb
+import sys
+import pickle
+import re
+import  gearman
+import redis
+import time
+from copy import deepcopy
+from bs4 import BeautifulSoup as bs
+from common.mongo_get_store import MongoGetStore
+from common.get_proxy import GetProxyClass
+from common.crawl_status_provider import cleanData
+import traceback
+from socketIO_client import SocketIO
+from common.data_analyzer import DataAnalyzer
+from common.platform_redis import PlatfromCacheDb
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
+class OverviewSender(object):
+    
+    def __init__(self ):
+        self.proxy_dict = GetProxyClass().getProxy()
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+    
+        self.threshold = -5
+        self.cache_obj = PlatfromCacheDb()
+        self.data_analyzer_obj = DataAnalyzer()
+        self.mongo_obj = MongoGetStore()
+        self.proxy_dict = GetProxyClass().getProxy()
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.worker_names["vendor_sender"]), self.vendorSender )
+    
+    def getParameter(self, return_key):
+
+        id_val = ""
+        down_vote = ""
+        net_result = ""
+        upvote = ""
+        try:
+            splitted_val = return_key.split("@#@")
+            id_val = splitted_val[4].split(":")[-1]
+            down_vote = int(splitted_val[2].split(":")[-1])
+            net_result = int(splitted_val[3].split(":")[-1])
+            upvote = int(splitted_val[1].split(":")[-1])
+        except:
+            pass
+        return id_val, down_vote, net_result, upvote
+    
+    def vendorSender(self, gjob, gdata):
+        i = 0
+        duns_id = ""
+        data_dict = json.loads(gdata.data)
+        unique_id = data_dict["unique_id"]
+        timestamp = data_dict["timestamp"]
+        vendor_dict_data = data_dict[unique_id]
+        fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
+        data_dict = cleanData(data_dict, unique_id)
+        ppt_found_flag = data_dict.get("ppt_found", False)
+        company_dict = data_dict["company_data"]
+        socket_id = data_dict["socket_id"]
+        company_name, company_id = "", ""
+        crawled_timestamp_dict = {}
+        final_data_dict = {}
+        replica = {}
+        # print "company_dict", json.dumps(company_dict)
+        if company_dict:
+            company_name = company_dict[0]["company_name"]
+            company_id = company_dict[0]["id"]
+            duns_id = company_dict[0]["duns"]
+        try:
+            if not data_dict["platform_redis_data"]:
+                try:
+                    crawled_timestamp_dict, vendor_dict_received = self.getCrawledTimestamp(vendor_dict_data, crawled_timestamp_dict)
+
+                    if fresh_data_keys:
+                        temp = vendor_dict_received["pivotal"]
+                        
+                        final_data_dict = {"duns_id": str(duns_id), "company_data" : [], "source_link": [temp["source_link"]]}
+                        final_list = []
+                        final_list_ui = []
+                        
+                        company_count = 0
+
+                        for key, value in temp["company_data"].iteritems():
+                            temp_dict = {}
+                            temp_dict_ui = {}
+                            temp_dict["category"] = key
+                            temp_dict["vendorList"] = []
+                            temp_dict_ui["category"] = key
+                            temp_dict_ui["vendorList"] = []
+                            vendor_count = 0
+                            for vendor, products in value.iteritems():
+                                vendor_dict = {}
+                                vendor_dict_ui = {}
+                                vendor_dict["vendor_name"] = vendor
+                                vendor_dict_ui["vendor_name"] = vendor
+                                products_2 = []
+                                 
+                                for prod in range(len(products)):
+                                    timestamp =  str(time.time()).split(".")[0]
+                                    replica_key = str(company_count) + "vendorList__" + str(vendor_count) + "product_list__" + str(prod)
+                                    product_name = products[prod] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                                    products_2.append(product_name)
+                                    replica[replica_key] = {
+                                        "source_name":"pivotal",
+                                        "upvote":0,
+                                        "net_result":0,
+                                        "tab_name":"vendors_data",
+                                        "downvote":0,
+                                        "id": str(time.time()).split(".")[0] + "_" + str(i),
+                                        "source_link":"https://client-beta.pivotal.iq/api/company/install-view/" + str(duns_id)
+                                        }
+                                    i += 1
+                                vendor_dict["product_list"] = products_2
+                                vendor_dict_ui["product_list"] = products
+                                temp_dict["vendorList"].append(vendor_dict)
+                                temp_dict_ui["vendorList"].append(vendor_dict_ui)
+                                vendor_count += 1
+                            final_list.append(temp_dict)
+                            final_list_ui.append(temp_dict_ui)
+                            company_count += 1
+                        
+
+                        final_data_dict["company_data"] = final_list
+                            
+                        crawled_timestamp_dict["pivotal"] = timestamp
+                        self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name": self.config["vendor_collection"],
+                                                         "company_name": company_name, "company_id": company_id,
+                                                         "company_data": final_data_dict, "source_name" : "pivotal", "duns_id" : duns_id })
+                        final_data_dict["company_data"] = final_list_ui
+                    else:
+                        temp = vendor_dict_data["pivotal"]
+                        if "company_data" in temp:
+                            temp = temp["company_data"]["company_data"]
+
+                        for duns_dict in temp:
+                            for vendor in duns_dict["vendorList"]:
+                                for product in vendor["product_list"]:
+                                    id_val, down_vote, net_result, upvote = self.getParameter(product)
+
+                    self.cache_obj.storeTabData("vendor", company_id, final_data_dict, replica, crawled_timestamp_dict)
+                except Exception as er1:
+                    print "Exception in pivotal merging", er1
+
+            else:
+                final_data_dict = data_dict["platform_redis_data"]["company_data"]
+                replica = data_dict["platform_redis_data"]["replica"]
+                company_id = data_dict["platform_redis_data"]["company_id"]
+
+        except Exception as e:
+            print "Exception in overview sender", e
+
+
+        if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
+            data_changed = [ True ]
+      
+        bot_data_dict = {"timestamp": data_dict["timestamp"],
+                    "socket_id": data_dict["socket_id"],
+                    "query": data_dict["query"],
+                    "company_name": company_name,
+                    "data": final_data_dict,
+                    "replica_data": replica,
+                    "company_id": company_id,
+                    "tab_name": "overview",
+                    "company_dict": company_dict }
+            
+        
+        if data_dict["channel"] in ["SFB"] :
+
+            if "ppt_flag" in data_dict:
+                socketIO.emit('platform_tab_data_bot', bot_data_dict)
+        elif data_dict["channel"] not in ["SFB"]:
+            socketIO.emit('tata_vendor_data_to_node', {"company_data" : final_data_dict,
+                                        "replica" : {"company_data": replica, "company_name" : company_name } ,
+                                        "company_name": company_name,
+                                        "crawled_timestamp" : timestamp,
+                                        "source_name" : "pivotal",
+                                        "sId" : socket_id})
+            print "socket emitted"
+        return json.dumps({})
+            
+    def getCrawledTimestamp(self, vendor_dict, crawled_timestamp_dict):
+        for source, source_val in vendor_dict.items():
+            if "_crawled_timestamp" in source:
+                temp_source = source.split("_crawled_timestamp")[0]
+                crawled_timestamp_dict[temp_source] = source_val
+                
+        for k, v in vendor_dict.items():
+            if "_crawled_timestamp" in k:
+                del vendor_dict[k]
+                
+
+        return crawled_timestamp_dict, vendor_dict
+    
+    
+    
+if __name__ == '__main__':
+    OverviewSender().gm_worker.work()

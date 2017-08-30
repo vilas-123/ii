@@ -204,9 +204,9 @@ function emitToAllSockets(sid, id, type, data, event_name){
               for (var id in sdata) {
                 if (sdata[id]) {
                   console.log("list of socket", sdata[id]);
-                    // if (sdata[id] != sid) {
+                    if (sdata[id] != sid) {
                         io.to(sdata[id]).emit(event_name, data);
-                    // }
+                    }
                 }
               }
           } else {
@@ -843,7 +843,7 @@ socket.on("connected", function(data) {
   socket.on('tata_ppt', function(data){
       console.log("\n\t path", data.path);
       socket_id = data.sId;
-      io.to(socket_id).emit("tata_download_link_to_ui", data.path);
+      io.to(socket_id).emit("tata_download_link_to_ui", {"link_str":data.path});
   });
   socket.on('tata_profile', function(data){
       // console.log("\n\t profile", data);
@@ -897,6 +897,35 @@ socket.on("connected", function(data) {
            });
 
   });
+
+  socket.on('tata_vendor_data_to_node', function(data){
+
+      socket_id = data.sId;
+      io.to(socket_id).emit("tata_vendor_data_to_ui", data);
+  });
+
+
+  socket.on('get_country_data_ict', function(data){
+
+
+    // console.log("data on profile = ",data);
+    var dataToSend = '';
+
+    var date = new Date();
+    var input_timestamp = date.getTime();
+
+    var query_obj = data;
+    var job;
+     dataToSend = JSON.stringify(query_obj);
+
+    job = gearman_client.submitJob("tata_ict_country", dataToSend, background = true);
+         job.on("error", function(error){
+            console.log(error.message);
+         });
+
+  });
+
+
   /** paltform events ends here*-------------------------------------------------------------------------------------------*/
 
 // =============================================================
@@ -952,7 +981,7 @@ socket.on("connected", function(data) {
               }
           }
           var send_data = {"answer_text":data.query, "type":"user", user_id:socket.request.session.user_id }
-          emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+          emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
           emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
 
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
@@ -1066,7 +1095,8 @@ socket.on("connected", function(data) {
               } else{
                 console.log("called here", sdata);
                 if (!sdata) { // user is offline so no need to send msgs
-                    emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
+                  emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
+                    io.to(sid).emit('resp_message_bot', data);
                 }
 
               }
@@ -1526,7 +1556,7 @@ socket.on("connected", function(data) {
               data = JSON.parse(data);
               console.log("000000000000",data);
               var final_data = {};
-              final_data['link'] = data.link;
+              final_data['link_str'] = data.link;
               final_data['flag'] = "selected";
 
               socket.emit("tata_download_link_to_ui", final_data);

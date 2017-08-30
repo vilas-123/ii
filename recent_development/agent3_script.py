@@ -15,15 +15,15 @@ class Agent3Functions(object):
         self.passwd = "Coldplay2017"
         self.proxy_dict = GetProxyClass().getProxy()
         # self.received_session = requests.Session()
-        
-        
-        self.mongo_obj = MongoGetStore()        
+
+
+        self.mongo_obj = MongoGetStore()
         # self.fetchData()
         # self.readData()
         user_agents_list = [
                 "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
                 "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
-                
+
                 ]
         self.user_agent = random.choice(user_agents_list)
         self.headers = {
@@ -36,22 +36,22 @@ class Agent3Functions(object):
             self.interest_topics = json.load(f)
         self.interest_ids = [i["id"] for i in self.interest_topics]
         # self.topics_map = self.updateTopicsMapp()
-       
+
     # def getSession(self):
     #     with open('recent_development/agent3session') as f:
     #         self.received_session = pickle.load(f)
-    
+
     def agent3Login(self):
         try:
             self.profile_counter = 0
             self.csrf_token = ""
             print "in login>>>"
             url_1 = "https://tata.agent3.net/"
-            
+
             print "ooooooo",self.headers
-            
-            
-            
+
+
+
             #--------- getting tokens 1 start --------------
             print "hitting First URL, getting tokens"
             res = self.received_session.get(url_1, headers=self.headers, proxies = self.proxy_dict)
@@ -63,7 +63,7 @@ class Agent3Functions(object):
             requestid = data["requestId"]
             signin_token = data["custom"]["signin"]
             #--------- getting tokens 1 end --------------
-            
+
             # print json.dumps(data, indent = 4)
             #
             payload = {
@@ -71,7 +71,7 @@ class Agent3Functions(object):
                 "username" : self.username,
                 "password" : self.passwd
             }
-            
+
             #--------- getting tokens 2 start --------------
             print "hitting 2nd URL, getting tokens"
             url_2 = "https://tata.login.agent3.net/ids/login?signin=" + signin_token
@@ -88,18 +88,18 @@ class Agent3Functions(object):
             state = soup.find("input",{"name":"state"}).attrs["value"]
             session_state = soup.find("input",{"name":"session_state"}).attrs["value"]
             #--------- getting tokens 2 end --------------
-            
+
             print "hitting 3rd URL"
             url_3 = "https://tata.login.agent3.net/ids/connect/authorize?state=" + state + "&nonce=" + nonce_token + "&client_id=agent3-webapp&redirect_uri=https%3A%2F%2Ftata.agent3.net%2Fauth%2Fcallback&response_type=id_token%20token&scope=openid%20openid%20profile%20email%20agent3&response_mode=form_post"
             res = self.received_session.get(url_3, headers=self.headers, proxies = self.proxy_dict)
-            
+
             print "hitting 4th URL"
             url_4 = "https://tata.login.agent3.net/ids/assets/app.FormPostResponse.js"
             res = self.received_session.get(url_4, headers=self.headers, proxies = self.proxy_dict)
-            
+
             print "hitting 5th URL"
             url_5 = "https://tata.agent3.net/auth/callback"
-            
+
             payload = {
                 "id_token" : id_token,
                 "access_token" : access_token,
@@ -110,8 +110,8 @@ class Agent3Functions(object):
                 "session_state" : session_state
             }
             res = self.received_session.post(url_5, headers=self.headers, data = payload, proxies = self.proxy_dict)
-            
-            
+
+
             # test_url = "https://tata.agent3.net/api/accounts/all"
             # res = self.received_session.get(test_url, headers=self.headers, proxies = self.proxy_dict)
             # data = res.json()
@@ -124,7 +124,7 @@ class Agent3Functions(object):
                 pickle.dump(self.received_session, f)
         except Exception:
             print "ERROR in Agent 3 Login : ", traceback.format_exc()
-    
+
     def saveJson(self, file_name, data):
         folder = "./recent_development/agent3data/"
         if not os.path.exists(folder):
@@ -132,9 +132,9 @@ class Agent3Functions(object):
         file_path = folder + file_name + ".json"
         with open(file_path, 'w') as f:
             json.dump(data, f, indent = 4)
-    
+
     def getDateList(self):
-        
+
         date_list = []
         try:
             url = "https://tata.agent3.net/api/intent/weeks?limit=1000"
@@ -143,7 +143,7 @@ class Agent3Functions(object):
         except Exception:
             print "\nError in getDateList\n",traceback.format_exc()
         return date_list
-    
+
     def readJson(self, file_name):
         data = []
         try:
@@ -152,8 +152,8 @@ class Agent3Functions(object):
         except Exception:
             print "ERROR in readJson\n",traceback.format_exc()
         return data
-    
-    
+
+
     def adjustApiDates(self,data):
         output = deepcopy(data)
         try:
@@ -168,7 +168,7 @@ class Agent3Functions(object):
             print "ERROR in adjustApiDates", traceback.format_exc()
         output = data
         return output
-    
+
     def hitAllTopicsApi(self, agent3_id):
         output = []
         try:
@@ -176,7 +176,7 @@ class Agent3Functions(object):
             idx = (date.weekday() -6 ) % 7 #SUN = 0 .. SAT = 6
             date = date - datetime.timedelta(days=idx+7) # to get date of the sunday b4 last sunday, i.e. last to last week's sunday
             date = date.strftime("%Y-%m-%d")
-                        
+
             url = "https://tata.agent3.net/api/intent/results/week/" + date + "/account/" + agent3_id
             res = self.received_session.get(url, headers=self.headers, proxies = self.proxy_dict)
             snapshot = res.json()
@@ -185,13 +185,13 @@ class Agent3Functions(object):
         except Exception:
             print "ERROR in hitAllTopicsApi", traceback.format_exc()
         return output
-    
-    
-    
+
+
+
     # def intentSnapshotnAllTopics(self, agent3_id, topics_list = []):
     #     output = []
     #     try:
-    #         
+    #
     #         date = datetime.datetime.now()
     #         idx = (date.weekday() -6 ) % 7 #SUN = 0 .. SAT = 6
     #         date = date - datetime.timedelta(days=idx+7) # to get date of the sunday b4 last sunday, i.e. last to last week's sunday
@@ -202,8 +202,8 @@ class Agent3Functions(object):
     #                 topics_string += item + "&keywords="
     #             else:
     #                 topics_string += item
-    # 
-    #                     
+    #
+    #
     #         if topics_list:
     #             url = "https://tata.agent3.net/api/intent/results/week/" + date + "/account/" + agent3_id + "?keywords=" + topics_string
     #         else:
@@ -214,7 +214,7 @@ class Agent3Functions(object):
     #     except Exception:
     #         print "\nError in intentSnapshotnAllTopics : \n",traceback.format_exc()
     #     return snapshot
-    
+
     def getTopicsMapping(self):
         topics_map = []
         try:
@@ -225,15 +225,15 @@ class Agent3Functions(object):
         except Exception:
             print "\nError in getRegionsmapping : \n",traceback.format_exc()
         return topics_map
-    
-    
+
+
     def getNextSunday(self, from_date = datetime.datetime.now()):
         # from_date = datetime.datetime.now()
         start = from_date - datetime.timedelta((from_date.weekday() + 1) % 7)
         # sat = start + relativedelta.relativedelta(weekday=relativedelta.SA(-1))
         sun = start + relativedelta.relativedelta(weekday=relativedelta.SU(+1))
         return sun
-    
+
     def addSpikeInfo(self, trending_data):
         output = deepcopy(trending_data)
         try:
@@ -257,9 +257,9 @@ class Agent3Functions(object):
         except Exception:
             print "ERROR in addSpikeInfo",traceback.format_exc()
         output = trending_data
-        
+
         return output
-    
+
     def getAllTopicsData(self, agent3_id):
         output = []
         try:
@@ -287,10 +287,10 @@ class Agent3Functions(object):
         except Exception:
             print "\nError in intentSnapshotnAllTopics : \n",traceback.format_exc()
         return output
-    
+
     def setSession(self, session):
         self.received_session = session
-    
+
     def hitTopicsMappingApi(self, session):
         topics_map = {
             "data" : [],
@@ -305,7 +305,7 @@ class Agent3Functions(object):
         except Exception:
             print "\nError in getRegionsmapping : \n",traceback.format_exc()
         return topics_map
-    
+
     def updateTopicsMapp(self, session):
         doc = []
         try:
@@ -331,7 +331,7 @@ class Agent3Functions(object):
         except Exception:
             print "ERROR in updateTopicsMapp ", traceback.format_exc()
         return doc
-    
+
     def addTopicNames(self, data_list):
         output = deepcopy(data_list)
         try:
@@ -344,26 +344,26 @@ class Agent3Functions(object):
                     print "ERROR : no topic name found for the Agent 3 ID"
             output = data_list
         except Exception:
-            print "ERROR in addTopicNames : ",traceback.format_exc() 
+            print "ERROR in addTopicNames : ",traceback.format_exc()
         return output
-        
+
     def hitTrendingApi(self, agent3_id, topics_list, session):
         res = []
         output = {}
         try:
-            
+
             print "in hitTrendingApi ... "
             to_date = self.getNextSunday()
             from_date = (to_date - relativedelta.relativedelta(weeks=+9)).strftime("%Y-%m-%d")
             to_date = to_date.strftime("%Y-%m-%d")
-            
+
             topics_string = ""
             for index, item in enumerate(topics_list):
                 if (index + 1) < len(topics_list):
                     topics_string += item + "&keywords="
                 else:
                     topics_string += item
-            
+
             url = "https://tata.agent3.net/api/intent/results/account/" + agent3_id + "/trending?fromWeek="+ from_date +"&toWeek="+ to_date +"&keywords=" + topics_string
             # url = "https://tata.agent3.net/api/intent/results/account/" + company_id + "/trending?fromWeek=" + from_date + "&toWeek=" + to_date #+ ??? what if drop the keywords"&keywords=DFj7qbQ6hEeUZTDU7ze6JQ&keywords=C6wscqcmXEyc14N4qAMfJA"
             res = session.get(url, headers=self.headers, proxies = self.proxy_dict)
@@ -380,12 +380,12 @@ class Agent3Functions(object):
                         output[item['keyword']] = []
                     output[item['keyword']].append(item)
                 output = self.addSpikeInfo(output)
-            
+
             # self.received_session.close()
         except Exception:
             print "ERROR in hitTrendingApi",traceback.format_exc()
         return output
-    
+
     def getTrending(self, agent3_id, comp_name, topics_list, session):
         # note: the api data has dates 1 week older but on agent 3 UI it is shown as expected,
         # so added a function to adjust dates
@@ -410,7 +410,7 @@ class Agent3Functions(object):
                 else:
                     print "ERROR ... !!! \nInconsistent data encountered in agent3TopicScores collection, 'crawled_time' key missing"
             else:
-            
+
                 doc = self.hitTrendingApi(agent3_id, topics_list, session)
                 self.mongo_obj.saveAgent3Data(agent3_id, comp_name, collection_name, doc)
             if "_id" in doc:
@@ -422,18 +422,41 @@ class Agent3Functions(object):
         except Exception:
             print "ERROR in getTrending",traceback.format_exc()
         return output
-    
+
     def getTopTopics(self, all_topic_list):
         print "in getTopTopics"
         all_topic_list = sorted(all_topic_list, key = lambda x:x["score"], reverse = True)
         all_topic_list = all_topic_list[:20]
-        
+
+    def processDates(self, graph_data):
+        output = deepcopy(graph_data)
+        try:
+            for k,v in graph_data.iteritems():
+                for item in v:
+                    item["week"] =  item["week"].split("T")[0]
+                    item["week"] = datetime.datetime.strptime(item["week"], '%Y-%m-%d').strftime('%d %b %Y')
+
+            output = graph_data
+        except Exception:
+            print "ERROR in processDates : ",traceback.format_exc()
+        return output
+
     def selectNotificationData(self, trending_data):
+
         output_dict = {
             "spike" : [],
             "engagement" : []
                 }
+        graph_data = {}
+
+
         try:
+            # --- for graph data ----
+            for k,v in trending_data.iteritems():
+                topic_name = v[0]["topic_name"]
+                graph_data[topic_name] = v
+            #----------------------------
+
             for topic, data in trending_data.iteritems():
                 data = data[-2:]
                 this_week_data = data[-1]
@@ -446,17 +469,32 @@ class Agent3Functions(object):
                             output_dict["spike"].append(i["topic_name"])
             for k,v in output_dict.iteritems():
                 output_dict[k] = sorted(v, key = lambda x : len(x))
+
+            # --- for graph data ----
+            all_selected_names = []
+            all_selected_names.extend(output_dict["spike"])
+            all_selected_names.extend(output_dict["engagement"])
+            all_names = graph_data.keys()
+            remove_names = list(set(all_names).symmetric_difference(all_selected_names))
+            for name in remove_names:
+                if name in graph_data:
+                    del graph_data[name]
+
+            #for removing time stamp
+            graph_data = self.processDates(graph_data)
+
+            #----------------------------
         except Exception:
             print "ERROR in selectNotificationData",traceback.format_exc()
         # print "sorted words : ",json.dumps(output_dict,indent = 4)
-        return output_dict
-    
+        return output_dict, graph_data
+
     def frameSentencesForTrending(self, trending_data):
         # trending_data = {
         #                     "engagement": [
         #                         "IoT",
         #                         "Managed hosting"
-        #                     ], 
+        #                     ],
         #                     "spike": [
         #                         "IoT",
         #                         "Cloud Security"
@@ -475,7 +513,7 @@ class Agent3Functions(object):
                         string += "- " + i + "<br>"
                 else:
                     if len(engg_topics) > 1:
-                        string = "Engagement opportunities in " 
+                        string = "Engagement opportunities in "
                         for index,i in enumerate(engg_topics):
                             if index == len(engg_topics) -1:
                                 string += "and " + i
@@ -492,7 +530,7 @@ class Agent3Functions(object):
                         string += "- " + i + "<br>"
                 else:
                     if len(spiked_topics) > 1:
-                        string = "A recent rise in interest for " 
+                        string = "A recent rise in interest for "
                         for index,i in enumerate(spiked_topics):
                             if index == len(spiked_topics) -1:
                                 string += "and " + i
@@ -501,11 +539,11 @@ class Agent3Functions(object):
                         string += " has been tracked in the last few days."
                     else:
                         string = "A recent rise in interest for " + spiked_topics[0] + " has been tracked."
-                output.append(string)    
+                output.append(string)
         except Exception:
             print "ERROR in frameSentencesForTrending", traceback.format_exc()
         return output
-    
+
     def start(self):
         try:
             #managed_hosting = cPCCHw2xz0ioeHZ1xRZ-wg
@@ -520,7 +558,7 @@ class Agent3Functions(object):
             # comp_name = "Amazon"
             company_id = "e4mIZha9L0Wl3iPL260mZg" #oracle's id
             comp_name = "oracle"
-            
+
             trending_data = self.getTrending(company_id, comp_name, self.interest_ids)
             trending_data = trending_data.get("topic_data",{})
             trending_data = self.selectNotificationData(trending_data)
@@ -531,8 +569,8 @@ class Agent3Functions(object):
             # self.received_session.close()
             print "Error in start()\n",traceback.format_exc()
 
-    
-    
+
+
 if __name__ == '__main__':
     obj = Agent3Functions()
     obj.start()

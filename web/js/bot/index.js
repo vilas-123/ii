@@ -235,6 +235,17 @@ var BuildHTML = function () {
   return BuildHTML;
 }();
 
+
+  $(document).on("click", ".iframe_open", function(){
+    var data_file = $(this).attr("data_file");
+    $("#pdf_show").attr("src", "").html("");
+    $("#pdf_show").show();
+    setTimeout(function(){
+        $("#pdf_show").attr("src", data_file);
+    }, 1000);
+  })
+  
+
 $(document).ready(function () {
   var messenger = new Messenger();
   var buildHTML = new BuildHTML();
@@ -323,6 +334,9 @@ $(document).ready(function () {
     scrollBottom();
   }
 
+
+
+  
   function sendMessage() {
     var text = $input.val();
     if (stats.status === true) {
@@ -533,6 +547,9 @@ $(document).ready(function () {
 
 
   socket.on('resp_message_bot', function(data) {
+    
+    $("#pdf_show").attr("src", "").html("");
+    $("#pdf_show").hide();
     receiveMessage(data)
     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
 

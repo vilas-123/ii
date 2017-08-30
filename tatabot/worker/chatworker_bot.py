@@ -54,7 +54,7 @@ class TataChatClass(object):
         self.proxy_dict = GetProxyClass().getProxy()
         self.callFeatureFunc = {"strategy" : strategyFeature, "finance": financeFeature, "overview": overviewFeature, "people": peopleFeature,
                                 "ict":ictFeature, "geographic" : geographyFeature, "swot":swotFeature,"recent_development":recentDevFeatures,
-                                "vendor_landscape": vendorFeature}
+                                "vendor": vendorFeature}
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj_comp_list = redis.StrictRedis(host='localhost', port=6379, db=9)
@@ -635,7 +635,7 @@ class TataChatClass(object):
         comp_data = redis_data["company_dict"]
         company_id = ""
         if comp_data: company_id = comp_data[0]["id"]
-
+    
         platform_cache = self.cache_obj.getTabData(classifier_label, company_id)
 
         # if classifier_label in redis_data["fetched_data"] and redis_data["fetched_data"][classifier_label] and classifier_label in self.callFeatureFunc:

@@ -13,7 +13,7 @@ from unidecode import unidecode
 from pymongo import MongoClient
 from tatabot.helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
-from tatabot.helper.get_feature import financeFeature, personQueries, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures
+from tatabot.helper.get_feature import financeFeature, personQueries, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures,vendorFeature
 from tatabot.extract_person_name.get_person import PersonFinder
 from tatabot.get_proxy import GetProxyClass
 from socketIO_client import SocketIO
@@ -41,7 +41,8 @@ class BotResponder(object):
 								"ict":ictFeature,
 								"geographic" : geographyFeature,
 								"swot":swotFeature,
-								"recent_development":recentDevFeatures}
+								"recent_development":recentDevFeatures,
+								"vendor": vendorFeature}
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["bot_responder"]), self.botResponder)

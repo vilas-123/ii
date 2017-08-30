@@ -26,9 +26,7 @@ class RecentDevelopmentReceiver():
         self.gm_worker.register_task(str(self.worker_names["recent_development"]), self.recentDevelopmentReceiver )
         
     def recentDevelopmentReceiver(self, gjob, gdata):
-        
         data_dict = json.loads(gdata.data)
-        
         company_dict = data_dict["company_data"]
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]
@@ -69,6 +67,8 @@ class RecentDevelopmentReceiver():
             self.gm_client.submit_job(str(self.worker_names["recent_development_bloomberg"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_prnews"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_agent3"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_press_release"]), json.dumps(data_dict), background= True)
+
             print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
         
         if data_dict[unique_id] or data_dict["platform_redis_data"]:

@@ -246,6 +246,7 @@ var BuildHTML = function () {
   })
   
 
+
 $(document).ready(function () {
   var messenger = new Messenger();
   var buildHTML = new BuildHTML();
@@ -277,7 +278,10 @@ $(document).ready(function () {
         return text.replace(urlRegex, function(url) {
             if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
                 return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
-            } else {
+            }else if (url.indexOf("get the Report") !== -1) {
+                return '<a class = "dwnld-btn" href="' + url + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
+            }
+            else {
                 return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';       
             }
         
@@ -763,6 +767,14 @@ $(document).ready(function () {
         $("#prsn_btn_out").remove();
         removeName(val, "person_name");
   });
+  
+  $('.dwnld-btn').on('click',function(e){
+
+     var source = window.location.href;
+     var link = $(this).attr('href');
+     socket.emit('log_download',{"page":source, "link": link});
+
+   });
 
   $(document).on('click','.company_list', function(){
         var comp_data = $(this).attr('comp-data');

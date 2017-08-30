@@ -2,6 +2,8 @@ import numpy as np
 import json
 import copy
 import sys
+import pycountry
+from difflib import SequenceMatcher
 reload(sys)
 sys.setdefaultencoding('utf-8')
 
@@ -109,23 +111,98 @@ def merger(input_list):
             input_list["kable"][each]["site_link"] = {}
             input_list["kable"][each]["site_link"]["kable"] = tmp
         kable_iv.extend(input_list["kable"])
+    if input_list["iv"]:
+        kable_iv.extend(input_list["iv"])
     # print "LAST OUTPUT" , kable_iv
     return kable_iv, input_list
 
-def vascodafrog(kable_iv, disco_list):
+def getAddress(address_dict):
+    line = address_dict.get("line1","").lower()
+    town = address_dict.get("town","").lower()
+    state = address_dict.get("state","").lower()
+    country_name = getCountryName(address_dict.get("country","").upper())
+    address = ",".join(filter(lambda add:add,[line,town,state,country_name]))
+    return address,town,country_name
+
+def getCountryName(country_code):
+    alpha_num,company_details,country_name = len(str(country_code)),"",""
+    try:
+        if alpha_num == 2 :company_details = pycountry.countries.get(alpha_2 =country_code)
+        elif alpha_num == 3 :company_details = pycountry.countries.get(alpha_3 =country_code)
+    except Exception as e:
+        print "Country Not Found ::",e
+    country_name = company_details.name if company_details else ""
+    return country_name.lower()
+
+def assignDuns(selected_dict,temp_dict):
+    company_name = selected_dict.get("company_name","").lower()
+    country = selected_dict.get("country","").lower()
+    city = selected_dict.get("city","").lower()
+    address = selected_dict.get("address","").lower()
+    temp_address,temp_town,temp_country_name = getAddress(temp_dict.get("address",{}))
+    temp_company_name = temp_dict.get("name","").lower()
+    temp_duns = temp_dict.get("duns","")
+    bool_comp_match, exact_bool = fuzzyRatio(company_name,temp_company_name, fuzzy_type = "company")
+    bool_town_match = fuzzyRatio(city,temp_town)
+    bool_country_match = fuzzyRatio(country,temp_country_name)
+    # print exact_bool, bool_comp_match, bool_town_match, bool_country_match, company_name
+    return exact_bool or (bool_comp_match and (bool_town_match or bool_country_match))
+
+def fuzzyRatio(from_stored,from_pivort, fuzzy_type = ""):
+        classifier_ratio = 0.8
+        comp_ratio = SequenceMatcher(None, from_stored, from_pivort).ratio()
+        opinion =  True if (comp_ratio >= classifier_ratio) else False
+        # if .debug : print "->>-",from_stored,"->>-",from_pivort,"->>-",comp_ratio,"-<<-",opinion
+        if fuzzy_type == "company":
+            return opinion, comp_ratio == 1.0
+        else:
+            return opinion
+
+def vascodafrog(kable_iv, disco_list, type_value = "discover"):
     if "discover" in disco_list:
         disco_list = disco_list["discover"]
-        for each in disco_list:
-            for index in range(len(kable_iv)):
-                if "stripped_country" in each and "stripped_country" in kable_iv[index] and "stripped_url" in each and "stripped_url" in kable_iv[index]:
-                    if str(each["stripped_url"]) == str(kable_iv[index]["stripped_url"]) and str(each["stripped_country"]) == str(kable_iv[index]["stripped_country"]):
-                        if "discover" not in kable_iv[index]["site_link"]:
+    copy_disco_list = []
+    copy_disco_list_index_remove = []
+    disco_index = 0
+    for each in disco_list:
+        for index in range(len(kable_iv)):
+            bool_condition = False
+            bool_condition_match = False
+            pivotal_bool_condition_match = False
+            if type_value == "discover":
+                bool_condition = "stripped_country" in each and "stripped_country" in kable_iv[index] and "stripped_url" in each and "stripped_url" in kable_iv[index]
+                bool_condition_match = str(each["stripped_url"]) == str(kable_iv[index]["stripped_url"]) and str(each["stripped_country"]) == str(kable_iv[index]["stripped_country"])
+            if type_value == "pivotal":
+                pivotal_bool_condition_match = assignDuns(kable_iv[index], each)
+            if type_value == "pivotal" or bool_condition:
+                if bool_condition_match or pivotal_bool_condition_match:
+                    if "discover" not in kable_iv[index]["site_link"] and type_value == "discover":
+                        kable_iv[index]["site_link"][type_value] = each["site_link"]
+                        discover_company_match = each["company_name"]
+                        copy_disco_list_index_remove.append(disco_index)
+                    elif type_value == "pivotal":
+                        kable_iv[index]["duns"] = each["duns"]
+                        kable_iv[index]["site_link"]["pivotal"] = "pivotal"
+                        copy_disco_list_index_remove.append(disco_index)
+                    else:
+                        new_discover_company_match = each["company_name"]
+                        if replaceSite_Link(new_discover_company_match,discover_company_match, kable_iv[index]["company_name"] ):
                             kable_iv[index]["site_link"]["discover"] = each["site_link"]
-                            discover_company_match = each["company_name"]
-                        else:
-                            new_discover_company_match = each["company_name"]
-                            if replaceSite_Link(new_discover_company_match,discover_company_match, kable_iv[index]["company_name"] ):
-                                kable_iv[index]["site_link"]["discover"] = each["site_link"]
+                            copy_disco_list_index_remove.append(disco_index)
+        disco_index += 1
+    for index in range(len(disco_list)):
+        if index not in copy_disco_list_index_remove:
+            copy_disco_list.append(disco_list[index])
+    if copy_disco_list:
+        for index in range(len(copy_disco_list)):
+            if type_value == "discover":
+                tmp = copy_disco_list[index]["site_link"]
+                copy_disco_list[index]["site_link"] = {}
+                copy_disco_list[index]["site_link"]["discover"] = tmp
+            elif type_value == "pivotal":
+                copy_disco_list[index]["site_link"] = {}
+                copy_disco_list[index]["site_link"]["pivotal"] = "pivotal"
+        kable_iv.extend(copy_disco_list)
     kable_iv = sorted(kable_iv,key = lambda x:len(x["site_link"].keys()), reverse = True)
     return kable_iv
 

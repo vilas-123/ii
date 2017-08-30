@@ -15,7 +15,7 @@ var typingHtml = '<div class="typing" style="float:left; clear:both; padding-rig
 
 $.ajax({
     type: 'GET',
-    url: '../ui_config.json',
+    url: '../tata_bot/ui_config.json',
     dataType: 'json',
     success: function(config) {
         serverIp = config.serverip;
@@ -28,6 +28,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+serverUrl = "wss://thelightapp.com"
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0, sharepointbot: 0};
@@ -214,6 +215,15 @@ $(document).ready(function () {
   var $content = $('#content');
   var $inner = $('#inner');
   var myclick = $('#myclick');
+  
+  $(document).on("click", ".iframe_open", function(){
+    var data_file = $(this).attr("data_file");
+    $("#pdf_show").attr("src", "").html("");
+    $("#pdf_show").show();
+    setTimeout(function(){
+        $("#pdf_show").attr("src", data_file);
+    }, 1000);
+  })
 
   function safeText(text) {
     $content.find('.message-wrapper').last().find('.text-wrapper').html(text);
@@ -234,7 +244,7 @@ $(document).ready(function () {
     }else{
         console.log("3423423423");
         return text.replace(urlRegex, function(url) {
-        return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+        return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Go to Sharepoint' + '</a>';
         });
     }
   }
@@ -279,7 +289,7 @@ $(document).ready(function () {
             // }
         }
     }else{
-        msgHtml = '<div id="mydiv" class="smallChat"> <p>' + message.text + '</p></div><a id="myclick" class="morelink" href="#">read more</a>';
+        msgHtml = '<div id="mydiv" class=""> <p>' + message.text + '</p></div>';
         myclick = $('#myclick');
     }
     message.text  = msgHtml
@@ -309,6 +319,9 @@ $(document).ready(function () {
         messenger.send(text);
         $input.val('');
         $input.focus();
+        $("#pdf_show").hide();
+        $("#pdf_show").attr("src", "");
+        $("#pdf_show").html("");
         $("input.company_list").attr("disabled", true);
         //$("#msgbox").append(typingHtml);
       }
@@ -648,7 +661,7 @@ $(document).ready(function () {
             $(".logo_middle").html("");
             if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;position: fixed;'></img>"); }
             
-          $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
+          //$(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
     }
 
@@ -658,7 +671,7 @@ $(document).ready(function () {
         $("#prsn_btn_out").remove();
         if (person_name) {
             
-            $(".filter-wrap").append('<div class="btn-flat2" id="prsn_btn_out" ><span>'+person_name+'</span><span  id="prsn_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
+            //$(".filter-wrap").append('<div class="btn-flat2" id="prsn_btn_out" ><span>'+person_name+'</span><span  id="prsn_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
         
     }

@@ -76,8 +76,8 @@ class OverviewPivotal():
         headquarter = ""
         
         if company_dict:
-            duns_id = "144709193"
-            # duns_id = company_dict[0].get("duns", "")
+            # duns_id = "144709193"
+            duns_id = company_dict[0].get("duns", "")
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
             country_code = company_dict[0]["stripped_country"]

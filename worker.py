@@ -13,6 +13,7 @@ from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 import pickle
+# from common.pivotal import Pivotal
 # from getCompanyName import CompanyName
 from tatabot.extractor.company_identifier import CompanyIdentifier
 import os
@@ -32,6 +33,10 @@ class Runner(object):
         self.comp_extractor_obj = CompanyIdentifier()
         # self.com_name = CompanyName()
         self.mongo_obj = MongoGetStore()
+        self.headers = {
+           'authorization': "Basic Y2xpZW50dGF0YTE6VGF0YUNvbW1zKiE=",
+           'cache-control': "no-cache"
+           }
         self.proxy_dict = GetProxyClass().getProxy()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -138,20 +143,20 @@ class Runner(object):
         if not value:
             value = pickle.dumps("")
         return value
-    
+
     def checkLoginObj(self):
-        
+
         login_obj = {}
         if "LOGIN_REQ_OBJECTS" in self.redis_obj.keys():
             login_obj = json.loads(self.redis_obj.get("LOGIN_REQ_OBJECTS"))
-          
+
             self.req_obj_discover = pickle.loads(self.getPickleDumpsVal(login_obj.get("discover","")))
             self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
             self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
             self.req_obj_agent3 = pickle.loads(self.getPickleDumpsVal(login_obj.get("agent3","")))
-            
+
         self.gm_client.submit_job(str(self.config["login_request"]), json.dumps({}), background= True)
-    
+
     def run(self, gearman_job, job):
 
         print "in chat_worker run"
@@ -183,9 +188,10 @@ class Runner(object):
                         company_id = base64.b64encode(generate_id_string)
                         comp_data["id"] = company_id
                     self.mongo_obj.storeCompanyList(company_name, results)
-                
+
+
                 # results = [res for res in results if "city" in res]
-                
+
                 # for comp_data in results:
                 #     generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
                 #     company_id = base64.b64encode(generate_id_string)
@@ -209,7 +215,7 @@ class Runner(object):
                 req_obj_iv = pickle.dumps(self.req_obj_iv)
                 req_obj_discover = pickle.dumps(self.req_obj_discover)
                 req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
-                
+
                 returnResult["req_objects"] = dict(kable = req_obj_kable,
                                                    discover = req_obj_discover,
                                                    iv = req_obj_iv,
@@ -329,14 +335,14 @@ class Runner(object):
     #     req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = auth, proxies = self.proxy_dict)
     #     print "Logged in kable"
     #     return req_obj
-    # 
+    #
     # def login_iv(self):
-    # 
+    #
     #     login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
     #     req_obj = requests.Session()
     #     req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
     #     return req_obj
-    # 
+    #
     # def login_discover(self):
     #     req_obj = requests.Session()
     #     auth = {
@@ -381,6 +387,22 @@ class Runner(object):
                 sitelink.append(each.values())
         return sitelink
 
+    def searchCompany(self, company_name):
+        search_data = []
+        url = 'https://client-beta.pivotal.iq/api/company?companyName='+ company_name + '&pageSize=100'
+        try:
+            response = requests.request("GET", url, headers=self.headers)
+            search_data = json.loads(response.content)
+        except Exception as e:
+            print "Exception in Pivotal Request :: ",e
+            try:
+                time.sleep(2)
+                response = requests.request("GET", url, headers=self.headers)
+                search_data = json.loads(response.content)
+            except Exception:
+                print "Re-attempt in Pivotal Request :: "
+        return search_data
+
     def searchResults(self, query, original_query):
         print "in searchResults"
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
@@ -391,10 +413,19 @@ class Runner(object):
         stage_1_list =  self.multitask_obj.job_submitter(query, req)
         # print "\t=-=-=-=stage1=-=-=-="
         # print json.dumps(stage_1_list, indent=4), type(stage_1_list)
-
+        data_pivot = self.searchCompany(query)
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
-        kable_iv = vascodafrog(kable_iv, input_list)
-
+        kable_iv = vascodafrog(kable_iv, input_list, type_value = "discover")
+        kable_iv = vascodafrog(kable_iv, data_pivot, type_value = "pivotal")
+        for each_index in range(len(kable_iv)):
+            if "search_term" not in kable_iv[each_index]:
+                kable_iv[each_index]["search_term"] = query
+            if "stripped_name" not in kable_iv[each_index]:
+                if "company_name" in kable_iv[each_index]:
+                    kable_iv[each_index]["stripped_name"] = kable_iv[each_index]["company_name"]
+                elif "name" in kable_iv[each_index]:
+                    kable_iv[each_index]["stripped_name"] = kable_iv[each_index]["name"]
+                    kable_iv[each_index]["company_name"] = kable_iv[each_index]["name"]
         tmp_1 = filter(lambda each: bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)) , kable_iv)
         tmp_2 = filter(lambda each:not bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)), kable_iv)
         tmp_3, tmp_4 = [],[]
@@ -448,8 +479,9 @@ class Runner(object):
                         "company_name": valz,
                         "address": "",
                         "ticker": "",
+                        "duns":"",
                         "search_term":query,
-                        "site_link": dict(kable = "", iv = "", discover = "")
+                        "site_link": dict(kable = "", iv = "", discover = "",pivotal="")
                     }
                     kable_iv.append(tmp_dict_company)
         # this code is used to assign id to each company for verification in next iteration.

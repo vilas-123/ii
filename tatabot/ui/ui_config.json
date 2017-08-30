@@ -1,6 +1,6 @@
 {
     "serverip": "localhost",
-    "serverport": 8077,
+    "serverport": 8054,
     "gearmanip": "127.0.0.1",
     "gearmanport": 4730,
     "bot_name" : "nlpbot",
@@ -11,6 +11,5 @@
     "title_page_sharepoint" : "Share Point Bot",
     "title_header_sharepoint" : "Tata Communications SharePoint Search Bot",
     "dashboard_header_sharepoint":"Tata Communications SharePoint"
-    
-}
 
+}

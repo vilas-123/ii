@@ -32,7 +32,7 @@ class PriorityCallandCheck(object):
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
 
 
-    def parallelCrawling(self, company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag):
+    def parallelCrawling(self, company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag, duns_id):
         print "in parallelCrawling"
         company_json = {}
         company_json['ticker'] = ""
@@ -54,7 +54,7 @@ class PriorityCallandCheck(object):
             company_json['kable_url'] = ""
             
         # sendData = {"company_json" : company_json, "mongo_company_name" : mongo_company_name, "req_obj_kable_pkl" :req_obj_kable_pkl, "timestamp" : time_stamp, "ppt_found_flag": ppt_found_flag, "channel": channel, "socket_id":socket_id, "company_id": company_id , "mongo_data" : mongo_data, "original_company_name" : original_company_name}
-        
+        data_dict['duns'] = duns_id
         data_dict["company_json"] = company_json
         data_dict["mongo_company_name" ] =  mongo_company_name
         data_dict["req_obj_kable_pkl" ] = req_obj_kable_pkl           
@@ -78,6 +78,8 @@ class PriorityCallandCheck(object):
             self.gm_client.submit_job(str(self.worker_names["yahooCrawl"]), json.dumps(data_dict), background= True)
             print "step 3"
             self.gm_client.submit_job(str(self.worker_names["kableCrawl"]), json.dumps(data_dict), background= True)
+            print "step 4"
+            self.gm_client.submit_job(str(self.worker_names["pivotalCrawl"]), json.dumps(data_dict), background= True)
         if mongo_flag:
             data_dict["recrawling" ] =  False
             print "Data Found In DataBase"
@@ -97,6 +99,7 @@ class PriorityCallandCheck(object):
         socket_id = data_dict["socket_id"]
         # company_id = company_dict["company_id"]
         company_id = company_dict[0]["id"]
+        duns_id = company_dict[0]["duns"]
         mongo_company_name = ""
         original_company_name = company_dict[0]["company_name"]
         mongo_flag = False
@@ -143,7 +146,7 @@ class PriorityCallandCheck(object):
                 if mongo_data:
                     mongo_flag = True
                     
-                self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag)
+                self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag, duns_id)
             
         except Exception as e:
             print "Exception in financial worker run : ", e

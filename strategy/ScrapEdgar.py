@@ -518,7 +518,7 @@ if __name__ == "__main__":
         except Exception as e:
             print e
             # traceback.print_exc()
-        raw_input("PAUSE")
+        # raw_input("PAUSE")
         # break
     # with open("result.json","w") as res:
     #     print "Number of results got :: ", len(result)

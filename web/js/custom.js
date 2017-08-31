@@ -6,7 +6,16 @@ $(document).ready(function() {
 
     //tabs checkbox values collected in array
 
+    $(document).on('change','#select_country',  function(){
+        var data = {};
+        console.log("ttttttttttttttt");
+        if ($(this).val()) {
+          console.log("ttttttttttttttt");
+          getSelectedIct($(this).val());
 
+
+        }
+    });
 
     $(document).on('change','input[name=tabList]',function(){
       if($(this).prop('checked')==true){
@@ -1859,7 +1868,7 @@ function createDownloadLink(link){
 
     if (link.flag && link.flag == 'selected') {
       var source = window.location.href;
-     
+
       socket.emit('log_download',{"page":source, "link": link.link_str});
         window.open(link.link_str, '_blank');
     } else {

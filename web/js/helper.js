@@ -2,9 +2,9 @@ function countrySelector(data){
       var html = "";
       if(checkObject(data)){
         // console.log(data);
-        html += '<option vlaue="all" data-name="all" selected >All</option>';
+        html += '<option value="all" selected >All</option>';
         for(var row in data){
-            html += '<option vlaue="'+data[row].duns+'" data-name="'+data[row].countryname+'">'+data[row].countryname+'</option>';
+            html += '<option value="'+data[row].country_name+'">'+data[row].country_name+'</option>';
 
 
         }
@@ -14,21 +14,13 @@ function countrySelector(data){
 
     function createCountrySelector(data){
       var html ="";
-
+      $('#ict_country').show();
       html = countrySelector(data);
       $('#select_country').append(html);
 
-      $('.selectpicker').selectpicker('refresh');
+      // $('.selectpicker').selectpicker('refresh');
     }
 
 $(document).ready(function(){
-    $(document).on('change','#select_country',  function(){
-        var data = {};
-        if ($(this).val()) {
-          data['countryname'] = $(this).attr('data-name');
-            data['duns'] = $(this).val;
 
-            socket.emit("get_country_data_ict",data);
-        }
-    });
 });

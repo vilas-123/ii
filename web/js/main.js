@@ -522,7 +522,6 @@ function testIct(){
           setSource('sec5',ict_data.ict_data.source);
       }
 
-
       if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
       {
           createICTchart('byFunction', ict_data.ict_data.byFunction, '');
@@ -548,6 +547,41 @@ function testIct(){
      enableTabs('ict','sec5');
   }
 }
+
+function getSelectedIct(name){
+  var data = localStorage.getItem('ict');
+
+  if (data) {
+      data = JSON.parse(data);
+      console.log("OOOOO",data);
+      if (name == "all") {
+          if (checkObject(data) && checkObject(data.company_data)) {
+            var ict_data = {};
+
+            ict_data['ict_data'] = data.company_data;
+            $("#pieChartInfoText_byFunction").remove();
+            $("#pieChartInfoText_byChannel").remove();
+            setICT(ict_data);
+
+          }
+      } else {
+        if (checkObject(data) && checkObject(data.company_data.country_segment_list) ) {
+            var ict_data = {};
+            for(var row in data.company_data.country_segment_list){
+                if(data.company_data.country_segment_list[row].country_name == name){
+                  ict_data['ict_data'] = data.company_data.country_segment_list[row].company_data;
+                  $("#pieChartInfoText_byFunction").remove();
+                  $("#pieChartInfoText_byChannel").remove();
+                  setICT(ict_data);
+                }
+            }
+
+        }
+      }
+
+  }
+
+}
 socket.on("tata_ict_to_ui", function(ict_data){
     console.log("tata_ICT.: ", ict_data);
 
@@ -556,6 +590,17 @@ socket.on("tata_ict_to_ui", function(ict_data){
 
         localStorage.setItem('ict',JSON.stringify(ict_data.ict_data));
         ict_data.ict_data = ict_data.ict_data.company_data;
+
+        if (ict_data.ict_data.country_segment_list) {
+
+            createCountrySelector(ict_data.ict_data.country_segment_list);
+        }else {
+          $('#ict_country').hide();
+          $('#select_country').html("");
+        }
+        var ic_data = {};
+        ic_data['ict_data'] = ict_data.ict_data;
+        setICT(ic_data);
         if(ict_data.ict_data.source_link){
             setSource('sec5',ict_data.ict_data.source_link);
         }
@@ -564,24 +609,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
         }
 
         tabFeedbackBtn("ict", true)
-        if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
-        {
-            createICTchart('byFunction', ict_data.ict_data.byFunction, '');
 
-        } else{
-            $('#byFunction').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
-        }
-        if(ict_data.ict_data.byChannel && !$.isEmptyObject(ict_data.ict_data.byChannel)){
-            createICTchart('byChannel', ict_data.ict_data.byChannel, '');
-        } else{
-             $('#byChannel').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
-        }
-        if(ict_data.ict_data.bySegment && !$.isEmptyObject(ict_data.ict_data.bySegment)){
-            createICTtable(ict_data.ict_data.bySegment);
-        } else {
-
-            $('#data_msg').html('<p classpdf bg-danger">No Data Found.</p>');
-        }
         setTimeout(function(){
         $('.loader').hide();
     },1000);
@@ -591,6 +619,27 @@ socket.on("tata_ict_to_ui", function(ict_data){
         tabFeedbackBtn("ict", false)
     }
 });
+
+function setICT(ict_data) {
+  if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
+  {
+      createICTchart('byFunction', ict_data.ict_data.byFunction, '');
+
+  } else{
+      $('#byFunction').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
+  }
+  if(ict_data.ict_data.byChannel && !$.isEmptyObject(ict_data.ict_data.byChannel)){
+      createICTchart('byChannel', ict_data.ict_data.byChannel, '');
+  } else{
+       $('#byChannel').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
+  }
+  if(ict_data.ict_data.bySegment && !$.isEmptyObject(ict_data.ict_data.bySegment)){
+      createICTtable(ict_data.ict_data.bySegment);
+  } else {
+
+      $('#data_msg').html('<p classpdf bg-danger">No Data Found.</p>');
+  }
+}
 function testpeople(){
 
 
@@ -813,7 +862,7 @@ socket.on("tata_vendor_data_to_ui", function(data){
 
     } else {
         enableTabs('vendor','sec10');
-       tabFeedbackBtn("vendor", false); 
+       tabFeedbackBtn("vendor", false);
     }
 });
 
@@ -1285,6 +1334,7 @@ jQuery( document ).ready(function() {
         sendChat();
 
     });
+
 
 
 

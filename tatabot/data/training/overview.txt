@@ -118,5 +118,5 @@ tell me subsidiary details of this company
 give me all subsidiaries of this company
 give me sister concern of this company
 which are sister concern for this company
-where this subsidiary is located
+where subsidiary is located
 list all the subsidiary

@@ -229,6 +229,7 @@ class GenPPT(object):
 
     def getPathWithID(self, path, company_id):
         try:
+            company_id = re.escape(str(company_id))
             path = str(path).rstrip("/") + "/" + str(company_id)
             if not os.path.exists(path) : os.makedirs(path)
             path = path + "/"

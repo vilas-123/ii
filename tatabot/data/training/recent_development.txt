@@ -74,3 +74,4 @@ show me popular intent
 what are company searching for
 what are company interest
 what are their focus areas
+recent activities

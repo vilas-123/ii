@@ -1065,6 +1065,7 @@ def modifyRecentDevKey(recent_dev_json):
     return recent_dev_json
 
 def recentDevFeatures(recent_json, user_query, comp_data):
+    
     original_json = deepcopy(recent_json)
     recent_dev_json = deepcopy(recent_json)
     response_text = ""
@@ -1079,8 +1080,8 @@ def recentDevFeatures(recent_json, user_query, comp_data):
                 pre_fix = "Popular interest for " + company_name + " are as follows :"
                 returnvalue.append(recent_dev_json["intent_data"])
         else:
-
-            if "trending_data" in recent_dev_json: del recent_dev_json["intent_data"]
+            if "intent_data_graph" in recent_dev_json: del recent_dev_json["intent_data_graph"]
+            if "intent_data" in recent_dev_json: del recent_dev_json["intent_data"]
             if recent_dev_json and recent_dev_json.keys():
                 pre_fix = "The recent developments of " + company_name + " are as follows :"
                 recent_dev_json = modifyRecentDevKey(recent_dev_json)

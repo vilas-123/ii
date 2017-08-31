@@ -806,9 +806,13 @@ socket.on("tata_vendor_data_to_ui", function(data){
          $('.loader').hide();
         },1000);
        } else {
+        enableTabs('vendor','sec10');
          tabFeedbackBtn("vendor", false);
        }
 
+    } else {
+        enableTabs('vendor','sec10');
+       tabFeedbackBtn("vendor", false); 
     }
 });
 

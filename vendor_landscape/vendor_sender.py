@@ -1,5 +1,4 @@
 import json
-import pdb
 import sys
 import pickle
 import re
@@ -37,7 +36,6 @@ class OverviewSender(object):
         self.gm_worker.register_task(str(self.worker_names["vendor_sender"]), self.vendorSender )
     
     def getParameter(self, return_key):
-
         id_val = ""
         down_vote = ""
         net_result = ""
@@ -75,6 +73,7 @@ class OverviewSender(object):
             duns_id = company_dict[0]["duns"]
         try:
             if not data_dict["platform_redis_data"]:
+                print "not redis"
                 try:
                     crawled_timestamp_dict, vendor_dict_received = self.getCrawledTimestamp(vendor_dict_data, crawled_timestamp_dict)
 
@@ -135,15 +134,19 @@ class OverviewSender(object):
                                                          "company_data": final_data_dict, "source_name" : "pivotal", "duns_id" : duns_id })
                         final_data_dict["company_data"] = final_list_ui
                     else:
-                        temp = vendor_dict_data["pivotal"]
-                        if "company_data" in temp:
-                            temp = temp["company_data"]
+   
+                        final_data_dict = vendor_dict_data["pivotal"]
+                        temp = []
+                        if "company_data" in final_data_dict:
+                            temp = final_data_dict["company_data"]
 
                         for duns_dict in temp:
                             for vendor in duns_dict["vendorList"]:
+                                old_product_list = []
                                 for product in vendor["product_list"]:
                                     id_val, down_vote, net_result, upvote = self.getParameter(product)
-
+                                    old_product_list.append(product.split("@#@")[0])
+                                vendor["product_list"] = old_product_list
                     self.cache_obj.storeTabData("vendor", company_id, final_data_dict, replica, crawled_timestamp_dict)
                 except Exception as er1:
                     print "Exception in pivotal merging", er1

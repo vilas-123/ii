@@ -73,7 +73,8 @@ class FinancePivotal(object):
                 "country_name" :country_doc["country"],
                 "revenue" : country_doc["revenue"]
                 }
-            country_pie_list.append(country_pie_dict)
+            if country_doc["revenue"] > 0:
+                country_pie_list.append(country_pie_dict)
         url = "https://client-beta.pivotal.iq/#/company/"+ str(duns_id) + "/companyview"
         # company_financial_json["country_pie_dict"] =  self.changeKeys(country_pie_dict)
         company_financial_json["country_pie_dict"] =  country_pie_list

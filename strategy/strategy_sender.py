@@ -143,9 +143,9 @@ class StrategySender():
                         "company_id": company_id,
                         "tab_name": "strategy",
                         "company_dict": data_dict["company_data"] }
-                    socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
-                    socketIOBot.emit('platform_tab_data_bot', bot_data_dict)
-                    del socketIOBot
+                    # socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                    # del socketIOBot
 
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()

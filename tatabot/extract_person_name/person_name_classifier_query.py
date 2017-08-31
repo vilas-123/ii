@@ -88,8 +88,7 @@ class ClassifierQueryPerson(object):
         set_of_names = set(json.load(open('tatabot/helper/names_all.json','r'))['names'])
         return_value = []
         tmpstr = ""
-        query_tokens = nltk.word_tokenize(query)
-        query_tokens_set = set(nltk.word_tokenize(query))
+        query_tokens = [tok for tok in nltk.word_tokenize(query.lower()) if tok not in self.manyStopWords]
         names_found = filter(lambda x : x in query_tokens, set_of_names)
         if names_found:
             pos_tag_query = nltk.pos_tag(query.split())

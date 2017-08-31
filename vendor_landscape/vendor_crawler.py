@@ -36,9 +36,11 @@ class PivotalIQVendor():
     def vendorCrawler(self, gjob, gdata ):
         print "request received ...."
         tmp = {}
+        data_dict = {}
         try:
+            duns_id = ""
             data_dict = json.loads(gdata.data)
-            if "company_data" in data_dict and data_dict["company_data"]:
+            if "company_data" in data_dict and data_dict["company_data"] and "duns" in data_dict["company_data"][0]:
                 duns_id = data_dict["company_data"][0]["duns"]
             print "duns_id", duns_id
             data_dict["crawler_type"] = "vendor"
@@ -54,19 +56,20 @@ class PivotalIQVendor():
                     data_dict["fresh_data"] = True
                     temp = {}
                     vendor_data = self.installView(duns_id)
-                    products = vendor_data["products"]
-                    for product in products:
-                        categoryName = product["categoryName"]
-                        vendorName = product["vendorName"]
-                        productName = product["productName"]
-                        if categoryName and vendorName and productName:
-                            if categoryName not in temp:
-                                temp[categoryName] = {}
-                                temp[categoryName][vendorName] = [productName]
-                            elif categoryName in temp and vendorName not in temp[categoryName]:
-                                temp[categoryName][vendorName] =  [productName]
-                            elif categoryName in temp and vendorName in temp[categoryName]:
-                                temp[categoryName][vendorName].append(productName)
+                    if vendor_data and "products" in vendor_data and vendor_data["products"]:
+                        products = vendor_data["products"]
+                        for product in products:
+                            categoryName = product["categoryName"]
+                            vendorName = product["vendorName"]
+                            productName = product["productName"]
+                            if categoryName and vendorName and productName:
+                                if categoryName not in temp:
+                                    temp[categoryName] = {}
+                                    temp[categoryName][vendorName] = [productName]
+                                elif categoryName in temp and vendorName not in temp[categoryName]:
+                                    temp[categoryName][vendorName] =  [productName]
+                                elif categoryName in temp and vendorName in temp[categoryName]:
+                                    temp[categoryName][vendorName].append(productName)
                     tmp["source_link"] = "https://client-beta.pivotal.iq/api/company/install-view/" + str(duns_id)
                     tmp["company_data"] = temp
                     tmp["duns_id"] = duns_id
@@ -80,6 +83,8 @@ class PivotalIQVendor():
             # print json.dumps(data_dict)
         except Exception:
             print "ERROR in vendorCrawler",traceback.format_exc()
+            data_dict["data"] = {}
+            self.gm_client.submit_job(str(self.worker_names["vendor_accumulator"]), json.dumps(data_dict), background= True)        
         return json.dumps(data_dict)
 
     

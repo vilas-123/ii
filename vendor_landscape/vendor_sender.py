@@ -54,6 +54,7 @@ class OverviewSender(object):
         i = 0
         duns_id = ""
         data_dict = json.loads(gdata.data)
+        
         unique_id = data_dict["unique_id"]
         timestamp = data_dict["timestamp"]
         vendor_dict_data = data_dict[unique_id]
@@ -70,9 +71,9 @@ class OverviewSender(object):
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-            duns_id = company_dict[0]["duns"]
+            duns_id = company_dict[0].get("duns", "")
         try:
-            if not data_dict["platform_redis_data"]:
+            if duns_id and not data_dict["platform_redis_data"]:
                 print "not redis"
                 try:
                     crawled_timestamp_dict, vendor_dict_received = self.getCrawledTimestamp(vendor_dict_data, crawled_timestamp_dict)
@@ -203,6 +204,29 @@ class OverviewSender(object):
             if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag:
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             print "socket emitted"
+        else:
+            print "in empty"
+            data_for_ppt = {
+                            "data" : {},
+                            "company_data": [],
+                            "ppt_name" : "",
+                            "tab_label" : "vendor",
+                            "channel" : "",
+                            "socket_id" : ""
+                            # "req_obj_kable" : data_dict["req_obj_kable"],
+                            # "req_obj_iv" : data_dict["req_obj_iv"],
+                            # "req_obj_discover" : data_dict["req_obj_discover"]
+                            }
+            socketIO.emit('tata_vendor_data_to_node', {"company_data" : {},
+                                            "replica" : {"company_data": {}, "company_name" : "" } ,
+                                            "company_name": "",
+                                            "crawled_timestamp" : "",
+                                            "source_name" : "pivotal",
+                                            "sId" : ""})
+                # print  data_dict["ppt_flag"]
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            print "socket emitted"
+                
         return json.dumps({})
             
     def getCrawledTimestamp(self, vendor_dict, crawled_timestamp_dict):

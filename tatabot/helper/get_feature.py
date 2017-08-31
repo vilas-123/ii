@@ -499,9 +499,10 @@ def financeFeature11(finance_json, user_query, comp_data):
 
 
 def ictFeatureValue(each_dic,key,return_value,all_names):
+
     if each_dic["name"] not in all_names:
         all_names.append(each_dic["name"])
-        value = "<b>" + each_dic["name"] + "</b> is "+each_dic[key] + " million dollars"
+        value = "<b>" + each_dic["name"] + "</b> is "+ str(each_dic[key]) + " million dollars"
         if value not in return_value: return_value.append(value)
         # print all_names,"-----------------------------------------"
     return return_value
@@ -766,7 +767,7 @@ def ictFeature(ict_json, query, comp_data):
                         for contry_dct in ict_json["country_segment_list"]:
                                 temp_response_text, _, _ = ictExtractor(contry_dct["company_data"], "by segment total ict spending", comp_data, False)
                                 if temp_response_text and contry_dct["country_name"]:
-                                        response_text+= "<b>"+contry_dct["country_name"] + "</b> : " +temp_response_text+"<br>"
+                                        response_text+= "<b>"+contry_dct["country_name"] + "</b> : " +str(temp_response_text)+"<br>"
         else:
         
                 response_text, attributes, catched_keywords = ictExtractor(ict_json, query, comp_data, True)

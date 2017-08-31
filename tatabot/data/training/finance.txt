@@ -134,3 +134,5 @@ show me the gross economic of the company
 show me the financial loss of the company
 show me the economy of this company
 what is the current economy power of this company
+tell me country wise revenue
+show me country wise financial information

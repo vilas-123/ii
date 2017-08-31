@@ -81,7 +81,10 @@ class IctSender(object):
             # for key in di:
 
             if not result:
-                source_name, data_dict = di.keys()[0], di.values()[0]
+                if "pivotal" in di and di["pivotal"]:
+                    source_name, data_dict = "pivotal", di["pivotal"]
+                elif "kable" in di and di["kable"]:
+                    source_name, data_dict = "kable", di["kable"]
         except Exception as e:
             print "\n Error in sort Data : ", traceback.format_exc()
         return source_name, data_dict

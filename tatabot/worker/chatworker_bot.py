@@ -677,7 +677,7 @@ class TataChatClass(object):
             list_of_jobs = []
             # print self.worker_name_config
             # for keys in set(self.worker_name_config.keys()) - set(["overview","swot","person"]):
-            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation"]:
+            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor"]:
 
                 data_to_send["classifier"] = keys
                 worker_name = str(self.worker_name_config[keys])

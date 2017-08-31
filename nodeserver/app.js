@@ -404,9 +404,14 @@ app.get('/', function(req,res){
 */
 app.get('/bot',  function(req,res){
       // TODO: add auth code here
+      
+      var min = Math.ceil(1);
+      var max = Math.floor(9999999);
+      console.log("random" + Math.floor((new Date()).getTime() / 1000));
+      
       req.session.username = 'noramaluser';
       req.session.type = "normal"
-      req.session.user_id = 2;
+      req.session.user_id = Math.floor(Math.random() * (max - min)) + min;
       req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       if (req.session.username == 'noramaluser' && req.session.type == "normal") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});

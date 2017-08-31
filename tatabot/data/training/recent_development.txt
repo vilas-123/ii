@@ -59,5 +59,12 @@ show me if you have any scandal related news of this company
 what all the  announcement made by the company in recent years
 what all the  announcement made by this company in last year
 what are the recent announcement regarding developments
-company's recent news
-company's recent articles
+company recent news
+company recent articles
+give me trending topics
+show me intent data
+tell me some popular points of this company
+popular topics of this company
+show me intent points
+which are popular intents
+intents name

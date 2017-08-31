@@ -317,7 +317,7 @@ class ScrapEdgar(object):
                     url = self.form_10k[not_clean_comp[0]]
         try:
             print url
-            resp = requests.get(url,proxies = self.proxy_dict, timeout = 10)
+            resp = requests.get(url, proxies = self.proxy_dict, timeout = 10)
             soup = bs(resp.content,"lxml")
             rows = soup.find("table", {"class":"tableFile"}).find_all("tr")
             url = rows[1].find("a")["href"]

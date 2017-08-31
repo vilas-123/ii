@@ -140,7 +140,7 @@ class PrnewsCrawler(object):
             prnews_data = {}
             # print "\n get company related news based on company name : "
             url = "http://www.prnewswire.com/search-results/news/" + company +"-dateScore-all-Show%20All-page-0-pagesize-100"
-            response_data = requests.get(url, self.proxy_dict, timeout = 5)
+            response_data = requests.get(url, proxies = self.proxy_dict, timeout = 5)
             html_data = response_data.text
             html_data= re.sub("<!--.*?-->", "", html_data)
             encoded_html_data = html_data.strip().encode('utf8')
@@ -178,7 +178,7 @@ class PrnewsCrawler(object):
     def extractData(self, news_link):
         try:
             print "\n from each news link extract text : "
-            response_data = requests.get(news_link, self.proxy_dict, timeout = 5)
+            response_data = requests.get(news_link, proxies = self.proxy_dict, timeout = 5)
             print "news_link : ", news_link
             cleaned_text  = ""
             html_data = response_data.text

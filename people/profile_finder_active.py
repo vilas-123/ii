@@ -624,7 +624,7 @@ class ProfileFinder(object):
         # self.driver.get("https://www.linkedin.com/")
         # time.sleep(2)
         print ">>>>>>>>",name,company
-        print "============================>>>", json.dumps(data_to_send)
+        # print "============================>>>", json.dumps(data_to_send)
         return json.dumps(data_to_send)
         
 if __name__ == '__main__':

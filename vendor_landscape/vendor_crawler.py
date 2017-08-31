@@ -38,7 +38,9 @@ class PivotalIQVendor():
         tmp = {}
         try:
             data_dict = json.loads(gdata.data)
-            duns_id = data_dict.get("duns", "")
+            if "company_data" in data_dict and data_dict["company_data"]:
+                duns_id = data_dict["company_data"][0]["duns"]
+            print "duns_id", duns_id
             data_dict["crawler_type"] = "vendor"
             data_dict["crawler_name"] = "pivotal"
             data_dict["fresh_data"] = False

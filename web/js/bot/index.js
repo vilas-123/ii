@@ -349,7 +349,7 @@ $(document).ready(function () {
         }
     //}else{
     //    msgHtml = '<div id="mydiv" class="smallChat"> <p>' + message.text + '</p></div><a id="myclick" class="morelink" href="#">read more</a>';
-      myclick = $('#myclick');
+        myclick = $('#myclick');
     //}
     message.text  = msgHtml
 

@@ -119,9 +119,9 @@ class Financial_Ppt(object):
         yearly = findata.get('yearly',{})
         quarterly = findata.get('quarterly',{})
         insights = findata.get('insights',{})
-        insights = insights.get('insights',[])
-        
-        if yearly or quarterly or insights:
+        insights = insights.get('insights',[])       
+        country_pie_dict = findata.get('country_pie_dict',[])
+        if yearly or quarterly or insights or country_pie_dict:
             self.add_title_slide(self.title, ppt_name)
             
             if yearly or quarterly :
@@ -211,31 +211,78 @@ class Financial_Ppt(object):
                         #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
                         data_labels.position = XL_LABEL_POSITION.INSIDE_END        
                 
-            if insights :                
-                insights = ["Insights"] + insights
+            if insights or country_pie_dict :                
+                myList=[]
                 slides, shapes = self.slide_shapes(11, source = data_link)
                 text_frame = shapes.title.text_frame
                 shapes.title.text = self.title 
-                cols = 1
-                rows = len(insights)
-                left = Inches(0.5)
-                top = Inches(1.4)
-                width = Inches(12.5)
-                height = Inches(0.5)       
-                table = shapes.add_table(rows, cols, left, top, width, height).table    
-                table.columns[0].width = width
+                if country_pie_dict:
+                    for d in country_pie_dict:                            
+                        country_name = [d['country_name'] for d in country_pie_dict if d['country_name'] !="" and d['revenue'] !=""]
+                        revenue = [d['revenue'] for d in country_pie_dict if d['country_name'] !="" and d['revenue'] !=""]
+                    myList =[country_name,revenue]
+                if insights :
+                    insights = ["Insights"] + insights                    
+                    cols = 1
+                    rows = len(insights)
+                    left = Inches(0.5)
+                    top = Inches(1.4)
+                    if not myList : width = Inches(12.5)
+                    else : width = Inches(6)
+                    height = Inches(0.5)       
+                    table = shapes.add_table(rows, cols, left, top, width, height).table    
+                    table.columns[0].width = width
+                    
+                    cell = table.rows[0].cells[0]
+                    paragraph = cell.text_frame.paragraphs[0]
+                    table.cell(0, 0).text = str(insights[0])
+                    for line in range(1,rows):
+                        if line:
+                            cell = table.rows[line].cells[0]
+                            paragraph = cell.text_frame.paragraphs[0]
+                            paragraph.font.size = Pt(10)
+                            paragraph.alignment = PP_ALIGN.JUSTIFY
+                            paragraph.level = 1
+                            table.cell(line, 0).text = str(insights[line])
                 
-                cell = table.rows[0].cells[0]
-                paragraph = cell.text_frame.paragraphs[0]
-                table.cell(0, 0).text = str(insights[0])
-                for line in range(1,rows):
-                    if line:
-                        cell = table.rows[line].cells[0]
-                        paragraph = cell.text_frame.paragraphs[0]
-                        paragraph.font.size = Pt(14)
-                        paragraph.alignment = PP_ALIGN.JUSTIFY
-                        paragraph.level = 1
-                        table.cell(line, 0).text = str(insights[line])
+                if myList:
+                    top = Inches(1.4)                        
+                    left = Inches(0.5)
+                    if not insights : width = Inches(11.5)
+                    else :
+                        left = Inches(6.5)
+                        width = Inches(6)             
+                    txt_box = slides.shapes.add_textbox(left, top, width, Inches(1))
+                    tf = txt_box.text_frame
+                    # tf.word_wrap = True
+                    p = tf.paragraphs[0]
+                    run = p.add_run()
+                    run.text = 'Revenue By Country' 
+                    font = run.font                   
+                    font.bold = True
+                    font.size = Pt(16)
+                    font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
+                    
+                    text_frame1 = shapes.title.text_frame                       
+                    chart_data = ChartData()
+                    chart_data.categories = myList[0]
+                    chart_data.add_series('Series 1', tuple(myList[1]))       
+                    x, y, cx, cy = left, Inches(2.5), width, Inches(3)
+                    chart = shapes.add_chart(XL_CHART_TYPE.PIE, x, top+Inches(1.3), cx, cy, chart_data).chart   
+                                              
+                    chart.has_legend = True
+                    chart.legend.position = XL_LEGEND_POSITION.RIGHT               
+                    chart.legend.include_in_layout = False
+                    
+                    chart.plots[0].has_data_labels = True               
+                    data_labels = chart.plots[0].data_labels  
+                    data_labels.number_format = '0%'
+                    data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
+                  
+                    chart.legend.font.size = Pt(11)
+                    data_labels.font.size = Pt(11)               
+                    data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
+                    
         self.prs.save(ppt_name)
         return ppt_name
     

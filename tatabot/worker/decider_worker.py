@@ -158,6 +158,7 @@ class Decider():
 
             
             # print json.dumps(log_data, indent=4)
+
             if selection_type in ["proactive_question"]:
                 response_text = channel_response
             if send_to_ui:
@@ -232,25 +233,23 @@ class Decider():
                         log_data["response_text"] = response_text
                         
                 elif channel in ["light"] and channel_response:
-                    if "SFB" in redis_data and redis_data["SFB"]["response_text"] and redis_data["SFB"].get("show_buttons", False):
-                        response_text = redis_data["SFB"]["response_text"]
+                    # if "SFB" in redis_data and redis_data["SFB"]["response_text"] and redis_data["SFB"].get("show_buttons", False):
+                    #     response_text = redis_data["SFB"]["response_text"]
+                    #     send_answer_flag = True
+                    #     log_data["channel"] = "SFB"
+                    #     log_data["response_text"] = response_text
+                    if "SFB" in redis_data and not redis_data["SFB"]["response_text"]:
+                        # if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
+                        #     response_text = meanwhile_resp + channel_response
+                        # else:
+                        append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
+                        response_text = append_light_resp + channel_response
                         send_answer_flag = True
-                        log_data["channel"] = "SFB"
+                        log_data["channel"] = "light"
                         log_data["response_text"] = response_text
-                # elif "SFB" in redis_data and not redis_data["SFB"]["response_text"]:
-                #     # if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
-                #     #     response_text = meanwhile_resp + channel_response
-                #     # else:
-                #     append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
-                #     response_text = append_light_resp + channel_response
-                # 
-                #     send_answer_flag = True
-                #     log_data["channel"] = "light"
-                #     log_data["response_text"] = response_text
 
             if send_answer_flag or selection_type in ["proactive_question"]:
                 if send_flag_type: redis_data["data_to_ui"] = True
-
                 if  channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
                 self.writeChatLog(log_data)

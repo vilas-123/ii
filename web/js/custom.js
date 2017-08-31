@@ -25,7 +25,13 @@ $(document).ready(function() {
       e.preventDefault();
       var href = $(this).attr('href');
       var link = encodeURIComponent(href);
-      var tabLength = selected_tab_list.length;
+      var ar = [];
+      $('input[name=tabList]').each(function(){
+          if($(this).prop('checked')){
+            ar.push($(this).val());
+          }
+        });
+      var tabLength = ar.length;
 
       if(tabLength == 0 || tabLength == 9){
 
@@ -40,7 +46,7 @@ $(document).ready(function() {
         var data = {
         "selected_tab_flag": true,
         "file_path" : decodeURIComponent(link),
-        "selected_tab_list":selected_tab_list
+        "selected_tab_list":ar
         }
         console.log(data);
 

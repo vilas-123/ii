@@ -201,6 +201,7 @@ def getCurrentQuareter():
 
 
 def financeFeature(finance_json, user_query, comp_data):
+
     response_text = ""
     company_name = ""
     # print finance_json
@@ -220,14 +221,14 @@ def financeFeature(finance_json, user_query, comp_data):
                 "<b>Financial Insights are : </b><br><br>"
                 ]
 
-            if re.findall(r"(insights|outcomes|insight|outcome)" , user_query):
+            if re.findall(r"(insights?|outcomes?)" , user_query):
                 if "insights" in finance_json and "insights" in finance_json["insights"] and isinstance(finance_json["insights"]["insights"], list) and finance_json["insights"]["insights"]:
                     ptrn_dct["insights"] = random.choice(insights_pattern) +"<br>".join(finance_json["insights"]["insights"])
                     pre_fix = True
             elif re.findall(r"(country wise|region wise)" , user_query):
                if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
                    country_wise_pattern = ""
-                   for cntry_dct in finance_json["country_pie_dict"]: country_wise_pattern += finance_json["country_pie_dict"]["country_name"] + " : " + finance_json["country_pie_dict"]["revenue"] + "<br>"
+                   for cntry_dct in finance_json["country_pie_dict"]: country_wise_pattern += cntry_dct["country_name"] + " : " + str(crncy) + " " +str(cntry_dct["revenue"]) + "<br>"
                    ptrn_dct["country_pie_dict"] = country_wise_pattern
             else:
                 all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""
@@ -498,9 +499,10 @@ def financeFeature11(finance_json, user_query, comp_data):
 
 
 def ictFeatureValue(each_dic,key,return_value,all_names):
+
     if each_dic["name"] not in all_names:
         all_names.append(each_dic["name"])
-        value = "<b>" + each_dic["name"] + "</b> is "+each_dic[key] + " million dollars"
+        value = "<b>" + each_dic["name"] + "</b> is "+ str(each_dic[key]) + " million dollars"
         if value not in return_value: return_value.append(value)
         # print all_names,"-----------------------------------------"
     return return_value
@@ -590,7 +592,7 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
 #         except Exception:
 #             print "ict feature extraction exception occurred"
 #             print traceback.format_exc()
-# 
+#
 #         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
 #         if return_value:
 #             if len(return_value) > 1:
@@ -604,12 +606,12 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
 #                 text_val = "".join(return_value)
 #                 response_text = "The Expenditure on "+button_htm + text_val + "."
 #                 if "Total ICT" in text_val:
-# 
+#
 #                     response_text = text_val + ". &nbsp;&nbsp;" +button_htm
-# 
-# 
+#
+#
 #     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
-# 
+#
 #     attributes = {
 #         "json_type": "ict",
 #         "attributes_data": {
@@ -617,17 +619,17 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
 #             "inner_keys": list(set(segments))
 #         }
 #     }
-# 
-# 
-# 
+#
+#
+#
 #     catched_keywords.extend(list(set(channels)) + list(set(segments)))
-# 
+#
 #     return response_text, attributes, catched_keywords
 
 
 
 def ictExtractor(ict_json, query, comp_data, ctype):
-        
+
     response_text = ""
     company_name = ""
     catched_keywords = []
@@ -715,7 +717,7 @@ def ictExtractor(ict_json, query, comp_data, ctype):
         button_htm = ""
         if ctype:
                 button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
-        
+
         if return_value:
             if len(return_value) > 1:
                 return_value = list(set(return_value))
@@ -749,7 +751,7 @@ def ictExtractor(ict_json, query, comp_data, ctype):
     return response_text, attributes, catched_keywords
 
 def ictFeature(ict_json, query, comp_data):
-        
+
         if re.findall(r"(country wise|nation wise|region wise)", query):
                 catched_keywords = []
                 response_text = ""
@@ -760,17 +762,16 @@ def ictFeature(ict_json, query, comp_data):
                             "inner_keys": []
                         }
                 }
-                
-                
+
                 if "country_segment_list" in ict_json and isinstance(ict_json["country_segment_list"], list):
                         for contry_dct in ict_json["country_segment_list"]:
                                 temp_response_text, _, _ = ictExtractor(contry_dct["company_data"], "by segment total ict spending", comp_data, False)
                                 if temp_response_text and contry_dct["country_name"]:
-                                        response_text+= "<b>"+contry_dct["country_name"] + "</b> : " +temp_response_text+"<br>"
+                                        response_text+= "<b>"+contry_dct["country_name"] + "</b> : " +str(temp_response_text)+"<br>"
         else:
-        
+
                 response_text, attributes, catched_keywords = ictExtractor(ict_json, query, comp_data, True)
-    
+
         return response_text, attributes, catched_keywords
 
 
@@ -847,7 +848,7 @@ def handle_element(elem, output):
 
 def overviewResp( company, word, word_resp):
     resp_map = {
-        "subsidiary" : ["Subsidiaries are : " + word_resp],
+        "subsidiary" : ["These are few subsidiaries : <br>" + word_resp],
         "description": [
             "The "+company+" overview is as follows : "+ word_resp,
             "The summary descrption of the "+company+" is as follows : "+ word_resp,
@@ -912,19 +913,25 @@ def overviewResp( company, word, word_resp):
     return random.choice(resp_map[word])
 
 def subsidiaryfeature(subsidiary,sequence,steps,lenght):
-    formating= " "
-    for each_sub in subsidiary:
-        lenght -= 1
-        sequence += formating*steps + each_sub["name"] + " | " + each_sub["country"] + ",\n"
-        if "children" in each_sub:
-            steps += 1
-            lenght = len(each_sub["children"])
-            sequence = subsidiaryfeature(each_sub["children"],sequence,steps,lenght)
-        elif not lenght: steps-=1
+
+    formating= "&nbsp;&nbsp;&nbsp;&nbsp;"
+    try:
+        for each_sub in subsidiary:
+            lenght -= 1
+            sequence += formating*steps + each_sub["name"] + ", " + each_sub["country"] + ",\n"
+            # if "children" in each_sub:
+            #     steps += 1
+            #     lenght = len(each_sub["children"])
+            #     sequence = subsidiaryfeature(each_sub["children"],sequence,steps,lenght)
+            # elif not lenght: steps-=1
+    except Exception as e:
+        print "Exception in subsidiary extraction"
     return sequence
 
 
 def overviewFeature(overview_json, user_query, comp_data):
+    inner_key  = []
+
     response_text = ""
     print "call to overview feature :::"
     company_name = comp_data[0].get("company_name", "")
@@ -937,17 +944,21 @@ def overviewFeature(overview_json, user_query, comp_data):
                      "description" : ["description", "specification", "overview", "specs", "statement", "information", "info", "summary","tell me about","brief","about"],
                      "address" : ["address", "location", "physical address", "located", "situated"],
                      "website" : ["web portal", "site portal", "site address", "url", "net address", "website", "site", "internet site", "portal site"],
-                     "employees" : ["employees", "employee", "no of employee", "no of employees", "total employees", "total employee", "all worker", "worker", "professionals"]
+                     "employees" : ["employees", "employee", "no of employee", "no of employees", "total employees", "total employee", "all worker", "worker", "professionals"],
+                     "subsidiary" : ["subsidiary", "subsidiaries", "sister concern"]
                 }
     try:
         for word, word_syn in synonyms.items():
             for synonym in word_syn:
                 if bool(re.search(r'\b' + str(synonym.lower()) + r'\b', user_query.lower())):
                     if word in overview_data:
+
                         if word == "subsidiary":
+                            inner_key.append(word)
                             data_string = ""
-                            if overview_data[word]:
-                                data_string = subsidiaryfeature(overview_data[word], "", 0, len(overview_data[word]))
+                            if overview_data[word] and "children" in overview_data[word] and isinstance(overview_data[word]["children"], list):
+
+                                data_string = subsidiaryfeature(overview_data[word]["children"], "", 0, len(overview_data[word]["children"]))
                         else:
                             data_string = overview_data[word]
                         if data_string:
@@ -971,8 +982,14 @@ def overviewFeature(overview_json, user_query, comp_data):
         catched_keys = ptrn_dct.keys()
     except Exception as e:
         pass
+    attributes = {
+        "json_type": "overview",
+        "attributes_data": {
+            "inner_keys": inner_key
+        }
+    }
 
-    return response_text, {}, catched_keys
+    return response_text, attributes, catched_keys
 
 # def strategyFeature(strategy_list = [], query = "" , comp_data):
 
@@ -1041,7 +1058,7 @@ def strategyFeature(strategy_data, query , comp_data):
             # response_text = callAlice(pattern_to_ask, topic = "STRATEGY") + strategy_response
             response_text = strategyResp(pattern_to_ask) + strategy_response
         # else:
-        #     response_text = "Sorry we don't have information for strategy"
+        #     response_text = "Sorry we don't have infomation for strategy"
     except Exception as e:
         print traceback.format_exc()
     response_text = response_text +">" if response_text and response_text[-3:] in ["<br"] else response_text
@@ -1057,22 +1074,25 @@ def modifyRecentDevKey(recent_dev_json):
     return recent_dev_json
 
 def recentDevFeatures(recent_json, user_query, comp_data):
+
     original_json = deepcopy(recent_json)
     recent_dev_json = deepcopy(recent_json)
     response_text = ""
     print "in recentDevFeatures"
     returnvalue,data_not_found,company_name = [],[],comp_data[0].get("company_name", "") if comp_data and comp_data[0] and ("company_name" in comp_data[0]) else ""
     pre_fix = ""
-
+    attr_inner_key = []
     try:
 
-        if re.findall(r"(trending|popular|mostly|intents|intent|interests|trend)" , user_query):
+        if re.findall(r"(trending|popular|mostly|intents?|interests?|trend|searching|focus)" , user_query):
             if "intent_data" in recent_dev_json:
-                pre_fix = "Trendings for " + company_name + " are as follows :"
+                pre_fix = "Popular interest for " + company_name + " are as follows :"
                 returnvalue.append(recent_dev_json["intent_data"])
+                attr_inner_key.append("intent_data")
         else:
-
-            if "trending_data" in recent_dev_json: del recent_dev_json["intent_data"]
+            attr_inner_key.append("recent_development")
+            if "intent_data_graph" in recent_dev_json: del recent_dev_json["intent_data_graph"]
+            if "intent_data" in recent_dev_json: del recent_dev_json["intent_data"]
             if recent_dev_json and recent_dev_json.keys():
                 pre_fix = "The recent developments of " + company_name + " are as follows :"
                 recent_dev_json = modifyRecentDevKey(recent_dev_json)
@@ -1131,7 +1151,15 @@ def recentDevFeatures(recent_json, user_query, comp_data):
     except Exception, e:
         print "Exception : : ", e
         print traceback.format_exc()
-    return response_text, {}, returnvalue
+
+    attributes = {
+        "json_type": "recent_development",
+        "attributes_data": {
+            "inner_keys": attr_inner_key
+        }
+    }
+
+    return response_text,attributes, returnvalue
 
 def handleSourceLink(data):
     try:
@@ -1438,31 +1466,68 @@ def callProfileFinderActive(redis_data, user_query, session_id):
     return response_text
 
 
-def vendorPattern(vender,cat_index):
-        sequence = "<br>&nbsp;&nbsp;".join([ each["vendor_name"] + "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + " <br>&nbsp;&nbsp;&nbsp;&nbsp;".join(feedbackPattern(each["product_list"],cat_index,vendor_index)) for vendor_index,each in enumerate(vender) if each["vendor_name"]])
-        return sequence
-
 def feedbackPattern(product_list,cat_index,ven_index):
     temp_list =[]
     for prod_index,each_str in enumerate(product_list):
-        pkey = str(cat_index)+"vendorList__"+str(ven_index)+"product_list__"+str(prod_index)
-        button_htm = """<div class="like-btn" style = "display: inline-block;line-height: 20px;"><a href="" class="up-btn" data-value="vendor" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div><div>"""
-        temp_list.append(each_str.strip()+button_htm)
+        if each_str:
+            pkey = str(cat_index)+"vendorList__"+str(ven_index)+"product_list__"+str(prod_index)
+            button_htm = """<div class="like-btn" style = "display: inline-block;line-height: 20px;"><a href="" class="up-btn" data-value="vendor" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div><div>"""
+            temp_list.append(each_str.strip()+button_htm)
     return temp_list
 
+
+def vendorPattern(vendor, cat_index, asked_attributes):
+
+    # sequence = "<br>&nbsp;&nbsp;".join([ each["vendor_name"] + "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + " <br>&nbsp;&nbsp;&nbsp;&nbsp;".join(feedbackPattern(each["product_list"],cat_index,vendor_index)) for vendor_index,each in enumerate(vender) if each["vendor_name"]])
+    if asked_attributes == "vendors_name_list":
+        sequence = "<br>&nbsp;&nbsp;".join([ each["vendor_name"] for each  in vendor if each["vendor_name"]])
+        return sequence
+    elif asked_attributes == "product_list":
+        sequence = "<br>".join([ "<br>".join(feedbackPattern(each["product_list"],cat_index,vendor_index)) for vendor_index,each in enumerate(vendor) if each["vendor_name"]])
+        return sequence
+    else:
+        sequence = "<br>&nbsp;&nbsp;".join([ each["vendor_name"] + "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + " <br>&nbsp;&nbsp;&nbsp;&nbsp;".join(feedbackPattern(each["product_list"],cat_index,vendor_index)) for vendor_index,each in enumerate(vendor) if each["vendor_name"]])
+        return sequence
+
 def vendorFeature(vendor_data, user_query, comp_data):
+    user_query = re.sub(r" +", " ", user_query)
     vendor_json = []
     if "company_data" in vendor_data and vendor_data["company_data"]:
-        vendor_json = vendor_data["company_data"] 
+        vendor_json = vendor_data["company_data"]
     print "inside vendorfeature"
     # with open("vendor.json") as fr:
     #     vendor_json = json.load(fr)
     #     vendor_json = vendor_json['company_data']
+
+    # re.findall(r"(country wise|nation wise|region wise)", query)
+    asked_attributes = ""
+    sequence = ""
     try:
-        sequence = "<br><br>".join(map(lambda vendor: "<b>" + vendor[1]["category"] + "</b><br>&nbsp;&nbsp;" + vendorPattern(vendor[1]["vendorList"],vendor[0]) if "vendorList" in vendor[1] and vendor[1]["vendorList"] else "",enumerate(vendor_json)))
+
+        if re.findall(r"(product name|list of product|list of products|products name)", user_query):
+            asked_attributes = "product_list"
+            sequence = "<br>".join(map(lambda vendor: "<br>" + vendorPattern(vendor[1]["vendorList"],vendor[0], asked_attributes) if "vendorList" in vendor[1] and vendor[1]["vendorList"] else "",enumerate(vendor_json)))
+        elif re.findall(r"(vendor name|vendor list|all vendor|vendors name|vendors list|all vendors)", user_query):
+            asked_attributes = "vendors_name_list"
+            sequence = "<br>".join(map(lambda vendor: "<br>&nbsp;&nbsp;" + vendorPattern(vendor[1]["vendorList"],vendor[0], asked_attributes) if "vendorList" in vendor[1] and vendor[1]["vendorList"] else "",enumerate(vendor_json)))
+        elif re.findall(r"(category name|categories|list of category|list of categories|type of category|type of product)", user_query):
+            sequence = "<br>".join(map(lambda vendor: "<b>" + vendor["category"] + "</b><br>" if "category" in vendor and  vendor["category"] else "", vendor_json))
+        else:
+            asked_attributes = "all"
+            sequence = "<br>".join(map(lambda vendor: "<b>" + vendor[1]["category"] + "</b><br>&nbsp;&nbsp;" + vendorPattern(vendor[1]["vendorList"],vendor[0], asked_attributes) if "vendorList" in vendor[1] and vendor[1]["vendorList"] else "",enumerate(vendor_json)))
+
+
     except Exception, e:
         print "Error in vendorFeature:\n", traceback.format_exc()
-    return sequence, {}, []
+
+    attributes = {
+        "json_type": "vendor_landscape",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
+
+    return sequence, attributes, [asked_attributes]
 
 
 # def vendorFeature(vendor_json, user_query, comp_data):
@@ -1471,7 +1536,7 @@ def vendorFeature(vendor_data, user_query, comp_data):
 
 
 # if __name__ == '__main__':
-#     
+#
 #     ict_json = {
 # "byFunction":[
 # {
@@ -1715,7 +1780,7 @@ def vendorFeature(vendor_data, user_query, comp_data):
 #         }
 #     ]
 # }
-#     
+#
 #     comp_data = [{"company_name" : "xyz"}]
-#     
+#
 #     print ictFeature(ict_json, "give me ict spend country wise", comp_data)

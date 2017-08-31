@@ -59,8 +59,11 @@ function clearHtml() {
     $('#addText_bySegment').html('');
     $('#intent_chart').html('');
     $('#development_table').html('');
+    $('#vendor_data').html("");
+    $('#vendor_data').hide();
     // important!!!! dont remove -- not a same element as above
-    $('.development_table').hide();
+    $('.development-table').hide();
+
     $('#recent_development').hide();
     //$('.logo_middle').html('');
     $('.source_links').html('');
@@ -582,7 +585,7 @@ $(document).ready(function () {
     receiveMessage(data)
     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
 
-    clearHtml()
+    clearHtml();
 
     if (data.hasOwnProperty("data_json")) {
         data_json = data.data_json;

@@ -761,12 +761,7 @@ def ictFeature(ict_json, query, comp_data):
                             "inner_keys": []
                         }
                 }
-<<<<<<< HEAD
 
-
-=======
-
->>>>>>> 71c6c59bffea5352bc658f2e2a7995c59798c81b
                 if "country_segment_list" in ict_json and isinstance(ict_json["country_segment_list"], list):
                         for contry_dct in ict_json["country_segment_list"]:
                                 temp_response_text, _, _ = ictExtractor(contry_dct["company_data"], "by segment total ict spending", comp_data, False)
@@ -934,11 +929,8 @@ def subsidiaryfeature(subsidiary,sequence,steps,lenght):
 
 
 def overviewFeature(overview_json, user_query, comp_data):
-<<<<<<< HEAD
     inner_key  = []
-=======
 
->>>>>>> 71c6c59bffea5352bc658f2e2a7995c59798c81b
     response_text = ""
     print "call to overview feature :::"
     company_name = comp_data[0].get("company_name", "")

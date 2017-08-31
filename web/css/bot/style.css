@@ -109,6 +109,123 @@ margin: 0 auto;
 .development-table .table > tbody > tr > td.grey-bg{background:#7F7F7F;color:#fff;}
 .development-table .table > tbody > tr > td.blue-bg{background:#3D86C6;color:#fff;}
 
+
+.accordian_container .panel-group {margin-bottom: 0px;}
+.accordian_container .panel-heading  a {padding: 10px 15px;}
+
+
+/***************Vendor accordian style**************/
+.accordian_container {padding: 20px 0;}
+.accordian_container h5 {margin-bottom: 20px;}
+.accordian_container .panel-title  {font-size: 13px;}
+.accordian_container .panel-default > .panel-heading {background-color: #D8E7F4;}
+.accordian_container .panel {/*border: none;*/}
+.panel-group .panel-heading + .panel-collapse > .panel-body, .panel-group .panel-heading + .panel-collapse > .list-group {border-top: 0px;}
+.accordian_container .panel-heading {border-top-left-radius:0px; border-top-right-radius:0px;}
+.panel-group .panel + .panel {margin-top: 0px;}
+.accordian_container .panel-default {border-color: #fff;}
+.accordian_container .panel-group .panel {border-radius: 0px;}
+.accordian_container .panel-group {margin-bottom: 0px;}
+
+.panel-default {
+  border-color: #ddd;
+}
+.panel-default > .panel-heading {
+  color: #333;
+  background-color: #f5f5f5;
+  border-color: #ddd;
+}
+.panel-default > .panel-heading + .panel-collapse > .panel-body {
+  border-top-color: #ddd;
+}
+.panel-default > .panel-heading .badge {
+  color: #f5f5f5;
+  background-color: #333;
+}
+.panel-default > .panel-footer + .panel-collapse > .panel-body {
+  border-bottom-color: #ddd;
+}
+
+.panel-group {
+  margin-bottom: 20px;
+}
+.panel-group .panel {
+  margin-bottom: 0;
+  border-radius: 4px;
+}
+.panel-group .panel + .panel {
+  margin-top: 5px;
+}
+.panel-group .panel-heading {
+  border-bottom: 0;
+}
+.panel-group .panel-heading + .panel-collapse > .panel-body,
+.panel-group .panel-heading + .panel-collapse > .list-group {
+  border-top: 1px solid #ddd;
+}
+.panel-group .panel-footer {
+  border-top: 0;
+}
+.panel-group .panel-footer + .panel-collapse .panel-body {
+  border-bottom: 1px solid #ddd;
+}
+.panel-default {
+  border-color: #ddd;
+}
+.panel-default > .panel-heading {
+  color: #333;
+  background-color: #f5f5f5;
+  border-color: #ddd;
+}
+.panel-default > .panel-heading + .panel-collapse > .panel-body {
+  border-top-color: #ddd;
+}
+.panel-default > .panel-heading .badge {
+  color: #f5f5f5;
+  background-color: #333;
+}
+.panel-default > .panel-footer + .panel-collapse > .panel-body {
+  border-bottom-color: #ddd;
+}
+
+.panel-heading {
+  padding: 10px 15px;
+  border-bottom: 1px solid transparent;
+  border-top-left-radius: 3px;
+  border-top-right-radius: 3px;
+}
+.panel-heading > .dropdown .dropdown-toggle {
+  color: inherit;
+}
+.panel-title {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: 16px;
+  color: inherit;
+}
+.panel-title > a,
+.panel-title > small,
+.panel-title > .small,
+.panel-title > small > a,
+.panel-title > .small > a {
+  color: inherit;
+}
+
+.panel-heading .accordion-toggle:after {
+    /* symbol for "opening" panels */
+    font-family: 'Glyphicons Halflings';  /* essential for enabling glyphicon */
+    content: "\e114";    /* adjust as needed, taken from bootstrap.css */
+    float: right;        /* adjust as needed */
+    color: grey;         /* adjust as needed */
+}
+.panel-heading .accordion-toggle.collapsed:after {
+    /* symbol for "collapsed" panels */
+    content: "\e080";    /* adjust as needed, taken from bootstrap.css */
+}
+
+.accordion-toggle:hover {
+      text-decoration: none;
+    }
 .morecontent span {
     display: none;
     height: 100%;
@@ -163,6 +280,18 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
        position: absolute;
     bottom: 0!important;
  }
+
+ .glyphicon {
+    position: relative;
+    top: 1px;
+    display: inline-block;
+    font-family: 'Glyphicons Halflings';
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
 
 .download{ display: inline-block;width:auto;float: left;padding-top: 15px;}
 .widget-logo{ display: inline-block;width: auto;float: right;padding-top: 15px;text-align: right; }

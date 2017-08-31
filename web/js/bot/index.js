@@ -17,7 +17,7 @@ var replica_json = "";
 var company_id = "";
 $.ajax({
     type: 'GET',
-    url: '../../tata_bot/ui_config_bot.json',
+    url: '../../ui_config_bot.json',
     dataType: 'json',
     success: function(config) {
         serverIp = config.serverip;
@@ -30,7 +30,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://thelightapp.com"
+////serverUrl = "wss://thelightapp.com"
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -337,7 +337,7 @@ $(document).ready(function () {
     console.log('recieving: ', message.text.length);
 
     var msgHtml = ''
-    if(message.text.length < 400) {
+    //if(message.text.length < 400) {
         if (message.text.trim()) {
             msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
             // if(owner === 'Bot'){
@@ -347,10 +347,10 @@ $(document).ready(function () {
             //     msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="agent-name">'+owner+'</span><span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
         }
-    }else{
-        msgHtml = '<div id="mydiv" class="smallChat"> <p>' + message.text + '</p></div><a id="myclick" class="morelink" href="#">read more</a>';
-        myclick = $('#myclick');
-    }
+    //}else{
+    //    msgHtml = '<div id="mydiv" class="smallChat"> <p>' + message.text + '</p></div><a id="myclick" class="morelink" href="#">read more</a>';
+      myclick = $('#myclick');
+    //}
     message.text  = msgHtml
 
     $content.append(buildHTML.them(message.text));

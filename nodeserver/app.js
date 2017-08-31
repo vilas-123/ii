@@ -391,6 +391,7 @@ app.get('/', function(req,res){
       req.session.username = 'demouser';
       req.session.type = "analyst"
       req.session.user_id = 1;
+      req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       if (req.session.username == 'demouser' && req.session.type == "analyst") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
@@ -406,6 +407,7 @@ app.get('/bot',  function(req,res){
       req.session.username = 'noramaluser';
       req.session.type = "normal"
       req.session.user_id = 2;
+      req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       if (req.session.username == 'noramaluser' && req.session.type == "normal") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('bot', {message: ''});

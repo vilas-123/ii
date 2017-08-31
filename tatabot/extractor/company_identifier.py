@@ -61,8 +61,8 @@ class CompanyIdentifier(object):
         for elem in total_values:
             new_values.extend(elem)
         blacklist.extend(total_keys + new_values)
-        
         return blacklist
+
     def readFile(self, abbreviation_dict):
         file_paths = ["helper/companieslist.json", "helper/companylist.json", "helper/excel_companies.json"]
         company_dict = {}
@@ -154,17 +154,46 @@ class CompanyIdentifier(object):
     def checkDb(self, sentence):
         mapper = {}
         company_name = ""
+        try:
+            learned_list = self.getCompanyListMongo()
+            if sentence in learned_list:
+                company_name = sentence
+                mapper[sentence] = sentence
+            
+            if not company_name:
+                sentence = sentence.strip().lower()
+                cleaned_sentence = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',sentence.strip().lower()))
+                to_check_names = {}
+                for name in learned_list:
+                    name = name.strip().lower()
+                    clean_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',name))
+                    clean_name = clean_name.strip().lower()
+                    to_check_names[name] = name
+                    if clean_name and name != clean_name:
+                        to_check_names[clean_name] = name
         
-        learned_list = self.getCompanyListMongo()
-        if sentence in learned_list:
-            company_name = sentence
-            mapper[sentence] = sentence
+                sorted_check_names_list = to_check_names.keys()
+                sorted_check_names_list = list(set([i for i in sorted_check_names_list if i]))
+                sorted_check_names_list.sort(key=lambda x:len(x.split()), reverse= True)
 
-        if not company_name:
-            for x in learned_list:
-                if bool(re.search(r"\b"+ x +r"\b", sentence)):
-                    company_name = x
-                    mapper[sentence] = x
+                for db_name in sorted_check_names_list:
+                    if db_name and re.findall(r'\b' + re.escape(db_name) + r'\b',sentence):
+                        company_name = to_check_names[db_name]
+                        mapper[sentence] = company_name
+                        break
+                    elif db_name and re.findall(r'\b' + re.escape(db_name) + r'\b',cleaned_sentence):
+                        company_name = to_check_names[db_name]
+                        mapper[sentence] = company_name
+                        break
+    
+            # learned_list.sort(key=len, reverse = True)
+            # if not company_name:
+            #     for x in learned_list:
+            #         if bool(re.search(r"\b"+ x +r"\b", sentence)):
+            #             company_name = x
+            #             mapper[sentence] = x
+        except Exception, e:
+            print "Error in CheckDb:\n", traceback.format_exc()
         return mapper
     
     
@@ -175,18 +204,19 @@ class CompanyIdentifier(object):
     def checkJson(self, sentence):
         mapper = {}
         query_key_grams = sentence.lower().split()
-        rcvd_value = list(set(query_key_grams) & set(self.abbreviation_dict.keys()))
-        
-        if not rcvd_value:
-            query_value_grams = self.getGrams(sentence, 1, len(max(self.abbreviation_dict.values(), key=len).split()))
-            rcvd_value = list(set(query_value_grams) & set(self.abbreviation_dict.values()))
-
+        # if not rcvd_value:
+        query_value_grams = self.getGrams(sentence, 1, len(max(self.abbreviation_dict.values(), key=len).split()))
+        rcvd_value = list(set(query_value_grams) & set(self.abbreviation_dict.values()))
         if rcvd_value:
+            rcvd_value.sort(key=len, reverse=True)
             rcvd_value = rcvd_value[0]
         else:
             rcvd_value = ""
-        query_key_grams = self.getGrams(sentence, 1, len(max(self.abbreviation_dict.keys(), key=len).split()))
-
+            matched_value = list(set(query_key_grams) & set(self.abbreviation_dict.keys()))
+            if matched_value:
+                matched_value.sort(key=len, reverse=True)
+                rcvd_value = matched_value[0]
+        # query_key_grams = self.getGrams(sentence, 1, len(max(self.abbreviation_dict.keys(), key=len).split()))
         if rcvd_value in self.abbreviation_dict:
             rcvd_value_temp = self.abbreviation_dict[rcvd_value]
             mapper[rcvd_value] = rcvd_value_temp

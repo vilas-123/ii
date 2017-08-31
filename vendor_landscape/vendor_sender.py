@@ -1,5 +1,4 @@
 import json
-import pdb
 import sys
 import pickle
 import re
@@ -37,7 +36,6 @@ class OverviewSender(object):
         self.gm_worker.register_task(str(self.worker_names["vendor_sender"]), self.vendorSender )
     
     def getParameter(self, return_key):
-
         id_val = ""
         down_vote = ""
         net_result = ""
@@ -75,6 +73,7 @@ class OverviewSender(object):
             duns_id = company_dict[0]["duns"]
         try:
             if not data_dict["platform_redis_data"]:
+                print "not redis"
                 try:
                     crawled_timestamp_dict, vendor_dict_received = self.getCrawledTimestamp(vendor_dict_data, crawled_timestamp_dict)
 
@@ -135,15 +134,19 @@ class OverviewSender(object):
                                                          "company_data": final_data_dict, "source_name" : "pivotal", "duns_id" : duns_id })
                         final_data_dict["company_data"] = final_list_ui
                     else:
-                        temp = vendor_dict_data["pivotal"]
-                        if "company_data" in temp:
-                            temp = temp["company_data"]["company_data"]
+   
+                        final_data_dict = vendor_dict_data["pivotal"]
+                        temp = []
+                        if "company_data" in final_data_dict:
+                            temp = final_data_dict["company_data"]
 
                         for duns_dict in temp:
                             for vendor in duns_dict["vendorList"]:
+                                old_product_list = []
                                 for product in vendor["product_list"]:
                                     id_val, down_vote, net_result, upvote = self.getParameter(product)
-
+                                    old_product_list.append(product.split("@#@")[0])
+                                vendor["product_list"] = old_product_list
                     self.cache_obj.storeTabData("vendor", company_id, final_data_dict, replica, crawled_timestamp_dict)
                 except Exception as er1:
                     print "Exception in pivotal merging", er1
@@ -167,14 +170,27 @@ class OverviewSender(object):
                     "data": final_data_dict,
                     "replica_data": replica,
                     "company_id": company_id,
-                    "tab_name": "overview",
+                    "tab_name": "vendor",
                     "company_dict": company_dict }
             
-        
+        data_for_ppt = {
+                        "data" : final_data_dict,
+                        "company_data": data_dict.get("company_data",[]),
+                        "ppt_name" : data_dict["timestamp"],
+                        "tab_label" : "vendor",
+                        "channel" : data_dict["channel"],
+                        "socket_id" : data_dict["socket_id"]
+                        # "req_obj_kable" : data_dict["req_obj_kable"],
+                        # "req_obj_iv" : data_dict["req_obj_iv"],
+                        # "req_obj_discover" : data_dict["req_obj_discover"]
+                        }
         if data_dict["channel"] in ["SFB"] :
 
-            if "ppt_flag" in data_dict:
+            if "ppt_flag" in data_dict and not data_dict["ppt_flag"]:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
+            # print "ppt_found_flag : ", ppt_found_flag, data_dict["ppt_flag"]
+            # if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag:
+            #     self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(final_data_dict), background= True)
         elif data_dict["channel"] not in ["SFB"]:
             socketIO.emit('tata_vendor_data_to_node', {"company_data" : final_data_dict,
                                         "replica" : {"company_data": replica, "company_name" : company_name } ,
@@ -182,6 +198,10 @@ class OverviewSender(object):
                                         "crawled_timestamp" : timestamp,
                                         "source_name" : "pivotal",
                                         "sId" : socket_id})
+            print "ppt_found_flag : ", ppt_found_flag
+            # print  data_dict["ppt_flag"]
+            if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag:
+                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             print "socket emitted"
         return json.dumps({})
             

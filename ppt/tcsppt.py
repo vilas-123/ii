@@ -18,6 +18,7 @@ from pptx import Presentation
 import traceback
 from pymongo import MongoClient
 from ppt.selected_tab_ppt import Selected_Tab_Ppt
+from ppt.vendor import Vendor_Ppt
 
 class GenPPT(object):
 
@@ -25,7 +26,7 @@ class GenPPT(object):
         self.dir_path = "./web/docs"
         self.all_dir = "./web/docs/All/"
         self.path = "/docs/All/"
-        self.dir_list=['overview','finance','swot','strategy','ict', "key_people", "recent_development","client_relation","geographic", 'All']
+        self.dir_list=['overview','finance','swot','strategy','ict', "key_people", "recent_development","vendor","client_relation","geographic", 'All']
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
@@ -43,10 +44,11 @@ class GenPPT(object):
             geographic = GeographyDesign().main,
             strategy = StrategyPpt().strategyPpt,
             ict = Ict_Ppt().main,
-            key_people = KeyPeople().run
+            key_people = KeyPeople().run,
+            vendor = Vendor_Ppt().main
         )
         self.prs_default = "./ppt/default.pptx"
-        self.max_calls = 9
+        self.max_calls = 10
 
         self.util_func = dict(
             delete = StrategyPpt().deleteSlide,
@@ -67,6 +69,7 @@ class GenPPT(object):
             map(lambda x : self.make_all_dir(x), self.dir_list)
             out = None
             json_data  = json.loads(job.data)
+            print "tab_label : ", json_data.get("tab_label", "key_not_found") 
             if json_data.get("selected_tab_flag",False):
                 return Selected_Tab_Ppt().main(json_data)
             else :
@@ -94,7 +97,8 @@ class GenPPT(object):
                         type_dct = {"overview" : "company_overview", "finance" : "financial_overview",
                                     "swot" : "swot", "strategy" : "strategy", "ict" : "ict",
                                     "key_people" : "key_people", "recent_development" : "recent_development",
-                                    "geographic" : "geographical_presence", "client_relation" : "client_relations"}
+                                    "geographic" : "geographical_presence",
+                                    "vendor": "vendor", "client_relation" : "client_relations"}
                         if company_name:
                             data_link = "http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/?company="+ company_name+"&section="+type_dct[func_to_call]
                         data = {
@@ -102,7 +106,9 @@ class GenPPT(object):
                             "data" : ppt_data,
                             "data_link" : data_link
                         }
-
+                        if func_to_call == "vendor":
+                            print ">>>>>>>>>>>>>>"
+                            print json.dumps(ppt_data)
                         if ppt_data:
                             tcsppt_obj = GenPPT()
                             link = self.functionCall[func_to_call](data,func_to_call,ppt_name, self.prs_default, company_id, tcsppt_obj)

@@ -66,3 +66,5 @@ main guiders of the company
 guardian of the company
 who is the cto of the company
 tell me about the cto
+give me contact
+show me contacts of person

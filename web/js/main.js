@@ -798,6 +798,7 @@ socket.on("tata_vendor_data_to_ui", function(data){
     console.log("tata_vendor_data_to_ui .data::: ", data);
      if(checkObject(data)){
         if (checkObject(data.company_data.company_data)) {
+            $('#checkbox_vendor').closest(".tabs_checkbox").css('visibility','visible');
           enableTabs('vendor','sec10');
          call_accordian(data.company_data.company_data , "#vendor_data");
          tabFeedbackBtn("vendor", true);
@@ -806,9 +807,13 @@ socket.on("tata_vendor_data_to_ui", function(data){
          $('.loader').hide();
         },1000);
        } else {
+        enableTabs('vendor','sec10');
          tabFeedbackBtn("vendor", false);
        }
 
+    } else {
+        enableTabs('vendor','sec10');
+       tabFeedbackBtn("vendor", false); 
     }
 });
 

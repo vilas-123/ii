@@ -65,16 +65,34 @@ class IctSender(object):
             data_Visualize_dict = {}
             for key in input_dict:
                 replica_dict[key.split("@#@")[0]] = self.createSubReplica(key, source_name)
-                data_Visualize_dict = input_dict[re.search(r"ict@#@upvote:[0-9]+@#@downvote:[0-9]+@#@net_result:[0-9\-]+@#@id:[0-9\.]+_kable", key).group()]
+                data_Visualize_dict = input_dict[re.search(r"ict@#@upvote:[0-9]+@#@downvote:[0-9]+@#@net_result:[0-9\-]+@#@id:[0-9\.]+_" + source_name, key).group()]
         except Exception as e:
             print "\n Error in cleanData", traceback.format_exc()
         return  data_Visualize_dict, replica_dict
 
+    def sortData(self, di):
+        try:
+            result = []
+            if "kable" in di and "pivotal" in di and di["kable"] and di["pivotal"]:
+                if di["kable"].keys()[0].split("net_result:")[1].split("@#@")[0] != di["pivotal"].keys()[0].split("net_result:")[1].split("@#@")[0]:
+                    result = sorted(di.items(), key = lambda x : int(x[1].keys()[0].split("net_result:")[1].split("@#@")[0]), reverse = True)
+                    source_name, data_dict = result[0][0], result[0][1]
+            # print json.dumps(di, indent = 4)
+            # for key in di:
+
+            if not result:
+                source_name, data_dict = di.keys()[0], di.values()[0]
+        except Exception as e:
+            print "\n Error in sort Data : ", traceback.format_exc()
+        return source_name, data_dict
+
     def main(self, job, gearman_job):
         print "working................"
         try:
+
             data_changed = [True]
             json_data = json.loads(gearman_job.data)
+
             unique_id = json_data["unique_id"]
             timestamp = json_data["timestamp"]
             fresh_data_keys = deepcopy(json_data[unique_id]["fresh_data_keys"])
@@ -86,7 +104,8 @@ class IctSender(object):
             comp_id = ""
             mongo_company_name = ""
             original_company_name = ""
-
+            data_Visualize_dict = {}
+            replica_dict = {}
             if json_data["company_data"]:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
@@ -96,12 +115,17 @@ class IctSender(object):
                 if not json_data["platform_redis_data"]:
                     json_data[unique_id], data_changed = self.data_analyzer_obj.ictAnalyzer(json_data["stored_data"], json_data[unique_id])
                     crawled_timestamp_dict = self.getCrawledTimestamp(json_data[unique_id], crawled_timestamp_dict)
-
-                    kable_data = json_data[unique_id]["kable"]
+                    if "kable" in json_data[unique_id] and json_data[unique_id]["kable"] and "pivotal" in json_data[unique_id] and json_data[unique_id]["pivotal"]:
+                        source_name, data_dict = self.sortData(json_data[unique_id])
+                        if source_name in json_data[unique_id]:
+                            kable_data = json_data[unique_id][source_name]
+                            data_Visualize_dict, replica_dict  = self.cleanData(json_data[unique_id][source_name], source_name)
+                    # if "pivotal" in json_data[unique_id]:
+                    #     pivotal = json_data[unique_id]["pivotal"]
+                    #     pivotal_data_Visualize_dict, pivotal_replica_dict = self.cleanData(json_data[unique_id]["pivotal"], "pivotal")
                     #add sort and merge logic
-                    data_Visualize_dict, replica_dict  = self.cleanData(json_data[unique_id]["kable"], "kable")
                     # {"results" : data_Visualize_dict}
-                    #print "\n data inside main...", json.dumps(json_data, indent = 4)
+                    #print "\n data inside main...", json.dumps(json_data, indent = 4
 
                     if fresh_data_keys:
                         for data_key, data_val in json_data[unique_id].items():

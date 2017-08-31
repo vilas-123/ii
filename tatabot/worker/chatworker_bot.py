@@ -1352,37 +1352,40 @@ class TataChatClass(object):
 
     def getContacts(self, company_name):
         response_text = ""
-        mongo_obj = MongoClient()
-        people_db = mongo_obj["tata_comm"]
-        people_collection = people_db["tata_people_profile"]
-        check_keys = ["name","position","email", "mobile","phone","fax","address"]
-        valid_profiles = []
-        res_profiles = people_collection.find({"company":{'$regex':r"^"+company_name+r"$", "$options":'i'}})
-        for each in res_profiles:
-            contact_field = each["info"]["contact"]
-            del contact_field["address_dict"]
-            present_valz = {k: v for k,v in contact_field.items() if k in check_keys and v }
-            if present_valz:
-                present_valz.update({"name":each["name"]})
-                desg = each["info"]["profile"]["position"]
-                if desg.strip():
-                    present_valz.update({"position":desg})
-                valid_profiles.append(present_valz)
-                if len(valid_profiles)>20:
-                    break
-        if valid_profiles:
-            header = "These are the contacts of <b>"+str(company_name).title()+"</b>: "
-            resp = ""
-            for person in valid_profiles:
-                for key_name in check_keys:
-                    if key_name in person and person[key_name]:
-                        contact_value = person[key_name]
-                        if isinstance(person[key_name], list):
-                            contact_value = ", ".join(person[key_name])
-                        resp += "<br><b>" + str(key_name).title() + "</b>: " + contact_value
-                resp += "<br>"
-            response_text = header + "<br>" + resp
-        del mongo_obj
+        try:
+            mongo_obj = MongoClient()
+            people_db = mongo_obj["tata_comm"]
+            people_collection = people_db["tata_people_profile"]
+            check_keys = ["name","position","email", "mobile","phone","fax","address"]
+            valid_profiles = []
+            res_profiles = people_collection.find({"company":{'$regex':r"^"+company_name+r"$", "$options":'i'}})
+            for each in res_profiles:
+                contact_field = each["info"]["contact"]
+                del contact_field["address_dict"]
+                present_valz = {k: v for k,v in contact_field.items() if k in check_keys and v }
+                if present_valz:
+                    present_valz.update({"name":each["name"]})
+                    desg = each["info"]["profile"]["position"]
+                    if desg.strip():
+                        present_valz.update({"position":desg})
+                    valid_profiles.append(present_valz)
+                    if len(valid_profiles)>20:
+                        break
+            if valid_profiles:
+                header = "These are the contacts of <b>"+str(company_name).title()+"</b>: "
+                resp = ""
+                for person in valid_profiles:
+                    for key_name in check_keys:
+                        if key_name in person and person[key_name]:
+                            contact_value = person[key_name]
+                            if isinstance(person[key_name], list):
+                                contact_value = ", ".join(person[key_name])
+                            resp += "<br><b>" + str(key_name).title() + "</b>: " + contact_value
+                    resp += "<br>"
+                response_text = header + "<br>" + resp
+            del mongo_obj
+        except Exception, e:
+            print "Error in getContacts:\n", traceback.format_exc()
         return response_text
 
     # def companyNameMatcher(self, searched_name, fetched_name):

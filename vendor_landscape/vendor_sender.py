@@ -174,7 +174,8 @@ class OverviewSender(object):
                     "tab_name": "vendor",
                     "company_dict": company_dict }
             
-        data_for_ppt = {
+        if not ppt_found_flag and not "ppt_flag" in data_dict:
+            data_for_ppt = {
                         "data" : final_data_dict,
                         "company_data": data_dict.get("company_data",[]),
                         "ppt_name" : data_dict["timestamp"],
@@ -185,6 +186,9 @@ class OverviewSender(object):
                         # "req_obj_iv" : data_dict["req_obj_iv"],
                         # "req_obj_discover" : data_dict["req_obj_discover"]
                         }
+            # if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+                
         if data_dict["channel"] in ["SFB"] :
 
             if "ppt_flag" in data_dict and not data_dict["ppt_flag"]:
@@ -201,8 +205,7 @@ class OverviewSender(object):
                                         "sId" : socket_id})
             print "ppt_found_flag : ", ppt_found_flag
             # print  data_dict["ppt_flag"]
-            if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag:
-                self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            
             print "socket emitted"
         else:
             print "in empty"

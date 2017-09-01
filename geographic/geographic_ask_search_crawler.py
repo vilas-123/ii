@@ -57,7 +57,7 @@ class AskReport(object):
 
 		try:
 			temp_data = {}
-			response_from_ask = requests.get(url, self.proxy_dict, timeout = 5)
+			response_from_ask = requests.get(url, proxies = self.proxy_dict, timeout = 5)
 			print "link crawling------------>  ", response_from_ask.status_code
 			soup = BeautifulSoup(response_from_ask.content, 'lxml')
 			main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
@@ -161,11 +161,11 @@ class AskReport(object):
 							to_check = to_check.strip()
 							if re.search(r''+'|'.join(location_synm), to_check.lower()):
 								if key.startswith("https://"):
-									response = requests.get(key, self.proxy_dict, timeout = 5)
+									response = requests.get(key, proxies = self.proxy_dict, timeout = 5)
 									new_key = key
 								else:
 
-									response = requests.get("http://" + key, self.proxy_dict, timeout = 5)
+									response = requests.get("http://" + key, proxies = self.proxy_dict, timeout = 5)
 									print "link crawling  " + key + "  ------------>", response
 									new_key =   "http://" + key
 								if response.content:

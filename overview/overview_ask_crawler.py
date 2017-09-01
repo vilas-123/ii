@@ -65,7 +65,6 @@ class ScrapOverview(object):
         data_from_mongo = data_dict[unique_id].get("ask_search", {})
         crawl_status = data_dict[unique_id].get("ask_search_crawl_status", True)
 
-
         company_dict = data_dict["company_data"]
         company_url = ""
         search_term = ""
@@ -97,6 +96,7 @@ class ScrapOverview(object):
                 dict_url = self.getValidUrl.validate(company_name, company_url, company_stripped_url)
                 for url in dict_url:
                     print "\n url : ", url
+
                     text_data_list = self.extractTextData(url)
                     text_data_list = self.removeUnwantedPara(text_data_list)
                     for text_data in text_data_list:
@@ -124,7 +124,6 @@ class ScrapOverview(object):
                     print "data_dict--------------",data_dict["data"]
                 except Exception as e:
                     print "\n Error in ScrapOverview main : ", traceback.format_exc()
-
                 data_dict["data"] = self.dataFormater(sorted_length_overview)
                 print "\n overview : ", json.dumps(data_dict["data"], indent = 4)
             else:
@@ -187,16 +186,17 @@ class ScrapOverview(object):
     def extractTextData(self, url):
         print "----------------Entered extractTextData----------------"
         text_data_list =[]
+        # import pdb; pdb.set_trace()
         try:
             if not url.startswith('http'):
                 try:
                     url = "http://" + url
-                    response_from_url = requests.get(url, self.proxy_dict, timeout = 5)
+                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 5)
                 except Exception as e:
                     url = "https://" + url
-                    response_from_url = requests.get(url, self.proxy_dict, timeout = 5)
+                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 5)
             else:
-                response_from_url = requests.get(url, self.proxy_dict, timeout = 5)
+                response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 5)
             print "crawling for ----->   ", url
             # response_from_url = requests.get(url)
             if response_from_url.status_code == 200:
@@ -223,7 +223,6 @@ class ScrapOverview(object):
                 text_data_list = sorted(d1, key=d1.get, reverse=True)
                 text_data_list = map(lambda x : self.removeUnwantedText(x.lower().strip()), text_data_list)
                 text_data_list = filter(lambda x: x not in ["\n", " ", "."], text_data_list)
-
         except Exception as e:
             print "\n Error in extractTextData : ", traceback.format_exc()
         return text_data_list
@@ -275,6 +274,7 @@ class ScrapOverview(object):
 
     def finalCleaner(self, final_overview_text):
         try:
+            formatted_text_list = []
             final_overview_text_list = []
             final_overview_text = final_overview_text.lower().strip()
             for phrase in self.cleaning_phrase:
@@ -282,7 +282,11 @@ class ScrapOverview(object):
             if not final_overview_text.endswith("."):
                 final_overview_text_list = nltk.sent_tokenize(final_overview_text)
                 final_overview_text = " ".join(final_overview_text_list[:-1])
-            final_overview_text = "<br>".join(map(lambda x : x.capitalize(), sent_tokenize(final_overview_text)))
+
+            # for sentenece in sent_tokenize(final_overview_text):
+            #     formatted_text_list.append(sentenece.capitalize())
+            # final_overview_text = "<br>".join(formatted_text_list)
+            final_overview_text = "<br>".join(list(map(lambda x : x.capitalize(), sent_tokenize(final_overview_text))))
         except Exception as e:
             print "\n Error in final cleaner :", traceback.format_exc()
         return final_overview_text

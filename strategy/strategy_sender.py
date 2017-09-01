@@ -41,7 +41,7 @@ class StrategySender():
     def strategySender(self, gearman_job, gearman_data):
 
         try:
-
+            print "\n inside strategySender : "
             data_dict = json.loads(gearman_data.data)
             page_number = ""
             company_name = ""
@@ -83,7 +83,7 @@ class StrategySender():
                                 crawled_timestamp_dict[data_key] = timestamp
                                 self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"],
                                                          "company_name" : company_name,
-                                                         "company_data" : strategy_json,
+                                                         "company_data" : data_dict[unique_id][data_key],
                                                          "crawled_timestamp":crawled_time,
                                                          "company_id" : company_id,
                                                          "source_name": data_key})
@@ -198,7 +198,8 @@ class StrategySender():
         temp_dict ={ "data" : [], "source_link" : [] }
         for key in ["sec", "investor_release"]:
             if key in gross_dict:
-                temp_dict["source_link"].extend(gross_dict[key]["source_link"])
+                link_list = filter(lambda link: link not in temp_dict["source_link"], gross_dict[key]["source_link"])
+                temp_dict["source_link"].extend(link_list)
                 temp_dict["data"].extend(gross_dict[key]["data"])
 
         return temp_dict

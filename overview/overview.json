@@ -11,7 +11,7 @@
         "employees" : "",
         "geographic_presence" : [ ],
         "industry_type" : "",
-        "subsidiary": [],
+        "subsidiary": {},
         "duns" : "",
         "cuid" : ""
     },

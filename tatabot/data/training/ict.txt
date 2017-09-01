@@ -134,3 +134,5 @@ tell expenditure on applications.
 what are expenditure on communications.
 display spending on management.
 for last year, what was the expense on IT.
+give me country wise ict spendings
+show me spendings region wise

@@ -42,7 +42,8 @@ class Organisation(object):
             intermediate_person = self.person_class_obj.run(query)
 
         final_person, final_org = self.returnValidator(intermediate_person, intermediate_org, query)
-        print "final_person, final_org-------------->", final_person, final_org
+        print "final_person ------>", final_person
+        print "final_org-------------->", final_org
         return final_person, final_org
 
     def returnValidator(self,name_list,company_name,query):
@@ -67,8 +68,8 @@ class Organisation(object):
                         name_list = []
                 elif company_name[0] in name_found and query.split().count(company_name[0]) == 1:    
                     temp_remove_list.append(company_name[0])
-        elif company_name:
-            company_name = [val for val in company_name if not self.nameValidator(query, company_name[0])]
+        # elif company_name:
+            # company_name = [val for val in company_name if not self.nameValidator(query, company_name[0])]
         elif name_found and self.nameValidator(query, name_found):
             name_list = []
         company_name = filter(lambda x: x not in temp_remove_list, company_name)

@@ -57,10 +57,42 @@ function clearHtml() {
     $('#addText_byChannel').html('');
     $('#addText_byFunction').html('');
     $('#addText_bySegment').html('');
+    $('#intent_chart').html('');
+    $('#development_table').html('');
+    $('#vendor_data').html("");
+    $('#tweets_info_retwit').hide();
+    $('#tweets_info_retwit').html("");
+    $('#tweets_info_hashtag').hide();
+    $('#tweets_info_hashtag').html("");
+    $('#word_cloud').hide();
+    $('#word_cloud').html();
+    $('#vendor_data').hide();
+    $('#subsidiary').hide();
+    $('#finance_chart').hide();
+    $('#finance_chart').html("");
+    $('#subsidiary').html("");
+    $('#ict_country').hide();
+    $('#select_country').html("");
+
+    // important!!!! dont remove -- not a same element as above
+    $('.development-table').hide();
+
+    $('#recent_development').hide();
     //$('.logo_middle').html('');
     $('.source_links').html('');
   }
-  
+  function setSource(tab_data){
+    if (tab_data && tab_data.source_link){
+        console.log("tab_data", tab_data);
+        var source_links = "Source Link(s): ";
+        for (var link_index in tab_data.source_link){
+            var source_number = parseInt(link_index)+1;
+            source_links += `<a href="` +(tab_data.source_link)[link_index]+ `" target="_blank" style="color:#fff;"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+        }
+
+        $(".source_links").append(source_links);
+    }
+  }
 function changeStats(stats) {
     var status = stats.status;
     console.log("going ot change status")
@@ -70,6 +102,65 @@ function changeStats(stats) {
         $(".communications_status").attr("src","images/bot/red-dot.png");
     }
 }
+
+
+function checkObject(object){
+      if(object){
+          if(object instanceof Object){
+              return $.isEmptyObject(object) ? false : true;
+          }
+          else if(object instanceof Array)
+              return object.length > 0 ? true : false;
+      } else {
+
+          return false;
+      }
+  }
+
+
+  function callYearly(data, tab_data) {
+        if(data.quarterly && !$.isEmptyObject(data.quarterly)){
+            var div_class = "col-lg-6 col-md-6 col-sm-6";
+        } else {
+            var div_class = "col-lg-12 col-md-12 col-sm-12";
+        }
+        createHtmlForFinancial('Annual Reports', tab_data.yearly, 'anual_financial', 'annual', div_class);
+        createFinancialData(tab_data.yearly, "annual");
+  }
+
+  function callQuarterly(data, tab_data) {
+        if(data.yearly && !$.isEmptyObject(data.yearly)){
+            var div_class = "col-lg-6 col-md-6 col-sm-6";
+        } else {
+            var div_class = "col-lg-12 col-md-12 col-sm-12";
+        }
+        createHtmlForFinancial('Quarterly Reports', tab_data.yearly, 'quarterly', 'quarterly', div_class);
+        createFinancialData(tab_data.quarterly, "quarterly");
+  }
+
+
+
+
+    function converPercentageFormat(data_to_convert) {
+        if (data_to_convert instanceof Array){
+            var final_sum = 0;
+            for (var ind in data_to_convert){
+                if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
+                final_sum += parseInt(data_to_convert[ind].value);
+            }
+
+            if (final_sum) {
+                for(var index in data_to_convert){
+                    if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
+                    data_to_convert[index].value = (parseInt(data_to_convert[index].value)/final_sum)*100;
+                }
+            }
+        }else{
+            data_to_convert = []
+        }
+        return data_to_convert
+    }
+
 
 socket.on('connect', function(){
     var timestmp = new Date().getHours();
@@ -260,7 +351,7 @@ var BuildHTML = function () {
         $("#pdf_show").attr("src", data_file);
     }, 1000);
   })
-  
+
 
 
 $(document).ready(function () {
@@ -298,9 +389,9 @@ $(document).ready(function () {
                 return '<a class = "dwnld-btn" href="' + url + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
             }
             else {
-                return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';       
+                return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
             }
-        
+
         });
     }
   }
@@ -361,7 +452,7 @@ $(document).ready(function () {
 
 
 
-  
+
   function sendMessage() {
     var text = $input.val();
     if (stats.status === true) {
@@ -509,70 +600,16 @@ $(document).ready(function () {
     }
   });
 
-  function callYearly(data, tab_data) {
-        if(data.quarterly && !$.isEmptyObject(data.quarterly)){
-            var div_class = "col-lg-6 col-md-6 col-sm-6";
-        } else {
-            var div_class = "col-lg-12 col-md-12 col-sm-12";
-        }
-        createHtmlForFinancial('Annual Reports', tab_data.yearly, 'anual_financial', 'annual', div_class);
-        createFinancialData(tab_data.yearly, "annual");
-  }
-
-  function callQuarterly(data, tab_data) {
-        if(data.yearly && !$.isEmptyObject(data.yearly)){
-            var div_class = "col-lg-6 col-md-6 col-sm-6";
-        } else {
-            var div_class = "col-lg-12 col-md-12 col-sm-12";
-        }
-        createHtmlForFinancial('Quarterly Reports', tab_data.yearly, 'quarterly', 'quarterly', div_class);
-        createFinancialData(tab_data.quarterly, "quarterly");
-  }
-
-  function checkObject(object){
-        if(object){
-            if(object instanceof Object){
-                return $.isEmptyObject(object) ? false : true;
-            }
-            else if(object instanceof Array)
-                return object.length > 0 ? true : false;
-        } else {
-
-            return false;
-        }
-    }
-
-  
-
-    function converPercentageFormat(data_to_convert) {
-        if (data_to_convert instanceof Array){
-            var final_sum = 0;
-            for (var ind in data_to_convert){
-                if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
-                final_sum += parseInt(data_to_convert[ind].value);
-            }
-
-            if (final_sum) {
-                for(var index in data_to_convert){
-                    if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
-                    data_to_convert[index].value = (parseInt(data_to_convert[index].value)/final_sum)*100;
-                }
-            }
-        }else{
-            data_to_convert = []
-        }
-        return data_to_convert
-    }
 
 
   socket.on('resp_message_bot', function(data) {
-    
+
     $("#pdf_show").attr("src", "").html("");
     $("#pdf_show").hide();
     receiveMessage(data)
     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
 
-    clearHtml()
+    clearHtml();
 
     if (data.hasOwnProperty("data_json")) {
         data_json = data.data_json;
@@ -603,102 +640,8 @@ $(document).ready(function () {
         var inner_keys = data.attributes.attributes_data.inner_keys;
         var tab_data = data.data_json;
 
-        if (data.attributes.json_type == "finance") {
-            if (tab_data.source_link !== "undefined"){
-                console.log("tab_data", tab_data);
-                var source_links = "Source Link(s): ";
-                for (var link_index in tab_data.source_link){
-                    var source_number = parseInt(link_index)+1;
-                    source_links += `<a href="` +(tab_data.source_link)[link_index]+ `" target="_blank" style="color:#fff;"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
-                }
+        dataParser(data);
 
-                $(".source_links").append(source_links);
-            }
-
-            if(outer_keys.length > 0 ){
-                if (outer_keys[0] == "yearly"){
-                    for (var k in tab_data.yearly){
-                        if (inner_keys.indexOf(k) == -1) {
-                            delete tab_data.yearly[k]
-                        }
-                    }
-                    callYearly(data, tab_data);
-                }else if (outer_keys[0] == "quarterly") {
-                    for (var k in tab_data.quarterly){
-                        if (!inner_keys.indexOf(k) == -1) {
-                            delete tab_data.yearly[k]
-                        }
-                    }
-
-                    callQuarterly(data, tab_data);
-                }else{
-                    for (var k in tab_data.yearly){
-                        if (!inner_keys.indexOf(k) == -1) {
-                            delete tab_data.yearly[k]
-                        }
-                    }
-
-                    callYearly(data, tab_data);
-                }
-            }else{
-
-                for (var k in tab_data.yearly){
-                    if (!inner_keys.indexOf(k) == -1) {
-                        delete tab_data.yearly[k]
-                    }
-                }
-
-                callYearly(data, tab_data);
-            }
-
-        }
-
-        else if (data.attributes.json_type == "ict") {
-
-            if (outer_keys.length > 0) {
-                if (outer_keys.indexOf("bySegment") != -1) {
-                    var chart_created = false;
-
-                    for (var k in tab_data.bySegment){
-
-                        if (inner_keys.indexOf(k) != -1) {
-
-                            if (checkObject(tab_data.bySegment[k].subSegment)){
-                                console.log("===>>", tab_data.bySegment[k].subSegment);
-                                var returned_data = converPercentageFormat(tab_data.bySegment[k].subSegment)
-                                createICTchart('bySegment', returned_data, '');
-                                chart_created = true;
-                            }
-
-                        }
-                    }
-                    if (!chart_created) {
-                        if (checkObject(tab_data.byFunction)){
-                            createICTchart('byFunction', tab_data.byFunction, '');
-                        }
-                        if (checkObject(tab_data.byChannel)){
-                            createICTchart('byChannel', tab_data.byChannel, '');
-                        }
-
-
-                    }
-                }else{
-                    if (outer_keys.indexOf("byFunction") != -1 && checkObject(tab_data.byFunction)) {
-                        createICTchart('byFunction', tab_data.byFunction, '');
-                    }
-
-                    if (outer_keys.indexOf("byChannel") != -1 && checkObject(tab_data.byChannel) ) {
-                        createICTchart('byChannel', tab_data.byChannel, '');
-                    }
-                }
-            }else{
-                if (checkObject(tab_data.byFunction)) {
-                    createICTchart('byFunction', tab_data.byFunction, '');
-                }
-
-            }
-
-        }
     }else{
         clearHtml()
 
@@ -757,6 +700,16 @@ $(document).ready(function () {
         $(this).html("read more");
     }
   });
+  $(document).on('change','#select_country',  function(){
+      var data = {};
+      console.log("ttttttttttttttt");
+      if ($(this).val()) {
+        console.log("ttttttttttttttt");
+        getSelectedIct($(this).val());
+
+
+      }
+  });
 
   $(document).on('click','#comp_btn_inner', function(){
         var val = $(this).attr('data-value');
@@ -772,7 +725,7 @@ $(document).ready(function () {
         $("#prsn_btn_out").remove();
         removeName(val, "person_name");
   });
-  
+
   $('.dwnld-btn').on('click',function(e){
 
      var source = window.location.href;

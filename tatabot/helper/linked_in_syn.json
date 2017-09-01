@@ -159,19 +159,29 @@
       "most retweeted",
       "retweet",
       "twitter analysis",
-      "analysis on twitter"
+      "analysis on twitter",
+      "analysis of tweets"
    ],
    "hashtags_most_used":[
       "most used hashtags",
+      "most popular hashtags",
       "hashtags most used",
       "most used hashtag",
+      "most popular hashtag",
       "hashtag most used",
       "twitter analysis",
-      "analysis on twitter"
+      "hashtags analysis",
+      "hashtag analysis",
+      "analysis on twitter",
+      "analysis of tweets"
    ],
    "word_cloud_link": [
       "word_cloud",
-      "twitter analysis"
+      "twitter analysis",
+      "tweets analysis",
+      "tweet analysis",
+      "analysis on twitter",
+      "analysis of tweets"
    ]
 }
 

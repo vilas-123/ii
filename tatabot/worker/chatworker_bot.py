@@ -1426,7 +1426,8 @@ class TataChatClass(object):
     
                 excel_link = write_contacts(company_name, valid_profiles)
                 if excel_link:
-                    excel_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/contacts/" + excel_link
+                    # old_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/"
+                    excel_path = "docs/contacts/" + excel_link
                     excel_resp = '<br><a href="' + excel_path + '"><img src="images/bot/excel.png" alt="Download Contacts" /></a><br><b><a href="' + excel_path + '">' + excel_link + '</a></b>'
                 response_text = header + "<br>" + contacts_resp + excel_resp
             del mongo_obj

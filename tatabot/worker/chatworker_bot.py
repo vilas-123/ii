@@ -118,7 +118,8 @@ class TataChatClass(object):
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
 
-            sharepoint_query = self.checkSharepoint(user_query)
+            sharepoint_query, user_query = self.checkSharepoint(user_query)
+            
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
             print "SHAREPOINT ===>", sharepoint_query
 
@@ -217,7 +218,7 @@ class TataChatClass(object):
 
             alice_response = "0"
             called_alice_flag = False
-            if not response["response_text"]:
+            if not response["response_text"] and not sharepoint_query:
                 alice_response = self.callAlice(str(user_query))
 
             if not filter(lambda x:x in alice_response, ["0","AIML"]):
@@ -471,6 +472,7 @@ class TataChatClass(object):
 
         data_for_sharepoint = deepcopy(json_data)
         data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
+        data_for_sharepoint["query"] = user_query
         if redis_data["company_dict"]:
             data_for_sharepoint["company"] = redis_data["company_dict"][0].get("stripped_name","")
         else:
@@ -581,7 +583,9 @@ class TataChatClass(object):
         regex_pattern = [ "@sharepoint", "#sharepoint"]
         if re.search(r'' + '|'.join(regex_pattern), query):
             report_flag = True
-        return report_flag
+            
+        query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
+        return report_flag, query
     
 
     def handleClassifiedQuery(self, user_query, json_data, redis_data):

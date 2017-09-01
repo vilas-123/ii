@@ -134,7 +134,7 @@ function setIct(outer_keys, inner_keys, tab_data){
 }
 
 function createRecentDevelopmentTable(data){
-
+  if (checkObject(data)) {
     var html_div = '';
     var keys = Object.keys(data)
     keys.sort().reverse()
@@ -144,8 +144,8 @@ function createRecentDevelopmentTable(data){
         var rowspan = 0;
         var year = keys[ind]
 
-		var cnt = 0;
-
+    var cnt = 0;
+      if (checkObject(data[year])) {
         if(data[year] instanceof Object){
 
             if (year == "intent_data_graph") {
@@ -183,23 +183,26 @@ function createRecentDevelopmentTable(data){
 
 
         }
+      }
+
     }
     //console.log(html_div);
     $('#development_table').show();
     $('.development-table-div').show();
     $('#development_table').html(html_div);
+  }
 
 }
 
 
 function setContacts(outer_keys, inner_keys, data){
-		
+
 		if(checkObject(data) && checkObject(data.contacts)){
 			var html_div = '';
-   
+
 
     for(var row in data.contacts){
-        
+
 
 		var cnt = 0;
 
@@ -214,16 +217,16 @@ function setContacts(outer_keys, inner_keys, data){
 				html_div += '<td class="v-align grey-bg">'+data.contacts[row].fax+'</td>';
 			      html_div += '</tr>';
 
-      
-              
+
+
     }
-  
+
     //console.log(html_div);
     $('#contact_table').show();
     $('.contact-table-div').show();
     $('#contact_table').html(html_div);
 		}
-    
+
 
 }
 
@@ -458,10 +461,10 @@ function setTwitter(outer_keys, inner_keys, data){
     if (checkObject(data)) {
 
           if (inner_keys.indexOf("most_retweeted") != -1) {
-                
+
                    if (checkObject(data.most_retweeted)) {
                       createTwitterchart(heading_processor("most_retweeted"),data.most_retweeted, "tweets_info_retwit");
-											
+
                    }
 
                 }
@@ -474,14 +477,14 @@ function setTwitter(outer_keys, inner_keys, data){
                     if (data.word_cloud_link) {
                         var html = '<h3 style="text-align: center; color: white;">Word Cloud<h3><img src="'+data.word_cloud_link+'" width="500"/>';
                         $("#word_cloud").html(html);
-												
+
 												$("#word_cloud").show();
                     }
 
                 }
 
 
-      
+
     }
 }
 

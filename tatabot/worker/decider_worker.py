@@ -4,6 +4,7 @@ import gearman
 import json
 import traceback
 import time
+import random
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 import os
@@ -23,6 +24,19 @@ class Decider():
         self.emit_on = "response_decider"
         self.total_sources = 2
         self.suggestion = False
+        self.light_append = ["<b>I have found the following from an external source.</b><br>"]
+        self.light_meanwhile = ["<b>Here you go. Meanwhile I've got following information from external sources:</b><br>",
+                                "<b>I found this on the internet</b><br>"]
+        
+        self.sharepoint_append = ["<b>Please have a look at below document </b><br>",
+                                  "<b>I found the following document in my knowledge base </b><br>",
+                                  "<b>I think below document might be useful </b><br>",
+                                  "<b>Have a look at this </b><br>",
+                                  "<b>You may like this </b><br>",
+                                  "<b>I have this document for you to check </b><br>",
+                                  "<b>Have a quick glance at this </b><br>"]
+        self.sharepoint_meanwhile = ["<b>Here you go. Meanwhile I've got following information from sharepoint:</b><br>"]
+        
 
     def getRedisData(self,key_in_redis):
         redis_data = {}
@@ -133,11 +147,12 @@ class Decider():
             selection_type = data_dict.get("selection_type", "")
             response_text = ""
             send_answer_flag = False
-            append_light_resp = "<b>I have found the following from an external source.</b> <br>"
-            meanwhile_resp = "<b>Here you go. Meanwhile I've got following information from external sources:</b><br><br>"
+            append_light_resp = random.choice(self.light_append)
+            meanwhile_resp = random.choice(self.light_meanwhile)
             
-            append_sharepoint_resp = "<b>I have found the following from sharepoint.</b> <br>"
-            meanwhile_resp_sharepoint = "<b>Here you go. Meanwhile I've got following information from sharepoint:</b><br><br>"
+            append_sharepoint_resp = random.choice( self.sharepoint_append )
+            meanwhile_resp_sharepoint = random.choice( self.sharepoint_meanwhile)
+
             redis_data = self.storeRedisData(unique_id, channel, data_dict)
 
             if company_name and ("company_name" not in redis_data) : redis_data["company_name"] = company_name.lower()
@@ -156,7 +171,6 @@ class Decider():
                 "channel" : channel
             }
 
-            
             # print json.dumps(log_data, indent=4)
 
             if selection_type in ["proactive_question"]:
@@ -185,35 +199,34 @@ class Decider():
 
             if not redis_data["data_to_ui"] and not company_suggestions:
                 if channel in ["SFB"] and channel_response:
-                    response_text = channel_response
-                    send_answer_flag = True
-                    log_data["channel"] = channel
-                    log_data["response_text"] = response_text
-                elif channel in ["SFB"] and not channel_response:
-                    # if "sharepoint" in redis_data and redis_data["sharepoint"]["response_text"]:
-                    #     response_text = redis_data["sharepoint"]["response_text"]
-                    #     send_answer_flag = True
-                    # 
-                    #     log_data["channel"] = "sharepoint"
-                    #     log_data["response_text"] = response_text
                     if not selection_type in ["sharepoint"]:
-                        if "light" in redis_data and redis_data["light"]["response_text"]:
-                            response_text = redis_data["light"]["response_text"]
-                            send_answer_flag = True
-                            # if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
-                            #     response_text = meanwhile_resp + response_text
-                            # else:
-                            append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
-                            response_text = append_light_resp + response_text
+                        response_text = channel_response
+                        send_answer_flag = True
+                        log_data["channel"] = channel
+                        log_data["response_text"] = response_text
+                elif channel in ["SFB"] and not channel_response:
+                    if not selection_type in ["sharepoint"]:
+                        if "sharepoint" in redis_data and redis_data["sharepoint"]["response_text"]:
+                            append_sharepoint_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_sharepoint_resp
+                            response_text = append_sharepoint_resp + channel_response
     
-                            log_data["channel"] = "light"
-                            log_data["response_text"] = response_text
-                        elif "random_bot" in redis_data and redis_data["random_bot"]["response_text"]:
-                            response_text = redis_data["random_bot"]["response_text"]
                             send_answer_flag = True
-                            log_data["channel"] = "light"
+                            log_data["channel"] = "sharepoint"
                             log_data["response_text"] = response_text
-                elif channel in ["sharepoint"] and channel_response:
+                        # elif "light" in redis_data and redis_data["light"]["response_text"]:
+                        #     response_text = redis_data["light"]["response_text"]
+                        #     send_answer_flag = True
+                        #     append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
+                        #     response_text = append_light_resp + response_text
+                        # 
+                        #     log_data["channel"] = "light"
+                        #     log_data["response_text"] = response_text
+                        # elif "random_bot" in redis_data and redis_data["random_bot"]["response_text"]:
+                        #     response_text = redis_data["random_bot"]["response_text"]
+                        #     send_answer_flag = True
+                        #     log_data["channel"] = "light"
+                        #     log_data["response_text"] = response_text
+                elif channel in ["sharepoint"]:
                     
                     if "SFB" in redis_data and not redis_data["SFB"]["response_text"] and channel_response:
                         append_sharepoint_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_sharepoint_resp
@@ -227,30 +240,53 @@ class Decider():
                             response_text = append_sharepoint_resp + channel_response
                         else:
                             response_text = meanwhile_resp_sharepoint + channel_response
+                            send_flag_type = False
+
                         send_answer_flag = True
-                        send_flag_type = False
                         log_data["channel"] = "sharepoint"
                         log_data["response_text"] = response_text
-                        
-                elif channel in ["light"] and channel_response:
-                    # if "SFB" in redis_data and redis_data["SFB"]["response_text"] and redis_data["SFB"].get("show_buttons", False):
-                    #     response_text = redis_data["SFB"]["response_text"]
-                    #     send_answer_flag = True
-                    #     log_data["channel"] = "SFB"
-                    #     log_data["response_text"] = response_text
-                    if "SFB" in redis_data and not redis_data["SFB"]["response_text"]:
-                        # if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
-                        #     response_text = meanwhile_resp + channel_response
-                        # else:
-                        append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
-                        response_text = append_light_resp + channel_response
+                    elif "light" in redis_data :
+                        if channel_response:
+                            response_text = channel_response
+                            log_data["channel"] = "sharepoint"
+                        elif redis_data["light"]["response_text"]:
+                            response_text = redis_data["light"]["response_text"]
+                            log_data["channel"] = "light"
+                        else:
+                            response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                            log_data["channel"] = "light"
                         send_answer_flag = True
-                        log_data["channel"] = "light"
+                        
                         log_data["response_text"] = response_text
+                    elif channel_response:
+                        if selection_type in ["sharepoint"]:
+                            response_text = append_sharepoint_resp + channel_response
+                        else:
+                            response_text = meanwhile_resp_sharepoint + channel_response
+                            send_flag_type = False
+                        log_data["channel"] = "sharepoint"
+                        log_data["response_text"] = response_text
+                elif channel in ["light"]:
+                    
+                    if "SFB" in redis_data and not redis_data["SFB"]["response_text"]:
+                       
+                        if "sharepoint" in redis_data and not redis_data["sharepoint"]["response_text"]:
+                            if channel_response:
+                                append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
+                                response_text = append_light_resp + channel_response
+                            else:
+                                response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                            send_answer_flag = True
+                            log_data["channel"] = "light"
+                            log_data["response_text"] = response_text
+                        
+
 
             if send_answer_flag or selection_type in ["proactive_question"]:
                 if send_flag_type: redis_data["data_to_ui"] = True
-                if  channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                if  channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):
+                    response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
                 self.writeChatLog(log_data)
                 if not company_suggestions and selection_type not in ["proactive_question"]:

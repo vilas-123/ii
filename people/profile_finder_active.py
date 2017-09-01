@@ -419,6 +419,7 @@ class ProfileFinder(object):
         name = ""
         if "name" in data_dict and data_dict["name"]:
             name = data_dict["name"]
+            name = name.strip()
 
         data_to_send = {}
         print json.dumps(data_dict,indent=4)

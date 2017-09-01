@@ -74,16 +74,16 @@ class IctSender(object):
         try:
             result = []
             if "kable" in di and "pivotal" in di and di["kable"] and di["pivotal"]:
-                if di["kable"].values() and di["pivotal"].values() and di["kable"].keys()[0].split("net_result:")[1].split("@#@")[0] != di["pivotal"].keys()[0].split("net_result:")[1].split("@#@")[0]:
+                if di["kable"].values() and di["pivotal"].values() and di["kable"].keys()[0].split("net_result:")[1].split("@#@")[0] != di["pivotal"].keys()[0].split("net_result:")[1].split("@#@")[0] and any(di["pivotal"].values()[0].values()) and any(di["kable"].values()[0].values()):
                     result = sorted(di.items(), key = lambda x : int(x[1].keys()[0].split("net_result:")[1].split("@#@")[0]), reverse = True)
                     source_name, data_dict = result[0][0], result[0][1]
             # print json.dumps(di, indent = 4)
             # for key in di:
 
             if not result:
-                if "pivotal" in di and di["pivotal"] and di["pivotal"].values():
+                if "pivotal" in di and di["pivotal"] and di["pivotal"].values() and any(di["pivotal"].values()[0].values()):
                     source_name, data_dict = "pivotal", di["pivotal"]
-                elif "kable" in di and di["kable"] and di["kable"].values():
+                elif "kable" in di and di["kable"] and di["kable"].values() and any(di["kable"].values()[0].values()):
                     source_name, data_dict = "kable", di["kable"]
         except Exception as e:
             print "\n Error in sort Data : ", traceback.format_exc()

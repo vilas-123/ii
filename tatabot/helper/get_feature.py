@@ -228,6 +228,7 @@ def financeFeature(finance_json, user_query, comp_data):
             elif re.findall(r"(country wise|region wise)" , user_query):
                if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
                    country_wise_pattern = ""
+                   found_outer_keys.append("country_pie_dict")
                    for cntry_dct in finance_json["country_pie_dict"]: country_wise_pattern += cntry_dct["country_name"] + " : " + str(crncy) + " " +str(cntry_dct["revenue"]) + "<br>"
                    ptrn_dct["country_pie_dict"] = country_wise_pattern
             else:

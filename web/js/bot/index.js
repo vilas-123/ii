@@ -60,7 +60,20 @@ function clearHtml() {
     $('#intent_chart').html('');
     $('#development_table').html('');
     $('#vendor_data').html("");
+    $('#tweets_info_retwit').hide();
+    $('#tweets_info_retwit').html("");
+    $('#tweets_info_hashtag').hide();
+    $('#tweets_info_hashtag').html("");
+    $('#word_cloud').hide();
+    $('#word_cloud').html();
     $('#vendor_data').hide();
+    $('#subsidiary').hide();
+    $('#finance_chart').hide();
+    $('#finance_chart').html("");
+    $('#subsidiary').html("");
+    $('#ict_country').hide();
+    $('#select_country').html("");
+
     // important!!!! dont remove -- not a same element as above
     $('.development-table').hide();
 
@@ -68,7 +81,18 @@ function clearHtml() {
     //$('.logo_middle').html('');
     $('.source_links').html('');
   }
+  function setSource(tab_data){
+    if (tab_data && tab_data.source_link){
+        console.log("tab_data", tab_data);
+        var source_links = "Source Link(s): ";
+        for (var link_index in tab_data.source_link){
+            var source_number = parseInt(link_index)+1;
+            source_links += `<a href="` +(tab_data.source_link)[link_index]+ `" target="_blank" style="color:#fff;"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+        }
 
+        $(".source_links").append(source_links);
+    }
+  }
 function changeStats(stats) {
     var status = stats.status;
     console.log("going ot change status")
@@ -615,7 +639,7 @@ $(document).ready(function () {
         var outer_keys = data.attributes.attributes_data.outer_keys;
         var inner_keys = data.attributes.attributes_data.inner_keys;
         var tab_data = data.data_json;
-        setSource(tab_data);
+
         dataParser(data);
 
     }else{
@@ -675,6 +699,16 @@ $(document).ready(function () {
         $(this).siblings('#mydiv').addClass("smallChat");
         $(this).html("read more");
     }
+  });
+  $(document).on('change','#select_country',  function(){
+      var data = {};
+      console.log("ttttttttttttttt");
+      if ($(this).val()) {
+        console.log("ttttttttttttttt");
+        getSelectedIct($(this).val());
+
+
+      }
   });
 
   $(document).on('click','#comp_btn_inner', function(){

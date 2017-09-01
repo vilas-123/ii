@@ -19,6 +19,7 @@ from tatabot.light_api.call_light_api import CallLightAPI
 from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, getFlattenDict, vendorFeature
 from tatabot.extract_person_name.get_person import PersonFinder
 from tatabot.helper.get_feature import personQueries
+from tatabot.helper.contact_lists_reader import write_contacts
 from tatabot.get_proxy import GetProxyClass
 from nltk import word_tokenize, pos_tag
 from nltk.corpus import stopwords
@@ -300,8 +301,10 @@ class TataChatClass(object):
             response["response_text"] = self.patternCleaner(response)
             response["query"] = redis_data["query_details"].get("query","")
             response["query_id"] = redis_data["query_details"].get("query_id","")
-            response["attributes"] = redis_data["query_details"].get("attributes",{})
-            response["data_json"] = redis_data["query_details"].get("data_json",{})
+            if not response.get("attributes",{}):
+                response["attributes"] = redis_data["query_details"].get("attributes",{})
+            if not response.get("data_json",{}):
+                response["data_json"] = redis_data["query_details"].get("data_json",{})
             response["company_suggestions"] = redis_data["company_suggestion_asked"]
             response["replica_data"] = redis_data["query_details"].get("replica_data",{})
             response["company_id"] = redis_data["query_details"].get("company_id","")
@@ -456,7 +459,7 @@ class TataChatClass(object):
             redis_data, response = self.nameCompanySetter(redis_data, results, response, json_data, user_query)
 
         if company_name and self.checkCompanyContactQuery(company_name, user_query) and not self.checkPersonTypeQuery(user_query, redis_data['person_name']):
-            response["response_text"] = self.getContacts(company_name)
+            response = self.getContacts(company_name, response)
             redis_data["company_suggestion_asked"] = False
             redis_data["show_not_this_company"] = False
             redis_data["searched_company"] = {}
@@ -1344,49 +1347,83 @@ class TataChatClass(object):
 
     def checkCompanyContactQuery(self, company_name, query):
         flag = False
+        company_name = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',company_name.strip().lower()))
         query = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',query.strip().lower()))
-        phrases = ["contacts of", "email", "mobile", "phone", "contact", "contacts"]
-        if re.findall(r'\b('+'|'.join(phrases) + r')\b',query):
-            flag = True
+        if company_name:
+            query = re.sub(r'\b'+re.escape(company_name) + '\b',' ',query)
+        # keywords = {
+        #     "contact": ["contact", "contacts"],
+        #     "email": ["email", "mail"],
+        #     "mobile": ["mobile number", "mobile numbers", "mobile no", "mobile nos", "mobile num", "mobile nums", "mob number", "mob numbers", "mob no", "mob nos", "mob nums", "mob num", "cell number", "cell numbers", "cell no", "cell nos", "cell nums", "cell num"],
+        #     "phone": ["phone number", "phone numbers", "phone no", "phone nos", "phone num", "phone nums", "telephone number", "telephone numbers", "telephone no", "telephone nos", "telephone nums", "telephone num", "landline number", "landline numbers", "landline no", "landline nos", "landline nums", "landline num"]
+        #     
+        # }
+        # phrases = list(itertools.chain.from_iterable(keywords.values()))
+        phrase_pat = [
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
+            "(?:list|details?) ?(?:of|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|)",
+            "(?:persons?|people|executives?) to (?:contact|approach)",
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|)"
+        ]
+        for pattern in phrase_pat:
+            if re.search(pattern,query):
+                flag = True
+                break
         return flag
 
-    def getContacts(self, company_name):
+    def getContacts(self, company_name, response):
         response_text = ""
+        data_json = {}
+        attributes = {
+                "json_type": "contacts_list",
+                "attributes_data": {
+                    "inner_keys": []
+                }
+            }
         try:
             mongo_obj = MongoClient()
             people_db = mongo_obj["tata_comm"]
             people_collection = people_db["tata_people_profile"]
-            check_keys = ["name","position","email", "mobile","phone","fax","address"]
+            check_keys = ["email", "mobile","phone","fax","address"]
             valid_profiles = []
             res_profiles = people_collection.find({"company":{'$regex':r"^"+company_name+r"$", "$options":'i'}})
             for each in res_profiles:
                 contact_field = each["info"]["contact"]
                 del contact_field["address_dict"]
-                present_valz = {k: v for k,v in contact_field.items() if k in check_keys and v }
+                present_valz = {k: ", ".join(v) if isinstance(v, list) else v for k,v in contact_field.items() if k in check_keys}
                 if present_valz:
-                    present_valz.update({"name":each["name"]})
-                    desg = each["info"]["profile"]["position"]
-                    if desg.strip():
-                        present_valz.update({"position":desg})
-                    valid_profiles.append(present_valz)
-                    if len(valid_profiles)>20:
-                        break
+                    present_valz.update({"name":each["name"], "position": each["info"]["profile"]["position"]})
+                    if any(map(lambda x: present_valz[x], check_keys)):
+                        valid_profiles.append(present_valz)
+                    # if len(valid_profiles)>20:
+                    #     break
+            print "Contact List =====>", len(valid_profiles)
             if valid_profiles:
-                header = "These are the contacts of <b>"+str(company_name).title()+"</b>: "
-                resp = ""
-                for person in valid_profiles:
-                    for key_name in check_keys:
-                        if key_name in person and person[key_name]:
-                            contact_value = person[key_name]
-                            if isinstance(person[key_name], list):
-                                contact_value = ", ".join(person[key_name])
-                            resp += "<br><b>" + str(key_name).title() + "</b>: " + contact_value
-                    resp += "<br>"
-                response_text = header + "<br>" + resp
+                attributes["attributes_data"]["inner_keys"].append("contacts")
+                data_json = {
+                    "contacts": valid_profiles
+                }
+                header = "These are some contacts of <b>"+str(company_name).title()+"</b>: "
+                contacts_resp = ""
+                excel_resp = ""
+                for person in valid_profiles[:3]:
+                    for contact_key, contact_value in person.items():
+                        if contact_value:
+                            contacts_resp += "<br><b>" + str(contact_key).title() + "</b>: " + contact_value
+                    contacts_resp += "<br>"
+    
+                excel_link = write_contacts(company_name, valid_profiles)
+                if excel_link:
+                    excel_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/contacts/" + excel_link
+                    excel_resp = '<br><a href="' + excel_path + '"><img src="images/bot/excel.png" alt="Download Contacts" /></a><br><b><a href="' + excel_path + '">' + excel_link + '</a></b>'
+                response_text = header + "<br>" + contacts_resp + excel_resp
             del mongo_obj
         except Exception, e:
             print "Error in getContacts:\n", traceback.format_exc()
-        return response_text
+        response["response_text"] = response_text
+        response["attributes"] = attributes
+        response["data_json"] = data_json
+        return response
 
     # def companyNameMatcher(self, searched_name, fetched_name):
     #     matched_flag = False

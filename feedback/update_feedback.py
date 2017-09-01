@@ -142,7 +142,7 @@ class UpdateFeedback(object):
             #         self.feedback_collection.insert_one(dump_doc)
             #     print "tab_name :  ", dump_doc["tab_name"].lower().strip()
             #     print "data dumped :  ", dump_doc
-            #     print "\n inserted data successfully in mongo for company: " + dump_doc["company_name"].lower().strip() + "tab_name : ", dump_doc["tab_name"].lower().strip()
+            print "\n inserted data successfully in mongo for company: " + dump_doc["company_name"].lower().strip() + "tab_name : ", dump_doc["tab_name"].lower().strip()
             # else:
             #     self.feedback_collection.update({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"], "company_id" : dump_doc["company_id"]},{ "$push": { "feedback_text": dump_doc["feedback_text"] }})
             #     self.feedback_collection.update({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"], "company_id" : dump_doc["company_id"]},{ "$set": { "upvote": dump_doc["upvote"], "downvote" : dump_doc["downvote"], "net_result" : dump_doc["net_result"] }})
@@ -245,11 +245,11 @@ class UpdateFeedback(object):
                     check_keys = ["company_name", "feedback_text", "company_id", "sentiment" ]
                     flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
                     dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
-                    
+
                     for key in data_dict["data"]:
                         if key in check_keys:
                             dump_doc[key] = data_dict["data"][key]
-                    dump_doc["company_id"] = data_dict["_id"]        
+                    dump_doc["company_id"] = data_dict["_id"]
                     self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
                     print "\n call sent to feedback : ", data_to_send
                 else:
@@ -259,7 +259,7 @@ class UpdateFeedback(object):
                 self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
                 self.updateFeedbackCollection(dump_doc)
                 self.updateCompanyCollection(dump_doc)
-                print "\n call sent to feedback : ", dump_doc
+                print "\n feedback dump: ", dump_doc
 
             else:
                 dump_doc = {

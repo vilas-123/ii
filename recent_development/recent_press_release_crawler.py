@@ -57,7 +57,7 @@ class Extractor(object):
         try:
             #session.visit(link)
             #print(session.status_code())
-            req_html = requests.get(link, self.proxy_dict, timeout = 10)
+            req_html = requests.get(link, proxies = self.proxy_dict, timeout = 10)
             print(req_html.status_code)
         except Exception as e:
             rflag = False

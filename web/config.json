@@ -46,7 +46,7 @@
     "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search", "pivotal"],
     "recent_sources": ["bloomberg", "kable", "prnews", "agent3", "press_release"],
     "geographic_sources": ["kable", "excel", "ask"],
-    "ict_sources": ["kable"],
+    "ict_sources": ["kable", "pivotal"],
     "vendor_sources" : ["pivotal"],
     "strategy_sources": ["sec", "investor_release"],
     "bot_feedback_data_gearman": "tata_bot_feedback_data_gearman"

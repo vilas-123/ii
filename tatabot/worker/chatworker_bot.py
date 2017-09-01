@@ -65,6 +65,7 @@ class TataChatClass(object):
         self.req_obj_discover = pickle.dumps("")
         self.req_obj_iv = pickle.dumps("")
         self.req_obj_kable = pickle.dumps("")
+        self.req_obj_agent3 = pickle.dumps("")
         self.checkLoginObj()
         self.no_response = "DONT_SEND_RESPONSE"
         self.spell_correct = SpellCorrector()
@@ -88,6 +89,7 @@ class TataChatClass(object):
             self.req_obj_discover = pickle.loads(self.getPickleDumpsVal(login_obj.get("discover","")))
             self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
             self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
+            self.req_obj_agent3 = pickle.loads(self.getPickleDumpsVal(login_obj.get("agent3","")))
 
     def getPickleDumpsVal(self, value):
         if not value:
@@ -601,7 +603,9 @@ class TataChatClass(object):
         data_to_send = {
                         "company_data" : comp_data,
                         "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
-                        "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
+                        "req_obj_discover" : pickle.dumps(self.req_obj_discover),
+                        "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
+                        "socket_id" : json_data["uId"],
                         "channel":"SFB", "classifier":classifier_label, "timestamp" : json_data["timestamp"],
                         "query" : user_query,
                         "ppt_flag": True
@@ -742,7 +746,9 @@ class TataChatClass(object):
             data_to_send = {
                             "company_data" : comp_data,
                             "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
-                            "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
+                            "req_obj_discover" : pickle.dumps(self.req_obj_discover),
+                            "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
+                            "socket_id" : json_data["uId"],
                             "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
             }
 

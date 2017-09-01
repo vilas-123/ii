@@ -225,8 +225,10 @@ def financeFeature(finance_json, user_query, comp_data):
                 if "insights" in finance_json and "insights" in finance_json["insights"] and isinstance(finance_json["insights"]["insights"], list) and finance_json["insights"]["insights"]:
                     ptrn_dct["insights"] = random.choice(insights_pattern) +"<br>".join(finance_json["insights"]["insights"])
                     pre_fix = True
-            elif re.findall(r"(country wise|region wise)" , user_query):
+            elif re.findall(r"(country wise|region wise|countrywise|regionwise)" , user_query):
+                
                if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
+                   found_outer_keys.append("country_pie_dict")
                    country_wise_pattern = ""
                    for cntry_dct in finance_json["country_pie_dict"]: country_wise_pattern += cntry_dct["country_name"] + " : " + str(crncy) + " " +str(cntry_dct["revenue"]) + "<br>"
                    ptrn_dct["country_pie_dict"] = country_wise_pattern

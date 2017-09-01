@@ -409,12 +409,13 @@ class LsiWmd(Helper, Model):
         print "sharepoint_result_list", sharepoint_result_list
         data["response_text"] = ""
         data["channel"] = "sharepoint"
-        append_text = ""
-        if len(sharepoint_result_list) == 1:
-            if sharepoint_result_list[0][0] != 0:
-                append_text = random.choice(["Please have a look at below document", "I found the following document in my knowledge base", "I think below document might be useful", "Have a look at this", "You may like this", "I have this document for you to check", "Have a quick glance at this"])
-        elif sharepoint_result_list:
-            append_text = random.choice([ "Have a look at these docs", "It may be helpful", "I am not sure but this is what I found", "May be these might help you", "May be these are something you are looking for"])
+        # append_text = ""
+        # if len(sharepoint_result_list) == 1:
+        #     if sharepoint_result_list[0][0] != 0:
+        #         append_text = random.choice(["Please have a look at below document", "I found the following document in my knowledge base", "I think below document might be useful", "Have a look at this", "You may like this", "I have this document for you to check", "Have a quick glance at this"])
+        # elif sharepoint_result_list:
+        #     append_text = random.choice([ "Have a look at these docs", "It may be helpful", "I am not sure but this is what I found", "May be these might help you", "May be these are something you are looking for"])
+            
         for result in sharepoint_result_list:
             prop_file = result[2].replace("sharepoint/test_propensity/", "")
             pdf_file = "test_pdf_files/" + prop_file
@@ -425,8 +426,8 @@ class LsiWmd(Helper, Model):
                 data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + " <br><br>"
             else:
                 data["response_text"] += result[1][1] + " <br><br>"
-        if data["response_text"]:
-            data["response_text"] = append_text + "<br>" + data["response_text"]
+        # if data["response_text"]:
+        #     data["response_text"] = append_text + "<br>" + data["response_text"]
         print "\n\n\n\n\ncalling decider", data["response_text"], "\n\n\n\n\n"
         self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data), background = True)
 

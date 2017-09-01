@@ -134,7 +134,7 @@ function setIct(outer_keys, inner_keys, tab_data){
 }
 
 function createRecentDevelopmentTable(data){
-
+  if (checkObject(data)) {
     var html_div = '';
     var keys = Object.keys(data)
     keys.sort().reverse()
@@ -144,8 +144,8 @@ function createRecentDevelopmentTable(data){
         var rowspan = 0;
         var year = keys[ind]
 
-		var cnt = 0;
-
+    var cnt = 0;
+      if (checkObject(data[year])) {
         if(data[year] instanceof Object){
 
             if (year == "intent_data_graph") {
@@ -183,13 +183,54 @@ function createRecentDevelopmentTable(data){
 
 
         }
+      }
+
     }
     //console.log(html_div);
     $('#development_table').show();
-    $('.development-table').show();
+    $('.development-table-div').show();
     $('#development_table').html(html_div);
+  }
 
 }
+
+
+function setContacts(outer_keys, inner_keys, data){
+
+		if(checkObject(data) && checkObject(data.contacts)){
+			var html_div = '';
+
+
+    for(var row in data.contacts){
+
+
+		var cnt = 0;
+
+
+
+      html_div += '<tr>';
+				html_div += '<td class="v-align grey-bg">'+data.contacts[row].name+'</td>';
+				html_div += '<td class="v-align grey-bg">'+data.contacts[row].position+'</td>';
+				html_div += '<td class="v-align grey-bg">'+data.contacts[row].email+'</td>';
+				html_div += '<td class="v-align grey-bg">'+data.contacts[row].mobile+'</td>';
+				html_div += '<td class="v-align grey-bg">'+data.contacts[row].address+'</td>';
+				html_div += '<td class="v-align grey-bg">'+data.contacts[row].fax+'</td>';
+			      html_div += '</tr>';
+
+
+
+    }
+
+    //console.log(html_div);
+    $('#contact_table').show();
+    $('.contact-table-div').show();
+    $('#contact_table').html(html_div);
+		}
+
+
+}
+
+
 
 function setRecentDevelopment(outer_keys, inner_keys, data){
     if (checkObject(data)) {
@@ -364,7 +405,7 @@ function getSelectedIct(name){
 
             $("#pieChartInfoText_byFunction").remove();
             $("#pieChartInfoText_byChannel").remove();
-            setICT(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json);
+            setIct(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json);
 
           }
       } else {
@@ -375,7 +416,7 @@ function getSelectedIct(name){
                   ict_data = data.data_json.country_segment_list[row].company_data;
                   $("#pieChartInfoText_byFunction").remove();
                   $("#pieChartInfoText_byChannel").remove();
-                  setICT(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, ict_data);
+                  setIct(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, ict_data);
                 }
             }
 
@@ -407,6 +448,9 @@ function dataParser(data){
         case "twitter_analysis":
               setTwitter(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
         break;
+			case "contacts_list":
+              setContacts(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
+        break;
     default:
 
   }
@@ -414,35 +458,38 @@ function dataParser(data){
 }
 
 function setTwitter(outer_keys, inner_keys, data){
-    if (checkObject(data) && checkObject(data.twitter_details)) {
-      for (var row in  data.twitter_details){
+    if (checkObject(data)) {
 
-          if (inner_keys.indexOf(row) != -1) {
-                if (row == "most_retweeted") {
-                   if (checkObject(data.twitter_details.most_retweeted)) {
-                      createTwitterchart(heading_processor("most_retweeted"),data.twitter_details.most_retweeted, "tweets_info_retwit");
+          if (inner_keys.indexOf("most_retweeted") != -1) {
+
+                   if (checkObject(data.most_retweeted)) {
+                      createTwitterchart(heading_processor("most_retweeted"),data.most_retweeted, "tweets_info_retwit");
+
                    }
 
-                } else if (row == "hashtags_most_used") {
-                  if (checkObject(data.twitter_details.hashtags_most_used)) {
-                     createTwitterchart(heading_processor("hashtags_most_used"),data.twitter_details.hashtags_most_used, "tweets_info_hashtag");
+                }
+								if (inner_keys.indexOf("hashtags_most_used") !== -1) {
+                  if (checkObject(data.hashtags_most_used)) {
+                     createTwitterchart(heading_processor("hashtags_most_used"),data.hashtags_most_used, "tweets_info_hashtag");
                   }
-                } else if (row == "word_cloud_link") {
-                    if (data.twitter_details.word_cloud_link) {
-                        var html = '<img src="'+data.twitter_details.word_cloud_link+'"/>';
+                }
+								if (inner_keys.indexOf("word_cloud_link") !== -1) {
+                    if (data.word_cloud_link) {
+                        var html = '<h3 style="text-align: center; color: white;">Word Cloud<h3><img src="'+data.word_cloud_link+'" width="500"/>';
                         $("#word_cloud").html(html);
+
+												$("#word_cloud").show();
                     }
 
                 }
 
 
-          }
-      }
+
     }
 }
 
-function createTwitterchart(title, data){
-
+function createTwitterchart(title, data, divId){
+	$('#'+divId).show();
 
     var colors = Highcharts.getOptions().colors;
     var browserData = [];
@@ -467,7 +514,7 @@ function createTwitterchart(title, data){
 
 
     chart: {
-        renderTo:"",
+        renderTo:divId,
         type: 'pie',
         height:300,
         spacing: [0,0,0,0],

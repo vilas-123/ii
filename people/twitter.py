@@ -77,7 +77,7 @@ class Twitter(object):
 				if user_info:
 					print "getting analysis of tweets"
 
-					analysis_job =self.gm_client.submit_job("twitter_analysis", json.dumps({"screen_name" :screen_name}), poll_timeout = 1500)
+					analysis_job =self.gm_client.submit_job("twitter_analysis", json.dumps({"screen_name" :screen_name}), poll_timeout = 100)
 					if analysis_job.complete:
 						worker_data = json.loads(analysis_job.result)
 						if worker_data and "most_retweeted" in worker_data and worker_data["most_retweeted"]:

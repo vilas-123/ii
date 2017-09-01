@@ -131,6 +131,12 @@ class getLinkedData():
 							temp_to_send[key] = match_data
 	# 		[i for i in a if a[i] not in " ".join(set(a.values())-set([a[i]]))]
 			to_send_key = [ key for key in self.matched_syn if not re.search(self.matched_syn[key] , " ".join(set(self.matched_syn.values()) - set([self.matched_syn[key]])))]
+
+			if "twitter_details" in to_send_key:
+				present_analysis_data = {k:flatten_data[k] for k in twitter_analysis_keys if k in flatten_data}
+				to_send_key.extend(present_analysis_data.keys())
+				temp_to_send.update(present_analysis_data)
+			
 			for key in temp_to_send:
 				if temp_to_send[key] and key in to_send_key:
 					al = ""
@@ -147,6 +153,7 @@ class getLinkedData():
 					# 	al = self.callAlice(str(query), topic = 'key_people')
 					if al.strip():
 						alice_reply.append(al)
+			
 			if not alice_reply and any(map(lambda x: x in twitter_analysis_keys, temp_to_send)):
 				alice_reply.append("Here is the twitter analysis.")
 			for key in alice_dict:
@@ -313,8 +320,8 @@ class getLinkedData():
 		people_id = "not_found"
 		button_htm = """
 				<div class="like-btn">
-						<a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-						<a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
+						<a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
+						<a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
 				</div>
 					"""
 		try:
@@ -350,6 +357,11 @@ class getLinkedData():
 							del flatten_data[key]["address_dict"]
 						if "word_cloud_link" in flatten_data[key]:
 							del flatten_data[key]["word_cloud_link"]
+						if "most_retweeted" in flatten_data[key]:
+							del flatten_data[key]["most_retweeted"]
+						if "hashtags_most_used" in flatten_data[key]:
+							del flatten_data[key]["hashtags_most_used"]
+							
 						for k,v in flatten_data[key].iteritems():
 							if v and isinstance(v, list) and all(isinstance(x, str) for x in v):
 								if k in self.key_syn:

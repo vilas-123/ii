@@ -73,9 +73,11 @@ function clearHtml() {
     $('#subsidiary').html("");
     $('#ict_country').hide();
     $('#select_country').html("");
+    $('.contact-table-div').hide();
+    $('#contact_table').html("");
 
     // important!!!! dont remove -- not a same element as above
-    $('.development-table').hide();
+    $('.development-table-div').hide();
 
     $('#recent_development').hide();
     //$('.logo_middle').html('');

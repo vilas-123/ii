@@ -213,19 +213,19 @@ class Decider():
                             send_answer_flag = True
                             log_data["channel"] = "sharepoint"
                             log_data["response_text"] = response_text
-                        elif "light" in redis_data and redis_data["light"]["response_text"]:
-                            response_text = redis_data["light"]["response_text"]
-                            send_answer_flag = True
-                            append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
-                            response_text = append_light_resp + response_text
-    
-                            log_data["channel"] = "light"
-                            log_data["response_text"] = response_text
-                        elif "random_bot" in redis_data and redis_data["random_bot"]["response_text"]:
-                            response_text = redis_data["random_bot"]["response_text"]
-                            send_answer_flag = True
-                            log_data["channel"] = "light"
-                            log_data["response_text"] = response_text
+                        # elif "light" in redis_data and redis_data["light"]["response_text"]:
+                        #     response_text = redis_data["light"]["response_text"]
+                        #     send_answer_flag = True
+                        #     append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
+                        #     response_text = append_light_resp + response_text
+                        # 
+                        #     log_data["channel"] = "light"
+                        #     log_data["response_text"] = response_text
+                        # elif "random_bot" in redis_data and redis_data["random_bot"]["response_text"]:
+                        #     response_text = redis_data["random_bot"]["response_text"]
+                        #     send_answer_flag = True
+                        #     log_data["channel"] = "light"
+                        #     log_data["response_text"] = response_text
                 elif channel in ["sharepoint"]:
                     
                     if "SFB" in redis_data and not redis_data["SFB"]["response_text"] and channel_response:
@@ -248,12 +248,15 @@ class Decider():
                     elif "light" in redis_data :
                         if channel_response:
                             response_text = channel_response
+                            log_data["channel"] = "sharepoint"
                         elif redis_data["light"]["response_text"]:
                             response_text = redis_data["light"]["response_text"]
+                            log_data["channel"] = "light"
                         else:
                             response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                            log_data["channel"] = "light"
                         send_answer_flag = True
-                        log_data["channel"] = "light"
+                        
                         log_data["response_text"] = response_text
                     elif channel_response:
                         if selection_type in ["sharepoint"]:

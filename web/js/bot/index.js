@@ -60,7 +60,13 @@ function clearHtml() {
     $('#intent_chart').html('');
     $('#development_table').html('');
     $('#vendor_data').html("");
-    $('#vendor_data').hide();
+    $('#tweets_info_retwit').hide();
+    $('#tweets_info_retwit').html("");
+    $('#tweets_info_hashtag').hide();
+    $('#tweets_info_hashtag').html("");
+    $('#word_cloud').hide();
+    $('#word_cloud').html();
+
     // important!!!! dont remove -- not a same element as above
     $('.development-table').hide();
 

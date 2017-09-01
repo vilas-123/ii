@@ -276,11 +276,140 @@ function dataParser(data){
         case "vendor_landscape":
               setVendor(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
         break;
+        case "twitter_analysis":
+              setTwitter(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
+        break;
     default:
 
   }
 
 }
+
+function setTwitter(outer_keys, inner_keys, data){
+    if (checkObject(data) && checkObject(data.twitter_details)) {
+      for (var row in  data.twitter_details){
+
+          if (inner_keys.indexOf(row) != -1) {
+                if (row == "most_retweeted") {
+                   if (checkObject(data.twitter_details.most_retweeted)) {
+                      createTwitterchart(heading_processor("most_retweeted"),data.twitter_details.most_retweeted, "tweets_info_retwit");
+                   }
+
+                } else if (row == "hashtags_most_used") {
+                  if (checkObject(data.twitter_details.hashtags_most_used)) {
+                     createTwitterchart(heading_processor("hashtags_most_used"),data.twitter_details.hashtags_most_used, "tweets_info_hashtag");
+                  }
+                } else if (row == "word_cloud_link") {
+                    if (data.twitter_details.word_cloud_link) {
+                        var html = '<img src="'+data.twitter_details.word_cloud_link+'"/>';
+                        $("#word_cloud").html(html);
+                    }
+
+                }
+
+
+          }
+      }
+    }
+}
+
+function createTwitterchart(title, data){
+
+
+    var colors = Highcharts.getOptions().colors;
+    var browserData = [];
+    var dataLen = data.length;
+    var total = 0.0;
+    var main_title = '';
+    var i = 0;
+    for (var row in data) {
+
+    // add browser data
+    browserData.push({
+        name: row,
+        y: parseFloat(data[row]),
+        color: colors[i]
+    });
+    i++;
+  }
+  console.log("tweeter dataaa",browserData);
+
+  // Create the chart
+  Highcharts.chart({
+
+
+    chart: {
+        renderTo:"",
+        type: 'pie',
+        height:300,
+        spacing: [0,0,0,0],
+
+
+    },
+
+    legend:{
+        enabled:false,
+
+    },
+
+    title: {
+        text:title,
+
+
+    },
+
+    yAxis: {
+        title: {
+            text: ''
+        }
+    },
+    plotOptions: {
+        pie: {
+            allowPointSelect: true,
+            shadow: false,
+
+        },
+         point: {
+                    events: {
+                        mouseOver: function(event) {
+                            this.slice(true);
+                        },
+                        mouseOut: function(event) {
+                            this.slice(false);
+                        }
+                    }
+         }
+    },
+    tooltip: {
+    formatter: function() {
+        return '</b><b>' + this.y + '%</b>';
+
+    }
+  },
+     credits: {
+        enabled: false
+    },
+    series: [{
+
+        name: '',
+        data: browserData,
+
+        dataLabels: {
+            enabled: true,
+            style: {
+                width: '80px'
+            },
+        },
+        showInLegend: true
+
+
+
+
+
+    }]
+  });
+}
+
 
 function convertDataForIntentChart(data){
   var categories_data =  [];
@@ -385,4 +514,4 @@ function convertDataForIntentChart(data){
           data:make_data
       }]
   });
-  }  
+  }

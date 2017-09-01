@@ -149,7 +149,7 @@ def assignDuns(selected_dict,temp_dict):
     return exact_bool or (bool_comp_match and (bool_town_match or bool_country_match))
 
 def fuzzyRatio(from_stored,from_pivort, fuzzy_type = ""):
-        classifier_ratio = 0.8
+        classifier_ratio = 0.9
         comp_ratio = SequenceMatcher(None, from_stored, from_pivort).ratio()
         opinion =  True if (comp_ratio >= classifier_ratio) else False
         # if .debug : print "->>-",from_stored,"->>-",from_pivort,"->>-",comp_ratio,"-<<-",opinion

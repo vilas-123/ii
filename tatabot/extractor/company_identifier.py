@@ -5,6 +5,7 @@ from pymongo import MongoClient
 import many_stop_words
 import time
 import re
+import nltk
 import itertools
 import traceback
 from nltk.stem import PorterStemmer
@@ -303,7 +304,7 @@ class CompanyIdentifier(object):
         company_name = ""
         company_list = []
         print "inSpecialCase",
-        company_list = filter(lambda x:x.lower() in query.lower(), self.check_company_uk)
+        company_list = filter(lambda x:x.lower() in nltk.word_tokenize(query.lower()), self.check_company_uk)
         if not company_list:
             alpha_list = map(lambda x:x[0],query.split())
             # print alpha_list
@@ -313,7 +314,7 @@ class CompanyIdentifier(object):
             if alpha_list :
                 company_list = sum(map(lambda x:self.check_company_dict[x], alpha_list), [])
                 # print company_list
-                company_list = filter(lambda x:x.lower() in query.lower(), company_list)
+                company_list = filter(lambda x:x.lower() in nltk.word_tokenize(query.lower()), company_list)
                 # print company_list
         if company_list:
             company_name = company_list[0]

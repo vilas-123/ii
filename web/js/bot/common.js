@@ -402,7 +402,7 @@ function getSelectedIct(name){
 
             $("#pieChartInfoText_byFunction").remove();
             $("#pieChartInfoText_byChannel").remove();
-            setICT(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json);
+            setIct(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json);
 
           }
       } else {
@@ -413,7 +413,7 @@ function getSelectedIct(name){
                   ict_data = data.data_json.country_segment_list[row].company_data;
                   $("#pieChartInfoText_byFunction").remove();
                   $("#pieChartInfoText_byChannel").remove();
-                  setICT(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, ict_data);
+                  setIct(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, ict_data);
                 }
             }
 

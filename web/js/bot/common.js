@@ -186,10 +186,13 @@ function createRecentDevelopmentTable(data){
       }
 
     }
-    //console.log(html_div);
-    $('#development_table').show();
-    $('.development-table-div').show();
-    $('#development_table').html(html_div);
+    if (html_div) {
+      //console.log(html_div);
+      $('#development_table').show();
+      $('.development-table-div').show();
+      $('#development_table').html(html_div);
+    }
+
   }
 
 }

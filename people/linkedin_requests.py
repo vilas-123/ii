@@ -101,6 +101,7 @@ class LinkedinRequests():
 		print "-----"*20
 
 	def getPersonInfo(self, link, session, csrf_token, user_agent, default_output, name, company=""):
+		name = name.strip()
 		output = {}
 		self.session = session
 		linkedin_id = self.linkCleaner(link, user_agent)

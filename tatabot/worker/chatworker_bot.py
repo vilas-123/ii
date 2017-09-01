@@ -1373,7 +1373,8 @@ class TataChatClass(object):
             "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
             "(?:list|details?) ?(?:of|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|)",
             "(?:persons?|people|executives?) to (?:contact|approach)",
-            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|)"
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|)",
+            "(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|nos|num|add|addresse?s?|) ?(?:details?|list|info|information)"
         ]
         for pattern in phrase_pat:
             if re.search(pattern,query):
@@ -1399,7 +1400,8 @@ class TataChatClass(object):
             res_profiles = people_collection.find({"company":{'$regex':r"^"+company_name+r"$", "$options":'i'}})
             for each in res_profiles:
                 contact_field = each["info"]["contact"]
-                del contact_field["address_dict"]
+                if "address_dict" in contact_field:
+                    del contact_field["address_dict"]
                 present_valz = {k: ", ".join(v) if isinstance(v, list) else v for k,v in contact_field.items() if k in check_keys}
                 if present_valz:
                     present_valz.update({"name":each["name"], "position": each["info"]["profile"]["position"]})

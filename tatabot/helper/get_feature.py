@@ -1350,14 +1350,14 @@ def personQueries(result_json, redis_data, user_query, session_id):
                 checked_keywords.append("region")
                 new_dct = {}
                 for emp_dct in new_people_json:
-                    if emp_dct["geography"] not in new_dct:
-                        new_dct[emp_dct["geography"]] = []
-                    new_dct[emp_dct["geography"]].append(emp_dct)
+                    if emp_dct["geography"].strip():
+                        if emp_dct["geography"] not in new_dct:
+                            new_dct[emp_dct["geography"]] = []
+                        new_dct[emp_dct["geography"]].append(emp_dct)
 
                 for region, each_list in new_dct.items():
                     response_text += "<b>"+region+"</b><br><br>"
                     for each in each_list[:10]:
-
                         name_html = "Name : "+ each["fullName"]
                         title_html = "Title : "+each["title"]
                         btn_html = "&nbsp;"+ each["button_html"]

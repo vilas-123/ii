@@ -111,7 +111,8 @@ class GenPPT(object):
                             print json.dumps(ppt_data)
                         if ppt_data:
                             tcsppt_obj = GenPPT()
-                            link = self.functionCall[func_to_call](data,func_to_call,ppt_name, self.prs_default, company_id, tcsppt_obj)
+                            mod_company_id = company_id.replace("/","@FORWARD@")
+                            link = self.functionCall[func_to_call](data,func_to_call,ppt_name, self.prs_default, mod_company_id, tcsppt_obj)
                         # check if ppt_name exists in redis
                         redis_keys = self.redis_obj.keys(pattern = company_id)
 
@@ -146,8 +147,9 @@ class GenPPT(object):
             label = existing_labels.keys()
             prs = self.getPathWithID(self.all_dir, company_id)
             prs = prs + ppt_name + ".pptx"
+            mod_company_id = company_id.replace("/","@FORWARD@")
             response = dict(
-                response_text = "Please get the Report of <b>" + company_name + "</b> here: http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + company_id + "/" + str(ppt_name) + ".pptx",
+                response_text = "Please get the Report of <b>" + company_name + "</b> here: http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + mod_company_id + "/" + str(ppt_name) + ".pptx",
                 socket_id = socket,
                 channel = channel,
                 return_flag = "0",
@@ -166,7 +168,7 @@ class GenPPT(object):
                                       "company_name": existing_labels[label]["company_name"],
                                       "data_link" : existing_labels[label]["data_link"]}
                     tcsppt_obj = GenPPT()
-                    link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, company_id, tcsppt_obj, save_in_other = True)
+                    link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, mod_company_id, tcsppt_obj, save_in_other = True)
 
             self.util_func["delete"](link, 0)
             self.redis_obj.delete(company_id)
@@ -229,8 +231,9 @@ class GenPPT(object):
 
     def getPathWithID(self, path, company_id):
         try:
-            company_id = re.escape(str(company_id))
-            path = str(path).rstrip("/") + "/" + str(company_id)
+            # company_id = re.escape(str(company_id))
+            mod_company_id = company_id.replace("/","@FORWARD@")
+            path = str(path).rstrip("/") + "/" + str(mod_company_id)
             if not os.path.exists(path) : os.makedirs(path)
             path = path + "/"
         except Exception,e:

@@ -106,9 +106,7 @@ class GenPPT(object):
                             "data" : ppt_data,
                             "data_link" : data_link
                         }
-                        if func_to_call == "vendor":
-                            print ">>>>>>>>>>>>>>"
-                            print json.dumps(ppt_data)
+               
                         if ppt_data:
                             tcsppt_obj = GenPPT()
                             link = self.functionCall[func_to_call](data,func_to_call,ppt_name, self.prs_default, company_id, tcsppt_obj)

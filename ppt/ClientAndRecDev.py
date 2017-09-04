@@ -336,12 +336,12 @@ class CrAndRdPpt(object):
         else:
             prs_arg = self.topic("ppt/default.pptx",company_name, path + ppt_name + ".pptx")
         self.prs = Presentation(prs_arg)
-        if os.path.isfile(path +'/'+ppt_name+'.pptx'):
-            os.remove(path +'/'+ppt_name+'.pptx')
+        # if os.path.isfile(path +ppt_name+'.pptx'):
+        #     os.remove(path +ppt_name+'.pptx')
         if function_name == 'recent_development':
-            link = self.recentDev(ppt_data, data_link, path +'/'+ ppt_name)
+            link = self.recentDev(ppt_data, data_link, path + ppt_name)
         if function_name == 'client_relation':
-            link = self.clientRelation(ppt_data, data_link, path +'/'+ppt_name)
+            link = self.clientRelation(ppt_data, data_link, path +ppt_name)
         if not save_in_other:
             self.deleteSlide(link, 0)
 

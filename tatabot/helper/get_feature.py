@@ -51,24 +51,27 @@ def geographyFeature(geography_json, query, comp_data):
     count_dict = {}
 
     final_answer = ""
-    for continent in geography_json:
-        for country_code in geography_json[continent]:
-            for country in country_db:
-                if country_code in country_db[country]:
-                    count_dict[country] = country_code
-                    country_list.append(country)
-
-    if country_list:
-        country_list = list(set(country_list))
-
-
-        final_answer = company_name + " is located in: <br>"
-        for c in country_list:
-            btn_htm = ""
-            if c in count_dict:
-                cc = count_dict[c]
-                btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
-            final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
+    try:
+        for continent in geography_json:
+            for country_code in geography_json[continent]:
+                for country in country_db:
+                    if country_code in country_db[country]:
+                        count_dict[country] = country_code
+                        country_list.append(country)
+    
+        if country_list:
+            country_list = list(set(country_list))
+    
+    
+            final_answer = company_name + " is located in: <br>"
+            for c in country_list:
+                btn_htm = ""
+                if c in count_dict:
+                    cc = count_dict[c]
+                    btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+                final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
+    except Exception as e:
+        print "Exception in geography feature", e, traceback.format_exc()
     return final_answer, {}, country_list
 
 def swotFeature(swot_json, user_query, comp_data):
@@ -138,6 +141,8 @@ def swotFeature(swot_json, user_query, comp_data):
     except Exception as e:
         print "Exception in swot get feature: ", e
         print traceback.format_exc()
+
+    return "<br>".join(result), {}, catched_keywords
 
 def openFinanceKeyFile():
     with open ("tatabot/helper/financeKeys.json",'r')as file:

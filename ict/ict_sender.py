@@ -109,6 +109,7 @@ class IctSender(object):
             original_company_name = ""
             data_Visualize_dict = {}
             replica_dict = {}
+
             if json_data["company_data"]:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
@@ -118,7 +119,7 @@ class IctSender(object):
                 if not json_data["platform_redis_data"]:
                     json_data[unique_id], data_changed = self.data_analyzer_obj.ictAnalyzer(json_data["stored_data"], json_data[unique_id])
                     crawled_timestamp_dict = self.getCrawledTimestamp(json_data[unique_id], crawled_timestamp_dict)
-                    if "kable" in json_data[unique_id] and json_data[unique_id]["kable"] and "pivotal" in json_data[unique_id] and json_data[unique_id]["pivotal"]:
+                    if "kable" in json_data[unique_id] and "pivotal" in json_data[unique_id]:
                         source_name, data_dict = self.sortData(json_data[unique_id])
                         if source_name in json_data[unique_id]:
                             kable_data = json_data[unique_id][source_name]

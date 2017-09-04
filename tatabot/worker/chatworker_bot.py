@@ -756,7 +756,8 @@ class TataChatClass(object):
             }
 
             if flag:
-                ppt_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + company_id + "/"+ pptname + ".pptx"
+                mod_company_id = company_id.replace("/","@FORWARD@")
+                ppt_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + mod_company_id + "/"+ pptname + ".pptx"
                 response_text = "Please get the Report of <b>"+ company_name +"</b> here: " + ppt_path
             else:
                 self.callAllWorkers(data_to_send)
@@ -1128,8 +1129,9 @@ class TataChatClass(object):
         db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
         mongo_doc = db.find_one({"company_id":company_id})
         mongo_obj.close()
+        mod_company_id = company_id.replace("/","@FORWARD@")
         if mongo_doc:
-            ppt_path = "web/docs/All/"+company_id
+            ppt_path = "web/docs/All/"+mod_company_id
             if not os.path.exists(ppt_path) : os.makedirs(ppt_path)
             if str(mongo_doc["ppt_name"])+".pptx" in os.listdir(ppt_path+"/"):
                 found_ppt = True

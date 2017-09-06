@@ -31,7 +31,7 @@ class CallLightAPI():
         answer = ""
         while not answer and count_thres < 2:
             count_thres += 1
-            result = requests.get(url_query)
+            result = requests.get(url_query, timeout=30)
             answer = ""
             try:
                 if result:

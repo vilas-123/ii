@@ -6,7 +6,16 @@ $(document).ready(function() {
 
     //tabs checkbox values collected in array
 
+    $(document).on('change','#select_country',  function(){
+        var data = {};
+        console.log("ttttttttttttttt");
+        if ($(this).val()) {
+          console.log("ttttttttttttttt");
+          getSelectedIct($(this).val());
 
+
+        }
+    });
 
     $(document).on('change','input[name=tabList]',function(){
       if($(this).prop('checked')==true){
@@ -25,7 +34,13 @@ $(document).ready(function() {
       e.preventDefault();
       var href = $(this).attr('href');
       var link = encodeURIComponent(href);
-      var tabLength = selected_tab_list.length;
+      var ar = [];
+      $('input[name=tabList]').each(function(){
+          if($(this).prop('checked')){
+            ar.push($(this).val());
+          }
+        });
+      var tabLength = ar.length;
 
       if(tabLength == 0 || tabLength == 9){
 
@@ -40,7 +55,7 @@ $(document).ready(function() {
         var data = {
         "selected_tab_flag": true,
         "file_path" : decodeURIComponent(link),
-        "selected_tab_list":selected_tab_list
+        "selected_tab_list":ar
         }
         console.log(data);
 
@@ -272,9 +287,11 @@ $(document).on('click','.tabfeedback_btn',function(e){
                       var get_data = getData(sec_con, key);
                       if (checkObject(get_data)) {
                           if (choice !="0") {
+                               get_data[sec_con][key].upvote = get_data[sec_con][key].upvote + 1;
                               get_data[sec_con][key]["sentiment"] = 1;
                           } else {
-                            get_data[sec_con][key]["sentiment"] = 0;
+                            get_data[sec_con][key]["sentiment"] = -1;
+                             get_data[sec_con][key].downvote = get_data[sec_con][key].downvote + 1;
                           }
                           get_data["feedback_text"] = feedback_val;
                           data["data"] = get_data;
@@ -1853,7 +1870,7 @@ function createDownloadLink(link){
 
     if (link.flag && link.flag == 'selected') {
       var source = window.location.href;
-      var link = $(this).attr('href');
+
       socket.emit('log_download',{"page":source, "link": link.link_str});
         window.open(link.link_str, '_blank');
     } else {

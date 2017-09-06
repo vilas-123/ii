@@ -303,8 +303,9 @@ function setSource(sec, source){
         var for2_html = '';
         var for1_html = '';
         for(var values in swot){
-            if(swot[values].Title && swot[values].Description){
-                for1_html += '<li>'+ swot[values].Title +'<ul class="swot-child"><li>'+ swot[values].Description +'</li></ul></li>';
+            if( swot[values].Description){
+                var title = swot[values].Title ? swot[values].Title : '';
+                for1_html += '<li>'+ title +'<ul class="swot-child"><li>'+ swot[values].Description +'</li></ul></li>';
             }
         }
         for2_html += '<ul class="swot-parent">' + for1_html + '</ul>';

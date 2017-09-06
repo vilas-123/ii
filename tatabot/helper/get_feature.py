@@ -72,6 +72,7 @@ def geographyFeature(geography_json, query, comp_data):
     return final_answer, {}, country_list
 
 def swotFeature(swot_json, user_query, comp_data):
+    
     all_keys = []
     result = []
     catched_keywords = []
@@ -505,7 +506,7 @@ def ictFeature(ict_json, query, comp_data):
     company_name = ""
     catched_keywords = []
     ict_json,company_name = ict_json if isinstance(ict_json,dict) else ict_json[0]["company_data"] , comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
-    query,selected_main,outer_keys_match ,all_names,response_text ,return_value = query.lower(),"",[],[],[],[]
+    query,selected_main,outer_keys_match ,all_names,response_text ,return_value = query.lower(),"",[],[],"",[]
     selected_middle_keys = []
     #response_text = "Please rephrase your query"
     channels,segments,subsegments = [],[],[]

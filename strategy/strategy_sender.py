@@ -1,5 +1,4 @@
 import json
-import pdb
 import sys
 import gearman
 import time
@@ -39,9 +38,7 @@ class StrategySender():
 
 
     def strategySender(self, gearman_job, gearman_data):
-
         try:
-
             data_dict = json.loads(gearman_data.data)
             page_number = ""
             company_name = ""
@@ -66,16 +63,10 @@ class StrategySender():
             try:
                 if not data_dict["platform_redis_data"]:
                     crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
-                    # data_dict[unique_id], data_changed = self.data_analyzer_obj.strategyAnalyzer(data_dict["stored_data"], data_dict[unique_id])
-                    
-                    
-                    # strategy_json = data_dict[unique_id].get("investor_release", { "data" : [], "source_link" : [] })
-                    
-                    #######patch to merge data ######
+                    data_dict[unique_id], data_changed = self.data_analyzer_obj.strategyAnalyzer(data_dict["stored_data"], data_dict[unique_id])
                     strategy_json = self.mergeData(data_dict[unique_id])
                     
                     
-
 
                     clean_data, replica = self.getTranformedData(strategy_json)
 
@@ -85,7 +76,7 @@ class StrategySender():
                                 crawled_timestamp_dict[data_key] = timestamp
                                 self.mongo_obj.storeCompanyData({ "collection_name" : self.config["strategy_collection"],
                                                          "company_name" : company_name,
-                                                         "company_data" : strategy_json,
+                                                         "company_data" : data_dict[unique_id][data_key],
                                                          "crawled_timestamp":crawled_time,
                                                          "company_id" : company_id,
                                                          "source_name": data_key})
@@ -97,6 +88,7 @@ class StrategySender():
                     company_id = data_dict["platform_redis_data"]["company_id"]
 
             except Exception as e:
+                print traceback.format_exc()                
                 print "Exception in strategy", e
 
             data_changed = [ True ]
@@ -134,7 +126,7 @@ class StrategySender():
                 socketIO.emit('tata_strategy', {'strategy_data': {}, "sId" : data_dict["socket_id"]})
 
             if data_dict["channel"] in ["SFB"] and any(data_changed):
-                if "ppt_flag" in data_dict:
+                if "ppt_flag" in data_dict: #and not "dependency_flag" in data_dict:
                     bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
                         "query": data_dict["query"],
@@ -195,11 +187,11 @@ class StrategySender():
 
     def mergeData(self,gross_dict):
         temp_dict ={ "data" : [], "source_link" : [] }
-        for key in ["sec","investor_release"]:
+        for key in ["sec","investor_release","annual_report_strategy"]:
             if key in gross_dict:
-                temp_dict["source_link"].extend(gross_dict[key]["source_link"])
+                sl = filter(lambda link : link not in temp_dict["source_link"],gross_dict[key]["source_link"])
+                temp_dict["source_link"].extend(sl)
                 temp_dict["data"].extend(gross_dict[key]["data"])
-  
         return temp_dict
 
 

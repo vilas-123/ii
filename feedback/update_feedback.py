@@ -141,8 +141,11 @@ class UpdateFeedback(object):
             #         dump_doc["feedback_text"] = [dump_doc["feedback_text"]]
             #         self.feedback_collection.insert_one(dump_doc)
             #     print "tab_name :  ", dump_doc["tab_name"].lower().strip()
+
             #     print "data dumped :  ", dump_doc
-            #     print "\n inserted data successfully in mongo for company: " + dump_doc["company_name"].lower().strip() + "tab_name : ", dump_doc["tab_name"].lower().strip()
+            if "_id" in dump_doc:
+                del dump_doc["_id"]
+            print "\n inserted data successfully in mongo for company: " + dump_doc["company_name"].lower().strip() + "tab_name : ", dump_doc["tab_name"].lower().strip()
             # else:
             #     self.feedback_collection.update({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"], "company_id" : dump_doc["company_id"]},{ "$push": { "feedback_text": dump_doc["feedback_text"] }})
             #     self.feedback_collection.update({"company_name": dump_doc["company_name"].lower().strip(), "tab_name" : dump_doc["tab_name"].lower().strip(), "id" : dump_doc["id"], "company_id" : dump_doc["company_id"]},{ "$set": { "upvote": dump_doc["upvote"], "downvote" : dump_doc["downvote"], "net_result" : dump_doc["net_result"] }})
@@ -152,10 +155,11 @@ class UpdateFeedback(object):
 
     def updateCompanyCollection(self, dump_doc):
         try:
+
             self.update_flag = False
             ict_update_flag = False
             # self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]]
-            data_list = self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].find({"company_name" : dump_doc["company_name"].lower().strip(), "company_id" : dump_doc["company_id"]})
+            data_list = self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].find({"company_id" : dump_doc["company_id"]})
             for data_dict in data_list:
                 # print data_dict
                 if "_id" in data_dict:
@@ -192,7 +196,8 @@ class UpdateFeedback(object):
                             "downvote" : 0,
                             "net_result" : 0,
                             "source_name" : "",
-                            "company_id" : ""
+                            "company_id" : "",
+                            "sentiment" : 0
                         }
             outer_keys = ["tab_name", "company_id", "feedback_text"]
             for key in data_dict:
@@ -204,6 +209,8 @@ class UpdateFeedback(object):
         except Exception as e:
             print "\n Error in botFormatChanger : ", traceback.format_exc()
         return dump_doc
+
+
 
     def run(self, gearman_job, gearman_data):
         try:
@@ -228,8 +235,8 @@ class UpdateFeedback(object):
                                     "created_at" : time.time(),
                                     "user_id" : "",
                                     "sentiment" : 0
-                                }
 
+                                }
                     data_to_send = {
                                     'query':"",
                                     'user': 'customer',
@@ -241,15 +248,15 @@ class UpdateFeedback(object):
                                     "timestamp" : int(time.time()),
                                     "feedback_flag" : True
                                     }
-
-                    check_keys = ["company_name", "feedback_text", "company_id", "sentiment" ]
+                    check_keys = ["company_name", "feedback_text"]
                     flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
                     dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
-                    
+
                     for key in data_dict["data"]:
                         if key in check_keys:
                             dump_doc[key] = data_dict["data"][key]
-                    dump_doc["company_id"] = data_dict["_id"]        
+                    dump_doc["user_id"] = data_dict["user_id"]
+                    dump_doc["company_id"] = data_dict["_id"]
                     self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
                     print "\n call sent to feedback : ", data_to_send
                 else:
@@ -259,7 +266,7 @@ class UpdateFeedback(object):
                 self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
                 self.updateFeedbackCollection(dump_doc)
                 self.updateCompanyCollection(dump_doc)
-                print "\n call sent to feedback : ", dump_doc
+                print "\n feedback dump: ", dump_doc
 
             else:
                 dump_doc = {
@@ -270,7 +277,9 @@ class UpdateFeedback(object):
                                 "created_at" : time.time(),
                                 "user_id" : "",
                                 "sentiment" : -1
+
                             }
+                #
                 # {"company_name" : "", "tab_name" : "", "feedback_text": "", "flag" : "",  "socket_id" : ""}
                 print "\n received data for tab feedback functionality : ", json.dumps(data_dict, indent = 4)
                 if "tab_name" in data_dict and data_dict["tab_name"]:

@@ -23,7 +23,7 @@ class SWOTAccumulator(object):
         
         
     def swotAccumulator(self, gjob, gdata):
-    
+        print "inside accumulator"
         data_dict = json.loads(gdata.data)
         data = data_dict["data"]
         crawler_type = data_dict["crawler_type"]

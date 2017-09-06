@@ -42,7 +42,8 @@ class StrategySecCrawler():
         data_dict["crawler_type"] = "strategy"
         data_dict["crawler_name"] = "sec"
         data_dict["fresh_data"] = False
-        
+        timestamp = data_dict["timestamp"]
+        crawler_name = data_dict["crawler_name"]
         unique_id = data_dict["unique_id"]
         data_from_mongo = data_dict[unique_id].get("sec", {})
         crawl_status = data_dict[unique_id].get("sec_crawl_status", True)
@@ -57,7 +58,7 @@ class StrategySecCrawler():
             if crawl_status:
                 print "Going to collect data..........."
                 data_dict["fresh_data"] = True
-                data_dict["data"] = self.scrapedgar.extract_tags(company_name)
+                data_dict["data"] = self.scrapedgar.extract_tags(company_name,timestamp,crawler_name)
             else:
                 data_dict["data"] = data_from_mongo
 

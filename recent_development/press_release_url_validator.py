@@ -5,7 +5,6 @@ import requests
 import json
 import re
 import gearman
-from common.get_proxy import GetProxyClass
 
 class UrlValidator(object):
     def __init__(self):
@@ -16,7 +15,6 @@ class UrlValidator(object):
 
         with open("./extract_company_name/abbrev.json", "r") as comp_file:
             self.dict_comp = json.load(comp_file)
-        self.proxy_dict = GetProxyClass().getProxy()
         self.key_list_all_check = ["pressroom","newsroom","center","media releases","press release", "press", "news", "media","latest news","trending", "mediaroom", "announcement", "news release", "bulletin","notice"]
         self.key_list_all_check.extend([])
         self.remove_words = ["contacts","documents","investor","topics", "pdf", "files", "directors", "members", "reports", "policy", "careers","article", "faq", "business", "phonenumbers", "feedback", "support", "online", "contact", "locations","facts", "offices", "location","legal", "stock information"]
@@ -47,7 +45,7 @@ class UrlValidator(object):
                     url = "http://www.ask.com/web?q=" + company_url +" "+ word
                 else:
                     url = "http://www.ask.com/web?q=" + company +" "+ word
-                response_from_ask = requests.get(url, self.proxy_dict, timeout = 5)
+                response_from_ask = requests.get(url, timeout = 5)
                 soup = BeautifulSoup(response_from_ask.content, 'lxml')
                 main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
                 req_div = main_div.find_all('div', {'class' : 'PartialSearchResults-item'})

@@ -35,7 +35,6 @@ class SWOTSender(object):
 
 
     def swotSender(self, gjob, gdata):
-        
         data_dict = json.loads(gdata.data)
 
         unique_id = data_dict["unique_id"]
@@ -43,7 +42,6 @@ class SWOTSender(object):
         data_dict = cleanData(data_dict, unique_id)
         swot_format = json.load(open("./swot/swot_analysis.json", "r"))
         # swot_json = data_dict[unique_id].get("kable", swot_format)
-
         swot_json = data_dict[unique_id]
         ppt_found_flag = data_dict.get("ppt_found", False)
         company_dict = data_dict["company_data"]
@@ -64,7 +62,7 @@ class SWOTSender(object):
                 if fresh_data_keys:
                     for skey, sval in swot_json.items():
                         if skey in fresh_data_keys:
-                            swot_json[skey] = self.swotConversion(sval, timestamp)
+                            swot_json[skey] = self.swotConversion(sval, timestamp,skey)
 
                 swot_json, data_changed = self.data_analyzer_obj.swotAnalyzer(data_dict["stored_data"], swot_json)
                 replica_swot, final_swot, old_swot = self.mergeSwot(swot_json)
@@ -86,14 +84,14 @@ class SWOTSender(object):
                 company_id = data_dict["platform_redis_data"]["company_id"]
 
         except Exception as e:
-            print "Exception in swot sender", e
+            print "Exception in swot sender", traceback.format_exc(),e
 
 
 
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
-
+ 
         if not ppt_found_flag and not "ppt_flag" in data_dict:
 
             if all(len(value)==0 for value in old_swot["swot"].values()):
@@ -112,7 +110,7 @@ class SWOTSender(object):
                     }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
-        if old_swot and not all(len(value)==0 for value in old_swot["swot"].values()):
+        if old_swot :
             if data_dict["channel"] not in ["SFB"] and any(data_changed):
                 socketIO.emit('tata_swot', {'swot_data': {"company_data" : old_swot},
                             "replica" : {"company_data": replica_swot, "company_name" : company_name },
@@ -124,7 +122,7 @@ class SWOTSender(object):
         elif data_dict["channel"] not in ["SFB"] and any(data_changed):
             socketIO.emit('tata_swot', {"company_data" : {}, "sId" : socket_id})
 
-        if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot"] and any(data_changed):
+        if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot","strategy"] and any(data_changed):
             if "ppt_flag" in data_dict:
                 bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
@@ -153,21 +151,21 @@ class SWOTSender(object):
         return crawled_timestamp_dict, swot_dict
 
 
-    def swotConversion(self, swot_json, timestamp):
+    def swotConversion(self, swot_json, timestamp,source):
         swot_replica = deepcopy(swot_json)
         i = 0
         if "swot" in swot_json:
             for k, v in swot_json["swot"].items():
                 i+=1
                 del swot_json["swot"][k]
-                k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)+"_"+str(source)
                 swot_json["swot"][k] = v
 
         if "summary" in swot_json:
             i+=1
             summary_value = swot_json["summary"]
             del swot_json["summary"]
-            k = "summary"+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+            k = "summary"+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)+"_"+str(source)
             swot_json[k] = summary_value
         return swot_json
 
@@ -211,8 +209,6 @@ class SWOTSender(object):
         return return_key, source_name, id_val, down_vote, upvote, net_result
 
     def mergeSwot(self, swot_json):
-        # import pdb
-        # pdb.set_trace()
         swot_format = json.load(open("./swot/swot_analysis.json", "r"))
         replica_swot = deepcopy(swot_format)
         old_swot = deepcopy(swot_format)

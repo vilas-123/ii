@@ -271,7 +271,7 @@ class ScrapEdgar(object):
         bold_list_merge_sorted = [data[0] for data in bold_list_merge_sorted]
         return bold_list_merge_sorted
 
-    def extract_tags(self, input_name):
+    def extract_tags(self, input_name,timestamp,source_name):
         input_name = unidecode(input_name.lower())
         print "Input company :: ", input_name
         regexp = re.compile(r'^the\b|^a\b|^an\b',re.I)
@@ -373,7 +373,7 @@ class ScrapEdgar(object):
                     output[heading] = list_of_things
         except Exception as e:
             print "Error in extract_tags",e
-        output =  self.format_changer(output)
+        output =  self.format_changer(output,timestamp,source_name)
         # if output :
         output_dict = {"data":output,"source_link":[url]}
         if not output:
@@ -417,7 +417,7 @@ class ScrapEdgar(object):
         }
         return output
     
-    def contd_format(self, key, list_of_data_dict,vote_string):
+    def contd_format(self, key, list_of_data_dict,vote_string,timestamp,source_name):
         len_of_list = len(list_of_data_dict)
         if len_of_list > 3:
             index = 4
@@ -425,17 +425,17 @@ class ScrapEdgar(object):
             index = 3
         data_template = [
             {
-                "text":key.title() + vote_string + "0",
+                "text":key.title() + vote_string + str(timestamp)+"_"+"0"+"_"+source_name,
                 "subtext": self.create_sub_text(key, list_of_data_dict[:2])
             },
             {
-                "text":key.title() + " Continued" + vote_string + "1",
+                "text":key.title() + " Continued" + vote_string + str(timestamp)+"_"+"1"+"_"+source_name,
                 "subtext": self.create_sub_text(key, list_of_data_dict[2:index])
             }
         ]  
         return data_template
     
-    def format_changer(self, output_dict):
+    def format_changer(self, output_dict,timestamp,source_name):
         diff_format_output = []
         vote_string = "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"
         key_seq = ["business", "information on the company","risk factors"]
@@ -453,13 +453,13 @@ class ScrapEdgar(object):
                 number_of_points  =len(list_of_data_dict)
                 if number_of_points > 2 :
                     if len(diff_format_output) == 0:
-                        data = self.contd_format(key,list_of_data_dict,vote_string)
+                        data = self.contd_format(key,list_of_data_dict,vote_string,timestamp,source_name)
                         diff_format_output.extend(data)
                         break
                     else:
                         sub_text = self.create_sub_text(key,output_dict[key])
                         data = {
-                            "text":key.title() + vote_string + str(i),
+                            "text":key.title() + vote_string + str(timestamp)+"_"+str(i)+"_"+source_name,
                             "subtext": sub_text
                         }
                         if sub_text:
@@ -468,7 +468,7 @@ class ScrapEdgar(object):
                 else:
                     sub_text = self.create_sub_text(key,output_dict[key])
                     data = {
-                        "text":key.title() + vote_string + str(i),
+                        "text":key.title() + vote_string + str(timestamp)+"_"+str(i)+"_"+source_name,
                         "subtext": sub_text
                         }
                     if sub_text:

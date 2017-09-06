@@ -15,7 +15,6 @@ from htmllib import HTMLParser
 from recent_development.press_release_url_validator import UrlValidator
 # from news_validator import NewsValidator
 from dateutil.parser import parse
-from common.get_proxy import GetProxyClass
 from recent_development.clf_news import Classifier
 
 
@@ -26,13 +25,11 @@ class Extractor(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-        self.proxy_dict = GetProxyClass().getProxy()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development_press_release"]), self.run)
         # self.gm_worker.register_task("recent_company_news_crawler", self.run)
         self.mongo_obj = MongoGetStore()
-        self.proxy_dict = GetProxyClass().getProxy()
         #self.get_date_obj = GetDate()
         self.url_validator_obj = UrlValidator()
         self.classifer_obj = Classifier()
@@ -56,7 +53,7 @@ class Extractor(object):
         try:
             #session.visit(link)
             #print(session.status_code())
-            req_html = requests.get(link, self.proxy_dict, timeout = 5)
+            req_html=requests.get(link)
             print(req_html.status_code)
         except Exception as e:
             rflag = False

@@ -56,15 +56,16 @@ class StrategyFeatureExtractor(object):
             for item in strategy_list:
                 main_title = item["text"]
                 catched_keywords.append(main_title)
-                main_heading = item["subtext"]["sub_heading"]
+                
+                main_heading = item["subtext"].get("sub_heading","")
                 catched_keywords.append(main_heading)
                 btn_html = """&nbsp;<div class="like-btn"><a href="" class="up-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
                     
                 output.append([main_title+btn_html, ""])
                 every_text.append([main_title+btn_html, ""])
                 main_heading = self.stem_text(main_heading)
-                list_of_subheading = item["subtext"]["subtext"]
-                processed_list_whole = [[data_dict["heading"], data_dict["subtext"]] for data_dict in list_of_subheading]
+                list_of_subheading = item["subtext"].get("subtext", [])
+                processed_list_whole = [[data_dict.get("heading", ""), data_dict.get("subtext",[])] for data_dict in list_of_subheading]
                 every_text.extend(processed_list_whole)
                 processed_list = filter(lambda x: list(set(self.stem_text(x[0])) & set(query_token_stemmed)), processed_list_whole)
                 # processed_list = list(map(lambda x: getInfo(x,query_token_stemmed), list_of_subheading))

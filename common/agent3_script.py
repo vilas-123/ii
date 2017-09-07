@@ -1,5 +1,5 @@
 import random, os
-import json, re
+import json, re, pymongo
 import requests,traceback
 from bs4 import BeautifulSoup
 from common.get_proxy import GetProxyClass
@@ -8,6 +8,7 @@ import time,datetime
 from dateutil import relativedelta
 import pickle
 from copy import deepcopy
+from fuzzywuzzy import fuzz
 
 class Agent3Functions(object):
     def __init__(self):
@@ -15,8 +16,10 @@ class Agent3Functions(object):
         self.passwd = "Coldplay2017"
         self.proxy_dict = GetProxyClass().getProxy()
         # self.received_session = requests.Session()
-
-
+        mongo_client = pymongo.MongoClient("localhost", 27017)
+        MONGO_DB = "tata_company_data"
+        self.mongo_db = mongo_client[MONGO_DB]
+        
         self.mongo_obj = MongoGetStore()
         # self.fetchData()
         # self.readData()
@@ -36,6 +39,10 @@ class Agent3Functions(object):
             self.interest_topics = json.load(f)
         self.interest_ids = [i["id"] for i in self.interest_topics]
         # self.topics_map = self.updateTopicsMapp()
+        self.comp_id_list = list(self.mongo_db["agent3CompaniesMap"].find())
+        self.sample_mongo_person = self.mongo_db["agent3employees"].find_one()
+        if "_id" in self.sample_mongo_person:
+            del self.sample_mongo_person["_id"]
 
     # def getSession(self):
     #     with open('recent_development/agent3session') as f:
@@ -47,10 +54,6 @@ class Agent3Functions(object):
             self.csrf_token = ""
             print "in login>>>"
             url_1 = "https://tata.agent3.net/"
-
-            print "ooooooo",self.headers
-
-
 
             #--------- getting tokens 1 start --------------
             print "hitting First URL, getting tokens"
@@ -153,6 +156,64 @@ class Agent3Functions(object):
             print "ERROR in readJson\n",traceback.format_exc()
         return data
 
+    def saveAllPeople(self, session):
+        try:
+            a= time.time()
+            employees_map = self.hitAllPeopleApi(session)
+            print "time taken to hit API : ",time.time() - a
+            if employees_map:
+                [i.update({"crawled_time" : int(time.time())}) for i in employees_map]
+                a= time.time()    
+                bulk_op = self.mongo_db["agent3employees"].initialize_ordered_bulk_op()
+                for item in employees_map:
+                    bulk_op.find({'id': item["id"]}).upsert().update({'$set':item})
+                bulk_op.execute()
+                print "time taken to saveData in mongo : ",time.time() - a    
+                self.sample_mongo_person = employees_map[0]
+                print "sample mongo person after :", json.dumps(self.sample_mongo_person, indent = 4)
+        except Exception:
+            print "ERROR in saveCompaniesMapping : ",traceback.format_exc()
+
+    def hitAllPeopleApi(self, session):
+        people_data = []
+        try:
+            url = "https://tata.agent3.net/api/executives/all"
+            res = session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 10)
+            people_data = res.json()
+            people_data = people_data.get("results", [])
+        except Exception:
+            print "\nError in hitPeopleApi\n",traceback.format_exc()
+        return people_data
+    
+    def getPeopleList(self, agent3_comp_id):
+        employees = []
+        try:
+            employees = list(self.mongo_db["agent3employees"].find({"accounts" : {"$in":[agent3_comp_id]}}))
+        except Exception:
+            print "ERROR in getPeopleList",traceback.format_exc()
+        return employees
+    
+    def updateAllPeople(self, session):
+        try:
+            doc = {}
+            print "sample mongo person before :", json.dumps(self.sample_mongo_person, indent = 4)
+            if self.sample_mongo_person:
+                doc = self.sample_mongo_person
+            else:
+                print "Warning : No agent3employees collection data found in mongo"
+            if doc and "crawled_time" in doc:
+                last_crawl_time = doc["crawled_time"]
+                time_now = int(time.time())
+                time_diff = datetime.timedelta(seconds = time_now - last_crawl_time)
+                time_diff = time_diff.days
+                if time_diff > 7:
+                    print "Going for recrawl ..."
+                    self.saveAllPeople(session)
+            else:
+                print "Going to hit Companies map API for the First time"
+                self.saveAllPeople(session)
+        except Exception:
+            print "ERROR in updateCompanyMapp : \n",traceback.format_exc()
 
     def adjustApiDates(self,data):
         output = deepcopy(data)
@@ -544,6 +605,102 @@ class Agent3Functions(object):
             print "ERROR in frameSentencesForTrending", traceback.format_exc()
         return output
 
+    def callApiCompaniesMapping(self, session):
+        company_map = []
+        try:
+            url = "https://tata.agent3.net/api/accounts/all"
+            res = session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 10)
+            company_map = res.json()
+            company_map = company_map.get("results", [])
+        except Exception:
+            print "\nError in getCompaniesMapping\n",traceback.format_exc()
+        return company_map
+
+    def saveCompaniesMapping(self, session):
+        try:
+            companies_map = self.callApiCompaniesMapping(session)
+            if companies_map:
+                [i.update({"crawled_time" : int(time.time())}) for i in companies_map]
+                bulk_op = self.mongo_db["agent3CompaniesMap"].initialize_ordered_bulk_op()
+                for item in companies_map:
+                    bulk_op.find({'id': item["id"]}).upsert().update({'$set':item})
+                bulk_op.execute()
+            self.comp_id_list = deepcopy(companies_map)
+        except Exception:
+            print "ERROR in saveCompaniesMapping : ",traceback.format_exc()
+
+    def updateCompanyMapp(self, session):
+        try:
+            # doc = self.mongo_db["agent3CompaniesMap"].find_one()
+            doc = {}
+            if self.comp_id_list:
+                doc = self.comp_id_list[0]
+            else:
+                print "Warning : No company map data found in mongo"
+            if doc and "crawled_time" in doc:
+                last_crawl_time = doc["crawled_time"]
+                time_now = int(time.time())
+                time_diff = datetime.timedelta(seconds = time_now - last_crawl_time)
+                time_diff = time_diff.days
+                if time_diff > 7:
+                    self.saveCompaniesMapping(session)
+            else:
+                print "Going to hit Companies map API for the First time"
+                self.saveCompaniesMapping(session)
+        except Exception:
+            print "ERROR in updateCompanyMapp : \n",traceback.format_exc()
+
+    def matchName(self, stripped_comp_name, comp_id_list):
+        top_scorer = {}
+        for i in comp_id_list:
+            if "_id" in i:
+                del i["_id"]
+        comp = ' ' + self.cleanString(stripped_comp_name) + ' '
+        for agent_dict in comp_id_list:
+            agent_comp = ' ' + agent_dict["name"] + ' '
+            score = fuzz.token_sort_ratio(comp, agent_comp)
+            agent_dict.update({"score" : score})
+        comp_id_list = sorted(comp_id_list, key=lambda x:x["score"], reverse = True)
+        # score_list = [i for i in score_list if i[1] > 90]
+        if comp_id_list:
+            top_scorer_temp = comp_id_list[0]
+            if top_scorer_temp["score"] > 90:
+                top_scorer = top_scorer_temp
+        return top_scorer
+    
+    def cleanString(self, comp_name):
+       comp_name = comp_name.lower().strip()
+       comp_name = re.sub(r"&", "and", comp_name)
+       comp_name = re.sub(r"[^a-z\d]", " ", comp_name)
+       comp_name = re.sub(r"\s+", " ", comp_name)
+       comp_name = comp_name.strip()
+       return comp_name
+    
+    def getMatchedId(self, stripped_comp_name, session):
+        print "###################",stripped_comp_name
+        output = {
+            "matched_id" : "",
+            "agent3_comp_name" : "" 
+                  }
+        try:
+            self.updateCompanyMapp(session)
+            matched_id = ""
+            # cursor = self.mongo_db["agent3CompaniesMap"].find()
+            comp_id_list = []
+            for item in self.comp_id_list:
+                curr_dict = {}
+                curr_dict["id"] = item["id"]
+                curr_dict["name"] = self.cleanString(item["name"])
+                comp_id_list.append(curr_dict)
+            matched_dict = self.matchName(stripped_comp_name, comp_id_list)
+            if matched_dict:
+                output["matched_id"] = matched_dict["id"]
+                output["agent3_comp_name"] = matched_dict["name"]
+                
+        except Exception:
+            print "ERROR in getMatchedId", traceback.format_exc()
+        return output
+
     def start(self):
         try:
             #managed_hosting = cPCCHw2xz0ioeHZ1xRZ-wg
@@ -558,7 +715,7 @@ class Agent3Functions(object):
             # comp_name = "Amazon"
             company_id = "e4mIZha9L0Wl3iPL260mZg" #oracle's id
             comp_name = "oracle"
-
+            
             trending_data = self.getTrending(company_id, comp_name, self.interest_ids)
             trending_data = trending_data.get("topic_data",{})
             trending_data = self.selectNotificationData(trending_data)

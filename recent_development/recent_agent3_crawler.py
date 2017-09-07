@@ -8,7 +8,7 @@ from dateutil import relativedelta
 import pymongo
 from common.mongo_get_store import MongoGetStore
 from fuzzywuzzy import fuzz
-from recent_development.agent3_script import Agent3Functions
+from common.agent3_script import Agent3Functions
 
 class Agent3Crawler(object):
     def __init__(self):
@@ -41,34 +41,6 @@ class Agent3Crawler(object):
             "User-Agent": self.user_agent
             }
         
-        # self.session = self.agent3Login()
-        
-        # self.saveCompaniesMapping()
-        # self.fetchData()
-        # self.readData()
-    
-    
-    
-    def saveCompaniesMapping(self):
-        companies_map = self.callApiCompaniesMapping()
-        if companies_map:
-            [i.update({"crawled_time" : int(time.time())}) for i in companies_map]
-            bulk_op = self.mongo_db["agent3CompaniesMap"].initialize_ordered_bulk_op()
-            for item in companies_map:
-                bulk_op.find({'id': item["id"]}).upsert().update({'$set':item})
-            bulk_op.execute()
-            # cursor = self.mongo_db["agent3CompaniesMap"].distinct("id")
-    
-    def callApiCompaniesMapping(self):
-        company_map = []
-        try:
-            url = "https://tata.agent3.net/api/accounts/all"
-            res = self.session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 10)
-            company_map = res.json()
-            company_map = company_map.get("results", [])
-        except Exception:
-            print "\nError in getCompaniesMapping\n",traceback.format_exc()
-        return company_map
     
     def getNews(self, company_id):
         from_date = (datetime.date.today() - relativedelta.relativedelta(months=+1)).strftime("%Y-%m-%d") + "T15:42:29.218Z"
@@ -110,66 +82,7 @@ class Agent3Crawler(object):
             print "Error in convertToFormat",traceback.format_exc()
         return output
 
-    def updateCompanyMapp(self):
-        doc = self.mongo_db["agent3CompaniesMap"].find_one()
-        if doc and "crawled_time" in doc:
-            last_crawl_time = doc["crawled_time"]
-            time_now = int(time.time())
-            time_diff = datetime.timedelta(seconds = time_now - last_crawl_time)
-            time_diff = time_diff.days
-            if time_diff > 7:
-                self.saveCompaniesMapping()
-        else:
-            self.saveCompaniesMapping()
-            
-            
-    def matchName(self, stripped_comp_name, comp_id_list):
-        top_scorer = {}
-        comp = ' ' + self.cleanString(stripped_comp_name) + ' '
-        
-        for agent_dict in comp_id_list:
-            agent_comp = ' ' + agent_dict["name"] + ' '
-            score = fuzz.token_sort_ratio(comp, agent_comp)
-            agent_dict.update({"score" : score})
-        comp_id_list = sorted(comp_id_list, key=lambda x:x["score"], reverse = True)
-        # score_list = [i for i in score_list if i[1] > 90]
-        top_scorer_temp = comp_id_list[0]
-        if top_scorer_temp["score"] > 90:
-            top_scorer = top_scorer_temp
-        return top_scorer
     
-    def cleanString(self, comp_name):
-       comp_name = comp_name.lower().strip()
-       comp_name = re.sub(r"&", "and", comp_name)
-       comp_name = re.sub(r"[^a-z\d]", " ", comp_name)
-       comp_name = re.sub(r"\s+", " ", comp_name)
-       comp_name = comp_name.strip()
-       return comp_name
-    
-    
-    def getMatchedId(self, stripped_comp_name):
-        
-        output = {
-            "matched_id" : "",
-            "agent3_comp_name" : "" 
-                  }
-        try:
-            matched_id = ""
-            cursor = self.mongo_db["agent3CompaniesMap"].find()
-            comp_id_list = []
-            for item in cursor:
-                curr_dict = {}
-                curr_dict["id"] = item["id"]
-                curr_dict["name"] = self.cleanString(item["name"])
-                comp_id_list.append(curr_dict)
-            matched_dict = self.matchName(stripped_comp_name, comp_id_list)
-            if matched_dict:
-                output["matched_id"] = matched_dict["id"]
-                output["agent3_comp_name"] = matched_dict["name"]
-                
-        except Exception:
-            print "ERROR in getMatchedId", traceback.format_exc()
-        return output
 
     def extractAgent3(self, gearmanjob, gearmandata ):
         print "call received........\n"
@@ -195,8 +108,8 @@ class Agent3Crawler(object):
                 self.session = pickle.loads(data_dict["req_obj_agent3"])
                 # #temporary fix for demo
                 # self.session = self.agent3_obj.getSession()                
-                self.updateCompanyMapp()
-                agent3_out = self.getMatchedId(stripped_comp_name) #funtion to match company and return agent3Id
+                
+                agent3_out = self.agent3_obj.getMatchedId(stripped_comp_name, self.session) #funtion to match company and return agent3Id
                 agent3_id = agent3_out["matched_id"]
                 agent3_comp_name = agent3_out["agent3_comp_name"]
                 if agent3_comp_name and agent3_id:

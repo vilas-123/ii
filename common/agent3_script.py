@@ -41,7 +41,7 @@ class Agent3Functions(object):
         # self.topics_map = self.updateTopicsMapp()
         self.comp_id_list = list(self.mongo_db["agent3CompaniesMap"].find())
         self.sample_mongo_person = self.mongo_db["agent3employees"].find_one()
-        if "_id" in self.sample_mongo_person:
+        if self.sample_mongo_person and "_id" in self.sample_mongo_person:
             del self.sample_mongo_person["_id"]
 
     # def getSession(self):

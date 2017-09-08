@@ -58,8 +58,26 @@ class OverviewPivotal():
             print traceback.format_exc()
         return hierarchy_data
     
+    
+    def arbiter(self, duns_id, recrawler_status):
+        hierarchy_data = {}
+        pummel = True
+        if duns_id and not recrawler_status:
+            req_obj = {
+                "duns_id" : duns_id,
+                "collection_name" : "companyHierarchyData"
+            }
+            print "Searching in Assist DataBase"
+            
+            hierarchy_data =  self.mongo_obj.getAssist(req_obj)
+            if hierarchy_data:
+                pummel = False
+                print "Got data in Assist DataBase"
+        if pummel:
+            hierarchy_data = self.companyHierarchy(duns_id)
+        return hierarchy_data            
+
     def overviewPivotalCrawler(self, gjob, gdata ):
-        
         data_dict = json.loads(gdata.data)
         company_dict = data_dict["company_data"]
         country_code = ""
@@ -73,6 +91,7 @@ class OverviewPivotal():
         unique_id = data_dict["unique_id"]
         data_from_mongo = data_dict[unique_id].get("pivotal", {})
         crawl_status = data_dict[unique_id].get("pivotal_crawl_status", True)
+        recrawler_status = data_dict.get("recrawler_status",False)
         headquarter = ""
         
         if company_dict:
@@ -88,7 +107,8 @@ class OverviewPivotal():
             overview_json = json.load(open("./overview/overview.json", "r"))
             try:
                 company_data = self.searchCompanyWithDuns(duns_id)
-                hierarchy_data = self.companyHierarchy(duns_id)
+                hierarchy_data = self.arbiter(duns_id,recrawler_status)
+                # hierarchy_data = self.companyHierarchy(duns_id)
                 if company_data:
                     address = company_data["address"]["line1"] + ", " + company_data["address"]["town"] + ", " + company_data["address"]["country"] + ", " + company_data["address"]["postalcode"]
                     if "Headquarters" in company_data["familyTreeRoles"]:

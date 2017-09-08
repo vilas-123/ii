@@ -62,6 +62,7 @@ class OverviewPivotal():
     def arbiter(self, duns_id, recrawler_status):
         hierarchy_data = {}
         pummel = True
+        print "duns_id : ",duns_id ,":::::::::::::  recrawler_status : ",recrawler_status
         if duns_id and not recrawler_status:
             req_obj = {
                 "duns_id" : duns_id,
@@ -74,6 +75,7 @@ class OverviewPivotal():
                 pummel = False
                 print "Got data in Assist DataBase"
         if pummel:
+            print "Pummeling the source"
             hierarchy_data = self.companyHierarchy(duns_id)
         return hierarchy_data            
 
@@ -91,7 +93,7 @@ class OverviewPivotal():
         unique_id = data_dict["unique_id"]
         data_from_mongo = data_dict[unique_id].get("pivotal", {})
         crawl_status = data_dict[unique_id].get("pivotal_crawl_status", True)
-        recrawler_status = data_dict.get("recrawler_status",False)
+        recrawler_status = data_dict[unique_id].get("pivotal_crawl_status", False)
         headquarter = ""
         
         if company_dict:

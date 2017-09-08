@@ -39,13 +39,26 @@ class MongoGetStore(object):
         result = {}
         duns_id = req_obj["duns_id"]
         collection_name = req_obj["collection_name"]
+        company_name = ""
+        company_search = False
+        if "company_name" in req_obj:
+            result = []
+            company_name = req_obj["company_name"]
+            company_search = True
+            
         try:
             source_collection = self.assist_db[str(collection_name)]
-            records = source_collection.find({"duns": duns_id})
-            # records = source_collection.find({})
-            for record  in records:
-                del record["_id"]
-                result = record
+            if company_search:
+                if company_name:
+                    records = source_collection.find({"name": {"$regex": "^"+company_name, "$options": "i"}})
+                    for record  in records:
+                        del record["_id"]
+                        result.append(record)
+            else:
+                records = source_collection.find({"duns": duns_id})
+                for record  in records:
+                    del record["_id"]
+                    result = record
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result

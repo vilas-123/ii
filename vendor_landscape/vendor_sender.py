@@ -80,6 +80,9 @@ class OverviewSender(object):
                     
 
                     if fresh_data_keys:
+                        
+                        print "fresh"
+                        
                         temp = vendor_dict_received["pivotal"]
                         
                         final_data_dict = {"duns_id": str(duns_id), "company_data" : [], "source_link": [temp["source_link"]]}
@@ -112,7 +115,7 @@ class OverviewSender(object):
                                         "source_name":"pivotal",
                                         "upvote":0,
                                         "net_result":0,
-                                        "tab_name":"vendors_data",
+                                        "tab_name":"vendor",
                                         "downvote":0,
                                         "id": str(time.time()).split(".")[0] + "_" + str(i),
                                         "source_link":"https://client-beta.pivotal.iq/api/company/install-view/" + str(duns_id)
@@ -133,6 +136,7 @@ class OverviewSender(object):
                                                          "company_data": final_data_dict, "source_name" : "pivotal", "duns_id" : duns_id })
                         final_data_dict["company_data"] = final_list_ui
                     else:
+                        print "not fresh"
                         final_data_dict = vendor_dict_data["pivotal"]
                         temp = []
                         if "company_data" in final_data_dict:
@@ -149,7 +153,7 @@ class OverviewSender(object):
                                         "source_name":"pivotal",
                                         "upvote":upvote,
                                         "net_result":net_result,
-                                        "tab_name":"vendors_data",
+                                        "tab_name":"vendor",
                                         "downvote":down_vote,
                                         "id": id_val,
                                         "source_link":"https://client-beta.pivotal.iq/api/company/install-view/" + str(duns_id)

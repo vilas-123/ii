@@ -388,6 +388,25 @@ class Runner(object):
                 sitelink.append(each.values())
         return sitelink
 
+    
+    
+    def arbiter(self, company_name):
+        search_data = []
+        req_obj = {
+            "duns_id" : "",
+            "collection_name" : "companySearchData",
+            "company_name" : company_name
+        }
+        print "Searching in Assist DataBase"
+            
+        search_data =  self.mongo_obj.getAssist(req_obj)
+        if search_data:
+            print "Got data in Assist DataBase"
+        else:
+            print "pummeling from the source"
+            search_data = self.searchCompany(company_name)
+        return search_data  
+    
     def searchCompany(self, company_name):
         search_data = []
         url = 'https://client-beta.pivotal.iq/api/company?companyName='+ company_name + '&pageSize=100'
@@ -414,7 +433,8 @@ class Runner(object):
         stage_1_list =  self.multitask_obj.job_submitter(query, req)
         # print "\t=-=-=-=stage1=-=-=-="
         # print json.dumps(stage_1_list, indent=4), type(stage_1_list)
-        data_pivot = self.searchCompany(query)
+        # data_pivot = self.searchCompany(query)
+        data_pivot = self.arbiter(query)
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
         kable_iv = vascodafrog(kable_iv, input_list, type_value = "discover")
         kable_iv = vascodafrog(kable_iv, data_pivot, type_value = "pivotal")

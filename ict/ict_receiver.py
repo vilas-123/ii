@@ -44,7 +44,6 @@ class IctReceiver(object):
         data_dict[unique_id] = {}
         data_dict["stored_data"] = []
         crawl_status_list = []
-        crawl_status = False
         if company_dict:
             company_id = company_dict[0]["id"]
             duns_id = company_dict[0].get("duns", "")
@@ -75,7 +74,6 @@ class IctReceiver(object):
         print "\n inside ictReceiver ........",json.dumps(data_dict, indent = 4)
         try:
             if any(crawl_status_list) or not crawl_status_list:
-                data_dict["recrawler_status"] = crawl_status
                 self.gm_client.submit_job(str(self.worker_names["ict_kable"]), json.dumps(data_dict), background= True)
                 self.gm_client.submit_job(str(self.worker_names["ict_pivotal"]), json.dumps(data_dict), background= True)
 

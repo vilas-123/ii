@@ -11,6 +11,7 @@
     "gearmanip_selenium":"localhost",
     "gearmanport_selenium":"4730",
     "mongo_data_dump_db" : "tata_company_data",
+    "mongo_assist_data_dump_db" : "tata_company_pivotal_data",
     "overview_collection" : "tata_overview_collection",
     "swot_collection" : "tata_swot_collection",
     "geographic_collection" : "tata_geographic_collection",

@@ -36,7 +36,7 @@ class VendorReceiver():
         data_dict[unique_id] = {}
         data_dict["stored_data"] = []
         crawl_status_list = []
-        crawl_status = False
+       
         
         if company_dict:
             company_id = company_dict[0]["id"]
@@ -67,7 +67,6 @@ class VendorReceiver():
             print "Exception in vendor receiver", e
 
         if any(crawl_status_list) or not crawl_status_list :
-            data_dict["re_crawl_status"] = crawl_status
             self.gm_client.submit_job(str(self.worker_names["vendor_pivotal"]), json.dumps(data_dict), background= True)
         
         if data_dict[unique_id] or data_dict["platform_redis_data"]:

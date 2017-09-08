@@ -38,6 +38,7 @@ class PivotalIQVendor():
     def arbiter(self, duns_id, recrawler_status):
         vendor_data = []
         pummel = True
+        print "duns_id : ",duns_id ,":::::::::::::  recrawler_status : ",recrawler_status
         if duns_id and not recrawler_status:
             req_obj = {
                 "duns_id" : duns_id,
@@ -70,7 +71,7 @@ class PivotalIQVendor():
             unique_id = data_dict["unique_id"]
             data_from_mongo = data_dict[unique_id].get("pivotal", {})
             crawl_status = data_dict[unique_id].get("pivotal_crawl_status", True)
-            recrawler_status = data_dict.get("re_crawl_status", False)
+            recrawler_status = data_dict[unique_id].get("pivotal_crawl_status", False)
             
             i = 0
             if crawl_status:

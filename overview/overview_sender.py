@@ -25,7 +25,7 @@ class OverviewSender(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
 
-        self.threshold = -1
+        self.threshold = -5
         self.cache_obj = PlatfromCacheDb()
         self.data_analyzer_obj = DataAnalyzer()
         self.mongo_obj = MongoGetStore()

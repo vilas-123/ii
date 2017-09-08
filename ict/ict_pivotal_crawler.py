@@ -97,6 +97,7 @@ class IctPivotalCrawler(object):
         spend_country_data = []
         pummel = True
         pummel_country_data = True
+        print "duns_id : ",duns_id ,":::::::::::::  recrawler_status : ",recrawler_status
         if duns_id and not recrawler_status:
             req_obj = {
                 "duns_id" : duns_id,
@@ -115,7 +116,7 @@ class IctPivotalCrawler(object):
 
         if pummel:
             print "Pummeling Both"
-            spend_data = self.installView(duns_id)
+            spend_data = self.spendView(duns_id)
             spend_country_data = self.spendViewCountry(duns_id)
         if pummel_country_data and not pummel:
             print "Pummeling Only For Spend_country_data"
@@ -255,9 +256,9 @@ class IctPivotalCrawler(object):
             timestamp = json_data["timestamp"]
             company_dict = json_data["company_data"]
             unique_id = json_data["unique_id"]
-            recrawler_status = json_data.get("recrawler_status",False)
             data_from_mongo = json_data[unique_id].get("pivotal", {})
             crawl_status = json_data[unique_id].get("pivotal_crawl_status", True)
+            recrawler_status =  json_data[unique_id].get("pivotal_crawl_status", False)
             json_data["data"] = data_from_mongo
             ppt_found_flag = json_data.get("ppt_found", False)
             crawler_data = {"crawled_timestamp": timestamp, "source_name" : "", "collection_name" : self.config["ict_collection"],"company_id" : "","company_name" : "", "company_data" : {}}

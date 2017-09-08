@@ -32,7 +32,7 @@ class UpdateFeedback(object):
         self.feedback_collection = self.company_db["feedback_collection"]
         self.mapping_dict = {"ict" : "tata_ict_collection", "swot" : "tata_swot_collection", "overview" : "tata_overview_collection",
         "strategy" : "tata_strategy_collection", "people" : "tata_people_collection", "geographic" : "tata_geographic_collection", "recent_development" : "tata_recent_development_collection",
-        "finance" : "tata_finance_collection"}
+        "finance" : "tata_finance_collection", "vendor" : "tata_vendor_collection"}
 
 
     def SpecialCase(self, data_dict, dump_doc, ict_update_flag):

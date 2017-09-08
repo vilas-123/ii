@@ -272,7 +272,7 @@ class PeopleSender(object):
 		dept_people = {}
 		try:
 			print "data received from these sources : \n", crawled_data.keys()
-			source_priority = ["discover", "insideview", "kable", "bloomberg", "zaubacorp"]
+			source_priority = ["discover", "insideview", "kable", "agent3", "bloomberg", "zaubacorp"]
 			# print json.dumps(crawled_data["insideview"]["company_data"], indent=4)
 			roots = []
 			for key in source_priority:
@@ -353,13 +353,13 @@ class PeopleSender(object):
 	def pptCall(self, data_for_ppt):
 		try:
 			ppt_data = []
-			if not data_for_ppt["ppt_found"] and not data_for_ppt["ppt_flag"]:
+			# if not data_for_ppt["ppt_found"] and not data_for_ppt["ppt_flag"]:
 
-				if 'data' in data_for_ppt and 'people' in data_for_ppt['data']:
-					if not len(data_for_ppt['data'].keys()) == 1:
-						del data_for_ppt['data']['people']
-				print "\ncall to ppt worker sent ...\n"
-				self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+			if 'data' in data_for_ppt and 'people' in data_for_ppt['data']:
+				if not len(data_for_ppt['data'].keys()) == 1:
+					del data_for_ppt['data']['people']
+			print "\ncall to ppt worker sent ...\n"
+			self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 		except Exception:
 			print "ERROR in pptCall\n",traceback.format_exc()
 
@@ -387,24 +387,25 @@ class PeopleSender(object):
 				for each_std_source in stored_list:
 					source_name = each_std_source["source_name"]
 					source_std_data = each_std_source["company_data"]
-					if source_name and source_name in crawled_dic and crawled_dic[source_name]:
-						is_diff = True if len(crawled_dic[source_name]) != len(source_std_data) else is_diff
-						if source_name not in selected_data : selected_data[source_name] = []
+					if source_name and (source_name in crawled_dic) and crawled_dic[source_name]:
+						if len(crawled_dic[source_name]) != len(source_std_data):
+							is_diff = True
+						
 						for each_std_dic in source_std_data:
 							got_fullName = False
 							for index,each_crl_dic in enumerate(crawled_dic[source_name]):
-								if "fullName" in each_crl_dic and "fullName" in each_std_dic and (re.sub(r"@#@upvote.*$", "", each_crl_dic["fullName"] ) == re.sub(r"@#@upvote.*$", "", each_std_dic["fullName"])):
-									got_fullName = True
-									is_diff = True if (((list(set(each_crl_dic.keys()).difference(set(each_std_dic.keys())))) or (list(set(each_std_dic.keys()).difference(set(each_crl_dic.keys()))))) or not all(map(lambda key: True if ((key in each_std_dic) and ((re.sub(r"@#@upvote.*$", "", each_crl_dic[key] ) == re.sub(r"@#@upvote.*$", "", each_std_dic[key])) if key == "fullName" else (each_std_dic[key] == each_crl_dic[key]))) else False ,each_crl_dic.keys()))) else is_diff
-									crawled_dic[source_name][index] = (each_crl_dic if (((list(set(each_crl_dic.keys()).difference(set(each_std_dic.keys())))) or (list(set(each_std_dic.keys()).difference(set(each_crl_dic.keys()))))) or not all(map(lambda key: True if ((key in each_std_dic) and ((re.sub(r"@#@upvote.*$", "", each_crl_dic[key] ) == re.sub(r"@#@upvote.*$", "", each_std_dic[key])) if key == "fullName" else (each_std_dic[key] == each_crl_dic[key]))) else False ,each_crl_dic.keys()))) else each_std_dic)
+								if 'department' in each_crl_dic and 'department' in each_std_dic and each_crl_dic['department'] == each_std_dic["department"]:
+									if "fullName" in each_crl_dic and "fullName" in each_std_dic and (re.sub(r"@#@upvote.*$", "", each_crl_dic["fullName"] ) == re.sub(r"@#@upvote.*$", "", each_std_dic["fullName"])):
+										got_fullName = True
+										is_diff = True if (((list(set(each_crl_dic.keys()).difference(set(each_std_dic.keys())))) or (list(set(each_std_dic.keys()).difference(set(each_crl_dic.keys()))))) or not all(map(lambda key: True if ((key in each_std_dic) and ((re.sub(r"@#@upvote.*$", "", each_crl_dic[key] ) == re.sub(r"@#@upvote.*$", "", each_std_dic[key])) if key == "fullName" else (each_std_dic[key] == each_crl_dic[key]))) else False ,each_crl_dic.keys()))) else is_diff
+										crawled_dic[source_name][index] = (each_crl_dic if (((list(set(each_crl_dic.keys()).difference(set(each_std_dic.keys())))) or (list(set(each_std_dic.keys()).difference(set(each_crl_dic.keys()))))) or not all(map(lambda key: True if ((key in each_std_dic) and ((re.sub(r"@#@upvote.*$", "", each_crl_dic[key] ) == re.sub(r"@#@upvote.*$", "", each_std_dic[key])) if key == "fullName" else (each_std_dic[key] == each_crl_dic[key]))) else False ,each_crl_dic.keys()))) else each_std_dic)
 							if (not got_fullName) and ("fullName" in each_std_dic and each_std_dic["fullName"]):
 								is_diff = True
 								# crawled_dic[source_name].append(each_std_dic)
-								crawled_dic[source_name].append(each_std_dic)
 					elif source_name and source_std_data:
-						is_diff = True
+						# is_diff = True
+						print "WARNING : no data received from :",source_name, " so using old data from DB"
 						crawled_dic[source_name] = source_std_data
-						# selected_data[source_name] = source_std_data
 
 			for source,val in crawled_dic.iteritems():
 				new_data[source]["company_data"] = val
@@ -425,7 +426,7 @@ class PeopleSender(object):
 		socket_id = data_dict.get("socket_id","")
 		channel = data_dict.get("channel","")
 		data_from_redis = data_dict.get("db_data_source",False)
-		ppt_flag = data_dict.get("ppt_flag", False)
+		ppt_flag = data_dict.get("ppt_found", False)
 		new_company_flag = False
 		dept_people = {}
 		replica = {}
@@ -533,15 +534,14 @@ class PeopleSender(object):
 					people_list = [emp for emp in people_list if "root" not in emp]
 					replica = self.createReplica(people_list, source_link)
 					data_to_node['people_data']['replica'] = replica
-
 					dept_people = self.prepareDeptwiseData(crawled_data, company_name)
 
 					data_to_node = self.createDataForUI(dept_people, data_to_node)
 
 					if "people_data" in data_to_node:
 						data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
-					
-					if (call_from == "receiver" and not ppt_flag) or (call_from == "accumulator" and is_diff):
+						
+					if (call_from == "receiver" and not ppt_flag) or (call_from == "accumulator" and is_diff) or not ppt_flag:
 						self.pptCall(data_for_ppt)
 	
 
@@ -555,6 +555,7 @@ class PeopleSender(object):
 				redis_data = self.cache_obj.getTabData("people", company_id)
 				if (call_from == "receiver") or (call_from == "accumulator" and is_diff) or not redis_data:
 					print "saving data in redis ..."
+					data_to_node["source_list"] = crawled_data.keys()
 					self.cache_obj.storeTabData("people", company_id, data_to_node, replica, crawled_timestamp_dict)
 
 

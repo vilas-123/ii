@@ -601,7 +601,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
         localStorage.setItem('ict',JSON.stringify(ict_data.ict_data));
         ict_data.ict_data = ict_data.ict_data.company_data;
 
-        if (ict_data.ict_data.country_segment_list) {
+        if (checkObject(ict_data.ict_data.country_segment_list) ) {
 
             createCountrySelector(ict_data.ict_data.country_segment_list);
         }else {

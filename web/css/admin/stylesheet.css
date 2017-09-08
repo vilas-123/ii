@@ -20,20 +20,22 @@ ul.breadCrumb li a {color: #fff;text-decoration: none;}
 ul.breadCrumb li a:hover {color: #fff;text-decoration: underline;}
 .bootstrap-select:not([class*=col-]):not([class*=form-control]):not(.input-group-btn) {width: 130px;}
 .navbar-form .form-control.domainNameFilter {width: 285px;}
-.date {font-size: 14px; color: #fff; padding-left: 20px;}
+.date {font-size: 14px; color: #fff; /*padding-left: 20px;*/}
 .date span {margin-right: 10px;}
 thead {background: #cfd8e3;}
 .tableContainer {padding: 0px 0 0 0; border-radius: 3px;
-	box-shadow: 0px 1px 5px #2369bc; background: #fcfdfe; overflow: hidden;}
+	box-shadow: 0px 1px 5px #2369bc; background: #fcfdfe; overflow: hidden; width: 100%;}
 .table>thead>tr>th {border-bottom: 0px;}
 table td.centiments, table th.centiments {text-align: center; align-items: center; }
+
+
 .feedbackRow {color: #1970a7;}
 .form-control {box-shadow: 0px 0px 3px #2369bc;}
 .input-daterange {width: 220px; /*padding: 0px 10px; background: #1a59a2; border-radius: 3px;*/}
 .input-daterange input {width: 50%; background: #1a59a2 url(../../images/admin/icon/callendar.png) 90px center no-repeat;
 	color: #fff; font-size: 12px; text-align: left;}
 .navbar-form .input-daterange>.form-control {width: 50%; border:0px;}
-.filters {margin-right: -10px; margin-left: -10px;}
+.filters {/*margin-right: -10px; margin-left: -10px;*/ padding: 0px 0px;}
 .navbar-right {margin-right: -30px;}
 .subHeader .navbar-form {float: right;}
 .TableHeading {background: #c4cfdc; font-weight: 700; padding: 15px 20px; font-size: 14px; margin-bottom: 3px solid #fff;}
@@ -83,7 +85,7 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .commun_profile_Wrp .list-group-item {font-size: 12px; padding: 5px 15px;}
 .commun_profile_Wrp .list-group-item .badge {padding: 3px 7px; width: 150px; border-radius: 0px;
     background: none;}
-.commun_onlineUsersList {padding-right: 10px; /*height: 303px; */overflow-y: auto;}
+.commun_onlineUsersList {/*padding-right: 10px;*/ /*height: 303px; */overflow-y: auto;}
 .commun_onlineUsersList .profileThum {width: 40px; height: 40px; border-radius: 40px;
 	background: url(../../images/admin/user-icon.png) center center no-repeat;}
 .commun_onlineUsersList .list-group-item span {display: block;}
@@ -128,7 +130,7 @@ button {outline: 0px!important;}
   background-size: 50%;
   display: block;*/
 }
-.notification {width: 20px; height: 20px;  float: left; margin-right: 20px;
+.notification {width: 20px; height: 20px;  float: left; margin-right: 30px;
   background: #fff url(../../images/admin/icon/chat.png) center center no-repeat; position: relative;}
 .notification_no {    background: #000 ;
     border-radius: 10px;
@@ -151,29 +153,19 @@ button {outline: 0px!important;}
   .errorOverlay {position: absolute; width: 100%; margin-top: 45%; text-align: center; color: #E1434D; display: none;}
 
 /*************nice scrollbar style*********/
-/*#boxframe {
-  position:absolute;
-  top:28px;
-  left:420px;
-  width:400px;
-  height:300px;
-  overflow:auto;
-  border: 2px solid #0F0;
-}
 
-.nicescroll-cursors {
-  background-color: #505458!important;
-}*/
-
-.scrollbox3 {
+#scrollbox3 {
     overflow: auto;
     /*width: 400px;
-    height: 360px;*/
-    /*width: 100%;*/
-    padding: 0 0px 0 0;
-    /*border: 1px solid #b7b7b7;*/
+    height: 360px;
+    padding: 0 5px;*/
+    border: 1px solid #b7b7b7;
 }
 
+/*#scrollbox3 p {
+    width: 600px;
+}
+*/
 .track3 {
     width: 10px;
     background: rgba(0, 0, 0, 0);
@@ -183,14 +175,8 @@ button {outline: 0px!important;}
     transition: background 250ms linear;
 }
 
-.track3:hover,
-.track3.dragging {
-    background: #d9d9d9; /* Browsers without rgba support */
-    background: rgba(0, 0, 0, 0.15);
-}
-
 .handle3 {
-    width: 7px;
+     width: 7px;
     right: 0;
     background: #999;
     background: rgba(0, 0, 0, 0.4);
@@ -199,24 +185,77 @@ button {outline: 0px!important;}
     transition: width 250ms;
 }
 
-.track3:hover .handle3,
-.track3.dragging .handle3 {
-    width: 5px;
+
+.horizontal-track2 {
+    width: 100%;
+    height: 7px;
+    background: #e4e6e3;
+   /* border: 1px solid #dfdfdd;*/
 }
+
+.horizontal-handle2 {
+    height: 10px;
+    background: #999;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 7px;
+    -webkit-transition: width 250ms;
+    transition: width 250ms;
+}
+
+/*.corner2 {
+    width: 17px;
+    height: 17px;
+    background: #e4e6e3;
+    border: 1px solid #dfdfdd; 
+}*/
+
 /*************nice scrollbar style ends *********/
+.table>tbody>tr>td, .table>tbody>tr>th, .table>tfoot>tr>td, .table>tfoot>tr>th, .table>thead>tr>td, .table>thead>tr>th {/*white-space: nowrap;*/}
+#displayBord , #displayBord2 {display: none;}
+
+/***** table column width defined******/
+table tr td {overflow: hidden; text-overflow: ellipsis; word-break: break-all;}
+/*#feedback_table tr td:nth-child(1){
+    width:60%;
+}
+#feedback_table tr td:nth-child(2){
+    width:60%;
+}
+#feedback_table tr td:nth-child(3){
+    width:60%;
+}
+#feedback_table tr td:nth-child(4){
+    width:60%;
+}
+#feedback_table tr td:nth-child(5){
+    width:60%;
+}
+#feedback_table tr td:nth-child(6){
+    width:60%;
+}
+#feedback_table tr td:nth-child(){
+    width:60%;
+}*/
+
+.table>tbody>tr>td, .table>tbody>tr>th, .table>tfoot>tr>td, .table>tfoot>tr>th, .table>thead>tr>td, .table>thead>tr>th {
+  /*padding: 8px 20px;*/
+}
 
 
 
 @media only screen and (max-width: 992px) {
 	.subHeader .navbar-form {float: left;}
+  .date {padding-left: 0px;}
 }
 
 @media only screen and (max-width: 767px) {
 	.usr {float: left;}
 
 	.date {padding-left: 0px;}
+  .date span {display: none;}
 	.navbar-form {border: 0px; box-shadow: none;}
-	.subHeader .navbar-form {float: left;}
+	.subHeader .navbar-form {float: left; margin-top: 0px; margin-bottom: 0px;}
+  .navbar-form {padding: 10px 15px;}
 	.tableContainer {margin: 20px auto 0 auto;}
 }
 
@@ -239,3 +278,4 @@ button {outline: 0px!important;}
   padding-right:0;
   padding-left:0;
 }
+

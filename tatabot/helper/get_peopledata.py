@@ -363,13 +363,13 @@ class getLinkedData():
 							del flatten_data[key]["hashtags_most_used"]
 							
 						for k,v in flatten_data[key].iteritems():
-							if v and isinstance(v, list) and all(isinstance(x, str) for x in v):
+							if v and isinstance(v, list) and (all(isinstance(x, str) for x in v) or all(isinstance(x, unicode) for x in v)):
 								if k in self.key_syn:
 									to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   '
 								else:
 									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   '
-								for val in v:
-									to_send += str(unidecode(val)) + ','
+								# for val in v:
+								to_send += ' , '.join([str(unidecode(val)) for val in v])
 								if to_send:
 									to_send += ' <br><br>'
 							elif v and isinstance(v, list) and not all(isinstance(x, str) for x in v):

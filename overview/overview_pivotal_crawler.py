@@ -96,8 +96,8 @@ class OverviewPivotal():
                     summary = company_data.get("summary", "")
                     no_of_emp = company_data.get("employees", "")
                     website = company_data.get("url", "")
-                    overview_json["overview"]["description"] = summary
-                    overview_json["overview"]["summarized_description"] = self.summarize_obj.run(summary)
+                    overview_json["overview"]["description"] = re.sub("<.*?>", "", summary)
+                    overview_json["overview"]["summarized_description"] = self.summarize_obj.run(re.sub("<.*?>", "", summary))
                     overview_json["overview"]["website"] = company_data["url"]
                     overview_json["overview"]["address"] = address
                     overview_json["overview"]["employees"] = no_of_emp
@@ -105,6 +105,8 @@ class OverviewPivotal():
                     overview_json["overview"]["duns"] = duns_id
                     overview_json["overview"]["cuid"] = ""
                     overview_json["overview"]["headquarter"] = headquarter
+                    overview_json["overview"]["founder"] = ""
+                    overview_json["overview"]["geographic_presence"] = ""
                     # overview = {
                     #     "founded" : "",
                     #     "class": "",

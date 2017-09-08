@@ -665,8 +665,17 @@ width: 100%;
   box-shadow: 0px 0px 5px #62787b;
 }
  .btn-flat a{ text-decoration: none;color: #0695cb; }
-
-
+ .notification {width: 20px; height: 20px;  float: right; margin: 8px 20px 0 0;
+  background: url(../../images/bell-icon.png) center center no-repeat; position: relative;}
+.notification_no {    background: #2EAB1A;
+    border-radius: 10px;
+    color: #fff;
+    position: absolute;
+    margin: 2px 0px 0 14px;
+    text-align: center;
+    font-size: 9px;
+    padding: 3px 5px;
+    cursor: pointer;}
 
 
 
@@ -834,15 +843,5 @@ width: 100%;
   .bottom .input{
     top: 14px;
   }
-
-
-
-
-
-
-
-
-
-
 
 }

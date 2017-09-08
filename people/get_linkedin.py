@@ -9,6 +9,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.desired_capabilities import DesiredCapabilities
 from helper.cleaner import Cleaner
+from people.agent3 import Agent3
 import time
 import re
 from bs4 import BeautifulSoup
@@ -18,6 +19,7 @@ class GetHandles(object):
 	
 	def __init__(self):
 		self.cln_obj = Cleaner()
+		self.agent3_obj = Agent3()
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.user_key = "01dd73bcbbdfb9ae76af99f0e0a7a677"
 		self.url = "https://api.crunchbase.com/v/3/odm-people"
@@ -80,16 +82,10 @@ class GetHandles(object):
 		discover_session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
 		return discover_session
 		
-	def discoverSearch(self, name, company=""):
+	def discoverSearch(self, output, name, company=""):
 		name = name.encode('utf-8')
 		company = company.encode('utf-8')
-		output = {
-			"name": name.title(),
-			"company": company.title(),
-			"twitter": "", 
-			"linkedin": "",
-			"source": "discoverorg"
-		}
+		output["source"] = "discoverorg"
 		discover_session = requests.Session()
 		try:
 			name = name.lower().strip()
@@ -105,6 +101,8 @@ class GetHandles(object):
 		except Exception:
 			print "ERROR in Discover search ...\n",traceback.format_exc()
 		discover_session.close()
+		print "Linkedin ==> ", output["linkedin"]
+		print "Twitter ==> ", output["twitter"]
 		return output
 
 	def companyMatch(self, discover_company, company):
@@ -153,14 +151,8 @@ class GetHandles(object):
 						break
 		return output
 		
-	def crunchbase(self, name, company=""):
-		output = {
-					"name": name.title(),
-					"company": company.title(),
-					"twitter": "", 
-					"linkedin": "",
-					"source": "crunchbase"
-				}
+	def crunchbase(self, output, name, company=""):
+		output["source"] = "crunchbase"
 		try:
 			print "inside crunchbase"
 			company = company.lower().strip()
@@ -201,7 +193,8 @@ class GetHandles(object):
 							break
 		except Exception:
 			print "ERROR in CrunchBase API call ...\n",traceback.format_exc()
-		print json.dumps(output, indent = 4)
+		print "Linkedin ==> ", output["linkedin"]
+		print "Twitter ==> ", output["twitter"]
 		return output
 
 	def matchPerson(self, results, name):
@@ -268,15 +261,9 @@ class GetHandles(object):
 			name = " ".join(split_name)
 		return name
 
-	def linkedinSearch(self, name, company, linkedin_session, csrf_token, user_agent):
+	def linkedinSearch(self, output, name, company, linkedin_session, csrf_token, user_agent):
 		# self.loginLinkedin()
-		output = {
-				"name": name.title(),
-				"company": company.title(),
-				"twitter": "", 
-				"linkedin": "",
-				"source": "linkedin"
-			}
+		output["source"] = "linkedin"
 		try:
 			name = self.nameCleaner(name)
 			search_phrase = name + ' ' + company
@@ -387,16 +374,29 @@ class GetHandles(object):
 		result = {}
 		if not go_on_linkedin:
 			return result
-		print "searching in crunchbase ..."
+
 		self.comp_strip_name = comp_strip_name.lower().strip()
 		self.company_clean_name = self.getCompanyCleanName(company).lower().strip()
-		result = self.crunchbase(name, company)
+		
+		output = {
+			"name": name.title(),
+			"company": company.title(),
+			"twitter": "", 
+			"linkedin": "",
+			"source": ""
+		}
+		
+		print "searching in agent3"
+		result = self.agent3_obj.getAgent3Profile(output, name, company, comp_strip_name)
+		if ("linkedin" not in result) or (not result["linkedin"]):
+			print "searching in crunchbase ..."
+			result = self.crunchbase(output, name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):
 			print "searching in discoverOrg ..."
-			result = self.discoverSearch(name, company)
+			result = self.discoverSearch(output, name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):
 			print "searching in LinkedIn ..."
-			result = self.linkedinSearch(name, company, linkedin_session, csrf_token, user_agent)
+			result = self.linkedinSearch(output, name, company, linkedin_session, csrf_token, user_agent)
 		# if not result["linkedin"]:
 		# 	result = {}
 		return result

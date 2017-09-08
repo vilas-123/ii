@@ -45,7 +45,7 @@ class ComapanyOverview():
                 p.alignment = PP_ALIGN.RIGHT
                 run = p.add_run()
                 run.font.color.rgb = RGBColor(0, 0, 0)
-                run.text = kwargs.get('source_link')
+                run.text = 'Source Link'
                 hlink = run.hyperlink
                 hlink.address = kwargs.get('source_link')
                 font = run.font
@@ -78,7 +78,7 @@ class ComapanyOverview():
         text_frame.margin_bottom = Inches(0.05)
         text_frame.margin_top = Inches(0.05)
         run = p.add_run()
-        run.text = title.lstrip()
+        run.text = str(title).lstrip()
         font = run.font
         font.name = 'Calibri'
         font.size = Pt(22)
@@ -288,13 +288,13 @@ class ComapanyOverview():
                                     if len([i for i, j in zip(last, new) if i == j]) < 3:subsidiary_row_list.append(new)
                             else : subsidiary_row_list.append([name_0,name_1,""])
                     else : subsidiary_row_list.append([name_0,"",""])
-            else : subsidiary_row_list.append(["","",""])
+            # else : subsidiary_row_list.append(["","",""])
             
         if subsidiary_row_list or first_topic_dictionary or second_topic_dictionary:
             self.add_title_slide("Company Overview", path + ppt_name)
             
         if first_topic_dictionary or second_topic_dictionary:                
-            slides, shapes = self.slide_shapes(11, source = data_link)
+            slides, shapes = self.slide_shapes(11, source_link = data_link)
             text_frame = shapes.title.text_frame
             self.title_style(text_frame, "Company Overview")            
             width_dim1=5.5
@@ -374,7 +374,7 @@ class ComapanyOverview():
                         paragraph.alignment = PP_ALIGN.CENTER
                         text_frame.word_wrap = True
                         if isinstance(values, list):table.cell(i, c).text = " ".join(values)
-                        else: table.cell(i, c).text = str(values)   
+                        else: table.cell(i, c).text = str(values.encode('utf-8'))   
                                 
                 self.headingDesign(slides, shapes, left, top_dim, width_dim2, height_dim = 0.35, text = "Key Facts")
                 
@@ -386,7 +386,7 @@ class ComapanyOverview():
             slide_list = self.chunks_by_rows(subsidiary_row_list,15,5)
             for subsidiary_row_list in slide_list:
                 if slide_list.index(subsidiary_row_list) == 2 :break
-                slides, shapes = self.slide_shapes(11, source = data_link)
+                slides, shapes = self.slide_shapes(11, source_link = data_link)
                 text_frame = shapes.title.text_frame
                 self.title_style(text_frame, "Company Overview")
                 cols = 3

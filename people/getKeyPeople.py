@@ -7,17 +7,11 @@ import re
 import time,datetime
 from copy import deepcopy
 from people.traverse_tree import TraverseTree
-from people.discoverPeople import KeyPeopleDiscover
-from people.kablePeople import KeyPeopleKable
-from people.zaubaPeople import KeyPeopleZauba
-from people.insideView import InsideViewEmployees
-from people.insideViewApi import InsideViewApi
 from people.constructTree import ConstructTree
 from bs4 import BeautifulSoup
 from common.mongo_get_store import MongoGetStore
 from common.platform_redis import PlatfromCacheDb
 from socketIO_client import SocketIO
-from common.bloombergCompanyInfo import BloombergCrawl
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 
@@ -34,12 +28,7 @@ class KeyPeople(object):
         self.send_to_aws = False
         self.tree_obj = ConstructTree()
         self.traverse_tree_obj = TraverseTree()
-        self.obj_discover = KeyPeopleDiscover()
-        self.obj_kable = KeyPeopleKable()
-        self.obj_zauba = KeyPeopleZauba()
-        self.obj_insideview = InsideViewEmployees()
         self.cache_obj = PlatfromCacheDb()
-        self.obj_iv_api = InsideViewApi()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as filename:
@@ -48,7 +37,6 @@ class KeyPeople(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["people"]),self.getKeyPeople)
-        self.bloom_obj = BloombergCrawl()
 
     def createSourceWiseData(self, db_data):
         output = {}
@@ -123,7 +111,9 @@ class KeyPeople(object):
                 discover_session = pickle.loads(data_dict["req_obj_discover"])
             if "req_obj_kable" in data_dict:
                 kable_session = pickle.loads(data_dict["req_obj_kable"])
-
+            if "req_obj_agent3" in data_dict:
+                agent3_session = pickle.loads(data_dict["req_obj_agent3"])
+            
             if company_dict:
                 if "stripped_country" in company_dict[0] and company_dict[0]["stripped_country"]:
                     country_code = company_dict[0]["stripped_country"]
@@ -138,7 +128,7 @@ class KeyPeople(object):
                 if "kable" in company_dict[0]["site_link"]:
                     kable_url = company_dict[0]["site_link"]["kable"]
                 ppt_found_flag = data_dict.get("ppt_found", False)
-                total_calls = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session)
+                total_calls = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session)
                 data_to_send = {
                         "company_dict" : company_dict,
                         "socket_id": socket_id,
@@ -153,7 +143,10 @@ class KeyPeople(object):
                 # if not redis_data or redis_recrawl_flag:
                 db_data = {}
                 db_data_source = ""
+                source_list = []
                 if redis_data:
+                    if "company_data" in redis_data and "source_list" in redis_data["company_data"]:
+                        source_list = redis_data["company_data"]["source_list"]
                     db_data = redis_data
                     db_data_source = "redis"
                     data_to_sender = deepcopy(data_to_send)
@@ -173,6 +166,9 @@ class KeyPeople(object):
                         })
                 if db_data and db_data_source != "redis":
                     db_data_source = "mongo"
+                    source_list = []
+                    for i in db_data:
+                        source_list.append(i["source_name"])
                     sourcewise_dict = self.createSourceWiseData(db_data)
                     mongo_recrawl_flag = self.getRecrawlFlagMongo(db_data)
                     data_to_sender = deepcopy(data_to_send)
@@ -187,8 +183,7 @@ class KeyPeople(object):
                     print "call sent to ",str(self.worker_config["people_sender"])," got data from mongo","\n"
                     self.gm_client.submit_job(str(self.worker_config["people_sender"]), json.dumps(data_to_sender), background= True)
                 #---- get all source data from mongo end ----
-                
-                if redis_recrawl_flag or mongo_recrawl_flag or not db_data: 
+                if redis_recrawl_flag or mongo_recrawl_flag or not db_data or (len(source_list) < total_calls): 
                     print "submitting request to insideview"
                     self.gm_client.submit_job(str(self.worker_config["people_insideview"]), json.dumps(data_to_send), background = True)
                     if country_code == "IN":
@@ -209,11 +204,16 @@ class KeyPeople(object):
                         data_to_send["session"] =  pickle.dumps(kable_session)
                         self.gm_client.submit_job(str(self.worker_config["people_kable"]), json.dumps(data_to_send), background = True)
 
+                    if agent3_session:
+                        print "submitting request to agent 3"
+                        data_to_send["session"] =  pickle.dumps(agent3_session)
+                        self.gm_client.submit_job(str(self.worker_config["people_agent3"]), json.dumps(data_to_send), background = True)
+                        
         except Exception:
             print "Error in getKey People:\n", traceback.format_exc()
         return json.dumps({})
 
-    def getTotalCalls(self,country_code,ticker, discover_url, discover_session, kable_url, kable_session):
+    def getTotalCalls(self,country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session):
         counter = 1 #iv call is fixed
         if country_code == "IN":
             counter +=1
@@ -222,6 +222,8 @@ class KeyPeople(object):
         if discover_url and discover_session:
             counter +=1
         if kable_url and kable_session:
+            counter +=1
+        if agent3_session:
             counter +=1
         return counter
 

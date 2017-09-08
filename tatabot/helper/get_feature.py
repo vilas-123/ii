@@ -938,6 +938,7 @@ def subsidiaryfeature(subsidiary,sequence,steps,lenght):
 
 
 def overviewFeature(overview_json, user_query, comp_data):
+    
     inner_key  = []
 
     response_text = ""
@@ -970,6 +971,8 @@ def overviewFeature(overview_json, user_query, comp_data):
                         else:
                             data_string = overview_data[word]
                         if data_string:
+                            if isinstance(data_string, int):
+                                data_string = str(data_string)
                             ptrn_dct[word] = overviewResp(company_name, word, data_string)
                             break
     except:
@@ -978,6 +981,8 @@ def overviewFeature(overview_json, user_query, comp_data):
     if not ptrn_dct:
         data_string = overview_data.get("description","")
         if data_string:
+            if isinstance(data_string, int):
+                data_string = str(data_string)      
             ptrn_dct["description"] = overviewResp(company_name, "description", data_string)
 
     response_text = ""
@@ -1045,6 +1050,7 @@ def strategyResp(word):
 
 
 def strategyFeature(strategy_data, query , comp_data):
+    
     response_text = ""
     catched_keywords = []
     try:
@@ -1355,14 +1361,14 @@ def personQueries(result_json, redis_data, user_query, session_id):
                 checked_keywords.append("region")
                 new_dct = {}
                 for emp_dct in new_people_json:
-                    if emp_dct["geography"] not in new_dct:
-                        new_dct[emp_dct["geography"]] = []
-                    new_dct[emp_dct["geography"]].append(emp_dct)
+                    if emp_dct["geography"].strip():
+                        if emp_dct["geography"] not in new_dct:
+                            new_dct[emp_dct["geography"]] = []
+                        new_dct[emp_dct["geography"]].append(emp_dct)
 
                 for region, each_list in new_dct.items():
                     response_text += "<b>"+region+"</b><br><br>"
                     for each in each_list[:10]:
-
                         name_html = "Name : "+ each["fullName"]
                         title_html = "Title : "+each["title"]
                         btn_html = "&nbsp;"+ each["button_html"]

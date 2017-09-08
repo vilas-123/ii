@@ -111,7 +111,7 @@ class CrAndRdPpt(object):
                 p.alignment = PP_ALIGN.RIGHT
                 run = p.add_run()
                 run.font.color.rgb = RGBColor(0, 0, 0)
-                run.text = kwargs.get('source')
+                run.text = 'Source Link'
                 hlink = run.hyperlink
                 hlink.address = kwargs.get('source')
                 font = run.font
@@ -220,8 +220,23 @@ class CrAndRdPpt(object):
          if len(chunks)>1 and len(chunks[-1]) < self.min_rows:
              chunks[-2] = chunks[-2] + chunks[-1]
              chunks.pop()
-         return  chunks 
-   
+         return  chunks
+        
+    def chunklist_by_wordlimit(self,element_list,max_word = 1900,max_rows = 8):
+        new_list = [[]]
+        count=0
+        row = 0
+        for element in element_list:
+            if len(element) > max_word:continue
+            count += len(element)
+            row +=1
+            if count <=max_word and row < max_rows : new_list[-1].append(element)
+            else :
+                new_list.append([element])
+                count = len(element)
+                row = 0
+        return new_list
+    
     def recentDev(self,redevdata, data_link, ppt_name):
         if redevdata:
             self.add_title_slide("Recent Developments",ppt_name)
@@ -230,7 +245,8 @@ class CrAndRdPpt(object):
         dev_data = collections.OrderedDict(sorted(redevdata.items()))
         for k,v in dev_data.items():
             
-            chunk_list = self.chunks_by_rows(v)                
+            # chunk_list = self.chunks_by_rows(v)
+            chunk_list = self.chunklist_by_wordlimit(v)                
             for val in chunk_list:                                
                 slides, shapes = self.slide_shapes(11, source = data_link)
                 text_frame = shapes.title.text_frame
@@ -239,22 +255,21 @@ class CrAndRdPpt(object):
                  
                 rows = len (val)+1
                 cols = 1                         
-                left = Inches(1.5)
+                left = Inches(0.5)
                 top = Inches(1.5)
-                width = Inches(10.0)
+                width = Inches(12.5)
                 height = Inches(0.5)            
                 table = slides.shapes.add_table(rows, cols, left, top, width, height).table            
-                table.columns[0].width = Inches(10) 
+                table.columns[0].width = Inches(12.5) 
                 table.cell(0, 0).text = k
-                
                 i=1           
-                for value in val:      
-                    table.cell(i, 0).text = value
+                for value in val:
+                    table.cell(i, 0).text = str(value.encode("utf-8")).replace('\n','')
                     cell = table.rows[i].cells[0]
                     paragraph = cell.text_frame.paragraphs[0]
                     paragraph.font.size = self.table_text_font_size
                     paragraph.font.color.rgb = RGBColor(12, 34, 56)
-                    paragraph.alignment = PP_ALIGN.JUSTIFY
+                    paragraph.alignment = PP_ALIGN.LEFT
                     i +=1    
             self.prs.save(ppt_name+'.pptx')
         return ppt_name+'.pptx'
@@ -336,12 +351,12 @@ class CrAndRdPpt(object):
         else:
             prs_arg = self.topic("ppt/default.pptx",company_name, path + ppt_name + ".pptx")
         self.prs = Presentation(prs_arg)
-        if os.path.isfile(path +'/'+ppt_name+'.pptx'):
-            os.remove(path +'/'+ppt_name+'.pptx')
+        # if os.path.isfile(path +ppt_name+'.pptx'):
+        #     os.remove(path +ppt_name+'.pptx')
         if function_name == 'recent_development':
-            link = self.recentDev(ppt_data, data_link, path +'/'+ ppt_name)
+            link = self.recentDev(ppt_data, data_link, path + ppt_name)
         if function_name == 'client_relation':
-            link = self.clientRelation(ppt_data, data_link, path +'/'+ppt_name)
+            link = self.clientRelation(ppt_data, data_link, path +ppt_name)
         if not save_in_other:
             self.deleteSlide(link, 0)
 

@@ -202,13 +202,13 @@ class OverviewSender(object):
                             sort_dict[data_key][inner_k] = inner_v
                             break
 
-            print "before", sort_dict
+            # print "before", sort_dict
 
             best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortOverview(sort_dict)
 
 
             source_link = ""
-            print "\nbest_score_key: ", best_score_key, "source_name", source_name
+            # print "\nbest_score_key: ", best_score_key, "source_name", source_name
             if best_score_key:
                 del overview_json["overview"][k]
                 overview_json["overview"][best_score_key] = sort_dict[source_name][best_score_key]

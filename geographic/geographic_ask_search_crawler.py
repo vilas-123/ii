@@ -166,7 +166,7 @@ class AskReport(object):
 								else:
 
 									response = requests.get("http://" + key, proxies = self.proxy_dict, timeout = 5)
-									print "link crawling  " + key + "  ------------>", response
+									# print "link crawling  " + key + "  ------------>", response
 									new_key =   "http://" + key
 								if response.content:
 									print "crawling for -------->  ", key
@@ -283,7 +283,7 @@ class AskReport(object):
 			return_data = list(set(return_data))
 			if return_data:
 				return_data = self.getCountryCodes(return_data)
-			print return_data
+			# print return_data
 			print "time----->", time.time() - st
 		except Exception as e:
 			print "Error in cityChecker", e, traceback.format_exc()

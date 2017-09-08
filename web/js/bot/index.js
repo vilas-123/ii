@@ -89,7 +89,16 @@ function clearHtml() {
         var source_links = "Source Link(s): ";
         for (var link_index in tab_data.source_link){
             var source_number = parseInt(link_index)+1;
-            source_links += `<a href="` +(tab_data.source_link)[link_index]+ `" target="_blank" style="color:#fff;"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+            var slink = (tab_data.source_link)[link_index];
+
+            if (!(slink.indexOf("http://") !==-1 || slink.indexOf("https://") !==-1)) {
+                var prefix = "http://";
+                if (slink.indexOf("www.") ==-1) {
+                    prefix+= "www."
+                }
+                slink = prefix+slink;
+            }
+            source_links += `<a href="` +slink+ `" target="_blank" style="color:#fff;"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
         }
 
         $(".source_links").append(source_links);
@@ -154,7 +163,7 @@ function checkObject(object){
             if (final_sum) {
                 for(var index in data_to_convert){
                     if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
-                    data_to_convert[index].value = (parseInt(data_to_convert[index].value)/final_sum)*100;
+                    data_to_convert[index].value = (parseFloat(data_to_convert[index].value)/final_sum)*100;
                 }
             }
         }else{
@@ -386,12 +395,12 @@ $(document).ready(function () {
         console.log("3423423423");
         return text.replace(urlRegex, function(url) {
             if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
-                return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
             }else if (url.indexOf("get the Report") !== -1) {
-                return '<a class = "dwnld-btn" href="' + url + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
+                return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
             }
             else {
-                return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
             }
 
         });
@@ -641,7 +650,10 @@ $(document).ready(function () {
         var outer_keys = data.attributes.attributes_data.outer_keys;
         var inner_keys = data.attributes.attributes_data.inner_keys;
         var tab_data = data.data_json;
-
+        console.log(typeof(outer_keys), typeof(inner_keys))
+        if ((inner_keys == undefined || inner_keys.length ==0) && (outer_keys == undefined || outer_keys.length == 0 )) {
+            $(".logo_middle").removeClass("logoTop");
+        }
         dataParser(data);
 
     }else{

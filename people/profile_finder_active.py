@@ -397,6 +397,7 @@ class ProfileFinder(object):
         company_id = data_dict.get("company_id", "")
         start_crawling_flag = True
         call_from_tatabot = False
+        found_in_blank_db = False
         if "start_crawling" in data_dict:
             start_crawling_flag = data_dict["start_crawling"]
 
@@ -452,9 +453,9 @@ class ProfileFinder(object):
                         print "Crawled Time difference (in seconds): ", time_diff
                         if time_diff < self.blank_profile_threshold:
                             print "Not crawling"
-                            start_crawling_flag = False
+                            found_in_blank_db = True
 
-                if not data_to_send and start_crawling_flag:
+                if not data_to_send and start_crawling_flag and not found_in_blank_db:
                     print "Data not found in DB"
                     if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
                         print "linked handle present in request data, hitting LinkedIn ..."

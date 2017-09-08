@@ -51,9 +51,6 @@ class DataAnalyzer(object):
         return current_data_dict, data_changed
     
     def recentGeoAnalyzer(self, stored_data_list, current_data_dict, ctype):
-        # import pdb
-        # pdb.set_trace()
-    
         data_changed = []
         for past_data_dict in stored_data_list:
             past_data = past_data_dict["company_data"]

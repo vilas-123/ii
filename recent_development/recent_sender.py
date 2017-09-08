@@ -78,7 +78,7 @@ class RecentDevSender(object):
 
                     if fresh_data_keys:
                         for sk, sv in recent_json.items():
-                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable"]:
+                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release"]:
                                 sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
 
                             recent_json[sk] = self.recentConversion(sv, timestamp)
@@ -253,7 +253,6 @@ class RecentDevSender(object):
 
         try:
             final_json = self.sorted_news_by_keywords(final_json)
-            print ""
             print json.dumps(final_json)
         except:
             print "error in sorting by keyword!"
@@ -311,43 +310,56 @@ class RecentDevSender(object):
                 if sorted_news.has_key(keyword):
                     pass
                 else : sorted_news.update({keyword : []})
-
-            grouped = 0
-            if grouping_flag == 0 and sorted_news:
-                keyword_matched_news=[]
-                keyword_group_news = sorted_news.copy()
-                other_news = sorted_news.get('others')
-                del keyword_group_news["others"]
-                for key, value in keyword_group_news.items():
-                    keyword_matched_news += value
-                sorted_news = {'keyword': keyword_matched_news,'others':other_news}
-                grouped = 1
-
-            if grouped == 1:
-                new_d = []
-                d = sorted_news.get('keyword')
-                news_ids = list(set([item.get('news_id') for item in d]))
-                for news_id in news_ids:
-                    news_dict = {}
-                    d_list = [d for d in sorted_news.get('keyword') if d.get('news_id') == news_id]
-                    keyword = [str(d.get('keyword')) for d in d_list ]
-                    keyword_index = (',').join([str(d.get('keyword_index')) for d in d_list])
-                    news_dict.update({'news_id':news_id, 'key':d_list[0].get('key'), 'news': d_list[0].get('news'),'keyword_index':keyword_index,'keyword': (',').join(keyword),'keyword_count':len(keyword)})
-                    new_d.append(news_dict)
-                if new_d: sorted_news.update({'keyword':sorted(new_d, key=lambda k: k['keyword_count'], reverse=True)})
-
+            
+            # grouped = 0
+            # if grouping_flag == 0 and sorted_news:
+            #     keyword_matched_news=[]
+            #     keyword_group_news = sorted_news.copy()
+            #     other_news = sorted_news.get('others')
+            #     del keyword_group_news["others"]
+            #     for key, value in keyword_group_news.items():
+            #         keyword_matched_news += value
+            #     sorted_news = {'keyword': keyword_matched_news,'others':other_news}
+            #     grouped = 1
+            # 
+            # if grouped == 1:
+            #     new_d = []
+            #     d = sorted_news.get('keyword')
+            #     news_ids = list(set([item.get('news_id') for item in d]))
+            #     for news_id in news_ids:
+            #         news_dict = {}
+            #         d_list = [d for d in sorted_news.get('keyword') if d.get('news_id') == news_id]
+            #         keyword = [str(d.get('keyword')) for d in d_list ]
+            #         keyword_index = (',').join([str(d.get('keyword_index')) for d in d_list])
+            #         news_dict.update({'news_id':news_id, 'key':d_list[0].get('key'), 'news': d_list[0].get('news'),'keyword_index':keyword_index,'keyword': (',').join(keyword),'keyword_count':len(keyword)})
+            #         new_d.append(news_dict)
+            #     if new_d: sorted_news.update({'keyword':sorted(new_d, key=lambda k: k['keyword_count'], reverse=True)})
+            #
+            
             news_year_list = news.keys()
             for year in news_year_list:
                 grouped_news = []
+                grouped_news_id=[]
                 grouped_other_news = []
+                grouped_other_news_id =[]
                 for key, news_list in sorted_news.items():
                     if key == 'others' :
-                        grouped_other_news = [str(news_dict.get('news')) for news_dict in  news_list if news_dict.get('key') == year]
+                        # grouped_other_news = [str(news_dict.get('news')) for news_dict in  news_list if news_dict.get('key') == year]
+                        grouped_other_news_id=[int(news_dict.get('news_id')) for news_dict in  news_list if news_dict.get('key') == year]
                     else :
-                        grouped_news += [str(news_dict.get('news')) for news_dict in  news_list if news_dict.get('key') == year]
-                grouped_news += grouped_other_news
-                if grouped_news: formated_sorted_news.update({str(year):grouped_news})
-
+                        # grouped_news += [str(news_dict.get('news')) for news_dict in  news_list if news_dict.get('key') == year]
+                        grouped_news_id += [int(news_dict.get('news_id')) for news_dict in  news_list if news_dict.get('key') == year]
+                # grouped_news += grouped_other_news
+                grouped_news_id += grouped_other_news_id
+                ordered_list = sorted(sorted(grouped_news_id), key = grouped_news_id.count, reverse=True)
+                grouped_news_id = sorted(set(ordered_list), key=lambda x: ordered_list.index(x))
+                # if grouped_news: formated_sorted_news.update({str(year):grouped_news})
+                if grouped_news_id:
+                    n=[]
+                    for i in grouped_news_id:
+                        n = [x.get('news','') for x in news_list_dict if x['news_id']== i]
+                        if n : grouped_news.append(n[0])
+                    if grouped_news :formated_sorted_news.update({str(year):grouped_news})     
         return formated_sorted_news
 
 

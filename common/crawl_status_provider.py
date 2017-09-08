@@ -7,10 +7,10 @@ def retreiveCrawlStatus( record, source, tab_name):
         "swot" : {"kable": 2592000},
         "recent_development" : {"kable": 604800, "bloomberg": 604800, "prnews": 604800, "agent3": 604800, "press_release" : 604800},
         "geographic" : {"kable": 2592000, "ask": 10368000, "excel": 10368000},
-        "ict" : {"kable": 2592000},
+        "ict" : {"kable": 2592000, "pivotal" : 2592000},
         "strategy" : {"sec" : 2592000, "investor_release" : 2592000},
         "finance" : {"kable" : 5260000, "yahoo": 5260000, "pivotal": 86400 },
-        "people" : {"discover" : 1296000, "kable" : 1296000, "insideview" : 1296000, "zaubacorp" : 1296000, "bloomberg" : 1296000},
+        "people" : {"discover" : 1296000, "kable" : 1296000, "insideview" : 1296000, "zaubacorp" : 1296000, "bloomberg" : 1296000, "agent3" : 1296000},
         "vendor" : {"pivotal" : 2592000}
     }
     crawl_status = False

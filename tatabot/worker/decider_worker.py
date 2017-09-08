@@ -55,12 +55,13 @@ class Decider():
         return redis_data
 
     def emitToUI(self, response_text, sessionId, suggestion, attributes, data_json, log_data,replica_json, company_id, unique_id):
-        print "emitted to ui"
-        print "channel: ", log_data["channel"]
-        print "Response: ", response_text
+        # print "emitted to ui"
+        # print "channel: ", log_data["channel"]
+        # print "Response: ", response_text
+        print json.dumps(log_data)
         data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json, "qid": unique_id, "user_id":log_data['user_id'], "company_id": company_id,
         "replica_json": replica_json }
-
+        
         socketIO.emit(self.emit_on, data_to_send)
         try:
             data_for_dashboard = {
@@ -291,10 +292,10 @@ class Decider():
                 redis_data["data_to_ui"] = False
                 redis_data["show_buttons"] = True
 
-            print "Suggestion: ", suggestion
-            print "Company Suggestion: ", company_suggestions
-            print "REDIS ==>", redis_data["data_to_ui"]
-            print "******"*10
+            # print "Suggestion: ", suggestion
+            # print "Company Suggestion: ", company_suggestions
+            # print "REDIS ==>", redis_data["data_to_ui"]
+            # print "******"*10
 
         except Exception, e:
             print "Error in Decider Worker:\n", traceback.format_exc()

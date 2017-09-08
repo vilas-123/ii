@@ -120,8 +120,8 @@ class ScrapOverview(object):
                     top_maximum_phrase_overview = self.topSortedMaximumPhrase(merged_extracted_overview)
                     # print "top_maximum_phrase_overview--------------",top_maximum_phrase_overview , "\n\n\nn\n\n\n"
                     sorted_length_overview = self.sortedLengthElemnt(top_maximum_phrase_overview)
-                    print "sorted_length_overviewr--------------",sorted_length_overview
-                    print "data_dict--------------",data_dict["data"]
+                    # print "sorted_length_overviewr--------------",sorted_length_overview
+                    # print "data_dict--------------",data_dict["data"]
                 except Exception as e:
                     print "\n Error in ScrapOverview main : ", traceback.format_exc()
                 data_dict["data"] = self.dataFormater(sorted_length_overview)

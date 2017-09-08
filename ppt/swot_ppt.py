@@ -27,7 +27,7 @@ class Swot_Ppt(object):
         p = text_frame.add_paragraph()
         p = text_frame.paragraphs[k]
         run = p.add_run()
-        run.text = title.lstrip()
+        run.text = str(title).lstrip()
         font = run.font
         run.font.color.rgb = RGBColor(255, 255, 255)
         #font.name = self.font_name
@@ -102,7 +102,7 @@ class Swot_Ppt(object):
                 p.alignment = PP_ALIGN.RIGHT
                 run = p.add_run()
                 run.font.color.rgb = RGBColor(0, 0, 0)
-                run.text = kwargs.get('source_link')
+                run.text = 'Source Link'
                 hlink = run.hyperlink
                 hlink.address = kwargs.get('source_link')
                 font = run.font
@@ -126,7 +126,7 @@ class Swot_Ppt(object):
             
             swot_data = swot_json#print json.dumps(overview_data['overview'], indent=4, sort_keys=True);        
             data = {k: v for k, v in swot_data['swot'].items() if v}
-            slides, shapes = self.slide_shapes(11,source =data_link)
+            slides, shapes = self.slide_shapes(11,source_link = data_link)
     
             shapes.title.text = self.title
             

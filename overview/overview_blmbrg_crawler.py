@@ -73,7 +73,7 @@ class OverviewBloombergCrawler():
         else:
             data_dict["data"] = data_from_mongo
             
-        print blmbrg_data
+        # print blmbrg_data
             
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
         

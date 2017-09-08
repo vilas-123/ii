@@ -140,7 +140,7 @@ class Extractor(object):
                                         news_dict = { "heading" : news_heading, "link" : news_link, "date" : news_date.strftime('%m/%d/%Y')}
                                 news_list.append(news_dict)
 
-            print "News_list ---------------> ", news_list
+            # print "News_list ---------------> ", news_list
         except Exception as e:
                 print "\n Error in matchTextLogic : ", traceback.format_exc()
         return news_list

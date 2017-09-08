@@ -119,7 +119,7 @@ class Ict_Ppt(object):
                 p.alignment = PP_ALIGN.RIGHT
                 run = p.add_run()
                 run.font.color.rgb = RGBColor(0, 0, 0)
-                run.text = kwargs.get('source')
+                run.text = 'Source Link'
                 hlink = run.hyperlink
                 hlink.address = kwargs.get('source')
                 font = run.font

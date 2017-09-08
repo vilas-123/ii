@@ -373,18 +373,18 @@ class TataChatClass(object):
                           "company_suggestions": redis_data["company_suggestion_asked"],
                           "channel": "light"}
         if not self.allStopwordQuery(user_query):
-        	print "Background call to LightAPI"
-	        if person_name:
-        	    user_query = self.substitutePersonContex(user_query, person_name)
-	        if company_name:
-        	    user_query = self.substituteCompanyContext(user_query, company_name)
-	        data_for_decider["query"] = user_query
-        	self.gm_client.submit_job(str(self.worker_name_config["call_light_api"]), json.dumps(data_for_decider), background = True)
+            print "Background call to LightAPI"
+            if person_name:
+                user_query = self.substitutePersonContex(user_query, person_name)
+            if company_name:
+                user_query = self.substituteCompanyContext(user_query, company_name)
+            data_for_decider["query"] = user_query
+            self.gm_client.submit_job(str(self.worker_name_config["call_light_api"]), json.dumps(data_for_decider), background = True)
         else:
-             print "All Stopwords query, calling RandomBot"
-             data_for_decider["response_text"] = self.callRandomBot(user_query)
-             data_for_decider["channel"] = "SFB"
-             self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data_for_decider), background = True)
+            print "All Stopwords query, calling RandomBot"
+            data_for_decider["response_text"] = self.callRandomBot(user_query)
+            data_for_decider["channel"] = "SFB"
+            self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data_for_decider), background = True)
         redis_data["query_details"] = data_for_decider
         redis_data["query_details"]["channel"] = "SFB"
         print "----"*10

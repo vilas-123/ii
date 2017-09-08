@@ -2,7 +2,7 @@
     "questions":{
         "q0" : {"key":"Office Locations By Region", "key_var": ["Office Locations By Region"]},
         "q1" : {"key":"Regional Branch Offices", "key_var": ["Regional Branch Offices"]},
-        "q2" : {"key":"Regional Headquarters", "key_var": ["Regional Headquarters"]},
+        "q2" : {"key":"Regional Headquarters", "key_var": ["Regional Headquarter"]},
         "q3" : {"key":"Business Overview", "key_var": ["Business Overview"]},
         "q4" : {"key":"Business Highlights", "key_var": ["Business Highlights"]},
         "q5" : {"key":"Business Segment / unit", "key_var": ["Business Segment or unit"]},
@@ -20,10 +20,10 @@
         "q17" : {"key":"ICT spend", "key_var": ["ICT spend"]},
         "q18" : {"key":"Litigations On Company", "key_var": ["Litigations On Company"]},
         "q19" : {"key":"Debts on company", "key_var": ["Debts on company"]},
-        "q21" : {"key":"Key Executives", "key_var": ["Key Executives"]},
+        "q21" : {"key":"Key Executives", "key_var": ["Key Executive"]},
         "q22" : {"key":"Total ICT spend", "key_var": ["Total ICT spend"]},
-        "q23" : {"key":"Recent Developments", "key_var": ["Recent Developments"]},
-        "q24" : {"key":"Regional Key Executives", "key_var": ["Regional Key Executives"]},
+        "q23" : {"key":"Recent Developments", "key_var": ["Recent Development"]},
+        "q24" : {"key":"Regional Key Executives", "key_var": ["Regional Key Executive"]},
         "q25" : {"key":"Key Executives Contact Details", "key_var": ["key executives contact list"]},
         "q26" : {"key":"Gross Profit", "key_var": ["gross profit in this year"]}
 
@@ -36,7 +36,7 @@
                         "geographic":["q0","q1","q2"]
                         },
             "overview" : {
-                        "overview" : ["q3","q4","q5", "q2", "q22"],
+                        "overview" : ["q3","q4","q5", "q2"],
                         "recent_development":["q7"]
                         },
             "finance" : {

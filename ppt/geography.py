@@ -47,7 +47,7 @@ class GeographyDesign():
                 p.alignment = PP_ALIGN.RIGHT
                 run = p.add_run()
                 run.font.color.rgb = RGBColor(0, 0, 0)
-                run.text = kwargs.get('source_link')
+                run.text = 'Source Link'
                 hlink = run.hyperlink
                 hlink.address = kwargs.get('source_link')
                 font = run.font
@@ -245,7 +245,7 @@ class GeographyDesign():
         i=0
         for each in slides_data :
             dict_of_countries = each
-            slides, shapes = self.slideShapes(11, source = data_link)
+            slides, shapes = self.slideShapes(11, source_link = data_link)
         
             text_frame = shapes.title.text_frame
             self.titleStyle(text_frame, "Geographical Presence")

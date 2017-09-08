@@ -41,7 +41,7 @@ class GeographicIvCrawler(object):
                     if "stripped_name" in company_dict[0] and company_dict[0]["stripped_name"]:
                         company_name = company_dict[0]["stripped_name"]
                         search_result, resp_json_target = self.iv_api.getDetails(company_name)
-                        print search_result, resp_json_target
+                        # print search_result, resp_json_target
                         if "companies" in search_result:
                             for each_comp in search_result["companies"]:
 

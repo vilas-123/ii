@@ -44,7 +44,7 @@ class StrategyPpt():
                 p.alignment = PP_ALIGN.RIGHT
                 run = p.add_run()
                 run.font.color.rgb = RGBColor(0, 0, 0)
-                run.text = kwargs.get('source')
+                run.text = 'Source Link'
                 hlink = run.hyperlink
                 hlink.address = kwargs.get('source')
                 font = run.font
@@ -73,7 +73,7 @@ class StrategyPpt():
         text_frame.margin_bottom = Inches(0.05)
         text_frame.margin_top = Inches(0.05)
         run = p.add_run()
-        run.text = title.lstrip()
+        run.text = str(title).lstrip()
         font = run.font
         font.name = 'Calibri'
         font.size = Pt(22)

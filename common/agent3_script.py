@@ -181,6 +181,10 @@ class Agent3Functions(object):
             res = session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 10)
             people_data = res.json()
             people_data = people_data.get("results", [])
+            if people_data:
+                for i in people_data:
+                    fullname = " ".join([i["firstName"], i["lastName"]])
+                    i["fullName"] = fullname.strip()
         except Exception:
             print "\nError in hitPeopleApi\n",traceback.format_exc()
         return people_data
@@ -677,7 +681,6 @@ class Agent3Functions(object):
        return comp_name
     
     def getMatchedId(self, stripped_comp_name, session):
-        print "###################",stripped_comp_name
         output = {
             "matched_id" : "",
             "agent3_comp_name" : "" 

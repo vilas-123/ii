@@ -24,7 +24,7 @@ class Vendor_Ppt(object):
         
         p = text_frame.add_paragraph()
         run = p.add_run()
-        run.text = title.lstrip()
+        run.text = str(title).lstrip()
         font = run.font
         font.name = self.font_name
         font.size = Pt(12)
@@ -35,7 +35,7 @@ class Vendor_Ppt(object):
         text_frame.margin_bottom = Inches(0.05)
         text_frame.margin_top = Inches(0.05)
         run = p.add_run()
-        run.text = title.lstrip()
+        run.text = str(title).lstrip()
         font = run.font
         font.size = Pt(14)
         font.bold = True 
@@ -47,7 +47,7 @@ class Vendor_Ppt(object):
     def bullet_style2(self,text_frame,title) :              
         p = text_frame.add_paragraph()
         run = p.add_run()
-        run.text = title.lstrip()
+        run.text = str(title).lstrip()
         font = run.font
         font.size = Pt(12)
         font.bold = False 
@@ -59,7 +59,7 @@ class Vendor_Ppt(object):
     def bullet_style3(self,text_frame,title) :              
         p = text_frame.add_paragraph()
         run = p.add_run()
-        run.text = title.lstrip()
+        run.text = str(title).lstrip()
         font = run.font
         font.size = Pt(10)
         font.bold = False 
@@ -100,8 +100,8 @@ class Vendor_Ppt(object):
                         run.font.color.rgb = RGBColor(0, 0, 0)
                         source_link = ""
                         if kwargs.get('source'):
-                            source_link = kwargs.get('source')[0].encode('utf-8')
-                        run.text = source_link
+                            source_link = kwargs.get('source').encode('utf-8')
+                        run.text = "Source Link"
                         hlink = run.hyperlink
                         
                         hlink.address = source_link
@@ -230,10 +230,12 @@ class Vendor_Ppt(object):
         return save_ppt_path
        
     def main(self, json_data, function_name,ppt_name,prs_arg,company_id,tcsppt_obj,save_in_other = False):
+       
         self.save_in_other = save_in_other
         company_name = json_data["company_name"]
         ppt_data = json_data["data"]["company_data"]
-        data_link = json_data["data"]["source_link"]
+        # data_link = json_data["data"]["source_link"]
+        data_link = json_data["data_link"]
 
         save_ppt_path = tcsppt_obj.getPathWithID(self.directory, company_id)
         if save_in_other:

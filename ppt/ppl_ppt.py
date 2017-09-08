@@ -95,7 +95,7 @@ class KeyPeople(object):
                 p.alignment = PP_ALIGN.RIGHT
                 run = p.add_run()
                 run.font.color.rgb = RGBColor(0, 0, 0)
-                run.text = kwargs.get('source_link')
+                run.text = 'Source Link'
                 hlink = run.hyperlink
                 hlink.address = kwargs.get('source_link')
                 font = run.font
@@ -456,7 +456,7 @@ class KeyPeople(object):
                 p.alignment = PP_ALIGN.RIGHT
                 run = p.add_run()
                 run.font.color.rgb = RGBColor(0, 0, 0)
-                run.text = kwargs.get('source_link')
+                run.text = "Source Link"
                 hlink = run.hyperlink
                 hlink.address = kwargs.get('source_link')
                 font = run.font
@@ -472,7 +472,7 @@ class KeyPeople(object):
         data = self.getLevelData(employees)
         blank_slide_layout = self.prs.slide_layouts[11]
         slide = self.prs.slides.add_slide(blank_slide_layout)
-        self.addHeading(slide,"Key People",[Mm(18),Mm(10),Mm(245),Mm(10)], source = data_link)
+        self.addHeading(slide,"Key People",[Mm(18),Mm(10),Mm(245),Mm(10)], source_link = data_link)
         txBox = slide.shapes.add_textbox(Mm(19), Mm(30), Mm(305), Mm(10))
         tf = txBox.text_frame
         tf.auto_size=True

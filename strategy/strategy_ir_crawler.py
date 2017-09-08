@@ -95,7 +95,7 @@ class ScrapOverview(object):
                 inner_dict["text"] = "Investor Release@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+"0"+"_"+str(crawler_name)
 
                 inner_dict["subtext"] = {}
-                inner_dict["subtext"]["subheading"] = ""
+                inner_dict["subtext"]["sub_heading"] = ""
                 inner_dict["subtext"]["subtext"] = [{ "subtext" : [ get_description ], "heading" : ""}]
                 output_dict["data"].append(inner_dict)
         except Exception as e:

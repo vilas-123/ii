@@ -221,6 +221,7 @@ class OverviewSender(object):
                             "source_name": source_name,
                             "source_link": source_link
                         }
+
             if best_score_key:
                 del overview_json["overview"][k]
                 overview_json["overview"][best_score_key] = sort_dict[source_name][best_score_key]

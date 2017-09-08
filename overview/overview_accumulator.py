@@ -63,8 +63,8 @@ class OverviewAccumulator(object):
             # if len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys"]))) == self.total_sources:
                 data_dict[unique_id] = self.all_calls_data[unique_id]
                 data_dict["unique_id"] = unique_id
-                print "*"*100
-                print "datadict", json.dumps(data_dict[unique_id])
+                # print "*"*100
+                # print "datadict", json.dumps(data_dict[unique_id])
                 
                 self.gm_client.submit_job(str(self.worker_names["overview_sender"]), json.dumps(deepcopy(data_dict)), background= True)
                 del data_dict[unique_id]

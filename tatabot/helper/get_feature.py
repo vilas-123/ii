@@ -939,6 +939,7 @@ def subsidiaryfeature(subsidiary,sequence,steps,lenght):
 
 
 def overviewFeature(overview_json, user_query, comp_data):
+    
     inner_key  = []
 
     response_text = ""
@@ -971,6 +972,8 @@ def overviewFeature(overview_json, user_query, comp_data):
                         else:
                             data_string = overview_data[word]
                         if data_string:
+                            if isinstance(data_string, int):
+                                data_string = str(data_string)
                             ptrn_dct[word] = overviewResp(company_name, word, data_string)
                             break
     except:
@@ -979,6 +982,8 @@ def overviewFeature(overview_json, user_query, comp_data):
     if not ptrn_dct:
         data_string = overview_data.get("description","")
         if data_string:
+            if isinstance(data_string, int):
+                data_string = str(data_string)      
             ptrn_dct["description"] = overviewResp(company_name, "description", data_string)
 
     response_text = ""
@@ -1046,6 +1051,7 @@ def strategyResp(word):
 
 
 def strategyFeature(strategy_data, query , comp_data):
+    
     response_text = ""
     catched_keywords = []
     try:

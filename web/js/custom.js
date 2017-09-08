@@ -1799,9 +1799,9 @@ function finacialChart(row, ydata, xdata, cnt, type, text, alldata){
     }];
     var chart;
     var act_width = $( '#'+type+'_'+cnt).actual( 'outerWidth' );
-    var margin = {left: 30, bottom: 50};
+    var margin = {left: 30, bottom: 50, top:50};
     var width = act_width - margin.left;
-    createSvg(type+'_'+cnt, '300px', width);
+    createSvg(type+'_'+cnt, '350px', width);
     nv.addGraph(function() {
          var chart = nv.models.discreteBarChart()
              .x(function(d) { return d.label })
@@ -1817,14 +1817,39 @@ function finacialChart(row, ydata, xdata, cnt, type, text, alldata){
          .ticks(5)
          .tickFormat(d3.format('.2s'));
          chart.margin(margin);
+          chart.tooltip.valueFormatter(function(d){return d + " million US$"});
          chart.rotateLabels(rotate_angle);
          chart.color( function(d){ return color; } )
+
          d3.select('#'+type+'_'+cnt+'_svg')
              .datum(data)
              .call(chart);
          nv.utils.windowResize(chart.update);
          return chart;
      });
+     var insertLinebreaks = function (t, d, width) {
+         var el = d3.select(t);
+         var p = d3.select(t.parentNode);
+         p.append("foreignObject")
+             .attr('x', 0)
+             .attr("width", width)
+           .append("xhtml:p")
+             .attr('style','word-wrap: break-word; text-align:center; font-size:10px; font-weight:500; margin-bottom:20px;')
+             .text(d);
+
+         el.remove();
+
+     };
+     d3.select('#'+type+'_'+cnt+'_svg').append('text').attr('x', width / 2)
+.attr('y', 10)
+.attr('text-anchor', 'middle')
+.attr('font-size', '10px')
+.attr('class', 'chart-title')
+.text(text).each(function(d){
+  insertLinebreaks(this, text, width);
+});
+
+
 
 //     var chart = new Highcharts.Chart({
 //     chart: {

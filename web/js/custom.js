@@ -8,9 +8,7 @@ $(document).ready(function() {
 
     $(document).on('change','#select_country',  function(){
         var data = {};
-        console.log("ttttttttttttttt");
         if ($(this).val()) {
-          console.log("ttttttttttttttt");
           getSelectedIct($(this).val());
 
 
@@ -24,7 +22,7 @@ $(document).ready(function() {
         var indx = selected_tab_list.indexOf($(this).val());
         selected_tab_list.splice(indx, 1);
       }
-      console.log(selected_tab_list);
+      //console.log(selected_tab_list);
     });
 
 
@@ -50,14 +48,14 @@ $(document).ready(function() {
 
         window.open(decodeURIComponent(link),'_blank');
       }else{
-        console.log("some tabs are selected");
+        //console.log("some tabs are selected");
 
         var data = {
         "selected_tab_flag": true,
         "file_path" : decodeURIComponent(link),
         "selected_tab_list":ar
         }
-        console.log(data);
+        //console.log(data);
 
          socket.emit("get_selected_ppt_platform", data);
       }
@@ -127,7 +125,7 @@ $(document).ready(function() {
 
       }
 
-      console.log("selectTabList:", selectedTabList);
+      //console.log("selectTabList:", selectedTabList);
 
     }});
 
@@ -220,7 +218,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
         console.log("fdbk_type", fdbk_type);
 
         if (fdbk_type && fdbk_type == "tab_feedback") {
-            console.log("submitted for feddback", feedback_val)
+            //console.log("submitted for feddback", feedback_val)
             var sid = $('#search_bar').attr('data-com_id');
             //var tab_name = $('.modal-title').val()
             var tab_name = $('.modal-title').attr('modal-tab-name')
@@ -236,7 +234,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
             if (tab_name == "geographical_presence") {
                 tab_name = "geographic";
             }
-            console.log("tab_name", tab_name)
+            //console.log("tab_name", tab_name)
 
 
             if (company_id) {
@@ -519,7 +517,7 @@ function create_inner_accordian3(data3 , k , vendername , category, c_key, v_key
 					if(checkObject(data3)){
 						html += "<div class='panel-group' id='product_list_"+vendername+category+k+"'>"
 						for (var key in data3){
-							console.log("----" , key);
+							//console.log("----" , key);
               var bn_key = c_key+'vendorList__'+v_key+'product_list__'+key;
               var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
 							html += "<div class='panel panel-default'>"
@@ -567,7 +565,7 @@ function create_accordian (data){
 var html = "";
 
 if(checkObject(data)){
-	console.log("cccc");
+	//console.log("cccc");
 
 	html += "<h5>Category List</h5>";
 	html += "<div class='panel-group' id='category_list'>"
@@ -608,51 +606,71 @@ function createNormalPie(data, title, divId){
   for (var i = 0; i < data.length; i++) {
     make_data.push({"name": data[i].country_name, "y": data[i].revenue});
   }
-  console.log("graaaaa", make_data);
-  Highcharts.chart(divId, {
-    chart: {
-        plotBackgroundColor: null,
-        plotBorderWidth: null,
-        plotShadow: false,
-        type: 'pie',
-        height: 350
-    },
-    title: {
-        text: title
-    },
-    tooltip: {
-        pointFormat: '<b>{point.percentage:.1f}%</b>'
-    },
-    plotOptions: {
-        pie: {
-            allowPointSelect: true,
-            cursor: 'pointer',
-            dataLabels: {
-                enabled: true,
-                format: '<b>{point.name}</b>: {point.percentage:.1f} %',
-                style: {
-                    color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-                }
-            }
-        }
-    },
-    credits: {
-        enabled: false
-    },
-    series: [{
+  var act_width = $( '#'+divId).actual( 'outerWidth' );
+  $('#'+divId).html("");
+  $('#'+divId).append('<h4>'+title+'</h4>');
+  createSvg(divId, '300px', act_width);
+  //console.log("graaaaa", make_data);
+  nv.addGraph(function() {
+        var chart = nv.models.pieChart()
+            .x(function(d) { return d.name })
+            .y(function(d) { return d.y })
+            .showTooltipPercent(true);
+            chart.showLegend(false);
+        d3.select("#"+divId+"_svg")
+            .datum(make_data)
+            .transition().duration(1200)
+            //.attr('width', width)
+            //.attr('height', height)
+            .call(chart);
+        // update chart data values randomly
 
-        colorByPoint: true,
-        data:make_data
-    }]
-});
+        return chart;
+    });
+//   Highcharts.chart(divId, {
+//     chart: {
+//         plotBackgroundColor: null,
+//         plotBorderWidth: null,
+//         plotShadow: false,
+//         type: 'pie',
+//         height: 350
+//     },
+//     title: {
+//         text: title
+//     },
+//     tooltip: {
+//         pointFormat: '<b>{point.percentage:.1f}%</b>'
+//     },
+//     plotOptions: {
+//         pie: {
+//             allowPointSelect: true,
+//             cursor: 'pointer',
+//             dataLabels: {
+//                 enabled: true,
+//                 format: '<b>{point.name}</b>: {point.percentage:.1f} %',
+//                 style: {
+//                     color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
+//                 }
+//             }
+//         }
+//     },
+//     credits: {
+//         enabled: false
+//     },
+//     series: [{
+//
+//         colorByPoint: true,
+//         data:make_data
+//     }]
+// });
 }
 
 
 function createSubsidery(data, btn_html){
 var html = "";
-console.log("sssssssssssssssssssssss",data);
+//console.log("sssssssssssssssssssssss",data);
 if(checkObject(data)){
-	console.log("cccc");
+	//console.log("cccc");
 
 	html += "<h5>Subsidiary</h5>";
 	html += "<div class='panel-group' id='subsidiary_list'>";
@@ -1060,7 +1078,7 @@ function createRecentDevelopmentTable(data){
     var keys = Object.keys(data)
     keys.sort().reverse()
 
-    console.log("in recent",data);
+    //console.log("in recent",data);
 
     for(var ind in keys){
         var rowspan = 0;
@@ -1122,19 +1140,22 @@ function createFinancialData(yearly, type)
     for(var row in yearly){
          var ydata = [];
          var xdata = [];
+         var alldata = [];
          var text = '';
         for (var sub_row in yearly[row]){
            for (var key in yearly[row][sub_row]){
                if (key !== "text"){
                    ydata.push(parseInt(yearly[row][sub_row][key]));
                    xdata.push(key);
+                   alldata.push({label:key, value:parseInt(yearly[row][sub_row][key])});
                }else{
                    text = yearly[row][sub_row][key];
                }
 
            }
         }
-        finacialChart(row, ydata, xdata, cnt, type, text);
+        finacialChart(row, ydata, xdata, cnt, type, text, alldata);
+
         cnt = cnt + 1;
     }
 }
@@ -1197,6 +1218,16 @@ function createICTchart(type, data, title)
     var dataLen = data.length;
     var total = 0.0;
     var main_title = '';
+    var act_width = $( '#'+type).actual( 'outerWidth' );
+    var gtitle = ''
+    if(type == 'byFunction'){
+        gtitle = "Expenditure By Function";
+    } else {
+        gtitle = "Expenditure By Channel";
+    }
+    $('#'+type).html("");
+    $('#'+type).append('<h4>'+gtitle+'</h4>');
+    createSvg(type, '300px', act_width);
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
         total =  data[i].y;
@@ -1207,126 +1238,194 @@ function createICTchart(type, data, title)
     {
         data[i].name = "Technology(product) vendors(direct)";
     }
-    var gtitle = ''
-    if(type == 'byFunction'){
-        gtitle = "Expenditure By Function";
-    } else {
-        gtitle = "Expenditure By Channel";
-    }
+
     // add browser data
     browserData.push({
         name: data[i].name,
         y: parseFloat(data[i].y),
-        color: colors[i]
+        // color: colors[i]
     });
 
-}
+  }
 
 // Create the chart
-Highcharts.chart({
 
+nv.addGraph(function() {
+  var chart = nv.models.pieChart()
+      .x(function(d) { return d.name })
+      .y(function(d) { return d.y })
+      .showLabels(true)     //Display pie labels
+      .labelThreshold(.05)  //Configure the minimum slice size for labels to show up
+      .labelType("percent") //Configure what type of data to show in the label. Can be "key", "value" or "percent"
+      .donut(true)          //Turn on Donut mode. Makes pie chart look tasty!
+      .donutRatio(0.55)     //Configure how big you want the donut hole size to be.
+      ;
 
-    chart: {
-        renderTo:type,
-        type: 'pie',
-        height:300,
-        spacing: [0,0,0,0],
-
-
-    },
-
-    legend:{
-        enabled:false
-    },
-
-    title: {
-        text:gtitle,
-
-
-    },
-
-    yAxis: {
-        title: {
-            text: ''
-        }
-    },
-    plotOptions: {
-        pie: {
-            allowPointSelect: true,
-            shadow: false,
-            center: ['50%', '50%']
-        },
-         point: {
-                    events: {
-                        mouseOver: function(event) {
-                            this.slice(true);
-                        },
-                        mouseOut: function(event) {
-                            this.slice(false);
-                        }
-                    }
-         }
-    },
-    tooltip: {
-    formatter: function() {
-        return '</b><b>' + this.y + '%</b>';
-
-    }
-},
-     credits: {
-        enabled: false
-    },
-    series: [{
-
-        name: '',
-        data: browserData,
-        size: '75%',
-        innerSize: '75%',
-        dataLabels: {
-            enabled: true,
-            style: {
-                width: '80px'
-            },
-        },
-        showInLegend: true
+      chart.showLegend(false);
+      chart.title("s");
+      chart.titleOffset(-20);
+        console.log("COMPLETE +++++++++++++++++++++");
 
 
 
+    d3.select("#"+type+"_svg")
+        .datum(browserData)
+        .transition().duration(350)
+        .call(chart);
+
+        d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
+        d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333")  ;
 
 
-    }]
-},function(chart) { // on complete
-        var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
-        var textY = chart.plotTop  + (chart.plotHeight * 0.5);
+     nv.utils.windowResize(chart.update);
+  return chart;
+});
 
 
-
-        var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
-        span += '<span style="font-size: 18px;text-align:center;">'+total+'</span><br>';
-        span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
-        span += '</span>';
-        $('.highcharts-legend').remove();
-        $("#addText_"+type).html(span);
-        span = $('#pieChartInfoText_'+type);
-        if(type == "byFunction"){
-            span.css('left', textX + (span.width() * -0.15));
-            span.css('top', textY + (span.height() * 1.6));
-        } else{
-            span.css('left', (textX + (span.width() ))*2.44);
-            span.css('top', textY + (span.height() * 1.6));
-        }
-
-
-
-    });
+// Highcharts.chart({
+//
+//
+//     chart: {
+//         renderTo:type,
+//         type: 'pie',
+//         height:300,
+//         spacing: [0,0,0,0],
+//
+//
+//     },
+//
+//     legend:{
+//         enabled:false
+//     },
+//
+//     title: {
+//         text:gtitle,
+//
+//
+//     },
+//
+//     yAxis: {
+//         title: {
+//             text: ''
+//         }
+//     },
+//     plotOptions: {
+//         pie: {
+//             allowPointSelect: true,
+//             shadow: false,
+//             center: ['50%', '50%']
+//         },
+//          point: {
+//                     events: {
+//                         mouseOver: function(event) {
+//                             this.slice(true);
+//                         },
+//                         mouseOut: function(event) {
+//                             this.slice(false);
+//                         }
+//                     }
+//          }
+//     },
+//     tooltip: {
+//     formatter: function() {
+//         return '</b><b>' + this.y + '%</b>';
+//
+//     }
+// },
+//      credits: {
+//         enabled: false
+//     },
+//     series: [{
+//
+//         name: '',
+//         data: browserData,
+//         size: '75%',
+//         innerSize: '75%',
+//         dataLabels: {
+//             enabled: true,
+//             style: {
+//                 width: '80px'
+//             },
+//         },
+//         showInLegend: true
+//
+//
+//
+//
+//
+//     }]
+// },function(chart) { // on complete
+//         var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
+//         var textY = chart.plotTop  + (chart.plotHeight * 0.5);
+//
+//
+//
+//         var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
+//         span += '<span style="font-size: 18px;text-align:center;">'+total+'</span><br>';
+//         span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
+//         span += '</span>';
+//         $('.highcharts-legend').remove();
+//         $("#addText_"+type).html(span);
+//         span = $('#pieChartInfoText_'+type);
+//         if(type == "byFunction"){
+//             span.css('left', textX + (span.width() * -0.15));
+//             span.css('top', textY + (span.height() * 1.6));
+//         } else{
+//             span.css('left', (textX + (span.width() ))*2.44);
+//             span.css('top', textY + (span.height() * 1.6));
+//         }
+//
+//
+//
+//     });
 
 }
 
+
+function addTsapn (data){
+
+		var d = $('text').text();
+
+		var arr = data.split(' ');
+
+		if(arr.length > 2){
+			$("text").html("<tspan>"+arr[0] +" "+arr[1] + "</tspan></br>" +  "<tspan>"+ arr[2] + "</tspan>");
+		}
+	}
+
+
+function wrap(text, width) {
+  text.each(function() {
+
+    var text = d3.select(this);
+    var tsss = text.text();
+    var    words = text.text().trim().split(" "),
+        word,
+        line = [],
+        lineNumber = 0,
+        lineHeight = 1.1, // ems
+        y = text.attr("y"),
+        dy = parseFloat(text.attr("dy")),
+        tspan = text.text(null);
+
+       var count =0;
+       for(var row in words){
+        //if(words.length > 1) {
+            if(words[row]){
+                tspan = text.append("tspan").attr("x", 0).attr("y", y).attr("dy", ++count * lineHeight + dy + "em").text(words[row]);
+            }
+       //} else {
+       //     tspan = text.append("tspan").attr("x", 0).attr("y", y).attr("dy","0em").text(words[row]);
+       // }
+       }
+
+  });
+}
 
 
 function orgChart(treeData, div_id){
 
-  console.log(treeData);
+  //console.log(treeData);
 
     var company_name = $('#search_bar').attr('data-com_name');
     var company_id = $('#search_bar').attr('data-com_id');
@@ -1336,11 +1435,11 @@ function orgChart(treeData, div_id){
 
     var margin = {
         top: 50,
-        right: 80,
+        right: 10,
         bottom  : 20,
         left: 10
       },
-      width = 1400 - margin.right - margin.left,
+      width = 1000 - margin.right - margin.left,
       height = 1200 - margin.top - margin.bottom;
 
     var i = 0,
@@ -1392,7 +1491,7 @@ function orgChart(treeData, div_id){
 
       d3.select("#"+div_id +" svg")
         .attr("width", newWidth + margin.right + margin.left)
-        .attr("height", height + margin.top + margin.bottom);
+        .attr("height", 350);
 
 tree = d3.layout.tree().size([height, newWidth]);
       // Compute the new tree layout.
@@ -1413,6 +1512,7 @@ tree = d3.layout.tree().size([height, newWidth]);
       var nodeEnter = node.enter().append("g")
         .attr("cursor", "pointer")
         .attr("class", "node")
+
         .attr("transform", function(d) {
           return "translate(" + source.x0 + "," + source.y0 + ")";
         });
@@ -1444,21 +1544,26 @@ tree = d3.layout.tree().size([height, newWidth]);
         //.style("border-radius""50%")
         .attr('clip-path', 'url(#clip-circle'+div_id+')').on("mouseover",hover_div).on("mouseout",mouse_out).on("click", click);
       nodeEnter.append("text")
+
         .attr("y", function(d) {
           return d.children  || d._children ? 55 : 55;
+        console.log(d.children)
         })
         .attr("dy", function(d){
-            return d.children  || d._children ? -5 : 0;
+            return d.children  || d._children ? 0 : 0;
         })
         .attr("text-anchor", function(d) {
           return d.children  || d._children ? "middle" : "middle";
         })
-        .text(function(d) {
+
+        .html(function(d) {
           return d.fullName;
+
         })
         .style("fill-opacity", 1)
         .style("cursor", "pointer")
         .style("fill", "blue")
+        .call(wrap, 50)
         .on("click", function(d) {
                 if(d.depth){
                     window.open(url+"&name="+d.fullName);
@@ -1469,7 +1574,7 @@ tree = d3.layout.tree().size([height, newWidth]);
                 return getBase64FromImageUrl("images/upvote.png");
               })
               .attr("x", "-30px")
-              .attr("y", "55px")
+              .attr("y", "95px")
               .attr("width", "40px")
               .attr("data-value","key-people")
               .attr("data-status","1")
@@ -1493,7 +1598,7 @@ tree = d3.layout.tree().size([height, newWidth]);
                   return getBase64FromImageUrl("images/downvote.png");
                 })
                 .attr("x", "-8px")
-                .attr("y", "55px")
+                .attr("y", "95px")
                 .attr("width", "40px")
                 .attr("data-value","key-people")
                 .attr("data-status","0")
@@ -1672,183 +1777,308 @@ tree = d3.layout.tree().size([height, newWidth]);
 
 }
 
+function createSvg(divId, height, width){
+  var svg_html = '<svg id="'+divId+'_svg" style="height:'+height+'; width:'+width+'" ></svg>';
+  $("#"+divId).append(svg_html);
+}
 
 
-
-function finacialChart(row, ydata, xdata, cnt, type, text){
+function finacialChart(row, ydata, xdata, cnt, type, text, alldata){
     var color = '';
+    var rotate_angle = 0;
     if(type == 'annual'){
-        color = '';
+        color = '#7cb5ec';
     } else {
         color = '#48C9B0';
+        rotate_angle = -35;
     }
-    var chart = new Highcharts.Chart({
-    chart: {
-        renderTo: type+'_'+cnt,
-        type: 'column',
-        height: 300,
-        options3d: {
-            enabled: true,
-            alpha: 10,
-            beta: 15,
-            depth: 50,
-            viewDistance: 25
-        }
-    },
-    tooltip: {
-    formatter: function() {
-        return '<b>' + this.x + '</b><br><b>' + this.y + ' million US$</b>';
-
-    }
-},
-    legend:{
-        enabled: false
-    },
-    title: {
-        text: text,
-         style: {
-
-            fontWeight: 'bold',
-            fontSize:"10px"
-        }
-    },
-    xAxis: {
-        categories: xdata,
-
-    },
-    yAxis: {
-        title: 'test'
-    },
-    credits: {
-        enabled: false
-    },
-    subtitle: {
-        text: ''
-    },
-    plotOptions: {
-        column: {
-            depth: 25
-        }
-    },
-    series: [{
-        data: ydata,
+    var data = [{
+        values: alldata,
+        key: "test",
         color: color
-    }]
-});
+    }];
+    var chart;
+    var act_width = $( '#'+type+'_'+cnt).actual( 'outerWidth' );
+    var margin = {left: 30, bottom: 50};
+    var width = act_width - margin.left;
+    createSvg(type+'_'+cnt, '300px', width);
+    nv.addGraph(function() {
+         var chart = nv.models.discreteBarChart()
+             .x(function(d) { return d.label })
+             .y(function(d) { return d.value })
+             .staggerLabels(false)
+             //.staggerLabels(historicalBarChart[0].values.length > 8)
+             .showValues(false)
+             .duration(250)
+
+             ;
+          chart.yAxis     //Chart x-axis settings
+         .axisLabel('')
+         .ticks(5)
+         .tickFormat(d3.format('.2s'));
+         chart.margin(margin);
+         chart.rotateLabels(rotate_angle);
+         chart.color( function(d){ return color; } )
+         d3.select('#'+type+'_'+cnt+'_svg')
+             .datum(data)
+             .call(chart);
+         nv.utils.windowResize(chart.update);
+         return chart;
+     });
+
+//     var chart = new Highcharts.Chart({
+//     chart: {
+//         renderTo: type+'_'+cnt,
+//         type: 'column',
+//         height: 300,
+//         options3d: {
+//             enabled: true,
+//             alpha: 10,
+//             beta: 15,
+//             depth: 50,
+//             viewDistance: 25
+//         }
+//     },
+//     tooltip: {
+//     formatter: function() {
+//         return '<b>' + this.x + '</b><br><b>' + this.y + ' million US$</b>';
+//
+//     }
+// },
+//     legend:{
+//         enabled: false
+//     },
+//     title: {
+//         text: text,
+//          style: {
+//
+//             fontWeight: 'bold',
+//             fontSize:"10px"
+//         }
+//     },
+//     xAxis: {
+//         categories: xdata,
+//
+//     },
+//     yAxis: {
+//         title: 'test'
+//     },
+//     credits: {
+//         enabled: false
+//     },
+//     subtitle: {
+//         text: ''
+//     },
+//     plotOptions: {
+//         column: {
+//             depth: 25
+//         }
+//     },
+//     series: [{
+//         data: ydata,
+//         color: color
+//     }]
+// });
 }
 
 function createGeographData(data){
 
 
-    //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
-    var graph = []
-    for(key in data){
-       var graph_data = {};
+   //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
+   var graph = []
+   for(key in data){
+      var graph_data = {};
 
-        if(key != "Other" & key.trim() != "source_link"){
-            if (data[key] && data[key] !== "") {
-              for(sub_key in data[key]){
+       if(key != "Other" & key.trim() != "source_link"){
+           if (data[key] && data[key] !== "") {
+             for(sub_key in data[key]){
 
-                  graph.push({'code':data[key][sub_key],'z':30});
-              }
-            }
+                 graph.push({'code':data[key][sub_key],'z':30});
+             }
+           }
 
 
-        } else {
-            if(key == "source_link") {
-                 if(data[key]){
-                    console.log(data[key]);
-                    setSource('sec8',data[key]);
-                }
-            }
-        }
-    }
-   geograph(graph);
+       } else {
+           if(key == "source_link") {
+                if(data[key]){
+                   //console.log(data[key]);
+                   setSource('sec8',data[key]);
+               }
+           }
+       }
+   }
+  geograph(graph);
 
 }
 
 function geograph(data){
-    console.log("datta",data);
-    //var data = [{code: "AF", z: 30},
-    //            {code: "IN", z: 30},
-    //            ];
+   console.log("++++++",data);
+   //var data = [{code: "AF", z: 30},
+   //            {code: "IN", z: 30},
+   //            ];
 
-    Highcharts.mapChart('geographical_presence_graph', {
-        chart: {
-            borderWidth: 1,
-            map: 'custom/world',
-            height: 400
-        },
+   //Highcharts.mapChart('geographical_presence_graph', {
+   //    chart: {
+   //        borderWidth: 1,
+   //        map: 'custom/world',
+   //        height: 400
+   //    },
+   //
+   //    title: {
+   //        text: ''
+   //    },
+   //
+   //    subtitle: {
+   //        text: ''
+   //    },
+   //
+   //    legend: {
+   //        // enabled: false
+   //    },
+   //
+   //    mapNavigation: {
+   //        enabled: true,
+   //        buttonOptions: {
+   //            verticalAlign: 'bottom'
+   //        }
+   //    },
+   //    credits: {
+   //    enabled: false
+   //},
+   //    series: [{
+   //        name: 'Countries',
+   //        color: '#E0E0E0',
+   //        enableMouseTracking: false
+   //    }, {
+   //        type: 'mapbubble',
+   //        name: 'Presence',
+   //        joinBy: ['iso-a2', 'code'],
+   //        data: data,
+   //
+   //        minSize: 3,
+   //        maxSize: '8%',
+   //        tooltip: {
+   //
+   //            pointFormat: '{point.name}'
+   //        }
+   //    }]
+   //},function(chart) {
+   //  if (checkObject(chart.series[1].data)) {
+   //    var table_html = '';
+   //    var i = 1;
+   //    // table_html += '<tr class="geo-row"><td class="geo-td"><strong>Presence</strong></td><td class="text-center geo-td">Feedback</td></tr>';
+   //    for(var key in chart.series[1].data){
+   //        if(i==1){
+   //
+   //           table_html += '<tr class="geo-row">';
+   //        }
+   //        if (chart.series[1].data[key]){
+   //
+   //           table_html += '<td class="geo-hd" >'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></td>';
+   //        }
+   //        i++;
+   //        if (i==4) {
+   //            table_html+='</tr>';
+   //            i=1;
+   //        }
+   //
+   //    }
+   //    var final_html = '<table><tbody>' + table_html + '</tbody></table>';
+   //    $("#geo_table").html(final_html);
+   //  }
+   //
+   //});
+   
+   var width = 1100,
+    height = 400;
 
-        title: {
-            text: ''
-        },
+var projection = d3.geo.mercator()
+    .center([0, 5 ])
+    .scale(100)
+    //.rotate([-180,0]);
 
-        subtitle: {
-            text: ''
-        },
+var svg = d3.select("#geographical_presence_graph").append("svg")
+    .attr("width", width)
+    .attr("height", height);
+    
+// Define the div for the tooltip
+var div = d3.select("body").append("div")	
+    .attr("class", "tooltip2")				
+    .style("opacity", 0);    
 
-        legend: {
-            // enabled: false
-        },
+var path = d3.geo.path()
+    .projection(projection);
 
-        mapNavigation: {
-            enabled: true,
-            buttonOptions: {
-                verticalAlign: 'bottom'
-            }
-        },
-        credits: {
-        enabled: false
-    },
-        series: [{
-            name: 'Countries',
-            color: '#E0E0E0',
-            enableMouseTracking: false
-        }, {
-            type: 'mapbubble',
-            name: 'Presence',
-            joinBy: ['iso-a2', 'code'],
-            data: data,
-            minSize: 3,
-            maxSize: '8%',
-            tooltip: {
+var g = svg.append("g");
 
-                pointFormat: '{point.name}'
-            }
-        }]
-    },function(chart) {
-      if (checkObject(chart.series[1].data)) {
-        var table_html = '';
-        var i = 1;
-        // table_html += '<tr class="geo-row"><td class="geo-td"><strong>Presence</strong></td><td class="text-center geo-td">Feedback</td></tr>';
-        for(var key in chart.series[1].data){
-            if(i==1){
+// load and display the World
+d3.json("https://raw.githubusercontent.com/guardian/interactive-tsunami-10-years/master/world-110m2.json", function(error, topology) {
+console.log("-----",topology);
+// load and display the cities
+d3.csv("https://gist.githubusercontent.com/d3noob/5193723/raw/6e1434b2c2de24aedde9bcfe35f6a267bd2c04f5/cities.csv", function(error, data) {
+    g.selectAll("circle")
+       .data(data)
+       
+       .enter()
+        //.append("a")
+        //   .attr("xlink:href", function(d) {
+        //     return "https://www.google.com/search?q="+d.city;}
+        //   )
+       .append("circle")
+       .attr("cx", function(d) {
+               return projection([d.lon, d.lat])[0];
+       })
+       .attr("cy", function(d) {
+               return projection([d.lon, d.lat])[1];
+       })
+       .on("mouseover", function(d) {		
+            div.transition()		
+                .duration(200)		
+                .style("opacity", .9);		
+            div	.html("Presence:" + "<br/>"  + d.country)	
+                .style("left", (d3.event.pageX) + "px")		
+                .style("top", (d3.event.pageY - 28) + "px");	
+            })					
+        .on("mouseout", function(d) {		
+            div.transition()		
+                .duration(500)		
+                .style("opacity", 0);	
+        })
+       .attr("r", 10)
+       .style("fill", "rgba(124,181,236,0.5)")
+       .style("stroke" , "#7cb5ec");
+       console.log("+++",data)
+});
 
-               table_html += '<tr class="geo-row">';
-            }
-            if (chart.series[1].data[key]){
 
-               table_html += '<td class="geo-hd" >'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></td>';
-            }
-            i++;
-            if (i==4) {
-                table_html+='</tr>';
-                i=1;
-            }
+g.selectAll("path")
+      .data(topojson.object(topology, topology.objects.countries)
+          .geometries)
+    .enter()
+      .append("path")
+      .attr("d", path)
+});
 
-        }
-        var final_html = '<table><tbody>' + table_html + '</tbody></table>';
-        $("#geo_table").html(final_html);
-      }
 
-    });
+// zoom and pan
+var zoom = d3.behavior.zoom()
+    .on("zoom",function() {
+        g.attr("transform","translate("+ 
+            d3.event.translate.join(",")+")scale("+d3.event.scale+")");
+        g.selectAll("circle")
+            .attr("d", path.projection(projection));
+        g.selectAll("path")  
+            .attr("d", path.projection(projection)); 
+  });
+
+
+svg.call(zoom)
 }
 
 function createDownloadLink(link){
     //link  = "images/bar-graph.png";
     selected_tab_list = [];
-    console.log("data given",link);
+    //console.log("data given",link);
     var btn = $('.dwnld-btn');
     var checkboxContainer = $(".tabs_checkbox");
     selected_tab_list = [];
@@ -1875,10 +2105,10 @@ function createDownloadLink(link){
         window.open(link.link_str, '_blank');
     } else {
       if (link.link_str) {
-         console.log("lllllllllinkrrrrrr",typeof link);
+         //console.log("lllllllllinkrrrrrr",typeof link);
         btn.prop('href',link.link_str);
       } else {
-        console.log("lllllllllink",link);
+        //console.log("lllllllllink",link);
         btn.prop('href',link);
       }
 

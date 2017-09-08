@@ -1,32 +1,31 @@
 {
     "questions":{
-        "q0" : {"key":"Office Locations By Region", "key_var": ["Office Locations By Region"]},
-        "q1" : {"key":"Regional Branch Offices", "key_var": ["Regional Branch Offices"]},
-        "q2" : {"key":"Regional Headquarters", "key_var": ["Regional Headquarters"]},
-        "q3" : {"key":"Business Overview", "key_var": ["Business Overview"]},
-        "q4" : {"key":"Business Highlights", "key_var": ["Business Highlights"]},
-        "q5" : {"key":"Business Segment / unit", "key_var": ["Business Segment or unit"]},
-        "q6" : {"key":"Product Segments", "key_var": ["Product Segments"]},
-        "q7" : {"key":"Awards and Recognitions", "key_var": ["Awards and Recognitions"]},
-        "q8" : {"key":"Total Revenue", "key_var": ["Total Revenue"]},
-        "q11" : {"key":"Net Income", "key_var": ["Net Income", "net income of this year"]},
-        "q9" : {"key":"Mergers & Acquisitions", "key_var": ["Mergers & Acquisitions"]},
+        "q0" : {"key":"Would you like to know the Office Locations By Region?", "key_var": ["Office Locations By Region"]},
+        "q1" : {"key":"Would you like to know the Regional Branch Offices of this company?", "key_var": ["Regional Branch Offices"]},
+        "q2" : {"key":"Would you like to know where the Regional Headquarters are located?", "key_var": ["Regional Headquarters"]},
+        "q3" : {"key":"Are you intrested in the Business Overview of the company?", "key_var": ["Business Overview"]},
+        "q4" : {"key":"Click here for Business Highlights", "key_var": ["Business Highlights"]},
+        "q5" : {"key":"Would you like to know Business Segment / unit of this company?", "key_var": ["Business Segment or unit"]},
+        "q6" : {"key":"Click here to know the Product Segments", "key_var": ["Product Segments"]},
+        "q7" : {"key":"Are you intrested in information regarding companies Awards and Recognitions", "key_var": ["Awards and Recognitions"]},
+        "q8" : {"key":"What is the Total Revenue?", "key_var": ["Total Revenue"]},
+        "q11" : {"key":"What is the Net Income?", "key_var": ["Net Income", "net income of this year"]},
+        "q9" : {"key":"What are the Mergers & Acquisitions", "key_var": ["Mergers & Acquisitions"]},
         "q10" : {"key":"Partnerships", "key_var": ["Partnerships"]},
-        "q12" : {"key":"Strategy", "key_var": ["Strategy"]},
-        "q13" : {"key":"Key Strengths", "key_var": ["Key Strengths"]},
-        "q14" : {"key":"Key Weakness", "key_var": ["Key Weakness"]},
-        "q15" : {"key":"Key Threats", "key_var": ["Key Threats"]},
-        "q16" : {"key":"Key Opportunities", "key_var": ["Key Opportunities"]},
-        "q17" : {"key":"ICT spend", "key_var": ["ICT spend"]},
+        "q12" : {"key":"Would you like to know about the Strategy of this company?", "key_var": ["Strategy"]},
+        "q13" : {"key":"Would you like to know the Key Strengths of this company?", "key_var": ["Key Strengths"]},
+        "q14" : {"key":"Would you like to know the Key Weakness of this company?", "key_var": ["Key Weakness"]},
+        "q15" : {"key":"Would you like to know the Key Threats of this company?", "key_var": ["Key Threats"]},
+        "q16" : {"key":"Would you like to know the Key Opportunities of this company?", "key_var": ["Key Opportunities"]},
+        "q17" : {"key":"Would you like to know the ICT spending?", "key_var": ["ICT spend"]},
         "q18" : {"key":"Litigations On Company", "key_var": ["Litigations On Company"]},
-        "q19" : {"key":"Debts on company", "key_var": ["Debts on company"]},
-        "q21" : {"key":"Key Executives", "key_var": ["Key Executives"]},
-        "q22" : {"key":"Total ICT spend", "key_var": ["Total ICT spend"]},
-        "q23" : {"key":"Recent Developments", "key_var": ["Recent Developments"]},
-        "q24" : {"key":"Regional Key Executives", "key_var": ["Regional Key Executives"]},
-        "q25" : {"key":"Key Executives Contact Details", "key_var": ["key executives contact list"]},
-        "q26" : {"key":"Gross Profit", "key_var": ["gross profit in this year"]}
-
+        "q19" : {"key":"Would know like to know the information regarding Debts on company", "key_var": ["Debts on company"]},
+        "q21" : {"key":"Who are the Key Executives?", "key_var": ["Key Executives"]},
+        "q22" : {"key":"What is the Total ICT spending?", "key_var": ["Total ICT spend"]},
+        "q23" : {"key":"Would you like to know the Recent Developments the company has gone through?", "key_var": ["Recent Developments"]},
+        "q24" : {"key":"Who are the Regional Key Executives?", "key_var": ["Regional Key Executives"]},
+        "q25" : {"key":"Would you like to know the contact details of Key Executives in the company?", "key_var": ["key executives contact list"]},
+        "q26" : {"key":"Would you like to know the Gross Profit of this company?", "key_var": ["gross profit in this year"]}
         },
     "question_mapping": {
             "vendor" : {
@@ -36,7 +35,7 @@
                         "geographic":["q0","q1","q2"]
                         },
             "overview" : {
-                        "overview" : ["q3","q4","q5", "q2", "q22"],
+                        "overview" : ["q3","q4","q5", "q2"],
                         "recent_development":["q7"]
                         },
             "finance" : {

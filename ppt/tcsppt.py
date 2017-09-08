@@ -19,6 +19,7 @@ import traceback
 from pymongo import MongoClient
 from ppt.selected_tab_ppt import Selected_Tab_Ppt
 from ppt.vendor import Vendor_Ppt
+import urllib
 
 class GenPPT(object):
 
@@ -69,6 +70,7 @@ class GenPPT(object):
             map(lambda x : self.make_all_dir(x), self.dir_list)
             out = None
             json_data  = json.loads(job.data)
+            socket_id = json_data.get("socket_id", "") 
             print "tab_label : ", json_data.get("tab_label", "key_not_found") 
             if json_data.get("selected_tab_flag",False):
                 return Selected_Tab_Ppt().main(json_data)
@@ -100,7 +102,14 @@ class GenPPT(object):
                                     "geographic" : "geographical_presence",
                                     "vendor": "vendor", "client_relation" : "client_relations"}
                         if company_name:
-                            data_link = "http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/?company="+ company_name+"&section="+type_dct[func_to_call]
+                            link_company_name = company_name
+                            if len(company_data)>0:
+                                city = str(company_data[0].get('city',""))
+                                country = str(company_data[0].get('country',""))
+                                if city: link_company_name += ','+city.capitalize()
+                                if country: link_company_name += ','+country.capitalize()
+                                                                     
+                            data_link = "http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/?"+ urllib.urlencode((('company',link_company_name),('id',str(company_id)), ('sid', socket_id)))
                         data = {
                             "company_name":company_name,
                             "data" : ppt_data,

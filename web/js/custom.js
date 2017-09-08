@@ -276,7 +276,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
                 var choice = $('#feedback_text').attr('data-choice');
                 // data["company_name"] = company;
                 var sec_con = sec.trim().replace(' ','_');
-                var  list = ["company_overview","swot", "ict", "financial_overview", "strategy", "key_people", "recent_development", "geographical_presence"];
+                var  list = ["company_overview","swot", "ict", "financial_overview", "strategy", "key_people", "recent_development", "geographical_presence", "vendor"];
                 // this is used for new feedback changes
                 if (list.indexOf(sec_con) !== -1) {
                       if (type) {
@@ -519,7 +519,7 @@ function create_inner_accordian3(data3 , k , vendername , category, c_key, v_key
 						for (var key in data3){
 							//console.log("----" , key);
               var bn_key = c_key+'vendorList__'+v_key+'product_list__'+key;
-              var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+              var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="'+bn_key+'" data-key="vendor"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="'+bn_key+'" data-key="vendor" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
 							html += "<div class='panel panel-default'>"
 							html += "<div class='panel-heading'><h4 class='panel-title'><a data-toggle='collapse' data-parent='#product_list_"+vendername+category+k+"' href='#"+cleanId(data3[key])+"'>"+data3[key]+" "+btn+"</a></h4></div>"
 							html += "<div id='"+cleanId(data3[key])+"' class='panel-collapse collapse'>";

@@ -373,18 +373,18 @@ class TataChatClass(object):
                           "company_suggestions": redis_data["company_suggestion_asked"],
                           "channel": "light"}
         if not self.allStopwordQuery(user_query):
-        	print "Background call to LightAPI"
-	        if person_name:
-        	    user_query = self.substitutePersonContex(user_query, person_name)
-	        if company_name:
-        	    user_query = self.substituteCompanyContext(user_query, company_name)
-	        data_for_decider["query"] = user_query
-        	self.gm_client.submit_job(str(self.worker_name_config["call_light_api"]), json.dumps(data_for_decider), background = True)
+            print "Background call to LightAPI"
+            if person_name:
+                user_query = self.substitutePersonContex(user_query, person_name)
+            if company_name:
+                user_query = self.substituteCompanyContext(user_query, company_name)
+            data_for_decider["query"] = user_query
+            self.gm_client.submit_job(str(self.worker_name_config["call_light_api"]), json.dumps(data_for_decider), background = True)
         else:
-             print "All Stopwords query, calling RandomBot"
-             data_for_decider["response_text"] = self.callRandomBot(user_query)
-             data_for_decider["channel"] = "SFB"
-             self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data_for_decider), background = True)
+            print "All Stopwords query, calling RandomBot"
+            data_for_decider["response_text"] = self.callRandomBot(user_query)
+            data_for_decider["channel"] = "SFB"
+            self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data_for_decider), background = True)
         redis_data["query_details"] = data_for_decider
         redis_data["query_details"]["channel"] = "SFB"
         print "----"*10
@@ -456,7 +456,7 @@ class TataChatClass(object):
             results = self.person_finder_obj.getCompany( person_name_list[0] )
         else:
             results = self.person_finder_obj.main(user_query)
-        print results
+        print "results: ", results
         
         if results:
             redis_data, response = self.nameCompanySetter(redis_data, results, response, json_data, user_query)
@@ -566,7 +566,7 @@ class TataChatClass(object):
         query = query.strip()
         report_flag = False
 
-        regex_pattern = [ ".* (report) (?:on|of|for|about) .*", ".* (detailed report|report)$",
+        regex_pattern = [ ".* (report|ppt|presentation) (?:on|of|for|about) .*", ".* (detailed report|report)$",
                          ".* (ppt presentation on|ppt on|presentation on|detailed report|complete information|complete report|complete info|detailed information|detailed info|detailed document|documentation|downloadable) .*",
                          ".*(?:give me|gimme).*(report).*",
                          "report"]
@@ -722,7 +722,7 @@ class TataChatClass(object):
         query_split, person_name_split = [],[]
         query, person_name = query.lower(),person_name.lower()
         query = re.sub('[^A-Za-z]+', ' ', re.sub(''''s''', '', re.sub('\s+', ' ', query)))
-        all_keys,specific_keys = ["he", "she", "her", "his", "him", "their"], ["employees","employee","staff","chairmain","chairperson","person","people","peoples","persons","members","member","workers","worker"]
+        all_keys,specific_keys = ["he", "she", "her", "his", "him", "their"], ["employees","employee","staff","chairmain","chairperson","person","people","peoples","persons","members","member","workers","worker", "executive"]
         query_split.extend(query.split()),person_name_split.extend(person_name.split())
         person_info = True if (person_name and ((person_name in query) or list(set(query_split).intersection(person_name_split)) or list(set(query_split).intersection(all_keys)))) else True if (list(set(query_split).intersection(specific_keys))) else False
         return person_info

@@ -1,4 +1,5 @@
 import json
+import os
 from nltk.corpus import stopwords
 from collections import Counter
 from pymongo import MongoClient
@@ -32,14 +33,37 @@ class CompanyIdentifier(object):
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
         self.black_list = self.blacklistFile()
-        with open("./tata_n_abbr_comp.json", "r") as data:
-            self.abbreviation_dict = json.load(data)
         with open("helper/companies_dict.json") as check_company_file:
             self.check_company_dict = json.load(check_company_file)
         with open("helper/companylist.json") as check_company_file2:
             self.check_company_uk = json.load(check_company_file2)
-        self.abbreviation_dict = self.readFile(self.abbreviation_dict)
-        
+        self.abbreviation_dict = self.getAbbreviationDict()
+
+    def getAbbreviationDict(self):
+        if os.path.isfile("helper/tata_final_abbr_comp.json"):
+            with open("helper/tata_final_abbr_comp.json", "r") as abbr_comp:
+                abbreviation_dict = json.load(abbr_comp)
+        else:
+            with open("./tata_n_abbr_comp.json", "r") as data:
+                abbreviation_dict = json.load(data)
+            print "creating variations of company names.."
+            print "time consuming for-loop of length ", len(abbreviation_dict)
+            regex_escaped_blacklist = [ re.escape(word) for word in self.black_list if word]
+            count = 0
+            for key, value in abbreviation_dict.items():
+                original_name = value
+                cleaned_name = self.cleaner_obj.synonymsMatch(value, True).strip().lower()
+                keywords_cleaned_name = re.sub('\s+',' ',re.sub(r'\b('+'|'.join(regex_escaped_blacklist) + r')\b', ' ', value))
+                keywords_cleaned_name = keywords_cleaned_name.strip().lower()
+                total_clean_name = self.cleaner_obj.synonymsMatch(keywords_cleaned_name, True).strip().lower()
+                company_variations = list(set([original_name, cleaned_name, keywords_cleaned_name, total_clean_name]))
+                company_variations = [i for i in company_variations if len(i)>1]
+                abbreviation_dict[key] = company_variations
+                count += 1
+            with open("helper/tata_final_abbr_comp.json", "w") as fw:
+                json.dump(abbreviation_dict, fw, indent=4)
+        return abbreviation_dict
+
     def blacklistFile(self):
         blacklist = ["total","tell","company","companies", "subsidiary", "subsidiaries","strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch", "total"]
         swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
@@ -57,7 +81,7 @@ class CompanyIdentifier(object):
         total_values.extend(people_keys.values())
         total_values.extend(overview_keys.values())
         total_values.extend(recnt_dev_keys.values())
-        total_values.extend(key_peopel_values)
+        total_values.append(key_peopel_values)
         new_values = []
         for elem in total_values:
             new_values.extend(elem)
@@ -206,10 +230,14 @@ class CompanyIdentifier(object):
         mapper = {}
         query_key_grams = sentence.lower().split()
         # if not rcvd_value:
-        query_value_grams = self.getGrams(sentence, 1, len(max(self.abbreviation_dict.values(), key=len).split()))
-        rcvd_value = list(set(query_value_grams) & set(self.abbreviation_dict.values()))
+        abbreviation_dict_values = list(set(itertools.chain.from_iterable(self.abbreviation_dict.values())))
+        query_value_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict_values, key=len).split()))
+        matched_values = list(set(query_value_grams) & set(abbreviation_dict_values))
+        print "matched_values:", json.dumps(matched_values, indent=4)
+        rcvd_value = [k for k,v in self.abbreviation_dict.items() if set(matched_values).intersection(v)]
         if rcvd_value:
-            rcvd_value.sort(key=len, reverse=True)
+            print rcvd_value
+            rcvd_value.sort(key=len)
             rcvd_value = rcvd_value[0]
         else:
             rcvd_value = ""
@@ -220,8 +248,11 @@ class CompanyIdentifier(object):
         # query_key_grams = self.getGrams(sentence, 1, len(max(self.abbreviation_dict.keys(), key=len).split()))
         if rcvd_value in self.abbreviation_dict:
             rcvd_value_temp = self.abbreviation_dict[rcvd_value]
-            mapper[rcvd_value] = rcvd_value_temp
-            rcvd_value = rcvd_value_temp
+            if rcvd_value_temp:
+                rcvd_value_temp.sort(key=len, reverse=True)
+                rcvd_value_temp = rcvd_value_temp[0]
+                mapper[rcvd_value] = rcvd_value_temp
+                rcvd_value = rcvd_value_temp
         return mapper
 
     """

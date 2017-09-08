@@ -1,5 +1,6 @@
 from nltk.stem.porter import *
 import string
+import traceback
 
 class StrategyFeatureExtractor(object):
 
@@ -44,6 +45,7 @@ class StrategyFeatureExtractor(object):
         return query
 
     def fetch_feature(self, strategy_list, query):
+        
         response_text = ""
         catched_keywords = []
         output = []
@@ -75,7 +77,7 @@ class StrategyFeatureExtractor(object):
                     else:
                         output = output[:-1] if output else output
                 except Exception as e:
-                    print "Exception in strategy feature"
+                    print "Exception in strategy feature", traceback.format_exc()
         # print "output", output, every_text
         if len(query_token_stemmed) == 1 and "strategi" in query_token_stemmed :
             # temp_list = [data for data in output if "strategi" in self.stem_text(data[0])]

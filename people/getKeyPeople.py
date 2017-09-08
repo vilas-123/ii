@@ -143,7 +143,10 @@ class KeyPeople(object):
                 # if not redis_data or redis_recrawl_flag:
                 db_data = {}
                 db_data_source = ""
+                source_list = []
                 if redis_data:
+                    if "company_data" in redis_data and "source_list" in redis_data["company_data"]:
+                        source_list = redis_data["company_data"]["source_list"]
                     db_data = redis_data
                     db_data_source = "redis"
                     data_to_sender = deepcopy(data_to_send)
@@ -163,6 +166,9 @@ class KeyPeople(object):
                         })
                 if db_data and db_data_source != "redis":
                     db_data_source = "mongo"
+                    source_list = []
+                    for i in db_data:
+                        source_list.append(i["source_name"])
                     sourcewise_dict = self.createSourceWiseData(db_data)
                     mongo_recrawl_flag = self.getRecrawlFlagMongo(db_data)
                     data_to_sender = deepcopy(data_to_send)
@@ -177,8 +183,7 @@ class KeyPeople(object):
                     print "call sent to ",str(self.worker_config["people_sender"])," got data from mongo","\n"
                     self.gm_client.submit_job(str(self.worker_config["people_sender"]), json.dumps(data_to_sender), background= True)
                 #---- get all source data from mongo end ----
-                
-                if redis_recrawl_flag or mongo_recrawl_flag or not db_data: 
+                if redis_recrawl_flag or mongo_recrawl_flag or not db_data or (len(source_list) < total_calls): 
                     print "submitting request to insideview"
                     self.gm_client.submit_job(str(self.worker_config["people_insideview"]), json.dumps(data_to_send), background = True)
                     if country_code == "IN":

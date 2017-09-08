@@ -404,11 +404,11 @@ app.get('/', function(req,res){
 */
 app.get('/bot',  function(req,res){
       // TODO: add auth code here
-      
+
       var min = Math.ceil(1);
       var max = Math.floor(9999999);
       console.log("random" + Math.floor((new Date()).getTime() / 1000));
-      
+
       req.session.username = 'noramaluser';
       req.session.type = "normal"
       req.session.user_id = Math.floor(Math.random() * (max - min)) + min;
@@ -1493,16 +1493,24 @@ socket.on("connected", function(data) {
   socket.on('get_chat_log', function(filter){
     console.log("filter",filter);
     var time_stamp = filter.time_stamp ? filter.time_stamp : 0;
-    common.getDownloadLog('normal', getStore ,filter.limit,time_stamp,filter.timezone, function(err,data){
-        if (err) {
-            console.log("error",err);
-        } else{
+    var limit = data.limit ? data.limit : 10;
+    var offset = data.offset ? data.offset : 0;
+    var t_zone = data.t_zone;
+    if (socket.request.session.user_id) {
+      var user_id = socket.request.session.user_id;
+      common.getChatLog('normal', getStore ,user_id,limit,time_stamp,t_zone, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
 
-              io.to(socket.id).emit("chat_log", data);
+                io.to(socket.id).emit("send_chat_log", {"user_chat":data});
+                console.log('++--', data);
 
-        }
+          }
 
-    });
+      });
+    }
+
   });
 
   // event for get data for to download page

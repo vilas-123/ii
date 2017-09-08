@@ -174,7 +174,7 @@ class KeyPeopleAgent3(object):
                     print " not going to crawl...\n"
             if crawl_flag:
                 print "getting data.."
-                self.agent3_obj.updateAllPeople(session) #updateMongoCollection for all the employees available on Agent3
+                # self.agent3_obj.updateAllPeople(session) #updateMongoCollection for all the employees available on Agent3
                 if stripped_comp_name:
                     match_output = self.agent3_obj.getMatchedId(stripped_comp_name, session) #funtion to match company and return agent3Id
                     agent3_comp_id = match_output.get("matched_id","")

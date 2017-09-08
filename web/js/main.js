@@ -161,11 +161,21 @@ function setSource(sec, source){
       var html = '';
       var str_link = '';
       for (var i = 0; i < source.length; i++) {
-        if(source[i].indexOf('http://intelligence.kable.co.uk') !== -1){
-           source[i] = source[i].replace('http://intelligence.kable.co.uk','https://technology.globaldata.com');
+        if((source[i].indexOf('http://intelligence.kable.co.uk') !== -1) || (source[i].indexOf('https://client-beta.pivotal.iq') !== -1) || (source[i].indexOf('https://technology.globaldata.com') !== -1)){
+           //source[i] = source[i].replace('http://intelligence.kable.co.uk','https://technology.globaldata.com');
+           source[i] = "";
         }
+	if (sec === "sec6"){
+            if((source[i][0].indexOf('http://intelligence.kable.co.uk') !== -1) || (source[i][0].indexOf('https://client-beta.pivotal.iq') !== -1) || (source[i][0].indexOf('https://technology.globaldata.com') !== -1)){
+           source[i][0] = source[i][0].replace('http://intelligence.kable.co.uk','https://technology.globaldata.com');
+           source[i][0] = "";
+        }
+        }
+
+	if (source[i] !== ""){
           html += '<a class="" href="'+source[i]+'" target="_blank">'+source[i]+'</a><br>';
       }
+	}
         $('#'+sec+' .source').show();
           $('#'+sec+' .source').show();
 
@@ -592,7 +602,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
         localStorage.setItem('ict',JSON.stringify(ict_data.ict_data));
         ict_data.ict_data = ict_data.ict_data.company_data;
 
-        if (ict_data.ict_data.country_segment_list) {
+        if (checkObject(ict_data.ict_data.country_segment_list) ) {
 
             createCountrySelector(ict_data.ict_data.country_segment_list);
         }else {

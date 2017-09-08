@@ -196,7 +196,7 @@ class KeyPeople(object):
         image_position = [left + Mm(21), top + Mm(30) , width - Mm(9), height + Mm(7)]
         
         textbox = self.addName(slide, name_position, data["fullName"])
-        self.addPosition(slide, designation_position, data["title"], textbox)
+        self.addPosition(slide, designation_position, data.get("title",""), textbox)
         top = dimensions[1] + Mm(30)
         height = dimensions[3] + Mm(15)
         if not flag:

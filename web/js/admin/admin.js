@@ -60,9 +60,10 @@ function createListUser(data){
           $('#chats_count').text(data.total);
       }
       if (checkObject(data.data)) {
+        html += '<ul class="list-group">';
         for(var key in data.data){
 
-            html += '<ul class="list-group"><li class="list-group-item" data-value="'+data.data[key].id+'"><span class="profileThum"><span class="status"></span></span>';
+            html += '<li class="list-group-item" data-value="'+data.data[key].id+'"><span class="profileThum"><span class="status"></span></span>';
 
             if (data.data[key].name) {
               html += '<a href="/chats/'+data.data[key].id+'" class="profileName">' + data.data[key].name+ '</a>';
@@ -71,8 +72,9 @@ function createListUser(data){
               html += '<span class="online_status">Active from<br/>'+data.data[key].time+'</span>';
             }
 
-          html +="</li></ul>";
+          html +="<span class='clearfix'></span></li>";
         }
+        html +="</ul>";
       }
 
    }

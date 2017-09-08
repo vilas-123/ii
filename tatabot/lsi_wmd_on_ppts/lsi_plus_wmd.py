@@ -428,7 +428,7 @@ class LsiWmd(Helper, Model):
                 data["response_text"] += result[1][1] + " <br><br>"
         # if data["response_text"]:
         #     data["response_text"] = append_text + "<br>" + data["response_text"]
-        print "\n\n\n\n\ncalling decider", data["response_text"], "\n\n\n\n\n"
+        #print "\n\n\n\n\ncalling decider", data["response_text"], "\n\n\n\n\n"
         self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data), background = True)
 
 if __name__ == '__main__':

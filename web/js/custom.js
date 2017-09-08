@@ -1439,7 +1439,7 @@ function orgChart(treeData, div_id){
         bottom  : 20,
         left: 10
       },
-      width = 1000 - margin.right - margin.left,
+      width = 1400 - margin.right - margin.left,
       height = 1200 - margin.top - margin.bottom;
 
     var i = 0,
@@ -1491,7 +1491,7 @@ function orgChart(treeData, div_id){
 
       d3.select("#"+div_id +" svg")
         .attr("width", newWidth + margin.right + margin.left)
-        .attr("height", 350);
+        .attr("height", height);
 
 tree = d3.layout.tree().size([height, newWidth]);
       // Compute the new tree layout.
@@ -1893,7 +1893,7 @@ function createGeographData(data){
            if (data[key] && data[key] !== "") {
              for(sub_key in data[key]){
 
-                 graph.push({'code':data[key][sub_key],'z':30});
+                 graph.push({'name':data[key][sub_key].name, 'code':data[key][sub_key].code, 'latitude':data[key][sub_key].latitude, 'longitude':data[key][sub_key].longitude});
              }
            }
 
@@ -1988,7 +1988,7 @@ function geograph(data){
    //  }
    //
    //});
-   
+
    var width = 1100,
     height = 400;
 
@@ -2000,11 +2000,11 @@ var projection = d3.geo.mercator()
 var svg = d3.select("#geographical_presence_graph").append("svg")
     .attr("width", width)
     .attr("height", height);
-    
+
 // Define the div for the tooltip
-var div = d3.select("body").append("div")	
-    .attr("class", "tooltip2")				
-    .style("opacity", 0);    
+var div = d3.select("body").append("div")
+    .attr("class", "tooltip2")
+    .style("opacity", 0);
 
 var path = d3.geo.path()
     .projection(projection);
@@ -2012,13 +2012,20 @@ var path = d3.geo.path()
 var g = svg.append("g");
 
 // load and display the World
-d3.json("https://raw.githubusercontent.com/guardian/interactive-tsunami-10-years/master/world-110m2.json", function(error, topology) {
+d3.json("js/world-110m2.json", function(error, topology) {
 console.log("-----",topology);
 // load and display the cities
-d3.csv("https://gist.githubusercontent.com/d3noob/5193723/raw/6e1434b2c2de24aedde9bcfe35f6a267bd2c04f5/cities.csv", function(error, data) {
+
+    g.selectAll("path")
+      .data(topojson.object(topology, topology.objects.countries)
+          .geometries)
+    .enter()
+      .append("path")
+      .attr("d", path);
+
     g.selectAll("circle")
        .data(data)
-       
+
        .enter()
         //.append("a")
         //   .attr("xlink:href", function(d) {
@@ -2026,53 +2033,72 @@ d3.csv("https://gist.githubusercontent.com/d3noob/5193723/raw/6e1434b2c2de24aedd
         //   )
        .append("circle")
        .attr("cx", function(d) {
-               return projection([d.lon, d.lat])[0];
+               return projection([d.longitude, d.latitude])[0];
        })
        .attr("cy", function(d) {
-               return projection([d.lon, d.lat])[1];
+               return projection([d.longitude, d.latitude])[1];
        })
-       .on("mouseover", function(d) {		
-            div.transition()		
-                .duration(200)		
-                .style("opacity", .9);		
-            div	.html("Presence:" + "<br/>"  + d.country)	
-                .style("left", (d3.event.pageX) + "px")		
-                .style("top", (d3.event.pageY - 28) + "px");	
-            })					
-        .on("mouseout", function(d) {		
-            div.transition()		
-                .duration(500)		
-                .style("opacity", 0);	
+       .on("mouseover", function(d) {
+            div.transition()
+                .duration(200)
+                .style("opacity", .9);
+            div	.html("Presence:" + "<br/>"  + d.name)
+                .style("left", (d3.event.pageX) + "px")
+                .style("top", (d3.event.pageY - 28) + "px");
+            })
+        .on("mouseout", function(d) {
+            div.transition()
+                .duration(500)
+                .style("opacity", 0);
         })
-       .attr("r", 10)
+       .attr("r", 7)
        .style("fill", "rgba(124,181,236,0.5)")
        .style("stroke" , "#7cb5ec");
        console.log("+++",data)
-});
 
 
-g.selectAll("path")
-      .data(topojson.object(topology, topology.objects.countries)
-          .geometries)
-    .enter()
-      .append("path")
-      .attr("d", path)
+
+
 });
 
 
 // zoom and pan
 var zoom = d3.behavior.zoom()
     .on("zoom",function() {
-        g.attr("transform","translate("+ 
+        g.attr("transform","translate("+
             d3.event.translate.join(",")+")scale("+d3.event.scale+")");
         g.selectAll("circle")
             .attr("d", path.projection(projection));
-        g.selectAll("path")  
-            .attr("d", path.projection(projection)); 
+        g.selectAll("path")
+            .attr("d", path.projection(projection));
   });
 
 
 svg.call(zoom)
+
+if (checkObject(data)) {
+   var table_html = '';
+   var i = 1;
+   // table_html += '<tr class="geo-row"><td class="geo-td"><strong>Presence</strong></td><td class="text-center geo-td">Feedback</td></tr>';
+   for(var key in data){
+       if(i==1){
+
+          table_html += '<tr class="geo-row">';
+       }
+       if (data[key]){
+
+          table_html += '<td class="geo-hd" >'+ data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></td>';
+       }
+       i++;
+       if (i==4) {
+           table_html+='</tr>';
+           i=1;
+       }
+
+   }
+   var final_html = '<table><tbody>' + table_html + '</tbody></table>';
+   $("#geo_table").html(final_html);
+ }
 }
 
 function createDownloadLink(link){

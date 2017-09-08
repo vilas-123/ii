@@ -575,7 +575,6 @@ div.tooltip {
     border: 1px solid #B7D1E7;
 }
 .fixed_notification:hover , .fixed_notification:active {color: #fff;}
-#key_peple .tab-content {width: 100%; overflow-x: scroll; border: 1px solid #DDD;}
 /*#geographical_presence_graph {position: relative;}*/
 #geographical_presence_graph path {
   stroke: #cccccc;

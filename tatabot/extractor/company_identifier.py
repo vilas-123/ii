@@ -234,6 +234,8 @@ class CompanyIdentifier(object):
         query_value_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict_values, key=len).split()))
         matched_values = list(set(query_value_grams) & set(abbreviation_dict_values))
         print "matched_values:", json.dumps(matched_values, indent=4)
+        new_sent = re.sub(" +", " ", sentence.lower())
+        matched_values.append(new_sent)
         rcvd_value = [k for k,v in self.abbreviation_dict.items() if set(matched_values).intersection(v)]
         if rcvd_value:
             print rcvd_value

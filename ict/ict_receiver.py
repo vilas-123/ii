@@ -33,7 +33,7 @@ class IctReceiver(object):
         self.source_names = self.config["ict_sources"]
 
     def ictReceiver(self, job, gearman_job):
-        
+        print "call received ..."
         data_dict = json.loads(gearman_job.data)
         company_id = ""
         company_dict = data_dict["company_data"]
@@ -44,19 +44,19 @@ class IctReceiver(object):
         data_dict[unique_id] = {}
         data_dict["stored_data"] = []
         crawl_status_list = []
-        
+        crawl_status = False
         if company_dict:
             company_id = company_dict[0]["id"]
-            
+            duns_id = company_dict[0].get("duns", "")
         try:
             data_dict["platform_redis_data"] = self.cache_obj.getTabData("ict", company_id)
             if data_dict["platform_redis_data"]:
                 crawl_status_list = data_dict["platform_redis_data"]["crawled_timestamp_dict"].values()
-                
+
             if not data_dict["platform_redis_data"] or any(crawl_status_list):
                 req_obj = { "collection_name": self.config["ict_collection"],  "company_id": company_id }
                 records = self.mongo_obj.getCompanyData(req_obj)
-                
+
                 data_dict["stored_data"] = records
                 for source in self.source_names:
                     for record in records:
@@ -71,18 +71,21 @@ class IctReceiver(object):
                         crawl_status_list.append(True)
         except Exception as e:
             print "Exception in ict receiver", e
-            
+
         print "\n inside ictReceiver ........",json.dumps(data_dict, indent = 4)
         try:
             if any(crawl_status_list) or not crawl_status_list:
+                data_dict["recrawler_status"] = crawl_status
                 self.gm_client.submit_job(str(self.worker_names["ict_kable"]), json.dumps(data_dict), background= True)
-            
+                self.gm_client.submit_job(str(self.worker_names["ict_pivotal"]), json.dumps(data_dict), background= True)
+
             if data_dict[unique_id] or data_dict["platform_redis_data"]:
                 data_dict_sender = deepcopy(data_dict)
                 data_dict_sender[unique_id]["fresh_data_keys"] = []
                 data_dict_sender["bypass_crawler"] = True
                 self.gm_client.submit_job(str(self.worker_names["ict_sender"]), json.dumps(data_dict_sender), background= True)
-            
+
+
         except Exception as e:
             print "\n Error in ICT worker main : ", traceback.format_exc()
         return json.dumps({})

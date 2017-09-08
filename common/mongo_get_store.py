@@ -12,6 +12,7 @@ class MongoGetStore(object):
             self.config = json.load(filename)
         self.client = MongoClient()
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
+        self.assist_db = self.client[str(self.config["mongo_assist_data_dump_db"])]
 
     def getCompanyData(self, req_obj):
         result = []
@@ -29,6 +30,22 @@ class MongoGetStore(object):
                 # print "Data retreived for! ", collection_name , "from mongo.",
                 del record["_id"]
                 result.append(record)
+        except:
+            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+        return result
+    
+    
+    def getAssist(self, req_obj):
+        result = {}
+        duns_id = req_obj["duns_id"]
+        collection_name = req_obj["collection_name"]
+        try:
+            source_collection = self.assist_db[str(collection_name)]
+            records = source_collection.find({"duns": duns_id})
+            # records = source_collection.find({})
+            for record  in records:
+                del record["_id"]
+                result = record
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
@@ -268,28 +285,30 @@ class MongoGetStore(object):
 
 if __name__ == '__main__':
     obj = MongoGetStore()
-    comp_data = { 'Europe':
-                            [ 'Bosnia and Herzegovina',
-                              'Czech Republic',
-                              'Finland',
-                              'France',
-                              'Germany',
-                              'Hungary',
-                              'Ireland',
-                              'Latvia',
-                              'Luxembourg',
-                              'Malta',
-                              'Norway',
-                              'Poland',
-                              'Slovenia' ],
-                           'North America': [ 'Mexico' ],
-                           'South America': [ 'Argentina' ],
-                           'Australia Oceania': [ 'Australia' ],
-                    'Asia' :
-                        [ 'China', 'India', 'Japan', 'Singapore', 'Taiwan' ]
-                }
-    resp_data = { "collection_name" : "geographics", "company_name" : "oracle", "company_data" : comp_data}
-    obj.storeCompanyData(resp_data)
-    raw_input("==")
-    req_obj = { "collection_name" : "geographics", "company_name" : "oracle"}
-    print obj.getCompanyData(req_obj)
+    # comp_data = { 'Europe':
+    #                         [ 'Bosnia and Herzegovina',
+    #                           'Czech Republic',
+    #                           'Finland',
+    #                           'France',
+    #                           'Germany',
+    #                           'Hungary',
+    #                           'Ireland',
+    #                           'Latvia',
+    #                           'Luxembourg',
+    #                           'Malta',
+    #                           'Norway',
+    #                           'Poland',
+    #                           'Slovenia' ],
+    #                        'North America': [ 'Mexico' ],
+    #                        'South America': [ 'Argentina' ],
+    #                        'Australia Oceania': [ 'Australia' ],
+    #                 'Asia' :
+    #                     [ 'China', 'India', 'Japan', 'Singapore', 'Taiwan' ]
+    #             }
+    # resp_data = { "collection_name" : "geographics", "company_name" : "oracle", "company_data" : comp_data}
+    # obj.storeCompanyData(resp_data)
+    # raw_input("==")
+    # req_obj = { "collection_name" : "geographics", "company_name" : "oracle"}
+    # print obj.getCompanyData(req_obj)
+    req_obj = { "collection_name" : "vendorData", "duns_id" : 400009754}
+    print len(obj.getAssist(req_obj))

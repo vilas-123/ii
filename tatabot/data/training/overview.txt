@@ -110,4 +110,13 @@ show me a word picture about this company
 give me a decent vignette about this company
 show me the sketch defined for this company
 give me a decent description about this company
-give me a decent overview for
+give me a decent overview for this company
+show me all subordinate companies of this company
+which are the subsidiaries of this company
+i want to know subsidiaries of this company
+tell me subsidiary details of this company
+give me all subsidiaries of this company
+give me sister concern of this company
+which are sister concern for this company
+where subsidiary is located
+list all the subsidiary

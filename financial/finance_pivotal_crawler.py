@@ -52,6 +52,31 @@ class FinancePivotal(object):
         country_summary_data = json.loads(response.content)
         return country_summary_data
     
+    
+    def arbiter(self, duns_id, crawled_time_exp):
+        country_summary_data = []
+        do_crawling = True
+        if duns_id and not crawled_time_exp:
+            req_obj = {
+                "duns_id" : duns_id,
+                "collection_name" : "companyData"
+            }
+            print "Searching in Assist DataBase"
+            country_summary_data =  self.mongo_obj.getAssist(req_obj)
+            if country_summary_data and "country_summary_data" in country_summary_data:
+                country_summary_data = country_summary_data["country_summary_data"]
+                do_crawling = False
+                print "Got data in Assist DataBase"
+        if do_crawling:
+            country_summary_data = self.getCountrySummary(duns_id)
+        return country_summary_data
+    
+    
+    
+    
+    
+    
+    
     def changeKeys(self, dictionary):
         print "in changeKeys"
         new_dict = {}
@@ -63,17 +88,20 @@ class FinancePivotal(object):
                 self.i = self.i + 1
         return new_dict
     
-    def getPivotalFinancialDetails(self,company_json, mongo_company_name, company_id, original_company_name, duns_id):
+    def getPivotalFinancialDetails(self,company_json, mongo_company_name, company_id, original_company_name, duns_id,crawled_time_exp):
         print "in getPivotalFinancialDetails"
         company_financial_json = {}
-        country_summary_data = self.getCountrySummary(duns_id)
+        # country_summary_data = self.getCountrySummary(duns_id)
+        country_summary_data = self.arbiter(duns_id, crawled_time_exp)
+        
         country_pie_list = []
         for country_doc in country_summary_data:
             country_pie_dict = {
                 "country_name" :country_doc["country"],
                 "revenue" : country_doc["revenue"]
                 }
-            country_pie_list.append(country_pie_dict)
+            if country_doc["revenue"] > 0:
+                country_pie_list.append(country_pie_dict)
         url = "https://client-beta.pivotal.iq/#/company/"+ str(duns_id) + "/companyview"
         # company_financial_json["country_pie_dict"] =  self.changeKeys(country_pie_dict)
         company_financial_json["country_pie_dict"] =  country_pie_list
@@ -97,12 +125,13 @@ class FinancePivotal(object):
         mongo_company_name = data_dict["mongo_company_name"]
         original_company_name = data_dict["original_company_name"]
         company_id = data_dict["company_id"]
+        crawled_time_exp = data_dict.get("recrawling", False)
         if not data_dict["mongo_data"] or data_dict["recrawling"]:
             data_dict["fresh_data"] = True
             pivotal_data = {}
             if "duns" in data_dict and data_dict["duns"]:
                 duns_id = data_dict["duns"]
-                pivotal_data = self.getPivotalFinancialDetails(company_json, mongo_company_name, company_id, original_company_name, duns_id)
+                pivotal_data = self.getPivotalFinancialDetails(company_json, mongo_company_name, company_id, original_company_name, duns_id,crawled_time_exp)
             data_dict["data"] = pivotal_data
         else: data_dict["data"] = data_dict["mongo_data"]
         # print data_dict

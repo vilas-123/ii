@@ -31,7 +31,7 @@ class CallLightAPI():
         answer = ""
         while not answer and count_thres < 2:
             count_thres += 1
-            result = requests.get(url_query)
+            result = requests.get(url_query, timeout=30)
             answer = ""
             try:
                 if result:
@@ -56,9 +56,9 @@ class CallLightAPI():
         data_dict["channel"] = "light"
         try :
             response_text = self.callLight(query) if query else ""
-            data_dict["response_text"] =  response_text if response_text else "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+            data_dict["response_text"] =  response_text if response_text else ""
         except Exception as e :
-            data_dict["response_text"] = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+            data_dict["response_text"] = ""
         print json.dumps(data_dict, indent=4)
         self.gm_client.submit_job(self.gm_worker_name, json.dumps(data_dict), background= True)
         print "Data sent to decider worker"

@@ -1,5 +1,4 @@
 import json
-import pdb
 import sys
 import pickle
 import re
@@ -37,7 +36,6 @@ class OverviewSender(object):
         self.gm_worker.register_task(str(self.worker_names["vendor_sender"]), self.vendorSender )
     
     def getParameter(self, return_key):
-
         id_val = ""
         down_vote = ""
         net_result = ""
@@ -48,14 +46,15 @@ class OverviewSender(object):
             down_vote = int(splitted_val[2].split(":")[-1])
             net_result = int(splitted_val[3].split(":")[-1])
             upvote = int(splitted_val[1].split(":")[-1])
-        except:
-            pass
+        except Exception as e:
+            print "Exception in getParameter",e
         return id_val, down_vote, net_result, upvote
     
     def vendorSender(self, gjob, gdata):
         i = 0
         duns_id = ""
         data_dict = json.loads(gdata.data)
+        
         unique_id = data_dict["unique_id"]
         timestamp = data_dict["timestamp"]
         vendor_dict_data = data_dict[unique_id]
@@ -72,11 +71,13 @@ class OverviewSender(object):
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-            duns_id = company_dict[0]["duns"]
+            duns_id = company_dict[0].get("duns", "")
         try:
-            if not data_dict["platform_redis_data"]:
+            if duns_id and not data_dict["platform_redis_data"]:
+                print "not redis"
                 try:
                     crawled_timestamp_dict, vendor_dict_received = self.getCrawledTimestamp(vendor_dict_data, crawled_timestamp_dict)
+                    
 
                     if fresh_data_keys:
                         temp = vendor_dict_received["pivotal"]
@@ -125,25 +126,36 @@ class OverviewSender(object):
                             final_list.append(temp_dict)
                             final_list_ui.append(temp_dict_ui)
                             company_count += 1
-                        
-
                         final_data_dict["company_data"] = final_list
-                            
                         crawled_timestamp_dict["pivotal"] = timestamp
                         self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name": self.config["vendor_collection"],
                                                          "company_name": company_name, "company_id": company_id,
                                                          "company_data": final_data_dict, "source_name" : "pivotal", "duns_id" : duns_id })
                         final_data_dict["company_data"] = final_list_ui
                     else:
-                        temp = vendor_dict_data["pivotal"]
-                        if "company_data" in temp:
-                            temp = temp["company_data"]["company_data"]
-
-                        for duns_dict in temp:
-                            for vendor in duns_dict["vendorList"]:
-                                for product in vendor["product_list"]:
+                        final_data_dict = vendor_dict_data["pivotal"]
+                        temp = []
+                        if "company_data" in final_data_dict:
+                            temp = final_data_dict["company_data"]
+#                         0vendorList__0product_list__0
+                        for dict_index,duns_dict in enumerate(temp):
+                            for vender_index,vendor in enumerate(duns_dict["vendorList"]):
+                                old_product_list = []
+                                for product_index,product in enumerate(vendor["product_list"]):
                                     id_val, down_vote, net_result, upvote = self.getParameter(product)
-
+                                    old_product_list.append(product.split("@#@")[0])
+                                    replica_key = str(dict_index)+"vendorList"+"__"+str(vender_index)+"product_list"+"__"+str(product_index)
+                                    replica[replica_key] = {
+                                        "source_name":"pivotal",
+                                        "upvote":upvote,
+                                        "net_result":net_result,
+                                        "tab_name":"vendors_data",
+                                        "downvote":down_vote,
+                                        "id": id_val,
+                                        "source_link":"https://client-beta.pivotal.iq/api/company/install-view/" + str(duns_id)
+                                        }
+                                    
+                                vendor["product_list"] = old_product_list
                     self.cache_obj.storeTabData("vendor", company_id, final_data_dict, replica, crawled_timestamp_dict)
                 except Exception as er1:
                     print "Exception in pivotal merging", er1
@@ -167,14 +179,31 @@ class OverviewSender(object):
                     "data": final_data_dict,
                     "replica_data": replica,
                     "company_id": company_id,
-                    "tab_name": "overview",
+                    "tab_name": "vendor",
                     "company_dict": company_dict }
             
-        
+        if not ppt_found_flag and not "ppt_flag" in data_dict:
+            data_for_ppt = {
+                        "data" : final_data_dict,
+                        "company_data": data_dict.get("company_data",[]),
+                        "ppt_name" : data_dict["timestamp"],
+                        "tab_label" : "vendor",
+                        "channel" : data_dict["channel"],
+                        "socket_id" : data_dict["socket_id"]
+                        # "req_obj_kable" : data_dict["req_obj_kable"],
+                        # "req_obj_iv" : data_dict["req_obj_iv"],
+                        # "req_obj_discover" : data_dict["req_obj_discover"]
+                        }
+            # if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+                
         if data_dict["channel"] in ["SFB"] :
 
-            if "ppt_flag" in data_dict:
+            if "ppt_flag" in data_dict and not data_dict["ppt_flag"]:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
+            # print "ppt_found_flag : ", ppt_found_flag, data_dict["ppt_flag"]
+            # if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag:
+            #     self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(final_data_dict), background= True)
         elif data_dict["channel"] not in ["SFB"]:
             socketIO.emit('tata_vendor_data_to_node', {"company_data" : final_data_dict,
                                         "replica" : {"company_data": replica, "company_name" : company_name } ,
@@ -182,7 +211,33 @@ class OverviewSender(object):
                                         "crawled_timestamp" : timestamp,
                                         "source_name" : "pivotal",
                                         "sId" : socket_id})
+            print "ppt_found_flag : ", ppt_found_flag
+            # print  data_dict["ppt_flag"]
+            
             print "socket emitted"
+        else:
+            print "in empty"
+            data_for_ppt = {
+                            "data" : {},
+                            "company_data": [],
+                            "ppt_name" : "",
+                            "tab_label" : "vendor",
+                            "channel" : "",
+                            "socket_id" : ""
+                            # "req_obj_kable" : data_dict["req_obj_kable"],
+                            # "req_obj_iv" : data_dict["req_obj_iv"],
+                            # "req_obj_discover" : data_dict["req_obj_discover"]
+                            }
+            socketIO.emit('tata_vendor_data_to_node', {"company_data" : {},
+                                            "replica" : {"company_data": {}, "company_name" : "" } ,
+                                            "company_name": "",
+                                            "crawled_timestamp" : "",
+                                            "source_name" : "pivotal",
+                                            "sId" : ""})
+                # print  data_dict["ppt_flag"]
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            print "socket emitted"
+                
         return json.dumps({})
             
     def getCrawledTimestamp(self, vendor_dict, crawled_timestamp_dict):

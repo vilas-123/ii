@@ -50,10 +50,13 @@ class Extractor(object):
             hostname = urlparse(link).hostname
 
         #session.set_timeout(self.timeout)#
+        req_html = ""
         try:
             #session.visit(link)
             #print(session.status_code())
-            req_html=requests.get(link)
+
+            req_html = requests.get(link, proxies = self.proxy_dict, timeout = 10)
+
             print(req_html.status_code)
         except Exception as e:
             rflag = False
@@ -63,10 +66,10 @@ class Extractor(object):
         if not rFlag:
             html = ""
             hostname = ""
-        else:
+        elif req_html:
             html = req_html.text
             html = re.sub(re.compile("\n|\t|\r"),"",html).lower()
-        return (html,hostname)
+        return (html, hostname)
 
     #-----------------------------Cleaning the webpage--------------------------------------
     def newsPageClean(self, html):

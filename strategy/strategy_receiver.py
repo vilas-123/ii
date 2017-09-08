@@ -29,7 +29,7 @@ class StrategyReceiver():
 
 
     def strategyReceiver(self, gearman_job, gearman_data):
-            
+
             data_dict = json.loads(gearman_data.data)
             company_id = ""
             company_dict = data_dict["company_data"]
@@ -40,19 +40,19 @@ class StrategyReceiver():
             data_dict[unique_id] = {}
             data_dict["stored_data"] = []
             crawl_status_list = []
-            
+
             if company_dict:
                 company_id = company_dict[0]["id"]
-                
+
             try:
                 data_dict["platform_redis_data"] = self.cache_obj.getTabData("strategy", company_id)
                 if data_dict["platform_redis_data"]:
                     crawl_status_list = data_dict["platform_redis_data"]["crawled_timestamp_dict"].values()
-        
+
                 if not data_dict["platform_redis_data"] or any(crawl_status_list):
                     req_obj = { "collection_name": self.config["strategy_collection"],  "company_id": company_id }
                     records = self.mongo_obj.getCompanyData(req_obj)
-    
+
                     data_dict["stored_data"] = records
                     for source in self.source_names:
                         for record in records:
@@ -65,7 +65,7 @@ class StrategyReceiver():
                                 break
                         else:
                             crawl_status_list.append(True)
-                
+
             except Exception as e:
                 print "Exception in strategy receiver", e
             if any(crawl_status_list) or not crawl_status_list:
@@ -76,6 +76,7 @@ class StrategyReceiver():
                 data_dict_sender["source_name"] = "strategy"
                 self.gm_client.submit_job(str(self.worker_names["strategy_annual_report_crawl"]), json.dumps(data_dict_sender), background = True)
                 
+
             if data_dict[unique_id] or data_dict["platform_redis_data"]:
                 data_dict_sender = deepcopy(data_dict)
                 data_dict_sender[unique_id]["fresh_data_keys"] = []
@@ -95,4 +96,3 @@ if __name__ == '__main__':
     print "waiting for request:\n"
 
     StrategyReceiver().gm_worker.work()
-  

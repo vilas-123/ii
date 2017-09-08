@@ -2,5 +2,5 @@
 "strengths":["strength","power","powers","securities","merits"],
 "threats":["threat","hazard","venture","intimidation","risk","omen" ,"impendence","portent","presage","instability","insecurity","uncertainty","peril","threats","hazards","intimidations","risks","bluffs","omens" ,"impendences","portents","presages","instabilities","insecurities","uncertainties"],
 "opportunities":[ "opportunity","hope","happening","hopes","happenings" ],
-"weaknesses":[  "deficiency","fail","gap","lack","fault","deficiencies","fails","gaps","lacks","faults","weak","weakness"]
+"weaknesses":["deficiency","fail","gap","lack","fault","deficiencies","fails","gaps","lacks","faults","weak","weakness"]
 }

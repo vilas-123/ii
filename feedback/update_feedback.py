@@ -209,6 +209,8 @@ class UpdateFeedback(object):
         except Exception as e:
             print "\n Error in botFormatChanger : ", traceback.format_exc()
         return dump_doc
+    
+    
 
 
 
@@ -255,7 +257,8 @@ class UpdateFeedback(object):
                     for key in data_dict["data"]:
                         if key in check_keys:
                             dump_doc[key] = data_dict["data"][key]
-                    dump_doc["user_id"] = data_dict["user_id"]
+                    dump_doc["user_id"] = data_dict["user_id"]        
+
                     dump_doc["company_id"] = data_dict["_id"]
                     self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
                     print "\n call sent to feedback : ", data_to_send
@@ -280,6 +283,7 @@ class UpdateFeedback(object):
 
                             }
                 #
+
                 # {"company_name" : "", "tab_name" : "", "feedback_text": "", "flag" : "",  "socket_id" : ""}
                 print "\n received data for tab feedback functionality : ", json.dumps(data_dict, indent = 4)
                 if "tab_name" in data_dict and data_dict["tab_name"]:

@@ -209,6 +209,7 @@ class SWOTSender(object):
         return return_key, source_name, id_val, down_vote, upvote, net_result
 
     def mergeSwot(self, swot_json):
+
         swot_format = json.load(open("./swot/swot_analysis.json", "r"))
         replica_swot = deepcopy(swot_format)
         old_swot = deepcopy(swot_format)
@@ -228,13 +229,25 @@ class SWOTSender(object):
                             break
                 elif "swot" in sval:
                     for inner_k, inner_v in sval["swot"].items():
+                        if "_summarized" in inner_k:
+                            continue
                         if swot_key == re.sub(r"@#@upvote.*$", "", inner_k) and inner_v:
                             sort_dict[skey][inner_k] = inner_v
                             break
+            
             best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortSwot(sort_dict)
 
             if best_score_key:
                 best_value = sort_dict[source_name][best_score_key]
+                search_key = swot_key+"_summarized"
+                select_sum_key = filter(lambda key : re.sub(r"@#@upvote.*$", "", key) == search_key,swot_json[source_name]["swot"].keys() )
+                select_sum_value = []
+                select_sum_key = "".join(select_sum_key)
+                if select_sum_key:
+                    
+                    select_sum_value = swot_json[source_name]["swot"][select_sum_key]
+                    
+                
                 source_link = "".join(swot_json[source_name]["source_link"])
                 replica_element = {"id" : id_val,
                                     "downvote": down_vote,
@@ -254,6 +267,10 @@ class SWOTSender(object):
                     new_swot["swot"][best_score_key] = best_value
                     old_swot["swot"][swot_key] = best_value
                     replica_swot["swot"][swot_key] = replica_element
+                    summarized_key = swot_key+"_summarized"
+                    new_swot["swot"][select_sum_key] = select_sum_value
+                    old_swot["swot"][summarized_key] = select_sum_value
+                    replica_swot["swot"][summarized_key] = replica_element
 
                 old_swot["source_link"] = list(set( old_swot["source_link"] + swot_json[source_name]["source_link"] ))
                 new_swot["source_link"] = list(set( new_swot["source_link"] + swot_json[source_name]["source_link"] ))

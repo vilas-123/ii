@@ -51,24 +51,27 @@ def geographyFeature(geography_json, query, comp_data):
     count_dict = {}
 
     final_answer = ""
-    for continent in geography_json:
-        for country_code in geography_json[continent]:
-            for country in country_db:
-                if country_code in country_db[country]:
-                    count_dict[country] = country_code
-                    country_list.append(country)
-
-    if country_list:
-        country_list = list(set(country_list))
-
-
-        final_answer = company_name + " is located in: <br>"
-        for c in country_list:
-            btn_htm = ""
-            if c in count_dict:
-                cc = count_dict[c]
-                btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
-            final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
+    try:
+        for continent in geography_json:
+            for country_code in geography_json[continent]:
+                for country in country_db:
+                    if country_code in country_db[country]:
+                        count_dict[country] = country_code
+                        country_list.append(country)
+    
+        if country_list:
+            country_list = list(set(country_list))
+    
+    
+            final_answer = company_name + " is located in: <br>"
+            for c in country_list:
+                btn_htm = ""
+                if c in count_dict:
+                    cc = count_dict[c]
+                    btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+                final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
+    except Exception as e:
+        print "Exception in geography feature", e, traceback.format_exc()
     return final_answer, {}, country_list
 
 def swotFeature(swot_json, user_query, comp_data):
@@ -140,6 +143,8 @@ def swotFeature(swot_json, user_query, comp_data):
         print "Exception in swot get feature: ", e
         print traceback.format_exc()
 
+    return "<br>".join(result), {}, catched_keywords
+
 def openFinanceKeyFile():
     with open ("tatabot/helper/financeKeys.json",'r')as file:
         data = json.load(file)
@@ -202,6 +207,7 @@ def getCurrentQuareter():
 
 
 def financeFeature(finance_json, user_query, comp_data):
+
     response_text = ""
     company_name = ""
     # print finance_json
@@ -221,10 +227,18 @@ def financeFeature(finance_json, user_query, comp_data):
                 "<b>Financial Insights are : </b><br><br>"
                 ]
 
-            if re.findall(r"(insights|outcomes|insight|outcome)" , user_query):
+            if re.findall(r"(insights?|outcomes?)" , user_query):
                 if "insights" in finance_json and "insights" in finance_json["insights"] and isinstance(finance_json["insights"]["insights"], list) and finance_json["insights"]["insights"]:
                     ptrn_dct["insights"] = random.choice(insights_pattern) +"<br>".join(finance_json["insights"]["insights"])
                     pre_fix = True
+            elif re.findall(r"(country wise|region wise|countrywise|regionwise)" , user_query):
+                
+               if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
+                   found_outer_keys.append("country_pie_dict")
+                   country_wise_pattern = ""
+                   found_outer_keys.append("country_pie_dict")
+                   for cntry_dct in finance_json["country_pie_dict"]: country_wise_pattern += cntry_dct["country_name"] + " : " + str(crncy) + " " +str(cntry_dct["revenue"]) + "<br>"
+                   ptrn_dct["country_pie_dict"] = country_wise_pattern
             else:
                 all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""
                 all_keys.extend(outer_keys)
@@ -494,14 +508,137 @@ def financeFeature11(finance_json, user_query, comp_data):
 
 
 def ictFeatureValue(each_dic,key,return_value,all_names):
+
     if each_dic["name"] not in all_names:
         all_names.append(each_dic["name"])
-        value = "<b>" + each_dic["name"] + "</b> is "+each_dic[key] + " million dollars"
+        value = "<b>" + each_dic["name"] + "</b> is "+ str(each_dic[key]) + " million dollars"
         if value not in return_value: return_value.append(value)
         # print all_names,"-----------------------------------------"
     return return_value
 
-def ictFeature(ict_json, query, comp_data):
+# def ictFeature(ict_json, query, comp_data):
+#     response_text = ""
+#     company_name = ""
+#     catched_keywords = []
+#     ict_json,company_name = ict_json if isinstance(ict_json,dict) else ict_json[0]["company_data"] , comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
+#     query,selected_main,outer_keys_match ,all_names,response_text ,return_value = query.lower(),"",[],[],[],[]
+#     selected_middle_keys = []
+#     #response_text = "Please rephrase your query"
+#     channels,segments,subsegments = [],[],[]
+#     if ict_json:
+#         try:
+#             priorities = ["bySegment","byFunction","byChannel"]
+#             with open("tatabot/helper/ict_syn_main.json") as ict_syn_main_file:
+#                 ict_syn_main = json.load(ict_syn_main_file)
+#                 outer_keys_match = list(set(list(set(sum(ict_syn_main.values(),[])))).intersection(query.split()))
+#                 if outer_keys_match : outer_keys_match = sorted(list(set(filter(lambda x : list(set(outer_keys_match).intersection(ict_syn_main[x])), ict_syn_main.keys())).intersection(ict_json.keys())), key = priorities.index)
+#                 if outer_keys_match : selected_main  = outer_keys_match[0]
+#             with open("tatabot/helper/ict_syn.json") as ict_syn_file:
+#                 ict_syn = json.load(ict_syn_file)
+#                 inner_keys_match = sorted(filter(lambda x: x in query, sorted(list(set(sum(ict_syn.values(),[]))), key = len)[-1::-1]) , key = len)[-1::-1]
+#                 selected_inner_keys = filter(lambda x : list(set(inner_keys_match).intersection(ict_syn[x])), ict_syn.keys())
+#             selected_middle_keys = list(set(selected_inner_keys).intersection(ict_json["bySegment"].keys() if "bySegment" in ict_json else []))
+#             if  ("bySegment" in selected_main or selected_inner_keys or selected_middle_keys) and ("bySegment" in ict_json):
+#                 if selected_middle_keys:
+#                     for selected_middle in selected_middle_keys:
+#                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json["bySegment"][selected_middle]["subSegment"]):
+#                             return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
+#                             if return_value:
+#                                 channels.append("bySegment")
+#                                 segments.append(selected_middle)
+#                     if (not return_value):
+#                         if selected_main and ("bySegment" not in selected_main):
+#                             for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
+#                                 return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
+#                                 if return_value:
+#                                     channels.append(selected_main)
+#                         else:
+#                             for selected_middle in selected_middle_keys:
+#                                 for each_dic in filter(lambda x:x["name"], ict_json["bySegment"][selected_middle]["subSegment"]):
+#                                     return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
+#                                     if return_value:
+#                                         segments.append(selected_middle)
+#                                         channels.append("bySegment")
+#                 if selected_inner_keys and (not return_value):
+#                     for selected_middle in ict_json["bySegment"].keys():
+#                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json["bySegment"][selected_middle]["subSegment"]):
+#                             return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
+#                             if return_value:
+#                                 channels.append(selected_main)
+#                                 segments.append(selected_middle)
+#             if (selected_inner_keys or selected_main) and (not return_value):
+#                 if selected_main and ("bySegment" not in selected_main):
+#                     for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
+#                         return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
+#                         if return_value:
+#                             channels.append(selected_main)
+#                             subsegments.append(selected_inner_keys)
+#                     if (not return_value):
+#                         for each_dic in filter(lambda x:x["name"], ict_json[selected_main]):
+#                             return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
+#                             if return_value:channels.append(selected_main)
+#                 else :
+#                     for selected_main in filter(lambda x: x in ["byFunction","byChannel"], ict_json.keys()):
+#                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
+#                             return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
+#                             if return_value:channels.append(selected_main)
+#             if (not return_value) and "bySegment" in outer_keys_match:
+#                 for selected_middle in ict_json["bySegment"].keys():
+#                     for each_dic in filter(lambda x:x["name"], ict_json["bySegment"][selected_middle]["subSegment"]):
+#                         return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
+#                         if return_value:
+#                             channels.append("bySegment")
+#                             segments.append(selected_middle)
+#             if  (not return_value):
+#                 selected_inner_keys = ["Total ICT Expenditure"]
+#                 for selected_main in filter(lambda x: x in ["byFunction","byChannel"], ict_json.keys()):
+#                     for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
+#                         return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
+#                         if return_value:
+#                             subsegments.append(each_dic["name"])
+#                             channels.append(selected_main)
+#             # print "****************",channels,list(set(segments)),subsegments
+#         except Exception:
+#             print "ict feature extraction exception occurred"
+#             print traceback.format_exc()
+#
+#         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+#         if return_value:
+#             if len(return_value) > 1:
+#                 return_value = list(set(return_value))
+#                 last_value = str(return_value[-1])
+#                 return_value = return_value[0:len(return_value)-1]
+#                 response_text = "The Expenditure on : "+button_htm+"<br/>" + ", <br/>".join(return_value) + " and " + last_value + "."
+#             else:
+#                 return_value = list(set(return_value))
+#                 # Total ICT Expenditure
+#                 text_val = "".join(return_value)
+#                 response_text = "The Expenditure on "+button_htm + text_val + "."
+#                 if "Total ICT" in text_val:
+#
+#                     response_text = text_val + ". &nbsp;&nbsp;" +button_htm
+#
+#
+#     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
+#
+#     attributes = {
+#         "json_type": "ict",
+#         "attributes_data": {
+#             "outer_keys": list(set(channels)),
+#             "inner_keys": list(set(segments))
+#         }
+#     }
+#
+#
+#
+#     catched_keywords.extend(list(set(channels)) + list(set(segments)))
+#
+#     return response_text, attributes, catched_keywords
+
+
+
+def ictExtractor(ict_json, query, comp_data, ctype):
+
     response_text = ""
     company_name = ""
     catched_keywords = []
@@ -586,8 +723,10 @@ def ictFeature(ict_json, query, comp_data):
         except Exception:
             print "ict feature extraction exception occurred"
             print traceback.format_exc()
+        button_htm = ""
+        if ctype:
+                button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
 
-        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
         if return_value:
             if len(return_value) > 1:
                 return_value = list(set(return_value))
@@ -619,6 +758,32 @@ def ictFeature(ict_json, query, comp_data):
     catched_keywords.extend(list(set(channels)) + list(set(segments)))
 
     return response_text, attributes, catched_keywords
+
+def ictFeature(ict_json, query, comp_data):
+
+        if re.findall(r"(country wise|nation wise|region wise)", query):
+                catched_keywords = []
+                response_text = ""
+                attributes = {
+                        "json_type": "ict",
+                        "attributes_data": {
+                            "outer_keys": [],
+                            "inner_keys": []
+                        }
+                }
+
+                if "country_segment_list" in ict_json and isinstance(ict_json["country_segment_list"], list):
+                        for contry_dct in ict_json["country_segment_list"]:
+                                temp_response_text, _, _ = ictExtractor(contry_dct["company_data"], "by segment total ict spending", comp_data, False)
+                                if temp_response_text and contry_dct["country_name"]:
+                                        response_text+= "<b>"+contry_dct["country_name"] + "</b> : " +str(temp_response_text)+"<br>"
+        else:
+
+                response_text, attributes, catched_keywords = ictExtractor(ict_json, query, comp_data, True)
+
+        return response_text, attributes, catched_keywords
+
+
 
 def peopleFeature(people_json, user_query, comp_data, person_name_in_query = ""):
     with open("tatabot/helper/syn2.json", "r") as fr:
@@ -692,6 +857,7 @@ def handle_element(elem, output):
 
 def overviewResp( company, word, word_resp):
     resp_map = {
+        "subsidiary" : ["These are few subsidiaries : <br>" + word_resp],
         "description": [
             "The "+company+" overview is as follows : "+ word_resp,
             "The summary descrption of the "+company+" is as follows : "+ word_resp,
@@ -755,9 +921,26 @@ def overviewResp( company, word, word_resp):
 
     return random.choice(resp_map[word])
 
+def subsidiaryfeature(subsidiary,sequence,steps,lenght):
+
+    formating= "&nbsp;&nbsp;&nbsp;&nbsp;"
+    try:
+        for each_sub in subsidiary:
+            lenght -= 1
+            sequence += formating*steps + each_sub["name"] + ", " + each_sub["country"] + ",\n"
+            # if "children" in each_sub:
+            #     steps += 1
+            #     lenght = len(each_sub["children"])
+            #     sequence = subsidiaryfeature(each_sub["children"],sequence,steps,lenght)
+            # elif not lenght: steps-=1
+    except Exception as e:
+        print "Exception in subsidiary extraction"
+    return sequence
 
 
 def overviewFeature(overview_json, user_query, comp_data):
+    inner_key  = []
+
     response_text = ""
     print "call to overview feature :::"
     company_name = comp_data[0].get("company_name", "")
@@ -770,14 +953,23 @@ def overviewFeature(overview_json, user_query, comp_data):
                      "description" : ["description", "specification", "overview", "specs", "statement", "information", "info", "summary","tell me about","brief","about"],
                      "address" : ["address", "location", "physical address", "located", "situated"],
                      "website" : ["web portal", "site portal", "site address", "url", "net address", "website", "site", "internet site", "portal site"],
-                     "employees" : ["employees", "employee", "no of employee", "no of employees", "total employees", "total employee", "all worker", "worker", "professionals"]
+                     "employees" : ["employees", "employee", "no of employee", "no of employees", "total employees", "total employee", "all worker", "worker", "professionals"],
+                     "subsidiary" : ["subsidiary", "subsidiaries", "sister concern"]
                 }
     try:
         for word, word_syn in synonyms.items():
             for synonym in word_syn:
                 if bool(re.search(r'\b' + str(synonym.lower()) + r'\b', user_query.lower())):
                     if word in overview_data:
-                        data_string = overview_data[word]
+
+                        if word == "subsidiary":
+                            inner_key.append(word)
+                            data_string = ""
+                            if overview_data[word] and "children" in overview_data[word] and isinstance(overview_data[word]["children"], list):
+
+                                data_string = subsidiaryfeature(overview_data[word]["children"], "", 0, len(overview_data[word]["children"]))
+                        else:
+                            data_string = overview_data[word]
                         if data_string:
                             ptrn_dct[word] = overviewResp(company_name, word, data_string)
                             break
@@ -799,8 +991,14 @@ def overviewFeature(overview_json, user_query, comp_data):
         catched_keys = ptrn_dct.keys()
     except Exception as e:
         pass
+    attributes = {
+        "json_type": "overview",
+        "attributes_data": {
+            "inner_keys": inner_key
+        }
+    }
 
-    return response_text, {}, catched_keys
+    return response_text, attributes, catched_keys
 
 # def strategyFeature(strategy_list = [], query = "" , comp_data):
 
@@ -869,7 +1067,7 @@ def strategyFeature(strategy_data, query , comp_data):
             # response_text = callAlice(pattern_to_ask, topic = "STRATEGY") + strategy_response
             response_text = strategyResp(pattern_to_ask) + strategy_response
         # else:
-        #     response_text = "Sorry we don't have information for strategy"
+        #     response_text = "Sorry we don't have infomation for strategy"
     except Exception as e:
         print traceback.format_exc()
     response_text = response_text +">" if response_text and response_text[-3:] in ["<br"] else response_text
@@ -885,22 +1083,25 @@ def modifyRecentDevKey(recent_dev_json):
     return recent_dev_json
 
 def recentDevFeatures(recent_json, user_query, comp_data):
+
     original_json = deepcopy(recent_json)
     recent_dev_json = deepcopy(recent_json)
     response_text = ""
     print "in recentDevFeatures"
     returnvalue,data_not_found,company_name = [],[],comp_data[0].get("company_name", "") if comp_data and comp_data[0] and ("company_name" in comp_data[0]) else ""
     pre_fix = ""
-
+    attr_inner_key = []
     try:
 
-        if re.findall(r"(trending|popular|mostly|intents|intent|interests|trend)" , user_query):
+        if re.findall(r"(trending|popular|mostly|intents?|interests?|trend|searching|focus)" , user_query):
             if "intent_data" in recent_dev_json:
-                pre_fix = "Trendings for " + company_name + " are as follows :"
+                pre_fix = "Popular interest for " + company_name + " are as follows :"
                 returnvalue.append(recent_dev_json["intent_data"])
+                attr_inner_key.append("intent_data")
         else:
-
-            if "trending_data" in recent_dev_json: del recent_dev_json["intent_data"]
+            attr_inner_key.append("recent_development")
+            if "intent_data_graph" in recent_dev_json: del recent_dev_json["intent_data_graph"]
+            if "intent_data" in recent_dev_json: del recent_dev_json["intent_data"]
             if recent_dev_json and recent_dev_json.keys():
                 pre_fix = "The recent developments of " + company_name + " are as follows :"
                 recent_dev_json = modifyRecentDevKey(recent_dev_json)
@@ -959,7 +1160,15 @@ def recentDevFeatures(recent_json, user_query, comp_data):
     except Exception, e:
         print "Exception : : ", e
         print traceback.format_exc()
-    return response_text, {}, returnvalue
+
+    attributes = {
+        "json_type": "recent_development",
+        "attributes_data": {
+            "inner_keys": attr_inner_key
+        }
+    }
+
+    return response_text,attributes, returnvalue
 
 def handleSourceLink(data):
     try:
@@ -1147,14 +1356,14 @@ def personQueries(result_json, redis_data, user_query, session_id):
                 checked_keywords.append("region")
                 new_dct = {}
                 for emp_dct in new_people_json:
-                    if emp_dct["geography"] not in new_dct:
-                        new_dct[emp_dct["geography"]] = []
-                    new_dct[emp_dct["geography"]].append(emp_dct)
+                    if emp_dct["geography"].strip():
+                        if emp_dct["geography"] not in new_dct:
+                            new_dct[emp_dct["geography"]] = []
+                        new_dct[emp_dct["geography"]].append(emp_dct)
 
                 for region, each_list in new_dct.items():
                     response_text += "<b>"+region+"</b><br><br>"
                     for each in each_list[:10]:
-
                         name_html = "Name : "+ each["fullName"]
                         title_html = "Title : "+each["title"]
                         btn_html = "&nbsp;"+ each["button_html"]
@@ -1263,5 +1472,324 @@ def callProfileFinderActive(redis_data, user_query, session_id):
         #     response_text= "Sorry couldnt find the information you were looking for"
     except Exception as e:
         print "Error in callProfileFinderActive:\n", traceback.format_exc()
-
     return response_text
+
+
+def feedbackPattern(product_list,cat_index,ven_index):
+    temp_list =[]
+    for prod_index,each_str in enumerate(product_list):
+        if each_str:
+            pkey = str(cat_index)+"vendorList__"+str(ven_index)+"product_list__"+str(prod_index)
+            button_htm = """<div class="like-btn" style = "display: inline-block;line-height: 20px;"><a href="" class="up-btn" data-value="vendor" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div><div>"""
+            temp_list.append(each_str.strip()+button_htm)
+    return temp_list
+
+
+def vendorPattern(vendor, cat_index, asked_attributes):
+
+    # sequence = "<br>&nbsp;&nbsp;".join([ each["vendor_name"] + "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + " <br>&nbsp;&nbsp;&nbsp;&nbsp;".join(feedbackPattern(each["product_list"],cat_index,vendor_index)) for vendor_index,each in enumerate(vender) if each["vendor_name"]])
+    if asked_attributes == "vendors_name_list":
+        sequence = "<br>&nbsp;&nbsp;".join([ each["vendor_name"] for each  in vendor if each["vendor_name"]])
+        return sequence
+    elif asked_attributes == "product_list":
+        sequence = "<br>".join([ "<br>".join(feedbackPattern(each["product_list"],cat_index,vendor_index)) for vendor_index,each in enumerate(vendor) if each["vendor_name"]])
+        return sequence
+    else:
+        sequence = "<br>&nbsp;&nbsp;".join([ each["vendor_name"] + "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + " <br>&nbsp;&nbsp;&nbsp;&nbsp;".join(feedbackPattern(each["product_list"],cat_index,vendor_index)) for vendor_index,each in enumerate(vendor) if each["vendor_name"]])
+        return sequence
+
+def vendorFeature(vendor_data, user_query, comp_data):
+    user_query = re.sub(r" +", " ", user_query)
+    vendor_json = []
+    if "company_data" in vendor_data and vendor_data["company_data"]:
+        vendor_json = vendor_data["company_data"]
+    print "inside vendorfeature"
+    # with open("vendor.json") as fr:
+    #     vendor_json = json.load(fr)
+    #     vendor_json = vendor_json['company_data']
+
+    # re.findall(r"(country wise|nation wise|region wise)", query)
+    asked_attributes = ""
+    sequence = ""
+    try:
+
+        if re.findall(r"(product name|list of product|list of products|products name)", user_query):
+            asked_attributes = "product_list"
+            sequence = "<br>".join(map(lambda vendor: "<br>" + vendorPattern(vendor[1]["vendorList"],vendor[0], asked_attributes) if "vendorList" in vendor[1] and vendor[1]["vendorList"] else "",enumerate(vendor_json)))
+        elif re.findall(r"(vendor name|vendor list|all vendor|vendors name|vendors list|all vendors)", user_query):
+            asked_attributes = "vendors_name_list"
+            sequence = "<br>".join(map(lambda vendor: "<br>&nbsp;&nbsp;" + vendorPattern(vendor[1]["vendorList"],vendor[0], asked_attributes) if "vendorList" in vendor[1] and vendor[1]["vendorList"] else "",enumerate(vendor_json)))
+        elif re.findall(r"(category name|categories|list of category|list of categories|type of category|type of product)", user_query):
+            sequence = "<br>".join(map(lambda vendor: "<b>" + vendor["category"] + "</b><br>" if "category" in vendor and  vendor["category"] else "", vendor_json))
+        else:
+            asked_attributes = "all"
+            sequence = "<br>".join(map(lambda vendor: "<b>" + vendor[1]["category"] + "</b><br>&nbsp;&nbsp;" + vendorPattern(vendor[1]["vendorList"],vendor[0], asked_attributes) if "vendorList" in vendor[1] and vendor[1]["vendorList"] else "",enumerate(vendor_json)))
+
+
+    except Exception, e:
+        print "Error in vendorFeature:\n", traceback.format_exc()
+
+    attributes = {
+        "json_type": "vendor_landscape",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
+
+    return sequence, attributes, [asked_attributes]
+
+
+# def vendorFeature(vendor_json, user_query, comp_data):
+#     print vendorFeature
+#     return "neeed to complete"
+
+
+# if __name__ == '__main__':
+#
+#     ict_json = {
+# "byFunction":[
+# {
+# "y":"12.09",
+# "name":"Communications"
+# },
+# {
+# "y":"18.41",
+# "name":"Data centre"
+# },
+# {
+# "y":"13.67",
+# "name":"Applications"
+# },
+# {
+# "y":"2,718.69",
+# "name":"Total ICT Expenditure"
+# },
+# {
+# "y":"11.7",
+# "name":"Management"
+# },
+# {
+# "y":"15.1",
+# "name":"Network"
+# },
+# {
+# "y":"14.53",
+# "name":"End-user computing"
+# },
+# {
+# "y":"14.51",
+# "name":"Service desk"
+# }
+# ],
+# "bySegment":{
+# "Consulting":{
+# "subSegment":[
+# {
+# "name":"Systems planning & design consulting",
+# "value":"110.52"
+# },
+# {
+# "name":"Disaster recovery & business continuity planning",
+# "value":"102.61"
+# },
+# {
+# "name":"Training, education, and other consulting",
+# "value":"98.38"
+# }
+# ],
+# "value":"311.51"
+# },
+# "Hardware":{
+# "subSegment":[
+# {
+# "name":"Infrastructure as a service",
+# "value":"44.66"
+# },
+# {
+# "name":"Security",
+# "value":"72.64"
+# },
+# {
+# "name":"Peripherals",
+# "value":"39.99"
+# },
+# {
+# "name":"Network & communications",
+# "value":"78.22"
+# },
+# {
+# "name":"Desktops/laptops/thin clients",
+# "value":"63.88"
+# },
+# {
+# "name":"Servers",
+# "value":"64.05"
+# },
+# {
+# "name":"Mobile devices",
+# "value":"53.48"
+# },
+# {
+# "name":"Storage",
+# "value":"44.91"
+# }
+# ],
+# "value":"461.82"
+# },
+# "IT services":{
+# "subSegment":[
+# {
+# "name":"Desktop services & user support",
+# "value":"64.66"
+# },
+# {
+# "name":"Storage services",
+# "value":"61.25"
+# },
+# {
+# "name":"Systems integration",
+# "value":"55.71"
+# },
+# {
+# "name":"Other",
+# "value":"13.9"
+# },
+# {
+# "name":"Hosting & data centre services",
+# "value":"72.31"
+# },
+# {
+# "name":"Application services",
+# "value":"74.06"
+# },
+# {
+# "name":"Security & privacy services",
+# "value":"75.36"
+# }
+# ],
+# "value":"417.25"
+# },
+# "Other":{
+# "subSegment":[
+# ],
+# "value":"204.57"
+# },
+# "Communications services":{
+# "subSegment":[
+# {
+# "name":"Broadband",
+# "value":"50.81"
+# },
+# {
+# "name":"Other",
+# "value":"9.15"
+# },
+# {
+# "name":"Network services",
+# "value":"62.08"
+# },
+# {
+# "name":"Mobile data",
+# "value":"39.34"
+# },
+# {
+# "name":"Fixed voice",
+# "value":"38.58"
+# },
+# {
+# "name":"Conferencing services",
+# "value":"51.04"
+# },
+# {
+# "name":"SD-WAN",
+# "value":"30.09"
+# },
+# {
+# "name":"Mobile voice",
+# "value":"37.93"
+# },
+# {
+# "name":"Managed & hosted IP PBX",
+# "value":"34.93"
+# }
+# ],
+# "value":"353.93"
+# },
+# "Software":{
+# "subSegment":[
+# {
+# "name":"Software infrastructure",
+# "value":"71.92"
+# },
+# {
+# "name":"Other",
+# "value":"29.92"
+# },
+# {
+# "name":"IT Management software",
+# "value":"85.68"
+# },
+# {
+# "name":"Enterprise applications",
+# "value":"88.59"
+# },
+# {
+# "name":"Information management",
+# "value":"81.71"
+# },
+# {
+# "name":"Security",
+# "value":"85.58"
+# }
+# ],
+# "value":"443.4"
+# }
+# },
+# "byChannel":[
+# {
+# "y":"13.37",
+# "name":"IT services providers/consulting firms"
+# },
+# {
+# "y":"13.77",
+# "name":"Local resellers of technology products"
+# },
+# {
+# "y":"13.97",
+# "name":"Telcos"
+# },
+# {
+# "y":"19.36",
+# "name":"Internal development and maintenance"
+# },
+# {
+# "y":"16.62",
+# "name":"Technology(product)vendors(direct)"
+# },
+# {
+# "y":"12.97",
+# "name":"Systems integrators"
+# },
+# {
+# "y":"9.93",
+# "name":"Specialist outsourcers"
+# },
+# {
+# "y":"2,718.69",
+# "name":"Total ICT Expenditure"
+# }
+# ],
+# "source_link":[
+# "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=oracle corporation&n=782"
+# ],
+#     "country_segment_list" : [
+#         {
+#             "company_data" : {"byFunction":[ { "y":"12.09", "name":"Communications" }, { "y":"18.41", "name":"Data centre" }, { "y":"13.67", "name":"Applications" }, { "y":"2,718.69", "name":"Total ICT Expenditure" }, { "y":"11.7", "name":"Management" }, { "y":"15.1", "name":"Network" }, { "y":"14.53", "name":"End-user computing" }, { "y":"14.51", "name":"Service desk" } ], "bySegment":{ "Consulting":{ "subSegment":[ { "name":"Systems planning & design consulting", "value":"110.52" }, { "name":"Disaster recovery & business continuity planning", "value":"102.61" }, { "name":"Training, education, and other consulting", "value":"98.38" } ], "value":"311.51" }, "Hardware":{ "subSegment":[ { "name":"Infrastructure as a service", "value":"44.66" }, { "name":"Security", "value":"72.64" }, { "name":"Peripherals", "value":"39.99" }, { "name":"Network & communications", "value":"78.22" }, { "name":"Desktops/laptops/thin clients", "value":"63.88" }, { "name":"Servers", "value":"64.05" }, { "name":"Mobile devices", "value":"53.48" }, { "name":"Storage", "value":"44.91" } ], "value":"461.82" }, "IT services":{ "subSegment":[ { "name":"Desktop services & user support", "value":"64.66" }, { "name":"Storage services", "value":"61.25" }, { "name":"Systems integration", "value":"55.71" }, { "name":"Other", "value":"13.9" }, { "name":"Hosting & data centre services", "value":"72.31" }, { "name":"Application services", "value":"74.06" }, { "name":"Security & privacy services", "value":"75.36" } ], "value":"417.25" }, "Other":{ "subSegment":[ ], "value":"204.57" }, "Communications services":{ "subSegment":[ { "name":"Broadband", "value":"50.81" }, { "name":"Other", "value":"9.15" }, { "name":"Network services", "value":"62.08" }, { "name":"Mobile data", "value":"39.34" }, { "name":"Fixed voice", "value":"38.58" }, { "name":"Conferencing services", "value":"51.04" }, { "name":"SD-WAN", "value":"30.09" }, { "name":"Mobile voice", "value":"37.93" }, { "name":"Managed & hosted IP PBX", "value":"34.93" } ], "value":"353.93" }, "Software":{ "subSegment":[ { "name":"Software infrastructure", "value":"71.92" }, { "name":"Other", "value":"29.92" }, { "name":"IT Management software", "value":"85.68" }, { "name":"Enterprise applications", "value":"88.59" }, { "name":"Information management", "value":"81.71" }, { "name":"Security", "value":"85.58" } ], "value":"443.4" } }, "byChannel":[ { "y":"13.37", "name":"IT services providers/consulting firms" }, { "y":"13.77", "name":"Local resellers of technology products" }, { "y":"13.97", "name":"Telcos" }, { "y":"19.36", "name":"Internal development and maintenance" }, { "y":"16.62", "name":"Technology(product)vendors(direct)" }, { "y":"12.97", "name":"Systems integrators" }, { "y":"9.93", "name":"Specialist outsourcers" }, { "y":"2,718.69", "name":"Total ICT Expenditure" } ], "source_link":[ "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=oracle corporation&n=782" ]},
+#             "country_name" : "abc"
+#         }
+#     ]
+# }
+#
+#     comp_data = [{"company_name" : "xyz"}]
+#
+#     print ictFeature(ict_json, "give me ict spend country wise", comp_data)

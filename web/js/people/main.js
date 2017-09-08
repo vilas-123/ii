@@ -68,6 +68,9 @@ function CreateProfileHtml(data){
         if(data.info.experience){
             createChartData(data.info.experience);
         }
+        if(data.ppt_link){
+            createDownloadLink(data.ppt_link);
+        }
 
     }
 
@@ -97,7 +100,6 @@ function createChartData(experiance){
 			dur[1] = dur[1].trim()
 		}
         if((dur) && (dur.indexOf("unknown") === -1)){
-            console.log("Splitted: " , dur, typeof(dur))
             var from  = getDate(dur[0].trim());
             var to  = new Date();
             if(dur[1].trim().indexOf("present") === -1)
@@ -215,7 +217,7 @@ function createExperianceChart(tasks, category){
 		   	var chart = new Highcharts.Chart({
 		   	    chart: {
 		   	        renderTo: 'container',
-                    height:250
+                    height:400
 		   	    },
 
 		   	    title: {

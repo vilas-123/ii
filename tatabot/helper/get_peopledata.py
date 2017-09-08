@@ -34,38 +34,47 @@ class getLinkedData():
 		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.worker_name_config["person_features"]) , self.getInfo)
 		self.verify_keys = []
-		self.pattern_responder = {"education": "<b>Education details </b>:  <br>",
-								  "membership": "<b>Membership details </b>:  <br>",
-								  "profile": "<b>Profile details </b>:  <br>",
-								  "skills": "<b>Skill details </b>: <br>",
-								  "website": "<b>Website </b>:  <br>",
-								  "honors": "<b>Honors </b>:  <br>",
-								  "publications": "<b>Publications </b>:  <br>",
-								  "friends_count": "<b>Total friends in twitter </b>:  <br>",
-								  "linkedin":"<b>Linkedin id </b>:  <br>",
-								  "experience": "<b>Experience </b>:  <br>",
-								  "email": "<b>Email id </b>:  <br>",
-								  "followers_count":"<b>Total followers in twitter are</b>: <br>",
-								  "exec_summary":"<b>Executive Summary is</b>:  <br>",
-								  "tweets":"<b>Latest tweets are</b>:  <br>",
-								  "position":"<b>Designation is</b>:  <br>",
-								  "twitter_details":"<b>Twitter details are</b>:  <br>",
-								  "news":"<b>Latest News details are</b>:  <br>",
-								  "twitter_id":"<b>Twitter ID is</b>:  <br>",
-								  "twitter_name":"<b>Twitter name is</b>:  <br>",
-								  "influencer":"<b>Linkedin influencer</b>:  <br>",
-								  "tweet":"<b>Latest tweets available are</b>: <br>",
-								  "tweets":"<b>Latest tweets available are</b>: <br>",
+		self.pattern_responder = {"education": "<b>Education details: </b>  <br>",
+								  "membership": "<b>Membership details: </b>  <br>",
+								  "profile": "<b>Profile details: </b>  <br>",
+								  "skills": "<b>Skill details: </b> <br>",
+								  "website": "<b>Website: </b>  <br>",
+								  "honors": "<b>Honors: </b>  <br>",
+								  "publications": "<b>Publications: </b>  <br>",
+								  "friends_count": "<b>Total friends in twitter: </b>  <br>",
+								  "linkedin":"<b>Linkedin id: </b>  <br>",
+								  "experience": "<b>Experience: </b>  <br>",
+								  "email": "<b>Email id: </b>  <br>",
+								  "followers_count":"<b>Total followers in twitter: </b> <br>",
+								  "exec_summary":"<b>Executive Summary: </b>  <br>",
+								  "tweets":"<b>Latest tweets: </b>  <br>",
+								  "position":"<b>Designation: </b>  <br>",
+								  "twitter_details":"<b>Twitter details: </b>  <br>",
+								  "news":"<b>Latest News details: </b>  <br>",
+								  "twitter_id":"<b>Twitter ID: </b>  <br>",
+								  "twitter_name":"<b>Twitter name: </b>  <br>",
+								  "influencer":"<b>Linkedin influencer: </b>  <br>",
+								  "tweet":"<b>Latest tweets available: </b> <br>",
+								  "tweets":"<b>Latest tweets available: </b> <br>",
 								  "mobile":"<b>Mobile Number: </b>",
 								  "phone": "<b>Phone Number: </b>",
 								  "fax": "<b>Fax Number: </b>",
 								  "address":"<b>Address: </b>",
-								  "contact":"<b>Contact Details are: </b>",
-								  "hashtags_most_used":"<b>Most used hashtags are: </b>",
-								  "most_retweeted":"<b>Most retweeted twitter handles are: </b>"}
+								  "contact":"<b>Contact Details: </b>",
+								  # "hashtags_most_used":"<b>Most used hashtags are: </b>",
+								  # "most_retweeted":"<b>Most retweeted twitter handles are: </b>",
+								  # "word_cloud_link": "<b>Twitter Word Cloud: </b>"
+								  }
 				
 	def getInfo(self, gearman_job, gearman_data):
 	# def getInfo(self, query, json_data):
+		attributes = {
+			"json_type": "twitter_analysis",
+			"attributes_data": {
+				"inner_keys": []
+			}
+		}
+		data_json = {}
 		print "call received"
 		gearman_json_data = json.loads(gearman_data.data)
 		self.catched_keys = []
@@ -87,6 +96,7 @@ class getLinkedData():
 		temp_to_send = {}
 		alice_reply = []
 		alice_dict = {}
+		twitter_analysis_keys = ["hashtags_most_used", "most_retweeted", "word_cloud_link"]
 		with open('linked_in_syn.json', 'r') as fr:
 			syn_data = json.load(fr)
 			self.verify_keys = [ new_val for key in syn_data if key != "profile" for new_val in syn_data[key]]
@@ -122,11 +132,20 @@ class getLinkedData():
 	# 		[i for i in a if a[i] not in " ".join(set(a.values())-set([a[i]]))]
 			to_send_key = [ key for key in self.matched_syn if not re.search(self.matched_syn[key] , " ".join(set(self.matched_syn.values()) - set([self.matched_syn[key]])))]
 
+			if "twitter_details" in to_send_key:
+				present_analysis_data = {k:flatten_data[k] for k in twitter_analysis_keys if k in flatten_data}
+				to_send_key.extend(present_analysis_data.keys())
+				temp_to_send.update(present_analysis_data)
+			
 			for key in temp_to_send:
 				if temp_to_send[key] and key in to_send_key:
 					al = ""
 					if key in self.pattern_responder:
 						al = self.pattern_responder[key] + ' ' + temp_to_send[key]
+					if key in twitter_analysis_keys:
+						attributes["attributes_data"]["inner_keys"].append(key)
+						data_json[key] = flatten_data[key]
+					
 					# if not al:
 					# 	new_key = key.replace('_',' ')
 					# 	query =  new_key.upper() + ' ' + temp_to_send[key]
@@ -134,6 +153,9 @@ class getLinkedData():
 					# 	al = self.callAlice(str(query), topic = 'key_people')
 					if al.strip():
 						alice_reply.append(al)
+			
+			if not alice_reply and any(map(lambda x: x in twitter_analysis_keys, temp_to_send)):
+				alice_reply.append("Here is the twitter analysis.")
 			for key in alice_dict:
 				if alice_dict[key] and key in to_send_key:
 					alice_reply.append(alice_dict[key])
@@ -149,10 +171,10 @@ class getLinkedData():
 			print traceback.format_exc()
 		# print "\n"
 		print '\n\n'.join(alice_reply)
-		self.emitToUi(alice_reply, session_id, json_data, query_details, redis_data)
+		self.emitToUi(alice_reply, session_id, json_data, query_details, redis_data, attributes, data_json)
 		return json.dumps({"dummy_reply":alice_reply})
 
-	def emitToUi(self, alice_reply, session_id, json_data, query_details, redis_data):
+	def emitToUi(self, alice_reply, session_id, json_data, query_details, redis_data,  attributes, data_json):
 		query = query_details.get("query","")
 		query = query.lower()
 		query = re.sub(r'\s+', ' ', query)
@@ -168,7 +190,7 @@ class getLinkedData():
 				response_text = "Showing you result for <b>" + json_data["company"] + "</b>: " + not_this_company_button + "<br><br>" + response_text
 
 		elif "".join(alice_reply) and not "".join(alice_reply).startswith("Sorry") and json_data:
-			heading = "The information about "+'<b>'+str(json_data["name"]).title()+'</b>' + " of "+ '<b>' +  str(json_data['company']).title() + '</b>' +" is as follows :  "
+			heading = "Showing you the information about "+'<b>'+str(json_data["name"]).title()+'</b>' + " of "+ '<b>' +  str(json_data['company']).title() + '</b> '
 			if redis_data["show_not_this_company"]:
 				response_text = heading + not_this_company_button + "<br><br> "+" <br><br> ".join(alice_reply)
 			else:
@@ -184,6 +206,8 @@ class getLinkedData():
 		print "Response:\n",response_text
 		# print json.dumps(redis_data, indent=4)
 		redis_data["query_details"] = query_details
+		query_details["attributes"] = attributes
+		query_details["data_json"] = data_json
 		self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
 		self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
 		print "------"*10
@@ -296,8 +320,8 @@ class getLinkedData():
 		people_id = "not_found"
 		button_htm = """
 				<div class="like-btn">
-						<a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-						<a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
+						<a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
+						<a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
 				</div>
 					"""
 		try:
@@ -333,6 +357,11 @@ class getLinkedData():
 							del flatten_data[key]["address_dict"]
 						if "word_cloud_link" in flatten_data[key]:
 							del flatten_data[key]["word_cloud_link"]
+						if "most_retweeted" in flatten_data[key]:
+							del flatten_data[key]["most_retweeted"]
+						if "hashtags_most_used" in flatten_data[key]:
+							del flatten_data[key]["hashtags_most_used"]
+							
 						for k,v in flatten_data[key].iteritems():
 							if v and isinstance(v, list) and all(isinstance(x, str) for x in v):
 								if k in self.key_syn:

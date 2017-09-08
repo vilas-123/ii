@@ -46,9 +46,9 @@
     "recent_sources": ["bloomberg", "kable", "prnews", "agent3","press_release"],
     "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal"],
     "geographic_sources": ["kable", "excel", "ask"],
-    "ict_sources": ["kable"],
     "strategy_sources": ["sec","investor_release","annual_report_strategy"],
     "vendor_sources" : ["pivotal"],
     "bot_feedback_data_gearman": "tata_bot_feedback_data_gearman",
-    "strategy_annual_report_crawl" :"tata_strategy_annual_report_crawl"
+    "strategy_annual_report_crawl" :"tata_strategy_annual_report_crawl",
+    "ict_sources": ["kable", "pivotal"]
 }

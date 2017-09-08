@@ -44,7 +44,7 @@ class StrategyFeatureExtractor(object):
         return query
 
     def fetch_feature(self, strategy_list, query):
-        
+        response_text = ""
         catched_keywords = []
         output = []
         every_text = []
@@ -54,27 +54,31 @@ class StrategyFeatureExtractor(object):
         query_token_stemmed = self.stem_text(query)
         if query_token_stemmed:
             for item in strategy_list:
-                main_title = item["text"]
-                catched_keywords.append(main_title)
-                
-                main_heading = item["subtext"].get("sub_heading","")
-                catched_keywords.append(main_heading)
-                btn_html = """&nbsp;<div class="like-btn"><a href="" class="up-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+                try: 
+                    main_title = item["text"]
+                    catched_keywords.append(main_title)
                     
-                output.append([main_title+btn_html, ""])
-                every_text.append([main_title+btn_html, ""])
-                main_heading = self.stem_text(main_heading)
-                list_of_subheading = item["subtext"].get("subtext", [])
-                processed_list_whole = [[data_dict.get("heading", ""), data_dict.get("subtext",[])] for data_dict in list_of_subheading]
-                every_text.extend(processed_list_whole)
-                processed_list = filter(lambda x: list(set(self.stem_text(x[0])) & set(query_token_stemmed)), processed_list_whole)
-                # processed_list = list(map(lambda x: getInfo(x,query_token_stemmed), list_of_subheading))
-                processed_list = [data for data in processed_list if data]
-                if processed_list:
-                    output.extend(processed_list)
-                else:
-                    output = output[:-1] if output else output
+                    main_heading = item["subtext"].get("sub_heading","")
+                    catched_keywords.append(main_heading)
+                    btn_html = """&nbsp;<div class="like-btn"><a href="" class="up-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+                        
+                    output.append([main_title+btn_html, ""])
+                    every_text.append([main_title+btn_html, ""])
+                    main_heading = self.stem_text(main_heading)
+                    list_of_subheading = item["subtext"].get("subtext", [])
+                    processed_list_whole = [[data_dict.get("heading", ""), data_dict.get("subtext",[])] for data_dict in list_of_subheading]
+                    every_text.extend(processed_list_whole)
+                    processed_list = filter(lambda x: list(set(self.stem_text(x[0])) & set(query_token_stemmed)), processed_list_whole)
+                    # processed_list = list(map(lambda x: getInfo(x,query_token_stemmed), list_of_subheading))
+                    processed_list = [data for data in processed_list if data]
+                    if processed_list:
+                        output.extend(processed_list)
+                    else:
+                        output = output[:-1] if output else output
+                except Exception as e:
+                    print "Exception in strategy feature"
             
+
         # print "output", output, every_text
         if len(query_token_stemmed) == 1 and "strategi" in query_token_stemmed :
             # temp_list = [data for data in output if "strategi" in self.stem_text(data[0])]
@@ -88,12 +92,13 @@ class StrategyFeatureExtractor(object):
 
         if output:
             if not len(output) == len(every_text):
-                output = "<br>".join(list(map(lambda x: self.generate_html(x), output))) + ">>>" + "$$".join(query_token_stemmed)
+                response_text = "<br>".join(list(map(lambda x: self.generate_html(x), output))) + ">>>" + "$$".join(query_token_stemmed)
             else:
-                output = "<br>".join(list(map(lambda x: self.generate_html(x), output))) + ">>>" + "onlystrategy" 
+                response_text = "<br>".join(list(map(lambda x: self.generate_html(x), output))) + ">>>" + "onlystrategy" 
         
         # print "outputoutput: ", output
-        return output, catched_keywords
+        
+        return response_text, catched_keywords
 
     def generate_html(self, input_list):
         html_string = "<b>" + input_list[0] + "</b><br>" + "<br>".join(input_list[1])

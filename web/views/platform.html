@@ -18,6 +18,7 @@
 <body>
 
 <!--Start Search Section-->
+
 <div class="container">
 	<div id="png-container"></div>
 	<div class="row">
@@ -166,10 +167,10 @@
                     	<a href="#sec9" aria-controls="settings" role="tab"  >Client Relations</a>
 					</li>
 					<li role="presentation" class="disabled" id="vendor" >
-						<!-- <div class="tabs_checkbox">
+						 <div class="tabs_checkbox">
                         	<input id="checkbox_vendor" name="tabList" value="vendor" type="checkbox">
                         	<label for="checkbox_vendor"></label>
-                    	</div> -->
+                    	</div>
                     	<a href="#sec10" aria-controls="settings" role="tab"  >Vendor Landscape</a>
 					</li>
 				</ul>
@@ -403,7 +404,7 @@
 							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
 						<div class="row financial-sec-outer">
-							<div class="col-xs-12" id="ict_country">
+							<div class="col-xs-12" id="ict_country" style="display:none">
 							                <select class="selectpicker" id="select_country">
 							                </select>
 							</div>
@@ -469,7 +470,11 @@
 							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
 						<div class="graph-table">
+							<div class="row">
+								<div class="col-lg-12 col-md-12 col-sm-12" id="intent_chart">
 
+								</div> <!--/col-md-6-->
+							</div>
 							<div class="table-responsive development-table">
 								<table class="table table-bordered" >
 									<thead>
@@ -495,11 +500,7 @@
 								<span id="development_data_msg"></span>
 							</div> <!--/table-responsive-->
 
-							<div class="row">
-								<div class="col-lg-12 col-md-12 col-sm-12" id="intent_chart">
 
-								</div> <!--/col-md-6-->
-							</div>
 
 
 						</div> <!--/graph-table-->

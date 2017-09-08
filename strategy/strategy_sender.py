@@ -39,6 +39,7 @@ class StrategySender():
 
     def strategySender(self, gearman_job, gearman_data):
         try:
+            print "\n inside strategySender : "
             data_dict = json.loads(gearman_data.data)
             page_number = ""
             company_name = ""
@@ -65,9 +66,6 @@ class StrategySender():
                     crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
                     data_dict[unique_id], data_changed = self.data_analyzer_obj.strategyAnalyzer(data_dict["stored_data"], data_dict[unique_id])
                     strategy_json = self.mergeData(data_dict[unique_id])
-                    
-                    
-
                     clean_data, replica = self.getTranformedData(strategy_json)
 
                     if fresh_data_keys:
@@ -125,6 +123,7 @@ class StrategySender():
             elif data_dict["channel"] not in ["SFB"] and any(data_changed):
                 socketIO.emit('tata_strategy', {'strategy_data': {}, "sId" : data_dict["socket_id"]})
 
+
             if data_dict["channel"] in ["SFB"] and any(data_changed):
                 if "ppt_flag" in data_dict: #and not "dependency_flag" in data_dict:
                     bot_data_dict = {"timestamp": data_dict["timestamp"],
@@ -136,8 +135,10 @@ class StrategySender():
                         "company_id": company_id,
                         "tab_name": "strategy",
                         "company_dict": data_dict["company_data"] }
+                    # socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                
+                    # del socketIOBot
+
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()
         print "Response send"
@@ -187,11 +188,13 @@ class StrategySender():
 
     def mergeData(self,gross_dict):
         temp_dict ={ "data" : [], "source_link" : [] }
+
         for key in ["sec","investor_release","annual_report_strategy"]:
             if key in gross_dict:
                 sl = filter(lambda link : link not in temp_dict["source_link"],gross_dict[key]["source_link"])
                 temp_dict["source_link"].extend(sl)
                 temp_dict["data"].extend(gross_dict[key]["data"])
+
         return temp_dict
 
 

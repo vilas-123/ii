@@ -17,7 +17,7 @@ var replica_json = "";
 var company_id = "";
 $.ajax({
     type: 'GET',
-    url: '../../ui_config_bot.json',
+    url: '../../tata_bot/ui_config_bot.json',
     dataType: 'json',
     success: function(config) {
         serverIp = config.serverip;
@@ -30,7 +30,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-////serverUrl = "wss://thelightapp.com"
+serverUrl = "wss://thelightapp.com"
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -529,7 +529,8 @@ $(document).ready(function () {
     function startConverting () {
         if('webkitSpeechRecognition' in window){
             var speechRecognizer = new webkitSpeechRecognition();
-            speechRecognizer.continuous = true;
+            //speechRecognizer.continuous = true;
+            speechRecognizer.continuous = false;
             speechRecognizer.interimResults = true;
             speechRecognizer.lang = 'en-IN';
             speechRecognizer.start();
@@ -538,6 +539,12 @@ $(document).ready(function () {
 
             speechRecognizer.onresult = function(event){
                 var interimTranscripts = '';
+                if (typeof (event.results) == 'undefined') {
+	            speechRecognizer.onend = null;
+	            speechRecognizer.stop();
+	            //upgrade();
+	            return;
+	        }
                 for(var i = event.resultIndex; i < event.results.length; i++){
                     var transcript = event.results[i][0].transcript;
                     transcript.replace("\n", "<br>");
@@ -563,6 +570,10 @@ $(document).ready(function () {
             speechRecognizer.onerror = function (event) {
                 console.log("error: ",event.error);
             };
+
+	    speechRecognizer.onend = function (event) {
+		speechRecognizer.start();
+	    };
 
 
         }else{

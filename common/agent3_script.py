@@ -44,20 +44,46 @@ class Agent3Functions(object):
         if self.sample_mongo_person and "_id" in self.sample_mongo_person:
             del self.sample_mongo_person["_id"]
 
-    # def getSession(self):
-    #     with open('recent_development/agent3session') as f:
-    #         self.received_session = pickle.load(f)
+    def getSession(self):
+        session_alive = False
+        session = ""
+        try:
+            if os.path.exists('common/session_files/agent3session'):
+                with open('common/session_files/agent3session') as f:
+                    session = pickle.load(f)
+                    print "agent 3 session found and loaded"
+                session_alive = self.loginTester(session)
+            if not session_alive:
+                print "session is expired !!!, getting new session"
+                session = self.agent3Login()
+        except Exception:
+            print "ERROR in getSession : ",traceback.format_exc()
+        return session
+    
+    def loginTester(self, session):
+        print "in agent 3 loginTester"
+        session_alive = False
+        try:
+            url = "https://tata.agent3.net/api/keywords"
+            res = session.get(url, headers=self.headers, proxies = self.proxy_dict)
+            if res.status_code == 200:
+                session_alive = True
+                print "loaded session is alive"
+        except Exception:
+            print "\nError in loginTester : \n",traceback.format_exc()
+        return session_alive
 
     def agent3Login(self):
+        session = requests.Session()
         try:
             self.profile_counter = 0
             self.csrf_token = ""
             print "in login>>>"
             url_1 = "https://tata.agent3.net/"
-
+            
             #--------- getting tokens 1 start --------------
             print "hitting First URL, getting tokens"
-            res = self.received_session.get(url_1, headers=self.headers, proxies = self.proxy_dict)
+            res = session.get(url_1, headers=self.headers, proxies = self.proxy_dict)
             html = res.content
             soup = BeautifulSoup(html,'lxml')
             raw_data = soup.find(id="modelJson").text
@@ -78,7 +104,7 @@ class Agent3Functions(object):
             #--------- getting tokens 2 start --------------
             print "hitting 2nd URL, getting tokens"
             url_2 = "https://tata.login.agent3.net/ids/login?signin=" + signin_token
-            res = self.received_session.post(url_2, headers=self.headers, data = payload, proxies = self.proxy_dict)
+            res = session.post(url_2, headers=self.headers, data = payload, proxies = self.proxy_dict)
             html = res.content
             soup = BeautifulSoup(html,'lxml')
             nonce_token = re.search(r"nonce=(\d+)", res.url)
@@ -94,11 +120,11 @@ class Agent3Functions(object):
 
             print "hitting 3rd URL"
             url_3 = "https://tata.login.agent3.net/ids/connect/authorize?state=" + state + "&nonce=" + nonce_token + "&client_id=agent3-webapp&redirect_uri=https%3A%2F%2Ftata.agent3.net%2Fauth%2Fcallback&response_type=id_token%20token&scope=openid%20openid%20profile%20email%20agent3&response_mode=form_post"
-            res = self.received_session.get(url_3, headers=self.headers, proxies = self.proxy_dict)
+            res = session.get(url_3, headers=self.headers, proxies = self.proxy_dict)
 
             print "hitting 4th URL"
             url_4 = "https://tata.login.agent3.net/ids/assets/app.FormPostResponse.js"
-            res = self.received_session.get(url_4, headers=self.headers, proxies = self.proxy_dict)
+            res = session.get(url_4, headers=self.headers, proxies = self.proxy_dict)
 
             print "hitting 5th URL"
             url_5 = "https://tata.agent3.net/auth/callback"
@@ -112,22 +138,24 @@ class Agent3Functions(object):
                 "state" : state,
                 "session_state" : session_state
             }
-            res = self.received_session.post(url_5, headers=self.headers, data = payload, proxies = self.proxy_dict)
+            res = session.post(url_5, headers=self.headers, data = payload, proxies = self.proxy_dict)
 
 
             # test_url = "https://tata.agent3.net/api/accounts/all"
-            # res = self.received_session.get(test_url, headers=self.headers, proxies = self.proxy_dict)
+            # res = session.get(test_url, headers=self.headers, proxies = self.proxy_dict)
             # data = res.json()
 
             if res.status_code == 200:
                 print "\nLogin successful ...!!!\n", "api access code : ", res.status_code
             else:
                 print "\nLogin NOT successful ...!!!\n", "api access code : ", res.status_code
-            with open("recent_development/agent3session", "w") as f:
-                pickle.dump(self.received_session, f)
+            # with open("recent_development/agent3session", "w") as f:
+            #     pickle.dump(session, f)
+            
         except Exception:
             print "ERROR in Agent 3 Login : ", traceback.format_exc()
-
+        return session
+        
     def saveJson(self, file_name, data):
         folder = "./recent_development/agent3data/"
         if not os.path.exists(folder):
@@ -157,20 +185,32 @@ class Agent3Functions(object):
         return data
 
     def saveAllPeople(self, session):
+        print "in saveAllPeople"
         try:
+            print "job started on : ",datetime.datetime.now().strftime("%d, %b %Y at %H:%M:%S")
             a= time.time()
             employees_map = self.hitAllPeopleApi(session)
             print "time taken to hit API : ",time.time() - a
             if employees_map:
                 [i.update({"crawled_time" : int(time.time())}) for i in employees_map]
-                a= time.time()    
-                bulk_op = self.mongo_db["agent3employees"].initialize_ordered_bulk_op()
-                for item in employees_map:
-                    bulk_op.find({'id': item["id"]}).upsert().update({'$set':item})
-                bulk_op.execute()
-                print "time taken to saveData in mongo : ",time.time() - a    
+                a= time.time()
+                batch = []
+                for index,emp in enumerate(employees_map):
+                    batch.append(emp)
+                    if len(batch) > 9 or (index == len(employees_map) - 1):
+                        bulk_op = self.mongo_db["agent3employees"].initialize_ordered_bulk_op()
+                        for item in batch:
+                            bulk_op.find({'id': item["id"]}).upsert().update({'$set':item})
+                        bulk_op.execute()
+                        batch = []
+                        time.sleep(2)
+                        # print "batch : ",index + 1, "time elapsed",str(datetime.timedelta(seconds=time.time() - a))
+                        
+                print "time taken to saveData in mongo : ",time.time() - a
+                print "job completed on : ",datetime.datetime.now().strftime("%d, %b %Y at %H:%M:%S")
+                print "-*"*30
                 self.sample_mongo_person = employees_map[0]
-                print "sample mongo person after :", json.dumps(self.sample_mongo_person, indent = 4)
+                # print "sample mongo person after :", json.dumps(self.sample_mongo_person, indent = 4)
         except Exception:
             print "ERROR in saveCompaniesMapping : ",traceback.format_exc()
 
@@ -181,10 +221,6 @@ class Agent3Functions(object):
             res = session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 10)
             people_data = res.json()
             people_data = people_data.get("results", [])
-            if people_data:
-                for i in people_data:
-                    fullname = " ".join([i["firstName"], i["lastName"]])
-                    i["fullName"] = fullname.strip()
         except Exception:
             print "\nError in hitPeopleApi\n",traceback.format_exc()
         return people_data
@@ -681,6 +717,7 @@ class Agent3Functions(object):
        return comp_name
     
     def getMatchedId(self, stripped_comp_name, session):
+        print "###################",stripped_comp_name
         output = {
             "matched_id" : "",
             "agent3_comp_name" : "" 

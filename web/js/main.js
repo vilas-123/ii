@@ -165,7 +165,7 @@ function setSource(sec, source){
            //source[i] = source[i].replace('http://intelligence.kable.co.uk','https://technology.globaldata.com');
            source[i] = "";
         }
-	if (sec === "sec6"){
+	if (sec === "sec6" && typeof source[i] !== "undefined" && source[i].length > 0 ){
             if((source[i][0].indexOf('http://intelligence.kable.co.uk') !== -1) || (source[i][0].indexOf('https://client-beta.pivotal.iq') !== -1) || (source[i][0].indexOf('https://technology.globaldata.com') !== -1)){
            source[i][0] = source[i][0].replace('http://intelligence.kable.co.uk','https://technology.globaldata.com');
            source[i][0] = "";

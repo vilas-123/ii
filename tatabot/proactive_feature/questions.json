@@ -1,12 +1,12 @@
 {
     "questions":{
         "q0" : {"key":"Would you like to know the Office Locations By Region?", "key_var": ["Office Locations By Region"]},
-        "q1" : {"key":"Would you like to know the Regional Branch Offices of this company?", "key_var": ["Regional Branch Offices"]},
-        "q2" : {"key":"Would you like to know where the Regional Headquarters are located?", "key_var": ["Regional Headquarters"]},
+        "q1" : {"key":"Would you like to know the Regional Branch Offices of this company?", "key_var": ["Regional Branch Office"]},
+        "q2" : {"key":"Would you like to know where the Regional Headquarters are located?", "key_var": ["Regional Headquarter"]},
         "q3" : {"key":"Are you intrested in the Business Overview of the company?", "key_var": ["Business Overview"]},
-        "q4" : {"key":"Click here for Business Highlights", "key_var": ["Business Highlights"]},
+        "q4" : {"key":"Click here for Business Highlights", "key_var": ["Business Highlight"]},
         "q5" : {"key":"Would you like to know Business Segment / unit of this company?", "key_var": ["Business Segment or unit"]},
-        "q6" : {"key":"Click here to know the Product Segments", "key_var": ["Product Segments"]},
+        "q6" : {"key":"Click here to know the Product Segments", "key_var": ["Product Segment"]},
         "q7" : {"key":"Are you intrested in information regarding companies Awards and Recognitions", "key_var": ["Awards and Recognitions"]},
         "q8" : {"key":"What is the Total Revenue?", "key_var": ["Total Revenue"]},
         "q11" : {"key":"What is the Net Income?", "key_var": ["Net Income", "net income of this year"]},
@@ -22,7 +22,7 @@
         "q19" : {"key":"Would know like to know the information regarding Debts on company", "key_var": ["Debts on company"]},
         "q21" : {"key":"Who are the Key Executives?", "key_var": ["Key Executives"]},
         "q22" : {"key":"What is the Total ICT spending?", "key_var": ["Total ICT spend"]},
-        "q23" : {"key":"Would you like to know the Recent Developments the company has gone through?", "key_var": ["Recent Developments"]},
+        "q23" : {"key":"Would you like to know the Recent Developments the company has gone through?", "key_var": ["Recent Development"]},
         "q24" : {"key":"Who are the Regional Key Executives?", "key_var": ["Regional Key Executives"]},
         "q25" : {"key":"Would you like to know the contact details of Key Executives in the company?", "key_var": ["key executives contact list"]},
         "q26" : {"key":"Would you like to know the Gross Profit of this company?", "key_var": ["gross profit in this year"]}
@@ -32,7 +32,7 @@
                 "finance":["q8","q11"]
             },
             "geographic" : {
-                        "geographic":["q0","q1","q2"]
+                        "geographic":["q0","q1"]
                         },
             "overview" : {
                         "overview" : ["q3","q4","q5", "q2"],

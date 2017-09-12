@@ -43,7 +43,6 @@ def specialMerger(sample):
     disco_data = sample["discover"]
     print json.dumps(iv_data)
     print json.dumps(disco_data)
-    raw_input("_________________________")
 
 def mergeCaller(sample):
     list1 = []
@@ -200,6 +199,9 @@ def vascodafrog(kable_iv, disco_list, type_value = "discover"):
                 copy_disco_list[index]["site_link"] = {}
                 copy_disco_list[index]["site_link"]["discover"] = tmp
             elif type_value == "pivotal":
+                if "address" in copy_disco_list[index] and isinstance(copy_disco_list[index]["address"],dict):
+                    temp_address,temp_town,temp_country_name = getAddress(copy_disco_list[index].get("address",{}))
+                    copy_disco_list[index]["address"] = temp_address
                 copy_disco_list[index]["site_link"] = {}
                 copy_disco_list[index]["site_link"]["pivotal"] = "pivotal"
         kable_iv.extend(copy_disco_list)

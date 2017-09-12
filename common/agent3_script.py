@@ -19,7 +19,7 @@ class Agent3Functions(object):
         mongo_client = pymongo.MongoClient("localhost", 27017)
         MONGO_DB = "tata_company_data"
         self.mongo_db = mongo_client[MONGO_DB]
-        
+
         self.mongo_obj = MongoGetStore()
         # self.fetchData()
         # self.readData()
@@ -163,12 +163,12 @@ class Agent3Functions(object):
             print "time taken to hit API : ",time.time() - a
             if employees_map:
                 [i.update({"crawled_time" : int(time.time())}) for i in employees_map]
-                a= time.time()    
+                a= time.time()
                 bulk_op = self.mongo_db["agent3employees"].initialize_ordered_bulk_op()
                 for item in employees_map:
                     bulk_op.find({'id': item["id"]}).upsert().update({'$set':item})
                 bulk_op.execute()
-                print "time taken to saveData in mongo : ",time.time() - a    
+                print "time taken to saveData in mongo : ",time.time() - a
                 self.sample_mongo_person = employees_map[0]
                 print "sample mongo person after :", json.dumps(self.sample_mongo_person, indent = 4)
         except Exception:
@@ -188,7 +188,7 @@ class Agent3Functions(object):
         except Exception:
             print "\nError in hitPeopleApi\n",traceback.format_exc()
         return people_data
-    
+
     def getPeopleList(self, agent3_comp_id):
         employees = []
         try:
@@ -196,7 +196,7 @@ class Agent3Functions(object):
         except Exception:
             print "ERROR in getPeopleList",traceback.format_exc()
         return employees
-    
+
     def updateAllPeople(self, session):
         try:
             doc = {}
@@ -438,6 +438,8 @@ class Agent3Functions(object):
                 print "ERROR : Unable to access Agent3 API, Reason :",res.reason,"response code :", res.status_code
             res = res.json()
             if res:
+                res = map(dict, set(tuple(i.items()) for i in res)) #coz sometimes duplicate dictionaries  are received by the API
+                import pdb; pdb.set_trace()
                 res = self.adjustApiDates(res)
                 res = self.addTopicNames(res)
                 for item in res:
@@ -671,7 +673,7 @@ class Agent3Functions(object):
             if top_scorer_temp["score"] > 90:
                 top_scorer = top_scorer_temp
         return top_scorer
-    
+
     def cleanString(self, comp_name):
        comp_name = comp_name.lower().strip()
        comp_name = re.sub(r"&", "and", comp_name)
@@ -679,11 +681,11 @@ class Agent3Functions(object):
        comp_name = re.sub(r"\s+", " ", comp_name)
        comp_name = comp_name.strip()
        return comp_name
-    
+
     def getMatchedId(self, stripped_comp_name, session):
         output = {
             "matched_id" : "",
-            "agent3_comp_name" : "" 
+            "agent3_comp_name" : ""
                   }
         try:
             self.updateCompanyMapp(session)
@@ -699,7 +701,7 @@ class Agent3Functions(object):
             if matched_dict:
                 output["matched_id"] = matched_dict["id"]
                 output["agent3_comp_name"] = matched_dict["name"]
-                
+
         except Exception:
             print "ERROR in getMatchedId", traceback.format_exc()
         return output
@@ -718,7 +720,7 @@ class Agent3Functions(object):
             # comp_name = "Amazon"
             company_id = "e4mIZha9L0Wl3iPL260mZg" #oracle's id
             comp_name = "oracle"
-            
+
             trending_data = self.getTrending(company_id, comp_name, self.interest_ids)
             trending_data = trending_data.get("topic_data",{})
             trending_data = self.selectNotificationData(trending_data)

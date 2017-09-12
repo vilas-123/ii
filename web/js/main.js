@@ -83,62 +83,111 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 function convertDataForIntentChart(data){
   var categories_data =  [];
   var series_data = [];
+  var margin = {"top":10, "bottom":50, "left":80, "right":120};
   $('#intent_chart').show();
-  var cnt = 1;
+  var act_width = $( '#intent_chart').actual( 'outerWidth' );
+  console.log("================",data);
+  var cnt = 0;
   for (var row in data) {
     //console.log("_____________",data[row]);
         var sub_series = {};
-        sub_series["name"] = heading_processor(row);
-        sub_series["data"] = [];
+        sub_series["key"] = heading_processor(row);
+        sub_series["values"] = [];
         if (cnt <= 3) {
           sub_series["visible"] = true;
         } else {
           sub_series["visible"] = false;
         }
-        cnt++;
+
+        var count = 0;
       for(var sub_row in data[row]){
         //console.log(data[row][sub_row],"========", row);
         categories_data.push(data[row][sub_row].week);
-        sub_series["data"].push(data[row][sub_row].score);
-
+        sub_series["values"].push({x: count, y:data[row][sub_row].score, label:data[row][sub_row].week});
+        count ++;
 
       }
+      cnt++;
     series_data.push(sub_series);
 
   }
-  console.log("data",series_data);
-  Highcharts.chart('intent_chart', {
-    chart:{
-      height: 400,
-    },
-    title: {
-        text: 'Weekly Intent Chart'
-    },
+  console.log("data---------",series_data);
+  $('#intent_chart').html("");
+  $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
+  createSvg('intent_chart', '300px', act_width);
+  nv.addGraph(function() {
+      chart = nv.models.lineChart((act_width - margin.right - margin.left))
+          .options({
+              duration: 300,
+              useInteractiveGuideline: false
+          })
 
-    subtitle: {
-        text: ''
-    },
-
-    yAxis: {
-        title: {
-            text: ''
-        }
-    },
-    credits: {
-       enabled: false
-   },
-    legend: {
-        layout: 'vertical',
-        align: 'right',
-        verticalAlign: 'middle'
-    },
-    xAxis: { categories: categories_data},
-
+      .margin(margin)
+    ;
+      chart.xAxis
+          .axisLabel("")
+          .tickFormat(function(d) {  return categories_data[d]})
+      ;
+      chart.yAxis
+          .axisLabel('')
+          .tickFormat(function(d) {
+              if (d == null) {
+                  return 'N/A';
+              }
+              return d3.format(',.2f')(d);
+          })
+      ;
 
 
-    series: series_data
 
-});
+      d3.select('#intent_chart_svg')
+          .datum(series_data)
+          .call(chart);
+          d3.select("g.nv-legendWrap").selectAll("g.nv-series")
+            .filter(function(d) { return d.visible == false; })
+            .each(function(d) {
+                this.dispatchEvent(new Event("click"));
+            });
+      nv.utils.windowResize(chart.update);
+
+      return chart;
+  });
+
+
+//   Highcharts.chart('intent_chart', {
+//     chart:{
+//       height: 400,
+//     },
+//     title: {
+//         text: 'Weekly Intent Chart'
+//     },
+//
+//     subtitle: {
+//         text: ''
+//     },
+//
+//     yAxis: {
+//         title: {
+//             text: ''
+//         }
+//     },
+//     credits: {
+//        enabled: false
+//    },
+//     legend: {
+//         layout: 'vertical',
+//         align: 'right',
+//         verticalAlign: 'middle'
+//     },
+//     xAxis: { categories: categories_data},
+//
+//
+//
+//     series: series_data
+//
+// });
+
+
 
   };
 

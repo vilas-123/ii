@@ -65,7 +65,7 @@ filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#0073bb', end
     color:transparent;
     -webkit-background-clip: text;
     background-clip: text;}
-.online_status {font-size: 10px; color: #08314a; float: right; line-height: 9px;}
+.online_status {font-size: 10px; color: #08314a; float: right; line-height: 9px; text-align:right;}
 .profileThum .status {width: 10px;height: 10px; border-radius: 10px; display: inline-block;
 	margin: 20px 0px 0 20px;}
 .profileThum {width: 30px; height: 30px; border-radius: 30px; background: url(../../images/admin/user-icon.png) center center

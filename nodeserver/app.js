@@ -434,7 +434,8 @@ app.get('/bot',  function(req,res){
 app.get('/mobile',  function(req,res){
       // TODO: add auth code here
 
-
+      var min = Math.ceil(1);
+      var max = Math.floor(9999999);
         req.session.username = 'mobile';
         req.session.type = "normal"
         req.session.user_id = Math.floor(Math.random() * (max - min)) + min;;

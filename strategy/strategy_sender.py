@@ -1,5 +1,4 @@
 import json
-import pdb
 import sys
 import gearman
 import time
@@ -12,7 +11,8 @@ from time import sleep
 import traceback
 from common.mongo_get_store import MongoGetStore
 from strategy.ScrapEdgar import ScrapEdgar
-from common.data_analyzer import DataAnalyzer
+from strategy.strategy_analyzer import StrategyAnalyzer
+# from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from common.crawl_status_provider import cleanData
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -27,7 +27,8 @@ class StrategySender():
         with open("./web/ui_config.json") as ui_file:
             self.ui_config = json.load(ui_file)
         self.cache_obj = PlatfromCacheDb()
-        self.data_analyzer_obj = DataAnalyzer()
+        # self.data_analyzer_obj = DataAnalyzer()
+        self.data_analyzer_obj = StrategyAnalyzer()    
         self.mongo_obj = MongoGetStore()
         self.scrapedgar = ScrapEdgar()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -51,12 +52,12 @@ class StrategySender():
             unique_id = data_dict["unique_id"]
             fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
             data_dict = cleanData(data_dict, unique_id)
-
-            ppt_found_flag = data_dict .get("ppt_found", False)
+            ppt_found_flag = data_dict.get("ppt_found", False)
+            feedback_flag = data_dict.get("feedback_flag", False)
             crawled_time = data_dict["timestamp"]
             timestamp = data_dict["timestamp"]
             bot_data_dict = {}
-            data_changed = [ True ]
+            data_changed = []
             crawled_timestamp_dict = {}
             if data_dict["company_data"]:
                 company_name = data_dict["company_data"][0]["company_name"]
@@ -67,8 +68,9 @@ class StrategySender():
                 if not data_dict["platform_redis_data"]:
                     crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
                     # data_dict[unique_id], data_changed = self.data_analyzer_obj.strategyAnalyzer(data_dict["stored_data"], data_dict[unique_id])
-
-
+                    
+                    data_dict[unique_id], data_changed = self.data_analyzer_obj.parser(data_dict["stored_data"], data_dict[unique_id])
+                    print "Difference status ::::: ",data_changed
                     # strategy_json = data_dict[unique_id].get("investor_release", { "data" : [], "source_link" : [] })
 
                     #######patch to merge data ######
@@ -96,13 +98,16 @@ class StrategySender():
 
             except Exception as e:
                 print "Exception in strategy", e
-
-            data_changed = [ True ]
+            
+            # data_changed = [ True ]
+            update_flag = False
+            if data_changed:
+                update_flag = data_changed[0]
+                    
             if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
                 data_changed = [ True ]
 
             if not ppt_found_flag and not "ppt_flag" in data_dict:
-
                 data_for_ppt = {
                             "data" : clean_data,
                             "company_data": data_dict.get("company_data",[]),
@@ -112,7 +117,9 @@ class StrategySender():
                             "socket_id" : data_dict["socket_id"],
                             "req_obj_kable" : data_dict["req_obj_kable"],
                             "req_obj_iv" : data_dict["req_obj_iv"],
-                            "req_obj_discover" : data_dict["req_obj_discover"]
+                            "req_obj_discover" : data_dict["req_obj_discover"],
+                            "feedback_flag": feedback_flag,
+                            "update_flag": update_flag
                             }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
@@ -174,7 +181,7 @@ class StrategySender():
             }
         replica_dict = {}
         result = {}
-        print record_0
+        # print record_0
         strategy_data = record_0["data"]
         source_link = record_0["source_link"]
         for data in strategy_data:

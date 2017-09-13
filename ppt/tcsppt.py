@@ -19,7 +19,8 @@ import traceback
 from pymongo import MongoClient
 from ppt.selected_tab_ppt import Selected_Tab_Ppt
 from ppt.vendor import Vendor_Ppt
-import urllib
+import urllib, datetime
+from dateutil.relativedelta import relativedelta
 
 class GenPPT(object):
 
@@ -28,6 +29,7 @@ class GenPPT(object):
         self.all_dir = "./web/docs/All/"
         self.path = "/docs/All/"
         self.dir_list=['overview','finance','swot','strategy','ict', "key_people", "recent_development","vendor","client_relation","geographic", 'All']
+        self.tab_names = ['overview','finance','swot','strategy','ict', "key_people", "recent_development","vendor","client_relation","geographic"]
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
@@ -64,14 +66,31 @@ class GenPPT(object):
         pptName = pptName.strip("_").replace(" ", "_") + "_BGR"
         return pptName
 
-    def run(self, gearman_job, job):
+    def checkFeedbackOrUpdate(self, existing_labels):
+        generate_ppt = False
+        try:
+            for tab_name,values in existing_labels.iteritems():
+                feedback_flag = existing_labels[tab_name].get("feedback_flag", False)
+                update_flag = existing_labels[tab_name].get("update_flag", False)
+                if feedback_flag or update_flag:
+                    generate_ppt = True
+                    print "\n*****Tab Name : ",tab_name, "feedback_flag : ", feedback_flag, "update_flag : ",update_flag,"*****"
+                    # break
+        except Exception:
+            print "ERROR in checkFeedbackOrUpdate ",traceback.format_exc()
+        if not generate_ppt:
+            print "ppt generate flag is ",generate_ppt
+        return generate_ppt
+                
 
+    def run(self, gearman_job, job):
         try :
+            start_time = datetime.datetime.now()
             map(lambda x : self.make_all_dir(x), self.dir_list)
             out = None
             json_data  = json.loads(job.data)
             socket_id = json_data.get("socket_id", "") 
-            print "tab_label : ", json_data.get("tab_label", "key_not_found") 
+            print "tab_label : ", json_data.get("tab_label", "key_not_found")
             if json_data.get("selected_tab_flag",False):
                 return Selected_Tab_Ppt().main(json_data)
             else :
@@ -83,6 +102,7 @@ class GenPPT(object):
                     #other parameters are not available in company_data
                     company_name = company_data[0].get("company_name","")
                     company_id = company_data[0].get("id","")
+                    mod_company_id = self.cleanCompanyId(company_id)
                 ppt_name = self.getpptName(company_name)
                 func_to_call = str(json_data["tab_label"])
                 channel = json_data["channel"]
@@ -93,7 +113,7 @@ class GenPPT(object):
                     # gen_ppt = json_data['gen_ppt']
                     socket = json_data["socket_id"]
                     if gen_ppt:
-                        self.ppt_vendor(company_name, json_data, ppt_name, company_id)
+                        self.fullPptCreator(company_name, json_data, ppt_name, company_id)
                     else:
                         data_link = ""
                         type_dct = {"overview" : "company_overview", "finance" : "financial_overview",
@@ -113,13 +133,15 @@ class GenPPT(object):
                         data = {
                             "company_name":company_name,
                             "data" : ppt_data,
-                            "data_link" : data_link
+                            "data_link" : data_link,
+                            "feedback_flag" : json_data.get("feedback_flag", False),
+                            "update_flag" : json_data.get("update_flag", False)
                         }
                
                         if ppt_data:
                             tcsppt_obj = GenPPT()
-                            mod_company_id = company_id.replace("/","@FORWARD@")
-                            link = self.functionCall[func_to_call](data,func_to_call,ppt_name, self.prs_default, mod_company_id, tcsppt_obj)
+                            mod_company_id = self.cleanCompanyId(company_id)
+                            # link = self.functionCall[func_to_call](data,func_to_call,ppt_name, self.prs_default, mod_company_id, tcsppt_obj)
                         # check if ppt_name exists in redis
                         redis_keys = self.redis_obj.keys(pattern = company_id)
 
@@ -131,20 +153,63 @@ class GenPPT(object):
                             existing_labels[func_to_call] = data
                             self.redis_obj.setex(company_id, self.ttl, json.dumps(existing_labels))
                             existing_labels = json.loads(self.redis_obj.get(company_id))
-                        print existing_labels.keys(),len(existing_labels.keys())
+                            
+                        print existing_labels.keys(),len(existing_labels.keys()), list(set(self.tab_names)-set(existing_labels.keys()))
                         if len(existing_labels.keys()) == self.max_calls :
-                            print "Final ppt generation started"
-                            self.ppt_vendor(company_name, json_data, ppt_name, company_id)
-                            print "call returned from ppt_vendor, clearing data from redis ..."
+                            
+                            generate_ppt = False
+                            ppt_exist_flag = False
+                            generate_ppt = self.checkFeedbackOrUpdate(existing_labels)
+                            if not generate_ppt:
+                                ppt_exist_flag = self.checkPptInFolder(company_data, ppt_name)
+                            
+                            response = dict(
+                                                response_text = "Please get the Report of <b>" + company_name + "</b> here: http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + mod_company_id + "/" + str(ppt_name) + ".pptx",
+                                                socket_id = socket_id,
+                                                channel = channel,
+                                                return_flag = "0",
+                                                data_present_flag = False
+                                            )
+                            if not ppt_exist_flag or generate_ppt:
+                                response = self.fullPptCreator(company_name, json_data, ppt_name, company_id)
+                            socket = json_data["socket_id"]
+                            if channel == "ui": # emit ppt to the location - tata
+                                socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+                                socketIO.emit("tata_ppt",dict(path = self.path + mod_company_id + "/" + str(ppt_name) + ".pptx", sId = socket_id))
+                                socketIO.disconnect()
+                                del socketIO
+                            else:# emit ppt to the location - tatabot
+                                print "emitting", response
+                                socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+                                socketIO.emit("ppt_created",json.dumps(response))
+                                socketIO.disconnect()
+                                del socketIO
+                            print "call returned from fullPptCreator, clearing data from redis ..."
                             self.redis_obj.delete(company_id)
+            time_diff = relativedelta(datetime.datetime.now(), start_time)
+            print "time taken : ", time_diff.minutes, ":", time_diff.seconds
         except Exception as e:
             print e, traceback.format_exc()
             # print json.loads(job.data)
 
         return "complete"
 
-    def ppt_vendor(self, company_name, json_data, ppt_name, company_id):
+    def checkPptInFolder(self, comp_data, ppt_name):
+        found_ppt = False
         try:
+            company_id = comp_data[0]["id"]
+            mod_company_id = self.cleanCompanyId(company_id)
+            ppt_path = "web/docs/All/" + mod_company_id
+            if os.path.exists(ppt_path) : 
+                if ppt_name + ".pptx" in os.listdir(ppt_path+"/"):
+                    found_ppt = True
+        except Exception:
+            print "ERROR in checkPptInFolder : ",traceback.format_exc()
+        return found_ppt
+
+    def fullPptCreator(self, company_name, json_data, ppt_name, company_id):
+        try:
+            print "in fullPptCreator, Final ppt generation started" 
             # ppt_name= str(json_data["ppt_name"])
             func_to_call = str(json_data["tab_label"])
             channel = json_data["channel"]
@@ -154,7 +219,7 @@ class GenPPT(object):
             label = existing_labels.keys()
             prs = self.getPathWithID(self.all_dir, company_id)
             prs = prs + ppt_name + ".pptx"
-            mod_company_id = company_id.replace("/","@FORWARD@")
+            mod_company_id = self.cleanCompanyId(company_id)
             response = dict(
                 response_text = "Please get the Report of <b>" + company_name + "</b> here: http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + mod_company_id + "/" + str(ppt_name) + ".pptx",
                 socket_id = socket,
@@ -179,13 +244,6 @@ class GenPPT(object):
 
             self.util_func["delete"](link, 0)
             self.redis_obj.delete(company_id)
-            mongo_obj = MongoClient()
-            db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-            if not db.find_one(dict(company_id = company_id)):
-                comp_name_gen = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
-                db.insert_one(dict(company_id = company_id, company_name = comp_name_gen, original_company_name = company_name, ppt_name = ppt_name))
-                print "Inserted ppt info in DB"
-            mongo_obj.close()
             print "Final ppt :: ", link
             print "-----"*10
 
@@ -198,19 +256,8 @@ class GenPPT(object):
                 return_flag = "0",
                 data_present_flag = False
             )
-
-        if channel == "ui": # emit ppt to the location - tata
-            socketIO = SocketIO('localhost', 8054, transports=['websocket'])
-            socketIO.emit("tata_ppt",dict(path = self.path + company_id + "/" + str(ppt_name) + ".pptx", sId = socket))
-            socketIO.disconnect()
-            del socketIO
-        else:# emit ppt to the location - tatabot
-            print "emitting", response
-            socketIO = SocketIO('localhost', 8054, transports=['websocket'])
-
-            socketIO.emit("ppt_created",json.dumps(response))
-            socketIO.disconnect()
-            del socketIO
+        return response
+        
 
     def make_all_dir(self, x):
         if not os.path.exists(os.path.join(self.dir_path,x)):
@@ -236,10 +283,17 @@ class GenPPT(object):
             pass
         return original_item
 
+    def cleanCompanyId(self, company_id):
+        try:
+            company_id = company_id.replace("/","@FORWARD@")
+        except Exception:
+            print "ERROR in cleanCompanyId", traceback.format_exc()
+        return company_id
+
     def getPathWithID(self, path, company_id):
         try:
             # company_id = re.escape(str(company_id))
-            mod_company_id = company_id.replace("/","@FORWARD@")
+            mod_company_id = self.cleanCompanyId(company_id)
             path = str(path).rstrip("/") + "/" + str(mod_company_id)
             if not os.path.exists(path) : os.makedirs(path)
             path = path + "/"

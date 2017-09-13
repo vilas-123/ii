@@ -46,8 +46,8 @@ class OverviewSender(object):
             down_vote = int(splitted_val[2].split(":")[-1])
             net_result = int(splitted_val[3].split(":")[-1])
             upvote = int(splitted_val[1].split(":")[-1])
-        except:
-            pass
+        except Exception:
+            print "ERROR in getParameter : ",traceback.format_exc()
         return id_val, down_vote, net_result, upvote
     
     def vendorSender(self, gjob, gdata):
@@ -150,7 +150,7 @@ class OverviewSender(object):
                                 vendor["product_list"] = old_product_list
                     self.cache_obj.storeTabData("vendor", company_id, final_data_dict, replica, crawled_timestamp_dict)
                 except Exception as er1:
-                    print "Exception in pivotal merging", er1
+                    print "Exception in pivotal merging", traceback.format_exc()
 
             else:
                 final_data_dict = data_dict["platform_redis_data"]["company_data"]
@@ -158,7 +158,7 @@ class OverviewSender(object):
                 company_id = data_dict["platform_redis_data"]["company_id"]
 
         except Exception as e:
-            print "Exception in overview sender", e
+            print "Exception in overview sender", traceback.format_exc()
 
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
@@ -181,7 +181,9 @@ class OverviewSender(object):
                         "ppt_name" : data_dict["timestamp"],
                         "tab_label" : "vendor",
                         "channel" : data_dict["channel"],
-                        "socket_id" : data_dict["socket_id"]
+                        "socket_id" : data_dict["socket_id"],
+                        "feedback_flag" : data_dict.get("feedback_flag", False),
+                        "update_flag" : False
                         # "req_obj_kable" : data_dict["req_obj_kable"],
                         # "req_obj_iv" : data_dict["req_obj_iv"],
                         # "req_obj_discover" : data_dict["req_obj_discover"]

@@ -23,7 +23,6 @@ class SWOTAccumulator(object):
         
         
     def swotAccumulator(self, gjob, gdata):
-    
         data_dict = json.loads(gdata.data)
         data = data_dict["data"]
         crawler_type = data_dict["crawler_type"]
@@ -31,7 +30,7 @@ class SWOTAccumulator(object):
         fresh_data = data_dict["fresh_data"]
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]
-        unique_id = socket_id + "_" + str(timestamp)
+        unique_id = data_dict["unique_id"]
         
         redis_data = self.getRedisData(unique_id)
         

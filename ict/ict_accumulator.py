@@ -34,7 +34,7 @@ class IctAccumulator(object):
             fresh_data = data_dict["fresh_data"]
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["socket_id"]
-            unique_id = str(socket_id) + "_" + str(timestamp)
+            unique_id = data_dict["unique_id"]
             print "Data received from source : ", crawler_name
             redis_data = self.getRedisData(unique_id)
 
@@ -54,6 +54,7 @@ class IctAccumulator(object):
             self.redis_obj.setex("tata_ict", self.ttl, json.dumps(redis_data))
             
             if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
+                print ">>>>----------->>>>"
                 data_dict[unique_id] = self.all_calls_data[unique_id]
                 data_dict["unique_id"] = unique_id
                 self.gm_client.submit_job(str(self.worker_names["ict_sender"]), json.dumps(data_dict), background= True)

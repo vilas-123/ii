@@ -492,6 +492,7 @@ function setTwitter(outer_keys, inner_keys, data){
 }
 
 function createTwitterchart(title, data, divId){
+
 	$('#'+divId).show();
 
     var colors = Highcharts.getOptions().colors;
@@ -586,111 +587,181 @@ function createTwitterchart(title, data, divId){
 
     }]
   });
+
+
+
+// var make_data = [];
+//   for (var i = 0; i < data.length; i++) {
+//     make_data.push({"name": data[i].country_name, "y": data[i].revenue});
+//   }
+//   var act_width = $( '#'+divId).actual( 'outerWidth' );
+//   $('#'+divId).html("");
+//   $('#'+divId).append('<h4>'+title+'</h4>');
+//   createSvg(divId, '300px', act_width);
+//   //console.log("graaaaa", make_data);
+//   nv.addGraph(function() {
+//         var chart = nv.models.pieChart()
+//             .x(function(d) { return d.name })
+//             .y(function(d) { return d.y })
+//             .showTooltipPercent(true);
+//             chart.showLegend(false);
+//         d3.select("#"+divId+"_svg")
+//             .datum(make_data)
+//             .transition().duration(1200)
+//             //.attr('width', width)
+//             //.attr('height', height)
+//             .call(chart);
+//         // update chart data values randomly
+
+//         return chart;
+//     });
 }
 
 
 function convertDataForIntentChart(data){
   var categories_data =  [];
   var series_data = [];
+  var margin = {"top":10, "bottom":50, "left":80, "right":50};
   $('#intent_chart').show();
-  var cnt = 1;
+  var act_width = $( '#intent_chart').actual( 'outerWidth' );
+  console.log("================",data);
+  var cnt = 0;
   for (var row in data) {
     //console.log("_____________",data[row]);
         var sub_series = {};
-        sub_series["name"] = heading_processor(row);
-        sub_series["data"] = [];
+        sub_series["key"] = heading_processor(row);
+        sub_series["values"] = [];
         if (cnt <= 3) {
           sub_series["visible"] = true;
         } else {
           sub_series["visible"] = false;
         }
-        cnt++;
+
+        var count = 0;
       for(var sub_row in data[row]){
         //console.log(data[row][sub_row],"========", row);
         categories_data.push(data[row][sub_row].week);
-        sub_series["data"].push(data[row][sub_row].score);
-
+        sub_series["values"].push({x: count, y:data[row][sub_row].score, label:data[row][sub_row].week});
+        count ++;
 
       }
+      cnt++;
     series_data.push(sub_series);
 
   }
-  console.log("data",series_data);
-  Highcharts.chart('intent_chart', {
-    chart:{
-      height: 400,
-    },
-    title: {
-        text: 'Weekly Intent Chart'
-    },
+  console.log("data---------",series_data);
+  $('#intent_chart').html("");
+  $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
+  createSvg('intent_chart', '400px', act_width);
+  nv.addGraph(function() {
+      chart = nv.models.lineChart((act_width - margin.right - margin.left))
+          .options({
+              duration: 300,
+              useInteractiveGuideline: false
+          })
 
-    subtitle: {
-        text: ''
-    },
-
-    yAxis: {
-        title: {
-            text: ''
-        }
-    },
-    credits: {
-       enabled: false
-   },
-    legend: {
-        layout: 'vertical',
-        align: 'right',
-        verticalAlign: 'middle'
-    },
-    xAxis: { categories: categories_data},
-
+      .margin(margin)
+    ;
+      chart.xAxis
+          .axisLabel("")
+          .tickFormat(function(d) {  return categories_data[d]})
+      ;
+      chart.yAxis
+          .axisLabel('')
+          .tickFormat(function(d) {
+              if (d == null) {
+                  return 'N/A';
+              }
+              return d3.format(',.2f')(d);
+          })
+      ;
 
 
-    series: series_data
 
-});
+      d3.select('#intent_chart_svg')
+          .datum(series_data)
+          .call(chart);
+          d3.select("g.nv-legendWrap").selectAll("g.nv-series")
+            .filter(function(d) { return d.visible == false; })
+            .each(function(d) {
+                this.dispatchEvent(new Event("click"));
+            });
+      nv.utils.windowResize(chart.update);
+
+      return chart;
+  });
 
   };
-  function createNormalPie(data, title, divId){
-    var make_data = [];
-    for (var i = 0; i < data.length; i++) {
-      make_data.push({"name": data[i].country_name, "y": data[i].revenue});
-    }
-    console.log("graaaaa", make_data);
-    $('#finance_chart').show();
-    Highcharts.chart(divId, {
-      chart: {
-          plotBackgroundColor: null,
-          plotBorderWidth: null,
-          plotShadow: false,
-          type: 'pie',
-          height: 350
-      },
-      title: {
-          text: title
-      },
-      tooltip: {
-          pointFormat: '<b>{point.percentage:.1f}%</b>'
-      },
-      plotOptions: {
-          pie: {
-              allowPointSelect: true,
-              cursor: 'pointer',
-              dataLabels: {
-                  enabled: true,
-                  format: '<b>{point.name}</b>: {point.percentage:.1f} %',
-                  style: {
-                      color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-                  }
-              }
-          }
-      },
-      credits: {
-          enabled: false
-      },
-      series: [{
 
-          colorByPoint: true,
-          data:make_data
-      }]
-  });
+   function createNormalPie(data, title, divId){
+  //   var make_data = [];
+  //   for (var i = 0; i < data.length; i++) {
+  //     make_data.push({"name": data[i].country_name, "y": data[i].revenue});
+  //   }
+  //   console.log("graaaaa", make_data);
+  //   $('#finance_chart').show();
+  //   Highcharts.chart(divId, {
+  //     chart: {
+  //         plotBackgroundColor: null,
+  //         plotBorderWidth: null,
+  //         plotShadow: false,
+  //         type: 'pie',
+  //         height: 350
+  //     },
+  //     title: {
+  //         text: title
+  //     },
+  //     tooltip: {
+  //         pointFormat: '<b>{point.percentage:.1f}%</b>'
+  //     },
+  //     plotOptions: {
+  //         pie: {
+  //             allowPointSelect: true,
+  //             cursor: 'pointer',
+  //             dataLabels: {
+  //                 enabled: true,
+  //                 format: '<b>{point.name}</b>: {point.percentage:.1f} %',
+  //                 style: {
+  //                     color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
+  //                 }
+  //             }
+  //         }
+  //     },
+  //     credits: {
+  //         enabled: false
+  //     },
+  //     series: [{
+
+  //         colorByPoint: true,
+  //         data:make_data
+  //     }]
+  // });
+
+
+  var make_data = [];
+  for (var i = 0; i < data.length; i++) {
+    make_data.push({"name": data[i].country_name, "y": data[i].revenue});
+  }
+  var act_width = $( '#'+divId).actual( 'outerWidth' );
+  $('#'+divId).html("");
+  $('#'+divId).append('<h4>'+title+'</h4>');
+  createSvg(divId, '300px', act_width);
+  //console.log("graaaaa", make_data);
+  nv.addGraph(function() {
+        var chart = nv.models.pieChart()
+            .x(function(d) { return d.name })
+            .y(function(d) { return d.y })
+            .showTooltipPercent(true);
+            chart.showLegend(false);
+        d3.select("#"+divId+"_svg")
+            .datum(make_data)
+            .transition().duration(1200)
+            //.attr('width', width)
+            //.attr('height', height)
+            .call(chart);
+        // update chart data values randomly
+
+        return chart;
+    });
+
   }

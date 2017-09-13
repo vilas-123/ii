@@ -17,7 +17,7 @@ var replica_json = "";
 var company_id = "";
 $.ajax({
     type: 'GET',
-    url: '../../tata_bot/ui_config_bot.json',
+    url: '../../ui_config_bot.json',
     dataType: 'json',
     success: function(config) {
         serverIp = config.serverip;
@@ -30,7 +30,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://thelightapp.com"
+// serverUrl = "wss://thelightapp.com"
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};

@@ -66,8 +66,8 @@ class SWOTSender(object):
                 if fresh_data_keys:
                     for skey, sval in swot_json.items():
                         if skey in fresh_data_keys:
-                            swot_json[skey] = self.swotConversion(sval, timestamp)
-                
+                            swot_json[skey] = self.swotConversion(sval, timestamp,skey)
+
                 if not ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]):
                     swot_json, data_changed = self.data_analyzer_obj.analyzer(data_dict["stored_data"], swot_json)
                 replica_swot, final_swot, old_swot = self.mergeSwot(swot_json)
@@ -97,7 +97,7 @@ class SWOTSender(object):
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
 
-        
+
         if not ppt_found_flag and not "ppt_flag" in data_dict :
             if all(len(value)==0 for value in old_swot["swot"].values()):
                 old_swot = {}
@@ -240,7 +240,7 @@ class SWOTSender(object):
                         if swot_key == re.sub(r"@#@upvote.*$", "", inner_k) and inner_v:
                             sort_dict[skey][inner_k] = inner_v
                             break
-            
+
             best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortSwot(sort_dict)
 
             if best_score_key:
@@ -250,10 +250,10 @@ class SWOTSender(object):
                 select_sum_value = []
                 select_sum_key = "".join(select_sum_key)
                 if select_sum_key:
-                    
+
                     select_sum_value = swot_json[source_name]["swot"][select_sum_key]
-                    
-                
+
+
                 source_link = "".join(swot_json[source_name]["source_link"])
                 replica_element = {"id" : id_val,
                                     "downvote": down_vote,

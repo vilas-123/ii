@@ -142,7 +142,10 @@ var sessionMiddleware = session({
 //   return fn(null, null);
 // };
 
-
+// add session middleware to socket io
+io.use(function(socket, next) {
+  sessionMiddleware(socket.request, socket.request.res, next);
+});
 app.use(sessionMiddleware);
 // app.use(passport.initialize());
 // app.use(passport.session());
@@ -408,14 +411,41 @@ app.get('/bot',  function(req,res){
       var min = Math.ceil(1);
       var max = Math.floor(9999999);
       console.log("random" + Math.floor((new Date()).getTime() / 1000));
+      if (!req.session.username) {
+        req.session.username = 'noramaluser';
+        req.session.type = "normal"
+        req.session.user_id = 1;
+        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      }
 
-      req.session.username = 'noramaluser';
-      req.session.type = "normal"
-      req.session.user_id = Math.floor(Math.random() * (max - min)) + min;
-      req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       if (req.session.username == 'noramaluser' && req.session.type == "normal") {
+          console.log("session",req.session);
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('bot', {message: ''});
+      }
+
+
+});
+
+
+/*
+* added for bot page
+*/
+app.get('/mobile',  function(req,res){
+      // TODO: add auth code here
+
+
+      if (!req.session.username) {
+        req.session.username = 'mobile';
+        req.session.type = "normal"
+        req.session.user_id = 1;
+        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      }
+
+      if (req.session.username == 'mobile' && req.session.type == "normal") {
+          // console.log("session",req.session);
+          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+          res.render('mobile', {message: ''});
       }
 
 
@@ -546,10 +576,7 @@ app.get('/sharepoint',function(req,res){
 */
 
 
-// add session middleware to socket io
-io.use(function(socket, next) {
-  sessionMiddleware(socket.request, socket.request.res, next);
-});
+
 
 
 // io.set('authorization',function(hdata,accept){
@@ -1493,12 +1520,12 @@ socket.on("connected", function(data) {
   socket.on('get_chat_log', function(filter){
     console.log("filter",filter);
     var time_stamp = filter.time_stamp ? filter.time_stamp : 0;
-    var limit = data.limit ? data.limit : 10;
-    var offset = data.offset ? data.offset : 0;
-    var t_zone = data.t_zone;
+    var limit = filter.limit ? filter.limit : 10;
+    var offset = filter.offset ? filter.offset : 0;
+    var t_zone = filter.timezone;
     if (socket.request.session.user_id) {
       var user_id = socket.request.session.user_id;
-      common.getChatLog('normal', getStore ,user_id,limit,time_stamp,t_zone, function(err,data){
+      common.getChatLog('normal', getStore ,user_id, limit,time_stamp,t_zone, function(err,data){
           if (err) {
               console.log("error",err);
           } else{

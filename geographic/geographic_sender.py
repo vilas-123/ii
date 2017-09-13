@@ -7,6 +7,7 @@ from recent_development.extract_source import GetSource
 from common.iv_api import InsideViewApi
 from common.mongo_get_store import MongoGetStore
 from helper.country_abbr import nameChanger
+from helper.getCountryLatLong import addCountryLatLong
 # from geographic.bing_api import SearchBing
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -164,7 +165,8 @@ class GeographicSender(object):
                 if "ppt_flag" in data_dict:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
             else:
-                socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo},
+                old_geo_with_latlong = addCountryLatLong(old_geo)
+                socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo_with_latlong},
                                                         "replica" : {"company_data": replica_geo, "company_name" : company_name },
                                                         "company_name": company_name,
                                                         "crawled_timestamp" : timestamp,

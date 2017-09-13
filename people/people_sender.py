@@ -549,6 +549,7 @@ class PeopleSender(object):
 
 					if "people_data" in data_to_node:
 						data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
+
 					if (call_from == "receiver" and not ppt_flag) or (call_from == "accumulator" and is_diff) or new_company_flag:
 						self.pptCall(data_for_ppt)
 	

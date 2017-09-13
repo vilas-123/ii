@@ -456,7 +456,7 @@ class TataChatClass(object):
             results = self.person_finder_obj.getCompany( person_name_list[0] )
         else:
             results = self.person_finder_obj.main(user_query)
-        print results
+        print "results: ", results
         
         if results:
             redis_data, response = self.nameCompanySetter(redis_data, results, response, json_data, user_query)
@@ -566,7 +566,7 @@ class TataChatClass(object):
         query = query.strip()
         report_flag = False
 
-        regex_pattern = [ ".* (report) (?:on|of|for|about) .*", ".* (detailed report|report)$",
+        regex_pattern = [ ".* (report|ppt|presentation) (?:on|of|for|about) .*", ".* (detailed report|report)$",
                          ".* (ppt presentation on|ppt on|presentation on|detailed report|complete information|complete report|complete info|detailed information|detailed info|detailed document|documentation|downloadable) .*",
                          ".*(?:give me|gimme).*(report).*",
                          "report"]
@@ -665,7 +665,7 @@ class TataChatClass(object):
             redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = data
             redis_data["query_details"]["replica_data"] = replica_data
-            
+
             response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
@@ -673,8 +673,23 @@ class TataChatClass(object):
             try:
                 print "calling " + classifier_label +" worker..."
                 worker_name = str(self.worker_name_config[classifier_label])
-                if classifier_label in ["geographic", "recent_development", "overview", "swot"]: worker_name = "tata_source_caller"
+
+                if classifier_label in ["geographic", "recent_development", "overview", "swot"]:
+                    worker_name = "tata_source_caller"
+                    
+                    
+                # if classifier_label not in ["strategy"]:
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
+                    
+                # if classifier_label in ["swot" , "strategy"]:
+                #     data_to_send_str = deepcopy(data_to_send)
+                #     data_to_send_str["classifier"] = "strategy"
+                #     # if classifier_label == "strategy":
+                #     #     data_to_send_str["dependency_flag"] = False
+                #     # else:
+                #     #     data_to_send_str["dependency_flag"] = True
+                #     # self.gm_client.submit_job("tata_strategy", json.dumps(data_to_send_str), background = True)
+                
                 response_text = self.no_response
             except Exception, e:
                 print traceback.format_exc()
@@ -722,7 +737,7 @@ class TataChatClass(object):
         query_split, person_name_split = [],[]
         query, person_name = query.lower(),person_name.lower()
         query = re.sub('[^A-Za-z]+', ' ', re.sub(''''s''', '', re.sub('\s+', ' ', query)))
-        all_keys,specific_keys = ["he", "she", "her", "his", "him", "their"], ["employees","employee","staff","chairmain","chairperson","person","people","peoples","persons","members","member","workers","worker"]
+        all_keys,specific_keys = ["he", "she", "her", "his", "him", "their"], ["employees","employee","staff","chairmain","chairperson","person","people","peoples","persons","members","member","workers","worker", "executive"]
         query_split.extend(query.split()),person_name_split.extend(person_name.split())
         person_info = True if (person_name and ((person_name in query) or list(set(query_split).intersection(person_name_split)) or list(set(query_split).intersection(all_keys)))) else True if (list(set(query_split).intersection(specific_keys))) else False
         return person_info
@@ -1233,6 +1248,7 @@ class TataChatClass(object):
         return return_flag
 
     def patternCleaner(self, response, channel = "ui"):
+
         patternResponse = response["response_text"]
         patternResponse = patternResponse.replace('([(','<')
         patternResponse = patternResponse.replace(')])','>')

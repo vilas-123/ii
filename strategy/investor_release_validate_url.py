@@ -5,6 +5,7 @@ import requests
 import json
 import re
 import gearman
+
 from common.get_proxy import GetProxyClass
 
 class UrlValidator(object):
@@ -13,6 +14,7 @@ class UrlValidator(object):
             self.worker_names = json.load(cj)
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
+
         with open("./extract_company_name/abbrev.json", "r") as comp_file:
             self.dict_comp = json.load(comp_file)
 
@@ -26,6 +28,7 @@ class UrlValidator(object):
         self.remove_words = ["contacts","documents","topics", "files", "directors", "members", "reports",
                             "policy", "careers", "faq", "business", "phonenumbers", "feedback", "support",
                             "online", "contact", "locations","facts", "offices", "location","legal", "stock information","pdf",
+
                             "docs","docx","annual report","press releases", "news", "newsroom", "mediaroom", "press release", "pressrelease"]
         self.remove_words.extend([ "pressrelease", "pressreleases","annualreport"])
         self.key_title_words = ["investor release","strategies","plans","expand","acquisitions","future plans","growth","focus areas"]
@@ -54,6 +57,7 @@ class UrlValidator(object):
                     url = "http://www.ask.com/web?q=" + company_url +" "+ word
                 else:
                     url = "http://www.ask.com/web?q=" + company +" "+ word
+
                 response_from_ask = requests.get(url, proxies = self.proxy_dict, timeout = 10)
                 soup = BeautifulSoup(response_from_ask.content, 'lxml')
                 main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
@@ -149,7 +153,6 @@ class UrlValidator(object):
             if any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.key_list_all_check)) and any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["key_title"]) + " ", self.key_title_words)):
                 if not any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.remove_words)):
                     new_dict[key_link] = value_details
-
         if len(new_dict.keys()) <= 1:
             for key_link , value_details in link_dict.items():
                 # if key_link == "www.capgemini.com/insights-data/insights/insights-data-strategy": import pdb; pdb.set_trace()
@@ -215,4 +218,5 @@ if __name__ == "__main__":
 #     eobject=extractor()
 #     company_news_links=ask_obj.validate("oracle", "www.oracle.com", "oracle.com")
 #     for i in company_news_links.keys():
+
 #         eobject.run(i.encode("utf-8"))

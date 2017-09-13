@@ -26,7 +26,6 @@ class VendorReceiver():
         self.source_names = self.config["vendor_sources"]
         
     def vendorReceiver(self, gjob, gdata):
-        
         data_dict = json.loads(gdata.data)
         company_id = ""
         company_dict = data_dict["company_data"]
@@ -37,6 +36,7 @@ class VendorReceiver():
         data_dict[unique_id] = {}
         data_dict["stored_data"] = []
         crawl_status_list = []
+       
         
         if company_dict:
             company_id = company_dict[0]["id"]

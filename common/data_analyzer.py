@@ -5,7 +5,7 @@ class DataAnalyzer(object):
     def __init__(self):
         self.func_on_key ={
             "source_link" : self.str_list,
-            "data" : self.strategyAnalyzer
+            "data" : self.dic_list
         }
     
     def overviewAnalyzer(self, stored_data_list, current_data_dict):
@@ -215,20 +215,20 @@ class DataAnalyzer(object):
                     if not got_data:
                         target_data[source_data_key] = stored_data[source_data_key]
                         is_diff = True
-            elif source_stored_data and source_name:
-                target_dict[source_name] = source_stored_data
+            elif stored_data and source_name:
+                target_dict[source_name] = stored_data
                 is_diff = True
                 
         return target_dict, [is_diff]
 
     def strategyAnalyzer(self,stored_data,crawled_data):
-        is_diff = True if not stored_list else False
+        is_diff = True if not stored_data else False
         for stored_dict in stored_data:
             source_name = stored_dict["source_name"]
             source_data = stored_dict["company_data"]
             if source_name in crawled_data and crawled_data[source_name]: 
                 for stored_key , stored_value in source_data.items():
-                    if stored_key in crawled_data[source_name] and stored_value and crawled_data[source_name][stored_key]:
+                    if stored_key and stored_key in crawled_data[source_name] and stored_value and crawled_data[source_name][stored_key]:
                         crawled_data[source_name][stored_key],is_diff = self.func_on_key[stored_key](stored_value,crawled_data[source_name][stored_key],is_diff)
                     elif stored_value:
                         crawled_data[source_name][stored_value] = stored_value
@@ -239,8 +239,6 @@ class DataAnalyzer(object):
                 is_diff = True
         return crawled_data,is_diff
         # return is_diff
-                
-                
                 
     
     def str_list(self,stored_list,crawled_list,is_diff):

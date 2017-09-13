@@ -83,62 +83,111 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 function convertDataForIntentChart(data){
   var categories_data =  [];
   var series_data = [];
+  var margin = {"top":10, "bottom":50, "left":80, "right":120};
   $('#intent_chart').show();
-  var cnt = 1;
+  var act_width = $( '#intent_chart').actual( 'outerWidth' );
+  console.log("================",data);
+  var cnt = 0;
   for (var row in data) {
     //console.log("_____________",data[row]);
         var sub_series = {};
-        sub_series["name"] = heading_processor(row);
-        sub_series["data"] = [];
+        sub_series["key"] = heading_processor(row);
+        sub_series["values"] = [];
         if (cnt <= 3) {
           sub_series["visible"] = true;
         } else {
           sub_series["visible"] = false;
         }
-        cnt++;
+
+        var count = 0;
       for(var sub_row in data[row]){
         //console.log(data[row][sub_row],"========", row);
         categories_data.push(data[row][sub_row].week);
-        sub_series["data"].push(data[row][sub_row].score);
-
+        sub_series["values"].push({x: count, y:data[row][sub_row].score, label:data[row][sub_row].week});
+        count ++;
 
       }
+      cnt++;
     series_data.push(sub_series);
 
   }
-  console.log("data",series_data);
-  Highcharts.chart('intent_chart', {
-    chart:{
-      height: 400,
-    },
-    title: {
-        text: 'Weekly Intent Chart'
-    },
+  console.log("data---------",series_data);
+  $('#intent_chart').html("");
+  $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
+  createSvg('intent_chart', '300px', act_width);
+  nv.addGraph(function() {
+      chart = nv.models.lineChart((act_width - margin.right - margin.left))
+          .options({
+              duration: 300,
+              useInteractiveGuideline: false
+          })
 
-    subtitle: {
-        text: ''
-    },
-
-    yAxis: {
-        title: {
-            text: ''
-        }
-    },
-    credits: {
-       enabled: false
-   },
-    legend: {
-        layout: 'vertical',
-        align: 'right',
-        verticalAlign: 'middle'
-    },
-    xAxis: { categories: categories_data},
-
+      .margin(margin)
+    ;
+      chart.xAxis
+          .axisLabel("")
+          .tickFormat(function(d) {  return categories_data[d]})
+      ;
+      chart.yAxis
+          .axisLabel('')
+          .tickFormat(function(d) {
+              if (d == null) {
+                  return 'N/A';
+              }
+              return d3.format(',.2f')(d);
+          })
+      ;
 
 
-    series: series_data
 
-});
+      d3.select('#intent_chart_svg')
+          .datum(series_data)
+          .call(chart);
+          d3.select("g.nv-legendWrap").selectAll("g.nv-series")
+            .filter(function(d) { return d.visible == false; })
+            .each(function(d) {
+                this.dispatchEvent(new Event("click"));
+            });
+      nv.utils.windowResize(chart.update);
+
+      return chart;
+  });
+
+
+//   Highcharts.chart('intent_chart', {
+//     chart:{
+//       height: 400,
+//     },
+//     title: {
+//         text: 'Weekly Intent Chart'
+//     },
+//
+//     subtitle: {
+//         text: ''
+//     },
+//
+//     yAxis: {
+//         title: {
+//             text: ''
+//         }
+//     },
+//     credits: {
+//        enabled: false
+//    },
+//     legend: {
+//         layout: 'vertical',
+//         align: 'right',
+//         verticalAlign: 'middle'
+//     },
+//     xAxis: { categories: categories_data},
+//
+//
+//
+//     series: series_data
+//
+// });
+
+
 
   };
 
@@ -161,11 +210,21 @@ function setSource(sec, source){
       var html = '';
       var str_link = '';
       for (var i = 0; i < source.length; i++) {
-        if(source[i].indexOf('http://intelligence.kable.co.uk') !== -1){
-           source[i] = source[i].replace('http://intelligence.kable.co.uk','https://technology.globaldata.com');
+        if((source[i].indexOf('http://intelligence.kable.co.uk') !== -1) || (source[i].indexOf('https://client-beta.pivotal.iq') !== -1) || (source[i].indexOf('https://technology.globaldata.com') !== -1)){
+           //source[i] = source[i].replace('http://intelligence.kable.co.uk','https://technology.globaldata.com');
+           source[i] = "";
         }
+	if (sec === "sec6" && typeof source[i] !== "undefined" && source[i].length > 0 ){
+            if((source[i][0].indexOf('http://intelligence.kable.co.uk') !== -1) || (source[i][0].indexOf('https://client-beta.pivotal.iq') !== -1) || (source[i][0].indexOf('https://technology.globaldata.com') !== -1)){
+           source[i][0] = source[i][0].replace('http://intelligence.kable.co.uk','https://technology.globaldata.com');
+           source[i][0] = "";
+        }
+        }
+
+	if (source[i] !== ""){
           html += '<a class="" href="'+source[i]+'" target="_blank">'+source[i]+'</a><br>';
       }
+	}
         $('#'+sec+' .source').show();
           $('#'+sec+' .source').show();
 
@@ -316,8 +375,9 @@ function setSource(sec, source){
         var for2_html = '';
         var for1_html = '';
         for(var values in swot){
-            if(swot[values].Title && swot[values].Description){
-                for1_html += '<li>'+ swot[values].Title +'<ul class="swot-child"><li>'+ swot[values].Description +'</li></ul></li>';
+            if( swot[values].Description){
+                var title = swot[values].Title ? swot[values].Title : '';
+                for1_html += '<li>'+ title +'<ul class="swot-child"><li>'+ swot[values].Description +'</li></ul></li>';
             }
         }
         for2_html += '<ul class="swot-parent">' + for1_html + '</ul>';
@@ -591,7 +651,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
         localStorage.setItem('ict',JSON.stringify(ict_data.ict_data));
         ict_data.ict_data = ict_data.ict_data.company_data;
 
-        if (ict_data.ict_data.country_segment_list) {
+        if (checkObject(ict_data.ict_data.country_segment_list) ) {
 
             createCountrySelector(ict_data.ict_data.country_segment_list);
         }else {

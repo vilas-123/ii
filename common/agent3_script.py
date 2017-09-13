@@ -9,6 +9,7 @@ from dateutil import relativedelta
 import pickle
 from copy import deepcopy
 from fuzzywuzzy import fuzz
+from collections import OrderedDict
 
 class Agent3Functions(object):
     def __init__(self):
@@ -19,7 +20,7 @@ class Agent3Functions(object):
         mongo_client = pymongo.MongoClient("localhost", 27017)
         MONGO_DB = "tata_company_data"
         self.mongo_db = mongo_client[MONGO_DB]
-        
+
         self.mongo_obj = MongoGetStore()
         # self.fetchData()
         # self.readData()
@@ -59,7 +60,7 @@ class Agent3Functions(object):
         except Exception:
             print "ERROR in getSession : ",traceback.format_exc()
         return session
-    
+
     def loginTester(self, session):
         print "in agent 3 loginTester"
         session_alive = False
@@ -155,7 +156,8 @@ class Agent3Functions(object):
         except Exception:
             print "ERROR in Agent 3 Login : ", traceback.format_exc()
         return session
-        
+
+
     def saveJson(self, file_name, data):
         folder = "./recent_development/agent3data/"
         if not os.path.exists(folder):
@@ -205,7 +207,6 @@ class Agent3Functions(object):
                         batch = []
                         time.sleep(2)
                         # print "batch : ",index + 1, "time elapsed",str(datetime.timedelta(seconds=time.time() - a))
-                        
                 print "time taken to saveData in mongo : ",time.time() - a
                 print "job completed on : ",datetime.datetime.now().strftime("%d, %b %Y at %H:%M:%S")
                 print "-*"*30
@@ -224,7 +225,7 @@ class Agent3Functions(object):
         except Exception:
             print "\nError in hitPeopleApi\n",traceback.format_exc()
         return people_data
-    
+
     def getPeopleList(self, agent3_comp_id):
         employees = []
         try:
@@ -232,7 +233,7 @@ class Agent3Functions(object):
         except Exception:
             print "ERROR in getPeopleList",traceback.format_exc()
         return employees
-    
+
     def updateAllPeople(self, session):
         try:
             doc = {}
@@ -464,23 +465,26 @@ class Agent3Functions(object):
                     topics_string += item + "&keywords="
                 else:
                     topics_string += item
-
             url = "https://tata.agent3.net/api/intent/results/account/" + agent3_id + "/trending?fromWeek="+ from_date +"&toWeek="+ to_date +"&keywords=" + topics_string
             # url = "https://tata.agent3.net/api/intent/results/account/" + company_id + "/trending?fromWeek=" + from_date + "&toWeek=" + to_date #+ ??? what if drop the keywords"&keywords=DFj7qbQ6hEeUZTDU7ze6JQ&keywords=C6wscqcmXEyc14N4qAMfJA"
             res = session.get(url, headers=self.headers, proxies = self.proxy_dict)
-            if res.status_code == 401:
-                print "ERROR : Unauthorised Access on agent 3, Please check the agent3 session supplied by source_login worker."
             if res.status_code != 200:
-                print "ERROR : Unable to access Agent3 API, Reason :",res.reason,"response code :", res.status_code
-            res = res.json()
-            if res:
-                res = self.adjustApiDates(res)
-                res = self.addTopicNames(res)
-                for item in res:
-                    if item['keyword'] not in output:
-                        output[item['keyword']] = []
-                    output[item['keyword']].append(item)
-                output = self.addSpikeInfo(output)
+                if res.status_code == 401:
+                    print "ERROR : Unauthorised Access on agent 3, Please check the agent3 session supplied by source_login worker."
+                else:
+                    print "ERROR : Unable to access Agent3 API, Reason :",res.reason,"response code :", res.status_code
+            else:
+                res = res.json()
+                if res:
+                    # res = map(dict, set(tuple(i.items()) for i in res)) #coz sometimes duplicate dictionaries  are received by the API
+                    res = OrderedDict((frozenset(item.items()),item) for item in res).values()
+                    res = self.adjustApiDates(res)
+                    res = self.addTopicNames(res)
+                    for item in res:
+                        if item['keyword'] not in output:
+                            output[item['keyword']] = []
+                        output[item['keyword']].append(item)
+                    output = self.addSpikeInfo(output)
 
             # self.received_session.close()
         except Exception:
@@ -707,7 +711,7 @@ class Agent3Functions(object):
             if top_scorer_temp["score"] > 90:
                 top_scorer = top_scorer_temp
         return top_scorer
-    
+
     def cleanString(self, comp_name):
        comp_name = comp_name.lower().strip()
        comp_name = re.sub(r"&", "and", comp_name)
@@ -715,12 +719,12 @@ class Agent3Functions(object):
        comp_name = re.sub(r"\s+", " ", comp_name)
        comp_name = comp_name.strip()
        return comp_name
-    
+
     def getMatchedId(self, stripped_comp_name, session):
         print "###################",stripped_comp_name
         output = {
             "matched_id" : "",
-            "agent3_comp_name" : "" 
+            "agent3_comp_name" : ""
                   }
         try:
             self.updateCompanyMapp(session)
@@ -736,7 +740,7 @@ class Agent3Functions(object):
             if matched_dict:
                 output["matched_id"] = matched_dict["id"]
                 output["agent3_comp_name"] = matched_dict["name"]
-                
+
         except Exception:
             print "ERROR in getMatchedId", traceback.format_exc()
         return output
@@ -755,7 +759,7 @@ class Agent3Functions(object):
             # comp_name = "Amazon"
             company_id = "e4mIZha9L0Wl3iPL260mZg" #oracle's id
             comp_name = "oracle"
-            
+
             trending_data = self.getTrending(company_id, comp_name, self.interest_ids)
             trending_data = trending_data.get("topic_data",{})
             trending_data = self.selectNotificationData(trending_data)

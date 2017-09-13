@@ -90,6 +90,45 @@ class IctPivotalCrawler(object):
         }
 
 
+
+
+    def arbiter(self, duns_id, recrawler_status):
+        spend_data = {}
+        spend_country_data = []
+        pummel = True
+        pummel_country_data = True
+        print "duns_id : ",duns_id ,":::::::::::::  recrawler_status : ",recrawler_status
+        if duns_id:# and not recrawler_status:
+            req_obj = {
+                "duns_id" : duns_id,
+                "collection_name" : "spendData",
+                "result_type" : {}
+            }
+            print "Searching in Assist DataBase"
+            spend_data =  self.mongo_obj.getAssist(req_obj)
+            if spend_data:
+                pummel = False
+                if "spend_country_data" in spend_data  and spend_data["spend_country_data"]:
+                    pummel_country_data = False
+                    spend_country_data = spend_data["spend_country_data"]
+                    print "Got data in Assist DataBase"
+                else:
+                    print "Spend_country_data is Blank in Assist DataBase"
+
+        if pummel:
+            print "Pummeling Both"
+            # spend_data = self.spendView(duns_id)
+            # spend_country_data = self.spendViewCountry(duns_id)
+            spend_data = {}
+            spend_country_data = []
+        if pummel_country_data and not pummel:
+            print "Pummeling Only For Spend_country_data"
+            # spend_country_data = self.spendViewCountry(duns_id)
+            spend_country_data = []
+        return spend_data , spend_country_data
+
+
+
     def spendView(self, duns_id):
         spend_data = {}
         try:
@@ -170,11 +209,11 @@ class IctPivotalCrawler(object):
             print "\n Error in processICT : ", traceback.format_exc()
         return bySegement, by_function
 
-    def processCountryITC(self, duns_id, timestamp):
+    def processCountryITC(self, duns_id, timestamp,spend_country_data):
         country_list = []
         dump_mongo_list = []
         try:
-            spend_country_data = self.spendViewCountry(duns_id)
+            # spend_country_data = self.spendViewCountry(duns_id)
             if spend_country_data:
                 for country_spend in spend_country_data:
                     country_mapping = {}
@@ -223,6 +262,7 @@ class IctPivotalCrawler(object):
             unique_id = json_data["unique_id"]
             data_from_mongo = json_data[unique_id].get("pivotal", {})
             crawl_status = json_data[unique_id].get("pivotal_crawl_status", True)
+            recrawler_status =  json_data[unique_id].get("pivotal_crawl_status", False)
             json_data["data"] = data_from_mongo
             ppt_found_flag = json_data.get("ppt_found", False)
             crawler_data = {"crawled_timestamp": timestamp, "source_name" : "", "collection_name" : self.config["ict_collection"],"company_id" : "","company_name" : "", "company_data" : {}}
@@ -234,12 +274,13 @@ class IctPivotalCrawler(object):
             if crawl_status:
                 if "company_data" in json_data and json_data["company_data"] and "duns" in json_data["company_data"][0]:
                     duns_id = json_data["company_data"][0]["duns"]
-                    spend_data = self.spendView(duns_id)
+                    spend_data,spend_country_data = self.arbiter(duns_id,recrawler_status)
+                    # spend_data = self.spendView(duns_id)
                     if spend_data:
                         bySegement, by_function = self.processICT(spend_data)
                         source_link = "https://client-beta.pivotal.iq/#/company/" + str(duns_id) + "/spendview"
                         # country
-                        country_list , dump_mongo_list = self.processCountryITC(duns_id, timestamp)
+                        country_list , dump_mongo_list = self.processCountryITC(duns_id, timestamp,spend_country_data)
                         # if dump_mongo_list:
                             #call dump mongo
                     company_data = {
@@ -263,7 +304,7 @@ class IctPivotalCrawler(object):
         except Exception as e:
             print "\n Error in ictPivotalCrawler : ", traceback.format_exc()
             json_data["data"] = crawler_data["company_data"]
-        print "\n pivotal data : ", crawler_data
+        # print "\n pivotal data : ", crawler_data
         self.gm_client.submit_job(str(self.worker_names["ict_accumulator"]), json.dumps(json_data), background= True)
         return json.dumps({})
 

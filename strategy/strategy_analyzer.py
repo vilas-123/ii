@@ -1,12 +1,12 @@
 import re
 
 class StrategyAnalyzer():
-
     def __init__(self):
         self.func_on_key ={
             "source_link" : self.str_list,
             "data" : self.dic_list
         }
+
 
     def parser(self,stored_data,crawled_data):
         is_diff = False
@@ -26,16 +26,16 @@ class StrategyAnalyzer():
                 is_diff = True
         return crawled_data,[is_diff]
 
+
     def str_list(self,stored_list,crawled_list,is_diff):
         return_value = []
         is_diff = True if (list(set(stored_list).difference(set(crawled_list)))) or (list(set(crawled_list).difference(set(stored_list)))) else is_diff
         return_value = (list(set(sum([stored_list,crawled_list],[]))))
         return return_value,is_diff
 
-    def dic_list(self,stored_list,crawled_list,is_diff):
-        is_diff = is_diff
-        for each_stored in stored_list:
 
+    def dic_list(self,stored_list,crawled_list,is_diff):
+        for each_stored in stored_list:
             if "text" in each_stored and each_stored["text"]:
                 has_key = False
                 for index,each_crawled in enumerate(crawled_list):
@@ -69,11 +69,6 @@ class StrategyAnalyzer():
                         elif "subtext" in each_stored and each_stored["subtext"]:
                             is_diff = True
                             crawled_list[index] = each_stored
-                        # break
-
-                    # elif "subtext" in each_stored and each_stored["subtext"]:
-                    #     each_crawled.append(each_stored)
-
                 if not has_key:
                     is_diff = True
                     crawled_list.append(each_stored)
@@ -152,7 +147,6 @@ if __name__ == '__main__':
                 "https://www.sec.gov/Archives/edgar/data/1467373/000146737316001080/acn831201610k.htm"
             ],
             "data" : [
-
                 {
                     "text" : "Business@#@upvote:0@#@downvote:0@#@net_result:0@#@id:BBBBBBB",
                     "subtext" : {

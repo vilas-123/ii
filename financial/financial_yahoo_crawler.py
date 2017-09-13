@@ -33,11 +33,11 @@ class FinancialDetailsYahoo(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["yahooCrawl"]), self.run )
-        
+
     def getYahooTableData(self, soup):
         print "in getYahooTableData"
         try:
-            table = soup.find_all('table',{'data-reactid':'29'})
+            table = soup.find_all('table',{'data-reactid':'28'})
             table = BeautifulSoup(str(table), "lxml")
             table_data = [td for td in table.find_all('tr')]
             headers = []
@@ -55,12 +55,14 @@ class FinancialDetailsYahoo(object):
             row_dict = {}
             print "ERROR in getYahooTableData", e
         return row_dict
-    
+
     def yahooCurrencyFormat(self,soup):
         currency=""
         format1=""
         #print soup
-        currency = str(soup.find('span',{'data-reactid':'10'}).text).split(".")[-1].split()[-1].strip()
+        currency = soup.find('span',{'data-reactid':'9'}).getText()
+        currency = currency.split(".")[-1].split()[-1].split()[-1].strip()
+
         for span in soup.findAll('span'):
             #print span.text
             if "all numbers" in (span.text).lower():
@@ -68,7 +70,8 @@ class FinancialDetailsYahoo(object):
                 break
         if not format1:
             format1="MILLION"
-        return str(currency).upper(),format1
+        # print ">>>>>>>>>>>>>>>>>>>>>",currency.upper(),format1
+        return currency.upper(),format1
 
     def getYahooFinancials(self, company_json, mongo_company_name, org_company_id, original_company_name):
         print "in getYahooFinancials"
@@ -83,7 +86,7 @@ class FinancialDetailsYahoo(object):
             if not flag:
                 company_name = original_company_name
                 company_url = "https://in.finance.yahoo.com/quote/" + company_id + "/financials?p=" + company_id
-                # print company_url
+                # print "******************",company_url
                 try:
                     data = yahoo_finance.yql.urlopen(company_url)
                     soup = BeautifulSoup(data.read(), "lxml")
@@ -105,8 +108,8 @@ class FinancialDetailsYahoo(object):
                             driver = webdriver.Chrome("/usr/local/bin/chromedriver", chrome_options = chrome_options)
                             driver.get(company_url)
                             wait = ui.WebDriverWait(driver,10)
-                            wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button'))
-                            driver.find_element_by_xpath('//*[@id="quote-leaf-comp"]/section/div[1]/div[2]/button').click()
+                            wait.until(lambda driver: driver.find_element_by_xpath('//*[@id="Col1-1-Financials-Proxy"]/section/div[1]/div[2]/button'))
+                            driver.find_element_by_xpath('//*[@id="Col1-1-Financials-Proxy"]/section/div[1]/div[2]/button/div/span').click()
                             time.sleep(2)
                             html = (driver.page_source).encode('utf-8')
                             driver.quit()
@@ -151,8 +154,8 @@ class FinancialDetailsYahoo(object):
                     temp_dict[key][k] = v
             else:
                 temp_dict[key] = value
-        # print "cleaned : : \n", temp_dict        
-                
+        # print "cleaned : : \n", temp_dict
+
         self.mongo_obj.storeFinanceData(temp_dict, collection_name)
 
     def changeKeys(self, dictionary):
@@ -164,7 +167,7 @@ class FinancialDetailsYahoo(object):
             new_dict[key] = value
             self.i = self.i + 1
        return new_dict
-    
+
     def run(self, gearman_job, gearman_data):
         print "yahoo run"
         data_dict =  json.loads(gearman_data.data)
@@ -180,15 +183,15 @@ class FinancialDetailsYahoo(object):
         if not data_dict["mongo_data"] or data_dict["recrawling"]:
             data_dict["fresh_data"] = True
             data_dict["data"] = self.getYahooFinancials(company_json, mongo_company_name, company_id, original_company_name)
-        
+
         else : data_dict["data"] = data_dict["mongo_data"]
         # print data_dict
         self.gm_client.submit_job(str(self.worker_names["finance_accumulator"]), data=json.dumps(data_dict), background = True)
         return ""
-        
-    
+
+
 if __name__ == '__main__':
-    
+
     try:
         # SocketConnection().connect()
         obj = FinancialDetailsYahoo()

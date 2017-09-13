@@ -23,6 +23,7 @@ class SWOTAccumulator(object):
         
         
     def swotAccumulator(self, gjob, gdata):
+        print "inside accumulator"
         data_dict = json.loads(gdata.data)
         data = data_dict["data"]
         crawler_type = data_dict["crawler_type"]
@@ -58,7 +59,7 @@ class SWOTAccumulator(object):
             data_dict["unique_id"] = unique_id
             self.gm_client.submit_job(str(self.worker_names["swot_sender"]), json.dumps(data_dict), background= True)
             #call to worker
-            print ">>>>>>>>>>>>>>>>>>>>>>>"
+            print "data sent to sender ..."
         self.redis_obj.setex("tata_swot", self.ttl, json.dumps(redis_data))
         
         return json.dumps({})

@@ -36,7 +36,6 @@ class SWOTSender(object):
 
 
     def swotSender(self, gjob, gdata):
-        
         data_dict = json.loads(gdata.data)
 
         unique_id = data_dict["unique_id"]
@@ -100,7 +99,6 @@ class SWOTSender(object):
 
         
         if not ppt_found_flag and not "ppt_flag" in data_dict :
-
             if all(len(value)==0 for value in old_swot["swot"].values()):
                 old_swot = {}
 
@@ -119,7 +117,7 @@ class SWOTSender(object):
                     }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
-        if old_swot and not all(len(value)==0 for value in old_swot["swot"].values()):
+        if old_swot :
             if data_dict["channel"] not in ["SFB"] and any(data_changed):
                 socketIO.emit('tata_swot', {'swot_data': {"company_data" : old_swot},
                             "replica" : {"company_data": replica_swot, "company_name" : company_name },
@@ -131,7 +129,7 @@ class SWOTSender(object):
         elif data_dict["channel"] not in ["SFB"] and any(data_changed):
             socketIO.emit('tata_swot', {"company_data" : {}, "sId" : socket_id})
 
-        if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot"] and any(data_changed):
+        if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot","strategy"] and any(data_changed):
             if "ppt_flag" in data_dict:
                 bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
@@ -160,21 +158,21 @@ class SWOTSender(object):
         return crawled_timestamp_dict, swot_dict
 
 
-    def swotConversion(self, swot_json, timestamp):
+    def swotConversion(self, swot_json, timestamp,source):
         swot_replica = deepcopy(swot_json)
         i = 0
         if "swot" in swot_json:
             for k, v in swot_json["swot"].items():
                 i+=1
                 del swot_json["swot"][k]
-                k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)+"_"+str(source)
                 swot_json["swot"][k] = v
 
         if "summary" in swot_json:
             i+=1
             summary_value = swot_json["summary"]
             del swot_json["summary"]
-            k = "summary"+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+            k = "summary"+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)+"_"+str(source)
             swot_json[k] = summary_value
         return swot_json
 
@@ -237,13 +235,25 @@ class SWOTSender(object):
                             break
                 elif "swot" in sval:
                     for inner_k, inner_v in sval["swot"].items():
+                        if "_summarized" in inner_k:
+                            continue
                         if swot_key == re.sub(r"@#@upvote.*$", "", inner_k) and inner_v:
                             sort_dict[skey][inner_k] = inner_v
                             break
+            
             best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortSwot(sort_dict)
 
             if best_score_key:
                 best_value = sort_dict[source_name][best_score_key]
+                search_key = swot_key+"_summarized"
+                select_sum_key = filter(lambda key : re.sub(r"@#@upvote.*$", "", key) == search_key,swot_json[source_name]["swot"].keys() )
+                select_sum_value = []
+                select_sum_key = "".join(select_sum_key)
+                if select_sum_key:
+                    
+                    select_sum_value = swot_json[source_name]["swot"][select_sum_key]
+                    
+                
                 source_link = "".join(swot_json[source_name]["source_link"])
                 replica_element = {"id" : id_val,
                                     "downvote": down_vote,
@@ -263,6 +273,10 @@ class SWOTSender(object):
                     new_swot["swot"][best_score_key] = best_value
                     old_swot["swot"][swot_key] = best_value
                     replica_swot["swot"][swot_key] = replica_element
+                    summarized_key = swot_key+"_summarized"
+                    new_swot["swot"][select_sum_key] = select_sum_value
+                    old_swot["swot"][summarized_key] = select_sum_value
+                    replica_swot["swot"][summarized_key] = replica_element
 
                 old_swot["source_link"] = list(set( old_swot["source_link"] + swot_json[source_name]["source_link"] ))
                 new_swot["source_link"] = list(set( new_swot["source_link"] + swot_json[source_name]["source_link"] ))

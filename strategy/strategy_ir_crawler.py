@@ -15,6 +15,7 @@ from preprocess.summarization_gensim import Summarize
 import pdb
 import os
 import random
+
 from common.get_proxy import GetProxyClass
 from nltk.tokenize import sent_tokenize
 
@@ -37,6 +38,14 @@ class ScrapOverview(object):
                        '&quot;' : '"'}
         self.clening_phrase = ["read more", "see more", "show more", "click here", "for more details click here", "click here for more details",
                                "visit this", "see this"]
+        # self.user_agent_list = [               #<---change
+        #         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
+        #         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
+        #         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_8_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/32.0.1664.3 Safari/537.36",
+        #         "Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1500.55 Safari/537.36",
+        #         "Mozilla/5.0 (X11; CrOS i686 3912.101.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1453.116 Safari/537.36",
+        #         "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/28.0.1468.0 Safari/537.36"
+        #                         ]
 
         self.tags_to_remove = ["script", "style", "footer", "DOCTYPE", "head", "!--...--",
                                 "em", "img", "map", "area", "canvas", "figcaption", "figure",
@@ -59,6 +68,7 @@ class ScrapOverview(object):
                                     ]
         self.proxy_dict = GetProxyClass().getProxy()
 
+
     def removeUnwantedPara(self, para = []):
         after_removing_unwanted_data_list = []
         try:
@@ -67,7 +77,8 @@ class ScrapOverview(object):
             print "\n Error in removeUnwantedPara : ", traceback.format_exc()
         return after_removing_unwanted_data_list
 
-    def formatChanger(self, sorted_length_overview = []):
+    def formatChanger(self, sorted_length_overview = [],timestamp="",crawler_name=""):
+
         get_description,get_url= "",""
 
         try:
@@ -81,7 +92,8 @@ class ScrapOverview(object):
                 get_url = sorted_length_overview[0][1]
             if get_description:
                 output_dict["source_link"].append(get_url)
-                inner_dict["text"] = "Investor Release@#@upvote:0@#@downvote:0@#@net_result:0@#@id:0"
+                inner_dict["text"] = "Investor Release@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+"0"+"_"+str(crawler_name)
+
                 inner_dict["subtext"] = {}
                 inner_dict["subtext"]["sub_heading"] = ""
                 inner_dict["subtext"]["subtext"] = [{ "subtext" : [ get_description ], "heading" : ""}]
@@ -102,6 +114,9 @@ class ScrapOverview(object):
             data_dict["crawler_name"] = "investor_release"
             data_dict["fresh_data"] = False
             unique_id = data_dict["unique_id"]
+            crawler_name = data_dict["crawler_name"]
+            timestamp = data_dict["timestamp"]
+
             data_from_mongo = data_dict[unique_id].get("investor_release", {})
             crawl_status = data_dict[unique_id].get("investor_release_crawl_status", True)
             list_extracted_overview = []
@@ -138,8 +153,8 @@ class ScrapOverview(object):
                     top_maximum_phrase_overview = self.topSortedMaximumPhrase(merged_extracted_overview)
                     print "top_maximum_phrase_overview--------------",top_maximum_phrase_overview , "\n\n\nn\n\n\n"
                     sorted_length_overview = self.sortedLengthElemnt(top_maximum_phrase_overview)
-                    data_dict["data"] = self.formatChanger(sorted_length_overview)
-                    # print "sorted_length_overviewr--------------",sorted_length_overview
+                    data_dict["data"] = self.formatChanger(sorted_length_overview,timestamp,crawler_name)
+
                 except Exception as e:
                     print "\n Error in Scrap investor release main : ", traceback.format_exc()
             else:
@@ -204,10 +219,15 @@ class ScrapOverview(object):
     def extractTextData(self, url):
         print "----------------Entered extractTextData----------------"
         text_data_list =[]
+        # headers = {
+        #             'User-Agent': random.choice(self.user_agent_list)  #<---change
+        #             }
+
         try:
             if not url.startswith('http'):
                 try:
                     url = "http://" + url
+
                     response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 10) #<---change #<---change
                 except Exception as e:
                     url = "https://" + url
@@ -279,6 +299,7 @@ class ScrapOverview(object):
         return merged_extracted_overview
 
     def finalCleaner(self, final_overview_text):
+
         try:
             final_overview_text_list = []
             final_overview_text = final_overview_text.lower().strip()
@@ -291,7 +312,6 @@ class ScrapOverview(object):
         except Exception as e:
             print "\n Error in final cleaner :", traceback.format_exc()
         return final_overview_text
-
 
     def topSortedMaximumPhrase(self, merged_extracted_overview ):
         try:

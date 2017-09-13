@@ -9,7 +9,8 @@
 <link rel="stylesheet" type="text/css" href="css/font-awesome.css">
 <link rel="stylesheet" type="text/css" href="css/people/style.css">
 <link rel="stylesheet" type="text/css" href="css/people/responsive.css">
-<link href="css/gfont.css" rel="stylesheet"> 
+<link rel="stylesheet" type="text/css" href="css/nv.d3.min.css">
+<link href="css/gfont.css" rel="stylesheet">
 
 </head>
 
@@ -25,24 +26,24 @@
 <!-- Start Mgt Section -->
 <div id="main_div" style="display: none;">
 <div class="container">
-	
+
 	<div class="mgtInfo-sec">
 		<div class="row">
-			
+
 			<div class="col-lg-4 col-md-4 col-sm-4 mgtInfo-sec-block1">
 				<div class="directorImg">
 					<img src="images/icon-person1.png" alt="" id="profile_image" />
 				</div> <!--/directorImg-->
-				
+
 				<div class="directorInfo">
-					
+
 				</div> <!--/directorInfo-->
-				
+
 			</div> <!--/col-md-6-->
-		
+
 			<div class="col-lg-8 col-md-8 col-sm-8 mgtInfo-sec-block2">
 				<p id="summary_div">
-					
+
 				</p>
 			</div> <!--/col-md-6-->
 		</div> <!--/row-->
@@ -54,7 +55,7 @@
 <!-- Start Graph Section -->
 <div class="graph-sec" style="padding-top:20px;">
 	<div class="container" id="container">
-		
+
 	</div> <!--/container-->
 </div> <!--/graph-sec-->
 <!-- End Graph Section -->
@@ -62,8 +63,8 @@
 <!-- Start Event Section -->
 <div class="eventSec">
 	<div class="container" id="sec_div">
-		
-	
+
+
 	</div> <!--/container-->
 </div> <!--/eventSec-->
 <!-- End Event Section -->
@@ -75,38 +76,38 @@
 			<div class="col-lg-6 col-md-6 col-sm-6" id="overview_main" style="display:none;" >
 				<div class="eventSec-block">
 					<div class="event-title" id="overview_title">
-						
-					</div> <!--/event-title-->	
+
+					</div> <!--/event-title-->
 					<div class="eventSec-block-inner" >
 						<p id="overview_desc">
-							
+
 						</p>
-						
+
 						<div class="row">
-							
+
 							<div class="col-lg-4 col-md-4 col-sm-4 diamler-blck" id="overview_head">
-								
+
 							</div> <!--/col-md-4-->
-							
+
 							<div class="col-lg-4 col-md-4 col-sm-4 diamler-blck" id="overview_revenue">
-								
+
 							</div> <!--/col-md-4-->
-							
+
 							<div class="col-lg-4 col-md-4 col-sm-4 diamler-blck" id="overview_employee">
-								
+
 							</div> <!--/col-md-4-->
-							
+
 						</div> <!--/row-->
-						
+
 					</div> <!--/eventSec-block-inner-->
 				</div> <!--/eventSec-block-->
 			</div> <!--/col-md-6-->
-			
+
 			<div class="col-lg-6 col-md-6 col-sm-6">
 				<div class="eventSec-block rel-block">
 					<div class="event-title">
 						<span>Relationship with Tata Communications Limited</span>
-					</div> <!--/event-title-->					
+					</div> <!--/event-title-->
 					<div class="eventSec-block-inner">
 						<ul id="existing_customer">
 							<li><i class="fa fa-caret-right"></i> <b>Existing Customer:</b></li>
@@ -114,8 +115,8 @@
 					</div> <!--/eventSec-block-inner-->
 				</div> <!--/eventSec-block-->
 			</div> <!--/col-md-6-->
-		
-		
+
+
 		</div> <!--/row-->
 	</div> <!--/container-->
 </div> <!--/eventSec-->
@@ -129,6 +130,10 @@
 <script src="js/bootstrap.js"></script>
 <script src="js/socket.js"></script>
 <script type="text/javascript" src="node_modules/highcharts/highcharts.js"></script>
+<script type="text/javascript" src="js/d3.js"></script>
+<script src="js/nv.d3.min.js"></script>
+<script src="js/jquery.actual.min.js"></script>
+<script type="text/javascript" src="js/gantt-chart-d3.js"></script>
 <script src="js/people/main.js"></script>
 
 

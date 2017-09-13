@@ -7,6 +7,7 @@ import time
 # from common.iv import ivCall
 import traceback
 import redis
+import pycountry
 import re
 from helper.filter import merger, mergeCaller, vascodafrog, specialMerger
 from helper.multijob import Multitasker
@@ -387,6 +388,56 @@ class Runner(object):
                 sitelink.append(each.values())
         return sitelink
 
+    def getCountryName(self,country_code):
+        alpha_num,company_details,country_name = len(str(country_code)),"",""
+        try:
+            if alpha_num == 2 :country_details = pycountry.countries.get(alpha_2 =country_code)
+            elif alpha_num == 3 :country_details = pycountry.countries.get(alpha_3 =country_code)
+        except Exception as e:
+            print "Country Not Found ::",e
+        if country_details : country_name = country_details.name
+        return country_name.lower()
+
+    def mould_Search_Data(self, search_data):
+        try:
+            if "address" in search_data:
+                if "country" in search_data["address"]:
+                    search_data["country"] =  self.getCountryName(search_data["address"]["country"])
+                    search_data["stripped_country"] = search_data["address"]["country"]
+                if "town" in search_data["address"]:
+                    search_data["city"] = search_data["address"]["town"]
+            if "name" in search_data:
+                search_data["company_name"] = search_data["name"].lower()
+            #Deleeting Key::::::::::::::
+            if "roles" in search_data: del search_data["roles"]
+            if "active" in search_data: del search_data["active"]
+            if "score" in search_data: del search_data["score"]
+
+        except Exception as e:
+            print "Exception in mould_Search_Data",e
+        return search_data
+
+    def arbiter(self, company_name):
+        search_data = []
+        req_obj = {
+            "duns_id" : "",
+            "collection_name" : "companySearchData",
+            "company_name" : company_name,
+            "result_type" : []
+        }
+        print "Searching in Assist DataBase"
+
+        search_data =  self.mongo_obj.getAssist(req_obj)
+        if search_data:
+            print "Got data in Assist DataBase"
+        else:
+            print "pummeling from the source"
+            # search_data = self.searchCompany(company_name)
+            search_data = []
+        if search_data:
+            search_data = map(lambda search_dict: self.mould_Search_Data(search_dict) , search_data)
+        return search_data
+
     def searchCompany(self, company_name):
         search_data = []
         url = 'https://client-beta.pivotal.iq/api/company?companyName='+ company_name + '&pageSize=100'
@@ -413,7 +464,8 @@ class Runner(object):
         stage_1_list =  self.multitask_obj.job_submitter(query, req)
         # print "\t=-=-=-=stage1=-=-=-="
         # print json.dumps(stage_1_list, indent=4), type(stage_1_list)
-        data_pivot = self.searchCompany(query)
+        # data_pivot = self.searchCompany(query)
+        data_pivot = self.arbiter(query)
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
         kable_iv = vascodafrog(kable_iv, input_list, type_value = "discover")
         kable_iv = vascodafrog(kable_iv, data_pivot, type_value = "pivotal")

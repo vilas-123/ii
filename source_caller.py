@@ -39,24 +39,30 @@ class OverviewSWOTCaller():
         crawl_status = self.mongo_obj.getAvailabilityStatus(srcs_col_dict)
         print company_id,  crawl_status, data_dict["company_data"] and not crawl_status
         if data_dict["company_data"] and not crawl_status:
-            print "scrapped kable"
-            node_name = company_dict[0]["site_link"]["kable"]    
-            summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
-            kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])
-            
             try:
-                resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
-                if resp:
-                    summary_dict = resp.json()
-
+                print "scrapped kable"
+                node_name = company_dict[0]["site_link"]["kable"]    
+                summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
+                kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])
+                
+                try:
+                    resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
+                    if resp:
+                        summary_dict = resp.json()
+    
+                except Exception as e:
+                    print "Exception in kable extraction : : ", e
+                                
             except Exception as e:
-                print "Exception in kable extraction : : ", e
+                print "Kable Key Error : : ", e
+
         
         data_dict["summary_link"] = summary_link
         data_dict["kable_source"] = kable_source
         data_dict["kable_json"] = summary_dict
         
         if "classifier" not in data_dict:
+            
             self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_dict), background= True)

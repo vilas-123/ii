@@ -18,10 +18,9 @@ class SWOTReceiver(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["swot"]), self.swotReceiver )
-        self.source_names = ["kable"]
+        self.source_names = ["kable","annual_report_swot"]
         
     def swotReceiver(self, gjob, gdata):
-        
         data_dict = json.loads(gdata.data)
         company_id = ""
         company_dict = data_dict["company_data"]
@@ -33,7 +32,7 @@ class SWOTReceiver(object):
         data_dict[unique_id] = {}
         data_dict["stored_data"] = []
         crawl_status_list = []
-        
+        temp_dict = {"crawler_status" : False , "source_name" : "swot"}
         if company_dict:
             company_id = company_dict[0]["id"]
         try:
@@ -60,15 +59,20 @@ class SWOTReceiver(object):
 
         except Exception as e:
             print "Exception in swot receiver", e
-        
         if any(crawl_status_list) or not crawl_status_list:
+            data_dict_sender = deepcopy(data_dict)
+            data_dict_sender["crawler_status"] = True
+            data_dict_sender["source_name"] = "swot"
             self.gm_client.submit_job(str(self.worker_names["swot_kable"]), json.dumps(data_dict), background= True)
-        
+            self.gm_client.submit_job(str(self.worker_names["strategy_annual_report_crawl"]), json.dumps(data_dict_sender), background= True)
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
             data_dict_sender = deepcopy(data_dict)
             data_dict_sender[unique_id]["fresh_data_keys"] = []
             data_dict_sender["bypass_crawler"] = True
             self.gm_client.submit_job(str(self.worker_names["swot_sender"]), json.dumps(data_dict_sender), background= True)
+            data_dict_sender["crawler_status"] = False
+            data_dict_sender["source_name"] = "swot"            
+            self.gm_client.submit_job(str(self.worker_names["strategy_annual_report_crawl"]), json.dumps(data_dict_sender), background= True)
         
         return json.dumps({})
     

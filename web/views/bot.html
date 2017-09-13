@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/normalize.min.css">
   <link rel='stylesheet prefetch' href='css/animate.min.css'>
  <link rel="stylesheet" href="css/bot/bootstrap.css">
+ <link rel="stylesheet" type="text/css" href="css/nv.d3.min.css">
   <link rel="stylesheet" href="css/bot/style.css">
   <script src="js/modernizr.js" type="text/javascript"></script>
 
@@ -22,6 +23,9 @@
   <script src="js/jquery.min.js" type="text/javascript"></script>
   <script src="js/bootstrap.min.js" type="text/javascript"></script>
   <script src="js/d3.js"></script>
+  <script src="http://d3js.org/d3.v3.min.js"></script>
+  <script src="js/nv.d3.min.js"></script>
+  <script src="js/jquery.actual.min.js"></script>
   <script src="http://responsivevoice.org/responsivevoice/responsivevoice.js"></script>
 
   <script type="text/javascript" src="node_modules/highcharts/highcharts.js"></script>
@@ -88,8 +92,11 @@
       <div class="main-nav">
         <!-- <div class="toggle"></div> -->
         <div class="main-nav-item"><a class="main-nav-item-link" href="#"><img src="images/bot/logo.png" alt="logo" class="site-logo"></a></div><span>|</span>
-        <div class="nav-mktng">Marketing Insights</div>
+        <div class="nav-mktng">Marketing Insights</div>		
         <div class="options">Communication Status <span><img class = "communications_status" src="images/bot/red-dot.png" align="Communication Status"></span></div>
+		<!--<div class="notification">
+           <div class="notification_no">15</div>
+        </div>-->
       </div>
     </div>
   </nav>
@@ -133,19 +140,20 @@
 
     </div>
          <div class="wrapper_graph">
+          <div class = "logo_middle" style=""></div>
           <div class= "source_links"></div>
-           <div class = "logo_middle" style=""></div>
-             <div class="row financial-sec-outer">
+           
+             <div class="row financial-sec-outer" >
                <div class="col-xs-12" id="ict_country" style="display:none;">
  							                <select class="selectpicker" id="select_country">
  							                </select>
  							</div>
-							<div class="col-lg-6 col-md-6 col-sm-12 text-center" id="byFunction">
+							<div class="col-lg-6 col-md-6 col-sm-12 text-center" id="byFunction" style="background-color:#fff;">
 
 							</div> <!--/col-md-6-->
 
 							<div id="addText_byFunction" style="position:absolute; left:0px; top:0px;"></div>
-							<div class="col-lg-6 col-md-6 col-sm-12 text-center" id="byChannel">
+							<div class="col-lg-6 col-md-6 col-sm-12 text-center" id="byChannel" style="background-color:#fff;">
 
 							</div> <!--/col-md-6-->
 							<div id="addText_byChannel" style="position:absolute; left:0px; top:0px;"></div>
@@ -209,12 +217,12 @@
 
 			   </div>
 
-          <div class="row financial-sec-outer">
-                     <div class="col-lg-6 col-md-6 col-sm-12" id="anual_financial">
+          <div class="row financial-sec-outer" >
+                     <div class="col-lg-6 col-md-6 col-sm-12" id="anual_financial" style="background-color: #fff;">
 
                      </div> <!--/col-md-6-->
 
-                     <div class="col-lg-6 col-md-6 col-sm-12" id="quarterly">
+                     <div class="col-lg-6 col-md-6 col-sm-12" id="quarterly" style="background-color: #fff;">
 
                      </div> <!--/col-md-6-->
 			  </div>

@@ -32,7 +32,7 @@ class UpdateFeedback(object):
         self.feedback_collection = self.company_db["feedback_collection"]
         self.mapping_dict = {"ict" : "tata_ict_collection", "swot" : "tata_swot_collection", "overview" : "tata_overview_collection",
         "strategy" : "tata_strategy_collection", "people" : "tata_people_collection", "geographic" : "tata_geographic_collection", "recent_development" : "tata_recent_development_collection",
-        "finance" : "tata_finance_collection"}
+        "finance" : "tata_finance_collection", "vendor" : "tata_vendor_collection"}
 
 
     def SpecialCase(self, data_dict, dump_doc, ict_update_flag):
@@ -141,7 +141,7 @@ class UpdateFeedback(object):
             #         dump_doc["feedback_text"] = [dump_doc["feedback_text"]]
             #         self.feedback_collection.insert_one(dump_doc)
             #     print "tab_name :  ", dump_doc["tab_name"].lower().strip()
-            
+
             #     print "data dumped :  ", dump_doc
             if "_id" in dump_doc:
                 del dump_doc["_id"]
@@ -155,7 +155,7 @@ class UpdateFeedback(object):
 
     def updateCompanyCollection(self, dump_doc):
         try:
-            
+
             self.update_flag = False
             ict_update_flag = False
             # self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]]
@@ -212,6 +212,8 @@ class UpdateFeedback(object):
     
     
 
+
+
     def run(self, gearman_job, gearman_data):
         try:
             print "\n received call inside update_feedback_worker : "
@@ -256,6 +258,7 @@ class UpdateFeedback(object):
                         if key in check_keys:
                             dump_doc[key] = data_dict["data"][key]
                     dump_doc["user_id"] = data_dict["user_id"]        
+
                     dump_doc["company_id"] = data_dict["_id"]
                     self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
                     print "\n call sent to feedback : ", data_to_send
@@ -276,10 +279,11 @@ class UpdateFeedback(object):
                                 "company_id" : "",
                                 "created_at" : time.time(),
                                 "user_id" : "",
-                                "sentiment" : -1 
-                                
+                                "sentiment" : -1
+
                             }
-                # 
+                #
+
                 # {"company_name" : "", "tab_name" : "", "feedback_text": "", "flag" : "",  "socket_id" : ""}
                 print "\n received data for tab feedback functionality : ", json.dumps(data_dict, indent = 4)
                 if "tab_name" in data_dict and data_dict["tab_name"]:

@@ -12,10 +12,9 @@ class SpellCorrector():
     def __init__(self):
         self.config = json.load(open("./web/config.json"))
         self.identifier = SpellChecker("en_US",filters=[EmailFilter,URLFilter])
-        # self.bing_call = BingSpellChecker()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys ,self.normalizer_keys = self.keywords()
-        self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys]
+        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys ,self.abb_keys,self.normalizer_keys = self.keywords()
+        self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys,self.abb_keys]
 
     def keywords(self):
         swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
@@ -24,8 +23,9 @@ class SpellCorrector():
         people_keys =  json.load(open("tatabot/helper/person_spell_keys.json", "r"))
         overview_keys = json.load(open("tatabot/helper/overview_spell_keys.json", "r"))
         recnt_dev_keys = json.load(open('tatabot/helper/recent_dev_spell_keys.json','r'))
+        abb_keys = json.load(open('tatabot/helper/abb_spell_keys.json','r'))
         normalizer_keys = json.load(open('tatabot/helper/normalizer_keys.json','r'))
-        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,normalizer_keys
+        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,abb_keys,normalizer_keys
 
     def map_keyword(self,word):
         possibilities = sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: word if word == key_value[0] or word in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[])
@@ -37,7 +37,6 @@ class SpellCorrector():
         possibilities = []
         for sgt_word in suggestions: possibilities.extend(sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: sgt_word if sgt_word == key_value[0] or sgt_word in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[]))
         suggested_word = possibilities[0] if possibilities else suggestions[0] if suggestions else word
-        # suggested_word = possibilities[0] if possibilities else word
         return suggested_word
 
     def swapper(self,misspelled,person_name,company_name):
@@ -51,7 +50,7 @@ class SpellCorrector():
 
 
     def master(self,query,person_name,company_name):
-        print "-------inside spell master with --qn--", query,"--cn--", company_name,"--pn--", person_name
+        print "---inside spell master with --query--", query,"--comp_nane--", company_name,"--prsn_nane--", person_name
         bing_query =""
         query = str(query).replace("'s","").lower()
         try:

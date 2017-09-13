@@ -111,9 +111,13 @@ class PriorityCallandCheck(object):
             for key,value in data_to_send["yearly"].items():
                 if value:
                     for k, v in value.items():
-                        if v and v != "-":
+                        if v and v.strip() != "-":
                             filled_list.append(key)
-                            break
+                            # break
+                        else:
+                            del data_to_send["yearly"][key][k]
+                            if not data_to_send["yearly"][key]:
+                                del data_to_send["yearly"][key]
                 else:
                     del data_to_send["yearly"][key]
             if not filled_list:
@@ -125,9 +129,13 @@ class PriorityCallandCheck(object):
             for key,value in data_to_send["quarterly"].items():
                 if value:
                     for k, v in value.items():
-                        if v and v != "-":
+                        if v and v.strip() != "-":
                             filled_list.append(key)
-                            break
+                            # break
+                        else:
+                            del data_to_send["quarterly"][key][k]
+                            if not data_to_send["quarterly"][key]:
+                                del data_to_send["quarterly"][key]
                 else:
                     del data_to_send["quarterly"][key]
             if not filled_list:
@@ -494,7 +502,7 @@ class PriorityCallandCheck(object):
             # print "\n\n\ncrawled_timestamp_dict"  , crawled_timestamp_dict
             self.cache_obj.storeTabData("finance", company_id, old_overview_json, replica_json, crawled_timestamp_dict)
 
-            return json.dumps(replica)
+            return json.dumps({})
 
 
 

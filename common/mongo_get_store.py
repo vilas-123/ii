@@ -12,6 +12,7 @@ class MongoGetStore(object):
             self.config = json.load(filename)
         self.client = MongoClient()
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
+        self.assist_db = self.client[str(self.config["mongo_assist_data_dump_db"])]
 
     def getCompanyData(self, req_obj):
         result = []
@@ -19,7 +20,7 @@ class MongoGetStore(object):
         collection_name = req_obj["collection_name"]
         # if company_id == 0:
         #     company_id = 123
-        
+
         # print company_id, collection_name
         # raw_input("---------------")
         try:
@@ -32,9 +33,37 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
-    
-    
-    
+
+
+    def getAssist(self, req_obj):
+        result = req_obj["result_type"]
+        duns_id = req_obj["duns_id"]
+        collection_name = req_obj["collection_name"]
+        company_name = ""
+        company_search = False
+        if "company_name" in req_obj:
+            company_name = req_obj["company_name"]
+            company_search = True
+
+        try:
+            source_collection = self.assist_db[str(collection_name)]
+            if company_search:
+                if company_name:
+                    records = source_collection.find({"name": {"$regex": "^"+company_name, "$options": "i"}})
+                    for record  in records:
+                        del record["_id"]
+                        result.append(record)
+            else:
+                records = source_collection.find({"duns": duns_id})
+                for record  in records:
+                    del record["_id"]
+                    result = record
+        except:
+            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+        return result
+
+
+
     def getAvailabilityStatus(self,srcs_col_dict):
         srcs_col_list = srcs_col_dict["sources"]
         company_id = srcs_col_dict["company_id"]
@@ -42,8 +71,8 @@ class MongoGetStore(object):
         if len(filter(lambda collection_name: list(self.source_db[str(collection_name)].find({"company_id": company_id})) ,srcs_col_list)) ==  len(srcs_col_list):
             all_source_data = True
         return all_source_data
-    
-    
+
+
     def getAllPeopleData(self, req_obj):
         result = []
         company_id = req_obj["company_id"]
@@ -51,7 +80,7 @@ class MongoGetStore(object):
         try:
             source_collection = self.source_db[str(collection_name)]
             records = source_collection.find({"company_id" : company_id})
-            
+
             for record  in records:
                 print "Data retreived for! ", collection_name , "from mongo."
                 del record["_id"]
@@ -124,7 +153,7 @@ class MongoGetStore(object):
         collection_name = resp_obj["collection_name"]
         source_collection = self.source_db[str(collection_name)]
         query_dict = {"source_name": resp_obj["source_name"], "company_id": resp_obj["company_id"]}
-        
+
         try:
             # if not source_collection.find({"company_name": company_name}).count():
             # source_collection.insert_one(resp_obj)
@@ -145,7 +174,7 @@ class MongoGetStore(object):
 
 
     def saveAgent3Data(self, company_id, comp_name, collection_name, data):
-        
+
         source_collection = self.source_db[collection_name]
         try:
             doc = {"id" : company_id, "name":comp_name, "topic_data" : data, "crawled_time" : int(time.time())}
@@ -155,10 +184,10 @@ class MongoGetStore(object):
             else:
                 source_collection.update({"id": company_id}, doc)
                 print "data already present, so updated in mongo"
-                
+
         except Exception:
             print "ERROR in saveAgent3TopicScores", traceback.format_exc()
-        
+
 
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----
@@ -268,28 +297,30 @@ class MongoGetStore(object):
 
 if __name__ == '__main__':
     obj = MongoGetStore()
-    comp_data = { 'Europe':
-                            [ 'Bosnia and Herzegovina',
-                              'Czech Republic',
-                              'Finland',
-                              'France',
-                              'Germany',
-                              'Hungary',
-                              'Ireland',
-                              'Latvia',
-                              'Luxembourg',
-                              'Malta',
-                              'Norway',
-                              'Poland',
-                              'Slovenia' ],
-                           'North America': [ 'Mexico' ],
-                           'South America': [ 'Argentina' ],
-                           'Australia Oceania': [ 'Australia' ],
-                    'Asia' :
-                        [ 'China', 'India', 'Japan', 'Singapore', 'Taiwan' ]
-                }
-    resp_data = { "collection_name" : "geographics", "company_name" : "oracle", "company_data" : comp_data}
-    obj.storeCompanyData(resp_data)
-    raw_input("==")
-    req_obj = { "collection_name" : "geographics", "company_name" : "oracle"}
-    print obj.getCompanyData(req_obj)
+    # comp_data = { 'Europe':
+    #                         [ 'Bosnia and Herzegovina',
+    #                           'Czech Republic',
+    #                           'Finland',
+    #                           'France',
+    #                           'Germany',
+    #                           'Hungary',
+    #                           'Ireland',
+    #                           'Latvia',
+    #                           'Luxembourg',
+    #                           'Malta',
+    #                           'Norway',
+    #                           'Poland',
+    #                           'Slovenia' ],
+    #                        'North America': [ 'Mexico' ],
+    #                        'South America': [ 'Argentina' ],
+    #                        'Australia Oceania': [ 'Australia' ],
+    #                 'Asia' :
+    #                     [ 'China', 'India', 'Japan', 'Singapore', 'Taiwan' ]
+    #             }
+    # resp_data = { "collection_name" : "geographics", "company_name" : "oracle", "company_data" : comp_data}
+    # obj.storeCompanyData(resp_data)
+    # raw_input("==")
+    # req_obj = { "collection_name" : "geographics", "company_name" : "oracle"}
+    # print obj.getCompanyData(req_obj)
+    req_obj = { "collection_name" : "vendorData", "duns_id" : 400009754}
+    print len(obj.getAssist(req_obj))

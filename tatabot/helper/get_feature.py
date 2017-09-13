@@ -75,6 +75,7 @@ def geographyFeature(geography_json, query, comp_data):
     return final_answer, {}, country_list
 
 def swotFeature(swot_json, user_query, comp_data):
+    
     all_keys = []
     result = []
     catched_keywords = []

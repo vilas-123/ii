@@ -201,6 +201,10 @@ class OverviewSender(object):
 
 
         for k, v in overview_json_format["overview"].items():
+            
+            if k in ["summarized_description"]:
+                continue
+            
             sort_dict = {}
             for data_key, data in total_data.items():
                 sort_dict[data_key] = {}
@@ -219,21 +223,34 @@ class OverviewSender(object):
 
             source_link = ""
             # print "\nbest_score_key: ", best_score_key, "source_name", source_name
+            element_dict = {  "id" : id_val,
+                            "downvote": down_vote,
+                            "net_result" : net_result,
+                            "upvote": upvote,
+                            "tab_name": "overview",
+                            "source_name": source_name,
+                            "source_link": source_link
+                        }
+
             if best_score_key:
                 del overview_json["overview"][k]
                 overview_json["overview"][best_score_key] = sort_dict[source_name][best_score_key]
                 old_overview_json["overview"][k] = sort_dict[source_name][best_score_key]
                 source_link = "".join(total_data[source_name]["source_link"])
+                if re.sub(r"@#@upvote.*$", "", best_score_key) == "description":
+                    summ_des_key = "summarized_description"
+                    summ_des_key_list = filter(lambda key : summ_des_key == re.sub(r"@#@upvote.*$", "", key) , total_data[source_name]["overview"].keys())
+                    select_summ_des_key = summ_des_key_list[0] if summ_des_key_list else ""
+                    if select_summ_des_key:
+                        overview_json["overview"][select_summ_des_key] = total_data[source_name]["overview"][select_summ_des_key]
+                        old_overview_json["overview"][summ_des_key] = total_data[source_name]["overview"][select_summ_des_key]
+                        replica_json["overview"][summ_des_key] = element_dict
+                        
 
 
-            replica_json["overview"][k] = {  "id" : id_val,
-                                            "downvote": down_vote,
-                                            "net_result" : net_result,
-                                            "upvote": upvote,
-                                            "tab_name": "overview",
-                                            "source_name": source_name,
-                                            "source_link": source_link
-                                        }
+            replica_json["overview"][k] = element_dict
+            
+           
 
         for data_key, data in total_data.items():
             if "source_link" in data:

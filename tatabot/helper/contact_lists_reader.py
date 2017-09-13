@@ -15,6 +15,7 @@ def write_contacts(company_name="bot_generated", contact_list=[]):
     try:
         if len(contact_list) >= 1:
             headings = sorted(contact_list[0].keys())
+            headings = ["name","position", "mobile","email", "phone","address","fax" ]
             rows_list.append(list(map(lambda x: x.title(), headings)))
             for i in contact_list:
                 tmp_headings = sorted(i)

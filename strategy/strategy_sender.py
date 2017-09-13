@@ -40,7 +40,6 @@ class StrategySender():
 
 
     def strategySender(self, gearman_job, gearman_data):
-
         try:
             print "\n inside strategySender : "
             data_dict = json.loads(gearman_data.data)
@@ -67,16 +66,12 @@ class StrategySender():
             try:
                 if not data_dict["platform_redis_data"]:
                     crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
-                    # data_dict[unique_id], data_changed = self.data_analyzer_obj.strategyAnalyzer(data_dict["stored_data"], data_dict[unique_id])
                     
                     data_dict[unique_id], data_changed = self.data_analyzer_obj.parser(data_dict["stored_data"], data_dict[unique_id])
                     print "Difference status ::::: ",data_changed
-                    # strategy_json = data_dict[unique_id].get("investor_release", { "data" : [], "source_link" : [] })
 
                     #######patch to merge data ######
                     strategy_json = self.mergeData(data_dict[unique_id])
-
-
                     clean_data, replica = self.getTranformedData(strategy_json)
 
                     if fresh_data_keys:
@@ -97,6 +92,7 @@ class StrategySender():
                     company_id = data_dict["platform_redis_data"]["company_id"]
 
             except Exception as e:
+                print traceback.format_exc()                
                 print "Exception in strategy", e
             
             # data_changed = [ True ]
@@ -140,7 +136,7 @@ class StrategySender():
 
 
             if data_dict["channel"] in ["SFB"] and any(data_changed):
-                if "ppt_flag" in data_dict:
+                if "ppt_flag" in data_dict: #and not "dependency_flag" in data_dict:
                     bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
                         "query": data_dict["query"],
@@ -203,10 +199,11 @@ class StrategySender():
 
     def mergeData(self,gross_dict):
         temp_dict ={ "data" : [], "source_link" : [] }
-        for key in ["sec", "investor_release"]:
+
+        for key in ["sec","investor_release","annual_report_strategy"]:
             if key in gross_dict:
-                link_list = filter(lambda link: link not in temp_dict["source_link"], gross_dict[key]["source_link"])
-                temp_dict["source_link"].extend(link_list)
+                sl = filter(lambda link : link not in temp_dict["source_link"],gross_dict[key]["source_link"])
+                temp_dict["source_link"].extend(sl)
                 temp_dict["data"].extend(gross_dict[key]["data"])
 
         return temp_dict

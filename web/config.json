@@ -11,6 +11,7 @@
     "gearmanip_selenium":"localhost",
     "gearmanport_selenium":"4730",
     "mongo_data_dump_db" : "tata_company_data",
+    "mongo_assist_data_dump_db" : "tata_company_pivotal_data",
     "overview_collection" : "tata_overview_collection",
     "swot_collection" : "tata_swot_collection",
     "geographic_collection" : "tata_geographic_collection",
@@ -42,12 +43,13 @@
     "tata_extractor_server_port" : 7054,
     "initial_msg_worker" : "tatacomm_initial_msg_worker",
     "bot_responder" : "tatacomm_bot_responder",
-    "swot_sources": ["kable"],
-    "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search", "pivotal"],
-    "recent_sources": ["bloomberg", "kable", "prnews", "agent3", "press_release"],
+    "swot_sources": ["kable","annual_report_swot"],
+    "recent_sources": ["bloomberg", "kable", "prnews", "agent3","press_release"],
+    "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal"],
     "geographic_sources": ["kable", "excel", "ask"],
-    "ict_sources": ["kable", "pivotal"],
+    "strategy_sources": ["sec","investor_release","annual_report_strategy"],
     "vendor_sources" : ["pivotal"],
-    "strategy_sources": ["sec", "investor_release"],
-    "bot_feedback_data_gearman": "tata_bot_feedback_data_gearman"
+    "bot_feedback_data_gearman": "tata_bot_feedback_data_gearman",
+    "strategy_annual_report_crawl" :"tata_strategy_annual_report_crawl",
+    "ict_sources": ["kable", "pivotal"]
 }

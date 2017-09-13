@@ -71,7 +71,7 @@ class PriorityCallandCheck(object):
             if doc["crawled_timestamp"] > time:
                 time1 = doc["crawled_timestamp"]
         print "time--------",float(time.time()) - float(time1)
-        if float(time.time()) - float(time1) > 5260000.0 :
+        if time1 and float(time.time()) - float(time1) > 5260000.0:
             data_dict["recrawling" ] =  True
         if data_dict["recrawling" ] or not mongo_data:
             print "step 2"

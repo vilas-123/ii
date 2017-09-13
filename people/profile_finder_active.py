@@ -3,7 +3,7 @@ import json,gearman
 import traceback
 import pickle
 import redis
-import os, requests, random, re
+import os, requests, random, re, base64
 from socketIO_client import SocketIO
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -311,6 +311,26 @@ class ProfileFinder(object):
             data_to_send = db_data["profile"]
         return data_to_send
 
+    def updateAgent3Data(self, data_to_send, agent3data):
+        if "source" in agent3data and agent3data["source"] == "agent3":
+            if "exec_summary" in agent3data and agent3data["exec_summary"]:
+                data_to_send["info"]["profile"]["exec_summary"] = agent3data["exec_summary"]
+            if "phone" in agent3data and agent3data["phone"]:
+                phone_details = data_to_send["info"]["contact"]["phone"]
+                phone_details.extend(agent3data["phone"])
+                phone_details = list(set(phone_details))
+                data_to_send["info"]["contact"]["phone"] = phone_details
+            if "email" in agent3data and agent3data["email"]:
+                email_details = data_to_send["info"]["contact"]["email"]
+                email_details.extend(agent3data["email"])
+                email_details = list(set(email_details))
+                data_to_send["info"]["contact"]["email"] = email_details
+            if "following" in agent3data and agent3data["following"]:
+                data_to_send["info"]["interests"]["following"] = agent3data["following"]
+            if "news" in agent3data and agent3data["news"]:
+                data_to_send["info"]["news"] = agent3data["news"]
+        return data_to_send
+
     def addCompanyOverview(self, company_data):
         output = {}
         try:
@@ -329,6 +349,7 @@ class ProfileFinder(object):
         try:
             overview_data = json.loads(self.redis_obj.get(company_id + "_overview"))
             if "company_data" in overview_data and overview_data["company_data"]:
+                # if "overview" in overview_data["company_data"] and overview_data["company_data"]["overview"]:
                 company_overview = overview_data["company_data"]
             # if self.server_flag:
             #     company_overview = self.overview_obj.getCompanyDataServer({
@@ -395,6 +416,10 @@ class ProfileFinder(object):
         data_dict = json.loads(job.data)
         company = ""
         company_id = data_dict.get("company_id", "")
+        if company_id:
+            company = base64.b64decode(company_id).split("_")[0]
+            comp_strip_name = self.cln_obj.synonymsMatch(company.lower(), True)
+
         start_crawling_flag = True
         call_from_tatabot = False
         found_in_blank_db = False
@@ -404,11 +429,6 @@ class ProfileFinder(object):
         if "channel" in data_dict and data_dict["channel"]:
             if data_dict["channel"] == "SFB":
                 call_from_tatabot = True
-
-        if "company" in data_dict and data_dict["company"]:
-            company = data_dict["company"]
-            comp_strip_name = self.cln_obj.synonymsMatch(company, True)
-        
         
         company_overview =  {}
         if "company_overview" in data_dict and data_dict["company_overview"]:
@@ -433,6 +453,7 @@ class ProfileFinder(object):
                 collection_person_info = obj["tata_company_data"]["bloomberg_person_data"]
                 person_info_dict = collection_person_info.find_one(dict(company_name = comp_strip_name, name = name))
                 obj.close()
+                linkedin_data = {}
                 if person_info_dict and "person_info" in person_info_dict and person_info_dict["person_info"]:
                     print "Found result from Bloomberg"
                     result = person_info_dict["person_info"]
@@ -442,7 +463,7 @@ class ProfileFinder(object):
                         data_to_send['info'] = result
                 if not data_to_send:
                     data_to_send = self.getData(data_dict, name, company)
-                        
+
                 if not data_to_send:
                     blank_profile = self.mongo_obj.checkInBlankCollection(name, company)
                     if blank_profile:
@@ -481,7 +502,14 @@ class ProfileFinder(object):
                         if not data_to_send and "source" in linkedin_data and linkedin_data["source"] != "linkedin":
                             print "searching again on linkedIn for linkedin Handle ..."
                             self.profile_counter += 1
-                            linkedin_data = self.getlinkedin_obj.linkedinSearch(name, company, self.session, self.csrf_token, self.user_agent)
+                            default_search = {
+                                "name": name.title(),
+                                "company": company.title(),
+                                "twitter": "", 
+                                "linkedin": "",
+                                "source": ""
+                            }
+                            linkedin_data = self.getlinkedin_obj.linkedinSearch(default_search, name, company, self.session, self.csrf_token, self.user_agent)
                             if "linkedin" in linkedin_data:    
                                 link = linkedin_data["linkedin"]
                             if link.strip():
@@ -517,6 +545,7 @@ class ProfileFinder(object):
                 #------- save db data for twitter end -----
  
                 if data_to_send["info"]["profile"]["name"]:
+                    data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
                     crawled_timestamp = data_to_send.get("crawled_timestamp",0)
                     current_timestamp = int(time.time())
                     timestamp_diff = current_timestamp - crawled_timestamp
@@ -526,22 +555,23 @@ class ProfileFinder(object):
                         if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
                             print "Found twitter_link from linkedin.py"
                             twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]
-                
                             data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
     
                         if not data_to_send["info"]['twitter_details']:
                             # twitter_link = "billgates"
                             if twitter_link:
                                 print "Found twitter_link from get_linkedin.py"
+                                data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
                                 data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
                             else:
                                 twitter_link = self.obj_twitter_search.search_person(name, company)
                                 if twitter_link:
                                     print "Found twitter_link from get_twitter.py"
+                                    data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
                                     data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
     
                         print "twitter_link----------",twitter_link
-                        if "news" not in data_to_send["info"]:
+                        if "news" not in data_to_send["info"] or ("news" in data_to_send["info"] and not data_to_send["info"]["news"]):
                             data_to_send["info"]["news"] = self.news_obj.main(company, name)
                         data_to_send["crawled_timestamp"] = int(time.time())
                     #--- add twitter data from db if no data found start----
@@ -552,12 +582,9 @@ class ProfileFinder(object):
                     #     data_to_send["info"]['twitter_details']["most_retweeted"] = twitonomy_data_from_db["most_retweeted"]
                     #--- add twitter data from db if no data found end----
                     #--------------add tweets end----------------
+
                     if company_overview:
-                        overview_from_bot = data_dict.get("query",{}).get("data_json",{})
-                        if overview_from_bot:
-                            data_to_send["info"]["company_overview"] = overview_from_bot
-                        else:
-                            data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
+                        data_to_send["info"]["company_overview"] = self.addCompanyOverview(company_overview)
                     if company.strip():
                         data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
                     if company_id:

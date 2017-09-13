@@ -149,18 +149,22 @@ $(document).ready(function(){
                         var WindowHeight = $(window).innerHeight();
                         var headerHeight = $(".subHeader").height() + $(".navbar").height();
                         var Height =  (WindowHeight - headerHeight) - 80;
-                        //console.log(Height);
+                        console.log("on Load Height:", Height);
 
             if(windowWidth >= 992) {
 
                         $("#displayBord").height(Height);
+                        $("#displayBord2").height(Height);
+                        //$('.tableBodyConatainer').height(Height -31);
+                        $("#displayBord").show();
+                        $("#displayBord2").show();
                         $(".commun_profile_Wrp").height(Height - 40);
                         $(".user_Wrp").height(Height - 40);
                          $(".commun_Chat_Wrp").height(Height - 40);
                         //$(".commun_Chat_Wrp").css("max-height", (Height - 40));
 
                         var chatWrapHeight =  $(".commun_Chat_Wrp").height()
-                        var chatMaxHeight = chatWrapHeight - 74;
+                        var chatMaxHeight = chatWrapHeight - 54;
                         var communication_list_maxHeight =   chatWrapHeight - 77;
                         $(".chatTextBoxWrp").css('max-height', chatMaxHeight);
                         $(".commun_onlineUsersList").css('height', communication_list_maxHeight);
@@ -168,18 +172,22 @@ $(document).ready(function(){
 
             }else{
 
-                        $("#displayBord").height("auto");
+                        $("#displayBord").height(350);
+                        $("#displayBord2").height("auto");
+                        //$('.tableBodyConatainer').height(319);
+                        $("#displayBord").show();
+                        $("#displayBord2").show();
                         $(".commun_profile_Wrp").height(487);
                         $(".user_Wrp").height(487);
                          $(".commun_Chat_Wrp").height(487);
                         //$(".commun_Chat_Wrp").css("max-height", (Height - 40));
-                        $(".chatTextBoxWrp").css('max-height', 373);
+                        //$(".chatTextBoxWrp").css('max-height', 373);
                         $(".commun_onlineUsersList").css('height', 365);
 
             }
 
 
-            $(window).resize(function(){
+             $(window).resize(function(){
                         var WindowHeight = $(window).innerHeight();
                         var windowWidth = $(window).innerWidth();
                         var headerHeight = $(".subHeader").height() + $(".navbar").height();
@@ -189,25 +197,33 @@ $(document).ready(function(){
                         var WindowHeight = $(window).innerHeight();
                         var headerHeight = $(".subHeader").height() + $(".navbar").height();
                         var Height =  (WindowHeight - headerHeight) - 80;
-                        //console.log(Height);
+                        console.log("On resize Height:", Height);
 
             if(windowWidth >= 992) {
 
                         $("#displayBord").height(Height);
+                        $("#displayBord2").height(Height);
+                        //$('.tableBodyConatainer').height(Height -31);
+                        $("#displayBord").show();
+                        $("#displayBord2").show();
                         $(".commun_profile_Wrp").height(Height - 40);
                         $(".user_Wrp").height(Height - 40);
                          $(".commun_Chat_Wrp").height(Height - 40);
                         //$(".commun_Chat_Wrp").css("max-height", (Height - 40));
 
                         var chatWrapHeight =  $(".commun_Chat_Wrp").height()
-                        var chatMaxHeight = chatWrapHeight - 74;
+                        var chatMaxHeight = chatWrapHeight - 54;
                         var communication_list_maxHeight =   chatWrapHeight - 77;
                         $(".chatTextBoxWrp").css('max-height', chatMaxHeight);
                         $(".commun_onlineUsersList").css('height', communication_list_maxHeight);
 
             }else{
 
-                        $("#displayBord").height("auto");
+                        $("#displayBord").height(350);
+                        $("#displayBord2").height("auto");
+                        //$('.tableBodyConatainer').height(319);
+                        $("#displayBord").show();
+                        $("#displayBord2").show();
                         $(".commun_profile_Wrp").height(487);
                         $(".user_Wrp").height(487);
                          $(".commun_Chat_Wrp").height(487);

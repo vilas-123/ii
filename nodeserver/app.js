@@ -414,7 +414,7 @@ app.get('/bot',  function(req,res){
       if (!req.session.username) {
         req.session.username = 'noramaluser';
         req.session.type = "normal"
-        req.session.user_id = 1;
+        req.session.user_id = Math.floor(Math.random() * (max - min)) + min;;
         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       }
 
@@ -435,12 +435,10 @@ app.get('/mobile',  function(req,res){
       // TODO: add auth code here
 
 
-      if (!req.session.username) {
         req.session.username = 'mobile';
         req.session.type = "normal"
-        req.session.user_id = 1;
+        req.session.user_id = Math.floor(Math.random() * (max - min)) + min;;
         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
-      }
 
       if (req.session.username == 'mobile' && req.session.type == "normal") {
           // console.log("session",req.session);

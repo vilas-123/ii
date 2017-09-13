@@ -13,7 +13,7 @@ class StrategyFormatMaker(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("make_strategy_data", self.prepareStrategyData)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-    
+
     def prepareStrategyData(self, gjob, gdata):
         try:
             print "getting Strategy...!!!"
@@ -26,20 +26,21 @@ class StrategyFormatMaker(object):
                                                     "subtext" : [],
                                                     "heading" : ""
                                                     }],
-                                        
+
                                     }
             if "strategy_output" in json_data:
                 strategy_data = map(lambda x: x[0], json_data["strategy_output"])
                 output_data["subtext"]["subtext"][0]["subtext"].extend(strategy_data)
             if "data" in json_data:
                 json_data["data"]["data"] = []
-                json_data["data"]["data"].append(output_data)
+                if output_data["subtext"]["subtext"][0]["subtext"]:
+                    json_data["data"]["data"].append(output_data)
             self.gm_client.submit_job(str(self.worker_names["strategy_accumulator"]), json.dumps(json_data), background = True)
             print "data is send=====>"
         except Exception as e:
             print traceback.format_exc()
         return json.dumps({})
-    
+
 if __name__ == "__main__":
     fm_obj = StrategyFormatMaker()
     fm_obj.gm_worker.work()

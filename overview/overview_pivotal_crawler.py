@@ -61,6 +61,7 @@ class OverviewPivotal():
 
     def arbiter(self, duns_id, recrawler_status):
         hierarchy_data = {}
+        company_data = {}
         pummel_hierarchy_data = pummel_company_data = True
         print "duns_id : ",duns_id ,":::::::::::::  recrawler_status : ",recrawler_status
 
@@ -68,7 +69,8 @@ class OverviewPivotal():
             print "Searching in Assist DataBase for Hierarchy_data"
             req_obj = {
                 "duns_id" : duns_id,
-                "collection_name" : "companyHierarchyData"
+                "collection_name" : "companyHierarchyData",
+                "result_type" : {}
             }
             hierarchy_data =  self.mongo_obj.getAssist(req_obj)
             if hierarchy_data:
@@ -78,7 +80,8 @@ class OverviewPivotal():
             print "Searching in Assist DataBase for Company_data"
             req_obj = {
                 "duns_id" : duns_id,
-                "collection_name" : "companyData"
+                "collection_name" : "companyData",
+                "result_type" : {}
             }
             company_data =  self.mongo_obj.getAssist(req_obj)
             if company_data:
@@ -87,10 +90,12 @@ class OverviewPivotal():
 
         if pummel_hierarchy_data:
             print "Pummeling Hierarchy_data source"
-            hierarchy_data = self.companyHierarchy(duns_id)
+            # hierarchy_data = self.companyHierarchy(duns_id)
+            hierarchy_data = {}
         if pummel_company_data:
             print "Pummeling Company_data source"
-            company_data = self.searchCompanyWithDuns(duns_id)
+            # company_data = self.searchCompanyWithDuns(duns_id)
+            company_data = {}
 
         return hierarchy_data,company_data
 

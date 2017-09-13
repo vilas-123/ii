@@ -9,6 +9,7 @@ from dateutil import relativedelta
 import pickle
 from copy import deepcopy
 from fuzzywuzzy import fuzz
+from collections import OrderedDict
 
 class Agent3Functions(object):
     def __init__(self):
@@ -475,7 +476,8 @@ class Agent3Functions(object):
                 print "ERROR : Unable to access Agent3 API, Reason :",res.reason,"response code :", res.status_code
             res = res.json()
             if res:
-                res = map(dict, set(tuple(i.items()) for i in res)) #coz sometimes duplicate dictionaries  are received by the API
+                # res = map(dict, set(tuple(i.items()) for i in res)) #coz sometimes duplicate dictionaries  are received by the API
+                res = OrderedDict((frozenset(item.items()),item) for item in res).values()
                 res = self.adjustApiDates(res)
                 res = self.addTopicNames(res)
                 for item in res:

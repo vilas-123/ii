@@ -16,12 +16,12 @@ from preprocess.summarization_gensim import Summarize
 
 class OverviewPivotal():
     def __init__(self):
-        
+
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-        
+
         self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
         self.summarize_obj = Summarize()
@@ -33,8 +33,8 @@ class OverviewPivotal():
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_pivotal"]), self.overviewPivotalCrawler )
-    
-    
+
+
     def searchCompanyWithDuns(self, duns_id):
         company_data = {}
         try:
@@ -45,7 +45,7 @@ class OverviewPivotal():
         except Exception as e:
             print traceback.format_exc()
         return company_data
-    
+
     def companyHierarchy(self, duns_id, full = ""):
         hierarchy_data = {}
         try:
@@ -57,27 +57,42 @@ class OverviewPivotal():
         except Exception as e:
             print traceback.format_exc()
         return hierarchy_data
-    
-    
+
+
     def arbiter(self, duns_id, recrawler_status):
         hierarchy_data = {}
-        pummel = True
+        pummel_hierarchy_data = pummel_company_data = True
         print "duns_id : ",duns_id ,":::::::::::::  recrawler_status : ",recrawler_status
+
         if duns_id and not recrawler_status:
+            print "Searching in Assist DataBase for Hierarchy_data"
             req_obj = {
                 "duns_id" : duns_id,
                 "collection_name" : "companyHierarchyData"
             }
-            print "Searching in Assist DataBase"
-            
             hierarchy_data =  self.mongo_obj.getAssist(req_obj)
             if hierarchy_data:
-                pummel = False
-                print "Got data in Assist DataBase"
-        if pummel:
-            print "Pummeling the source"
+                pummel_hierarchy_data = False
+                print "Got the Data for Hierarchy_data in Assist DataBase"
+
+            print "Searching in Assist DataBase for Company_data"
+            req_obj = {
+                "duns_id" : duns_id,
+                "collection_name" : "companyData"
+            }
+            company_data =  self.mongo_obj.getAssist(req_obj)
+            if company_data:
+                pummel_company_data = False
+                print "Got the Data for Company_data in Assist DataBase"
+
+        if pummel_hierarchy_data:
+            print "Pummeling Hierarchy_data source"
             hierarchy_data = self.companyHierarchy(duns_id)
-        return hierarchy_data            
+        if pummel_company_data:
+            print "Pummeling Company_data source"
+            company_data = self.searchCompanyWithDuns(duns_id)
+
+        return hierarchy_data,company_data
 
     def overviewPivotalCrawler(self, gjob, gdata ):
         data_dict = json.loads(gdata.data)
@@ -95,21 +110,22 @@ class OverviewPivotal():
         crawl_status = data_dict[unique_id].get("pivotal_crawl_status", True)
         recrawler_status = data_dict[unique_id].get("pivotal_crawl_status", False)
         headquarter = ""
-        
+
         if company_dict:
             # duns_id = "144709193"
             duns_id = company_dict[0].get("duns", "")
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
             country_code = company_dict[0]["stripped_country"]
-            
+
         if crawl_status:
             data_dict["fresh_data"] = True
             hierarchy_data = {}
             overview_json = json.load(open("./overview/overview.json", "r"))
             try:
-                company_data = self.searchCompanyWithDuns(duns_id)
-                hierarchy_data = self.arbiter(duns_id,recrawler_status)
+
+                # company_data = self.searchCompanyWithDuns(duns_id)
+                hierarchy_data,company_data = self.arbiter(duns_id,recrawler_status)
                 # hierarchy_data = self.companyHierarchy(duns_id)
                 if company_data:
                     address = company_data["address"]["line1"] + ", " + company_data["address"]["town"] + ", " + company_data["address"]["country"] + ", " + company_data["address"]["postalcode"]
@@ -152,13 +168,13 @@ class OverviewPivotal():
             data_dict["data"] = overview_json
         else:
             data_dict["data"] = data_from_mongo
-            
-            
+
+
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
-        
+
         return json.dumps({})
-    
-    
+
+
     def pivotalMerger(self, overview_json, blmbrg_data ):
         if blmbrg_data:
             if "overview" not in overview_json:
@@ -169,8 +185,7 @@ class OverviewPivotal():
             if "source_link" in blmbrg_data:
                 overview_json["source_link"].append(blmbrg_data["source_link"])
         return overview_json
-    
-    
+
+
 if __name__ == '__main__':
     OverviewPivotal().gm_worker.work()
-        

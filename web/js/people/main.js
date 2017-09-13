@@ -106,7 +106,7 @@ function createChartData(experiance){
             {
                 to  = getDate(dur[1].trim());
             }
-            data.push({'name':experiance[row].company,'intervals':[{ 'from':from,'to':to,'label':experiance[row].position}]});
+            data.push({'taskName':experiance[row].company,'startDate':from,'endDate':to,'label':experiance[row].position});
             // console.log({'name':experiance[row].company,'intervals':[{ 'from':from,'to':to,'label':experiance[row].position}]});
             // console.log(experiance[row].company);
             category.push(experiance[row].company);
@@ -120,188 +120,113 @@ function createChartData(experiance){
 
 function createExperianceChart(tasks, category){
 
-		   	// Define tasks
-		   	//var tasks = [{
-		   	//    name: 'Category 1',
-		   	//    intervals: [{ // From-To pairs
-		   	//        from: 2010,
-		   	//        to: 2015,
-		   	//        label: 'Category 1'
-		   	//    }]
-		   	//}, {
-		   	//    name: 'Category 2- Should be null',
-		   	//    intervals: [{ // From-To pairs
-		   	//        from:2010,
-		   	//        to: 2010,
-		   	//        label: 'Category 2- Should be null'
-		   	//    }]
-		   	//}, {
-		   	//    name: 'Category 3',
-		   	//    intervals: [{ // From-To pairs
-		   	//        from: 2011,
-		   	//        to: 2012,
-		   	//        label: 'Category 3'
-		   	//    }, {
-		   	//        from: 2013,
-		   	//        to: 2015,
-		   	//        label: 'Category 3'
-		   	//    }]
-		   	//}, {
-		   	//    name: 'Category 4',
-		   	//    intervals: [{ // From-To pairs
-		   	//        from: 2013,
-		   	//        to: 2015,
-		   	//        label: 'Category 4'
-		   	//    }]
-		   	//}, {
-		   	//    name: 'Category 5',
-		   	//    intervals: [{ // From-To pairs
-		   	//        from: 2013,
-		   	//        to: 2014,
-		   	//        label: 'Category 5'
-		   	//    }, {
-		   	//        from: 2015,
-		   	//        to: 2015,
-		   	//        label: 'Category 5'
-		   	//    }]
-		   	//},
-		   	//];
+        tasks.sort(function(a, b) {
+            return a.endDate - b.endDate;
+        });
+        console.log("tasks",tasks);
+        var maxDate = tasks[tasks.length - 1].endDate;
+        tasks.sort(function(a, b) {
+            return a.startDate - b.startDate;
+        });
+        var minDate = tasks[0].startDate;
 
-		   	// Define milestones
-		   	/*var milestones = [{
-		   	    name: 'Get to bed',
-		   	    time: Date.UTC(0, 0, 0, 22),
-		   	    task: 1,
-		   	    marker: {
-		   	        symbol: 'triangle',
-		   	        lineWidth: 1,
-		   	        lineColor: 'black',
-		   	        radius: 8
-		   	    }
-		   	}];
-				*/
-		   	// re-structure the tasks into line seriesvar series = [];
-		   	var series = [];
-		   	$.each(tasks.reverse(), function(i, task) {
-		   	    var item = {
-		   	        name: task.name,
-		   	        data: []
-		   	    };
-		   	    $.each(task.intervals, function(j, interval) {
-		   	        item.data.push({
-		   	            x: interval.from,
-		   	            y: i,
+        var format = "%Y";
 
-		   	            label: interval.label,
-		   	            from: interval.from,
-		   	            to: interval.to
-		   	        }, {
-		   	            x: interval.to,
-		   	            y: i,
-		   	            from: interval.from,
-		   	            to: interval.to
-		   	        });
+        var gantt = d3.gantt().taskTypes(category).tickFormat(format);
+        gantt(tasks);
 
-		   	        // add a null value between intervals
-		   	        if (task.intervals[j + 1]) {
-		   	            item.data.push(
-		   	                [(interval.to + task.intervals[j + 1].from) / 2, null]
-		   	            );
-		   	        }
 
-		   	    });
 
-		   	    series.push(item);
-		   	});
-		   	// create the chart
-		   	var chart = new Highcharts.Chart({
-		   	    chart: {
-		   	        renderTo: 'container',
-                    height:400
-		   	    },
 
-		   	    title: {
-		   	        text: 'Experience'
-		   	    },
-
-		   	    xAxis: {
-		   	        type: 'datetime',
-                    lineColor: '#76797b'
-		   	    },
-
-		   	    yAxis: {
-
-		            categories: category.reverse(),
-		   	        tickInterval: 1,
-		   	        tickPixelInterval: 1,
-                     gridLineWidth: 1,
-                     gridLineColor:"#76797b",
-		   	        labels: {
-                        enabled:false,
-		   	            style: {
-		   	                color: '#525151',
-		   	                font: '12px Helvetica',
-		   	                fontWeight: 'bold'
-		   	            },
-		   	           /* formatter: function() {
-		   	                if (tasks[this.value]) {
-		   	                    return tasks[this.value].name;
-		   	                }
-		   	            }*/
-		   	        },
-
-		   	        startOnTick: true,
-		   	        endOnTick: true,
-		   	        title: {
-		   	            text: ''
-		   	        },
-		   	        minPadding: 0.2,
-		   	        maxPadding: 0.2,
-		               fontSize:'15px'
-
-		   	    },
-
-		   	     legend:{
-                    enabled:false
-                },
-                credits: {
-                    enabled: false
-                },
-                 tooltip: {
-		   	        formatter: function() {
-		   	            return '<b>'+ tasks[this.point.y].intervals[0].label    + '</b><br/>' +
-		   	                Highcharts.dateFormat('%d-%m-%Y', this.point.options.from)  +
-		   	                ' - ' + Highcharts.dateFormat('%d-%m-%Y', this.point.options.to);
-		   	        }
-		   	    },
-
-		   	    plotOptions: {
-		   	        line: {
-		   	            lineWidth: 10,
-		   	            marker: {
-		   	                enabled: false
-		   	            },
-		   	            dataLabels: {
-		   	                enabled: true,
-		   	                align: 'left',
-		   	                formatter: function() {
-		   	                    return tasks[this.y].name ;
-		   	                }
-		   	            }
-		   	        }
-		   	    },
-
-		   	    series: series
-
-		   	},function(chart){
-
-                $("#container .highcharts-data-labels").each(function( index ) {
-
-                    $(this).children()[1].remove();
-
-                });
-
-            });
+        //  create the chart
+        // r chart = new Highcharts.Chart({
+		   	 //    chart: {
+		   	 //        renderTo: 'container',
+        //             height:400
+		   	 //    },
+        //
+		   	 //    title: {
+		   	 //        text: 'Experience'
+		   	 //    },
+        //
+		   	 //    xAxis: {
+		   	 //        type: 'datetime',
+        //             lineColor: '#76797b'
+		   	 //    },
+        //
+		   	 //    yAxis: {
+        //
+		    //         categories: category.reverse(),
+		   	 //        tickInterval: 1,
+		   	 //        tickPixelInterval: 1,
+        //              gridLineWidth: 1,
+        //              gridLineColor:"#76797b",
+		   	 //        labels: {
+        //                 enabled:false,
+		   	 //            style: {
+		   	 //                color: '#525151',
+		   	 //                font: '12px Helvetica',
+		   	 //                fontWeight: 'bold'
+		   	 //            },
+		   	 //           /* formatter: function() {
+		   	 //                if (tasks[this.value]) {
+		   	 //                    return tasks[this.value].name;
+		   	 //                }
+		   	 //            }*/
+		   	 //        },
+        //
+		   	 //        startOnTick: true,
+		   	 //        endOnTick: true,
+		   	 //        title: {
+		   	 //            text: ''
+		   	 //        },
+		   	 //        minPadding: 0.2,
+		   	 //        maxPadding: 0.2,
+		    //            fontSize:'15px'
+        //
+		   	 //    },
+        //
+		   	 //     legend:{
+        //             enabled:false
+        //         },
+        //         credits: {
+        //             enabled: false
+        //         },
+        //          tooltip: {
+		   	 //        formatter: function() {
+		   	 //            return '<b>'+ tasks[this.point.y].intervals[0].label    + '</b><br/>' +
+		   	 //                Highcharts.dateFormat('%d-%m-%Y', this.point.options.from)  +
+		   	 //                ' - ' + Highcharts.dateFormat('%d-%m-%Y', this.point.options.to);
+		   	 //        }
+		   	 //    },
+        //
+		   	 //    plotOptions: {
+		   	 //        line: {
+		   	 //            lineWidth: 10,
+		   	 //            marker: {
+		   	 //                enabled: false
+		   	 //            },
+		   	 //            dataLabels: {
+		   	 //                enabled: true,
+		   	 //                align: 'left',
+		   	 //                formatter: function() {
+		   	 //                    return tasks[this.y].name ;
+		   	 //                }
+		   	 //            }
+		   	 //        }
+		   	 //    },
+        //
+		   	 //    series: series
+        //
+        // function(chart){
+        //
+        //         $("#container .highcharts-data-labels").each(function( index ) {
+        //
+        //             $(this).children()[1].remove();
+        //
+        //         });
+        //
+        //     });
 
 }
 
@@ -414,6 +339,13 @@ function profileSection(info){
         createTwitterchart(info.twitter_details);
     }
 }
+
+function createSvg(divId, height, width){
+  var svg_html = '<svg id="'+divId+'_svg" style="height:'+height+'; width:'+width+'" ></svg>';
+  $("#"+divId).append(svg_html);
+}
+
+
 function createTwitterchart(data){
    if(!checkObject(data.hashtags_most_used)) { return;}
    data = data.hashtags_most_used;
@@ -435,81 +367,102 @@ function createTwitterchart(data){
     i++;
   }
   console.log("tweeter dataaa",browserData);
+  var act_width = $( '#tweets_info_chart').actual( 'outerWidth' );
+  $('#tweets_info_chart').html("");
+  $('#tweets_info_chart').append('<h4>Most used hashtags</h4>');
+  createSvg('tweets_info_chart', '350px', act_width);
+  //console.log("graaaaa", make_data);
+  nv.addGraph(function() {
+        var chart = nv.models.pieChart()
+            .x(function(d) { return d.name })
+            .y(function(d) { return d.y })
+            .showTooltipPercent(true)
+            .labelType('percent');
+            chart.showLegend(false);
+        d3.select("#tweets_info_chart_svg")
+            .datum(browserData)
+            .transition().duration(1200)
+            //.attr('width', width)
+            //.attr('height', height)
+            .call(chart);
+        // update chart data values randomly
 
+        return chart;
+    });
   // Create the chart
-  Highcharts.chart({
-
-
-    chart: {
-        renderTo:"tweets_info_chart",
-        type: 'pie',
-        height:300,
-        spacing: [0,0,0,0],
-
-
-    },
-
-    legend:{
-        enabled:false,
-
-    },
-
-    title: {
-        text:"Most used hashtags",
-
-
-    },
-
-    yAxis: {
-        title: {
-            text: ''
-        }
-    },
-    plotOptions: {
-        pie: {
-            allowPointSelect: true,
-            shadow: false,
-
-        },
-         point: {
-                    events: {
-                        mouseOver: function(event) {
-                            this.slice(true);
-                        },
-                        mouseOut: function(event) {
-                            this.slice(false);
-                        }
-                    }
-         }
-    },
-    tooltip: {
-    formatter: function() {
-        return '</b><b>' + this.y + '%</b>';
-
-    }
-  },
-     credits: {
-        enabled: false
-    },
-    series: [{
-
-        name: '',
-        data: browserData,
-
-        dataLabels: {
-            enabled: true,
-            style: {
-                width: '80px'
-            },
-        },
-        showInLegend: true
-
-
-
-
-
-    }]
-  });
+  // Highcharts.chart({
+  //
+  //
+  //   chart: {
+  //       renderTo:"tweets_info_chart",
+  //       type: 'pie',
+  //       height:300,
+  //       spacing: [0,0,0,0],
+  //
+  //
+  //   },
+  //
+  //   legend:{
+  //       enabled:false,
+  //
+  //   },
+  //
+  //   title: {
+  //       text:"Most used hashtags",
+  //
+  //
+  //   },
+  //
+  //   yAxis: {
+  //       title: {
+  //           text: ''
+  //       }
+  //   },
+  //   plotOptions: {
+  //       pie: {
+  //           allowPointSelect: true,
+  //           shadow: false,
+  //
+  //       },
+  //        point: {
+  //                   events: {
+  //                       mouseOver: function(event) {
+  //                           this.slice(true);
+  //                       },
+  //                       mouseOut: function(event) {
+  //                           this.slice(false);
+  //                       }
+  //                   }
+  //        }
+  //   },
+  //   tooltip: {
+  //   formatter: function() {
+  //       return '</b><b>' + this.y + '%</b>';
+  //
+  //   }
+  // },
+  //    credits: {
+  //       enabled: false
+  //   },
+  //   series: [{
+  //
+  //       name: '',
+  //       data: browserData,
+  //
+  //       dataLabels: {
+  //           enabled: true,
+  //           style: {
+  //               width: '80px'
+  //           },
+  //       },
+  //       showInLegend: true
+  //
+  //
+  //
+  //
+  //
+  //   }]
+  // });
 }
 
 function createSectionMembership(membership,div_class){
@@ -586,7 +539,7 @@ function createSectionTwitterDetails(Info,div_class){
     html += '</ul>';
     html += '</div> <!--/eventSec-block-inner-->';
      if(checkObject(Info.hashtags_most_used)){
-        html += '<div class="col-lg-6 col-md-6 col-sm-6" style="height:350px;" id="tweets_info_chart"></div>';
+        html += '<div class="col-lg-6 col-md-6 col-sm-6" style="height:350px; display:block!important;" id="tweets_info_chart"></div>';
      }
      if(Info.word_cloud_link){
        if(!checkObject(Info.hashtags_most_used)){

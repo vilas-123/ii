@@ -57,7 +57,7 @@ class FinancePivotal(object):
         country_summary_data = []
         do_crawling = True
         print "duns_id : ",duns_id ,":::::::::::::  crawled_time_exp : ",crawled_time_exp
-        if duns_id and not crawled_time_exp:
+        if duns_id:# and not crawled_time_exp:
             req_obj = {
                 "duns_id" : duns_id,
                 "collection_name" : "companyData",

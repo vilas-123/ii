@@ -39,7 +39,7 @@ class PivotalIQVendor():
         vendor_data = []
         pummel = True
         print "duns_id : ",duns_id ,":::::::::::::  recrawler_status : ",recrawler_status
-        if duns_id and not recrawler_status:
+        if duns_id:# and not recrawler_status:
             req_obj = {
                 "duns_id" : duns_id,
                 "collection_name" : "vendorData",

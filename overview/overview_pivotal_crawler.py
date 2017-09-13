@@ -65,7 +65,7 @@ class OverviewPivotal():
         pummel_hierarchy_data = pummel_company_data = True
         print "duns_id : ",duns_id ,":::::::::::::  recrawler_status : ",recrawler_status
 
-        if duns_id and not recrawler_status:
+        if duns_id:# and not recrawler_status:
             print "Searching in Assist DataBase for Hierarchy_data"
             req_obj = {
                 "duns_id" : duns_id,

@@ -466,25 +466,26 @@ class Agent3Functions(object):
                     topics_string += item + "&keywords="
                 else:
                     topics_string += item
-
             url = "https://tata.agent3.net/api/intent/results/account/" + agent3_id + "/trending?fromWeek="+ from_date +"&toWeek="+ to_date +"&keywords=" + topics_string
             # url = "https://tata.agent3.net/api/intent/results/account/" + company_id + "/trending?fromWeek=" + from_date + "&toWeek=" + to_date #+ ??? what if drop the keywords"&keywords=DFj7qbQ6hEeUZTDU7ze6JQ&keywords=C6wscqcmXEyc14N4qAMfJA"
             res = session.get(url, headers=self.headers, proxies = self.proxy_dict)
-            if res.status_code == 401:
-                print "ERROR : Unauthorised Access on agent 3, Please check the agent3 session supplied by source_login worker."
             if res.status_code != 200:
-                print "ERROR : Unable to access Agent3 API, Reason :",res.reason,"response code :", res.status_code
-            res = res.json()
-            if res:
-                # res = map(dict, set(tuple(i.items()) for i in res)) #coz sometimes duplicate dictionaries  are received by the API
-                res = OrderedDict((frozenset(item.items()),item) for item in res).values()
-                res = self.adjustApiDates(res)
-                res = self.addTopicNames(res)
-                for item in res:
-                    if item['keyword'] not in output:
-                        output[item['keyword']] = []
-                    output[item['keyword']].append(item)
-                output = self.addSpikeInfo(output)
+                if res.status_code == 401:
+                    print "ERROR : Unauthorised Access on agent 3, Please check the agent3 session supplied by source_login worker."
+                else:
+                    print "ERROR : Unable to access Agent3 API, Reason :",res.reason,"response code :", res.status_code
+            else:
+                res = res.json()
+                if res:
+                    # res = map(dict, set(tuple(i.items()) for i in res)) #coz sometimes duplicate dictionaries  are received by the API
+                    res = OrderedDict((frozenset(item.items()),item) for item in res).values()
+                    res = self.adjustApiDates(res)
+                    res = self.addTopicNames(res)
+                    for item in res:
+                        if item['keyword'] not in output:
+                            output[item['keyword']] = []
+                        output[item['keyword']].append(item)
+                    output = self.addSpikeInfo(output)
 
             # self.received_session.close()
         except Exception:

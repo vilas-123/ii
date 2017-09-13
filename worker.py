@@ -423,7 +423,8 @@ class Runner(object):
         req_obj = {
             "duns_id" : "",
             "collection_name" : "companySearchData",
-            "company_name" : company_name
+            "company_name" : company_name,
+            "result_type" : []
         }
         print "Searching in Assist DataBase"
 
@@ -432,7 +433,8 @@ class Runner(object):
             print "Got data in Assist DataBase"
         else:
             print "pummeling from the source"
-            search_data = self.searchCompany(company_name)
+            # search_data = self.searchCompany(company_name)
+            search_data = []
         if search_data:
             search_data = map(lambda search_dict: self.mould_Search_Data(search_dict) , search_data)
         return search_data
@@ -585,7 +587,7 @@ class Runner(object):
                 stage_1_list[dict_index]["id"] = dict_index
             if isinstance(stage_1_list[dict_index]["site_link"],str):
                     stage_1_list[dict_index]["site_link"] = [stage_1_list[dict_index]["site_link"]]
-            if valz and "id" in valz and valz["id"] < stage_1_list[dict_index]["id"]: 
+            if valz and "id" in valz and valz["id"] < stage_1_list[dict_index]["id"]:
                 stage_1_list[dict_index]["id"] = valz["id"]
                 if isinstance(stage_1_list[dict_index]["site_link"],str):
                     stage_1_list[dict_index]["site_link"] = [stage_1_list[dict_index]["site_link"]]

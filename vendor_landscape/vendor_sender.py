@@ -17,14 +17,14 @@ from common.platform_redis import PlatfromCacheDb
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class OverviewSender(object):
-    
+
     def __init__(self ):
         self.proxy_dict = GetProxyClass().getProxy()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-    
+
         self.threshold = -5
         self.cache_obj = PlatfromCacheDb()
         self.data_analyzer_obj = DataAnalyzer()
@@ -34,7 +34,7 @@ class OverviewSender(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["vendor_sender"]), self.vendorSender )
-    
+
     def getParameter(self, return_key):
         id_val = ""
         down_vote = ""
@@ -49,12 +49,12 @@ class OverviewSender(object):
         except Exception as e:
             print "Exception in getParameter",e
         return id_val, down_vote, net_result, upvote
-    
+
     def vendorSender(self, gjob, gdata):
         i = 0
         duns_id = ""
         data_dict = json.loads(gdata.data)
-        
+
         unique_id = data_dict["unique_id"]
         timestamp = data_dict["timestamp"]
         vendor_dict_data = data_dict[unique_id]
@@ -77,20 +77,13 @@ class OverviewSender(object):
                 print "not redis"
                 try:
                     crawled_timestamp_dict, vendor_dict_received = self.getCrawledTimestamp(vendor_dict_data, crawled_timestamp_dict)
-                    
-
                     if fresh_data_keys:
-                        
                         print "fresh"
-                        
                         temp = vendor_dict_received["pivotal"]
-                        
                         final_data_dict = {"duns_id": str(duns_id), "company_data" : [], "source_link": [temp["source_link"]]}
                         final_list = []
                         final_list_ui = []
-                        
                         company_count = 0
-
                         for key, value in temp["company_data"].iteritems():
                             temp_dict = {}
                             temp_dict_ui = {}
@@ -105,7 +98,7 @@ class OverviewSender(object):
                                 vendor_dict["vendor_name"] = vendor
                                 vendor_dict_ui["vendor_name"] = vendor
                                 products_2 = []
-                                 
+
                                 for prod in range(len(products)):
                                     timestamp =  str(time.time()).split(".")[0]
                                     replica_key = str(company_count) + "vendorList__" + str(vendor_count) + "product_list__" + str(prod)
@@ -158,24 +151,23 @@ class OverviewSender(object):
                                         "id": id_val,
                                         "source_link":"https://client-beta.pivotal.iq/api/company/install-view/" + str(duns_id)
                                         }
-                                    
+
                                 vendor["product_list"] = old_product_list
                     self.cache_obj.storeTabData("vendor", company_id, final_data_dict, replica, crawled_timestamp_dict)
                 except Exception as er1:
                     print "Exception in pivotal merging", er1
 
-            else:
+            elif data_dict["platform_redis_data"]:
                 final_data_dict = data_dict["platform_redis_data"]["company_data"]
                 replica = data_dict["platform_redis_data"]["replica"]
                 company_id = data_dict["platform_redis_data"]["company_id"]
 
         except Exception as e:
-            print "Exception in overview sender", e
-
+            print "Exception in pivotal sender", traceback.format_exc()
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
-      
+
         bot_data_dict = {"timestamp": data_dict["timestamp"],
                     "socket_id": data_dict["socket_id"],
                     "query": data_dict["query"],
@@ -185,7 +177,7 @@ class OverviewSender(object):
                     "company_id": company_id,
                     "tab_name": "vendor",
                     "company_dict": company_dict }
-            
+
         if not ppt_found_flag and not "ppt_flag" in data_dict:
             data_for_ppt = {
                         "data" : final_data_dict,
@@ -200,7 +192,7 @@ class OverviewSender(object):
                         }
             # if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-                
+
         if data_dict["channel"] in ["SFB"] :
 
             if "ppt_flag" in data_dict and not data_dict["ppt_flag"]:
@@ -217,7 +209,7 @@ class OverviewSender(object):
                                         "sId" : socket_id})
             print "ppt_found_flag : ", ppt_found_flag
             # print  data_dict["ppt_flag"]
-            
+
             print "socket emitted"
         else:
             print "in empty"
@@ -241,23 +233,20 @@ class OverviewSender(object):
                 # print  data_dict["ppt_flag"]
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             print "socket emitted"
-                
+
         return json.dumps({})
-            
+
     def getCrawledTimestamp(self, vendor_dict, crawled_timestamp_dict):
         for source, source_val in vendor_dict.items():
             if "_crawled_timestamp" in source:
                 temp_source = source.split("_crawled_timestamp")[0]
                 crawled_timestamp_dict[temp_source] = source_val
-                
+
         for k, v in vendor_dict.items():
             if "_crawled_timestamp" in k:
                 del vendor_dict[k]
-                
+
 
         return crawled_timestamp_dict, vendor_dict
-    
-    
-    
 if __name__ == '__main__':
     OverviewSender().gm_worker.work()

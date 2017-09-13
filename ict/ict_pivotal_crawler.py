@@ -88,20 +88,21 @@ class IctPivotalCrawler(object):
             "int" : "Internal",
             "name": "ORACLE CORPORATION"
         }
-        
-        
-        
-        
+
+
+
+
     def arbiter(self, duns_id, recrawler_status):
         spend_data = {}
         spend_country_data = []
         pummel = True
         pummel_country_data = True
         print "duns_id : ",duns_id ,":::::::::::::  recrawler_status : ",recrawler_status
-        if duns_id and not recrawler_status:
+        if duns_id:# and not recrawler_status:
             req_obj = {
                 "duns_id" : duns_id,
-                "collection_name" : "spendData"
+                "collection_name" : "spendData",
+                "result_type" : {}
             }
             print "Searching in Assist DataBase"
             spend_data =  self.mongo_obj.getAssist(req_obj)
@@ -116,13 +117,16 @@ class IctPivotalCrawler(object):
 
         if pummel:
             print "Pummeling Both"
-            spend_data = self.spendView(duns_id)
-            spend_country_data = self.spendViewCountry(duns_id)
+            # spend_data = self.spendView(duns_id)
+            # spend_country_data = self.spendViewCountry(duns_id)
+            spend_data = {}
+            spend_country_data = []
         if pummel_country_data and not pummel:
             print "Pummeling Only For Spend_country_data"
-            spend_country_data = self.spendViewCountry(duns_id)
-        return spend_data , spend_country_data    
-        
+            # spend_country_data = self.spendViewCountry(duns_id)
+            spend_country_data = []
+        return spend_data , spend_country_data
+
 
 
     def spendView(self, duns_id):

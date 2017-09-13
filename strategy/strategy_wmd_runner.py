@@ -73,7 +73,6 @@ class StrategyRunnerWMD(object):
                             to_return_list.append((each_sentence,self.callProcess(mod_query),index))
                         else:
                             to_return_list.append((each_sentence,[],index))
-                        raw_input("----")
             json_data["runner_name"] = "wmd"
             json_data["wmd_output"] = to_return_list
         except Exception as e:

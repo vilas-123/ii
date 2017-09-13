@@ -144,7 +144,8 @@ class cleanDataOfKableInsideYahoo(object):
                 elif value and value[0][0] and  value[0][1]:
                     value = self.unpredictiveQuarter(str(value[0][0]))+'\''+value[0][1]
             if check == "thsd_mill":
-                value = str(float(value)/1000) if value.isdigit() else value
+                minus = True if value.startswith("-") else False
+                value = str(float(value)/1000) if ((value and value.isdigit()) or (value and minus)) else value
         except Exception as e:
             print "Exception in valueModifier : : ", e
             print traceback.format_exc()
@@ -234,12 +235,31 @@ class cleanDataOfKableInsideYahoo(object):
                 innerKey = innerKey.strip()
                 if innerKey != 0 and innerKey != "":
                     newInnerKey=self.valueModifier(innerKey,"yahooYearly")
-                    self.cleanedData["yearly"]["Income After Tax"].update({newInnerKey:(str(float(self.valueModifier(data["yearly"]["Income before tax"][innerKey],"thsd_mill"))-float(self.valueModifier(data["yearly"]["Income tax expense"][innerKey],"thsd_mill"))))})            
+                    yr_IBX_value =unidecode(data["yearly"]["Income before tax"][innerKey])
+                    yr_IBX_value=yr_IBX_value.replace("-","")
+                    yr_IBX_value=yr_IBX_value.replace(",","")
+                    yr_ITE_value=unidecode(data["yearly"]["Income tax expense"][innerKey])
+                    yr_ITE_value=yr_ITE_value.replace("-","")
+                    yr_ITE_value=yr_ITE_value.replace(",","")
+                    
+                    if str(yr_IBX_value).isdigit() and str(yr_ITE_value).isdigit():
+                        self.cleanedData["yearly"]["Income After Tax"].update({newInnerKey:(str(float(self.valueModifier(data["yearly"]["Income before tax"][innerKey],"thsd_mill"))-float(self.valueModifier(data["yearly"]["Income tax expense"][innerKey],"thsd_mill"))))})
+                    else:self.cleanedData["yearly"]["Income After Tax"].update({newInnerKey: "-"})
             for innerKey in data["quarterly"]["Income before tax"]:
                 innerKey = innerKey.strip()
                 if innerKey != 0 and innerKey != "":
                     newInnerKey=self.valueModifier(innerKey,"yahooQuarterly")
-                    self.cleanedData["quarterly"]["Income After Tax"].update({newInnerKey:(str(float(self.valueModifier(data["quarterly"]["Income before tax"][innerKey],"thsd_mill"))-float(self.valueModifier(data["quarterly"]["Income tax expense"][innerKey],"thsd_mill"))))})
+                    qrt_IBX_value =unidecode(data["quarterly"]["Income before tax"][innerKey])
+                    qrt_IBX_value=qrt_IBX_value.replace("-","")
+                    qrt_IBX_value=qrt_IBX_value.replace(",","")
+                    qrt_ITE_value =unidecode(data["quarterly"]["Income tax expense"][innerKey])
+                    qrt_ITE_value=qrt_ITE_value.replace("-","")
+                    qrt_ITE_value=qrt_ITE_value.replace(",","")
+                    
+                    if str(qrt_IBX_value).isdigit() and str(qrt_ITE_value).isdigit():
+                        self.cleanedData["quarterly"]["Income After Tax"].update({newInnerKey:(str(float(self.valueModifier(data["quarterly"]["Income before tax"][innerKey],"thsd_mill"))-float(self.valueModifier(data["quarterly"]["Income tax expense"][innerKey],"thsd_mill"))))})
+                    else:self.cleanedData["quarterly"]["Income After Tax"].update({newInnerKey:"-"})
+                        
         except Exception as e:
             print "Exception in yahoofinance : : ", e
             print traceback.format_exc()

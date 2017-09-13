@@ -65,7 +65,6 @@ class GetLink(object):
                         tmp_company_dict[key_text] = {}
                         tmp_company_dict[key_text]["snippet"] = val_text.lower().encode('ascii','ignore')
                         tmp_company_dict[key_text]["key_title"] = title_text.lower().encode('ascii','ignore')
-                raw_input('----')
         except Exception as e:
                 print "Error: ", e, traceback.format_exc()
         return tmp_company_dict
@@ -201,7 +200,6 @@ class GetLink(object):
                         tempr_dict[url] = details
                     print url                    
                 print "\n\n\nBefore Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
-                raw_input('\nBefore Keyword Checker------>>')
                 tempr_dict = self.keyWordChecker(tempr_dict)
             elif not company_url:
                 print "inside name checker"

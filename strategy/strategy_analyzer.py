@@ -9,7 +9,7 @@ class StrategyAnalyzer():
 
 
     def parser(self,stored_data,crawled_data):
-        is_diff = False
+        is_diff = False if stored_data else True
         for stored_dict in stored_data:
             source_name = stored_dict["source_name"]
             source_data = stored_dict["company_data"]

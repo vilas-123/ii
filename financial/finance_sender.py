@@ -252,9 +252,9 @@ class PriorityCallandCheck(object):
                             if 'quarterly' not in value:
                                 value['quarterly'] = {}
                             if 'source_name' not in value:
-                                value['source_name'] = ""
+                                value['source_name'] = []
                             if 'source_link' not in value:
-                                value['source_link'] = ""
+                                value['source_link'] = []
                             if 'crawled_timestamp' not in value:
                                 value['crawled_timestamp'] = ""
                             modified_key = "insights" + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + str(self.i + 1)
@@ -273,7 +273,7 @@ class PriorityCallandCheck(object):
                                 # print "insights  : : ", value['insights'][modified_key]
                                 # value['insights'][modified_key] = ["Hi","How are you"]
 
-                            
+
                             if mongo_data:
                                 target_dic = {
                                      value["source_name"][0] : value

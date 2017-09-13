@@ -70,15 +70,10 @@ class FinancePivotal(object):
                 do_crawling = False
                 print "Got data in Assist DataBase"
         if do_crawling:
+            print "Pummeling the Source"
             # country_summary_data = self.getCountrySummary(duns_id)
             country_summary_data = []
         return country_summary_data
-
-
-
-
-
-
 
     def changeKeys(self, dictionary):
         print "in changeKeys"

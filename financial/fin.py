@@ -152,7 +152,8 @@ class GeneratePattern():
         for key in to_send_template:
             if key in self.data:
                 for i in self.data[key]:
-                    self.data[key][i].append({ 'text' : to_send_template[key][i] })
+                    if i in to_send_template[key]:
+                        self.data[key][i].append({ 'text' : to_send_template[key][i] })
         return self.data
             
     def sortQuarter(self, data):

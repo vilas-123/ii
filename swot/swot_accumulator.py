@@ -31,7 +31,7 @@ class SWOTAccumulator(object):
         fresh_data = data_dict["fresh_data"]
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]
-        unique_id = socket_id + "_" + str(timestamp)
+        unique_id = data_dict["unique_id"]
         
         redis_data = self.getRedisData(unique_id)
         
@@ -59,7 +59,7 @@ class SWOTAccumulator(object):
             data_dict["unique_id"] = unique_id
             self.gm_client.submit_job(str(self.worker_names["swot_sender"]), json.dumps(data_dict), background= True)
             #call to worker
-            print ">>>>>>>>>>>>>>>>>>>>>>>"
+            print "data sent to sender ..."
         self.redis_obj.setex("tata_swot", self.ttl, json.dumps(redis_data))
         
         return json.dumps({})

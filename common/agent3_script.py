@@ -81,7 +81,7 @@ class Agent3Functions(object):
             self.csrf_token = ""
             print "in login>>>"
             url_1 = "https://tata.agent3.net/"
-
+            
             #--------- getting tokens 1 start --------------
             print "hitting First URL, getting tokens"
             res = session.get(url_1, headers=self.headers, proxies = self.proxy_dict)
@@ -152,10 +152,11 @@ class Agent3Functions(object):
                 print "\nLogin NOT successful ...!!!\n", "api access code : ", res.status_code
             # with open("recent_development/agent3session", "w") as f:
             #     pickle.dump(session, f)
-
+            
         except Exception:
             print "ERROR in Agent 3 Login : ", traceback.format_exc()
         return session
+
 
     def saveJson(self, file_name, data):
         folder = "./recent_development/agent3data/"
@@ -195,7 +196,6 @@ class Agent3Functions(object):
             if employees_map:
                 [i.update({"crawled_time" : int(time.time())}) for i in employees_map]
                 a= time.time()
-
                 batch = []
                 for index,emp in enumerate(employees_map):
                     batch.append(emp)
@@ -207,7 +207,6 @@ class Agent3Functions(object):
                         batch = []
                         time.sleep(2)
                         # print "batch : ",index + 1, "time elapsed",str(datetime.timedelta(seconds=time.time() - a))
-
                 print "time taken to saveData in mongo : ",time.time() - a
                 print "job completed on : ",datetime.datetime.now().strftime("%d, %b %Y at %H:%M:%S")
                 print "-*"*30

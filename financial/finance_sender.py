@@ -150,9 +150,9 @@ class PriorityCallandCheck(object):
 
 
     def run(self, gearman_job, gearman_data):
-        # import pdb
         print "in run"
         send_data_flag = True
+        update_flag = False
         crawled_data = []
         mongo_data = []
         data_dict =  json.loads(gearman_data.data)
@@ -165,6 +165,21 @@ class PriorityCallandCheck(object):
                           "company_id" : data_dict["redis_data"]["company_id"], "company_name": company_name}
             socketIO.emit('tata_finance', {'finance': redis_data , 'sId': data_dict["socket_id"] })
             print "Socket Emitted"
+            data_for_ppt = {
+                            "data" : data_dict["redis_data"]['company_data'],
+                            "company_data": data_dict["worker_data"].get("company_data",[]),
+                            "ppt_name" : data_dict["worker_data"]["timestamp"],
+                            "tab_label" : "finance",
+                            "channel" : data_dict["worker_data"]["channel"],
+                            "socket_id" : data_dict["socket_id"],
+                            "feedback_flag": False,
+                            "update_flag": False
+                            # "req_obj_kable" : data_dict["req_obj_kable"],
+                            # "req_obj_iv" : data_dict["req_obj_iv"],
+                            # "req_obj_discover" : data_dict["req_obj_discover"]
+                        }
+            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            print "PPT Call"
             return json.dumps(data_dict["redis_data"]["replica"])
         else:
             dataToSend_ppt = {}
@@ -182,6 +197,7 @@ class PriorityCallandCheck(object):
             # data_dict = data_dict[data_dict["unique_id"]]
             time_stamp = data_dict['timestamp']
             ppt_found_flag = data_dict["ppt_found_flag"]
+            feedback_flag = data_dict.get("feedback_flag", False)
             original_company_name = data_dict["original_company_name"]
             # mongo_company_name = data_dict["mongo_company_name"]
             mongo_company_name = original_company_name
@@ -236,9 +252,9 @@ class PriorityCallandCheck(object):
                             if 'quarterly' not in value:
                                 value['quarterly'] = {}
                             if 'source_name' not in value:
-                                value['source_name'] = ""
+                                value['source_name'] = []
                             if 'source_link' not in value:
-                                value['source_link'] = ""
+                                value['source_link'] = []
                             if 'crawled_timestamp' not in value:
                                 value['crawled_timestamp'] = ""
                             modified_key = "insights" + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + str(self.i + 1)
@@ -270,6 +286,7 @@ class PriorityCallandCheck(object):
                                         send_data_flag = False
                                     else:
                                         send_data_flag = True
+                                        update_flag = True
                                 # print "source_data" , source_data
                                 # print "target_dic", target_dic
                                 # print "+-+-+"*50
@@ -347,6 +364,8 @@ class PriorityCallandCheck(object):
                                 break
                             elif value['yearly'] or value['quarterly']:
                                 dataToSend_ppt = deepcopy(value)
+                    # if send_data_flag:
+                        # update_flag = send_data_flag
                     if dataToSend_ppt:
                         # if 'insights' in dataToSend_ppt:
                         #     del dataToSend_ppt['insights']
@@ -356,7 +375,9 @@ class PriorityCallandCheck(object):
                                         "ppt_name" : data_dict["timestamp"],
                                         "tab_label" : "finance",
                                         "channel" : data_dict["channel"],
-                                        "socket_id" : data_dict["socket_id"]
+                                        "socket_id" : data_dict["socket_id"],
+                                        "feedback_flag":feedback_flag,
+                                        "update_flag": update_flag
                                         # "req_obj_kable" : data_dict["req_obj_kable"],
                                         # "req_obj_iv" : data_dict["req_obj_iv"],
                                         # "req_obj_discover" : data_dict["req_obj_discover"]
@@ -368,7 +389,9 @@ class PriorityCallandCheck(object):
                                         "ppt_name" : data_dict["timestamp"],
                                         "tab_label" : "finance",
                                         "channel" : data_dict["channel"],
-                                        "socket_id" : data_dict["socket_id"]
+                                        "socket_id" : data_dict["socket_id"],
+                                        "feedback_flag":feedback_flag,
+                                        "update_flag": update_flag
                                         # "req_obj_kable" : data_dict["req_obj_kable"],
                                         # "req_obj_iv" : data_dict["req_obj_iv"],
                                         # "req_obj_discover" : data_dict["req_obj_discover"]

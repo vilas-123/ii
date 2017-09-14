@@ -10,7 +10,7 @@ from copy import deepcopy
 from common.mongo_get_store import MongoGetStore
 
 class PivotalIQVendor():
-    
+
     def __init__(self):
         self.headers = {
             'authorization': "Basic Y2xpZW50dGF0YTE6VGF0YUNvbW1zKiE=",
@@ -32,29 +32,32 @@ class PivotalIQVendor():
         vendor_data = json.loads(response.content)
         # print json.dumps(vendor_data)
         return vendor_data
-           
+
     # def run(self,  gearman_job, gearman_data):
-    
+
     def arbiter(self, duns_id, recrawler_status):
         vendor_data = []
         pummel = True
         print "duns_id : ",duns_id ,":::::::::::::  recrawler_status : ",recrawler_status
-        if duns_id and not recrawler_status:
+        if duns_id:# and not recrawler_status:
             req_obj = {
                 "duns_id" : duns_id,
-                "collection_name" : "vendorData"
+                "collection_name" : "vendorData",
+                "result_type" : []
             }
             print "Searching in Assist DataBase"
-            
+
             vendor_data =  self.mongo_obj.getAssist(req_obj)
-            
+
             if vendor_data:
                 pummel = False
                 print "Got data in Assist DataBase"
         if pummel:
-            vendor_data = self.installView(duns_id)
+            print "Pummeling the source"
+            # vendor_data = self.installView(duns_id)
+            vendor_data = []
         return vendor_data
-    
+
     def vendorCrawler(self, gjob, gdata ):
         print "request received ...."
         tmp = {}
@@ -72,7 +75,7 @@ class PivotalIQVendor():
             data_from_mongo = data_dict[unique_id].get("pivotal", {})
             crawl_status = data_dict[unique_id].get("pivotal_crawl_status", True)
             recrawler_status = data_dict[unique_id].get("pivotal_crawl_status", False)
-            
+
             i = 0
             if crawl_status:
                 try:
@@ -101,18 +104,18 @@ class PivotalIQVendor():
                 data_dict["data"] = tmp
             else:
                 data_dict["data"] = data_from_mongo
-            
+
             self.gm_client.submit_job(str(self.worker_names["vendor_accumulator"]), json.dumps(data_dict), background= True)
             # print json.dumps(data_dict)
         except Exception:
             print "ERROR in vendorCrawler",traceback.format_exc()
             data_dict["data"] = {}
-            self.gm_client.submit_job(str(self.worker_names["vendor_accumulator"]), json.dumps(data_dict), background= True)        
+            self.gm_client.submit_job(str(self.worker_names["vendor_accumulator"]), json.dumps(data_dict), background= True)
         return json.dumps(data_dict)
 
-    
+
 if __name__ == '__main__':
     obj = PivotalIQVendor()
     obj.gm_worker.work()
-        
+
     # obj.gm_worker.work()

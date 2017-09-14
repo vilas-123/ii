@@ -81,7 +81,7 @@ class Agent3Functions(object):
             self.csrf_token = ""
             print "in login>>>"
             url_1 = "https://tata.agent3.net/"
-
+            
             #--------- getting tokens 1 start --------------
             print "hitting First URL, getting tokens"
             res = session.get(url_1, headers=self.headers, proxies = self.proxy_dict)
@@ -152,10 +152,11 @@ class Agent3Functions(object):
                 print "\nLogin NOT successful ...!!!\n", "api access code : ", res.status_code
             # with open("recent_development/agent3session", "w") as f:
             #     pickle.dump(session, f)
-
+            
         except Exception:
             print "ERROR in Agent 3 Login : ", traceback.format_exc()
         return session
+
 
     def saveJson(self, file_name, data):
         folder = "./recent_development/agent3data/"
@@ -195,7 +196,6 @@ class Agent3Functions(object):
             if employees_map:
                 [i.update({"crawled_time" : int(time.time())}) for i in employees_map]
                 a= time.time()
-
                 batch = []
                 for index,emp in enumerate(employees_map):
                     batch.append(emp)
@@ -207,7 +207,6 @@ class Agent3Functions(object):
                         batch = []
                         time.sleep(2)
                         # print "batch : ",index + 1, "time elapsed",str(datetime.timedelta(seconds=time.time() - a))
-
                 print "time taken to saveData in mongo : ",time.time() - a
                 print "job completed on : ",datetime.datetime.now().strftime("%d, %b %Y at %H:%M:%S")
                 print "-*"*30
@@ -466,25 +465,26 @@ class Agent3Functions(object):
                     topics_string += item + "&keywords="
                 else:
                     topics_string += item
-
             url = "https://tata.agent3.net/api/intent/results/account/" + agent3_id + "/trending?fromWeek="+ from_date +"&toWeek="+ to_date +"&keywords=" + topics_string
             # url = "https://tata.agent3.net/api/intent/results/account/" + company_id + "/trending?fromWeek=" + from_date + "&toWeek=" + to_date #+ ??? what if drop the keywords"&keywords=DFj7qbQ6hEeUZTDU7ze6JQ&keywords=C6wscqcmXEyc14N4qAMfJA"
             res = session.get(url, headers=self.headers, proxies = self.proxy_dict)
-            if res.status_code == 401:
-                print "ERROR : Unauthorised Access on agent 3, Please check the agent3 session supplied by source_login worker."
             if res.status_code != 200:
-                print "ERROR : Unable to access Agent3 API, Reason :",res.reason,"response code :", res.status_code
-            res = res.json()
-            if res:
-                # res = map(dict, set(tuple(i.items()) for i in res)) #coz sometimes duplicate dictionaries  are received by the API
-                res = OrderedDict((frozenset(item.items()),item) for item in res).values()
-                res = self.adjustApiDates(res)
-                res = self.addTopicNames(res)
-                for item in res:
-                    if item['keyword'] not in output:
-                        output[item['keyword']] = []
-                    output[item['keyword']].append(item)
-                output = self.addSpikeInfo(output)
+                if res.status_code == 401:
+                    print "ERROR : Unauthorised Access on agent 3, Please check the agent3 session supplied by source_login worker."
+                else:
+                    print "ERROR : Unable to access Agent3 API, Reason :",res.reason,"response code :", res.status_code
+            else:
+                res = res.json()
+                if res:
+                    # res = map(dict, set(tuple(i.items()) for i in res)) #coz sometimes duplicate dictionaries  are received by the API
+                    res = OrderedDict((frozenset(item.items()),item) for item in res).values()
+                    res = self.adjustApiDates(res)
+                    res = self.addTopicNames(res)
+                    for item in res:
+                        if item['keyword'] not in output:
+                            output[item['keyword']] = []
+                        output[item['keyword']].append(item)
+                    output = self.addSpikeInfo(output)
 
             # self.received_session.close()
         except Exception:

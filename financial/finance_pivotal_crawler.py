@@ -11,7 +11,7 @@ from common.mongo_get_store import MongoGetStore
 import gearman
 
 class FinancePivotal(object):
-    
+
     def __init__(self):
         self.i = 0
         self.headers = {
@@ -28,7 +28,7 @@ class FinancePivotal(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["pivotalCrawl"]), self.run )
-    
+
 
     def dumpJson(self, company_financial_json , collection_name):
         temp_dict = {}
@@ -42,25 +42,26 @@ class FinancePivotal(object):
                     temp_dict[key][k] = v
             else:
                 temp_dict[key] = value
-        # print "cleaned : : \n", temp_dict        
+        # print "cleaned : : \n", temp_dict
         self.mongo_obj.storeFinanceData(temp_dict, collection_name)
-    
+
     def getCountrySummary(self, duns_id):
         print "in getCountrySummary"
         url = 'https://client-beta.pivotal.iq/api/company/country-summary/' + str(duns_id)
         response = requests.request("GET", url, headers=self.headers)
         country_summary_data = json.loads(response.content)
         return country_summary_data
-    
-    
+
+
     def arbiter(self, duns_id, crawled_time_exp):
         country_summary_data = []
         do_crawling = True
         print "duns_id : ",duns_id ,":::::::::::::  crawled_time_exp : ",crawled_time_exp
-        if duns_id and not crawled_time_exp:
+        if duns_id:# and not crawled_time_exp:
             req_obj = {
                 "duns_id" : duns_id,
-                "collection_name" : "companyData"
+                "collection_name" : "companyData",
+                "result_type" : []
             }
             print "Searching in Assist DataBase"
             country_summary_data =  self.mongo_obj.getAssist(req_obj)
@@ -69,15 +70,11 @@ class FinancePivotal(object):
                 do_crawling = False
                 print "Got data in Assist DataBase"
         if do_crawling:
-            country_summary_data = self.getCountrySummary(duns_id)
+            print "Pummeling the Source"
+            # country_summary_data = self.getCountrySummary(duns_id)
+            country_summary_data = []
         return country_summary_data
-    
-    
-    
-    
-    
-    
-    
+
     def changeKeys(self, dictionary):
         print "in changeKeys"
         new_dict = {}
@@ -88,13 +85,13 @@ class FinancePivotal(object):
                 new_dict[key] = value
                 self.i = self.i + 1
         return new_dict
-    
+
     def getPivotalFinancialDetails(self,company_json, mongo_company_name, company_id, original_company_name, duns_id,crawled_time_exp):
         print "in getPivotalFinancialDetails"
         company_financial_json = {}
         # country_summary_data = self.getCountrySummary(duns_id)
         country_summary_data = self.arbiter(duns_id, crawled_time_exp)
-        
+
         country_pie_list = []
         for country_doc in country_summary_data:
             country_pie_dict = {
@@ -112,7 +109,6 @@ class FinancePivotal(object):
         company_financial_json['source_link'] = [url]
         company_financial_json['source_name'] = ['pivotal']
         company_financial_json['crawled_timestamp'] = str(time.time())
-        # print "11111111", company_financial_json
         return company_financial_json
 
     def run(self, gearman_job, gearman_data):
@@ -122,25 +118,28 @@ class FinancePivotal(object):
         data_dict["crawler_type"] = "finance"
         data_dict["crawler_name"] = "pivotal"
         data_dict["fresh_data"] = False
-        company_json = data_dict["company_json"]
-        mongo_company_name = data_dict["mongo_company_name"]
-        original_company_name = data_dict["original_company_name"]
-        company_id = data_dict["company_id"]
-        crawled_time_exp = data_dict.get("recrawling", False)
-        if not data_dict["mongo_data"] or data_dict["recrawling"]:
-            data_dict["fresh_data"] = True
-            pivotal_data = {}
-            if "duns" in data_dict and data_dict["duns"]:
-                duns_id = data_dict["duns"]
-                pivotal_data = self.getPivotalFinancialDetails(company_json, mongo_company_name, company_id, original_company_name, duns_id,crawled_time_exp)
-            data_dict["data"] = pivotal_data
-        else: data_dict["data"] = data_dict["mongo_data"]
-        # print data_dict
+        try:
+            company_json = data_dict["company_json"]
+            mongo_company_name = data_dict["mongo_company_name"]
+            original_company_name = data_dict["original_company_name"]
+            company_id = data_dict["company_id"]
+            crawled_time_exp = data_dict.get("recrawling", False)
+            if not data_dict["mongo_data"] or data_dict["recrawling"]:
+                data_dict["fresh_data"] = True
+                pivotal_data = {}
+                if "duns" in data_dict and data_dict["duns"]:
+                    duns_id = data_dict["duns"]
+                    pivotal_data = self.getPivotalFinancialDetails(company_json, mongo_company_name, company_id, original_company_name, duns_id,crawled_time_exp)
+                data_dict["data"] = pivotal_data
+            else: data_dict["data"] = data_dict["mongo_data"]
+        except Exception:
+            print "ERROR in run",traceback.format_exc()
+        print "call sent to accumulator... "
         self.gm_client.submit_job(str(self.worker_names["finance_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)
         return ""
 
 if __name__ == '__main__':
-    
+
     try:
         # SocketConnection().connect()
         obj = FinancePivotal()
@@ -149,6 +148,3 @@ if __name__ == '__main__':
     except Exception as e:
         print e
         pass
-
-
-

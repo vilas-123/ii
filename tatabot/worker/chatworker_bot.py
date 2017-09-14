@@ -759,7 +759,7 @@ class TataChatClass(object):
             }
         if not self.personReport( query, person_name, company_name):
             comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
-            flag, pptname = self.pptExistenceVerifier(company_id)
+            # flag, pptname = self.pptExistenceVerifier(company_id)
 
             data_to_send = {
                             "company_data" : comp_data,
@@ -770,13 +770,13 @@ class TataChatClass(object):
                             "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
             }
 
-            if flag:
-                mod_company_id = company_id.replace("/","@FORWARD@")
-                ppt_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + mod_company_id + "/"+ pptname + ".pptx"
-                response_text = "Please get the Report of <b>"+ company_name +"</b> here: " + ppt_path
-            else:
-                self.callAllWorkers(data_to_send)
-                response_text = "We are generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company"
+            # if flag:
+            #     mod_company_id = company_id.replace("/","@FORWARD@")
+            #     ppt_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + mod_company_id + "/"+ pptname + ".pptx"
+            #     response_text = "Please get the Report of <b>"+ company_name +"</b> here: " + ppt_path
+            # else:
+            self.callAllWorkers(data_to_send)
+            response_text = "We are generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company"
         else:
             ppt_flag, person_ppt_name = self.personPptExistenceVerifier(person_name, company_id)
             print "Person PPT found: ", ppt_flag, person_ppt_name

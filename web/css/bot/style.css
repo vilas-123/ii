@@ -665,8 +665,9 @@ width: 100%;
   box-shadow: 0px 0px 5px #62787b;
 }
  .btn-flat a{ text-decoration: none;color: #0695cb; }
- .notification {width: 20px; height: 20px;  float: right; margin: 8px 20px 0 0;
-  background: url(../../images/bell-icon.png) center center no-repeat; position: relative;}
+ .notification {width: 20px; height: 20px;  float: right; margin: 8px 20px 0 0; cursor: pointer;
+  background: #004f80 url(../../images/bell-icon.png) center center no-repeat; position: relative; border-radius: 10px;}
+.notification:hover {background: #00101a url(../../images/bell-icon.png) center center no-repeat;}
 .notification_no {    background: #2EAB1A;
     border-radius: 10px;
     color: #fff;
@@ -675,7 +676,8 @@ width: 100%;
     text-align: center;
     font-size: 9px;
     padding: 3px 5px;
-    cursor: pointer;}
+    cursor: pointer;
+    display: none;}
 
 
 
@@ -850,3 +852,14 @@ width: 100%;
 .annual-graphSec h4 {color: #333;}
 #anual_financial h3 , #quarterly h3 {text-align: center; padding-top: 30px; text-align: center;}
 #intent_chart {background: #fff;}
+.newNotification {    position: fixed;
+    bottom: 20px;
+    right: 30px;
+    background: #fff;
+    border: 0px solid #3D86C6;
+    padding: 5px 10px;
+    z-index: 9999;
+    font-size: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,.4);
+    display: none;
+    cursor: pointer;}

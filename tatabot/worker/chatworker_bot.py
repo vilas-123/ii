@@ -397,6 +397,7 @@ class TataChatClass(object):
         return flag
 
     def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id):
+        
         redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
@@ -468,8 +469,8 @@ class TataChatClass(object):
             redis_data["searched_company"] = {}
             if company_name != redis_data["company_name"]:
                 redis_data["company_dict"] = {}
-                redis_data["company_name"] = company_name
-
+                # redis_data["company_name"] = company_name
+                redis_data["company_name"] = ""
         data_for_sharepoint = deepcopy(json_data)
         data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
         data_for_sharepoint["query"] = user_query
@@ -1374,6 +1375,7 @@ class TataChatClass(object):
         return final_matched_names
 
     def checkCompanyContactQuery(self, company_name, query):
+        
         flag = False
         company_name = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',company_name.strip().lower()))
         query = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',query.strip().lower()))
@@ -1387,12 +1389,21 @@ class TataChatClass(object):
         #     
         # }
         # phrases = list(itertools.chain.from_iterable(keywords.values()))
-        phrase_pat = [
-            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
-            "(?:list|details?) ?(?:of|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|)",
-            "(?:persons?|people|executives?) to (?:contact|approach)",
-            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|)",
-            "(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|nos|num|add|addresse?s?|) ?(?:details?|list|info|information)"
+        # phrase_pat = [
+        #     "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
+        #     "(?:list|details?) ?(?:of|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|)",
+        #     "(?:persons?|people|executives?) to (?:contact|approach)",
+        #     "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|)",
+        #     "(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|nos|num|add|addresse?s?|) ?(?:details?|list|info|information)"
+        # ]
+        
+        
+        phrase_pat=  [
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|for|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
+            "(?:list|details?) ?(?:of|for|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|) ?(?:of|for|)",
+            "(?:persons?|arrange|people|executives?|administrator|boss|chief|manager|heade|somebody) to (?:contact|approach)",
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|)",
+            "(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no|add|addresse?s?|) ?(?:details?|list|of|for|info|information)"
         ]
         for pattern in phrase_pat:
             if re.search(pattern,query):
@@ -1423,8 +1434,11 @@ class TataChatClass(object):
                 present_valz = {k: ", ".join(v) if isinstance(v, list) else v for k,v in contact_field.items() if k in check_keys}
                 if present_valz:
                     present_valz.update({"name":each["name"], "position": each["info"]["profile"]["position"]})
-                    if any(map(lambda x: present_valz[x], check_keys)):
-                        valid_profiles.append(present_valz)
+                    try:
+                        if any(map(lambda x: present_valz[x] if x in present_valz else "", check_keys)):
+                            valid_profiles.append(present_valz)
+                    except Exception as e:
+                        continue
                     # if len(valid_profiles)>20:
                     #     break
             print "Contact List =====>", len(valid_profiles)

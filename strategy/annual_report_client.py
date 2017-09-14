@@ -12,7 +12,6 @@ class FeedbackUpdateClient(object):
                     "company_name" : "chicos fas inc"
                 }
         completed_job_request = self.gm_client.submit_job("feedback_new", json.dumps(data))
-        print raw_input("-----------")
 
 if __name__ == '__main__':
    FeedbackUpdateClient().run()

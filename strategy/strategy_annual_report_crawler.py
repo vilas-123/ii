@@ -22,7 +22,6 @@ class StrategyAnnualReportCrawler(object):
             self.worker_names = json.load(worker_names)
         with open("./web/ui_config.json") as ui_file:
             self.ui_config = json.load(ui_file)
-        self.client = ["swot","strategy"]
         self.accumulator_data  = {}
         self.cleaner_obj = Cleaner()
         self.mongo_obj = MongoGetStore()

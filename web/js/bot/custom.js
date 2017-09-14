@@ -734,12 +734,14 @@ function createFinancialData(yearly, type)
     for(var row in yearly){
          var ydata = [];
          var xdata = [];
+         var alldata = [];
          var text = '';
         for (var sub_row in yearly[row]){
            for (var key in yearly[row][sub_row]){
                if (key !== "text"){
                    ydata.push(parseInt(yearly[row][sub_row][key]));
                    xdata.push(key);
+                   alldata.push({label:key, value:parseInt(yearly[row][sub_row][key])});
                }else{
                    text = yearly[row][sub_row][key];
                }
@@ -747,7 +749,7 @@ function createFinancialData(yearly, type)
            }
         }
         console.log("ydata, xdata", row, ydata, xdata, cnt, type, text)
-        finacialChart(row, ydata, xdata, cnt, type, text);
+        finacialChart(row, ydata, xdata, cnt, type, text, alldata);
         cnt = cnt + 1;
     }
 }
@@ -800,16 +802,173 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
 
 }
 
+function createSvg(divId, height, width){
+  var svg_html = '<svg id="'+divId+'_svg" style="height:'+height+'; width:'+width+'" ></svg>';
+  $("#"+divId).append(svg_html);
+}
+
 
 
 function createICTchart(type, data, title)
 {
 
-    var colors = Highcharts.getOptions().colors;
-    var browserData = [];
+//     var colors = Highcharts.getOptions().colors;
+//     var browserData = [];
+//     var dataLen = data.length;
+//     var total = "";
+//     var main_title = '';
+//     for (i = 0; i < dataLen; i += 1) {
+//     if(data[i].name && data[i].name == "Total ICT Expenditure"){
+//         total =  data[i].y;
+//         main_title = data[i].name;
+//         continue;
+//     }
+//     if(data[i].name == "Technology(product)vendors(direct)")
+//     {
+//         data[i].name = "Technology(product) vendors(direct)";
+//     }
+//     var gtitle = ''
+//     if(type == 'byFunction'){
+//         gtitle = "Expenditure By Function";
+//     } else if(type == 'byChannel'){
+//         gtitle = "Expenditure By Channel";
+//     }else if(type == 'bySegment'){
+//         gtitle = "Expenditure By Segment";
+//     }
+
+//     // add browser data
+//     if (type == "bySegment") {
+//         browserData.push({
+//             name: data[i].name,
+//             y: parseFloat(data[i].value),
+//             color: colors[i]
+//         });
+//     }else{
+//         browserData.push({
+//             name: data[i].name,
+//             y: parseFloat(data[i].y),
+//             color: colors[i]
+//         });
+//     }
+
+
+// }
+
+// // Create the chart
+// Highcharts.chart({
+
+
+//     chart: {
+//         renderTo:type,
+//         type: 'pie',
+//         height:500,
+//         spacing: [20,20,20,20],
+
+
+//     },
+
+//     legend:{
+//         enabled:false
+//     },
+
+//     title: {
+//         text:gtitle,
+//         margin: 1
+
+
+//     },
+
+//     yAxis: {
+//         title: {
+//             text: ''
+//         }
+//     },
+//     plotOptions: {
+//         pie: {
+//             allowPointSelect: true,
+//             shadow: false,
+//             center: ['50%', '50%']
+//         },
+//          point: {
+//                     events: {
+//                         mouseOver: function(event) {
+//                             this.slice(true);
+//                         },
+//                         mouseOut: function(event) {
+//                             this.slice(false);
+//                         }
+//                     }
+//          }
+//     },
+//     tooltip: {
+//     formatter: function() {
+//         return '</b><b>' + this.y + '%</b>';
+
+//     }
+// },
+//      credits: {
+//         enabled: false
+//     },
+//     series: [{
+
+//         name: '',
+//         data: browserData,
+//         size: '50%',
+//         innerSize: '50%',
+//         dataLabels: {
+//             enabled: true,
+//             style: {
+//                 width: '100px'
+//             },
+//         },
+//         showInLegend: true
+
+
+
+
+
+//     }]
+// },function(chart) { // on complete
+//         var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
+//         var textY = chart.plotTop  + (chart.plotHeight * 0.5);
+
+
+
+//         var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
+//         span += '<span style="font-size: 13px;text-align:center;">'+total+'</span><br>';
+//         span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
+//         span += '</span>';
+//         $('.highcharts-legend').remove();
+//         $("#addText_"+type).html(span);
+//         span = $('#pieChartInfoText_'+type);
+//         //if(type == "byFunction"){
+//             span.css('left', textX + (span.width() * -0.65));
+//             span.css('top', textY + (span.height() * 2.3));
+//         //} else{
+//             //span.css('left', (textX + (span.width() ))*1.44);
+//             //span.css('top', textY + (span.height() * 0.1));
+//         //}
+
+
+
+//     });
+
+
+
+   var browserData = [];
     var dataLen = data.length;
-    var total = "";
+    var total = 0.0;
     var main_title = '';
+    var act_width = $( '#'+type).actual( 'outerWidth' );
+    var gtitle = ''
+    if(type == 'byFunction'){
+        gtitle = "Expenditure By Function";
+    } else {
+        gtitle = "Expenditure By Channel";
+    }
+    $('#'+type).html("");
+    $('#'+type).append('<h4>'+gtitle+'</h4>');
+    createSvg(type, '300px', act_width);
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
         total =  data[i].y;
@@ -820,131 +979,52 @@ function createICTchart(type, data, title)
     {
         data[i].name = "Technology(product) vendors(direct)";
     }
-    var gtitle = ''
-    if(type == 'byFunction'){
-        gtitle = "Expenditure By Function";
-    } else if(type == 'byChannel'){
-        gtitle = "Expenditure By Channel";
-    }else if(type == 'bySegment'){
-        gtitle = "Expenditure By Segment";
-    }
 
     // add browser data
-    if (type == "bySegment") {
-        browserData.push({
-            name: data[i].name,
-            y: parseFloat(data[i].value),
-            color: colors[i]
-        });
-    }else{
-        browserData.push({
-            name: data[i].name,
-            y: parseFloat(data[i].y),
-            color: colors[i]
-        });
-    }
+    browserData.push({
+        name: data[i].name,
+        y: parseFloat(data[i].y),
+        // color: colors[i]
+    });
 
-
-}
+  }
 
 // Create the chart
-Highcharts.chart({
+
+nv.addGraph(function() {
+  var chart = nv.models.pieChart()
+      .x(function(d) { return d.name })
+      .y(function(d) { return d.y })
+      .showLabels(true)     //Display pie labels
+      .labelThreshold(.05)  //Configure the minimum slice size for labels to show up
+      .labelType("percent") //Configure what type of data to show in the label. Can be "key", "value" or "percent"
+      .donut(true)          //Turn on Donut mode. Makes pie chart look tasty!
+      .donutRatio(0.55)     //Configure how big you want the donut hole size to be.
+      ;
+
+      chart.showLegend(false);
+      chart.title("s");
+      chart.titleOffset(-20);
 
 
-    chart: {
-        renderTo:type,
-        type: 'pie',
-        height:500,
-        spacing: [20,20,20,20],
+    d3.select("#"+type+"_svg")
+        .datum(browserData)
+        .transition().duration(350)
+        .call(chart);
 
-
-    },
-
-    legend:{
-        enabled:false
-    },
-
-    title: {
-        text:gtitle,
-        margin: 1
-
-
-    },
-
-    yAxis: {
-        title: {
-            text: ''
-        }
-    },
-    plotOptions: {
-        pie: {
-            allowPointSelect: true,
-            shadow: false,
-            center: ['50%', '50%']
-        },
-         point: {
-                    events: {
-                        mouseOver: function(event) {
-                            this.slice(true);
-                        },
-                        mouseOut: function(event) {
-                            this.slice(false);
-                        }
-                    }
-         }
-    },
-    tooltip: {
-    formatter: function() {
-        return '</b><b>' + this.y + '%</b>';
-
-    }
-},
-     credits: {
-        enabled: false
-    },
-    series: [{
-
-        name: '',
-        data: browserData,
-        size: '50%',
-        innerSize: '50%',
-        dataLabels: {
-            enabled: true,
-            style: {
-                width: '100px'
-            },
-        },
-        showInLegend: true
-
-
-
-
-
-    }]
-},function(chart) { // on complete
-        var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
-        var textY = chart.plotTop  + (chart.plotHeight * 0.5);
-
-
-
-        var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
-        span += '<span style="font-size: 13px;text-align:center;">'+total+'</span><br>';
-        span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
-        span += '</span>';
-        $('.highcharts-legend').remove();
-        $("#addText_"+type).html(span);
-        span = $('#pieChartInfoText_'+type);
-        //if(type == "byFunction"){
-            span.css('left', textX + (span.width() * -0.65));
-            span.css('top', textY + (span.height() * 2.3));
-        //} else{
-            //span.css('left', (textX + (span.width() ))*1.44);
-            //span.css('top', textY + (span.height() * 0.1));
-        //}
-
-
-
+    chart.pie.dispatch.on('renderEnd', function() {
+      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
+      d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333")  ;
     });
+
+
+
+     nv.utils.windowResize(function(){chart.update; d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
+     d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333")  ;});
+  return chart;
+});
+
+
 
 }
 
@@ -1301,66 +1381,132 @@ tree = d3.layout.tree().size([height, newWidth]);
 
 
 
-function finacialChart(row, ydata, xdata, cnt, type, text){
-    var color = '';
+function finacialChart(row, ydata, xdata, cnt, type, text, alldata){
+//     var color = '';
+//     if(type == 'annual'){
+//         color = '';
+//     } else {
+//         color = '#48C9B0';
+//     }
+//     var chart = new Highcharts.Chart({
+//     chart: {
+//         renderTo: type+'_'+cnt,
+//         type: 'column',
+//         height: 300,
+//         options3d: {
+//             enabled: true,
+//             alpha: 10,
+//             beta: 15,
+//             depth: 50,
+//             viewDistance: 25
+//         }
+//     },
+//     tooltip: {
+//     formatter: function() {
+//         return '<b>' + this.x + '</b><br><b>' + this.y + ' million US$</b>';
+
+//     }
+// },
+//     legend:{
+//         enabled: false
+//     },
+//     title: {
+//         text: text,
+//          style: {
+
+//             fontWeight: 'bold',
+//             fontSize:"10px"
+//         }
+//     },
+//     xAxis: {
+//         categories: xdata,
+
+//     },
+//     yAxis: {
+//         title: 'test'
+//     },
+//     credits: {
+//         enabled: false
+//     },
+//     subtitle: {
+//         text: ''
+//     },
+//     plotOptions: {
+//         column: {
+//             depth: 25
+//         }
+//     },
+//     series: [{
+//         data: ydata,
+//         color: color
+//     }]
+// });
+
+ var color = '';
+    var rotate_angle = 0;
     if(type == 'annual'){
-        color = '';
+        color = '#7cb5ec';
     } else {
         color = '#48C9B0';
+        rotate_angle = -35;
     }
-    var chart = new Highcharts.Chart({
-    chart: {
-        renderTo: type+'_'+cnt,
-        type: 'column',
-        height: 300,
-        options3d: {
-            enabled: true,
-            alpha: 10,
-            beta: 15,
-            depth: 50,
-            viewDistance: 25
-        }
-    },
-    tooltip: {
-    formatter: function() {
-        return '<b>' + this.x + '</b><br><b>' + this.y + ' million US$</b>';
-
-    }
-},
-    legend:{
-        enabled: false
-    },
-    title: {
-        text: text,
-         style: {
-
-            fontWeight: 'bold',
-            fontSize:"10px"
-        }
-    },
-    xAxis: {
-        categories: xdata,
-
-    },
-    yAxis: {
-        title: 'test'
-    },
-    credits: {
-        enabled: false
-    },
-    subtitle: {
-        text: ''
-    },
-    plotOptions: {
-        column: {
-            depth: 25
-        }
-    },
-    series: [{
-        data: ydata,
+    var data = [{
+        values: alldata,
+        key: "test",
         color: color
-    }]
+    }];
+    var chart;
+    var act_width = $( '#'+type+'_'+cnt).actual( 'outerWidth' );
+    var margin = {left: 30, bottom: 50, top:50};
+    var width = act_width - margin.left;
+    createSvg(type+'_'+cnt, '350px', width);
+    nv.addGraph(function() {
+         var chart = nv.models.discreteBarChart()
+             .x(function(d) { return d.label })
+             .y(function(d) { return d.value })
+             .staggerLabels(false)
+             //.staggerLabels(historicalBarChart[0].values.length > 8)
+             .showValues(false)
+             .duration(250)
+
+             ;
+          chart.yAxis     //Chart x-axis settings
+         .axisLabel('')
+         .ticks(5)
+         .tickFormat(d3.format('.2s'));
+         chart.margin(margin);
+          chart.tooltip.valueFormatter(function(d){return d + " million US$"});
+         chart.rotateLabels(rotate_angle);
+         chart.color( function(d){ return color; } )
+
+         d3.select('#'+type+'_'+cnt+'_svg')
+             .datum(data)
+             .call(chart);
+         nv.utils.windowResize(chart.update);
+         return chart;
+     });
+     var insertLinebreaks = function (t, d, width) {
+         var el = d3.select(t);
+         var p = d3.select(t.parentNode);
+         p.append("foreignObject")
+             .attr('x', 0)
+             .attr("width", width)
+           .append("xhtml:p")
+             .attr('style','word-wrap: break-word; text-align:center; font-size:10px; font-weight:500; margin-bottom:20px;')
+             .text(d);
+
+         el.remove();
+
+     };
+     d3.select('#'+type+'_'+cnt+'_svg').append('text').attr('x', width / 2)
+.attr('y', 10)
+.attr('text-anchor', 'middle')
+.attr('font-size', '10px')
+.attr('class', 'chart-title')
+.text(text).each(function(d){
+  insertLinebreaks(this, text, width);
 });
+
 }
 
 function createGeographData(data){

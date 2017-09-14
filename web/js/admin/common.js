@@ -149,7 +149,7 @@ $(document).ready(function(){
                         var WindowHeight = $(window).innerHeight();
                         var headerHeight = $(".subHeader").height() + $(".navbar").height();
                         var Height =  (WindowHeight - headerHeight) - 80;
-                        //console.log(Height);
+                        console.log("on Load Height:", Height);
 
             if(windowWidth >= 992) {
 
@@ -197,11 +197,11 @@ $(document).ready(function(){
                         var WindowHeight = $(window).innerHeight();
                         var headerHeight = $(".subHeader").height() + $(".navbar").height();
                         var Height =  (WindowHeight - headerHeight) - 80;
-                        //console.log(Height);
+                        console.log("On resize Height:", Height);
 
             if(windowWidth >= 992) {
 
-                        ("#displayBord").height(Height);
+                        $("#displayBord").height(Height);
                         $("#displayBord2").height(Height);
                         //$('.tableBodyConatainer').height(Height -31);
                         $("#displayBord").show();

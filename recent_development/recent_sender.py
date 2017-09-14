@@ -43,6 +43,7 @@ class RecentDevSender(object):
         try:
             data_dict = json.loads(gdata.data)
             # copy paste emit logic
+            data_changed = []
             channel = data_dict["channel"]
             unique_id = data_dict["unique_id"]
             recent_json = data_dict[unique_id]
@@ -52,7 +53,9 @@ class RecentDevSender(object):
             summary_link = data_dict["summary_link"]
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["socket_id"]
-
+            feedback_flag = data_dict.get("feedback_flag", False)
+            if feedback_flag: ppt_found_flag = False
+            update_flag = False
             intent_data_graph = {}
             for temp_source_name , temp_source_val in recent_json.items():
                 if temp_source_name == "agent3":
@@ -117,11 +120,12 @@ class RecentDevSender(object):
             except Exception as e:
                 print "Exception in recent sender", e
 
-
+            if any(data_changed): update_flag = True
             if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
                 data_changed = [ True ]
 
-            if not ppt_found_flag and not "ppt_flag" in data_dict:
+            
+            if not ppt_found_flag and not "ppt_flag" in data_dict :
 
                 data_for_ppt = {
                     "data" : recent_development,
@@ -132,7 +136,9 @@ class RecentDevSender(object):
                     "socket_id" : data_dict["socket_id"],
                     "req_obj_kable" : data_dict["req_obj_kable"],
                     "req_obj_iv" : data_dict["req_obj_iv"],
-                    "req_obj_discover" : data_dict["req_obj_discover"]
+                    "req_obj_discover" : data_dict["req_obj_discover"],
+                    "feedback_flag": feedback_flag,
+                    "update_flag": update_flag
                     }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             bot_data_dict = {"timestamp": data_dict["timestamp"],

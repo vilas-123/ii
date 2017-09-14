@@ -21,27 +21,27 @@ class Agent3Crawler(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development_agent3"]), self.extractAgent3)
-        
+
         self.username = "tanvi.anand@tatacommunications.com"
         self.passwd = "Coldplay2017"
         mongo_client = pymongo.MongoClient("localhost", 27017)
         MONGO_DB = "tata_company_data"
         self.mongo_db = mongo_client[MONGO_DB]
-        
+
         self.proxy_dict = GetProxyClass().getProxy()
         user_agents_list = [
                 "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
                 # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
                 # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
-                
+
                 ]
         self.user_agent = random.choice(user_agents_list)
         self.headers = {
             'Connection':'close',
             "User-Agent": self.user_agent
             }
-        
-    
+
+
     def getNews(self, company_id):
         from_date = (datetime.date.today() - relativedelta.relativedelta(months=+1)).strftime("%Y-%m-%d") + "T15:42:29.218Z"
         to_date = datetime.datetime.now().strftime("%Y-%m-%d") + "T15:42:29.218Z"
@@ -54,8 +54,8 @@ class Agent3Crawler(object):
         except Exception:
             print "ERROR in getNews",traceback.format_exc()
         return res
-        
-            
+
+
     def start(self):
         try:
             # news = self.getNews("Buexlr8vpEWbNnjFosVHdQ")
@@ -64,12 +64,12 @@ class Agent3Crawler(object):
         except Exception:
             self.session.close()
             print "Error in start()\n",traceback.format_exc()
-    
+
     def convertToFormat(self,news):
         output = {}
         news_list = []
         try:
-            
+
             for item in news:
                 date = item["publishedDate"].split("T")[0]
                 year = date.split("-")[0]
@@ -82,7 +82,7 @@ class Agent3Crawler(object):
             print "Error in convertToFormat",traceback.format_exc()
         return output
 
-    
+
 
     def extractAgent3(self, gearmanjob, gearmandata ):
         print "call received........\n"
@@ -107,8 +107,8 @@ class Agent3Crawler(object):
             try:
                 self.session = pickle.loads(data_dict["req_obj_agent3"])
                 # #temporary fix for demo
-                # self.session = self.agent3_obj.getSession()                
-                
+                # self.session = self.agent3_obj.getSession()
+
                 agent3_out = self.agent3_obj.getMatchedId(stripped_comp_name, self.session) #funtion to match company and return agent3Id
                 agent3_id = agent3_out["matched_id"]
                 agent3_comp_name = agent3_out["agent3_comp_name"]
@@ -118,15 +118,22 @@ class Agent3Crawler(object):
                     print "company match not found on agent 3"
                 # self.topics_map = self.updateTopicsMapp()
                 self.agent3_obj.topics_map = self.agent3_obj.updateTopicsMapp(self.session) # don't remove this call as this ensures auto update
-                trending_data = self.agent3_obj.getTrending(agent3_id, agent3_comp_name, self.agent3_obj.interest_ids, self.session)
-                # trending_data = trending_data.get("topic_data",{})
-                trending_data, graph_data = self.agent3_obj.selectNotificationData(trending_data)
-                trending_data = self.agent3_obj.frameSentencesForTrending(trending_data)
-                print "trending data : ",trending_data
-                news = self.getNews(agent3_id)
-                news = self.convertToFormat(news)
-                news["intent_data"] = trending_data
-                news["intent_data_graph"] = graph_data
+                trending_data = []
+                graph_data = {}
+                news = {
+                    "intent_data" : [],
+                    "intent_data_graph" : {}
+                }
+                if agent3_id:
+                    trending_data = self.agent3_obj.getTrending(agent3_id, agent3_comp_name, self.agent3_obj.interest_ids, self.session)
+                    # trending_data = trending_data.get("topic_data",{})
+                    trending_data, graph_data = self.agent3_obj.selectNotificationData(trending_data)
+                    trending_data = self.agent3_obj.frameSentencesForTrending(trending_data)
+                    print "trending data : ",trending_data
+                    news = self.getNews(agent3_id)
+                    news = self.convertToFormat(news)
+                    news["intent_data"] = trending_data
+                    news["intent_data_graph"] = graph_data
                 data_dict["data"] = news
                 # if news:
                 #     print "got news : ",news
@@ -138,8 +145,8 @@ class Agent3Crawler(object):
         # print json.dumps(news, indent = 4)
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True)
         return json.dumps(news)
-    
-    
+
+
 if __name__ == '__main__':
     # obj = Agent3Crawler()
     # obj.start()

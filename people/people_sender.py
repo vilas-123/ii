@@ -430,6 +430,9 @@ class PeopleSender(object):
 		new_company_flag = False
 		dept_people = {}
 		replica = {}
+		feedback_flag = False
+		if "worker_data" in data_dict:
+			feedback_flag = data_dict["worker_data"].get("feedback_flag", False)
 		try:
 			company_name = data_dict["company_dict"][0]["company_name"]
 			company_id =  data_dict["company_dict"][0]["id"]
@@ -474,6 +477,10 @@ class PeopleSender(object):
 				print "ppt flag : ",ppt_flag,
 				if "people_data" in data_to_node and not ppt_flag:
 					data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
+					data_for_ppt.update({
+						"feedback_flag" : feedback_flag,
+						"update_flag" : False 
+										 })
 					self.pptCall(data_for_ppt)
 			else:
 				for source, val in data_dict[unique_id].iteritems():
@@ -518,11 +525,13 @@ class PeopleSender(object):
 										"channel" : channel,
 										"socket_id" : socket_id,
 										"ppt_found" : ppt_flag,
-										"ppt_flag": ppt_flag
+										"ppt_flag": ppt_flag,
+										"feedback_flag" : feedback_flag,
+										"update_flag" : is_diff
 								}
 
 			# try:
-
+				
 				company_data = []
 				if crawled_data:
 					source_link = self.fetchLinks(crawled_data)
@@ -540,8 +549,8 @@ class PeopleSender(object):
 
 					if "people_data" in data_to_node:
 						data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
-						
-					if (call_from == "receiver" and not ppt_flag) or (call_from == "accumulator" and is_diff) or not ppt_flag:
+
+					if (call_from == "receiver" and not ppt_flag) or (call_from == "accumulator" and is_diff) or new_company_flag:
 						self.pptCall(data_for_ppt)
 	
 

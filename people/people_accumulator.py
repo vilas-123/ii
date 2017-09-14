@@ -60,6 +60,7 @@ class PeopleAccumulator():
 				
 				data_dict.update({"call_from": "accumulator"})
 				data_dict.update({"company_dict" : data_dict['company_dict']})
+				data_dict.update({"worker_data" : data_dict.get("worker_data", {})})
 				if "data" in data_dict: 	#removing redundent key before sending to sender
 					del data_dict["data"]
 				print "call sent to ",str(self.worker_name["people_sender"]),"\n"

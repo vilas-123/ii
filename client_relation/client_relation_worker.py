@@ -55,9 +55,12 @@ class ClientRelation(object):
             socket_id = data_dict["socket_id"]
             company_dict = data_dict["company_data"]
             ppt_found_flag = data_dict.get("ppt_found", False)
+            feedback_flag = data_dict.get("feedback_flag", False)
+            if feedback_flag: ppt_found_flag = False
+            update_flag  = False
             company_name = ""
+            data_changed = []
             client_relation_dict = {}
-
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: company_name  = company_dict[0]["stripped_name"]
 
@@ -69,7 +72,10 @@ class ClientRelation(object):
                         if key in ["annual_revenue_converted"]:
                             company_account[key] = str(company_account[key]) + " USD"
                         client_relation_dict[key] = company_account[key]
-            if not ppt_found_flag and not "ppt_flag" in data_dict:
+                        # data_changed = [True]
+                        
+            if any(data_changed) : update_flag  = True
+            if not ppt_found_flag or any(data_changed):
                 data_for_ppt = {
                             "data" : client_relation_dict,
                             "company_data": company_dict,
@@ -79,9 +85,12 @@ class ClientRelation(object):
                             "socket_id" : data_dict["socket_id"],
                             "req_obj_kable" : data_dict["req_obj_kable"],
                             "req_obj_iv" : data_dict["req_obj_iv"],
-                            "req_obj_discover" : data_dict["req_obj_discover"]
+                            "req_obj_discover" : data_dict["req_obj_discover"],
+                            "feedback_flag": feedback_flag,
+                            "update_flag": update_flag
                             }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+                print "call to ppt worker sent ..."
             print "client_relation_dict",client_relation_dict
             if any( val  for k, val in client_relation_dict.iteritems()):
                 if data_dict["channel"] in ["SFB"]:

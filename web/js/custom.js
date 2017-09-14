@@ -195,10 +195,10 @@ $(document).on('click','.tabfeedback_btn',function(e){
         }
         var sec = $(this).attr('data-value');
         $('#feedback_text').attr('data-sec',sec);
-       
-        $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');    
-        
-        
+
+        $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
+
+
         $('#feedback_modal').modal({backdrop: 'static',
     keyboard: false},'show');
     });
@@ -1216,7 +1216,6 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
 function createICTchart(type, data, title)
 {
 
-    var colors = Highcharts.getOptions().colors;
     var browserData = [];
     var dataLen = data.length;
     var total = 0.0;
@@ -1267,8 +1266,6 @@ nv.addGraph(function() {
       chart.showLegend(false);
       chart.title("s");
       chart.titleOffset(-20);
-        console.log("COMPLETE +++++++++++++++++++++");
-
 
 
     d3.select("#"+type+"_svg")
@@ -1276,11 +1273,15 @@ nv.addGraph(function() {
         .transition().duration(350)
         .call(chart);
 
-        d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
-        d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333")  ;
+    chart.pie.dispatch.on('renderEnd', function() {
+      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
+      d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333")  ;
+    });
 
 
-     nv.utils.windowResize(chart.update);
+
+     nv.utils.windowResize(function(){chart.update; d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
+     d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333")  ;});
   return chart;
 });
 

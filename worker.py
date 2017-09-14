@@ -7,6 +7,7 @@ import time
 # from common.iv import ivCall
 import traceback
 import redis
+import pycountry
 import re
 from helper.filter import merger, mergeCaller, vascodafrog, specialMerger
 from helper.multijob import Multitasker
@@ -82,7 +83,7 @@ class Runner(object):
             json_data = json.loads(gdata.data)
             print "data in feedback call",json_data
             self.loadrunner(json_data)
-        except:
+        except Exception:
             print "\n Error in feedbackCall : ", traceback.format_exc()
 
         return json.dumps({})
@@ -94,7 +95,7 @@ class Runner(object):
             json_data = json.loads(gdata.data)
             print "\n data in refresh call : ",json_data
             self.loadrunner(json_data)
-        except:
+        except Exception:
             print "\n Error in refreshCall : ", traceback.format_exc()
         return json.dumps({})
 
@@ -161,14 +162,12 @@ class Runner(object):
 
         print "in chat_worker run"
         json_data =  json.loads(job.data)
-
         socket_ID = json_data["uId"]
         self.writeChatLog(json_data)
         returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req" : False}
         returnvalue = []
         company_name = ""
         try:
-
             if "_id" not in json_data:
                 self.checkLoginObj()
                 if str(json_data["channel"]).lower() == "ui":
@@ -298,7 +297,8 @@ class Runner(object):
                         "socket_id" : json_data["uId"],
                         "channel":json_data["channel"],
                         "timestamp" : str(json_data["timestamp"]),
-                        "ppt_found" : found_flag,
+                        "ppt_found" : False,
+                        "feedback_flag" : json_data.get("feedback_flag", False),
                         "query" : ""
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
@@ -314,8 +314,8 @@ class Runner(object):
         self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
-        if found_flag:
-            self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
+        # if found_flag:
+        #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)
 
 
@@ -388,25 +388,56 @@ class Runner(object):
                 sitelink.append(each.values())
         return sitelink
 
-    
-    
+    def getCountryName(self,country_code):
+        alpha_num,company_details,country_name = len(str(country_code)),"",""
+        try:
+            if alpha_num == 2 :country_details = pycountry.countries.get(alpha_2 =country_code)
+            elif alpha_num == 3 :country_details = pycountry.countries.get(alpha_3 =country_code)
+        except Exception as e:
+            print "Country Not Found ::",e
+        if country_details : country_name = country_details.name
+        return country_name.lower()
+
+    def mould_Search_Data(self, search_data):
+        try:
+            if "address" in search_data:
+                if "country" in search_data["address"]:
+                    search_data["country"] =  self.getCountryName(search_data["address"]["country"])
+                    search_data["stripped_country"] = search_data["address"]["country"]
+                if "town" in search_data["address"]:
+                    search_data["city"] = search_data["address"]["town"]
+            if "name" in search_data:
+                search_data["company_name"] = search_data["name"].lower()
+            #Deleeting Key::::::::::::::
+            if "roles" in search_data: del search_data["roles"]
+            if "active" in search_data: del search_data["active"]
+            if "score" in search_data: del search_data["score"]
+
+        except Exception as e:
+            print "Exception in mould_Search_Data",e
+        return search_data
+
     def arbiter(self, company_name):
         search_data = []
         req_obj = {
             "duns_id" : "",
             "collection_name" : "companySearchData",
-            "company_name" : company_name
+            "company_name" : company_name,
+            "result_type" : []
         }
         print "Searching in Assist DataBase"
-            
+
         search_data =  self.mongo_obj.getAssist(req_obj)
         if search_data:
             print "Got data in Assist DataBase"
         else:
             print "pummeling from the source"
-            search_data = self.searchCompany(company_name)
-        return search_data  
-    
+            # search_data = self.searchCompany(company_name)
+            search_data = []
+        if search_data:
+            search_data = map(lambda search_dict: self.mould_Search_Data(search_dict) , search_data)
+        return search_data
+
     def searchCompany(self, company_name):
         search_data = []
         url = 'https://client-beta.pivotal.iq/api/company?companyName='+ company_name + '&pageSize=100'

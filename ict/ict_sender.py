@@ -17,7 +17,8 @@ import re
 import time
 from common.platform_redis import PlatfromCacheDb
 from common.crawl_status_provider import cleanData
-from common.data_analyzer import DataAnalyzer
+# from common.data_analyzer import DataAnalyzer
+from ict.ict_analyzer import IctAnalyzer
 
 class SocketConnection(object):
     def connect(self):
@@ -39,7 +40,8 @@ class IctSender(object):
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
         self.cache_obj = PlatfromCacheDb()
-        self.data_analyzer_obj = DataAnalyzer()
+        # self.data_analyzer_obj = DataAnalyzer()
+        self.data_analyzer_obj = IctAnalyzer()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["ict_sender"]), self.main)
         self.proxy_dict = GetProxyClass().getProxy()
@@ -93,7 +95,7 @@ class IctSender(object):
         print "working................"
         try:
 
-            data_changed = [True]
+            data_changed = []
             json_data = json.loads(gearman_job.data)
 
             unique_id = json_data["unique_id"]
@@ -103,13 +105,12 @@ class IctSender(object):
 
             ppt_found_flag = json_data.get("ppt_found", False)
             crawled_timestamp_dict = {}
-            ppt_found_flag = json_data.get("ppt_found", False)
+            feedback_flag = json_data.get("feedback_flag", False)
             comp_id = ""
             mongo_company_name = ""
             original_company_name = ""
             data_Visualize_dict = {}
             replica_dict = {}
-
             if json_data["company_data"]:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
@@ -117,7 +118,9 @@ class IctSender(object):
 
             try:
                 if not json_data["platform_redis_data"]:
-                    json_data[unique_id], data_changed = self.data_analyzer_obj.ictAnalyzer(json_data["stored_data"], json_data[unique_id])
+                    # json_data[unique_id], data_changed = self.data_analyzer_obj.ictAnalyzer(json_data["stored_data"], json_data[unique_id])
+                    if not ("bypass_crawler" in json_data and json_data["bypass_crawler"]):
+                        json_data[unique_id], data_changed = self.data_analyzer_obj.analyzer(json_data["stored_data"], json_data[unique_id])
                     crawled_timestamp_dict = self.getCrawledTimestamp(json_data[unique_id], crawled_timestamp_dict)
                     if "kable" in json_data[unique_id] and "pivotal" in json_data[unique_id]:
                         source_name, data_dict = self.sortData(json_data[unique_id])
@@ -143,7 +146,11 @@ class IctSender(object):
                     comp_id = json_data["platform_redis_data"]["company_id"]
 
             except Exception as e:
-                print "Exception in ict sender"
+                print "Exception in ict sender",traceback.format_exc()
+
+            update_flag = False
+            if data_changed:
+                update_flag = data_changed[0]
 
             if "bypass_crawler" in json_data and json_data["bypass_crawler"]:
                 data_changed = [ True ]
@@ -165,7 +172,7 @@ class IctSender(object):
             ppt_found_flag = json_data.get("ppt_found", False)
 
             if not ppt_found_flag and not "ppt_flag" in json_data:
-
+                
                 data_for_ppt = {
                             "data" : data_Visualize_dict,
                             "company_data": json_data.get("company_data",[]),
@@ -175,7 +182,9 @@ class IctSender(object):
                             "socket_id" : json_data["socket_id"],
                             "req_obj_kable" : json_data["req_obj_kable"],
                             "req_obj_iv" : json_data["req_obj_iv"],
-                            "req_obj_discover" : json_data["req_obj_discover"]
+                            "req_obj_discover" : json_data["req_obj_discover"],
+                            "feedback_flag": feedback_flag,
+                            "update_flag": update_flag
                             }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 

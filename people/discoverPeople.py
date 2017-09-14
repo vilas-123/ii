@@ -331,7 +331,7 @@ class KeyPeopleDiscover(object):
                 "company_dict" : company_dict
             }
             if not output["company_data"]:
-                print "No data found, website status code : ",resp.status_code
+                print "No data found"
         except Exception:
             print "ERROR in start()\n",traceback.format_exc()
             output = {

@@ -60,7 +60,7 @@ class SWOTKableCrawler(object):
             print "Exception in Swot kable crawler", e
 
         self.gm_client.submit_job(str(self.worker_names["swot_accumulator"]), json.dumps(data_dict), background= True)
-        print ">>>>>>>>>>>>>"
+        print "call sent to accumulator ..."
         return json.dumps({})
         
     

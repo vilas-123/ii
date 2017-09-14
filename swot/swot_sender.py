@@ -37,7 +37,7 @@ class SWOTSender(object):
 
     def swotSender(self, gjob, gdata):
         data_dict = json.loads(gdata.data)
-
+        print "call received"
         unique_id = data_dict["unique_id"]
         fresh_data_keys = data_dict[unique_id]["fresh_data_keys"]
         data_dict = cleanData(data_dict, unique_id)
@@ -57,6 +57,7 @@ class SWOTSender(object):
         data_changed = []
         if company_dict:
             company_name = company_dict[0]["company_name"]
+            print "company_name : ",company_name
             company_id = company_dict[0]["id"]
 
         try:

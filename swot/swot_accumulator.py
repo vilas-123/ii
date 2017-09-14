@@ -28,6 +28,7 @@ class SWOTAccumulator(object):
         data = data_dict["data"]
         crawler_type = data_dict["crawler_type"]
         crawler_name = data_dict["crawler_name"]
+        print crawler_name
         fresh_data = data_dict["fresh_data"]
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]

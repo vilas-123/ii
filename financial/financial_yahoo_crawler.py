@@ -76,7 +76,10 @@ class FinancialDetailsYahoo(object):
     def getYahooFinancials(self, company_json, mongo_company_name, org_company_id, original_company_name):
         print "in getYahooFinancials"
         flag = False
-        company_finance_data = {}
+        company_finance_data = {
+            "crawled_timestamp" : str(time.time()),
+            "source_name" : ["yahoo"]
+        }
         company_id = company_json['ticker']
         for tick in company_json["ticker"]:
             company_id = tick.strip()

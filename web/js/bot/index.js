@@ -15,6 +15,11 @@ var typingHtml = '<div class="typing" style="float:left; clear:both; padding-rig
 var data_json = "";
 var replica_json = "";
 var company_id = "";
+
+// history variables
+var limit = 10;
+var timestamp = 0;
+var scroll_flag = false;
 $.ajax({
     type: 'GET',
     url: '../../ui_config_bot.json',
@@ -101,7 +106,7 @@ function clearHtml() {
             source_links += `<a href="` +slink+ `" target="_blank" style="color:#fff;"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
         }
 
-        $(".source_links").append(source_links);
+        $(".source_links").html(source_links);
     }
   }
 function changeStats(stats) {
@@ -175,10 +180,11 @@ function checkObject(object){
 
 socket.on('connect', function(){
     var timestmp = new Date().getHours();
-    console.log("in connect event");
     socket.emit("connected",{});
+    if (initial_flag != 1) {
+        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag});
+    }
 
-    socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag});
     initial_flag = 1;
 });
  function patternClean(data){
@@ -229,7 +235,6 @@ socket.on('cli_connected', function(data) { //connected event
 
 socket.on('ur_id', function(data) { //connected event
     stats = data.stats;
-    console.log("in urrrrrrrrrrrrr");
     changeStats(stats);
     myId = data.conId;
 });
@@ -337,7 +342,8 @@ var BuildHTML = function () {
   }
 //<div class="time">2.00 PM</div>
   BuildHTML.prototype._build = function _build(text, who) {
-    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated bounceIn"></div>\n              <div class="' + this.textWrapper + '"></div>\n            </div><div class="clear"></div>';
+
+    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated bounceIn"></div>\n              <div class="' + this.textWrapper + '"></div><div style="" class="time-div"></div>\n            </div><div class="clear"></div>';
   };
 
   BuildHTML.prototype.me = function me(text) {
@@ -366,6 +372,17 @@ var BuildHTML = function () {
 
 
 $(document).ready(function () {
+
+  $('#content').on('scroll', function(){
+      // console.log("pos",$(this).scrollTop());
+      if ($(this).scrollTop() == 0 && !scroll_flag) {
+        var params = {"limit": limit, "timestamp": timestamp, "timezone": getTimeZone()};
+        socket.emit("get_chat_log",params);
+      } else {
+          scroll_flag = false;
+      }
+  });
+
   var messenger = new Messenger();
   var buildHTML = new BuildHTML();
 
@@ -375,8 +392,9 @@ $(document).ready(function () {
   var $inner = $('#inner');
   var myclick = $('#myclick');
 
-  function safeText(text) {
+  function safeText(text, time) {
     $content.find('.message-wrapper').last().find('.text-wrapper').html(text);
+    $content.find('.message-wrapper').last().find('.time-div').html(time);
   }
 
   function animateText() {
@@ -392,7 +410,6 @@ $(document).ready(function () {
     if ( text.includes("<img src=")){
         return text;
     }else{
-        console.log("3423423423");
         return text.replace(urlRegex, function(url) {
             if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
                 return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
@@ -407,31 +424,54 @@ $(document).ready(function () {
     }
   }
 
-  function scrollBottom() {
-    $($inner).animate({
 
-      scrollTop: $content.scrollTop($content.prop("scrollHeight"))
-      //scrollTop: $($content).offset().top + $($content).outerHeight(true)
-    }, {
-      queue: false,
-      duration: 'ease'
-    });
-  }
+
+  function scrollBottom(old_offset) {
+        console.log("scroll to bottom",old_offset);
+        if ($("#content").find(".me").length) {
+          var pos = $("#content").find('.me').last().offset().top - $("#content").find('.me').last().parent().offset().top + $("#content").find('.me').last().parent().scrollTop();
+          jQuery($content).animate({
+            scrollTop: pos
+          }, 1);
+        }
+
+
+      }
   socket.on('initial_msg', function(initial_msg){
       console.log("\n initial_msg = ", initial_msg);
       messenger.recieve(initial_msg.response_text);
+
+      // added for get history from server
+      var params = {"limit": limit, "timestamp": timestamp, "timezone": getTimeZone()};
+      socket.emit("get_chat_log",params);
+  });
+
+  // get history
+  socket.on('send_chat_log', function(data){
+    console.log("chat logs",data);
+    if (checkObject(data) && checkObject(data.user_chat)) {
+        createChats(data.user_chat);
+    }
+    // after get history get notifications
+    setTimeout(function(){  
+      socket.emit("get_notifications", {t_zone:getTimeZone()});
+    }, 500);
+
   });
   function buildSent(message) {
     console.log('sending: ', message.text);
-
+    var old_offset = $("#content").prop('scrollHeight');
     $content.append(buildHTML.me(message.text));
-    safeText(message.text);
+    safeText(message.text, getCurrentTime());
     animateText();
 
 
     $(".typing").remove();
     $content.append(typingHtml);
-    scrollBottom();
+
+    setTimeout(function () {
+     scrollBottom(old_offset);},50);
+
   }
 
   function buildRecieved(message) {
@@ -454,18 +494,36 @@ $(document).ready(function () {
         myclick = $('#myclick');
     //}
     message.text  = msgHtml
-
+    var old_offset = $("#content").prop('scrollHeight');
     $content.append(buildHTML.them(message.text));
-    safeText(message.text);
+    safeText(message.text, getCurrentTime());
     animateText();
-    scrollBottom();
+
+    setTimeout(function () {
+         scrollBottom(old_offset);},50);
+
   }
-
-
-
-
+  inital();
+ // resize textbox
+  function resize_all(){
+       var ht = $('#input').outerHeight() ;
+       jQuery('.bottom').css('height', ht + 15);
+       jQuery('#send').css('bottom', ((ht * 50)/100) - 13);
+       jQuery('#mic').css('bottom', ((ht * 50)/100) - 13);
+     }
+     autosize(jQuery('#input')).on('autosize:resized', function(){
+            // console.log('textarea height updated');
+            resize_all();
+          });
+          function inital(){
+                jQuery('.bottom').css('height', 68);
+                jQuery('#send').css('bottom', 7);
+                jQuery('#mic').css('bottom', 7);
+                jQuery('#input').css('height', 40);
+              }
   function sendMessage() {
-    var text = $input.val();
+    var text = $input.val().replace(/\n/, '');
+    inital();
     if (stats.status === true) {
 
       if (text.trim() !== '') {
@@ -481,11 +539,18 @@ $(document).ready(function () {
         socket.emit('message_bot', dataTosSend);
         messenger.send(text);
         $input.val('');
+
+        $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
         $input.focus();
         $("input.company_list").attr("disabled", true);
         //$("#msgbox").append(typingHtml);
       }
     } else {
+      inital();
+      $input.val('');
+
+      $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
+      $input.focus();
       console.log("\n Communication status is offline!!!");
       //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
     }
@@ -495,17 +560,23 @@ $(document).ready(function () {
   messenger.onRecieve = buildRecieved;
 
   function receiveMessage(received_obj) {
-    if (received_obj.answer_text) { // added for append multiple tabs query
-        messenger.send(received_obj.answer_text);
-    } else {
-      if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
-          messenger.recieve(received_obj.response_text);
-      }else{
-          messenger.recieve(urlify(received_obj.response_text));
+    if (checkObject(received_obj)) {
+      if (received_obj.notification_data) {
+          HandleNotification(received_obj);
+      } else {
+        if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
+            messenger.recieve(received_obj.response_text);
+        }else{
+            messenger.recieve(urlify(received_obj.response_text));
+        }
       }
     }
 
+
   }
+
+
+
 
   function sendChatVoice(chat_text) {
         console.log("send-chat");
@@ -612,7 +683,7 @@ $(document).ready(function () {
     startConverting();
   });
 
-  $input.on('keydown', function (e) {
+  $input.on('keyup', function (e) {
     var key = e.which || e.keyCode;
 
     if (key === 13) {
@@ -727,9 +798,7 @@ $(document).ready(function () {
   });
   $(document).on('change','#select_country',  function(){
       var data = {};
-      console.log("ttttttttttttttt");
       if ($(this).val()) {
-        console.log("ttttttttttttttt");
         getSelectedIct($(this).val());
 
 

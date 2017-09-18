@@ -410,10 +410,9 @@ app.get('/bot',  function(req,res){
 
       var min = Math.ceil(1);
       var max = Math.floor(9999999);
-      console.log("random" + Math.floor((new Date()).getTime() / 1000));
         req.session.username = 'noramaluser';
         req.session.type = "normal"
-        req.session.user_id = Math.floor(Math.random() * (max - min)) + min;;
+        req.session.user_id = 2;;
         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
       if (req.session.username == 'noramaluser' && req.session.type == "normal") {
@@ -599,19 +598,7 @@ socket.on("connected", function(data) {
     console.log("connected------------------");
     var starttime = socket.request.session.time_for_login;
     common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, starttime ,0, redisclient, function(err,data){
-      // send notification if any to conected user
-      getStore.logDb.getNotificationforUser(socket.request.session.type,socket.request.session.user_id, function(err, data){
-          if (err) {
-              console.log("error in get notification", err);
-          } else{
-              if (!common.isEmpty(data)) {
-                  for(var row in data){
-                      var send_data = {"response_text":data[row].notification, "type":"bot", user_id:socket.request.session.user_id }
-                      emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
-                  }
-              }
-          }
-      });
+
     });
 
 
@@ -635,6 +622,28 @@ socket.on("connected", function(data) {
   // io.to(socket.id).emit('server_connected', {"stats": {status:true}, "conId": socket.id});
   io.to(socket.id).emit('ur_id', { "stats": {status:true}, "conId": socket.id });
 
+
+  /*
+  * event for get notifications
+  */
+  socket.on("get_notifications", function(data) {
+      if (!common.isEmpty(data)) {
+          if (socket.request.session.user_id) {
+            var t_zone = data.t_zone;
+            // send notification if any to conected user
+            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, function(err, data){
+                if (err) {
+                    console.log("error in get notification", err);
+                } else{
+                    if (!common.isEmpty(data)) {
+                            var send_data = {"notification_data":data, "type":"bot", user_id:socket.request.session.user_id }
+                            emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+                    }
+                }
+            });
+          }
+      }
+  });
 
   /*
   * event for log downloads
@@ -1516,19 +1525,19 @@ socket.on("connected", function(data) {
   // event for get data for to download page
   socket.on('get_chat_log', function(filter){
     console.log("filter",filter);
-    var time_stamp = filter.time_stamp ? filter.time_stamp : 0;
+    var time_stamp = filter.timestamp ? filter.timestamp : 0;
     var limit = filter.limit ? filter.limit : 10;
     var offset = filter.offset ? filter.offset : 0;
     var t_zone = filter.timezone;
     if (socket.request.session.user_id) {
       var user_id = socket.request.session.user_id;
-      common.getChatLog('normal', getStore ,user_id, limit,time_stamp,t_zone, function(err,data){
+      common.getChatLog('normal', getStore ,user_id, limit, time_stamp, t_zone, function(err,data){
           if (err) {
               console.log("error",err);
           } else{
 
                 io.to(socket.id).emit("send_chat_log", {"user_chat":data});
-                console.log('++--', data);
+                // console.log('++--', data);
 
           }
 

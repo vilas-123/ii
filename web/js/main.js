@@ -83,6 +83,7 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 function convertDataForIntentChart(data){
   var categories_data =  [];
   var series_data = [];
+  var c20 = d3.scale.category20();
   var margin = {"top":10, "bottom":50, "left":80, "right":120};
   $('#intent_chart').show();
   var act_width = $( '#intent_chart').actual( 'outerWidth' );
@@ -98,7 +99,7 @@ function convertDataForIntentChart(data){
         } else {
           sub_series["visible"] = false;
         }
-
+        sub_series["color"] = c20(cnt);
         var count = 0;
       for(var sub_row in data[row]){
         //console.log(data[row][sub_row],"========", row);
@@ -114,7 +115,7 @@ function convertDataForIntentChart(data){
   console.log("data---------",series_data);
   $('#intent_chart').html("");
   $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
-  createSvg('intent_chart', '300px', act_width);
+  createSvg('intent_chart', '400px', act_width);
   nv.addGraph(function() {
       chart = nv.models.lineChart((act_width - margin.right - margin.left))
           .options({
@@ -130,24 +131,36 @@ function convertDataForIntentChart(data){
       ;
       chart.yAxis
           .axisLabel('')
-          .tickFormat(function(d) {
-              if (d == null) {
-                  return 'N/A';
-              }
-              return d3.format(',.2f')(d);
-          })
+          .tickSize(10)
+        .ticks(10)
+        .tickFormat(function(d){
+          if (d == 50) {
+              return "Engagement Point"
+          }
+        })
       ;
 
 
 
       d3.select('#intent_chart_svg')
-          .datum(series_data)
-          .call(chart);
-          d3.select("g.nv-legendWrap").selectAll("g.nv-series")
-            .filter(function(d) { return d.visible == false; })
-            .each(function(d) {
-                this.dispatchEvent(new Event("click"));
-            });
+         .datum(series_data)
+         .transition().duration(500)
+           .call(chart)
+           .each("end", function() {
+              console.log("innnnnn---------------");
+
+                d3.select('#intent_chart_svg .nv-y').selectAll('line').filter(function(d){
+                     console.log("ticksss",d); return d ==  50;
+                 }).style('stroke','#2C6596').style('stroke-width',3).style("stroke-dasharray", ("3, 3"));
+                // var rotateTranslate = d3.svg.transform().rotate(-90).translate(103, -16);
+                d3.select('#intent_chart_svg .nv-y').selectAll('text').attr("transform", "translate(-16,-113)rotate(-90)")
+                 d3.select("#intent_chart_svg g.nv-legendWrap").selectAll("g.nv-series")
+                   .filter(function(d) { return d.visible == false; })
+                   .each(function(d) {
+                       this.dispatchEvent(new Event("click"));
+                   });
+           });;
+
       nv.utils.windowResize(chart.update);
 
       return chart;

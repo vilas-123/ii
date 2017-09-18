@@ -1,4 +1,6 @@
 //tab feedback
+
+
 function heading_processor(key){
        split_list = [];
        split_list = key.split("_");
@@ -19,8 +21,6 @@ $(document).ready(function() {
     var moretext = "show more";
     var lesstext = "show less";
     var flag = false;
-
-
 
 
 
@@ -281,10 +281,10 @@ $(document).on('click','.tabfeedback_btn',function(e){
                     });
 
                 if(!flag){
-                    $("#overlay_html").niceScroll();
+                    // $("#overlay_html").niceScroll();
                 flag = true;
                 } else {
-                    $("#overlay_html").niceScroll().resize();
+                    // $("#overlay_html").niceScroll().resize();
 
                 }
                 //$('.readmore-limit').each(function(){

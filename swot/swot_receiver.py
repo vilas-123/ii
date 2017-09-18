@@ -21,6 +21,7 @@ class SWOTReceiver(object):
         self.source_names = ["kable","annual_report_swot"]
         
     def swotReceiver(self, gjob, gdata):
+        print "call received ..."
         data_dict = json.loads(gdata.data)
         company_id = ""
         company_dict = data_dict["company_data"]

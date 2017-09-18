@@ -131,14 +131,18 @@ class MongoGetStore(object):
         return result
 
     def storeCompanyDataWithSource(self, resp_obj):
-        company_id = resp_obj["company_id"]
-        collection_name = resp_obj["collection_name"]
+        company_id = resp_obj.get("company_id","")
+        collection_name = resp_obj.get("collection_name","")
         source_name = resp_obj.get("source_name", "")
-        source_collection = self.source_db[str(collection_name)]
+        source_collection = ""
+        if collection_name:
+            source_collection = self.source_db[str(collection_name)]
         # if company_id == 0:
         #     company_id = 123
         try:
-            if source_name and company_id:
+            if source_name and company_id and source_collection:
+                if "worker_data" in resp_obj:
+                    del resp_obj["worker_data"]
                 if not source_collection.find({"company_id" : company_id, "source_name" : source_name}).count():
                     source_collection.insert_one(resp_obj)
                     print resp_obj["company_id"], ":==>> data inserted in mongo!"

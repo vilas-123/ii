@@ -29,6 +29,7 @@ from tatabot.worker.company_logo_crawler import LogoCrawler
 from tatabot.helper.spell_corrector import SpellCorrector
 from common.platform_redis import PlatfromCacheDb
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
+from tatabot.worker.set_default_company import SetDefaultCompany
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -46,6 +47,7 @@ class TataChatClass(object):
             self.designation_keys = json.load(fr2)
         self.lemmatizer = WordNetLemmatizer()
         self.debug = 0
+        self.default_company_obj = SetDefaultCompany()
         self.proactive_obj = SuggestQuest()
         self.classifier_obj = LogisticClassifier()
         self.org_obj = Organisation()
@@ -176,7 +178,7 @@ class TataChatClass(object):
                 if redis_data["company_dict"]:
                     company_name = redis_data["company_dict"][0]["company_name"]
                     redis_data["company_name"] = company_name
-                    self.saveCompanySuggestions(redis_data["resolved_company_names"], company_name, True)
+                    self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], company_name, True)
             elif redis_data["ask_classifier_label"]:
                 if self.debug: print "\n-=-=-=-=-=-=-=-In ask_classifier_label Block-=-=-=-=-=-=-=-"
                 redis_data["show_not_this_company"] = False
@@ -397,6 +399,7 @@ class TataChatClass(object):
         return flag
 
     def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id):
+        
         redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
@@ -468,8 +471,8 @@ class TataChatClass(object):
             redis_data["searched_company"] = {}
             if company_name != redis_data["company_name"]:
                 redis_data["company_dict"] = {}
-                redis_data["company_name"] = company_name
-
+                # redis_data["company_name"] = company_name
+                redis_data["company_name"] = ""
         data_for_sharepoint = deepcopy(json_data)
         data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
         data_for_sharepoint["query"] = user_query
@@ -830,6 +833,7 @@ class TataChatClass(object):
     #     pass
 
     def getCompaniesList(self, redis_data, json_data, response, company_names, user_query):
+        
         new_json_data = deepcopy(json_data)
         redis_data = self.resetCompanyContext(redis_data)
         if self.debug : print "\n-=-=-=-=-=-=-=-In Companies List Processing Function-=-=-=-=-=-=-=-", redis_data, "\n"
@@ -857,7 +861,7 @@ class TataChatClass(object):
             redis_data["company_suggestion_asked"] = False
             redis_data["show_not_this_company"] = True
             redis_data["searched_company"] = all_options
-            redis_data = self.setDefaultCompany(user_query, company_names, redis_data)
+            redis_data = self.default_company_obj.setDefaultCompany(user_query, company_names, redis_data)
         elif all_options:
             redis_data["company_dict"] = all_options
             redis_data["company_name"] = all_options[0]["company_name"]
@@ -866,90 +870,6 @@ class TataChatClass(object):
             redis_data["company_suggestion_asked"] = False
         return redis_data, response
 
-    def setDefaultCompany(self, user_query, company_names, redis_data):
-        all_options = redis_data["searched_company"]
-        best_company_match = self.getBestCompanyMatch(all_options, user_query)
-        matched_comp_name = self.getCompanySuggestions(company_names)
-        matched_comp = []
-        if matched_comp_name:
-            matched_comp = [ comp for comp in all_options if comp["company_name"] == matched_comp_name]
-        if matched_comp and len(matched_comp) == 1:
-            redis_data["company_dict"] = matched_comp
-            redis_data["company_name"] = matched_comp[0]["company_name"]
-        elif best_company_match:
-            redis_data["company_dict"] = best_company_match
-            redis_data["company_name"] = best_company_match[0]["company_name"]
-            self.saveCompanySuggestions(company_names, redis_data["company_name"])
-        else:
-            redis_data["company_dict"] = all_options[:1]
-            redis_data["company_name"] = all_options[0]["company_name"]
-            self.saveCompanySuggestions(company_names, redis_data["company_name"])
-        return redis_data
-
-    def saveCompanySuggestions(self, company_names, company_suggestion, update = False):
-        try:
-            mongo_obj = MongoClient()
-            if len(company_names)>1:
-                company_names = [{"company_name": each} for each in company_names]
-                resolved_company_name = ""
-                resolved_company_info = self.getBestCompanyMatch(company_names, company_suggestion)
-                if resolved_company_info:
-                    resolved_company_name = resolved_company_info[0].get("company_name","")
-            else:
-                resolved_company_name = company_names[0]
-            if resolved_company_name:
-                db = mongo_obj["tata_company_data"]
-                suggestion_collection = db["tata_company_suggestion_collection"]
-                data = { "company" : resolved_company_name, "suggestion" : company_suggestion }
-                cursor = suggestion_collection.find({"company": resolved_company_name})
-                if not cursor.count():
-                    suggestion_collection.insert_one(data)
-                    print "=====> Suggestion saved in mongo"
-                elif update:
-                    suggestion_collection.delete_many({"company": resolved_company_name})
-                    suggestion_collection.insert_one(data)
-                    print "=====> Suggestion saved in mongo"
-        except Exception as e:
-            print "Error in saveCompanySuggestions:\n", traceback.format_exc()
-
-    def getCompanySuggestions(self, company_names):
-        resolved_company_name = company_names[0]
-        suggested_company = ""
-        try:
-            mongo_obj = MongoClient()
-            db = mongo_obj["tata_company_data"]
-            suggestion_collection = db["tata_company_suggestion_collection"]
-            cursor = suggestion_collection.find({"company": resolved_company_name})
-            if cursor.count():
-                suggested_company = list(cursor)[0]["suggestion"]
-        except Exception, e:
-            print "Error in getCompanySuggestions:\n", traceback.format_exc()
-        return suggested_company
-
-    def createNgrams(self, splitted_data, n):
-        z = (itertools.islice(splitted_data, i, None) for i in range(n))
-        return zip(*z)
-
-    def matchedCompanyByGrams(self, all_options, user_query, n):
-        matched_comp = []
-        user_query = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',user_query))
-        query_split = user_query.lower().strip().split()
-        query_ngrams = self.createNgrams(query_split,n)
-        for each_company in all_options:
-            company = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',each_company["company_name"]))
-            company_split = company.lower().strip().split()
-            company_ngrams = self.createNgrams(company_split,n)
-            if set(query_ngrams) & set(company_ngrams):
-                matched_comp.append(each_company)
-                break
-        return matched_comp
-
-    def getBestCompanyMatch(self, all_options, user_query):
-        matched_company = []
-        matched_company = self.matchedCompanyByGrams(all_options, user_query,3)
-        if not matched_company:
-            matched_company = self.matchedCompanyByGrams(all_options, user_query,2)
-        return matched_company
 
     def validateCompanyOptions(self, company_list, company):
         company = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',company))
@@ -1374,6 +1294,7 @@ class TataChatClass(object):
         return final_matched_names
 
     def checkCompanyContactQuery(self, company_name, query):
+        
         flag = False
         company_name = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',company_name.strip().lower()))
         query = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',query.strip().lower()))
@@ -1387,12 +1308,21 @@ class TataChatClass(object):
         #     
         # }
         # phrases = list(itertools.chain.from_iterable(keywords.values()))
-        phrase_pat = [
-            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
-            "(?:list|details?) ?(?:of|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|)",
-            "(?:persons?|people|executives?) to (?:contact|approach)",
-            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|)",
-            "(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|nos|num|add|addresse?s?|) ?(?:details?|list|info|information)"
+        # phrase_pat = [
+        #     "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
+        #     "(?:list|details?) ?(?:of|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|) ?(?:of|for|)",
+        #     "(?:persons?|people|executives?) to (?:contact|approach)",
+        #     "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|add|addresse?s?|)",
+        #     "(?:contacts?|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|nos|num|add|addresse?s?|) ?(?:details?|list|info|information)"
+        # ]
+        
+        
+        phrase_pat=  [
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|for|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
+            "(?:list|details?) ?(?:of|for|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|) ?(?:of|for|)",
+            "(?:persons?|arrange|people|executives?|administrator|boss|chief|manager|heade|somebody) to (?:contact|approach)",
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|)",
+            "(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no|add|addresse?s?|) ?(?:details?|list|of|for|info|information)"
         ]
         for pattern in phrase_pat:
             if re.search(pattern,query):
@@ -1423,8 +1353,11 @@ class TataChatClass(object):
                 present_valz = {k: ", ".join(v) if isinstance(v, list) else v for k,v in contact_field.items() if k in check_keys}
                 if present_valz:
                     present_valz.update({"name":each["name"], "position": each["info"]["profile"]["position"]})
-                    if any(map(lambda x: present_valz[x], check_keys)):
-                        valid_profiles.append(present_valz)
+                    try:
+                        if any(map(lambda x: present_valz[x] if x in present_valz else "", check_keys)):
+                            valid_profiles.append(present_valz)
+                    except Exception as e:
+                        continue
                     # if len(valid_profiles)>20:
                     #     break
             print "Contact List =====>", len(valid_profiles)

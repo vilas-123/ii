@@ -269,6 +269,7 @@ class IctPivotalCrawler(object):
             collection_name = "tata_ict_collection"
             company_name , company_id = "" , ""
             timestamp = json_data["timestamp"]
+            source_link = ""
 
             if crawl_status:
                 if "company_data" in json_data and json_data["company_data"] and "duns" in json_data["company_data"][0]:
@@ -287,7 +288,7 @@ class IctPivotalCrawler(object):
                             "byFunction":by_function,
                             "bySegment":bySegement,
                             "byChannel":[],
-                            "source_link": [source_link],
+                            "source_link": [source_link] if source_link else [],
                             "country_segment_list": dump_mongo_list
                             }
                         }

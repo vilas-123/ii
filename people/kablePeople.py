@@ -20,7 +20,7 @@ class KeyPeopleKable():
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-		self.gm_worker.register_task(str(self.worker_names["people_kable"]),self.extractEmployee)
+		self.gm_worker.register_task(str(self.worker_names["people_kable"]), self.extractEmployee)
 
 	def extractAddress(self, company_data):
 		address = ""
@@ -76,7 +76,8 @@ class KeyPeopleKable():
 					kable_source
 				],
 				"company_data" : [],
-				"crawled_timestamp" : int(datetime.datetime.utcnow().strftime("%s"))
+				"crawled_timestamp" : int(datetime.datetime.utcnow().strftime("%s")),
+				"worker_data" : gearman_data.get("worker_data", {})
 			}
 			db_data = []
 			if "db_data" in gearman_data and self.source_name in gearman_data["db_data"]:

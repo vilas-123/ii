@@ -106,11 +106,12 @@ class SwotFormatMaker(object):
             json_data["data"]["swot"] = output_data["swot"]
             json_data["data"]["summary"] = output_data["summary"]
             self.gm_client.submit_job(str(self.worker_names["swot_accumulator"]), json.dumps(json_data), background= True)
-            print "data sent----=======>>"                
+            print "data sent to accumulator----=======>>"                
         except Exception as e:
             print traceback.format_exc()
         return json.dumps({})
     
 if __name__ == "__main__":
     swot_obj = SwotFormatMaker()
+    print "working ..."
     swot_obj.gm_worker.work()

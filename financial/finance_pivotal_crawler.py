@@ -109,7 +109,6 @@ class FinancePivotal(object):
         company_financial_json['source_link'] = [url]
         company_financial_json['source_name'] = ['pivotal']
         company_financial_json['crawled_timestamp'] = str(time.time())
-        # print "11111111", company_financial_json
         return company_financial_json
 
     def run(self, gearman_job, gearman_data):
@@ -119,20 +118,23 @@ class FinancePivotal(object):
         data_dict["crawler_type"] = "finance"
         data_dict["crawler_name"] = "pivotal"
         data_dict["fresh_data"] = False
-        company_json = data_dict["company_json"]
-        mongo_company_name = data_dict["mongo_company_name"]
-        original_company_name = data_dict["original_company_name"]
-        company_id = data_dict["company_id"]
-        crawled_time_exp = data_dict.get("recrawling", False)
-        if not data_dict["mongo_data"] or data_dict["recrawling"]:
-            data_dict["fresh_data"] = True
-            pivotal_data = {}
-            if "duns" in data_dict and data_dict["duns"]:
-                duns_id = data_dict["duns"]
-                pivotal_data = self.getPivotalFinancialDetails(company_json, mongo_company_name, company_id, original_company_name, duns_id,crawled_time_exp)
-            data_dict["data"] = pivotal_data
-        else: data_dict["data"] = data_dict["mongo_data"]
-        # print data_dict
+        try:
+            company_json = data_dict["company_json"]
+            mongo_company_name = data_dict["mongo_company_name"]
+            original_company_name = data_dict["original_company_name"]
+            company_id = data_dict["company_id"]
+            crawled_time_exp = data_dict.get("recrawling", False)
+            if not data_dict["mongo_data"] or data_dict["recrawling"]:
+                data_dict["fresh_data"] = True
+                pivotal_data = {}
+                if "duns" in data_dict and data_dict["duns"]:
+                    duns_id = data_dict["duns"]
+                    pivotal_data = self.getPivotalFinancialDetails(company_json, mongo_company_name, company_id, original_company_name, duns_id,crawled_time_exp)
+                data_dict["data"] = pivotal_data
+            else: data_dict["data"] = data_dict["mongo_data"]
+        except Exception:
+            print "ERROR in run",traceback.format_exc()
+        print "call sent to accumulator... "
         self.gm_client.submit_job(str(self.worker_names["finance_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)
         return ""
 

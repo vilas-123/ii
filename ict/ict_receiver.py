@@ -71,7 +71,7 @@ class IctReceiver(object):
         except Exception as e:
             print "Exception in ict receiver", e
 
-        print "\n inside ictReceiver ........",json.dumps(data_dict, indent = 4)
+        # print "\n inside ictReceiver ........",json.dumps(data_dict, indent = 4)
         try:
             if any(crawl_status_list) or not crawl_status_list:
                 self.gm_client.submit_job(str(self.worker_names["ict_kable"]), json.dumps(data_dict), background= True)

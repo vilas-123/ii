@@ -56,9 +56,13 @@ class GeographicSender(object):
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]
         channel = data_dict["channel"]
+        update_flag = False
         bot_data_dict ={}
+        feedback_flag = data_dict.get("feedback_flag", False)
+        if feedback_flag: ppt_found_flag = False
         company_name ,company_id = "" , ""
         crawled_timestamp_dict = {}
+        data_changed = []
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
@@ -121,10 +125,13 @@ class GeographicSender(object):
             print "Exception in geo sender", e
 
 
+        if any(data_changed): update_flag = True
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
                 data_changed = [ True ]
 
-        if not ppt_found_flag and not "ppt_flag" in data_dict:
+        
+        
+        if not ppt_found_flag and not "ppt_flag" in data_dict :
             if not all(len(val)>0 for k, val in old_geo.iteritems()):
                 old_geo = {}
 
@@ -137,7 +144,9 @@ class GeographicSender(object):
                 "socket_id" : data_dict["socket_id"],
                 "req_obj_kable" : data_dict["req_obj_kable"],
                 "req_obj_iv" : data_dict["req_obj_iv"],
-                "req_obj_discover" : data_dict["req_obj_discover"]
+                "req_obj_discover" : data_dict["req_obj_discover"],
+                "feedback_flag": feedback_flag,
+                "update_flag": update_flag
                 }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 

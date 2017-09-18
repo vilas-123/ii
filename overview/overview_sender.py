@@ -36,6 +36,8 @@ class OverviewSender(object):
         self.gm_worker.register_task(str(self.worker_names["overview_sender"]), self.overviewSender )
 
     def overviewSender(self, gjob, gdata):
+        
+        print "call received ..."
         data_dict = json.loads(gdata.data)
         unique_id = data_dict["unique_id"]
         timestamp = data_dict["timestamp"]
@@ -46,6 +48,10 @@ class OverviewSender(object):
         company_dict = data_dict["company_data"]
         socket_id = data_dict["socket_id"]
         company_name , company_id = "" , ""
+        feedback_flag = data_dict.get("feedback_flag", False)
+        update_flag = False
+        data_changed = []
+        if feedback_flag: ppt_found_flag = False
         crawled_timestamp_dict = {}
         if company_dict:
             company_name = company_dict[0]["company_name"]
@@ -83,10 +89,12 @@ class OverviewSender(object):
         except Exception as e:
             print "Exception in overview sender", e
 
+        if any(data_changed): update_flag = True
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
 
+        
         if not ppt_found_flag and not "ppt_flag" in data_dict:
             overviewToPpt = deepcopy(old_overview_json)
 
@@ -102,7 +110,9 @@ class OverviewSender(object):
                         "socket_id" : data_dict["socket_id"],
                         "req_obj_kable" : data_dict["req_obj_kable"],
                         "req_obj_iv" : data_dict["req_obj_iv"],
-                        "req_obj_discover" : data_dict["req_obj_discover"]
+                        "req_obj_discover" : data_dict["req_obj_discover"],
+                        "feedback_flag" : feedback_flag,
+                        "update_flag": update_flag
                         }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
@@ -268,7 +278,7 @@ class OverviewSender(object):
                     tmp_dct[net_result] = [k]
                 else:
                     tmp_dct[net_result].append(k)
-            except:
+            except Exception:
                 continue
 
         if tmp_dct:
@@ -301,8 +311,8 @@ class OverviewSender(object):
             down_vote = int(splitted_val[2].split(":")[-1])
             net_result = int(splitted_val[3].split(":")[-1])
             upvote = int(splitted_val[1].split(":")[-1])
-        except:
-            pass
+        except Exception:
+            print "ERROR in getParameter : ",traceback.format_exc()
         return id_val, down_vote, net_result, upvote
 
 if __name__ == '__main__':

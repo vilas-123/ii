@@ -132,18 +132,20 @@ class PriorityCallandCheck(object):
             redis_dict["redis_data"] = self.cache_obj.getTabData("finance", company_id)
             flow_status = False
             if redis_dict["redis_data"]:
+                print "redis data found"
                 crawl_status_list = redis_dict["redis_data"]["crawled_timestamp_dict"].values()
                 print redis_dict["redis_data"]["crawled_timestamp_dict"], crawl_status_list
                 print "ppt_found_flag : ",ppt_found_flag
                 if not any(crawl_status_list) :
                     flow_status = True
-            if not ppt_found_flag:
-                flow_status = False
+            # if not ppt_found_flag:
+            #     flow_status = False
             
             if flow_status:
                 print "redis data found"
                 redis_dict["socket_id"] = socket_id
                 redis_dict["redis_flag"] = True
+                redis_dict["worker_data"] = data_dict
                 self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(redis_dict), background= True)
             else:
                 print "redis data not found"

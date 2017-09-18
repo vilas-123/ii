@@ -236,7 +236,8 @@ class KeyPeopleDiscover(object):
                     data_source
                 ],
                 "company_data" : [],
-                "crawled_timestamp" : int(datetime.datetime.utcnow().strftime("%s"))
+                "crawled_timestamp" : int(datetime.datetime.utcnow().strftime("%s")),
+                "worker_data" : gearman_data.get("worker_data", {})
             }
             db_data = []
             if "db_data" in gearman_data and self.source_name in gearman_data["db_data"]:
@@ -330,7 +331,7 @@ class KeyPeopleDiscover(object):
                 "company_dict" : company_dict
             }
             if not output["company_data"]:
-                print "No data found, website status code : ",resp.status_code
+                print "No data found"
         except Exception:
             print "ERROR in start()\n",traceback.format_exc()
             output = {

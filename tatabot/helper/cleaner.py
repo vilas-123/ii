@@ -5,10 +5,12 @@ class Cleaner(object):
 	def __init__(self):
 		self.synonym_list = {}
 		self.country_list = []
+		self.getsynonyms()
 		
 	def getsynonyms(self):
 		with open('helper/sysnonyms.json', 'r') as words:
 			self.synonym_list = json.load(words)
+			self.keys = self.synonym_list.keys()
 		with open('helper/country_db.json', 'r') as data:
 			country_names = json.load(data)
 			temp_list = country_names["country"]
@@ -18,8 +20,7 @@ class Cleaner(object):
 					
 	def synonymsMatch(self, comp_name, flag = False):
 		try:
-			self.getsynonyms()
-			keys = self.synonym_list.keys()
+			# self.getsynonyms()
 			pipe_list = ""
 			comp_name = re.sub(r'[()-]', ' ', comp_name.lower())
 			comp_name = re.sub(r'[\\\/.]', '', comp_name.lower())
@@ -27,7 +28,7 @@ class Cleaner(object):
 			comp_name = re.sub(r'[^a-zA-Z0-9& ]', '', comp_name.lower())
 			comp_name = re.sub(r'\s+', ' ', comp_name)
 			# print comp_name
-			for key in keys:
+			for key in self.keys:
 				temp_syn_list = self.synonym_list[key]
 				exp = self.regexList(temp_syn_list)
 				if flag:

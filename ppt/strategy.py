@@ -131,9 +131,12 @@ class StrategyPpt():
 
     def strategyDesign(self, strategy_data, ppt_name, data_link, path):
         # print "in strategyDesign"
+        more ="For More Details Click Below Source Link"
         if strategy_data:
             self.add_title_slide("Strategy",ppt_name, path)
+        ind = 0
         for data in strategy_data:
+            ind += 1
             slides, shapes = self.slide_shapes(11, source = data_link)
             text_frame = shapes.title.text_frame
             self.title_style(text_frame,"Strategy")
@@ -146,14 +149,19 @@ class StrategyPpt():
             if not addNewBox:
                 # for one table
                 addNewBox = False
-            heading = data["subtext"]["subtext"]
+            heading = data["subtext"]["subtext"]            
             if not addNewBox:
+                if len(heading[0]["subtext"]) > 6 : heading[0]["subtext"]= heading[0]["subtext"][0:6]
+                if ind == len(strategy_data): heading[0]["subtext"].append(more)
                 #center box upper
                 self.designRectangleHead(slides, shapes, left_dim = 0.6, top_dim = 3, width_dim = 2.5, height_dim = 1.5, text = heading[0]["heading"], font_size = 18,rgb_line = [210,105,3], rgb_background = [210,105,3])
                 #center box lower
                 self.designRectangleText(slides, shapes, left_dim = 3.1, top_dim = 2, width_dim = 10, height_dim = 4, text = heading[0]["subtext"] , font_size = 13, rgb_line = [210, 105, 30], rgb_background = [1, 1, 1], brightness_level = 1)
 
             else:
+                if len(heading[0]["subtext"]) > 4 : heading[0]["subtext"]=heading[0]["subtext"][0:4]
+                if len(heading[1]["subtext"]) > 4 : heading[1]["subtext"]=heading[1]["subtext"][0:4]
+                if ind == len(strategy_data): heading[1]["subtext"].append(more)
             # for two table
                 #left box upper
                 self.designRectangleHead(slides, shapes, left_dim = 0.6, top_dim = 2, width_dim = 2.5, height_dim = 1.5, text = heading[0]["heading"], font_size = 18,rgb_line = [210,105,3], rgb_background = [210,105,3])
@@ -163,6 +171,7 @@ class StrategyPpt():
                 self.designRectangleHead(slides, shapes, left_dim = 0.6, top_dim = 4.5, width_dim = 2.5, height_dim = 1.5, text = heading[1]["heading"], font_size = 18,rgb_line = [154, 205, 5], rgb_background = [154, 205, 5])
                 #right box lower            
                 self.designRectangleText(slides, shapes, left_dim = 3.1, top_dim = 4.2, width_dim = 10, height_dim = 2.5, text = heading[1]["subtext"] , font_size = 13, rgb_line = [154, 205, 50], rgb_background = [1, 1, 1], brightness_level = 1)
+
         self.prs.save(path + ppt_name+'.pptx')
 
         return path + ppt_name+'.pptx'

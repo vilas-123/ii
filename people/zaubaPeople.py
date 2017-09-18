@@ -48,7 +48,8 @@ class KeyPeopleZauba():
                     "https://www.zaubacorp.com"
                 ],
                 "company_data" : [],
-                "crawled_timestamp" : int(datetime.datetime.utcnow().strftime("%s"))
+                "crawled_timestamp" : int(datetime.datetime.utcnow().strftime("%s")),
+                "worker_data" : gearman_data.get("worker_data", {})
             }
             search_link = ""
             db_data = []

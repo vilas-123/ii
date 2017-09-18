@@ -83,7 +83,7 @@ class Runner(object):
             json_data = json.loads(gdata.data)
             print "data in feedback call",json_data
             self.loadrunner(json_data)
-        except:
+        except Exception:
             print "\n Error in feedbackCall : ", traceback.format_exc()
 
         return json.dumps({})
@@ -95,7 +95,7 @@ class Runner(object):
             json_data = json.loads(gdata.data)
             print "\n data in refresh call : ",json_data
             self.loadrunner(json_data)
-        except:
+        except Exception:
             print "\n Error in refreshCall : ", traceback.format_exc()
         return json.dumps({})
 
@@ -162,14 +162,12 @@ class Runner(object):
 
         print "in chat_worker run"
         json_data =  json.loads(job.data)
-
         socket_ID = json_data["uId"]
         self.writeChatLog(json_data)
         returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req" : False}
         returnvalue = []
         company_name = ""
         try:
-
             if "_id" not in json_data:
                 self.checkLoginObj()
                 if str(json_data["channel"]).lower() == "ui":
@@ -299,7 +297,8 @@ class Runner(object):
                         "socket_id" : json_data["uId"],
                         "channel":json_data["channel"],
                         "timestamp" : str(json_data["timestamp"]),
-                        "ppt_found" : found_flag,
+                        "ppt_found" : False,
+                        "feedback_flag" : json_data.get("feedback_flag", False),
                         "query" : ""
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
@@ -315,8 +314,8 @@ class Runner(object):
         self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
         self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
-        if found_flag:
-            self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
+        # if found_flag:
+        #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)
 
 

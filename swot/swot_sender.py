@@ -10,8 +10,9 @@ import time
 from common.mongo_get_store import MongoGetStore
 from socketIO_client import SocketIO
 from common.crawl_status_provider import cleanData
-from common.data_analyzer import DataAnalyzer
+# from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
+from swot.swot_analyzer import SwotAnalyzer
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 
@@ -25,7 +26,7 @@ class SWOTSender(object):
             self.worker_names = json.load(worker_names)
         self.threshold = -5
         self.cache_obj = PlatfromCacheDb()
-        self.data_analyzer_obj = DataAnalyzer()
+        self.data_analyzer_obj = SwotAnalyzer()
         self.mongo_obj = MongoGetStore()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -36,23 +37,27 @@ class SWOTSender(object):
 
     def swotSender(self, gjob, gdata):
         data_dict = json.loads(gdata.data)
-
+        print "call received"
         unique_id = data_dict["unique_id"]
         fresh_data_keys = data_dict[unique_id]["fresh_data_keys"]
         data_dict = cleanData(data_dict, unique_id)
         swot_format = json.load(open("./swot/swot_analysis.json", "r"))
         # swot_json = data_dict[unique_id].get("kable", swot_format)
+        feedback_flag = data_dict.get("feedback_flag", False)
         swot_json = data_dict[unique_id]
         ppt_found_flag = data_dict.get("ppt_found", False)
+        if feedback_flag: ppt_found_flag = False
         company_dict = data_dict["company_data"]
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]
+        update_flag = False
         bot_data_dict = {}
         company_name , company_id = "" , ""
         crawled_timestamp_dict = {}
-        data_changed = [True]
+        data_changed = []
         if company_dict:
             company_name = company_dict[0]["company_name"]
+            print "company_name : ",company_name
             company_id = company_dict[0]["id"]
 
         try:
@@ -64,7 +69,8 @@ class SWOTSender(object):
                         if skey in fresh_data_keys:
                             swot_json[skey] = self.swotConversion(sval, timestamp,skey)
 
-                swot_json, data_changed = self.data_analyzer_obj.swotAnalyzer(data_dict["stored_data"], swot_json)
+                if not ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]):
+                    swot_json, data_changed = self.data_analyzer_obj.analyzer(data_dict["stored_data"], swot_json)
                 replica_swot, final_swot, old_swot = self.mergeSwot(swot_json)
 
                 if fresh_data_keys:
@@ -84,16 +90,16 @@ class SWOTSender(object):
                 company_id = data_dict["platform_redis_data"]["company_id"]
 
         except Exception as e:
-            print "Exception in swot sender", traceback.format_exc(),e
+            print "Exception in swot sender", traceback.format_exc()
 
 
-
+        if any(data_changed): update_flag = True
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
- 
-        if not ppt_found_flag and not "ppt_flag" in data_dict:
 
+
+        if not ppt_found_flag and not "ppt_flag" in data_dict :
             if all(len(value)==0 for value in old_swot["swot"].values()):
                 old_swot = {}
 
@@ -106,7 +112,9 @@ class SWOTSender(object):
                     "socket_id" : data_dict["socket_id"],
                     "req_obj_kable" : data_dict["req_obj_kable"],
                     "req_obj_iv" : data_dict["req_obj_iv"],
-                    "req_obj_discover" : data_dict["req_obj_discover"]
+                    "req_obj_discover" : data_dict["req_obj_discover"],
+                    "feedback_flag": feedback_flag,
+                    "update_flag": update_flag
                     }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
@@ -209,7 +217,6 @@ class SWOTSender(object):
         return return_key, source_name, id_val, down_vote, upvote, net_result
 
     def mergeSwot(self, swot_json):
-
         swot_format = json.load(open("./swot/swot_analysis.json", "r"))
         replica_swot = deepcopy(swot_format)
         old_swot = deepcopy(swot_format)
@@ -234,7 +241,7 @@ class SWOTSender(object):
                         if swot_key == re.sub(r"@#@upvote.*$", "", inner_k) and inner_v:
                             sort_dict[skey][inner_k] = inner_v
                             break
-            
+
             best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortSwot(sort_dict)
 
             if best_score_key:
@@ -244,10 +251,10 @@ class SWOTSender(object):
                 select_sum_value = []
                 select_sum_key = "".join(select_sum_key)
                 if select_sum_key:
-                    
+
                     select_sum_value = swot_json[source_name]["swot"][select_sum_key]
-                    
-                
+
+
                 source_link = "".join(swot_json[source_name]["source_link"])
                 replica_element = {"id" : id_val,
                                     "downvote": down_vote,

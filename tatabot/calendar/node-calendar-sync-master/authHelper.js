@@ -1,6 +1,6 @@
-var clientId = 'f810de2b-87c6-47b5-b18a-dae753731460';
-var clientSecret = '7qpGqNQ9n08FFCoj2BqrwyK';   //RTD9xiorCdGcHj5vb6vbSYi
-var redirectUri = 'https://thelightapp.cloudapp.net:3001/authorize';
+var clientId = '1025b040-b0b3-4b06-b809-9b163ac6524b';
+var clientSecret = 'mjBCeFoZNvnP4uqpWHZeWKP';   //RTD9xiorCdGcHj5vb6vbSYi
+var redirectUri = 'https://192.168.1.142:3001/authorize';
 
 var scopes = [
   'openid',

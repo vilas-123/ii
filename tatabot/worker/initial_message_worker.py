@@ -1,5 +1,6 @@
 from gearman import GearmanWorker
 import random
+import MySQLdb
 import json
 import gearman
 from pymongo import MongoClient
@@ -11,21 +12,55 @@ class RandomMessage(object):
         self.worker = GearmanWorker(["localhost:4730"])
         self.config = json.load(open('../../web/config.json','r'))
         self.worker.register_task(str(self.config["initial_msg_worker"]), self.getString)
+        self.db = MySQLdb.connect("localhost", "root", "root", "tataDb", charset='utf8', use_unicode=True)
+        self.db.ping(True)
+        self.cursor = self.db.cursor()
         client = MongoClient()
+    
+    def generateMessage(self, data):
+        last_context_company = ""
+        last_context_person = ""
+        try:
+            user_id = data["user_id"]#change after completion
+            fetch_query = "SELECT company, flag, person_name FROM queryDb WHERE  channel = 'bot' and userId = " + str(user_id) + " ORDER BY id DESC"
+            self.cursor.execute(fetch_query)
+            results = self.cursor.fetchall()
+            
+            for query_row in results:
+                if query_row[1] == "Y" and (query_row[0] or query_row[2]):
+                    last_context_company = query_row[0]
+                    last_context_person = query_row[2]
+        except Exception as e:
+            print "Exception in generateMessage ", e
+        return last_context_company, last_context_person
 
     def getString(self, gearman, user_data):
+        
 
         data = json.loads(user_data.data)
+        last_context_company, last_context_person = self.generateMessage(data)
         print "\n data inside initial msg => ",data
         localtime = data['timestamp']
         text_str = ""
-
-        text_str_list = ["Hi, I am TATA MI Bot. I'm here to help you with marketing insights. <br>You can ask me information on any company that comes to mind.",
+        text_str_list = []
+        
+        if last_context_company and last_context_person:
+            text_str_list = ["Do you have any more query related to "+last_context_person+" of "+ last_context_company+" ?" ]
+        elif last_context_company or last_context_person:
+            if last_context_company:
+                text_str_list = ["Are you looking for "+last_context_company+" ?"]
+            elif last_context_person:
+                text_str_list = ["Do you want to know more about "+ last_context_person]
+        else:    
+            text_str_list = ["Hi, I am TATA MI Bot. I'm here to help you with marketing insights. <br>You can ask me information on any company that comes to mind.",
                         "Hi there, I'm TATA MI Bot. Welcome to Marketing Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
-        text_str_list_sharepoint = ["Hi, I am TATA Sharepoint Bot. I'm here to help you search documents on sharepoint. <br>You can ask me information on any company that comes to mind.",
-                        "Hi there, I'm TATA Sharepoint Bot. Welcome to Sharepoint Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
-        if data["token"] == "sharepointbot":
-            text_str_list = text_str_list_sharepoint
+        
+        # text_str_list_sharepoint = ["Hi, I am TATA Sharepoint Bot. I'm here to help you search documents on sharepoint. <br>You can ask me information on any company that comes to mind.",
+        #                 "Hi there, I'm TATA Sharepoint Bot. Welcome to Sharepoint Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
+        # if data["token"] == "sharepointbot":
+        #     text_str_list = text_str_list_sharepoint
+        
+        
         hour = int(localtime)
         if hour >= 4 and hour < 12:
             text_str = "<span>Good Morning.</span><br>" + random.choice(text_str_list)

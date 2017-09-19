@@ -36,6 +36,8 @@
   <script src="node_modules/highcharts/modules/data.js"></script>
 
   <script src="js/socket.js"></script>
+  <script src="/js/jstz.min.js"></script>
+  <script src="/js/autosize.min.js"></script>
   <script src="js/bot/index.js"></script>
   <script src="js/bot/common.js"></script>
   <script src="js/bot/custom.js"></script>
@@ -96,10 +98,11 @@
       <div class="main-nav">
         <!-- <div class="toggle"></div> -->
         <div class="main-nav-item"><a class="main-nav-item-link" href="#"><img src="images/bot/logo.png" alt="logo" class="site-logo"></a></div><span>|</span>
-        <div class="nav-mktng">Marketing Insights</div>		
+        <div class="nav-mktng">Marketing Insights</div>
         <div class="options">Communication Status <span><img class = "communications_status" src="images/bot/red-dot.png" align="Communication Status"></span></div>
-		<div class="notification">
-           <div class="notification_no">15</div>
+  		  <div class="notification">
+             <div class="notification_no">0</div>
+
         </div>
       </div>
     </div>
@@ -123,7 +126,7 @@
 
       <div class="inner" id="inner">
 	      <div class="content" id="content"><!-- style="display: none;" -->
-		     <div style="height: 80%"></div>
+		     <div style="height: 80%" class="space-div"></div>
           </div>
           <div class="bottom" id="bottom">
 
@@ -131,7 +134,7 @@
 
 
               </div>
-              <textarea class="input" id="input" cols="1" placeholder = "Type in any company name and I will fetch awesome information for you!"></textarea>
+              <textarea class="input" id="input" rows='1' cols="1" placeholder = "Type in any company name and I will fetch awesome information for you!"></textarea>
 
 			<div class="mic" id="mic" style="right: 70px"><img src="images/cHidSVu.gif"></div>
              <div class="send" id="send"><img src="images/bot/icon5.png"></div>
@@ -145,15 +148,14 @@
 
     </div>
 
-    
 
-    
+
+
 
 
           <div class="wrapper_graph">
           <div class = "logo_middle" style=""></div>
           <div class= "source_links"></div>
-
 
 
 
@@ -384,7 +386,7 @@
 			  </div>
 
 				<iframe id="pdf_show" style="width: 100%; height: 820px; display: none;" src=""></iframe>
-         </div>  
+         </div>
     </div>
 
 

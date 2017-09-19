@@ -301,7 +301,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   width: 100%;
   overflow: hidden;
   /*background-color: white;*/
-  position: relative;
+  /*position: relative;*/
 
   top:0px;
   left: 0%;
@@ -311,6 +311,19 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   -webkit-transition: 0.3s ease;
   transition: 0.3s ease;
 }
+
+
+.newNotification {    position: fixed;
+    bottom: 20px;
+    right: 10px;
+    background: #3D86C6;
+    border: 0px solid #3D86C6;
+    padding: 5px 10px;
+    z-index: 9999;
+    font-size: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,.4);
+    color: #fff;
+    display: none;}
 
 .wrapper_graph {
     height: 80%;
@@ -341,7 +354,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
  /* background:#d4e3f5;*/
   -ms-overflow-style: none;
   overflow: -moz-scrollbars-none;
-  position: relative;
+  /*position: relative;*/
   margin: -1px 0%;
   top:0%;
   height: 80%;
@@ -370,7 +383,7 @@ width: 100%;
    overflow: auto;
    height: 100%;
    padding: 10px 10px 0px 0px;
-   position: absolute;
+   /*position: absolute;*/
    bottom: 10px;
    }
 .nav {
@@ -470,7 +483,7 @@ width: 100%;
     width: calc(100% - 20px);
     position: absolute;
     left: 0px;
-    top: 13px;
+    bottom: 15px;
     padding: 0% 1%;
     resize: none;
     /*overflow: scroll;*/
@@ -499,7 +512,7 @@ width: 100%;
   color: #ffffff;
   bottom: 4px;
   right: 18px;
-  margin: 10px 0px 10px 10px;
+  /*margin: 10px 0px 10px 10px;*/
 }
 .bottom .mic {
   position: fixed;
@@ -511,7 +524,7 @@ width: 100%;
   color: #ffffff;
   bottom: -1px;
   right: 10px;
-  margin: 10px 0px 10px 10px;
+  /*margin: 10px 0px 10px 10px;*/
 }
 /*.bottom .send:before {
   content: ' ';
@@ -677,7 +690,9 @@ width: 100%;
     font-size: 9px;
     padding: 3px 5px;
     cursor: pointer;
-    display: none;}
+    display: none;
+  }
+
 
 
 
@@ -852,6 +867,13 @@ width: 100%;
 .annual-graphSec h4 {color: #333;}
 #anual_financial h3 , #quarterly h3 {text-align: center; padding-top: 30px; text-align: center;}
 #intent_chart {background: #fff;}
+
+.me .time-div {
+  font-size: 9px; clear: both; float: right; margin-right: 51px; margin-top: 8px;
+}
+
+.them .time-div {
+  font-size: 9px; clear: both; float: left; margin-left: 51px; margin-top: 8px;
 .newNotification {    position: fixed;
     bottom: 20px;
     right: 30px;

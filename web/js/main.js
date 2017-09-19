@@ -228,6 +228,17 @@ function heading_processor(key){
        return final_key;
    }
 
+function createSelectedCompany(data) {
+  html = '';
+  if(checkObject(data)){
+    if(data.company){
+      html += '<span style="font-weight:500; display:inline-block; padding-right: 10px;">Selected Company:</span><span class="company">'+data.company+'</span><a href="#" class="deselectCompany">x</a>';
+    }
+      html += '';
+  }
+  return html;
+}
+
 function setSource(sec, source){
     if(checkObject(source)){
       var html = '';
@@ -250,7 +261,6 @@ function setSource(sec, source){
 	}
         $('#'+sec+' .source').show();
           $('#'+sec+' .source').show();
-
 
         var a_tag = $('#'+sec+' .source .source-span');
 

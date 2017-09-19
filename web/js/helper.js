@@ -27,6 +27,7 @@ function countrySelector(data){
       var latestCount = 0;
       html += '<a href="#" class="notification_close">x</a><div class="clear"></div>';
       if(checkObject(data)){
+
             html += '<div class="newsContainer">';
             for(var row in data){
                   
@@ -58,6 +59,16 @@ function countrySelector(data){
       }      
       html += '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
       $("#newsContainer").html(html);
+      $('.newNotification').show();
+      setTimeout(function(){
+        $('.newNotification').hide();
+      }, 5000);
+
+      $('.newNotification').on('click', function(){
+        $(this).hide();
+        $('#newsContainer').show();
+        count_i=1;
+      });
       
       
       
@@ -66,6 +77,7 @@ function countrySelector(data){
       $('#news_notification').on('click', function(){            
             if(count_i==0){
                   $('#newsContainer').show();
+                  $('.newNotification').hide();
                   count_i=1;
             }else if(count_i==1){
                   $('#newsContainer').hide();

@@ -543,18 +543,35 @@ module.exports = function(connection) {
 
           var starttime;
           starttime = moment().utc().unix();
+          if (data.heading) {
+            var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
 
-          var sql = 'INSERT INTO ?? (??, ??, ??) VALUES (?, ?, ?)';
+            var params = [
+              "notificationDB",
+              "notification",
+              "heading",
+              "userId",
+              "createdOn",
+              data.comment,
+              data.heading,
+              data.id,
+              starttime
+            ];
+          } else {
+            var sql = 'INSERT INTO ?? (??, ??, ??) VALUES (?, ?, ?)';
 
-          var params = [
-            "notificationDB",
-            "notification",
-            "userId",
-            "createdOn",
-            data.comment,
-            data.id,
-            starttime
-          ];
+            var params = [
+              "notificationDB",
+              "notification",
+              "userId",
+              "createdOn",
+              data.comment,
+              data.id,
+              starttime
+            ];
+          }
+
+
 
           getquery(sql, params, function(err, sdata){
                if(err){
@@ -582,13 +599,24 @@ module.exports = function(connection) {
           },"insert");
 
         },
-        getNotificationforUser: function(type, user_id, cb){
-            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn    FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\'';
+        getNotificationforUser: function(params_data, cb){
+          if (params_data.limit) {
+              var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notification_userDB.send_flag    FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ?  ORDER BY notificationDB.createdOn DESC  LIMIT ?  OFFSET ?';
+
+              var params = [
+                params_data.user_id,
+                params_data.limit,
+                params_data.offset,
+              ];
+
+          } else {
+            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading,  notification_userDB.send_flag     FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\'';
 
             var params = [
-                  user_id,
+                  params_data.user_id,
             ];
-            console.log("in params",params);
+          }
+
         getResult(sql, params,0, function(err, data){
             if (err) {
               return cb && cb(err, null);

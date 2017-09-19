@@ -931,7 +931,11 @@ var Common = function () {};
                            }
                            console.log("user--",ofline_users);
                            if (!isEmpty(ofline_users)) {
-                              getStore.logDb.setNotificationLog({user_list: ofline_users, id:params.id, comment:params.comment}, function(){});
+                              var param = {user_list: ofline_users, id:params.id, comment:params.comment};
+                              if (params.heading) {
+                                  param['heading'] = params.heading;
+                              }
+                              getStore.logDb.setNotificationLog(param, function(){});
                            }
 
 
@@ -944,7 +948,11 @@ var Common = function () {};
                        } else {
                          //  no user is onlines
                           if (!isEmpty(params.user_list)) {
-                             getStore.logDb.setNotificationLog({user_list: params.user_list, id:params.id, comment:params.comment}, function(){});
+                            var param = {user_list: user_list, id:params.id, comment:params.comment};
+                            if (params.heading) {
+                                param['heading'] = params.heading;
+                            }
+                             getStore.logDb.setNotificationLog(param, function(){});
                           }
                        }
 
@@ -1044,15 +1052,19 @@ var Common = function () {};
 
             };
             /*
-            * this function used for get chat logs
+            * this function used for get notifications for a user
             * return data object
             */
-            Common.prototype.getNotificationforUser = function(type, getStore, user_id, t_zone, cb){
+            Common.prototype.getNotificationforUser = function(type, getStore, user_id, t_zone, limit, offset, cb){
                var params = {"type":type,"user_id":user_id};
+               if (limit) {
+                 params['limit'] = limit;
+                 params['offset'] = offset;
+               }
                var final_data = [];
                var last_timestamp = 0;
                console.log("____",params);
-                getStore.logDb.getNotificationforUser(type, user_id ,function(err, data){
+                getStore.logDb.getNotificationforUser(params ,function(err, data){
                     if (err) {
                         console.log("error",err);
                     } else {
@@ -1064,11 +1076,16 @@ var Common = function () {};
                                   final_obj['nid'] = data[i].nid;
                                   final_obj['time'] = createCalander(data[i].createdOn, t_zone);
                                   final_obj['notification'] = data[i].notification;
+                                  final_obj['heading'] = data[i].heading;
+                                  final_obj['flag'] = data[i].send_flag;
                                   final_data.push(final_obj);
+                                  if (last_timestamp <= 0 || last_timestamp > data[i].createdOn) {
+                                      last_timestamp = data[i].createdOn;
+                                  }
                               }
 
                             // console.log("all_chat",final_data,last_timestamp);
-                            cb(null,final_data);
+                            cb(null,{"data":final_data,"timestamp":last_timestamp});
 
                       } else {
                         cb(null,{});
@@ -1078,5 +1095,67 @@ var Common = function () {};
                 });
 
               };
+              /*
+              * this function used for save notification if user is offline and send online users socket
+              * return list of sockets
+              */
+              Common.prototype.sendNotification = function(params, getStore, redisclient, type, cb){
+
+                 var final_data = [];
+                 var ofline_users = [];
+                 var online_users = [];
+                 redisclient.get(type, function(err, reply) {
+                   if (err) {
+                       console.log("error",err);
+                       cb(err,null);
+                   } else {
+                       if (!isEmpty(reply)) {
+                         try {
+                           reply = JSON.parse(reply);
+                          console.log("reply", reply);
+                             // created for sorting
+                             var reply_array = [];
+                             var ids = [];
+                             for(var id in reply){
+                               ids.push(id);
+                             }
+                             if (ids.indexOf(params.id) !== -1) {
+                               var param = {user_list: ofline_users, id:params.id, comment:params.comment};
+                               if (params.heading) {
+                                   param['heading'] = params.heading;
+                               }
+                               getStore.logDb.setNotificationLog(param, function(){});
+                             }
+
+
+
+
+
+
+                           } catch (e) {
+                               console.log("error",e);
+                           }
+
+                           cb(null, online_users);
+
+                         } else {
+                           //  no user is onlines
+                            if (!isEmpty(params.user_list)) {
+                              var param = {user_list: user_list, id:params.id, comment:params.comment};
+                              if (params.heading) {
+                                  param['heading'] = params.heading;
+                              }
+                               getStore.logDb.setNotificationLog(param, function(){});
+                            }
+                         }
+
+                    }
+                  });
+
+              };
+
+
+
+
 
     module.exports = new Common();

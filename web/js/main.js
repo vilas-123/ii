@@ -2,7 +2,8 @@ var serverIp = '';
 var serverPort = '';
 var username = '';
 var bot_id_name = "";
-
+var offset = 0;
+var limit = 10;
 var comapny_name  = '';
 var people_tab="";
 $.ajax({
@@ -473,7 +474,7 @@ function enableTabs(tab,sec)
 {
     $('#'+tab).removeClass('disabled');
     $('#'+tab+' a').attr('data-toggle','tab');
-    if($('#'+tab).siblings(':not(.active)').length === 9){
+    if($('#'+tab).siblings(':not(.active)').length === 9 ){
         console.log("first tab",tab);
         $('#'+tab+' a').click();
     }
@@ -1045,8 +1046,26 @@ socket.on('ur_id', function(data) { //connected event
         //$('.loader').hide();
         //showAlert("<strong>No Data Found.</strong>");
     }
+
+    setTimeout(function(){
+        getNotification();
+    }, 500);
 });
 
+function getNotification(){
+  socket.emit("get_notifications", {t_zone:getTimeZone(), limit:limit, offset: offset});
+}
+
+/*
+* get notification fron server
+*/
+socket.on('platform_notifications', function(data) {
+    if (checkObject(data)) {
+        timestamp = data.notification_data.timestamp;
+        newsNotification(data.notification_data.data);
+
+    }
+});
 function changeStats(stats) {
     var status = stats.status;
 }

@@ -453,7 +453,7 @@ $(document).ready(function () {
         createChats(data.user_chat);
     }
     // after get history get notifications
-    setTimeout(function(){  
+    setTimeout(function(){
       socket.emit("get_notifications", {t_zone:getTimeZone()});
     }, 500);
 

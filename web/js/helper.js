@@ -20,50 +20,71 @@ function countrySelector(data){
 
       // $('.selectpicker').selectpicker('refresh');
     }
-    
-     
+
+    function createNotList(data){
+      var html = '';
+      var latestCount = 0;
+      offset = offset + data.length;
+      for(var row in data){
+
+            if(data[row].flag == 'N'){
+                latestCount += 1;
+                  if(data[row].heading){
+                        html += '<h3 class="blue_color">'+data[row].heading+'</h3>';
+                  }
+                  if(data[row].notification){
+                    html += '<p class="newsDetails blue_color">'+data[row].notification+'</p>';
+                  }
+                  if(data[row].time){
+                    html += '<div class="timing blue_color">'+data[row].time+'</div>';
+                  }
+            }else{
+                  if(data[row].heading){
+                  html += '<h3>'+data[row].heading+'</h3>';
+                  }
+                  if(data[row].notification){
+                        html += '<p class="newsDetails">'+data[row].notification+'</p>';
+                  }
+                  if(data[row].time){
+                        html += '<div class="timing">'+data[row].time+'</div>';
+                  }
+            }
+
+      }
+      return {html : html , count: latestCount};
+    }
     function newsNotification(data){
       var html = "";
+      var count_data = {};
       var latestCount = 0;
-      html += '<a href="#" class="notification_close">x</a><div class="clear"></div>';
-      if(checkObject(data)){
-            html += '<div class="newsContainer">';
-            for(var row in data){
-                  
-                  if(data[row].flag){
-                      latestCount += 1;                      
-                        if(data[row].heading){
-                              html += '<h3 class="blue_color">'+data[row].heading+'</h3>';
-                        }
-                        if(data[row].description){
-                          html += '<p class="newsDetails blue_color">'+data[row].description+'</p>';
-                        }
-                        if(data[row].time){
-                          html += '<div class="timing blue_color">'+data[row].time+'</div>';
-                        }                         
-                  }else{
-                        if(data[row].heading){
-                        html += '<h3>'+data[row].heading+'</h3>';
-                        }
-                        if(data[row].description){
-                              html += '<p class="newsDetails">'+data[row].description+'</p>';
-                        }
-                        if(data[row].time){
-                              html += '<div class="timing">'+data[row].time+'</div>';
-                        }   
-                  }
-                                                 
-            }
-            $('#notification_no').text(latestCount);            
-      }      
-      html += '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
-      $("#newsContainer").html(html);
-      
-      
-      
+      if (offset <= 0) {
+          html += '<a href="#" class="notification_close">x</a><div class="clear"></div>';
+          html += '<div class="newsContainer">';
+          if(checkObject(data)){
+
+
+               count_data = createNotList(data);
+               html += count_data.html;
+
+          }
+          html += '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
+          $("#newsContainer").html(html);
+          $('#notification_no').text(count_data.count);
+      } else {
+          count_data = createNotList(data);
+          $('#notification_no').text(count_data.count);
+          $('.newsContainer').append(count_data.html);
+
+
+      }
+
+
+
+
+
       //Opening closing news container scritp
       var count_i = 0;
-      $('#news_notification').on('click', function(){            
+      $('#news_notification').on('click', function(){
             if(count_i==0){
                   $('#newsContainer').show();
                   count_i=1;
@@ -73,13 +94,13 @@ function countrySelector(data){
                   $('#notification_no').text('0');
                   count_i=0;
             }
-                  
+
             });
-      
+
       //$(window).on('click', function(){
-      //      $('#newsContainer').hide();                        
+      //      $('#newsContainer').hide();
       //});
-      
+
       $('.notification_close').on('click' , function(){
                   $('#newsContainer').hide();
                   $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
@@ -88,14 +109,19 @@ function countrySelector(data){
       });
 
       $('#newsContainer , #news_notification').on('click',function(event){
-          event.stopPropagation();
-          
-      });
-      
-    }
+          //event.stopPropagation();
 
+      });
+      listenForScrollEvent($(".newsContainer"));
+
+    }
+    function listenForScrollEvent(el){
+        el.on("scroll", function(){
+            el.trigger("custom-scroll");
+        })
+    }
 $(document).ready(function(){
-      
+
       var newsdata  = [{"heading": "1 What is Lorem Ipsum?" , "description":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown", "time": "09:58", "flag":"latest"},
                         {"heading": "2 What is Lorem Ipsum?" , "description":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's e the 1500s, when an unknown", "time": "09:51" , "flag":"latest"},
                         {"heading": "3 What is Lorem Ipsum?" , "description":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text evan unknown", "time": "05:57"},
@@ -103,9 +129,25 @@ $(document).ready(function(){
                         {"heading": "5 What is Lorem Ipsum?" , "description":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since thewn", "time": "02:57"},
                         {"heading": "6 What is Lorem Ipsum?" , "description":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy te the 1500s, when an unknown", "time": "06:57"}
                   ];
-      
-      newsNotification(newsdata);
-      
-      
+
+      // newsNotification(newsdata);
+ // $(document).on('scroll','.newsContainer', function(){
+ //   console.log("pos===========", $(this).scrollTop());
+ //    if ($(this).scrollTop() == 0) {
+ //        socket.emit("get_notifications", {t_zone:getTimeZone(), limit:limit, offset: offset});
+ //    }
+ // });
+ $("body").on("custom-scroll", ".newsContainer", function(){
+    if (($(this).scrollTop() + $(this).prop('clientHeight')) == $(this).prop('scrollHeight')) {
+
+        getNotification();
+    }
+})
+
+
+
+
+
+
 
 });

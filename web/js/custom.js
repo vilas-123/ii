@@ -2130,6 +2130,15 @@ if (checkObject(data)) {
  }
 }
 
+/*
+* this function gets clients timezone
+* params --
+* return timezone
+*/
+function getTimeZone(){
+  return jstz.determine().name();
+}
+
 function createDownloadLink(link){
     //link  = "images/bar-graph.png";
     selected_tab_list = [];

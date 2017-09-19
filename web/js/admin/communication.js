@@ -345,7 +345,7 @@ function createChats(data){
       for(var row in data){
          var msg = {};
          if (data[row].answers) {
-             for(var sub_row in data[row].answers){
+            for (var sub_row=0; sub_row < data[row].answers.length; sub_row++) {
                msg['msg'] = data[row].answers[sub_row].answer;
                msg['aid'] = data[row].answers[sub_row].aid;
                msg['time'] = data[row].answers[sub_row].answertime;
@@ -583,6 +583,7 @@ $(document).ready(function(){
 
 
       }else{
+        console.log("no data");
         setTimeout(function(){
         $("#" + divId).siblings(".loaderOverlay").hide();
         $("#" + divId).siblings(".errorOverlay").show();

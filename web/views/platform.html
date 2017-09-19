@@ -135,13 +135,15 @@
                         	<label for="checkbox_overview"></label>
                     	</div>
                     	<a href="#sec1" aria-controls="home" role="tab"  >Company Overview</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 					<li role="presentation" class="disabled" id="finance" >
 						<div class="tabs_checkbox">
                         	<input id="checkbox_finance" name="tabList" value="finance" type="checkbox">
                         	<label for="checkbox_finance"></label>
                     	</div>
-                    	<a href="#sec2" aria-controls="profile" role="tab"  >Financial Overview</a>
+                    	<a href="#sec2" aria-controls="profile" role="tab">Financial Overview</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 					<li role="presentation" class="disabled" id="swot" >
 						<div class="tabs_checkbox">
@@ -149,6 +151,7 @@
                         	<label for="checkbox_swot"></label>
                     	</div>
                     	<a href="#sec3" aria-controls="messages" role="tab"  >SWOT</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 					<li role="presentation" class="disabled" id="strategy" >
 						<div class="tabs_checkbox">
@@ -156,6 +159,7 @@
                         	<label for="checkbox_strategy"></label>
                     	</div>
                     	<a href="#sec4" aria-controls="settings" role="tab"  >Strategy</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 					<li role="presentation" class="disabled" id="ict">
 						<div class="tabs_checkbox">
@@ -163,6 +167,7 @@
                         	<label for="checkbox_ict"></label>
                     	</div>
                     	<a href="#sec5" aria-controls="settings" role="tab"  >ICT</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 					<li role="presentation" class="disabled" id="people" >
 						<div class="tabs_checkbox">
@@ -170,6 +175,7 @@
                         	<label for="checkbox_people"></label>
                     	</div>
                     	<a href="#sec6" aria-controls="settings" role="tab"  >Key People</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 					<li role="presentation" class="disabled" id="development" >
 						<div class="tabs_checkbox">
@@ -177,6 +183,7 @@
                         	<label for="checkbox_development"></label>
                     	</div>
                     	<a href="#sec7" aria-controls="settings" role="tab"  >Recent Development</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 					<li role="presentation" class="disabled" id="geographical_presence" >
 						<div class="tabs_checkbox">
@@ -184,6 +191,7 @@
                         	<label for="checkbox_geographical_presence"></label>
                     	</div>
                     	<a href="#sec8" aria-controls="settings" role="tab"  >Geographical Presence</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 					<li role="presentation" class="disabled" id="client_relations" >
 						<div class="tabs_checkbox">
@@ -191,6 +199,7 @@
                         	<label for="checkbox_client_relations"></label>
                     	</div>
                     	<a href="#sec9" aria-controls="settings" role="tab"  >Client Relations</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 					<li role="presentation" class="disabled" id="vendor" >
 						 <div class="tabs_checkbox">
@@ -198,6 +207,7 @@
                         	<label for="checkbox_vendor"></label>
                     	</div>
                     	<a href="#sec10" aria-controls="settings" role="tab"  >Vendor Landscape</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 				</ul>
 				<!-- <iframe src="https://docs.google.com/gview?url=http://52.163.95.175:7054/docs/All/1498491150788.pptx&embedded=true" style="width:800px; height:500px;" frameborder="0"></iframe> -->
@@ -637,7 +647,7 @@
 <script src="node_modules/highcharts/modules/data.js"></script>
 <script src="js/world.js"></script>
 <script src="js/jquery.nicescroll.min.js"></script>
-
+<script src="/js/jstz.min.js"></script>
 <script src="js/typeahead.bundle.js"></script>
 <script src="js/dotdotdot.js"></script>
 <script src="js/helper.js"></script>

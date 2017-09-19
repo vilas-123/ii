@@ -231,13 +231,11 @@ class TataChatClass(object):
                 # redis_data = self.callLightAPI(user_query, redis_data,query_id)
 
 
-            # if not called_alice_flag and redis_data["company_dict"]:
-            #     self.update_company_dashboard(redis_data["company_dict"], query_id)
+            if not called_alice_flag and redis_data["company_dict"]:
+                self.update_company_dashboard(redis_data["company_dict"], redis_data["person_name"], query_id)
 
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]
-
-
 
             if person_name:
                 user_query = self.substitutePersonContex(user_query, person_name)
@@ -455,10 +453,11 @@ class TataChatClass(object):
                     redis_data = self.resetPersonContext(redis_data)
                     person_name = redis_data["person_name"]
         results = []
+
         if person_name_list:
             results = self.person_finder_obj.getCompany( person_name_list[0] )
-        else:
-            results = self.person_finder_obj.main(user_query)
+        # else:
+            # results = self.person_finder_obj.main(user_query)
         print "results: ", results
         
         if results:
@@ -676,10 +675,8 @@ class TataChatClass(object):
             try:
                 print "calling " + classifier_label +" worker..."
                 worker_name = str(self.worker_name_config[classifier_label])
-
                 if classifier_label in ["geographic", "recent_development", "overview", "swot"]:
                     worker_name = "tata_source_caller"
-                    
                     
                 # if classifier_label not in ["strategy"]:
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
@@ -694,6 +691,7 @@ class TataChatClass(object):
                 #     # self.gm_client.submit_job("tata_strategy", json.dumps(data_to_send_str), background = True)
                 
                 response_text = self.no_response
+                self.callRemainingWorkers(company_id, data_to_send, classifier_label)
             except Exception, e:
                 print traceback.format_exc()
         # print classifier_label, response_text
@@ -713,7 +711,7 @@ class TataChatClass(object):
                 print keys
                 if keys in ["geographic", "recent_development", "overview", "swot"]:
                     worker_name = "tata_source_caller"
-                print "calling for ppt ", worker_name
+                print "calling", worker_name
                 # list_of_jobs.append(dict(task=worker_name, data=json.dumps(data_to_send)))
 
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background= True)
@@ -735,6 +733,27 @@ class TataChatClass(object):
         #     data_present_flag = True
         # return data_present_flag
 
+    def callRemainingWorkers(self, company_id, data_for_gjob, current_worker):
+        print "calling remaining workers to fetch and store company data in redis"
+        redis_obj_platform_data = redis.StrictRedis(host='localhost', port=6379, db=5)
+        all_redis_keys = redis_obj_platform_data.keys()
+        existing_comp_data = [re.sub(r''+company_id+r'_','',key) for key in all_redis_keys if re.findall(r''+company_id+r'_',key)]
+        existing_comp_data.append(current_worker)
+        data_for_cache = deepcopy(data_for_gjob)
+        data_for_cache["query"] = ""
+        data_for_cache["channel"] = "save_cache"
+        data_for_cache["ppt_found"] = False
+        data_for_cache["feedback_flag"] = False
+        all_worker_list = ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor"]
+        remaining_workers = list(set(all_worker_list) - set(existing_comp_data))
+        for keys in remaining_workers:
+            data_for_cache["classifier"] = keys
+            worker_name = str(self.worker_name_config[keys])
+            if keys in ["geographic", "recent_development", "overview", "swot"]:
+                worker_name = "tata_source_caller"
+            print "\tcalling", keys,"worker"
+            self.gm_client.submit_job(worker_name, json.dumps(data_for_cache), background= True)
+        del redis_obj_platform_data
 
     def personReport(self, query, person_name, company_name):
         query_split, person_name_split = [],[]
@@ -778,6 +797,7 @@ class TataChatClass(object):
             #     ppt_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + mod_company_id + "/"+ pptname + ".pptx"
             #     response_text = "Please get the Report of <b>"+ company_name +"</b> here: " + ppt_path
             # else:
+            print "Calling all workers to generate PPT"
             self.callAllWorkers(data_to_send)
             response_text = "We are generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company"
         else:
@@ -1155,6 +1175,7 @@ class TataChatClass(object):
         else:
             print "------------------Submitting job to getKeyPeople--------"
             self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)
+            self.callRemainingWorkers(company_id, data_to_send, "people")
         return response_text, redis_data
 
     def checkWho(self, query):
@@ -1226,16 +1247,19 @@ class TataChatClass(object):
                     company_list = []
         return person_list, company_list
 
-    def update_company_dashboard(self, company_dict, qid):
+    def update_company_dashboard(self, company_dict, person_name, qid):
         try:
-            data_for_dashboard = {
-                "company": company_dict[0]["company_name"],
-                "country": company_dict[0]["country"],
-                "city": company_dict[0]["city"],
-                "qid": qid,
-                "flag": False
-            }
-            socketIO.emit("update_query_bot", data_for_dashboard)
+            if company_dict:
+                data_for_dashboard = {
+                    "person_name": person_name,
+                    "company": company_dict[0]["company_name"],
+                    "country": company_dict[0]["country"],
+                    "city": company_dict[0]["city"],
+                    "qid": qid,
+                    "flag": False
+                }
+                print json.dumps(data_for_dashboard, indent=4)
+                socketIO.emit("update_query_bot", data_for_dashboard)
         except Exception, e:
             print "Exception in update_company_dashboard:\n", traceback.format_exc()
 

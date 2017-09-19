@@ -256,7 +256,10 @@ class GenPPT(object):
                                       "company_name": existing_labels[label]["company_name"],
                                       "data_link" : existing_labels[label]["data_link"]}
                     tcsppt_obj = GenPPT()
-                    link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, mod_company_id, tcsppt_obj, save_in_other = True)
+                    try:
+                        link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, mod_company_id, tcsppt_obj, save_in_other = True)
+                    except Exception:
+                        print "ERROR in  >>>>>>>>>>>",label
 
             self.util_func["delete"](link, 0)
             # self.redis_obj.delete(company_id)

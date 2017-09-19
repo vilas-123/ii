@@ -154,7 +154,6 @@ class OverviewSender(object):
                                         }
 
                                 vendor["product_list"] = old_product_list
-                    self.cache_obj.storeTabData("vendor", company_id, final_data_dict, replica, crawled_timestamp_dict)
                 except Exception as er1:
                     print "Exception in pivotal merging", traceback.format_exc()
 
@@ -162,7 +161,7 @@ class OverviewSender(object):
                 final_data_dict = data_dict["platform_redis_data"]["company_data"]
                 replica = data_dict["platform_redis_data"]["replica"]
                 company_id = data_dict["platform_redis_data"]["company_id"]
-
+            self.cache_obj.storeTabData("vendor", company_id, final_data_dict, replica, crawled_timestamp_dict)
         except Exception as e:
             print "Exception in pivotal sender", traceback.format_exc()
 
@@ -198,7 +197,7 @@ class OverviewSender(object):
 
         if data_dict["channel"] in ["SFB"] :
 
-            if "ppt_flag" in data_dict and not data_dict["ppt_flag"]:
+            if "ppt_flag" in data_dict: #and not data_dict["ppt_flag"]:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
             # print "ppt_found_flag : ", ppt_found_flag, data_dict["ppt_flag"]
             # if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag:

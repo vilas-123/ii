@@ -51,7 +51,6 @@ class IctReceiver(object):
             data_dict["platform_redis_data"] = self.cache_obj.getTabData("ict", company_id)
             if data_dict["platform_redis_data"]:
                 crawl_status_list = data_dict["platform_redis_data"]["crawled_timestamp_dict"].values()
-
             if not data_dict["platform_redis_data"] or any(crawl_status_list):
                 req_obj = { "collection_name": self.config["ict_collection"],  "company_id": company_id }
                 records = self.mongo_obj.getCompanyData(req_obj)

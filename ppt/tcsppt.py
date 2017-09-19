@@ -173,12 +173,13 @@ class GenPPT(object):
                             if not ppt_exist_flag or generate_ppt:
                                 response = self.fullPptCreator(company_name, json_data, ppt_name, company_id)
                             socket = json_data["socket_id"]
+
                             if channel == "ui": # emit ppt to the location - tata
                                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                                 socketIO.emit("tata_ppt",dict(path = self.path + mod_company_id + "/" + str(ppt_name) + ".pptx", sId = socket_id))
                                 socketIO.disconnect()
                                 del socketIO
-                            else:# emit ppt to the location - tatabot
+                            elif channel == "SFB": # emit ppt to the location - tatabot
                                 print "emitting", response
                                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                                 socketIO.emit("ppt_created",json.dumps(response))

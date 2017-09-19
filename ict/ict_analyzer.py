@@ -6,7 +6,7 @@ class IctAnalyzer():
     
     
     def __init__(self):
-        pass
+        self.debug = 0
     
     def isDiffIct(self,stored_key_list,target_key_list):
         diff = False
@@ -26,10 +26,11 @@ class IctAnalyzer():
                     break
         else:
             diff = True
+        if self.debug :print "--------------------", diff
         return diff
                 
                 
-    def analyzer(self,stored_list,target_dict):
+    def analyzer(self, stored_list, target_dict):
         data_diff = True if not stored_list else False
         selected_dict = {}
         target_key_map = {}
@@ -59,6 +60,7 @@ class IctAnalyzer():
                     if diff_keys:
                         data_diff = True
                         temp_is_diff = True
+                        if self.debug :print "::::------>>>> 1"
                     else:
                         temp_is_diff = False
                         for key in source_crawled_data:
@@ -67,11 +69,13 @@ class IctAnalyzer():
                                 if isinstance(source_crawled_data[key],list) and self.isDiffIct(source_stored_data[key],source_crawled_data[key]):
                                     data_diff = True
                                     temp_is_diff = True
+                                    if self.debug :print "::::------>>>> 2"
                                     break
                                 
                                 elif isinstance(source_crawled_data[key],dict) and (list(set(source_stored_data[key].keys()).difference(set(source_crawled_data[key].keys())))):
                                     data_diff =True
                                     temp_is_diff = True
+                                    if self.debug :print "::::------>>>> 3"
                                     break
                                 
                                 elif isinstance(source_crawled_data[key],dict):
@@ -79,23 +83,27 @@ class IctAnalyzer():
                                         if segment not in source_stored_data[key]:
                                             data_diff = True
                                             temp_is_diff = True
+                                            if self.debug :print "::::------>>>> 4"
                                             break
                                         elif ("subSegment" in source_crawled_data[key][segment] and "subSegment" in source_stored_data[key][segment]) and self.isDiffIct(source_stored_data[key][segment]["subSegment"],source_crawled_data[key][segment]["subSegment"]):
                                             data_diff = True
                                             temp_is_diff = True
+                                            if self.debug :print "::::------>>>> 5"
                                             break
                 
                             else :
                                 data_diff = True
                                 temp_is_diff = True
+                                if self.debug :print "::::------>>>> 6"
                         if not temp_is_diff:
                             del target_dict[source_name][target_key_map[source_name]]
                             target_dict[source_name][data_key] = source_crawled_data
-                else:
+                elif source_stored_data:
                     target_dict[source_name][data_key] = source_stored_data
-                    data_diff = True
+                    data_diff = False
+                    if self.debug :print "::::------>>>> 6",source_name
     
-        print target_dict,data_diff
+        if self.debug :print ":::::-----------is diff ------->>>>>", data_diff
         return target_dict,[data_diff]
                     
                     

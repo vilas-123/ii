@@ -138,7 +138,8 @@ class TcsCalendar(object):
                                 # attendees_list =  self.getNameFromDesc(di["body"])
                                 # corrected_dict = json.loads(completed_job_request.result)
                             else:
-                                company_name, city, country = self.getCompanyName(attendee_dict["EmailAddress"]["Address"])
+                                # company_name, city, country = self.getCompanyName(attendee_dict["EmailAddress"]["Address"])
+                                company_name, city, country = "Light","pune","India"
                                 corrected_dict = {"name" : attendee_dict["EmailAddress"]["Name"], "email" : attendee_dict["EmailAddress"]["Address"], "company_name" : company_name, "city" : city, "country" : country}
                                 if corrected_dict:
                                     corrected_dict["old_timezone"] = di["start"]["TimeZone"]

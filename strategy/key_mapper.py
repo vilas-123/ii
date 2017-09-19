@@ -90,7 +90,7 @@ class KeyMapper(object):
     def run(self, data_dict, company_name, stripped_comp_name, url, crawler_source_name):
         try:
             print "Inside Key Mapper"
-            data_to_send_dict = {"data" : "", "source_link": ""}
+            data_to_send_dict = {"data" : {}, "source_link": ""}
             output_dict = {}
             # crawler_source_name = "ask_search"
             # extracted_data_dict = self.extract_data_calling_dict[crawler_source_name](url, data_dict)

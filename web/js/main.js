@@ -2,7 +2,8 @@ var serverIp = '';
 var serverPort = '';
 var username = '';
 var bot_id_name = "";
-
+var offset = 0;
+var limit = 10;
 var comapny_name  = '';
 var people_tab="";
 $.ajax({
@@ -83,6 +84,7 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 function convertDataForIntentChart(data){
   var categories_data =  [];
   var series_data = [];
+  var c20 = d3.scale.category20();
   var margin = {"top":10, "bottom":50, "left":80, "right":120};
   $('#intent_chart').show();
   var act_width = $( '#intent_chart').actual( 'outerWidth' );
@@ -95,13 +97,13 @@ function convertDataForIntentChart(data){
         sub_series["values"] = [];
         if (cnt <= 3) {
             if (cnt == 0) {
-                sub_series['mean'] = 50;    
+                sub_series['mean'] = 50;
             };
           sub_series["visible"] = true;
         } else {
           sub_series["visible"] = false;
         }
-
+        sub_series["color"] = c20(cnt);
         var count = 0;
       for(var sub_row in data[row]){
         //console.log(data[row][sub_row],"========", row);
@@ -117,6 +119,7 @@ function convertDataForIntentChart(data){
   console.log("data---------",series_data);
   $('#intent_chart').html("");
   $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
+
   createSvg('intent_chart', '450px', act_width);
   nv.addGraph(function() {
       chart = nv.models.lineChart((act_width - margin.right - margin.left))
@@ -136,33 +139,39 @@ function convertDataForIntentChart(data){
       chart.yAxis
           .tickSize(10)
           .axisLabel('')
-          .ticks(10)
+          .tickSize(10)
+        .ticks(10)
+        .tickFormat(function(d){
+          if (d == 50) {
+              return "Engagement Point"
+          }
+        })
 
-          .tickFormat(function(d) {
-              if (d == null) {
-                  return 'N/A';
-              }
-              return d3.format(',.2f')(d);
-          })
       ;
 
-    
-    
 
-       d3.select('#intent_chart_svg')
-          .datum(series_data)
-          .transition().duration(500)
-            .call(chart)
-            .each("end", function() {
 
-             
-                 d3.select('#intent_chart_svg .nv-y').selectAll('line').filter(function(d){
-          console.log("ticksss",d); return d ==  50;
-      }).style('stroke','#2C6596').style('stroke-width',3);     
-            });;
-    
 
-       
+
+      d3.select('#intent_chart_svg')
+         .datum(series_data)
+         .transition().duration(500)
+           .call(chart)
+           .each("end", function() {
+              console.log("innnnnn---------------");
+
+                d3.select('#intent_chart_svg .nv-y').selectAll('line').filter(function(d){
+                     console.log("ticksss",d); return d ==  50;
+                 }).style('stroke','#2C6596').style('stroke-width',3).style("stroke-dasharray", ("3, 3"));
+                // var rotateTranslate = d3.svg.transform().rotate(-90).translate(103, -16);
+                d3.select('#intent_chart_svg .nv-y').selectAll('text').attr("transform", "translate(-16,-113)rotate(-90)")
+                 d3.select("#intent_chart_svg g.nv-legendWrap").selectAll("g.nv-series")
+                   .filter(function(d) { return d.visible == false; })
+                   .each(function(d) {
+                       this.dispatchEvent(new Event("click"));
+                   });
+           });;
+
 
       nv.utils.windowResize(chart.update);
 
@@ -480,26 +489,27 @@ function showAlert(msg){
 }
 
 function enableTabs(tab,sec, flag)
-{    
+{
     // if(flag == true){
     //   $('#'+tab).removeClass('disabled');
     //   //$('#'+tab).addClass('active');
     // }else{
-    //   $('#'+tab).addClass('disabled'); 
-    //   //$('#'+tab).removeClass('active');       
+    //   $('#'+tab).addClass('disabled');
+    //   //$('#'+tab).removeClass('active');
     // }
 
     $('#'+tab).removeClass('disabled');
     $('#'+tab+' a').attr('data-toggle','tab');
 
 
+
     $('#'+tab+' a').attr('data-toggle','tab');
-    
+
     if($('#'+tab).siblings(':not(.active)').length === 9 && flag){
           console.log("first tab",tab);
           $('#'+tab+' a').click();
       }
-    
+
 }
 
 socket.on("tata_overview_to_ui", function(tata_overview){
@@ -1068,8 +1078,26 @@ socket.on('ur_id', function(data) { //connected event
         //$('.loader').hide();
         //showAlert("<strong>No Data Found.</strong>");
     }
+
+    setTimeout(function(){
+        getNotification();
+    }, 500);
 });
 
+function getNotification(){
+  socket.emit("get_notifications", {t_zone:getTimeZone(), limit:limit, offset: offset});
+}
+
+/*
+* get notification fron server
+*/
+socket.on('platform_notifications', function(data) {
+    if (checkObject(data)) {
+        timestamp = data.notification_data.timestamp;
+        newsNotification(data.notification_data.data);
+
+    }
+});
 function changeStats(stats) {
     var status = stats.status;
 }
@@ -1431,8 +1459,8 @@ jQuery( document ).ready(function() {
     $('#search_button').click(function() {
 
         //exportToPdf();
-        sendChat();  
-                
+        sendChat();
+
     });
 
 

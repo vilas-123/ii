@@ -175,57 +175,58 @@ class Runner(object):
         results = []
         
         try:
-            if "_id" not in json_data and not company_suggestions:
-                self.checkLoginObj()
-                if str(json_data["channel"]).lower() == "ui":
-                    company_name = self.comp_extractor_obj.getCompany(json_data["query"], "ui")
-                elif json_data["channel"] == "SFB":
-                    company_name = json_data["query"]
+            if "_id" not in json_data:
+                if not company_suggestions:
+                    self.checkLoginObj()
+                    if str(json_data["channel"]).lower() == "ui":
+                        company_name = self.comp_extractor_obj.getCompany(json_data["query"], "ui")
+                    elif json_data["channel"] == "SFB":
+                        company_name = json_data["query"]
+    
+                    # if not company_name:
+                    #     company_name = json_data["query"]
+                    if company_name:
+                        results = self.mongo_obj.getCompanyList(company_name)
+    
+                        if not results:
+                            print "no results mongo"
+                            results = self.searchResults(company_name, json_data["query"])
+                            results = [res for res in results if "city" in res]
+                            for comp_data in results:
+                                generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
+                                company_id = base64.b64encode(generate_id_string)
+                                comp_data["id"] = company_id
+                            self.mongo_obj.storeCompanyList(company_name, results)
+    
+                    self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
+                    
+                    if results:
+                        data = {"company_dict":[], "company_name":"", "searched_company":[]}
+                        data["searched_company"] = results
+                        data = self.default_company_obj.setDefaultCompany(company_name, [company_name], data)
+                        if data["company_dict"]:
+                            default_company = data["company_dict"][0]
+                            json_data["_id"] = default_company["id"]
+                            self.loadrunner(json_data)
+                            returnResult["select_req"] = True
+                            default_company = { k:v for k,v in default_company.items() if k in ["city","country","id","company_name"] }
+                            default_company["_id"] = default_company["id"]
+                            del default_company["id"]
+                            returnResult["returnvalue"] = returnvalue
+                            socketIO.emit("set_default_company", default_company)
 
-                # if not company_name:
-                #     company_name = json_data["query"]
-                if company_name:
-                    results = self.mongo_obj.getCompanyList(company_name)
-
-                    if not results:
-                        print "no results mongo"
-                        results = self.searchResults(company_name, json_data["query"])
-                        results = [res for res in results if "city" in res]
-                        for comp_data in results:
-                            generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
-                            company_id = base64.b64encode(generate_id_string)
-                            comp_data["id"] = company_id
-                        self.mongo_obj.storeCompanyList(company_name, results)
-
-                self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
-                
-                if results:
-                    data = {"company_dict":[], "company_name":"", "searched_company":[]}
-                    data["searched_company"] = results
-                    data = self.default_company_obj.setDefaultCompany(company_name, [company_name], data)
-                    if data["company_dict"]:
-                        default_company = data["company_dict"][0]
-                        json_data["_id"] = default_company["id"]
-                        self.loadrunner(json_data)
-                        returnResult["select_req"] = True
-                        default_company = { k:v for k,v in default_company.items() if k in ["city","country","id","company_name"] }
-                        default_company["_id"] = default_company["id"]
-                        del default_company["id"]
-                        returnResult["returnvalue"] = returnvalue
-                        socketIO.emit("set_default_company", default_company)
-
-            elif "_id" not in json_data and company_suggestions:
-                company_options = []
-                if "url_id" in json_data:
-                    company_options = json.loads(self.redis_obj.get(json_data["url_id"])) if json_data["url_id"] in self.redis_obj.keys() else []
-                else:
-                    company_options = json.loads(self.redis_obj.get(json_data["uId"])) if json_data["uId"] in self.redis_obj.keys() else []
-                if company_options:
-                    returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
-                    if str(json_data["channel"]) == "Calendar":
-                        returnResult["returnvalue"] = results
+                elif company_suggestions:
+                    company_options = []
+                    if "url_id" in json_data:
+                        company_options = json.loads(self.redis_obj.get(json_data["url_id"])) if json_data["url_id"] in self.redis_obj.keys() else []
                     else:
-                        returnResult["returnvalue"] = returnvalue
+                        company_options = json.loads(self.redis_obj.get(json_data["uId"])) if json_data["uId"] in self.redis_obj.keys() else []
+                    if company_options:
+                        returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
+                        if str(json_data["channel"]) == "Calendar":
+                            returnResult["returnvalue"] = results
+                        else:
+                            returnResult["returnvalue"] = returnvalue
                 req_obj_kable = pickle.dumps(self.req_obj_kable )
                 req_obj_iv = pickle.dumps(self.req_obj_iv)
                 req_obj_discover = pickle.dumps(self.req_obj_discover)

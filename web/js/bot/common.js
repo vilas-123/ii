@@ -1,8 +1,198 @@
 /*added for graph functionality*/
 
 
+/*
+* this function find outs current protocol
+* params --
+* return protocol
+*/
+function getProtocol(){
+  return window.location.protocol;
+}
+
+/*
+* this function gets clients timezone
+* params --
+* return timezone
+*/
+function getTimeZone(){
+  return jstz.determine().name();
+}
+
+/*
+* this function sets msg
+* params text, time string
+* return none
+*/
+
+function safeTextAppend(text, time, flag) {
+  var $content = $("#content");
+  if (flag) {
+    $content.find('.message-wrapper').first().find('.text-wrapper').html(text);
+    $content.find('.message-wrapper'). first().find('.time-div').html(time);
+  } else {
+    $content.find('.message-wrapper').last().find('.text-wrapper').html(text);
+    $content.find('.message-wrapper').last().find('.time-div').html(time);
+  }
+
+}
 
 
+/*
+ * send load history of msgs from server
+ * params null
+ * return null
+ */
+
+function createChats(data){
+  if (checkObject(data)) {
+
+    scroll_flag = true;
+    if($(".space-div").length)
+        $(".space-div").remove();
+    console.log("===",timestamp);
+    if (timestamp > 0) {
+      if(!jQuery(".scroll-div").length)
+          jQuery("#content").find(".message-wrapper:first").addClass("scroll-div");
+
+    }
+    timestamp = data.timestamp;
+    if (data.data) {
+
+
+      data = data.data;
+      for(var row in data){
+         var msg = {};
+         if (data[row].answers) {
+             for (var sub_row=0; sub_row < data[row].answers.length; sub_row++) {
+               msg['text'] = data[row].answers[sub_row].answer;
+               msg['aid'] = data[row].answers[sub_row].aid;
+               msg['time'] = data[row].answers[sub_row].answertime;
+
+               buildAppend(msg, 'bot', 1);
+             }
+         }
+         msg['text'] = data[row].query;
+         msg['qid'] = data[row].qid;
+         msg['time'] = data[row].querytime;
+         buildAppend(msg, 'user', 1);
+
+
+      }
+
+      scrollToDiv();
+  }
+
+  }
+
+}
+
+function scrollToDiv(){
+   scroll_flag = true;
+  if ($('.scroll-div').length) {
+    console.log("----------",$('.scroll-div').offset().top);
+    $('#content').animate({
+           scrollTop:$('.scroll-div').offset().top - 100 },
+           10);
+    $("#content").find(".scroll-div").removeClass("scroll-div");
+  }
+ else {
+   console.log("scroll", $("#content").prop("scrollHeight"));
+
+    setTimeout(function(){ $('#content').scrollTop($("#content").prop("scrollHeight")); }, 360);
+
+}
+}
+
+/*
+ * show notification count
+ * params count intiger
+ * return none
+ */
+ function HandleNotification(data){
+      var html = "";
+      var latestCount = 0;
+    if (checkObject(data)) {
+        var count = data.notification_data.length;
+        // $('.notification').attr('title' , '');
+        $('.notification_no').show();
+        $('.notification_no').html(count);
+        if($(".space-div").length)
+            $(".space-div").remove();
+
+          if(!jQuery(".scroll-div").length)
+              jQuery("#content").find(".message-wrapper:last").addClass("scroll-div");
+
+        for (var i = 0; i < data.notification_data.length; i++) {
+            console.log("dataaaa",data.notification_data[i]);
+            buildAppend({ text:data.notification_data[i].notification, time: data.notification_data[i].time },'bot', 0);
+        }
+        setTimeout(function(){
+          $('.newNotification').hide();
+          $('.notification_no').html("0");
+          $('.notification_no').hide();
+        }, 10000);
+
+    }
+
+    if ($('.scroll-div').length) {
+    var pos = $("#content").find('.scroll-div').offset().top - $("#content").find('.scroll-div').parent().offset().top + $("#content").find('.scroll-div').parent().scrollTop();
+      $('#content').animate({
+             scrollTop: pos - 150},
+             10);
+      $("#content").find(".scroll-div").removeClass("scroll-div");
+    }
+      $('.newNotification').on('click', function(){
+        $(this).hide();
+        $('.notification_no').html("0");
+        $('.notification_no').hide();
+        $('.notification').attr('title' , '0 notifications');
+      });
+
+
+
+    }
+
+/*
+ * get current time for append msgs
+ * params null
+ * return curent time string
+ */
+function getCurrentTime(){
+  var date = new Date();
+   var timestamp = date.toLocaleString('en-US', { hour: 'numeric',minute:'numeric', hour12: true });
+   return timestamp;
+}
+
+function buildAppend(message, type, flag) {
+  var buildHTML = new BuildHTML();
+  var $content = $('#content');
+  var msgHtml = ''
+  if (type == "bot") {
+    if (message.text.trim()) {
+        msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
+    }
+    message.text  = msgHtml
+    if (flag) {
+      $content.prepend(buildHTML.them(message.text));
+    } else {
+      $content.append(buildHTML.them(message.text));
+    }
+    console.log("text",message);
+    safeTextAppend(message.text, message.time, flag);
+    // animateText();
+  } else {
+    if (flag) {
+        $content.prepend(buildHTML.me(message.text));
+    } else {
+        $content.append(buildHTML.me(message.text));
+    }
+
+    safeTextAppend(message.text, message.time, flag);
+    // animateText();
+  }
+
+}
 
 
 // set finance data for graph in ui
@@ -495,7 +685,7 @@ function createTwitterchart(title, data, divId){
 
 	$('#'+divId).show();
 
-    var colors = Highcharts.getOptions().colors;
+    // var colors = Highcharts.getOptions().colors;
     var browserData = [];
     var dataLen = data.length;
     var total = 0.0;
@@ -507,114 +697,110 @@ function createTwitterchart(title, data, divId){
     browserData.push({
         name: row,
         y: parseFloat(data[row]),
-        color: colors[i]
+
     });
     i++;
   }
-  console.log("tweeter dataaa",browserData);
 
   // Create the chart
-  Highcharts.chart({
+  // Highcharts.chart({
+  //
+  //
+  //   chart: {
+  //       renderTo:divId,
+  //       type: 'pie',
+  //       height:300,
+  //       spacing: [0,0,0,0],
+  //
+  //
+  //   },
+  //
+  //   legend:{
+  //       enabled:false,
+  //
+  //   },
+  //
+  //   title: {
+  //       text:title,
+  //
+  //
+  //   },
+  //
+  //   yAxis: {
+  //       title: {
+  //           text: ''
+  //       }
+  //   },
+  //   plotOptions: {
+  //       pie: {
+  //           allowPointSelect: true,
+  //           shadow: false,
+  //
+  //       },
+  //        point: {
+  //                   events: {
+  //                       mouseOver: function(event) {
+  //                           this.slice(true);
+  //                       },
+  //                       mouseOut: function(event) {
+  //                           this.slice(false);
+  //                       }
+  //                   }
+  //        }
+  //   },
+  //   tooltip: {
+  //   formatter: function() {
+  //       return '</b><b>' + this.y + '%</b>';
+  //
+  //   }
+  // },
+  //    credits: {
+  //       enabled: false
+  //   },
+  //   series: [{
+  //
+  //       name: '',
+  //       data: browserData,
+  //
+  //       dataLabels: {
+  //           enabled: true,
+  //           style: {
+  //               width: '80px'
+  //           },
+  //       },
+  //       showInLegend: true
+  //
+  //
+  //
+  //
+  //
+  //   }]
+  // });
 
 
-    chart: {
-        renderTo:divId,
-        type: 'pie',
-        height:300,
-        spacing: [0,0,0,0],
 
 
-    },
+  var act_width = $( '#'+divId).actual( 'outerWidth' );
+  $('#'+divId).html("");
+  $('#'+divId).append('<h4>'+title+'</h4>');
+  createSvg(divId, '300px', act_width);
+  //console.log("graaaaa", make_data);
+  nv.addGraph(function() {
+        var chart = nv.models.pieChart()
+            .x(function(d) { return d.name })
+            .y(function(d) { return d.y })
+            .showTooltipPercent(true);
+            chart.showLegend(false);
+        d3.select("#"+divId+"_svg")
+            .datum(browserData)
+            .transition().duration(1200)
+            //.attr('width', width)
+            //.attr('height', height)
+            .call(chart);
+        // update chart data values randomly
 
-    legend:{
-        enabled:false,
-
-    },
-
-    title: {
-        text:title,
-
-
-    },
-
-    yAxis: {
-        title: {
-            text: ''
-        }
-    },
-    plotOptions: {
-        pie: {
-            allowPointSelect: true,
-            shadow: false,
-
-        },
-         point: {
-                    events: {
-                        mouseOver: function(event) {
-                            this.slice(true);
-                        },
-                        mouseOut: function(event) {
-                            this.slice(false);
-                        }
-                    }
-         }
-    },
-    tooltip: {
-    formatter: function() {
-        return '</b><b>' + this.y + '%</b>';
-
-    }
-  },
-     credits: {
-        enabled: false
-    },
-    series: [{
-
-        name: '',
-        data: browserData,
-
-        dataLabels: {
-            enabled: true,
-            style: {
-                width: '80px'
-            },
-        },
-        showInLegend: true
-
-
-
-
-
-    }]
-  });
-
-
-
-// var make_data = [];
-//   for (var i = 0; i < data.length; i++) {
-//     make_data.push({"name": data[i].country_name, "y": data[i].revenue});
-//   }
-//   var act_width = $( '#'+divId).actual( 'outerWidth' );
-//   $('#'+divId).html("");
-//   $('#'+divId).append('<h4>'+title+'</h4>');
-//   createSvg(divId, '300px', act_width);
-//   //console.log("graaaaa", make_data);
-//   nv.addGraph(function() {
-//         var chart = nv.models.pieChart()
-//             .x(function(d) { return d.name })
-//             .y(function(d) { return d.y })
-//             .showTooltipPercent(true);
-//             chart.showLegend(false);
-//         d3.select("#"+divId+"_svg")
-//             .datum(make_data)
-//             .transition().duration(1200)
-//             //.attr('width', width)
-//             //.attr('height', height)
-//             .call(chart);
-//         // update chart data values randomly
-
-//         return chart;
-//     });
+        return chart;
+    });
 }
 
 
@@ -694,10 +880,10 @@ function convertDataForIntentChart(data){
   };
 
    function createNormalPie(data, title, divId){
-  //   var make_data = [];
-  //   for (var i = 0; i < data.length; i++) {
-  //     make_data.push({"name": data[i].country_name, "y": data[i].revenue});
-  //   }
+    var make_data = [];
+    for (var i = 0; i < data.length; i++) {
+      make_data.push({"name": data[i].country_name, "y": data[i].revenue});
+    }
   //   console.log("graaaaa", make_data);
   //   $('#finance_chart').show();
   //   Highcharts.chart(divId, {
@@ -738,14 +924,11 @@ function convertDataForIntentChart(data){
   // });
 
 
-  var make_data = [];
-  for (var i = 0; i < data.length; i++) {
-    make_data.push({"name": data[i].country_name, "y": data[i].revenue});
-  }
+
   var act_width = $( '#'+divId).actual( 'outerWidth' );
   $('#'+divId).html("");
   $('#'+divId).append('<h4>'+title+'</h4>');
-  createSvg(divId, '300px', act_width);
+  createSvg(divId, '350px', act_width);
   //console.log("graaaaa", make_data);
   nv.addGraph(function() {
         var chart = nv.models.pieChart()

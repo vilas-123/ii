@@ -44,6 +44,9 @@ if (headers.split("\n").length > 4) {
     console.log(remote_ip)
 }
 
+
+
+
 function changeStats(stats) {
    console.log("status",status);
     var status = stats.status;
@@ -68,7 +71,8 @@ socket.on('connect', function(){
 
 socket.on('initial_msg', function(initial_msg){
     console.log("\n initial_msg = ", initial_msg);
-    $(".bot-welcome-text").append(initial_msg.response_text)
+    //$(".bot-welcome-text").append(initial_msg.response_text)
+    messenger.recieve(initial_msg.response_text);
 });
 
 
@@ -114,6 +118,7 @@ var Messenger = function () {
 
     this.me = 1; // completely arbitrary id
     this.them = 5; // and another one
+    console.log('adafdfadsffasfda sdf');
 
     this.onRecieve = function (message) {
       return console.log('Recieved: ' + message.text);
@@ -148,6 +153,7 @@ var Messenger = function () {
     var text = arguments.length <= 0 || arguments[0] === undefined ? '' : arguments[0];
 
     text = this.filter(text);
+
 
     if (this.validate(text)) {
       var message = {
@@ -194,9 +200,14 @@ var BuildHTML = function () {
     this.meClass = 'me';
     this.themClass = 'them';
   }
+
+        // var date = new Date();
+        // var time_stamp = date.getTime();
+        // console.log("time stamp", time_stamp);
+        //time_stamp = time_stamp /1000;
 //<div class="time">2.00 PM</div>
-  BuildHTML.prototype._build = function _build(text, who) {
-    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated bounceIn"></div>\n              <div class="' + this.textWrapper + '"></div>\n            </div>';
+  BuildHTML.prototype._build = function _build(text, who) {      
+    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated bounceIn"></div>\n              <div class="' + this.textWrapper + '"></div>\n            <div class="timing">afds</div></div>';
   };
 
   BuildHTML.prototype.me = function me(text) {
@@ -219,6 +230,28 @@ $(document).ready(function () {
   var $content = $('#content');
   var $inner = $('#inner');
   var myclick = $('#myclick');
+  //var chatboxHeight = $('.text-wrapper').innerHeight();
+
+
+  /******* mobile screen height calsulation*********/
+  var WindowHeight = $(window).innerHeight();
+  var Height =  WindowHeight;
+  $(".outer-wrapper").css('height' , Height);
+  $(".chat-window").css('height' , Height-110);
+  $(".inner").css('height' , ($(".chat-window").innerHeight() - 150));
+  $(".content").css('max-height' , ($(".chat-window").innerHeight() - 150));
+  console.log("+++", Height);
+
+  $(window).resize(function(){
+    var WindowHeight = $(window).innerHeight();
+    var Height =  WindowHeight;
+    $(".outer-wrapper").css('height' , Height);
+    $(".chat-window").css('height' , Height-110);
+    $(".inner").css('height' , ($(".chat-window").innerHeight() - 150));
+    $(".content").css('max-height' , ($(".chat-window").innerHeight() - 150));
+    console.log("+++", Height);
+  });
+
 
   function safeText(text) {
     $content.find('.message-wrapper').last().find('.text-wrapper').html(text);
@@ -264,7 +297,7 @@ $(document).ready(function () {
     console.log('recieving: ', message.text.length);
 
     var msgHtml = ''
-    if(message.text.length < 400) {
+    if(message.text.length < 1200) {
         if (message.text.trim()) {
             msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
             // if(owner === 'Bot'){
@@ -275,7 +308,7 @@ $(document).ready(function () {
             // }
         }
     }else{
-        msgHtml = '<div id="mydiv" class="smallChat"> <p>' + message.text + '</p><a id="myclick" class="morelink" href="#">Click to read more</a></div>';
+        msgHtml = '<div id="mydiv" class="smallChat"> <p>' + message.text + '</p></div><a id="myclick" class="morelink" href="#">Click to read more</a>';
         myclick = $('#myclick');
     }
     message.text  = msgHtml

@@ -5,17 +5,17 @@
   <title>MI Chat Bot</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <link rel="stylesheet" href="css/mobile/normalize.min.css">
-  <link rel='stylesheet prefetch' href='css/mobile/animate.min.css'>
-  <link rel="stylesheet" href="css/mobile/style.css">
-  <script src="js/mobile/modernizr.js" type="text/javascript"></script>
+  <link rel="stylesheet" href="/css/mobile/normalize.min.css">
+  <link rel='stylesheet prefetch' href='/css/mobile/animate.min.css'>
+  <link rel="stylesheet" href="/css/mobile/style.css">
+  <script src="/js/mobile/modernizr.js" type="text/javascript"></script>
 
   <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css?family=Ubuntu:300,400,500,700" rel="stylesheet">
-  <script src="../js/jquery.min.js" type="text/javascript"></script>
-  <script src="../js/bootstrap.min.js" type="text/javascript"></script>
-  <script src="../js/socket.js"></script>
-  <script src="js/mobile/index.js"></script>
+  <script src="/../js/jquery.min.js" type="text/javascript"></script>
+  <script src="/../js/bootstrap.min.js" type="text/javascript"></script>
+  <script src="/../js/socket.js"></script>
+  <script src="/js/mobile/index.js"></script>
 
 </head>
 <body>
@@ -26,11 +26,11 @@
           <div class="default-nav">
             <div class="main-nav">
               <div class="main-nav-item">
-               <a class="main-nav-item-link" href="#"><img src="images/mobile/logo.png" alt="logo" class="site-logo"></a>
+               <a class="main-nav-item-link" href="#"><img src="/images/mobile/logo.png" alt="logo" class="site-logo"></a>
                <div class="clear"></div><!-- <span class="divider">|</span> -->
                <div class="nav-mktng">Marketing Insights</div>
               </div>
-              <div class="options"><span><img src="images/status.png" align="Communication Status"></span></div>
+              <div class="options"><span><img src="/images/status.png" align="Communication Status"></span></div>
             </div>
           </div>
         </nav>
@@ -39,27 +39,40 @@
 <div class="outer-wrapper">
 <div class="right-logo-section"></div>
 <div class="chat-window">
-  <div class="bot-welcome-msg">
-  <div class="bot-welcome"><img src="images/mobile/icon6.png" alt="bot"></div>
-  <div class="bot-welcome-text">Hi there! I am TATA MI Bot.<br> Welcome to Marketing Insights <br>at <span>TATACOM</span></div></div>
+  <!-- <div class="bot-welcome-msg">
+  <div class="bot-welcome"><img src="/images/mobile/icon6.png" alt="bot"></div>
+  <div class="bot-welcome-text">Hi there! I am TATA MI Bot.<br> Welcome to Marketing Insights <br>at <span>TATACOM</span></div></div> -->
     <div class="wrapper">
       <div class="inner" id="inner">
         <div class="content" id="content"><!-- style="display: none;" -->
+
+          <!-- <div class="message-wrapper them">
+              <div class="circle-wrapper animated bounceIn"></div>
+              <div class="text-wrapper animated fadeIn">
+                <div class="bot-chat">
+                  <div class="well inner-bot-chat" id="bot-welcome-text">
+                    Hi there! I am TATA MI Bot.<br> Welcome to Marketing Insights at <span>TATACOM</span>
+                  </div>
+                </div>
+              </div>
+
+            </div> -->
+
 
          </div>
       <div class="bottom" id="bottom">
        <div class="filter-wrap" ><!-- style="display: none;" -->
 
          </div>
-        <textarea class="input" id="input" cols="1"></textarea>
-        <div class="send" id="send"><img src="images/mobile/icon5.png"></div>
+        <textarea placeholder="Type your message" class="input" id="input" cols="1"></textarea>
+        <div class="send" id="send"><img src="/images/mobile/icon5.png"></div>
       </div>
     </div>
     </div>
     </div>
     </div>
 </div>
-  <script src='js/jquery.min.js'></script>
+  <script src='/js/jquery.min.js'></script>
 
   <script>
 $(document).ready(function(){

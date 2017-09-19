@@ -228,16 +228,7 @@ function heading_processor(key){
        return final_key;
    }
 
-function createSelectedCompany(data) {
-  html = '';
-  if(checkObject(data)){
-    if(data.company){
-      html += '<span style="font-weight:500; display:inline-block; padding-right: 10px;">Selected Company:</span><span class="company">'+data.company+'</span><a href="#" class="deselectCompany">x</a>';
-    }
-      html += '';
-  }
-  return html;
-}
+
 
 function setSource(sec, source){
     if(checkObject(source)){
@@ -1080,6 +1071,58 @@ socket.on('ur_id', function(data) { //connected event
     }
 });
 
+function createSelectedCompany(data) {
+  html = '';
+  if(checkObject(data)){
+    html += '<span style="font-weight:500; display:inline-block; padding-right: 10px;">Selected Company:</span>';
+    html += '<div class="comp_country_city">';
+    if(data.company){
+      html += '<span class="company">'+data.company+'</span>';
+    }
+
+    if(data.city){
+      html += ', <span class="city">'+data.city+'</span>';
+    }
+
+    if(data.country){
+      html += ', <span class="country">'+data.country+'</span>';
+    }
+
+    html += '</div><a href="#" class="deselectCompany" id="deselect_Company">x</a>';
+  }
+  $('#selec_Comp').html(html);
+}
+
+function searchValComp(data) {
+  var searchVal = '';
+  if(data.company){
+    searchVal += data.company;    
+  }
+  if(data.city){
+    searchVal += data.city;    
+  }
+  if(data.country){
+   searchVal += data.country;     
+  }
+
+  $('#search_bar').val(searchVal);
+
+  if(data.id && data.company){
+    $('#search_bar').attr('data-com_id', data.id);
+    $('#search_bar').attr('data-com_name', data.company);
+  }
+}
+
+socket.on('set_company_platform', function(data){
+  createSelectedCompany(data);
+  searchValComp(data);
+});
+
+
+
+
+
+
 function changeStats(stats) {
     var status = stats.status;
 }
@@ -1216,6 +1259,7 @@ function clearData(){
     $(".class_sec8").html('');
     $(".class_sec9").html('');
     $(".class_sec10").html('');
+    $('.selec_Comp').html('');
     $(".dwnld-btn").hide();
     $("#ict_country").hide();
     $('#sec1').removeClass('active');
@@ -1347,6 +1391,21 @@ window.onresize = function(){ /*console.log("resizeddd!!!!!!");*/};
 
 
 jQuery( document ).ready(function() {
+
+  $('#deselect_Company').on('click', function(e){
+    e.preventDefault();
+    clearData();
+
+    var comp_id = $('#search_bar').attr('data-com_id');
+    var date = new Date();
+    var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+    date = new Date(timestamp);
+    var time_stamp = date.getTime();
+    time_stamp = time_stamp /1000;
+
+    var dataToSend = {'query': '', 'timestamp': time_stamp, "remote_ip":'localhost', 'comp_id': comp_id, 'not_this_comp': true};
+    socket.emit('message', dataToSend);
+  });
 
 
     $(document).mouseup(function(e)

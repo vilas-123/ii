@@ -1,6 +1,7 @@
-import json, re
+import json, re,time
 import pymongo
 from itertools import chain
+from fuzzywuzzy import fuzz
 import traceback
 
 class PersonFinder():
@@ -58,6 +59,21 @@ class PersonFinder():
 				elif db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',cleaned_query):
 					person_name = names_to_check[db_name]
 					break
+
+			if not person_name and sorted_check_names_list:
+				query_grams = self.getGrams(cleaned_query, 2, len(sorted_check_names_list[0]))
+				for db_name in sorted_check_names_list: 
+					for gram in query_grams:
+						partial_token_sort_ratio = fuzz.partial_token_sort_ratio(gram, db_name)
+						token_set_ratio = fuzz.token_set_ratio(gram, db_name)
+						if partial_token_sort_ratio > 90:
+							person_name = names_to_check[db_name]
+							break
+						elif token_set_ratio == 100:
+							person_name = names_to_check[db_name]
+							break
+					if person_name:
+						break
 
 			if not person_name:
 				key_peoples = [ each.lower().strip() for each in self.key_people_list if each.strip()]
@@ -147,6 +163,20 @@ class PersonFinder():
 		except Exception,e:
 			print "Error in findPerson: \n", traceback.format_exc()
 		return search_res
+
+	def find_ngrams(self, input_list, n):
+		return zip(*[input_list[i:] for i in range(n)])
+	
+	def getGrams(self, query, min_g, max_g):
+		query = str(query).lower()
+		filter_gram_list = []
+		for i in range(min_g, (max_g+ 1)):
+			ngrams_list = self.find_ngrams(query.split(), i)
+			for _tuple in ngrams_list:
+				filter_gram_list.append(" ".join(_tuple))
+		filter_gram_list = list(set(sorted(filter_gram_list)))
+		filter_gram_list.sort(key=lambda x:len(x.split()), reverse= True)
+		return filter_gram_list
 
 if __name__ == '__main__':
 	obj = PersonFinder()

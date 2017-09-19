@@ -73,6 +73,7 @@ class IctSender(object):
         return  data_Visualize_dict, replica_dict
 
     def sortData(self, di):
+        source_name, data_dict = "",{}
         try:
             result = []
             if "kable" in di and "pivotal" in di and di["kable"] and di["pivotal"]:
@@ -124,7 +125,7 @@ class IctSender(object):
                     crawled_timestamp_dict = self.getCrawledTimestamp(json_data[unique_id], crawled_timestamp_dict)
                     if "kable" in json_data[unique_id] and "pivotal" in json_data[unique_id]:
                         source_name, data_dict = self.sortData(json_data[unique_id])
-                        if source_name in json_data[unique_id]:
+                        if source_name and source_name in json_data[unique_id]:
                             kable_data = json_data[unique_id][source_name]
                             data_Visualize_dict, replica_dict  = self.cleanData(json_data[unique_id][source_name], source_name)
                     # if "pivotal" in json_data[unique_id]:

@@ -246,6 +246,7 @@ class IctPivotalCrawler(object):
         try:
             print "\n inside ictPivotalCrawler......"
             json_data = json.loads(gearman_job.data)
+            
             bySegement = {}
             by_function = []
             country_list = []
@@ -270,7 +271,6 @@ class IctPivotalCrawler(object):
             company_name , company_id = "" , ""
             timestamp = json_data["timestamp"]
             source_link = ""
-
             if crawl_status:
                 if "company_data" in json_data and json_data["company_data"] and "duns" in json_data["company_data"][0]:
                     duns_id = json_data["company_data"][0]["duns"]
@@ -283,16 +283,17 @@ class IctPivotalCrawler(object):
                         country_list , dump_mongo_list = self.processCountryITC(duns_id, timestamp,spend_country_data)
                         # if dump_mongo_list:
                             #call dump mongo
-                    company_data = {
-                        "ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_pivotal" : {
-                            "byFunction":by_function,
-                            "bySegment":bySegement,
-                            "byChannel":[],
-                            "source_link": [source_link] if source_link else [],
-                            "country_segment_list": dump_mongo_list
+                    if any([by_function, bySegement, dump_mongo_list]):
+                        company_data = {
+                            "ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_pivotal" : {
+                                "byFunction":by_function,
+                                "bySegment":bySegement,
+                                "byChannel":[],
+                                "source_link": [source_link] if source_link else [],
+                                "country_segment_list": dump_mongo_list
+                                }
                             }
-                        }
-
+                
                 if json_data["company_data"]:
                     if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
                     if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
@@ -300,6 +301,7 @@ class IctPivotalCrawler(object):
                     json_data["data"] = crawler_data["company_data"]
                     self.mongo_obj.storeCompanyData(deepcopy(crawler_data))
             else:
+            #     if any([data_from_mongo.get("byFunction", {}), data_from_mongo.get("bySegment", {}), data_from_mongo.get("country_segment_list", [])]):
                 json_data["data"] = data_from_mongo
         except Exception as e:
             print "\n Error in ictPivotalCrawler : ", traceback.format_exc()

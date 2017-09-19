@@ -47,6 +47,7 @@ function countrySelector(data){
                   }
                   if(data[row].time){
                         html += '<div class="timing">'+data[row].time+'</div>';
+
                   }
             }
 
@@ -82,11 +83,13 @@ function countrySelector(data){
 
 
 
+
       //Opening closing news container scritp
       var count_i = 0;
       $('#news_notification').on('click', function(){
             if(count_i==0){
                   $('#newsContainer').show();
+                  $('.newNotification').hide();
                   count_i=1;
             }else if(count_i==1){
                   $('#newsContainer').hide();

@@ -4,6 +4,24 @@ $(document).ready(function() {
 
 
 
+      $(document).on('mouseover','li.disabled', function(){ 
+      var comp_name = $('#search_bar').attr('data-com_name');
+      
+      if(comp_name && comp_name !== ''){
+        console.log("arati" , comp_name);
+        $(this).find('.dataLoading').show();
+        $('.dataLoading #company_name').text('"'+comp_name+ '"');
+      }            
+        
+      });
+      $(document).on('mouseout','li', function(){      
+        $(this).find('.dataLoading').hide();
+      });
+
+
+
+
+
     //tabs checkbox values collected in array
 
     $(document).on('change','#select_country',  function(){
@@ -143,6 +161,11 @@ $(document).ready(function() {
     $('.disabled a').on('click',function(e){
         e.preventDefault();
     });
+
+   
+
+  
+
     $('[data-toggle="popover"]').popover({
         placement : 'top',
         trigger : 'hover'
@@ -377,6 +400,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
     // enableTabs('finance','sec2');
     // createNormalPie(country_pie_dict, "test", "country_pie")
     // call_accordian(category_list.company_data , "#vendor_data");
+    
     // SWOT
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){

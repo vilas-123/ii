@@ -36,7 +36,8 @@ class GenPPT(object):
             self.worker_names = json.load(worker_names)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["tata_ppt"]),self.run)
-        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=15)
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        # self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=15)
         self.ttl = 88000
         self.functionCall = dict(
             client_relation = CrAndRdPpt().genrate_ppt,
@@ -143,16 +144,27 @@ class GenPPT(object):
                             mod_company_id = self.cleanCompanyId(company_id)
                             # link = self.functionCall[func_to_call](data,func_to_call,ppt_name, self.prs_default, mod_company_id, tcsppt_obj)
                         # check if ppt_name exists in redis
-                        redis_keys = self.redis_obj.keys(pattern = company_id)
-
+                        # redis_keys = self.redis_obj.keys(pattern = company_id)
+                        redis_keys = self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "getRedisKeys", "company_id" : company_id}))
+                        redis_keys = json.loads(redis_keys.result)
+                        redis_keys = redis_keys["result"]
+                        
                         if company_id not in redis_keys:
-                            self.redis_obj.setex(company_id, self.ttl, json.dumps({func_to_call:data}))
+                            # self.redis_obj.setex(company_id, self.ttl, json.dumps({func_to_call:data}))
+                            self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "setRedisData", "company_id" : company_id, "data_to_save" : {func_to_call:data}}))
                         # if present this will reflect the number of calls to be made
-                        existing_labels  = json.loads(self.redis_obj.get(company_id))
-                        if func_to_call not in existing_labels.keys():
-                            existing_labels[func_to_call] = data
-                            self.redis_obj.setex(company_id, self.ttl, json.dumps(existing_labels))
-                            existing_labels = json.loads(self.redis_obj.get(company_id))
+                        # existing_labels  = json.loads(self.redis_obj.get(company_id))
+                        existing_labels  = self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "getCompanyRedisData", "company_id" : company_id}))
+                        existing_labels  = json.loads(existing_labels.result)
+                        existing_labels  = existing_labels["result"]
+                        # if func_to_call not in existing_labels.keys():
+                        existing_labels[func_to_call] = data
+                        # self.redis_obj.setex(company_id, self.ttl, json.dumps(existing_labels))
+                        self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "setRedisData", "company_id" : company_id, "data_to_save" : existing_labels}))                        
+                        # existing_labels = json.loads(self.redis_obj.get(company_id))
+                        existing_labels  = self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "getCompanyRedisData", "company_id" : company_id}))
+                        existing_labels  = json.loads(existing_labels.result)
+                        existing_labels  = existing_labels["result"]
                             
                         print existing_labels.keys(),len(existing_labels.keys()), list(set(self.tab_names)-set(existing_labels.keys()))
                         if len(existing_labels.keys()) == self.max_calls :
@@ -173,19 +185,20 @@ class GenPPT(object):
                             if not ppt_exist_flag or generate_ppt:
                                 response = self.fullPptCreator(company_name, json_data, ppt_name, company_id)
                             socket = json_data["socket_id"]
+
                             if channel == "ui": # emit ppt to the location - tata
                                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                                 socketIO.emit("tata_ppt",dict(path = self.path + mod_company_id + "/" + str(ppt_name) + ".pptx", sId = socket_id))
                                 socketIO.disconnect()
                                 del socketIO
-                            else:# emit ppt to the location - tatabot
+                            elif channel == "SFB": # emit ppt to the location - tatabot
                                 print "emitting", response
                                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                                 socketIO.emit("ppt_created",json.dumps(response))
                                 socketIO.disconnect()
                                 del socketIO
                             print "call returned from fullPptCreator, clearing data from redis ..."
-                            self.redis_obj.delete(company_id)
+                            # self.redis_obj.delete(company_id)
             time_diff = relativedelta(datetime.datetime.now(), start_time)
             print "time taken : ", time_diff.minutes, ":", time_diff.seconds
         except Exception as e:
@@ -215,7 +228,10 @@ class GenPPT(object):
             channel = json_data["channel"]
             # gen_ppt = json_data["gen_ppt"]
             socket = json_data["socket_id"]
-            existing_labels  = json.loads(self.redis_obj.get(company_id))
+            # existing_labels  = json.loads(self.redis_obj.get(company_id))
+            existing_labels  = self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "getCompanyRedisData", "company_id" : company_id}))
+            existing_labels  = json.loads(existing_labels.result)
+            existing_labels  = existing_labels["result"]
             label = existing_labels.keys()
             prs = self.getPathWithID(self.all_dir, company_id)
             prs = prs + ppt_name + ".pptx"
@@ -243,7 +259,7 @@ class GenPPT(object):
                     link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, mod_company_id, tcsppt_obj, save_in_other = True)
 
             self.util_func["delete"](link, 0)
-            self.redis_obj.delete(company_id)
+            # self.redis_obj.delete(company_id)
             print "Final ppt :: ", link
             print "-----"*10
 

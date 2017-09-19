@@ -16,6 +16,7 @@ from common.get_proxy import GetProxyClass
 import pickle
 # from common.pivotal import Pivotal
 # from getCompanyName import CompanyName
+from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.extractor.company_identifier import CompanyIdentifier
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
@@ -24,6 +25,8 @@ from pymongo import MongoClient
 from socketIO_client import SocketIO
 import base64
 from tatabot.extractor.company_identifier import CompanyIdentifier
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class Runner(object):
     def __init__(self):
@@ -53,6 +56,7 @@ class Runner(object):
         self.cln_obj = Cleaner()
         # self.sites_to_search = ["iv"]
         self.multitask_obj = Multitasker()
+        self.default_company_obj = SetDefaultCompany()
         self.checkLoginObj()
         self.ttl = 88000
         with open("helper/companies_dict.json") as check_company_file:
@@ -163,58 +167,71 @@ class Runner(object):
         print "in chat_worker run"
         json_data =  json.loads(job.data)
         socket_ID = json_data["uId"]
+        company_suggestions = json_data.get("company_suggestions",False)
         self.writeChatLog(json_data)
         returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req" : False}
         returnvalue = []
         company_name = ""
+        results = []
+        
         try:
             if "_id" not in json_data:
-                self.checkLoginObj()
-                if str(json_data["channel"]).lower() == "ui":
-                    company_name = self.comp_extractor_obj.getCompany(json_data["query"], "ui")
-                    # company_name = self.com_name.getName(json_data["query"])
-                if not company_name:
-                    company_name = json_data["query"]
+                if not company_suggestions:
+                    self.checkLoginObj()
+                    if str(json_data["channel"]).lower() == "ui":
+                        company_name = self.comp_extractor_obj.getCompany(json_data["query"], "ui")
+                    elif json_data["channel"] == "SFB":
+                        company_name = json_data["query"]
+    
+                    # if not company_name:
+                    #     company_name = json_data["query"]
+                    if company_name:
+                        results = self.mongo_obj.getCompanyList(company_name)
+    
+                        if not results:
+                            print "no results mongo"
+                            results = self.searchResults(company_name, json_data["query"])
+                            results = [res for res in results if "city" in res]
+                            for comp_data in results:
+                                generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
+                                company_id = base64.b64encode(generate_id_string)
+                                comp_data["id"] = company_id
+                            self.mongo_obj.storeCompanyList(company_name, results)
+    
+                    self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
+                    
+                    if results:
+                        data = {"company_dict":[], "company_name":"", "searched_company":[]}
+                        data["searched_company"] = results
+                        data = self.default_company_obj.setDefaultCompany(company_name, [company_name], data)
+                        if data["company_dict"]:
+                            default_company = data["company_dict"][0]
+                            json_data["_id"] = default_company["id"]
+                            self.loadrunner(json_data)
+                            returnResult["select_req"] = True
+                            default_company = { k:v for k,v in default_company.items() if k in ["city","country","id","company_name"] }
+                            default_company["_id"] = default_company["id"]
+                            del default_company["id"]
+                            returnResult["returnvalue"] = returnvalue
+                            socketIO.emit("set_default_company", default_company)
 
-                results = self.mongo_obj.getCompanyList(company_name)
-
-                if not results:
-                    print "no results mongo"
-                    results = self.searchResults(company_name, json_data["query"])
-                    results = [res for res in results if "city" in res]
-                    for comp_data in results:
-                        generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
-                        company_id = base64.b64encode(generate_id_string)
-                        comp_data["id"] = company_id
-                    self.mongo_obj.storeCompanyList(company_name, results)
-
-
-                # results = [res for res in results if "city" in res]
-
-                # for comp_data in results:
-                #     generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
-                #     company_id = base64.b64encode(generate_id_string)
-                #     comp_data["id"] = company_id
-                self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
-                # print json.dumps(results, indent = 4)
-                if results:
-                    # with open("extract_company_name/learning_company_name.json","r") as readfile:
-                    #     jsonfile = json.load(readfile)
-                    # for each in map(lambda x:x["stripped_name"],results):
-                    #     if each not in jsonfile:
-                    #         jsonfile.append(each)
-                    # with open("extract_company_name/learning_company_name.json","w") as writefile:
-                    #     json.dump(jsonfile, writefile, indent = 4)
-                    returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
-                    if str(json_data["channel"]) == "Calendar":
-                        returnResult["returnvalue"] = results
+                elif company_suggestions:
+                    company_options = []
+                    if "url_id" in json_data:
+                        company_options = json.loads(self.redis_obj.get(json_data["url_id"])) if json_data["url_id"] in self.redis_obj.keys() else []
                     else:
-                        returnResult["returnvalue"] = returnvalue
+                        company_options = json.loads(self.redis_obj.get(json_data["uId"])) if json_data["uId"] in self.redis_obj.keys() else []
+                    if company_options:
+                        returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
+                        if str(json_data["channel"]) == "Calendar":
+                            returnResult["returnvalue"] = results
+                        else:
+                            returnResult["returnvalue"] = returnvalue
                 req_obj_kable = pickle.dumps(self.req_obj_kable )
                 req_obj_iv = pickle.dumps(self.req_obj_iv)
                 req_obj_discover = pickle.dumps(self.req_obj_discover)
                 req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
-
+                
                 returnResult["req_objects"] = dict(kable = req_obj_kable,
                                                    discover = req_obj_discover,
                                                    iv = req_obj_iv,
@@ -453,8 +470,47 @@ class Runner(object):
             except Exception:
                 print "Re-attempt in Pivotal Request :: "
         return search_data
+    
+    def setDefaultCompanyDict(self, kable_iv, query, company_name):
+        
+        try:
+            stripped_name = ""
+            ticker = ""
+            try:
+                stripped_name = self.cln_obj.synonymsMatch(str(company_name), True)
+            except Exception as f:
+                print "Error in stripped name generation", f
+                
+            try:
+                if stripped_name:
+                    ticker = self.tickerFinder(stripped_name)
+            except Exception as f:
+                print "Error in ticker generation", f
+                
+            company_dict = {
+                            "id": "",
+                            "city": "",
+                            "stripped_country": "",
+                            "company_url": "",
+                            "country": "",
+                            "stripped_name": stripped_name,
+                            "stripped_url": "",
+                            "company_name": company_name,
+                            "address": "",
+                            "ticker": ticker,
+                            "duns":"",
+                            "search_term": query,
+                            "site_link": dict(kable = "", iv = "", discover = "", pivotal="")
+                }
+            kable_iv.append(company_dict)
+        except Exception as e:
+            print "Exception in setDefaultCompanyDict", e, traceback.format_exc()
+
+        return kable_iv
+            
 
     def searchResults(self, query, original_query):
+        
         print "in searchResults"
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
@@ -486,6 +542,7 @@ class Runner(object):
             tmp_4 = filter(lambda each:not bool(re.search(r'\b' + each["search_term"].split()[0] + r'\b', each["stripped_name"])) ,tmp_2)
         kable_iv = tmp_1 + tmp_3 + tmp_4
         valz = self.inSpecialCase(original_query)
+        
         if valz:
             threshold = 80
             if not filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, kable_iv):
@@ -537,6 +594,7 @@ class Runner(object):
                     }
                     kable_iv.append(tmp_dict_company)
         # this code is used to assign id to each company for verification in next iteration.
+        
         for each in range(len(kable_iv)):
             kable_iv[each]["id"] = each
             for keys in data_template:
@@ -545,6 +603,11 @@ class Runner(object):
             if not kable_iv[each]["ticker"]:
                 kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each]["stripped_name"])
         print "leaving searchResults"
+        
+        if not kable_iv:
+            print "No search result found from structures sources. Generating default company dict..."
+            kable_iv  = self.setDefaultCompanyDict(kable_iv, original_query, query)
+            print "default company dict\n", kable_iv
         return kable_iv
 
     # def searchCaller(self, query, sitename):

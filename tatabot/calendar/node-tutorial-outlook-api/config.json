@@ -1,0 +1,17 @@
+{
+  "gearmanip" : "127.0.0.1",
+  "gearmanport" : 4730,
+  "webapp_ip" : "https://192.168.1.142",
+  "webapp_port" : "3001",
+  "api_endpoint" : "https://outlook.office.com/api/v2.0",
+  "timezone" : "India Standard Time",
+  "client_id" : "1025b040-b0b3-4b06-b809-9b163ac6524b",
+  "client_secret" : "mjBCeFoZNvnP4uqpWHZeWKP",
+  "scopes" : [
+                "openid",
+                "profile",
+                "offline_access",
+                "https://outlook.office.com/mail.read",
+                "https://outlook.office.com/calendars.readwrite"
+              ]
+}

@@ -71,6 +71,7 @@ class Decider():
             }
             socketIO.emit("update_answer_bot", data_for_dashboard)
             if data_for_dashboard["source"] != "SFB" and not suggestion:
+                data_for_dashboard["person_name"] = ""
                 data_for_dashboard["company"] = ""
                 data_for_dashboard["country"] = ""
                 data_for_dashboard["city"] = ""

@@ -115,6 +115,29 @@ class OverviewIVCrawler():
                             temp_location["TelephoneNumber"] = phone_no
                         sample_overview['overview']['geographic_presence'].append(temp_location)
                         sample_overview['sources'].append('https://my.insideview.com')
+                        
+                        try:
+                            if isinstance(sample_overview["overview"]["founder"], list):
+                                sample_overview["overview"]["founder"] = ", ".join(sample_overview["overview"]["founder"])
+                                
+                                
+                            country_list = sorted(list(set([location["Country"] for location in sample_overview["overview"]["geographic_presence"]])))
+                    
+                            address_keys = ["City", "Country"]
+                            address_list = []
+                            string = ""
+                    
+                            for loc in sample_overview["overview"]["geographic_presence"]:
+                                if "IsHeadOffice" in loc and loc["IsHeadOffice"]:
+                                    for a_key in address_keys:
+                                        if a_key in loc and loc[a_key]: address_list.append(loc[a_key])
+                                    break
+    
+                            if address_list: sample_overview["overview"]["headquarter"] = ", ".join(address_list)
+                            if country_list : string = "Located in " + ", ".join(country_list) 
+                            sample_overview["overview"]["geographic_presence"] = string
+                        except Exception as e:
+                            print "Exception in iv", e
                     # print json.dumps(sample_overview, indent = 4)
             except Exception as e:
                     print "Error caused in IV", e

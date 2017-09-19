@@ -3,19 +3,21 @@ import traceback
 import json
 import os
 import pythonwhois
-from getCompanyNameBySqarql import check_company_name
+# from helper.getCompanyNameBySqarql import check_company_name
 import datetime
 import pytz
 import shutil
 from copy import deepcopy
+from helper.company_api import CompanyAPI
 
 class TcsCalendar(object):
 
     def __init__(self):
         print "\n Inside Calendar Worker....."
-        self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
-        self.gearman_worker.register_task("tcs_calendar", self.main)
-        self.gm_client = gearman.GearmanClient(['localhost:4730'])
+        # self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
+        # self.gearman_worker.register_task("tcs_calendar", self.main)
+        # self.gm_client = gearman.GearmanClient(['localhost:4730'])
+        self.company_api = CompanyAPI()
 
     def writeJson(self, filename, dicti):
         try:
@@ -97,34 +99,37 @@ class TcsCalendar(object):
                 domain_name = mail_id.split("@")[1:]
                 if len(domain_name) > 0:
                     domain_name = domain_name[0]
-            details = pythonwhois.get_whois(domain_name)
-            if "contacts" in details and details["contacts"]:
-                for key in details["contacts"]:
-                    if isinstance(details["contacts"][key], dict):
-                        if 'city' in details["contacts"][key] and details["contacts"][key]['city']:
-                            city = details["contacts"][key]['city']
-                        if 'country' in details["contacts"][key] and details["contacts"][key]['country']:
-                            country = details["contacts"][key]['country']
-                        if "organization" in details["contacts"][key] and details["contacts"][key]["organization"]:
-                            company_name = details["contacts"][key]['organization']
-                            break
-            if not company_name:
-                company_name_list = check_company_name("http://www." + domain_name) #call sparql
-                if company_name_list:
-                    if "company_name" in company_name_list[0] and company_name_list[0]["company_name"]:
-                        company_name = company_name_list[0]["company_name"]
-                    if "city" in company_name_list[0] and company_name_list[0]["city"]:
-                        city = company_name_list[0]["city"]
-                    if "country" in company_name_list[0] and company_name_list[0]["country"]:
-                        country = company_name_list[0]["country"]
+            company_name,city,country = self.company_api.companyAPI(domain_name)
+            print "--------------------",company_name,city,country
+            # details = pythonwhois.get_whois(domain_name)
+            # if "contacts" in details and details["contacts"]:
+            #     for key in details["contacts"]:
+            #         if isinstance(details["contacts"][key], dict):
+            #             if 'city' in details["contacts"][key] and details["contacts"][key]['city']:
+            #                 city = details["contacts"][key]['city']
+            #             if 'country' in details["contacts"][key] and details["contacts"][key]['country']:
+            #                 country = details["contacts"][key]['country']
+            #             if "organization" in details["contacts"][key] and details["contacts"][key]["organization"]:
+            #                 company_name = details["contacts"][key]['organization']
+            #                 break
+            # if not company_name:
+            #     company_name_list = check_company_name("http://www." + domain_name) #call sparql
+            #     if company_name_list:
+            #         if "company_name" in company_name_list[0] and company_name_list[0]["company_name"]:
+            #             company_name = company_name_list[0]["company_name"]
+            #         if "city" in company_name_list[0] and company_name_list[0]["city"]:
+            #             city = company_name_list[0]["city"]
+            #         if "country" in company_name_list[0] and company_name_list[0]["country"]:
+            #             country = company_name_list[0]["country"]
         except Exception as e:
             print "\n Error in namefromMail : ", traceback.format_exc()
         return company_name,city,country
 
-    def main(self, job, gearman_job):
+    def main(self, json_data):
+        print "Inside Setter Calendar ............"
         try:
             self.data_path = './data/'+ datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%m_%d_%Y')
-            json_data = json.loads(gearman_job.data)
+            # json_data = json.loads(gearman_job.data)
             ans_dict = {"attendees_list" : [], "user_email" : json_data["user_email"], "asked_company_name" : [], "asked_id" : []}
             attendees_list = []
             for di in json_data["events"]:
@@ -138,8 +143,7 @@ class TcsCalendar(object):
                                 # attendees_list =  self.getNameFromDesc(di["body"])
                                 # corrected_dict = json.loads(completed_job_request.result)
                             else:
-                                # company_name, city, country = self.getCompanyName(attendee_dict["EmailAddress"]["Address"])
-                                company_name, city, country = "Light","pune","India"
+                                company_name, city, country = self.getCompanyName(attendee_dict["EmailAddress"]["Address"])
                                 corrected_dict = {"name" : attendee_dict["EmailAddress"]["Name"], "email" : attendee_dict["EmailAddress"]["Address"], "company_name" : company_name, "city" : city, "country" : country}
                                 if corrected_dict:
                                     corrected_dict["old_timezone"] = di["start"]["TimeZone"]
@@ -170,7 +174,9 @@ class TcsCalendar(object):
 
 
 if __name__ == "__main__":
-    TcsCalendar().gearman_worker.work()
+    # TcsCalendar().gearman_worker.work()
+    print "This is not a worker"
+
 
 # if not di["is_organizer"]:
 #     corrected_dict = {}

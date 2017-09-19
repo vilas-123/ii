@@ -976,6 +976,7 @@ socket.on("connected", function(data) {
       socket.on("initial_msg_send", function(data){
         if (data) {
             try {
+                data.user_id = socket.request.session.user_id;
                 user_data = JSON.stringify(data);
 
                 var job_first_msg = gearman_client.submitJob(initial_msg_worker, user_data);

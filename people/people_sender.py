@@ -427,6 +427,7 @@ class PeopleSender(object):
 		channel = data_dict.get("channel","")
 		data_from_redis = data_dict.get("db_data_source",False)
 		ppt_flag = data_dict.get("ppt_found", False)
+		ppt_flag_bot = data_dict.get("ppt_flag", False)
 		new_company_flag = False
 		dept_people = {}
 		replica = {}
@@ -465,7 +466,7 @@ class PeopleSender(object):
 								"channel" : channel,
 								"socket_id" : socket_id,
 								"ppt_found" : ppt_flag,
-								"ppt_flag": ppt_flag
+								"ppt_flag": ppt_flag_bot
 							}
 
 
@@ -525,7 +526,7 @@ class PeopleSender(object):
 										"channel" : channel,
 										"socket_id" : socket_id,
 										"ppt_found" : ppt_flag,
-										"ppt_flag": ppt_flag,
+										"ppt_flag": ppt_flag_bot,
 										"feedback_flag" : feedback_flag,
 										"update_flag" : is_diff
 								}
@@ -576,7 +577,7 @@ class PeopleSender(object):
 				socketIO.emit('tata_people', json.dumps(data_to_node))
 				print "emitting to ui"
 		elif channel.strip().lower() == "sfb":
-			if ppt_flag:
+			if ppt_flag_bot:
 				company_data_bot = data_to_node["people_data"].get("company_data",[])
 				bot_data_dict["data"] = company_data_bot
 				bot_data_dict["replica_data"] = replica

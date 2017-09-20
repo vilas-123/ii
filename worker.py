@@ -209,11 +209,8 @@ class Runner(object):
                             json_data["_id"] = default_company["id"]
                             self.loadrunner(json_data)
                             returnResult["select_req"] = True
-                            default_company = { k:v for k,v in default_company.items() if k in ["city","country","id","company_name"] }
-                            default_company["_id"] = default_company["id"]
-                            del default_company["id"]
                             returnResult["returnvalue"] = returnvalue
-                            socketIO.emit("set_default_company", default_company)
+                            self.sendSelectedCompany(default_company,socket_ID)
 
                 elif company_suggestions:
                     company_options = []
@@ -222,7 +219,7 @@ class Runner(object):
                     else:
                         company_options = json.loads(self.redis_obj.get(json_data["uId"])) if json_data["uId"] in self.redis_obj.keys() else []
                     if company_options:
-                        returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), results)
+                        returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), company_options)
                         if str(json_data["channel"]) == "Calendar":
                             returnResult["returnvalue"] = results
                         else:
@@ -237,6 +234,11 @@ class Runner(object):
                                                    iv = req_obj_iv,
                                                    agent3 = req_obj_agent3)
             else:
+                redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
+                comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
+                if comp_data:
+                    self.sendSelectedCompany(comp_data[0],socket_ID)
+                returnResult["returnvalue"] = returnvalue
                 self.loadrunner(json_data)
                 returnResult["select_req"] = True
             print json.dumps(returnResult)
@@ -244,6 +246,11 @@ class Runner(object):
         except Exception:
             print traceback.format_exc()
         return json.dumps(returnResult)
+
+    def sendSelectedCompany(self, comp_data, socket_ID):
+        selected_comp = { k:v for k,v in comp_data.items() if k in ["city","country","id","company_name"] }
+        selected_comp["socket_id"] = socket_ID
+        socketIO.emit("set_default_company", selected_comp)
 
 
     def pptNameCreator(self,pptName):

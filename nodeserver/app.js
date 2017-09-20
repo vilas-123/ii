@@ -174,7 +174,7 @@ function sendCallToPlatform(query_obj){
   var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);
   job.on("data", function(data){
      var jsonContent = JSON.parse(data);
-     //console.log("\n data from chat worker = ",jsonContent);
+     console.log("\n data from chat worker = ",jsonContent);
      var socket_id = jsonContent.sessionId;
      if (!jsonContent.select_req) {
          io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
@@ -732,9 +732,9 @@ socket.on("connected", function(data) {
       var input_timestamp = date.getTime();
       if (!data._id && !data.company){
           var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui", "remote_ip":data.remote_ip};
-          if (data.not_this_company && data.comp_id) {
-            query_obj['not_this_company'] = true;
-              query_obj['_id'] = data.comp_id;
+          if (data.company_suggestions && data.comp_id) {
+            query_obj['company_suggestions'] = true;
+              query_obj['company_id'] = data.comp_id;
           }
           sendCallToPlatform(query_obj);
       }else{
@@ -1665,9 +1665,10 @@ socket.on("connected", function(data) {
 
   // get calender event from outlook
   socket.on('set_default_company', function(data){
-      var socket_id = data.socket_id
+      var socket_id = data.socket_id;
+      console.log("========>",data)
       delete data.socket_id
-      io.to(socket.id).emit("set_company_platform", data);
+      io.to(socket_id).emit("set_company_platform", data);
   });
 
 

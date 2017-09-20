@@ -70,8 +70,8 @@ class Decider():
                 "source": log_data["channel"]
             }
             socketIO.emit("update_answer_bot", data_for_dashboard)
-
-            if data_for_dashboard["source"] != "SFB":
+            if data_for_dashboard["source"] != "SFB" and not suggestion:
+                data_for_dashboard["person_name"] = ""
                 data_for_dashboard["company"] = ""
                 data_for_dashboard["country"] = ""
                 data_for_dashboard["city"] = ""
@@ -185,7 +185,7 @@ class Decider():
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
                 self.writeChatLog(log_data)
-            
+
             if company_suggestions and channel_response:
                 response_text = channel_response
                 if channel == "light":

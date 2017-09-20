@@ -231,13 +231,11 @@ class TataChatClass(object):
                 # redis_data = self.callLightAPI(user_query, redis_data,query_id)
 
 
-            # if not called_alice_flag and redis_data["company_dict"]:
-            #     self.update_company_dashboard(redis_data["company_dict"], query_id)
+            if not called_alice_flag and redis_data["company_dict"]:
+                self.update_company_dashboard(redis_data["company_dict"], redis_data["person_name"], query_id)
 
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]
-
-
 
             if person_name:
                 user_query = self.substitutePersonContex(user_query, person_name)
@@ -1249,16 +1247,19 @@ class TataChatClass(object):
                     company_list = []
         return person_list, company_list
 
-    def update_company_dashboard(self, company_dict, qid):
+    def update_company_dashboard(self, company_dict, person_name, qid):
         try:
-            data_for_dashboard = {
-                "company": company_dict[0]["company_name"],
-                "country": company_dict[0]["country"],
-                "city": company_dict[0]["city"],
-                "qid": qid,
-                "flag": False
-            }
-            socketIO.emit("update_query_bot", data_for_dashboard)
+            if company_dict:
+                data_for_dashboard = {
+                    "person_name": person_name,
+                    "company": company_dict[0]["company_name"],
+                    "country": company_dict[0]["country"],
+                    "city": company_dict[0]["city"],
+                    "qid": qid,
+                    "flag": False
+                }
+                print json.dumps(data_for_dashboard, indent=4)
+                socketIO.emit("update_query_bot", data_for_dashboard)
         except Exception, e:
             print "Exception in update_company_dashboard:\n", traceback.format_exc()
 

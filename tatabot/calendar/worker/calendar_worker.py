@@ -5,12 +5,13 @@ import traceback
 import datetime
 from pytz import timezone
 import gearman
+from tatabot.calendar.helper.setter_calendar import TcsCalendar
 from pymongo import MongoClient
 
 class RenewAccessToken(object):
 
     def __init__(self):
-        self.config_dict = self.readJson("./config.json")
+        self.config_dict = self.readJson("./tatabot/calendar/node-tutorial-outlook-api/config.json")
         self.scopes = self.config_dict["scopes"]
 
         self.redirect_uri = self.config_dict["webapp_ip"] + ":" + self.config_dict["webapp_port"] + "/authorize"
@@ -35,21 +36,16 @@ class RenewAccessToken(object):
         #                         }
         self.timezone = "India Standard Time"
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
+        self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
+        self.gearman_worker.register_task("tcs_calendar", self.main)
         
-        with open("../../../web/config.json") as filename:
+        with open("./web/config.json") as filename:
             self.momgo_config = json.load(filename)
         self.client = MongoClient()
-        # self.source_db = self.client[str(self.momgo_config["mongo_data_dump_db"])]
+        self.source_db = self.client[str(self.momgo_config["mongo_data_dump_db"])]
         self.source_db = self.client["tata_company_data"]
-
-
-    def writeJson(self, filename, dicti = {}):
-        try:
-            with open(filename, "w") as wj:
-                json.dump(dicti, wj, indent = 4)
-        except Exception as e:
-            print "\n Error in writeJson : ", traceback.format_exc()
-
+        self.tcs_calender = TcsCalendar()
+    
     def readJson(self, filename):
         try:
             dicti = {}
@@ -110,7 +106,7 @@ class RenewAccessToken(object):
                 headers.update({ 'Content-Type' : 'application/json' })
                 response = requests.post(url, headers = headers, data = json.dumps(payload), params = parameters)
         except Exception as e:
-            print "\n Error in getEvents : {0}: {1}".format(response.status_code, response.text)
+            print "\n Error in makeApiCall" , traceback.format_exc()
         return response
 
     def getEvents(self, access_token, user_email):
@@ -121,7 +117,7 @@ class RenewAccessToken(object):
             else:
                 events_json = {}
         except Exception as e:
-            print "\n Error in getEvents : {0}: {1}".format(response.status_code, response.text)
+            print "\n Error in getEvents :", traceback.format_exc()
         return events_json
 
     def formatEventsJson(self, events_json, email, access_token):
@@ -155,32 +151,22 @@ class RenewAccessToken(object):
     def updateCookies(self, email_id, response_json):
         try:
             print "-------------------------------",email_id,"+++++++++++++++++",response_json
-            # cookies_dict = self.readJson("./cookies.json")
-            # if email_id in cookies_dict:
-            source_collection = self.source_db["callender"]
-            # cookies_dict = source_collection.find_one({"email": email_id})
-            # if cookies_dict:
-            #     cookies_dict["access_token"] = response_json["access_token"]
-            #     cookies_dict["refresh_token"] = response_json["refresh_token"]
-            #     expiry_date = datetime.datetime.now() + datetime.timedelta(seconds = response_json["expires_in"])
-            #     expiry_date_string = datetime.datetime.strftime(expiry_date,"%a %b %d %Y %H:%M:%S GMT+0530 (IST)")
-            #     cookies_dict["expiry_date"] = expiry_date_string
-            #     cookies_dict["email"] = email_id
+            source_collection = self.source_db["tata_calendar_credentials"]
             source_collection.update({"email" : email_id}, response_json, upsert = True)
-                # self.writeJson("./cookies.json", cookies_dict)
         except Exception as e:
             print "\n Error in updateCookies :", traceback.format_exc()
 
-    def main(self):
+    # def main(self, gearman_job):
+    def main(self, job, gearman_job):
         response_json = {}
         events_json = {}
         formatted_events_json = {}
-        source_collection = self.source_db["calender"]
-        all_cookies_dict = source_collection.find({})
-        # print "in main and read cookies json :  : ", cookies_dict
-        for cookies_dict in all_cookies_dict:
+        cookies_dict = json.loads(gearman_job.data)
+        # cookies_dict = gearman_job
+        try:
             if cookies_dict:
                 email_id = cookies_dict["email"]
+                expiry_date = cookies_dict["expiry_date"]
                 expiration_time_obj = datetime.datetime.strptime(cookies_dict["expiry_date"], "%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
                 current_time_obj = datetime.datetime.now().replace(tzinfo=timezone('Asia/Kolkata'))
                 current_time_obj = current_time_obj.strftime("%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
@@ -197,12 +183,25 @@ class RenewAccessToken(object):
                             formatted_events_json = self.formatEventsJson(events_json, email_id, response_json["access_token"])
                             print "got formatted json"
                             if formatted_events_json:
-                                print "going into gearman job to calendar worker"
-                                update_response = self.gm_client.submit_job('tcs_calendar',json.dumps(formatted_events_json))
-                                if update_response and update_response.result:
+                                print "Going to setter calender for ::: ",email_id," :::::"
+                                # update_response = self.gm_client.submit_job('tcs_calendar',json.dumps(formatted_events_json))
+                                update_response = self.tcs_calender.main(formatted_events_json)
+                                if update_response: #and update_response.result:
                                     print "job completed : updated response"
+                        response_json["expiry_date"] = expiry_date
+                        response_json["email"] = email_id
                         self.updateCookies(email_id, response_json)
+        except Exception:
+            print "Exception In Main :", traceback.format_exc()
+        return "information received"
 
 if __name__ == '__main__':
-    obj = RenewAccessToken()
-    obj.main()
+    # obj = RenewAccessToken()
+    # dd = {
+    # "access_token" : "EwAQA+l3BAAUWm1xSeJRIJK6txKjBez4GzapzqMAARVy2eoc8XePzTSjCcqem3Zm6OECxuGZi0vef9SmMRVLkw4Co4pwbPvZzQI2THToynPqNhc0m15pw3OJOY6n6rTmbgYeh772Vij3Qphc+OogvThC/KQjLvajRRCKsTAiLucuEXegaN2mMNti7pjkhnzu9iwu+IMf9r+5tYwSoO6ycFc53AH9kylpeIHUlFeW3I0VwBW56TLYhoUS2Ker+oGiWBT60KTAPADLzLoHkPZu4uyRsyY8eU0A1tARoH7sND3cY/DfVMH9QulwlAjdH527HFAalfrVtPVANWz0L2hlhikP3OhVOJ7dZk5aFkVS70GAqdwY2Ljya77pTWayYtsDZgAACD7F+TMYUPDZ4AF1GwLUnw8BWDmWGJeq9+uaLE9OeI4amSZw+amIe0VhjJp1Yzkd+NyuKtp3UNuxWX8cLIH5+3LPbd13r5dG/jSg3Yy1xou/RGbNPKgObltr9/w2AOFDYn7l8xKGNuQuyb0etR+IGofdglghi+rGfoKaEiCZjnLysPSOfv8eT0GdmuvVicwYamLLILDhNqNz/AVBOhbl7JYjlD1/xACn7EFZsblW/LNmoeWHI2hbD6ZrqzxWxSbPJP1Y2GKUbhSACmY0dI/2Jh1XpnjYYbqWh7BwtjS9CE2fWIutAel+yWx8GwR4MtZtOaGVHxpE+RF6Etnd9Zq0g8M1yzqI7JcEWFC21OjBs1KOWVvafZdqtTj8x3ukhAsXIotZ0ZsVicR7usGe2m6et8vIVz6WzsCQjc59+gn4ZmvQ0emGi6J7tKntBmW5GKINU2As2K4y+v8FvhMlLTcA/+Ke2QeYoPtErpFnO9v6Woctxsv0ONkyaytAHYn7V7He5NhDWAE66Jo/mcW6yR+5b1JQvPLsQiupoY5jjLWPsCK2PiiFl5xlutY1tqDno72rOKPUsXwLhAeJQ4oNtremnDU3foJt/0+fXsaOf5q401KNeXm6d6R2svdohjY+lBPpDLWOAG7l82g6UtMVAg==",
+    # "refresh_token" : "MCR1A4NfXvIGpiitHVrRhBMRTixxRDagszMWH7En7NzGUunUpc4HyDpNJsviePUgZniW!UgLeeZvCDGrwlxZXkftE*zQWddDZfO8e*3MgeXEIgXjYNs2baaKXc8jCyFdG8rLjGGxR!ssIRMR39g94!QFEDs!dyixUW7*LvcGR5!9iiKPSQV0zqbG2KDolb!ZnHUwP67FfIdyZRsZep1qwt*XCnd6grrxThSO98p5JaM0zUwFZQ7Uux0DQy!8yBeLQ*B30psRW!ZnBBFiNhgWeATxfh8ZZSZy1Q6pZKMtLfzEdPuCSNJYL9gfrBdCjzdz8EdVp02S8vktl1QglUpqdu6CV8cLYZQ6RyYF3cLwi1gapSAm6!gQZ7QF9XTDm6QAuedFGwBBKVoFFtVSeJuFxW3ZXNAh5uMQQIheJv9*WRbQswup6Zv6FGmc967K8Ljp*U6LdJwkBdu6MkvXiEWhHzOTz7*t2MoqaScnHCIT0ox!R",
+    # "expiry_date" : "Tue Sep 19 2017 12:43:53 GMT+0530 (IST)",
+    # "email" : "sonali147@outlook.com"
+    # }
+    # obj.main(dd)
+    RenewAccessToken().gearman_worker.work()

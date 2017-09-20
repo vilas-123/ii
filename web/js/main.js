@@ -2,7 +2,8 @@ var serverIp = '';
 var serverPort = '';
 var username = '';
 var bot_id_name = "";
-
+var offset = 0;
+var limit = 10;
 var comapny_name  = '';
 var people_tab="";
 $.ajax({
@@ -83,6 +84,7 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 function convertDataForIntentChart(data){
   var categories_data =  [];
   var series_data = [];
+  var c20 = d3.scale.category20();
   var margin = {"top":10, "bottom":50, "left":80, "right":120};
   $('#intent_chart').show();
   var act_width = $( '#intent_chart').actual( 'outerWidth' );
@@ -95,13 +97,13 @@ function convertDataForIntentChart(data){
         sub_series["values"] = [];
         if (cnt <= 3) {
             if (cnt == 0) {
-                sub_series['mean'] = 50;    
+                sub_series['mean'] = 50;
             };
           sub_series["visible"] = true;
         } else {
           sub_series["visible"] = false;
         }
-
+        sub_series["color"] = c20(cnt);
         var count = 0;
       for(var sub_row in data[row]){
         //console.log(data[row][sub_row],"========", row);
@@ -117,6 +119,7 @@ function convertDataForIntentChart(data){
   console.log("data---------",series_data);
   $('#intent_chart').html("");
   $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
+
   createSvg('intent_chart', '450px', act_width);
   nv.addGraph(function() {
       chart = nv.models.lineChart((act_width - margin.right - margin.left))
@@ -136,33 +139,39 @@ function convertDataForIntentChart(data){
       chart.yAxis
           .tickSize(10)
           .axisLabel('')
-          .ticks(10)
+          .tickSize(10)
+        .ticks(10)
+        .tickFormat(function(d){
+          if (d == 50) {
+              return "Engagement Point"
+          }
+        })
 
-          .tickFormat(function(d) {
-              if (d == null) {
-                  return 'N/A';
-              }
-              return d3.format(',.2f')(d);
-          })
       ;
 
-    
-    
 
-       d3.select('#intent_chart_svg')
-          .datum(series_data)
-          .transition().duration(500)
-            .call(chart)
-            .each("end", function() {
 
-             
-                 d3.select('#intent_chart_svg .nv-y').selectAll('line').filter(function(d){
-          console.log("ticksss",d); return d ==  50;
-      }).style('stroke','#2C6596').style('stroke-width',3);     
-            });;
-    
 
-       
+
+      d3.select('#intent_chart_svg')
+         .datum(series_data)
+         .transition().duration(500)
+           .call(chart)
+           .each("end", function() {
+              console.log("innnnnn---------------");
+
+                d3.select('#intent_chart_svg .nv-y').selectAll('line').filter(function(d){
+                     console.log("ticksss",d); return d ==  50;
+                 }).style('stroke','#2C6596').style('stroke-width',3).style("stroke-dasharray", ("3, 3"));
+                // var rotateTranslate = d3.svg.transform().rotate(-90).translate(103, -16);
+                d3.select('#intent_chart_svg .nv-y').selectAll('text').attr("transform", "translate(-16,-113)rotate(-90)")
+                 d3.select("#intent_chart_svg g.nv-legendWrap").selectAll("g.nv-series")
+                   .filter(function(d) { return d.visible == false; })
+                   .each(function(d) {
+                       this.dispatchEvent(new Event("click"));
+                   });
+           });;
+
 
       nv.utils.windowResize(chart.update);
 
@@ -228,6 +237,8 @@ function heading_processor(key){
        return final_key;
    }
 
+
+
 function setSource(sec, source){
     if(checkObject(source)){
       var html = '';
@@ -250,7 +261,6 @@ function setSource(sec, source){
 	}
         $('#'+sec+' .source').show();
           $('#'+sec+' .source').show();
-
 
         var a_tag = $('#'+sec+' .source .source-span');
 
@@ -480,26 +490,27 @@ function showAlert(msg){
 }
 
 function enableTabs(tab,sec, flag)
-{    
+{
     // if(flag == true){
     //   $('#'+tab).removeClass('disabled');
     //   //$('#'+tab).addClass('active');
     // }else{
-    //   $('#'+tab).addClass('disabled'); 
-    //   //$('#'+tab).removeClass('active');       
+    //   $('#'+tab).addClass('disabled');
+    //   //$('#'+tab).removeClass('active');
     // }
 
     $('#'+tab).removeClass('disabled');
     $('#'+tab+' a').attr('data-toggle','tab');
 
 
+
     $('#'+tab+' a').attr('data-toggle','tab');
-    
+
     if($('#'+tab).siblings(':not(.active)').length === 9 && flag){
           console.log("first tab",tab);
           $('#'+tab+' a').click();
       }
-    
+
 }
 
 socket.on("tata_overview_to_ui", function(tata_overview){
@@ -1068,8 +1079,80 @@ socket.on('ur_id', function(data) { //connected event
         //$('.loader').hide();
         //showAlert("<strong>No Data Found.</strong>");
     }
+
+    setTimeout(function(){
+        getNotification();
+    }, 500);
 });
 
+function createSelectedCompany(data) {
+  html = '';
+  if(checkObject(data)){
+    html += '<span style="font-weight:500; display:inline-block; padding-right: 10px;">Selected Company:</span>';
+    html += '<div class="selectCompContainer"><div class="comp_country_city">';
+    if(data.company_name){
+      html += '<span class="company">'+data.company_name+'</span>';
+    }
+
+    if(data.city){
+      html += ', <span class="city">'+data.city+'</span>';
+    }
+
+    if(data.country){
+      html += ', <span class="country">'+data.country+'</span>';
+    }
+
+    html += '</div><a href="#" class="deselectCompany" id="deselect_Company">x</a></div>';
+  }
+  $('#selec_Comp').html(html);
+
+  $('#search_bar').removeClass('loading');
+
+}
+
+function searchValComp(data) {
+  var searchVal = '';
+
+  if(data.company_name){
+    console.log('comp_name' , data.company_name);
+    searchVal += data.company_name;    
+  }
+  if(data.city){
+    searchVal += data.city;    
+  }
+  if(data.country){
+   searchVal += data.country;     
+  }
+
+  $('#search_bar').val(searchVal);
+
+  if(data.id && data.company_name){
+    $('#search_bar').attr('data-com_id', data.id);
+    $('#search_bar').attr('data-com_name', data.company_name);
+  }
+}
+
+socket.on('set_company_platform', function(data){
+  console.log("======>",data)
+  createSelectedCompany(data);
+  searchValComp(data);
+});
+
+
+function getNotification(){
+  socket.emit("get_notifications", {t_zone:getTimeZone(), limit:limit, offset: offset});
+}
+
+/*
+* get notification fron server
+*/
+socket.on('platform_notifications', function(data) {
+    if (checkObject(data)) {
+        timestamp = data.notification_data.timestamp;
+        newsNotification(data.notification_data.data);
+
+    }
+});
 function changeStats(stats) {
     var status = stats.status;
 }
@@ -1206,6 +1289,7 @@ function clearData(){
     $(".class_sec8").html('');
     $(".class_sec9").html('');
     $(".class_sec10").html('');
+    $('.selectCompContainer').html('');
     $(".dwnld-btn").hide();
     $("#ict_country").hide();
     $('#sec1').removeClass('active');
@@ -1339,6 +1423,8 @@ window.onresize = function(){ /*console.log("resizeddd!!!!!!");*/};
 jQuery( document ).ready(function() {
 
 
+
+
     $(document).mouseup(function(e)
     {
         var container = $(".ui-autocomplete");
@@ -1431,8 +1517,8 @@ jQuery( document ).ready(function() {
     $('#search_button').click(function() {
 
         //exportToPdf();
-        sendChat();  
-                
+        sendChat();
+
     });
 
 

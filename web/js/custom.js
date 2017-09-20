@@ -20,6 +20,30 @@ $(document).ready(function() {
 
 
 
+      $(document).on('click', '#deselect_Company', function(e){
+      e.preventDefault();
+      
+      console.log('deselect');
+
+      var comp_id = $('#search_bar').attr('data-com_id');
+      var date = new Date();
+      var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+      date = new Date(timestamp);
+      var time_stamp = date.getTime();
+      time_stamp = time_stamp /1000;
+
+      var dataToSend = {'query': '', 'timestamp': time_stamp, "remote_ip":'localhost', 'comp_id': comp_id, 'company_suggestions': true};
+      socket.emit('message', dataToSend);
+
+      clearData();      
+      $('#search_bar').val('');
+      $('#search_bar').attr('data-com_id' , '');
+      $('#search_bar').attr('data-com_name' , '');
+  });
+
+
+
+
 
 
     //tabs checkbox values collected in array
@@ -2152,6 +2176,15 @@ if (checkObject(data)) {
    var final_html = '<table><tbody>' + table_html + '</tbody></table>';
    $("#geo_table").html(final_html);
  }
+}
+
+/*
+* this function gets clients timezone
+* params --
+* return timezone
+*/
+function getTimeZone(){
+  return jstz.determine().name();
 }
 
 function createDownloadLink(link){

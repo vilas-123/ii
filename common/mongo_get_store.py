@@ -63,7 +63,7 @@ class MongoGetStore(object):
                 response = source_collection.find_one({"user_email" : user_email})
             elif perform_task in ["ALL_DATA"]:
                 response = []
-                for_all_db_users = source_collection.find({ "entry_time": { '$gt': float(time.time())-7200 } })
+                for_all_db_users = source_collection.find({ "entry_time": { '$gt': float(time.time())-172800 } })
                 for each_user in for_all_db_users:
                     del each_user["_id"]
                     response.append(each_user)
@@ -75,9 +75,18 @@ class MongoGetStore(object):
             print "Exception In Duplex Calender DataBase"
         return response
         
-        
-        
-
+    def getCalendarCredentials(self,plea):
+        collection_name = plea["collection_name"]
+        source_collection = self.source_db[collection_name]
+        response = []
+        try:
+            all_credentials = source_collection.find({})
+            for each in all_credentials:
+                del each["_id"]
+                response.append(each)
+        except Exception as e:
+            print "Exception In getCalendarCredentials",traceback.format_exc()
+        return response    
 
     def getAssist(self, req_obj):
         result = req_obj["result_type"]
@@ -88,7 +97,6 @@ class MongoGetStore(object):
         if "company_name" in req_obj:
             company_name = req_obj["company_name"]
             company_search = True
-
         try:
             source_collection = self.assist_db[str(collection_name)]
             if company_search:

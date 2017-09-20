@@ -7,7 +7,7 @@ import pytz
 import glob
 from socketIO_client import SocketIO
 from common.mongo_get_store import MongoGetStore
-# import gearman
+import gearman
 # socketIO = SocketIO('192.168.1.167', 8054, transports=['websocket'])
 
 class CronCalendarNotification(object):
@@ -16,6 +16,7 @@ class CronCalendarNotification(object):
         print "init"
         self.fmt = '%Y-%m-%d %H:%M:%S'
         self.mongo_obj = MongoGetStore()
+        self.gm_client = gearman.GearmanClient(["localhost:4730"])
     
     def getSetCalendarDB(self, user_email,perform_task,user_calender):
         calendar_data = {}
@@ -25,11 +26,24 @@ class CronCalendarNotification(object):
         calendar_data["perform_task"] = perform_task
         response = self.mongo_obj.duplexCalendarDB(calendar_data)
         return response
+    def updateCalendarDB(self):
+        reqst = {}
+        reqst["collection_name"] = 'tata_calendar_credentials'
+        response = self.mongo_obj.getCalendarCredentials(reqst)
+        for each_credits in response:
+            try:
+                update_response = self.gm_client.submit_job('tcs_calendar',json.dumps(each_credits))
+                if update_response and update_response.result:
+                    print "Calendar Updated for ",each_credits["email"]
+            except Exception:
+                print "Exception in updateCalendarDB", traceback.format_exc()
+                continue
 
     def main(self):
         try:
             print "inside cron"
             dataToSend = {}
+            self.updateCalendarDB()
             all_database_calendar = self.getSetCalendarDB("","ALL_DATA",{})
             for events_dict in all_database_calendar:
                 for attendee_dict in events_dict["attendees_list"]:

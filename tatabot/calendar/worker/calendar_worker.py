@@ -166,33 +166,34 @@ class RenewAccessToken(object):
         try:
             if cookies_dict:
                 email_id = cookies_dict["email"]
-                # expiry_date = cookies_dict["expiry_date"]
-                # expiration_time_obj = datetime.datetime.strptime(cookies_dict["expiry_date"], "%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
-                # current_time_obj = datetime.datetime.now().replace(tzinfo=timezone('Asia/Kolkata'))
-                # current_time_obj = current_time_obj.strftime("%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
-                # mod_current_time_obj = datetime.datetime.strptime(current_time_obj, "%a %b %d %Y %H:%M:%S GMT+0530 (LMT)")    
-                # mod_expiration_time_obj = expiration_time_obj - datetime.timedelta(minutes = 05)
-                # print "mod_expiration_time_obj ",mod_expiration_time_obj," and ","mod_current_time_obj ",mod_current_time_obj
-                # if mod_expiration_time_obj < mod_current_time_obj:
-                #     print "in if condition=========="
-                response_json = self.getTokenFromRefreshToken(cookies_dict["refresh_token"])
-                if response_json and "access_token" in response_json:
-                    events_json = self.getEvents(response_json["access_token"], email_id)
-                    print "events json : ", json.dumps(events_json, indent = 4)     
-                    if events_json:
-                        formatted_events_json = self.formatEventsJson(events_json, email_id, response_json["access_token"])
-                        print "got formatted json"
-                        if formatted_events_json:
-                            print "Going to setter calender for ::: ",email_id," :::::"
-                            # update_response = self.gm_client.submit_job('tcs_calendar',json.dumps(formatted_events_json))
-                            update_response = self.tcs_calender.main(formatted_events_json)
-                            if update_response: #and update_response.result:
-                                print "job completed : updated response"
-                    # response_json["expiry_date"] = expiry_date
-                    response_json["email"] = email_id
-                    self.updateCookies(email_id, response_json)
+                expiry_date = cookies_dict["expiry_date"]
+                expiration_time_obj = datetime.datetime.strptime(cookies_dict["expiry_date"], "%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
+                current_time_obj = datetime.datetime.now().replace(tzinfo=timezone('Asia/Kolkata'))
+                current_time_obj = current_time_obj.strftime("%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
+                mod_current_time_obj = datetime.datetime.strptime(current_time_obj, "%a %b %d %Y %H:%M:%S GMT+0530 (LMT)")    
+                mod_expiration_time_obj = expiration_time_obj - datetime.timedelta(minutes = 05)
+                print "mod_expiration_time_obj ",mod_expiration_time_obj," and ","mod_current_time_obj ",mod_current_time_obj
+                if mod_expiration_time_obj < mod_current_time_obj:
+                    print "in if condition=========="
+                    response_json = self.getTokenFromRefreshToken(cookies_dict["refresh_token"])
+                    if response_json and "access_token" in response_json:
+                        events_json = self.getEvents(response_json["access_token"], email_id)
+                        print "events json : ", json.dumps(events_json, indent = 4)     
+                        if events_json:
+                            formatted_events_json = self.formatEventsJson(events_json, email_id, response_json["access_token"])
+                            print "got formatted json"
+                            if formatted_events_json:
+                                print "Going to setter calender for ::: ",email_id," :::::"
+                                # update_response = self.gm_client.submit_job('tcs_calendar',json.dumps(formatted_events_json))
+                                update_response = self.tcs_calender.main(formatted_events_json)
+                                if update_response: #and update_response.result:
+                                    print "job completed : updated response"
+                        response_json["expiry_date"] = expiry_date
+                        response_json["email"] = email_id
+                        self.updateCookies(email_id, response_json)
         except Exception:
             print "Exception In Main :", traceback.format_exc()
+        return "information received"
 
 if __name__ == '__main__':
     # obj = RenewAccessToken()

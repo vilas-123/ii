@@ -210,6 +210,8 @@ class Runner(object):
                             self.loadrunner(json_data)
                             returnResult["select_req"] = True
                             returnResult["returnvalue"] = returnvalue
+                            default_company["resolved_company_name"] = company_name
+
                             self.sendSelectedCompany(default_company,socket_ID)
 
                 elif company_suggestions:
@@ -219,11 +221,13 @@ class Runner(object):
                     else:
                         company_options = json.loads(self.redis_obj.get(json_data["uId"])) if json_data["uId"] in self.redis_obj.keys() else []
                     if company_options:
-                        returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"])  ), company_options)
+                        resolved_company_name = json_data.get("resolved_company_name","")
+                        returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"]), resolved_company_name = resolved_company_name  ), company_options)
+                        remaining_companies = filter(lambda each_dict: each_dict["_id"] != json_data['company_id'],returnvalue)
                         if str(json_data["channel"]) == "Calendar":
-                            returnResult["returnvalue"] = results
+                            returnResult["returnvalue"] = company_options
                         else:
-                            returnResult["returnvalue"] = returnvalue
+                            returnResult["returnvalue"] = remaining_companies
                 req_obj_kable = pickle.dumps(self.req_obj_kable )
                 req_obj_iv = pickle.dumps(self.req_obj_iv)
                 req_obj_discover = pickle.dumps(self.req_obj_discover)
@@ -234,21 +238,25 @@ class Runner(object):
                                                    iv = req_obj_iv,
                                                    agent3 = req_obj_agent3)
             else:
+                
+                resolved_company_name = json_data.get("resolved_company_name","")
                 redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
                 comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
                 if comp_data:
+                    comp_data[0]["resolved_company_name"] = resolved_company_name
                     self.sendSelectedCompany(comp_data[0],socket_ID)
+                    if resolved_company_name:
+                        self.default_company_obj.saveCompanySuggestions([resolved_company_name],comp_data[0]["company_name"],update = True)
                 returnResult["returnvalue"] = returnvalue
                 self.loadrunner(json_data)
                 returnResult["select_req"] = True
             print json.dumps(returnResult)
-
         except Exception:
             print traceback.format_exc()
         return json.dumps(returnResult)
 
     def sendSelectedCompany(self, comp_data, socket_ID):
-        selected_comp = { k:v for k,v in comp_data.items() if k in ["city","country","id","company_name"] }
+        selected_comp = { k:v for k,v in comp_data.items() if k in ["city","country","id","company_name","resolved_company_name"] }
         selected_comp["socket_id"] = socket_ID
         socketIO.emit("set_default_company", selected_comp)
 

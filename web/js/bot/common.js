@@ -127,11 +127,17 @@ function scrollToDiv(){
             console.log("dataaaa",data.notification_data[i]);
             buildAppend({ text:data.notification_data[i].notification, time: data.notification_data[i].time },'bot', 0);
         }
+
+        if(count> 0){
+          $('.newNotification').show();
+        }
+
+        
         setTimeout(function(){
           $('.newNotification').hide();
           $('.notification_no').html("0");
           $('.notification_no').hide();
-        }, 10000);
+        }, 5000);
 
     }
 

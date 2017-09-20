@@ -40,7 +40,28 @@ class CompanyIdentifier(object):
             self.check_company_uk = json.load(check_company_file2)
         self.abbreviation_dict = self.getAbbreviationDict()
         self.abbreviation_values_list = list(set(itertools.chain.from_iterable(self.abbreviation_dict.values())))
-
+    
+    def fillter_stop_words(self,value):
+        print value
+        # stop_words = set([i.encode('utf-8') for i in stopwords.words('english') if len(i)>1])
+        stop_words = set(stopwords.words('english'))
+        start_filtered_sentence = []
+        filtered_sentence = []
+        # a=0
+        # value = [i.encode('utf-8') for i in value.split(' ')]
+        value = value.split(' ')
+        for w in value:
+            # if value.index(w)== 0 and any(re.search(r'\b'+re.escape(w)+r'\b',i) for i in stop_words) : a=1
+            if start_filtered_sentence or not any(re.search(r'\b'+re.escape(w)+r'\b',i) for i in stop_words):
+               start_filtered_sentence.append(w) 
+                                        
+        for w in reversed(start_filtered_sentence):
+            # if value.index(w) == len(value)-1 and any(re.search(r'\b'+re.escape(w)+r'\b',i) for i in stop_words) : a=1
+            if filtered_sentence or not any(re.search(r'\b'+re.escape(w)+r'\b',i) for i in stop_words):
+               filtered_sentence.append(w)         
+        # if a==1: print raw_input((' ').join(reversed(filtered_sentence)))
+        return(' ').join(reversed(filtered_sentence))
+    
     def getAbbreviationDict(self):
         if os.path.isfile("helper/tata_final_abbr_comp.json"):
             with open("helper/tata_final_abbr_comp.json", "r") as abbr_comp:
@@ -57,8 +78,16 @@ class CompanyIdentifier(object):
                 print count
                 original_name = value
                 cleaned_name = self.cleaner_obj.synonymsMatch(value, True).strip().lower()
-                keywords_cleaned_name = re.sub('\s+',' ',re.sub(r'\b('+'|'.join(regex_escaped_blacklist) + r')\b', ' ', value))
-                keywords_cleaned_name = keywords_cleaned_name.strip().lower()
+                fillter_stop_words = self.fillter_stop_words(cleaned_name)
+                regex_escaped_blacklist = sorted(regex_escaped_blacklist, key=lambda x: len(x))[::-1]
+                regx = ('|').join(regex_escaped_blacklist)                
+                # print raw_input(regx)
+                fillter_stop_words = re.sub(r'^\b('+regx+r')\b(?![\.-])','', fillter_stop_words) #(?![\.-])
+                fillter_stop_words = re.sub(r'(?<![\.-])\b('+regx+r')\b$','', fillter_stop_words.strip())    
+                keywords_cleaned_name = self.fillter_stop_words(fillter_stop_words).strip().lower()
+                # if len(fillter_stop_words.strip()) != len(value) :print raw_input(keywords_cleaned_name)
+                # keywords_cleaned_name = re.sub('\s+',' ',re.sub(r'\b('+'|'.join(regex_escaped_blacklist) + r')\b', ' ', value))
+                # keywords_cleaned_name = keywords_cleaned_name.strip().lower()
                 total_clean_name = self.cleaner_obj.synonymsMatch(keywords_cleaned_name, True).strip().lower()
                 company_variations = list(set([original_name, cleaned_name, keywords_cleaned_name, total_clean_name, key]))
                 company_variations = [i for i in company_variations if len(i)>1]

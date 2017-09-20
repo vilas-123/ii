@@ -6,10 +6,9 @@ import time
 import pytz
 import glob
 from socketIO_client import SocketIO
-import gearman
+# import gearman
+# socketIO = SocketIO('192.168.1.167', 8054, transports=['websocket'])
 
-
-# socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 class CronCalendarNotification(object):
 
     def __init__(self):
@@ -20,8 +19,8 @@ class CronCalendarNotification(object):
         # with open('sessions.json' , 'r') as file_obj1:
         #     self.session = json.load(file_obj1)
         self.data_path = './data/'+ datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%m_%d_%Y') + "/"
-        self.gm_client = gearman.GearmanClient(["localhost:4730"])
-        self.socketIO = SocketIO('localhost', 8054)
+        # self.gm_client = gearman.GearmanClient(["localhost:4730"])
+        
 
     def readJson(self, filename):
         # self.data_path = './data/'+ datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%m_%d_%Y') + "/"
@@ -86,7 +85,7 @@ class CronCalendarNotification(object):
                                         # message = "Hi! I see that you have a meeting coming up at " + datetime.datetime.strftime(event_time,'%Y-%m-%d %H:%M:%S') + " with " + attendee_dict['company_name'] + '. Would you like some information on the same?'
                                         dataToSend = {'user_email':events_dict['user_email'],'response_text':message, 'company_name': attendee_dict['company_name'], 'name' : attendee_dict['name']}  #need session id 
                                         print dataToSend
-                                        self.socketIO.emit('tata_calender_resp', dataToSend)
+                                        # socketIO.emit('tata_calender_resp', dataToSend)
                                         # self.gm_client.submit_job("test_session", json.dumps(dataToSend),background = True)
                                         print "============================================="
                                         attendee_dict["sent_notify"] = True

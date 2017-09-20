@@ -8,6 +8,7 @@ from socketIO_client import SocketIO
 from unidecode import unidecode
 from gearman import GearmanClient, GearmanWorker
 from unidecode import unidecode
+from fuzzywuzzy import fuzz
 
 class getLinkedData():
 	def __init__(self):
@@ -101,8 +102,13 @@ class getLinkedData():
 			syn_data = json.load(fr)
 			self.verify_keys = [ new_val for key in syn_data if key != "profile" for new_val in syn_data[key]]
 		try:
-			if redis_data["person_name"] and str(redis_data["person_name"]).strip().lower() == str(query).strip().lower():
-				query = "details of " + query
+			if redis_data["person_name"]:
+				redis_person_name = redis_data["person_name"]
+				if str(redis_person_name).strip().lower() == str(query).strip().lower():
+					query = "details of " + redis_person_name
+				elif fuzz.partial_token_sort_ratio(redis_person_name, query) > 90 or fuzz.token_set_ratio(redis_person_name, query) == 100:
+					query = "details of " + redis_person_name
+
 			if json_data and 'info' in json_data:
 				flatten_data = self.flattenDict(json_data['info'])
 				# print json.dumps(flatten_data, indent =4)

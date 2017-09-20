@@ -87,6 +87,18 @@ function clearHtml() {
     $('#recent_development').hide();
     //$('.logo_middle').html('');
     $('.source_links').html('');
+    $('.swot-sec').hide();
+    $('#strengths').html("");
+    $('#weaknesses').html("");
+    $('#opportunities').html("");
+    $('#threats').html("");
+    $('.strengths').hide();
+    $('.weaknesses').hide();
+    $('.opportunities').hide();
+    $('.threats').hide();
+    $('.strategy_sect').hide();
+    $('#stratergy_div').html("");
+    
   }
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){

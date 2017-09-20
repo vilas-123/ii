@@ -485,7 +485,7 @@ function pummel_mongo(cookies_json){
   //});
   //                                   
                                      
-  db.collection('calender').update(
+  db.collection('tata_calendar_credentials').update(
   {email: cookies_json.email }, // query
   cookies_json, // replacement, replaces only the field "hi"
   {upsert : true} // options

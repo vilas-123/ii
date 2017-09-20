@@ -2,9 +2,11 @@ import json
 import clearbit
 import requests
 import traceback
+from common.mongo_get_store import MongoGetStore
 
 
 class CompanyAPI():
+    
     def __init__(self):
         self.full_contact_header = {
             'X-FullContact-APIKey': 'c367d44f1506ecec',
@@ -51,6 +53,8 @@ class CompanyAPI():
                 company_name,city,country =  self.pummelFullContact(domain)
         print "-------Name--------",company_name,"--------City-------",city,"-------Country--------",country
         return company_name,city,country
+
+
 if __name__ == '__main__':
     while True:
         domain = raw_input(":::----Doamin <<<----:: ")

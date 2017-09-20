@@ -5,13 +5,13 @@ import traceback
 import datetime
 from pytz import timezone
 import gearman
-from helper.setter_calendar import TcsCalendar
+from tatabot.calendar.helper.setter_calendar import TcsCalendar
 from pymongo import MongoClient
 
 class RenewAccessToken(object):
 
     def __init__(self):
-        self.config_dict = self.readJson("./node-tutorial-outlook-api/config.json")
+        self.config_dict = self.readJson("./tatabot/calendar/node-tutorial-outlook-api/config.json")
         self.scopes = self.config_dict["scopes"]
 
         self.redirect_uri = self.config_dict["webapp_ip"] + ":" + self.config_dict["webapp_port"] + "/authorize"
@@ -39,21 +39,13 @@ class RenewAccessToken(object):
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gearman_worker.register_task("tcs_calendar", self.main)
         
-        with open("../../web/config.json") as filename:
+        with open("./web/config.json") as filename:
             self.momgo_config = json.load(filename)
         self.client = MongoClient()
         self.source_db = self.client[str(self.momgo_config["mongo_data_dump_db"])]
         self.source_db = self.client["tata_company_data"]
         self.tcs_calender = TcsCalendar()
-
-
-    def writeJson(self, filename, dicti = {}):
-        try:
-            with open(filename, "w") as wj:
-                json.dump(dicti, wj, indent = 4)
-        except Exception as e:
-            print "\n Error in writeJson : ", traceback.format_exc()
-
+    
     def readJson(self, filename):
         try:
             dicti = {}
@@ -159,19 +151,8 @@ class RenewAccessToken(object):
     def updateCookies(self, email_id, response_json):
         try:
             print "-------------------------------",email_id,"+++++++++++++++++",response_json
-            # cookies_dict = self.readJson("./cookies.json")
-            # if email_id in cookies_dict:
-            source_collection = self.source_db["callender"]
-            # cookies_dict = source_collection.find_one({"email": email_id})
-            # if cookies_dict:
-            #     cookies_dict["access_token"] = response_json["access_token"]
-            #     cookies_dict["refresh_token"] = response_json["refresh_token"]
-            #     expiry_date = datetime.datetime.now() + datetime.timedelta(seconds = response_json["expires_in"])
-            #     expiry_date_string = datetime.datetime.strftime(expiry_date,"%a %b %d %Y %H:%M:%S GMT+0530 (IST)")
-            #     cookies_dict["expiry_date"] = expiry_date_string
-            #     cookies_dict["email"] = email_id
+            source_collection = self.source_db["tata_calendar_credentials"]
             source_collection.update({"email" : email_id}, response_json, upsert = True)
-                # self.writeJson("./cookies.json", cookies_dict)
         except Exception as e:
             print "\n Error in updateCookies :", traceback.format_exc()
 
@@ -182,34 +163,34 @@ class RenewAccessToken(object):
         formatted_events_json = {}
         cookies_dict = json.loads(gearman_job.data)
         # cookies_dict = gearman_job
-        # source_collection = self.source_db["calender"]
-        # all_cookies_dict = source_collection.find({})
-        # for cookies_dict in all_cookies_dict:
         try:
             if cookies_dict:
                 email_id = cookies_dict["email"]
-                expiration_time_obj = datetime.datetime.strptime(cookies_dict["expiry_date"], "%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
-                current_time_obj = datetime.datetime.now().replace(tzinfo=timezone('Asia/Kolkata'))
-                current_time_obj = current_time_obj.strftime("%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
-                mod_current_time_obj = datetime.datetime.strptime(current_time_obj, "%a %b %d %Y %H:%M:%S GMT+0530 (LMT)")    
-                mod_expiration_time_obj = expiration_time_obj - datetime.timedelta(minutes = 05)
-                print "mod_expiration_time_obj ",mod_expiration_time_obj," and ","mod_current_time_obj ",mod_current_time_obj
-                if mod_expiration_time_obj < mod_current_time_obj:
-                    print "in if condition=========="
-                    response_json = self.getTokenFromRefreshToken(cookies_dict["refresh_token"])
-                    if response_json and "access_token" in response_json:
-                        events_json = self.getEvents(response_json["access_token"], email_id)
-                        print "events json : ", json.dumps(events_json, indent = 4)     
-                        if events_json:
-                            formatted_events_json = self.formatEventsJson(events_json, email_id, response_json["access_token"])
-                            print "got formatted json"
-                            if formatted_events_json:
-                                print "Going to setter calender for ::: ",email_id," :::::"
-                                # update_response = self.gm_client.submit_job('tcs_calendar',json.dumps(formatted_events_json))
-                                update_response = self.tcs_calender.main(formatted_events_json)
-                                if update_response: #and update_response.result:
-                                    print "job completed : updated response"
-                        self.updateCookies(email_id, response_json)
+                # expiry_date = cookies_dict["expiry_date"]
+                # expiration_time_obj = datetime.datetime.strptime(cookies_dict["expiry_date"], "%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
+                # current_time_obj = datetime.datetime.now().replace(tzinfo=timezone('Asia/Kolkata'))
+                # current_time_obj = current_time_obj.strftime("%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
+                # mod_current_time_obj = datetime.datetime.strptime(current_time_obj, "%a %b %d %Y %H:%M:%S GMT+0530 (LMT)")    
+                # mod_expiration_time_obj = expiration_time_obj - datetime.timedelta(minutes = 05)
+                # print "mod_expiration_time_obj ",mod_expiration_time_obj," and ","mod_current_time_obj ",mod_current_time_obj
+                # if mod_expiration_time_obj < mod_current_time_obj:
+                #     print "in if condition=========="
+                response_json = self.getTokenFromRefreshToken(cookies_dict["refresh_token"])
+                if response_json and "access_token" in response_json:
+                    events_json = self.getEvents(response_json["access_token"], email_id)
+                    print "events json : ", json.dumps(events_json, indent = 4)     
+                    if events_json:
+                        formatted_events_json = self.formatEventsJson(events_json, email_id, response_json["access_token"])
+                        print "got formatted json"
+                        if formatted_events_json:
+                            print "Going to setter calender for ::: ",email_id," :::::"
+                            # update_response = self.gm_client.submit_job('tcs_calendar',json.dumps(formatted_events_json))
+                            update_response = self.tcs_calender.main(formatted_events_json)
+                            if update_response: #and update_response.result:
+                                print "job completed : updated response"
+                    # response_json["expiry_date"] = expiry_date
+                    response_json["email"] = email_id
+                    self.updateCookies(email_id, response_json)
         except Exception:
             print "Exception In Main :", traceback.format_exc()
 

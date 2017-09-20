@@ -83,7 +83,7 @@ class DBQuery(object):
                     else:
                         self.mongo_db[self.collection].insert(data)
                     print "data inserted in Mongo DB for : ",name
-                elif "crawled_timestamp" not in result["profile"] or result["profile"].get("crawled_timestamp",int(time.time())) != data["crawled_timestamp"]:
+                elif ("crawled_timestamp" not in result["profile"] or result["profile"].get("crawled_timestamp",int(time.time())) != data["crawled_timestamp"]) or ("news_crawled_timestamp" not in result["profile"] or result["profile"].get("news_crawled_timestamp",int(time.time())) != data["news_crawled_timestamp"]):
                     mongo_id = result["profile"]["_id"]
                     if self.server_flag:
                         print "starting remote server ..."
@@ -97,7 +97,7 @@ class DBQuery(object):
                         print "stopped remote server ..."
                     else:
                         self.mongo_db[self.collection].update({"_id" : mongo_id},data)
-                    print "updated Twitter details and New in Mongo DB for : ", name
+                    print "updated profile details for : ", name
                 else:
                     print "data not inserted due to duplicate data"
             else:

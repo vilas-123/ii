@@ -24,6 +24,7 @@ from ppt.profile_ppt import PersonProfile
 from common.get_proxy import GetProxyClass
 from pyvirtualdisplay import Display
 from bs4 import BeautifulSoup
+from copy import deepcopy
 import socket
 from pymongo import MongoClient
 
@@ -76,6 +77,7 @@ class ProfileFinder(object):
         print "Now ready ..."
         self.twitter_threshold = 172800   #total seconds in 2 days
         self.blank_profile_threshold = 1036800   #total seconds in 6 days
+        self.profile_crawl_threshold = 1296000   #total seconds in 15 days
     
     def botPPTgen(self, ppl_data, data_dict):
         session_id = data_dict["session_id"]
@@ -331,6 +333,67 @@ class ProfileFinder(object):
                 data_to_send["info"]["news"] = agent3data["news"]
         return data_to_send
 
+    def mergeOldData(self, data_to_send, old_data):
+        final_data = {}
+        outer_keys = old_data.keys()
+        crawled_timestamp = old_data.get("crawled_timestamp",int(time.time()))
+        if "info" in outer_keys:
+            outer_keys.remove("info")
+        if "crawled_timestamp" in outer_keys:
+            outer_keys.remove("crawled_timestamp")
+        for key in outer_keys:
+            final_data[key] = old_data[key]
+        crawled_data = deepcopy(data_to_send["info"])
+        db_data = deepcopy(old_data["info"])
+        try:
+            for section, details in crawled_data.items():
+                if isinstance(details, dict):
+                    for k,v in details.items():
+                        if not v and (isinstance(v, str) or isinstance(v, unicode)):
+                            if section in db_data and db_data[section] and k in db_data[section] and db_data[section][k]:
+                                crawled_data[section][k] = db_data[section][k]
+                        elif isinstance(v, list):
+                            if section in db_data and db_data[section] and k in db_data[section] and db_data[section][k]:
+                                if isinstance(db_data[section][k][0],str) or isinstance(db_data[section][k][0],unicode):
+                                    crawled_data[section][k].extend(db_data[section][k])
+                                    crawled_data[section][k] = list(set(crawled_data[section][k]))
+                                elif isinstance(db_data[section][k][0], dict):
+                                    db_info_list = map(lambda x:str(sorted(x.items())),db_data[section][k])
+                                    crawled_info_list = map(lambda x:str(sorted(x.items())),crawled_data[section][k])
+                                    for index,info in enumerate(db_info_list):
+                                        if info not in crawled_info_list:
+                                            crawled_data[section][k].append(db_data[section][k][index])
+                        elif isinstance(v, dict):
+                            if k in ["most_retweeted", "hashtags_most_used"]:
+                                if section in db_data and db_data[section] and k in db_data[section] and db_data[section][k]:
+                                    retweet_hasgtag_data = deepcopy(db_data[section][k])
+                                    retweet_hasgtag_data.update(crawled_data[section][k])
+                                    crawled_data[section][k] = deepcopy(retweet_hasgtag_data)
+                            for v, inner_v in v.items():
+                                if not inner_v and (isinstance(inner_v, str) or isinstance(inner_v, unicode)):
+                                    if section in db_data and db_data[section] and k in db_data[section] and db_data[section][k] and v in db_data[section][k] and db_data[section][k][v]:
+                                        crawled_data[section][k][v] = db_data[section][k][v]
+                                    
+                if isinstance(details, list):
+                    if section in db_data and db_data[section]:
+                        if isinstance(db_data[section][0], str) or isinstance(db_data[section][0], unicode):
+                            crawled_data[section].extend(db_data[section])
+                            crawled_data[section] = list(set(crawled_data[section]))
+                        elif isinstance(db_data[section][0], dict):
+                            db_info_list = map(lambda x:str(sorted(x.items())),db_data[section])
+                            crawled_info_list = map(lambda x:str(sorted(x.items())),crawled_data[section])
+                            for index,info in enumerate(db_info_list):
+                                if info not in crawled_info_list:
+                                    crawled_data[section].append(db_data[section][index])
+            crawled_timestamp = int(time.time())
+            print "---- Successfully merged old data with recently crawled data ----"
+        except Exception as e:
+            print "Error in merging:\n", traceback.format_exc()
+            crawled_data = db_data
+        final_data["info"] = crawled_data
+        final_data["crawled_timestamp"] = crawled_timestamp
+        return final_data
+
     def addCompanyOverview(self, company_data):
         output = {}
         try:
@@ -443,6 +506,8 @@ class ProfileFinder(object):
             name = name.strip()
 
         data_to_send = {}
+        old_data = {}
+        current_timestamp = int(time.time())
         print json.dumps(data_dict,indent=4)
         try:
             self.csrfTokenCheck()
@@ -463,15 +528,22 @@ class ProfileFinder(object):
                         data_to_send['info'] = result
                 if not data_to_send:
                     data_to_send = self.getData(data_dict, name, company)
+                    if data_to_send:
+                        old_data = deepcopy(data_to_send)
+                        crawled_timestamp = data_to_send.get("crawled_timestamp",0)
+                        timestamp_diff = current_timestamp - crawled_timestamp
+                        print "Crawled Time difference (in seconds) for Profile in DB: ", timestamp_diff
+                        if timestamp_diff > self.profile_crawl_threshold:
+                            data_to_send = {}
+                            start_crawling_flag = True
 
                 if not data_to_send:
                     blank_profile = self.mongo_obj.checkInBlankCollection(name, company)
                     if blank_profile:
                         blank_crawled_timestamp = blank_profile.get("crawled_timestamp",0)
-                        crnt_timestamp = int(time.time())
-                        time_diff = crnt_timestamp - blank_crawled_timestamp
+                        time_diff = current_timestamp - blank_crawled_timestamp
                         print "Found in tata_people_profile_blank"
-                        print "Crawled Time difference (in seconds): ", time_diff
+                        print "Crawled Time difference (in seconds) for Blank Profile: ", time_diff
                         if time_diff < self.blank_profile_threshold:
                             print "Not crawling"
                             found_in_blank_db = True
@@ -543,13 +615,19 @@ class ProfileFinder(object):
                 #     if "hashtags_most_used" in twitter_data_from_db:
                 #         twitonomy_data_from_db["hashtags_most_used"] = data_to_send["info"]["twitter_details"]["hashtags_most_used"]
                 #------- save db data for twitter end -----
+
+                if old_data:
+                    if data_to_send:
+                        data_to_send = self.mergeOldData(data_to_send, old_data)
+                    else:
+                        data_to_send = deepcopy(old_data)
  
                 if data_to_send["info"]["profile"]["name"]:
                     data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
-                    crawled_timestamp = data_to_send.get("crawled_timestamp",0)
+                    news_crawled_timestamp = data_to_send.get("news_crawled_timestamp",0)
                     current_timestamp = int(time.time())
-                    timestamp_diff = current_timestamp - crawled_timestamp
-                    print "Crawled Time difference (in seconds): ", timestamp_diff
+                    timestamp_diff = current_timestamp - news_crawled_timestamp
+                    print "Crawled Time difference (in seconds) for News, Tweets: ", timestamp_diff
                     if timestamp_diff > self.twitter_threshold:
                         #--------------add tweets start----------------
                         if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
@@ -573,7 +651,7 @@ class ProfileFinder(object):
                         print "twitter_link----------",twitter_link
                         if "news" not in data_to_send["info"] or ("news" in data_to_send["info"] and not data_to_send["info"]["news"]):
                             data_to_send["info"]["news"] = self.news_obj.main(company, name)
-                        data_to_send["crawled_timestamp"] = int(time.time())
+                        data_to_send["news_crawled_timestamp"] = int(time.time())
                     #--- add twitter data from db if no data found start----
                     # if not data_to_send["info"]['twitter_details']:
                     #     data_to_send["info"]['twitter_details'] = twitter_data_from_db

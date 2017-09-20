@@ -14,26 +14,24 @@ $(document).ready(function(){
 
 });
 
-function newsNotification(data){
-      var html = "";
-      var latestCount = 0;  
+// function newsNotification(data){
+//       var html = "";
+//       var latestCount = 0;  
 
-      if(checkObject(data)){ 
-        $('.notification').attr('title' , '');  
-        $('.newNotification').show();
-        $('.notification_no').show();
-        setTimeout(function(){
-          $('.newNotification').hide();
-        }, 5000); 
-      } 
-
-      
-      $('.newNotification').on('click', function(){
-        $(this).hide();
-        $('.notification_no').hide();
-        $('.notification').attr('title' , '0 notifications');
-      });
+//       if(checkObject(data)){ 
+//         $('.notification').attr('title' , '');  
+//         $('.newNotification').show();
+//         $('.notification_no').show();
+//         setTimeout(function(){
+//           $('.newNotification').hide();
+//         }, 5000); 
+//       } 
 
       
+//       $('.newNotification').on('click', function(){
+//         $(this).hide();
+//         $('.notification_no').hide();
+//         $('.notification').attr('title' , '0 notifications');
+//       });
       
-    }
+//     }

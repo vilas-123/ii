@@ -510,7 +510,7 @@ width: 100%;
   border: 0;
   /* background: #3588e9; */
   color: #ffffff;
-  bottom: 4px;
+  bottom: 10px!important;
   right: 18px;
   /*margin: 10px 0px 10px 10px;*/
 }
@@ -639,6 +639,7 @@ width: 100%;
   font-weight: 400;
   position: relative;
   border-radius: 25px;
+  line-height: 21px;
 }
  .btn-flat2 a{ text-decoration: none;color: #fff;}
 
@@ -873,7 +874,7 @@ width: 100%;
 }
 
 .them .time-div {
-  font-size: 9px; clear: both; float: left; margin-left: 51px; margin-top: 8px;
+  font-size: 9px; clear: both; float: left; margin-left: 51px; margin-top: 8px;}
 .newNotification {    position: fixed;
     bottom: 20px;
     right: 30px;
@@ -1023,8 +1024,16 @@ margin-right:8px;
 .like-btn {
     float: right;
 }
+.text-wrapper .like-btn {
+    float: none;
+}
+
+.text-wrapper .like-btn a {overflow: hidden;width: 20px;}
 .like-btn a {
     padding-left: 5px;
+    display: inline-block;
+    
+    margin: 0 2px;
 }
 .tab-title {
     border-bottom: 1px solid #eee;
@@ -1105,7 +1114,7 @@ margin-right:8px;
     width: 100%;
     overflow: hidden;
 }
-.slideSec-title .like-btn {margin-right: 17%!important;}
+.slideSec-title .like-btn {margin-right: 19%!important;}
 
 #feedback_text { margin: 10px 0;
     width: 100%;

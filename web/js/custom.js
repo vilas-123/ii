@@ -26,13 +26,14 @@ $(document).ready(function() {
       console.log('deselect');
 
       var comp_id = $('#search_bar').attr('data-com_id');
+      var resolved_company_name = $('.company').attr('data-attr');
       var date = new Date();
       var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
       date = new Date(timestamp);
       var time_stamp = date.getTime();
       time_stamp = time_stamp /1000;
 
-      var dataToSend = {'query': '', 'timestamp': time_stamp, "remote_ip":'localhost', 'comp_id': comp_id, 'company_suggestions': true};
+      var dataToSend = {'query': '', 'timestamp': time_stamp, "remote_ip":'localhost', 'comp_id': comp_id, 'company_suggestions': true , 'resolved_company_name': resolved_company_name};
       socket.emit('message', dataToSend);
 
       clearData();      

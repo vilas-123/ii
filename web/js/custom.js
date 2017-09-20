@@ -27,6 +27,7 @@ $(document).ready(function() {
 
       var comp_id = $('#search_bar').attr('data-com_id');
       var resolved_company_name = $('.company').attr('data-attr');
+      console.log("resolved+++++",resolved_company_name);
       var date = new Date();
       var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
       date = new Date(timestamp);

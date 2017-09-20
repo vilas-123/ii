@@ -566,6 +566,32 @@ app.get('/sharepoint',function(req,res){
 
 });
 
+// for testing link
+app.get('/company/:company/:id/:sid', function(req, res) {
+    var user_id = 0;
+    if (req.params.company && req.params.id && req.params.sid) {
+        var dataToSend = '';
+      var date = new Date();
+      var input_timestamp = date.getTime();
+      var query_obj = {'company':req.params.company,"socket_id": req.params.sid, "channel": "ui", "remote_ip":"localhost", "_id":req.params.id,"timestamp":input_timestamp,"url_id":req.params.sid};
+       dataToSend = JSON.stringify(query_obj);
+
+       var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
+           job.on("error", function(error){
+              console.log(error.message);
+           });
+    }
+     req.session.username = 'demouser';
+      req.session.type = "analyst"
+      req.session.user_id = 1;
+      req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      if (req.session.username == 'demouser' && req.session.type == "analyst") {
+          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+          res.render('platform', {message: ''});
+      }
+
+});
+
 
 /*
 * End Fucntionality for routing ------------------------------------------------------------

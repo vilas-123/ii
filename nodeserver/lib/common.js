@@ -497,7 +497,7 @@ var Common = function () {};
               console.log("also here",id_list, id);
               if (id_list.indexOf(id) === -1) {
                   flag = true;
-                  getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg}, function(){});
+                  getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg},true, function(){});
               }
 
           }
@@ -925,7 +925,6 @@ var Common = function () {};
 
                                    ofline_users.push(params.user_list[id]);
 
-
                              }
 
                            }
@@ -935,7 +934,7 @@ var Common = function () {};
                               if (params.heading) {
                                   param['heading'] = params.heading;
                               }
-                              getStore.logDb.setNotificationLog(param, function(){});
+                              getStore.logDb.setNotificationLog(param,true, function(){});
                            }
 
 
@@ -946,13 +945,13 @@ var Common = function () {};
                          cb(null, online_users);
 
                        } else {
-                         //  no user is onlines
+                         //  no user is online
                           if (!isEmpty(params.user_list)) {
                             var param = {user_list: user_list, id:params.id, comment:params.comment};
                             if (params.heading) {
                                 param['heading'] = params.heading;
                             }
-                             getStore.logDb.setNotificationLog(param, function(){});
+                             getStore.logDb.setNotificationLog(param,true, function(){});
                           }
                        }
 
@@ -1120,33 +1119,34 @@ var Common = function () {};
                                ids.push(id);
                              }
                              if (ids.indexOf(params.id) !== -1) {
-                               var param = {user_list: ofline_users, id:params.id, comment:params.comment};
+                               var param = {user_list: [params.id], id:params.id, comment:params.comment};
                                if (params.heading) {
                                    param['heading'] = params.heading;
                                }
-                               getStore.logDb.setNotificationLog(param, function(){});
+                               online_users.push(id);
+                               getStore.logDb.setNotificationLog(param,false, function(){});
+                             } else {
+                               var param = {user_list: [params.id], id:params.id, comment:params.comment};
+                               if (params.heading) {
+                                   param['heading'] = params.heading;
+                               }
+                                getStore.logDb.setNotificationLog(param,true, function(){});
                              }
-
-
-
-
 
 
                            } catch (e) {
                                console.log("error",e);
                            }
 
-                           cb(null, online_users);
+                           cb(null, online_users); // there is no list
 
                          } else {
                            //  no user is onlines
-                            if (!isEmpty(params.user_list)) {
-                              var param = {user_list: user_list, id:params.id, comment:params.comment};
+                              var param = {user_list: [params.id], id:params.id, comment:params.comment};
                               if (params.heading) {
                                   param['heading'] = params.heading;
                               }
-                               getStore.logDb.setNotificationLog(param, function(){});
-                            }
+                               getStore.logDb.setNotificationLog(param,true, function(){});
                          }
 
                     }

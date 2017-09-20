@@ -184,6 +184,21 @@ module.exports = function(connection) {
                   },
 
                   // get userDeatils by id
+                  getUserListByEmail : function(email,flag, cb) {
+
+                        var sql = 'SELECT ??, CONCAT(userDb.firstName) as name, type FROM ?? WHERE ?? = ?';
+                        var params = [
+                              "id",
+                              "userDb",
+                              "email",
+                              email,
+                        ];
+
+                      getResult(sql, params, 0, cb);
+
+                    },
+
+                  // get userDeatils by id
                   getUserList : function(data, cb) {
 
                       var sql = 'SELECT ??, CONCAT(userDb.firstName) as name, type FROM ?? WHERE type = ?';
@@ -365,9 +380,6 @@ module.exports = function(connection) {
               ];
             }
 
-
-
-
             getResult(sql, params,0, cb);
 
           },
@@ -538,7 +550,7 @@ module.exports = function(connection) {
           getResult(sql, params,0, cb);
         },
         /*get top users on query*/
-        setNotificationLog : function(data, cb) {
+        setNotificationLog : function(data,flag, cb) {
 
 
           var starttime;
@@ -579,10 +591,15 @@ module.exports = function(connection) {
                } else{
                  if (data && sdata.insertId) {
                     var nid = sdata.insertId;
-                    var sub_sql = 'INSERT INTO notification_userDB (notificationId, userId) VALUES ?';
+                    var sub_sql = 'INSERT INTO notification_userDB (notificationId, userId, send_flag) VALUES ?';
                     var values = [];
                     for (var i = 0; i < data.user_list.length; i++) {
-                        values.push([nid, parseInt(data.user_list[i])]);
+                        if (flag) {
+                           values.push([nid, parseInt(data.user_list[i]), 'N']);
+                        } else {
+                           values.push([nid, parseInt(data.user_list[i]), 'Y']);
+                        }
+
                     }
 
                     getResult(sub_sql, [values],0, function(err, data){
@@ -610,6 +627,7 @@ module.exports = function(connection) {
               ];
 
           } else {
+            console.log("here in condition in notification");
             var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading,  notification_userDB.send_flag     FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\'';
 
             var params = [

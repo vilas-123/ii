@@ -179,7 +179,12 @@ function buildAppend(message, type, flag) {
       $content.append(buildHTML.them(message.text));
     }
     console.log("text",message);
-    safeTextAppend(message.text, message.time, flag);
+    if (message.time) {
+        safeTextAppend(message.text, message.time, flag);
+    } else {
+        safeTextAppend(message.text, getCurrentTime(), flag);
+    }
+
     // animateText();
   } else {
     if (flag) {
@@ -188,7 +193,11 @@ function buildAppend(message, type, flag) {
         $content.append(buildHTML.me(message.text));
     }
 
-    safeTextAppend(message.text, message.time, flag);
+    if (message.time) {
+        safeTextAppend(message.text, message.time, flag);
+    } else {
+        safeTextAppend(message.text, getCurrentTime(), flag);
+    }
     // animateText();
   }
 

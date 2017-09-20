@@ -174,7 +174,7 @@ function sendCallToPlatform(query_obj){
   var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);
   job.on("data", function(data){
      var jsonContent = JSON.parse(data);
-     //console.log("\n data from chat worker = ",jsonContent);
+     console.log("\n data from chat worker = ",jsonContent);
      var socket_id = jsonContent.sessionId;
      if (!jsonContent.select_req) {
          io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
@@ -582,6 +582,32 @@ app.get('/sharepoint',function(req,res){
 
 });
 
+// for testing link
+app.get('/company/:company/:id/:sid', function(req, res) {
+    var user_id = 0;
+    if (req.params.company && req.params.id && req.params.sid) {
+        var dataToSend = '';
+      var date = new Date();
+      var input_timestamp = date.getTime();
+      var query_obj = {'company':req.params.company,"socket_id": req.params.sid, "channel": "ui", "remote_ip":"localhost", "_id":req.params.id,"timestamp":input_timestamp,"url_id":req.params.sid};
+       dataToSend = JSON.stringify(query_obj);
+
+       var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
+           job.on("error", function(error){
+              console.log(error.message);
+           });
+    }
+     req.session.username = 'demouser';
+      req.session.type = "analyst"
+      req.session.user_id = 1;
+      req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      if (req.session.username == 'demouser' && req.session.type == "analyst") {
+          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+          res.render('platform', {message: ''});
+      }
+
+});
+
 
 /*
 * End Fucntionality for routing ------------------------------------------------------------
@@ -732,9 +758,15 @@ socket.on("connected", function(data) {
       var input_timestamp = date.getTime();
       if (!data._id && !data.company){
           var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui", "remote_ip":data.remote_ip};
-          if (data.not_this_company && data.comp_id) {
-            query_obj['not_this_company'] = true;
-              query_obj['_id'] = data.comp_id;
+          if (data.resolved_company) { // to save selected company in mongo after selected from list
+            query_obj['resolved_company_name'] = data.resolved_company;
+          }
+          
+          if (data.company_suggestions && data.comp_id) {
+            query_obj['company_suggestions'] = true;
+              query_obj['company_id'] = data.comp_id;
+              // used for sending resolve company name after not this company
+              query_obj['resolved_company_name'] = data.resolved_company_name;
           }
           sendCallToPlatform(query_obj);
       }else{
@@ -742,6 +774,9 @@ socket.on("connected", function(data) {
           common.getQueryIdForPlatform(data._id, data.company, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
             var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
             console.log("innnnn conditions");
+            if (data.resolved_company) { // to save selected company in mongo after selected from list
+            query_obj['resolved_company_name'] = data.resolved_company;
+          }
             sendCallToPlatform(query_obj);
 
           });
@@ -1665,9 +1700,10 @@ socket.on("connected", function(data) {
 
   // get calender event from outlook
   socket.on('set_default_company', function(data){
-      var socket_id = data.socket_id
+      var socket_id = data.socket_id;
+      console.log("========>",data)
       delete data.socket_id
-      io.to(socket.id).emit("set_company_platform", data);
+      io.to(socket_id).emit("set_company_platform", data);
   });
 
 

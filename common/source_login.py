@@ -91,7 +91,7 @@ class SourceLogins():
         req_obj = requests.Session()
         auth = {
         "username":"neeraj.jain@tatacommunications.com",
-        "password":"Insights@123",
+        "password":"Insight@123",
         "_spring_security_remember_me":True,
         "submit":"Login"
         }

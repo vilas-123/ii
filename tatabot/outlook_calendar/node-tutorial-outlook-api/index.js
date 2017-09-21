@@ -359,7 +359,7 @@ function calendar(response,request){
           response.writeHead(200, {'Content-Type': 'text/html'});
           response.write(pages.syncPage(email, res.body.value));
           //console.log('>>>>>>>>>>>responseponse.body.value\n',response.body.value);
-          events_json.user_email = email;
+          events_json.email = email;
           events_json.access_token = token;
           events_json.events = [];
           (res.body.value).forEach(function(val){

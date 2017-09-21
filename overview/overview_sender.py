@@ -195,6 +195,8 @@ class OverviewSender(object):
 
     def mergeOverview(self, total_data):
         overview_json_format = json.load(open("./overview/overview.json", "r"))
+        overview_json_format["overview"]["founder"] = ""
+        overview_json_format["overview"]["geographic_presence"] = ""
         overview_json = deepcopy(overview_json_format)
         old_overview_json = deepcopy(overview_json_format)
         replica_json = deepcopy(overview_json_format)

@@ -11,13 +11,13 @@ var baseHtml = '<html>' +
   '</head>' +
   '<body>' +
     '<div id="main-content" class="ms-Grid">' +
-      '<div class="ms-Grid-row">' + 
-        '<div id="title-banner" class="ms-font-su">Outlook Calendar Sync Demo</div>' +
+      '<div class="ms-Grid-row">' +
+        '<div id="title-banner" class="ms-font-su">Outlook Calendar Sign-in</div>' +
       '</div>' +
       '<div id="body-content" class="ms-Grid-row">' +
         '%body%' +
-      '</div>' + 
-    '</div>' + 
+      '</div>' +
+    '</div>' +
   '</body>' +
 '</html>';
 
@@ -38,7 +38,7 @@ var buttonRow = '<div class="ms-Grid-row">' +
       '<a class="ms-Button ms-Button--primary" href="/logout"><span class="ms-Button-label">Logout</span></a>' +
     '</div>' +
   '</div>';
-  
+
 function extractId(change) {
   return change.id.match(/'([^']+)'/)[1];
 }
@@ -47,7 +47,7 @@ function getViewItemLink(change) {
   if (change.reason && change.reason === 'deleted') {
     return '';
   }
-  
+
   var link = '<a href="/viewitem?';
   link += querystring.stringify({ id: change.Id });
   link += '">View Item</a>';
@@ -60,9 +60,9 @@ function getAttendeesStrings(attendees) {
     optional: '',
     resources: ''
   };
-  
+
   attendees.forEach(function(attendee) {
-    var attendeeName = (attendee.EmailAddress.Name === undefined) ? 
+    var attendeeName = (attendee.EmailAddress.Name === undefined) ?
       attendee.EmailAddress.Address : attendee.EmailAddress.Name;
     switch (attendee.Type) {
       // Required
@@ -94,29 +94,29 @@ function getAttendeesStrings(attendees) {
         break;
     }
   });
-  
+
   return displayStrings;
 }
 
 module.exports = {
   loginPage: function(signinUrl) {
     var html = '<a id="signin-button" class="ms-Button ms-Button--primary" href="' + signinUrl + '"><span class="ms-Button-label">Click here to sign in</span></a>';
-    
+
     return baseHtml.replace('%title%', 'Login').replace('%body%', html);
   },
-  
+
   loginCompletePage: function(userEmail) {
     var html = '<div class="ms-Grid">';
     html += buttonRow.replace('%email%', userEmail);
     html += '</div>';
-    
+
     return baseHtml.replace('%title%', 'Main').replace('%body%', html);
   },
-  
+
   syncPage: function(userEmail, changes) {
     var html = '<div class="ms-Grid">';
     html += buttonRow.replace('%email%', userEmail);
-    
+
     html += '<div id="table-row" class="ms-Grid-row">';
     html += '  <div class="ms-font-l ms-fontWeight-semibold">Changes</div>';
     html += '  <div class="ms-Table">';
@@ -125,7 +125,7 @@ module.exports = {
     html += '      <div class="ms-Table-cell">Details</div>';
     html += '      <div class="ms-Table-cell"></div>';
     html += '    </div>';
-    
+
     if (changes && changes.length > 0) {
       changes.forEach(function(change){
         var changeType = (change.reason && change.reason === 'deleted') ? 'Delete' : 'Add/Update';
@@ -140,22 +140,22 @@ module.exports = {
     else {
       html += '<div class="ms-Table-row"><div class="ms-Table-cell">-</div><div class="ms-Table-cell">No Changes</div></div>';
     }
-    
+
     html += '  </div>';
     html += '</div>';
-    
+
     html += '<pre>' + JSON.stringify(changes, null, 2) + '</pre>';
     return baseHtml.replace('%title%', 'Sync').replace('%body%', html);
   },
-  
+
   itemDetailPage: function(userEmail, event) {
     var html = '<div class="ms-Grid">';
     html += buttonRow.replace('%email%', userEmail);
-    
+
     html += '<form action="/updateitem" method="get">';
-    
+
     html += '<input name="eventId" type="hidden" value="' + event.Id + '"/>';
-    
+
     html += '<div id="event-subject" class="ms-Grid-row">';
     html += '  <div class="ms-Grid-col ms-u-sm12">';
     html += '    <div class="ms-TextField">';
@@ -164,7 +164,7 @@ module.exports = {
     html += '    </div>';
     html += '  </div>';
     html += '</div>';
-    
+
     html += '<div class="ms-Grid-row">';
     html += '  <div class="ms-Grid-col ms-u-sm12">';
     html += '    <div class="ms-TextField">';
@@ -173,7 +173,7 @@ module.exports = {
     html += '    </div>';
     html += '  </div>';
     html += '</div>';
-    
+
     if (event.IsReminderOn) {
       html += '<div class="ms-Grid-row">';
       html += '  <div class="ms-Grid-col ms-u-sm12">';
@@ -184,9 +184,9 @@ module.exports = {
       html += '  </div>';
       html += '</div>';
     }
-    
+
     var attendees = getAttendeesStrings(event.Attendees);
-    
+
     if (attendees.required.length > 0) {
       html += '<div class="ms-Grid-row">';
       html += '  <div class="ms-Grid-col ms-u-sm12">';
@@ -197,7 +197,7 @@ module.exports = {
       html += '  </div>';
       html += '</div>';
     }
-    
+
     if (attendees.optional.length > 0) {
       html += '<div class="ms-Grid-row">';
       html += '  <div class="ms-Grid-col ms-u-sm12">';
@@ -208,7 +208,7 @@ module.exports = {
       html += '  </div>';
       html += '</div>';
     }
-    
+
     if (attendees.resources.length > 0) {
       html += '<div class="ms-Grid-row">';
       html += '  <div class="ms-Grid-col ms-u-sm12">';
@@ -219,7 +219,7 @@ module.exports = {
       html += '  </div>';
       html += '</div>';
     }
-    
+
     html += '<div class="ms-Grid-row">';
     html += '  <div class="ms-Grid-col ms-u-sm6">';
     html += '    <div class="ms-TextField is-disabled">';
@@ -234,7 +234,7 @@ module.exports = {
     html += '    </div>';
     html += '  </div>';
     html += '</div>';
-    
+
     html += '<div id="action-buttons" class="ms-Grid-row">';
     html += '  <div class="ms-Grid-col ms-u-sm6">';
     html += '    <input type="submit" class="ms-Button ms-Button--primary ms-Button-label" value="Update item"/>';
@@ -244,11 +244,11 @@ module.exports = {
     html += '  </div>';
     html += '</div>';
     html += '</form>';
-    
+
     html += '<pre>' + JSON.stringify(event, null, 2) + '</pre>';
     // end grid
     html += '</div>';
-    
+
     return baseHtml.replace('%title%', event.Subject).replace('%body%', html);
   }
 };

@@ -314,7 +314,7 @@ class ScrapEdgarNew(object):
 
         if text:
             # text = text.lstrip(heading)
-            regexp = re.compile(r'^(\s+)?'+heading,re.I)
+            regexp = re.compile(r'^(\s+)?'+re.escape(heading),re.I)
             regexp2 = re.compile(r'^(\s+)?\d+(\s+)?\.?')
             text = re.sub(regexp,"",text)
             text = re.sub(regexp2,"",text)
@@ -486,7 +486,7 @@ class ScrapEdgarNew(object):
                     list_of_things = temp
                     output[heading] = list_of_things
         except Exception as e:
-            print "Error in extract_tags",e
+            print "Error in extract_tags", traceback.format_exc()
         # output =  self.format_changer(output)
         if output :
             output = { "data" : output, "source_link" : [url] }

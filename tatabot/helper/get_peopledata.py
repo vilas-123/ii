@@ -8,6 +8,7 @@ from socketIO_client import SocketIO
 from unidecode import unidecode
 from gearman import GearmanClient, GearmanWorker
 from unidecode import unidecode
+from fuzzywuzzy import fuzz
 
 class getLinkedData():
 	def __init__(self):
@@ -101,8 +102,13 @@ class getLinkedData():
 			syn_data = json.load(fr)
 			self.verify_keys = [ new_val for key in syn_data if key != "profile" for new_val in syn_data[key]]
 		try:
-			if redis_data["person_name"] and str(redis_data["person_name"]).strip().lower() == str(query).strip().lower():
-				query = "details of " + query
+			if redis_data["person_name"]:
+				redis_person_name = redis_data["person_name"]
+				if str(redis_person_name).strip().lower() == str(query).strip().lower():
+					query = "details of " + redis_person_name
+				elif fuzz.partial_token_sort_ratio(redis_person_name, query) > 90 or fuzz.token_set_ratio(redis_person_name, query) == 100:
+					query = "details of " + redis_person_name
+
 			if json_data and 'info' in json_data:
 				flatten_data = self.flattenDict(json_data['info'])
 				# print json.dumps(flatten_data, indent =4)
@@ -187,10 +193,10 @@ class getLinkedData():
 				position = re.findall(r'(.+)(?: at |,| of )',position)[0]
 			response_text = str(json_data["name"]).title() + " is " + position + ' of ' + str(json_data["company"]).title()
 			if redis_data["show_not_this_company"]:
-				response_text = "Showing you result for <b>" + json_data["company"] + "</b>: " + not_this_company_button + "<br><br>" + response_text
+				response_text = "Showing you result for <b>" + json_data.get("company","") + "</b>: " + not_this_company_button + "<br><br>" + response_text
 
 		elif "".join(alice_reply) and not "".join(alice_reply).startswith("Sorry") and json_data:
-			heading = "Showing you the information about "+'<b>'+str(json_data["name"]).title()+'</b>' + " of "+ '<b>' +  str(json_data['company']).title() + '</b> '
+			heading = "Showing you the information about "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
 			if redis_data["show_not_this_company"]:
 				response_text = heading + not_this_company_button + "<br><br> "+" <br><br> ".join(alice_reply)
 			else:
@@ -199,6 +205,9 @@ class getLinkedData():
 			response_text = "".join(alice_reply)
 		if not response_text:
 			response_text = "Sorry, no data found for your search criteria. Please rephrase your criteria."
+			if redis_data["show_not_this_company"]:
+				heading = "Showing you result for "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
+				response_text = heading + not_this_company_button + response_text
 		if not redis_data["query_context"] : redis_data["query_context"] = query
 		query_details["response_text"] = response_text
 		response_text = self.patternCleaner(query_details)
@@ -320,8 +329,8 @@ class getLinkedData():
 		people_id = "not_found"
 		button_htm = """
 				<div class="like-btn">
-						<a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a>
-						<a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a>
+						<a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a>
+						<a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a>
 				</div>
 					"""
 		try:

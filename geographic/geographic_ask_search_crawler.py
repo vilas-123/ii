@@ -458,12 +458,14 @@ class AskReport(object):
 			abbr_dict = {}
 			stripped_name_dict = {}
 			final_dict = {}
-			abbr_name = [each_key for each_key in self.abbrev_data if self.abbrev_data[each_key] == company_name]
-			if not abbr_name and not company_url:
-				# ratios = { each : SequenceMatcher(lambda x: x == " ", self.abbrev_data[each], company_name).ratio() for each in self.abbrev_data.keys() }
-				ratios = { each : fuzz.partial_ratio(" " + self.abbrev_data[each] + " "," " + company_name + " ") for each in self.abbrev_data.keys() }
-				if max(ratios.values()) >= 90:
-					abbr_name = [max(ratios, key = ratios.get)]
+			abbr_name = []
+			if not company_url:
+				abbr_name = [each_key for each_key in self.abbrev_data if self.abbrev_data[each_key] == company_name]
+				if not abbr_name:
+					# ratios = { each : SequenceMatcher(lambda x: x == " ", self.abbrev_data[each], company_name).ratio() for each in self.abbrev_data.keys() }
+					ratios = { each : fuzz.partial_ratio(" " + self.abbrev_data[each] + " "," " + company_name + " ") for each in self.abbrev_data.keys() }
+					if max(ratios.values()) >= 90:
+						abbr_name = [max(ratios, key = ratios.get)]
 				if abbr_name:
 					for key in merged_dict:
 						to_check = re.findall(r'(?:https?:\/\/|www.|\.|worldwide.|)(.*?)(?:.com|)\/.*', key)
@@ -492,17 +494,19 @@ class AskReport(object):
 								stripped_name_dict[key] = new_dict[key]
 					if stripped_name_dict:
 						final_dict = stripped_name_dict
-			if not final_dict:
+			
+			if not final_dict and not company_url:
 				for each in country_link_dict:
 					for key in country_link_dict[each]:
-						new_key = re.search(r'(?:https?:\/\/|www\.|\.|worldwide\.|)(.*?)(?:\.com|\.\w+)\/.*', key)
-						if new_key and new_key.groups()[0]:
-							new_key = new_key.groups()[0]
-							new_company_name = self.cleaner(company_name)
-							if (len(company_name.split()) == 1 and company_name in new_key) or (re.search(r''+'|'.join(new_company_name.split()), new_key) and len(company_name.split()) > 1) and key not in new_dict:
+						new_key = key.split("/")[0]
+						if new_key:
+							new_key = " " + new_key + " "
+							# new_key = new_key.groups()[0]
+							new_company_name = " " + self.cleaner(company_name) + " "
+							if (len(company_name.split()) == 1 and company_name in new_key) or (re.search(r''+'|'.join(new_company_name.split()), new_key) and len(company_name.split()) > 1) and key not in new_dict and not key.endswith('.pdf'):
 								new_dict[key] = country_link_dict[each][key]
-							elif self.snipVerifier(country_link_dict[each][key], company_name) and key not in new_dict:
-								new_dict[key] = country_link_dict[each][key]
+							# elif self.snipVerifier(country_link_dict[each][key], company_name) and key not in new_dict and not key.endswith('.pdf'):
+							# 	new_dict[key] = country_link_dict[each][key]
 				if new_dict:
 					final_dict = new_dict
 			print json.dumps(final_dict, indent =4), "\n\n\n"

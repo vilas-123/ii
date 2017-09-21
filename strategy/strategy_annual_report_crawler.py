@@ -177,7 +177,7 @@ class StrategyAnnualReportCrawler(object):
                 if crawler_source_name == "sec":
                     for each_key in self.swot_keys:
                         list_to_send = []
-                        list_to_send = self.prepare_data_calling_dict[crawler_source_name](filtered_data_dict["data"][each_key])
+                        list_to_send = self.prepare_data_calling_dict[crawler_source_name](filtered_data_dict["data"][each_key] if each_key in filtered_data_dict["data"] else {} )
                         data_dict["swot_strategy_data"][each_key] =  list_to_send
                 elif crawler_source_name == "ask_search":
                     list_to_send = self.prepare_data_calling_dict[crawler_source_name](filtered_data_dict["data"])

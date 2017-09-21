@@ -33,7 +33,75 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
-
+    
+    def setCalendarCredentials(self, email_id, response_json):
+        try:
+            source_collection = self.source_db["tata_calendar_credentials"]
+            # try:
+            #     existing_data = source_collection.find_one({"email" : email_id})
+            #     if existing_data:
+            #         del existing_data["_id"]
+            #         existing_data.update(response_json)
+            #         response_json = existing_data
+            # except Exception:
+            #     print "Collection not defined",traceback.format_exc()
+            source_collection.update({"email" : email_id}, response_json, upsert = True)
+        except Exception as e:
+            print "\n Error in updateCookies :", traceback.format_exc()
+    
+    def duplexCalendarDomainDB(self,plea):
+        response = {}
+        perform_task = plea["perform_task"]
+        collection_name = plea["collection_name"]
+        company_domian = plea["company_domian"]
+        company_details = plea.get("company_details",{})
+        domain_search = {"company_domian" : company_domian}
+        source_collection = self.source_db[str(collection_name)]
+        try:
+            if perform_task in ["STORE"]:
+                source_collection.update(domain_search, company_details, upsert = True)
+            elif perform_task in ["READ"]:
+                response = source_collection.find_one(domain_search)
+        except Exception:
+            print "Exception in Duplex Company Domain", traceback.format_exc()
+        return response
+    
+    def duplexCalendarDB(self,plea):
+        response = {}
+        user_calendar = plea["user_calendar"]
+        collection_name = plea["collection_name"]
+        perform_task = plea["perform_task"]
+        user_email = plea["user_email"]
+        source_collection = self.source_db[collection_name]
+        try:
+            if perform_task in ["READ"]:
+                response = source_collection.find_one({"user_email" : user_email})
+            elif perform_task in ["ALL_DATA"]:
+                response = []
+                for_all_db_users = source_collection.find({ "entry_time": { '$gt': float(time.time())-172800 } })
+                for each_user in for_all_db_users:
+                    del each_user["_id"]
+                    response.append(each_user)
+            elif perform_task in ["STORE"]:
+                user_calendar["entry_time"] = time.time()
+                source_collection.update({"user_email" : user_email}, user_calendar, upsert = True)
+            print "Performed "+ perform_task + " task successfully."
+        except Exception as e:
+            print "Exception In Duplex Calender DataBase"
+        return response
+        
+    def getCalendarCredentials(self,plea):
+        collection_name = plea["collection_name"]
+        source_collection = self.source_db[collection_name]
+        response = []
+        try:
+            all_credentials = source_collection.find({})
+            for each in all_credentials:
+                del each["_id"]
+                response.append(each)
+        except Exception as e:
+            print "Exception In getCalendarCredentials",traceback.format_exc()
+        return response    
 
     def getAssist(self, req_obj):
         result = req_obj["result_type"]
@@ -44,7 +112,6 @@ class MongoGetStore(object):
         if "company_name" in req_obj:
             company_name = req_obj["company_name"]
             company_search = True
-
         try:
             source_collection = self.assist_db[str(collection_name)]
             if company_search:
@@ -193,6 +260,10 @@ class MongoGetStore(object):
             print "ERROR in saveAgent3TopicScores", traceback.format_exc()
 
 
+    
+        
+    
+    
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----
         MONGO_HOST = self.config["serverip"]

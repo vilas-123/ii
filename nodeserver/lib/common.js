@@ -497,7 +497,7 @@ var Common = function () {};
               console.log("also here",id_list, id);
               if (id_list.indexOf(id) === -1) {
                   flag = true;
-                  getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg}, function(){});
+                  getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg},true, function(){});
               }
 
           }
@@ -844,7 +844,7 @@ var Common = function () {};
           */
           Common.prototype.getChatLog = function(type, getStore,user_id, limit, time_stamp, t_zone,cb){
              var params = {"type":type,  "limit":limit, "time_stamp":time_stamp, "user_id":user_id};
-            //  console.log("params", t_zone);
+             console.log("params", time_stamp);
              var final_data = [];
              var last_timestamp = 0;
               getStore.logDb.getChatLog(params,function(err, data){
@@ -853,7 +853,7 @@ var Common = function () {};
                   } else {
                     if (!isEmpty(data)) {
                         var query_obj_list = [];
-
+                        // console.log("here all adata",data);
                           // data = sortObject(data, 'answertime');
                           for (var i = 0; i <data.length; i++) {
                             var final_obj = {};
@@ -910,22 +910,31 @@ var Common = function () {};
                      if (!isEmpty(reply)) {
                        try {
                          reply = JSON.parse(reply);
-
+                        console.log("reply", reply);
                            // created for sorting
                            var reply_array = [];
-                           for (var id in reply) {
-                             var indx = params.user_list.indexOf(id);
+                           var ids = [];
+                           for(var id in reply){
+                             ids.push(id);
+                           }
+                           for (var id in params.user_list) {
+                             var indx = ids.indexOf(params.user_list[id]);
                              if (indx !== -1) {
-                                  online_users.push(id);
+                                  online_users.push(params.user_list[id]);
                              } else {
 
-                               ofline_users.push(params.user_list[indx]);
+                                   ofline_users.push(params.user_list[id]);
+
                              }
 
                            }
-                           console.log("&&&&&&&&&&&&uuuuuuuuuuu", online_users);
+                           console.log("user--",ofline_users);
                            if (!isEmpty(ofline_users)) {
-                              getStore.logDb.setNotificationLog({user_list: ofline_users, id:params.id, comment:params.comment}, function(){});
+                              var param = {user_list: ofline_users, id:params.id, comment:params.comment};
+                              if (params.heading) {
+                                  param['heading'] = params.heading;
+                              }
+                              getStore.logDb.setNotificationLog(param,true, function(){});
                            }
 
 
@@ -936,9 +945,13 @@ var Common = function () {};
                          cb(null, online_users);
 
                        } else {
-                         //  no user is onlines
+                         //  no user is online
                           if (!isEmpty(params.user_list)) {
-                             getStore.logDb.setNotificationLog({user_list: params.user_list, id:params.id, comment:params.comment}, function(){});
+                            var param = {user_list: user_list, id:params.id, comment:params.comment};
+                            if (params.heading) {
+                                param['heading'] = params.heading;
+                            }
+                             getStore.logDb.setNotificationLog(param,true, function(){});
                           }
                        }
 
@@ -1037,5 +1050,112 @@ var Common = function () {};
                 return cb(null, null);
 
             };
+            /*
+            * this function used for get notifications for a user
+            * return data object
+            */
+            Common.prototype.getNotificationforUser = function(type, getStore, user_id, t_zone, limit, offset, cb){
+               var params = {"type":type,"user_id":user_id};
+               if (limit) {
+                 params['limit'] = limit;
+                 params['offset'] = offset;
+               }
+               var final_data = [];
+               var last_timestamp = 0;
+               console.log("____",params);
+                getStore.logDb.getNotificationforUser(params ,function(err, data){
+                    if (err) {
+                        console.log("error",err);
+                    } else {
+                      if (!isEmpty(data)) {
+
+                            // data = sortObject(data, 'answertime');
+                            for (var i = 0; i <data.length; i++) {
+                                  var final_obj = {};
+                                  final_obj['nid'] = data[i].nid;
+                                  final_obj['time'] = createCalander(data[i].createdOn, t_zone);
+                                  final_obj['notification'] = data[i].notification;
+                                  final_obj['heading'] = data[i].heading;
+                                  final_obj['flag'] = data[i].send_flag;
+                                  final_data.push(final_obj);
+                                  if (last_timestamp <= 0 || last_timestamp > data[i].createdOn) {
+                                      last_timestamp = data[i].createdOn;
+                                  }
+                              }
+
+                            // console.log("all_chat",final_data,last_timestamp);
+                            cb(null,{"data":final_data,"timestamp":last_timestamp});
+
+                      } else {
+                        cb(null,{});
+                      }
+
+                    }
+                });
+
+              };
+              /*
+              * this function used for save notification if user is offline and send online users socket
+              * return list of sockets
+              */
+              Common.prototype.sendNotification = function(params, getStore, redisclient, type, cb){
+
+                 var final_data = [];
+                 var ofline_users = [];
+                 var online_users = [];
+                 redisclient.get(type, function(err, reply) {
+                   if (err) {
+                       console.log("error",err);
+                       cb(err,null);
+                   } else {
+                       if (!isEmpty(reply)) {
+                         try {
+                           reply = JSON.parse(reply);
+                          console.log("reply", reply);
+                             // created for sorting
+                             var reply_array = [];
+                             var ids = [];
+                             for(var id in reply){
+                               ids.push(id);
+                             }
+                             if (ids.indexOf(params.id) !== -1) {
+                               var param = {user_list: [params.id], id:params.id, comment:params.comment};
+                               if (params.heading) {
+                                   param['heading'] = params.heading;
+                               }
+                               online_users.push(id);
+                               getStore.logDb.setNotificationLog(param,false, function(){});
+                             } else {
+                               var param = {user_list: [params.id], id:params.id, comment:params.comment};
+                               if (params.heading) {
+                                   param['heading'] = params.heading;
+                               }
+                                getStore.logDb.setNotificationLog(param,true, function(){});
+                             }
+
+
+                           } catch (e) {
+                               console.log("error",e);
+                           }
+
+                           cb(null, online_users); // there is no list
+
+                         } else {
+                           //  no user is onlines
+                              var param = {user_list: [params.id], id:params.id, comment:params.comment};
+                              if (params.heading) {
+                                  param['heading'] = params.heading;
+                              }
+                               getStore.logDb.setNotificationLog(param,true, function(){});
+                         }
+
+                    }
+                  });
+
+              };
+
+
+
+
 
     module.exports = new Common();

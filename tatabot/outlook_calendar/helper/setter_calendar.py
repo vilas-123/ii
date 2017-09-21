@@ -3,33 +3,25 @@ import traceback
 import json
 import os
 import pythonwhois
-from getCompanyNameBySqarql import check_company_name
+# from helper.getCompanyNameBySqarql import check_company_name
 import datetime
 import pytz
 import shutil
 from copy import deepcopy
+from tatabot.outlook_calendar.helper.company_api import CompanyAPI
+from common.mongo_get_store import MongoGetStore
 
 class TcsCalendar(object):
 
     def __init__(self):
         print "\n Inside Calendar Worker....."
-        self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
-        self.gearman_worker.register_task("tcs_calendar", self.main)
-        self.gm_client = gearman.GearmanClient(['localhost:4730'])
+        self.company_api = CompanyAPI()
+        self.mongo_obj = MongoGetStore()
+        
 
-    def writeJson(self, filename, dicti):
+    def updateEvents(self, filename,old_dict,new_dict):
+        mod_dict = deepcopy(old_dict)
         try:
-            with open(filename, "w") as wj:
-                json.dump(dicti, wj, indent = 4)
-        except Exception as e:
-            print "\n Error in writeJson : ", traceback.format_exc()
-
-    def updateEvents(self, filename, new_dict):
-        try:
-
-            with open(filename + ".json") as rj:
-                old_dict = json.load(rj)
-                mod_dict = deepcopy(old_dict)
             for new_attendee_dict in new_dict["attendees_list"]:
                 flag = False
                 for old_attendee_dict in old_dict["attendees_list"]:
@@ -43,33 +35,22 @@ class TcsCalendar(object):
                     mod_dict["attendees_list"].append(new_attendee_dict)
 
             mod_dict["attendees_list"].sort(key=lambda x:x['start_time'])
-            self.writeJson(filename + ".json", mod_dict)
         except Exception as e:
             print "\n Error in updateEvents : ", traceback.format_exc()
+        return mod_dict
 
-    def checkForUpdate(self, filename, dicti):
-        try:
-            print "\n inside checkForUpdate : "
-            if not os.path.exists(self.data_path):
-                print "\n inside os.path.exists : "
-                if os.path.exists("./data"):
-                    shutil.rmtree('./data')
-                print "\n clean data folder : "
-                os.makedirs("./data")
-                print "\n create data folder : "
-                os.makedirs(self.data_path)
-                print "\n create date folder : "
-
-            print self.data_path+ "/" + filename
-            if not os.path.exists(self.data_path+ "/" + filename + ".json"):
-                print "\n create date file : "
-                self.writeJson(self.data_path+ "/" + filename + '.json', dicti)
-                # with open(self.data_path+ "/" + filename + '.json', "w") as wj:
-                #     json.dump(dicti, wj, indent = 4)
-            else:
-                self.updateEvents(self.data_path+ "/" + filename, dicti)
-        except Exception as e:
-            print "\n Error in checkForUpdate : ", traceback.format_exc()
+    def checkForUpdate(self, user_email, dicti):
+        calendar_data = {}
+        calendar_data["user_calendar"] = dicti
+        calendar_data["collection_name"] = "tata_calender"
+        calendar_data["user_email"] = user_email
+        calendar_data["perform_task"] = "READ"
+        #Pummeling Mongo ::: if mongo have data for current email_id then just upgrade it by merging with new one 
+        response = self.mongo_obj.duplexCalendarDB(calendar_data)
+        if response:
+            calendar_data["user_calendar"] = self.updateEvents(user_email,response, dicti)
+        calendar_data["perform_task"] = "STORE"
+        self.mongo_obj.duplexCalendarDB(calendar_data)
 
     def checkNameEmail(self, name, email):
         try:
@@ -81,11 +62,17 @@ class TcsCalendar(object):
             print "\n Error in checkNameEmail : ", traceback.format_exc()
         return flag
 
-    def getNameFromDesc(self):
-        try:
-            pass
-        except Exception as e:
-            print "\n Error in getNameFromDesc : ", traceback.format_exc()
+    def duplex_database(self,domain_name,perform_task,company_details):
+        company_name = city = country = ""
+        plea = {}
+        plea["perform_task"] = perform_task
+        plea["collection_name"] = "tata_calendar_comp_info"
+        plea["company_domian"] = domain_name
+        plea["company_details"] = company_details
+        response = self.mongo_obj.duplexCalendarDomainDB(plea)
+        if response:
+            company_name,city,country = response["company_name"],response["city"],response["country"]
+        return company_name,city,country
 
     def getCompanyName(self, mail_id = ""):
         try:
@@ -97,34 +84,49 @@ class TcsCalendar(object):
                 domain_name = mail_id.split("@")[1:]
                 if len(domain_name) > 0:
                     domain_name = domain_name[0]
-            details = pythonwhois.get_whois(domain_name)
-            if "contacts" in details and details["contacts"]:
-                for key in details["contacts"]:
-                    if isinstance(details["contacts"][key], dict):
-                        if 'city' in details["contacts"][key] and details["contacts"][key]['city']:
-                            city = details["contacts"][key]['city']
-                        if 'country' in details["contacts"][key] and details["contacts"][key]['country']:
-                            country = details["contacts"][key]['country']
-                        if "organization" in details["contacts"][key] and details["contacts"][key]["organization"]:
-                            company_name = details["contacts"][key]['organization']
-                            break
-            if not company_name:
-                company_name_list = check_company_name("http://www." + domain_name) #call sparql
-                if company_name_list:
-                    if "company_name" in company_name_list[0] and company_name_list[0]["company_name"]:
-                        company_name = company_name_list[0]["company_name"]
-                    if "city" in company_name_list[0] and company_name_list[0]["city"]:
-                        city = company_name_list[0]["city"]
-                    if "country" in company_name_list[0] and company_name_list[0]["country"]:
-                        country = company_name_list[0]["country"]
+            if domain_name:
+                print "Searching Company Name In DataBase"
+                company_name,city,country =  self.duplex_database(domain_name,"READ",{})
+                if company_name:
+                    print "Got The Company Name From DataBase"
+                else:
+                    print "Call To API"
+                    company_name,city,country = self.company_api.companyAPI(domain_name)
+                    company_details = {
+                        "company_name" : company_name,
+                        "city" : city,
+                        "country" : country,
+                        "company_domian" : domain_name
+                    }
+                    print "Storing In DataBase"
+                    self.duplex_database(domain_name,"STORE",company_details)
+            # details = pythonwhois.get_whois(domain_name)
+            # if "contacts" in details and details["contacts"]:
+            #     for key in details["contacts"]:
+            #         if isinstance(details["contacts"][key], dict):
+            #             if 'city' in details["contacts"][key] and details["contacts"][key]['city']:
+            #                 city = details["contacts"][key]['city']
+            #             if 'country' in details["contacts"][key] and details["contacts"][key]['country']:
+            #                 country = details["contacts"][key]['country']
+            #             if "organization" in details["contacts"][key] and details["contacts"][key]["organization"]:
+            #                 company_name = details["contacts"][key]['organization']
+            #                 break
+            # if not company_name:
+            #     company_name_list = check_company_name("http://www." + domain_name) #call sparql
+            #     if company_name_list:
+            #         if "company_name" in company_name_list[0] and company_name_list[0]["company_name"]:
+            #             company_name = company_name_list[0]["company_name"]
+            #         if "city" in company_name_list[0] and company_name_list[0]["city"]:
+            #             city = company_name_list[0]["city"]
+            #         if "country" in company_name_list[0] and company_name_list[0]["country"]:
+            #             country = company_name_list[0]["country"]
         except Exception as e:
             print "\n Error in namefromMail : ", traceback.format_exc()
         return company_name,city,country
 
-    def main(self, job, gearman_job):
+    def main(self, json_data):
+        print "Inside Setter Calendar ............"
         try:
-            self.data_path = './data/'+ datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%m_%d_%Y')
-            json_data = json.loads(gearman_job.data)
             ans_dict = {"attendees_list" : [], "user_email" : json_data["user_email"], "asked_company_name" : [], "asked_id" : []}
             attendees_list = []
             for di in json_data["events"]:
@@ -134,9 +136,6 @@ class TcsCalendar(object):
                             corrected_dict  = {}
                             if self.checkNameEmail(attendee_dict["EmailAddress"]["Name"], attendee_dict["EmailAddress"]["Address"]):
                                 pass
-                                #call Extract Name
-                                # attendees_list =  self.getNameFromDesc(di["body"])
-                                # corrected_dict = json.loads(completed_job_request.result)
                             else:
                                 company_name, city, country = self.getCompanyName(attendee_dict["EmailAddress"]["Address"])
                                 corrected_dict = {"name" : attendee_dict["EmailAddress"]["Name"], "email" : attendee_dict["EmailAddress"]["Address"], "company_name" : company_name, "city" : city, "country" : country}
@@ -155,7 +154,6 @@ class TcsCalendar(object):
             self.checkForUpdate(ans_dict["user_email"], ans_dict)
         except Exception as e:
             print "\n Error in TcsCalendar main : ", traceback.format_exc()
-        print "answer >>>> ",ans_dict
         return "information received"
 
     def convertTimezone(self, date, original, new):
@@ -169,24 +167,5 @@ class TcsCalendar(object):
 
 
 if __name__ == "__main__":
-    TcsCalendar().gearman_worker.work()
-
-# if not di["is_organizer"]:
-#     corrected_dict = {}
-#     if self.checkNameEmail(di["organizer_name"], di["organizer_email"]):
-#         pass:
-#         print "inside checkNameEmail else"
-#         corrected_dict = {"name" : di["organizer_name"], "email" : di["organizer_email"], "company_name" : self.getCompanyName(di["organizer_email"])}
-#     if corrected_dict:
-#         #call Extract Name
-#         # attendees_list = self.getNameFromDesc(di["body"])
-#         # corrected_dict = json.loads(completed_job_request.result)
-#     else
-#         print "ans_list in organizer ",corrected_dict
-#         ans_dict["attendees_list"].append(corrected_dict)
-
-# mail_id = mail_id.lower()
-# name = re.search(r'.*\@(.*)\.(?:com|co.in|in)', mail_id)
-# if name and name.groups()[0]:
-#     print name.groups()[0]
-    # company_name = name.groups()[0]
+    # TcsCalendar().gearman_worker.work()
+    print "This is not a worker"

@@ -1,4 +1,4 @@
-node-calendar-sync, https://github.com/jasonjoh/node-calendar-sync
+node-tutorial https://github.com/jasonjoh/node-tutorial
  
 Copyright (c) Microsoft Corporation 
 All rights reserved.  

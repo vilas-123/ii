@@ -5,6 +5,7 @@ import requests
 import json
 import re
 import gearman
+from common.get_proxy import GetProxyClass
 
 class UrlValidator(object):
     def __init__(self):
@@ -21,6 +22,7 @@ class UrlValidator(object):
         self.remove_words.extend([])
         self.key_title_words = ["press release","news","latest story","media release","press","corner","announcements","newsroom"]
         self.key_title_words.extend([])
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def getFullName(self ,company):
         try:
@@ -113,7 +115,7 @@ class UrlValidator(object):
                     check_each = key.split("/")[0]
                     check_each = self.cleaner(check_each)
                     if " " + stripped_name + " " in " " + check_each + " ":
-                        stripped_dict[each] = link_dict[each]
+                        stripped_dict[key] = link_dict[key]
 
                 if stripped_dict: output_dict = self.keyWordChecker(stripped_dict)
 
@@ -124,7 +126,7 @@ class UrlValidator(object):
                     check_each = key.split("/")[0]
                     check_each = self.cleaner(check_each)
                     if filter(lambda x: " " + x + " " in " " + check_each + " ", split_names):
-                        output_dict[each] = link_dict[each]
+                        output_dict[key] = link_dict[key]
 
                 if output_dict: output_dict = self.keyWordChecker(output_dict)
 
@@ -199,8 +201,8 @@ class UrlValidator(object):
         return tempr_dict
 #
 # if __name__ == "__main__":
-#     ask_obj = AskReport()
+#     ask_obj = UrlValidator()
 #     eobject=extractor()
-#     company_news_links=ask_obj.validate("oracle", "www.oracle.com", "oracle.com")
+#     company_news_links=ask_obj.main("oracle", "", "")
 #     for i in company_news_links.keys():
 #         eobject.run(i.encode("utf-8"))

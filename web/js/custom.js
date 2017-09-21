@@ -4,6 +4,50 @@ $(document).ready(function() {
 
 
 
+      $(document).on('mouseover','li.disabled', function(){ 
+      var comp_name = $('#search_bar').attr('data-com_name');
+      
+      if(comp_name && comp_name !== ''){
+        console.log("arati" , comp_name);
+        $(this).find('.dataLoading').show();
+        $('.dataLoading #company_name').text('"'+comp_name+ '"');
+      }            
+        
+      });
+      $(document).on('mouseout','li', function(){      
+        $(this).find('.dataLoading').hide();
+      });
+
+
+
+      $(document).on('click', '#deselect_Company', function(e){
+      e.preventDefault();
+      
+      console.log('deselect');
+
+      var comp_id = $('#search_bar').attr('data-com_id');
+      var resolved_company_name = $('.company').attr('data-attr');
+      console.log("resolved+++++",resolved_company_name);
+      var date = new Date();
+      var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+      date = new Date(timestamp);
+      var time_stamp = date.getTime();
+      time_stamp = time_stamp /1000;
+
+      var dataToSend = {'query': '', 'timestamp': time_stamp, "remote_ip":'localhost', 'comp_id': comp_id, 'company_suggestions': true , 'resolved_company_name': resolved_company_name};
+      socket.emit('message', dataToSend);
+
+      clearData();      
+      $('#search_bar').val('');
+      $('#search_bar').attr('data-com_id' , '');
+      $('#search_bar').attr('data-com_name' , '');
+  });
+
+
+
+
+
+
     //tabs checkbox values collected in array
 
     $(document).on('change','#select_country',  function(){
@@ -143,6 +187,11 @@ $(document).ready(function() {
     $('.disabled a').on('click',function(e){
         e.preventDefault();
     });
+
+   
+
+  
+
     $('[data-toggle="popover"]').popover({
         placement : 'top',
         trigger : 'hover'
@@ -377,6 +426,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
     // enableTabs('finance','sec2');
     // createNormalPie(country_pie_dict, "test", "country_pie")
     // call_accordian(category_list.company_data , "#vendor_data");
+    
     // SWOT
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){
@@ -2128,6 +2178,15 @@ if (checkObject(data)) {
    var final_html = '<table><tbody>' + table_html + '</tbody></table>';
    $("#geo_table").html(final_html);
  }
+}
+
+/*
+* this function gets clients timezone
+* params --
+* return timezone
+*/
+function getTimeZone(){
+  return jstz.determine().name();
 }
 
 function createDownloadLink(link){

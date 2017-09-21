@@ -102,9 +102,9 @@ class AskReport(object):
 
             if output_dict: output_dict = self.keyWordChecker(output_dict)
 
+            stripped_dict = {}
             if not abbr_name and not output_dict:
                 print "from stripped name\n\n"
-                stripped_dict = {}
                 mod_company = self.cleaner(company)
                 stripped_name = re.sub(r'\s', '', mod_company)
                 for key, value_details in link_dict.items():

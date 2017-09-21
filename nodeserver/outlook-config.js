@@ -3,13 +3,13 @@ exports.creds = {
   // Required
   identityMetadata: 'https://login.microsoftonline.com/tatacommunications.onmicrosoft.com/.well-known/openid-configuration',
   // or equivalently: 'https://login.microsoftonline.com/<tenant_guid>/.well-known/openid-configuration'
-  //
+  //https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration
   // or you can use the common endpoint
   // 'https://login.microsoftonline.com/common/.well-known/openid-configuration'
   // To use the common endpoint, you have to either set `validateIssuer` to false, or provide the `issuer` value.
 
   // Required, the client ID of your app in AAD
-  clientID: 'f4e54545-3c09-4c21-bfef-7d32be6643cd',
+  clientID: '347b0326-e11d-47a4-a804-98ba8942a9b9',
 
   // Required, must be 'code', 'code id_token', 'id_token code' or 'id_token'
   responseType: 'code id_token',
@@ -25,7 +25,7 @@ exports.creds = {
 
   // Required if `responseType` is 'code', 'id_token code' or 'code id_token'.
   // If app key contains '\', replace it with '\\'.
-  clientSecret: 'Q1Us/cjjqVuNXG48bfMOlea4vn4BtNAhCa+lml4yoUE=',
+  clientSecret: 'JLudr+Q98p1oQtRkhN3lVvh7OjRxuxHl2aiLE0rqYIc=',
 
   // Required to set to false if you don't want to validate issuer
   validateIssuer: true,

@@ -101,7 +101,7 @@ var strategy = new OIDCStrategy({
       return done(new Error("No oid found"), null);
     }
     if (accessToken && refreshToken && profile && profile.upn) {
-        sendCallSyncAccessToken(accessToken, refreshToken, profile.upn)
+        // sendCallSyncAccessToken(accessToken, refreshToken, profile.upn)
     }
     // asynchronous verification, for effect...
     process.nextTick(function () {
@@ -198,6 +198,7 @@ function sendCallToPlatform(query_obj){
 function sendCallSyncAccessToken(accessToken, refreshToken, email){
   var query_obj = {"access_token":accessToken,"refresh_token":refreshToken, "email":email}
   var dataToSend = JSON.stringify(query_obj);
+  console.log("in not", dataToSend);
 
   var job = gearman_client.submitJob('tcs_calendar', dataToSend, background = true);
 
@@ -761,7 +762,7 @@ socket.on("connected", function(data) {
           if (data.resolved_company) { // to save selected company in mongo after selected from list
             query_obj['resolved_company_name'] = data.resolved_company;
           }
-          
+
           if (data.company_suggestions && data.comp_id) {
             query_obj['company_suggestions'] = true;
               query_obj['company_id'] = data.comp_id;

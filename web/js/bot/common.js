@@ -659,10 +659,42 @@ function dataParser(data){
 			case "contacts_list":
               setContacts(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
         break;
+      case "swot":
+              setSwot(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
+        break;
+      case "strategy":
+              setStrategy(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
+        break;
     default:
 
   }
 
+}
+
+
+function setStrategy(outer_keys, inner_keys, data){
+    if (checkObject(data)) {
+        createStratergy(data.data);
+    }
+}
+
+
+function setSwot(outer_keys, inner_keys, data){
+    if (checkObject(data)) {
+
+          if (inner_keys.indexOf("strengths") != -1) {
+              swot(data, 'strengths');       
+          }
+          if (inner_keys.indexOf("opportunities") != -1) {
+              swot(data, 'opportunities');       
+          }
+          if (inner_keys.indexOf("weaknesses") != -1) {
+              swot(data, 'weaknesses');       
+          }
+          if (inner_keys.indexOf("threats") != -1) {
+              swot(data, 'threats');       
+          }
+    }      
 }
 
 function setTwitter(outer_keys, inner_keys, data){

@@ -8,7 +8,7 @@ $(document).ready(function(){
                         {"heading": "6 What is Lorem Ipsum?" , "description":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy te the 1500s, when an unknown", "time": "06:57"}
                   ];
       
-      newsNotification(newsdata);
+      //newsNotification(newsdata);
       
       
 

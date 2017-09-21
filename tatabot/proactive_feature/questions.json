@@ -36,7 +36,9 @@
                         },
             "overview" : {
                         "overview" : ["q3","q4","q5", "q2"],
-                        "recent_development":["q7"]
+                        "geographic":["q1"],
+                        "recent_development":["q7"],
+                        "people" : ["q21"]
                         },
             "finance" : {
                         "finance":["q8","q11"],
@@ -44,13 +46,14 @@
                          "recent_development" : ["q23"]
                         },
             "strategy" : {
-                        "strategy":["q9","q10","q12"],
-                        "swot":["q13","q14","q15","q16"]
+                        "strategy":["q12"],
+                        "swot":["q13","q14","q15","q16"],
+                        "recent_development" : ["q23"]
                         },
             "swot" : {
                         "swot":["q13","q14","q15","q16"],
                         "ict" : ["q17"],
-                        "strategy" : ["q18"],
+                        "strategy" : ["q12"],
                         "recent_development" : ["q23"],
                         "finance" : ["q8","q11"]
                     },
@@ -63,7 +66,7 @@
                     "finance" : ["q8","q26"]
                     },
             "recent_development" : {
-                    "recent_development" : ["q23"]
+                    "recent_development" : ["q9","q10","q23"]
                     }
         }
 }

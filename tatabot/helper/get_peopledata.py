@@ -193,10 +193,10 @@ class getLinkedData():
 				position = re.findall(r'(.+)(?: at |,| of )',position)[0]
 			response_text = str(json_data["name"]).title() + " is " + position + ' of ' + str(json_data["company"]).title()
 			if redis_data["show_not_this_company"]:
-				response_text = "Showing you result for <b>" + json_data["company"] + "</b>: " + not_this_company_button + "<br><br>" + response_text
+				response_text = "Showing you result for <b>" + json_data.get("company","") + "</b>: " + not_this_company_button + "<br><br>" + response_text
 
 		elif "".join(alice_reply) and not "".join(alice_reply).startswith("Sorry") and json_data:
-			heading = "Showing you the information about "+'<b>'+str(json_data["name"]).title()+'</b>' + " of "+ '<b>' +  str(json_data['company']).title() + '</b> '
+			heading = "Showing you the information about "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
 			if redis_data["show_not_this_company"]:
 				response_text = heading + not_this_company_button + "<br><br> "+" <br><br> ".join(alice_reply)
 			else:
@@ -205,6 +205,9 @@ class getLinkedData():
 			response_text = "".join(alice_reply)
 		if not response_text:
 			response_text = "Sorry, no data found for your search criteria. Please rephrase your criteria."
+			if redis_data["show_not_this_company"]:
+				heading = "Showing you result for "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
+				response_text = heading + not_this_company_button + response_text
 		if not redis_data["query_context"] : redis_data["query_context"] = query
 		query_details["response_text"] = response_text
 		response_text = self.patternCleaner(query_details)

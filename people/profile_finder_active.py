@@ -719,6 +719,9 @@ class ProfileFinder(object):
             self.botPPTgen(json.dumps(output), data_dict)
 
         if call_from_tatabot and start_crawling_flag and not "person_ppt_call" in data_dict:
+            if not data_to_send:
+                data_to_send["name"] = name
+                data_to_send["company"] = company
             feature_data = {
                 "query": data_dict["query"],
                 "person_info": data_to_send,

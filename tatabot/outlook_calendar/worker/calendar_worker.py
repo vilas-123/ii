@@ -7,6 +7,7 @@ from pytz import timezone
 import gearman
 from tatabot.outlook_calendar.helper.setter_calendar import TcsCalendar
 from pymongo import MongoClient
+from common.mongo_get_store import MongoGetStore
 
 class RenewAccessToken(object):
 
@@ -40,10 +41,9 @@ class RenewAccessToken(object):
         
         with open("./web/config.json") as filename:
             self.momgo_config = json.load(filename)
-        self.client = MongoClient()
-        self.source_db = self.client[str(self.momgo_config["mongo_data_dump_db"])]
-        self.source_db = self.client["tata_company_data"]
+        
         self.tcs_calender = TcsCalendar()
+        self.mongo_obj = MongoGetStore()
     
     def readJson(self, filename):
         try:
@@ -147,13 +147,7 @@ class RenewAccessToken(object):
             print "\n Error in formatEventsJson :", traceback.format_exc()
         return formatted_events_json
 
-    def updateCookies(self, email_id, response_json):
-        try:
-            # print "---",email_id,"+++++++++",response_json
-            source_collection = self.source_db["tata_calendar_credentials"]
-            source_collection.update({"email" : email_id}, response_json, upsert = True)
-        except Exception as e:
-            print "\n Error in updateCookies :", traceback.format_exc()
+    
 
     def renewAccessToken(self,cookies_dict):
         current_time_obj = datetime.datetime.now().replace(tzinfo=timezone('Asia/Kolkata'))
@@ -191,20 +185,21 @@ class RenewAccessToken(object):
         try:
             if cookies_dict:
                 email_id = cookies_dict["email"]
-                response_json = self.renewAccessToken(cookies_dict)
-                if response_json and "access_token" in response_json:
-                    events_json = self.getEvents(response_json["access_token"], email_id)
+                updated_cookies_dict = self.renewAccessToken(cookies_dict)
+                cookies_dict.update(updated_cookies_dict)
+                if cookies_dict and "access_token" in cookies_dict:
+                    events_json = self.getEvents(cookies_dict["access_token"], email_id)
                     print "events json : ", json.dumps(events_json, indent = 4)     
                     if events_json:
-                        formatted_events_json = self.formatEventsJson(events_json, email_id, response_json["access_token"])
+                        formatted_events_json = self.formatEventsJson(events_json, email_id, cookies_dict["access_token"])
                         print "got formatted json"
                         if formatted_events_json:
                             print "Going to setter calender for ::: ",email_id," :::::"
                             update_response = self.tcs_calender.main(formatted_events_json)
                             if update_response:
                                 print "job completed : updated response"
-                    response_json["email"] = email_id
-                    self.updateCookies(email_id, response_json)
+                    cookies_dict["email"] = email_id
+                    self.mongo_obj.setCalendarCredentials(email_id,cookies_dict)
         except Exception:
             print "Exception In Main :", traceback.format_exc()
         return "information received"

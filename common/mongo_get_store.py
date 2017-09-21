@@ -34,6 +34,21 @@ class MongoGetStore(object):
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
     
+    def setCalendarCredentials(self, email_id, response_json):
+        try:
+            source_collection = self.source_db["tata_calendar_credentials"]
+            # try:
+            #     existing_data = source_collection.find_one({"email" : email_id})
+            #     if existing_data:
+            #         del existing_data["_id"]
+            #         existing_data.update(response_json)
+            #         response_json = existing_data
+            # except Exception:
+            #     print "Collection not defined",traceback.format_exc()
+            source_collection.update({"email" : email_id}, response_json, upsert = True)
+        except Exception as e:
+            print "\n Error in updateCookies :", traceback.format_exc()
+    
     def duplexCalendarDomainDB(self,plea):
         response = {}
         perform_task = plea["perform_task"]

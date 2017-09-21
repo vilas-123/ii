@@ -20,6 +20,16 @@ function countrySelector(data){
 
       // $('.selectpicker').selectpicker('refresh');
     }
+    /*
+     * get current time for append msgs
+     * params null
+     * return curent time string
+     */
+    function getCurrentTime(){
+      var date = new Date();
+       var timestamp = date.toLocaleString('en-US', { hour: 'numeric',minute:'numeric', hour12: true });
+       return timestamp;
+    }
 
     function createNotList(data){
       var html = '';
@@ -37,6 +47,8 @@ function countrySelector(data){
                   }
                   if(data[row].time){
                     html += '<div class="timing blue_color">'+data[row].time+'</div>';
+                  } else {
+                    html += '<div class="timing blue_color">'+getCurrentTime()+'</div>';
                   }
             }else{
                   if(data[row].heading){
@@ -46,8 +58,9 @@ function countrySelector(data){
                         html += '<p class="newsDetails">'+data[row].notification+'</p>';
                   }
                   if(data[row].time){
-                        html += '<div class="timing">'+data[row].time+'</div>';
-
+                      html += '<div class="timing">'+data[row].time+'</div>';
+                  } else {
+                    html += '<div class="timing">'+getCurrentTime()+'</div>';
                   }
             }
 

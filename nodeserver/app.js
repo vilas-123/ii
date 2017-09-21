@@ -101,7 +101,7 @@ var strategy = new OIDCStrategy({
       return done(new Error("No oid found"), null);
     }
     if (accessToken && refreshToken && profile && profile.upn) {
-        sendCallSyncAccessToken(accessToken, refreshToken, profile.upn)
+        // sendCallSyncAccessToken(accessToken, refreshToken, profile.upn)
     }
     // asynchronous verification, for effect...
     process.nextTick(function () {
@@ -198,6 +198,7 @@ function sendCallToPlatform(query_obj){
 function sendCallSyncAccessToken(accessToken, refreshToken, email){
   var query_obj = {"access_token":accessToken,"refresh_token":refreshToken, "email":email}
   var dataToSend = JSON.stringify(query_obj);
+  console.log("in not", dataToSend);
 
   var job = gearman_client.submitJob('tcs_calendar', dataToSend, background = true);
 
@@ -433,7 +434,7 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
       //   req.session.user_id = 2;
       //   req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
-      if (req.session.username&& req.session.type) {
+      if (req.session.username && req.session.type) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('bot', {message: ''});
       }
@@ -628,7 +629,7 @@ app.get('/company/:company/:id/:sid', function(req, res) {
 //
 // });
 
-function sendNotificationBot(sdata){
+function sendNotificationBot(sdata, comment){
   if (!common.isEmpty(sdata)) {
 
       var send_data = {"response_text":comment, "type":"bot", "notification": true}
@@ -653,9 +654,9 @@ socket.on("connected", function(data) {
   } else if(socket.request.session.type){
     console.log("connected------------------");
     refresh.requestNewAccessToken('AzureAD: OIDC Passport Strategy', rf_token, function(err, accessToken, refreshToken){
-        console.log("9999000000000000-before",rf_token);
+        // console.log("9999000000000000-before",rf_token);
         rf_token = refreshToken;
-        console.log("9999000000000000",rf_token);
+        // console.log("9999000000000000",rf_token);
     });
     var starttime = socket.request.session.time_for_login;
     common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, starttime ,0, redisclient, function(err,data){
@@ -692,7 +693,7 @@ socket.on("connected", function(data) {
           if (socket.request.session.user_id) {
             var t_zone = data.t_zone;
             var offset = data.offset ? data.offset : 0;
-            var limit = data.limit ? data.limit : 10;
+            var limit = data.limit ;
             // send notification if any to conected user
             common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset, function(err, ndata){
                 if (err) {
@@ -761,7 +762,7 @@ socket.on("connected", function(data) {
           if (data.resolved_company) { // to save selected company in mongo after selected from list
             query_obj['resolved_company_name'] = data.resolved_company;
           }
-          
+
           if (data.company_suggestions && data.comp_id) {
             query_obj['company_suggestions'] = true;
               query_obj['company_id'] = data.comp_id;
@@ -1652,7 +1653,7 @@ socket.on("connected", function(data) {
           console.log("error in sending notification", err);
       }
           console.log("data--------",sdata);
-          sendNotificationBot(sdata);
+          sendNotificationBot(sdata, comment);
     });
 
   });
@@ -1677,7 +1678,6 @@ socket.on("connected", function(data) {
             if (data) {
 
               data = JSON.parse(data);
-              console.log("000000000000",data);
               var final_data = {};
               final_data['link_str'] = data.link;
               final_data['flag'] = "selected";
@@ -1695,6 +1695,44 @@ socket.on("connected", function(data) {
   });
   // get calender event from outlook
   socket.on('tata_calender_resp', function(data){
+    if (!common.isEmpty(data)) {
+      getStore.userDb.getUserListByEmail(data.user_email,function(err, udata){
+        if (err) {
+            console.log("error in get user email", err);
+        } else {
+          if(!common.isEmpty(udata)){
+            var params = {comment:data.response_text, id: udata.id}
+            common.sendComments(params, getStore, redisclient,udata.type,function(err, sdata){
+                if (err) {
+                    console.log("error in get user notification", err);
+                } else {
+                      if (sdata) {
+                          var final_obj = {};
+                          final_obj['nid'] = 0;//not inserted still saved database call
+                          final_obj['time'] = 0;
+                          final_obj['notification'] = data.response_text;
+                          final_obj['heading'] = data.company_name;
+                          final_obj['flag'] = 'N';
+                          if (udata.type == 'normal') {
+                            var send_data = {"notification_data":final_obj, "type":"bot", user_id:udata.user_id }
+                            emitToAllSockets(null, udata.user_id, "normal", send_data, "resp_message_bot");
+                          } else {
+
+                            var send_data = {"notification_data":final_obj, user_id:udata.user_id }
+                            emitToAllSockets(null, udata.user_id, "analyst", send_data, "platform_notifications");
+                          }
+                      }
+                }
+
+            });
+          }
+
+        }
+
+      });
+
+
+    }
 
   });
 

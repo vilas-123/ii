@@ -113,7 +113,7 @@ class FinancePivotal(object):
 
     def run(self, gearman_job, gearman_data):
         print "in pivotal run"
-        data_dict =  json.loads(gearman_data.data)
+        data_dict =  deepcopy(json.loads(gearman_data.data))
         data_dict["data"] = {}
         data_dict["crawler_type"] = "finance"
         data_dict["crawler_name"] = "pivotal"
@@ -124,14 +124,15 @@ class FinancePivotal(object):
             original_company_name = data_dict["original_company_name"]
             company_id = data_dict["company_id"]
             crawled_time_exp = data_dict.get("recrawling", False)
-            if not data_dict["mongo_data"] or data_dict["recrawling"]:
-                data_dict["fresh_data"] = True
-                pivotal_data = {}
-                if "duns" in data_dict and data_dict["duns"]:
-                    duns_id = data_dict["duns"]
-                    pivotal_data = self.getPivotalFinancialDetails(company_json, mongo_company_name, company_id, original_company_name, duns_id,crawled_time_exp)
-                data_dict["data"] = pivotal_data
-            else: data_dict["data"] = data_dict["mongo_data"]
+            # if not data_dict["mongo_data"] or data_dict["recrawling"]:
+            data_dict["fresh_data"] = True
+            pivotal_data = {}
+            if "duns" in data_dict and data_dict["duns"]:
+                duns_id = data_dict["duns"]
+                pivotal_data = self.getPivotalFinancialDetails(company_json, mongo_company_name, company_id, original_company_name, duns_id,crawled_time_exp)
+            data_dict["data"] = pivotal_data
+            data_dict["mongo_data"] = []
+            # else: data_dict["data"] = data_dict["mongo_data"]
         except Exception:
             print "ERROR in run",traceback.format_exc()
         print "call sent to accumulator... "

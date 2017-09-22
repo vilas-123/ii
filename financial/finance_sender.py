@@ -332,7 +332,7 @@ class PriorityCallandCheck(object):
                 mergedData = {}
                 merged_with_changed_keys_text = {}
                 merged_data_clean_text = {}
-                if mongo_data:
+                if mongo_data and not data_dict["recrawling"]:
                     print "if mongo data"
                     checked_data = []
                     # print "mongo data\n", mongo_data
@@ -400,7 +400,7 @@ class PriorityCallandCheck(object):
                     if not "ppt_flag" in data_dict or send_data_flag:
                         self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
-
+                
                 if merged_with_changed_keys_text and send_data_flag:
                     print "if merged_with_changed_keys_text data"
                     #print "mergedData : : ", mergedData
@@ -422,6 +422,7 @@ class PriorityCallandCheck(object):
                             bot_data_dict["replica_data"] = dataToSend["replica"]
                             bot_data_dict["company_id"] = company_id
                             socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                            print "Socket Emitted"
                     else:
                         # print "replica :: mongo\n",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
@@ -468,6 +469,7 @@ class PriorityCallandCheck(object):
                                 bot_data_dict["replica_data"] = dataToSend["replica"]
                                 bot_data_dict["company_id"] = company_id
                                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                                print "Socket Emitted"
                         else:
                             # print "replica :: crawled\n",json.dumps(dataToSend, indent=2)
                             socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
@@ -483,6 +485,7 @@ class PriorityCallandCheck(object):
                             bot_data_dict["replica_data"] = ""
                             bot_data_dict["company_id"] = company_id
                             socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                            print "Socket Emitted"
                     else:
                         # print "replica :: ",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
@@ -492,6 +495,7 @@ class PriorityCallandCheck(object):
                 print "Exception in financial worker run : ", e
                 print traceback.format_exc()
                 socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
+                print "Socket Emitted"
             # To save in redis
             replica_json = {}
             old_overview_json = {}

@@ -7,6 +7,7 @@ from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 from common.platform_redis import PlatfromCacheDb
 import threading
+from common.crawl_status_provider import retreiveCrawlStatus
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -30,6 +31,7 @@ class PriorityCallandCheck(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
+        self.source_names = ["yahoo","kable"]
 
 
     def parallelCrawling(self, company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag, duns_id):
@@ -66,14 +68,18 @@ class PriorityCallandCheck(object):
         data_dict["mongo_data" ] =  mongo_data
         data_dict["original_company_name" ] =  original_company_name
         data_dict["recrawling" ] =  False
+        data_dict["crawl_sources"] = data_dict.get("crawl_sources",[])
         time1 = 0
-        for doc in mongo_data:
-            if doc["crawled_timestamp"] > time:
-                time1 = doc["crawled_timestamp"]
-        print "time--------",float(time.time()) - float(time1)
-        if time1 and float(time.time()) - float(time1) > 5260000.0:
-            data_dict["recrawling" ] =  True
-        if data_dict["recrawling" ] or not mongo_data:
+        # for doc in mongo_data:
+        #     if doc["crawled_timestamp"] > time:
+        #         time1 = doc["crawled_timestamp"]
+        # print "time--------",float(time.time()) - float(time1)
+        # if time1 and float(time.time()) - float(time1) > 5260000.0:
+        #     data_dict["recrawling" ] =  True
+        if data_dict["crawl_sources"]: data_dict["recrawling" ] =  True
+        if data_dict["recrawling"] or not mongo_data:
+            data_to_send = deepcopy(data_dict)
+            # data_to_send["mongo_data"] = []
             print "step 2"
             self.gm_client.submit_job(str(self.worker_names["yahooCrawl"]), json.dumps(data_dict), background= True)
             print "step 3"
@@ -81,7 +87,7 @@ class PriorityCallandCheck(object):
             print "step 4"
             self.gm_client.submit_job(str(self.worker_names["pivotalCrawl"]), json.dumps(data_dict), background= True)
         if mongo_flag:
-            data_dict["recrawling" ] =  False
+            data_dict["recrawling"] = False
             print "Data Found In DataBase"
             self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
  
@@ -150,10 +156,20 @@ class PriorityCallandCheck(object):
             else:
                 print "redis data not found"
                 mongo_data = self.mongo_obj.getCompanyData({ "collection_name" : self.config["finance_collection"], "company_id" : company_id})
-    
+                data_dict["crawl_sources"] = []
                 if mongo_data:
                     mongo_flag = True
-                    
+                    for source in self.source_names:
+                        for record in mongo_data:
+                            if source in record.get("source_name", []):
+                                crawl_status = retreiveCrawlStatus(record, source, "finance")
+                                if crawl_status: data_dict["crawl_sources"].append(source)
+                                break
+                        else:
+                            data_dict["crawl_sources"].append(source)
+                
+                print data_dict["crawl_sources"],"---------------+++++++++++-----------------"
+                # if data_dict["crawler_sources"]: mongo_flag =  False    
                 self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag, duns_id)
             
         except Exception as e:

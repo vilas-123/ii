@@ -36,8 +36,8 @@ class FinanceAccumulator(object):
         redis_data = self.getRedisData(unique_id)
             
         if unique_id not in self.all_calls_data: self.all_calls_data = redis_data
-        if unique_id not in redis_data: redis_data[unique_id] = { "fresh_data_keys" : [] }
-        if unique_id not in self.all_calls_data:  self.all_calls_data[unique_id] = { "fresh_data_keys" : [] }
+        if unique_id not in redis_data: redis_data[unique_id] = { "fresh_data_keys" : []}
+        if unique_id not in self.all_calls_data:  self.all_calls_data[unique_id] = { "fresh_data_keys" : []}
         if "submited" not in redis_data[unique_id]: redis_data[unique_id]["submited"] = False
         if "submited" not in self.all_calls_data[unique_id]:  self.all_calls_data[unique_id]["submited"] = False
         
@@ -56,9 +56,7 @@ class FinanceAccumulator(object):
                 redis_data[unique_id][crawler_name] = data
                 self.all_calls_data[unique_id][crawler_name] = data
                 
-            
-            
-            if (len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys","submited"]))) == self.total_sources) or not fresh_data:
+            if (len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys","submited"]))) == self.total_sources): #or not fresh_data:
                 data_dict[unique_id] = self.all_calls_data[unique_id]
                 data_dict["unique_id"] = unique_id
                 data_dict["source_data"] = {
@@ -86,7 +84,7 @@ class FinanceAccumulator(object):
                 self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
                 self.all_calls_data[unique_id]["submited"] = True
                 redis_data[unique_id]["submited"] = True
-                print " >> Request Forwarded On Error >> "
+                print " >> Request Forwarded while Error >> "
         
         self.redis_obj.setex("tata_finance", self.ttl, json.dumps(redis_data))    
         

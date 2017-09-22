@@ -197,8 +197,9 @@ class GenPPT(object):
                                 socketIO.emit("ppt_created",json.dumps(response))
                                 socketIO.disconnect()
                                 del socketIO
-                            print "call returned from fullPptCreator, clearing data from redis ..."
+                            print "call returned from fullPptCreator..."
                             # self.redis_obj.delete(company_id)
+                            self.gm_client.submit_job(str(self.worker_names['tata_ppt_redis']), json.dumps({"worker_function" : "deleteRedisData", "company_id" : company_id}))
             time_diff = relativedelta(datetime.datetime.now(), start_time)
             print "time taken : ", time_diff.minutes, ":", time_diff.seconds
         except Exception as e:

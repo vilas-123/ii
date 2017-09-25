@@ -19,6 +19,7 @@ var outlook_config = require("./outlook-config");
 var config = JSON.parse(fs.readFileSync('../web/config.json', 'utf8'));
 var ui_config = JSON.parse(fs.readFileSync('../web/ui_config.json', 'utf8'));
 var worker_config = JSON.parse(fs.readFileSync('../common/worker_name.config', 'utf8'));
+var jwt = require('jsonwebtoken');
 //var redis_config = JSON.parse(fs.readFileSync('../db/redis_config.json', 'utf8'));
 var person_linkedin_ip = config.person_linkedin_ip
 var bot_feedback_data = config.bot_feedback_data_gearman;
@@ -44,7 +45,9 @@ var redisclient = redis.createClient(db_obj);
 var gearman_client = new Gearman(gearmanip, gearmanport);
 var io = require('socket.io').listen(ui_config.serverport);
 
-var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
+// var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
+var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
+
 
 // add all middlewares
 
@@ -76,54 +79,88 @@ var sessionMiddleware = session({
 });
 
 var rf_token = '';
-var strategy = new OIDCStrategy({
-    identityMetadata: outlook_config.creds.identityMetadata,
-    clientID: outlook_config.creds.clientID,
-    responseType: outlook_config.creds.responseType,
-    responseMode: outlook_config.creds.responseMode,
-    redirectUrl: outlook_config.creds.redirectUrl,
-    allowHttpForRedirectUrl: outlook_config.creds.allowHttpForRedirectUrl,
-    clientSecret: outlook_config.creds.clientSecret,
-    validateIssuer: outlook_config.creds.validateIssuer,
-    isB2C: outlook_config.creds.isB2C,
-    issuer: outlook_config.creds.issuer,
-    passReqToCallback: outlook_config.creds.passReqToCallback,
-    scope: outlook_config.creds.scope,
-    loggingLevel: outlook_config.creds.loggingLevel,
-    nonceLifetime: outlook_config.creds.nonceLifetime,
-    nonceMaxAmount: outlook_config.creds.nonceMaxAmount,
-    useCookieInsteadOfSession: outlook_config.creds.useCookieInsteadOfSession,
-    cookieEncryptionKeys: outlook_config.creds.cookieEncryptionKeys,
-    clockSkew: outlook_config.creds.clockSkew,
-  },
-  function(iss, sub, profile, accessToken, refreshToken, done) {
-    if (!profile.oid) {
-      return done(new Error("No oid found"), null);
-    }
-    if (accessToken && refreshToken && profile && profile.upn) {
-        // sendCallSyncAccessToken(accessToken, refreshToken, profile.upn)
-    }
-    // asynchronous verification, for effect...
-    process.nextTick(function () {
-      findByOid(profile.oid, function(err, user) {
-        if (err) {
-          return done(err);
-        }
-        if (!user) {
-          // "Auto-registration"
-          users.push(profile);
-          return done(null, profile);
-        }
-        return done(null, user);
-      });
-    });
-  }
-);
+// var strategy = new OIDCStrategy({
+//     identityMetadata: outlook_config.creds.identityMetadata,
+//     clientID: outlook_config.creds.clientID,
+//     responseType: outlook_config.creds.responseType,
+//     responseMode: outlook_config.creds.responseMode,
+//     redirectUrl: outlook_config.creds.redirectUrl,
+//     allowHttpForRedirectUrl: outlook_config.creds.allowHttpForRedirectUrl,
+//     clientSecret: outlook_config.creds.clientSecret,
+//     validateIssuer: outlook_config.creds.validateIssuer,
+//     isB2C: outlook_config.creds.isB2C,
+//     issuer: outlook_config.creds.issuer,
+//     passReqToCallback: outlook_config.creds.passReqToCallback,
+//     scope: outlook_config.creds.scope,
+//     loggingLevel: outlook_config.creds.loggingLevel,
+//     nonceLifetime: outlook_config.creds.nonceLifetime,
+//     nonceMaxAmount: outlook_config.creds.nonceMaxAmount,
+//     useCookieInsteadOfSession: outlook_config.creds.useCookieInsteadOfSession,
+//     cookieEncryptionKeys: outlook_config.creds.cookieEncryptionKeys,
+//     clockSkew: outlook_config.creds.clockSkew,
+//   },
+//   function(iss, sub, profile, accessToken, refreshToken, done) {
+//     if (!profile.oid) {
+//       return done(new Error("No oid found"), null);
+//     }
+//     if (accessToken && refreshToken && profile && profile.upn) {
+//         // sendCallSyncAccessToken(accessToken, refreshToken, profile.upn)
+//     }
+//     // asynchronous verification, for effect...
+//     process.nextTick(function () {
+//       findByOid(profile.oid, function(err, user) {
+//         if (err) {
+//           return done(err);
+//         }
+//         if (!user) {
+//           // "Auto-registration"
+//           users.push(profile);
+//           return done(null, profile);
+//         }
+//         return done(null, user);
+//       });
+//     });
+//   }
+// );
+
+var strategy =new AzureAdOAuth2Strategy({
+  clientID: outlook_config.creds.clientID,
+  clientSecret: outlook_config.creds.clientSecret,
+  callbackURL: outlook_config.creds.redirectUrl,
+  resource: outlook_config.resourceURL,
+  tenant: 'tatacommunications.onmicrosoft.com'
+},
+function (accessToken, refresh_token, params, profile, done) {
+  // currently we can't find a way to exchange access token by user info (see userProfile implementation), so
+  // you will need a jwt-package like https://github.com/auth0/node-jsonwebtoken to decode id_token and get waad profile
+  var waadprofile = jwt.decode(params.id_token);
+  rf_token = refresh_token;
+  console.log("accessToken", refresh_token);
+  if (accessToken && refresh_token && waadprofile && waadprofile.upn) {
+          sendCallSyncAccessToken(accessToken, refresh_token, waadprofile.upn)
+      }
+  // this is just an example: here you would provide a model *User* with the function *findOrCreate*
+  findByOid(waadprofile.upn, function(err, user) {
+         if (err) {
+           return done(err);
+         }
+         if (!user) {
+           console.log("user", waadprofile);
+           // "Auto-registration"
+           users.push(waadprofile);
+           return done(null, waadprofile);
+         }
+  })
+});
+
+
 passport.use(strategy);
+refresh.use(strategy);
+
 
 // AzureAD: OIDC Passport Strategy
 passport.serializeUser(function(user, done) {
-  done(null, user.oid);
+  done(null, user.upn);
 });
 
 passport.deserializeUser(function(oid, done) {
@@ -141,7 +178,7 @@ var findByOid = function(oid, fn) {
   for (var i = 0, len = users.length; i < len; i++) {
     var user = users[i];
   //  console.log('we are using user: ', user);
-    if (user.oid === oid) {
+    if (user.upn === oid) {
       return fn(null, user);
     }
   }
@@ -152,6 +189,7 @@ var findByOid = function(oid, fn) {
 io.use(function(socket, next) {
   sessionMiddleware(socket.request, socket.request.res, next);
 });
+
 app.use(sessionMiddleware);
 app.use(passport.initialize());
 app.use(passport.session());
@@ -260,55 +298,68 @@ function emitToAllSockets(sid, id, type, data, event_name){
 //
 //
 app.get('/',
-  function(req, res, next) {
-    passport.authenticate('azuread-openidconnect',
-      {
-        response: res,                      // required
-        resourceURL: outlook_config.resourceURL,    // optional. Provide a value if you want to specify the resource.
-        customState: 'my_state',            // optional. Provide a value if you want to provide custom state value.
-        failureRedirect: '/userlogin'
-      }
-    )(req, res, next);
-  },
-  function(req, res) {
-    console.log('Login was called in the Sample');
-    res.redirect('/userlogin');
-});
+  // function(req, res, next) {
+  //   passport.authenticate('azuread-openidconnect',
+  //     {
+  //       response: res,                      // required
+  //       resourceURL: outlook_config.resourceURL,    // optional. Provide a value if you want to specify the resource.
+  //       customState: 'my_state',            // optional. Provide a value if you want to provide custom state value.
+  //       failureRedirect: '/userlogin'
+  //     }
+  //   )(req, res, next);
+  // },
+  // function(req, res) {
+  //   console.log('Login was called in the Sample');
+  //   res.redirect('/userlogin');
+passport.authenticate('azure_ad_oauth2')
+);
 
 // 'GET returnURL'
 // `passport.authenticate` will try to authenticate the content returned in
 // query (such as authorization code). If authentication fails, user will be
 // redirected to '/' (home page); otherwise, it passes to the next middleware.
 app.get('/auth/openid/return',
-  function(req, res, next) {
-    passport.authenticate('azuread-openidconnect',
-      {
-        response: res,                      // required
-        failureRedirect: '/userlogin'
-      }
-    )(req, res, next);
-  },
-  function(req, res) {
+  // function(req, res, next) {
+  //   passport.authenticate('azuread-openidconnect',
+  //     {
+  //       response: res,                      // required
+  //       failureRedirect: '/userlogin'
+  //     }
+  //   )(req, res, next);
+  // },
+  // function(req, res) {
+  //   res.redirect('/userlogin');
+  // }
+  passport.authenticate('azure_ad_oauth2', { failureRedirect: '/userlogin' }),
+  function (req, res) {
+    // Successful authentication, redirect home.
     res.redirect('/userlogin');
-  });
+  }
+);
 
 // 'POST returnURL'
 // `passport.authenticate` will try to authenticate the content returned in
 // body (such as authorization code). If authentication fails, user will be
 // redirected to '/' (home page); otherwise, it passes to the next middleware.
 app.post('/auth/openid/return',
-  function(req, res, next) {
-    passport.authenticate('azuread-openidconnect',
-      {
-        response: res,                      // required
-        failureRedirect: '/userlogin'
-      }
-    )(req, res, next);
-  },
-  function(req, res) {
-    console.log('We received a return from AzureAD.');
+  // function(req, res, next) {
+  //   passport.authenticate('azuread-openidconnect',
+  //     {
+  //       response: res,                      // required
+  //       failureRedirect: '/userlogin'
+  //     }
+  //   )(req, res, next);
+  // },
+  // function(req, res) {
+  //   console.log('We received a return from AzureAD.');
+  //   res.redirect('/userlogin');
+  // }
+  passport.authenticate('azure_ad_oauth2', { failureRedirect: '/userlogin' }),
+  function (req, res) {
+    // Successful authentication, redirect home.
     res.redirect('/userlogin');
-  });
+  }
+);
 
 
 
@@ -642,6 +693,20 @@ function sendNotificationBot(sdata, comment){
   }
 }
 
+function getRefershToken(rf_token){
+  refresh.requestNewAccessToken('azure_ad_oauth2', rf_token, function(err, accessToken, refreshToken){
+
+      if (err) {
+          console.log("error in refreshToken",err);
+      } else {
+        if (refreshToken) {
+            rf_token = refreshToken;
+        }
+
+      }
+  });
+}
+
 io.sockets.on("connection", function(socket) {
 
 socket.on("connected", function(data) {
@@ -653,11 +718,7 @@ socket.on("connected", function(data) {
     common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});
   } else if(socket.request.session.type){
     console.log("connected------------------");
-    refresh.requestNewAccessToken('AzureAD: OIDC Passport Strategy', rf_token, function(err, accessToken, refreshToken){
-        // console.log("9999000000000000-before",rf_token);
-        rf_token = refreshToken;
-        // console.log("9999000000000000",rf_token);
-    });
+
     var starttime = socket.request.session.time_for_login;
     common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, starttime ,0, redisclient, function(err,data){
 
@@ -668,7 +729,7 @@ socket.on("connected", function(data) {
 });
 
   socket.on("disconnect", function() {
-    console.log('socket.io disconnect');
+    console.log('socket.io disconnect', socket.request.session.user_id);
     if (socket.request.session.admin_name && socket.request.session.user_id) {
         common.setOnlineUsers('admin',socket.request.session.user_id,socket.id,0,1, redisclient, function(err,data){});
     } else {
@@ -1695,31 +1756,39 @@ socket.on("connected", function(data) {
   });
   // get calender event from outlook
   socket.on('tata_calender_resp', function(data){
+    console.log("from events",data);
     if (!common.isEmpty(data)) {
       getStore.userDb.getUserListByEmail(data.user_email,function(err, udata){
         if (err) {
             console.log("error in get user email", err);
         } else {
           if(!common.isEmpty(udata)){
+            console.log("udata ",udata);
             var params = {comment:data.response_text, id: udata.id}
             common.sendComments(params, getStore, redisclient,udata.type,function(err, sdata){
                 if (err) {
                     console.log("error in get user notification", err);
                 } else {
                       if (sdata) {
-                          var final_obj = {};
-                          final_obj['nid'] = 0;//not inserted still saved database call
-                          final_obj['time'] = 0;
-                          final_obj['notification'] = data.response_text;
-                          final_obj['heading'] = data.company_name;
-                          final_obj['flag'] = 'N';
+                          var final_list = [];
+                          for (var i = 0; i < data.length; i++) {
+                            var final_obj = {};
+                            final_obj['nid'] = 0;//not inserted still saved database call
+                            final_obj['time'] = 0;
+                            final_obj['notification'] = data[i].response_text;
+                            final_obj['heading'] = data[i].company_name;
+                            final_obj['flag'] = 'N';
+                            final_list.push(final_obj);
+                          }
+
+
                           if (udata.type == 'normal') {
-                            var send_data = {"notification_data":final_obj, "type":"bot", user_id:udata.user_id }
-                            emitToAllSockets(null, udata.user_id, "normal", send_data, "resp_message_bot");
+                            var send_data = {"notification_data":{"data":final_list}, "type":"bot", user_id:udata.id }
+                            emitToAllSockets(null, udata.id, "normal", send_data, "resp_message_bot");
                           } else {
 
-                            var send_data = {"notification_data":final_obj, user_id:udata.user_id }
-                            emitToAllSockets(null, udata.user_id, "analyst", send_data, "platform_notifications");
+                            var send_data = {"notification_data":{"data":final_list}, user_id:udata.id }
+                            emitToAllSockets(null, udata.id, "analyst", send_data, "platform_notifications");
                           }
                       }
                 }

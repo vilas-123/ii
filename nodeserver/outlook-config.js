@@ -1,7 +1,7 @@
 
 exports.creds = {
   // Required
-  identityMetadata: 'https://login.microsoftonline.com/tatacommunications.onmicrosoft.com/.well-known/openid-configuration',
+  identityMetadata: 'https://login.microsoftonline.com/tatacommunications.onmicrosoft.com/v2.0/.well-known/openid-configuration',
   // or equivalently: 'https://login.microsoftonline.com/<tenant_guid>/.well-known/openid-configuration'
   //https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration
   // or you can use the common endpoint
@@ -12,7 +12,7 @@ exports.creds = {
   clientID: '347b0326-e11d-47a4-a804-98ba8942a9b9',
 
   // Required, must be 'code', 'code id_token', 'id_token code' or 'id_token'
-  responseType: 'code id_token',
+  responseType: 'id_token code',
 
   // Required
   responseMode: 'form_post',
@@ -50,7 +50,8 @@ exports.creds = {
   ],
 
   // Optional. The additional scope you want besides 'openid', for example: ['email', 'profile'].
-  scope: ['offline_access'],
+  scope: ['offline_access',
+  "https://outlook.office.com/calendars.readwrite"],
 
   // Optional, 'error', 'warn' or 'info'
   loggingLevel: 'info',
@@ -69,7 +70,7 @@ exports.creds = {
 // If you want to get access_token for a specific resource, you can provide the resource here; otherwise,
 // set the value to null.
 // Note that in order to get access_token, the responseType must be 'code', 'code id_token' or 'id_token code'.
-exports.resourceURL = 'https://graph.windows.net';
+exports.resourceURL = 'https://graph.microsoft.com';
 
 // The url you need to go to destroy the session with AAD
 exports.destroySessionUrl = 'https://login.microsoftonline.com/common/oauth2/logout?post_logout_redirect_uri=http://localhost:3000';

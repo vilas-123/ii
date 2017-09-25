@@ -184,17 +184,17 @@ module.exports = function(connection) {
                   },
 
                   // get userDeatils by id
-                  getUserListByEmail : function(email,flag, cb) {
+                  getUserListByEmail : function(email, cb) {
 
                         var sql = 'SELECT ??, CONCAT(userDb.firstName) as name, type FROM ?? WHERE ?? = ?';
                         var params = [
                               "id",
                               "userDb",
-                              "email",
+                              "emailId",
                               email,
                         ];
 
-                      getResult(sql, params, 0, cb);
+                      getResult(sql, params, 1, cb);
 
                     },
 

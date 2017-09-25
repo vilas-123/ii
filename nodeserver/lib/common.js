@@ -902,6 +902,7 @@ var Common = function () {};
                var final_data = [];
                var ofline_users = [];
                var online_users = [];
+               console.log("type",type);
                redisclient.get(type, function(err, reply) {
                  if (err) {
                      console.log("error",err);

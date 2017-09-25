@@ -266,13 +266,13 @@ app.get('/',
         response: res,                      // required
         resourceURL: outlook_config.resourceURL,    // optional. Provide a value if you want to specify the resource.
         customState: 'my_state',            // optional. Provide a value if you want to provide custom state value.
-        failureRedirect: '/userlogin'
+        failureRedirect: 'https://thelightapp.com/tata_bot/userlogin'
       }
     )(req, res, next);
   },
   function(req, res) {
     console.log('Login was called in the Sample');
-    res.redirect('/userlogin');
+    res.redirect('https://thelightapp.com/tata_bot/userlogin');
 });
 
 // 'GET returnURL'
@@ -284,12 +284,12 @@ app.get('/auth/openid/return',
     passport.authenticate('azuread-openidconnect',
       {
         response: res,                      // required
-        failureRedirect: '/userlogin'
+        failureRedirect: 'https://thelightapp.com/tata_bot/userlogin'
       }
     )(req, res, next);
   },
   function(req, res) {
-    res.redirect('/userlogin');
+    res.redirect('https://thelightapp.com/tata_bot/userlogin');
   });
 
 // 'POST returnURL'
@@ -301,13 +301,13 @@ app.post('/auth/openid/return',
     passport.authenticate('azuread-openidconnect',
       {
         response: res,                      // required
-        failureRedirect: '/userlogin'
+        failureRedirect: 'https://thelightapp.com/tata_bot/userlogin'
       }
     )(req, res, next);
   },
   function(req, res) {
     console.log('We received a return from AzureAD.');
-    res.redirect('/userlogin');
+    res.redirect('https://thelightapp.com/tata_bot/userlogin');
   });
 
 
@@ -337,18 +337,18 @@ app.post('/auth/openid/return',
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
                         console.log("session", req.session);
                           if (req.session.type && req.session.type == "normal") {
-                              res.redirect("/bot");
+                              res.redirect("/tata_bot/bot");
                           } else if (req.session.type && req.session.type == "analyst") {
-                              res.redirect("/platform");
+                              res.redirect("/tata_bot/platform");
                           }
                     }
 
                 });
               } else {
                 if (req.session.type && req.session.type == "normal") {
-                    res.redirect("/bot");
+                    res.redirect("/tata_bot/bot");
                 } else if (req.session.type && req.session.type == "analyst") {
-                    res.redirect("/platform");
+                    res.redirect("/tata_bot/platform");
                 }
               }
             }
@@ -384,18 +384,18 @@ app.post('/auth/openid/return',
                             // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
                             console.log("session", req.session);
                               if (req.session.type && req.session.type == "normal") {
-                                  res.redirect("/bot");
+                                  res.redirect("/tata_bot/bot");
                               } else if (req.session.type && req.session.type == "analyst") {
-                                  res.redirect("/platform");
+                                  res.redirect("/tata_bot/platform");
                               }
                         }
 
                     });
                   } else {
                     if (req.session.type && req.session.type == "normal") {
-                        res.redirect("/bot");
+                        res.redirect("/tata_bot/bot");
                     } else if (req.session.type && req.session.type == "analyst") {
-                        res.redirect("/platform");
+                        res.redirect("/tata_bot/platform");
                     }
                   }
                 }
@@ -1212,8 +1212,9 @@ socket.on("connected", function(data) {
       });
 
       socket.on("response_decider", function(data){
-          console.log("received response from response_decider",data);
+          //console.log("received response from response_decider",data);
           sid = data.sessionId;
+
           common.getOnlineIDs('normal',redisclient, data.user_id,data.response_text, getStore, function(err, sdata){
               if (err) {
 

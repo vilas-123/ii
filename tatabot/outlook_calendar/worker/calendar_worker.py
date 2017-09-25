@@ -53,6 +53,11 @@ class RenewAccessToken(object):
         except Exception as e:
             print "\n Error in readJson : ", traceback.format_exc()
         return dicti
+    
+    def responseOnRenewToken(self,response_json):
+        if_any = filter(lambda key: key in ['error_description', 'error', 'error_codes'] ,response_json.keys())
+        response_json = response_json if not if_any else {}
+        return response_json
 
     def getTokenFromRefreshToken(self, refresh_token):
         try:
@@ -67,7 +72,8 @@ class RenewAccessToken(object):
                             'client_secret': self.client_secret
                         }
             response = requests.post(self.token_url, data = post_data)
-            response_json = response.json()
+            response_json = self.responseOnRenewToken(response.json())
+            # response_json = response.json()
             # print "refresh post data : ", response_json
             # access_token = response_json["access_token"]
         except:
@@ -147,8 +153,6 @@ class RenewAccessToken(object):
             print "\n Error in formatEventsJson :", traceback.format_exc()
         return formatted_events_json
 
-    
-
     def renewAccessToken(self,cookies_dict):
         current_time_obj = datetime.datetime.now().replace(tzinfo=timezone('Asia/Kolkata'))
         current_time_obj = current_time_obj.strftime("%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
@@ -169,6 +173,9 @@ class RenewAccessToken(object):
                 if response_json and "access_token" in response_json:
                     cookies_dict = response_json
                     cookies_dict["expiry_date"] = current_time_obj
+                else:
+                    print "Error while Renewing"
+                    cookies_dict["access_token"] = ""
             else: print "Token is in active state"
         else:
             print "First Call"

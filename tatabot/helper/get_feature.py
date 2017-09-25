@@ -1460,6 +1460,7 @@ def callProfileFinderActive(redis_data, user_query, session_id):
     print "inside callProfileFinderActive"
     response_text = ""
     try:
+        update_msg = ""
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         data_to_send = {
@@ -1477,12 +1478,18 @@ def callProfileFinderActive(redis_data, user_query, session_id):
             print "\tsearching in db..."
             person_info = gm_client.submit_job( str(worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
             person_info = json.loads(person_info.result)
+            if "update_profile" in person_info:
+                update_msg = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
+                # update_msg = "Updating profile of " + person_name.title() + " with latest information. <br>Please wait for sometime."
+                person_info = {}
         # print json.dumps(person_info, indent=4)
         if not person_info:
             print "\tstarts crawling..."
             data_to_send["start_crawling"] = True
             gm_client.submit_job( str(worker_name_config["person_2"] ),json.dumps( data_to_send ), background = True)
             response_text = "Search ongoing for " + person_name.title() + " of " + company_name.title() + ". <br>Please wait for sometime."
+            if update_msg:
+                response_text = update_msg
         elif person_info:
             redis_data["fetched_data"]["person_profile"] = person_info
             data_to_send = {

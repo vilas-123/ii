@@ -1,8 +1,10 @@
 import json, re,time
 import pymongo
+import traceback
+import many_stop_words
 from itertools import chain
 from fuzzywuzzy import fuzz
-import traceback
+from nltk.corpus import stopwords
 
 class PersonFinder():
 	
@@ -11,6 +13,8 @@ class PersonFinder():
 			self.celebrities = json.load(fr)
 		with open("tatabot/helper/key_people_list.txt", "r") as fr:
 			self.key_people_list = fr.readlines()
+		self.manyStopWords = many_stop_words.get_stop_words()
+		list(self.manyStopWords).extend(stopwords.words('english'))
 		self.mongo_client = pymongo.MongoClient("localhost", 27017)
 		self.mongo_db = self.mongo_client["tata_comm"]
 		self.billionaires_db = self.mongo_client["tata_company_data"]
@@ -173,7 +177,8 @@ class PersonFinder():
 		for i in range(min_g, (max_g+ 1)):
 			ngrams_list = self.find_ngrams(query.split(), i)
 			for _tuple in ngrams_list:
-				filter_gram_list.append(" ".join(_tuple))
+				if _tuple and _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:               
+					filter_gram_list.append(" ".join(_tuple))
 		filter_gram_list = list(set(sorted(filter_gram_list)))
 		filter_gram_list.sort(key=lambda x:len(x.split()), reverse= True)
 		return filter_gram_list

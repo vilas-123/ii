@@ -20,7 +20,7 @@ var config = JSON.parse(fs.readFileSync('../web/config.json', 'utf8'));
 var ui_config = JSON.parse(fs.readFileSync('../web/ui_config.json', 'utf8'));
 var worker_config = JSON.parse(fs.readFileSync('../common/worker_name.config', 'utf8'));
 //var redis_config = JSON.parse(fs.readFileSync('../db/redis_config.json', 'utf8'));
-var person_linkedin_ip = config.person_linkedin_ip
+var person_linkedin_ip = config.person_linkedin_ip;
 var bot_feedback_data = config.bot_feedback_data_gearman;
 var serverIp = ui_config.serverip;
 var serverPort = ui_config.serverport;
@@ -45,6 +45,15 @@ var gearman_client = new Gearman(gearmanip, gearmanport);
 var io = require('socket.io').listen(ui_config.serverport);
 
 var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
+var serverflag = false;
+if (serverflag){
+    var url_path = "https://thelightapp.com/tata_bot"
+    var tata_bot_url = "/tata_bot"
+}
+else{
+    var url_path = ""
+    var tata_bot_url = ""
+}
 
 // add all middlewares
 
@@ -266,13 +275,13 @@ app.get('/',
         response: res,                      // required
         resourceURL: outlook_config.resourceURL,    // optional. Provide a value if you want to specify the resource.
         customState: 'my_state',            // optional. Provide a value if you want to provide custom state value.
-        failureRedirect: 'https://thelightapp.com/tata_bot/userlogin'
+        failureRedirect: url_path + '/userlogin'
       }
     )(req, res, next);
   },
   function(req, res) {
     console.log('Login was called in the Sample');
-    res.redirect('https://thelightapp.com/tata_bot/userlogin');
+    res.redirect(url_path + '/userlogin');
 });
 
 // 'GET returnURL'
@@ -284,12 +293,12 @@ app.get('/auth/openid/return',
     passport.authenticate('azuread-openidconnect',
       {
         response: res,                      // required
-        failureRedirect: 'https://thelightapp.com/tata_bot/userlogin'
+        failureRedirect: url_path + '/userlogin'
       }
     )(req, res, next);
   },
   function(req, res) {
-    res.redirect('https://thelightapp.com/tata_bot/userlogin');
+    res.redirect( url_path + '/userlogin');
   });
 
 // 'POST returnURL'
@@ -301,13 +310,13 @@ app.post('/auth/openid/return',
     passport.authenticate('azuread-openidconnect',
       {
         response: res,                      // required
-        failureRedirect: 'https://thelightapp.com/tata_bot/userlogin'
+        failureRedirect: url_path + '/userlogin'
       }
     )(req, res, next);
   },
   function(req, res) {
     console.log('We received a return from AzureAD.');
-    res.redirect('https://thelightapp.com/tata_bot/userlogin');
+    res.redirect( url_path + '/userlogin');
   });
 
 
@@ -337,18 +346,18 @@ app.post('/auth/openid/return',
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
                         console.log("session", req.session);
                           if (req.session.type && req.session.type == "normal") {
-                              res.redirect("/tata_bot/bot");
+                              res.redirect(tata_bot_url + "/bot");
                           } else if (req.session.type && req.session.type == "analyst") {
-                              res.redirect("/tata_bot/platform");
+                              res.redirect(tata_bot_url + "/platform");
                           }
                     }
 
                 });
               } else {
                 if (req.session.type && req.session.type == "normal") {
-                    res.redirect("/tata_bot/bot");
+                    res.redirect(tata_bot_url + "/bot");
                 } else if (req.session.type && req.session.type == "analyst") {
-                    res.redirect("/tata_bot/platform");
+                    res.redirect(tata_bot_url + "/platform");
                 }
               }
             }
@@ -384,18 +393,18 @@ app.post('/auth/openid/return',
                             // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
                             console.log("session", req.session);
                               if (req.session.type && req.session.type == "normal") {
-                                  res.redirect("/tata_bot/bot");
+                                  res.redirect(tata_bot_url + "/bot");
                               } else if (req.session.type && req.session.type == "analyst") {
-                                  res.redirect("/tata_bot/platform");
+                                  res.redirect(tata_bot_url + "/platform");
                               }
                         }
 
                     });
                   } else {
                     if (req.session.type && req.session.type == "normal") {
-                        res.redirect("/tata_bot/bot");
+                        res.redirect(tata_bot_url + "/bot");
                     } else if (req.session.type && req.session.type == "analyst") {
-                        res.redirect("/tata_bot/platform");
+                        res.redirect(tata_bot_url + "/platform");
                     }
                   }
                 }

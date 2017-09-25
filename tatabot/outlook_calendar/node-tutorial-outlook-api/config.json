@@ -1,12 +1,12 @@
 {
   "gearmanip" : "127.0.0.1",
   "gearmanport" : 4730,
-  "webapp_ip" : "https://192.168.1.167",
+  "webapp_ip" : "http://localhost:7054/auth/openid/return",
   "webapp_port" : "3001",
-  "api_endpoint" : "https://outlook.office.com/api/v2.0",
+  "api_endpoint" : "https://graph.microsoft.com/v1.0/",
   "timezone" : "India Standard Time",
-  "client_id" : "1025b040-b0b3-4b06-b809-9b163ac6524b",
-  "client_secret" : "mjBCeFoZNvnP4uqpWHZeWKP",
+  "client_id" : "f347b0326-e11d-47a4-a804-98ba8942a9b9",
+  "client_secret" : "JLudr+Q98p1oQtRkhN3lVvh7OjRxuxHl2aiLE0rqYIc=",
   "scopes" : [
                 "openid",
                 "profile",

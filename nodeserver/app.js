@@ -79,49 +79,7 @@ var sessionMiddleware = session({
 });
 
 var rf_token = '';
-// var strategy = new OIDCStrategy({
-//     identityMetadata: outlook_config.creds.identityMetadata,
-//     clientID: outlook_config.creds.clientID,
-//     responseType: outlook_config.creds.responseType,
-//     responseMode: outlook_config.creds.responseMode,
-//     redirectUrl: outlook_config.creds.redirectUrl,
-//     allowHttpForRedirectUrl: outlook_config.creds.allowHttpForRedirectUrl,
-//     clientSecret: outlook_config.creds.clientSecret,
-//     validateIssuer: outlook_config.creds.validateIssuer,
-//     isB2C: outlook_config.creds.isB2C,
-//     issuer: outlook_config.creds.issuer,
-//     passReqToCallback: outlook_config.creds.passReqToCallback,
-//     scope: outlook_config.creds.scope,
-//     loggingLevel: outlook_config.creds.loggingLevel,
-//     nonceLifetime: outlook_config.creds.nonceLifetime,
-//     nonceMaxAmount: outlook_config.creds.nonceMaxAmount,
-//     useCookieInsteadOfSession: outlook_config.creds.useCookieInsteadOfSession,
-//     cookieEncryptionKeys: outlook_config.creds.cookieEncryptionKeys,
-//     clockSkew: outlook_config.creds.clockSkew,
-//   },
-//   function(iss, sub, profile, accessToken, refreshToken, done) {
-//     if (!profile.oid) {
-//       return done(new Error("No oid found"), null);
-//     }
-//     if (accessToken && refreshToken && profile && profile.upn) {
-//         // sendCallSyncAccessToken(accessToken, refreshToken, profile.upn)
-//     }
-//     // asynchronous verification, for effect...
-//     process.nextTick(function () {
-//       findByOid(profile.oid, function(err, user) {
-//         if (err) {
-//           return done(err);
-//         }
-//         if (!user) {
-//           // "Auto-registration"
-//           users.push(profile);
-//           return done(null, profile);
-//         }
-//         return done(null, user);
-//       });
-//     });
-//   }
-// );
+
 
 var strategy =new AzureAdOAuth2Strategy({
   clientID: outlook_config.creds.clientID,
@@ -137,7 +95,7 @@ function (accessToken, refresh_token, params, profile, done) {
   rf_token = refresh_token;
   console.log("accessToken", refresh_token);
   if (accessToken && refresh_token && waadprofile && waadprofile.upn) {
-          sendCallSyncAccessToken(accessToken, refresh_token, waadprofile.upn)
+          sendCallSyncAccessToken(accessToken, refresh_token, waadprofile.upn);
       }
   // this is just an example: here you would provide a model *User* with the function *findOrCreate*
   findByOid(waadprofile.upn, function(err, user) {
@@ -233,8 +191,12 @@ function sendCallToPlatform(query_obj){
 }
 
 //used for send call to sync access token
-function sendCallSyncAccessToken(accessToken, refreshToken, email){
-  var query_obj = {"access_token":accessToken,"refresh_token":refreshToken, "email":email}
+function sendCallSyncAccessToken(accessToken, refreshToken, email, err){
+
+  var query_obj = {"access_token":accessToken,"refresh_token":refreshToken, "email":email};
+  if (err) {
+      query_obj["error"] = "accessToken Not Found.";
+  }
   var dataToSend = JSON.stringify(query_obj);
   console.log("in not", dataToSend);
 
@@ -298,19 +260,6 @@ function emitToAllSockets(sid, id, type, data, event_name){
 //
 //
 app.get('/',
-  // function(req, res, next) {
-  //   passport.authenticate('azuread-openidconnect',
-  //     {
-  //       response: res,                      // required
-  //       resourceURL: outlook_config.resourceURL,    // optional. Provide a value if you want to specify the resource.
-  //       customState: 'my_state',            // optional. Provide a value if you want to provide custom state value.
-  //       failureRedirect: '/userlogin'
-  //     }
-  //   )(req, res, next);
-  // },
-  // function(req, res) {
-  //   console.log('Login was called in the Sample');
-  //   res.redirect('/userlogin');
 passport.authenticate('azure_ad_oauth2')
 );
 
@@ -319,17 +268,7 @@ passport.authenticate('azure_ad_oauth2')
 // query (such as authorization code). If authentication fails, user will be
 // redirected to '/' (home page); otherwise, it passes to the next middleware.
 app.get('/auth/openid/return',
-  // function(req, res, next) {
-  //   passport.authenticate('azuread-openidconnect',
-  //     {
-  //       response: res,                      // required
-  //       failureRedirect: '/userlogin'
-  //     }
-  //   )(req, res, next);
-  // },
-  // function(req, res) {
-  //   res.redirect('/userlogin');
-  // }
+
   passport.authenticate('azure_ad_oauth2', { failureRedirect: '/userlogin' }),
   function (req, res) {
     // Successful authentication, redirect home.
@@ -342,18 +281,7 @@ app.get('/auth/openid/return',
 // body (such as authorization code). If authentication fails, user will be
 // redirected to '/' (home page); otherwise, it passes to the next middleware.
 app.post('/auth/openid/return',
-  // function(req, res, next) {
-  //   passport.authenticate('azuread-openidconnect',
-  //     {
-  //       response: res,                      // required
-  //       failureRedirect: '/userlogin'
-  //     }
-  //   )(req, res, next);
-  // },
-  // function(req, res) {
-  //   console.log('We received a return from AzureAD.');
-  //   res.redirect('/userlogin');
-  // }
+
   passport.authenticate('azure_ad_oauth2', { failureRedirect: '/userlogin' }),
   function (req, res) {
     // Successful authentication, redirect home.
@@ -433,7 +361,6 @@ app.post('/auth/openid/return',
                             req.session.user_id = sdata.user_id;
                             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
                             // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-                            console.log("session", req.session);
                               if (req.session.type && req.session.type == "normal") {
                                   res.redirect("/bot");
                               } else if (req.session.type && req.session.type == "analyst") {
@@ -693,16 +620,22 @@ function sendNotificationBot(sdata, comment){
   }
 }
 
-function getRefershToken(rf_token){
-  refresh.requestNewAccessToken('azure_ad_oauth2', rf_token, function(err, accessToken, refreshToken){
 
+/*
+* funtion for get new accessToken after expire
+* param refresh_token string
+* returns accessToken, refreshToken
+*/
+function getRefershToken(rf_token, cb){
+  refresh.requestNewAccessToken('azure_ad_oauth2', rf_token, function(err, accessToken, refreshToken){
       if (err) {
           console.log("error in refreshToken",err);
+          cb(err, null, null);
       } else {
         if (refreshToken) {
             rf_token = refreshToken;
         }
-
+        cb(null, accessToken, refreshToken)
       }
   });
 }
@@ -1811,6 +1744,24 @@ socket.on("connected", function(data) {
       console.log("========>",data)
       delete data.socket_id
       io.to(socket_id).emit("set_company_platform", data);
+  });
+  // get calender event from outlook
+  socket.on('tata_calender_renew_access_token', function(data){
+      if (!common.isEmpty(data)) {
+          if (data.refresh_token && data.access_token) {
+              getRefershToken(data.refresh_token, fucntion(err, refresh_token, access_token){
+                 var error = false;
+                  if (err) {
+                      error = true;
+                      // console.log("error");
+                  } else {
+                      error = false;
+                  }
+                  sendCallSyncAccessToken(accessToken, refresh_token, waadprofile.upn, err);
+              });
+          }
+      }
+
   });
 
 

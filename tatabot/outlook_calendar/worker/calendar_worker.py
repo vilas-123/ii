@@ -5,9 +5,12 @@ import traceback
 import datetime
 from pytz import timezone
 import gearman
+from copy import deepcopy
+from socketIO_client import SocketIO
 from tatabot.outlook_calendar.helper.setter_calendar import TcsCalendar
 from pymongo import MongoClient
 from common.mongo_get_store import MongoGetStore
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class RenewAccessToken(object):
 
@@ -53,6 +56,11 @@ class RenewAccessToken(object):
         except Exception as e:
             print "\n Error in readJson : ", traceback.format_exc()
         return dicti
+    
+    def accepter(self,response_json):
+        if_any = filter(lambda key: key in ['error_description', 'error', 'error_codes'] ,response_json.keys())
+        accepted_as = True if not if_any else False
+        return accepted_as
 
     def getTokenFromRefreshToken(self, refresh_token):
         try:
@@ -147,8 +155,6 @@ class RenewAccessToken(object):
             print "\n Error in formatEventsJson :", traceback.format_exc()
         return formatted_events_json
 
-    
-
     def renewAccessToken(self,cookies_dict):
         current_time_obj = datetime.datetime.now().replace(tzinfo=timezone('Asia/Kolkata'))
         current_time_obj = current_time_obj.strftime("%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
@@ -165,10 +171,9 @@ class RenewAccessToken(object):
             diff_min = diff_min_sec[0] if diff_min_sec else 60
             if diff_min > 58:
                 print "Access Token Renew"
-                response_json = self.getTokenFromRefreshToken(cookies_dict["refresh_token"])
-                if response_json and "access_token" in response_json:
-                    cookies_dict = response_json
-                    cookies_dict["expiry_date"] = current_time_obj
+                dictToSend = deepcopy(cookies_dict)
+                socketIO.emit('tata_calender_renew_access_token', dictToSend)
+                cookies_dict["access_token"] = ""
             else: print "Token is in active state"
         else:
             print "First Call"
@@ -183,11 +188,11 @@ class RenewAccessToken(object):
         cookies_dict = json.loads(gearman_job.data)
         # cookies_dict = gearman_job
         try:
-            if cookies_dict:
+            if cookies_dict and self.accepter(cookies_dict):
                 email_id = cookies_dict["email"]
                 updated_cookies_dict = self.renewAccessToken(cookies_dict)
                 cookies_dict.update(updated_cookies_dict)
-                if cookies_dict and "access_token" in cookies_dict:
+                if cookies_dict and "access_token" in cookies_dict and cookies_dict["access_token"]:
                     events_json = self.getEvents(cookies_dict["access_token"], email_id)
                     print "events json : ", json.dumps(events_json, indent = 4)     
                     if events_json:
@@ -199,7 +204,9 @@ class RenewAccessToken(object):
                             if update_response:
                                 print "job completed : updated response"
                     cookies_dict["email"] = email_id
-                    self.mongo_obj.setCalendarCredentials(email_id,cookies_dict)
+                self.mongo_obj.setCalendarCredentials(email_id,cookies_dict)
+            else:
+                print "Token Not Received"
         except Exception:
             print "Exception In Main :", traceback.format_exc()
         return "information received"

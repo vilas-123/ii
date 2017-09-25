@@ -30,6 +30,7 @@ class Organisation(object):
         # query = re.sub(r'\s+', ' ', query)
         # 
         # print "!!==!!==>",query
+        org_mapping = {}
         intermediate_org, intermediate_person = [],[]
         found_org, company_mapped, found_person = self.comp_identifier.getCompany(query, "SFB")
 
@@ -40,43 +41,60 @@ class Organisation(object):
 
         if not intermediate_person:
             intermediate_person = self.person_class_obj.run(query)
-
-        final_person, final_org = self.returnValidator(intermediate_person, intermediate_org, query)
+        if intermediate_org:
+            org_mapping = {company_mapped:intermediate_org[0]}
+        final_person, final_org = self.returnValidator(intermediate_person, org_mapping,query)
         print "final_person ------>", final_person
         print "final_org-------------->", final_org
         return final_person, final_org
 
-    def returnValidator(self,name_list,company_name,query):
-        temp_remove_list = []
+    def returnValidator(self,name_list,org_mapping,query):
+        comp_remove_list = []
         name_found = "".join(name_list)
+        matched_from_mapping = False
+        company_name = org_mapping.values()
+        company_mapped = org_mapping.keys()
         if name_found and company_name:
-            if len(company_name) > 1:
-                for val in company_name:
-                    if val in name_found or (val not in name_found and self.nameValidator(query, val)):
-                        temp_remove_list.append(val)
-            else:
-                if company_name[0] in name_found and query.split().count(company_name[0]) > 1:
-                    pass
-                elif company_name[0] in name_found and len(name_found.split()) == 1:
-                    name_list = []
-                    if self.nameValidator(query, company_name[0]):
-                        company_name = []
-                elif company_name[0] not in name_found and len(name_found.split()) == 1:
-                    if self.nameValidator(query, company_name[0]):
-                        company_name = []
-                    if self.nameValidator(query, name_found):
-                        name_list = []
-                elif company_name[0] in name_found and query.split().count(company_name[0]) == 1:    
-                    temp_remove_list.append(company_name[0])
+            comp_remove_list = self.getCompNameToRemove(query, name_found, company_name)
+        if name_found and not comp_remove_list and company_mapped:
+            comp_remove_list = self.getCompNameToRemove(query, name_found, company_mapped)
+            matched_from_mapping = True
         # elif company_name:
             # company_name = [val for val in company_name if not self.nameValidator(query, company_name[0])]
         elif name_found and self.nameValidator(query, name_found):
             name_list = []
-        company_name = filter(lambda x: x not in temp_remove_list, company_name)
+        company_name = filter(lambda x: x not in comp_remove_list, company_name)
+        if company_name and company_mapped and matched_from_mapping:
+            company_name = filter(lambda x: x not in comp_remove_list, company_mapped)
+            if company_name:
+                company_name = [org_mapping[company_name[0]]]
+            
         if not company_name: company_name = []
         if not name_found: name_list = []
         return name_list, company_name 
-    
+
+    def getCompNameToRemove(self, query, name_found, company_name):
+        temp_remove_list = []
+        if len(company_name) > 1:
+            for val in company_name:
+                if val in name_found or (val not in name_found and self.nameValidator(query, val)):
+                    temp_remove_list.append(val)
+        else:
+            if company_name[0] in name_found and query.split().count(company_name[0]) > 1:
+                pass
+            elif company_name[0] in name_found and len(name_found.split()) == 1:
+                name_list = []
+                if self.nameValidator(query, company_name[0]):
+                    company_name = []
+            elif company_name[0] not in name_found and len(name_found.split()) == 1:
+                if self.nameValidator(query, company_name[0]):
+                    company_name = []
+                if self.nameValidator(query, name_found):
+                    name_list = []
+            elif company_name[0] in name_found and query.split().count(company_name[0]) == 1:    
+                temp_remove_list.append(company_name[0])
+        return temp_remove_list
+
     def nameValidator(self, query, to_check_name):
         return_flag = False
         tagged_list = pos_tag(word_tokenize(query))

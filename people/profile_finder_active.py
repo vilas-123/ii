@@ -27,6 +27,7 @@ from bs4 import BeautifulSoup
 from copy import deepcopy
 import socket
 from pymongo import MongoClient
+from collections import OrderedDict
 
 
 class SocketConnection(object):
@@ -314,23 +315,26 @@ class ProfileFinder(object):
         return data_to_send
 
     def updateAgent3Data(self, data_to_send, agent3data):
-        if "source" in agent3data and agent3data["source"] == "agent3":
-            if "exec_summary" in agent3data and agent3data["exec_summary"]:
-                data_to_send["info"]["profile"]["exec_summary"] = agent3data["exec_summary"]
-            if "phone" in agent3data and agent3data["phone"]:
-                phone_details = data_to_send["info"]["contact"]["phone"]
-                phone_details.extend(agent3data["phone"])
-                phone_details = list(set(phone_details))
-                data_to_send["info"]["contact"]["phone"] = phone_details
-            if "email" in agent3data and agent3data["email"]:
-                email_details = data_to_send["info"]["contact"]["email"]
-                email_details.extend(agent3data["email"])
-                email_details = list(set(email_details))
-                data_to_send["info"]["contact"]["email"] = email_details
-            if "following" in agent3data and agent3data["following"]:
-                data_to_send["info"]["interests"]["following"] = agent3data["following"]
-            if "news" in agent3data and agent3data["news"]:
-                data_to_send["info"]["news"] = agent3data["news"]
+        try:
+            if "source" in agent3data and agent3data["source"] == "agent3":
+                if "exec_summary" in agent3data and agent3data["exec_summary"]:
+                    data_to_send["info"]["profile"]["exec_summary"] = agent3data["exec_summary"]
+                if "phone" in agent3data and agent3data["phone"]:
+                    phone_details = data_to_send["info"]["contact"]["phone"]
+                    phone_details.extend(agent3data["phone"])
+                    phone_details = list(set(phone_details))
+                    data_to_send["info"]["contact"]["phone"] = phone_details
+                if "email" in agent3data and agent3data["email"]:
+                    email_details = data_to_send["info"]["contact"]["email"]
+                    email_details.extend(agent3data["email"])
+                    email_details = list(set(email_details))
+                    data_to_send["info"]["contact"]["email"] = email_details
+                if "following" in agent3data and agent3data["following"]:
+                    data_to_send["info"]["interests"]["following"] = agent3data["following"]
+                if "news" in agent3data and agent3data["news"]:
+                    data_to_send["info"]["news"] = agent3data["news"]
+        except Exception, e:
+            print "Error in updateAgent3Data:\n", traceback.format_exc()
         return data_to_send
 
     def mergeOldData(self, data_to_send, old_data):
@@ -358,11 +362,13 @@ class ProfileFinder(object):
                                     crawled_data[section][k].extend(db_data[section][k])
                                     crawled_data[section][k] = list(set(crawled_data[section][k]))
                                 elif isinstance(db_data[section][k][0], dict):
-                                    db_info_list = map(lambda x:str(sorted(x.items())),db_data[section][k])
-                                    crawled_info_list = map(lambda x:str(sorted(x.items())),crawled_data[section][k])
-                                    for index,info in enumerate(db_info_list):
-                                        if info not in crawled_info_list:
-                                            crawled_data[section][k].append(db_data[section][k][index])
+                                    total_list = db_data[section][k] + crawled_data[section][k]
+                                    crawled_data[section][k] = OrderedDict((frozenset(item.items()),item) for item in total_list).values()
+                                    # db_info_list = map(lambda x:str(sorted(x.items())),db_data[section][k])
+                                    # crawled_info_list = map(lambda x:str(sorted(x.items())),crawled_data[section][k])
+                                    # for index,info in enumerate(db_info_list):
+                                    #     if info not in crawled_info_list:
+                                    #         crawled_data[section][k].append(db_data[section][k][index])
                         elif isinstance(v, dict):
                             if k in ["most_retweeted", "hashtags_most_used"]:
                                 if section in db_data and db_data[section] and k in db_data[section] and db_data[section][k]:
@@ -380,11 +386,14 @@ class ProfileFinder(object):
                             crawled_data[section].extend(db_data[section])
                             crawled_data[section] = list(set(crawled_data[section]))
                         elif isinstance(db_data[section][0], dict):
-                            db_info_list = map(lambda x:str(sorted(x.items())),db_data[section])
-                            crawled_info_list = map(lambda x:str(sorted(x.items())),crawled_data[section])
-                            for index,info in enumerate(db_info_list):
-                                if info not in crawled_info_list:
-                                    crawled_data[section].append(db_data[section][index])
+                            total_list = db_data[section] + crawled_data[section]
+                            crawled_data[section] = OrderedDict((frozenset(item.items()),item) for item in total_list).values()
+                            
+                            # db_info_list = map(lambda x:str(sorted(x.items())),db_data[section])
+                            # crawled_info_list = map(lambda x:str(sorted(x.items())),crawled_data[section])
+                            # for index,info in enumerate(db_info_list):
+                            #     if info not in crawled_info_list:
+                            #         crawled_data[section].append(db_data[section][index])
             crawled_timestamp = int(time.time())
             print "---- Successfully merged old data with recently crawled data ----"
         except Exception as e:
@@ -526,16 +535,26 @@ class ProfileFinder(object):
                         data_to_send['name'] = name
                         data_to_send['company'] = company
                         data_to_send['info'] = result
+
                 if not data_to_send:
                     data_to_send = self.getData(data_dict, name, company)
                     if data_to_send:
-                        old_data = deepcopy(data_to_send)
                         crawled_timestamp = data_to_send.get("crawled_timestamp",0)
                         timestamp_diff = current_timestamp - crawled_timestamp
                         print "Crawled Time difference (in seconds) for Profile in DB: ", timestamp_diff
+                        news_crawled_timestamp = data_to_send.get("news_crawled_timestamp",0)
+                        news_timestamp_diff = current_timestamp - news_crawled_timestamp
+                        print "Crawled Time difference (in seconds) for News, Tweets: ", news_timestamp_diff
                         if timestamp_diff > self.profile_crawl_threshold:
+                            old_data = deepcopy(data_to_send)
                             data_to_send = {}
-                            start_crawling_flag = True
+                            if call_from_tatabot and not start_crawling_flag:
+                                old_data["update_profile"] = True
+                            # start_crawling_flag = True
+                        elif news_timestamp_diff > self.twitter_threshold:
+                            if call_from_tatabot and not start_crawling_flag:
+                                data_to_send["update_profile"] = True
+                            
 
                 if not data_to_send:
                     blank_profile = self.mongo_obj.checkInBlankCollection(name, company)
@@ -596,8 +615,8 @@ class ProfileFinder(object):
                             data_to_send = self.bloomberg_obj.start(name,company, default_output)
                 # if data_to_send:
                 # print "DATA FOUND"
-
-                if "info" not in data_to_send:
+                
+                if data_to_send and "info" not in data_to_send:
                     data_to_send["info"] = default_output
                 if "name" not in data_to_send:
                     data_to_send["name"] = name
@@ -617,15 +636,14 @@ class ProfileFinder(object):
                 #------- save db data for twitter end -----
 
                 if old_data:
-                    if data_to_send:
+                    if data_to_send and "info" in data_to_send and data_to_send["info"]:
                         data_to_send = self.mergeOldData(data_to_send, old_data)
                     else:
                         data_to_send = deepcopy(old_data)
  
-                if data_to_send["info"]["profile"]["name"]:
+                if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"] and start_crawling_flag:
                     data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
                     news_crawled_timestamp = data_to_send.get("news_crawled_timestamp",0)
-                    current_timestamp = int(time.time())
                     timestamp_diff = current_timestamp - news_crawled_timestamp
                     print "Crawled Time difference (in seconds) for News, Tweets: ", timestamp_diff
                     if timestamp_diff > self.twitter_threshold:
@@ -667,12 +685,17 @@ class ProfileFinder(object):
                         data_to_send["info"]["existing_customer"] = self.checkTataClient(company)
                     if company_id:
                         data_to_send["company_id"] = company_id
+                    if not "crawled_timestamp" in data_to_send:
+                        data_to_send["crawled_timestamp"] = int(time.time())
+                    if "update_profile" in data_to_send:
+                        del data_to_send["update_profile"]
                     self.mongo_obj.insert(data_to_send)
                 else:
-                    print "no data found for :",name,",",company
-                    print "\nEntering data to blank collection in mongo"
-                    data_to_send["crawled_timestamp"] = int(time.time())
-                    self.mongo_obj.insertBlankProfile(data_to_send)
+                    if start_crawling_flag and not "update_profile" in data_to_send:
+                        print "no data found for :",name,",",company
+                        print "\nEntering data to blank collection in mongo"
+                        data_to_send["crawled_timestamp"] = int(time.time())
+                        self.mongo_obj.insertBlankProfile(data_to_send)
                 if "_id" in data_to_send:
                     del data_to_send["_id"]
             

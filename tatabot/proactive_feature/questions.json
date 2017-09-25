@@ -27,46 +27,16 @@
         "q25" : {"key":"Would you like to know the contact details of Key Executives in the company?", "key_var": ["key executives contact list"]},
         "q26" : {"key":"Would you like to know the Gross Profit of this company?", "key_var": ["gross profit in this year"]}
         },
-    "question_mapping": {
-            "vendor" : {
-                "finance":["q8","q11"]
-            },
-            "geographic" : {
-                        "geographic":["q0","q1"]
-                        },
-            "overview" : {
-                        "overview" : ["q3","q4","q5", "q2"],
-                        "geographic":["q1"],
-                        "recent_development":["q7"],
-                        "people" : ["q21"]
-                        },
-            "finance" : {
-                        "finance":["q8","q11"],
-                         "ict": ["q22"],
-                         "recent_development" : ["q23"]
-                        },
-            "strategy" : {
-                        "strategy":["q12"],
-                        "swot":["q13","q14","q15","q16"],
-                        "recent_development" : ["q23"]
-                        },
-            "swot" : {
-                        "swot":["q13","q14","q15","q16"],
-                        "ict" : ["q17"],
-                        "strategy" : ["q12"],
-                        "recent_development" : ["q23"],
-                        "finance" : ["q8","q11"]
-                    },
-            "people" : {
-                    "people" : ["q24", "q25"],
-                    "ict" : ["q17"]
-                    },
-            "ict" : {
-                    "ict": ["q22"],
-                    "finance" : ["q8","q26"]
-                    },
-            "recent_development" : {
-                    "recent_development" : ["q9","q10","q23"]
-                    }
-        }
+    "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development"],
+    "all_questions": {
+                "overview" : ["q3","q4","q5", "q2"],
+                "geographic":["q1"],
+                "recent_development":["q7", "q9"],
+                "people" : ["q21", "q25", "q23"],
+                "ict": ["q22", "q17"],
+                "swot":["q13","q14","q15","q16"],
+                "strategy" : ["q12"],
+                "vendor" : [],
+                "finance" : ["q8","q11", "q26", "q19"]
+    }
 }

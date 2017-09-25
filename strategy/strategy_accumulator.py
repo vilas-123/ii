@@ -58,6 +58,7 @@ class StrategyAccumulator(object):
             data_dict["unique_id"] = unique_id
             self.gm_client.submit_job(str(self.worker_names["strategy_sender"]), json.dumps(data_dict), background= True)
             #call to worker
+            print "::::-------------------->>"
             pass
         self.redis_obj.setex("tata_strategy", self.ttl, json.dumps(redis_data))
         

@@ -1,5 +1,6 @@
 import json
 import re
+import random
 from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, personQueries
 from common.platform_redis import PlatfromCacheDb
 
@@ -24,9 +25,7 @@ class SuggestQuest(object):
     def proactiveFeatures(self, classifier_label, company_id,comp_data, catched_keywords, session_id= "", redis_data_bot={}):
         
         domain_data ={}
-        all_keys = []
-        if classifier_label in self.domain_quest["question_mapping"]:
-            all_keys = self.domain_quest["question_mapping"][classifier_label].keys()
+        all_keys = self.domain_quest["question_mapping"]
 
         for label in all_keys:
             redis_data = self.cache_obj.getTabData(label, company_id)
@@ -44,7 +43,7 @@ class SuggestQuest(object):
         suggested_quest_ans = {}
         
         attributes = ""
-        for domain_name , domain_quests in self.domain_quest["question_mapping"][domain].items():
+        for domain_name , domain_quests in self.domain_quest["all_questions"].items():
             if domain_name in domain_data:
                 
                 for quest in domain_quests:
@@ -52,6 +51,7 @@ class SuggestQuest(object):
                     quest_var = self.domain_quest["questions"][quest]["key_var"]
                     for variation in quest_var:
                         if domain_name in ["people"]:
+                            
                             answer_text, _, catched_keywords2 = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], redis_data_bot, variation, session_id)
                         else:
                             answer_text, attributes, catched_keywords2 = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], variation, comp_data)
@@ -63,9 +63,8 @@ class SuggestQuest(object):
                                 suggested_quest_ans[original_quest]["attributes"] = attributes
                                 suggested_quest_ans[original_quest]["json_data"] = domain_data[domain_name]["json_data"]
                                 suggested_quest_ans[original_quest]["replica_data"] = domain_data[domain_name]["replica_data"]
-
                                 break
-            
+        suggested_quest_ans = dict(random.sample( suggested_quest_ans.items(), 3 ))  
         return suggested_quest_ans 
     
     

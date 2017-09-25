@@ -248,6 +248,7 @@ class TataChatClass(object):
 
             #added this bcoz sometimes bot_responder receives call before we save redis_data
             if user_query: redis_data["query_context"] = user_query
+            redis_data["query_details"]["timestamp"] = json_data["timestamp"]
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
             if not response["response_text"] and not sharepoint_query and redis_data['company_dict']:
                 if company_name or channel == "sharepointbot" :
@@ -333,7 +334,7 @@ class TataChatClass(object):
 
             print redis_data["logo_path"]
 
-            print "Response ==>", response["response_text"]
+            # print "Response ==>", response["response_text"]
 
             redis_data = self.getRecentRedisData(session_id, redis_data)
 
@@ -374,6 +375,9 @@ class TataChatClass(object):
                           "channel": "light"}
         if not self.allStopwordQuery(user_query):
             print "Background call to LightAPI"
+            if person_name and not company_name:
+                ques_patterns = ["information about"]
+                user_query = random.choice(ques_patterns) + " " + person_name
             if person_name:
                 user_query = self.substitutePersonContex(user_query, person_name)
             if company_name:
@@ -398,7 +402,7 @@ class TataChatClass(object):
 
     def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id):
         
-        redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
+        # redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         redis_data["resolved_company_names"] = []
@@ -475,6 +479,7 @@ class TataChatClass(object):
         data_for_sharepoint = deepcopy(json_data)
         data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
         data_for_sharepoint["query"] = user_query
+        redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
         if redis_data["company_dict"]:
             data_for_sharepoint["company"] = redis_data["company_dict"][0].get("stripped_name","")
         else:
@@ -505,7 +510,7 @@ class TataChatClass(object):
                     ### redis_data['new_person'] = True --> is only for good reply
                     redis_data = self.resetCompanyContext(redis_data)
                     company_name = ""
-            elif person_name != redis_data["person_name"]:
+            elif person_name and redis_data["person_name"] and person_name != redis_data["person_name"]:
                 redis_data = self.resetCompanyContext(redis_data)
                 company_name = ""
 
@@ -669,7 +674,7 @@ class TataChatClass(object):
             redis_data["query_details"]["replica_data"] = replica_data
 
             response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
-            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords)
+            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, "", redis_data)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:
             try:
@@ -1169,7 +1174,7 @@ class TataChatClass(object):
             redis_data["query_details"]["replica_data"] = platform_cache["replica"]
 
             response_text, redis_data, catched_keywords = personQueries(ppl_dict, redis_data, user_query, session_id)
-
+            
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, redis_data["company_dict"], catched_keywords, session_id, redis_data)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:

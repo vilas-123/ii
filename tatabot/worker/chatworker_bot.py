@@ -669,7 +669,7 @@ class TataChatClass(object):
             redis_data["query_details"]["replica_data"] = replica_data
 
             response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
-            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords)
+            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, "", redis_data)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:
             try:
@@ -1169,7 +1169,7 @@ class TataChatClass(object):
             redis_data["query_details"]["replica_data"] = platform_cache["replica"]
 
             response_text, redis_data, catched_keywords = personQueries(ppl_dict, redis_data, user_query, session_id)
-
+            
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, redis_data["company_dict"], catched_keywords, session_id, redis_data)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:

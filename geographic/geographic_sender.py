@@ -152,6 +152,7 @@ class GeographicSender(object):
 
         bot_data_dict = {"timestamp": data_dict["timestamp"],
                          "company_name" :company_name,
+                         "query": data_dict.get("query",""),
                          "data" : old_geo,
                          "tab_name" : "geographic",
                          "replica_data": replica_geo,

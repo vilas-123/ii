@@ -51,10 +51,12 @@ class BotResponder(object):
 	def botResponder(self, gjob, gdata):
 
 		bot_json = json.loads(gdata.data)
-
+		send_to_ui = False
 		data = bot_json["data"]
 		tab_name = bot_json["tab_name"]
 		socket_id = bot_json["socket_id"]
+		if bot_json.get("query", "") == "downvote_feedback_call":
+			send_to_ui = True
 		redis_data = self.getRedisData(socket_id)
 		comp_data = redis_data["company_dict"]
 		comp_data_received = bot_json.get("company_dict", [])
@@ -101,6 +103,7 @@ class BotResponder(object):
 				query_details["proactive_questions"] = redis_data["proactive_questions"]
 				query_details["person_name"] = redis_data["person_name"]
 				query_details["company_name"] = redis_data["company_name"]
+				query_details["send_to_ui"] = send_to_ui
 				redis_data["query_details"] = query_details
 
 
@@ -108,7 +111,7 @@ class BotResponder(object):
 					not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
 					not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
 					query_details["not_this_comp_btn_resp"] = not_this_comp_btn_resp
-					if response_text and not response_text.startswith("DONT_SEND_RESPONSE"):
+					if response_text and not response_text.startswith("DONT_SEND_RESPONSE") and not send_to_ui:
 						response_text = not_this_comp_btn_resp + response_text
 						query_details["suggestions"] = True
 

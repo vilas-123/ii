@@ -9,7 +9,7 @@ from copy import deepcopy
 from tatabot.outlook_calendar.helper.setter_calendar import TcsCalendar
 from pymongo import MongoClient
 from common.mongo_get_store import MongoGetStore
-# socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class RenewAccessToken(object):
 
@@ -171,7 +171,7 @@ class RenewAccessToken(object):
             if diff_min > 58:
                 print "Access Token Renew"
                 dictToSend = deepcopy(cookies_dict)
-                # socketIO.emit('tata_calender_renew_access_token', dictToSend)
+                socketIO.emit('tata_calender_renew_access_token', dictToSend)
                 cookies_dict["access_token"] = ""
             else: print "Token is in active state"
         else:

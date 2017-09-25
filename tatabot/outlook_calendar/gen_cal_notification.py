@@ -8,7 +8,7 @@ import glob
 from socketIO_client import SocketIO
 from common.mongo_get_store import MongoGetStore
 import gearman
-# socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class CronCalendarNotification(object):
 
@@ -84,7 +84,7 @@ class CronCalendarNotification(object):
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc()
         if dataToSend:
-                # socketIO.emit('tata_calender_resp', dataToSend)
+                socketIO.emit('tata_calender_resp', dataToSend)
                 print dataToSend
         else:
             print "No Data To Emit"

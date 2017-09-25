@@ -1263,6 +1263,7 @@ socket.on("connected", function(data) {
 
       socket.on("bot_feedback_data_from_ui", function(data){
           console.log("bot_feedback_data_from_ui",data);
+          data['socket_id'] = socket.id
           dataToSend = JSON.stringify(data);
           gearman_client.submitJob(bot_feedback_data, dataToSend, background=true);
 

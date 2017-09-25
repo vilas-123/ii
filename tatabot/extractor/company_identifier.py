@@ -157,6 +157,12 @@ class CompanyIdentifier(object):
         abbreviation_dict.update(company_dict)
         return abbreviation_dict
             
+    def allStopwordQuery(self,query):
+        flag = True
+        stop_on = set(stopwords.words('english'))
+        if filter(lambda word: word not in stop_on,word_tokenize(query.lower())):flag = False
+        return flag
+    
     def getCompany(self, query, channel):
         tmp_sent= []
         exclude_nouns = [self.stm.stem(singularize(i)) for i in self.black_list]
@@ -173,37 +179,38 @@ class CompanyIdentifier(object):
         company_name = " ".join(mapper.values())
         print "\nMongo DB company_name: ", mapper
 
-        if not company_name:
-            mapper = self.checkJson(query)
-            company_mapped = " ".join(mapper.keys())
-            company_name = " ".join(mapper.values())
-            print "\nJson company_name: ", mapper
-
-        if not company_name:
-            company_name, person_name = self.enerApi(query)
-            print "\nAPI company_name: ",person_name, company_name
-
-        if not company_name:
-            company_name = self.inSpecialCase(query)
-
-        if not company_name:
-            intermediate_company_name = self.regexCompany(query)
-
-            if not intermediate_company_name :
-                intermediate_company_name = self.nltkCompany(query)
-
-            if not intermediate_company_name:
-                intermediate_company_name = query
-
-            company_name = self.checkSparql(intermediate_company_name)
-            print "\nSparql check sql_company_name: ", company_name
+        if not self.allStopwordQuery(query):
+            if not company_name:
+                mapper = self.checkJson(query)
+                company_mapped = " ".join(mapper.keys())
+                company_name = " ".join(mapper.values())
+                print "\nJson company_name: ", mapper
+    
+            if not company_name:
+                company_name, person_name = self.enerApi(query)
+                print "\nAPI company_name: ",person_name, company_name
+    
+            if not company_name:
+                company_name = self.inSpecialCase(query)
+    
+            if not company_name:
+                intermediate_company_name = self.regexCompany(query)
+    
+                if not intermediate_company_name :
+                    intermediate_company_name = self.nltkCompany(query)
+    
+                if not intermediate_company_name:
+                    intermediate_company_name = query
+    
+                company_name = self.checkSparql(intermediate_company_name)
+                print "\nSparql check sql_company_name: ", company_name
 
         print "Company Name:=================> ", company_name
         if channel == "ui":
             return company_name
         else:
             return company_name , company_mapped, person_name
-        
+
 
     """
     company name check from Mongo search results

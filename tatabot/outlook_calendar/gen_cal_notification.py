@@ -34,11 +34,7 @@ class CronCalendarNotification(object):
         for each_credits in response:
             try:
                 if each_credits and "access_token" in each_credits and each_credits["access_token"]:
-                    update_response = self.gm_client.submit_job('tcs_calendar',json.dumps(each_credits))
-                    if update_response and update_response.result:
-                        print "Calendar Updated for ",each_credits["email"]
-                    else:
-                        print "Calendar Gearman Error For  ",each_credits["email"]
+                    self.gm_client.submit_job('tcs_calendar',json.dumps(each_credits), background = True)
                 else:
                     print "Calendar Not Updated for ",each_credits["email"]
             except Exception:
@@ -91,7 +87,7 @@ class CronCalendarNotification(object):
                 # socketIO.emit('tata_calender_resp', dataToSend)
                 print dataToSend
         else:
-            print "Not Data To Emit"
+            print "No Data To Emit"
 
 if __name__ == "__main__":
     obj = CronCalendarNotification()

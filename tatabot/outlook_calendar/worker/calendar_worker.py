@@ -6,6 +6,7 @@ import datetime
 from pytz import timezone
 import gearman
 from copy import deepcopy
+from socketIO_client import SocketIO
 from tatabot.outlook_calendar.helper.setter_calendar import TcsCalendar
 from pymongo import MongoClient
 from common.mongo_get_store import MongoGetStore

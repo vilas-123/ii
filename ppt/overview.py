@@ -374,7 +374,8 @@ class ComapanyOverview():
                         paragraph.alignment = PP_ALIGN.CENTER
                         text_frame.word_wrap = True
                         if isinstance(values, list):table.cell(i, c).text = " ".join(values)
-                        else: table.cell(i, c).text = str(values.encode('utf-8'))   
+                        elif isinstance(values, str) or isinstance(values, unicode): table.cell(i, c).text = str(values.encode('utf-8'))
+                        else: table.cell(i, c).text = str(values)
                                 
                 self.headingDesign(slides, shapes, left, top_dim, width_dim2, height_dim = 0.35, text = "Key Facts")
                 

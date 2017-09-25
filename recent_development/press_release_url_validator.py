@@ -5,6 +5,7 @@ import requests
 import json
 import re
 import gearman
+from common.get_proxy import GetProxyClass
 
 class UrlValidator(object):
     def __init__(self):
@@ -21,6 +22,7 @@ class UrlValidator(object):
         self.remove_words.extend([])
         self.key_title_words = ["press release","news","latest story","media release","press","corner","announcements","newsroom"]
         self.key_title_words.extend([])
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def getFullName(self ,company):
         try:

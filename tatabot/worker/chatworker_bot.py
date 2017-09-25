@@ -505,7 +505,7 @@ class TataChatClass(object):
                     ### redis_data['new_person'] = True --> is only for good reply
                     redis_data = self.resetCompanyContext(redis_data)
                     company_name = ""
-            elif person_name != redis_data["person_name"]:
+            elif person_name and redis_data["person_name"] and person_name != redis_data["person_name"]:
                 redis_data = self.resetCompanyContext(redis_data)
                 company_name = ""
 

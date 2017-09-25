@@ -15,7 +15,8 @@ class RedisReadWrite(object):
         self.functionCall = {
             "getRedisKeys" : self.getRedisKeys,
             "setRedisData" : self.setRedisData,
-            "getCompanyRedisData" : self.getCompanyRedisData
+            "getCompanyRedisData" : self.getCompanyRedisData,
+            "deleteRedisData" : self.deleteRedisData
         }
     
     def getRedisKeys(self, gm_data):
@@ -53,6 +54,16 @@ class RedisReadWrite(object):
             print "ERROR in getCompanyRedisData : ",traceback.format_exc()
         return output
     
+    def deleteRedisData(self, gm_data):
+        company_id = gm_data.get("company_id", "")
+        try:
+            if company_id:
+                self.redis_obj.delete(company_id)
+                print "clearing data from redis for id : ",company_id
+            else:
+                print "\ndata not from redis, company_id missing."
+        except Exception:
+            "ERROR in setRedisData : ",traceback.format_exc()
     
     def run(self, gearman_job, gearman_data):
         gm_data = json.loads(gearman_data.data)

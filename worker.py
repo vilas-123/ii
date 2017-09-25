@@ -339,13 +339,15 @@ class Runner(object):
         # if not db.find_one(dict(company_name = comp_name_gen)):
         #     db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
         # mongo_obj.close()
-        self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
-        self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
-        self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
-        self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
-        self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
-        self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
-        self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
+        channel = json_data.get("channel","")
+        if channel != "SFB":
+            self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
+            self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
         # if found_flag:
         #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)

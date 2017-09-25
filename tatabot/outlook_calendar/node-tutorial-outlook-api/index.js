@@ -72,8 +72,8 @@ function tokenReceived(response, error, token) {
         //writeJson(cookie_json);
         
         //added mongo db functionality
-        pummel_mongo(cookie_json);
-        
+        //pummel_mongo(cookie_json);
+        gearmanCall(cookie_json);
         response.setHeader('Set-Cookie', cookies);
         response.writeHead(302, {'Location': config.webapp_ip + ":" + config.webapp_port + "/calendar"});
         response.end();
@@ -359,7 +359,7 @@ function calendar(response,request){
           response.writeHead(200, {'Content-Type': 'text/html'});
           response.write(pages.syncPage(email, res.body.value));
           //console.log('>>>>>>>>>>>responseponse.body.value\n',response.body.value);
-          events_json.user_email = email;
+          events_json.email = email;
           events_json.access_token = token;
           events_json.events = [];
           (res.body.value).forEach(function(val){
@@ -383,7 +383,7 @@ function calendar(response,request){
             events_json.events.push(dict);
             });
           console.log('events_json ==== \n',events_json);
-          gearmanCall(events_json);
+          //gearmanCall(events_json);
           //console.log('>>>>>>>>>>>>>>>>>>>>>>>>>', JSON.stringify((responseponse.body.value[0]).Organizer.EmailAddresponses));
           }
 

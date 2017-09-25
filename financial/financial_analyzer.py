@@ -22,7 +22,7 @@ class FinancialAnalyser():
     
     def financial_analyzer(self,stored_list,target_dic):
         selected_keys = ["yearly","quarterly"]
-        is_diff = False
+        is_diff = True if not stored_list else False
         # print json.dumps(stored_list,indent = 4)
         # print "#"*100
         # print json.dumps(target_dic,indent = 4)
@@ -55,11 +55,10 @@ class FinancialAnalyser():
                         is_diff = True
             elif target_dic:
                 is_diff = True
-        
         # print "#*#"*100
         # print json.dumps(json.loads(json.dumps(target_dic)),indent = 4), is_diff
         # print "#*#"*100
-        
+        print "*************is_diff ",is_diff," ****************"
         return target_dic , is_diff
                 
 # if __name__ == '__main__':

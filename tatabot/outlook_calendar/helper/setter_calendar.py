@@ -8,7 +8,7 @@ import datetime
 import pytz
 import shutil
 from copy import deepcopy
-from tatabot.calendar.helper.company_api import CompanyAPI
+from tatabot.outlook_calendar.helper.company_api import CompanyAPI
 from common.mongo_get_store import MongoGetStore
 
 class TcsCalendar(object):

@@ -43,6 +43,7 @@ class Organisation(object):
             intermediate_person = self.person_class_obj.run(query)
         if intermediate_org:
             org_mapping = {company_mapped:intermediate_org[0]}
+
         final_person, final_org = self.returnValidator(intermediate_person, org_mapping,query)
         print "final_person ------>", final_person
         print "final_org-------------->", final_org
@@ -93,6 +94,8 @@ class Organisation(object):
                     name_list = []
             elif company_name[0] in name_found and query.split().count(company_name[0]) == 1:    
                 temp_remove_list.append(company_name[0])
+            elif company_name and name_found and company_name[0] == name_found:
+                temp_remove_list.append(company_name[0])         
         return temp_remove_list
 
     def nameValidator(self, query, to_check_name):

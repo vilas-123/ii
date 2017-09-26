@@ -1,10 +1,11 @@
 import json
 import requests
 import glob
+from common.get_proxy import GetProxyClass
 
 class LogoCrawler():
     def __init__(self):
-        pass
+        self.proxy_dict = GetProxyClass().getProxy()
     def exists_locally(self,company_domain):
         image_link = ""
         try:
@@ -19,7 +20,7 @@ class LogoCrawler():
 
         try:
             if "logo" in logo_dict and logo_dict["logo"]:
-                image = requests.get(logo_dict["logo"])
+                image = requests.get(logo_dict["logo"], proxies = self.proxy_dict)
                 if image.status_code == 200:
                     download_path = image_path + '/' + str(logo_dict["domain"])+".png"
                     with open(download_path, 'wb') as imageFile:imageFile.write(image.content)
@@ -30,7 +31,7 @@ class LogoCrawler():
     def postman(self,company_domain):
         response_list = []
         try:
-            response_list = requests.get("https://autocomplete.clearbit.com/v1/companies/suggest?query="+company_domain).json()
+            response_list = requests.get("https://autocomplete.clearbit.com/v1/companies/suggest?query="+company_domain, proxies = self.proxy_dict).json()
         except Exception:
             print "Error in logo_cralwer"
         return response_list

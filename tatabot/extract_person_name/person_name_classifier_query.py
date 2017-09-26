@@ -6,6 +6,7 @@ import nltk
 from nltk.corpus import stopwords
 from collections import Counter
 from tatabot.extract_person_name.get_person import PersonFinder
+from tatabot.extractor.company_identifier import CompanyIdentifier
 import many_stop_words
 import time
 import re
@@ -19,6 +20,7 @@ class ClassifierQueryPerson(object):
         list(self.manyStopWords).extend(stopwords.words('english'))
         self.company_dict = self.getCompanyData()
         self.get_person_obj = PersonFinder()
+        self.comp_identifier = CompanyIdentifier()
 
     def getCompanyData(self):
         company_data = {}
@@ -81,7 +83,8 @@ class ClassifierQueryPerson(object):
             person_name = self.matchedVal(name_dict, query)
         if not person_name:
             person_name = self.nameMatchfromJson(query)
-        
+        if person_name and set(person_name).intersection(self.comp_identifier.getCompanyListMongo()):
+            person_name = []
         return person_name
     
     def nameMatchfromJson(self, query):

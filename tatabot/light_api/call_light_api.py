@@ -8,14 +8,15 @@ import requests
 import urllib2
 import traceback
 import gearman
+from common.get_proxy import GetProxyClass
 
 class CallLightAPI():
     def __init__(self):
         with open("./web/config.json") as filename:
-
             self.config = json.load(filename)
         with open("tatabot/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
+        self.proxy_dict = GetProxyClass().getProxy()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["call_light_api"]), self.callResponser)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -31,7 +32,7 @@ class CallLightAPI():
         answer = ""
         while not answer and count_thres < 2:
             count_thres += 1
-            result = requests.get(url_query, timeout=30)
+            result = requests.get(url_query, proxies = self.proxy_dict, timeout=30)
             answer = ""
             try:
                 if result:

@@ -809,7 +809,12 @@ class TataChatClass(object):
             ppt_flag, person_ppt_name = self.personPptExistenceVerifier(person_name, company_id)
             print "Person PPT found: ", ppt_flag, person_ppt_name
             if ppt_flag:
-                response_text = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str("7054")+"/docs/"+"".join(str(person_ppt_name).partition("profile_ppts")[1:]).replace(" ","%20")
+                url_link = "docs/" + "".join(str(person_ppt_name).partition("profile_ppts")[1:]).replace(" ","%20")
+                ppt_name_show = url_link.split("/")[-1]
+                download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
+                # response_text = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str("7054")+"/"+ url_link
+                response_text = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
+                response_text = response_text + download_ppt
             else:
                 data_to_send["query"] = query
                 data_to_send["ppt_flag"] = True
@@ -1111,12 +1116,23 @@ class TataChatClass(object):
             name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
             return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
             mongo_obj.close()
-            if return_value:
+            if return_value and "link" in return_value and os.path.exists(return_value["link"]):
                 flag = True
                 ppt_link = return_value["link"]
+                if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
+                    self.savePDF(ppt_link)
         except Exception as e:
             print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
         return flag, ppt_link
+
+    def savePDF(self, ppt_path):
+        try:
+            if ppt_path.startswith("/doc"):
+                ppt_path = "web" + ppt_path
+            os.system('unoconv ' + ppt_path)
+            print "ppt converted into pdf and saved successfully"
+        except Exception, e:
+            print "Error in savePDF:\n", traceback.format_exc()
 
     def getpptName(self,company_name):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)

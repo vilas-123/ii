@@ -5,6 +5,7 @@ import pprint
 import gearman
 import traceback
 from ict_data_transformation import IctDataTransformation
+from common.get_proxy import GetProxyClass
 import os
 import pickle
 from dataToDisplay import DisplayData
@@ -45,6 +46,7 @@ class ICTMain(object):
                                         "MyprospectorId" : "",
                                         "GraphList" : False
                                     }
+        self.proxy_dict = GetProxyClass().getProxy()
         self.ict_data_transformation = IctDataTransformation()
         self.display_data = DisplayData()
         self.gearman_worker.register_task(str(config_json["ict"]), self.main)
@@ -68,7 +70,7 @@ class ICTMain(object):
                         "uid":"Smriti.singh@tatacommunications.com"
                     }
         self.req_obj = requests.Session()
-        self.req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = self.auth, headers = self.headers)
+        self.req_obj.get("https://intelligence.kable.co.uk/Account/GetBillingWithLogin/", params = self.auth, headers = self.headers, proxies = self.proxy_dict)
 
     def searchCompanyData(self, intermediate_res = {}, companyName = "" , company_id = ""):
         try:
@@ -105,7 +107,7 @@ class ICTMain(object):
             companyName = companyName.lower()
             self.company_search_param["SearchTerms"] = companyName
             self.company_search_param["PageNumber"] = pageNo
-            search_response = self.req_obj.get(self.company_search_link, params = self.company_search_param)
+            search_response = self.req_obj.get(self.company_search_link, params = self.company_search_param, proxies = self.proxy_dict)
             intermediate_res = search_response.json()
             with open("trial.json", "w") as wj:
                 json.dump(intermediate_res, wj)
@@ -119,7 +121,7 @@ class ICTMain(object):
             companyName = companyName.lower()
             self.company_search_param["SearchTerms"] = companyName
             self.company_search_param["PageNumber"] = pageNo
-            search_response = req_obj.get(self.company_search_link, params = self.company_search_param)
+            search_response = req_obj.get(self.company_search_link, params = self.company_search_param, proxies = self.proxy_dict)
             self.searchCompanyData(search_response, companyName)
         except Exception as e:
             print "\n Error in ICT scrap2 : ", traceback.format_exc()

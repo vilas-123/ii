@@ -1170,7 +1170,7 @@ socket.on("connected", function(data) {
                             if (jsonContent.channel == "Calendar"){
                                 io.to(socket.id).emit('resp_message_outlook', jsonContent);
                             }else{
-                                if (jsonContent.response_text == "DONT_SEND_RESPONSE"){
+                                if (jsonContent.response_text == "DONT_SEND_TO_DECIDER"){
                                         //socket.on("platform_tab_data_bot", function(data){
                                         //    data.user_query = jsonContent.user_query;
                                         //    data.comp_data = jsonContent.comp_data;

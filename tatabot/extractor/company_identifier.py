@@ -165,7 +165,7 @@ class CompanyIdentifier(object):
     
     def getCompany(self, query, channel):
         tmp_sent= []
-        exclude_nouns = [self.stm.stem(singularize(i)) for i in self.black_list]
+        exclude_nouns = list(set([ self.stm.stem(singularize(i)) for word in self.black_list for i in word.split()]))
         for i in word_tokenize(query):
             if self.stm.stem(singularize(i)) not in exclude_nouns:
                 tmp_sent.append(i)
@@ -175,6 +175,7 @@ class CompanyIdentifier(object):
         company_mapped = ""
         query = " ".join(tmp_sent)
         mapper = self.checkDb(query)
+        print "Query for company identification: ", query
         company_mapped = " ".join(mapper.keys())
         company_name = " ".join(mapper.values())
         print "\nMongo DB company_name: ", mapper

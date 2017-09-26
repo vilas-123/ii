@@ -1500,7 +1500,7 @@ def callProfileFinderActive(redis_data, user_query, session_id):
             }
             print "calling get_peopledata.py"
             gm_client.submit_job( str(worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
-            response_text = "DONT_SEND_TO_DECIDER"
+            response_text = ""
         # else:
         #     response_text= "Sorry couldnt find the information you were looking for"
     except Exception as e:

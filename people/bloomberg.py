@@ -68,7 +68,7 @@ class Bloomberg(object):
 			"query":name,
 		}
 		try:
-			res = requests.get(bloomberg_url, params = payload)
+			res = requests.get(bloomberg_url, params = payload, proxies = self.proxy_dict)
 			# print dir(res)
 			if "json" in dir(res):
 				search_res = res.json()

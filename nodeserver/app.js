@@ -45,7 +45,7 @@ var gearman_client = new Gearman(gearmanip, gearmanport);
 var io = require('socket.io').listen(ui_config.serverport);
 
 var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
-var serverflag = false;
+var serverflag = true;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -420,8 +420,8 @@ app.post('/auth/openid/return',
 app.get('/platform', ensureAuthenticated,  function(req,res){
       // TODO: add auth code here
       // req.session.username = 'demouser';
-      // req.session.type = "analyst"
-      // req.session.user_id = 1;
+       // req.session.type = "analyst"
+       // req.session.user_id = 1;
       // req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       if (req.session.username && req.session.type ) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
@@ -439,8 +439,8 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
       // var min = Math.ceil(1);
       // var max = Math.floor(9999999);
       //   req.session.username = 'noramaluser';
-      //   req.session.type = "normal"
-      //   req.session.user_id = 2;
+      // req.session.type = "normal"
+    //   req.session.user_id = 2;
       //   req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
       if (req.session.username && req.session.type) {
@@ -1228,7 +1228,7 @@ socket.on("connected", function(data) {
               if (err) {
 
               } else{
-                console.log("called here", sdata);
+                //console.log("called here", sdata);
                 if (!sdata) { // user is offline so no need to send msgs
                   emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
                     io.to(sid).emit('resp_message_bot', data);

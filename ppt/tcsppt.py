@@ -188,7 +188,7 @@ class GenPPT(object):
 
                             if channel == "ui": # emit ppt to the location - tata
                                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
-                                socketIO.emit("tata_ppt",dict(path = self.path + mod_company_id + "/" + str(ppt_name) + ".pptx", sId = socket_id))
+                                socketIO.emit("tata_ppt",dict(path = "http://52.163.95.175:7054"+self.path + mod_company_id + "/" + str(ppt_name) + ".pptx", sId = socket_id))
                                 socketIO.disconnect()
                                 del socketIO
                             elif channel == "SFB": # emit ppt to the location - tatabot

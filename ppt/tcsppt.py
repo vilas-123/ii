@@ -174,9 +174,11 @@ class GenPPT(object):
                             generate_ppt = self.checkFeedbackOrUpdate(existing_labels)
                             if not generate_ppt:
                                 ppt_exist_flag = self.checkPptInFolder(company_data, ppt_name)
-                            
+                            file_path = self.path.lstrip("/") + mod_company_id + "/" + str(ppt_name) + ".pdf"
+                            download_file_path = re.sub('pdf$','pptx',file_path)
+                            download_ppt = '<br><a href="' + download_file_path + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + download_file_path + '">' + "Download PPT" + '</a></b>'
                             response = dict(
-                                                response_text = "Please get the Report of <b>" + company_name + "</b> here: http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + mod_company_id + "/" + str(ppt_name) + ".pptx",
+                                                response_text = "Please get the Report of <b>" + company_name + "</b> here: <a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a>" + download_ppt,
                                                 socket_id = socket_id,
                                                 channel = channel,
                                                 return_flag = "0",
@@ -188,7 +190,7 @@ class GenPPT(object):
 
                             if channel == "ui": # emit ppt to the location - tata
                                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
-                                socketIO.emit("tata_ppt",dict(path = self.path + mod_company_id + "/" + str(ppt_name) + ".pptx", sId = socket_id))
+                                socketIO.emit("tata_ppt",dict(path = "http://52.163.95.175:7054"+self.path + mod_company_id + "/" + str(ppt_name) + ".pptx", sId = socket_id))
                                 socketIO.disconnect()
                                 del socketIO
                             elif channel == "SFB": # emit ppt to the location - tatabot
@@ -217,6 +219,8 @@ class GenPPT(object):
             if os.path.exists(ppt_path) : 
                 if ppt_name + ".pptx" in os.listdir(ppt_path+"/"):
                     found_ppt = True
+                    if not os.path.exists(ppt_path + "/" + str(ppt_name) + ".pdf"):
+                        self.savePDF(ppt_path + "/" + str(ppt_name) + ".pptx")
         except Exception:
             print "ERROR in checkPptInFolder : ",traceback.format_exc()
         return found_ppt
@@ -237,8 +241,11 @@ class GenPPT(object):
             prs = self.getPathWithID(self.all_dir, company_id)
             prs = prs + ppt_name + ".pptx"
             mod_company_id = self.cleanCompanyId(company_id)
+            file_path = self.path.lstrip("/") + mod_company_id + "/" + str(ppt_name) + ".pdf"
+            download_file_path = re.sub('pdf$','pptx',file_path)
+            download_ppt = '<br><a href="' + download_file_path + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + download_file_path + '">' + "Download PPT" + '</a></b>'
             response = dict(
-                response_text = "Please get the Report of <b>" + company_name + "</b> here: http://" + str(self.config["serverip"]) + ":" + str(self.config["serverport"])  + self.path + mod_company_id + "/" + str(ppt_name) + ".pptx",
+                response_text = "Please get the Report of <b>" + company_name + "</b> here: <a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a>" + download_ppt,
                 socket_id = socket,
                 channel = channel,
                 return_flag = "0",
@@ -261,7 +268,7 @@ class GenPPT(object):
                         link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, mod_company_id, tcsppt_obj, save_in_other = True)
                     except Exception:
                         print "ERROR in  >>>>>>>>>>>",label
-
+            self.savePDF(self.path + mod_company_id + "/" + str(ppt_name) + ".pptx")
             self.util_func["delete"](link, 0)
             # self.redis_obj.delete(company_id)
             print "Final ppt :: ", link
@@ -277,7 +284,15 @@ class GenPPT(object):
                 data_present_flag = False
             )
         return response
-        
+
+    def savePDF(self, ppt_path):
+        try:
+            if ppt_path.startswith("/doc"):
+                ppt_path = "web" + ppt_path
+            os.system('unoconv ' + ppt_path)
+            print "ppt converted into pdf and saved successfully"
+        except Exception, e:
+            print "Error in savePDF:\n", traceback.format_exc()
 
     def make_all_dir(self, x):
         if not os.path.exists(os.path.join(self.dir_path,x)):

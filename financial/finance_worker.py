@@ -77,7 +77,7 @@ class PriorityCallandCheck(object):
         # if time1 and float(time.time()) - float(time1) > 5260000.0:
         #     data_dict["recrawling" ] =  True
         if data_dict["crawl_sources"]: data_dict["recrawling" ] =  True
-        if data_dict["recrawling"] or not mongo_data:
+        if (data_dict["recrawling"] or not mongo_data) and not data_dict.get("feedback_flag", False):
             data_to_send = deepcopy(data_dict)
             # data_to_send["mongo_data"] = []
             print "step 2"
@@ -168,8 +168,6 @@ class PriorityCallandCheck(object):
                         else:
                             data_dict["crawl_sources"].append(source)
                 
-                print data_dict["crawl_sources"],"---------------+++++++++++-----------------"
-                # if data_dict["crawler_sources"]: mongo_flag =  False    
                 self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag, duns_id)
             
         except Exception as e:

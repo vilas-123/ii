@@ -21,7 +21,7 @@ var ui_config = JSON.parse(fs.readFileSync('../web/ui_config.json', 'utf8'));
 var worker_config = JSON.parse(fs.readFileSync('../common/worker_name.config', 'utf8'));
 var jwt = require('jsonwebtoken');
 //var redis_config = JSON.parse(fs.readFileSync('../db/redis_config.json', 'utf8'));
-var person_linkedin_ip = config.person_linkedin_ip
+var person_linkedin_ip = config.person_linkedin_ip;
 var bot_feedback_data = config.bot_feedback_data_gearman;
 var serverIp = ui_config.serverip;
 var serverPort = ui_config.serverport;
@@ -48,6 +48,15 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
+var serverflag = true;
+if (serverflag){
+    var url_path = "https://thelightapp.com/tata_bot"
+    var tata_bot_url = "/tata_bot"
+}
+else{
+    var url_path = ""
+    var tata_bot_url = ""
+}
 
 // add all middlewares
 
@@ -302,6 +311,7 @@ app.get('/', function(req, res){
 
       })(req,res)
 
+
 });
 
 
@@ -318,12 +328,13 @@ app.get('/device/:id',function(req, res){
 // redirected to '/' (home page); otherwise, it passes to the next middleware.
 app.get('/auth/openid/return',
 
-  passport.authenticate('azure_ad_oauth2', { failureRedirect: '/userlogin' }),
+  passport.authenticate('azure_ad_oauth2', { failureRedirect: url_path + '/userlogin' }),
   function (req, res) {
     // Successful authentication, redirect home.
-    res.redirect('/userlogin');
+    res.redirect(url_path + '/userlogin');
   }
 );
+
 
 // 'POST returnURL'
 // `passport.authenticate` will try to authenticate the content returned in
@@ -331,12 +342,13 @@ app.get('/auth/openid/return',
 // redirected to '/' (home page); otherwise, it passes to the next middleware.
 app.post('/auth/openid/return',
 
-  passport.authenticate('azure_ad_oauth2', { failureRedirect: '/userlogin' }),
+  passport.authenticate('azure_ad_oauth2', { failureRedirect: url_path + '/userlogin' }),
   function (req, res) {
     // Successful authentication, redirect home.
-    res.redirect('/userlogin');
+    res.redirect(url_path + '/userlogin');
   }
 );
+
 
 
 
@@ -366,18 +378,18 @@ app.post('/auth/openid/return',
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
                         console.log("session", req.session);
                           if (req.session.type && req.session.type == "normal") {
-                              res.redirect("/bot");
+                              res.redirect(tata_bot_url + "/bot");
                           } else if (req.session.type && req.session.type == "analyst") {
-                              res.redirect("/platform");
+                              res.redirect(tata_bot_url + "/platform");
                           }
                     }
 
                 });
               } else {
                 if (req.session.type && req.session.type == "normal") {
-                    res.redirect("/bot");
+                    res.redirect(tata_bot_url + "/bot");
                 } else if (req.session.type && req.session.type == "analyst") {
-                    res.redirect("/platform");
+                    res.redirect(tata_bot_url + "/platform");
                 }
               }
             }
@@ -413,18 +425,18 @@ app.post('/auth/openid/return',
                             req.session.uid = data.uid;
                             // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
                               if (req.session.type && req.session.type == "normal") {
-                                  res.redirect("/bot");
+                                  res.redirect(tata_bot_url + "/bot");
                               } else if (req.session.type && req.session.type == "analyst") {
-                                  res.redirect("/platform");
+                                  res.redirect(tata_bot_url + "/platform");
                               }
                         }
 
                     });
                   } else {
                     if (req.session.type && req.session.type == "normal") {
-                        res.redirect("/bot");
+                        res.redirect(tata_bot_url + "/bot");
                     } else if (req.session.type && req.session.type == "analyst") {
-                        res.redirect("/platform");
+                        res.redirect(tata_bot_url + "/platform");
                     }
                   }
                 }
@@ -440,8 +452,8 @@ app.post('/auth/openid/return',
 app.get('/platform', ensureAuthenticated,  function(req,res){
       // TODO: add auth code here
       // req.session.username = 'demouser';
-      // req.session.type = "analyst"
-      // req.session.user_id = 1;
+       // req.session.type = "analyst"
+       // req.session.user_id = 1;
       // req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       if (req.session.username && req.session.type ) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
@@ -459,8 +471,8 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
       // var min = Math.ceil(1);
       // var max = Math.floor(9999999);
       //   req.session.username = 'noramaluser';
-      //   req.session.type = "normal"
-      //   req.session.user_id = 2;
+      // req.session.type = "normal"
+    //   req.session.user_id = 2;
       //   req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
       if (req.session.username && req.session.type) {
@@ -1225,7 +1237,7 @@ socket.on("connected", function(data) {
                             if (jsonContent.channel == "Calendar"){
                                 io.to(socket.id).emit('resp_message_outlook', jsonContent);
                             }else{
-                                if (jsonContent.response_text == "DONT_SEND_RESPONSE"){
+                                if (jsonContent.response_text == "DONT_SEND_TO_DECIDER"){
                                         //socket.on("platform_tab_data_bot", function(data){
                                         //    data.user_query = jsonContent.user_query;
                                         //    data.comp_data = jsonContent.comp_data;
@@ -1276,13 +1288,14 @@ socket.on("connected", function(data) {
       });
 
       socket.on("response_decider", function(data){
-          console.log("received response from response_decider",data);
+          //console.log("received response from response_decider",data);
           sid = data.sessionId;
+
           common.getOnlineIDs('normal',redisclient, data.user_id,data.response_text, getStore, function(err, sdata){
               if (err) {
 
               } else{
-                console.log("called here", sdata);
+                //console.log("called here", sdata);
                 if (!sdata) { // user is offline so no need to send msgs
                   emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
                     io.to(sid).emit('resp_message_bot', data);
@@ -1327,6 +1340,7 @@ socket.on("connected", function(data) {
 
       socket.on("bot_feedback_data_from_ui", function(data){
           console.log("bot_feedback_data_from_ui",data);
+          data['socket_id'] = socket.id
           dataToSend = JSON.stringify(data);
           gearman_client.submitJob(bot_feedback_data, dataToSend, background=true);
 

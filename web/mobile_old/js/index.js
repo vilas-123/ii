@@ -297,7 +297,7 @@ $(document).ready(function () {
 
         var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
 
-        socket.emit('message', dataTosSend);
+        socket.emit('message_bot', dataTosSend);
         messenger.send(text);
         $input.val('');
         $input.focus();
@@ -346,7 +346,7 @@ $(document).ready(function () {
     }
   });
 
-  socket.on('resp_message', function(data) {
+  socket.on('resp_message_bot', function(data) {
     receiveMessage(data)
   });
 

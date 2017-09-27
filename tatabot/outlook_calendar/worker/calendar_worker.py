@@ -10,11 +10,13 @@ from socketIO_client import SocketIO
 from tatabot.outlook_calendar.helper.setter_calendar import TcsCalendar
 from pymongo import MongoClient
 from common.mongo_get_store import MongoGetStore
+from common.get_proxy import GetProxyClass
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class RenewAccessToken(object):
 
     def __init__(self):
+        self.proxy_dict = GetProxyClass().getProxy()
         self.config_dict = self.readJson("./tatabot/outlook_calendar/node-tutorial-outlook-api/config.json")
         self.scopes = self.config_dict["scopes"]
         self.redirect_uri = self.config_dict["webapp_ip"] + ":" + self.config_dict["webapp_port"] + "/authorize"
@@ -103,15 +105,15 @@ class RenewAccessToken(object):
 
             response = None
             if (method.upper() == 'GET'):
-                response = requests.get(url, headers = headers, params = parameters)
+                response = requests.get(url, headers = headers, params = parameters, proxies = self.proxy_dict)
             elif (method.upper() == 'DELETE'):
-                response = requests.delete(url, headers = headers, params = parameters)
+                response = requests.delete(url, headers = headers, params = parameters, proxies = self.proxy_dict)
             elif (method.upper() == 'PATCH'):
                 headers.update({ 'Content-Type' : 'application/json' })
-                response = requests.patch(url, headers = headers, data = json.dumps(payload), params = parameters)
+                response = requests.patch(url, headers = headers, data = json.dumps(payload), params = parameters, proxies = self.proxy_dict)
             elif (method.upper() == 'POST'):
                 headers.update({ 'Content-Type' : 'application/json' })
-                response = requests.post(url, headers = headers, data = json.dumps(payload), params = parameters)
+                response = requests.post(url, headers = headers, data = json.dumps(payload), params = parameters, proxies = self.proxy_dict)
         except Exception as e:
             print "\n Error in makeApiCall" , traceback.format_exc()
         return response

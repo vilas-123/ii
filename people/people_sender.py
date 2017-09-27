@@ -455,7 +455,8 @@ class PeopleSender(object):
 								"tab_name" : "people",
 								"socket_id" : socket_id,
 								"replica_data": replica,
-								"company_id" : company_id
+								"company_id" : company_id,
+								"query": data_dict.get("worker_data",{}).get("query","")
 							}
 
 			data_for_ppt = {

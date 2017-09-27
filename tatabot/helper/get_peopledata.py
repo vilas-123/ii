@@ -106,8 +106,8 @@ class getLinkedData():
 				redis_person_name = redis_data["person_name"]
 				if str(redis_person_name).strip().lower() == str(query).strip().lower():
 					query = "details of " + redis_person_name
-				elif fuzz.partial_token_sort_ratio(redis_person_name, query) > 90 or fuzz.token_set_ratio(redis_person_name, query) == 100:
-					query = "details of " + redis_person_name
+				# elif fuzz.partial_token_sort_ratio(redis_person_name, query) > 90 or fuzz.token_set_ratio(redis_person_name, query) == 100:
+				# 	query = "details of " + redis_person_name
 
 			if json_data and 'info' in json_data:
 				flatten_data = self.flattenDict(json_data['info'])

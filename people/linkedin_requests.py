@@ -516,7 +516,7 @@ class LinkedinRequests():
 			headers = {
 				"User-Agent": user_agent
 				}
-			resp = self.session.get(link, headers=headers)
+			resp = self.session.get(link, headers=headers, proxies = self.proxy_dict)
 			if resp.status_code == 200:
 				link = resp.url
 		match = re.findall(r'in\/([^\/]+)\/?', link)

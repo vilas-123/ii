@@ -53,11 +53,16 @@ class IctAccumulator(object):
             self.all_calls_data[unique_id][crawler_name] = data
             self.redis_obj.setex("tata_ict", self.ttl, json.dumps(redis_data))
             
+            # if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
+            #     print ">>>>----------->>>>"
+            data_dict[unique_id] = self.all_calls_data[unique_id]
+            data_dict["unique_id"] = unique_id
+            self.gm_client.submit_job(str(self.worker_names["ict_sender"]), json.dumps(data_dict), background= True)
             if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
-                print ">>>>----------->>>>"
-                data_dict[unique_id] = self.all_calls_data[unique_id]
-                data_dict["unique_id"] = unique_id
-                self.gm_client.submit_job(str(self.worker_names["ict_sender"]), json.dumps(data_dict), background= True)
+                print ">>>>------ALL----->>>>"
+                del self.all_calls_data[unique_id]
+            else:
+                print ">>>>-------------->>>>"
 
         except Exception as e:
             print "\n error in ict Accumulator : ",traceback.format_exc()

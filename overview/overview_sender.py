@@ -187,7 +187,7 @@ class OverviewSender(object):
                 for k, v in total_data[data_key]["overview"].items():
                     i+=1
                     del total_data[data_key]["overview"][k]
-                    k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                    k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(data_key)+"_"+str(i)
                     total_data[data_key]["overview"][k] = v
 
         return total_data

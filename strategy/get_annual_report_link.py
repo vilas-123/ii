@@ -1,6 +1,7 @@
 from bs4 import BeautifulSoup
 from datetime import datetime
 from fuzzywuzzy import fuzz
+from common.get_proxy import GetProxyClass
 import traceback
 import requests
 import json
@@ -9,6 +10,7 @@ import gearman
 
 class GetLink(object):
     def __init__(self):
+        self.proxy_dict = GetProxyClass().getProxy()
         with open("./common/worker_name.config", "r") as cj:
             self.worker_names = json.load(cj)
         with open("./web/config.json") as filename:
@@ -49,7 +51,7 @@ class GetLink(object):
                 #     url = "http://www.ask.com/web?q=" + company_url +" "+ word
                 # else:
                 url = "http://www.ask.com/web?q=" + company +" "+ word
-                response_from_ask = requests.get(url, timeout = 5)
+                response_from_ask = requests.get(url, timeout = 5, proxies = self.proxy_dict)
                 soup = BeautifulSoup(response_from_ask.content, 'lxml')
                 main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
                 req_div = main_div.find_all('div', {'class' : 'PartialSearchResults-item'})

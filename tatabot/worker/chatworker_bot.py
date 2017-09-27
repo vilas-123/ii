@@ -248,6 +248,7 @@ class TataChatClass(object):
 
             #added this bcoz sometimes bot_responder receives call before we save redis_data
             if user_query: redis_data["query_context"] = user_query
+            redis_data["query_details"]["timestamp"] = json_data["timestamp"]
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
             if not response["response_text"] and not sharepoint_query and redis_data['company_dict']:
                 if company_name or channel == "sharepointbot" :
@@ -333,7 +334,7 @@ class TataChatClass(object):
 
             print redis_data["logo_path"]
 
-            print "Response ==>", response["response_text"]
+            # print "Response ==>", response["response_text"]
 
             redis_data = self.getRecentRedisData(session_id, redis_data)
 
@@ -374,6 +375,9 @@ class TataChatClass(object):
                           "channel": "light"}
         if not self.allStopwordQuery(user_query):
             print "Background call to LightAPI"
+            if person_name and not company_name:
+                ques_patterns = ["information about"]
+                user_query = random.choice(ques_patterns) + " " + person_name
             if person_name:
                 user_query = self.substitutePersonContex(user_query, person_name)
             if company_name:
@@ -398,7 +402,7 @@ class TataChatClass(object):
 
     def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id):
         
-        redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
+        # redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         redis_data["resolved_company_names"] = []
@@ -475,6 +479,7 @@ class TataChatClass(object):
         data_for_sharepoint = deepcopy(json_data)
         data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
         data_for_sharepoint["query"] = user_query
+        redis_data = self.callLightAPI(user_query, redis_data,query_id, user_id)
         if redis_data["company_dict"]:
             data_for_sharepoint["company"] = redis_data["company_dict"][0].get("stripped_name","")
         else:
@@ -669,7 +674,7 @@ class TataChatClass(object):
             redis_data["query_details"]["replica_data"] = replica_data
 
             response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
-            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords)
+            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, "", redis_data)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:
             try:
@@ -804,7 +809,12 @@ class TataChatClass(object):
             ppt_flag, person_ppt_name = self.personPptExistenceVerifier(person_name, company_id)
             print "Person PPT found: ", ppt_flag, person_ppt_name
             if ppt_flag:
-                response_text = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str("7054")+"/docs/"+"".join(str(person_ppt_name).partition("profile_ppts")[1:]).replace(" ","%20")
+                url_link = "docs/" + "".join(str(person_ppt_name).partition("profile_ppts")[1:]).replace(" ","%20")
+                ppt_name_show = url_link.split("/")[-1]
+                download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
+                # response_text = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str("7054")+"/"+ url_link
+                response_text = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
+                response_text = response_text + download_ppt
             else:
                 data_to_send["query"] = query
                 data_to_send["ppt_flag"] = True
@@ -1106,12 +1116,23 @@ class TataChatClass(object):
             name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
             return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
             mongo_obj.close()
-            if return_value:
+            if return_value and "link" in return_value and os.path.exists(return_value["link"]):
                 flag = True
                 ppt_link = return_value["link"]
+                if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
+                    self.savePDF(ppt_link)
         except Exception as e:
             print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
         return flag, ppt_link
+
+    def savePDF(self, ppt_path):
+        try:
+            if ppt_path.startswith("/doc"):
+                ppt_path = "web" + ppt_path
+            os.system('unoconv ' + ppt_path)
+            print "ppt converted into pdf and saved successfully"
+        except Exception, e:
+            print "Error in savePDF:\n", traceback.format_exc()
 
     def getpptName(self,company_name):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
@@ -1169,7 +1190,7 @@ class TataChatClass(object):
             redis_data["query_details"]["replica_data"] = platform_cache["replica"]
 
             response_text, redis_data, catched_keywords = personQueries(ppl_dict, redis_data, user_query, session_id)
-
+            
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, redis_data["company_dict"], catched_keywords, session_id, redis_data)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:

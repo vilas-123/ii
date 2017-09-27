@@ -24,6 +24,7 @@ class Decider():
         self.emit_on = "response_decider"
         self.total_sources = 2
         self.suggestion = False
+        self.no_response = "DONT_SEND_RESPONSE"
         self.light_append = ["<b>I have found the following from an external source.</b><br>"]
         self.light_meanwhile = ["<b>Here you go. Meanwhile I've got following information from external sources:</b><br>",
                                 "<b>I found this on the internet</b><br>"]
@@ -121,8 +122,8 @@ class Decider():
 
     def decider(self, gjob,gdata):
         
-        print "call received"
         data_dict = json.loads(gdata.data)
+        print "call received", data_dict.get("channel","")
         log_data = {}
 
         try:
@@ -174,12 +175,22 @@ class Decider():
 
             # print json.dumps(log_data, indent=4)
 
+            if channel == "SFB" and channel_response == self.no_response:
+                channel_response = "Sorry. Currently, I dont have information you requested. Looking for information from external sources, this may take few minutes."
+                if company_name:
+                    channel_response = "Sorry I dont have details of <b>" + company_name + "</b> in cache. Looking for information from external sources, this may take few minutes."
+                company_suggestions = True
+                if "SFB" in redis_data:
+                    del redis_data["SFB"]
+
             if selection_type in ["proactive_question"]:
                 response_text = channel_response
 
             if send_to_ui:
+                response_text = channel_response
+                if not redis_data["data_to_ui"]:
+                    response_text = not_this_comp_btn_resp + channel_response
                 redis_data["data_to_ui"] = True
-                response_text = not_this_comp_btn_resp + channel_response
                 # if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id)
                 log_data["channel"] = channel
@@ -274,7 +285,7 @@ class Decider():
                                 send_answer_flag = True
                                 log_data["channel"] = "light"
                                 log_data["response_text"] = response_text
-                            
+
             if send_answer_flag or selection_type in ["proactive_question"]:
                 if send_flag_type: redis_data["data_to_ui"] = True
                 if  channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):

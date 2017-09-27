@@ -96,7 +96,12 @@ class ProfileFinder(object):
                 ppl_data["company"] = "direct_person"
             link = self.ppt_obj.run(ppt_data)
             if link:
-                resp = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/docs/"+"".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
+                # resp = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/docs/"+"".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
+                url_link = "docs/" + "".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
+                ppt_name_show = url_link.split("/")[-1]
+                download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
+                resp = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
+                resp = resp + download_ppt
             else:
                 resp = "Sorry, I couldn't find information for " + ppl_name  
         else:

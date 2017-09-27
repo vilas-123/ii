@@ -78,7 +78,7 @@ class IctSender(object):
             result = []
             if "kable" in di and "pivotal" in di and di["kable"] and di["pivotal"]:
                 if di["kable"].values() and di["pivotal"].values() and di["kable"].keys()[0].split("net_result:")[1].split("@#@")[0] != di["pivotal"].keys()[0].split("net_result:")[1].split("@#@")[0] and any(di["pivotal"].values()[0].values()) and any(di["kable"].values()[0].values()):
-                    result = sorted(di.items(), key = lambda x : int(x[1].keys()[0].split("net_result:")[1].split("@#@")[0]), reverse = True)
+                    result = sorted(di.items(), key = lambda x : int(x[1].keys()[0].split("net_result:")[1].split("@#@")[0] if isinstance(x[1],dict) else -int(str(x[1]))), reverse = True)
                     source_name, data_dict = result[0][0], result[0][1]
             # print json.dumps(di, indent = 4)
             # for key in di:
@@ -125,6 +125,11 @@ class IctSender(object):
                     crawled_timestamp_dict = self.getCrawledTimestamp(json_data[unique_id], crawled_timestamp_dict)
                     if "kable" in json_data[unique_id] and "pivotal" in json_data[unique_id]:
                         source_name, data_dict = self.sortData(json_data[unique_id])
+                        if source_name and source_name in json_data[unique_id]:
+                            kable_data = json_data[unique_id][source_name]
+                            data_Visualize_dict, replica_dict  = self.cleanData(json_data[unique_id][source_name], source_name)
+                    elif "kable" in json_data[unique_id] or "pivotal" in json_data[unique_id]:
+                        source_name, data_dict = ("kable",json_data[unique_id]["kable"]) if "kable" in json_data[unique_id] else ("pivotal" ,json_data[unique_id]["pivotal"])
                         if source_name and source_name in json_data[unique_id]:
                             kable_data = json_data[unique_id][source_name]
                             data_Visualize_dict, replica_dict  = self.cleanData(json_data[unique_id][source_name], source_name)
@@ -191,12 +196,12 @@ class IctSender(object):
 
             if data_Visualize_dict:
 
-                print "Response sent"
+                
                 if json_data["channel"] in ["SFB"] and any(data_changed):
                     # return json.dumps(data_Visualize_dict)
                     if "ppt_flag" in json_data:
-
                         bot_data_dict["data"] = data_Visualize_dict
+                        print "Response sent ..."
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
 
@@ -210,14 +215,17 @@ class IctSender(object):
                                "source_name" : "kable", "replica" : {"company_data" : replica_dict}}
                     # print json.dumps({'ict_data': ui_data, "sId" : json_data["socket_id"]},indent =4)
                     # raw_input("--------")
+                    print "Response sent ...."
                     socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : json_data["socket_id"]})
             elif json_data["channel"] not in ["SFB"] and any(data_changed):
                 print "\n inside blank response : ", data_Visualize_dict
+                print "Response sent ....."
                 socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
             elif any(data_changed):
                 # return json.dumps(data_Visualize_dict)
                 if "ppt_flag" in json_data:
                     bot_data_dict["data"] = data_Visualize_dict
+                    print "Response sent ......"
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()

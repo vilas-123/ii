@@ -84,7 +84,7 @@ class RecentDevSender(object):
                             if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release"]:
                                 sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
 
-                            recent_json[sk] = self.recentConversion(sv, timestamp)
+                            recent_json[sk] = self.recentConversion(sv, timestamp,sk)
 
                     recent_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], recent_json, "recent_development")
 
@@ -407,7 +407,7 @@ class RecentDevSender(object):
         # print json.dumps(replica_json, indent = 4)
         return replica_json
 
-    def recentConversion(self, recent_development, timestamp):
+    def recentConversion(self, recent_development, timestamp,source_name):
         new_data = {}
         i = 0
         for year, info_list in recent_development.items():
@@ -415,7 +415,7 @@ class RecentDevSender(object):
             for each in info_list:
                 i+=1
                 if "@#@net_result" not in each:
-                    each = each+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                    each = each+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(source_name)+"_"+str(i)
                 if year not in new_data:
                     new_data[year] = [each]
                 elif year in new_data:

@@ -1,4 +1,5 @@
 from strategy.get_annual_report_link import GetLink
+from common.get_proxy import GetProxyClass
 from nltk.tokenize import sent_tokenize
 from nltk.corpus import stopwords
 from pprint import pprint
@@ -14,6 +15,7 @@ import re
 
 class PdfToJson(object):
     def __init__(self):
+        self.proxy_dict = GetProxyClass().getProxy()
         self.stop_word = stopwords.words('english')
         self.current_heading = ""
         self.para_dicts = {}
@@ -247,7 +249,7 @@ class PdfToJson(object):
 
     def downloadPdf(self, download_url, company_name):
         try:
-            report = requests.get(download_url, stream=True)
+            report = requests.get(download_url, stream=True, proxies = self.proxy_dict)
             with open("companyPdfs/"+company_name + "_annualreport.pdf", 'wb') as fr:
                 fr.write(report.content)
             print("Completed.......................!!")

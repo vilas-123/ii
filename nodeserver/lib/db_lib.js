@@ -715,7 +715,6 @@ module.exports = function(connection) {
               for(row in data){
                   nids.push(data[row].nid);
               }
-              console.log("***********",data);
               if (nids && nids.length) {
                   var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?)';
                     var params = [
@@ -730,7 +729,6 @@ module.exports = function(connection) {
                           console.log("Errrr",err);
                           return cb && cb(err, null);
                       } else{
-                          console.log("get data", data);
                           cb(null, data);
                       }
 

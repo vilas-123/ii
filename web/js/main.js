@@ -300,6 +300,9 @@ function setSource(sec, source){
               if (table_json.overview[key] && table_json.overview[key] !== ''){
 
                   if (typeof table_json.overview[key] === "Array") {
+                      if (key == "founder" || key == "geographic_presence") {
+                          continue;
+                      }
                       if (table_json.overview[key].length < 0) {
                           continue;
                       }

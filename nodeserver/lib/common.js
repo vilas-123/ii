@@ -990,7 +990,6 @@ var Common = function () {};
             Common.prototype.setOutlookUsers = function(param , getStore, cb){
 
 
-
                 getStore.userDb.checkAuthUser(param.email,function(err, data){
                     if (err) {
                         console.log("error",err);
@@ -1001,9 +1000,7 @@ var Common = function () {};
                               var user_id = data.id;
                               var type = data.type;
                               var name = data.firstName;
-                              console.log("test ets");
                               if ((!data.deviceId || !data.fcmId) && param.uid) {
-                                  console.log("test ets");
                                   getStore.userDb.updateUser({"type":data.type, "id":data.id, "uid":param.uid}, function(err){});
                               }
                               cb(null, {"user_id":user_id, "type": type, "name":name});
@@ -1026,7 +1023,6 @@ var Common = function () {};
                                             return cb && cb(err, null);
                                         }
                                         if (!isEmpty(udata)) {
-                                            console.log("uuadats",udata);
                                             cb(null, {"id":udata, "type": type});
                                         }
 
@@ -1110,7 +1106,7 @@ var Common = function () {};
                                   }
                               }
 
-                            console.log("all_chat",final_data,last_timestamp);
+                            // console.log("all_chat",final_data,last_timestamp);
                             cb(null,{"data":final_data,"timestamp":last_timestamp});
 
                       } else {

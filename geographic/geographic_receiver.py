@@ -66,16 +66,18 @@ class GeographicReceiver():
         except Exception as e:
             print "Exception in Geo receiver", e
             
-        if any(crawl_status_list) or not crawl_status_list:
+        if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
             self.gm_client.submit_job(str(self.worker_names["geographic_kable"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["geographic_excel"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["geographic_ask"]), json.dumps(data_dict), background= True)
+            print ":::-----CALL TO CRAWLERS------::::"
         
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
             data_dict_sender = deepcopy(data_dict)
             data_dict_sender[unique_id]["fresh_data_keys"] = []
             data_dict_sender["bypass_crawler"] = True
             self.gm_client.submit_job(str(self.worker_names["geographic_sender"]), json.dumps(data_dict_sender), background= True)
+            print ":::-----CALL TO SENDER------::::"
             
         return json.dumps({})
 

@@ -90,7 +90,7 @@ class GeographicSender(object):
                                         country_code.append(cc)
                                 new_geo_dct[continent] = country_code
                         sv = new_geo_dct
-                        sv = self.geographicConversion(sv, timestamp)
+                        sv = self.geographicConversion(sv, timestamp,sk)
                         geo_json[sk]["country_list"] = sv
                 # print "after conversion ", json.dumps(geo_json, indent = 4)
 
@@ -354,7 +354,7 @@ class GeographicSender(object):
 
         return data_from_mongo
 
-    def geographicConversion(self, geographic_presence, timestamp):
+    def geographicConversion(self, geographic_presence, timestamp,source_name):
 
         new_data = {}
         i = 0
@@ -364,7 +364,7 @@ class GeographicSender(object):
                     continue
                 for each in country_list:
                     i+=1
-                    each = each+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)
+                    each = each+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(source_name)+"_"+str(i)
                     if continent not in new_data:
                         new_data[continent] = [each]
                     elif continent in new_data:

@@ -62,21 +62,21 @@ class RecentDevelopmentReceiver():
         except Exception as e:
             print "Exception in recent receiver", e
 
-        if any(crawl_status_list) or not crawl_status_list:
+        if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
             self.gm_client.submit_job(str(self.worker_names["recent_development_kable"]), json.dumps(data_dict), background= True)
             # self.gm_client.submit_job(str(self.worker_names["recent_development_iv"]), json.dumps(data_dict), background= True) # data is ambiguous so not using
             self.gm_client.submit_job(str(self.worker_names["recent_development_bloomberg"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_prnews"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_agent3"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_press_release"]), json.dumps(data_dict), background= True)
-
-            print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+            print ":::-----CALL TO CRAWLERS------::::"
 
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
             data_dict_sender = deepcopy(data_dict)
             data_dict_sender[unique_id]["fresh_data_keys"] = []
             data_dict_sender["bypass_crawler"] = True
             self.gm_client.submit_job(str(self.worker_names["recent_sender"]), json.dumps(data_dict_sender), background= True)
+            print ":::-----CALL TO SENDER------::::"
         return json.dumps({})
 
 if __name__ == '__main__':

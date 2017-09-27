@@ -48,12 +48,16 @@ class GeographicAccumulator(object):
             redis_data[unique_id][crawler_name] = data
             self.all_calls_data[unique_id][crawler_name] = data
             
-            if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
+            # if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
             # if len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys"]))) == self.total_sources:
-                data_dict[unique_id] = self.all_calls_data[unique_id]
-                data_dict["unique_id"] = unique_id
-                self.gm_client.submit_job(str(self.worker_names["geographic_sender"]), json.dumps(data_dict), background= True)
-                print " >> Request Forwarded >> "
+            data_dict[unique_id] = deepcopy(self.all_calls_data[unique_id])
+            data_dict["unique_id"] = unique_id
+            self.gm_client.submit_job(str(self.worker_names["geographic_sender"]), json.dumps(data_dict), background= True)
+            if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
+                print "::::-----ALL------>>>"
+                del self.all_calls_data[unique_id]
+            else:
+                print "::::-------------->>>"
             self.redis_obj.setex("tata_geographic", self.ttl, json.dumps(redis_data))
         except Exception as e:
             print e

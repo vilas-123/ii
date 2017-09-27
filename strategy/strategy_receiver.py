@@ -68,13 +68,15 @@ class StrategyReceiver():
 
             except Exception as e:
                 print "Exception in strategy receiver", e
-            if any(crawl_status_list) or not crawl_status_list:
+            if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
                 self.gm_client.submit_job(str(self.worker_names["strategy_sec_crawl"]), json.dumps(data_dict), background = True)
                 self.gm_client.submit_job(str(self.worker_names["strategy_ir_crawl"]), json.dumps(data_dict), background = True)
+                print ":::-----CALL TO CRAWLERS------::::"
                 data_dict_sender = deepcopy(data_dict)
                 data_dict_sender["crawler_status"] = True
                 data_dict_sender["source_name"] = "strategy"
                 self.gm_client.submit_job(str(self.worker_names["strategy_annual_report_crawl"]), json.dumps(data_dict_sender), background = True)
+                print ":::-----CALL TO STRATEGY PRE ACCUMULATOR------::::"
                 
 
             if data_dict[unique_id] or data_dict["platform_redis_data"]:
@@ -82,12 +84,14 @@ class StrategyReceiver():
                 data_dict_sender[unique_id]["fresh_data_keys"] = []
                 data_dict_sender["bypass_crawler"] = True
                 self.gm_client.submit_job(str(self.worker_names["strategy_sender"]), json.dumps(data_dict_sender), background= True)
+                print ":::-----CALL TO SENDER------::::"
                 data_dict_sender = deepcopy(data_dict)
                 data_dict_sender["crawler_status"] = False
                 data_dict_sender["source_name"] = "strategy"
                 data_dict_sender[unique_id]["fresh_data_keys"] = []
                 data_dict_sender["bypass_crawler"] = True
                 self.gm_client.submit_job(str(self.worker_names["strategy_annual_report_crawl"]), json.dumps(data_dict_sender), background = True)
+                print ":::-----CALL TO STRATEGY PRE ACCUMULATOR------::::"
             return json.dumps({})
 
 

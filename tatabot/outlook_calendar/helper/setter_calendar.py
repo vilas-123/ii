@@ -2,7 +2,7 @@ import gearman
 import traceback
 import json
 import os
-import pythonwhois
+# import pythonwhois
 # from helper.getCompanyNameBySqarql import check_company_name
 import datetime
 import pytz
@@ -17,7 +17,7 @@ class TcsCalendar(object):
         print "\n Inside Calendar Worker....."
         self.company_api = CompanyAPI()
         self.mongo_obj = MongoGetStore()
-        
+
 
     def updateEvents(self, filename,old_dict,new_dict):
         mod_dict = deepcopy(old_dict)
@@ -45,7 +45,7 @@ class TcsCalendar(object):
         calendar_data["collection_name"] = "tata_calender"
         calendar_data["user_email"] = user_email
         calendar_data["perform_task"] = "READ"
-        #Pummeling Mongo ::: if mongo have data for current email_id then just upgrade it by merging with new one 
+        #Pummeling Mongo ::: if mongo have data for current email_id then just upgrade it by merging with new one
         response = self.mongo_obj.duplexCalendarDB(calendar_data)
         if response:
             calendar_data["user_calendar"] = self.updateEvents(user_email,response, dicti)
@@ -87,19 +87,19 @@ class TcsCalendar(object):
             if domain_name:
                 print "Searching Company Name In DataBase"
                 company_name,city,country =  self.duplex_database(domain_name,"READ",{})
-                if company_name:
-                    print "Got The Company Name From DataBase"
-                else:
-                    print "Call To API"
-                    company_name,city,country = self.company_api.companyAPI(domain_name)
-                    company_details = {
-                        "company_name" : company_name,
-                        "city" : city,
-                        "country" : country,
-                        "company_domian" : domain_name
-                    }
-                    print "Storing In DataBase"
-                    self.duplex_database(domain_name,"STORE",company_details)
+                # if company_name:
+                #     print "Got The Company Name From DataBase"
+                # else:
+                #     print "Call To API"
+                #     company_name,city,country = self.company_api.companyAPI(domain_name)
+                #     company_details = {
+                #         "company_name" : company_name,
+                #         "city" : city,
+                #         "country" : country,
+                #         "company_domian" : domain_name
+                #     }
+                #     print "Storing In DataBase"
+                #     self.duplex_database(domain_name,"STORE",company_details)
             # details = pythonwhois.get_whois(domain_name)
             # if "contacts" in details and details["contacts"]:
             #     for key in details["contacts"]:
@@ -132,18 +132,18 @@ class TcsCalendar(object):
             for di in json_data["events"]:
                 if "attendees" in di and di["attendees"]:
                     for attendee_dict in di["attendees"]:
-                        if attendee_dict["EmailAddress"]["Address"] != json_data["user_email"]:
+                        if attendee_dict["emailAddress"]["address"] != json_data["user_email"]:
                             corrected_dict  = {}
-                            if self.checkNameEmail(attendee_dict["EmailAddress"]["Name"], attendee_dict["EmailAddress"]["Address"]):
+                            if self.checkNameEmail(attendee_dict["emailAddress"]["name"], attendee_dict["emailAddress"]["address"]) and False:
                                 pass
                             else:
-                                company_name, city, country = self.getCompanyName(attendee_dict["EmailAddress"]["Address"])
-                                corrected_dict = {"name" : attendee_dict["EmailAddress"]["Name"], "email" : attendee_dict["EmailAddress"]["Address"], "company_name" : company_name, "city" : city, "country" : country}
+                                company_name, city, country = self.getCompanyName(attendee_dict["emailAddress"]["address"])
+                                corrected_dict = {"name" : attendee_dict["emailAddress"]["name"], "email" : attendee_dict["emailAddress"]["address"], "company_name" : company_name, "city" : city, "country" : country}
                                 if corrected_dict:
-                                    corrected_dict["old_timezone"] = di["start"]["TimeZone"]
+                                    corrected_dict["old_timezone"] = di["start"]["timeZone"]
                                     corrected_dict["id"] = di["id"]
                                     # corrected_dict["start_time"],corrected_dict["new_timezone"] = self.convertTimezone(di["start"]["DateTime"],di["start"]["TimeZone"],'UTC')
-                                    corrected_dict["start_time"] = datetime.datetime.strptime(di["start"]["DateTime"].replace('T',' ').split('.')[0],"%Y-%m-%d %H:%M:%S")
+                                    corrected_dict["start_time"] = datetime.datetime.strptime(di["start"]["dateTime"].replace('T',' ').split('.')[0],"%Y-%m-%d %H:%M:%S")
                                     corrected_dict["sent_notify"] = False
                                     corrected_dict["data_present"] = False
                                     ans_dict["attendees_list"].append(corrected_dict)

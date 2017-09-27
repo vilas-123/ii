@@ -86,29 +86,37 @@ var strategy =new AzureAdOAuth2Strategy({
   clientSecret: outlook_config.creds.clientSecret,
   callbackURL: outlook_config.creds.redirectUrl,
   resource: outlook_config.resourceURL,
-  tenant: 'tatacommunications.onmicrosoft.com'
+  tenant: 'tatacommunications.onmicrosoft.com',
+  passReqToCallback:true
 },
-function (accessToken, refresh_token, params, profile, done) {
+function ( req, accessToken, refresh_token, params, profile, done) {
   // currently we can't find a way to exchange access token by user info (see userProfile implementation), so
   // you will need a jwt-package like https://github.com/auth0/node-jsonwebtoken to decode id_token and get waad profile
   var waadprofile = jwt.decode(params.id_token);
   rf_token = refresh_token;
-  console.log("accessToken", refresh_token);
+
   if (accessToken && refresh_token && waadprofile && waadprofile.upn) {
           sendCallSyncAccessToken(accessToken, refresh_token, waadprofile.upn);
       }
   // this is just an example: here you would provide a model *User* with the function *findOrCreate*
+  console.log("accessToken here here",req.query.state);
   findByOid(waadprofile.upn, function(err, user) {
          if (err) {
+           console.log("error in profile",err);
            return done(err);
          }
          if (!user) {
-           console.log("user", waadprofile);
+           console.log("user================", waadprofile);
+          if (req.query.state) {
+              waadprofile['uid'] = req.query.state;
+          }
            // "Auto-registration"
            users.push(waadprofile);
-           return done(null, waadprofile);
+          //  return done(null, waadprofile);
          }
-  })
+        return done(null, waadprofile);
+
+  });
 });
 
 
@@ -198,7 +206,7 @@ function sendCallSyncAccessToken(accessToken, refreshToken, email, err){
       query_obj["error"] = "accessToken Not Found.";
   }
   var dataToSend = JSON.stringify(query_obj);
-  console.log("in not", dataToSend);
+
 
   var job = gearman_client.submitJob('tcs_calendar', dataToSend, background = true);
 
@@ -209,7 +217,7 @@ function sendCallSyncAccessToken(accessToken, refreshToken, email, err){
 
 
 /*
-*
+* send msg to all sockets
 */
 
 function emitToAllSockets(sid, id, type, data, event_name){
@@ -246,6 +254,32 @@ function emitToAllSockets(sid, id, type, data, event_name){
 
 
 
+/*
+* send msg to all sockets
+*/
+
+function emitToDevice(id, data, event_name){
+
+  if (data && event_name) {
+    common.getOnlineDevice(id,redisclient,function(err, sdata){
+        if (err) {
+          console.log("errr in device sockets",err);
+
+        } else {
+          if (!common.isEmpty(sdata)) {
+              for (var id in sdata) {
+                if (sdata[id]) {
+                    io.to(sdata[id]).emit(event_name, data);
+                }
+              }
+          }
+        }
+
+    });
+  }
+
+}
+
 
 
 
@@ -259,10 +293,25 @@ function emitToAllSockets(sid, id, type, data, event_name){
 // */
 //
 //
-app.get('/',
-passport.authenticate('azure_ad_oauth2')
-);
+app.get('/', function(req, res){
 
+
+
+      // req.session.did = req.params.id;
+      passport.authenticate('azure_ad_oauth2',{
+
+      })(req,res)
+
+});
+
+
+app.get('/device/:id',function(req, res){
+
+  // req.session.did = req.params.id;
+  passport.authenticate('azure_ad_oauth2',{
+    state: req.params.id
+  })(req,res)
+});
 // 'GET returnURL'
 // `passport.authenticate` will try to authenticate the content returned in
 // query (such as authorization code). If authentication fails, user will be
@@ -292,10 +341,11 @@ app.post('/auth/openid/return',
 
 
     app.get('/userlogin',ensureAuthenticated, function(req, res) {
-        console.log("user",req.user);
+        // console.log("user",req.user);
 
         if (req.session.passport && req.session.passport.user) {
           var oid = req.session.passport.user;
+
           findByOid(oid,function(err, data){
 
             if (err) {
@@ -303,16 +353,16 @@ app.post('/auth/openid/return',
             } else if(data){
 
             if (!req.session.user_id && !common.isEmpty(data)) {
-              var u_data = {"user":data.oid,"displayName":data.displayName, "email":data.upn};
+              var u_data = {"user":data.oid,"displayName":data.displayName, "email":data.upn, "uid":data.uid};
                 common.setOutlookUsers(u_data, getStore, function(err, sdata){
                     if (err) {
                       console.log("error in auth",err);
                     } else {
-                        console.log("here are we");
                         req.session.type = sdata.type;
                         req.session.username = sdata.name;
                         req.session.user_id = sdata.user_id;
                         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+                        req.session.uid = data.uid;
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
                         console.log("session", req.session);
                           if (req.session.type && req.session.type == "normal") {
@@ -350,7 +400,7 @@ app.post('/auth/openid/return',
                 } else if(data){
 
                 if (!req.session.user_id && !common.isEmpty(data)) {
-                  var u_data = {"user":data.oid,"displayName":data.displayName, "email":data.upn};
+                  var u_data = {"user":data.oid,"displayName":data.displayName, "email":data.upn, "uid":data.uid};
                     common.setOutlookUsers(u_data, getStore, function(err, sdata){
                         if (err) {
                           console.log("error in auth",err);
@@ -360,6 +410,7 @@ app.post('/auth/openid/return',
                             req.session.username = sdata.name;
                             req.session.user_id = sdata.user_id;
                             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+                            req.session.uid = data.uid;
                             // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
                               if (req.session.type && req.session.type == "normal") {
                                   res.redirect("/bot");
@@ -546,6 +597,8 @@ app.get('/people',function(req,res){
 
 });
 
+
+
 /*
 * added for share point page
 */
@@ -671,7 +724,16 @@ socket.on("connected", function(data) {
           getStore.userDb.updateSessionLog({user_id:socket.request.session.user_id, session_id:session_id},function(err){});
             common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, 0,1, redisclient, function(err,data){});
       }
+      if (socket.request.session.uid) {
+
+        common.setOnlineDevices(socket.request.session.uid,socket.id ,1, redisclient, function(err,data){
+            if (err) {
+                console.log("error in device socket delete");
+            }
+        });
+      }
     }
+
 
   });
 
@@ -689,11 +751,12 @@ socket.on("connected", function(data) {
             var offset = data.offset ? data.offset : 0;
             var limit = data.limit ;
             // send notification if any to conected user
-            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset, function(err, ndata){
+            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,false, function(err, ndata){
                 if (err) {
                     console.log("error in get notification", err);
                 } else{
                     if (!common.isEmpty(ndata)) {
+
                             if (socket.request.session.type == 'normal') {
                               var send_data = {"notification_data":ndata.data, "type":"bot", user_id:socket.request.session.user_id }
                               emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
@@ -701,6 +764,21 @@ socket.on("connected", function(data) {
 
                               var send_data = {"notification_data":ndata, user_id:socket.request.session.user_id }
                               emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "platform_notifications");
+                              // if device id exists
+                              if (socket.request.session.uid) {
+                                  var device_data = [];
+                                  // send only new notifications
+                                  if (!common.isEmpty(ndata.data)) {
+                                      for (var i = 0; i < ndata.data.length; i++) {
+                                          if (ndata.data[i].flag == "N") {
+                                              device_data.push(ndata.data[i]);
+                                          }
+                                      }
+                                  }
+                                  emitToDevice(socket.request.session.uid, {"notification_data":device_data}, "device_notifications");
+                              }
+
+
                             }
 
                     }
@@ -751,12 +829,13 @@ socket.on("connected", function(data) {
 
       var date = new Date();
       var input_timestamp = date.getTime();
-      if (!data._id && !data.company){
-          var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui", "remote_ip":data.remote_ip};
-          if (data.resolved_company) { // to save selected company in mongo after selected from list
+
+          common.getQueryIdForPlatform(data.query, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
+            var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
+            console.log("innnnn conditions",query_obj);
+            if (data.resolved_company) { // to save selected company in mongo after selected from list
             query_obj['resolved_company_name'] = data.resolved_company;
           }
-
           if (data.company_suggestions && data.comp_id) {
             query_obj['company_suggestions'] = true;
               query_obj['company_id'] = data.comp_id;
@@ -764,19 +843,10 @@ socket.on("connected", function(data) {
               query_obj['resolved_company_name'] = data.resolved_company_name;
           }
           sendCallToPlatform(query_obj);
-      }else{
-
-          common.getQueryIdForPlatform(data._id, data.company, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
-            var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
-            console.log("innnnn conditions");
-            if (data.resolved_company) { // to save selected company in mongo after selected from list
-            query_obj['resolved_company_name'] = data.resolved_company;
-          }
-            sendCallToPlatform(query_obj);
 
           });
 
-      }
+
 
   });
 
@@ -1114,7 +1184,7 @@ socket.on("connected", function(data) {
               var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', "qid":qid, 'timestamp':input_timestamp, "uId": socket.id, "channel": "SFB", "sessionId": socket.id,"remote_ip":data.remote_ip ,"user_id":socket.request.session.user_id};
 
             } else if (data.channel === "sharepointbot") {
-                console.log("share point", data.query);
+                // console.log("share point", data.query);
                 var cust_info = {'firstName':'', 'lastName':''};
                 var query_obj = {'customer_info':cust_info, 'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": data.channel, "sessionId": socket.id,"remote_ip":data.remote_ip};
 
@@ -1130,13 +1200,13 @@ socket.on("connected", function(data) {
 
 
 
-            console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
+            // console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 
              dataToSend = JSON.stringify(query_obj);
              var job = gearman_client.submitJob(bot_chat_worker, dataToSend);
              job.on("data", function(data){
                 var jsonContent = JSON.parse(data);
-                console.log("\n data from chat worker = ",jsonContent);
+                // console.log("\n data from chat worker = ",jsonContent);
                 var socket_id = getSocketID(jsonContent.sessionId);
                 job.on("end", function(){
                     value = JSON.parse(data);
@@ -1147,7 +1217,7 @@ socket.on("connected", function(data) {
                         console.log("redis_obj", redis_obj);
                         socket.emit("contexts_name_to_ui", redis_obj, sId);
                     });
-                    console.log("ui entered>>>>>>>>>>>>>>>>>>>>>>>>>>", jsonContent);
+                    // console.log("ui entered>>>>>>>>>>>>>>>>>>>>>>>>>>", jsonContent);
 
                     if(jsonContent !== undefined && 'response_text' in jsonContent){
                         var br_tag = jsonContent.response_text.indexOf('<br>') !== -1;
@@ -1553,7 +1623,6 @@ socket.on("connected", function(data) {
 
 
 
-      console.log("timeeeeeeeeeee",time_stamp);
       common.getChatLog('normal', getStore ,user_id,limit,time_stamp,t_zone, function(err,data){
           if (err) {
               console.log("error",err);
@@ -1627,7 +1696,6 @@ socket.on("connected", function(data) {
 
   // event for get data for to download page
   socket.on('send_msg_to_bot_from_admin', function(data){
-    console.log("filterrrrrrrrrrrrrrrrr",data);
     var user_list = data.user_id ? data.user_id : 0;
     var qid = data.qid ? data.qid : 0;
     var t_zone = data.t_zone ? data.t_zone : 0;
@@ -1642,11 +1710,10 @@ socket.on("connected", function(data) {
         id = socket.request.session.user_id;
     }
     var params = {"user_list":user_list, t_zone:t_zone, comment:comment, id: id}
-    common.sendComments(params, getStore, redisclient,'normal',function(err, sdata){
+    common.sendComments(params, getStore, redisclient,'normal',0,function(err, sdata){
       if (err) {
           console.log("error in sending notification", err);
       }
-          console.log("data--------",sdata);
           sendNotificationBot(sdata, comment);
     });
 
@@ -1690,48 +1757,77 @@ socket.on("connected", function(data) {
   // get calender event from outlook
   socket.on('tata_calender_resp', function(data){
     console.log("from events",data);
+    var email_ids = [];
     if (!common.isEmpty(data)) {
-      getStore.userDb.getUserListByEmail(data.user_email,function(err, udata){
+      for (var row in data) {
+          email_ids.push(row);
+      }
+      getStore.userDb.getUserListByEmail(email_ids,function(err, udata){
         if (err) {
             console.log("error in get user email", err);
         } else {
+          console.log("udata ",udata);
           if(!common.isEmpty(udata)){
-            console.log("udata ",udata);
-            var params = {comment:data.response_text, id: udata.id}
-            common.sendComments(params, getStore, redisclient,udata.type,function(err, sdata){
+            var user_list = [];
+            // for(var user in udata){
+            //     user_list.push(user.id);
+            // }
+            for(var row in udata){
+              console.log("rowww",row);
+              //get heading and text
+            var params = {comment:data[udata[row].emailId][0].response_text, id: 0, user_list:[udata[row].id], heading:data[udata[row].emailId][0].company_name }
+            common.sendComments(params, getStore, redisclient, udata[row].type, 1,function(err, sdata){
                 if (err) {
                     console.log("error in get user notification", err);
                 } else {
-                      if (sdata) {
+                      if (sdata && !common.isEmpty(sdata)) {
+                        // send notification to all users for wich notifiation is recieved
+
                           var final_list = [];
-                          for (var i = 0; i < data.length; i++) {
-                            var final_obj = {};
-                            final_obj['nid'] = 0;//not inserted still saved database call
-                            final_obj['time'] = 0;
-                            final_obj['notification'] = data[i].response_text;
-                            final_obj['heading'] = data[i].company_name;
-                            final_obj['flag'] = 'N';
-                            final_list.push(final_obj);
-                          }
+                          // if (!common.isEmpty(data[udata[row].emailId])) {
+                          //     for (var i = 0; i < data[udata[row].emailId].length; i++) {
+                          //       var final_obj = {};
+                          //       final_obj['nid'] = 0;//not inserted still, saved after database call
+                          //       final_obj['time'] = 0;
+                          //       final_obj['notification'] = data[udata[row].emailId][i].response_text;
+                          //       final_obj['heading'] = data[udata[row].emailId][i].company_name;
+                          //       final_obj['flag'] = 'N';
+                          //       final_list.push(final_obj);
+                          //     }
+                          common.getNotificationforUser(udata[row].type, getStore, udata[row].id, "Asia/Kolkata", 0, 0, true, function(err, ndata){
+
+                            if (err) {
+                                console.log("error in get notification", err);
+                            } else{
+                                  console.log("data",ndata);
+                              if (!common.isEmpty(ndata)) {
+
+                                if (udata[row].type == 'normal') {
+                                  var send_data = {"notification_data":{"data":final_list}, "type":"bot", user_id:udata[row].id }
+                                  emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
+                                } else {
+                                  var send_data = {"notification_data":{"data":ndata.data}, user_id:udata[row].id, flag:1 }
+                                  emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
+                                  emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
+                                }
+                              }
+                            }
+
+                          });// function end
 
 
-                          if (udata.type == 'normal') {
-                            var send_data = {"notification_data":{"data":final_list}, "type":"bot", user_id:udata.id }
-                            emitToAllSockets(null, udata.id, "normal", send_data, "resp_message_bot");
-                          } else {
 
-                            var send_data = {"notification_data":{"data":final_list}, user_id:udata.id }
-                            emitToAllSockets(null, udata.id, "analyst", send_data, "platform_notifications");
-                          }
-                      }
-                }
+                      } // end if
+                } // end else
 
-            });
-          }
+            }); // end sendcomments function
+          }// end for
 
-        }
+          } // end if
 
-      });
+        } // end else
+
+      }); // end getUserListByEmail function
 
 
     }
@@ -1749,7 +1845,7 @@ socket.on("connected", function(data) {
   socket.on('tata_calender_renew_access_token', function(data){
       if (!common.isEmpty(data)) {
           if (data.refresh_token && data.access_token) {
-              getRefershToken(data.refresh_token, fucntion(err, refresh_token, access_token){
+              getRefershToken(data.refresh_token, function(err, refresh_token, access_token){
                  var error = false;
                   if (err) {
                       error = true;
@@ -1757,14 +1853,34 @@ socket.on("connected", function(data) {
                   } else {
                       error = false;
                   }
-                  sendCallSyncAccessToken(accessToken, refresh_token, waadprofile.upn, err);
+                  sendCallSyncAccessToken(data.access_token, data.refresh_token, data.email, err);
               });
           }
       }
 
   });
 
+  /* ==================================== Device events started ===============*/
+// get connected event of divice
+  socket.on("connect_device", function(data) {
+    console.log('socket.io device connect',data.GUID);
+      common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,data){
+          if (err) {
+              console.log("error in device socket store");
+          }
+      });
 
+  });
+
+  socket.on("device_readreceipt", function(data) {
+    // console.log('socket.io device connect',data.nid);
+      // common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,data){
+      //     if (err) {
+      //         console.log("error in device socket store");
+      //     }
+      // });
+
+  });
 
 
 

@@ -17,7 +17,7 @@ class CronCalendarNotification(object):
         self.fmt = '%Y-%m-%d %H:%M:%S'
         self.mongo_obj = MongoGetStore()
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
-    
+
     def getSetCalendarDB(self, user_email,perform_task,user_calender):
         calendar_data = {}
         calendar_data["user_calendar"] = user_calender
@@ -26,7 +26,7 @@ class CronCalendarNotification(object):
         calendar_data["perform_task"] = perform_task
         response = self.mongo_obj.duplexCalendarDB(calendar_data)
         return response
-    
+
     def updateCalendarDB(self):
         reqst = {}
         reqst["collection_name"] = 'tata_calendar_credentials'
@@ -42,7 +42,7 @@ class CronCalendarNotification(object):
                 continue
 
     def main(self):
-        dataToSend = []
+        dataToSend = {}
         try:
             print "inside cron"
             self.updateCalendarDB()
@@ -70,7 +70,8 @@ class CronCalendarNotification(object):
                                     print "in data not present", time_diff_min ,event_time , current_time
                                     message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['company_name'] + '. Would you like some information on the same?'
                                     # message = "Hi! I see that you have a meeting coming up at " + datetime.datetime.strftime(event_time,'%Y-%m-%d %H:%M:%S') + " with " + attendee_dict['company_name'] + '. Would you like some information on the same?'
-                                    dataToSend.append({'user_email':events_dict['user_email'],'response_text':message, 'company_name': attendee_dict['company_name'], 'name' : attendee_dict['name']} )
+                                    if events_dict['user_email'] not in dataToSend: dataToSend[events_dict['user_email']] =[]
+                                    dataToSend[events_dict['user_email']].append({'user_email':events_dict['user_email'],'response_text':message, 'company_name': attendee_dict['company_name'], 'name' : attendee_dict['name']} )
                                     attendee_dict["sent_notify"] = True
                                     events_dict["asked_company_name"].append(attendee_dict["company_name"])
                                     events_dict["asked_id"].append(attendee_dict["id"])
@@ -80,7 +81,7 @@ class CronCalendarNotification(object):
                         else:
                             print "in data present "
                             # break
-            
+
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc()
         if dataToSend:

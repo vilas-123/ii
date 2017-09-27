@@ -67,7 +67,7 @@ function countrySelector(data){
       }
       return {html : html , count: latestCount};
     }
-    function newsNotification(data){
+    function newsNotification(data, flag){
       var html = "";
       var count_data = {};
       var latestCount = 0;
@@ -87,8 +87,11 @@ function countrySelector(data){
       } else {
           count_data = createNotList(data);
           $('#notification_no').text(count_data.count);
-          $('.newsContainer').append(count_data.html);
-
+          if (flag) {
+                $('.newsContainer').append(count_data.html);
+          } else {
+                $('.newsContainer').prepend(count_data.html);
+          }
 
       }
 

@@ -664,6 +664,20 @@ app.get('/sharepoint',function(req,res){
 
 
 });
+/*
+* added for share point page
+*/
+app.get('/index_mobile',function(req,res){
+      // TODO: add auth code here
+      res.render('index_mobile', {message: ''});
+      // if (req.session.username && req.session.type == "analyst") {
+      //     res.render('people', {message: ''});
+      // } else {
+      //     res.render('userlogin', {message: ''});
+      // }
+
+
+});
 
 // for testing link
 app.get('/company/:company/:id/:sid', function(req, res) {
@@ -1913,13 +1927,22 @@ socket.on("connected", function(data) {
 // get connected event of divice
   socket.on("connect_device", function(data) {
     console.log('socket.io device connect',data.GUID);
-      common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,data){
+      common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,sdata){
           if (err) {
               console.log("error in device socket store");
+          } else {
+            io.to(socket.id).emit("device_ack",{"status":"recieved"});
+            setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 
   });
+
+  socket.on("requset_ramdom_notification", function(data) {
+      setTimeout(function(){ sendRandomNot(data.GUID) }, 500);
+
+  });
+
 
   socket.on("device_readreceipt", function(data) {
     // console.log('socket.io device connect',data.nid);
@@ -1937,6 +1960,19 @@ socket.on("connected", function(data) {
 
 });
 
+function sendRandomNot(id){
+  var final_list = [];
+  for (var i = 0; i < 2; i++) {
+        var final_obj = {};
+        final_obj['nid'] = 0;//not inserted still, saved after database call
+        final_obj['time'] = "1:00 PM";
+        final_obj['notification'] = "Hi! I see that you have a meeting coming up at 05:30 PM on 27-September with Rediff.com India. Would you like some information on the same?";
+        final_obj['heading'] = "Rediff.com India";
+        final_obj['flag'] = 'N';
+        final_list.push(final_obj);
+      }
+  emitToDevice(id, {"notification_data":final_list}, "device_notifications");
+}
 
 
 //tatabot functions

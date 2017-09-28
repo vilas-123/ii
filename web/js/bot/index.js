@@ -584,7 +584,12 @@ $(document).ready(function () {
             messenger.recieve(received_obj.response_text);
         }else{
             if (received_obj.answer_text) {
-                messenger.recieve(received_obj.response_text);
+                if (received_obj.type && received_obj.type == "user") {
+                    messenger.send(received_obj.answer_text);
+                } else {
+                    messenger.recieve(received_obj.answer_text);
+                }
+
             } else {
                 messenger.recieve(urlify(received_obj.response_text));
             }

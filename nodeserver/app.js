@@ -48,7 +48,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
-var serverflag = false;
+var serverflag = true;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -230,7 +230,7 @@ function sendCallSyncAccessToken(accessToken, refreshToken, email, err){
 */
 
 function emitToAllSockets(sid, id, type, data, event_name){
-  console.log("=========***************",id, type, data, event_name);
+  // console.log("=========***************",id, type, data, event_name);
   if (type && data && event_name) {
     common.getOnlineSockets(type,redisclient,id,function(err, sdata){
         if (err) {

@@ -422,7 +422,7 @@ var Common = function () {};
 
                                   final_list.push(final_data);
                               }
-                              console.log("list",final_list);
+                              // console.log("list",final_list);
                               cb(null,{"data":final_list});
                           }
                       });
@@ -460,7 +460,7 @@ var Common = function () {};
                             socket_list.push.apply(socket_list, reply[ids]['socket']);
                           }
                       }
-                      console.log("found sockets",socket_list, type);
+                      // console.log("found sockets",socket_list, type);
                       cb(null,socket_list);
                   } catch (e) {
                      console.log("error in parsing online users",e);
@@ -494,7 +494,7 @@ var Common = function () {};
                     id_list.push(parseInt(row));
                 }
               }
-              console.log("also here",id_list, id);
+              // console.log("also here",id_list, id);
               if (id_list.indexOf(id) === -1) {
                   flag = true;
                   getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg},true, function(){});
@@ -575,7 +575,7 @@ var Common = function () {};
 
                                       final_list.push(final_data);
                                   }
-                              console.log("list",final_list);
+                              // console.log("list",final_list);
 
                           }
                           cb(null,{"data":final_list,"total":total_count});

@@ -373,7 +373,7 @@ module.exports = function(connection) {
                       data.limit,
                       data.offset
                 ];
-                console.log("params",params);
+                // console.log("params",params);
             } else {
               var params = [
                     data.type,
@@ -544,7 +544,7 @@ module.exports = function(connection) {
           getResult(sql, params,0, cb);
         },
         getDownloadLog: function(data, cb){
-          console.log(data);
+          // console.log(data);
           if (data.flag) {
 
             if (data.fromDate && data.toDate) {
@@ -603,7 +603,7 @@ module.exports = function(connection) {
                   data.time_stamp,
                   data.limit
             ];
-            console.log("here----------",data);
+            // console.log("here----------",data);
           } else {
             var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? ORDER BY logDb.createdOn DESC LIMIT ?';
 
@@ -611,7 +611,7 @@ module.exports = function(connection) {
                   data.user_id,
                   data.limit,
             ];
-            console.log("here",data);
+            // console.log("here",data);
 
           }
 
@@ -674,12 +674,14 @@ module.exports = function(connection) {
                     getResult(sub_sql, [values],0, function(err, data){
                       if (err) {
                         console.log("error in notification",err);
+                        cb(err, null);
                       }
+                      // console.log("inserted===========");
+                      cb(null, data);
                     });
 
                  }
 
-                 cb(null, data);
                }
 
           },"insert");
@@ -702,15 +704,16 @@ module.exports = function(connection) {
             var params = [
                   params_data.user_id,
             ];
+            // console.log("===",params);
           }
 
         getResult(sql, params,0, function(err, data){
             if (err) {
-              console.log("err");
+              console.log("err",err);
               return cb && cb(err, null);
             }
             var nids = [];
-
+            // console.log("herere------------",data);
             if (data) {
               for(row in data){
                   nids.push(data[row].nid);

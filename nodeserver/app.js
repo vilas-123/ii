@@ -391,15 +391,15 @@ app.post('/auth/openid/return',
                         req.session.username = sdata.name;
                         req.session.user_id = sdata.user_id;
                         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
-                        var uid = data.uid.split("@#@");
+
                         console.log("uid",uid);
                         if (data.uid) {
-
+                            var uid = data.uid.split("@#@");
                             req.session.uid = uid[1];
                         }
-                        if (uid[0] == "mobile") {
+                        if (data.uid && uid[0] == "mobile") {
                             req.session.fcmId = uid[1];
-                        } else {
+                        } else if(data.uid && uid[0] == "web"){
                             req.session.deviceId = uid[1];
                         }
 
@@ -667,9 +667,9 @@ app.get('/sharepoint',function(req,res){
 /*
 * added for share point page
 */
-app.get('/index_mobile',function(req,res){
+app.get('/connection_test',function(req,res){
       // TODO: add auth code here
-      res.render('index_mobile', {message: ''});
+      res.render('connection_test', {message: ''});
       // if (req.session.username && req.session.type == "analyst") {
       //     res.render('people', {message: ''});
       // } else {
@@ -1843,7 +1843,7 @@ socket.on("connected", function(data) {
                 if (err) {
                     console.log("error in get user notification", err);
                 } else {
-                      if (sdata && !common.isEmpty(sdata)) {
+
                         // send notification to all users for wich notifiation is recieved
 
                           var final_list = [];
@@ -1880,7 +1880,7 @@ socket.on("connected", function(data) {
 
 
 
-                      } // end if
+
                 } // end else
 
             }); // end sendcomments function

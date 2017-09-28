@@ -10,11 +10,19 @@ var button_list = false;
 var bot_id_name = "";
 var show_comp_name = ""
 var show_person_name = ""
-var typingHtml = '<div class="row typing" style="float:right; clear:both; padding-right:20px;"><img src="image/typing.gif"></div>';
+var logo_path = "";
+var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><img src="images/bot/icon1.png"></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
+var data_json = "";
+var replica_json = "";
+var company_id = "";
 
+// history variables
+var limit = 10;
+var timestamp = 0;
+var scroll_flag = false;
 $.ajax({
     type: 'GET',
-    url: '../../ui_config.json',
+    url: '../../ui_config_bot.json',
     dataType: 'json',
     success: function(config) {
         serverIp = config.serverip;
@@ -27,6 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+// serverUrl = "wss://thelightapp.com"
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -44,24 +53,152 @@ if (headers.split("\n").length > 4) {
     console.log(remote_ip)
 }
 
+function clearHtml() {
+    $('.right_sec').hide();
+    $('.popOverlay').hide();
+    $('#anual_financial').html('');
+    $('#quarterly').html('');
+    $('#byFunction').html('');
+    $('#byChannel').html('');
+    $('#bySegment').html('');
+    $('#addText_byChannel').html('');
+    $('#addText_byFunction').html('');
+    $('#addText_bySegment').html('');
+    $('#intent_chart').html('');
+    $('#development_table').html('');
+    $('#vendor_data').html("");
+    $('#tweets_info_retwit').hide();
+    $('#tweets_info_retwit').html("");
+    $('#tweets_info_hashtag').hide();
+    $('#tweets_info_hashtag').html("");
+    $('#word_cloud').hide();
+    $('#word_cloud').html();
+    $('#vendor_data').hide();
+    $('#subsidiary').hide();
+    $('#finance_chart').hide();
+    $('#finance_chart').html("");
+    $('#subsidiary').html("");
+    $('#ict_country').hide();
+    $('#select_country').html("");
+    $('.contact-table-div').hide();
+    $('#contact_table').html("");
 
+    // important!!!! dont remove -- not a same element as above
+    $('.development-table-div').hide();
 
+    $('#recent_development').hide();
+    //$('.logo_middle').html('');
+    $('.source_links').html('');
+    $('.swot-sec').hide();
+    $('#strengths').html("");
+    $('#weaknesses').html("");
+    $('#opportunities').html("");
+    $('#threats').html("");
+    $('.strengths').hide();
+    $('.weaknesses').hide();
+    $('.opportunities').hide();
+    $('.threats').hide();
+    $('.strategy_sect').hide();
+    $('#stratergy_div').html("");
+    
+  }
+  function setSource(tab_data){
+    if (tab_data && tab_data.source_link){
+        console.log("tab_data", tab_data);
+        var source_links = "Source Link(s): ";
+        for (var link_index in tab_data.source_link){
+            var source_number = parseInt(link_index)+1;
+            var slink = (tab_data.source_link)[link_index];
 
+            if (!(slink.indexOf("http://") !==-1 || slink.indexOf("https://") !==-1)) {
+                var prefix = "http://";
+                if (slink.indexOf("www.") ==-1) {
+                    prefix+= "www."
+                }
+                slink = prefix+slink;
+            }
+            source_links += `<a href="` +slink+ `" target="_blank"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+        }
+
+        $(".source_links").html(source_links);
+    }
+  }
 function changeStats(stats) {
-   console.log("status",status);
     var status = stats.status;
     console.log("going ot change status")
     if (status == true) {
-        $(".communications_status").attr("src","images/status.png");
+        $(".communications_status").attr("src","images/mobile/status.png");
     } else {
-        $(".communications_status").attr("src","images/red-dot.png");
+        $(".communications_status").attr("src","images/mobile/red-dot.png");
     }
 }
 
+
+function checkObject(object){
+      if(object){
+          if(object instanceof Object){
+              return $.isEmptyObject(object) ? false : true;
+          }
+          else if(object instanceof Array)
+              return object.length > 0 ? true : false;
+      } else {
+
+          return false;
+      }
+  }
+
+
+  function callYearly(data, tab_data) {
+        if(data.quarterly && !$.isEmptyObject(data.quarterly)){
+            var div_class = "col-xs-12";
+        } else {
+            var div_class = "col-xs-12";
+        }
+        createHtmlForFinancial('Annual Reports', tab_data.yearly, 'anual_financial', 'annual', div_class);
+        createFinancialData(tab_data.yearly, "annual");
+  }
+
+  function callQuarterly(data, tab_data) {
+        if(data.yearly && !$.isEmptyObject(data.yearly)){
+            var div_class = "col-xs-12";
+        } else {
+            var div_class = "col-xs-12";
+        }
+        createHtmlForFinancial('Quarterly Reports', tab_data.yearly, 'quarterly', 'quarterly', div_class);
+        createFinancialData(tab_data.quarterly, "quarterly");
+  }
+
+
+
+
+    function converPercentageFormat(data_to_convert) {
+        if (data_to_convert instanceof Array){
+            var final_sum = 0;
+            for (var ind in data_to_convert){
+                if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
+                final_sum += parseInt(data_to_convert[ind].value);
+            }
+
+            if (final_sum) {
+                for(var index in data_to_convert){
+                    if (data_to_convert[ind].name == "Total ICT Expenditure") { continue }
+                    data_to_convert[index].value = (parseFloat(data_to_convert[index].value)/final_sum)*100;
+                }
+            }
+        }else{
+            data_to_convert = []
+        }
+        return data_to_convert
+    }
+
+
 socket.on('connect', function(){
     var timestmp = new Date().getHours();
-    // socket.emit('authenticate', {token: username , timestamp : timestmp , initial_flag : initial_flag});
     socket.emit("connected",{});
+    if (initial_flag != 1) {
+        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag});
+    }
+
     initial_flag = 1;
 });
  function patternClean(data){
@@ -69,12 +206,32 @@ socket.on('connect', function(){
     return data;
  }
 
-socket.on('initial_msg', function(initial_msg){
-    console.log("\n initial_msg = ", initial_msg);
-    //$(".bot-welcome-text").append(initial_msg.response_text)
-    messenger.recieve(initial_msg.response_text);
-});
 
+
+function botFeedback(feedback_val){
+    var choice = $('#feedback_text').attr('data-choice');
+    var tab_name = $('#feedback_text').attr('data-sec');
+    var key_name = $('#feedback_text').attr('data-key');
+
+    console.log("feedback_val", feedback_val, "choice", choice, "key_name", key_name, "tab_name", tab_name);
+
+    var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
+                    "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
+                    "data_json": data_json, "replica_json": replica_json}
+
+    console.log("data", data)
+    socket.emit('bot_feedback_data_from_ui',data);
+
+    $('.alert-success').fadeIn("slow");
+    $(this).prop("disabled",true);
+    setTimeout(function(){
+        $('.alert-success').fadeOut();
+        $('#feedback_submit').prop("disabled",false);
+        //$('#feedback_modal').modal('hide');
+        resetAttributes();
+    },200);
+
+}
 
 socket.on('disc_count', function(data) { //connected event
     stats = data.stats;
@@ -92,7 +249,6 @@ socket.on('cli_connected', function(data) { //connected event
 
 socket.on('ur_id', function(data) { //connected event
     stats = data.stats;
-    console.log("asASAS",stats);
     changeStats(stats);
     myId = data.conId;
 });
@@ -103,7 +259,7 @@ socket.on('disconnect', function(msg) { //disconnect event
 });
 
 function removeName(sid, context_name) {
-    console.log("socket id removal happens: ", sid);
+    console.log("socket id removal  happens: ", sid,context_name);
     socket.emit('remove_context_name', sid, context_name);
 }
 
@@ -118,7 +274,6 @@ var Messenger = function () {
 
     this.me = 1; // completely arbitrary id
     this.them = 5; // and another one
-    console.log('adafdfadsffasfda sdf');
 
     this.onRecieve = function (message) {
       return console.log('Recieved: ' + message.text);
@@ -153,7 +308,6 @@ var Messenger = function () {
     var text = arguments.length <= 0 || arguments[0] === undefined ? '' : arguments[0];
 
     text = this.filter(text);
-
 
     if (this.validate(text)) {
       var message = {
@@ -200,14 +354,10 @@ var BuildHTML = function () {
     this.meClass = 'me';
     this.themClass = 'them';
   }
-
-        // var date = new Date();
-        // var time_stamp = date.getTime();
-        // console.log("time stamp", time_stamp);
-        //time_stamp = time_stamp /1000;
 //<div class="time">2.00 PM</div>
-  BuildHTML.prototype._build = function _build(text, who) {      
-    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated bounceIn"></div>\n              <div class="' + this.textWrapper + '"></div>\n            <div class="timing">afds</div></div>';
+  BuildHTML.prototype._build = function _build(text, who) {
+
+    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated"></div>\n              <div class="' + this.textWrapper + '"></div>\n            <div class="clear"></div></div>';
   };
 
   BuildHTML.prototype.me = function me(text) {
@@ -221,7 +371,34 @@ var BuildHTML = function () {
   return BuildHTML;
 }();
 
+
+  $(document).on("click", ".iframe_open", function(){
+    clearHtml();
+    $('.right_sec').show();
+    $('.popOverlay').show();
+    $(".logo_middle").addClass("logoTop")
+    var data_file = $(this).attr("data_file");
+    $("#pdf_show").attr("src", "").html("");
+    $("#pdf_show").show();
+    setTimeout(function(){
+        $("#pdf_show").attr("src", data_file);
+    }, 1000);
+  })
+
+
+
 $(document).ready(function () {
+
+  $('#content').on('scroll', function(){
+      // console.log("pos",$(this).scrollTop());
+      if ($(this).scrollTop() == 0 && !scroll_flag) {
+        var params = {"limit": limit, "timestamp": timestamp, "timezone": getTimeZone()};
+        socket.emit("get_chat_log",params);
+      } else {
+          scroll_flag = false;
+      }
+  });
+
   var messenger = new Messenger();
   var buildHTML = new BuildHTML();
 
@@ -230,74 +407,97 @@ $(document).ready(function () {
   var $content = $('#content');
   var $inner = $('#inner');
   var myclick = $('#myclick');
-  //var chatboxHeight = $('.text-wrapper').innerHeight();
 
-
-  /******* mobile screen height calsulation*********/
-  var WindowHeight = $(window).innerHeight();
-  var Height =  WindowHeight;
-  $(".outer-wrapper").css('height' , Height);
-  $(".chat-window").css('height' , Height-110);
-  $(".inner").css('height' , ($(".chat-window").innerHeight() - 150));
-  $(".content").css('max-height' , ($(".chat-window").innerHeight() - 150));
-  console.log("+++", Height);
-
-  $(window).resize(function(){
-    var WindowHeight = $(window).innerHeight();
-    var Height =  WindowHeight;
-    $(".outer-wrapper").css('height' , Height);
-    $(".chat-window").css('height' , Height-110);
-    $(".inner").css('height' , ($(".chat-window").innerHeight() - 150));
-    $(".content").css('max-height' , ($(".chat-window").innerHeight() - 150));
-    console.log("+++", Height);
-  });
-
-
-  function safeText(text) {
-    $content.find('.message-wrapper').last().find('.text-wrapper').html(text);
+  function safeText(text, time) {
+    $content.find('.message-wrapper').last().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
+    $content.find('.message-wrapper').last().find('.time-div').html(time);
+    $content.find('.them').last().find('.text-wrapper').addClass('bounceIn').addClass('animated');
+    $content.find('.me').last().find('.text-wrapper').addClass('bounceIn').addClass('animated');
   }
 
   function animateText() {
-    setTimeout(function () {
-      $content.find('.message-wrapper').last().find('.text-wrapper').addClass('animated fadeIn');
-    }, 350);
+    //setTimeout(function () {
+    //  $content.find('.message-wrapper').last().find('.text-wrapper').addClass('animated fadeIn');
+    //}, 350);
   }
 
   function urlify(text) {
 
     console.log("\n urlify text = ",text);
     var urlRegex = /(https?:\/\/[^\s]+)/g;
-    return text.replace(urlRegex, function(url) {
-        return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
-    });
+    if ( text.includes("<img src=")){
+        return text;
+    }else{
+        return text.replace(urlRegex, function(url) {
+            if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
+            }else if (url.indexOf("get the Report") !== -1) {
+                return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
+            }
+            else {
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+            }
+
+        });
+    }
   }
 
-  function scrollBottom() {
-    $($inner).animate({
 
-      scrollTop: $content.scrollTop($content.prop("scrollHeight"))
-      //scrollTop: $($content).offset().top + $($content).outerHeight(true)
-    }, {
-      queue: false,
-      duration: 'ease'
-    });
-  }
 
+  function scrollBottom(old_offset) {
+        console.log("scroll to bottom",old_offset);
+        if ($("#content").find(".me").length) {
+          var pos = $("#content").find('.me').last().offset().top - $("#content").find('.me').last().parent().offset().top + $("#content").find('.me').last().parent().scrollTop();
+          jQuery($content).animate({
+            scrollTop: pos
+          }, 1);
+        }
+
+
+      }
+  socket.on('initial_msg', function(initial_msg){
+      console.log("\n initial_msg = ", initial_msg);
+      messenger.recieve(initial_msg.response_text);
+
+      // added for get history from server
+      var params = {"limit": limit, "timestamp": timestamp, "timezone": getTimeZone()};
+      socket.emit("get_chat_log",params);
+  });
+
+  // get history
+  socket.on('send_chat_log', function(data){
+    console.log("chat logs",data);
+    if (checkObject(data) && checkObject(data.user_chat)) {
+        createChats(data.user_chat);
+    }
+    // after get history get notifications
+    setTimeout(function(){
+      socket.emit("get_notifications", {t_zone:getTimeZone()});
+    }, 500);
+
+  });
   function buildSent(message) {
     console.log('sending: ', message.text);
-
+    var old_offset = $("#content").prop('scrollHeight');
     $content.append(buildHTML.me(message.text));
-    safeText(message.text);
+    safeText(message.text, getCurrentTime());
     animateText();
 
-    scrollBottom();
+
+    $(".typing").remove();
+    $content.append(typingHtml);
+
+    setTimeout(function () {
+     scrollBottom(old_offset);},50);
+
   }
 
   function buildRecieved(message) {
+    $(".typing").remove();
     console.log('recieving: ', message.text.length);
 
     var msgHtml = ''
-    if(message.text.length < 1200) {
+    //if(message.text.length < 400) {
         if (message.text.trim()) {
             msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
             // if(owner === 'Bot'){
@@ -307,21 +507,41 @@ $(document).ready(function () {
             //     msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="agent-name">'+owner+'</span><span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
         }
-    }else{
-        msgHtml = '<div id="mydiv" class="smallChat"> <p>' + message.text + '</p></div><a id="myclick" class="morelink" href="#">Click to read more</a>';
+    //}else{
+    //    msgHtml = '<div id="mydiv" class="smallChat"> <p>' + message.text + '</p></div><a id="myclick" class="morelink" href="#">read more</a>';
         myclick = $('#myclick');
-    }
+    //}
     message.text  = msgHtml
-
+    var old_offset = $("#content").prop('scrollHeight');
     $content.append(buildHTML.them(message.text));
-    safeText(message.text);
+    safeText(message.text, getCurrentTime());
     animateText();
-    scrollBottom();
-  }
 
+    setTimeout(function () {
+         scrollBottom(old_offset);},50);
+
+  }
+  inital();
+ // resize textbox
+  function resize_all(){
+       var ht = $('#input').outerHeight() ;
+       //jQuery('.bottom').css('height', ht + 5);
+       jQuery('#send').css('bottom', ((ht * 50)/100) - 17);
+       jQuery('#mic').css('bottom', ((ht * 50)/100) - 13);
+     }
+     autosize(jQuery('#input')).on('autosize:resized', function(){
+            // console.log('textarea height updated');
+            resize_all();
+          });
+          function inital(){
+                jQuery('.bottom').css('height', 68);
+                jQuery('#send').css('bottom', 11);
+                jQuery('#mic').css('bottom', 14);
+                jQuery('#input').css('height', 56);
+              }
   function sendMessage() {
-    var text = $input.val();
-    console.log(stats);
+    var text = $input.val().replace(/\n/, '');
+    inital();
     if (stats.status === true) {
 
       if (text.trim() !== '') {
@@ -337,10 +557,18 @@ $(document).ready(function () {
         socket.emit('message_bot', dataTosSend);
         messenger.send(text);
         $input.val('');
+
+        $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
         $input.focus();
+        $("input.company_list").attr("disabled", true);
         //$("#msgbox").append(typingHtml);
       }
     } else {
+      inital();
+      $input.val('');
+
+      $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
+      $input.focus();
       console.log("\n Communication status is offline!!!");
       //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
     }
@@ -350,12 +578,128 @@ $(document).ready(function () {
   messenger.onRecieve = buildRecieved;
 
   function receiveMessage(received_obj) {
-    if (received_obj.hasOwnProperty("suggestions")){
-        messenger.recieve(received_obj.response_text);
-    }else{
-        messenger.recieve(urlify(received_obj.response_text));
+    if (checkObject(received_obj)) {
+      if (received_obj.notification_data) {
+          HandleNotification(received_obj);
+      } else {
+        if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
+            messenger.recieve(received_obj.response_text);
+        }else{
+          console.log(received_obj.response_text);
+            messenger.recieve(urlify(received_obj.response_text));
+        }
+      }
     }
+
+
   }
+
+
+
+
+  function sendChatVoice(chat_text) {
+        console.log("send-chat");
+        var text = chat_text;
+        if (stats.status === true) {
+
+          if (text.trim() !== '') {
+
+            var date = new Date();
+            var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+            date = new Date(timestamp);
+            var time_stamp = date.getTime();
+            time_stamp = time_stamp /1000;
+
+            var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
+
+            socket.emit('message_bot', dataTosSend);
+            messenger.send(text);
+            $input.val('');
+            $input.focus();
+            $("input.company_list").attr("disabled", true);
+            //$("#msgbox").append(typingHtml);
+          }
+        } else {
+          console.log("\n Communication status is offline!!!");
+          //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
+        }
+    }
+
+    //var micCircle = 0;
+     //for voice conversion to text
+    function startConverting () {
+        if('webkitSpeechRecognition' in window){
+            var speechRecognizer = new webkitSpeechRecognition();
+            //speechRecognizer.continuous = true;
+            speechRecognizer.continuous = false;
+            speechRecognizer.interimResults = true;
+            speechRecognizer.lang = 'en-IN';
+            speechRecognizer.start();
+
+            //mic animation start            
+              $('.circleMic').show();
+              $('.circleMic').addClass('zoomIn');
+             
+
+            var finalTranscripts = '';
+
+            speechRecognizer.onresult = function(event){
+                var interimTranscripts = '';
+                if (typeof (event.results) == 'undefined') {
+	            speechRecognizer.onend = null;
+	            speechRecognizer.stop();
+	            //upgrade();
+
+              //mic animation ends
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
+	            return;
+
+              
+               
+	        }
+                for(var i = event.resultIndex; i < event.results.length; i++){
+                    var transcript = event.results[i][0].transcript;
+                    transcript.replace("\n", "<br>");
+                    if(event.results[i].isFinal){
+                        finalTranscripts += transcript;
+                    }else{
+                        interimTranscripts += transcript;
+                    }
+                }
+                //r.innerHTML = finalTranscripts + '<span style="color:#999">' + interimTranscripts + '</span>';
+                console.log("====="+finalTranscripts);
+                //document.getElementById("input_text").value = finalTranscripts;
+                if(finalTranscripts.length !== 0){
+                sendChatVoice(finalTranscripts);
+                console.log(finalTranscripts);
+                finalTranscripts = '';
+                }
+            };
+            speechRecognizer.onspeechend = function() {
+                console.log('Speech has stopped being detected');
+                //mic animation ends
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
+
+            };
+            speechRecognizer.onerror = function (event) {
+                console.log("error: ",event.error);
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
+            };
+
+	    speechRecognizer.onend = function (event) {
+		speechRecognizer.start();
+	    };
+
+
+        }else{
+            //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
+            console.log("Your browser is not supported. If google chrome, please upgrade!");
+        }
+
+    }
 
 
  //  setTimeout(function () {
@@ -372,8 +716,13 @@ $(document).ready(function () {
   $send.on('click', function (e) {
     sendMessage();
   });
+  
 
-  $input.on('keydown', function (e) {
+  $('.mic').on('click', function (e) {
+    startConverting();    
+  });
+
+  $input.on('keyup', function (e) {
     var key = e.which || e.keyCode;
 
     if (key === 13) {
@@ -383,37 +732,98 @@ $(document).ready(function () {
     }
   });
 
+
+
   socket.on('resp_message_bot', function(data) {
+
+    $("#pdf_show").attr("src", "").html("");
+    $("#pdf_show").hide();
+     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
+   
+
+    clearHtml();
+
+    if (data.hasOwnProperty("data_json")) {
+        data_json = data.data_json;
+    }else{
+        data_json = "";
+    }
+
+    if (data.hasOwnProperty("replica_json")) {
+        replica_json = data.replica_json;
+    }else{
+        replica_json = "";
+    }
+
+    if (data.hasOwnProperty("company_id")) {
+        company_id = data.company_id;
+    }else{
+        company_id = "";
+    }
+
+    if (data.hasOwnProperty("attributes") && checkObject(data.attributes) && data.attributes.json_type !== "undefined") {
+
+
+        $(".logo_middle").addClass("logoTop")
+        //if (logo_path){ $(".right-logo-section").append("<img src='"+logo_path+"' style='width:70px;height:70px;'></img>")     }
+
+        console.log("inside graph");
+        var outer_keys = data.attributes.attributes_data.outer_keys;
+        var inner_keys = data.attributes.attributes_data.inner_keys;
+        var tab_data = data.data_json;
+        console.log(typeof(outer_keys), typeof(inner_keys))
+        if ((inner_keys == undefined || inner_keys.length ==0) && (outer_keys == undefined || outer_keys.length == 0 )) {
+            $(".logo_middle").removeClass("logoTop");
+        }
+        dataParser(data);
+
+    }else{
+        clearHtml()
+
+        $(".logo_middle").removeClass("logoTop");
+    }
+
+
   });
 
 
   socket.on('contexts_name_to_ui', function(redis_obj, sid){
-    console.log("test test", redis_obj);
-    //var company_name = redis_obj.company_name
-    var company_name = redis_obj.company_name_value
+    var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
+    logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
     console.log("\n person_name_val = ", person_name);
 
+    if (!company_name){
+        $(".logo_middle").html("");
+    }
     if (company_name !== show_comp_name ) {
         show_comp_name = company_name
 
         $("#comp_btn_out").remove();
         if (company_name) {
+            console.log("comp context: ", logo_path);
+            $(".logo_middle").html("")
+            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;'></img>") }
+
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
     }
+
 
     if (person_name !== show_person_name) {
         show_person_name = person_name
         $("#prsn_btn_out").remove();
         if (person_name) {
+
             $(".filter-wrap").append('<div class="btn-flat2" id="prsn_btn_out" ><span>'+person_name+'</span><span  id="prsn_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
         }
 
     }
+
+    console.log("\n contexts_name_to_ui part over ");
 
   });
 
@@ -423,14 +833,25 @@ $(document).ready(function () {
         $(this).html("read less");
     } else {
         $(this).siblings('#mydiv').addClass("smallChat");
-        $(this).html("Click to read more");
+        $(this).html("read more");
     }
+  });
+  $(document).on('change','#select_country',  function(){
+      var data = {};
+      if ($(this).val()) {
+        getSelectedIct($(this).val());
+
+
+      }
   });
 
   $(document).on('click','#comp_btn_inner', function(){
         var val = $(this).attr('data-value');
         $("#comp_btn_out").remove();
+        logo_path = "";
+        clearHtml()
         removeName(val, "company_name");
+
   });
 
   $(document).on('click','#prsn_btn_inner', function(){
@@ -439,37 +860,44 @@ $(document).ready(function () {
         removeName(val, "person_name");
   });
 
+  $('.dwnld-btn').on('click',function(e){
+
+     var source = window.location.href;
+     var link = $(this).attr('href');
+     socket.emit('log_download',{"page":source, "link": link});
+
+   });
+
   $(document).on('click','.company_list', function(){
-        //var comp_data = $(this).attr('comp-data');
-        //var comp_name = $(this).attr('comp-name');
-        var comp_data = $(this).attr('id');
-        var comp_name = $(this).attr('value');
+        var comp_data = $(this).attr('comp-data');
+        var comp_name = $(this).attr('comp-name');
         var selection_type = $(this).attr('selection-type');
 
-        console.log(comp_data, comp_name);
+        console.log(comp_data, comp_name,selection_type);
         var header_text = "";
         var date = new Date();
         var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
         date = new Date(timestamp);
         var time_stamp = date.getTime();
         time_stamp = time_stamp /1000;
+        clearHtml()
+        var dataTosSend = {'query': comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
+        socket.emit('message_bot', dataTosSend);
 
-        var dataTosSend = {'query': comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip};
-        socket.emit('message', dataTosSend);
+        var company_header_text = ["I'm really glad to know that you are looking for ","I'd be glad to help you for collecting information about "];
+        var classifier_header_text = ["I would be glad to answer your query related to ","Tata MI Bot will be glad to answer your question regarding the ","I will be glad to assist your query related to ","I'm really glad to know that you are looking for "];
 
-        //var company_header_text = ["I'm really glad to know that you are looking for ","I'd be glad to help you for collecting information about "];
-        //var classifier_header_text = ["I would be glad to answer your query related to ","Tata MI Bot will be glad to answer your question regarding the ","I will be glad to assist your query related to ","I'm really glad to know that you are looking for "];
-        //
-        // if (selection_type == "company") {
-        //    header_text = company_header_text[Math.floor(Math.random()*company_header_text.length)];
-        //    }
-        //if (selection_type == "classifier") {
-        //    header_text = classifier_header_text[Math.floor(Math.random()*classifier_header_text.length)];
-        //    }
-        //
+        if (selection_type == "company") {
+            header_text = company_header_text[Math.floor(Math.random()*company_header_text.length)];
+            }
+        if (selection_type == "classifier") {
+            header_text = classifier_header_text[Math.floor(Math.random()*classifier_header_text.length)];
+            }
 
         messenger.send(comp_name);
         $("input.company_list").attr("disabled", true);
+        //$(".typing").remove();
+        //$content.append(typingHtml);
 
   });
 

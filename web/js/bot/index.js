@@ -11,7 +11,7 @@ var bot_id_name = "";
 var show_comp_name = ""
 var show_person_name = ""
 var logo_path = "";
-var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><img src="images/bot/icon1.png"><img src="images/bot/typing.gif"></div>';
+var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><img src="images/bot/icon1.png"></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
 var replica_json = "";
 var company_id = "";
@@ -54,6 +54,7 @@ if (headers.split("\n").length > 4) {
 }
 
 function clearHtml() {
+    $('.right_sec').hide();
     $('#anual_financial').html('');
     $('#quarterly').html('');
     $('#byFunction').html('');
@@ -115,7 +116,7 @@ function clearHtml() {
                 }
                 slink = prefix+slink;
             }
-            source_links += `<a href="` +slink+ `" target="_blank" style="color:#fff;"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+            source_links += `<a href="` +slink+ `" target="_blank"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
         }
 
         $(".source_links").html(source_links);
@@ -148,9 +149,9 @@ function checkObject(object){
 
   function callYearly(data, tab_data) {
         if(data.quarterly && !$.isEmptyObject(data.quarterly)){
-            var div_class = "col-lg-6 col-md-6 col-sm-6";
+            var div_class = "col-xs-12";
         } else {
-            var div_class = "col-lg-12 col-md-12 col-sm-12";
+            var div_class = "col-xs-12";
         }
         createHtmlForFinancial('Annual Reports', tab_data.yearly, 'anual_financial', 'annual', div_class);
         createFinancialData(tab_data.yearly, "annual");
@@ -158,9 +159,9 @@ function checkObject(object){
 
   function callQuarterly(data, tab_data) {
         if(data.yearly && !$.isEmptyObject(data.yearly)){
-            var div_class = "col-lg-6 col-md-6 col-sm-6";
+            var div_class = "col-xs-12";
         } else {
-            var div_class = "col-lg-12 col-md-12 col-sm-12";
+            var div_class = "col-xs-12";
         }
         createHtmlForFinancial('Quarterly Reports', tab_data.yearly, 'quarterly', 'quarterly', div_class);
         createFinancialData(tab_data.quarterly, "quarterly");
@@ -355,7 +356,7 @@ var BuildHTML = function () {
 //<div class="time">2.00 PM</div>
   BuildHTML.prototype._build = function _build(text, who) {
 
-    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated bounceIn"></div>\n              <div class="' + this.textWrapper + '"></div><div style="" class="time-div"></div>\n            </div><div class="clear"></div>';
+    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated"></div>\n              <div class="' + this.textWrapper + '"></div>\n            <div class="clear"></div></div>';
   };
 
   BuildHTML.prototype.me = function me(text) {
@@ -371,7 +372,8 @@ var BuildHTML = function () {
 
 
   $(document).on("click", ".iframe_open", function(){
-    clearHtml()
+    clearHtml();
+    $('.right_sec').show();
     $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
     $("#pdf_show").attr("src", "").html("");
@@ -405,8 +407,10 @@ $(document).ready(function () {
   var myclick = $('#myclick');
 
   function safeText(text, time) {
-    $content.find('.message-wrapper').last().find('.text-wrapper').html(text);
+    $content.find('.message-wrapper').last().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
     $content.find('.message-wrapper').last().find('.time-div').html(time);
+    $content.find('.them').last().find('.text-wrapper').addClass('bounceIn').addClass('animated');
+    $content.find('.me').last().find('.text-wrapper').addClass('bounceIn').addClass('animated');
   }
 
   function animateText() {
@@ -519,8 +523,8 @@ $(document).ready(function () {
  // resize textbox
   function resize_all(){
        var ht = $('#input').outerHeight() ;
-       jQuery('.bottom').css('height', ht + 15);
-       jQuery('#send').css('bottom', ((ht * 50)/100) - 13);
+       //jQuery('.bottom').css('height', ht + 5);
+       jQuery('#send').css('bottom', ((ht * 50)/100) - 17);
        jQuery('#mic').css('bottom', ((ht * 50)/100) - 13);
      }
      autosize(jQuery('#input')).on('autosize:resized', function(){
@@ -528,10 +532,10 @@ $(document).ready(function () {
             resize_all();
           });
           function inital(){
-                jQuery('.bottom').css('height', 68);
-                jQuery('#send').css('bottom', 7);
-                jQuery('#mic').css('bottom', 7);
-                jQuery('#input').css('height', 40);
+                //jQuery('.bottom').css('height', 68);
+                jQuery('#send').css('bottom', 11);
+                jQuery('#mic').css('bottom', 14);
+                //jQuery('#input').css('height', 40);
               }
   function sendMessage() {
     var text = $input.val().replace(/\n/, '');
@@ -579,6 +583,7 @@ $(document).ready(function () {
         if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
             messenger.recieve(received_obj.response_text);
         }else{
+          console.log(received_obj.response_text);
             messenger.recieve(urlify(received_obj.response_text));
         }
       }
@@ -617,6 +622,8 @@ $(document).ready(function () {
           //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
         }
     }
+
+    //var micCircle = 0;
      //for voice conversion to text
     function startConverting () {
         if('webkitSpeechRecognition' in window){
@@ -627,6 +634,11 @@ $(document).ready(function () {
             speechRecognizer.lang = 'en-IN';
             speechRecognizer.start();
 
+            //mic animation start            
+              $('.circleMic').show();
+              $('.circleMic').addClass('zoomIn');
+             
+
             var finalTranscripts = '';
 
             speechRecognizer.onresult = function(event){
@@ -635,7 +647,14 @@ $(document).ready(function () {
 	            speechRecognizer.onend = null;
 	            speechRecognizer.stop();
 	            //upgrade();
+
+              //mic animation ends
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
 	            return;
+
+              
+               
 	        }
                 for(var i = event.resultIndex; i < event.results.length; i++){
                     var transcript = event.results[i][0].transcript;
@@ -657,10 +676,15 @@ $(document).ready(function () {
             };
             speechRecognizer.onspeechend = function() {
                 console.log('Speech has stopped being detected');
+                //mic animation ends
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
 
             };
             speechRecognizer.onerror = function (event) {
                 console.log("error: ",event.error);
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
             };
 
 	    speechRecognizer.onend = function (event) {
@@ -690,9 +714,10 @@ $(document).ready(function () {
   $send.on('click', function (e) {
     sendMessage();
   });
+  
 
   $('.mic').on('click', function (e) {
-    startConverting();
+    startConverting();    
   });
 
   $input.on('keyup', function (e) {
@@ -711,8 +736,9 @@ $(document).ready(function () {
 
     $("#pdf_show").attr("src", "").html("");
     $("#pdf_show").hide();
+     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
-    console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
+   
 
     clearHtml();
 
@@ -778,7 +804,7 @@ $(document).ready(function () {
         if (company_name) {
             console.log("comp context: ", logo_path);
             $(".logo_middle").html("")
-            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;position: fixed;'></img>") }
+            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;'></img>") }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }

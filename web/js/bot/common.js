@@ -28,10 +28,10 @@ function getTimeZone(){
 function safeTextAppend(text, time, flag) {
   var $content = $("#content");
   if (flag) {
-    $content.find('.message-wrapper').first().find('.text-wrapper').html(text);
+    $content.find('.message-wrapper').first().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
     $content.find('.message-wrapper'). first().find('.time-div').html(time);
   } else {
-    $content.find('.message-wrapper').last().find('.text-wrapper').html(text);
+    $content.find('.message-wrapper').last().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
     $content.find('.message-wrapper').last().find('.time-div').html(time);
   }
 
@@ -339,7 +339,9 @@ function setIct(outer_keys, inner_keys, tab_data){
 }
 
 function createRecentDevelopmentTable(data){
+  $('.right_sec').show();
   if (checkObject(data)) {
+
     var html_div = '';
     var keys = Object.keys(data)
     keys.sort().reverse()
@@ -407,7 +409,9 @@ function setContacts(outer_keys, inner_keys, data){
 
 		if(checkObject(data) && checkObject(data.contacts)){
 			var html_div = '';
-
+      $('#right_sec').show();
+      
+      console.log('contacts+++', data);
 
     for(var row in data.contacts){
 
@@ -430,6 +434,7 @@ function setContacts(outer_keys, inner_keys, data){
     }
 
     //console.log(html_div);
+
     $('#contact_table').show();
     $('.contact-table-div').show();
     $('#contact_table').html(html_div);
@@ -442,6 +447,7 @@ function setContacts(outer_keys, inner_keys, data){
 
 function setRecentDevelopment(outer_keys, inner_keys, data){
     if (checkObject(data)) {
+      console.log("developmentData" , data);
             for(var row in data){
               if (inner_keys.indexOf("intent_data") !== -1 && row == "intent_data_graph") {
                   convertDataForIntentChart(data[row]);
@@ -449,6 +455,7 @@ function setRecentDevelopment(outer_keys, inner_keys, data){
               }
             }
         createRecentDevelopmentTable(data);
+        console.log("developmentData__" , data);
 
         setSource(data);
     }
@@ -461,7 +468,7 @@ function create_inner_accordian3(data3 , k , vendername , category, c_key, v_key
 						for (var key in data3){
 							console.log("----" , key);
               var bn_key = c_key+'vendorList__'+v_key+'product_list__'+key;
-              var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+              var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"><img style="" src="images/bot/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/bot/downvote.png"></i></a></div>';
 							html += "<div class='panel panel-default'>"
 							html += "<div class='panel-heading'><h4 class='panel-title'><a data-toggle='collapse' data-parent='#product_list_"+vendername+category+k+"' href='#"+cleanId(data3[key])+"'>"+data3[key]+" "+btn+"</a></h4></div>"
 							html += "<div id='"+cleanId(data3[key])+"' class='panel-collapse collapse'>";
@@ -476,6 +483,7 @@ function create_inner_accordian3(data3 , k , vendername , category, c_key, v_key
 					}
 
 function create_inner_accordian(data2 , j , category, c_key){
+  console.log("vendors++++" ,data2 );
 			var html ="";
 			if(checkObject(data2)){
           var k = 0;
@@ -505,6 +513,7 @@ function cleanId(a){
 }
 function create_accordian (data){
 var html = "";
+$('.right_sec').show();
 
 if(checkObject(data)){
 	console.log("cccc");
@@ -578,12 +587,14 @@ return html;
 function createSubsidery(data, btn_html){
 var html = "";
 if(checkObject(data)){
+  $('.right_sec').show();
 
 	html += "<h5>Subsidiary</h5>";
 	html += "<div class='panel-group' id='subsidiary_list'>";
   html += createSubsideryHtml(data, 'subsidiary_list', btn_html);
 	html += "</div>"
 }
+
 $('#subsidiary').show();
 $('#subsidiary').html(html);
 
@@ -674,6 +685,7 @@ function dataParser(data){
 
 function setStrategy(outer_keys, inner_keys, data){
     if (checkObject(data)) {
+      console.log("strategyData" ,  data);
         createStratergy(data.data);
     }
 }
@@ -681,9 +693,11 @@ function setStrategy(outer_keys, inner_keys, data){
 
 function setSwot(outer_keys, inner_keys, data){
     if (checkObject(data)) {
+          console.log("swot" , data);
 
           if (inner_keys.indexOf("strengths") != -1) {
-              swot(data, 'strengths');       
+              swot(data, 'strengths'); 
+
           }
           if (inner_keys.indexOf("opportunities") != -1) {
               swot(data, 'opportunities');       
@@ -855,8 +869,9 @@ function convertDataForIntentChart(data){
   var categories_data =  [];
   var series_data = [];
   var margin = {"top":10, "bottom":50, "left":80, "right":50};
+  $('.right_sec').show();
   $('#intent_chart').show();
-  var act_width = $( '#intent_chart').actual( 'outerWidth' );
+  var act_width = $( '#intent_chart').actual( 'outerWidth' ) - 40;
   console.log("================",data);
   var cnt = 0;
   for (var row in data) {
@@ -883,6 +898,7 @@ function convertDataForIntentChart(data){
 
   }
   console.log("data---------",series_data);
+
   $('#intent_chart').html("");
   $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
   createSvg('intent_chart', '400px', act_width);

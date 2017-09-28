@@ -98,7 +98,7 @@ function clearHtml() {
     $('.threats').hide();
     $('.strategy_sect').hide();
     $('#stratergy_div').html("");
-    
+
   }
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
@@ -579,7 +579,12 @@ $(document).ready(function () {
         if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
             messenger.recieve(received_obj.response_text);
         }else{
-            messenger.recieve(urlify(received_obj.response_text));
+            if (received_obj.answer_text) {
+                messenger.recieve(received_obj.response_text);
+            } else {
+                messenger.recieve(urlify(received_obj.response_text));
+            }
+
         }
       }
     }

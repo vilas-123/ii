@@ -2075,7 +2075,7 @@ var projection = d3.geo.mercator()
     .center([0, 5 ])
     .scale(100)
     //.rotate([-180,0]);
-
+$("#geographical_presence_graph").html('');
 var svg = d3.select("#geographical_presence_graph").append("svg")
     .attr("width", width)
     .attr("height", height);
@@ -2154,7 +2154,8 @@ var zoom = d3.behavior.zoom()
 
 
 svg.call(zoom)
-
+  
+  $('.geo_table').html('');
 if (checkObject(data)) {
    var table_html = '';
    var i = 1;

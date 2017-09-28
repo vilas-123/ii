@@ -118,14 +118,14 @@ $(document).ready(function() {
   // replace cloud images respective to time(on day/night)
   var time = new Date();
   var hour = time.getHours();
-  var cloud1_day = "../images/bot/left-cloud.png";
-  var cloud1_night = "../images/bot/cloud-left-night.png";
-  var cloud2_day = "../images/bot/right-cloud.png";
-  var cloud2_night = "../images/bot/cloud-samll-right-night.png";
-  var cloud3_day = "../images/bot/right-big-cloud.png";
-  var cloud3_night = "../images/bot/night-big-cloud-night.png";
-  var sunMoon_day = "../images/bot/sun.png";
-  var sunMoon_night = "../images/bot/moon.png";
+  var cloud1_day = "../../images/bot/left-cloud.png";
+  var cloud1_night = "../../images/bot/cloud-left-night.png";
+  var cloud2_day = "../../images/bot/right-cloud.png";
+  var cloud2_night = "../../images/bot/cloud-samll-right-night.png";
+  var cloud3_day = "../../images/bot/right-big-cloud.png";
+  var cloud3_night = "../../images/bot/night-big-cloud-night.png";
+  var sunMoon_day = "../../images/bot/sun.png";
+  var sunMoon_night = "../../images/bot/moon.png";
 
   if(hour >=7 && hour < 19){
     $('#cloud1').css('background' , 'url('+cloud1_day+')');

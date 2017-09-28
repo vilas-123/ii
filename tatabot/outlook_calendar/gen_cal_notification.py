@@ -61,14 +61,18 @@ class CronCalendarNotification(object):
                             if not attendee_dict["data_present"] and not attendee_dict["sent_notify"]:
                                 mapped_email = ''
                                 mapped_email = events_dict['user_email'] #<-----
-                                if attendee_dict["company_name"] and (attendee_dict["company_name"] not in events_dict["asked_company_name"] or attendee_dict["id"] not in events_dict["asked_id"]):
+                                if (attendee_dict["company_name"] or attendee_dict['name']) and  (attendee_dict["company_name"] not in events_dict["asked_company_name"] or attendee_dict["id"] not in events_dict["asked_id"]):
                                     channel = 'Calendar'
                                     query = "report on " + attendee_dict["company_name"]
                                     # print "\n\n\n query ", query
                                     data_present_flag = False
                                     data_dict = {"timestamp" : str(time.time()), "company_name": attendee_dict["company_name"] , "city" : attendee_dict["city"] , "country": attendee_dict["country"] ,"channel": channel, "query" : query, "uId": mapped_email,  "data_present_flag" : data_present_flag}
                                     print "in data not present", time_diff_min ,event_time , current_time
-                                    message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['company_name'] + '. Would you like some information on the same?'
+                                    if attendee_dict["company_name"]:
+                                        message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['company_name'] + '. Would you like some information on the same?'
+                                    elif attendee_dict['name']:
+                                        message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['name'] + '. Would you like some information on the same?'
+
                                     # message = "Hi! I see that you have a meeting coming up at " + datetime.datetime.strftime(event_time,'%Y-%m-%d %H:%M:%S') + " with " + attendee_dict['company_name'] + '. Would you like some information on the same?'
                                     if events_dict['user_email'] not in dataToSend: dataToSend[events_dict['user_email']] =[]
                                     dataToSend[events_dict['user_email']].append({'user_email':events_dict['user_email'],'response_text':message, 'company_name': attendee_dict['company_name'], 'name' : attendee_dict['name']} )

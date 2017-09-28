@@ -48,7 +48,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
-var serverflag = true;
+var serverflag = false;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -115,12 +115,13 @@ function ( req, accessToken, refresh_token, params, profile, done) {
          }
          if (!user) {
            console.log("user================", waadprofile);
-          if (req.query.state && req.query.state != "mapping") {
-              waadprofile['uid'] = req.query.state;
-          }
+
            // "Auto-registration"
            users.push(waadprofile);
           //  return done(null, waadprofile);
+         }
+         if (req.query.state && req.query.state != "mapping") {
+             waadprofile['uid'] = req.query.state;
          }
         return done(null, waadprofile);
 
@@ -315,19 +316,20 @@ app.get('/', function(req, res){
 
 
 app.get('/device',function(req, res){
-  console.log("device id in request",req.query.guid);
+
   var status_value = '';
   // req.session.did = req.params.id;
   if (req.query.mappingId && !req.query.fcmId) {
       redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping";
   } else if (req.query.fcmId) {
-      status_value = req.query.fcmId;
+      status_value = "mobile@#@"+req.query.fcmId;
   }
 
-  if (req.query.guid) {
-      status_value = req.query.guid;
+  else if (req.query.guid) {
+      status_value = "web@#@"+req.query.guid;
   }
+  console.log("device id in request",status_value);
   passport.authenticate('azure_ad_oauth2',{
     state: status_value
   })(req,res)
@@ -384,33 +386,48 @@ app.post('/auth/openid/return',
                     if (err) {
                       console.log("error in auth",err);
                     } else {
+                      console.log("sdata",sdata);
                         req.session.type = sdata.type;
                         req.session.username = sdata.name;
                         req.session.user_id = sdata.user_id;
                         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+                        var uid = data.uid.split("@#@");
+                        console.log("uid",uid);
                         if (data.uid) {
-                            req.session.uid = data.uid;
+
+                            req.session.uid = uid[1];
                         }
+                        if (uid[0] == "mobile") {
+                            req.session.fcmId = uid[1];
+                        } else {
+                            req.session.deviceId = uid[1];
+                        }
+
 
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
 
-                          if (req.session.type && req.session.type == "normal") {
-                              res.redirect(tata_bot_url + "/bot");
-                          } else if (req.session.type && req.session.type == "analyst") {
-                              res.redirect(tata_bot_url + "/platform");
-                          }
+                        if (req.session.type && req.session.type == "normal" && !req.session.fcmId) {
+                            res.redirect(tata_bot_url + "/bot");
+                        } else if (req.session.type && req.session.type == "analyst") {
+                            res.redirect(tata_bot_url + "/platform");
+                        } else if(req.session.type && req.session.type == "normal" && req.session.fcmId) {
+                            res.redirect(tata_bot_url + "/mobile");
+                        }
                     }
 
                 });
               } else {
-                if (req.session.type && req.session.type == "normal") {
+                if (req.session.type && req.session.type == "normal" && !req.session.fcmId) {
                     res.redirect(tata_bot_url + "/bot");
                 } else if (req.session.type && req.session.type == "analyst") {
                     res.redirect(tata_bot_url + "/platform");
+                } else if(req.session.type && req.session.type == "normal" && req.session.fcmId){
+                    res.redirect(tata_bot_url + "/mobile");
                 }
-              }
-            }
 
+              }
+
+            }
           });
 
         }
@@ -512,14 +529,14 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
 app.get('/mobile',  function(req,res){
       // TODO: add auth code here
 
-      var min = Math.ceil(1);
-      var max = Math.floor(9999999);
-        req.session.username = 'mobile';
-        req.session.type = "normal"
-        req.session.user_id = Math.floor(Math.random() * (max - min)) + min;;
-        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      // var min = Math.ceil(1);
+      // var max = Math.floor(9999999);
+      //   req.session.username = 'mobile';
+      //   req.session.type = "normal"
+      //   req.session.user_id = Math.floor(Math.random() * (max - min)) + min;;
+      //   req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
-      if (req.session.username == 'mobile' && req.session.type == "normal") {
+      if (req.session.username  && req.session.type) {
           // console.log("session",req.session);
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('mobile', {message: ''});

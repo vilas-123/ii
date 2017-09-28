@@ -1001,9 +1001,12 @@ var Common = function () {};
                               var type = data.type;
                               var name = data.firstName;
                               if ((!data.deviceId || !data.fcmId) && param.uid) {
-                                  getStore.userDb.updateUser({"type":data.type, "id":data.id, "uid":param.uid}, function(err){});
+                                  var uid = param.uid.split("@#@");
+                                  getStore.userDb.updateUser({"type":data.type, "id":data.id, "uid":uid[1]}, function(err){});
                               }
-                              cb(null, {"user_id":user_id, "type": type, "name":name});
+                              var response = {"user_id":user_id, "type": type, "name":name};
+
+                              cb(null, response);
                         } else {
                             // user not found
                             // check type if it is analyst
@@ -1023,7 +1026,11 @@ var Common = function () {};
                                             return cb && cb(err, null);
                                         }
                                         if (!isEmpty(udata)) {
-                                            cb(null, {"id":udata, "type": type});
+                                          var response = {"user_id":udata, "type": type, "name":param.displayName, };
+
+
+
+                                            cb(null, response);
                                         }
 
                                     });

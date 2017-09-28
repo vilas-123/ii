@@ -114,8 +114,37 @@ module.exports = function(connection) {
               },
 
               // check authentication
-              setUser : function(type, email, name ,cb) {
+              setUser : function(type, email, name , uid, cb) {
+                // added for register device for user
+                if (uid) {
+                  var sql = 'INSERT INTO userDb (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+                  if (type == "normal") {
+                    var params = [
+                          "firstName",
+                          "emailId",
+                          "type",
+                          "fcmId",
+                          name,
+                          email,
+                          type,
+                          uid
 
+                    ];
+                  } else {
+                    var params = [
+                          "firstName",
+                          "emailId",
+                          "type",
+                          "deviceId",
+                          name,
+                          email,
+                          type,
+                          uid
+
+                    ];
+                  }
+
+                } else {
                   var sql = 'INSERT INTO userDb (??, ??, ??) VALUES (?, ?, ?)';
 
                   var params = [
@@ -126,6 +155,8 @@ module.exports = function(connection) {
                         email,
                         type
                   ];
+                }
+
                   // console.log(params);
                   getquery(sql, params, function(err, data){
                        if(err){
@@ -151,6 +182,35 @@ module.exports = function(connection) {
                 ];
               getResult(sql, params, 1, cb);
               },
+              updateUser : function(data, cb) {
+
+
+                  end_time = moment().utc().unix();
+                  var sql = 'UPDATE ?? SET ?? = ? WHERE ?? = ? LIMIT 1';
+                  if (data.type == "normal") {
+                    var params = [
+                      "userDb",
+                      "fcmId",
+                      data.uid,
+                      "id",
+                      data.id
+
+                    ];
+                  } else {
+                    var params = [
+                      "userDb",
+                      "deviceId",
+                      data.uid,
+                      "id",
+                      data.id
+
+                    ];
+                  }
+
+
+                getResult(sql, params,0, cb);
+              },
+
 
 
               // get user list by type
@@ -184,13 +244,13 @@ module.exports = function(connection) {
                   },
 
                   // get userDeatils by id
-                  getUserListByEmail : function(email,flag, cb) {
+                  getUserListByEmail : function(email, cb) {
 
-                        var sql = 'SELECT ??, CONCAT(userDb.firstName) as name, type FROM ?? WHERE ?? = ?';
+                        var sql = 'SELECT ??, CONCAT(userDb.firstName) as name, type, emailId, deviceId, fcmId FROM ?? WHERE ?? IN(?)';
                         var params = [
                               "id",
                               "userDb",
-                              "email",
+                              "emailId",
                               email,
                         ];
 
@@ -313,7 +373,7 @@ module.exports = function(connection) {
                       data.limit,
                       data.offset
                 ];
-                console.log("params",params);
+                // console.log("params",params);
             } else {
               var params = [
                     data.type,
@@ -340,7 +400,7 @@ module.exports = function(connection) {
             switch (type) {
               case "platformInsert":
                   var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?)';
-                  var params = [ "queryDb", "channel", "company", "sessionId", "userId", "createdOn" , data.channel, data.company, data.sessionId, data.userId, ins_time ];
+                  var params = [ "queryDb", "channel", "query", "sessionId", "userId", "createdOn" , data.channel, data.query, data.sessionId, data.userId, ins_time ];
                 break;
               case "botInsert":
                     var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?)';
@@ -369,7 +429,16 @@ module.exports = function(connection) {
                 data.qid,
 
               ];
-            } else {
+            }   else if (data.person_name) {
+                var params = [
+                  "queryDb",
+                  "person_name",
+                  data.person_name,
+                  "id",
+                  data.qid,
+
+                ];
+              } else {
               var params = [
                 "queryDb",
                 "flag",
@@ -475,7 +544,7 @@ module.exports = function(connection) {
           getResult(sql, params,0, cb);
         },
         getDownloadLog: function(data, cb){
-          console.log(data);
+          // console.log(data);
           if (data.flag) {
 
             if (data.fromDate && data.toDate) {
@@ -534,7 +603,7 @@ module.exports = function(connection) {
                   data.time_stamp,
                   data.limit
             ];
-            console.log("here----------",data);
+            // console.log("here----------",data);
           } else {
             var sql = 'SELECT queryDb.query as query, queryDb.id as qid, queryDb.createdOn as querytime, logDb.id as aid, logDb.answer as answer, logDb.createdOn as answertime FROM `logDb`, `queryDb` WHERE logDb.qid = queryDb.id AND queryDb.flag = \'N\' AND queryDb.userId = ? ORDER BY logDb.createdOn DESC LIMIT ?';
 
@@ -542,7 +611,7 @@ module.exports = function(connection) {
                   data.user_id,
                   data.limit,
             ];
-            console.log("here",data);
+            // console.log("here",data);
 
           }
 
@@ -605,12 +674,14 @@ module.exports = function(connection) {
                     getResult(sub_sql, [values],0, function(err, data){
                       if (err) {
                         console.log("error in notification",err);
+                        cb(err, null);
                       }
+                      // console.log("inserted===========");
+                      cb(null, data);
                     });
 
                  }
 
-                 cb(null, data);
                }
 
           },"insert");
@@ -627,41 +698,40 @@ module.exports = function(connection) {
               ];
 
           } else {
-            console.log("here in condition in notification");
-            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading,  notification_userDB.send_flag     FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\'';
+            // console.log("here in condition in notification",params_data);
+            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\'';
 
             var params = [
                   params_data.user_id,
             ];
+            // console.log("===",params);
           }
 
         getResult(sql, params,0, function(err, data){
             if (err) {
+              console.log("err",err);
               return cb && cb(err, null);
             }
             var nids = [];
-
+            // console.log("herere------------",data);
             if (data) {
               for(row in data){
                   nids.push(data[row].nid);
               }
               if (nids && nids.length) {
                   var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?)';
-
                     var params = [
                       "notification_userDB",
                       "send_flag",
                       "Y",
                       "id",
                       nids,
-
                     ];
                   getResult(sql, params,0, function(err, sdata){
                       if (err) {
                           console.log("Errrr",err);
                           return cb && cb(err, null);
                       } else{
-                          console.log("get data", data);
                           cb(null, data);
                       }
 

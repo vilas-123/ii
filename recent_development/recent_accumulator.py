@@ -38,7 +38,7 @@ class RecentAccumulator(object):
         redis_data = self.getRedisData(unique_id)
         
         if unique_id not in self.all_calls_data: self.all_calls_data = redis_data
-        if unique_id not in redis_data: redis_data[unique_id] = { "fresh_data_keys" : [] }
+        if unique_id not in redis_data: redis_data[unique_id] = {"fresh_data_keys" : []}
         if unique_id not in self.all_calls_data:  self.all_calls_data[unique_id] = { "fresh_data_keys" : [] }
             
         if fresh_data :
@@ -50,13 +50,18 @@ class RecentAccumulator(object):
         redis_data[unique_id][crawler_name] = data
         self.all_calls_data[unique_id][crawler_name] = data
         
-        if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
+        # if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
         # if len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys"]))) == self.total_sources:         
-            data_dict[unique_id] = self.all_calls_data[unique_id]
-            data_dict["unique_id"] = unique_id
-            self.gm_client.submit_job(str(self.worker_names["recent_sender"]), json.dumps(data_dict), background= True)
-            #call to worker
-            print ">>>>>>>>>>>>>>>>>>>>>>>>>"
+        data_dict[unique_id] = deepcopy(self.all_calls_data[unique_id])
+        data_dict["unique_id"] = unique_id
+        self.gm_client.submit_job(str(self.worker_names["recent_sender"]), json.dumps(data_dict), background= True)
+        #call to worker
+        
+        if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
+            print ":::--------ALL------->>>"
+            del self.all_calls_data[unique_id]
+        else:
+            print ":::------------------>>>"
             
         self.redis_obj.setex("tata_recent", self.ttl, json.dumps(redis_data))
         

@@ -11,6 +11,7 @@ import time
 from datetime import datetime
 from common.platform_redis import PlatfromCacheDb
 import base64
+import re
 
 class UpdateFeedback(object):
 
@@ -32,8 +33,34 @@ class UpdateFeedback(object):
         self.feedback_collection = self.company_db["feedback_collection"]
         self.mapping_dict = {"ict" : "tata_ict_collection", "swot" : "tata_swot_collection", "overview" : "tata_overview_collection",
         "strategy" : "tata_strategy_collection", "people" : "tata_people_collection", "geographic" : "tata_geographic_collection", "recent_development" : "tata_recent_development_collection",
-        "finance" : "tata_finance_collection", "vendor" : "tata_vendor_collection"}
+        "finance" : "tata_finance_collection",
+        "vendor" : "tata_vendor_collection"}
 
+    def updateVote(self, key, dump_doc):
+        try:
+            new_key = ""
+            downvote = re.search("(?<=@#@downvote:)(\d+)", key)
+            upvote = re.search("(?<=@#@upvote:)(\d+)", key)
+            net_result = re.search("(?<=@#@net_result:)-?[\d]+", key)
+            if downvote and upvote and net_result:
+                downvote = int(downvote.group())
+                upvote = int(upvote.group())
+                net_result = int(net_result.group())
+                if int(dump_doc["sentiment"]) < 0:
+                    dump_doc["downvote"] =  str(int(downvote) + 1)
+                    dump_doc["upvote"] =  str(int(upvote))
+                    new_key = key.replace("@#@downvote:" + str(downvote), "@#@downvote:" + str(int(dump_doc["downvote"])))
+                if int(dump_doc["sentiment"]) > 0:
+                    dump_doc["upvote"] =  str(int(upvote) + 1)
+                    dump_doc["downvote"] =  str(int(downvote))
+                    new_key = key.replace("@#@upvote:" + str(upvote), "@#@upvote:" + str(int(dump_doc["upvote"])))
+                dump_doc["net_result"] = str(int(dump_doc["upvote"]) - int(dump_doc["downvote"]))
+                new_key = new_key.replace("@#@net_result:" + str(net_result), "@#@net_result:" + str(dump_doc["net_result"]))
+            else:
+                new_key = key
+        except Exception as e:
+            print "\n error in get count : ", traceback.format_exc()
+        return new_key, dump_doc
 
     def SpecialCase(self, data_dict, dump_doc, ict_update_flag):
         try:
@@ -44,13 +71,15 @@ class UpdateFeedback(object):
                 for key in data_dict["company_data"]:
                     if isinstance(key, dict) and dump_doc["tab_name"] == "people":
                         if "fullName" in key and "@#@id:" + dump_doc["id"] in key["fullName"]:
-                            key["fullName"] = key["fullName"].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                            # key["fullName"] = key["fullName"].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                            key["fullName"], dump_doc = self.updateVote(key["fullName"], dump_doc)
                             ict_update_flag = True
                             break
                     elif (isinstance(key, str) or isinstance(key, unicode)) and "@#@id:" + dump_doc["id"] in key:
                         delete_key = key
                         temp_val = data_dict["company_data"][key]
-                        new_key = key.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                        # new_key = key.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                        new_key, dump_doc = self.updateVote(key, dump_doc)
                         ict_update_flag = True
                         break
                 if ict_update_flag and dump_doc["tab_name"] == "ict":
@@ -61,7 +90,7 @@ class UpdateFeedback(object):
             print "\n in special case : " + "ict_update_flag : " + str(ict_update_flag)
         except Exception as e:
             print "\n Error in in Special Case : ", traceback.format_exc()
-        return data_dict, ict_update_flag
+        return data_dict, ict_update_flag, dump_doc
 
     def flatten_items(self, items, dump_doc, flag, sep, prefix):
         try:
@@ -90,8 +119,9 @@ class UpdateFeedback(object):
                                 for k in value[key]:
                                     if "@#@id:" + dump_doc["id"] in k:# or "@#@id : " + dump_doc["id"] in k:
                                         temp_val = value[key][k]
-                                        new_key = k.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                        # new_key = k.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                                         # value[key][new_key] = temp_val
+                                        new_key, dump_doc = self.updateVote(k, dump_doc)
                                         delete_key = k
                                         self.update_flag = True
                                         break
@@ -109,12 +139,14 @@ class UpdateFeedback(object):
                                         # break
                             elif isinstance(value[key], str) or isinstance(value[key], unicode):
                                 if "@#@id:" + dump_doc["id"] in value[key]:
-                                    value[key] = value[key].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                    # value[key] = value[key].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                    value[key], dump_doc = self.updateVote(value[key], dump_doc)
                                     self.update_flag = True
                             elif isinstance(value[key], list):
                                 for v in value[key]:
                                     if (isinstance(v, str) or isinstance(v, unicode)) and "@#@id:" + dump_doc["id"] in v:
-                                        new_val = v.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                        # new_val = v.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
+                                        new_val, dump_doc = self.updateVote(v, dump_doc)
                                         value[key][value[key].index(v)] = new_val
                                         self.update_flag = True
                                         value[key] = value[key]
@@ -165,7 +197,7 @@ class UpdateFeedback(object):
                 if "_id" in data_dict:
                     ref_id  = data_dict["_id"]
                     del data_dict["_id"]
-                data_dict, ict_update_flag = self.SpecialCase(data_dict, dump_doc, ict_update_flag)
+                data_dict, ict_update_flag, dump_doc = self.SpecialCase(data_dict, dump_doc, ict_update_flag)
                 print "\n ict_update_flag : ", ict_update_flag
                 if not ict_update_flag:
                     print "\n inside update flag other than ict and people : "
@@ -209,8 +241,6 @@ class UpdateFeedback(object):
         except Exception as e:
             print "\n Error in botFormatChanger : ", traceback.format_exc()
         return dump_doc
-    
-    
 
 
 
@@ -252,13 +282,13 @@ class UpdateFeedback(object):
                                     }
                     check_keys = ["company_name", "feedback_text"]
                     flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
+                        
                     dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
 
                     for key in data_dict["data"]:
                         if key in check_keys:
                             dump_doc[key] = data_dict["data"][key]
-                    dump_doc["user_id"] = data_dict["user_id"]        
-
+                    dump_doc["user_id"] = data_dict["user_id"]
                     dump_doc["company_id"] = data_dict["_id"]
                     self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
                     print "\n call sent to feedback : ", data_to_send
@@ -267,8 +297,8 @@ class UpdateFeedback(object):
                     dump_doc = self.botFormatChanger(data_dict)
                     print "\n dump doc for bot : ", json.dumps(dump_doc, indent = 4)
                 self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
+                dump_doc = self.updateCompanyCollection(dump_doc)
                 self.updateFeedbackCollection(dump_doc)
-                self.updateCompanyCollection(dump_doc)
                 print "\n feedback dump: ", dump_doc
 
             else:
@@ -283,7 +313,6 @@ class UpdateFeedback(object):
 
                             }
                 #
-
                 # {"company_name" : "", "tab_name" : "", "feedback_text": "", "flag" : "",  "socket_id" : ""}
                 print "\n received data for tab feedback functionality : ", json.dumps(data_dict, indent = 4)
                 if "tab_name" in data_dict and data_dict["tab_name"]:

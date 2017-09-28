@@ -3,11 +3,12 @@ import clearbit
 import requests
 import traceback
 from common.mongo_get_store import MongoGetStore
-
+from common.get_proxy import GetProxyClass
 
 class CompanyAPI():
     
     def __init__(self):
+        self.proxy_dict = GetProxyClass().getProxy()
         self.full_contact_header = {
             'X-FullContact-APIKey': 'c367d44f1506ecec',
         }
@@ -20,7 +21,7 @@ class CompanyAPI():
             ('domain', domain),
         )
         try:
-           company_details =  requests.get('https://api.fullcontact.com/v2/company/lookup.json', headers=self.full_contact_header, params=params).json()
+           company_details =  requests.get('https://api.fullcontact.com/v2/company/lookup.json', headers=self.full_contact_header, params=params, proxies = self.proxy_dict).json()
         except Exception:
             print "Exception while pummeling Full Contact API", traceback.format_exc()
         if "status" in company_details and company_details["status"] == 200:
@@ -36,9 +37,9 @@ class CompanyAPI():
         company_name = city = country = ""
         auths = (self.clearbit_header,'')
         try:
-            company_details = requests.get('https://company-stream.clearbit.com/v1/companies/domain/'+domain, auth=auths).json()
+            company_details = requests.get('https://company-stream.clearbit.com/v1/companies/domain/'+domain, auth=auths, proxies = self.proxy_dict).json()
         except Exception:
-            print "Exception while pummeling Clearbit API", traceback.format_exc()
+            print "Exception when pummeling Clearbit API", traceback.format_exc()
         if company_details:
             company_name = company_details["name"] if "name" in company_details and company_details["name"] else ""
             city = company_details["geo"]["city"] if "geo" in company_details and "city" in company_details["geo"] and company_details["geo"]["city"] else ""
@@ -49,8 +50,8 @@ class CompanyAPI():
         company_name = city = country = ""
         if domain:
             company_name,city,country = self.pummelClearbit(domain)
-            if not company_name:
-                company_name,city,country =  self.pummelFullContact(domain)
+            # if not company_name:
+            #     company_name,city,country =  self.pummelFullContact(domain)
         print "-------Name--------",company_name,"--------City-------",city,"-------Country--------",country
         return company_name,city,country
 

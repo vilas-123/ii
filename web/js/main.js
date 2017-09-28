@@ -300,6 +300,9 @@ function setSource(sec, source){
               if (table_json.overview[key] && table_json.overview[key] !== ''){
 
                   if (typeof table_json.overview[key] === "Array") {
+                      if (key == "founder" || key == "geographic_presence") {
+                          continue;
+                      }
                       if (table_json.overview[key].length < 0) {
                           continue;
                       }
@@ -1117,13 +1120,13 @@ function searchValComp(data) {
 
   // if(data.company_name){
   //   console.log('comp_name' , data.company_name);
-  //   searchVal += data.company_name;    
+  //   searchVal += data.company_name;
   // }
   // if(data.city){
-  //   searchVal += data.city;    
+  //   searchVal += data.city;
   // }
   // if(data.country){
-  //  searchVal += data.country;     
+  //  searchVal += data.country;
   // }
 
   // $('#search_bar').val(searchVal);
@@ -1151,9 +1154,14 @@ function getNotification(){
 * get notification fron server
 */
 socket.on('platform_notifications', function(data) {
-    if (checkObject(data)) {
+    if (checkObject(data) && checkObject(data.notification_data)) {
         timestamp = data.notification_data.timestamp;
-        newsNotification(data.notification_data.data);
+        if (data.flag) {
+            newsNotification(data.notification_data.data, 0);
+        } else {
+           newsNotification(data.notification_data.data, 1);
+        }
+
 
     }
 });

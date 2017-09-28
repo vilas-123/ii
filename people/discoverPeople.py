@@ -363,7 +363,7 @@ class KeyPeopleDiscover(object):
         cxo = []
         url = "https://go.discoverydb.com/eui/api/rest/companies/" + str(company_id) + "/employees"
         # url = "https://go.discoverydb.com/eui/api/rest/companies/" + "5424" + "/employees"
-        employee_data = session.get(url)
+        employee_data = session.get(url, proxies = self.proxy_dict)
         employee_data = json.loads(employee_data.text)
         if "_embedded" in employee_data and employee_data["_embedded"] and "personGridRowDTOList" in employee_data["_embedded"] and employee_data["_embedded"]["personGridRowDTOList"]:
             for emp in employee_data["_embedded"]["personGridRowDTOList"]:

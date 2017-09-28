@@ -5,13 +5,19 @@ import traceback
 import datetime
 from pytz import timezone
 import gearman
+import time
+from copy import deepcopy
+from socketIO_client import SocketIO
 from tatabot.outlook_calendar.helper.setter_calendar import TcsCalendar
 from pymongo import MongoClient
 from common.mongo_get_store import MongoGetStore
+from common.get_proxy import GetProxyClass
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class RenewAccessToken(object):
 
     def __init__(self):
+        self.proxy_dict = GetProxyClass().getProxy()
         self.config_dict = self.readJson("./tatabot/outlook_calendar/node-tutorial-outlook-api/config.json")
         self.scopes = self.config_dict["scopes"]
         self.redirect_uri = self.config_dict["webapp_ip"] + ":" + self.config_dict["webapp_port"] + "/authorize"
@@ -38,13 +44,13 @@ class RenewAccessToken(object):
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gearman_worker.register_task("tcs_calendar", self.main)
-        
+
         with open("./web/config.json") as filename:
             self.momgo_config = json.load(filename)
-        
+
         self.tcs_calender = TcsCalendar()
         self.mongo_obj = MongoGetStore()
-    
+
     def readJson(self, filename):
         try:
             dicti = {}
@@ -53,6 +59,11 @@ class RenewAccessToken(object):
         except Exception as e:
             print "\n Error in readJson : ", traceback.format_exc()
         return dicti
+
+    def accepter(self,response_json):
+        if_any = filter(lambda key: key in ['error_description', 'error', 'error_codes'] ,response_json.keys())
+        accepted_as = True if not if_any else False
+        return accepted_as
 
     def getTokenFromRefreshToken(self, refresh_token):
         try:
@@ -84,7 +95,7 @@ class RenewAccessToken(object):
                             'X-AnchorMailbox' : user_email,
                             'Prefer' : 'outlook.timezone=\"{0}\"'.format(self.timezone)
                         }
-            
+
             request_id = str(uuid.uuid4())
             instrumentation = {
                                     'client-request-id' : request_id,
@@ -92,23 +103,24 @@ class RenewAccessToken(object):
                                 }
 
             headers.update(instrumentation)
-            
+
             response = None
             if (method.upper() == 'GET'):
-                response = requests.get(url, headers = headers, params = parameters)
+                response = requests.get(url, headers = headers, params = parameters, proxies = self.proxy_dict)
             elif (method.upper() == 'DELETE'):
-                response = requests.delete(url, headers = headers, params = parameters)
+                response = requests.delete(url, headers = headers, params = parameters, proxies = self.proxy_dict)
             elif (method.upper() == 'PATCH'):
                 headers.update({ 'Content-Type' : 'application/json' })
-                response = requests.patch(url, headers = headers, data = json.dumps(payload), params = parameters)
+                response = requests.patch(url, headers = headers, data = json.dumps(payload), params = parameters, proxies = self.proxy_dict)
             elif (method.upper() == 'POST'):
                 headers.update({ 'Content-Type' : 'application/json' })
-                response = requests.post(url, headers = headers, data = json.dumps(payload), params = parameters)
+                response = requests.post(url, headers = headers, data = json.dumps(payload), params = parameters, proxies = self.proxy_dict)
         except Exception as e:
             print "\n Error in makeApiCall" , traceback.format_exc()
         return response
 
     def getEvents(self, access_token, user_email):
+        events_json = {}
         try:
             response  = self.makeApiCall('GET', self.get_messages_url, access_token, user_email, parameters = self.query_parameters)
             if (response.status_code == requests.codes.ok):
@@ -127,19 +139,19 @@ class RenewAccessToken(object):
             formatted_events_json["events"] = []
             for val in events_json["value"]:
                 tmp_dict = {}
-                tmp_dict["subject"] = val["Subject"]
-                tmp_dict["body"] = val["BodyPreview"]
-                tmp_dict["is_organizer"] = val["IsOrganizer"]
-                tmp_dict["start"] = val["Start"]
-                tmp_dict["created"] = val["CreatedDateTime"]
-                tmp_dict["original_timezone"] = val["OriginalStartTimeZone"]
-                tmp_dict["start_date"] = val["Start"]["DateTime"]
-                tmp_dict["timezone"] = val["Start"]["TimeZone"]
-                tmp_dict["end"] = val["End"]
-                tmp_dict["organizer_name"] = val["Organizer"]["EmailAddress"]["Name"]
-                tmp_dict["organizer_email"] = val["Organizer"]["EmailAddress"]["Address"]
-                tmp_dict["attendees"] = val["Attendees"]
-                tmp_dict["id"] = val["Id"]
+                tmp_dict["subject"] = val["subject"]
+                tmp_dict["body"] = val["bodyPreview"]
+                tmp_dict["is_organizer"] = val["isOrganizer"]
+                tmp_dict["start"] = val["start"]
+                tmp_dict["created"] = val["createdDateTime"]
+                tmp_dict["original_timezone"] = val["originalStartTimeZone"]
+                tmp_dict["start_date"] = val["start"]["dateTime"]
+                tmp_dict["timezone"] = val["start"]["timeZone"]
+                tmp_dict["end"] = val["end"]
+                tmp_dict["organizer_name"] = val["organizer"]["emailAddress"]["name"]
+                tmp_dict["organizer_email"] = val["organizer"]["emailAddress"]["address"]
+                tmp_dict["attendees"] = val["attendees"]
+                tmp_dict["id"] = val["id"]
                 if tmp_dict:
                     formatted_events_json["events"].append(tmp_dict)
             print "formatted events json : ", json.dumps(formatted_events_json, indent = 4)
@@ -147,34 +159,21 @@ class RenewAccessToken(object):
             print "\n Error in formatEventsJson :", traceback.format_exc()
         return formatted_events_json
 
-    
-
     def renewAccessToken(self,cookies_dict):
-        current_time_obj = datetime.datetime.now().replace(tzinfo=timezone('Asia/Kolkata'))
-        current_time_obj = current_time_obj.strftime("%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
+        current_time_obj = time.time()
         if "expiry_date" in cookies_dict:
-            try:
-                expiration_time_obj = datetime.datetime.strptime(cookies_dict["expiry_date"], "%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
-            except Exception:
-                expiration_time_obj = datetime.datetime.strptime(cookies_dict["expiry_date"], "%a %b %d %Y %H:%M:%S GMT+0530 (LMT)")
-            mod_current_time_obj = datetime.datetime.strptime(current_time_obj, "%a %b %d %Y %H:%M:%S GMT+0530 (LMT)")
-            mod_expiration_time_obj = expiration_time_obj - datetime.timedelta(minutes = 05)
-            print "mod_expiration_time_obj ",mod_expiration_time_obj," and ","mod_current_time_obj ",mod_current_time_obj
-            elapsedTime = mod_current_time_obj - mod_expiration_time_obj
-            diff_min_sec = divmod(elapsedTime.total_seconds(), 60)
-            diff_min = diff_min_sec[0] if diff_min_sec else 60
-            if diff_min > 58:
+            expiration_time_obj = cookies_dict["expiry_date"]
+            if (current_time_obj - expiration_time_obj) > 3500:
                 print "Access Token Renew"
-                response_json = self.getTokenFromRefreshToken(cookies_dict["refresh_token"])
-                if response_json and "access_token" in response_json:
-                    cookies_dict = response_json
-                    cookies_dict["expiry_date"] = current_time_obj
+                dictToSend = deepcopy(cookies_dict)
+                socketIO.emit('tata_calender_renew_access_token', dictToSend)
+                cookies_dict["access_token"] = ""
             else: print "Token is in active state"
         else:
             print "First Call"
             cookies_dict["expiry_date"] = current_time_obj
         return cookies_dict
-    
+
     # def main(self, gearman_job):
     def main(self, job, gearman_job):
         response_json = {}
@@ -183,13 +182,13 @@ class RenewAccessToken(object):
         cookies_dict = json.loads(gearman_job.data)
         # cookies_dict = gearman_job
         try:
-            if cookies_dict:
+            if cookies_dict and self.accepter(cookies_dict):
                 email_id = cookies_dict["email"]
                 updated_cookies_dict = self.renewAccessToken(cookies_dict)
                 cookies_dict.update(updated_cookies_dict)
-                if cookies_dict and "access_token" in cookies_dict:
+                if cookies_dict and "access_token" in cookies_dict and cookies_dict["access_token"]:
                     events_json = self.getEvents(cookies_dict["access_token"], email_id)
-                    print "events json : ", json.dumps(events_json, indent = 4)     
+                    print "events json : ", json.dumps(events_json, indent = 4)
                     if events_json:
                         formatted_events_json = self.formatEventsJson(events_json, email_id, cookies_dict["access_token"])
                         print "got formatted json"
@@ -199,7 +198,9 @@ class RenewAccessToken(object):
                             if update_response:
                                 print "job completed : updated response"
                     cookies_dict["email"] = email_id
-                    self.mongo_obj.setCalendarCredentials(email_id,cookies_dict)
+                self.mongo_obj.setCalendarCredentials(email_id,cookies_dict)
+            else:
+                print "Token Not Received"
         except Exception:
             print "Exception In Main :", traceback.format_exc()
         return "information received"

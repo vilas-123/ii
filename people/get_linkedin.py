@@ -299,7 +299,7 @@ class GetHandles(object):
 			"csrf-token": csrf_token
 		}
 		self.randomWait()
-		resp = linkedin_session.get(search_link, headers=headers)
+		resp = linkedin_session.get(search_link, headers=headers, proxies = self.proxy_dict)
 		if resp.status_code == 200 and "json" in dir(resp):
 			searchJson = resp.json()
 		else:

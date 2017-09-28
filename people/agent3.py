@@ -6,11 +6,13 @@ import redis
 import traceback
 from pymongo import MongoClient
 from common.agent3_script import Agent3Functions
+from common.get_proxy import GetProxyClass
 
 class Agent3(object):
 	
 	def __init__(self):
 		self.agent3_obj = Agent3Functions()
+		self.proxy_dict = GetProxyClass().getProxy()
 		self.mongo_client = MongoClient("localhost", 27017)
 		self.emp_collection = self.mongo_client["tata_company_data"]["agent3employees"]
 		self.redis_session_db = redis.StrictRedis(host='localhost', port=6379, db=9)
@@ -38,7 +40,7 @@ class Agent3(object):
 	def getProfile(self, session, person, result):
 		try:
 			url = "https://tata.agent3.net/api/executives/"
-			res = session.get(url + person["id"])
+			res = session.get(url + person["id"], proxies = self.proxy_dict)
 			if res.status_code == 200 and "json" in dir(res):
 				resp = res.json()
 				if "profileText" in resp and resp["profileText"]:
@@ -65,7 +67,7 @@ class Agent3(object):
 					mapping_file = mapping_file["data"]
 				response = "{0} is mentioned in {1}% of news in last 7 days."
 				url = "https://tata.agent3.net/api/executives/{}/trends"
-				res = session.get(url.format(person["id"]))
+				res = session.get(url.format(person["id"]), proxies = self.proxy_dict)
 				result["following"] = []
 				following = []
 				if res.status_code == 200 and "json" in dir(res):
@@ -89,7 +91,7 @@ class Agent3(object):
 			all_news = []
 			result["news"] = []
 			url = "https://tata.agent3.net/api/executives/{}/articles?limit=10&orderDirection=Descending"
-			res = session.get(url.format(person["id"]))
+			res = session.get(url.format(person["id"]), proxies = self.proxy_dict)
 			if res.status_code == 200 and "json" in dir(res):
 				resp = res.json()
 				if "articles" in resp and resp["articles"]:
@@ -140,7 +142,7 @@ class Agent3(object):
 			all_emp = list(self.emp_collection.find({"accounts": agent3_comp_id}))
 			for emp in all_emp:
 				cleaned_person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ', person_name.strip().lower()))
-				cleaned_db_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ', emp['fullName'].strip().lower()))
+				cleaned_db_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ', emp.get('fullName','').strip().lower()))
 				if cleaned_db_name == cleaned_person_name:
 					matched_person = emp
 					break

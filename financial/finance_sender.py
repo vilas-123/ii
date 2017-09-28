@@ -237,6 +237,7 @@ class PriorityCallandCheck(object):
                     pivotal_source_name = ''
                     pivotal_duns_id = ''
                     pivotal_country_pie_dict = {}
+                    temp_send_data_flag = []
                     if "pivotal" in source_data and source_data["pivotal"]:
                         pivotal_source_link = source_data["pivotal"]["source_link"][0]
                         pivotal_source_name = source_data["pivotal"]["source_name"][0]
@@ -282,7 +283,8 @@ class PriorityCallandCheck(object):
                                 if not(not value["yearly"] and not yearly["quarterly"]):
                                     target_dic, is_diff = self.finance_analyser_obj.financial_analyzer(stored_data, target_dic)
                                     value = target_dic[value["source_name"][0]]
-                                    if not is_diff:
+                                    temp_send_data_flag.append(is_diff)
+                                    if not any(temp_send_data_flag):
                                         send_data_flag = False
                                     else:
                                         send_data_flag = True

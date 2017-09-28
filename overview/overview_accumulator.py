@@ -21,6 +21,8 @@ class OverviewAccumulator(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_accumulator"]), self.overviewAccumulator )
+        self.mandetary_sources = ["kable","ask_search","wikipedia","bloomberg"]
+        self.dependent_sources = ["pivotal"]
         
         
     def overviewAccumulator(self, gjob, gdata):
@@ -59,16 +61,16 @@ class OverviewAccumulator(object):
             redis_data[unique_id][crawler_name] = data
             self.all_calls_data[unique_id][crawler_name] = data
 
-            if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
+            # if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
             # if len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys"]))) == self.total_sources:
-                data_dict[unique_id] = self.all_calls_data[unique_id]
-                data_dict["unique_id"] = unique_id
-                # print "*"*100
-                # print "datadict", json.dumps(data_dict[unique_id])
-                
-                self.gm_client.submit_job(str(self.worker_names["overview_sender"]), json.dumps(deepcopy(data_dict)), background= True)
-                del data_dict[unique_id]
-                print " >> Request Forwarded >> "
+            data_dict[unique_id] = deepcopy(self.all_calls_data[unique_id])
+            data_dict["unique_id"] = unique_id
+            self.gm_client.submit_job(str(self.worker_names["overview_sender"]), json.dumps(deepcopy(data_dict)), background= True)
+            if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
+                print ":::-------ALL------->>>"
+                del self.all_calls_data[unique_id]
+            else:
+                print ":::----------------->>>"
         except Exception as e:
             print e
             

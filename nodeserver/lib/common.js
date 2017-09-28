@@ -10,10 +10,10 @@ var Common = function () {};
     * params companyId companyName userId sessionId channel
     * return id
     */
-    Common.prototype.getQueryIdForPlatform = function (companyId, companyName, userId, sessionId, channel, getStore, cb){
+    Common.prototype.getQueryIdForPlatform = function (query, userId, sessionId, channel, getStore, cb){
       var id = 0;
-      if (companyId && companyName && userId && sessionId) {
-        var params = {"companyId":companyId, "company":companyName, "userId":userId,  "sessionId":sessionId, "channel":channel }
+      if (query && userId && sessionId) {
+        var params = {"query":query, "userId":userId,  "sessionId":sessionId, "channel":channel }
         getStore.queryDb.setQuery(params,"platformInsert",function(err, data){
             if(err){
               console.log("erro occured",err);
@@ -422,7 +422,7 @@ var Common = function () {};
 
                                   final_list.push(final_data);
                               }
-                              console.log("list",final_list);
+                              // console.log("list",final_list);
                               cb(null,{"data":final_list});
                           }
                       });
@@ -460,7 +460,7 @@ var Common = function () {};
                             socket_list.push.apply(socket_list, reply[ids]['socket']);
                           }
                       }
-                      console.log("found sockets",socket_list, type);
+                      // console.log("found sockets",socket_list, type);
                       cb(null,socket_list);
                   } catch (e) {
                      console.log("error in parsing online users",e);
@@ -494,7 +494,7 @@ var Common = function () {};
                     id_list.push(parseInt(row));
                 }
               }
-              console.log("also here",id_list, id);
+              // console.log("also here",id_list, id);
               if (id_list.indexOf(id) === -1) {
                   flag = true;
                   getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg},true, function(){});
@@ -575,7 +575,7 @@ var Common = function () {};
 
                                       final_list.push(final_data);
                                   }
-                              console.log("list",final_list);
+                              // console.log("list",final_list);
 
                           }
                           cb(null,{"data":final_list,"total":total_count});
@@ -675,6 +675,9 @@ var Common = function () {};
         }
         if (data.flag) {
           params['flag'] = data.flag;
+        }
+        if (data.person_name) {
+            params['person_name'] = data.person_name;
         }
         params['qid'] = data.qid;
         getStore.queryDb.updateQuery(params,function(err, data){
@@ -897,11 +900,12 @@ var Common = function () {};
             * this function used for save notification if user is offline and send online users socket
             * return list of sockets
             */
-            Common.prototype.sendComments = function(params, getStore, redisclient, type, cb){
+            Common.prototype.sendComments = function(params, getStore, redisclient, type, save_flag,cb){
 
                var final_data = [];
                var ofline_users = [];
                var online_users = [];
+               console.log("type",params);
                redisclient.get(type, function(err, reply) {
                  if (err) {
                      console.log("error",err);
@@ -910,39 +914,64 @@ var Common = function () {};
                      if (!isEmpty(reply)) {
                        try {
                          reply = JSON.parse(reply);
-                        console.log("reply", reply);
+                        console.log("reply", params);
                            // created for sorting
                            var reply_array = [];
                            var ids = [];
                            for(var id in reply){
-                             ids.push(id);
+                             ids.push(parseInt(id));
                            }
+                           console.log("ids",ids);
                            for (var id in params.user_list) {
-                             var indx = ids.indexOf(params.user_list[id]);
+                             var indx = ids.indexOf(parseInt(params.user_list[id]));
+                              // console.log("---",indx);
                              if (indx !== -1) {
                                   online_users.push(params.user_list[id]);
                              } else {
 
                                    ofline_users.push(params.user_list[id]);
-
                              }
 
                            }
-                           console.log("user--",ofline_users);
+                           console.log("user--",online_users);
+                           // add notification from calandar for analyst
+                           if (!isEmpty(online_users) && save_flag) {
+                              var param = {user_list: online_users, id:params.id, comment:params.comment};
+                              if (params.heading) {
+                                  param['heading'] = params.heading;
+                              }
+                              getStore.logDb.setNotificationLog(param,true, function(err){
+                                  if (err) {
+                                      console.log("error in save notification",err);
+                                  } else {
+                                      cb(null, online_users);
+                                  }
+                              });
+                           }
+                           // store it for ofline users
                            if (!isEmpty(ofline_users)) {
                               var param = {user_list: ofline_users, id:params.id, comment:params.comment};
                               if (params.heading) {
                                   param['heading'] = params.heading;
                               }
-                              getStore.logDb.setNotificationLog(param,true, function(){});
+                              getStore.logDb.setNotificationLog(param,true, function(err){
+                                if (err) {
+                                    console.log("error in save notification",err);
+                                } else {
+                                    cb(null, online_users);
+                                }
+                              });
                            }
+
 
 
                          } catch (e) {
                              console.log("error",e);
                          }
+                        if (!save_flag) {
+                            cb(null, online_users);
+                        }
 
-                         cb(null, online_users);
 
                        } else {
                          //  no user is online
@@ -951,7 +980,13 @@ var Common = function () {};
                             if (params.heading) {
                                 param['heading'] = params.heading;
                             }
-                             getStore.logDb.setNotificationLog(param,true, function(){});
+                             getStore.logDb.setNotificationLog(param,true, function(err){
+                               if (err) {
+
+                               }
+                                cb(null, null);
+                             });
+
                           }
                        }
 
@@ -969,7 +1004,6 @@ var Common = function () {};
             Common.prototype.setOutlookUsers = function(param , getStore, cb){
 
 
-
                 getStore.userDb.checkAuthUser(param.email,function(err, data){
                     if (err) {
                         console.log("error",err);
@@ -980,7 +1014,13 @@ var Common = function () {};
                               var user_id = data.id;
                               var type = data.type;
                               var name = data.firstName;
-                              cb(null, {"user_id":user_id, "type": type, "name":name});
+                              if ((!data.deviceId || !data.fcmId) && param.uid) {
+                                  var uid = param.uid.split("@#@");
+                                  getStore.userDb.updateUser({"type":data.type, "id":data.id, "uid":uid[1]}, function(err){});
+                              }
+                              var response = {"user_id":user_id, "type": type, "name":name};
+
+                              cb(null, response);
                         } else {
                             // user not found
                             // check type if it is analyst
@@ -991,16 +1031,20 @@ var Common = function () {};
                                 } else {
                                     var type = "normal";
                                     if (!isEmpty(tdata)) {
+
                                           type = "analyst";
                                     }
-                                    getStore.userDb.setUser(type, param.email, param.displayName, function(err, udata){
+                                    getStore.userDb.setUser(type, param.email, param.displayName, param.uid,function(err, udata){
 
                                         if (err) {
                                             return cb && cb(err, null);
                                         }
                                         if (!isEmpty(udata)) {
-                                            console.log("uuadats",udata);
-                                            cb(null, {"id":udata, "type": type});
+                                          var response = {"user_id":udata, "type": type, "name":param.displayName, };
+
+
+
+                                            cb(null, response);
                                         }
 
                                     });
@@ -1054,7 +1098,7 @@ var Common = function () {};
             * this function used for get notifications for a user
             * return data object
             */
-            Common.prototype.getNotificationforUser = function(type, getStore, user_id, t_zone, limit, offset, cb){
+            Common.prototype.getNotificationforUser = function(type, getStore, user_id, t_zone, limit, offset, tz_flag, cb){
                var params = {"type":type,"user_id":user_id};
                if (limit) {
                  params['limit'] = limit;
@@ -1152,6 +1196,97 @@ var Common = function () {};
                     }
                   });
 
+              };
+
+              /*
+              * this function used for set online devices
+              * params type, data
+              * return list of online users
+              */
+              Common.prototype.setOnlineDevices = function(id,socket_id,flag,redisclient,cb){
+                  console.log("get",id);
+                redisclient.get(id, function(err, data) {
+                  if (err) {
+                      console.log("error",err);
+                      cb(err,null);
+                  } else {
+                      if (!isEmpty(data)) {
+                        try {
+                          var reply = JSON.parse(data);
+                          if (!isEmpty(reply[id])) {
+                              // reply = reply[id]
+                            } else {
+                              reply[id] = {};
+                              reply[id]['socket'] = [];
+                            }
+
+                              if (flag) {
+                                  var index = reply[id]['socket'].indexOf(socket_id);
+                                  if (index!=-1) {
+                                        reply[id]['socket'].splice(index, 1);
+                                        if (!reply[id]['socket'].length) {
+                                          delete reply[id];
+                                        }
+                                  }
+                              } else {
+
+                                reply[id]['socket'].push(socket_id);
+
+                              }
+
+
+                            redisclient.set(id, JSON.stringify(reply));
+                        } catch (e) {
+                            console.log("error",e);
+                        }
+                      } else {
+                        if (!flag) {
+                          // console.log("-------");
+                          var reply = {};
+                          reply[id] = {};
+                          reply[id]['socket'] = [];
+                          reply[id]['socket'].push(socket_id);
+                          redisclient.set(id, JSON.stringify(reply));
+                        }
+                      }
+                      cb(null,reply);
+                  }
+                });
+
+
+
+              };
+
+              /*
+              * this function used for get online devices list
+              * params type, data
+              * return list of online sockets
+              */
+              Common.prototype.getOnlineDevice = function(id,redisclient,cb){
+                var socket_list = [];
+                redisclient.get(id, function(err, reply) {
+                  if (err) {
+                      console.log("error",err);
+                      cb(err,null);
+                  } else {
+
+                        if (!isEmpty(reply)) {
+                            try {
+                                reply = JSON.parse(reply);
+                                for (var ids in reply) {
+
+                                      socket_list = reply[ids]['socket'];
+
+                                }
+                                cb(null,socket_list);
+                            } catch (e) {
+                               console.log("error in parsing online users",e);
+                            }
+                      } else {
+                        cb(null,socket_list);
+                      }
+                  }
+                });
               };
 
 

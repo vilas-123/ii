@@ -8,7 +8,7 @@ import glob
 from socketIO_client import SocketIO
 from common.mongo_get_store import MongoGetStore
 import gearman
-# socketIO = SocketIO('192.168.1.167', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class CronCalendarNotification(object):
 
@@ -17,7 +17,7 @@ class CronCalendarNotification(object):
         self.fmt = '%Y-%m-%d %H:%M:%S'
         self.mongo_obj = MongoGetStore()
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
-    
+
     def getSetCalendarDB(self, user_email,perform_task,user_calender):
         calendar_data = {}
         calendar_data["user_calendar"] = user_calender
@@ -26,23 +26,25 @@ class CronCalendarNotification(object):
         calendar_data["perform_task"] = perform_task
         response = self.mongo_obj.duplexCalendarDB(calendar_data)
         return response
+
     def updateCalendarDB(self):
         reqst = {}
         reqst["collection_name"] = 'tata_calendar_credentials'
         response = self.mongo_obj.getCalendarCredentials(reqst)
         for each_credits in response:
             try:
-                update_response = self.gm_client.submit_job('tcs_calendar',json.dumps(each_credits))
-                if update_response and update_response.result:
-                    print "Calendar Updated for ",each_credits["email"]
+                if each_credits and "access_token" in each_credits and each_credits["access_token"]:
+                    self.gm_client.submit_job('tcs_calendar',json.dumps(each_credits), background = True)
+                else:
+                    print "Calendar Not Updated for ",each_credits["email"]
             except Exception:
                 print "Exception in updateCalendarDB", traceback.format_exc()
                 continue
 
     def main(self):
+        dataToSend = {}
         try:
             print "inside cron"
-            dataToSend = {}
             self.updateCalendarDB()
             all_database_calendar = self.getSetCalendarDB("","ALL_DATA",{})
             for events_dict in all_database_calendar:
@@ -59,35 +61,38 @@ class CronCalendarNotification(object):
                             if not attendee_dict["data_present"] and not attendee_dict["sent_notify"]:
                                 mapped_email = ''
                                 mapped_email = events_dict['user_email'] #<-----
-
-                                if attendee_dict["company_name"] and (attendee_dict["company_name"] not in events_dict["asked_company_name"] or attendee_dict["id"] not in events_dict["asked_id"]):
+                                if (attendee_dict["company_name"] or attendee_dict['name']) and  (attendee_dict["company_name"] not in events_dict["asked_company_name"] or attendee_dict["id"] not in events_dict["asked_id"]):
                                     channel = 'Calendar'
                                     query = "report on " + attendee_dict["company_name"]
-                                    print "\n\n\n query ", query
+                                    # print "\n\n\n query ", query
                                     data_present_flag = False
                                     data_dict = {"timestamp" : str(time.time()), "company_name": attendee_dict["company_name"] , "city" : attendee_dict["city"] , "country": attendee_dict["country"] ,"channel": channel, "query" : query, "uId": mapped_email,  "data_present_flag" : data_present_flag}
-                                    
                                     print "in data not present", time_diff_min ,event_time , current_time
-                                    message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['company_name'] + '. Would you like some information on the same?'
+                                    if attendee_dict["company_name"]:
+                                        message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['company_name'] + '. Would you like some information on the same?'
+                                    elif attendee_dict['name']:
+                                        message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['name'] + '. Would you like some information on the same?'
+
                                     # message = "Hi! I see that you have a meeting coming up at " + datetime.datetime.strftime(event_time,'%Y-%m-%d %H:%M:%S') + " with " + attendee_dict['company_name'] + '. Would you like some information on the same?'
-                                    dataToSend = {'user_email':events_dict['user_email'],'response_text':message, 'company_name': attendee_dict['company_name'], 'name' : attendee_dict['name']}  #need session id 
-                                    print dataToSend
-                                    # socketIO.emit('tata_calender_resp', dataToSend)
-                                    # self.gm_client.submit_job("test_session", json.dumps(dataToSend),background = True)
-                                    print "============================================="
+                                    if events_dict['user_email'] not in dataToSend: dataToSend[events_dict['user_email']] =[]
+                                    dataToSend[events_dict['user_email']].append({'user_email':events_dict['user_email'],'response_text':message, 'company_name': attendee_dict['company_name'], 'name' : attendee_dict['name']} )
                                     attendee_dict["sent_notify"] = True
                                     events_dict["asked_company_name"].append(attendee_dict["company_name"])
                                     events_dict["asked_id"].append(attendee_dict["id"])
-    
-                                    # self.writeJson(file_name, events_dict)
                                     self.getSetCalendarDB(events_dict['user_email'],"STORE",events_dict)
                                     break
                                 # elif attendee_dict["company_name"] and session and attendee_dict["company_name"] in events_dict["asked_company_name"] and attendee_dict["id"] not in events_dict["asked_id"]:
                         else:
                             print "in data present "
                             # break
+
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc()
+        if dataToSend:
+                socketIO.emit('tata_calender_resp', dataToSend)
+                print dataToSend
+        else:
+            print "No Data To Emit"
 
 if __name__ == "__main__":
     obj = CronCalendarNotification()

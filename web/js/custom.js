@@ -337,11 +337,11 @@ $(document).on('click','.tabfeedback_btn',function(e){
                       var get_data = getData(sec_con, key);
                       if (checkObject(get_data)) {
                           if (choice !="0") {
-                               get_data[sec_con][key].upvote = get_data[sec_con][key].upvote + 1;
+                               get_data[sec_con][key].upvote = get_data[sec_con][key].upvote;
                               get_data[sec_con][key]["sentiment"] = 1;
                           } else {
                             get_data[sec_con][key]["sentiment"] = -1;
-                             get_data[sec_con][key].downvote = get_data[sec_con][key].downvote + 1;
+                             get_data[sec_con][key].downvote = get_data[sec_con][key].downvote;
                           }
                           get_data["feedback_text"] = feedback_val;
                           data["data"] = get_data;

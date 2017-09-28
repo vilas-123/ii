@@ -12,11 +12,12 @@ from geotext import GeoText
 import traceback
 from bs4 import BeautifulSoup
 from collections import Counter
+from common.get_proxy import GetProxyClass
 
 
 class SearchBing(object):
     def __init__(self):
-        pass
+        self.proxy_dict = GetProxyClass().getProxy()
     
     def get_locations(self, companies):
         print "Entered in get locations from bing"
@@ -50,7 +51,7 @@ class SearchBing(object):
         print "list_of_url", list_of_url, "\n\n"
         for original_url in list_of_url:
             try:
-                r = requests.get(original_url, stream=True)
+                r = requests.get(original_url, stream=True, proxies = self.proxy_dict)
                 data = r.text
                 my_main_soup = BeautifulSoup(data, 'lxml')
             
@@ -71,7 +72,7 @@ class SearchBing(object):
         print final_score_dct
         
         for link in final_score_dct.keys():
-            html = requests.get(link)
+            html = requests.get(link, proxies = self.proxy_dict)
             html_data =  html.text            
             get_code = GeoText(html_data).country_mentions
 
@@ -115,7 +116,7 @@ class SearchBing(object):
        
         headers = {'Ocp-Apim-Subscription-Key': 'eac9c65d81e14e6cbc6c97a006075d46'}
         # make GET request
-        r = requests.get(url, params=payload, headers=headers)
+        r = requests.get(url, params=payload, headers=headers, proxies = self.proxy_dict)
         # get JSON response
         return r.json()
 

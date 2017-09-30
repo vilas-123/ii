@@ -1,0 +1,810 @@
+import os
+import re
+import json
+import pickle
+import redis
+import copy
+import traceback
+import time
+import random
+import threading
+import pickle
+import traceback
+from copy import deepcopy
+from unidecode import unidecode
+from pymongo import MongoClient
+from gearman import GearmanClient, GearmanWorker
+from tatabot.helper.log_reg_clf_multilab import LogisticClassifier
+from tatabot.light_api.call_light_api import CallLightAPI
+from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, getFlattenDict, vendorFeature
+from tatabot.extract_person_name.get_person import PersonFinder
+from tatabot.helper.get_feature import personQueries
+from tatabot.helper.contact_lists_reader import write_contacts
+from tatabot.get_proxy import GetProxyClass
+from nltk import word_tokenize, pos_tag
+from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
+import itertools
+from tatabot.worker.company_logo_crawler import LogoCrawler
+from tatabot.helper.spell_corrector import SpellCorrector
+from common.platform_redis import PlatfromCacheDb
+from tatabot.proactive_feature.proactive_questions import SuggestQuest
+from tatabot.worker.set_default_company import SetDefaultCompany
+from tatabot.worker.common_scripts import CommonScripts
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+
+class TataChatProcessor(object):
+
+    def __init__(self):
+        self.ttl = 80000
+        with open("./web/config.json","r") as config_file:
+            self.config = json.load(config_file)
+        with open("tatabot/worker_name.config","r") as config_file:
+            self.worker_name_config = json.load(config_file)
+        with open("tatabot/helper/pre_classifier_keys.json", "r") as fr1:
+            self.pre_classifier_keys = json.load(fr1)
+        with open("tatabot/helper/syn2.json", "r") as fr2:
+            self.designation_keys = json.load(fr2)
+        self.lemmatizer = WordNetLemmatizer()
+        self.debug = 0
+        self.default_company_obj = SetDefaultCompany()
+        self.proactive_obj = SuggestQuest()
+        self.classifier_obj = LogisticClassifier()
+        self.person_finder_obj = PersonFinder()
+        self.light_api_obj = CallLightAPI()
+        self.logo_crawler = LogoCrawler()
+        self.proxy_dict = GetProxyClass().getProxy()
+        self.common_scripts = CommonScripts()
+        self.callFeatureFunc = {"strategy" : strategyFeature, "finance": financeFeature, "overview": overviewFeature, "people": peopleFeature,
+                                "ict":ictFeature, "geographic" : geographyFeature, "swot":swotFeature,"recent_development":recentDevFeatures,
+                                "vendor": vendorFeature}
+        self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.redis_obj_comp_list = redis.StrictRedis(host='localhost', port=6379, db=9)
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
+        self.gm_worker.register_task(str(self.worker_name_config["chatworker_bot_processor"]), self.processorMain)
+        self.cache_obj = PlatfromCacheDb()
+
+        self.req_obj_discover = pickle.dumps("")
+        self.req_obj_iv = pickle.dumps("")
+        self.req_obj_kable = pickle.dumps("")
+        self.req_obj_agent3 = pickle.dumps("")
+        self.checkLoginObj()
+        self.no_response = "DONT_SEND_RESPONSE"
+        self.spell_correct = SpellCorrector()
+
+    def userClassifiedQuery(self,user_query,label):
+        try:
+            path = "user_classified_labels/" + str(label+".txt")
+            with open(path,'a') as manually_classified_query_file:
+                manually_classified_query_file.write(user_query+"\n")
+        except Exception as e:
+            print traceback.format_exc()
+            print "Exception, while storing manually classified queries"
+
+    def checkLoginObj(self):
+        login_obj = {}
+        if "LOGIN_REQ_OBJECTS" in self.redis_obj_comp_list.keys():
+            login_obj = json.loads(self.redis_obj_comp_list.get("LOGIN_REQ_OBJECTS"))
+
+            self.req_obj_discover = pickle.loads(self.getPickleDumpsVal(login_obj.get("discover","")))
+            self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
+            self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
+            self.req_obj_agent3 = pickle.loads(self.getPickleDumpsVal(login_obj.get("agent3","")))
+
+    def getPickleDumpsVal(self, value):
+        if not value:
+            value = pickle.dumps("")
+        return value
+
+    def processorMain(self, gearman_job, gearman_data):
+        if self.debug : print "\n-=-=-=-=-=-=-=-Inside gearman main function-=-=-=-=-=-=-=-"
+        try:
+            json_data = json.loads(gearman_data.data)
+            session_id = json_data["uId"]
+            channel = json_data["channel"]
+            comp_search_flag = json_data["processor_data"]["comp_search_flag"]
+            redis_data = json_data["processor_data"]["redis_data"]
+            user_query = json_data["processor_data"]["user_query"]
+            query_id = json_data["processor_data"]["query_id"]
+            user_id = json_data["processor_data"]["user_id"]
+            response = json_data["processor_data"]["response"]
+            company_name = json_data["processor_data"]["company_name"]
+            print "======>", company_name
+            sharepoint_query, user_query = self.checkSharepoint(user_query)
+            
+            if sharepoint_query: json_data["selection_type"] = "sharepoint"
+            print "SHAREPOINT ===>", sharepoint_query
+    
+            self.checkLoginObj()
+            if comp_search_flag:
+                previous_company_name = json_data["processor_data"].get("previous_company_name","")
+                # all_options = json.loads(self.redis_obj_comp_list.get(json_data["uId"]))
+                all_options = json_data.get("searched_results")
+                print "Tata Worker: ==>", len(all_options)
+                # company_options = self.validateCompanyOptions(company_options, each_company)
+                # all_options.extend(company_options)
+                if all_options and len(all_options)>1:
+                    redis_data["company_suggestion_asked"] = False
+                    redis_data["show_not_this_company"] = True
+                    redis_data["searched_company"] = all_options
+                    redis_data = self.default_company_obj.setDefaultCompany([user_query], redis_data["resolved_company_names"], redis_data)
+                elif all_options:
+                    redis_data["company_dict"] = all_options
+                    redis_data["company_name"] = all_options[0]["company_name"]
+                    redis_data["company_suggestion_asked"] = False
+                else:
+                    redis_data["company_suggestion_asked"] = False
+
+                if previous_company_name and company_name and company_name != previous_company_name:
+                    redis_data = self.resetPersonContext(redis_data)
+                    person_name = redis_data["person_name"]
+            
+            if not json_data["selection_type"] == "proactive_question":
+                if company_name and self.checkCompanyContactQuery(company_name, user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
+                    response = self.getContacts(company_name, response)
+                    redis_data["company_suggestion_asked"] = False
+                    redis_data["show_not_this_company"] = False
+                    redis_data["searched_company"] = {}
+                    if company_name != redis_data["company_name"]:
+                        redis_data["company_dict"] = {}
+                        # redis_data["company_name"] = company_name
+                        redis_data["company_name"] = ""
+    
+                data_for_sharepoint = deepcopy(json_data)
+                if "company_name" in data_for_sharepoint: del data_for_sharepoint['company_name']
+                data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
+                data_for_sharepoint["query"] = user_query
+                redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, user_id)
+                if redis_data["company_dict"]:
+                    data_for_sharepoint["company"] = redis_data["company_dict"][0].get("stripped_name","")
+                else:
+                    data_for_sharepoint["company"] = user_query
+                self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
+                ##############################spell corrector###########################################
+                print "-"*100, "\nBefore : ",user_query
+                user_query = self.spell_correct.master(user_query, redis_data["company_name"], redis_data["person_name"])
+                print "After : ",user_query, "\n","-"*100
+                #########################################################################
+
+            alice_response = "0"
+            called_alice_flag = False
+            if not response["response_text"] and not sharepoint_query:
+                alice_response = self.callAlice(str(user_query))
+
+            if not filter(lambda x:x in alice_response, ["0","AIML"]):
+                if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
+                response["response_text"] = alice_response
+                redis_data["show_not_this_company"] = False
+                called_alice_flag = True
+                # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id)
+
+            if not called_alice_flag and redis_data["company_dict"]:
+                self.update_company_dashboard(redis_data["company_dict"], redis_data["person_name"], query_id)
+
+            person_name = redis_data["person_name"]
+            company_name = redis_data["company_name"]
+
+            if person_name:
+                user_query = self.common_scripts.substitutePersonContex(user_query, person_name)
+            redis_data["user_query"] = user_query
+
+            redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query)
+            tmp_query_list = redis_data["classifier_user_query"].split()
+            if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"]:
+                response["response_text"] = "Please specify, what do you want to know about this company?"
+
+            #added this bcoz sometimes bot_responder receives call before we save redis_data
+            if user_query: redis_data["query_context"] = user_query
+            redis_data["query_details"]["timestamp"] = json_data["timestamp"]
+            self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
+            if not response["response_text"] and not sharepoint_query and redis_data['company_dict']:
+                if company_name or channel == "sharepointbot" :
+                    if self.checkReport(str(user_query)):
+                        response["response_text"] = self.handleReport(json_data, redis_data)
+                    else:
+                        # if special_person or not redis_data["classification"]:
+                        if person_name and company_name and self.common_scripts.checkPersonTypeQuery(user_query, person_name):
+                            if self.checkWho(user_query):
+                                response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
+                                person_name = redis_data["person_name"]
+                            else:
+                                response["response_text"] = callProfileFinderActive(redis_data, user_query, session_id)
+                        elif redis_data["classification"]:
+                            # redis_data = self.resetPersonContext(redis_data)
+                            response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
+                            person_name = redis_data["person_name"]
+            if redis_data["asked_company"] and redis_data["company_suggestion_asked"]:
+                user_query = redis_data["query_context"]
+                query_id = redis_data["query_context_id"]
+            if redis_data["ask_classifier_label"] or redis_data["fetched_multiple_companies"] or redis_data["company_suggestion_asked"]:
+                response["suggestions"] = True
+                # redis_data["asked_company"] = False
+            if person_name: redis_data["person_name"] = person_name
+            if company_name: redis_data["company_name"] = company_name
+            if user_query: redis_data["query_context"] = user_query
+            if query_id : redis_data["query_context_id"] = query_id
+            
+            response["response_text"] = self.patternCleaner(response)
+            response["query"] = redis_data["query_details"].get("query","")
+            response["query_id"] = redis_data["query_details"].get("query_id","")
+            if not response.get("attributes",{}):
+                response["attributes"] = redis_data["query_details"].get("attributes",{})
+            if not response.get("data_json",{}):
+                response["data_json"] = redis_data["query_details"].get("data_json",{})
+            response["company_suggestions"] = redis_data["company_suggestion_asked"]
+            response["replica_data"] = redis_data["query_details"].get("replica_data",{})
+            response["company_id"] = redis_data["query_details"].get("company_id","")
+            response["proactive_questions"] = redis_data["query_details"].get("proactive_questions", {})
+            response["person_name"] = person_name
+            response["company_name"] = company_name
+            response["user_id"] = redis_data["query_details"].get("user_id",0)
+
+            if redis_data["show_not_this_company"] and channel != "sharepointbot":
+                not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
+                not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
+                response["not_this_comp_btn_resp"] = not_this_comp_btn_resp
+                if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE"):
+                    response["response_text"] = not_this_comp_btn_resp + response["response_text"]
+
+            redis_data["query_details"] = response
+            try:
+                company_domain = redis_data["company_dict"][0]["company_url"] if "company_dict" in redis_data and redis_data["company_dict"] and redis_data["company_dict"][0] and redis_data["company_dict"][0]["company_url"] else ""
+                company_domain = re.search(r'www.(.+)',company_domain).groups()[0] if re.search(r'www.(.+)',company_domain) else ""
+                redis_data["logo_path"] =  self.logo_crawler.image_link(company_domain) if company_domain else ""
+            except Exception as e :
+                print "exception in logo ", e
+                redis_data["logo_path"] = ""
+
+            print redis_data["logo_path"]
+            # print "Response ==>", response["response_text"]
+            redis_data = self.getRecentRedisData(session_id, redis_data)
+
+            self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
+            # self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
+            self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(response), background = True)
+        except Exception as e:
+            print "Exception type in worker is ", e
+            print traceback.format_exc()
+        if response["channel"] == "Calendar":
+            socketIO.emit('resp_message_outlook', response)
+        socketIO.emit("contexts_name_to_ui_processor", redis_data, session_id)
+        return json.dumps({})
+
+    def getRecentRedisData(self, session_id, redis_data):
+        updated_redis = self.common_scripts.getRedisData(session_id)
+        updated_company_name = updated_redis["company_name"]
+        updated_person_name = updated_redis["person_name"]
+        if updated_company_name.strip():
+            redis_data["company_name"] = updated_company_name
+        if updated_person_name.strip():
+            redis_data["person_name"] = updated_person_name
+        modified_fetched_data = updated_redis["fetched_data"]
+        for key,data in modified_fetched_data.items():
+            if data:
+                redis_data["fetched_data"][key] = data
+        return redis_data
+
+    def checkReport(self, query):
+        query = re.sub(r'[^a-z0-9 ]', ' ', query.lower())
+        query = re.sub(r'\s+', ' ', query)
+        query = query.strip()
+        report_flag = False
+
+        regex_pattern = [ ".* (report|ppt|presentation) (?:on|of|for|about) .*", ".* (detailed report|report)$",
+                         ".* (ppt presentation on|ppt on|presentation on|detailed report|complete information|complete report|complete info|detailed information|detailed info|detailed document|documentation|downloadable) .*",
+                         ".*(?:give me|gimme).*(report).*",
+                         "report"]
+        if re.search(r'' + '|'.join(regex_pattern), query):
+            report_flag = True
+        return report_flag
+    
+    def checkSharepoint(self, query):
+        query = re.sub(r'\s+', ' ', query)
+        query = query.strip()
+        report_flag = False
+
+        regex_pattern = [ "@sharepoint", "#sharepoint"]
+        if re.search(r'' + '|'.join(regex_pattern), query):
+            report_flag = True
+            
+        query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
+        return report_flag, query
+    
+
+    def handleClassifiedQuery(self, user_query, json_data, redis_data):
+        response_text = ""
+        classifier_label = redis_data["classifier_label"]
+        if not classifier_label and not self.checkWho(user_query):
+            classifier_label_list = self.classifyQuery(redis_data, user_query)
+            if len(classifier_label_list)>1:
+                response_text = self.askClasifierLabel(classifier_label_list)
+                redis_data["ask_classifier_label"] = True
+                print "asking for classifier label"
+                return response_text, redis_data
+            else:
+                classifier_label = classifier_label_list[0]
+
+        print "CLASSIFIER LABEL ==>", classifier_label
+        comp_data = redis_data["company_dict"]
+        data_to_send = {
+                        "company_data" : comp_data,
+                        "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
+                        "req_obj_discover" : pickle.dumps(self.req_obj_discover),
+                        "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
+                        "socket_id" : json_data["uId"],
+                        "channel":"SFB", "classifier":classifier_label, "timestamp" : json_data["timestamp"],
+                        "query" : user_query,
+                        "ppt_flag": True
+
+                    }
+        if self.checkWho(user_query):
+            response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
+        elif self.worker_name_config[classifier_label] not in ["tata_people"]:
+            # if self.worker_name_config[classifier_label] in ["tata_geographic", "tata_recent_development"]:
+            #     node_name = ""
+            #     summary_link = ""
+            #     summary_response = {}
+            #     kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + str(comp_data[0]["company_name"]) + "&n=" + str(comp_data[0]["pid"])
+            #     if comp_data and "kable" in comp_data[0]["site_link"]:
+            #         node_name = comp_data[0]["site_link"]["kable"]
+            #     if node_name:
+            #         summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
+            #         summary_response = self.req_obj_kable.get(summary_link, proxies = self.proxy_dict).json()
+            #
+            #     data_to_send = { "kable_source": kable_source ,"summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : json_data["uId"],
+            #                   "company_dict" : comp_data,  "channel": "SFB", "req_obj_dict" : data_to_send,"timestamp" : json_data["timestamp"]}
+
+            response_text, redis_data = self.callWorker(classifier_label, data_to_send, user_query, redis_data)
+
+        elif self.worker_name_config[classifier_label] in ["tata_people"]:
+            response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
+
+        # if not response_text and not self.checkWho(user_query):
+            # response_text = "Sorry I couldnt find the information you wanted " + "( "+classifier_label+" )"
+            # response_text = self.no_response
+
+        return response_text, redis_data
+
+    def callWorker(self, classifier_label, data_to_send, user_query, redis_data):
+        response_text = ""
+        comp_data = redis_data["company_dict"]
+        company_id = ""
+        if comp_data: company_id = comp_data[0]["id"]
+    
+        platform_cache = self.cache_obj.getTabData(classifier_label, company_id)
+
+        # if classifier_label in redis_data["fetched_data"] and redis_data["fetched_data"][classifier_label] and classifier_label in self.callFeatureFunc:
+        if platform_cache:
+            print "^-"*50, "data from platform cache"
+            # data = redis_data["fetched_data"][classifier_label]
+            # replica_data = redis_data["fetched_data"][classifier_label+"_replica"]
+            data = platform_cache.get("company_data", {})
+            if classifier_label == "finance" :
+                replica_data = platform_cache["replica"].get("company_data",{})
+            else:
+                replica_data = platform_cache.get("replica", {})
+
+            redis_data["query_details"]["company_id"] = company_id
+            redis_data["query_details"]["data_json"] = data
+            redis_data["query_details"]["replica_data"] = replica_data
+
+            response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
+            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, "", redis_data)
+            redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
+        else:
+            try:
+                print "calling " + classifier_label +" worker..."
+                worker_name = str(self.worker_name_config[classifier_label])
+                if classifier_label in ["geographic", "recent_development", "overview", "swot"]:
+                    worker_name = "tata_source_caller"
+                self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
+                response_text = self.no_response
+                self.callRemainingWorkers(company_id, data_to_send, classifier_label)
+            except Exception, e:
+                print traceback.format_exc()
+        return response_text, redis_data
+
+    def callAllWorkers(self, data_to_send):
+        try:
+            print "in multi job submit"
+            useless_list = []
+            list_of_jobs = []
+            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor"]:
+                data_to_send["classifier"] = keys
+                worker_name = str(self.worker_name_config[keys])
+                print keys
+                if keys in ["geographic", "recent_development", "overview", "swot"]:
+                    worker_name = "tata_source_caller"
+                print "calling", worker_name
+                self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background= True)
+        except Exception, e:
+            print "Exception Occurred in gearman calls for calender", e
+            data_present_flag = False
+
+    def callRemainingWorkers(self, company_id, data_for_gjob, current_worker):
+        print "calling remaining workers to fetch and store company data in redis"
+        redis_obj_platform_data = redis.StrictRedis(host='localhost', port=6379, db=5)
+        all_redis_keys = redis_obj_platform_data.keys()
+        existing_comp_data = [re.sub(r''+company_id+r'_','',key) for key in all_redis_keys if re.findall(r''+company_id+r'_',key)]
+        existing_comp_data.append(current_worker)
+        data_for_cache = deepcopy(data_for_gjob)
+        data_for_cache["query"] = ""
+        data_for_cache["channel"] = "save_cache"
+        data_for_cache["ppt_found"] = False
+        data_for_cache["feedback_flag"] = False
+        all_worker_list = ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor"]
+        remaining_workers = list(set(all_worker_list) - set(existing_comp_data))
+        for keys in remaining_workers:
+            data_for_cache["classifier"] = keys
+            worker_name = str(self.worker_name_config[keys])
+            if keys in ["geographic", "recent_development", "overview", "swot"]:
+                worker_name = "tata_source_caller"
+            print "\tcalling", keys,"worker"
+            self.gm_client.submit_job(worker_name, json.dumps(data_for_cache), background= True)
+        del redis_obj_platform_data
+
+    def personReport(self, query, person_name, company_name):
+        query_split, person_name_split = [],[]
+        query, person_name = query.lower(),person_name.lower()
+        query = re.sub('[^A-Za-z]+', ' ', re.sub(''''s''', '', re.sub('\s+', ' ', query)))
+        all_keys,specific_keys = ["he", "she", "her", "his", "him", "their"], ["employees","employee","staff","chairmain","chairperson","person","people","peoples","persons","members","member","workers","worker", "executive"]
+        query_split.extend(query.split()),person_name_split.extend(person_name.split())
+        person_info = True if (person_name and ((person_name in query) or list(set(query_split).intersection(person_name_split)) or list(set(query_split).intersection(all_keys)))) else True if (list(set(query_split).intersection(specific_keys))) else False
+        return person_info
+
+    def handleReport(self, json_data, redis_data):
+        if redis_data["query_context"]:
+            query = redis_data["query_context"]
+        else:
+            query = json_data["query"]
+        comp_data = redis_data["company_dict"]
+        company_id = comp_data[0]["id"]
+        company_name = comp_data[0]["company_name"]
+        person_name = redis_data["person_name"]
+        data_to_send = {
+            "company_data" : comp_data,
+            "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
+            "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
+            "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
+            }
+        if not self.personReport( query, person_name, company_name):
+            comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
+            # flag, pptname = self.pptExistenceVerifier(company_id)
+
+            data_to_send = {
+                            "company_data" : comp_data,
+                            "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
+                            "req_obj_discover" : pickle.dumps(self.req_obj_discover),
+                            "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
+                            "socket_id" : json_data["uId"],
+                            "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
+            }
+            # if flag:
+            #     mod_company_id = company_id.replace("/","@FORWARD@")
+            #     ppt_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/docs/All/" + mod_company_id + "/"+ pptname + ".pptx"
+            #     response_text = "Please get the Report of <b>"+ company_name +"</b> here: " + ppt_path
+            # else:
+            print "Calling all workers to generate PPT"
+            self.callAllWorkers(data_to_send)
+            response_text = "We are generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company"
+        else:
+            ppt_flag, person_ppt_name = self.personPptExistenceVerifier(person_name, company_id)
+            print "Person PPT found: ", ppt_flag, person_ppt_name
+            if ppt_flag:
+                url_link = "docs/" + "".join(str(person_ppt_name).partition("profile_ppts")[1:]).replace(" ","%20")
+                ppt_name_show = url_link.split("/")[-1]
+                download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
+                # response_text = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str("7054")+"/"+ url_link
+                response_text = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
+                response_text = response_text + download_ppt
+            else:
+                data_to_send["query"] = query
+                data_to_send["ppt_flag"] = True
+                data_to_send["person_ppt_call"] = True
+                data_to_send["classifier"] = "overview"
+                print "Calling overview worker for person ppt"
+                self.gm_client.submit_job("tata_source_caller", json.dumps(data_to_send), background = True)
+                response_text = "Data extraction has been started for <b>" + str(person_name) + "</b>"
+        return response_text
+
+
+    def askCompany(self):
+        ask_query = random.choice(["Can you please provide company name?", "Please help me with a company name!","Please provide a company name!"])
+        return ask_query
+
+    def askClasifierLabel(self, label_options):
+        buttons = ""
+        for btn_id, btn_name in enumerate(label_options):
+            show_btn_name = btn_name.replace("_", " ")
+            show_btn_name = show_btn_name.title()
+            buttons += '''<input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' selection-type= 'classifier'  comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' /> '''
+
+            # buttons += '''<br><input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' /><br>'''
+        response_text = "Can you please specify the section you are looking for?<br>" + buttons
+        return response_text
+
+    def validateCompanyOptions(self, company_list, company):
+        company = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',company))
+        company_info_list = company_list
+        if len(company_list)>1:
+            if len(company.split())>1:
+                company_split = company.strip().lower().split()
+                bigrams = [" ".join(word) for word in zip(company_split, company_split[1:])]
+                company_info_list = [ each for each in company_list if any(map(lambda x: x in re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',each["company_name"])), bigrams))]
+            else:
+                company_info_list = [each for each in company_list if company in re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',each["company_name"]))]
+        return company_info_list
+
+    def classifyQuery(self, redis_data, user_query):
+        user_query = redis_data['classifier_user_query']
+        # query = self.replaceCompanyName(redis_data, user_query)
+        print "Query: ", user_query
+        if redis_data["person_name"]:
+            user_query = user_query.replace(redis_data["person_name"], "person")
+        classifier_label_list= self.classifier_obj.test(user_query)
+        redis_data["query_context"] = user_query
+        return classifier_label_list
+
+    def replaceCompanyName(self, redis_data, user_query):
+        query = user_query.strip().lower()
+        query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 ]', ' ', query))
+        person = str(redis_data["person_name"]).strip().lower()
+        company = str(redis_data["company_name"]).strip().lower()
+        company = re.sub(' +',' ', re.sub('[^A-Za-z0-9 ]', ' ', company))
+        if company:
+            query = re.sub(r'\b(' + '|'.join(company.split()) + r')\b', "company", query)
+        if person:
+            query = re.sub(r'\b(' + '|'.join(person.split()) + r')\b', "person", query)
+        return query
+
+    def callAlice(self, query, topic = "unknown"):
+        result = "0"
+        query = re.sub("\!", "", query)
+        user_data = {'query':query, 'topic':topic}
+        job_request = self.gm_client.submit_job(str(self.config["alice"]), json.dumps(user_data))
+        if job_request and job_request.complete:
+            result = job_request.result
+        return result
+
+    def pptNameCreator(self,pptName):
+        pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
+        # pptName = re.sub(r'\s',r'',pptName)
+        return pptName
+
+    def pptExistenceVerifier(self, company_id):
+        found_ppt = False
+        ppt_name = ""
+        mongo_obj = MongoClient()
+        db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
+        mongo_doc = db.find_one({"company_id":company_id})
+        mongo_obj.close()
+        mod_company_id = company_id.replace("/","@FORWARD@")
+        if mongo_doc:
+            ppt_path = "web/docs/All/"+mod_company_id
+            if not os.path.exists(ppt_path) : os.makedirs(ppt_path)
+            if str(mongo_doc["ppt_name"])+".pptx" in os.listdir(ppt_path+"/"):
+                found_ppt = True
+                ppt_name = mongo_doc["ppt_name"]
+            else:
+                _ = db.delete_one({"company_id":company_id})
+            if not os.listdir(ppt_path+"/"):
+                os.rmdir(ppt_path)
+        return found_ppt, ppt_name
+
+    def personPptExistenceVerifier(self, name, company_id):
+        flag = False
+        ppt_link = ""
+        try:
+            mongo_obj = MongoClient()
+            coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
+            name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
+            return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
+            mongo_obj.close()
+            if return_value and "link" in return_value and os.path.exists(return_value["link"]):
+                flag = True
+                ppt_link = return_value["link"]
+                if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
+                    self.savePDF(ppt_link)
+        except Exception as e:
+            print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
+        return flag, ppt_link
+
+    def savePDF(self, ppt_path):
+        try:
+            if ppt_path.startswith("/doc"):
+                ppt_path = "web" + ppt_path
+            os.system('unoconv ' + ppt_path)
+            print "ppt converted into pdf and saved successfully"
+        except Exception, e:
+            print "Error in savePDF:\n", traceback.format_exc()
+
+    def getpptName(self,company_name):
+        pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
+        pptName = pptName.strip("_").replace(" ", "_") + "_BGR"
+        return pptName
+
+    def writeChatLog(self, query, response, redis_data , timestamp, remote_ip = ""):
+        print "in writeChatLog"
+        try:
+            today = time.strftime("%d%m%Y")
+            if not os.path.exists("logs/" + today):
+                os.makedirs("logs/" + today)
+            if os.path.exists("logs/"+ today +"/querylog.txt"):
+                fs = open("logs/"+ today+"/querylog.txt", "a")
+            else:
+                fs = open("logs/"+ today+ "/querylog.txt", "w+")
+            if redis_data["company_dict"]:
+                log_name = redis_data["company_dict"][0]["company_name"]
+            else:
+                log_name = ""
+            timestamp = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(timestamp)/1000))
+            log_data = {"query":query,
+                        "ip":remote_ip,
+                        "timestamp":timestamp,
+                        "response":response,
+                        "company_name":log_name,
+                        "person":redis_data["person_name"]}
+            stringtowrite = json.dumps(log_data)
+            fs.write(stringtowrite.encode("utf-8")+"\n")
+            fs.write("\n")
+            fs.close()
+        except Exception as e:
+            print "Exception occurred", e
+            print traceback.format_exc()
+
+    def handlePersonTypeQuery(self, data_to_send, redis_data, user_query, session_id):
+        response_text = self.no_response
+        company_id = ""
+        if "company_dict" in redis_data and redis_data["company_dict"]:
+            company_id = redis_data["company_dict"][0]["id"]
+
+        platform_cache = self.cache_obj.getTabData("people", company_id)
+
+        if platform_cache and "company_data" in platform_cache and platform_cache["company_data"]:
+            try:
+                ppl_dict = platform_cache["company_data"]["people_data"]["company_data"]
+            except Exception as e:
+                ppl_dict = {}
+            redis_data["query_details"]["company_id"] = company_id
+            redis_data["query_details"]["data_json"] = ppl_dict
+            redis_data["query_details"]["replica_data"] = platform_cache["replica"]
+            response_text, redis_data, catched_keywords = personQueries(ppl_dict, redis_data, user_query, session_id)
+            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, redis_data["company_dict"], catched_keywords, session_id, redis_data)
+            redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
+        else:
+            print "------------------Submitting job to getKeyPeople--------"
+            self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)
+            self.callRemainingWorkers(company_id, data_to_send, "people")
+        return response_text, redis_data
+
+    def checkWho(self, query):
+        return_flag = False
+        query = query.lower()
+        query = re.sub(r'\s+', ' ', query)
+        query = query.strip()
+        who_list = [ 'can you tell me who', 'tell me who', 'tell who', 'can you tell who']
+        if (query.startswith('who') or re.search(r''+'|'.join(who_list), query)):
+            return_flag = True
+        return return_flag
+
+    def patternCleaner(self, response, channel = "ui"):
+        patternResponse = response["response_text"]
+        patternResponse = patternResponse.replace('([(','<')
+        patternResponse = patternResponse.replace(')])','>')
+        if "@" not in response["sessionId"]:
+            patternResponse = patternResponse.replace('\n', '<br>')
+        else:
+            patternResponse = patternResponse.replace('<br>','\n')
+        return patternResponse
+
+    def resetPersonContext(self, redis_data):
+        redis_data["person_name"] = ""
+        redis_data["fetched_data"]["person_profile"] = {}
+        return redis_data
+
+    def update_company_dashboard(self, company_dict, person_name, qid):
+        try:
+            if company_dict:
+                data_for_dashboard = {
+                    "person_name": person_name,
+                    "company": company_dict[0]["company_name"],
+                    "country": company_dict[0]["country"],
+                    "city": company_dict[0]["city"],
+                    "qid": qid,
+                    "flag": False
+                }
+                print json.dumps(data_for_dashboard, indent=4)
+                socketIO.emit("update_query_bot", data_for_dashboard)
+        except Exception, e:
+            print "Exception in update_company_dashboard:\n", traceback.format_exc()
+
+    def checkCompanyContactQuery(self, company_name, query):
+        flag = False
+        company_name = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',company_name.strip().lower()))
+        query = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',query.strip().lower()))
+        if company_name:
+            query = re.sub(r'\b'+re.escape(company_name) + '\b',' ',query)
+        phrase_pat=  [
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|for|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
+            "(?:list|details?) ?(?:of|for|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|) ?(?:of|for|)",
+            "(?:persons?|arrange|people|executives?|administrator|boss|chief|manager|heade|somebody) to (?:contact|approach)",
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|)",
+            "(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no|add|addresse?s?|) ?(?:details?|list|of|for|info|information)"
+        ]
+        for pattern in phrase_pat:
+            if re.search(pattern,query):
+                flag = True
+                break
+        return flag
+
+    def getContacts(self, company_name, response):
+        response_text = ""
+        data_json = {}
+        attributes = {
+                "json_type": "contacts_list",
+                "attributes_data": {
+                    "inner_keys": []
+                }
+            }
+        try:
+            mongo_obj = MongoClient()
+            people_db = mongo_obj["tata_comm"]
+            people_collection = people_db["tata_people_profile"]
+            check_keys = ["email", "mobile","phone","fax","address"]
+            valid_profiles = []
+            res_profiles = people_collection.find({"company":{'$regex':r"^"+company_name+r"$", "$options":'i'}})
+            for each in res_profiles:
+                contact_field = each["info"]["contact"]
+                if "address_dict" in contact_field:
+                    del contact_field["address_dict"]
+                present_valz = {k: ", ".join(v) if isinstance(v, list) else v for k,v in contact_field.items() if k in check_keys}
+                if present_valz:
+                    present_valz.update({"name":each["name"], "position": each["info"]["profile"]["position"]})
+                    try:
+                        if any(map(lambda x: present_valz[x] if x in present_valz else "", check_keys)):
+                            valid_profiles.append(present_valz)
+                    except Exception as e:
+                        continue
+            print "Contact List =====>", len(valid_profiles)
+            if valid_profiles:
+                attributes["attributes_data"]["inner_keys"].append("contacts")
+                data_json = {
+                    "contacts": valid_profiles
+                }
+                header = "These are some contacts of <b>"+str(company_name).title()+"</b>: "
+                contacts_resp = ""
+                excel_resp = ""
+                for person in valid_profiles[:3]:
+                    for contact_key, contact_value in person.items():
+                        if contact_value:
+                            contacts_resp += "<br><b>" + str(contact_key).title() + "</b>: " + contact_value
+                    contacts_resp += "<br>"
+    
+                excel_link = write_contacts(company_name, valid_profiles)
+                if excel_link:
+                    # old_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/"
+                    excel_path = "docs/contacts/" + excel_link
+                    excel_resp = '<br><a href="' + excel_path + '"><img src="images/bot/excel.png" alt="Download Contacts" /></a><br><b><a href="' + excel_path + '">' + excel_link + '</a></b>'
+                response_text = header + "<br>" + contacts_resp + excel_resp
+            del mongo_obj
+        except Exception, e:
+            print "Error in getContacts:\n", traceback.format_exc()
+        response["response_text"] = response_text
+        response["attributes"] = attributes
+        response["data_json"] = data_json
+        return response
+
+    # def companyNameMatcher(self, searched_name, fetched_name):
+    #     matched_flag = False
+    #     searched_comp = self.cleaner_obj.synonymsMatch(searched_name, True)
+    #     fetched_comp = self.cleaner_obj.synonymsMatch(fetched_name, True)
+    #     if partial_ratio(searched_comp, fetched_comp) > 70:
+    #         matched_flag = True
+    #     return matched_flag
+
+if __name__ == '__main__':
+    obj = TataChatProcessor()
+    print "waiting for call"
+    obj.gm_worker.work()

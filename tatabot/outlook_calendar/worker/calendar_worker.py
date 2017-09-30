@@ -5,6 +5,7 @@ import traceback
 import datetime
 from pytz import timezone
 import gearman
+import time
 from copy import deepcopy
 from socketIO_client import SocketIO
 from tatabot.outlook_calendar.helper.setter_calendar import TcsCalendar
@@ -159,20 +160,10 @@ class RenewAccessToken(object):
         return formatted_events_json
 
     def renewAccessToken(self,cookies_dict):
-        current_time_obj = datetime.datetime.now().replace(tzinfo=timezone('Asia/Kolkata'))
-        current_time_obj = current_time_obj.strftime("%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
+        current_time_obj = time.time()
         if "expiry_date" in cookies_dict:
-            try:
-                expiration_time_obj = datetime.datetime.strptime(cookies_dict["expiry_date"], "%a %b %d %Y %H:%M:%S GMT+0530 (%Z)")
-            except Exception:
-                expiration_time_obj = datetime.datetime.strptime(cookies_dict["expiry_date"], "%a %b %d %Y %H:%M:%S GMT+0530 (LMT)")
-            mod_current_time_obj = datetime.datetime.strptime(current_time_obj, "%a %b %d %Y %H:%M:%S GMT+0530 (LMT)")
-            mod_expiration_time_obj = expiration_time_obj - datetime.timedelta(minutes = 05)
-            print "mod_expiration_time_obj ",mod_expiration_time_obj," and ","mod_current_time_obj ",mod_current_time_obj
-            elapsedTime = mod_current_time_obj - mod_expiration_time_obj
-            diff_min_sec = divmod(elapsedTime.total_seconds(), 60)
-            diff_min = diff_min_sec[0] if diff_min_sec else 60
-            if diff_min > 58:
+            expiration_time_obj = cookies_dict["expiry_date"]
+            if (current_time_obj - expiration_time_obj) > 3500:
                 print "Access Token Renew"
                 dictToSend = deepcopy(cookies_dict)
                 socketIO.emit('tata_calender_renew_access_token', dictToSend)

@@ -5,6 +5,7 @@ import os
 # import pythonwhois
 # from helper.getCompanyNameBySqarql import check_company_name
 import datetime
+import time
 import pytz
 import shutil
 from copy import deepcopy
@@ -63,6 +64,7 @@ class TcsCalendar(object):
         return flag
 
     def duplex_database(self,domain_name,perform_task,company_details):
+        contented = False
         company_name = city = country = ""
         plea = {}
         plea["perform_task"] = perform_task
@@ -71,8 +73,14 @@ class TcsCalendar(object):
         plea["company_details"] = company_details
         response = self.mongo_obj.duplexCalendarDomainDB(plea)
         if response:
+            print "Got The Company Name From DataBase"
             company_name,city,country = response["company_name"],response["city"],response["country"]
-        return company_name,city,country
+            crawled_timestamp = response.get("crawled_timestamp",0)
+            if (crawled_timestamp - time.time()) > 5260000:
+                contented = False
+            else:
+                contented = True
+        return company_name,city,country,contented
 
     def getCompanyName(self, mail_id = ""):
         try:
@@ -86,20 +94,21 @@ class TcsCalendar(object):
                     domain_name = domain_name[0]
             if domain_name:
                 print "Searching Company Name In DataBase"
-                company_name,city,country =  self.duplex_database(domain_name,"READ",{})
-                # if company_name:
-                #     print "Got The Company Name From DataBase"
-                # else:
-                #     print "Call To API"
-                #     company_name,city,country = self.company_api.companyAPI(domain_name)
-                #     company_details = {
-                #         "company_name" : company_name,
-                #         "city" : city,
-                #         "country" : country,
-                #         "company_domian" : domain_name
-                #     }
-                #     print "Storing In DataBase"
-                #     self.duplex_database(domain_name,"STORE",company_details)
+                company_name,city,country,contented =  self.duplex_database(domain_name,"READ",{})
+                if contented:
+                    print "Selected DataBase Data"
+                else:
+                    print "Call To API"
+                    company_name,city,country = self.company_api.companyAPI(domain_name)
+                    company_details = {
+                        "company_name" : company_name,
+                        "city" : city,
+                        "country" : country,
+                        "company_domian" : domain_name,
+                        "crawled_timestamp" : time.time()
+                    }
+                    print "Storing In DataBase"
+                    self.duplex_database(domain_name,"STORE",company_details)
             # details = pythonwhois.get_whois(domain_name)
             # if "contacts" in details and details["contacts"]:
             #     for key in details["contacts"]:

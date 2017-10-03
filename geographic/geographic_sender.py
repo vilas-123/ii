@@ -129,8 +129,8 @@ class GeographicSender(object):
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
                 data_changed = [ True ]
 
-        
-        
+
+
         if not ppt_found_flag and not "ppt_flag" in data_dict :
             if not all(len(val)>0 for k, val in old_geo.iteritems()):
                 old_geo = {}
@@ -172,10 +172,11 @@ class GeographicSender(object):
                                                         "company_name": company_name,
                                                         "crawled_timestamp" : timestamp,
                                                         "source_name" : "kable",
-                                                        "sId" : socket_id})
+                                                        "sId" : socket_id,
+                                                        "company_id": company_id})
 
         elif channel not in ["SFB"] and any(data_changed):
-            socketIO.emit('tata_geographic_presence', {'geographic_presence_data': {}, "sId" : socket_id})
+            socketIO.emit('tata_geographic_presence', {'geographic_presence_data': {}, "sId" : socket_id,"company_id": company_id})
         elif  any(data_changed):
             # return json.dumps(geographic_presence)
 

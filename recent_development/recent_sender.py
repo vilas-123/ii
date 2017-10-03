@@ -124,7 +124,7 @@ class RecentDevSender(object):
             if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
                 data_changed = [ True ]
 
-            
+
             if not ppt_found_flag and not "ppt_flag" in data_dict :
 
                 data_for_ppt = {
@@ -162,10 +162,11 @@ class RecentDevSender(object):
                                                             "company_name": company_name,
                                                             "crawled_timestamp" : timestamp,
                                                             "source_name" : "kable",
-                                                            "sId" : socket_id})
+                                                            "sId" : socket_id,
+                                                            "company_id": company_id})
 
             elif channel not in ["SFB"] and any(data_changed):
-                socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id})
+                socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id,"company_id": company_id})
             elif any(data_changed):
                 # return json.dumps(recent_development)
 
@@ -316,7 +317,7 @@ class RecentDevSender(object):
                 if sorted_news.has_key(keyword):
                     pass
                 else : sorted_news.update({keyword : []})
-            
+
             # grouped = 0
             # if grouping_flag == 0 and sorted_news:
             #     keyword_matched_news=[]
@@ -327,7 +328,7 @@ class RecentDevSender(object):
             #         keyword_matched_news += value
             #     sorted_news = {'keyword': keyword_matched_news,'others':other_news}
             #     grouped = 1
-            # 
+            #
             # if grouped == 1:
             #     new_d = []
             #     d = sorted_news.get('keyword')
@@ -341,7 +342,7 @@ class RecentDevSender(object):
             #         new_d.append(news_dict)
             #     if new_d: sorted_news.update({'keyword':sorted(new_d, key=lambda k: k['keyword_count'], reverse=True)})
             #
-            
+
             news_year_list = news.keys()
             for year in news_year_list:
                 grouped_news = []
@@ -365,7 +366,7 @@ class RecentDevSender(object):
                     for i in grouped_news_id:
                         n = [x.get('news','') for x in news_list_dict if x['news_id']== i]
                         if n : grouped_news.append(n[0])
-                    if grouped_news :formated_sorted_news.update({str(year):grouped_news})     
+                    if grouped_news :formated_sorted_news.update({str(year):grouped_news})
         return formated_sorted_news
 
 

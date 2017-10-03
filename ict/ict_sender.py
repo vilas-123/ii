@@ -77,20 +77,35 @@ class IctSender(object):
         try:
             result = []
             if "kable" in di and "pivotal" in di and di["kable"] and di["pivotal"]:
-                if di["kable"].values() and di["pivotal"].values() and di["kable"].keys()[0].split("net_result:")[1].split("@#@")[0] != di["pivotal"].keys()[0].split("net_result:")[1].split("@#@")[0] and any(di["pivotal"].values()[0].values()) and any(di["kable"].values()[0].values()):
+                if di["kable"].values() and di["pivotal"].values() and di["kable"].keys()[0].split("net_result:")[1].split("@#@")[0] != di["pivotal"].keys()[0].split("net_result:")[1].split("@#@")[0] and all(di["pivotal"].values()[0].values()) and any(di["kable"].values()[0].values()):
                     result = sorted(di.items(), key = lambda x : int(x[1].keys()[0].split("net_result:")[1].split("@#@")[0] if isinstance(x[1],dict) else -int(str(x[1]))), reverse = True)
                     source_name, data_dict = result[0][0], result[0][1]
+                elif di["kable"].values() and di["pivotal"].values() and di["kable"].keys()[0].split("net_result:")[1].split("@#@")[0] != di["pivotal"].keys()[0].split("net_result:")[1].split("@#@")[0] and any(di["pivotal"].values()[0].values()) and any(di["kable"].values()[0].values()):
+                    result = sorted(di.items(), key = lambda x : int(x[1].keys()[0].split("net_result:")[1].split("@#@")[0] if isinstance(x[1],dict) else -int(str(x[1]))), reverse = True)
+                    source_name, data_dict = result[0][0], result[0][1]
+                    if source_name in ["pivotal"]:
+                        pivotal_key = filter(lambda key : "@#@" in key ,di["pivotal"].keys())
+                        if pivotal_key:
+                            pivotal_key = pivotal_key[0]
+                            empty_keys = filter(lambda key : key in data_dict[pivotal_key] and not data_dict[pivotal_key][key],['byFunction','bySegment', 'byChannel'])
+                            data_dict[pivotal_key].update(dict(map(lambda key:(key,di["kable"].values()[0][key]) if key in di["kable"].values()[0] else (key, di["pivotal"].values()[0][key]),empty_keys)))
             # print json.dumps(di, indent = 4)
             # for key in di:
 
             if not result:
-                if "pivotal" in di and di["pivotal"] and di["pivotal"].values() and any(di["pivotal"].values()[0].values()):
-                    source_name, data_dict = "pivotal", di["pivotal"]
-                elif "kable" in di and di["kable"] and di["kable"].values() and any(di["kable"].values()[0].values()):
+                if "kable" in di and di["kable"] and di["kable"].values() and any(di["kable"].values()[0].values()):
                     source_name, data_dict = "kable", di["kable"]
+                elif "pivotal" in di and di["pivotal"] and di["pivotal"].values() and any(di["pivotal"].values()[0].values()):
+                    pivotal_key = filter(lambda key : "@#@" in key ,di["pivotal"].keys())
+                    if pivotal_key:
+                        pivotal_dict = di["pivotal"][pivotal_key[0]]
+                        pivotal_selected_keys = filter(lambda key:pivotal_dict[key] or key in ["source_link"],pivotal_dict.keys())
+                        di["pivotal"][pivotal_key[0]] = dict(list(map(lambda selected_key : (selected_key,pivotal_dict[selected_key]),pivotal_selected_keys)))
+                        source_name, data_dict = "pivotal", di["pivotal"]
         except Exception as e:
             print "\n Error in sort Data : ", traceback.format_exc()
         return source_name, data_dict
+
 
     def main(self, job, gearman_job):
         print "working................"
@@ -178,7 +193,7 @@ class IctSender(object):
             ppt_found_flag = json_data.get("ppt_found", False)
 
             if not ppt_found_flag and not "ppt_flag" in json_data:
-                
+
                 data_for_ppt = {
                             "data" : data_Visualize_dict,
                             "company_data": json_data.get("company_data",[]),
@@ -196,7 +211,7 @@ class IctSender(object):
 
             if data_Visualize_dict:
 
-                
+
                 if json_data["channel"] in ["SFB"] and any(data_changed):
                     # return json.dumps(data_Visualize_dict)
                     if "ppt_flag" in json_data:
@@ -220,7 +235,7 @@ class IctSender(object):
             elif json_data["channel"] not in ["SFB"] and any(data_changed):
                 print "\n inside blank response : ", data_Visualize_dict
                 print "Response sent ....."
-                socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"]})
+                socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"],"company_id": comp_id})
             elif any(data_changed):
                 # return json.dumps(data_Visualize_dict)
                 if "ppt_flag" in json_data:
@@ -229,7 +244,6 @@ class IctSender(object):
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()
-
 
         return json.dumps({})
 

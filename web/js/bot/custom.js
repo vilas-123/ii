@@ -115,6 +115,9 @@ $(document).ready(function() {
     });
 
 
+    
+
+
   // replace cloud images respective to time(on day/night)
   var time = new Date();
   var hour = time.getHours();

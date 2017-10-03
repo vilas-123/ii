@@ -378,7 +378,7 @@ var Messenger = function () {
 
 
 function viewPdf(url){
-  if (!url) {
+  if (url) {
 
     try {
       $('.right_sec').show();
@@ -396,7 +396,7 @@ function viewPdf(url){
         pageNum = 1,
         pageRendering = false,
         pageNumPending = null,
-        scale = 0.63,
+        scale = 0.58,
         canvas = document.getElementById('the-canvas');
         console.log(canvas);
         var ctx = canvas.getContext('2d');
@@ -522,9 +522,9 @@ var BuildHTML = function () {
 
   clearHtml();
 
-  // setTimeout(function(){
-  //     viewPdf();
-  // }, 2000);
+   // setTimeout(function(){
+   //    viewPdf('23Aug2016_Tata Steel_Stock Analysis Study.pdf');
+   // }, 2000);
 
   // $("#pdf_show").html("");
 
@@ -542,19 +542,83 @@ var BuildHTML = function () {
   });
 
 
+  function create_PDF_cart(data){
+   var html = '';
+  if (checkObject(data)) {
+    $('#pdfIcon').show();
+    html += '<div class="pdfContaier"><ul>';
+    var key;
+    for(var row in data){      
+        key = Object.keys(data[row]);
+        html +=  '<li class="pdfName">'+key+'</li>';
+        html +=  '<li class="selectedPageNo">'+data[row][key].join()+'</li>';
+    }
+                                                           
+    html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';
+  }
 
+  $('#PDF_container').html(html);
+}
+
+
+var count_f = 0;
 $(document).ready(function () {
 
+  $(window).on('click', function(){
+           $('#pdfContainer').hide();
+           count_f=0;
+  });
+
+  $('#pdfContainer').on('click', function(e){
+           e.stopPropagation();
+  });
+
   // added for demo only
-  $(document).on('click','.historyBtn',function(){
-      var ppt = JSON.parse(localStorage.getItem("ppt_data"));
+  $('#pdfContainer').on('click','.download_pdf',function(event){            
+      var ppt = JSON.parse(localStorage.getItem("ppt_data"));          
+      console.log('download');
 
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
           localStorage.removeItem("ppt_data");
+
+      
       }
 
+      $('#pdfIcon').hide();
+      $('#pdfContainer').hide();
+      count_f = 0;
+
+
   });
+
+
+
+  //pdf data integration and transactions
+    
+    $('#pdfIcon').on('click', function(event){
+      event.stopPropagation();
+            if(count_f==0){
+                  $('#pdfContainer').show();                  
+                  count_f=1;
+            }else if(count_f==1){
+                  $('#pdfContainer').hide();                  
+                  count_f=0;
+            }
+
+    });
+
+    $('#closePdfContainer').on('click' , function(){
+                  $('#pdfContainer').hide();                  
+                  count_f=0;
+      });
+
+    
+
+    
+
+
+
   // event for select ppt slide
   $(document).on("click", ".sel-ppt-btn", function(){
 
@@ -595,8 +659,10 @@ $(document).ready(function () {
   }
   if (checkObject(ppt_data)) {
     // TODO: add to menu
-    console.log("data of ppt",ppt_data);
+    console.log("data of ppt",ppt_data); 
+    create_PDF_cart(ppt_data);   
     localStorage.setItem("ppt_data",JSON.stringify(ppt_data));
+
   }
   });
 
@@ -738,7 +804,7 @@ $(document).ready(function () {
  // resize textbox
   function resize_all(){
        var ht = $('#input').outerHeight() ;
-       //jQuery('.bottom').css('height', ht + 5);
+       jQuery('.bottom').css('height', ht + 5);
        jQuery('#send').css('bottom', ((ht * 50)/100) - 17);
        jQuery('#mic').css('bottom', ((ht * 50)/100) - 13);
      }
@@ -747,10 +813,10 @@ $(document).ready(function () {
             resize_all();
           });
           function inital(){
-                //jQuery('.bottom').css('height', 68);
+                jQuery('.bottom').css('height', 61);
                 jQuery('#send').css('bottom', 11);
                 jQuery('#mic').css('bottom', 14);
-                //jQuery('#input').css('height', 40);
+                jQuery('#input').css('height', 61);
               }
   function sendMessage() {
     var text = $input.val().replace(/\n/, '');

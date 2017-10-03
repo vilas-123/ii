@@ -99,7 +99,7 @@ $(document).ready(function() {
 
       
       $(".chat-window").height(Height - 30);
-      $(".right_sec , .wrapper_graph").height(WindowHeight - 240);
+      $(".right_sec , .wrapper_graph").height(WindowHeight - 80);
       $('.rightCol').height(WindowHeight);
 
     $(window).resize(function(){
@@ -109,7 +109,7 @@ $(document).ready(function() {
       // console.log("windowHe++", WindowHeight , headerHeight , Height);
 
       $(".chat-window").height(Height - 30);
-      $(".right_sec").height(WindowHeight - 240);
+      $(".right_sec").height(WindowHeight - 80);
       $('.rightCol').height(WindowHeight);
 
     });
@@ -1173,14 +1173,14 @@ nv.addGraph(function() {
         .call(chart);
 
     chart.pie.dispatch.on('renderEnd', function() {
-      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
-      d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333")  ;
+      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333");
+      d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;
     });
 
 
 
      nv.utils.windowResize(function(){chart.update; d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
-     d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333")  ;});
+     d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;});
   return chart;
 });
 

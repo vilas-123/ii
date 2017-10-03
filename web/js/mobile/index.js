@@ -123,6 +123,18 @@ function clearHtml() {
         $(".source_links").html(source_links);
     }
   }
+
+function statusToShow(){
+    var status = stats.status;
+    if (status == true) {
+      $('.status').removeClass('online , offline');
+      $('.content').find('.message-wrapper').last().find('.circle-wrapper').find('.status').addClass('online');
+    }else if (status == false){
+      $('.status').removeClass('online , offline');
+      $('.content').find('.message-wrapper').last().find('.circle-wrapper').find('.status').addClass('offline');
+  }
+  }
+
 function changeStats(stats) {
     var status = stats.status;
     console.log("going ot change status")
@@ -131,6 +143,8 @@ function changeStats(stats) {
     } else {
         $(".communications_status").attr("src","images/mobile/red-dot.png");
     }
+
+    statusToShow();
 }
 
 
@@ -357,7 +371,7 @@ var BuildHTML = function () {
 //<div class="time">2.00 PM</div>
   BuildHTML.prototype._build = function _build(text, who) {
 
-    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated"></div>\n              <div class="' + this.textWrapper + '"></div>\n            <div class="clear"></div></div>';
+    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated"><div class="status"></div></div>\n              <div class="' + this.textWrapper + '"></div>\n            <div class="clear"></div></div>';
   };
 
   BuildHTML.prototype.me = function me(text) {
@@ -407,12 +421,15 @@ $(document).ready(function () {
   var $content = $('#content');
   var $inner = $('#inner');
   var myclick = $('#myclick');
+  
+  
 
   function safeText(text, time) {
     $content.find('.message-wrapper').last().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
     $content.find('.message-wrapper').last().find('.time-div').html(time);
     $content.find('.them').last().find('.text-wrapper').addClass('bounceIn').addClass('animated');
     $content.find('.me').last().find('.text-wrapper').addClass('bounceIn').addClass('animated');
+    statusToShow();
   }
 
   function animateText() {

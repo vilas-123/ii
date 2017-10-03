@@ -305,6 +305,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
     width: calc(100% - 120px);
     position: relative;
     float: left;
+    padding-right: 40px;
     overflow: auto;
     margin-left: 20px;
     float: left;
@@ -427,11 +428,11 @@ width: 100%;
 .bot-welcome-msg span{ font-weight: 600 }
 
 .filter-wrap {
-    padding: 10px 0px 100px 0px;
-    width: calc(100% - 40px);
+    /*padding: 10px 0px 100px 0px;
+    width: calc(100% - 40px);*/
     border-top: 1px solid #DBE6F0;
-    position: absolute;
-    bottom: 0px;
+    /*position: absolute;
+    bottom: 0px;*/
 
 }
 
@@ -506,20 +507,25 @@ width: 100%;
   border-radius: 50%;
   background: #fefefe url(../../images/bot/icon1.png)  center 4px no-repeat!important;
   box-shadow: 1px 2px 5px 0px rgba(50, 50, 50, 0.6);
+  position: relative;
 }
+.message-wrapper .circle-wrapper .status {bottom: 0px; right: -2px;}
 .time{color: #aec9f4;font-size: 9px; position: absolute;right: 0}
 
 /*<div class="status"></div>*/
-.message-wrapper .circle-wrapper .status{
+ .status{
     content: '';
-    background: url(../../images/bot/status.png) no-repeat!important;
-    width: 14px;
-    height: 14px;
+    width: 10px;
+    height: 10px;
     display: block;
     position: absolute;
-    bottom: 1px;
-    right: 5px;
+    bottom: 0px;
+    right: 2px;
+    border-radius: 15px;
 }
+/*.online {background: green;}*/
+.offline {background: red;}
+
 
 
 
@@ -743,7 +749,7 @@ width: 100%;
 
 }*/
 .financial-sec-outer h4 {text-align: center; font-weight: normal; padding: 20px 0 0 0; margin: 0px;}
-.source_links {/*margin-bottom: 20px;*/}
+.source_links {/*margin-bottom: 20px;*/ text-align: center;}
 .source_links a {color: #999;}
 .annual-graphSec h4 {color: #333;}
 #anual_financial h3 , #quarterly h3 {text-align: center; /*padding-top: 30px;*/ text-align: center;}
@@ -857,7 +863,7 @@ margin-right:8px;
 
 .swot-sec{/*position:relative;*/}
 /*.swot-sec-overlay{position:absolute;top:0px;left:0px;width:100%;height:100%;z-index:9;padding:15px;display:none;}*/
-.swot-sec-overlay {position: fixed; width: 45%; height: 80%; top: 10%; right: 20px; overflow: auto; z-index: 999999; padding: 20px; border:2px solid #fff; display: none;}
+.swot-sec-overlay {position: fixed; width: 45%; height: 80%; top: 40px; right: 20px; overflow: auto; z-index: 999999; padding: 20px; border:2px solid #fff; display: none;}
 .swot-sec-overlay .tab-title{margin:0px 0px 10px;}
 .swot-sec-overlay .tab-title h4{color:#fff;padding:0px 0px 8px;border-bottom-color:#fff;}
 .swot-sec-overlay .tab-title i{color:#fff;float:right;cursor:pointer;}
@@ -1076,7 +1082,7 @@ a.tataCommunicationLogo {
 }
 .usr {color: #333; font-size: 14px; padding: 17px 0;}
 .usr .status { width: 10px; height: 10px;  border-radius: 10px; display: inline-block; margin-left: 5px;}
-.status.online {background: #0ae23d;}
+.them .status.online {background: #0ae23d;}
 .status.offline {background: #666;}
 .notification {width: 20px; height: 20px;  float: right; margin: 0px 20px 0 0; cursor: pointer;
   background: url(../../images/bot/bell-icon.png) center center no-repeat; position: relative; border-radius: 10px;}
@@ -1105,7 +1111,7 @@ a.tataCommunicationLogo {
   margin-top: 30px;
  }
 .wrapper .inner {
-     height: 80%;
+     height: 72%;
 }
 .bottom {
   width: 100%;
@@ -1156,14 +1162,15 @@ a.tataCommunicationLogo {
 }
 .modal-content .form-group {margin-bottom: 0px;}
 .right_sec { 
-      padding: 10px 0px 10px 20px;
+    padding: 40px 0px 40px 40px;
     position: relative;
     background-color: #eef2f6;
-    margin:0px -15px 0 -15px;
+    margin:0px -15px 0px -15px;
     display: none;
+    /*overflow-y: scroll;*/
     
 }
-.right_sec .close {margin: -20px -20px 0 0;
+.right_sec .close {margin: 0px 0px 0px 0px;
   position: absolute;
   right: 7px;
   top: 15px;
@@ -1179,7 +1186,12 @@ svg {margin 0 auto;}
 .accordian_container .panel-heading  a.up-btn , .accordian_container .panel-heading  a.down-btn {padding: 0px;}
 .leftCol {background-color: #CCD6DF;}
 .chatHeader {height: 56px; background-color: #307cbe; margin: 0 -15px; position: relative;}
-.rightCol {background-color: #eef2f6; box-shadow: -3px 6px 12px 0px rgba(50, 50, 50, 0.5); position: relative;}
+.rightCol {
+  position: relative;
+  background-color: #eef2f6; 
+  background: url(../../images/bot/bg1.png) 225px 30px, url(../../images/bot/bg2.png) -57px 0px, url(../../images/bot/bg3.png) bottom center, url(../../images/bot/bg4.png) 400px 0px, #eef2f6 url(../../images/bot/bg5.png) top right; 
+  background-repeat: no-repeat;
+}
 .comp_logo {    font-weight: 700;
     color: #fff;
     float: left;
@@ -1218,6 +1230,10 @@ background-repeat: no-repeat!important;}
 @keyframes rotate {
     from   {transform: rotate(0deg);}
     to  {transform: rotate(20deg);}
+}
+@keyframes rotate2 {
+    from   {transform: rotate(360deg);}
+    to  {transform: rotate(0deg);}
 }
 
 #cloud1 {width: 92px;
@@ -1289,12 +1305,15 @@ background-repeat: no-repeat!important;}
     border-radius: 50%;
     background-color: #fefefe;
     box-shadow: 1px 2px 5px 0px rgba(50, 50, 50, 0.6);
-    overflow: hidden;
     text-align: center;
+    overflow: hidden;
     float: left;
     margin-bottom: 10px;
+    position: relative;
+    background: #fefefe url(../../images/bot/icon1.png)  center 4px no-repeat!important;
 }
 .typingBot img {width: 33px; margin-top: 2px;}
+.typingBot .online {background: #0ae23d;} 
 
 
 

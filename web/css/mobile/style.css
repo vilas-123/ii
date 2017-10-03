@@ -498,11 +498,12 @@ width: 100%;
   border-radius: 50%;
   background: #fefefe url(../../images/mobile/icon1.png)  center 4px no-repeat!important;
   box-shadow: 1px 2px 5px 0px rgba(50, 50, 50, 0.6);
+  position: relative;
 }
 .time{color: #aec9f4;font-size: 9px; position: absolute;right: 0}
 
 /*<div class="status"></div>*/
-.message-wrapper .circle-wrapper .status{
+/*.message-wrapper .circle-wrapper .status{
     content: '';
     background: url(../../images/mobile/status.png) no-repeat!important;
     width: 14px;
@@ -511,6 +512,17 @@ width: 100%;
     position: absolute;
     bottom: 1px;
     right: 5px;
+}*/
+
+ .status{
+    content: '';
+    width: 10px;
+    height: 10px;
+    display: block;
+    position: absolute;
+    bottom: 0px;
+    right: 2px;
+    border-radius: 15px;
 }
 
 
@@ -735,7 +747,7 @@ width: 100%;
 
 }*/
 .financial-sec-outer h4 {text-align: center; font-weight: normal; padding: 20px 0 0 0; margin: 0px;}
-.source_links {/*margin-bottom: 20px;*/}
+.source_links {/*margin-bottom: 20px;*/ text-align: center;}
 .source_links a {color: #999;}
 .annual-graphSec h4 {color: #333;}
 #anual_financial h3 , #quarterly h3 {text-align: center; /*padding-top: 30px;*/ text-align: center;}
@@ -1090,6 +1102,19 @@ a.tataCommunicationLogo {
   .navbar {
     border-radius: 0px;
 }
+.them .status.online {background: #0ae23d;}
+/* .status{
+    content: '';
+    width: 10px;
+    height: 10px;
+    display: block;
+    position: absolute;
+    bottom: 0px;
+    right: 2px;
+    border-radius: 15px;
+}*/
+/*.online {background: green;}*/
+.offline {background: red;}
 .subHeaderBorder {/*border-bottom: 1px solid #5da0ed;*/ margin-top: 20px;}
 .chat-window{
   width: 100%;

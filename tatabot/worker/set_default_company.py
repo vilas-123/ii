@@ -2,6 +2,7 @@ import re
 import json
 import redis
 import itertools
+import traceback
 from pymongo import MongoClient
 
 class SetDefaultCompany(object):
@@ -30,6 +31,7 @@ class SetDefaultCompany(object):
             redis_data["company_dict"] = all_options[:1]
             redis_data["company_name"] = all_options[0]["company_name"]
             self.saveCompanySuggestions(company_names, redis_data["company_name"])
+        # return redis_data, matched_comp_name
         return redis_data
 
 
@@ -37,18 +39,20 @@ class SetDefaultCompany(object):
         z = (itertools.islice(splitted_data, i, None) for i in range(n))
         return zip(*z)
     
-    def matchedCompanyByGrams(self, all_options, user_query, n):
+    def matchedCompanyByGrams(self, all_options, user_query_list, n):
         matched_comp = []
-        user_query = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',user_query))
-        query_split = user_query.lower().strip().split()
-        query_ngrams = self.createNgrams(query_split,n)
-        for each_company in all_options:
-            company = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',each_company["company_name"]))
-            company_split = company.lower().strip().split()
-            company_ngrams = self.createNgrams(company_split,n)
-            if set(query_ngrams) & set(company_ngrams):
-                matched_comp.append(each_company)
-                break
+        for user_query in user_query_list:
+            user_query = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',user_query))
+            query_split = user_query.lower().strip().split()
+            query_ngrams = self.createNgrams(query_split,n)
+            for each_company in all_options:
+                company = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',each_company["company_name"]))
+                company_split = company.lower().strip().split()
+                company_ngrams = self.createNgrams(company_split,n)
+                if set(query_ngrams) & set(company_ngrams):
+                    matched_comp.append(each_company)
+                    break
+        print matched_comp
         return matched_comp
     
     
@@ -58,8 +62,7 @@ class SetDefaultCompany(object):
         if not matched_company:
             matched_company = self.matchedCompanyByGrams(all_options, user_query,2)
         return matched_company
-    
-    
+
     def getCompanySuggestions(self, company_names):
         resolved_company_name = company_names[0]
         suggested_company = ""
@@ -82,7 +85,7 @@ class SetDefaultCompany(object):
             if len(company_names)>1:
                 company_names = [{"company_name": each} for each in company_names]
                 resolved_company_name = ""
-                resolved_company_info = self.getBestCompanyMatch(company_names, company_suggestion)
+                resolved_company_info = self.getBestCompanyMatch(company_names, [company_suggestion])
                 if resolved_company_info:
                     resolved_company_name = resolved_company_info[0].get("company_name","")
             else:

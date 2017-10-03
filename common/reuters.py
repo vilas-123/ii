@@ -1,0 +1,94 @@
+import json
+import re
+import traceback
+import requests
+from bs4 import BeautifulSoup
+from copy import deepcopy
+import gearman
+from helper.cleaner import Cleaner
+from helper.country_abbr import nameChanger
+from common.get_proxy import GetProxyClass
+from itertools import takewhile
+
+class GetReutersData(object):
+    def __init__(self):
+        self.proxy_dict = GetProxyClass().getProxy()
+        self.cln_obj = Cleaner()
+        with open("web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task(str(self.config["reuters_login"]), self.getCompanyTicker)
+    
+    def getCompanyTicker(self , gjob, gdata):
+        data = json.loads(gdata.data)
+        company_name_list = data["company_name"]
+        search_list = deepcopy(data["results"])
+        dict_company_name_ticker = {}
+        try:
+            if not search_list:
+                for comp_name in company_name_list:
+                    get_data = requests.get("http://in.reuters.com/finance/stocks/lookup?searchType=any&comSortBy=marketcap&sortBy=&dateRange=&search="+comp_name, proxies =self.proxy_dict)
+                    soup = BeautifulSoup(get_data.text, "lxml")
+                    
+                    try:
+                        DataGrid=soup.find('table')
+                        if DataGrid:
+                            for tabel_data in DataGrid.findAll('tr'):
+                                all_td = tabel_data.findAll('td')
+                                if all_td:
+                                    company_name = all_td[0].text
+                                    company_ticker =   all_td[1].text
+                                    if not company_name in dict_company_name_ticker:
+                                        dict_company_name_ticker[company_name] = [company_ticker]
+                                    else:
+                                        dict_company_name_ticker[company_name].append(company_ticker)
+                        print dict_company_name_ticker
+                        search_list.extend(self.searchResult(dict_company_name_ticker, comp_name))
+                    except Exception as e:
+                        print "\n Error in dictNameComp : ", traceback.format_exc()
+        except Exception as e:
+            print "\n Error in getCompanyUrl : ", traceback.format_exc()
+            
+        print search_list
+        data["search_resources"]["reuters"] = search_list
+        self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
+        
+        return json.dumps({})
+
+
+    def searchResult(self, result_dict, company_name):
+            output = []
+            for company, ticker_list in result_dict.items():
+                    details = {}
+                    details["stripped_url"]= ""
+                    details["site_link"] = ""
+                    details["company_url"] = ""
+                    details["stripped_url"] = ""
+                    details["address"] = ""
+                    details["city"] = ""
+                    details["country"] = ""
+                    details["company_name"] = company.lower()
+                    details["stripped_name"] = self.cln_obj.synonymsMatch(company, True)
+                    details["stripped_country"] = ""
+                    details["ticker"] = ", ".join(ticker_list)
+                    details["search_term"] = company_name
+                    output.append(details)
+            return output
+        
+
+if __name__ == "__main__":
+    ask_obj = GetReutersData()
+    ask_obj.gm_worker.work()
+    # ask_obj.getCompanyUrl("Daimler")
+    # ask_obj.getOverview()
+    
+
+
+
+
+
+
+

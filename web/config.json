@@ -51,5 +51,10 @@
     "vendor_sources" : ["pivotal"],
     "bot_feedback_data_gearman": "tata_bot_feedback_data_gearman",
     "strategy_annual_report_crawl" :"tata_strategy_annual_report_crawl",
-    "ict_sources": ["kable", "pivotal"]
+    "ict_sources": ["kable", "pivotal"],
+    "search_list_sources": ["iv", "kable", "discover", "pivotal", "corporate", "reuters"],
+    "pivotal_login": "pivotal_login",
+    "corporate_login": "corporate_login",
+    "reuters_login": "reuters_login",
+    "chatworker_processor": "tata_chatworker_processor"
 }

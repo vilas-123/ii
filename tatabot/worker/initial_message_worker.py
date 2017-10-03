@@ -1,4 +1,5 @@
 from gearman import GearmanWorker
+
 import random
 import MySQLdb
 import json
@@ -25,11 +26,14 @@ class RandomMessage(object):
             fetch_query = "SELECT company, flag, person_name FROM queryDb WHERE  channel = 'bot' and userId = " + str(user_id) + " ORDER BY id DESC"
             self.cursor.execute(fetch_query)
             results = self.cursor.fetchall()
-            
+            self.db.commit()
             for query_row in results:
-                if query_row[1] == "Y" and (query_row[0] or query_row[2]):
+                if query_row[1] == "N" and (query_row[0] or query_row[2]):
                     last_context_company = query_row[0]
                     last_context_person = query_row[2]
+                    break
+            print "last_context_company: ", last_context_company
+            print "last_context_person: ",last_context_person
         except Exception as e:
             print "Exception in generateMessage ", e
         return last_context_company, last_context_person

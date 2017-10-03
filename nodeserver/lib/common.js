@@ -1,4 +1,17 @@
 var moment = require('moment-timezone');
+var firebase = require("firebase-admin");
+
+var serviceAccount = require("../serviceAccountKey.json");
+
+// Initialize the app with a service account, granting admin privileges
+firebase.initializeApp({
+  credential: firebase.credential.cert(serviceAccount),
+  databaseURL: "https://projects04-78fff.firebaseio.com"
+});
+
+console.log("Firebase initialization passed");
+
+
 var Common = function () {};
 
     Common.prototype.log = function () {
@@ -222,7 +235,7 @@ var Common = function () {};
 
       var final_list = [];
       var ids = [user_id];
-      console.log("idsss",ids);
+      // console.log("idsss",ids);
       var params = {  "user_id":user_id }
       var final_data = [];
        getStore.logDb.getDownloadLog(params,function(err, count){
@@ -279,7 +292,7 @@ var Common = function () {};
                     }
                 }
 
-                console.log("list",final_list);
+                // console.log("list",final_list);
                 cb(null,final_list);
             }
         });
@@ -674,7 +687,7 @@ var Common = function () {};
           params['company'] = data.company +" "+sub_name;
         }
         if (data.flag) {
-          params['flag'] = data.flag;
+          params['flag'] = 'Y';
         }
         if (data.person_name) {
             params['person_name'] = data.person_name;
@@ -1119,7 +1132,12 @@ var Common = function () {};
                                   final_obj['nid'] = data[i].nid;
                                   final_obj['time'] = createCalander(data[i].createdOn, t_zone);
                                   final_obj['notification'] = data[i].notification;
-                                  final_obj['heading'] = data[i].heading;
+                                  if (data[i].heading) {
+                                      final_obj['heading'] = data[i].heading;
+                                  } else {
+                                      final_obj['heading'] = "Notification";
+                                  }
+
                                   final_obj['flag'] = data[i].send_flag;
                                   final_data.push(final_obj);
                                   if (last_timestamp <= 0 || last_timestamp > data[i].createdOn) {
@@ -1287,6 +1305,36 @@ var Common = function () {};
                       }
                   }
                 });
+              };
+
+              /*
+              * function for send notification to android
+              * params userType
+              * return array of ids matched with type
+              */
+              Common.prototype.sendAndroidNotification = function(id, data){
+                if (!isEmpty(data)) {
+                  var payload = {
+                     notification: {
+                       title: data.heading,
+                       body: data.notification
+                     }
+                   };
+                  // Send a message to the device corresponding to the provided
+                  // registration token.
+                  firebase.messaging()
+                    .sendToDevice(id, payload)
+                    .then(function (response) {
+                      // See the MessagingDevicesResponse reference documentation for
+                      // the contents of response.
+                      console.log("Successfully sent message fcm:", response);
+                    })
+                    .catch(function (error) {
+                      console.log("Error sending message: fcm", error);
+                    });
+                }
+
+
               };
 
 

@@ -86,7 +86,8 @@ function countrySelector(data){
           $('#notification_no').text(count_data.count);
       } else {
           count_data = createNotList(data);
-          $('#notification_no').text(count_data.count);
+          var old_cnt = parseInt($('#notification_no').text());
+          $('#notification_no').text(count_data.count + old_cnt);
           if (flag) {
                 $('.newsContainer').append(count_data.html);
           } else {

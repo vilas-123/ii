@@ -38,6 +38,7 @@ function safeTextAppend(text, time, flag) {
 }
 
 
+
 /*
  * send load history of msgs from server
  * params null
@@ -116,7 +117,8 @@ function scrollToDiv(){
         var count = data.notification_data.length;
         // $('.notification').attr('title' , '');
         $('.notification_no').show();
-        $('.notification_no').html(count);
+        var old_cnt = parseInt($('.notification_no').html());
+        $('.notification_no').html(count + old_cnt);
         if($(".space-div").length)
             $(".space-div").remove();
 
@@ -132,7 +134,7 @@ function scrollToDiv(){
           $('.newNotification').show();
         }
 
-        
+
         setTimeout(function(){
           $('.newNotification').hide();
           $('.notification_no').html("0");
@@ -184,7 +186,7 @@ function buildAppend(message, type, flag) {
     } else {
       $content.append(buildHTML.them(message.text));
     }
-    console.log("text",message);
+    // console.log("text",message);
     if (message.time) {
         safeTextAppend(message.text, message.time, flag);
     } else {
@@ -410,7 +412,7 @@ function setContacts(outer_keys, inner_keys, data){
 		if(checkObject(data) && checkObject(data.contacts)){
 			var html_div = '';
       $('#right_sec').show();
-      
+
       console.log('contacts+++', data);
 
     for(var row in data.contacts){
@@ -696,19 +698,19 @@ function setSwot(outer_keys, inner_keys, data){
           console.log("swot" , data);
 
           if (inner_keys.indexOf("strengths") != -1) {
-              swot(data, 'strengths'); 
+              swot(data, 'strengths');
 
           }
           if (inner_keys.indexOf("opportunities") != -1) {
-              swot(data, 'opportunities');       
+              swot(data, 'opportunities');
           }
           if (inner_keys.indexOf("weaknesses") != -1) {
-              swot(data, 'weaknesses');       
+              swot(data, 'weaknesses');
           }
           if (inner_keys.indexOf("threats") != -1) {
-              swot(data, 'threats');       
+              swot(data, 'threats');
           }
-    }      
+    }
 }
 
 function setTwitter(outer_keys, inner_keys, data){
@@ -744,8 +746,8 @@ function setTwitter(outer_keys, inner_keys, data){
 
 function createTwitterchart(title, data, divId){
 
-	$('#'+divId).show();
-
+	$('.right_sec').show();
+  $('#'+divId).show();
     // var colors = Highcharts.getOptions().colors;
     var browserData = [];
     var dataLen = data.length;
@@ -865,13 +867,18 @@ function createTwitterchart(title, data, divId){
 }
 
 
-function convertDataForIntentChart(data){
+  function convertDataForIntentChart(data){
+
+  $('.right_sec').show();
+  $('.popOverlay').show();
+  $('#intent_chart').show();
+
   var categories_data =  [];
   var series_data = [];
-  var margin = {"top":10, "bottom":50, "left":80, "right":50};
-  $('.right_sec').show();
+  var c20 = d3.scale.category20();
+  var margin = {"top":10, "bottom":50, "left":80, "right":120};
   $('#intent_chart').show();
-  var act_width = $( '#intent_chart').actual( 'outerWidth' ) - 40;
+  var act_width = $( '#intent_chart').actual( 'outerWidth' ) -40;
   console.log("================",data);
   var cnt = 0;
   for (var row in data) {
@@ -880,11 +887,14 @@ function convertDataForIntentChart(data){
         sub_series["key"] = heading_processor(row);
         sub_series["values"] = [];
         if (cnt <= 3) {
+            if (cnt == 0) {
+                sub_series['mean'] = 50;
+            };
           sub_series["visible"] = true;
         } else {
           sub_series["visible"] = false;
         }
-
+        sub_series["color"] = c20(cnt);
         var count = 0;
       for(var sub_row in data[row]){
         //console.log(data[row][sub_row],"========", row);
@@ -898,49 +908,75 @@ function convertDataForIntentChart(data){
 
   }
   console.log("data---------",series_data);
-
   $('#intent_chart').html("");
   $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
-  createSvg('intent_chart', '400px', act_width);
+
+  createSvg('intent_chart', '450px', act_width);
   nv.addGraph(function() {
       chart = nv.models.lineChart((act_width - margin.right - margin.left))
           .options({
               duration: 300,
-              useInteractiveGuideline: false
+              useInteractiveGuideline: false,
+
           })
 
       .margin(margin)
     ;
+
       chart.xAxis
           .axisLabel("")
           .tickFormat(function(d) {  return categories_data[d]})
       ;
       chart.yAxis
+          .tickSize(10)
           .axisLabel('')
-          .tickFormat(function(d) {
-              if (d == null) {
-                  return 'N/A';
-              }
-              return d3.format(',.2f')(d);
-          })
+          .tickSize(10)
+        .ticks(10)
+        .tickFormat(function(d){
+          if (d == 50) {
+              return "Engagement Point"
+          }
+        })
+
       ;
 
 
 
+
+
       d3.select('#intent_chart_svg')
-          .datum(series_data)
-          .call(chart);
-          d3.select("g.nv-legendWrap").selectAll("g.nv-series")
-            .filter(function(d) { return d.visible == false; })
-            .each(function(d) {
-                this.dispatchEvent(new Event("click"));
-            });
+         .datum(series_data)
+         .transition().duration(500)
+           .call(chart)
+           .each("end", function() {
+              console.log("innnnnn---------------");
+
+                d3.select('#intent_chart_svg .nv-y').selectAll('line').filter(function(d){
+                     console.log("ticksss",d); return d ==  50;
+                 }).style('stroke','#2C6596').style('stroke-width',3).style("stroke-dasharray", ("3, 3"));
+                // var rotateTranslate = d3.svg.transform().rotate(-90).translate(103, -16);
+                d3.select('#intent_chart_svg .nv-y').selectAll('text').attr("transform", "translate(-16,-113)rotate(-90)")
+                 d3.select("#intent_chart_svg g.nv-legendWrap").selectAll("g.nv-series")
+                   .filter(function(d) { return d.visible == false; })
+                   .each(function(d) {
+                       this.dispatchEvent(new Event("click"));
+                   });
+           });;
+
+
       nv.utils.windowResize(chart.update);
 
       return chart;
   });
 
+    d3.select("#intent_chart_svg  .nv-legendWrap").selectAll(".nv-series")
+                    .filter(function(d) {  console.log("dispatched"); return d.visible == false; })
+                    .each(function(d) {
+                      console.log("innn dispatched");
+                        this.dispatchEvent(new Event("click"));
+    });
   };
+
 
    function createNormalPie(data, title, divId){
     var make_data = [];

@@ -2,7 +2,6 @@ import gearman
 import traceback
 import json
 import os
-# import pythonwhois
 # from helper.getCompanyNameBySqarql import check_company_name
 import datetime
 import time
@@ -143,21 +142,15 @@ class TcsCalendar(object):
                     for attendee_dict in di["attendees"]:
                         if attendee_dict["emailAddress"]["address"] != json_data["user_email"]:
                             corrected_dict  = {}
-                            if self.checkNameEmail(attendee_dict["emailAddress"]["name"], attendee_dict["emailAddress"]["address"]) and False:
-                                pass
-                            else:
-                                company_name, city, country = self.getCompanyName(attendee_dict["emailAddress"]["address"])
-                                corrected_dict = {"name" : attendee_dict["emailAddress"]["name"], "email" : attendee_dict["emailAddress"]["address"], "company_name" : company_name, "city" : city, "country" : country}
-                                if corrected_dict:
-                                    corrected_dict["old_timezone"] = di["start"]["timeZone"]
-                                    corrected_dict["id"] = di["id"]
-                                    # corrected_dict["start_time"],corrected_dict["new_timezone"] = self.convertTimezone(di["start"]["DateTime"],di["start"]["TimeZone"],'UTC')
-                                    corrected_dict["start_time"] = datetime.datetime.strptime(di["start"]["dateTime"].replace('T',' ').split('.')[0],"%Y-%m-%d %H:%M:%S")
-                                    corrected_dict["sent_notify"] = False
-                                    corrected_dict["data_present"] = False
-                                    ans_dict["attendees_list"].append(corrected_dict)
-            # ans_dict["attendees_list"].sort(key=lambda x:x['start_time'])
-            # ans_dict["attendees_list"] = map(lambda x: datetime.datetime.strftime(x["start_time"], "%Y-%m-%d %H:%M:%S"), ans_dict["attendees_list"])
+                            company_name, city, country = self.getCompanyName(attendee_dict["emailAddress"]["address"])
+                            corrected_dict = {"name" : attendee_dict["emailAddress"]["name"], "email" : attendee_dict["emailAddress"]["address"], "company_name" : company_name, "city" : city, "country" : country}
+                            if corrected_dict:
+                                corrected_dict["old_timezone"] = di["start"]["timeZone"]
+                                corrected_dict["id"] = di["id"]
+                                corrected_dict["start_time"] = datetime.datetime.strptime(di["start"]["dateTime"].replace('T',' ').split('.')[0],"%Y-%m-%d %H:%M:%S")
+                                corrected_dict["sent_notify"] = False
+                                corrected_dict["data_present"] = False
+                                ans_dict["attendees_list"].append(corrected_dict)
             for val in ans_dict["attendees_list"]:
                 val['start_time'] = datetime.datetime.strftime(val['start_time'],"%Y-%m-%d %H:%M:%S")
             self.checkForUpdate(ans_dict["user_email"], ans_dict)
@@ -166,7 +159,6 @@ class TcsCalendar(object):
         return "information received"
 
     def convertTimezone(self, date, original, new):
-        # original = pytz.timezone(self.timezone_mapping[original])
         original = pytz.timezone("EST")
         new_timezone = pytz.timezone(new)
         date = date.replace('T',' ').split('.')[0]
@@ -176,5 +168,4 @@ class TcsCalendar(object):
 
 
 if __name__ == "__main__":
-    # TcsCalendar().gearman_worker.work()
     print "This is not a worker"

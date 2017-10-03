@@ -36,7 +36,6 @@ class OverviewSender(object):
         self.gm_worker.register_task(str(self.worker_names["overview_sender"]), self.overviewSender )
 
     def overviewSender(self, gjob, gdata):
-        
         print "call received ..."
         data_dict = json.loads(gdata.data)
         unique_id = data_dict["unique_id"]
@@ -94,7 +93,7 @@ class OverviewSender(object):
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
 
-        
+
         if not ppt_found_flag and not "ppt_flag" in data_dict:
             overviewToPpt = deepcopy(old_overview_json)
 
@@ -144,10 +143,11 @@ class OverviewSender(object):
                                                 "company_name": company_name,
                                                 "crawled_timestamp" : timestamp,
                                                 "source_name" : "kable",
-                                                "sId" : socket_id})
+                                                "sId" : socket_id,
+                                                "company_id" : company_id})
 
         elif data_dict["channel"] not in ["SFB"]:
-            socketIO.emit('tata_overview', {"company_data" : {}, "sId" : socket_id})
+            socketIO.emit('tata_overview', {"company_data" : {}, "sId" : socket_id,"company_id" : company_id})
 
         if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
             # return json.dumps(old_overview_json)
@@ -203,10 +203,10 @@ class OverviewSender(object):
 
 
         for k, v in overview_json_format["overview"].items():
-            
+
             if k in ["summarized_description"]:
                 continue
-            
+
             sort_dict = {}
             for data_key, data in total_data.items():
                 sort_dict[data_key] = {}
@@ -247,12 +247,12 @@ class OverviewSender(object):
                         overview_json["overview"][select_summ_des_key] = total_data[source_name]["overview"][select_summ_des_key]
                         old_overview_json["overview"][summ_des_key] = total_data[source_name]["overview"][select_summ_des_key]
                         replica_json["overview"][summ_des_key] = element_dict
-                        
+
 
 
             replica_json["overview"][k] = element_dict
-            
-           
+
+
 
         for data_key, data in total_data.items():
             if "source_link" in data:

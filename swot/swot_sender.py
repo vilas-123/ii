@@ -125,7 +125,8 @@ class SWOTSender(object):
                             "company_name": company_name,
                             "crawled_timestamp" : timestamp,
                             "source_name" : "kable",
-                            "sId" : socket_id})
+                            "sId" : socket_id,
+                            "company_id": company_id})
 
         elif data_dict["channel"] not in ["SFB"] and any(data_changed):
             socketIO.emit('tata_swot', {"company_data" : {}, "sId" : socket_id})

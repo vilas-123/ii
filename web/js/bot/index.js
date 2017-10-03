@@ -99,7 +99,9 @@ function clearHtml() {
     $('.threats').hide();
     $('.strategy_sect').hide();
     $('#stratergy_div').html("");
-    
+    $('#the-canvas').html('');
+    $('#pdf_show').hide();
+
   }
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
@@ -227,24 +229,28 @@ function botFeedback(feedback_val){
     var choice = $('#feedback_text').attr('data-choice');
     var tab_name = $('#feedback_text').attr('data-sec');
     var key_name = $('#feedback_text').attr('data-key');
+    var key_points = $('#key_points').val();
+    var source = $('#source_url').val();
+    if (choice && tab_name && key_name) {
+      var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
+                      "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
+                      "data_json": data_json, "replica_json": replica_json, "key_points":key_points, "source":source}
 
-    console.log("feedback_val", feedback_val, "choice", choice, "key_name", key_name, "tab_name", tab_name);
+      // console.log("data", data)
+      socket.emit('bot_feedback_data_from_ui',data);
 
-    var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
-                    "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
-                    "data_json": data_json, "replica_json": replica_json}
+      $('.alert-success').fadeIn("slow");
+      $(this).prop("disabled",true);
+      setTimeout(function(){
+          $('.alert-success').fadeOut();
+          $('#feedback_submit').prop("disabled",false);
+          //$('#feedback_modal').modal('hide');
+          resetAttributes();
+      },200);
+    }
 
-    console.log("data", data)
-    socket.emit('bot_feedback_data_from_ui',data);
 
-    $('.alert-success').fadeIn("slow");
-    $(this).prop("disabled",true);
-    setTimeout(function(){
-        $('.alert-success').fadeOut();
-        $('#feedback_submit').prop("disabled",false);
-        //$('#feedback_modal').modal('hide');
-        resetAttributes();
-    },200);
+
 
 }
 
@@ -271,6 +277,11 @@ socket.on('ur_id', function(data) { //connected event
 socket.on('disconnect', function(msg) { //disconnect event
     stats = {status: false};
     changeStats(stats);
+});
+
+// call for download merged ppt
+socket.on('send_ppt_download_bot', function(data) { //disconnect event
+    window.open(data.link, '_blank');
 });
 
 function removeName(sid, context_name) {
@@ -358,6 +369,129 @@ var Messenger = function () {
   return Messenger;
 }();
 
+
+/*
+ * view pdf in web page as slide
+ * params url of pdf
+ * return null
+ */
+
+
+function viewPdf(url){
+  if (!url) {
+
+    try {
+      $('.right_sec').show();
+      // $(".logo_middle").addClass("logoTop")
+      // var data_file = $(this).attr("data_file");
+      $("#pdf_show").show();
+      // var url = '23Aug2016_Tata Steel_Stock Analysis Study.pdf';
+      // set pageNum to select button
+      $('.sel-ppt-btn').attr('data-page',url);
+
+      // The workerSrc property shall be specified.
+      PDFJS.workerSrc = 'js/pdf.worker.js';
+
+      var pdfDoc = null,
+        pageNum = 1,
+        pageRendering = false,
+        pageNumPending = null,
+        scale = 0.63,
+        canvas = document.getElementById('the-canvas');
+        console.log(canvas);
+        var ctx = canvas.getContext('2d');
+
+      /**
+      * Get page info from document, resize canvas accordingly, and render page.
+      * @param num Page number.
+      */
+      function renderPage(num) {
+      pageRendering = true;
+      // Using promise to fetch the page
+      pdfDoc.getPage(num).then(function(page) {
+        var viewport = page.getViewport(scale);
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        // Render PDF page into canvas context
+        var renderContext = {
+          canvasContext: ctx,
+          viewport: viewport
+        };
+        var renderTask = page.render(renderContext);
+
+        // Wait for rendering to finish
+        renderTask.promise.then(function() {
+          pageRendering = false;
+          if (pageNumPending !== null) {
+            // New page rendering is pending
+            renderPage(pageNumPending);
+            pageNumPending = null;
+          }
+        });
+      });
+
+      // Update page counters
+      document.getElementById('page_num').textContent = pageNum;
+      // set pageNum to select button
+      $('.sel-ppt-btn').attr('data-page-no',pageNum);
+      }
+
+      /**
+      * If another page rendering in progress, waits until the rendering is
+      * finised. Otherwise, executes rendering immediately.
+      */
+      function queueRenderPage(num) {
+      if (pageRendering) {
+        pageNumPending = num;
+      } else {
+        renderPage(num);
+      }
+      }
+
+      /**
+      * Displays previous page.
+      */
+      function onPrevPage() {
+      if (pageNum <= 1) {
+        return;
+      }
+      pageNum--;
+      queueRenderPage(pageNum);
+      }
+      document.getElementById('prev').addEventListener('click', onPrevPage);
+
+      /**
+      * Displays next page.
+      */
+      function onNextPage() {
+      if (pageNum >= pdfDoc.numPages) {
+        return;
+      }
+      pageNum++;
+      queueRenderPage(pageNum);
+
+      }
+      document.getElementById('next').addEventListener('click', onNextPage);
+
+      /**
+      * Asynchronously downloads PDF.
+      */
+      PDFJS.getDocument(url).then(function(pdfDoc_) {
+      pdfDoc = pdfDoc_;
+      document.getElementById('page_count').textContent = pdfDoc.numPages;
+
+      // Initial/first page rendering
+      renderPage(pageNum);
+      });
+    } catch (e) {
+        console.log("error in page rendring",e);
+        // TODO: add error msg here
+    }
+  }
+
+}
+
 var BuildHTML = function () {
   function BuildHTML() {
     _classCallCheck(this, BuildHTML);
@@ -386,22 +520,85 @@ var BuildHTML = function () {
   return BuildHTML;
 }();
 
+  clearHtml();
+
+  // setTimeout(function(){
+  //     viewPdf();
+  // }, 2000);
+
+  // $("#pdf_show").html("");
 
   $(document).on("click", ".iframe_open", function(){
     clearHtml();
     $('.right_sec').show();
     $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
-    $("#pdf_show").attr("src", "").html("");
-    $("#pdf_show").show();
-    setTimeout(function(){
-        $("#pdf_show").attr("src", data_file);
-    }, 1000);
-  })
+    viewPdf(data_file);
+    // $("#pdf_show").html("");
+    // $("#pdf_show").show();
+    // setTimeout(function(){
+        // $("#pdf_show").attr("src", data_file);
+    // }, 1000);
+  });
 
 
 
 $(document).ready(function () {
+
+  // added for demo only
+  $(document).on('click','.historyBtn',function(){
+      var ppt = JSON.parse(localStorage.getItem("ppt_data"));
+
+      if (checkObject(ppt)) {
+          socket.emit("download_selected_ppt",ppt);
+          localStorage.removeItem("ppt_data");
+      }
+
+  });
+  // event for select ppt slide
+  $(document).on("click", ".sel-ppt-btn", function(){
+
+    var selected_file = $(this).attr("data-page");
+    var selected_page = parseInt($(this).attr("data-page-no"));
+    var ppt_data = localStorage.getItem("ppt_data");
+    try {
+    if (ppt_data) {
+
+            ppt_data = JSON.parse(ppt_data);
+            if (checkObject(ppt_data)) {
+
+                for (var i = 0; i < ppt_data.length; i++) {
+
+                  if (checkObject(ppt_data[i][selected_file])) {
+                      // add only if not present in list
+                      if (ppt_data[i][selected_file].indexOf(selected_page) === -1) {
+                          ppt_data[i][selected_file].push(selected_page);
+                      }
+
+                  } else {
+                      ppt_data[i][selected_file] = [selected_page];
+                  }
+                }
+
+            } else {
+                ppt_data[i][selected_file] = [selected_page];
+            }
+
+    } else {
+        ppt_data = [];
+        ppt_data[0] = {};
+        ppt_data[0][selected_file] = [selected_page];
+    }
+
+  } catch (e) {
+      console.log("error in parse ppt",e);
+  }
+  if (checkObject(ppt_data)) {
+    // TODO: add to menu
+    console.log("data of ppt",ppt_data);
+    localStorage.setItem("ppt_data",JSON.stringify(ppt_data));
+  }
+  });
 
   $('#content').on('scroll', function(){
       // console.log("pos",$(this).scrollTop());
@@ -601,8 +798,18 @@ $(document).ready(function () {
         if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
             messenger.recieve(received_obj.response_text);
         }else{
-          console.log(received_obj.response_text);
-            messenger.recieve(urlify(received_obj.response_text));
+            if (received_obj.answer_text) {
+                if (received_obj.type && received_obj.type == "user") {
+                    messenger.send(received_obj.answer_text);
+                } else {
+                    messenger.recieve(received_obj.answer_text);
+                }
+
+            } else {
+                messenger.recieve(urlify(received_obj.response_text));
+            }
+
+
         }
       }
     }
@@ -652,10 +859,10 @@ $(document).ready(function () {
             speechRecognizer.lang = 'en-IN';
             speechRecognizer.start();
 
-            //mic animation start            
+            //mic animation start
               $('.circleMic').show();
               $('.circleMic').addClass('zoomIn');
-             
+
 
             var finalTranscripts = '';
 
@@ -671,8 +878,8 @@ $(document).ready(function () {
                 $('.circleMic').removeClass('zoomIn');
 	            return;
 
-              
-               
+
+
 	        }
                 for(var i = event.resultIndex; i < event.results.length; i++){
                     var transcript = event.results[i][0].transcript;
@@ -732,10 +939,10 @@ $(document).ready(function () {
   $send.on('click', function (e) {
     sendMessage();
   });
-  
+
 
   $('.mic').on('click', function (e) {
-    startConverting();    
+    startConverting();
   });
 
   $input.on('keyup', function (e) {
@@ -752,11 +959,11 @@ $(document).ready(function () {
 
   socket.on('resp_message_bot', function(data) {
 
-    $("#pdf_show").attr("src", "").html("");
-    $("#pdf_show").hide();
+    // $("#pdf_show").attr("src", "").html("");
+    // $("#pdf_show").hide();
      console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
-   
+
 
     clearHtml();
 

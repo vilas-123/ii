@@ -38,6 +38,7 @@ function safeTextAppend(text, time, flag) {
 }
 
 
+
 /*
  * send load history of msgs from server
  * params null
@@ -116,7 +117,8 @@ function scrollToDiv(){
         var count = data.notification_data.length;
         // $('.notification').attr('title' , '');
         $('.notification_no').show();
-        $('.notification_no').html(count);
+        var old_cnt = parseInt($('.notification_no').html());
+        $('.notification_no').html(count + old_cnt);
         if($(".space-div").length)
             $(".space-div").remove();
 
@@ -132,7 +134,7 @@ function scrollToDiv(){
           $('.newNotification').show();
         }
 
-        
+
         setTimeout(function(){
           $('.newNotification').hide();
           $('.notification_no').html("0");
@@ -184,7 +186,7 @@ function buildAppend(message, type, flag) {
     } else {
       $content.append(buildHTML.them(message.text));
     }
-    console.log("text",message);
+    // console.log("text",message);
     if (message.time) {
         safeTextAppend(message.text, message.time, flag);
     } else {
@@ -410,7 +412,7 @@ function setContacts(outer_keys, inner_keys, data){
 		if(checkObject(data) && checkObject(data.contacts)){
 			var html_div = '';
       $('#right_sec').show();
-      
+
       console.log('contacts+++', data);
 
     for(var row in data.contacts){
@@ -696,19 +698,19 @@ function setSwot(outer_keys, inner_keys, data){
           console.log("swot" , data);
 
           if (inner_keys.indexOf("strengths") != -1) {
-              swot(data, 'strengths'); 
+              swot(data, 'strengths');
 
           }
           if (inner_keys.indexOf("opportunities") != -1) {
-              swot(data, 'opportunities');       
+              swot(data, 'opportunities');
           }
           if (inner_keys.indexOf("weaknesses") != -1) {
-              swot(data, 'weaknesses');       
+              swot(data, 'weaknesses');
           }
           if (inner_keys.indexOf("threats") != -1) {
-              swot(data, 'threats');       
+              swot(data, 'threats');
           }
-    }      
+    }
 }
 
 function setTwitter(outer_keys, inner_keys, data){

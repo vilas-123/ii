@@ -21,7 +21,7 @@
 <!--Start Search Section-->
 
 <a href="#" class="fixed_notification" id="news_notification">
-	<img src="images/bell-icon.png"></img><span id="notification_no"></span></a>
+	<img src="images/bell-icon.png"></img><span id="notification_no">0</span></a>
 
 <div class="newsMainContainer" id="newsContainer">
 
@@ -73,12 +73,12 @@
 		<div class="col-md-12">
 			<div class="selectedCompany_container" id="selec_Comp">
 				<span style="font-weight:500; display:inline-block; padding-right: 10px;">Selected Company:</span>
-				
+
 				<!-- <div class="comp_country_city">
 					<span class="company">oracle diagnostic laboratories, inc. - Fort lauderdale , United states of america</span><span class="company">, oracle</span><span class="company">, oracle</span>
 				</div>
 				<a href="#" class="deselectCompany">x</a> -->
-				
+
 			</div>
 		</div>
 
@@ -112,12 +112,18 @@
 							 <span id="helpBlock2" style="display: none;" class="help-block">Feedback value is required.</span>
 						</div>
 					</div>
-					<!-- <div class="form-group">
+					<div class="form-group">
 						<label for="source_url" class="col-sm-2 control-label">Source</label>
 						<div class="col-sm-10">
-						  <input type="url" required class="form-control" id="source_url" placeholder="Source">
+						  <input type="url" class="form-control" id="source_url" placeholder="Source">
 						</div>
-					</div> -->
+					</div>
+					<div class="form-group">
+						<label for="key_points" class="col-sm-2 control-label">Key points from source</label>
+						<div class="col-sm-10">
+						  <input type="text" class="form-control" id="key_points" placeholder="key Points">
+						</div>
+					</div>
 					<div class="alert alert-success alert-dismissible" role="alert" style="display: none;">
 						<span id="msg_modal">Feedback sent successfully.</span>
 					</div>

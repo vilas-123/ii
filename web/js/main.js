@@ -17,17 +17,17 @@ $.ajax({
     },
     async: false
 });
-console.log("serverIp", serverPort)
+console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0};
 var myId = '';
 
-var req = new XMLHttpRequest();
-req.open('GET', document.location, false);
-req.send(null);
-var headers = req.getAllResponseHeaders().toLowerCase();
+// var req = new XMLHttpRequest();
+// req.open('GET', document.location, false);
+// req.send(null);
+// var headers = req.getAllResponseHeaders().toLowerCase();
 var remote_ip = "default-user";
 // if (headers.split("\n").length > 4) {
 //     console.log(headers)
@@ -1006,6 +1006,8 @@ function createInsightTable(table_json) {
 } // client relation end
 
 
+
+
 function finance(data){
     // var div_class = '';
     // data = {"company_data":{"yearly":{"Income After Tax":{"2015":"319.36","2014":"251.72","2016":"536.11","2013":"339.52","2012":"352.55"},"Total Revenue":{"2015":"3275.59","2014":"3142.86","2016":"3418.27","2013":"2918.43","2012":"2586.12"},"Income Before Tax":{"2015":"311.88","2014":"275.71","2016":"616.76","2013":"387.89","2012":"410.23"},"Cost of Revenue":{"2015":"614.36","2014":"620.22","2016":"558.41","2013":"502.80","2012":"404.14"},"Gross Profit":{"2015":"2661.23","2014":"2522.64","2016":"2859.85","2013":"2415.64","2012":"2181.99"},"Net Income":{"2015":"319.36","2014":"251.72","2016":"536.11","2013":"339.52","2012":"352.55"},"Operating Income":{"2015":"350.09","2014":"302.31","2016":"649.16","2013":"387.72","2012":"390.78"}},"format":"MILLION","currency":"USD","source":"http://intelligence.kable.co.uk/Company/Summary/citrix_systems_inc#Finance","company_name":"citrix systems, inc.","quarterly":{"Income After Tax":{"Q1'2017":"70.33","Q3'2016":"131.90","Q2'2016":"204.36","Q4'2016":"199.85"},"Total Revenue":{"Q1'2017":"662.68","Q3'2016":"841.25","Q2'2016":"1668.66","Q4'2016":"908.36"},"Income Before Tax":{"Q1'2017":"120.03","Q3'2016":"147.26","Q2'2016":"248.33","Q4'2016":"221.17"},"Cost of Revenue":{"Q1'2017":"102.46","Q3'2016":"136.85","Q2'2016":"283.41","Q4'2016":"138.15"},"Gross Profit":{"Q1'2017":"560.22","Q3'2016":"704.40","Q2'2016":"1385.24","Q4'2016":"770.20"},"Net Income":{"Q1'2017":"27.62","Q3'2016":"131.90","Q2'2016":"204.36","Q4'2016":"199.85"},"Operating Income":{"Q1'2017":"122.64","Q3'2016":"153.83","Q2'2016":"264.04","Q4'2016":"231.29"}}},"company_name":"citrix systems","crawled_timestamp":"","source_name":"","replica":{"company_data":{"yearly":{"Income After Tax":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Total Revenue":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Income Before Tax":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Cost of Revenue":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Gross Profit":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Net Income":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Operating Income":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""}},"format":"MILLION","source_link":["http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance"],"currency":"USD","company_name":"oracle corporation","quarterly":{"Income After Tax":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Total Revenue":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Income Before Tax":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Cost of Revenue":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Gross Profit":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Net Income":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""},"Operating Income":{"downvote":"","source_link":"http://intelligence.kable.co.uk/Company/Summary/oracle_corporation#Finance","source_name":"kable","upvote":""}}}}};
@@ -1135,11 +1137,12 @@ function searchValComp(data) {
   if(data.id && data.company_name){
     $('#search_bar').attr('data-com_id', data.id);
     $('#search_bar').attr('data-com_name', data.company_name);
+    insertParam({"company":data.company_name,"id":data.id,"sid":myId});
   }
 }
 
 socket.on('set_company_platform', function(data){
-  console.log("======>",data)
+  // console.log("======>",data)
   console.log("resolved----------",data.resolved_company_name);
   createSelectedCompany(data);
   searchValComp(data);

@@ -4,17 +4,17 @@ $(document).ready(function() {
 
 
 
-      $(document).on('mouseover','li.disabled', function(){ 
+      $(document).on('mouseover','li.disabled', function(){
       var comp_name = $('#search_bar').attr('data-com_name');
-      
+
       if(comp_name && comp_name !== ''){
         console.log("arati" , comp_name);
         $(this).find('.dataLoading').show();
         $('.dataLoading #company_name').text('"'+comp_name+ '"');
-      }            
-        
+      }
+
       });
-      $(document).on('mouseout','li', function(){      
+      $(document).on('mouseout','li', function(){
         $(this).find('.dataLoading').hide();
       });
 
@@ -22,7 +22,7 @@ $(document).ready(function() {
 
       $(document).on('click', '#deselect_Company', function(e){
       e.preventDefault();
-      
+
       console.log('deselect');
 
       var comp_id = $('#search_bar').attr('data-com_id');
@@ -37,7 +37,7 @@ $(document).ready(function() {
       var dataToSend = {'query': '', 'timestamp': time_stamp, "remote_ip":'localhost', 'comp_id': comp_id, 'company_suggestions': true , 'resolved_company_name': resolved_company_name};
       socket.emit('message', dataToSend);
 
-      clearData();      
+      clearData();
       $('#search_bar').val('');
       $('#search_bar').attr('data-com_id' , '');
       $('#search_bar').attr('data-com_name' , '');
@@ -188,9 +188,9 @@ $(document).ready(function() {
         e.preventDefault();
     });
 
-   
 
-  
+
+
 
     $('[data-toggle="popover"]').popover({
         placement : 'top',
@@ -263,6 +263,8 @@ $(document).on('click','.tabfeedback_btn',function(e){
         e.preventDefault();
         var feedback_val="";
         feedback_val = $('#feedback_text').val();
+
+        var key_points = $('#key_points').val();
         var source = $('#source_url').val();
         var fdbk_type = $('.modal-title').attr('modal-type');
         $('#feedback_text').val("");
@@ -294,6 +296,8 @@ $(document).on('click','.tabfeedback_btn',function(e){
                           "company_id" : company_id,
                           "tab_name" : tab_name+"_tab",
                           "feedback_text": feedback_val,
+                          "source_link": source_link,
+                          "key_points": key_points,
                           "flag" : "tab_feedback",
                           "sentimant": -1,
                           "socket_id" : sid}
@@ -344,6 +348,8 @@ $(document).on('click','.tabfeedback_btn',function(e){
                              get_data[sec_con][key].downvote = get_data[sec_con][key].downvote;
                           }
                           get_data["feedback_text"] = feedback_val;
+                          get_data["source_link"] = source;
+                          get_data["key_points"] = key_points;
                           data["data"] = get_data;
                       } else {
 
@@ -426,7 +432,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
     // enableTabs('finance','sec2');
     // createNormalPie(country_pie_dict, "test", "country_pie")
     // call_accordian(category_list.company_data , "#vendor_data");
-    
+
     // SWOT
         $('.swot-sec-overlay').removeClass('animated zoomOut');
         $('.read-more').click(function(e){
@@ -2154,7 +2160,7 @@ var zoom = d3.behavior.zoom()
 
 
 svg.call(zoom)
-  
+
   $('.geo_table').html('');
 if (checkObject(data)) {
    var table_html = '';

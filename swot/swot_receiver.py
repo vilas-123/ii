@@ -68,6 +68,8 @@ class SWOTReceiver(object):
             print ":::-----CALL TO CRAWLER------::::"
             self.gm_client.submit_job(str(self.worker_names["strategy_annual_report_crawl"]), json.dumps(data_dict_sender), background= True)
             print ":::-----CALL TO STRATEGY PRE ACCUMULATOR------::::"
+            self.gm_client.submit_job(str(self.worker_names["swot_mbaskool"]), json.dumps(data_dict_sender), background= True)
+            
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
             data_dict_sender = deepcopy(data_dict)
             data_dict_sender[unique_id]["fresh_data_keys"] = []

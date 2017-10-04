@@ -53,7 +53,8 @@ class SearchListProvider(object):
                 self.gm_client.submit_job(str(self.config["pivotal_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["corporate_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["reuters_login"]), json.dumps(json_data), background= True)
-                
+                self.gm_client.submit_job(str(self.config["zauba_login"]), json.dumps(json_data), background= True)
+                self.gm_client.submit_job(str(self.config["mbaskool_login"]), json.dumps(json_data), background= True)
             else:
                 print "Sending directly to finalizer"
                 self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(json_data), background= True)

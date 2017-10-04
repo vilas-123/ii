@@ -60,9 +60,13 @@ class ClientRelation(object):
             update_flag  = False
             company_name = ""
             data_changed = []
+            company_id = ""
             client_relation_dict = {}
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: company_name  = company_dict[0]["stripped_name"]
+            if company_dict:
+                company_name = company_dict[0]["company_name"]
+                company_id = company_dict[0]["id"]
 
             if company_name in self.companies_dict:
                 company_account = deepcopy(self.companies_dict[company_name])
@@ -73,7 +77,7 @@ class ClientRelation(object):
                             company_account[key] = str(company_account[key]) + " USD"
                         client_relation_dict[key] = company_account[key]
                         # data_changed = [True]
-                        
+
             if any(data_changed) : update_flag  = True
             if not ppt_found_flag or any(data_changed):
                 data_for_ppt = {
@@ -94,17 +98,20 @@ class ClientRelation(object):
             print "client_relation_dict",client_relation_dict
             if any( val  for k, val in client_relation_dict.iteritems()):
                 if data_dict["channel"] in ["SFB"]:
+                    if client_relation_dict: client_relation_dict["company_id"] = company_id
                     return json.dumps(client_relation_dict)
                 else:
+                    if client_relation_dict: client_relation_dict["company_id"] = company_id
                     socketIO.emit('tata_client_relation_socket', {'client_relation_data': client_relation_dict, "sId" : socket_id})
             elif data_dict["channel"] not in ["SFB"]:
                 socketIO.emit('tata_client_relation_socket', {'client_relation_data': {}, "sId" : socket_id})
-            else:    
+            else:
+                if client_relation_dict: client_relation_dict["company_id"] = company_id
                 return json.dumps(client_relation_dict)
 
         except:
             print "Error in getClientRelationData ", traceback.format_exc()
-
+        if client_relation_dict: client_relation_dict["company_id"] = company_id
         print json.dumps(client_relation_dict, indent = 3)
         return json.dumps(client_relation_dict)
 

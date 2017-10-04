@@ -208,7 +208,8 @@ class OverviewSender(object):
                                         "company_name": company_name,
                                         "crawled_timestamp" : timestamp,
                                         "source_name" : "pivotal",
-                                        "sId" : socket_id})
+                                        "sId" : socket_id,
+                                        "company_id":company_id})
             print "ppt_found_flag : ", ppt_found_flag
             # print  data_dict["ppt_flag"]
 
@@ -231,7 +232,8 @@ class OverviewSender(object):
                                             "company_name": "",
                                             "crawled_timestamp" : "",
                                             "source_name" : "pivotal",
-                                            "sId" : ""})
+                                            "sId" : "",
+                                            "company_id":company_id})
                 # print  data_dict["ppt_flag"]
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             print "socket emitted"

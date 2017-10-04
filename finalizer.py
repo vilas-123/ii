@@ -16,6 +16,7 @@ import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
 from helper.cleaner import Cleaner
 from pymongo import MongoClient
+from copy import deepcopy
 import base64
 
 from socketIO_client import SocketIO
@@ -148,6 +149,38 @@ class Finalizer(object):
             socketIO.emit("platform_return_data", returnResult)
         return json.dumps({})
     
+    def mergeOtherSources(self, kable_iv, all_source_data, merged_sources, user_company_name):
+        rest_keys = list(set(all_source_data.keys())-set(merged_sources))
+        other_list = []
+        if not kable_iv:
+            res_num_dict = {key:len(val) for key, val in all_source_data.items() if key in rest_keys}
+            most_data_key = sorted(res_num_dict, key=len)[0]
+            kable_iv = all_source_data[most_data_key]
+            [ i.update({ "site_link": {most_data_key : i["site_link"]}}) for i in kable_iv ]
+            rest_keys.remove(most_data_key)
+        for each in rest_keys:
+            for dct in all_source_data[each]:
+                stripped_name = self.cln_obj.synonymsMatch(dct["stripped_name"].lower(), True)
+                company_name = dct["company_name"]
+                site_link = dct["site_link"]
+                ticker_name = dct["ticker"]
+                
+                for searched_dct in kable_iv:
+                    stripped_similarity = similarity_ratio(stripped_name.lower(), searched_dct["stripped_name"].lower())
+                    company_name_similarity = similarity_ratio(company_name.lower(), searched_dct["company_name"].lower())
+                    if (stripped_similarity > 80)  or (company_name_similarity > 80):
+                        if site_link: searched_dct["site_link"].update({each:site_link})
+                        if not searched_dct.get("ticker",""):
+                            searched_dct["ticker"] = ticker_name
+                    elif similarity_ratio(user_company_name.lower(), company_name) > 30:
+                        site_link = deepcopy(dct["site_link"])
+                        dct["site_link"] = {each: site_link}
+                        other_list.append(dct)
+                        break
+        kable_iv.extend(other_list)
+        with open("search_res.json","w") as fw: json.dump(kable_iv,fw, indent=4)
+        return kable_iv
+
     def searchResults(self, query, json_data):
         original_query = json_data["query"]
         query = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",query)
@@ -155,20 +188,18 @@ class Finalizer(object):
         print "in searchResults"
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
         data_pivot = json_data["search_resources"].get("pivotal", {})
-        
         stage_1_list = {
                 "kable": json_data["search_resources"].get("kable", {}),
                 "iv":  json_data["search_resources"].get("iv", {}),
                 "discover": json_data["search_resources"].get("discover", {})  
         }
         
-        corporate = json_data["search_resources"].get("corporate", {})
-        reuters = json_data["search_resources"].get("reuters", {})
         
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
         kable_iv = vascodafrog(kable_iv, input_list, type_value = "discover")
         kable_iv = vascodafrog(kable_iv, data_pivot, type_value = "pivotal")
         
+        kable_iv = self.mergeOtherSources(kable_iv, json_data["search_resources"], ["kable", "iv", "discover", "pivotal"], query)        
         for each_index in range(len(kable_iv)):
             if "search_term" not in kable_iv[each_index]:
                 kable_iv[each_index]["search_term"] = query
@@ -277,7 +308,6 @@ class Finalizer(object):
     
     
     def setDefaultCompanyDict(self, kable_iv, query, company_name):
-        
         try:
             stripped_name = ""
             ticker = ""
@@ -426,7 +456,7 @@ class Finalizer(object):
     
     def loadrunner(self, json_data):
         print "*****"*10
-        print json_data
+        # print json_data
         print "*****===="*10
         if "url_id" in json_data:
             redis_data = json.loads(self.redis_obj.get(json_data["url_id"]))
@@ -483,7 +513,7 @@ class Finalizer(object):
     
     def loadrunner(self, json_data):
         print "*****"*10
-        print json_data
+        # print json_data
         print "*****===="*10
         if "url_id" in json_data:
             redis_data = json.loads(self.redis_obj.get(json_data["url_id"]))

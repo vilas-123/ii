@@ -48,7 +48,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
-var serverflag = true;
+var serverflag = false;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -162,7 +162,13 @@ var findByOid = function(oid, fn) {
 
 // add session middleware to socket io
 io.use(function(socket, next) {
+  console.log("-----------", socket.request.headers);
+  socket.request.originalUrl = socket.request.url;
   sessionMiddleware(socket.request, socket.request.res, next);
+});
+var cookieParse = cookieParser();
+  io.use(function(socket, next){
+  cookieParse(socket.request, socket.request.res, next);
 });
 
 app.use(sessionMiddleware);
@@ -174,10 +180,9 @@ app.use('/css',express.static('../web/css'));
 app.use('/js',express.static('../web/js'));
 
 
-
 function ensureAuthenticated(req, res, next) {
   if (req.isAuthenticated()) { return next(); }
-    res.redirect('/')
+    res.redirect('/');
 }
 
 //used for send call to platform worker
@@ -186,18 +191,18 @@ function sendCallToPlatform(query_obj){
 
   var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);
   job.on("data", function(data){
-     //var jsonContent = JSON.parse(data);
-     //console.log("\n data from chat worker = ",jsonContent);
-     //var socket_id = jsonContent.sessionId;
-     //if (!jsonContent.select_req) {
-     //    io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
-     //}
+     var jsonContent = JSON.parse(data);
+    //  console.log("\n data from chat worker = ",jsonContent);
+     var socket_id = jsonContent.sessionId;
+     if (!jsonContent.select_req) {
+         io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
+     }
 
      job.on("end", function(){
-         //value = JSON.parse(data);
-         //sId = value["sessionId"];
-         //console.log("ui entered");
-         //console.log("ui entered 2");
+         value = JSON.parse(data);
+         sId = value["sessionId"];
+         console.log("ui entered");
+
 
       });
 
@@ -261,6 +266,15 @@ function emitToAllSockets(sid, id, type, data, event_name){
 
 }
 
+
+function sendCallToPptMerger(data){
+  console.log("data--------------",data);
+  data = JSON.stringify(data);
+  var job = gearman_client.submitJob("ppt_merger", data, background = true);
+      job.on("error", function(error){
+         console.log(error.message);
+      });
+}
 
 
 /*
@@ -446,47 +460,64 @@ app.post('/auth/openid/return',
 
             if (req.session.passport && req.session.passport.user) {
               var oid = req.session.passport.user;
+              console.log("session", req.session);
               findByOid(oid,function(err, data){
 
                 if (err) {
                     console.log("err in oid",err);
                 } else if(data){
 
-                if (!req.session.user_id && !common.isEmpty(data)) {
+                if ((!req.session.user_id && !common.isEmpty(data)) || (!common.isEmpty(data) && !req.session.uid)) {
                   var u_data = {"user":data.oid,"displayName":data.displayName, "email":data.upn};
                   if (data.uid) {
                       u_data["uid"] = data.uid;
                   }
+
                     common.setOutlookUsers(u_data, getStore, function(err, sdata){
                         if (err) {
                           console.log("error in auth",err);
                         } else {
-                            console.log("here are we");
+                          console.log("sdata",sdata);
                             req.session.type = sdata.type;
                             req.session.username = sdata.name;
                             req.session.user_id = sdata.user_id;
                             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+
                             if (data.uid) {
-                                req.session.uid = data.uid;
+                                var uid = data.uid.split("@#@");
+                                req.session.uid = uid[1];
                             }
+                            if (data.uid && uid[0] == "mobile") {
+                                req.session.fcmId = uid[1];
+                            } else if(data.uid && uid[0] == "web"){
+                                req.session.deviceId = uid[1];
+                            }
+
+
                             // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-                              if (req.session.type && req.session.type == "normal") {
-                                  res.redirect(tata_bot_url + "/bot");
-                              } else if (req.session.type && req.session.type == "analyst") {
-                                  res.redirect(tata_bot_url + "/platform");
-                              }
+
+                            if (req.session.type && req.session.type == "normal" && !req.session.fcmId) {
+                                res.redirect(tata_bot_url + "/bot");
+                            } else if (req.session.type && req.session.type == "analyst") {
+                                res.redirect(tata_bot_url + "/platform");
+                            } else if(req.session.type && req.session.type == "normal" && req.session.fcmId) {
+                                res.redirect(tata_bot_url + "/mobile");
+                            }
                         }
 
                     });
                   } else {
-                    if (req.session.type && req.session.type == "normal") {
+                    if (req.session.type && req.session.type == "normal" && !req.session.fcmId) {
                         res.redirect(tata_bot_url + "/bot");
                     } else if (req.session.type && req.session.type == "analyst") {
                         res.redirect(tata_bot_url + "/platform");
+                    } else if(req.session.type && req.session.type == "normal" && req.session.fcmId){
+                        res.redirect(tata_bot_url + "/mobile");
                     }
-                  }
-                }
 
+                  }
+
+                }
               });
 
             }
@@ -832,6 +863,10 @@ socket.on("connected", function(data) {
                             if (socket.request.session.type == 'normal') {
                               var send_data = {"notification_data":ndata.data, "type":"bot", user_id:socket.request.session.user_id }
                               emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+                              // if device id exists
+                              if (socket.request.session.uid) {
+                                  // common.sendAndroidNotification(socket.request.session.uid, ndata.data);
+                              }
                             } else {
 
                               var send_data = {"notification_data":ndata, user_id:socket.request.session.user_id }
@@ -870,12 +905,10 @@ socket.on("connected", function(data) {
               data['sessionId'] = socket.request.session.id;
               common.setDownloadLog(data, getStore);
           }
-
-
       }
   });
 
-  
+
   socket.on("platform_return_data", function(data){
         console.log("\n data from chat worker = ", data);
         var socket_id = data.sessionId;
@@ -940,9 +973,9 @@ socket.on("connected", function(data) {
           sendCallToPlatform(query_obj);
            });
         }
-          
 
-         
+
+
 
 
 
@@ -1012,7 +1045,7 @@ socket.on("connected", function(data) {
   });
   //get get_feedback Event new
   socket.on('get_feedback_new', function(data){
-      // console.log('dattaaaa',data);
+      console.log('dattaaaa',data);
       var dataToSend = {};
 
       var date = new Date();
@@ -1310,6 +1343,15 @@ socket.on("connected", function(data) {
                     value = JSON.parse(data);
                     sId = value.sessionId;
 
+                    redisclient.get(sId, function(err, reply) {
+                        var redis_data = reply;
+                        var redis_obj = JSON.parse(redis_data);
+                        // console.log("redis_obj", redis_obj);
+                        socket.emit("contexts_name_to_ui", redis_obj, sId);
+                    });
+                    // console.log("ui entered>>>>>>>>>>>>>>>>>>>>>>>>>>", jsonContent);
+
+
                     if(jsonContent !== undefined && 'response_text' in jsonContent){
                         var br_tag = jsonContent.response_text.indexOf('<br>') !== -1;
                         if(jsonContent.escalated !== 1){
@@ -1392,12 +1434,12 @@ socket.on("connected", function(data) {
 
 
       });
-    
+
     socket.on("contexts_name_to_ui_processor", function(redis_data, session_id){
         console.log("contexts=======>",redis_data)
         io.to(session_id).emit("contexts_name_to_ui", redis_data, session_id);
     });
-        
+
       socket.on('remove_context_name', function(sId, context_name){
           // console.log("remove_context_name: ", sId);
           redisclient.get(sId, function(err, reply) {
@@ -1954,6 +1996,38 @@ socket.on("connected", function(data) {
 
   });
 
+ // send call to merge ppts
+  socket.on("download_selected_ppt", function(data) {
+    console.log("----------------", data);
+    if (socket.request.session.user_id) {
+        var user_id = socket.request.session.user_id;
+        var final_data = {};
+        final_data['user_id'] = user_id;
+        final_data['file_name'] = "test";// TODO: get it from user i.e. user
+        final_data['data'] = [];
+        if (!common.isEmpty(data)) {
+            var tmp_obj = {};
+            for (var row in data) {
+                for (var sub_row in data[row]) {
+                  tmp_obj["file_path"] = sub_row;
+                  tmp_obj["s_no"] = data[row][sub_row];
+                }
+                final_data['data'].push(tmp_obj);
+            }
+            sendCallToPptMerger(final_data);
+        }
+    }
+  });
+
+  // send call to merge ppts
+   socket.on("download_merged_ppt", function(data) {
+     if (!common.isEmpty(data)) {
+        emitToAllSockets(null, data.user_id, "normal", data, "send_ppt_download_bot");
+     }
+   });
+
+
+
   /* ==================================== Device events started ===============*/
 // get connected event of divice
   socket.on("connect_device", function(data) {
@@ -1973,6 +2047,8 @@ socket.on("connected", function(data) {
       setTimeout(function(){ sendRandomNot(data.GUID) }, 500);
 
   });
+
+
 
 
   socket.on("device_readreceipt", function(data) {

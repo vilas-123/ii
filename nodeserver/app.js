@@ -377,7 +377,14 @@ app.post('/auth/openid/return',
             } else if(data){
 
             if ((!req.session.user_id && !common.isEmpty(data)) || (!common.isEmpty(data) && !req.session.uid)) {
-              var u_data = {"user":data.oid,"displayName":data.displayName, "email":data.upn};
+              var u_data = {"user":data.oid,"email":data.upn};
+	      if(data.displayName){
+		u_data["displayName"] = data.displayName;
+               }
+		if(data.name){
+		u_data["displayName"] = data.name;
+               }	
+
               if (data.uid) {
                   u_data["uid"] = data.uid;
               }

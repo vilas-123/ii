@@ -26,30 +26,19 @@ class RenewAccessToken(object):
         self.token_url = '{0}{1}'.format(self.authority, '/common/oauth2/v2.0/token')
         self.client_id = self.config_dict["client_id"]
         self.client_secret = self.config_dict["client_secret"]
-        # self.get_messages_url = self.outlook_endpoint.format('/me/calendarview?startDateTime=2017-06-21T15:00:00&endDateTime=2017-06-22T15:00:00')
         self.get_messages_url = self.outlook_endpoint.format("/me/events?")
-        # 2017-06-21T17:00:00
-        # 2017-06-22T17:00:00
         self.query_parameters = {
                                     "$filter" : "Start/DateTime gt \'{0}\' and Start/DateTime lt \'{1}\'".format(datetime.datetime.now().isoformat(),(datetime.datetime.now() + datetime.timedelta(days = 1)).isoformat())
-                                    # '$top': '10',
-                                    # '$select': 'receivedDateTime,subject,from',
-                                    # '$orderby': 'receivedDateTime DESC'
                                 }
-        # self.query_parameters = {
-        #                             'StartDateTime' : datetime.datetime.now().isoformat(),
-        #                             'EndDateTime' : (datetime.datetime.now() + datetime.timedelta(days = 1)).isoformat()
-        #                         }
         self.timezone = "India Standard Time"
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gearman_worker.register_task("tcs_calendar", self.main)
-
-        with open("./web/config.json") as filename:
-            self.momgo_config = json.load(filename)
-
         self.tcs_calender = TcsCalendar()
         self.mongo_obj = MongoGetStore()
+        with open("./web/config.json") as filename:
+            self.momgo_config = json.load(filename)
+        
 
     def readJson(self, filename):
         try:
@@ -79,8 +68,6 @@ class RenewAccessToken(object):
                         }
             response = requests.post(self.token_url, data = post_data)
             response_json = response.json()
-            # print "refresh post data : ", response_json
-            # access_token = response_json["access_token"]
         except:
             print '\n Error retrieving token: {0} - {1}'.format(response.status_code, response.text)
         return response_json

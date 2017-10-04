@@ -240,7 +240,7 @@ class getLinkedData():
 					pattern = re.sub(r'\bpresent\b','', pattern)
 					pattern = pattern.strip()
 				keys_list = pattern.split()
-				resp_values = [data_dict[k] for k in keys_list if k in data_dict]
+				resp_values = [unidecode(data_dict[k]) for k in keys_list if k in data_dict]
 				response = response.format(*resp_values)
 			except Exception, e:
 				print "Error in responseGenerator:\n", traceback.format_exc()

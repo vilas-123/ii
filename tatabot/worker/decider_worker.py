@@ -5,6 +5,7 @@ import json
 import traceback
 import time
 import random
+import MySQLdb
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 import os
@@ -21,6 +22,9 @@ class Decider():
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["decider"]), self.decider)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.db = MySQLdb.connect("localhost", "root", "root", "tataDb", charset='utf8', use_unicode=True)
+        self.db.ping(True)
+        self.cursor = self.db.cursor()
         self.emit_on = "response_decider"
         self.total_sources = 2
         self.suggestion = False
@@ -125,7 +129,6 @@ class Decider():
         data_dict = json.loads(gdata.data)
         print "call received", data_dict.get("channel","")
         log_data = {}
-
         try:
             sessionId = data_dict.get("sessionId", "")
             channel = data_dict.get("channel","")
@@ -174,11 +177,23 @@ class Decider():
             }
 
             # print json.dumps(log_data, indent=4)
+            fetch_query = "SELECT id FROM queryDb WHERE channel = 'bot' and userId = " + str(user_id) + " Order by id DESC LIMIT 1"
+            self.cursor.execute(fetch_query)
+            sql_results = self.cursor.fetchall()
+            self.db.commit()
+            if sql_results and sql_results[0] and sql_results[0][0]:
+                sql_query_id = int(sql_results[0][0])
+
+            if channel == "SFB" and redis_data['data_to_ui'] and sql_query_id and sql_query_id == unique_id:
+                #for sending updated data from workers to ui when user is in same context
+                send_to_ui = True
 
             if channel == "SFB" and channel_response == self.no_response:
-                channel_response = "Sorry. Currently, I dont have information you requested. Looking for information from external sources, this may take few minutes."
-                if company_name:
-                    channel_response = "Sorry I dont have details of <b>" + company_name + "</b> in cache. Looking for information from external sources, this may take few minutes."
+                channel_response = ""
+                if not redis_data["data_to_ui"]:
+                    channel_response = "Sorry. Currently, I dont have information you requested. Looking for information from external sources, this may take few minutes."
+                    if company_name:
+                        channel_response = "Sorry I dont have details of <b>" + company_name + "</b> in cache. Looking for information from external sources, this may take few minutes."
                 company_suggestions = True
                 if "SFB" in redis_data:
                     del redis_data["SFB"]
@@ -301,8 +316,9 @@ class Decider():
 
 
             if "SFB" in redis_data and redis_data["SFB"].get("suggestions", False):
-                redis_data["data_to_ui"] = False
                 redis_data["show_buttons"] = True
+                if not "classifier" in redis_data["SFB"]:
+                    redis_data["data_to_ui"] = False
 
             # print "Suggestion: ", suggestion
             # print "Company Suggestion: ", company_suggestions

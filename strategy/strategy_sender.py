@@ -28,7 +28,7 @@ class StrategySender():
             self.ui_config = json.load(ui_file)
         self.cache_obj = PlatfromCacheDb()
         # self.data_analyzer_obj = DataAnalyzer()
-        self.data_analyzer_obj = StrategyAnalyzer()    
+        self.data_analyzer_obj = StrategyAnalyzer()
         self.mongo_obj = MongoGetStore()
         self.scrapedgar = ScrapEdgar()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -66,7 +66,7 @@ class StrategySender():
             try:
                 if not data_dict["platform_redis_data"]:
                     crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
-                    
+
                     data_dict[unique_id], data_changed = self.data_analyzer_obj.parser(data_dict["stored_data"], data_dict[unique_id])
                     print "Difference status ::::: ",data_changed
 
@@ -92,14 +92,14 @@ class StrategySender():
                     company_id = data_dict["platform_redis_data"]["company_id"]
 
             except Exception as e:
-                print traceback.format_exc()                
+                print traceback.format_exc()
                 print "Exception in strategy", e
-            
+
             # data_changed = [ True ]
             update_flag = False
             if data_changed:
                 update_flag = data_changed[0]
-                    
+
             if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
                 data_changed = [ True ]
 
@@ -127,7 +127,8 @@ class StrategySender():
                                  "company_data" : clean_data,
                                  "crawled_timestamp": crawled_time,
                                  "source_name": "sec",
-                                 "replica": replica
+                                 "replica": replica,
+                                 "company_id": company_id
                                  }
                 socketIO.emit('tata_strategy', {'strategy_data': strategy_data_dct, "sId" : data_dict["socket_id"]})
 

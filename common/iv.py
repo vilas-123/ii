@@ -6,28 +6,39 @@ import pickle, gearman
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
+from copy import deepcopy
+
 class IV():
 	def __init__(self):
 		with open("web/config.json") as filename:
 			self.config = json.load(filename)
+		with open("./common/worker_name.config") as worker_names:
+			self.worker_names = json.load(worker_names)
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["iv_login"]),self.run)
 		self.proxy_dict = GetProxyClass().getProxy()
 		
 	def run(self, gearman_job, job):
-		"Inside IinsideviewLogin"
-		output = []
+		print "Inside IinsideviewLogin"
+		data = json.loads(job.data)
+		output = deepcopy(data["results"])
+		
 		try:
-			data = json.loads(job.data)
-			print "Data from worker to Iinsideview Login"
-			request_obj = pickle.loads(data["req_obj_iv"])
-			if request_obj:
-				company_name = data["company_name"]
-				output = self.ivCall(request_obj,company_name)
+			if not output:
+				print "Data from worker to Iinsideview Login"
+				request_obj = pickle.loads(data["req_objects"]["req_obj_iv"])
+				if request_obj:
+					company_name_list = data["company_name"]
+					for company_name in company_name_list:
+						output.extend(self.ivCall(request_obj,company_name))
 		except Exception,e:
 			print "Error in Iv :: ", traceback.format_exc()
 		print "Data send!!!!"
-		return json.dumps(output)	
+
+		data["search_resources"]["iv"] = output
+		self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
+		return json.dumps({})	
 
 	def ivCall(self, req_obj, query):
 		cln_obj = Cleaner()

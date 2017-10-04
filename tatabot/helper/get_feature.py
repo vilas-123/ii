@@ -998,7 +998,11 @@ def overviewFeature(overview_json, user_query, comp_data):
             ptrn_dct["description"] = overviewResp(company_name, "description", data_string)
 
     response_text = ""
-
+    if "description" in ptrn_dct:
+        del ptrn_dct["description"]
+        inner_key.append("description")
+        response_text = "Here is the description"
+    
     for pkey, p in ptrn_dct.items():
         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
         response_text += p +"&nbsp;"+button_htm + "<br>"
@@ -1013,7 +1017,6 @@ def overviewFeature(overview_json, user_query, comp_data):
             "inner_keys": inner_key
         }
     }
-
     return response_text, attributes, catched_keys
 
 # def strategyFeature(strategy_list = [], query = "" , comp_data):
@@ -1500,7 +1503,7 @@ def callProfileFinderActive(redis_data, user_query, session_id):
             }
             print "calling get_peopledata.py"
             gm_client.submit_job( str(worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
-            response_text = ""
+            response_text = "DONT_SEND_TO_DECIDER"
         # else:
         #     response_text= "Sorry couldnt find the information you were looking for"
     except Exception as e:

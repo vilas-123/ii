@@ -33,27 +33,27 @@ class SourceLogins():
         if not os.path.exists("common/session_files"):
             os.mkdir("common/session_files")
         
-        if os.path.exists("common/session_files/agent3session"):
-            with open('common/session_files/agent3session') as f:
+        if os.path.exists("common/session_files/agent3session.pickle"):
+            with open('common/session_files/agent3session.pickle') as f:
                 self.redis_obj_agent3 = pickle.load(f)
                 print "got agent3 session from directory..."
         else:
             self.redis_obj_agent3 = self.agent3Login()
         
-        if os.path.exists("common/session_files/discoversession"):
-            with open('common/session_files/discoversession') as f:
+        if os.path.exists("common/session_files/discoversession.pickle"):
+            with open('common/session_files/discoversession.pickle') as f:
                 self.req_obj_discover = pickle.load(f)
         else:
             self.req_obj_discover = self.login_discover()
         
-        if os.path.exists("common/session_files/ivsession"):
-            with open('common/session_files/ivsession') as f:
+        if os.path.exists("common/session_files/ivsession.pickle"):
+            with open('common/session_files/ivsession.pickle') as f:
                 self.req_obj_iv = pickle.load(f)
         else:
             self.req_obj_iv = ""  
         
-        if os.path.exists("common/session_files/kablesession"):
-            with open('common/session_files/kablesession') as f:
+        if os.path.exists("common/session_files/kablesession.pickle"):
+            with open('common/session_files/kablesession.pickle') as f:
                 self.req_obj_kable = pickle.load(f)
         else:
             self.req_obj_kable = self.login_cable()
@@ -91,7 +91,7 @@ class SourceLogins():
         req_obj = requests.Session()
         auth = {
         "username":"neeraj.jain@tatacommunications.com",
-        "password":"Insight@123",
+        "password":"Dorg@123",
         "_spring_security_remember_me":True,
         "submit":"Login"
         }
@@ -132,13 +132,13 @@ class SourceLogins():
                 "agent3": pickle.dumps(self.redis_obj_agent3)
             }
         self.redis_obj.setex("LOGIN_REQ_OBJECTS", self.ttl, json.dumps(data))
-        with open('common/session_files/agent3session', 'w') as f:
+        with open('common/session_files/agent3session.pickle', 'w') as f:
             pickle.dump(self.redis_obj_agent3, f)
-        with open('common/session_files/discoversession', 'w') as f:
+        with open('common/session_files/discoversession.pickle', 'w') as f:
             pickle.dump(self.req_obj_discover, f)
-        with open('common/session_files/ivsession', 'w') as f:
+        with open('common/session_files/ivsession.pickle', 'w') as f:
             pickle.dump(self.req_obj_iv, f)
-        with open('common/session_files/kablesession', 'w') as f:
+        with open('common/session_files/kablesession.pickle', 'w') as f:
             pickle.dump(self.redis_obj_agent3, f)
             
     def request_accepter(self, gjob, gdata):

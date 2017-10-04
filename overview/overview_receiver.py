@@ -73,6 +73,8 @@ class OverviewReceiver():
             self.gm_client.submit_job(str(self.worker_names["overview_bloomberg"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview_ask_search"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview_pivotal"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_zaubacorp"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_reuters"]), json.dumps(data_dict), background= True)
             print ":::-----CALL TO CRAWLERS------::::"
         
         if data_dict[unique_id] or data_dict["platform_redis_data"]:

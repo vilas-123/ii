@@ -8,8 +8,7 @@ import gearman
 import pickle
 import traceback
 import sys
-reload(sys)
-sys.setdefaultencoding('utf-8')
+from copy import deepcopy
 
 class DiscoverLogin(object):
 	
@@ -17,24 +16,30 @@ class DiscoverLogin(object):
 		
 		with open("web/config.json") as filename:
 			self.config = json.load(filename)
-		
+		with open("./common/worker_name.config") as worker_names:
+			self.worker_names = json.load(worker_names)
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["discover_login"]),self.run)
 	
 	def run(self, gearman_job, job):
-		"Inside DiscoverLogin"
-		output = []
+		print "Inside DiscoverLogin"
+		data = json.loads(job.data)
+		output = deepcopy(data["results"])
 		try:
-			data = json.loads(job.data)
-			print "Data from worker to Discover Login"
-			request_obj = pickle.loads(data["req_obj_discover"])
-			company_name = data["company_name"]
-			output = self.discoverCall(request_obj,company_name)
+			if not output:
+				print "Data from worker to Discover Login"
+				request_obj = pickle.loads(data["req_objects"]["req_obj_discover"])
+				company_name_list = data["company_name"]
+				for company_name in company_name_list:
+					output.extend(self.discoverCall(request_obj,company_name))
 		except Exception,e:
 			print "Error in discover :: ", traceback.format_exc()
 		print "Data send!!!!"
-		return json.dumps(output)
+		data["search_resources"]["discover"] = output
+		self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
+		return json.dumps({})
 		
 		
 	

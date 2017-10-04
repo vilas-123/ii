@@ -99,6 +99,11 @@ function clearHtml() {
     $('.threats').hide();
     $('.strategy_sect').hide();
     $('#stratergy_div').html("");
+    
+    $(".keyfact-table").hide();
+    $("#overview_table").html("");
+    $('#the-canvas').html('');
+    $('#pdf_show').hide();
 
   }
   function setSource(tab_data){
@@ -122,14 +127,30 @@ function clearHtml() {
         $(".source_links").html(source_links);
     }
   }
+
+  function statusToShow(){
+    var status = stats.status;
+    if (status == true) {
+      $('.status').removeClass('online , offline');
+      $('.content').find('.message-wrapper').last().find('.circle-wrapper').find('.status').addClass('online');
+    }else if (status == false){
+      $('.status').removeClass('online , offline');
+      $('.content').find('.message-wrapper').last().find('.circle-wrapper').find('.status').addClass('offline');
+  }
+  }
+
 function changeStats(stats) {
     var status = stats.status;
     console.log("going ot change status")
     if (status == true) {
         $(".communications_status").attr("src","images/bot/status.png");
+        
     } else {
         $(".communications_status").attr("src","images/bot/red-dot.png");
+
     }
+
+    statusToShow();
 }
 
 
@@ -211,24 +232,28 @@ function botFeedback(feedback_val){
     var choice = $('#feedback_text').attr('data-choice');
     var tab_name = $('#feedback_text').attr('data-sec');
     var key_name = $('#feedback_text').attr('data-key');
+    var key_points = $('#key_points').val();
+    var source = $('#source_url').val();
+    if (choice && tab_name && key_name) {
+      var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
+                      "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
+                      "data_json": data_json, "replica_json": replica_json, "key_points":key_points, "source":source}
 
-    console.log("feedback_val", feedback_val, "choice", choice, "key_name", key_name, "tab_name", tab_name);
+      // console.log("data", data)
+      socket.emit('bot_feedback_data_from_ui',data);
 
-    var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
-                    "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
-                    "data_json": data_json, "replica_json": replica_json}
+      $('.alert-success').fadeIn("slow");
+      $(this).prop("disabled",true);
+      setTimeout(function(){
+          $('.alert-success').fadeOut();
+          $('#feedback_submit').prop("disabled",false);
+          //$('#feedback_modal').modal('hide');
+          resetAttributes();
+      },200);
+    }
 
-    console.log("data", data)
-    socket.emit('bot_feedback_data_from_ui',data);
 
-    $('.alert-success').fadeIn("slow");
-    $(this).prop("disabled",true);
-    setTimeout(function(){
-        $('.alert-success').fadeOut();
-        $('#feedback_submit').prop("disabled",false);
-        //$('#feedback_modal').modal('hide');
-        resetAttributes();
-    },200);
+
 
 }
 
@@ -255,6 +280,11 @@ socket.on('ur_id', function(data) { //connected event
 socket.on('disconnect', function(msg) { //disconnect event
     stats = {status: false};
     changeStats(stats);
+});
+
+// call for download merged ppt
+socket.on('send_ppt_download_bot', function(data) { //disconnect event
+    window.open(data.link, '_blank');
 });
 
 function removeName(sid, context_name) {
@@ -342,6 +372,129 @@ var Messenger = function () {
   return Messenger;
 }();
 
+
+/*
+ * view pdf in web page as slide
+ * params url of pdf
+ * return null
+ */
+
+
+function viewPdf(url){
+  if (url) {
+
+    try {
+      $('.right_sec').show();
+      // $(".logo_middle").addClass("logoTop")
+      // var data_file = $(this).attr("data_file");
+      $("#pdf_show").show();
+      // var url = '23Aug2016_Tata Steel_Stock Analysis Study.pdf';
+      // set pageNum to select button
+      $('.sel-ppt-btn').attr('data-page',url);
+
+      // The workerSrc property shall be specified.
+      PDFJS.workerSrc = 'js/pdf.worker.js';
+
+      var pdfDoc = null,
+        pageNum = 1,
+        pageRendering = false,
+        pageNumPending = null,
+        scale = 0.58,
+        canvas = document.getElementById('the-canvas');
+        console.log(canvas);
+        var ctx = canvas.getContext('2d');
+
+      /**
+      * Get page info from document, resize canvas accordingly, and render page.
+      * @param num Page number.
+      */
+      function renderPage(num) {
+      pageRendering = true;
+      // Using promise to fetch the page
+      pdfDoc.getPage(num).then(function(page) {
+        var viewport = page.getViewport(scale);
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        // Render PDF page into canvas context
+        var renderContext = {
+          canvasContext: ctx,
+          viewport: viewport
+        };
+        var renderTask = page.render(renderContext);
+
+        // Wait for rendering to finish
+        renderTask.promise.then(function() {
+          pageRendering = false;
+          if (pageNumPending !== null) {
+            // New page rendering is pending
+            renderPage(pageNumPending);
+            pageNumPending = null;
+          }
+        });
+      });
+
+      // Update page counters
+      document.getElementById('page_num').textContent = pageNum;
+      // set pageNum to select button
+      $('.sel-ppt-btn').attr('data-page-no',pageNum);
+      }
+
+      /**
+      * If another page rendering in progress, waits until the rendering is
+      * finised. Otherwise, executes rendering immediately.
+      */
+      function queueRenderPage(num) {
+      if (pageRendering) {
+        pageNumPending = num;
+      } else {
+        renderPage(num);
+      }
+      }
+
+      /**
+      * Displays previous page.
+      */
+      function onPrevPage() {
+      if (pageNum <= 1) {
+        return;
+      }
+      pageNum--;
+      queueRenderPage(pageNum);
+      }
+      document.getElementById('prev').addEventListener('click', onPrevPage);
+
+      /**
+      * Displays next page.
+      */
+      function onNextPage() {
+      if (pageNum >= pdfDoc.numPages) {
+        return;
+      }
+      pageNum++;
+      queueRenderPage(pageNum);
+
+      }
+      document.getElementById('next').addEventListener('click', onNextPage);
+
+      /**
+      * Asynchronously downloads PDF.
+      */
+      PDFJS.getDocument(url).then(function(pdfDoc_) {
+      pdfDoc = pdfDoc_;
+      document.getElementById('page_count').textContent = pdfDoc.numPages;
+
+      // Initial/first page rendering
+      renderPage(pageNum);
+      });
+    } catch (e) {
+        console.log("error in page rendring",e);
+        // TODO: add error msg here
+    }
+  }
+
+}
+
 var BuildHTML = function () {
   function BuildHTML() {
     _classCallCheck(this, BuildHTML);
@@ -356,7 +509,7 @@ var BuildHTML = function () {
 //<div class="time">2.00 PM</div>
   BuildHTML.prototype._build = function _build(text, who) {
 
-    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated"></div>\n              <div class="' + this.textWrapper + '"></div>\n            <div class="clear"></div></div>';
+    return '<div class="' + this.messageWrapper + ' ' + this[who + 'Class'] + '">\n              <div class="' + this.circleWrapper + ' animated"><div class="status"></div></div>\n              <div class="' + this.textWrapper + '"></div>\n            <div class="clear"></div></div>';
   };
 
   BuildHTML.prototype.me = function me(text) {
@@ -370,22 +523,151 @@ var BuildHTML = function () {
   return BuildHTML;
 }();
 
+  clearHtml();
+
+   // setTimeout(function(){
+   //    viewPdf('23Aug2016_Tata Steel_Stock Analysis Study.pdf');
+   // }, 2000);
+
+  // $("#pdf_show").html("");
 
   $(document).on("click", ".iframe_open", function(){
     clearHtml();
     $('.right_sec').show();
     $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
-    $("#pdf_show").attr("src", "").html("");
-    $("#pdf_show").show();
-    setTimeout(function(){
-        $("#pdf_show").attr("src", data_file);
-    }, 1000);
-  })
+    viewPdf(data_file);
+    // $("#pdf_show").html("");
+    // $("#pdf_show").show();
+    // setTimeout(function(){
+        // $("#pdf_show").attr("src", data_file);
+    // }, 1000);
+  });
 
 
+  function create_PDF_cart(data){
+   var html = '';
+  if (checkObject(data)) {
+    $('#pdfIcon').show();
+    html += '<div class="pdfContaier"><ul>';
+    var key;
+    for(var row in data){      
+        key = Object.keys(data[row]);
+        html +=  '<li class="pdfName">'+key+'</li>';
+        html +=  '<li class="selectedPageNo">'+data[row][key].join()+'</li>';
+    }
+                                                           
+    html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';
+  }
 
+  $('#PDF_container').html(html);
+}
+
+
+var count_f = 0;
 $(document).ready(function () {
+
+  $(window).on('click', function(){
+           $('#pdfContainer').hide();
+           count_f=0;
+  });
+
+  $('#pdfContainer').on('click', function(e){
+           e.stopPropagation();
+  });
+
+  // added for demo only
+  $('#pdfContainer').on('click','.download_pdf',function(event){            
+      var ppt = JSON.parse(localStorage.getItem("ppt_data"));          
+      console.log('download');
+
+      if (checkObject(ppt)) {
+          socket.emit("download_selected_ppt",ppt);
+          localStorage.removeItem("ppt_data");
+
+      
+      }
+
+      $('#pdfIcon').hide();
+      $('#pdfContainer').hide();
+      count_f = 0;
+
+
+  });
+
+
+
+  //pdf data integration and transactions
+    
+    $('#pdfIcon').on('click', function(event){
+      event.stopPropagation();
+            if(count_f==0){
+                  $('#pdfContainer').show();                  
+                  count_f=1;
+            }else if(count_f==1){
+                  $('#pdfContainer').hide();                  
+                  count_f=0;
+            }
+
+    });
+
+    $('#closePdfContainer').on('click' , function(){
+                  $('#pdfContainer').hide();                  
+                  count_f=0;
+      });
+
+    
+
+    
+
+
+
+  // event for select ppt slide
+  $(document).on("click", ".sel-ppt-btn", function(){
+
+    var selected_file = $(this).attr("data-page");
+    var selected_page = parseInt($(this).attr("data-page-no"));
+    var ppt_data = localStorage.getItem("ppt_data");
+    try {
+    if (ppt_data) {
+
+            ppt_data = JSON.parse(ppt_data);
+            if (checkObject(ppt_data)) {
+
+                for (var i = 0; i < ppt_data.length; i++) {
+
+                  if (checkObject(ppt_data[i][selected_file])) {
+                      // add only if not present in list
+                      if (ppt_data[i][selected_file].indexOf(selected_page) === -1) {
+                          ppt_data[i][selected_file].push(selected_page);
+                      }
+
+                  } else {
+                      ppt_data[i][selected_file] = [selected_page];
+                  }
+                }
+
+            } else {
+                ppt_data[i][selected_file] = [selected_page];
+            }
+
+    } else {
+        ppt_data = [];
+        ppt_data[0] = {};
+        ppt_data[0][selected_file] = [selected_page];
+    }
+
+  } catch (e) {
+      console.log("error in parse ppt",e);
+  }
+  if (checkObject(ppt_data)) {
+    // TODO: add to menu
+    console.log("data of ppt",ppt_data); 
+    create_PDF_cart(ppt_data);   
+    localStorage.setItem("ppt_data",JSON.stringify(ppt_data));
+
+  }
+  });
 
   $('#content').on('scroll', function(){
       // console.log("pos",$(this).scrollTop());
@@ -405,12 +687,14 @@ $(document).ready(function () {
   var $content = $('#content');
   var $inner = $('#inner');
   var myclick = $('#myclick');
+  
 
   function safeText(text, time) {
     $content.find('.message-wrapper').last().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
     $content.find('.message-wrapper').last().find('.time-div').html(time);
     $content.find('.them').last().find('.text-wrapper').addClass('bounceIn').addClass('animated');
     $content.find('.me').last().find('.text-wrapper').addClass('bounceIn').addClass('animated');
+    statusToShow();
   }
 
   function animateText() {
@@ -523,7 +807,7 @@ $(document).ready(function () {
  // resize textbox
   function resize_all(){
        var ht = $('#input').outerHeight() ;
-       //jQuery('.bottom').css('height', ht + 5);
+       jQuery('.bottom').css('height', ht + 5);
        jQuery('#send').css('bottom', ((ht * 50)/100) - 17);
        jQuery('#mic').css('bottom', ((ht * 50)/100) - 13);
      }
@@ -532,10 +816,10 @@ $(document).ready(function () {
             resize_all();
           });
           function inital(){
-                //jQuery('.bottom').css('height', 68);
+                jQuery('.bottom').css('height', 61);
                 jQuery('#send').css('bottom', 11);
                 jQuery('#mic').css('bottom', 14);
-                //jQuery('#input').css('height', 40);
+                jQuery('#input').css('height', 61);
               }
   function sendMessage() {
     var text = $input.val().replace(/\n/, '');
@@ -744,8 +1028,8 @@ $(document).ready(function () {
 
   socket.on('resp_message_bot', function(data) {
 
-    $("#pdf_show").attr("src", "").html("");
-    $("#pdf_show").hide();
+    // $("#pdf_show").attr("src", "").html("");
+    // $("#pdf_show").hide();
      console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
 

@@ -1289,7 +1289,7 @@ socket.on("connected", function(data) {
       socket.on('message_bot', function(data){
           // console.log("data on message = ",data);
           var dataToSend = '';
-          var cust_chat_data = {"chat_text": data.query , "username": "customer" , "escpSendId": socket.id};
+
           var date = new Date();
           var input_timestamp = date.getTime();
           var is_query = true;
@@ -1300,9 +1300,15 @@ socket.on("connected", function(data) {
                 is_query = false;
               }
           }
-          var send_data = {"answer_text":data.query, "type":"user", user_id:socket.request.session.user_id }
-          emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
-          emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
+
+            var send_data = {"answer_text":data.query, "type":"user", user_id:socket.request.session.user_id }
+            emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+            emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
+            //  if btn is clicked
+          if (data.btn_data) {
+                data['query'] = data.btn_data;
+          }
+
 
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
 

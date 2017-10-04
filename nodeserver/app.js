@@ -397,7 +397,7 @@ app.post('/auth/openid/return',
                }
 		if(data.name){
 		u_data["displayName"] = data.name;
-               }	
+               }
 
               if (data.uid) {
                   u_data["uid"] = data.uid;
@@ -1289,7 +1289,7 @@ socket.on("connected", function(data) {
       socket.on('message_bot', function(data){
           // console.log("data on message = ",data);
           var dataToSend = '';
-          var cust_chat_data = {"chat_text": data.query , "username": "customer" , "escpSendId": socket.id};
+
           var date = new Date();
           var input_timestamp = date.getTime();
           var is_query = true;
@@ -1300,9 +1300,15 @@ socket.on("connected", function(data) {
                 is_query = false;
               }
           }
-          var send_data = {"answer_text":data.query, "type":"user", user_id:socket.request.session.user_id }
-          emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
-          emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
+
+            var send_data = {"answer_text":data.query, "type":"user", user_id:socket.request.session.user_id }
+            emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+            emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
+            //  if btn is clicked
+          if (data.btn_data) {
+                data['query'] = data.btn_data;
+          }
+
 
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
 
@@ -1335,61 +1341,12 @@ socket.on("connected", function(data) {
 
              dataToSend = JSON.stringify(query_obj);
              var job = gearman_client.submitJob(bot_chat_worker, dataToSend, background = true);
-             job.on("data", function(data){
-                var jsonContent = JSON.parse(data);
-                // console.log("\n data from chat worker = ",jsonContent);
-                var socket_id = getSocketID(jsonContent.sessionId);
-                job.on("end", function(){
-                    value = JSON.parse(data);
-                    sId = value.sessionId;
 
-                    redisclient.get(sId, function(err, reply) {
-                        var redis_data = reply;
-                        var redis_obj = JSON.parse(redis_data);
-                        // console.log("redis_obj", redis_obj);
-                        socket.emit("contexts_name_to_ui", redis_obj, sId);
-                    });
-                    // console.log("ui entered>>>>>>>>>>>>>>>>>>>>>>>>>>", jsonContent);
-
-
-                    if(jsonContent !== undefined && 'response_text' in jsonContent){
-                        var br_tag = jsonContent.response_text.indexOf('<br>') !== -1;
-                        if(jsonContent.escalated !== 1){
-                            if (jsonContent.channel == "Calendar"){
-                                io.to(socket.id).emit('resp_message_outlook', jsonContent);
-                            }/*else{
-                                if (jsonContent.response_text == "DONT_SEND_TO_DECIDER"){
-                                        //socket.on("platform_tab_data_bot", function(data){
-                                        //    data.user_query = jsonContent.user_query;
-                                        //    data.comp_data = jsonContent.comp_data;
-                                        //    dataToSend = JSON.stringify(data);
-                                        //    gearman_client.submitJob(responder, dataToSend, background=true);
-                                        //});
-                                        //
-                                        //socket.on("responder_data", function(jsonContent){
-                                        //    sid = jsonContent.socket_id;
-                                        //    io.to(sid).emit('resp_message', jsonContent);
-                                        //});
-                                }
-                                else{
-    //                              original command
-                                    //io.to(socket.id).emit('resp_message', jsonContent)
-                                    //console.log("DATA ===> " + JSON.stringify(jsonContent));
-                                    console.log("Submitting job to response_decider");
-                                    var gjob = gearman_client.submitJob("tatabot_response_decider", JSON.stringify(jsonContent), background=true);
-                                    gjob.on("error", function(error){
-                                        console.log(error.message);
-                                     });
-                                }
-                            }*/
-                        }
-                    }
-                 });
 
                  job.on("error", function(error){
                     console.log(error.message);
                  });
-            });
+
 
           });
 
@@ -1436,7 +1393,7 @@ socket.on("connected", function(data) {
       });
 
     socket.on("contexts_name_to_ui_processor", function(redis_data, session_id){
-        console.log("contexts=======>",redis_data)
+        // console.log("contexts=======>",redis_data)
         io.to(session_id).emit("contexts_name_to_ui", redis_data, session_id);
     });
 
@@ -1458,14 +1415,14 @@ socket.on("connected", function(data) {
 
 
       socket.on("platform_tab_data_bot", function(data){
-           console.log("platform_tab_data_bot",data);
+          //  console.log("platform_tab_data_bot",data);
           dataToSend = JSON.stringify(data);
           gearman_client.submitJob(responder, dataToSend, background=true);
 
       });
 
       socket.on("bot_feedback_data_from_ui", function(data){
-          console.log("bot_feedback_data_from_ui",data);
+          // console.log("bot_feedback_data_from_ui",data);
           data['socket_id'] = socket.id
           dataToSend = JSON.stringify(data);
           gearman_client.submitJob(bot_feedback_data, dataToSend, background=true);
@@ -1617,9 +1574,9 @@ socket.on("connected", function(data) {
               console.log("error",err);
           } else{
             var final_online_data = {};
-            console.log("user datadatadata",data);
+            // console.log("user datadatadata",data);
               if (!common.isEmpty(data)) {
-                console.log("+++++",data);
+                // console.log("+++++",data);
                 final_online_data = data;
               }
               io.to(socket.id).emit("send_data_admin", {'online_users':final_online_data});
@@ -1634,7 +1591,7 @@ socket.on("connected", function(data) {
             var final_failed_queries_data = {};
             final_failed_queries_data['failed_queries'] = {};
               if (!common.isEmpty(data)) {
-                console.log("+++++ffff",data);
+                // console.log("+++++ffff",data);
                 final_failed_queries_data['failed_queries'] = data;
               }
               io.to(socket.id).emit("send_data_admin", final_failed_queries_data);
@@ -1649,7 +1606,7 @@ socket.on("connected", function(data) {
               var final_download_data = {};
               final_download_data['file_download'] = {};
               if (!common.isEmpty(data)) {
-                console.log("+++++ffff",data);
+                // console.log("+++++ffff",data);
                 final_download_data['file_download'] = data;
               }
               io.to(socket.id).emit("send_data_admin", final_download_data);
@@ -1663,7 +1620,7 @@ socket.on("connected", function(data) {
 
   // event for get data for to account searches pages
   socket.on('get_topaccount_dashboard', function(filter){
-    console.log("filter",filter);
+    // console.log("filter",filter);
     common.getTopAccountSearch(filter.type, getStore,filter.limit,filter.offset,filter.fromDate,filter.toDate,"account", function(err,data){
         if (err) {
             console.log("error",err);
@@ -1694,7 +1651,7 @@ socket.on("connected", function(data) {
               console.log("error",err);
           } else{
 
-                console.log("+++++online",data);
+                // console.log("+++++online",data);
                  io.to(socket.id).emit("send_data_chat", {'online_users':data});
 
           }
@@ -1809,7 +1766,7 @@ socket.on("connected", function(data) {
 
   // event for get data for to download page
   socket.on('get_chat_log', function(filter){
-    console.log("filter",filter);
+    // console.log("filter",filter);
     var time_stamp = filter.timestamp ? filter.timestamp : 0;
     var limit = filter.limit ? filter.limit : 10;
     var offset = filter.offset ? filter.offset : 0;
@@ -1893,7 +1850,7 @@ socket.on("connected", function(data) {
   });
   // get calender event from outlook
   socket.on('tata_calender_resp', function(data){
-    console.log("from events",data);
+    // console.log("from events",data);
     var email_ids = [];
     if (!common.isEmpty(data)) {
       for (var row in data) {
@@ -1903,7 +1860,7 @@ socket.on("connected", function(data) {
         if (err) {
             console.log("error in get user email", err);
         } else {
-          console.log("udata ",udata);
+          // console.log("udata ",udata);
           if(!common.isEmpty(udata)){
             var user_list = [];
             // for(var user in udata){
@@ -1935,7 +1892,7 @@ socket.on("connected", function(data) {
                             if (err) {
                                 console.log("error in get notification", err);
                             } else{
-                                  console.log("data",ndata);
+                                  // console.log("data",ndata);
                               if (!common.isEmpty(ndata)) {
 
                                 if (udata[row].type == 'normal') {
@@ -1973,7 +1930,7 @@ socket.on("connected", function(data) {
   // get calender event from outlook
   socket.on('set_default_company', function(data){
       var socket_id = data.socket_id;
-      console.log("========>",data)
+      // console.log("========>",data)
       delete data.socket_id
       io.to(socket_id).emit("set_company_platform", data);
   });
@@ -1998,7 +1955,7 @@ socket.on("connected", function(data) {
 
  // send call to merge ppts
   socket.on("download_selected_ppt", function(data) {
-    console.log("----------------", data);
+    // console.log("----------------", data);
     if (socket.request.session.user_id) {
         var user_id = socket.request.session.user_id;
         var final_data = {};

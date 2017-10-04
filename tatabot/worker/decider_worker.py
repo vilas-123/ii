@@ -22,7 +22,7 @@ class Decider():
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["decider"]), self.decider)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.db = MySQLdb.connect("localhost", "root", "root", "tataDb", charset='utf8', use_unicode=True)
+        self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
         self.emit_on = "response_decider"
@@ -130,6 +130,7 @@ class Decider():
         print "call received", data_dict.get("channel","")
         log_data = {}
         try:
+            sql_query_id = 0
             sessionId = data_dict.get("sessionId", "")
             channel = data_dict.get("channel","")
             person_name = data_dict.get("person_name","")
@@ -187,7 +188,7 @@ class Decider():
             if channel == "SFB" and redis_data['data_to_ui'] and sql_query_id and sql_query_id == unique_id:
                 #for sending updated data from workers to ui when user is in same context
                 send_to_ui = True
-
+        
             if channel == "SFB" and channel_response == self.no_response:
                 channel_response = ""
                 if not redis_data["data_to_ui"]:
@@ -224,7 +225,7 @@ class Decider():
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
                 self.writeChatLog(log_data)
-            
+
             if not redis_data["data_to_ui"] and not company_suggestions:
                 if channel in ["SFB"]:
                     if not selection_type in ["sharepoint"]:
@@ -248,9 +249,11 @@ class Decider():
                     if "SFB" in redis_data:
                         if not redis_data["SFB"]["response_text"]:
                             if channel_response:
-                                append_sharepoint_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_sharepoint_resp
-                                response_text = append_sharepoint_resp + channel_response
-        
+                                if selection_type in ["sharepoint"]:
+                                    response_text = append_sharepoint_resp + channel_response
+                                else:
+                                    response_text = meanwhile_resp_sharepoint + channel_response
+                                    send_flag_type = False
                                 send_answer_flag = True
                                 log_data["channel"] = "sharepoint"
                                 log_data["response_text"] = response_text
@@ -278,7 +281,6 @@ class Decider():
                             log_data["response_text"] = response_text
 
                 elif channel in ["light"]:
-                    
                     if "SFB" in redis_data and not redis_data["SFB"]["response_text"]:
                         if selection_type in ["sharepoint"]:
                             if "sharepoint" in redis_data and not redis_data["sharepoint"]["response_text"]:

@@ -99,6 +99,9 @@ function clearHtml() {
     $('.threats').hide();
     $('.strategy_sect').hide();
     $('#stratergy_div').html("");
+    
+    $(".keyfact-table").hide();
+    $("#overview_table").html("");
 
   }
   function setSource(tab_data){

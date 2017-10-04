@@ -612,6 +612,19 @@ width: 100%;
  .btn-flat a{ text-decoration: none;color: #0695cb; }
 
 
+/* Comapny Overview Section */
+
+.keyfact{margin:0px 0px 10px;}
+.keyfact-table .table tbody tr td:first-child{width:20%;background-color:#3D86C6;color:#fff;font-weight:700;}
+.keyfact-table .table tbody tr td:last-child{width:80%;}
+.keyfact-table tbody tr:nth-child(odd) {background-color: #D8E7F4;}
+.keyfact-table tbody tr:nth-child(even) {background-color: #fff;}
+.keyfact-table .table tbody tr td{border-color:#fff;}
+
+.table-responsive {
+      width: 100%
+}
+
 /*
 
 @media (max-width: 560px) {

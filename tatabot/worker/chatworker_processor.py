@@ -111,7 +111,8 @@ class TataChatProcessor(object):
             user_id = json_data["processor_data"]["user_id"]
             response = json_data["processor_data"]["response"]
             company_name = json_data["processor_data"]["company_name"]
-            print "======>", company_name
+            print "query_id======>", query_id
+            print "user_query ===>", user_query
             sharepoint_query, user_query = self.checkSharepoint(user_query)
             
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
@@ -192,13 +193,14 @@ class TataChatProcessor(object):
 
             redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query)
             tmp_query_list = redis_data["classifier_user_query"].split()
-            if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"]:
+            if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query:
                 response["response_text"] = "Please specify, what do you want to know about this company?"
 
             #added this bcoz sometimes bot_responder receives call before we save redis_data
             if user_query: redis_data["query_context"] = user_query
             redis_data["query_details"]["timestamp"] = json_data["timestamp"]
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
+
             if not response["response_text"] and not sharepoint_query and redis_data['company_dict']:
                 if company_name or channel == "sharepointbot" :
                     if self.checkReport(str(user_query)):

@@ -17,7 +17,6 @@ class SWOTKableCrawler(object):
         self.proxy_dict = GetProxyClass().getProxy()
         self.mongo_obj = MongoGetStore()
         self.summarize_obj = Summarize()
-        self.overview_json_format = json.load(open("./overview/overview.json", "r"))
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["swot_kable"]), self.swotKableCrawler )

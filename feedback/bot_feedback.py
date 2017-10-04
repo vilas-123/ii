@@ -83,7 +83,7 @@ class BotFeedback(object):
             timestamp = 0
             bot_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
             platform_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
-            if socket_id and tab_name and tab_name in self.worker_name_config and not int(data_object.get('operation_value',1)):
+            if socket_id and tab_name and tab_name in self.worker_name_config and int(data_object.get('operation_value',1)) == -1:
                 if socket_id in bot_redis_obj.keys():
                     redis_data = json.loads(bot_redis_obj.get(socket_id))
                     comp_data = redis_data.get('company_dict',[])

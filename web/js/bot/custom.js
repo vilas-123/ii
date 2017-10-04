@@ -258,6 +258,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
 
  /************* for feedback like dislike*/
     $(document).on('click','.like-btn a',function(e){
+       //console.log("hgdf hgfhjdsf sfhjsdgf ");
         e.preventDefault();
         resetAttributes();
         $('#feedback_text').val('');
@@ -281,8 +282,8 @@ $(document).on('click','.tabfeedback_btn',function(e){
         var sec = $(this).attr('data-value');
         $('#feedback_text').attr('data-sec',sec);
         $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
-    //    $('#feedback_modal').modal({backdrop: 'static',
-    //keyboard: false},'show');
+        $('#feedback_modal').modal({backdrop: 'static',
+    keyboard: false},'show');
     });
 
 

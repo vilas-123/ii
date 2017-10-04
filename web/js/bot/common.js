@@ -611,7 +611,43 @@ function setOverview(outer_keys, inner_keys, data){
 
 
       }
+      if (inner_keys.indexOf("description") !== -1) {
+          if (data.overview.description) {
+            setSource(data);
+            createDescription(data);
+          }
+
+
+      }
   }
+}
+
+function createDescription(table_json){
+    if(checkObject(table_json.overview)) {
+          $('.right_sec').show();
+          $(".keyfact-table").show();
+          var table_html = '';
+          for(var key in table_json.overview){
+              if (table_json.overview[key] && table_json.overview[key] !== ''){
+
+                  
+                  btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  
+                    if(key == "description"){
+                        
+                      table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] + btn_html +'</td></tr>';
+                        
+                    }
+                  
+
+
+              }
+          }
+           final_html = '<table><tbody>' + table_html + '</tbody></table>';
+              $("#overview_table").html(final_html);
+              
+
+        }
 }
 
 function getSelectedIct(name){

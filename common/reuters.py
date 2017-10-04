@@ -26,10 +26,11 @@ class GetReutersData(object):
         data = json.loads(gdata.data)
         company_name_list = data["company_name"]
         search_list = deepcopy(data["results"])
-        dict_company_name_ticker = {}
+        
         try:
             if not search_list:
                 for comp_name in company_name_list:
+                    dict_company_name_ticker = {}
                     get_data = requests.get("http://in.reuters.com/finance/stocks/lookup?searchType=any&comSortBy=marketcap&sortBy=&dateRange=&search="+comp_name, proxies =self.proxy_dict)
                     soup = BeautifulSoup(get_data.text, "lxml")
                     
@@ -45,7 +46,7 @@ class GetReutersData(object):
                                         dict_company_name_ticker[company_name] = [company_ticker]
                                     else:
                                         dict_company_name_ticker[company_name].append(company_ticker)
-                        print dict_company_name_ticker
+                        
                         search_list.extend(self.searchResult(dict_company_name_ticker, comp_name))
                     except Exception as e:
                         print "\n Error in dictNameComp : ", traceback.format_exc()
@@ -60,23 +61,23 @@ class GetReutersData(object):
 
 
     def searchResult(self, result_dict, company_name):
-            output = []
-            for company, ticker_list in result_dict.items():
-                    details = {}
-                    details["stripped_url"]= ""
-                    details["site_link"] = ""
-                    details["company_url"] = ""
-                    details["stripped_url"] = ""
-                    details["address"] = ""
-                    details["city"] = ""
-                    details["country"] = ""
-                    details["company_name"] = company.lower()
-                    details["stripped_name"] = self.cln_obj.synonymsMatch(company, True)
-                    details["stripped_country"] = ""
-                    details["ticker"] = ", ".join(ticker_list)
-                    details["search_term"] = company_name
-                    output.append(details)
-            return output
+        output = []
+        for company, ticker_list in result_dict.items():
+                details = {}
+                details["stripped_url"]= ""
+                details["site_link"] = ""
+                details["company_url"] = ""
+                details["stripped_url"] = ""
+                details["address"] = ""
+                details["city"] = ""
+                details["country"] = ""
+                details["company_name"] = company.lower()
+                details["stripped_name"] = self.cln_obj.synonymsMatch(company, True)
+                details["stripped_country"] = ""
+                details["ticker"] = ",".join(ticker_list)
+                details["search_term"] = company_name
+                output.append(details)
+        return output
         
 
 if __name__ == "__main__":

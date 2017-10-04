@@ -228,13 +228,13 @@ socket.on('connect', function(){
 function botFeedback(feedback_val){
     var choice = $('#feedback_text').attr('data-choice');
     var tab_name = $('#feedback_text').attr('data-sec');
-    var key_name = $('#feedback_text').attr('data-key');
+    var key_name = $('#feedback_text').attr('data-key');    
     var key_points = $('#key_points').val();
     var source = $('#source_url').val();
     if (choice && tab_name && key_name) {
       var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
                       "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
-                      "data_json": data_json, "replica_json": replica_json, "key_points":key_points, "source":source}
+                      "data_json": data_json, "replica_json": replica_json, "key_points":key_points, "source":source , "": hyper_link, "": pptx}
 
       // console.log("data", data)
       socket.emit('bot_feedback_data_from_ui',data);
@@ -248,10 +248,40 @@ function botFeedback(feedback_val){
           resetAttributes();
       },200);
     }
+}
 
+function sharePointFeedback(feedback_val){
+    var choice = $('#feedback_text').attr('data-choice');        
+    var QId = $('#feedback_text').attr('data-qid');    
+    var query = $('#feedback_text').attr('data-query');
+    var hyper_link = $('#feedback_text').attr('data-link');
+    var pptx = $('#feedback_text').attr('data_file');    
 
+    if (choice && QId && query && hyper_link && pptx) {
+      var data = {  "user_id":"",  
+                    "query_id": QId, 
+                    "query": query,
+                    "hyper_link": hyper_link,
+                    "source_name": "sharepoint" , 
+                    "downvote": "0", 
+                    "id": pptx, 
+                    "sentiment":choice , 
+                    "upvote": "0", 
+                    "company_id": company_id,                    
+                    "feedback_text": feedback_val,
+                    "net_result" : "0"}
 
+      console.log("share", data);
+      socket.emit('get_sharepoint_feedbak_bot',data);
 
+      $('.alert-success').fadeIn("slow");
+      $(this).prop("disabled",true);
+      setTimeout(function(){
+          $('.alert-success').fadeOut();
+          $('#feedback_submit').prop("disabled",false);
+          resetAttributes();
+      },200);
+    }
 }
 
 socket.on('disc_count', function(data) { //connected event
@@ -702,7 +732,7 @@ $(document).ready(function () {
 
   function urlify(text) {
 
-    console.log("\n urlify text = ",text);
+    //console.log("\n urlify text = ",text);
     var urlRegex = /(https?:\/\/[^\s]+)/g;
     if ( text.includes("<img src=")){
         return text;
@@ -1078,7 +1108,9 @@ $(document).ready(function () {
 
 
   socket.on('contexts_name_to_ui', function(redis_obj, sid){
-    var company_name = redis_obj.company_name
+
+    if(redis_obj){
+      var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
     logo_path = redis_obj.logo_path;
 
@@ -1113,6 +1145,8 @@ $(document).ready(function () {
     }
 
     console.log("\n contexts_name_to_ui part over ");
+    }
+    
 
   });
 

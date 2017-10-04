@@ -288,8 +288,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   width: 100%;
   overflow: hidden;
   /*background-color: white;*/
-  /*position: relative;*/
-
+  position: relative;
   top:0px;
   left: 0%;
   -webkit-transform: translateX(-0%);
@@ -982,7 +981,7 @@ margin-right:8px;
 
 .slideSec {border-width:0px 0px 0px 0px;border-style:solid;border-color:#ccc;}
 .slideSec .slideSec-title{background:#3D86C6;color:#fff;padding:8px 15px;font-size: 16px;font-weight: 500;text-shadow: 1px 1px 0px rgba(0,0,0,0.2);letter-spacing: 1px;}
-.slideSec-inner{background:#efefef;padding:25px 15px 15px;height:335px;}
+.slideSec-inner{background:#efefef;padding:25px 15px 15px;height:335px; width:100%;}
 .slideSec-inner p{color:#3D86C6;margin:0px 0px 25px;}
 .slideSec-parent > li{/*color:#868686*/font-weight:400;}
 .slideSec-parent > li > strong{font-weight:500;}
@@ -1007,12 +1006,8 @@ margin-right:8px;
 .strategy_sect {
     height: 100%;
     width: 100%;
-    float: right;
-    overflow-y: scroll;
-    position: absolute;
-    right: 0;
-    top: 10%;
-    padding: 20px 10px 20px 10px;
+    float: left;
+    padding: 0px 10px 20px 10px;
     display: none;
 }
 .slideSec .slideSec-title {
@@ -1416,6 +1411,8 @@ z-index: 9999; display: none;}
     font-weight: lighter;
     cursor: pointer;
     display: inline-block;}
+
+.fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}    
 
 
 

@@ -99,7 +99,7 @@ function clearHtml() {
     $('.threats').hide();
     $('.strategy_sect').hide();
     $('#stratergy_div').html("");
-    
+
     $(".keyfact-table").hide();
     $("#overview_table").html("");
     $('#the-canvas').html('');
@@ -144,7 +144,7 @@ function changeStats(stats) {
     console.log("going ot change status")
     if (status == true) {
         $(".communications_status").attr("src","images/bot/status.png");
-        
+
     } else {
         $(".communications_status").attr("src","images/bot/red-dot.png");
 
@@ -231,13 +231,13 @@ socket.on('connect', function(){
 function botFeedback(feedback_val){
     var choice = $('#feedback_text').attr('data-choice');
     var tab_name = $('#feedback_text').attr('data-sec');
-    var key_name = $('#feedback_text').attr('data-key');
+    var key_name = $('#feedback_text').attr('data-key');    
     var key_points = $('#key_points').val();
     var source = $('#source_url').val();
     if (choice && tab_name && key_name) {
       var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
                       "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
-                      "data_json": data_json, "replica_json": replica_json, "key_points":key_points, "source":source}
+                      "data_json": data_json, "replica_json": replica_json, "key_points":key_points, "source":source , "": hyper_link, "": pptx}
 
       // console.log("data", data)
       socket.emit('bot_feedback_data_from_ui',data);
@@ -251,10 +251,40 @@ function botFeedback(feedback_val){
           resetAttributes();
       },200);
     }
+}
 
+function sharePointFeedback(feedback_val){
+    var choice = $('#feedback_text').attr('data-choice');        
+    var QId = $('#feedback_text').attr('data-qid');    
+    var query = $('#feedback_text').attr('data-query');
+    var hyper_link = $('#feedback_text').attr('data-link');
+    var pptx = $('#feedback_text').attr('data_file');    
 
+    if (choice && QId && query && hyper_link && pptx) {
+      var data = {  "user_id":"",  
+                    "query_id": QId, 
+                    "query": query,
+                    "hyper_link": hyper_link,
+                    "source_name": "sharepoint" , 
+                    "downvote": "0", 
+                    "id": pptx, 
+                    "sentiment":choice , 
+                    "upvote": "0", 
+                    "company_id": company_id,                    
+                    "feedback_text": feedback_val,
+                    "net_result" : "0"}
 
+      console.log("share", data);
+      socket.emit('get_sharepoint_feedbak_bot',data);
 
+      $('.alert-success').fadeIn("slow");
+      $(this).prop("disabled",true);
+      setTimeout(function(){
+          $('.alert-success').fadeOut();
+          $('#feedback_submit').prop("disabled",false);
+          resetAttributes();
+      },200);
+    }
 }
 
 socket.on('disc_count', function(data) { //connected event
@@ -551,12 +581,12 @@ var BuildHTML = function () {
     $('#pdfIcon').show();
     html += '<div class="pdfContaier"><ul>';
     var key;
-    for(var row in data){      
+    for(var row in data){
         key = Object.keys(data[row]);
         html +=  '<li class="pdfName">'+key+'</li>';
         html +=  '<li class="selectedPageNo">'+data[row][key].join()+'</li>';
     }
-                                                           
+
     html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';
   }
 
@@ -577,15 +607,15 @@ $(document).ready(function () {
   });
 
   // added for demo only
-  $('#pdfContainer').on('click','.download_pdf',function(event){            
-      var ppt = JSON.parse(localStorage.getItem("ppt_data"));          
+  $('#pdfContainer').on('click','.download_pdf',function(event){
+      var ppt = JSON.parse(localStorage.getItem("ppt_data"));
       console.log('download');
 
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
           localStorage.removeItem("ppt_data");
 
-      
+
       }
 
       $('#pdfIcon').hide();
@@ -598,27 +628,27 @@ $(document).ready(function () {
 
 
   //pdf data integration and transactions
-    
+
     $('#pdfIcon').on('click', function(event){
       event.stopPropagation();
             if(count_f==0){
-                  $('#pdfContainer').show();                  
+                  $('#pdfContainer').show();
                   count_f=1;
             }else if(count_f==1){
-                  $('#pdfContainer').hide();                  
+                  $('#pdfContainer').hide();
                   count_f=0;
             }
 
     });
 
     $('#closePdfContainer').on('click' , function(){
-                  $('#pdfContainer').hide();                  
+                  $('#pdfContainer').hide();
                   count_f=0;
       });
 
-    
 
-    
+
+
 
 
 
@@ -662,8 +692,8 @@ $(document).ready(function () {
   }
   if (checkObject(ppt_data)) {
     // TODO: add to menu
-    console.log("data of ppt",ppt_data); 
-    create_PDF_cart(ppt_data);   
+    console.log("data of ppt",ppt_data);
+    create_PDF_cart(ppt_data);
     localStorage.setItem("ppt_data",JSON.stringify(ppt_data));
 
   }
@@ -687,7 +717,7 @@ $(document).ready(function () {
   var $content = $('#content');
   var $inner = $('#inner');
   var myclick = $('#myclick');
-  
+
 
   function safeText(text, time) {
     $content.find('.message-wrapper').last().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
@@ -705,7 +735,7 @@ $(document).ready(function () {
 
   function urlify(text) {
 
-    console.log("\n urlify text = ",text);
+    //console.log("\n urlify text = ",text);
     var urlRegex = /(https?:\/\/[^\s]+)/g;
     if ( text.includes("<img src=")){
         return text;
@@ -1081,7 +1111,9 @@ $(document).ready(function () {
 
 
   socket.on('contexts_name_to_ui', function(redis_obj, sid){
-    var company_name = redis_obj.company_name
+
+    if(redis_obj){
+      var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
     logo_path = redis_obj.logo_path;
 
@@ -1116,6 +1148,8 @@ $(document).ready(function () {
     }
 
     console.log("\n contexts_name_to_ui part over ");
+    }
+    
 
   });
 
@@ -1173,7 +1207,7 @@ $(document).ready(function () {
         var time_stamp = date.getTime();
         time_stamp = time_stamp /1000;
         clearHtml()
-        var dataTosSend = {'query': comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
+        var dataTosSend = {'query': comp_name,'btn_data':comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
         socket.emit('message_bot', dataTosSend);
 
         var company_header_text = ["I'm really glad to know that you are looking for ","I'd be glad to help you for collecting information about "];

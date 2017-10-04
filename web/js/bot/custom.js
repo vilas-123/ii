@@ -114,7 +114,53 @@ $(document).ready(function() {
 
     });
 
+    //fireworksgif animation on like button
+    // function generateRandom() {
+    //   var num = Math.floor(Math.random() * 400);
+    //   return num;
+    // }
 
+    // $(document).on('click','.like-btn1 a.up-btn',function(e){
+    //     e.preventDefault();
+
+    //     setTimeout(function(){
+    //     var left = generateRandom();
+    //     var top = generateRandom();
+    //     $(".fireworksContainer1").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "150px"});
+    //     $('.fireworksContainer1').show();
+    //     $('.fireworksContainer1').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
+    //   }, 100);
+
+    //   setTimeout(function(){
+    //     var left = generateRandom();
+    //     var top = generateRandom();
+    //     $(".fireworksContainer2").css({"position":"absolute","top": top + "px", "left": left + "px", "z-index": 999999 , "width": "120px"});
+    //     $('.fireworksContainer2').show();
+    //     $('.fireworksContainer2').append('<img src="images/bot/upvote-blast.gif" title="fireworks"/>');
+    //   }, 50);
+
+    //   setTimeout(function(){
+    //     var left = generateRandom();
+    //     var top = generateRandom();
+    //     $(".fireworksContainer3").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "80px"});
+    //     $('.fireworksContainer3').show();
+    //     $('.fireworksContainer3').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
+    //   }, 70);
+
+    //   setTimeout(function(){
+    //     var left = generateRandom();
+    //     var top = generateRandom();
+    //     $(".fireworksContainer4").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "200px"});
+    //     $('.fireworksContainer4').show();
+    //     $('.fireworksContainer4').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
+    //   }, 150);
+
+
+    //   //$('.fireworksContainer4 , .fireworksContainer3 , .fireworksContainer2 , .fireworksContainer1').html('');
+
+      
+
+    // });
     
 
 
@@ -241,6 +287,40 @@ $(document).on('click','.tabfeedback_btn',function(e){
     });
 
 
+/************* for feedback like dislike of sharepoint*/
+$(document).on('click','.like-btn1 a',function(e){
+        e.preventDefault();
+        resetAttributes();
+        $('#feedback_text').val('');
+        var like_class = $(this).prop('class');
+
+        $('.modal-title').attr('modal-type', "sharepoint_feedback")
+        if(like_class == 'up-btn'){
+            $('#feedback_text').attr('data-choice',1);
+        } else {
+            $('#feedback_text').attr('data-choice',-1);
+        }        
+        if($(this).attr('data-key')){
+            $('#feedback_text').attr('data-key',$(this).attr('data-key'));
+        }
+        if($(this).attr('data-type')){
+              $('#feedback_text').attr('data-type',$(this).attr('data-type'));
+        }
+        if($(this).attr('data-qid')){
+              $('#feedback_text').attr('data-qid',$(this).attr('data-qid'));
+        }
+        if($(this).attr('data-query')){
+              $('#feedback_text').attr('data-query',$(this).attr('data-query'));
+        }
+        var hyper_link = $(this).parent().prev('a').attr('href');
+        var pptx = $(this).parent().prevAll('b').first().find('a').attr('data_file');
+        var sec = $(this).attr('data-value');
+        $('#feedback_text').attr('data-link',hyper_link);
+        $('#feedback_text').attr('data_file',pptx);                
+        $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
+    });
+
+
     $('#feedback_submit').on('click',function(){
         console.log("hdssgfsdgf shdfgsdhfg ");
         $('#feedback_form').find(':submit').click();
@@ -248,6 +328,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
 
 
     $('#feedback_form').on('submit',function(e){
+      console.log("submited");
         e.preventDefault();
         var feedback_val="";
         feedback_val = $('#feedback_text').val();
@@ -257,7 +338,12 @@ $(document).on('click','.tabfeedback_btn',function(e){
         $('#feedback_text').val("");
 
         console.log("fdbk_type", fdbk_type);
-        if (fdbk_type == "bot_feedback") {
+        if (fdbk_type == "sharepoint_feedback") {
+            console.log('123');
+            sharePointFeedback(feedback_val);
+
+        }
+        else if (fdbk_type == "bot_feedback") {
             botFeedback(feedback_val);
         }
         else if (fdbk_type && fdbk_type == "tab_feedback") {

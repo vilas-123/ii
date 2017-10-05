@@ -600,7 +600,7 @@ var BuildHTML = function () {
     var data_file = $(this).attr("data_file");
     var data_type = $(this).attr("data_type");
     var file_name = $(this).text();
-    viewPdf(data_file, file_name, type);
+    viewPdf(data_file, file_name, data_type);
     // $("#pdf_show").html("");
     // $("#pdf_show").show();
     // setTimeout(function(){

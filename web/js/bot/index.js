@@ -104,6 +104,9 @@ function clearHtml() {
     $("#overview_table").html("");
     $('#the-canvas').html('');
     $('#pdf_show').hide();
+    $('.keyPeople_wrapper').html('');
+    $('.keyPeople_wrapper').hide();
+
 
   }
   function setSource(tab_data){

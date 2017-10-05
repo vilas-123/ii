@@ -502,8 +502,6 @@ function setContacts(outer_keys, inner_keys, data){
 
     }
 
-    //console.log(html_div);
-
     $('#contact_table').show();
     $('.contact-table-div').show();
     $('#contact_table').html(html_div);
@@ -727,6 +725,15 @@ function createDescription(table_json){
         }
 }
 
+
+
+
+function createKeyPeople(keypeople){    
+    $('.right_sec').show();
+    $('.keyPeople_wrapper').show();
+    $('.keyPeople_wrapper').html(keypeople);
+}
+
 function getSelectedIct(name){
   var data = localStorage.getItem('ict');
 
@@ -791,6 +798,10 @@ function dataParser(data){
       case "strategy":
               setStrategy(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
         break;
+      case "key_people":
+          setKeyPeople(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data)
+      break;
+
     default:
 
   }
@@ -799,9 +810,15 @@ function dataParser(data){
 
 
 function setStrategy(outer_keys, inner_keys, data){
-    if (checkObject(data)) {
-      console.log("strategyData" ,  data);
+    if (checkObject(data)) {      
         createStratergy(data.data);
+    }
+}
+
+
+function setKeyPeople(outer_keys, inner_keys, data){
+    if (checkObject(data) && data.key_people_html_response) {
+        createKeyPeople(data.key_people_html_response);
     }
 }
 

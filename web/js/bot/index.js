@@ -417,7 +417,7 @@ var Messenger = function () {
  */
 
 
-function viewPdf(url, file_name){
+function viewPdf(url, file_name, type){
   if (url) {
 
     try {
@@ -427,8 +427,13 @@ function viewPdf(url, file_name){
       $("#pdf_show").show();
       // var url = '23Aug2016_Tata Steel_Stock Analysis Study.pdf';
       // set pageNum to select button
+      $('.sel-ppt-btn').show();
       $('.sel-ppt-btn').attr('data-page',file_name);
       $('.sel-ppt-btn').attr('data-path',url);
+
+      if (type == "normal") {
+          $('.sel-ppt-btn').hide();
+      }
 
       // The workerSrc property shall be specified.
       PDFJS.workerSrc = 'js/pdf.worker.js';
@@ -589,8 +594,9 @@ var BuildHTML = function () {
     $('.right_sec').show();
     $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
+    var data_type = $(this).attr("data_type");
     var file_name = $(this).text();
-    viewPdf(data_file, file_name);
+    viewPdf(data_file, file_name, type);
     // $("#pdf_show").html("");
     // $("#pdf_show").show();
     // setTimeout(function(){

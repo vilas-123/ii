@@ -198,7 +198,7 @@ $(document).ready(function() {
     });
     $(document).on('slid.bs.carousel', function(){
 
-       setTimeout( function(){$(".slideSec-inner").niceScroll().resize()}, 500);
+       setTimeout( function(){$(".slideSec-inner").niceScroll().resize()}, 1500);
 
     });
 

@@ -293,15 +293,15 @@ class Decider():
                                 log_data["channel"] = "light"
                                 log_data["response_text"] = response_text
                         else:
-                            if "sharepoint" in redis_data:
-                                if channel_response:
-                                    append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
-                                    response_text = append_light_resp + channel_response
-                                else:
-                                    response_text = redis_data["SFB"].get("not_this_comp_btn_resp", "") + "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
-                                send_answer_flag = True
-                                log_data["channel"] = "light"
-                                log_data["response_text"] = response_text
+                            # if "sharepoint" in redis_data:
+                            if channel_response:
+                                append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
+                                response_text = append_light_resp + channel_response
+                            else:
+                                response_text = redis_data["SFB"].get("not_this_comp_btn_resp", "") + "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                            send_answer_flag = True
+                            log_data["channel"] = "light"
+                            log_data["response_text"] = response_text
 
             if send_answer_flag or selection_type in ["proactive_question"]:
                 if send_flag_type: redis_data["data_to_ui"] = True

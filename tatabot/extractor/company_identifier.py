@@ -31,7 +31,7 @@ class CompanyIdentifier(object):
         self.cleaner_obj = Cleaner()
         self.mongo_client = MongoClient("localhost", 27017)
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
-        self.comp_resolution_collection = self.mongo_client["tata_company_data"]["tata_company_resolution"]
+        self.comp_resolution_collection = self.mongo_client["tata_company_data"]["tata_all_companies"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
         self.black_list = self.blacklistFile()

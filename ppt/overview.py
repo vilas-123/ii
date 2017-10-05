@@ -404,7 +404,7 @@ class ComapanyOverview():
                 cell = table.rows[0].cells[0]
                 paragraph = cell.text_frame.paragraphs[0]
                 paragraph.font.size = Pt(12)
-                table.cell(0, 0).text = "SUBSIDARY"
+                table.cell(0, 0).text = "SUBSIDIARY"
                 for value in subsidiary_row_list:
                     for c in range (0,3):
                         index = subsidiary_row_list.index(value)

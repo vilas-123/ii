@@ -115,7 +115,7 @@ td {padding: 6px;}
 
 /***************Vendor accordian style**************/
 .accordian_container {padding: 20px 0;}
-.accordian_container h5 {margin-bottom: 20px;}
+.accordian_container h5 {margin-bottom: 20px; float:left;}
 .accordian_container .panel-title  {font-size: 13px;}
 .accordian_container .panel-default > .panel-heading {background-color: #D8E7F4;}
 .accordian_container .panel {/*border: none;*/}
@@ -124,7 +124,7 @@ td {padding: 6px;}
 .panel-group .panel + .panel {margin-top: 0px;}
 .accordian_container .panel-default {border-color: #fff;}
 .accordian_container .panel-group .panel {border-radius: 0px;}
-.accordian_container .panel-group {margin-bottom: 0px;}
+.accordian_container .panel-group {margin-bottom: 0px; clear:both;}
 
 .panel-default {
   border-color: #ddd;

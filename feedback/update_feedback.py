@@ -12,6 +12,10 @@ from datetime import datetime
 from common.platform_redis import PlatfromCacheDb
 import base64
 import re
+from nltk.corpus import stopwords
+from tatabot.lsi_wmd_on_ppts.dump_ngrams import DBQuery
+
+
 
 class UpdateFeedback(object):
 
@@ -29,8 +33,13 @@ class UpdateFeedback(object):
         # self.gearman_worker.register_task(str(self.worker_names["feedback"]), self.main)
         # self.gearman_worker.register_task(self.worker_names_dict["feedback_worker"], self.run)
         self.gearman_worker.register_task("feedback_new", self.run)
+        self.gearman_worker.register_task("sharepoint_feedback", self.sharepointFeedback)
         self.company_db = mongo_client["tata_company_data"]
         self.feedback_collection = self.company_db["feedback_collection"]
+        self.sharepoint_fdk_coll = self.company_db["sharepoint_feedback_statistic"]
+        self.sharepoint_fdk_score = self.company_db["sharepoint_feedback"]
+        self.db_query = DBQuery()
+        self.stop_words = stopwords.words("english")
         self.mapping_dict = {"ict" : "tata_ict_collection", "swot" : "tata_swot_collection", "overview" : "tata_overview_collection",
         "strategy" : "tata_strategy_collection", "people" : "tata_people_collection", "geographic" : "tata_geographic_collection", "recent_development" : "tata_recent_development_collection",
         "finance" : "tata_finance_collection",
@@ -61,7 +70,7 @@ class UpdateFeedback(object):
         except Exception as e:
             print "\n error in get count : ", traceback.format_exc()
         return new_key, dump_doc
-
+    
     def SpecialCase(self, data_dict, dump_doc, ict_update_flag):
         try:
             # print data_dict
@@ -231,7 +240,7 @@ class UpdateFeedback(object):
                             "company_id" : "",
                             "sentiment" : 0
                         }
-            outer_keys = ["tab_name", "company_id", "feedback_text"]
+            outer_keys = ["tab_name", "company_id", "feedback_text", "sentiment"]
             for key in data_dict:
                 if key in outer_keys and key in dump_doc:
                     dump_doc[key] = data_dict[key]
@@ -282,7 +291,7 @@ class UpdateFeedback(object):
                                     }
                     check_keys = ["company_name", "feedback_text"]
                     flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
-                        
+
                     dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
 
                     for key in data_dict["data"]:
@@ -335,6 +344,55 @@ class UpdateFeedback(object):
         except Exception as e:
             print "\n Error in run : ", traceback.format_exc()
         return "1"
+
+    def updateSharpointFdkColl(self, dump_doc):
+        try:
+            self.sharepoint_fdk_coll.insert_one(dump_doc)
+            print "----------------------------------------------------------------------------"
+            print "Inserted data successfully in mongo :: " + dump_doc["company_name"].lower().strip()
+            print "----------------------------------------------------------------------------"
+        except:
+            print "Exception in updateSharpointFdkColl: ", traceback.format_exc()
+
+    def updateSharepointScore(self,query_tokens,feedback_dict,sentiment):
+        sharepoint_dict = {}
+        try:
+            sharepoint_dict = self.sharepoint_fdk_score.find_one({"link": feedback_dict["link"]})
+        except Exception:
+            print "ERROR IN SHARE POINT SCORE RETEIVAL"
+        if sharepoint_dict:
+            for token in query_tokens:
+                if token in sharepoint_dict["1_gram"]: sharepoint_dict["1_gram"][token] += int(str(sentiment))
+                # else: sharepoint_dict["1_gram"][token] = self.db_query.base_score
+        else:
+            print "DATA NOT FOUND IN DATABASE"
+            sharepoint_dict = deepcopy(feedback_dict)
+            sharepoint_dict["1_gram"] = {}
+            print "------BASE SCORE-------",self.db_query.base_score
+            for token in query_tokens:
+                if token not in sharepoint_dict["1_gram"]: sharepoint_dict["1_gram"][token] = self.db_query.base_score
+        self.sharepoint_fdk_score.update({"link": feedback_dict["link"]}, sharepoint_dict, upsert = True)
+            
+
+    def word_token(self,tokens):
+        tokens = tokens.decode("utf-8")
+        tokens = re.sub(r"([\w].)([\~\!\@\#\$\%\^\&\*\(\)\-\+\[\]\{\}\/\"\'\:\;])([\s\w].)", "\\1 \\2 \\3", tokens)
+        tokens = re.sub(r"\s+", " ", tokens)
+        tokens = tokens.lower()
+        return filter(lambda token: len(token) > 1 and token not in self.stop_words and token.isalpha() ,tokens.split(" "))
+        # return [token for token in tokens.split(" ") if len(token) > 1 and token not in stop_words and token.isalpha()]
+
+    def sharepointFeedback(self, gearman_job , gearman_data):
+        feedback_dict = {}
+        sharepoint_feedback = json.loads(gearman_data.data)
+        self.updateSharpointFdkColl(sharepoint_feedback)
+        query_tokens = self.word_token(sharepoint_feedback["query"])
+        print "QUERY TOKENS ::",query_tokens
+        feedback_dict["link"] = sharepoint_feedback["hyper_link"]
+        feedback_dict["id"] = sharepoint_feedback["id"]
+        self.updateSharepointScore(query_tokens,feedback_dict,sharepoint_feedback["sentiment"])
+        return json.dumps({})
+
 
 if __name__ == '__main__':
     obj = UpdateFeedback()

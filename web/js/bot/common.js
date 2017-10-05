@@ -517,6 +517,16 @@ function setContacts(outer_keys, inner_keys, data){
 function setRecentDevelopment(outer_keys, inner_keys, data){
     if (checkObject(data)) {
       console.log("developmentData" , data);
+      
+      if (inner_keys.indexOf("intent_data") === -1 && inner_keys.indexOf("recent_development") !== -1) {
+            if (data.hasOwnProperty("intent_data_graph")){
+              delete data.intent_data_graph;
+            }
+            if (data.hasOwnProperty("intent_data")){
+              delete data.intent_data;
+            }
+          }
+      console.log("developmentData after deleting" , data);
             for(var row in data){
               if (inner_keys.indexOf("intent_data") !== -1 && row == "intent_data_graph") {
                   convertDataForIntentChart(data[row]);
@@ -537,7 +547,7 @@ function create_inner_accordian3(data3 , k , vendername , category, c_key, v_key
 						for (var key in data3){
 							console.log("----" , key);
               var bn_key = c_key+'vendorList__'+v_key+'product_list__'+key;
-              var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"><img style="" src="images/bot/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/bot/downvote.png"></i></a></div>';
+              var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
 							html += "<div class='panel panel-default'>"
 							html += "<div class='panel-heading'><h4 class='panel-title'><a data-toggle='collapse' data-parent='#product_list_"+vendername+category+k+"' href='#"+cleanId(data3[key])+"'>"+data3[key]+" "+btn+"</a></h4></div>"
 							html += "<div id='"+cleanId(data3[key])+"' class='panel-collapse collapse'>";

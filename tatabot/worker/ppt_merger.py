@@ -91,6 +91,7 @@ class PptMerger(object):
         return final_link
     
     def main(self,gearman_worker, gearman_job):
+        print "call received"
         data = json.loads(gearman_job.data)  
         print "Merging of ppt in progress"
         file_name = data.get('file_name','')
@@ -121,7 +122,6 @@ class PptMerger(object):
                 if slides_list and file_name: ppt = self.merge_slide(slides_list,directory+file_name)            
         except Exception, e:
             print "Error:\n",traceback.format_exc()
-        
         result=''
         if os.listdir(directory):
             shutil.make_archive(directory, 'zip', directory)
@@ -130,7 +130,7 @@ class PptMerger(object):
             result = result.lstrip("../../web/")
             socketIO.emit('download_merged_ppt',{"user_id":folder_name,"link":result})
             print "emitted.."
-        return json.dumps({"user_id":folder_name,"link":result})
+        return json.dumps({})
                             
 if __name__ == '__main__':
     run_obj = PptMerger()            

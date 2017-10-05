@@ -1363,12 +1363,14 @@ def getFlattenDict(result_json):
 
 def personQueries(result_json, redis_data, user_query, session_id):
     response_text = ""
+    html_resp_right = ""
     try:
+        container_html = "<div class='keyPeopleContainer'>"
         checked_keywords = []
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         comp_data = redis_data["company_dict"][0]
-        people_json = result_json
+        people_json = deepcopy(result_json)
         new_people_json , dept_wise_people_json = getFlattenDict(result_json)
 
         # for dept,emp in result_json.items():
@@ -1393,15 +1395,28 @@ def personQueries(result_json, redis_data, user_query, session_id):
                         if emp_dct["geography"] not in new_dct:
                             new_dct[emp_dct["geography"]] = []
                         new_dct[emp_dct["geography"]].append(emp_dct)
-
+                
+                html_resp_right += container_html
                 for region, each_list in new_dct.items():
                     response_text += "<b>"+region+"</b><br><br>"
+                    html_resp_right += "<h4>"+region+"</h4>"
                     for each in each_list[:10]:
                         name_html = "Name : "+ each["fullName"]
                         title_html = "Title : "+each["title"]
                         btn_html = "&nbsp;"+ each["button_html"]
                         break_html = "<br>"
+                        
+                        name_html_right = '<div class="keyPeople"><ul><li><h3 class="keyperson">Name : '+ each["fullName"] + + "</h3>"
+                        title_html_right = '<p class="keyperson_title">Title : '+each["title"] + + "</p></li>"
+                        btn_html_right = "<li>"+ each["button_html"] + '</li></ul><div class="clear"></div></div>'
+                        
                         response_text += name_html+break_html+title_html+ btn_html+ break_html
+                        html_resp_right += name_html_right + title_html_right + btn_html_right
+                html_resp_right += "</div>"
+                if response_text:
+                    response_text = "These are region wise key peoples"
+                    result_json["key_people_html_response"] = html_resp_right
+                    
             else:
                 dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
 
@@ -1409,28 +1424,43 @@ def personQueries(result_json, redis_data, user_query, session_id):
                 if filter(lambda x:x in user_query.lower(), contact_list_wise ):
                     contact_list_flag = True
 
-
+                html_resp_right += container_html
                 for dept in dept_order_list:
                     if dept in dept_wise_people_json:
                         emp_list = dept_wise_people_json[dept]
+                        
                         dept_show = ""
+                        dept_html = ""
                         if dept != "people": dept_show = "<b>" + str(dept).replace("_"," ").title() +":</b>"
-
+                        if dept_html != "people": dept_show = "<h4>" + str(dept).replace("_"," ").title() +":</h4>"
+                        
                         if not contact_list_flag: response_text += dept_show+"<br><br>"
+                        if not contact_list_flag: html_resp_right += dept_show
                         for each in emp_list[:10]:
                             name_html = "Name : "+ each["fullName"]
                             title_html = "Title : "+each["title"]
                             btn_html = "&nbsp;"+ each["button_html"]
                             contact_html = "Contact : "+str(each["contact"])
                             break_html = "<br>"
+                            
+                            name_html_right = '<div class="keyPeople"><ul><li><h3 class="keyperson">Name : '+ each["fullName"] + "</h3>"
+                            title_html_right = '<p class="keyperson_title">Title : '+each["title"] + "</p>"
+                            contact_html_right = "<p class='keyContact'>Contact : "+str(each["contact"])+ '<p>'
+                            btn_html_right = "<li>"+ each["button_html"] + '</li></ul><div class="clear"></div></div>'
 
                             if contact_list_flag:
                                 if "contact" not in checked_keywords: checked_keywords.append("contact")
                                 if each["contact"]:
                                     response_text += name_html + break_html + title_html + break_html+ contact_html + btn_html + break_html
+                                    html_resp_right += name_html_right + title_html_right + contact_html_right + "</li>" +  btn_html_right
                             else:
                                 if "department" not in checked_keywords: checked_keywords.append("department")
                                 response_text +=  name_html+break_html+title_html+ btn_html+ break_html
+                                html_resp_right += name_html_right + title_html_right + "</li>" + btn_html_right
+                html_resp_right += "</div>"
+                if response_text:
+                    response_text = "These are the key peoples"
+                    result_json["key_people_html_response"] = html_resp_right
 
         elif checkWho(user_query):
             checked_keywords.append("who")
@@ -1450,7 +1480,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
             #     response_text = "Sorry I couldnt find the information you wanted."
     except Exception as e:
         print "Error in personQueries: \n", traceback.format_exc()
-    return response_text, redis_data, checked_keywords
+    return response_text, redis_data, checked_keywords, result_json
 
 def checkWho(query):
     return_flag = False
@@ -1461,7 +1491,6 @@ def checkWho(query):
     if (query.startswith('who') or re.search(r''+'|'.join(who_list), query)):
         return_flag = True
     return return_flag
-
 
 def callProfileFinderActive(redis_data, user_query, session_id):
     print "inside callProfileFinderActive"

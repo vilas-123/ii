@@ -312,10 +312,14 @@ socket.on('disconnect', function(msg) { //disconnect event
     changeStats(stats);
 });
 
-// call for download merged ppt
-socket.on('send_ppt_download_bot', function(data) { //disconnect event
-    window.open(data.link, '_blank');
+
+socket.on('download_selected_ppt_bot', function(data) { //disconnect event
+    if(data && data.link)
+        window.open(data.link, '_blank');
+    
 });
+
+
 
 function removeName(sid, context_name) {
     console.log("socket id removal  happens: ", sid,context_name);
@@ -410,7 +414,7 @@ var Messenger = function () {
  */
 
 
-function viewPdf(url){
+function viewPdf(url, file_name){
   if (url) {
 
     try {
@@ -420,7 +424,8 @@ function viewPdf(url){
       $("#pdf_show").show();
       // var url = '23Aug2016_Tata Steel_Stock Analysis Study.pdf';
       // set pageNum to select button
-      $('.sel-ppt-btn').attr('data-page',url);
+      $('.sel-ppt-btn').attr('data-page',file_name);
+      $('.sel-ppt-btn').attr('data-path',url);
 
       // The workerSrc property shall be specified.
       PDFJS.workerSrc = 'js/pdf.worker.js';
@@ -520,14 +525,12 @@ function viewPdf(url){
       * Asynchronously downloads PDF.
       */
       var url2 = url.split('#')[0];
+      $('.download_current_Pdf').attr("file-name", url2);
       PDFJS.getDocument(url2).then(function(pdfDoc_) {
       pdfDoc = pdfDoc_;
       document.getElementById('page_count').textContent = pdfDoc.numPages;
 
-       $('.download_current_Pdf').on('click', function(e){
-           e.stopPropagation();
-           window.open(url2, '_blank');
-        });
+      
 
       // Initial/first page rendering
       renderPage(pageNum);
@@ -583,7 +586,8 @@ var BuildHTML = function () {
     $('.right_sec').show();
     $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
-    viewPdf(data_file);
+    var file_name = $(this).text();
+    viewPdf(data_file, file_name);
     // $("#pdf_show").html("");
     // $("#pdf_show").show();
     // setTimeout(function(){
@@ -600,7 +604,8 @@ var BuildHTML = function () {
     var key;
     for(var row in data){
         key = Object.keys(data[row]);
-        html +=  '<li class="pdfName">'+key+'</li>';
+        var file_name = key[0].split("/");
+        html +=  '<li class="pdfName">'+file_name[file_name.length -1]+'</li>';
         html +=  '<li class="selectedPageNo">'+data[row][key].join()+'</li>';
     }
 
@@ -613,6 +618,15 @@ var BuildHTML = function () {
 
 var count_f = 0;
 $(document).ready(function () {
+    
+     $('.download_current_Pdf').on('click', function(e){
+           e.stopPropagation();
+           var url = $(this).attr("file-name");
+           if(url) {
+                window.open(url, '_blank'); 
+           }
+           
+        });
 
   $(window).on('click', function(){
            $('#pdfContainer').hide();
@@ -680,7 +694,7 @@ $(document).ready(function () {
   // event for select ppt slide
   $(document).on("click", ".sel-ppt-btn", function(){
 
-    var selected_file = $(this).attr("data-page");
+    var selected_file = $(this).attr("data-path");
     var selected_page = parseInt($(this).attr("data-page-no"));
     var ppt_data = localStorage.getItem("ppt_data");
     try {

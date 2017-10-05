@@ -48,7 +48,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
-var serverflag = true;
+var serverflag = false;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -240,7 +240,7 @@ function sendCallSyncAccessToken(accessToken, refreshToken, email, err){
 */
 
 function emitToAllSockets(sid, id, type, data, event_name){
-  // console.log("=========***************",id, type, data, event_name);
+  //console.log("=========***************",id, type, data, event_name);
   if (type && data && event_name) {
     common.getOnlineSockets(type,redisclient,id,function(err, sdata){
         if (err) {
@@ -251,10 +251,12 @@ function emitToAllSockets(sid, id, type, data, event_name){
 
         } else {
           if (!common.isEmpty(sdata)) {
+            
               for (var id in sdata) {
                 if (sdata[id]) {
 
                     if (sdata[id] != sid) {
+                       
                         io.to(sdata[id]).emit(event_name, data);
                     }
                 }
@@ -1993,7 +1995,7 @@ socket.on("connected", function(data) {
   // send call to merge ppts
    socket.on("download_merged_ppt", function(data) {
      if (!common.isEmpty(data)) {
-        emitToAllSockets(null, data.user_id, "normal", data, "send_ppt_download_bot");
+        emitToAllSockets(null, data.user_id, "normal", data, "download_selected_ppt_bot");
      }
    });
 

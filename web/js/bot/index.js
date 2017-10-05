@@ -611,9 +611,12 @@ var BuildHTML = function () {
     var key;
     for(var row in data){
         key = Object.keys(data[row]);
-        var file_name = key[0].split("/");
-        html +=  '<li class="pdfName">'+file_name[file_name.length -1]+'</li>';
-        html +=  '<li class="selectedPageNo">'+data[row][key].join()+'</li>';
+        for(var sub_row in key) {
+             var file_name = key[sub_row].split("/");
+            html +=  '<li class="pdfName">'+file_name[file_name.length -1]+'</li>';
+            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li>';
+        }
+       
     }
 
     html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';

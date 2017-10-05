@@ -517,6 +517,16 @@ function setContacts(outer_keys, inner_keys, data){
 function setRecentDevelopment(outer_keys, inner_keys, data){
     if (checkObject(data)) {
       console.log("developmentData" , data);
+      
+      if (inner_keys.indexOf("intent_data") === -1 && inner_keys.indexOf("recent_development") !== -1) {
+            if (data.hasOwnProperty("intent_data_graph")){
+              delete data.intent_data_graph;
+            }
+            if (data.hasOwnProperty("intent_data")){
+              delete data.intent_data;
+            }
+          }
+      console.log("developmentData after deleting" , data);
             for(var row in data){
               if (inner_keys.indexOf("intent_data") !== -1 && row == "intent_data_graph") {
                   convertDataForIntentChart(data[row]);

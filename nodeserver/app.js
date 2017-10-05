@@ -48,7 +48,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
-var serverflag = false;
+var serverflag = true;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -120,8 +120,10 @@ function ( req, accessToken, refresh_token, params, profile, done) {
            users.push(waadprofile);
           //  return done(null, waadprofile);
          }
-         if (req.query.state && req.query.state != "mapping") {
+         if (req.query.state && !(/mapping/.test(req.query.state)) ) {
              waadprofile['uid'] = req.query.state;
+         } else {
+             waadprofile['mappingId'] = req.query.state;
          }
         return done(null, waadprofile);
 
@@ -189,27 +191,30 @@ function ensureAuthenticated(req, res, next) {
 function sendCallToPlatform(query_obj){
   var dataToSend = JSON.stringify(query_obj);
 
-  var job = gearman_client.submitJob(chat_worker, dataToSend, background = false);
-  job.on("data", function(data){
-     var jsonContent = JSON.parse(data);
-    //  console.log("\n data from chat worker = ",jsonContent);
-     var socket_id = jsonContent.sessionId;
-     if (!jsonContent.select_req) {
-         io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
-     }
-
-     job.on("end", function(){
-         value = JSON.parse(data);
-         sId = value["sessionId"];
-         console.log("ui entered");
-
-
-      });
-
-      job.on("error", function(error){
+  var job = gearman_client.submitJob(chat_worker, dataToSend, background = true);
+ //  job.on("data", function(data){
+ //     var jsonContent = JSON.parse(data);
+ //    //  console.log("\n data from chat worker = ",jsonContent);
+ //     var socket_id = jsonContent.sessionId;
+ //     if (!jsonContent.select_req) {
+ //         io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
+ //     }
+ //
+ //     job.on("end", function(){
+ //         value = JSON.parse(data);
+ //         sId = value["sessionId"];
+ //         console.log("ui entered");
+ //
+ //
+ //      });
+ //
+ //      job.on("error", function(error){
+ //         console.log(error.message);
+ //      });
+ // });
+ job.on("error", function(error){
          console.log(error.message);
       });
- });
 }
 
 //used for send call to sync access token
@@ -328,14 +333,21 @@ app.get('/', function(req, res){
 
 });
 
+app.post('/test', function(req, res){
+
+    console.log("data============", req.params);
+    res.send("got an request");
+
+});
+
 
 app.get('/device',function(req, res){
 
   var status_value = '';
   // req.session.did = req.params.id;
   if (req.query.mappingId && !req.query.fcmId) {
-      redisclient.set(req.query.mappingId, function(err, reply) {});
-      status_value = "mapping";
+      // redisclient.set(req.query.mappingId, function(err, reply) {});
+      status_value = "mapping@#@"+req.query.mappingId;
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
   }
@@ -353,9 +365,9 @@ app.get('/device',function(req, res){
 // query (such as authorization code). If authentication fails, user will be
 // redirected to '/' (home page); otherwise, it passes to the next middleware.
 app.get('/auth/openid/return',
-
   passport.authenticate('azure_ad_oauth2', { failureRedirect: url_path + '/userlogin' }),
   function (req, res) {
+      console.log("return form login and called ");
     // Successful authentication, redirect home.
     res.redirect(url_path + '/userlogin');
   }
@@ -370,6 +382,7 @@ app.post('/auth/openid/return',
 
   passport.authenticate('azure_ad_oauth2', { failureRedirect: url_path + '/userlogin' }),
   function (req, res) {
+      console.log("return form login and called 11111");
     // Successful authentication, redirect home.
     res.redirect(url_path + '/userlogin');
   }
@@ -438,11 +451,12 @@ app.post('/auth/openid/return',
 
                 });
               } else {
-                if (req.session.type && req.session.type == "normal" && !req.session.fcmId) {
+                if (req.session.type && req.session.type == "normal" && !req.session.fcmId && data.mappingId) {
                     res.redirect(tata_bot_url + "/bot");
                 } else if (req.session.type && req.session.type == "analyst") {
                     res.redirect(tata_bot_url + "/platform");
-                } else if(req.session.type && req.session.type == "normal" && req.session.fcmId){
+                } else if(req.session.type && req.session.type == "normal" && (req.session.fcmId || data.mappingId)){
+                    setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
                     res.redirect(tata_bot_url + "/mobile");
                 }
 
@@ -2009,6 +2023,8 @@ socket.on("connected", function(data) {
   /* ==================================== Device events started ===============*/
 // get connected event of divice
   socket.on("connect_device", function(data) {
+
+    data  = JSON.parse(data);
     console.log('socket.io device connect',data.GUID);
       common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,sdata){
           if (err) {
@@ -2047,7 +2063,7 @@ socket.on("connected", function(data) {
 
 function sendRandomNot(id){
   var final_list = [];
-  for (var i = 0; i < 2; i++) {
+  for (var i = 0; i < 1; i++) {
         var final_obj = {};
         final_obj['nid'] = 0;//not inserted still, saved after database call
         final_obj['time'] = "1:00 PM";

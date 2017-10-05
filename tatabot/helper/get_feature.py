@@ -121,9 +121,11 @@ def swotFeature(swot_json, user_query, comp_data):
                         init_string = "<b>" + heading.capitalize() +"&nbsp;"+ button_htm  +"</b><br>"
                         output.insert(0,init_string)
                         result.extend(output)
-                attributes["attributes_data"]["inner_keys"] = ["strengths", "weaknesses", "opportunities", "threats"]
-                # resp = "<br>".join(result)
-                resp = "Here is the SWOT information"
+                
+                resp_data = "<br>".join(result)
+                if resp_data:
+                    attributes["attributes_data"]["inner_keys"] = ["strengths", "weaknesses", "opportunities", "threats"]
+                    resp = "Here is the SWOT information"
                 return resp, attributes, catched_keywords
             else:
                 output = []
@@ -145,9 +147,11 @@ def swotFeature(swot_json, user_query, comp_data):
                     init_string = "<b>" + heading +"&nbsp;&nbsp;&nbsp;"+ button_htm  +"</b><br>"
                     output.insert(0,init_string)
                     result.extend(output)
-            attributes["attributes_data"]["inner_keys"] = found_inner_keys
-            fetched_keys = ", ".join(found_inner_keys) if found_inner_keys else ""
-            resp = "Here are the {}".format(fetched_keys) if fetched_keys else ""
+            resp_data = "<br>".join(result)
+            if resp_data:
+                attributes["attributes_data"]["inner_keys"] = found_inner_keys
+                fetched_keys = ", ".join(found_inner_keys) if found_inner_keys else ""
+                resp = "Here are the {}".format(fetched_keys) if fetched_keys else ""
             return resp, attributes, catched_keywords
 
     except Exception as e:
@@ -1078,7 +1082,7 @@ def strategyFeature(strategy_data, query , comp_data):
         strategy_list = strategy_data.get("data", [])
         strategy_obj = StrategyFeatureExtractor()
         response_text, catched_keywords  = strategy_obj.fetch_feature(strategy_list, query)
-        if strategy_list:
+        if strategy_list and response_text:
             response_text = "Here is the Strategy"
             attributes["attributes_data"]["inner_keys"] = catched_keywords
         # if response_text:

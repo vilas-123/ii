@@ -41,6 +41,7 @@ function heading_processor(key){
                  $('.swot-sec').show();
                  $('.right_sec').show();
                  $('.popOverlay').show();
+                 $('.swot-sec-overlay').hide();
 
                 if (key.indexOf("summarize") === -1) {
                     org_data[key] = swot_json.swot[key];
@@ -167,12 +168,19 @@ $(document).on('click','#development_table a.down-btn',function(e){
 
       var row = $(this).parents('tr')
       var tdLength = row.children().length;
+      var rowSpan = $(this).parents('tr').children().first().attr('rowspan');
       console.log('tr childrens', tdLength);
+      console.log('rowSpan', rowSpan);
       
       if(tdLength == 1){
-        $(this).parents('td').hide();  
+        $(this).parents('td').hide();
       }else if(tdLength > 1) {
-        row.hide();
+        // row.hide();
+        if(rowSpan == 1){
+          row.hide(); 
+        }else if (rowSpan > 1){
+          $(this).parents('tr').find('td').html('').css('padding' , '0px');
+        }
       }
 
   });

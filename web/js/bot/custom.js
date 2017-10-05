@@ -40,6 +40,7 @@ function heading_processor(key){
 
                  $('.swot-sec').show();
                  $('.right_sec').show();
+                 $('.swot-sec-overlay').hide();
 
                 if (key.indexOf("summarize") === -1) {
                     org_data[key] = swot_json.swot[key];
@@ -100,6 +101,7 @@ $(document).ready(function() {
       $(".chat-window").height(Height - 30);
       $(".right_sec , .wrapper_graph").height(WindowHeight - 80);
       $('.rightCol').height(WindowHeight);
+      
 
     $(window).resize(function(){
       var WindowHeight = $(window).innerHeight();
@@ -167,12 +169,19 @@ $(document).ready(function() {
 
       var row = $(this).parents('tr')
       var tdLength = row.children().length;
+      var rowSpan = $(this).parents('tr').children().first().attr('rowspan');
       console.log('tr childrens', tdLength);
+      console.log('rowSpan', rowSpan);
       
       if(tdLength == 1){
-        $(this).parents('td').hide();  
+        $(this).parents('td').hide();
       }else if(tdLength > 1) {
-        row.hide();
+        // row.hide();
+        if(rowSpan == 1){
+          row.hide(); 
+        }else if (rowSpan > 1){
+          $(this).parents('tr').find('td').html('').css('padding' , '0px');
+        }
       }
 
   });

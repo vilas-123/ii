@@ -112,7 +112,7 @@ td {padding: 6px;}
 
 
 .accordian_container .panel-group {margin-bottom: 0px;}
-.accordian_container .panel-heading  a {padding: 10px 15px;}
+.accordian_container .panel-heading  a {padding: 10px 15px; display: block;}
 
 
 /***************Vendor accordian style**************/
@@ -1437,6 +1437,7 @@ z-index: 9999; display: none;}
 .keyPeople {padding-bottom: 10px; width: 100%; border-bottom: 1px solid #ccc;}
 .keyPeople h3.keyperson {font-size: 16px; margin: 0px; padding: 0 0 5px 0;}
 .keyPeople p.keyperson_title {font-size: 12px; margin: 0px; padding: 0 0 5px 0;}
+.usr {width: 20px; height: 20px; position: fixed; z-index: 9999; top:15px; right:90px; padding:0px;}
 
 
 

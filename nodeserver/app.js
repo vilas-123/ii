@@ -2011,7 +2011,7 @@ socket.on("connected", function(data) {
       var job;
        dataToSend = JSON.stringify(data);
 
-      job = gearman_client.submitJob("bot_feedback_data_gearman", dataToSend, background = true);
+      job = gearman_client.submitJob("tata_bot_feedback_data_gearman", dataToSend, background = true);
           
            job.on("error", function(error){
               console.log(error.message);

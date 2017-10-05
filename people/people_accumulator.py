@@ -24,7 +24,6 @@ class PeopleAccumulator():
 		self.gm_worker.register_task(str(self.worker_name["people_accumulator"]),self.peopleAccumulator)
 	
 	def peopleAccumulator(self, gearman_job, job):
-		print "call received"
 		try:
 			data_dict = json.loads(job.data)
 			ppt_found_flag = data_dict.get("ppt_found", False)
@@ -37,7 +36,7 @@ class PeopleAccumulator():
 			self.total_sources = total_calls
 			socket_id = data_dict["socket_id"]
 			source = data["source_name"]
-			print ">>>",source
+			print "Call Received For ::: ",source
 			timestamp = data_dict["timestamp"]
 			unique_id = str(socket_id) + "_" + str(timestamp)
 			
@@ -48,24 +47,28 @@ class PeopleAccumulator():
 	
 			redis_data[unique_id][source] = data
 			self.all_calls_data[unique_id][source] = data
-			print "unique_id---->", unique_id
-			print self.all_calls_data[unique_id].keys(), self.total_sources
+			# print "unique_id---->", unique_id
+			# print self.all_calls_data[unique_id].keys(), self.total_sources
 			self.redis_obj.setex(self.redis_key, self.ttl, json.dumps(redis_data))
-			if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
-				data_dict[unique_id] = self.all_calls_data[unique_id]
-				data_dict["unique_id"] = unique_id
+			# if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
+			data_dict[unique_id] = self.all_calls_data[unique_id]
+			data_dict["unique_id"] = unique_id
 				# print "*"*50
 				# print json.dumps(data_dict, indent = 4)
 				# print "*"*50
 				
-				data_dict.update({"call_from": "accumulator"})
-				data_dict.update({"company_dict" : data_dict['company_dict']})
-				data_dict.update({"worker_data" : data_dict.get("worker_data", {})})
-				if "data" in data_dict: 	#removing redundent key before sending to sender
-					del data_dict["data"]
-				print "call sent to ",str(self.worker_name["people_sender"]),"\n"
-				self.gm_client.submit_job(str(self.worker_name["people_sender"]), json.dumps(data_dict), background= True)
+			data_dict.update({"call_from": "accumulator"})
+			data_dict.update({"company_dict" : data_dict['company_dict']})
+			data_dict.update({"worker_data" : data_dict.get("worker_data", {})})
+			if "data" in data_dict: 	#removing redundent key before sending to sender
+				del data_dict["data"]
+			# print "call sent to ",str(self.worker_name["people_sender"]),"\n"
+			self.gm_client.submit_job(str(self.worker_name["people_sender"]), json.dumps(data_dict), background= True)
+			if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
+				print "::----ALL---->>"
 				self.clearRedisData(unique_id)
+			else:
+				print "::----------->>"
 		except Exception:
 			print "ERROR in peopleAccumulator\n",traceback.format_exc()
 		return json.dumps({})

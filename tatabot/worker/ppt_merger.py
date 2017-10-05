@@ -122,7 +122,6 @@ class PptMerger(object):
                         slides_list.append(each)
                 if slides_list and file_name: ppt = self.merge_slide(slides_list,directory+file_name)            
         
-        
             result=''
             if os.listdir(directory):
                 shutil.make_archive(directory, 'zip', directory)
@@ -133,7 +132,7 @@ class PptMerger(object):
                 print "emitted.."
         except Exception, e:
             print "Error:\n",traceback.format_exc()
-        return json.dumps({"user_id":folder_name,"link":result})
+        return json.dumps({})
                             
 if __name__ == '__main__':
     run_obj = PptMerger()            

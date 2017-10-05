@@ -31,6 +31,7 @@ class CompanyIdentifier(object):
         self.cleaner_obj = Cleaner()
         self.mongo_client = MongoClient("localhost", 27017)
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
+        self.comp_resolution_collection = self.mongo_client["tata_company_data"]["tata_all_companies"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
         self.black_list = self.blacklistFile()
@@ -38,11 +39,11 @@ class CompanyIdentifier(object):
             self.check_company_dict = json.load(check_company_file)
         with open("helper/companylist.json") as check_company_file2:
             self.check_company_uk = json.load(check_company_file2)
-        self.abbreviation_dict = self.getAbbreviationDict()
-        self.abbreviation_values_list = list(set(itertools.chain.from_iterable(self.abbreviation_dict.values())))
+        # self.abbreviation_dict = self.getAbbreviationDict()
+        # self.abbreviation_values_list = list(set(itertools.chain.from_iterable(self.abbreviation_dict.values())))
     
     def fillter_stop_words(self,value):
-        print value
+        # print value
         # stop_words = set([i.encode('utf-8') for i in stopwords.words('english') if len(i)>1])
         stop_words = set(stopwords.words('english'))
         start_filtered_sentence = []
@@ -98,7 +99,7 @@ class CompanyIdentifier(object):
         return abbreviation_dict
 
     def blacklistFile(self):
-        blacklist = ["total","tell","company","companies", "subsidiary", "subsidiaries","strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch", "total"]
+        blacklist = ["total","contact","details","tell","company","companies", "subsidiary", "subsidiaries","strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch", "total"]
         swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
         finance_keys = json.load(open("tatabot/helper/finance_spell_keys.json",'r'))
         ict_keys = json.load(open("tatabot/helper/ict_spell_keys.json",'r'))
@@ -122,7 +123,7 @@ class CompanyIdentifier(object):
         return blacklist
 
     def readFile(self, abbreviation_dict):
-        file_paths = ["helper/companieslist.json", "helper/companylist.json", "helper/excel_companies.json"]
+        file_paths = ["helper/companieslist.json", "helper/companylist.json", "helper/excel_companies.json","helper/company_name_url.json", "helper/zauba_companies_list.json", "helper/pivotal_list.json"]
         company_dict = {}
         try:
             for path in file_paths:
@@ -147,7 +148,7 @@ class CompanyIdentifier(object):
                     if "account_name" in dct and dct["account_name"] and dct["account_name"].lower() not in self.black_list:
                         # print "=====",dct["account_name"]
                         if dct["account_name"] not in company_dict:
-                            company_dict[dct["account_name"]] = dct["account_name"]
+                            company_dict[dct["account_name"].strip().lower()] = dct["account_name"].strip().lower()
                 except Exception as er2:
                     continue
                         
@@ -169,49 +170,51 @@ class CompanyIdentifier(object):
         for i in word_tokenize(query):
             if self.stm.stem(singularize(i)) not in exclude_nouns:
                 tmp_sent.append(i)
+        query = " ".join(tmp_sent)
 
+        print "Query for company identification: ", query
         company_name = ""
         person_name = ""
         company_mapped = ""
-        query = " ".join(tmp_sent)
-        mapper = self.checkDb(query)
-        print "Query for company identification: ", query
-        company_mapped = " ".join(mapper.keys())
-        company_name = " ".join(mapper.values())
-        print "\nMongo DB company_name: ", mapper
 
         if not self.allStopwordQuery(query):
+            regex_focus_keywords = self.regexCompany(query)
+            nltk_focus_keywords = self.nltkCompany(query)
+            if regex_focus_keywords:
+                company_mapped, company_name = self.checkDBComp(regex_focus_keywords)
+            
+            if not company_name and nltk_focus_keywords:
+                company_mapped, company_name = self.checkDBComp(nltk_focus_keywords)
             if not company_name:
-                mapper = self.checkJson(query)
-                company_mapped = " ".join(mapper.keys())
-                company_name = " ".join(mapper.values())
-                print "\nJson company_name: ", mapper
-    
-            if not company_name:
-                company_name, person_name = self.enerApi(query)
-                print "\nAPI company_name: ",person_name, company_name
-    
-            if not company_name:
-                company_name = self.inSpecialCase(query)
-    
-            if not company_name:
-                intermediate_company_name = self.regexCompany(query)
-    
-                if not intermediate_company_name :
-                    intermediate_company_name = self.nltkCompany(query)
-    
-                if not intermediate_company_name:
-                    intermediate_company_name = query
-    
-                company_name = self.checkSparql(intermediate_company_name)
-                print "\nSparql check sql_company_name: ", company_name
-
-        print "Company Name:=================> ", company_name
+                if regex_focus_keywords:
+                    company_name = self.checkSparql(regex_focus_keywords)
+                    print "\nSparql check sql_company_name: ", company_name
+                elif nltk_focus_keywords:
+                    company_name = self.checkSparql(regex_focus_keywords)
+                    print "\nSparql check sql_company_name: ", company_name
+                else:
+                    company_mapped, company_name = self.checkDBComp(query)
+        
         if channel == "ui":
             return company_name
         else:
             return company_name , company_mapped, person_name
 
+
+    def checkDBComp(self, query_keywords):
+        mapper = self.checkJson(query_keywords)
+        company_mapped = " ".join(mapper.keys())
+        company_name = " ".join(mapper.values())
+        print "\nResolution DB company_name: ", mapper
+        
+        if not company_name:
+            mapper = self.checkDb(query_keywords)
+            company_mapped = " ".join(mapper.keys())
+            company_name = " ".join(mapper.values())
+            print "\nMongo DB company_name: ", mapper
+        if not company_name:
+            company_name = self.inSpecialCase(query_keywords)
+        return company_mapped, company_name
 
     """
     company name check from Mongo search results
@@ -273,11 +276,16 @@ class CompanyIdentifier(object):
         mapped_gram = ""
         matched_values = []
         try:
-            query_value_grams = self.getGrams(sentence, 1, len(max(self.abbreviation_values_list, key=len).split()))
+            #mongo_call
+            splitted_query = [re.escape(i.lower()) for i in sentence.split()]
+            comp_resolution_data = list(self.comp_resolution_collection.find({"company_name":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}}))
+            self.abbreviation_dict = {each["company_name"]:each["variations"] for each in comp_resolution_data}
+            self.abbreviation_values_list = list(set(itertools.chain.from_iterable(self.abbreviation_dict.values())))
+            
+            query_value_grams = self.getGrams(sentence, 1, len(max(self.abbreviation_values_list, key=len).split())) if self.abbreviation_values_list else []
             print "query_value_grams", query_value_grams
             query_value_grams.append(new_sent)
             query_value_grams.sort(key=len, reverse=True)
-            
             for each_gram in query_value_grams:
                 matched_values = list(set([each_gram]) & set(self.abbreviation_values_list))
                 if matched_values:

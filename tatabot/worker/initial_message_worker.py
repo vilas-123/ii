@@ -49,12 +49,15 @@ class RandomMessage(object):
         text_str_list = []
         
         if last_context_company and last_context_person:
-            text_str_list = ["Do you have any more query related to "+last_context_person+" of "+ last_context_company+" ?" ]
+            # text_str_list = ["Do you have any more query related to "+last_context_person+" of "+ last_context_company+" ?" ]
+            text_str_list = ["Hi, As per our last conversation, you asked for "+last_context_person+" of "+ last_context_company+". You can continue to ask me information on any company that comes to mind." ]
         elif last_context_company or last_context_person:
             if last_context_company:
-                text_str_list = ["Are you looking for "+last_context_company+" ?"]
+                # text_str_list = ["Are you looking for "+last_context_company+" ?"]
+                text_str_list = ["Hi, As per our last conversation, you asked for "+last_context_company+". You can continue to ask me information on any company that comes to mind."]
             elif last_context_person:
-                text_str_list = ["Do you want to know more about "+ last_context_person]
+                # text_str_list = ["Do you want to know more about "+ last_context_person]
+                text_str_list = ["Hi, As per our last conversation, you asked for "+ last_context_person+". You can continue to ask me information on any company that comes to mind."]
         else:    
             text_str_list = ["Hi, I am TATA MI Bot. I'm here to help you with marketing insights. <br>You can ask me information on any company that comes to mind.",
                         "Hi there, I'm TATA MI Bot. Welcome to Marketing Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
@@ -63,7 +66,6 @@ class RandomMessage(object):
         #                 "Hi there, I'm TATA Sharepoint Bot. Welcome to Sharepoint Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
         # if data["token"] == "sharepointbot":
         #     text_str_list = text_str_list_sharepoint
-        
         
         hour = int(localtime)
         if hour >= 4 and hour < 12:

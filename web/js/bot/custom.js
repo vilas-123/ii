@@ -91,7 +91,6 @@ $(document).ready(function() {
     var lesstext = "show less";
     var flag = false;
 
-
     var WindowHeight = $(window).innerHeight();
     var chatHeader = $(".chatHeader").height();
     var Height =  (WindowHeight - chatHeader);
@@ -161,6 +160,22 @@ $(document).ready(function() {
       
 
     // });
+
+  $(document).on('click','#development_table a.down-btn',function(e){
+    e.preventDefault();
+    console.log('clickedDown',$(this).parents('td').attr('class'));
+
+      var row = $(this).parents('tr')
+      var tdLength = row.children().length;
+      console.log('tr childrens', tdLength);
+      
+      if(tdLength == 1){
+        $(this).parents('td').hide();  
+      }else if(tdLength > 1) {
+        row.hide();
+      }
+
+  });
     
 
 
@@ -176,7 +191,7 @@ $(document).ready(function() {
   var sunMoon_day = "images/bot/sun.png";
   var sunMoon_night = "images/bot/moon.png";
 
-  if(hour >=7 && hour < 19){
+  if(hour >=6 && hour < 19){
     $('#cloud1').css('background' , 'url('+cloud1_day+')');
     $('#cloud2').css('background' , 'url('+cloud2_day+')');
     $('#cloud3').css('background' , 'url('+cloud3_day+')');
@@ -874,10 +889,56 @@ function getStorageData(key){
 }
 
 
+// function createStratergy(data){
+//   $('.right_sec').show();
+//   $('.strategy_sect').show();
+//   $('.right_sec').show();
+
+//     html = '';
+//     for(var row in data){
+//         if(row == 0){
+//             html += '<div class="item active">';
+//         } else{
+//             html += '<div class="item">';
+//         }
+
+//                 html += '<div class="slideSec">';
+//                         html += '<div class="slideSec-title">'+data[row].text;
+//                         html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy" data-key="'+data[row].text+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy" data-key="'+data[row].text+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+//                         html += '</div> <!--/slideSec-title-->';
+//                         html +=	'<div class="slideSec-inner">';
+//                         //html += '<p>'+data[row].subtext.sub_heading+'</p>';
+//                         html += '<ul class="swot-parent slideSec-parent">';
+//                     for(var sub_row in data[row].subtext.subtext){
+
+//                             html += '<li>'+data[row].subtext.subtext[sub_row].heading;
+//                                     var list = data[row].subtext.subtext[sub_row].subtext;
+//                                     html += '<ul class="swot-child">';
+//                                     for(var line in list){
+//                                         html += '<li>'+list[line]+'</li>';
+//                                     }
+//                                     html +=	'</ul>';
+//                                 html += '</li>';
+//                     }
+//                         html += '</ul>';
+
+
+//                 html += '</div> <!--/slideSec-inner-->';
+//             html += '</div> <!--/slideSec-->';
+//         html += '</div> <!--/item-->';
+//     }
+
+//     $('#stratergy_div').html(html);
+
+// }
+
+
+
 function createStratergy(data){
-  $('.right_sec').show();
-  $('.strategy_sect').show();
-  $('.right_sec').show();
+
+    $('.right_sec').show();
+    $('.strategy_sect').show();
+    
 
     html = '';
     for(var row in data){
@@ -889,20 +950,21 @@ function createStratergy(data){
 
                 html += '<div class="slideSec">';
                         html += '<div class="slideSec-title">'+data[row].text;
-                        html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy" data-key="'+data[row].text+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"><img style="" src="images/bot/upvote.png" styel=""></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy" data-key="'+data[row].text+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/bot/downvote.png"></i></a></div>';
+                        html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                         html += '</div> <!--/slideSec-title-->';
-                        html +=	'<div class="slideSec-inner">';
-                        //html += '<p>'+data[row].subtext.sub_heading+'</p>';
+                        html += '<div class="slideSec-inner">';
+                        var hd = data[row].subtext.sub_heading ? data[row].subtext.sub_heading : '';
+                        html += '<p>'+hd+'</p>';
                         html += '<ul class="swot-parent slideSec-parent">';
                     for(var sub_row in data[row].subtext.subtext){
-
-                            html += '<li>'+data[row].subtext.subtext[sub_row].heading;
+                        var sub_hd = data[row].subtext.subtext[sub_row].heading ? data[row].subtext.subtext[sub_row].heading : '';
+                            html += '<li>'+sub_hd;
                                     var list = data[row].subtext.subtext[sub_row].subtext;
                                     html += '<ul class="swot-child">';
                                     for(var line in list){
                                         html += '<li>'+list[line]+'</li>';
                                     }
-                                    html +=	'</ul>';
+                                    html += '</ul>';
                                 html += '</li>';
                     }
                         html += '</ul>';
@@ -913,8 +975,8 @@ function createStratergy(data){
         html += '</div> <!--/item-->';
     }
 
-    $('#stratergy_div').html(html);
-
+    $('#stratergy_div').html(html); 
+    $('#myCarousel').carousel();   
 }
 
 
@@ -1037,7 +1099,7 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
         html +=	'<div class="col-xs-12">';
             html += '<div class="annual-graphSec">';
                 html += '<h4 class="title">'+row+'</h4>';
-                html += '<div class="like-btn"><a href="" class="up-btn" data-key="'+row+'" data-type="'+sub_type+'" data-value="financial_overview" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"><img style="" src="images/bot/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="financial_overview" data-key="'+row_key+'" data-type="'+sub_type+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/bot/downvote.png"></i></a></div>';
+                html += '<div class="like-btn"><a href="" class="up-btn" data-key="'+row+'" data-type="'+sub_type+'" data-value="financial_overview" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="financial_overview" data-key="'+row_key+'" data-type="'+sub_type+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                 html += '<div class="graph-sec" id="'+type+'_'+id+'">';
                 html += '</div> <!--/graph-sec-->';
             html += '</div> <!--/annual-graphSec-->';

@@ -441,18 +441,22 @@ function viewPdf(url, file_name){
         var ctx = canvas.getContext('2d');
 	var renderTask;
 	$('.pdf_loader').show();
+	
+        $('.pdfControls').hide();
+	$('.canvas_container').hide();
       /**
       * Get page info from document, resize canvas accordingly, and render page.
       * @param num Page number.
       */
       function renderPage(num) {
         
-        $('.canvas_container').show();
+      
       pageRendering = true;
       // Using promise to fetch the page
       pdfDoc.getPage(num).then(function(page) {
 	$('.pdf_loader').hide();
         $('.pdfControls').show();
+	$('.canvas_container').show();
 	if(renderTask){
 	    renderTask.cancel();	
 	}

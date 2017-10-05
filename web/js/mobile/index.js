@@ -249,6 +249,42 @@ function botFeedback(feedback_val){
 
 }
 
+
+function sharePointFeedback(feedback_val){
+    var choice = $('#feedback_text').attr('data-choice');        
+    var QId = $('#feedback_text').attr('data-qid');    
+    var query = $('#feedback_text').attr('data-query');
+    var hyper_link = $('#feedback_text').attr('data-link');
+    var pptx = $('#feedback_text').attr('data_file');    
+
+    if (choice && QId && query && hyper_link && pptx) {
+      var data = {  "user_id":"",  
+                    "query_id": QId, 
+                    "query": query,
+                    "hyper_link": hyper_link,
+                    "source_name": "sharepoint" , 
+                    "downvote": "0", 
+                    "id": pptx, 
+                    "sentiment":choice , 
+                    "upvote": "0", 
+                    "company_id": company_id,                    
+                    "feedback_text": feedback_val,
+                    "net_result" : "0"}
+
+      console.log("share", data);
+      socket.emit('get_sharepoint_feedbak_bot',data);
+
+      $('.alert-success').fadeIn("slow");
+      $(this).prop("disabled",true);
+      setTimeout(function(){
+          $('.alert-success').fadeOut();
+          $('#feedback_submit').prop("disabled",false);
+          resetAttributes();
+      },200);
+    }
+}
+
+
 socket.on('disc_count', function(data) { //connected event
     stats = data.stats;
     changeStats(stats);
@@ -387,7 +423,7 @@ function viewPdf(url){
         pageNum = 1,
         pageRendering = false,
         pageNumPending = null,
-        scale = 0.30,
+        scale = 0.90,
         canvas = document.getElementById('the-canvas');
         console.log(canvas);
         var ctx = canvas.getContext('2d');
@@ -397,6 +433,9 @@ function viewPdf(url){
       * @param num Page number.
       */
       function renderPage(num) {
+        $('.pdf_loader').hide();
+        $('.pdfControls').show();
+        $('.canvas_container').show();
       pageRendering = true;
       // Using promise to fetch the page
       pdfDoc.getPage(num).then(function(page) {
@@ -468,14 +507,22 @@ function viewPdf(url){
       /**
       * Asynchronously downloads PDF.
       */
-      PDFJS.getDocument(url).then(function(pdfDoc_) {
+      var url2 = url.split('#')[0];
+      PDFJS.getDocument(url2).then(function(pdfDoc_) {
       pdfDoc = pdfDoc_;
       document.getElementById('page_count').textContent = pdfDoc.numPages;
+
+       $('.download_current_Pdf').on('click', function(e){
+           e.stopPropagation();
+           window.open(url2, '_blank');
+        });
 
       // Initial/first page rendering
       renderPage(pageNum);
       });
     } catch (e) {
+        $('.pdf_loader').hide();
+        $('.pdf_errorMessage').show();
         console.log("error in page rendring",e);
         // TODO: add error msg here
     }
@@ -521,6 +568,7 @@ clearHtml();
   $(document).on("click", ".iframe_open", function(){
     clearHtml();
     $('.right_sec').show();
+    $('.popOverlay').show();
     $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
     viewPdf(data_file);
@@ -1054,7 +1102,8 @@ $(window).on('click', function(){
 
 
   socket.on('contexts_name_to_ui', function(redis_obj, sid){
-    var company_name = redis_obj.company_name
+    if(redis_obj){
+      var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
     logo_path = redis_obj.logo_path;
 
@@ -1089,7 +1138,8 @@ $(window).on('click', function(){
     }
 
     console.log("\n contexts_name_to_ui part over ");
-
+    }
+  
   });
 
   $(document).on('click','#myclick', function(){

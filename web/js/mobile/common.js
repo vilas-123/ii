@@ -338,27 +338,30 @@ function setIct(outer_keys, inner_keys, tab_data){
   setSource(tab_data);
 }
 
-function createRecentDevelopmentTable(data){
-  $('.right_sec').show();
-  $('.popOverlay').show();
-  if (checkObject(data)) {
-
+function createRecentDevelopmentTable(data){    
+    $('.popOverlay').show();
+    $('.right_sec').show();
     var html_div = '';
     var keys = Object.keys(data)
     keys.sort().reverse()
 
-    console.log("in recet");
+    //console.log("in recent",data);
+
     for(var ind in keys){
         var rowspan = 0;
         var year = keys[ind]
 
     var cnt = 0;
-      if (checkObject(data[year])) {
+
         if(data[year] instanceof Object){
 
+            //if(data[row].subSegment.length > 0) {
             if (year == "intent_data_graph") {
-                continue;
-            }
+              if (checkObject(data[year])) {
+                    convertDataForIntentChart(data[year]);
+              }
+
+            } else {
               rowspan = data[year].length;
 
               html_div += '<tr>';
@@ -383,25 +386,24 @@ function createRecentDevelopmentTable(data){
                   } else{
                       str = data[year][i];
                   }
-                  // var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
-                  html_div += '<td class="v-align " >'+str+'</td>';
+                  var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  html_div += '<td class="v-align " >'+str+str1+'</td>';
                   html_div += "</tr>";
                   cnt = cnt +1;
               }
-
+            }
 
         }
-      }
-
     }
     if (html_div) {
       //console.log(html_div);
+      $('.popOverlay').show();
+      $('.right_sec').show();      
       $('#development_table').show();
       $('.development-table-div').show();
       $('#development_table').html(html_div);
     }
-
-  }
+    
 
 }
 
@@ -470,7 +472,7 @@ function create_inner_accordian3(data3 , k , vendername , category, c_key, v_key
 						for (var key in data3){
 							console.log("----" , key);
               var bn_key = c_key+'vendorList__'+v_key+'product_list__'+key;
-              var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"><img style="" src="images/mobile/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/mobile/downvote.png"></i></a></div>';
+              var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
 							html += "<div class='panel panel-default'>"
 							html += "<div class='panel-heading'><h4 class='panel-title'><a data-toggle='collapse' data-parent='#product_list_"+vendername+category+k+"' href='#"+cleanId(data3[key])+"'>"+data3[key]+" "+btn+"</a></h4></div>"
 							html += "<div id='"+cleanId(data3[key])+"' class='panel-collapse collapse'>";
@@ -686,6 +688,56 @@ function dataParser(data){
 
 }
 
+function setOverview(outer_keys, inner_keys, data){
+  if (checkObject(data) && checkObject(data.overview)) {
+      if (inner_keys.indexOf("subsidiary") !== -1) {
+          if (checkObject(data.overview.subsidiary)) {
+            setSource(data);
+            createSubsidery([data.overview.subsidiary], '');
+          }
+
+
+      }
+      if (inner_keys.indexOf("description") !== -1) {
+          if (data.overview.description) {
+            setSource(data);
+            createDescription(data);
+          }
+
+
+      }
+  }
+}
+
+function createDescription(table_json){
+    if(checkObject(table_json.overview)) {          
+          $('.popOverlay').show();
+          $('.right_sec').show();
+          $(".keyfact-table").show();
+          console.log("overviewDaa");
+          var table_html = '';
+          for(var key in table_json.overview){
+              if (table_json.overview[key] && table_json.overview[key] !== ''){
+
+                  
+                  btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  
+                    if(key == "description"){
+                        
+                      table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] + btn_html +'</td></tr>';
+                        
+                    }
+                  
+
+
+              }
+          }
+           final_html = '<table><tbody>' + table_html + '</tbody></table>';
+              $("#overview_table").html(final_html);
+              
+
+        }
+}
 
 function setStrategy(outer_keys, inner_keys, data){
     if (checkObject(data)) {

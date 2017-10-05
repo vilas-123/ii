@@ -101,22 +101,23 @@ margin: 0 auto;
 /*.development-table{text-align:center;}*/
 .development-table .table-bordered{border-color:#fff;width: 90%;margin: 0 auto;}
 .development-table .table thead tr th{text-align:center;background:#2C6596;color:#fff;border-color:#fff;padding:6px;font-size:14px;font-weight:500;}
-.development-table .table tbody tr td{border-color:#fff;padding:6px;font-size:12px;font-weight:400;}
+.development-table .table tbody tr td{border-color:#fff;font-size:12px;font-weight:400;}
 .table > thead > tr > th.v-align, .table > tbody > tr > th.v-align, .table > tfoot > tr > th.v-align, .table > thead > tr > td.v-align, .table > tbody > tr > td.v-align, .table > tfoot > tr > td.v-align{vertical-align:middle;}
 .development-table tbody tr:nth-child(odd) {background-color: #D8E7F4;}
 .development-table tbody tr:nth-child(even) {background-color: #fff;}
 
 .development-table .table > tbody > tr > td.grey-bg{background:rgba(71, 62, 62, 0.78);color:#fff;}
 .development-table .table > tbody > tr > td.blue-bg{background:#3D86C6;color:#fff;}
+td {padding: 6px;}
 
 
 .accordian_container .panel-group {margin-bottom: 0px;}
-.accordian_container .panel-heading  a {padding: 10px 15px;}
+.accordian_container .panel-heading  a {padding: 10px 15px; display: block;}
 
 
 /***************Vendor accordian style**************/
 .accordian_container {/*padding: 20px 0;*/ padding: 0px 0;}
-.accordian_container h5 {margin-bottom: 20px;}
+.accordian_container h5 {margin-bottom: 20px; float:left;}
 .accordian_container .panel-title  {font-size: 13px;}
 .accordian_container .panel-default > .panel-heading {background-color: #D8E7F4;}
 .accordian_container .panel {/*border: none;*/}
@@ -125,7 +126,7 @@ margin: 0 auto;
 .panel-group .panel + .panel {margin-top: 0px;}
 .accordian_container .panel-default {border-color: #fff;}
 .accordian_container .panel-group .panel {border-radius: 0px;}
-.accordian_container .panel-group {margin-bottom: 0px;}
+.accordian_container .panel-group {margin-bottom: 0px; clear:both;}
 
 .panel-default {
   border-color: #ddd;
@@ -288,8 +289,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   width: 100%;
   overflow: hidden;
   /*background-color: white;*/
-  /*position: relative;*/
-
+  position: relative;
   top:0px;
   left: 0%;
   -webkit-transform: translateX(-0%);
@@ -876,7 +876,7 @@ margin-right:8px;
 
 .swot-sec{/*position:relative;*/}
 /*.swot-sec-overlay{position:absolute;top:0px;left:0px;width:100%;height:100%;z-index:9;padding:15px;display:none;}*/
-.swot-sec-overlay {position: fixed; width: 45%; height: 80%; top: 40px; right: 20px; overflow: auto; z-index: 999999; padding: 20px; border:2px solid #fff; display: none;}
+.swot-sec-overlay {position: fixed; width: 45%; height: calc(100% - 80px); top: 40px; right: 20px; overflow: auto; z-index: 999999; padding: 20px; border:2px solid #fff; display: none;}
 .swot-sec-overlay .tab-title{margin:0px 0px 10px;}
 .swot-sec-overlay .tab-title h4{color:#fff;padding:0px 0px 8px;border-bottom-color:#fff;}
 .swot-sec-overlay .tab-title i{color:#fff;float:right;cursor:pointer;}
@@ -935,8 +935,8 @@ margin-right:8px;
     text-align: right;
 }
 
-.text-wrapper .like-btn a {overflow: hidden;}
-.like-btn a {
+.text-wrapper .like-btn a , .text-wrapper .like-btn1 a {overflow: hidden;}
+.like-btn a , .like-btn1 a {
     margin-left: 5px;
     display: inline-block;
     overflow: hidden;
@@ -947,7 +947,10 @@ margin-right:8px;
     border-radius: 15px;
     margin: 0 2px;
     border: 1px solid #999;
+    color:#337ab7!important;
+    font-size: 12px;
 }
+.right_sec .like-btn a i {margin-top: 5px;}
 .like-btn a img {display: inline-block; float: none; margin-top: 2px;}
 .tab-title {
     border-bottom: 1px solid #eee;
@@ -982,7 +985,7 @@ margin-right:8px;
 
 .slideSec {border-width:0px 0px 0px 0px;border-style:solid;border-color:#ccc;}
 .slideSec .slideSec-title{background:#3D86C6;color:#fff;padding:8px 15px;font-size: 16px;font-weight: 500;text-shadow: 1px 1px 0px rgba(0,0,0,0.2);letter-spacing: 1px;}
-.slideSec-inner{background:#efefef;padding:25px 15px 15px;height:335px;}
+.slideSec-inner{background:#efefef;padding:25px 15px 15px;height:335px; width:100%;}
 .slideSec-inner p{color:#3D86C6;margin:0px 0px 25px;}
 .slideSec-parent > li{/*color:#868686*/font-weight:400;}
 .slideSec-parent > li > strong{font-weight:500;}
@@ -1007,12 +1010,8 @@ margin-right:8px;
 .strategy_sect {
     height: 100%;
     width: 100%;
-    float: right;
-    overflow-y: scroll;
-    position: absolute;
-    right: 0;
-    top: 10%;
-    padding: 20px 10px 20px 10px;
+    float: left;
+    padding: 0px 10px 20px 10px;
     display: none;
 }
 .slideSec .slideSec-title {
@@ -1148,9 +1147,9 @@ a.tataCommunicationLogo {
   position: relative;
   margin-bottom: 20px;
 }
-.fa-thumbs-down:before , .fa-thumbs-up:before {
+/*.fa-thumbs-down:before , .fa-thumbs-up:before {
   content: "";
-}
+}*/
 .bottom .send {    
     position: absolute;
     position: absolute;
@@ -1348,7 +1347,7 @@ background-repeat: no-repeat!important;}
     text-align: center; color:#fff;}
 .pdf_top_row {display: block; float: left;}
 .sel-ppt-btn {float: right; cursor: pointer;}
-#the-canvas {border: 2px solid #ccc;}
+#the-canvas {/*border: 2px solid #ccc;*/}
 
 /******pdf panel start**********/
 .fixed_cartIcon {
@@ -1417,6 +1416,28 @@ z-index: 9999; display: none;}
     cursor: pointer;
     display: inline-block;}
 
+.fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}    
+.pdf_loader {width: 72px;
+    margin: 40% auto;} 
+.canvas_container {width: 100%; overflow: auto; border: 2px solid #ccc;}    
+.download_current_Pdf {float: left; 
+    margin-left: 20px;
+    color: red!important;
+    font-size: 12px;
+    margin-left: 15px;
+    font-weight: lighter;
+    cursor: pointer;
+    display: inline-block;}
+
+/*********key people************/    
+.keyPeopleContainer {
+  width: 100%;
+  margin: 10px 20px;
+}    
+.keyPeople {padding-bottom: 10px; width: 100%; border-bottom: 1px solid #ccc;}
+.keyPeople h3.keyperson {font-size: 16px; margin: 0px; padding: 0 0 5px 0;}
+.keyPeople p.keyperson_title {font-size: 12px; margin: 0px; padding: 0 0 5px 0;}
+.usr {width: 20px; height: 20px; position: fixed; z-index: 9999; top:15px; right:90px; padding:0px;}
 
 
 

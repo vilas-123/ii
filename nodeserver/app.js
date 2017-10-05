@@ -1997,7 +1997,28 @@ socket.on("connected", function(data) {
      }
    });
 
+ //send sharepoint feedback data
+  socket.on('get_sharepoint_feedbak_bot', function(data){
+      console.log("in get ppt platform")
+      // console.log("data on profile = ",data);
+      
+      if(socket.request.session.user_id){
+        var date = new Date();
+      var input_timestamp = date.getTime();
+      var user_id = socket.request.session.user_id;
+     data['user_id'] = user_id;
 
+      var job;
+       dataToSend = JSON.stringify(data);
+
+      job = gearman_client.submitJob("bot_feedback_data_gearman", dataToSend, background = true);
+          
+           job.on("error", function(error){
+              console.log(error.message);
+           });
+      }
+      
+  });
 
   /* ==================================== Device events started ===============*/
 // get connected event of divice

@@ -27,7 +27,7 @@ class Swot_Ppt(object):
         p = text_frame.add_paragraph()
         p = text_frame.paragraphs[k]
         run = p.add_run()
-        run.text = str(title).lstrip()
+        run.text = str(title.encode('utf-8')).lstrip()
         font = run.font
         run.font.color.rgb = RGBColor(255, 255, 255)
         #font.name = self.font_name

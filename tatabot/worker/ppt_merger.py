@@ -94,7 +94,6 @@ class PptMerger(object):
         data = json.loads(gearman_job.data)  
         print "Merging of ppt in progress"
         file_name = data.get('file_name','')
-        
         file_name = "bot_merged_ppt_"+str(random.choice(range(10)))
         folder_name = data.get('user_id','')
         directory = self.path+str(folder_name)+'/'+file_name
@@ -104,7 +103,7 @@ class PptMerger(object):
             directory += '/'
             ppt_dict_list=[]
             for each in data.get('data',[]):
-                file_path = self.web_path + "/" + re.sub(".pdf",".pptx", each.get('file_path',''))
+                file_path = self.web_path + "/" + re.sub("\.pdf(.+)?",".pptx", each.get('file_path',''))
                 ppt_dict_list.append({"file_path":file_path,"s_no":each.get('s_no',[])})
                 print file_path
             merge_ppt = [self.selecte_slide_ppt(ppt_dict,directory+"ppt/") for ppt_dict in ppt_dict_list]

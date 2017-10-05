@@ -15,7 +15,7 @@ from gensim.models import Word2Vec
 from gensim.models.keyedvectors import KeyedVectors
 from gensim.similarities import WmdSimilarity
 from collections import Counter
-
+from dump_ngrams import DBQuery
 from nltk.stem import PorterStemmer, WordNetLemmatizer
 from nltk.corpus import stopwords
 import gearman
@@ -41,6 +41,7 @@ class Model(object):
         self.gm_worker = gearman.GearmanWorker(['localhost:4730'])
         self.gm_worker.register_task("lsi_wmd_worker_sharepoint", self.getAnswer)
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
+        self.db_query = DBQuery()
         print("Model init")
 
 class Helper(object):
@@ -117,13 +118,13 @@ class LsiWmd(Helper, Model):
         self.companies_list = json.load(open("companies_list.json"))
         self.sharepoint_excel = json.load(open("sharepoint_excel.json"))
         self.companies = [comp_data["companies"] for comp_data in self.companies_list]
-        files_stack = [comp_data["corpus"] for comp_data in self.companies_list]
-        if os.path.exists("all_trained_data.pkl"):
-            self.all_trained_data = dill.load(open("all_trained_data.pkl"))
+        files_stack = [comp_data["corpus"] for comp_data in self.companies_list if os.path.exists(comp_data["corpus"])]
+        if os.path.exists("all_trained_data_27_sep_2017.pkl"):
+            self.all_trained_data = dill.load(open("all_trained_data_27_sep_2017.pkl"))
         else:
             for file_name in files_stack:
                 self.load_data_set(file_name)
-            dill.dump(self.all_trained_data, open("all_trained_data.pkl", "w"))
+            dill.dump(self.all_trained_data, open("all_trained_data_27_sep_2017.pkl", "w"))
         # self.word_counter = dict(Counter(self.all_trained_data["all"]["word_corpus"]))
         print("LsiWmd init")
 
@@ -206,7 +207,8 @@ class LsiWmd(Helper, Model):
                     else:
                         similar_docs_new.append((s, sent_comma))
                 # print "\n\tRunning WMD :: "
-        except:
+        except Exception:
+            print traceback.format_exc()
             for (ind, s) in sims_wmd:
                 print "-", self.all_trained_data[data_flag]["dataset_wmd"][ind]
                 if len(self.all_trained_data[data_flag]["dataset_wmd"][ind][1].split()) > self.min_sent_size:
@@ -226,8 +228,10 @@ class LsiWmd(Helper, Model):
                 similar_docs = [(s, self.all_trained_data[data_flag]["dataset"][ind]) for (ind, s) in sims_lsi if len(self.all_trained_data[data_flag]["dataset"][ind]) > 1 and len(self.all_trained_data[data_flag]["dataset"][ind][1].split()) > self.min_sent_size]
                 # print("similar_docs_lsi", similar_docs)
                 # print "\n\tRunning LSI :: "
-        except:
+        except Exception:
+            print traceback.format_exc()
             pass
+
         return similar_docs
 
     def merge_similar_docs(self, similar_docs_wmd, similar_docs_lsi, similar_docs_lsi_train):
@@ -274,7 +278,7 @@ class LsiWmd(Helper, Model):
         return (final_ans, wmd_final_ans, lsi_final_ans)
 
     def scoreMapping(self, wmd_final_ans, lsi_final_ans):
-        print
+        pass
 
     def process_answer(self, query, company, matched_companies):
         ## step 1: call ltr, threshold = 0.9
@@ -290,15 +294,15 @@ class LsiWmd(Helper, Model):
                 for wrd in query_ele:
                     if wrd not in self.word2vec_data: flag_wmd = False
                 final_ans, wmd_final_ans, lsi_final_ans = self.lsi_or_wmd(query, flag_wmd, data_flag)
-                
+
                 # print "wmd_final_ans", wmd_final_ans
                 # print "lsi_final_ans", lsi_final_ans
-                
+
                 wmd_res_var = [wmd_final_ans[i] for i in range(0, len(wmd_final_ans)) if wmd_final_ans[i][0] >= 0.45 ]
                 wmd_res_var = [( ( res[0]*10000)/45, res[1], pptx, link) for res in wmd_res_var]
                 lsi_res_var = [lsi_final_ans[i] for i in range(0, len(lsi_final_ans)) if lsi_final_ans[i][0] >= 0.55 ]
                 lsi_res_var = [( ( res[0]*10000)/55, res[1], pptx, link) for res in lsi_res_var]
-                
+
                 if not wmd_res_var and not lsi_res_var:
                     wmd_res_var = [wmd_final_ans[i] for i in range(0, len(wmd_final_ans)) if wmd_final_ans[i][0] >= 0.25 ]
                     wmd_res_var = [( ( res[0]*10000)/25, res[1], pptx, link) for res in wmd_res_var]
@@ -310,7 +314,7 @@ class LsiWmd(Helper, Model):
                 lsi_wmd_res_var = sorted(lsi_wmd_res_var, key=lambda x: x[0], reverse=True)
                 ltr_lsi_wmd_ans.extend(lsi_wmd_res_var)
                 print "\n---lsi_wmd_res_var = ",lsi_wmd_res_var
-        
+
         return ltr_lsi_wmd_ans
 
     def find_answer_cols(self, query, company, matched_companies, ngrams):
@@ -333,6 +337,23 @@ class LsiWmd(Helper, Model):
                     final_res.append([100, "Information is available in the below ppt", pptx, link])
                     newmatched_companies.append((data_flag, pptx, content_tag, link))
         return newmatched_companies
+    
+    
+    
+    def organizeOnScore(self,dependencies):
+        query = dependencies["query"]
+        result = dependencies["result"]
+        query_tokens = self.query_token(dependencies["query"])
+        organizeResult = sorted(result, key=lambda x: self.db_query.generateScore(query_tokens,x),reverse=True)
+        organizeResult = filter(lambda each: self.db_query.generateScore(query_tokens,each) > self.db_query.threshold,organizeResult)
+        return organizeResult
+    
+    def query_token(self,tokens):
+        tokens = tokens.decode("utf-8")
+        tokens = re.sub(r"([\w].)([\~\!\@\#\$\%\^\&\*\(\)\-\+\[\]\{\}\/\"\'\:\;])([\s\w].)", "\\1 \\2 \\3", tokens)
+        tokens = re.sub(r"\s+", " ", tokens)
+        tokens = tokens.lower()
+        return filter(lambda token: len(token) > 1 and token not in self.stop_words and token.isalpha() ,tokens.split(" "))
 
     def getAnswer(self, gearman_job, query):
         final_res = []
@@ -342,8 +363,6 @@ class LsiWmd(Helper, Model):
             company = data["company"]
             print "query", query, "company", company
             q_company = nltk.word_tokenize(company.lower())
-            
-            
             query_tokens = nltk.word_tokenize(query)
             qt_len = len(query_tokens)
             if qt_len > 5:
@@ -353,13 +372,13 @@ class LsiWmd(Helper, Model):
             ngrams = bigram_vectorizer.get_feature_names()
             ngrams =  sorted(ngrams, key=lambda x: len(x.split()),reverse=True)
             ngrams = [g for g in ngrams if nltk.word_tokenize(g)[-1] not in self.stop_words and nltk.word_tokenize(g)[0] not in self.stop_words]
-            
+
             matched_comp_flg = 0
             matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in q_company]), enumerate(self.companies))
             if not matched_companies:
                 print "company not in Account"
                 matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in ngrams]), enumerate(self.companies))
-                
+
                 # if not matched_companies:
                 #     print "company not in Tokens"
                 #     matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in (ngrams + q_company)]), enumerate([comp_data["file_tokenz"] for comp_data in self.companies_list]))
@@ -379,7 +398,7 @@ class LsiWmd(Helper, Model):
                 final_res = self.process_answer(query, company, matched_companies)
             if final_res:
                 final_res = sorted(final_res, key = lambda x: x[0], reverse = True)
-                
+
                 lsi_files = []
                 final_res_unique = []
                 for lsi_wmd in final_res:
@@ -387,11 +406,11 @@ class LsiWmd(Helper, Model):
                         lsi_files.append(lsi_wmd[2])
                         final_res_unique.append(lsi_wmd)
                 final_res = final_res_unique
-                
+
                 if matched_comp_flg == 1:
                     final_res = final_res[0:2]
                 elif matched_comp_flg == 2:
-                    final_res = final_res[0:random.randint(3,5)]
+                    final_res = final_res[0: 9 if(len(final_res)>=9) else len(final_res)]
                 else:
                     final_res = [final_res[0]]
         except Exception:
@@ -399,33 +418,44 @@ class LsiWmd(Helper, Model):
         # if not final_res:
         #     no_resp_text = random.choice(self.randomResp)
         #     final_res = [[0, (0, ""), "", ""]]
-            
-        self.finalRespGen(final_res, data)
-        return json.dumps(final_res)
+        dependencies = {
+            "query" : query,
+            "result" : deepcopy(final_res)
+        }
+        organizeResult = self.organizeOnScore(dependencies)
+
+        self.finalRespGen(organizeResult, data)
+        return json.dumps(organizeResult)
 
 
-    
+
     def finalRespGen(self, sharepoint_result_list, data):
         print "sharepoint_result_list", sharepoint_result_list
         data["response_text"] = ""
         data["channel"] = "sharepoint"
+        query =  data["query"]
+        query_id =  str(data["query_id"])
         # append_text = ""
         # if len(sharepoint_result_list) == 1:
         #     if sharepoint_result_list[0][0] != 0:
         #         append_text = random.choice(["Please have a look at below document", "I found the following document in my knowledge base", "I think below document might be useful", "Have a look at this", "You may like this", "I have this document for you to check", "Have a quick glance at this"])
         # elif sharepoint_result_list:
         #     append_text = random.choice([ "Have a look at these docs", "It may be helpful", "I am not sure but this is what I found", "May be these might help you", "May be these are something you are looking for"])
-            
+        limit = 10
         for result in sharepoint_result_list:
             prop_file = result[2].replace("sharepoint/test_propensity/", "")
             pdf_file = "test_pdf_files/" + prop_file
             wo_extension = os.path.splitext(pdf_file)[0]
             wo_extension = wo_extension + ".pdf#page=" + str(result[1][0] + 1)
+            limit -= 1
             if result[0] != 0:
                 hyper_link = 'Preview - <a href="javascript:void(0)" class="iframe_open" data_file="' + wo_extension + '">'+prop_file+'</a>'
-                data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + " <br><br>"
+                # data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ''' &nbsp;&nbsp;<div class="like-btn1"><a href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'''
+                data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
             else:
                 data["response_text"] += result[1][1] + " <br><br>"
+            if not limit:
+                break
         # if data["response_text"]:
         #     data["response_text"] = append_text + "<br>" + data["response_text"]
         #print "\n\n\n\n\ncalling decider", data["response_text"], "\n\n\n\n\n"

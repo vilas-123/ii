@@ -290,6 +290,7 @@ class TataChatClass(object):
     def getCompaniesList(self, redis_data, json_data, company_names, data_for_processor):
         new_json_data = deepcopy(json_data)
         previous_company_name = redis_data['company_name']
+        previous_company_dict = redis_data['company_dict']
         redis_data = self.common_scripts.resetCompanyContext(redis_data)
         if self.debug : print "\n-=-=-=-=-=-=-=-In Companies List Processing Function-=-=-=-=-=-=-=-", redis_data, "\n"
         redis_data["resolved_company_names"] = company_names
@@ -297,6 +298,7 @@ class TataChatClass(object):
         new_json_data["company_name"] = company_names
         data_for_processor["redis_data"] = redis_data
         data_for_processor["previous_company_name"] = previous_company_name
+        data_for_processor["previous_company_dict"] = previous_company_dict
         new_json_data["processor_data"] = data_for_processor
         company_results = self.gm_client.submit_job(str(self.config["chat_worker"]), json.dumps(new_json_data), background= True)
         print "Calling platform worker...", company_names

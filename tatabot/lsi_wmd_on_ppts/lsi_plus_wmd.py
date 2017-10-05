@@ -445,13 +445,15 @@ class LsiWmd(Helper, Model):
         for result in sharepoint_result_list:
             prop_file = result[2].replace("sharepoint/test_propensity/", "")
             pdf_file = "test_pdf_files/" + prop_file
+            ppt_flag = "true" if ".ppt" in prop_file else "false"
+            print ppt_flag,prop_file
             wo_extension = os.path.splitext(pdf_file)[0]
             wo_extension = wo_extension + ".pdf#page=" + str(result[1][0] + 1)
             limit -= 1
             if result[0] != 0:
                 hyper_link = 'Preview - <a href="javascript:void(0)" class="iframe_open" data_file="' + wo_extension + '">'+prop_file+'</a>'
                 # data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ''' &nbsp;&nbsp;<div class="like-btn1"><a href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'''
-                data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
+                data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a ppt_flag="'+ppt_flag+'"data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
             else:
                 data["response_text"] += result[1][1] + " <br><br>"
             if not limit:

@@ -114,7 +114,7 @@ class TataChatProcessor(object):
             previous_company_name = json_data["processor_data"].get("previous_company_name","")
             previous_company_dict = json_data["processor_data"].get("previous_company_dict",[])
             sharepoint_query, user_query = self.checkSharepoint(user_query)
-            
+            called_alice_flag = False
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
             print "SHAREPOINT ===>", sharepoint_query
             self.checkLoginObj()
@@ -151,44 +151,24 @@ class TataChatProcessor(object):
                         redis_data["company_dict"] = {}
                         # redis_data["company_name"] = company_name
                         redis_data["company_name"] = ""
-    
-                # data_for_sharepoint = deepcopy(json_data)
-                # if "company_name" in data_for_sharepoint: del data_for_sharepoint['company_name']
-                # data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
-                # data_for_sharepoint["query"] = user_query
-                # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, user_id)
-                # if redis_data["company_dict"]:
-                #     data_for_sharepoint["company"] = redis_data["company_dict"][0].get("stripped_name","")
-                # else:
-                #     data_for_sharepoint["company"] = user_query
-                # if not redis_data['company_dict'] or (comp_search_flag and redis_data["company_name"].strip().lower() and (redis_data["company_name"].strip().lower() != previous_company_name.strip().lower())):
-                #     self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
-                ##############################spell corrector###########################################
-                print "-"*100, "\nBefore : ",user_query
-                user_query = self.spell_correct.master(user_query, redis_data["company_name"], redis_data["person_name"])
-                print "After : ",user_query, "\n","-"*100
-                #########################################################################
-            
-            alice_response = "0"
-            called_alice_flag = False
-            if not response["response_text"] and not sharepoint_query:
-                alice_response = self.callAlice(str(user_query))
+                
+                ############################## alice section ############################
+                alice_response = "0"
+                if not response["response_text"] and not sharepoint_query:
+                    alice_response = self.callAlice(str(user_query))
 
-            if not filter(lambda x:x in alice_response, ["0","AIML"]):
-                if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
-                response["response_text"] = alice_response
-                redis_data["show_not_this_company"] = False
-                called_alice_flag = True
-                if comp_search_flag:
-                    redis_data = self.common_scripts.resetCompanyContext(redis_data)
-                    redis_data['company_name'] = previous_company_name
-                    redis_data['company_dict'] = previous_company_dict
-                # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id)
+                if not filter(lambda x:x in alice_response, ["0","AIML"]):
+                    if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
+                    response["response_text"] = alice_response
+                    redis_data["show_not_this_company"] = False
+                    called_alice_flag = True
+                    if comp_search_flag:
+                        redis_data = self.common_scripts.resetCompanyContext(redis_data)
+                        redis_data['company_name'] = previous_company_name
+                        redis_data['company_dict'] = previous_company_dict
+                    # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id)
 
-            if not called_alice_flag and redis_data["company_dict"]:
-                self.update_company_dashboard(redis_data["company_dict"], redis_data["person_name"], query_id)
-
-            if not json_data["selection_type"] == "proactive_question":
+                ############################ sharepoint section ##########################
                 data_for_sharepoint = deepcopy(json_data)
                 if "company_name" in data_for_sharepoint: del data_for_sharepoint['company_name']
                 data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
@@ -202,6 +182,14 @@ class TataChatProcessor(object):
                     self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
                     print "--"*10,"\nbackground call to Sharepoint..!!\n","--"*10
 
+                ##############################spell corrector############################
+                print "-"*100, "\nBefore : ",user_query
+                user_query = self.spell_correct.master(user_query, redis_data["company_name"], redis_data["person_name"])
+                print "After : ",user_query, "\n","-"*100
+                #########################################################################
+
+            if not called_alice_flag and redis_data["company_dict"]:
+                self.update_company_dashboard(redis_data["company_dict"], redis_data["person_name"], query_id)
 
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]

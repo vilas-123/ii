@@ -92,14 +92,13 @@ class PptMerger(object):
     
     def main(self,gearman_worker, gearman_job):
         print "call received"
+        data = json.loads(gearman_job.data)  
+        print "Merging of ppt in progress"
+        file_name = data.get('file_name','')
+        file_name = "bot_merged_ppt_"+str(random.choice(range(10)))
+        folder_name = data.get('user_id','')
+        directory = self.path+str(folder_name)+'/'+file_name
         try:
-            data = json.loads(gearman_job.data)  
-            print "Merging of ppt in progress"
-            file_name = data.get('file_name','')
-            file_name = "bot_merged_ppt_"+str(random.choice(range(10)))
-            folder_name = data.get('user_id','')
-            directory = self.path+str(folder_name)+'/'+file_name
-        
             if os.path.exists(directory):shutil.rmtree(directory)
             os.makedirs(directory)
             directory += '/'
@@ -121,17 +120,16 @@ class PptMerger(object):
                     for each in prs.slides:
                         slides_list.append(each)
                 if slides_list and file_name: ppt = self.merge_slide(slides_list,directory+file_name)            
-        
-            result=''
-            if os.listdir(directory):
-                shutil.make_archive(directory, 'zip', directory)
-                # result = directory+file_name+'.zip'
-                result = directory.rstrip("/") + '.zip'
-                result = result.lstrip("../../web/")
-                socketIO.emit('download_merged_ppt',{"user_id":folder_name,"link":result})
-                print "emitted.."
         except Exception, e:
             print "Error:\n",traceback.format_exc()
+        result=''
+        if os.listdir(directory):
+            shutil.make_archive(directory, 'zip', directory)
+            # result = directory+file_name+'.zip'
+            result = directory.rstrip("/") + '.zip'
+            result = result.lstrip("../../web/")
+            socketIO.emit('download_merged_ppt',{"user_id":folder_name,"link":result})
+            print "emitted.."
         return json.dumps({})
                             
 if __name__ == '__main__':

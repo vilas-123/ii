@@ -34,8 +34,8 @@ $.ajax({
     async: false
 });
 
-var serverUrl = "http://" + serverIp + ":" + serverPort;
-// serverUrl = "wss://thelightapp.com"
+//var serverUrl = "http://" + serverIp + ":" + serverPort;
+ var serverUrl = "wss://thelightapp.com"
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -424,7 +424,8 @@ function viewPdf(url){
 
       // The workerSrc property shall be specified.
       PDFJS.workerSrc = 'js/pdf.worker.js';
-
+      $('#the-canvas').remove();
+        $('.canvas_container').append("<canvas id='the-canvas'></canvas>");	
       var pdfDoc = null,
         pageNum = 1,
         pageRendering = false,
@@ -433,18 +434,23 @@ function viewPdf(url){
         canvas = document.getElementById('the-canvas');
         console.log(canvas);
         var ctx = canvas.getContext('2d');
-
+	var renderTask;
+	$('.pdf_loader').show();
       /**
       * Get page info from document, resize canvas accordingly, and render page.
       * @param num Page number.
       */
       function renderPage(num) {
-        $('.pdf_loader').hide();
-        $('.pdfControls').show();
+        
         $('.canvas_container').show();
       pageRendering = true;
       // Using promise to fetch the page
       pdfDoc.getPage(num).then(function(page) {
+	$('.pdf_loader').hide();
+        $('.pdfControls').show();
+	if(renderTask){
+	    renderTask.cancel();	
+	}
         var viewport = page.getViewport(scale);
         canvas.height = viewport.height;
         canvas.width = viewport.width;
@@ -454,7 +460,7 @@ function viewPdf(url){
           canvasContext: ctx,
           viewport: viewport
         };
-        var renderTask = page.render(renderContext);
+        renderTask = page.render(renderContext);
 
         // Wait for rendering to finish
         renderTask.promise.then(function() {

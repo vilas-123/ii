@@ -267,7 +267,7 @@ class TataChatProcessor(object):
                 not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Show more'/>'''
                 not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
                 response["not_this_comp_btn_resp"] = not_this_comp_btn_resp
-                if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE"):
+                if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and not response["response_text"].startswith("DONT_SEND_TO_DECIDER"):
                     response["response_text"] = not_this_comp_btn_resp + response["response_text"]
 
             redis_data["query_details"] = response
@@ -285,7 +285,9 @@ class TataChatProcessor(object):
 
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
             # self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
-            self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(response), background = True)
+            if not response["response_text"] == "DONT_SEND_TO_DECIDER":
+                print "Response sent to decider"
+                self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(response), background = True)
         except Exception as e:
             print "Exception type in worker is ", e
             print traceback.format_exc()

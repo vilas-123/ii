@@ -161,7 +161,21 @@ $(document).on('click' , '#closeRightSection', function(){
 
 
 
+$(document).on('click','#development_table a.down-btn',function(e){
+    e.preventDefault();
+    console.log('clickedDown',$(this).parents('td').attr('class'));
 
+      var row = $(this).parents('tr')
+      var tdLength = row.children().length;
+      console.log('tr childrens', tdLength);
+      
+      if(tdLength == 1){
+        $(this).parents('td').hide();  
+      }else if(tdLength > 1) {
+        row.hide();
+      }
+
+  });
 
  $(document).on('mouseover',".slideSec-inner",function() {
         $(".slideSec-inner").getNiceScroll().resize();
@@ -857,6 +871,7 @@ function createStratergy(data){
     }
 
     $('#stratergy_div').html(html);
+    $('#myCarousel').carousel();
 
 }
 

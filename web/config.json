@@ -7,6 +7,7 @@
     "serverport":"7054",
     "gearmanip_selenium":"localhost",
     "gearmanport_selenium":"4730",
+    "mysql_password": "root",
     "mongo_data_dump_db" : "tata_company_data",
     "mongo_assist_data_dump_db" : "tata_company_pivotal_data",
     "overview_collection" : "tata_overview_collection",

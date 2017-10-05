@@ -13,7 +13,7 @@ class RandomMessage(object):
         self.worker = GearmanWorker(["localhost:4730"])
         self.config = json.load(open('../../web/config.json','r'))
         self.worker.register_task(str(self.config["initial_msg_worker"]), self.getString)
-        self.db = MySQLdb.connect("localhost", "root", "root", "tataDb", charset='utf8', use_unicode=True)
+        self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]) , "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
         client = MongoClient()

@@ -36,7 +36,7 @@ class SourceLogins():
         if os.path.exists("common/session_files/agent3session.pickle"):
             with open('common/session_files/agent3session.pickle') as f:
                 self.redis_obj_agent3 = pickle.load(f)
-                print "got agent3 session from directory..."
+                # print "got agent3 session from directory..."
         else:
             self.redis_obj_agent3 = self.agent3Login()
         
@@ -95,10 +95,25 @@ class SourceLogins():
         "_spring_security_remember_me":True,
         "submit":"Login"
         }
+        if not os.path.exists("common/session_files/discover_failed_counter.json"):
+            failed_counter = 0
+            with open("common/session_files/discover_failed_counter.json", "w") as f:
+                json.dump({"counter" : 0},f)
+        else:
+            with open("common/session_files/discover_failed_counter.json") as f:
+                failed_counter = json.load(f)
+                failed_counter = failed_counter["counter"]
         try:
-            req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
-            print "Logged in discover"
+            if failed_counter < 3:
+                print "hitting url"
+                req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
+                print "Logged in discover"
+            else:
+                print "WARNING : Failed attempts limit exceeded for Discover. Please reset password."
         except Exception as e:
+            failed_counter += 1
+            with open("common/session_files/discover_failed_counter.json", "w") as f:
+                json.dump({"counter" : failed_counter},f)
             print "Error in Discover Login:\n", traceback.format_exc()
         return req_obj
     

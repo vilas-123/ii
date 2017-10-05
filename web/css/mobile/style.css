@@ -932,7 +932,10 @@ margin-right:8px;
     border-radius: 15px;
     margin: 0 2px;
     border: 1px solid #999;
+    color:#337ab7!important;
+    font-size: 12px;
 }
+.right_sec .like-btn a i {margin-top: 5px;}
 .like-btn a img {display: inline-block; float: none; margin-top: 2px;}
 .tab-title {
     border-bottom: 1px solid #eee;
@@ -967,7 +970,7 @@ margin-right:8px;
 
 .slideSec {border-width:0px 0px 0px 0px;border-style:solid;border-color:#ccc;}
 .slideSec .slideSec-title{background:#3D86C6;color:#fff;padding:8px 15px;font-size: 16px;font-weight: 500;text-shadow: 1px 1px 0px rgba(0,0,0,0.2);letter-spacing: 1px;}
-.slideSec-inner{background:#efefef;padding:25px 15px 15px;height:335px;}
+.slideSec-inner{background:#efefef;padding:25px 15px 15px;height:335px;  width:100%;}
 .slideSec-inner p{color:#3D86C6;margin:0px 0px 25px;}
 .slideSec-parent > li{/*color:#868686*/font-weight:400;}
 .slideSec-parent > li > strong{font-weight:500;}
@@ -992,12 +995,8 @@ margin-right:8px;
 .strategy_sect {
     height: 100%;
     width: 100%;
-    float: right;
-    overflow-y: scroll;
-    position: absolute;
-    right: 0;
-    top: 10%;
-    padding: 20px 10px 20px 10px;
+    float: left;
+    padding: 0px 10px 20px 10px;
     display: none;
 }
 .slideSec .slideSec-title {
@@ -1080,7 +1079,7 @@ a.tataCommunicationLogo {
 }
 .usr {color: #333; font-size: 14px; padding: 17px 0;}
 .usr .status { width: 10px; height: 10px;  border-radius: 10px; display: inline-block; margin-left: 5px;}
-.status.online {background: #0ae23d;}
+.them .status.online {background: #0ae23d;}
 .status.offline {background: #666;}
 .notification {width: 20px; height: 20px;  float: right; margin: 0px 20px 0 0; cursor: pointer;
   background: url(../../images/mobile/bell-icon.png) center center no-repeat; position: relative; border-radius: 10px;}
@@ -1146,9 +1145,9 @@ a.tataCommunicationLogo {
   position: relative;
   margin-bottom: 20px;
 }
-.fa-thumbs-down:before , .fa-thumbs-up:before {
+/*.fa-thumbs-down:before , .fa-thumbs-up:before {
   content: "";
-}
+}*/
 .bottom .send {    
     position: absolute;
     position: absolute;
@@ -1426,3 +1425,25 @@ display: none;}
     font-weight: lighter;
     cursor: pointer;
     display: inline-block;}
+
+.fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}    
+.pdf_loader {width: 72px;
+    margin: 40% auto;} 
+.canvas_container {width: 100%; overflow: auto; border: 2px solid #ccc;}    
+.download_current_Pdf {float: left; 
+    margin-left: 20px;
+    color: red!important;
+    font-size: 12px;
+    margin-left: 15px;
+    font-weight: lighter;
+    cursor: pointer;
+    display: inline-block;}
+
+/*********key people************/    
+.keyPeopleContainer {
+  width: 100%;
+  margin: 10px 20px;
+}    
+.keyPeople {padding-bottom: 10px; width: 100%; border-bottom: 1px solid #ccc;}
+.keyPeople h3.keyperson {font-size: 16px; margin: 0px; padding: 0 0 5px 0;}
+.keyPeople p.keyperson_title {font-size: 12px; margin: 0px; padding: 0 0 5px 0;}  

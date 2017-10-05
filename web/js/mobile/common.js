@@ -339,26 +339,28 @@ function setIct(outer_keys, inner_keys, tab_data){
 }
 
 function createRecentDevelopmentTable(data){
-  $('.right_sec').show();
-  $('.popOverlay').show();
-  if (checkObject(data)) {
-
+    $('.right_sec').show();
     var html_div = '';
     var keys = Object.keys(data)
     keys.sort().reverse()
 
-    console.log("in recet");
+    //console.log("in recent",data);
+
     for(var ind in keys){
         var rowspan = 0;
         var year = keys[ind]
 
     var cnt = 0;
-      if (checkObject(data[year])) {
+
         if(data[year] instanceof Object){
 
+            //if(data[row].subSegment.length > 0) {
             if (year == "intent_data_graph") {
-                continue;
-            }
+              if (checkObject(data[year])) {
+                    convertDataForIntentChart(data[year]);
+              }
+
+            } else {
               rowspan = data[year].length;
 
               html_div += '<tr>';
@@ -383,16 +385,14 @@ function createRecentDevelopmentTable(data){
                   } else{
                       str = data[year][i];
                   }
-                  // var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
-                  html_div += '<td class="v-align " >'+str+'</td>';
+                  var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  html_div += '<td class="v-align " >'+str+str1+'</td>';
                   html_div += "</tr>";
                   cnt = cnt +1;
               }
-
+            }
 
         }
-      }
-
     }
     if (html_div) {
       //console.log(html_div);
@@ -400,10 +400,9 @@ function createRecentDevelopmentTable(data){
       $('.development-table-div').show();
       $('#development_table').html(html_div);
     }
+    
 
-  }
-
-}
+}s
 
 
 function setContacts(outer_keys, inner_keys, data){

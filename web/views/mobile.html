@@ -81,7 +81,7 @@
 					<div class="alert alert-success alert-dismissible" role="alert" style="display: none;">
 						<span id="msg_modal">Feedback sent successfully.</span>
 					</div>
-					<input type="submit" style="display:none;"></input>
+					<input type="submit" style="opacity:0;"></input>
 				</form>
 			</div>
 			<div class="modal-footer">
@@ -430,14 +430,21 @@
         <!-- <iframe id="pdf_show" style="width: 100%; height: 820px; display: none;" src=""></iframe> -->
 
         <div id="pdf_show">
-          <div class="pdfControls">
+          <div class="pdf_loader"><img src="images/bot/45.gif"/></div>
+          <div class="pdf_errorMessage" style="display: none;">Error in page rendring</div>
+
+          <div class="pdfControls" style="display:none;">
             <a id="prev"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
             <a id="next"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
             <span class="pdf_top_row"><span id="page_num"></span> / <span id="page_count"></span></span>
+            <a href="#" class="download_current_Pdf">download pdf <img src="images/bot/ppt-icon.png" title="download pdf"/></a>
             <a class="sel-ppt-btn">Select</a>
           </div>
 
+          <div class="canvas_container" style="display:none;">
           <canvas id="the-canvas"></canvas>
+          </div>
+
           </div>
         
 

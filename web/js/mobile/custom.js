@@ -161,7 +161,21 @@ $(document).on('click' , '#closeRightSection', function(){
 
 
 
+$(document).on('click','#development_table a.down-btn',function(e){
+    e.preventDefault();
+    console.log('clickedDown',$(this).parents('td').attr('class'));
 
+      var row = $(this).parents('tr')
+      var tdLength = row.children().length;
+      console.log('tr childrens', tdLength);
+      
+      if(tdLength == 1){
+        $(this).parents('td').hide();  
+      }else if(tdLength > 1) {
+        row.hide();
+      }
+
+  });
 
  $(document).on('mouseover',".slideSec-inner",function() {
         $(".slideSec-inner").getNiceScroll().resize();
@@ -236,6 +250,39 @@ $(document).on('click','.tabfeedback_btn',function(e){
     //keyboard: false},'show');
     });
 
+/************* for feedback like dislike of sharepoint*/
+$(document).on('click','.like-btn1 a',function(e){
+        e.preventDefault();
+        resetAttributes();
+        $('#feedback_text').val('');
+        var like_class = $(this).prop('class');
+
+        $('.modal-title').attr('modal-type', "sharepoint_feedback")
+        if(like_class == 'up-btn'){
+            $('#feedback_text').attr('data-choice',1);
+        } else {
+            $('#feedback_text').attr('data-choice',-1);
+        }        
+        if($(this).attr('data-key')){
+            $('#feedback_text').attr('data-key',$(this).attr('data-key'));
+        }
+        if($(this).attr('data-type')){
+              $('#feedback_text').attr('data-type',$(this).attr('data-type'));
+        }
+        if($(this).attr('data-qid')){
+              $('#feedback_text').attr('data-qid',$(this).attr('data-qid'));
+        }
+        if($(this).attr('data-query')){
+              $('#feedback_text').attr('data-query',$(this).attr('data-query'));
+        }
+        var hyper_link = $(this).parent().prev('a').attr('href');
+        var pptx = $(this).parent().prevAll('b').first().find('a').attr('data_file');
+        var sec = $(this).attr('data-value');
+        $('#feedback_text').attr('data-link',hyper_link);
+        $('#feedback_text').attr('data_file',pptx);                
+        $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
+    });
+
 
     $('#feedback_submit').on('click',function(){
 
@@ -252,7 +299,12 @@ $(document).on('click','.tabfeedback_btn',function(e){
         $('#feedback_text').val("");
 
         console.log("fdbk_type", fdbk_type);
-        if (fdbk_type == "bot_feedback") {
+        if (fdbk_type == "sharepoint_feedback") {
+            console.log('123');
+            sharePointFeedback(feedback_val);
+
+        }
+        else if (fdbk_type == "bot_feedback") {
             botFeedback(feedback_val);
         }
         else if (fdbk_type && fdbk_type == "tab_feedback") {
@@ -819,6 +871,7 @@ function createStratergy(data){
     }
 
     $('#stratergy_div').html(html);
+    $('#myCarousel').carousel();
 
 }
 

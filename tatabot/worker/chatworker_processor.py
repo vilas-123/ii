@@ -198,8 +198,7 @@ class TataChatProcessor(object):
                     data_for_sharepoint["company"] = redis_data["company_dict"][0].get("stripped_name","")
                 else:
                     data_for_sharepoint["company"] = user_query
-
-                if not called_alice_flag and (not redis_data['company_dict'] or (comp_search_flag and redis_data["company_name"].strip().lower() and (redis_data["company_name"].strip().lower() != previous_company_name.strip().lower()))):
+                if not called_alice_flag and (sharepoint_query or not redis_data['company_dict'] or (comp_search_flag and redis_data["company_name"].strip().lower() and (redis_data["company_name"].strip().lower() != previous_company_name.strip().lower()))):
                     self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
                     print "--"*10,"\nbackground call to Sharepoint..!!\n","--"*10
 

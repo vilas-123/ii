@@ -101,13 +101,14 @@ margin: 0 auto;
 /*.development-table{text-align:center;}*/
 .development-table .table-bordered{border-color:#fff;width: 90%;margin: 0 auto;}
 .development-table .table thead tr th{text-align:center;background:#2C6596;color:#fff;border-color:#fff;padding:6px;font-size:14px;font-weight:500;}
-.development-table .table tbody tr td{border-color:#fff;padding:6px;font-size:12px;font-weight:400;}
+.development-table .table tbody tr td{border-color:#fff;font-size:12px;font-weight:400;}
 .table > thead > tr > th.v-align, .table > tbody > tr > th.v-align, .table > tfoot > tr > th.v-align, .table > thead > tr > td.v-align, .table > tbody > tr > td.v-align, .table > tfoot > tr > td.v-align{vertical-align:middle;}
 .development-table tbody tr:nth-child(odd) {background-color: #D8E7F4;}
 .development-table tbody tr:nth-child(even) {background-color: #fff;}
 
 .development-table .table > tbody > tr > td.grey-bg{background:rgba(71, 62, 62, 0.78);color:#fff;}
 .development-table .table > tbody > tr > td.blue-bg{background:#3D86C6;color:#fff;}
+td {padding: 6px;}
 
 
 .accordian_container .panel-group {margin-bottom: 0px;}
@@ -875,7 +876,7 @@ margin-right:8px;
 
 .swot-sec{/*position:relative;*/}
 /*.swot-sec-overlay{position:absolute;top:0px;left:0px;width:100%;height:100%;z-index:9;padding:15px;display:none;}*/
-.swot-sec-overlay {position: fixed; width: 45%; height: 80%; top: 40px; right: 20px; overflow: auto; z-index: 999999; padding: 20px; border:2px solid #fff; display: none;}
+.swot-sec-overlay {position: fixed; width: 45%; height: calc(100% - 80px); top: 40px; right: 20px; overflow: auto; z-index: 999999; padding: 20px; border:2px solid #fff; display: none;}
 .swot-sec-overlay .tab-title{margin:0px 0px 10px;}
 .swot-sec-overlay .tab-title h4{color:#fff;padding:0px 0px 8px;border-bottom-color:#fff;}
 .swot-sec-overlay .tab-title i{color:#fff;float:right;cursor:pointer;}

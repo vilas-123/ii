@@ -442,26 +442,32 @@ app.post('/auth/openid/return',
 
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
 
-                        if (req.session.type && req.session.type == "normal" && !req.session.fcmId) {
-                            res.redirect(tata_bot_url + "/bot");
+                        if (req.session.type && req.session.type == "normal") {
+                            if(data.uid && uid && uid[0] == "mobile"){
+                                res.redirect(tata_bot_url + "/mobile");
+                            } else {
+                                res.redirect(tata_bot_url + "/bot");
+                            }
+                            
                         } else if (req.session.type && req.session.type == "analyst") {
                             res.redirect(tata_bot_url + "/platform");
-                        } else if(req.session.type && req.session.type == "normal" && req.session.fcmId) {
-                            res.redirect(tata_bot_url + "/mobile");
                         }
                     }
 
                 });
               } else {
-                if (req.session.type && req.session.type == "normal" && !req.session.fcmId && data.mappingId) {
-                    res.redirect(tata_bot_url + "/bot");
+                
+                if (req.session.type && req.session.type == "normal") {
+                    if(data.uid && uid && uid[0] == "mobile"){
+                        setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                        res.redirect(tata_bot_url + "/mobile");
+                    } else {
+                        res.redirect(tata_bot_url + "/bot");
+                    }
+                    
                 } else if (req.session.type && req.session.type == "analyst") {
                     res.redirect(tata_bot_url + "/platform");
-                } else if(req.session.type && req.session.type == "normal" && (req.session.fcmId || data.mappingId)){
-                    setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
-                    res.redirect(tata_bot_url + "/mobile");
                 }
-
               }
 
             }
@@ -520,24 +526,31 @@ app.post('/auth/openid/return',
 
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
 
-                        if (req.session.type && req.session.type == "normal" && !req.session.fcmId) {
-                            res.redirect(tata_bot_url + "/bot");
+                         if (req.session.type && req.session.type == "normal") {
+                            if(data.uid && uid && uid[0] == "mobile"){
+                                setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                                res.redirect(tata_bot_url + "/mobile");
+                            } else {
+                                res.redirect(tata_bot_url + "/bot");
+                            }
+                            
                         } else if (req.session.type && req.session.type == "analyst") {
                             res.redirect(tata_bot_url + "/platform");
-                        } else if(req.session.type && req.session.type == "normal" && req.session.fcmId) {
-                            res.redirect(tata_bot_url + "/mobile");
                         }
                     }
 
                 });
               } else {
-                if (req.session.type && req.session.type == "normal" && !req.session.fcmId && data.mappingId) {
-                    res.redirect(tata_bot_url + "/bot");
+                 if (req.session.type && req.session.type == "normal") {
+                    if(data.uid && uid && uid[0] == "mobile"){
+                        setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                        res.redirect(tata_bot_url + "/mobile");
+                    } else {
+                        res.redirect(tata_bot_url + "/bot");
+                    }
+                    
                 } else if (req.session.type && req.session.type == "analyst") {
                     res.redirect(tata_bot_url + "/platform");
-                } else if(req.session.type && req.session.type == "normal" && (req.session.fcmId || data.mappingId)){
-                    setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
-                    res.redirect(tata_bot_url + "/mobile");
                 }
 
               }

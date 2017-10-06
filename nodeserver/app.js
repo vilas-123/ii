@@ -442,26 +442,32 @@ app.post('/auth/openid/return',
 
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
 
-                        if (req.session.type && req.session.type == "normal" && !req.session.fcmId) {
-                            res.redirect(tata_bot_url + "/bot");
+                        if (req.session.type && req.session.type == "normal") {
+                            if(data.uid && uid && uid[0] == "mobile"){
+                                res.redirect(tata_bot_url + "/mobile");
+                            } else {
+                                res.redirect(tata_bot_url + "/bot");
+                            }
+                            
                         } else if (req.session.type && req.session.type == "analyst") {
                             res.redirect(tata_bot_url + "/platform");
-                        } else if(req.session.type && req.session.type == "normal" && req.session.fcmId) {
-                            res.redirect(tata_bot_url + "/mobile");
                         }
                     }
 
                 });
               } else {
-                if (req.session.type && req.session.type == "normal" && !req.session.fcmId && data.mappingId) {
-                    res.redirect(tata_bot_url + "/bot");
+                
+                if (req.session.type && req.session.type == "normal") {
+                    if(data.uid && uid && uid[0] == "mobile"){
+                        setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                        res.redirect(tata_bot_url + "/mobile");
+                    } else {
+                        res.redirect(tata_bot_url + "/bot");
+                    }
+                    
                 } else if (req.session.type && req.session.type == "analyst") {
                     res.redirect(tata_bot_url + "/platform");
-                } else if(req.session.type && req.session.type == "normal" && (req.session.fcmId || data.mappingId)){
-                    setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
-                    res.redirect(tata_bot_url + "/mobile");
                 }
-
               }
 
             }
@@ -474,71 +480,87 @@ app.post('/auth/openid/return',
         app.post('/userlogin',ensureAuthenticated, function(req, res) {
             console.log("user",req.user);
 
-            if (req.session.passport && req.session.passport.user) {
-              var oid = req.session.passport.user;
-              console.log("session", req.session);
-              findByOid(oid,function(err, data){
+             if (req.session.passport && req.session.passport.user) {
+          var oid = req.session.passport.user;
+          console.log("session", req.session);
+          findByOid(oid,function(err, data){
 
-                if (err) {
-                    console.log("err in oid",err);
-                } else if(data){
+            if (err) {
+                console.log("err in oid",err);
+            } else if(data){
 
-                if ((!req.session.user_id && !common.isEmpty(data)) || (!common.isEmpty(data) && !req.session.uid)) {
-                  var u_data = {"user":data.oid,"displayName":data.displayName, "email":data.upn};
-                  if (data.uid) {
-                      u_data["uid"] = data.uid;
-                  }
+            if ((!req.session.user_id && !common.isEmpty(data)) || (!common.isEmpty(data) && !req.session.uid)) {
+              var u_data = {"user":data.oid,"email":data.upn};
+	      if(data.displayName){
+		u_data["displayName"] = data.displayName;
+               }
+		if(data.name){
+		u_data["displayName"] = data.name;
+               }
 
-                    common.setOutlookUsers(u_data, getStore, function(err, sdata){
-                        if (err) {
-                          console.log("error in auth",err);
-                        } else {
-                          console.log("sdata",sdata);
-                            req.session.type = sdata.type;
-                            req.session.username = sdata.name;
-                            req.session.user_id = sdata.user_id;
-                            req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+              if (data.uid) {
+                  u_data["uid"] = data.uid;
+              }
 
-                            if (data.uid) {
-                                var uid = data.uid.split("@#@");
-                                req.session.uid = uid[1];
-                            }
-                            if (data.uid && uid[0] == "mobile") {
-                                req.session.fcmId = uid[1];
-                            } else if(data.uid && uid[0] == "web"){
-                                req.session.deviceId = uid[1];
-                            }
+                common.setOutlookUsers(u_data, getStore, function(err, sdata){
+                    if (err) {
+                      console.log("error in auth",err);
+                    } else {
+                      console.log("sdata",sdata);
+                        req.session.type = sdata.type;
+                        req.session.username = sdata.name;
+                        req.session.user_id = sdata.user_id;
+                        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
-
-                            // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-
-                            if (req.session.type && req.session.type == "normal" && !req.session.fcmId) {
-                                res.redirect(tata_bot_url + "/bot");
-                            } else if (req.session.type && req.session.type == "analyst") {
-                                res.redirect(tata_bot_url + "/platform");
-                            } else if(req.session.type && req.session.type == "normal" && req.session.fcmId) {
-                                res.redirect(tata_bot_url + "/mobile");
-                            }
+                        console.log("uid",uid);
+                        if (data.uid) {
+                            var uid = data.uid.split("@#@");
+                            req.session.uid = uid[1];
+                        }
+                        if (data.uid && uid[0] == "mobile") {
+                            req.session.fcmId = uid[1];
+                        } else if(data.uid && uid[0] == "web"){
+                            req.session.deviceId = uid[1];
                         }
 
-                    });
-                  } else {
-                    if (req.session.type && req.session.type == "normal" && !req.session.fcmId) {
-                        res.redirect(tata_bot_url + "/bot");
-                    } else if (req.session.type && req.session.type == "analyst") {
-                        res.redirect(tata_bot_url + "/platform");
-                    } else if(req.session.type && req.session.type == "normal" && req.session.fcmId){
-                        res.redirect(tata_bot_url + "/mobile");
+
+                        // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+
+                         if (req.session.type && req.session.type == "normal") {
+                            if(data.uid && uid && uid[0] == "mobile"){
+                                setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                                res.redirect(tata_bot_url + "/mobile");
+                            } else {
+                                res.redirect(tata_bot_url + "/bot");
+                            }
+                            
+                        } else if (req.session.type && req.session.type == "analyst") {
+                            res.redirect(tata_bot_url + "/platform");
+                        }
                     }
 
-                  }
-
+                });
+              } else {
+                 if (req.session.type && req.session.type == "normal") {
+                    if(data.uid && uid && uid[0] == "mobile"){
+                        setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                        res.redirect(tata_bot_url + "/mobile");
+                    } else {
+                        res.redirect(tata_bot_url + "/bot");
+                    }
+                    
+                } else if (req.session.type && req.session.type == "analyst") {
+                    res.redirect(tata_bot_url + "/platform");
                 }
-              });
+
+              }
 
             }
+          });
 
-            });
+        }
+
+        });
 /*
 * added for redirect to platform page with auth
 */
@@ -926,7 +948,7 @@ socket.on("connected", function(data) {
 
 
   socket.on("platform_return_data", function(data){
-        console.log("\n data from chat worker = ", data);
+        //console.log("\n data from chat worker = ", data);
         var socket_id = data.sessionId;
         if (!data.select_req) {
             io.to(socket_id).emit('resp_company', data.returnvalue)
@@ -953,7 +975,7 @@ socket.on("connected", function(data) {
   });
   //Message Event
   socket.on('message', function(data){
-      console.log("data on message = ",data);
+      //console.log("data on message = ",data);
       var dataToSend = '';
 
       var date = new Date();
@@ -969,7 +991,7 @@ socket.on("connected", function(data) {
               // used for sending resolve company name after not this company
               query_obj['resolved_company_name'] = data.resolved_company_name;
           }
-          console.log("query_obj", query_obj)
+          //console.log("query_obj", query_obj)
           sendCallToPlatform(query_obj);
         }  else {
             common.getQueryIdForPlatform(data.query, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
@@ -1061,7 +1083,7 @@ socket.on("connected", function(data) {
   });
   //get get_feedback Event new
   socket.on('get_feedback_new', function(data){
-      console.log('dattaaaa',data);
+      //console.log('dattaaaa',data);
       var dataToSend = {};
 
       var date = new Date();
@@ -1132,7 +1154,7 @@ socket.on("connected", function(data) {
 
       socket_id = ict_data.sId;
       delete ict_data.sId;
-       console.log("\n\t tata_ict", JSON.stringify(ict_data));
+       ///*consol*/e.log("\n\t tata_ict", JSON.stringify(ict_data));
       io.to(socket_id).emit("tata_ict_to_ui", ict_data);
   });
 

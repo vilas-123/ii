@@ -127,9 +127,11 @@ class TataChatProcessor(object):
                 # all_options.extend(company_options)
                 if all_options and len(all_options)>1:
                     redis_data["company_suggestion_asked"] = False
-                    redis_data["show_not_this_company"] = True
+                    # redis_data["show_not_this_company"] = True
                     redis_data["searched_company"] = all_options
                     redis_data = self.default_company_obj.setDefaultCompany([user_query], redis_data["resolved_company_names"], redis_data)
+                    if not previous_company_dict or (previous_company_dict and redis_data["company_dict"] and previous_company_dict[0].get("id") != redis_data["company_dict"][0].get("id") ):
+                        redis_data["show_not_this_company"] = True
                 elif all_options:
                     redis_data["company_dict"] = all_options
                     redis_data["company_name"] = all_options[0]["company_name"]
@@ -147,10 +149,10 @@ class TataChatProcessor(object):
                     redis_data["company_suggestion_asked"] = False
                     redis_data["show_not_this_company"] = False
                     redis_data["searched_company"] = {}
-                    if company_name != redis_data["company_name"]:
-                        redis_data["company_dict"] = {}
-                        # redis_data["company_name"] = company_name
-                        redis_data["company_name"] = ""
+                    # if company_name != redis_data["company_name"]:
+                    #     redis_data["company_dict"] = {}
+                    #     # redis_data["company_name"] = company_name
+                    #     redis_data["company_name"] = ""
                 
                 ############################## alice section ############################
                 alice_response = "0"

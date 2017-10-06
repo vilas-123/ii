@@ -948,7 +948,7 @@ socket.on("connected", function(data) {
 
 
   socket.on("platform_return_data", function(data){
-        console.log("\n data from chat worker = ", data);
+        //console.log("\n data from chat worker = ", data);
         var socket_id = data.sessionId;
         if (!data.select_req) {
             io.to(socket_id).emit('resp_company', data.returnvalue)
@@ -975,7 +975,7 @@ socket.on("connected", function(data) {
   });
   //Message Event
   socket.on('message', function(data){
-      console.log("data on message = ",data);
+      //console.log("data on message = ",data);
       var dataToSend = '';
 
       var date = new Date();
@@ -991,7 +991,7 @@ socket.on("connected", function(data) {
               // used for sending resolve company name after not this company
               query_obj['resolved_company_name'] = data.resolved_company_name;
           }
-          console.log("query_obj", query_obj)
+          //console.log("query_obj", query_obj)
           sendCallToPlatform(query_obj);
         }  else {
             common.getQueryIdForPlatform(data.query, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
@@ -1083,7 +1083,7 @@ socket.on("connected", function(data) {
   });
   //get get_feedback Event new
   socket.on('get_feedback_new', function(data){
-      console.log('dattaaaa',data);
+      //console.log('dattaaaa',data);
       var dataToSend = {};
 
       var date = new Date();
@@ -1154,7 +1154,7 @@ socket.on("connected", function(data) {
 
       socket_id = ict_data.sId;
       delete ict_data.sId;
-       console.log("\n\t tata_ict", JSON.stringify(ict_data));
+       ///*consol*/e.log("\n\t tata_ict", JSON.stringify(ict_data));
       io.to(socket_id).emit("tata_ict_to_ui", ict_data);
   });
 

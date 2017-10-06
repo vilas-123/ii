@@ -1364,6 +1364,12 @@ def getFlattenDict(result_json):
 def personQueries(result_json, redis_data, user_query, session_id):
     response_text = ""
     html_resp_right = ""
+    attributes = {
+        "json_type": "",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
     try:
         container_html = "<div class='keyPeopleContainer'>"
         checked_keywords = []
@@ -1387,6 +1393,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
 
         if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
             # checked_keywords.append("key executive")
+            attributes["json_type"] = "key_people"
             if filter(lambda x:x in user_query.lower(), region_list_wise ):
                 checked_keywords.append("region")
                 new_dct = {}
@@ -1480,7 +1487,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
             #     response_text = "Sorry I couldnt find the information you wanted."
     except Exception as e:
         print "Error in personQueries: \n", traceback.format_exc()
-    return response_text, redis_data, checked_keywords, result_json
+    return response_text, redis_data, checked_keywords, result_json, attributes
 
 def checkWho(query):
     return_flag = False

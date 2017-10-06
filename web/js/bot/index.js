@@ -34,8 +34,8 @@ $.ajax({
     async: false
 });
 
-//var serverUrl = "http://" + serverIp + ":" + serverPort;
- var serverUrl = "wss://thelightapp.com"
+var serverUrl = "http://" + serverIp + ":" + serverPort;
+ //var serverUrl = "wss://thelightapp.com"
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};

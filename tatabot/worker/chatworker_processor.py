@@ -682,7 +682,7 @@ class TataChatProcessor(object):
             redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = ppl_dict
             redis_data["query_details"]["replica_data"] = platform_cache["replica"]
-            response_text, redis_data, catched_keywords, ppl_dict  = personQueries(ppl_dict, redis_data, user_query, session_id)
+            response_text, redis_data, catched_keywords, ppl_dict,redis_data["query_details"]["attributes"]  = personQueries(ppl_dict, redis_data, user_query, session_id)
             redis_data["query_details"]["data_json"] = ppl_dict
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, redis_data["company_dict"], catched_keywords, session_id, redis_data)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]

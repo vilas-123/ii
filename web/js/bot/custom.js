@@ -114,76 +114,48 @@ $(document).ready(function() {
       $('.rightCol').height(WindowHeight);
 
     });
-
-    //fireworksgif animation on like button
-    // function generateRandom() {
-    //   var num = Math.floor(Math.random() * 400);
-    //   return num;
-    // }
-
-    // $(document).on('click','.like-btn1 a.up-btn',function(e){
-    //     e.preventDefault();
-
-    //     setTimeout(function(){
-    //     var left = generateRandom();
-    //     var top = generateRandom();
-    //     $(".fireworksContainer1").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "150px"});
-    //     $('.fireworksContainer1').show();
-    //     $('.fireworksContainer1').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
-    //   }, 100);
-
-    //   setTimeout(function(){
-    //     var left = generateRandom();
-    //     var top = generateRandom();
-    //     $(".fireworksContainer2").css({"position":"absolute","top": top + "px", "left": left + "px", "z-index": 999999 , "width": "120px"});
-    //     $('.fireworksContainer2').show();
-    //     $('.fireworksContainer2').append('<img src="images/bot/upvote-blast.gif" title="fireworks"/>');
-    //   }, 50);
-
-    //   setTimeout(function(){
-    //     var left = generateRandom();
-    //     var top = generateRandom();
-    //     $(".fireworksContainer3").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "80px"});
-    //     $('.fireworksContainer3').show();
-    //     $('.fireworksContainer3').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
-    //   }, 70);
-
-    //   setTimeout(function(){
-    //     var left = generateRandom();
-    //     var top = generateRandom();
-    //     $(".fireworksContainer4").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "200px"});
-    //     $('.fireworksContainer4').show();
-    //     $('.fireworksContainer4').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
-    //   }, 150);
-
-
-    //   //$('.fireworksContainer4 , .fireworksContainer3 , .fireworksContainer2 , .fireworksContainer1').html('');
-
-      
-
-    // });
+    
 
   $(document).on('click','#development_table a.down-btn',function(e){
     e.preventDefault();
     console.log('clickedDown',$(this).parents('td').attr('class'));
 
-      var row = $(this).parents('tr')
+      var row = $(this).parents('tr');
       var tdLength = row.children().length;
       var rowSpan = $(this).parents('tr').children().first().attr('rowspan');
       console.log('tr childrens', tdLength);
       console.log('rowSpan', rowSpan);
       
       if(tdLength == 1){
-        $(this).parents('td').hide();
+        //$(this).parents('td').hide();
+        $(this).parents('td').addClass('HideIt');
       }else if(tdLength > 1) {
         // row.hide();
         if(rowSpan == 1){
-          row.hide(); 
+          //row.hide(); 
+          $(this).parents('tr').addClass('HideIt');
         }else if (rowSpan > 1){
-          $(this).parents('tr').find('td').html('').css('padding' , '0px');
+          //$(this).parents('tr').find('td').html('').css('padding' , '0px');
+          $(this).parents('tr').find('td').addClass('emptyIt')
         }
       }
 
+  });
+
+  //hide disliked content from recent development
+  $(document).on('click','#feedback_submit',function(e){
+    e.preventDefault();
+
+    $('.HideIt').hide();
+    $('.emptyIt').html('').css('padding' , '0px');
+  });
+
+
+  $(document).on('click','#feedback_modal .close',function(e){
+    e.preventDefault();
+
+    $('.HideIt').removeClass("HideIt");
+    $('.emptyIt').removeClass("emptyIt");
   });
     
 
@@ -227,6 +199,11 @@ $(document).on('slid.bs.carousel', function(){
 
     });
 
+$(document).on('mouseover',".slideSec-inner",function() {
+        //$(".slideSec-inner").getNiceScroll().resize();
+         $(".slideSec-inner").niceScroll().resize();
+    });
+
 $(document).on('click' , '#closeRightSection', function(){
         clearHtml();
         $('.right_sec').hide();
@@ -237,10 +214,7 @@ $(document).on('click' , '#closeRightSection', function(){
 
 
 
- $(document).on('mouseover',".slideSec-inner",function() {
-        //$(".slideSec-inner").getNiceScroll().resize();
-         $(".slideSec-inner").niceScroll().resize();
-    });
+ 
 
 
  $(document).on('click',".right_sec .close",function() {

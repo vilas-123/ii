@@ -21,6 +21,7 @@ from tatabot.helper.contact_lists_reader import write_contacts
 from tatabot.worker.common_scripts import CommonScripts
 from nltk import word_tokenize, pos_tag
 from nltk.corpus import stopwords
+from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from nltk.stem import WordNetLemmatizer
 import itertools
 from tatabot.worker.set_default_company import SetDefaultCompany
@@ -43,6 +44,7 @@ class TataChatClass(object):
         self.debug = 0
         self.default_company_obj = SetDefaultCompany()
         self.org_obj = Organisation()
+        self.proactive_obj = SuggestQuest()
         self.person_finder_obj = PersonFinder()
         self.common_scripts = CommonScripts()
         self.callFeatureFunc = {"strategy" : strategyFeature, "finance": financeFeature, "overview": overviewFeature, "people": peopleFeature,
@@ -78,20 +80,31 @@ class TataChatClass(object):
             user_id = json_data["user_id"]
             redis_data = self.common_scripts.getRedisData(session_id)
             redis_data["session_id"] = session_id
+            if "proactive_selected" not in redis_data:
+                redis_data["proactive_selected"] = []
             call_crore_extraction = False
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
+
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
             print "====>", redis_data["company_name"]
+            
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
+                
                 if user_query in redis_data["proactive_questions"]:
+                    if user_query not in redis_data["proactive_selected"]:
+                        redis_data["proactive_selected"].append(user_query)
+                        
                     response["response_text"] = redis_data["proactive_questions"][user_query]["answer_text"]
                     response["selection_type"] = "proactive_question"
                     redis_data["query_details"]["attributes"] = redis_data["proactive_questions"][user_query]["attributes"]
                     redis_data["query_details"]["data_json"] = redis_data["proactive_questions"][user_query]["json_data"]
                     redis_data["query_details"]["replica_data"] = redis_data["proactive_questions"][user_query]["replica_data"]
+                    if redis_data["company_dict"]:
+                        redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], [], "", redis_data)
+                        redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
             elif redis_data["show_not_this_company"]:
                 redis_data["show_not_this_company"] = False
                 if json_data["query"].strip().lower() == "not this company":
@@ -236,10 +249,10 @@ class TataChatClass(object):
                 company_name = company_name_list[0]
             
             get_comp_search_flag = True
-            if redis_data["company_dict"] and company_name:
-                get_comp_search_flag = False
-                if not any(map(lambda x: x in redis_data["company_name"].split(), company_name.split())):
-                    get_comp_search_flag = True
+            # if redis_data["company_dict"] and company_name:
+            #     get_comp_search_flag = False
+                # if not any(map(lambda x: x in redis_data["company_name"].split(), company_name.split())):
+                #     get_comp_search_flag = True
 
             if get_comp_search_flag:
                 data_for_processor = {

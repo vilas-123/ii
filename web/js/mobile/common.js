@@ -682,6 +682,11 @@ function dataParser(data){
       case "strategy":
               setStrategy(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
         break;
+      case "key_people":
+          setKeyPeople(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)        
+          console.log("key_people_case");
+      break;
+
     default:
 
   }
@@ -795,6 +800,16 @@ function setTwitter(outer_keys, inner_keys, data){
 
 
 
+    }
+}
+
+
+function setKeyPeople(outer_keys, inner_keys, data){
+  //console.log("++++keyPeoplDate" , data); 
+    
+    if (checkObject(data) && data.key_people_html_response){
+      console.log("keyyyyyyyyyy");
+        createKeyPeople(data.key_people_html_response);
     }
 }
 
@@ -919,6 +934,14 @@ function createTwitterchart(title, data, divId){
 
         return chart;
     });
+}
+
+function createKeyPeople(keypeople){   
+    console.log("++++keyPeoplDate" , keypeople);
+    $('.right_sec').show(); 
+    $('.popOverlay').show();
+    $('.keyPeople_wrapper').show();
+    $('.keyPeople_wrapper').html(keypeople);
 }
 
 

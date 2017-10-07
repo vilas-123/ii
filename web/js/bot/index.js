@@ -36,6 +36,7 @@ $.ajax({
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 serverUrl = "wss://thelightapp.com"
+
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -51,6 +52,15 @@ if (headers.split("\n").length > 4) {
     remote_ip = headers.split("\n")[4].replace("access-control-allow-origin: ", "").trim().split(":");
     remote_ip = remote_ip[remote_ip.length -1];
     console.log(remote_ip)
+}
+
+var inverter = 1;
+var start = 0;
+
+try{
+    window.speechRecognizer = new webkitSpeechRecognition();
+}catch(err){
+        console.log(err);
 }
 
 function clearHtml() {
@@ -322,6 +332,8 @@ socket.on('download_selected_ppt_bot', function(data) { //disconnect event
 
 });
 
+
+
 function removeName(sid, context_name) {
     console.log("socket id removal  happens: ", sid,context_name);
     socket.emit('remove_context_name', sid, context_name);
@@ -436,7 +448,9 @@ function viewPdf(url, file_name, type){
       // The workerSrc property shall be specified.
       PDFJS.workerSrc = 'js/pdf.worker.js';
       $('#the-canvas').remove();
+
         $('.canvas_container').append("<canvas id='the-canvas'></canvas>");
+
       var pdfDoc = null,
         pageNum = 1,
         pageRendering = false,
@@ -445,27 +459,28 @@ function viewPdf(url, file_name, type){
         canvas = document.getElementById('the-canvas');
         console.log(canvas);
         var ctx = canvas.getContext('2d');
-	var renderTask;
-	$('.pdf_loader').show();
+      	var renderTask;
+      	$('.pdf_loader').show();
+
 
         $('.pdfControls').hide();
-	$('.canvas_container').hide();
+	      $('.canvas_container').hide();
+
       /**
       * Get page info from document, resize canvas accordingly, and render page.
       * @param num Page number.
       */
       function renderPage(num) {
-
-
+        $('.canvas_container').show();
       pageRendering = true;
       // Using promise to fetch the page
       pdfDoc.getPage(num).then(function(page) {
 	$('.pdf_loader').hide();
         $('.pdfControls').show();
-	$('.canvas_container').show();
-	if(renderTask){
-	    renderTask.cancel();
-	}
+      	$('.canvas_container').show();
+      	if(renderTask){
+      	    renderTask.cancel();
+
         var viewport = page.getViewport(scale);
         canvas.height = viewport.height;
         canvas.width = viewport.width;
@@ -539,7 +554,6 @@ function viewPdf(url, file_name, type){
       PDFJS.getDocument(url2).then(function(pdfDoc_) {
       pdfDoc = pdfDoc_;
       document.getElementById('page_count').textContent = pdfDoc.numPages;
-
 
 
       // Initial/first page rendering
@@ -621,6 +635,7 @@ var BuildHTML = function () {
             html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li>';
         }
 
+
     }
 
     html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';
@@ -632,6 +647,40 @@ var BuildHTML = function () {
 
 var count_f = 0;
 $(document).ready(function () {
+
+     $('.download_current_Pdf').on('click', function(e){
+           e.stopPropagation();
+           var url = $(this).attr("file-name");
+           if(url) {
+                window.open(url, '_blank');
+           }
+
+        });
+
+     $('.mic').click(function() {
+
+        if (inverter === 0){
+            inverter = 1;
+            // $("#mic_off").show();
+            // $("#mic_on").hide();
+            $('.circleMic').hide();
+            $('.circleMic').removeClass('zoomIn');
+            startConverting(start = 0);
+            console.log("stopped recognition");
+
+        }else{
+            inverter = 0;
+            // $("#mic_off").hide();
+            // $("#mic_on").show();
+            $('.circleMic').show();
+            $('.circleMic').addClass('zoomIn');
+            console.log("mic on");
+            //startConverting(start = 1);
+            startConverting1(start = 1);
+        }
+
+    });
+
 
      $('.download_current_Pdf').on('click', function(e){
            e.stopPropagation();
@@ -1000,39 +1049,97 @@ $(document).ready(function () {
         }
     }
 
+
+
     //var micCircle = 0;
      //for voice conversion to text
-    function startConverting () {
-        if('webkitSpeechRecognition' in window){
-            var speechRecognizer = new webkitSpeechRecognition();
-            //speechRecognizer.continuous = true;
-            speechRecognizer.continuous = false;
-            speechRecognizer.interimResults = true;
-            speechRecognizer.lang = 'en-IN';
-            speechRecognizer.start();
+  //   function startConverting () {
+  //       if('webkitSpeechRecognition' in window){
+  //           var speechRecognizer = new webkitSpeechRecognition();
+  //           //speechRecognizer.continuous = true;
+  //           speechRecognizer.continuous = false;
+  //           speechRecognizer.interimResults = true;
+  //           speechRecognizer.lang = 'en-IN';
+  //           speechRecognizer.start();
 
-            //mic animation start
-              $('.circleMic').show();
-              $('.circleMic').addClass('zoomIn');
+  //           //mic animation start
+  //             $('.circleMic').show();
+  //             $('.circleMic').addClass('zoomIn');
 
 
+  //           var finalTranscripts = '';
+
+  //           speechRecognizer.onresult = function(event){
+  //               var interimTranscripts = '';
+  //               if (typeof (event.results) == 'undefined') {
+	 //            speechRecognizer.onend = null;
+	 //            speechRecognizer.stop();
+	 //            //upgrade();
+
+  //             //mic animation ends
+  //               $('.circleMic').hide();
+  //               $('.circleMic').removeClass('zoomIn');
+	 //            return;
+
+
+
+	 //        }
+  //               for(var i = event.resultIndex; i < event.results.length; i++){
+  //                   var transcript = event.results[i][0].transcript;
+  //                   transcript.replace("\n", "<br>");
+  //                   if(event.results[i].isFinal){
+  //                       finalTranscripts += transcript;
+  //                   }else{
+  //                       interimTranscripts += transcript;
+  //                   }
+  //               }
+  //               //r.innerHTML = finalTranscripts + '<span style="color:#999">' + interimTranscripts + '</span>';
+  //               console.log("====="+finalTranscripts);
+  //               //document.getElementById("input_text").value = finalTranscripts;
+  //               if(finalTranscripts.length !== 0){
+  //               sendChatVoice(finalTranscripts);
+  //               console.log(finalTranscripts);
+  //               finalTranscripts = '';
+  //               }
+  //           };
+  //           speechRecognizer.onspeechend = function() {
+  //               console.log('Speech has stopped being detected');
+  //               //mic animation ends
+  //               $('.circleMic').hide();
+  //               $('.circleMic').removeClass('zoomIn');
+
+  //           };
+  //           speechRecognizer.onerror = function (event) {
+  //               console.log("error: ",event.error);
+  //               speechRecognizer.stop();
+  //               $('.circleMic').hide();
+  //               $('.circleMic').removeClass('zoomIn');
+  //           };
+
+	 //    speechRecognizer.onend = function (event) {
+		// speechRecognizer.start();
+	 //    };
+
+
+  //       }else{
+  //           //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
+  //           console.log("Your browser is not supported. If google chrome, please upgrade!");
+  //       }
+
+  //   }
+
+
+  function startConverting (start = 0) {
+        window.speechRecognizer.continuous = true;
+        window.speechRecognizer.interimResults = true;
+        console.log("previous message >>>>>>>>>>>");
+        window.speechRecognizer.lang = 'hi';
+        console.log("starting speech");
+        if('webkitSpeechRecognition' in window && start === 1){
             var finalTranscripts = '';
 
-            speechRecognizer.onresult = function(event){
+            window.speechRecognizer.onresult = function(event){
                 var interimTranscripts = '';
-                if (typeof (event.results) == 'undefined') {
-	            speechRecognizer.onend = null;
-	            speechRecognizer.stop();
-	            //upgrade();
-
-              //mic animation ends
-                $('.circleMic').hide();
-                $('.circleMic').removeClass('zoomIn');
-	            return;
-
-
-
-	        }
                 for(var i = event.resultIndex; i < event.results.length; i++){
                     var transcript = event.results[i][0].transcript;
                     transcript.replace("\n", "<br>");
@@ -1042,38 +1149,98 @@ $(document).ready(function () {
                         interimTranscripts += transcript;
                     }
                 }
-                //r.innerHTML = finalTranscripts + '<span style="color:#999">' + interimTranscripts + '</span>';
                 console.log("====="+finalTranscripts);
-                //document.getElementById("input_text").value = finalTranscripts;
                 if(finalTranscripts.length !== 0){
-                sendChatVoice(finalTranscripts);
-                console.log(finalTranscripts);
-                finalTranscripts = '';
+                    sendChatVoice(finalTranscripts);
+                    console.log(finalTranscripts);
+                    finalTranscripts = '';
                 }
             };
-            speechRecognizer.onspeechend = function() {
+            window.speechRecognizer.onspeechend = function() {
+                window.speechRecognizer.stop();
+                // $("#mic_off").show();
+                // $("#mic_on").hide();
+
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
+                inverter = 1;
                 console.log('Speech has stopped being detected');
-                //mic animation ends
-                $('.circleMic').hide();
-                $('.circleMic').removeClass('zoomIn');
 
             };
-            speechRecognizer.onerror = function (event) {
+            window.speechRecognizer.onerror = function (event) {
+                window.speechRecognizer.stop();
+                // $("#mic_off").show();
+                // $("#mic_on").hide();
+
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
+                inverter = 1;
+
                 console.log("error: ",event.error);
-                $('.circleMic').hide();
-                $('.circleMic').removeClass('zoomIn');
             };
-
-	    speechRecognizer.onend = function (event) {
-		speechRecognizer.start();
-	    };
-
+            window.speechRecognizer.start();
 
         }else{
+            window.speechRecognizer.stop();
             //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
-            console.log("Your browser is not supported. If google chrome, please upgrade!");
+            console.log("Either you have stopped recognition or Your browser is not supported. If google chrome, please upgrade!");
         }
+    }
 
+    function startConverting1 (start = 0) {
+        //window.speechRecognizer.continuous = true;
+        window.speechRecognizer.interimResults = true;
+        console.log("previous message >>>>>>>>>>>");
+        window.speechRecognizer.lang = 'en-IN';
+        console.log("starting speech");
+        if('webkitSpeechRecognition' in window && start === 1){
+            var finalTranscripts = '';
+
+            window.speechRecognizer.onresult = function(event){
+                var interimTranscripts = '';
+                for(var i = event.resultIndex; i < event.results.length; i++){
+                    var transcript = event.results[i][0].transcript;
+                    transcript.replace("\n", "<br>");
+                    if(event.results[i].isFinal){
+                        finalTranscripts += transcript;
+                    }else{
+                        interimTranscripts += transcript;
+                    }
+                }
+                console.log("=====from english"+finalTranscripts);
+                if(finalTranscripts.length !== 0){
+                    sendChatVoice(finalTranscripts);
+                    console.log(finalTranscripts);
+                    finalTranscripts = '';
+                }
+            };
+            window.speechRecognizer.onspeechend = function() {
+                window.speechRecognizer.stop();
+                // $("#mic_off").show();
+                // $("#mic_on").hide();
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
+                inverter = 1;
+                console.log('Speech has stopped being detected');
+
+            };
+            window.speechRecognizer.onerror = function (event) {
+                window.speechRecognizer.stop();
+                // $("#mic_off").show();
+                // $("#mic_on").hide();
+
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
+                inverter = 1;
+                console.log("error: ",event.error);
+            };
+            window.speechRecognizer.start();
+
+        }else{
+            window.speechRecognizer.stop();
+            //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
+            console.log("Either you have stopped recognition or Your browser is not supported. If google chrome, please upgrade!");
+        }
     }
 
 
@@ -1093,9 +1260,9 @@ $(document).ready(function () {
   });
 
 
-  $('.mic').on('click', function (e) {
-    startConverting();
-  });
+  // $('.mic').on('click', function (e) {
+  //   startConverting();
+  // });
 
   $input.on('keyup', function (e) {
     var key = e.which || e.keyCode;
@@ -1183,7 +1350,8 @@ $(document).ready(function () {
         if (company_name) {
             console.log("comp context: ", logo_path);
             $(".logo_middle").html("")
-            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:100px;'></img>") }
+
+            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>") }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
@@ -1251,6 +1419,7 @@ $(document).ready(function () {
         var comp_data = $(this).attr('comp-data');
         var comp_name = $(this).attr('comp-name');
         var selection_type = $(this).attr('selection-type');
+        var value = $(this).attr('data-value');
 
         console.log(comp_data, comp_name,selection_type);
         var header_text = "";
@@ -1261,6 +1430,9 @@ $(document).ready(function () {
         time_stamp = time_stamp /1000;
         clearHtml()
         var dataTosSend = {'query': comp_name,'btn_data':comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
+        if (value){
+            dataTosSend['mapping_value'] = value
+        }
         socket.emit('message_bot', dataTosSend);
 
         var company_header_text = ["I'm really glad to know that you are looking for ","I'd be glad to help you for collecting information about "];
@@ -1273,7 +1445,13 @@ $(document).ready(function () {
             header_text = classifier_header_text[Math.floor(Math.random()*classifier_header_text.length)];
             }
 
-        messenger.send(comp_name);
+        //send required value of selected proactive question
+        if (selection_type == "proactive_question" && value) {
+            messenger.send(value);
+        }
+        else{
+            messenger.send(comp_name);
+        }
         $("input.company_list").attr("disabled", true);
         //$(".typing").remove();
         //$content.append(typingHtml);

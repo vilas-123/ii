@@ -509,8 +509,6 @@ function setContacts(outer_keys, inner_keys, data){
 
     }
 
-    //console.log(html_div);
-
     $('#contact_table').show();
     $('.contact-table-div').show();
     $('#contact_table').html(html_div);
@@ -685,26 +683,7 @@ $('#subsidiary').show();
 $('#subsidiary').html(html);
 
 }
-function setOverview(outer_keys, inner_keys, data){
-  if (checkObject(data) && checkObject(data.overview)) {
-      if (inner_keys.indexOf("subsidiary") !== -1) {
-          if (checkObject(data.overview.subsidiary)) {
-            setSource(data);
-            createSubsidery([data.overview.subsidiary], '');
-          }
 
-
-      }
-      if (inner_keys.indexOf("description") !== -1) {
-          if (data.overview.description) {
-            setSource(data);
-            createDescription(data);
-          }
-
-
-      }
-  }
-}
 
 function createDescription(table_json){
     if(checkObject(table_json.overview)) {
@@ -732,6 +711,16 @@ function createDescription(table_json){
 
 
         }
+}
+
+
+
+
+function createKeyPeople(keypeople){   
+    console.log("++++keyPeoplDate" , keypeople); 
+    $('.right_sec').show();
+    $('.keyPeople_wrapper').show();
+    $('.keyPeople_wrapper').html(keypeople);
 }
 
 function getSelectedIct(name){
@@ -814,6 +803,11 @@ function dataParser(data){
       case "strategy":
               setStrategy(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
         break;
+      case "key_people":
+          setKeyPeople(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)        
+          console.log("key_people_case");
+      break;
+
     default:
 
   }
@@ -822,10 +816,42 @@ function dataParser(data){
 
 
 function setStrategy(outer_keys, inner_keys, data){
-    if (checkObject(data)) {
-      console.log("strategyData" ,  data);
+    if (checkObject(data)) {      
         createStratergy(data.data);
     }
+}
+
+
+function setKeyPeople(outer_keys, inner_keys, data){
+  //console.log("++++keyPeoplDate" , data); 
+    
+    if (checkObject(data) && data.key_people_html_response){
+      console.log("keyyyyyyyyyy");
+        createKeyPeople(data.key_people_html_response);
+    }
+}
+
+
+
+function setOverview(outer_keys, inner_keys, data){
+  if (checkObject(data) && checkObject(data.overview)) {
+      if (inner_keys.indexOf("subsidiary") !== -1) {
+          if (checkObject(data.overview.subsidiary)) {
+            setSource(data);
+            createSubsidery([data.overview.subsidiary], '');
+          }
+
+
+      }
+      if (inner_keys.indexOf("description") !== -1) {
+          if (data.overview.description) {
+            setSource(data);
+            createDescription(data);
+          }
+
+
+      }
+  }
 }
 
 

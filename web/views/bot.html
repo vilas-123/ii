@@ -9,14 +9,19 @@
   <!--<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>-->
   <!--<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>-->
 
-
+  <link href="css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="fonts/font-awesome.min.css">
   <link rel="stylesheet" href="css/normalize.min.css">
   <link rel='stylesheet prefetch' href='css/animate.css'>
   <link rel="stylesheet" type="text/css" href="css/nv.d3.min.css">
   <link href="css/admin/css.css" rel="stylesheet">
+<<<<<<< HEAD
   <link href="css/admin/css_ubuntu.css" rel="stylesheet">
   <link href="css/bootstrap.css" rel="stylesheet">
   <link rel="stylesheet" href="fonts/font-awesome.min.css">
+=======
+  <link href="css/admin/css_ubuntu.css" rel="stylesheet">
+>>>>>>> 527b7a59c00983a9adcd466f7b67f1919054c2ec
   <link rel="stylesheet" href="css/bot/style.css">
 
   <!-- <link href="https://fonts.googleapis.com/css?family=Ubuntu:300,400,500,700" rel="stylesheet"> -->
@@ -38,10 +43,11 @@
   <script src="js/socket.js"></script>
   <script src="js/jstz.min.js"></script>
   <script src="js/autosize.min.js"></script>
-  <script src="js/bot/index.js"></script>
+  <script src="js/jquery.nicescroll.min.js"></script>
   <script src="js/bot/common.js"></script>
   <script src="js/bot/custom.js"></script>
-  <script src="js/jquery.nicescroll.min.js"></script>
+  <script src="js/bot/index.js"></script>
+
   <!-- <script src="js/bot/helper.js"></script> -->
 
 
@@ -348,6 +354,13 @@
 
                   </div> <!--/item-->
               </div> <!--/carousel-inner-->
+            <div id="myCarousel" class="carousel slide" data-ride="carousel">
+
+              <ol class="carousel-indicators">
+                <li data-target="#myCarousel" data-slide-to="0" class="active"></li>
+                <li data-target="#myCarousel" data-slide-to="1"></li>
+                <li data-target="#myCarousel" data-slide-to="2"></li>
+              </ol>
 
               <!-- Left and right controls -->
               <div class="carousel-control-sec">
@@ -361,6 +374,15 @@
                 </a>
                 <div class="clearfix"></div>
               </div> <!--/carousel-control-sec-->
+
+
+              <!-- Wrapper for slides -->
+              <div class="carousel-inner row-eq-height" id="stratergy_div">
+
+              </div> <!--/carousel-inner-->
+
+
+
             </div> <!--/myCarousel-->
           </div><!-- strategy section ends -->
 
@@ -455,8 +477,12 @@
 
 
 
+          <div class="keyPeople_wrapper" style="display:none;"></div>
 
-        <div id="pdf_show">
+
+
+
+        <div id="pdf_show" style="display:none;">
           <div class="pdf_loader"><img src="images/bot/45.gif"/></div>
           <div class="pdf_errorMessage" style="display: none;">Error in page rendring</div>
 
@@ -474,13 +500,7 @@
 
           </div>
 
-          <div class="keyPeopleContainer" style="display:none;">
-            <div class="keyPeople">
-              <h3 class="keyperson">Name: Lawrence Joseph Ellison "Larry"</h3>
-              <p class="keyperson_title">Title: Chairman/CTO/Co-Founder </p>
-              <div class="like-btn"><a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key="1507103783_bloomberg_1" data-type="1507103783_bloomberg_1"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a href="" class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key="1507103783_bloomberg_1" data-type="1507103783_bloomberg_1"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>
-            </div>
-          </div>
+
 
     </div><!-- wrapper_graph ends -->
     <!-- <a href="#" class="close btn" id="closeRightSection">x</a> -->

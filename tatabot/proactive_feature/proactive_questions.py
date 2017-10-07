@@ -41,7 +41,6 @@ class SuggestQuest(object):
 
     def domainTipOff(self, domain_data, comp_data, domain, catched_keywords1, session_id, redis_data_bot): #pass domain_data as dict and key will be like swot , recent development
         suggested_quest_ans = {}
-        
         attributes = ""
         for domain_name , domain_quests in self.domain_quest["all_questions"].items():
             if domain_name in domain_data:
@@ -51,23 +50,24 @@ class SuggestQuest(object):
                     quest_var = self.domain_quest["questions"][quest]["key_var"]
                     for variation in quest_var:
                         if domain_name in ["people"]:
-                            
-                            answer_text, _, catched_keywords2 = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], redis_data_bot, variation, session_id)
+                            answer_text, _, catched_keywords2, domain_data[domain_name]["json_data"], attributes = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], redis_data_bot, variation, session_id)
                         else:
                             answer_text, attributes, catched_keywords2 = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], variation, comp_data)
                         
                         if answer_text:
-                            if list(set(catched_keywords1)-set(catched_keywords2)):
-                                suggested_quest_ans[original_quest] = {}
-                                suggested_quest_ans[original_quest]["answer_text"] = answer_text
-                                suggested_quest_ans[original_quest]["attributes"] = attributes
-                                suggested_quest_ans[original_quest]["json_data"] = domain_data[domain_name]["json_data"]
-                                suggested_quest_ans[original_quest]["replica_data"] = domain_data[domain_name]["replica_data"]
-                                break
+                            if list(set(catched_keywords1)-set(catched_keywords2)) or not catched_keywords1:
+                                if original_quest not in redis_data_bot["proactive_selected"]:
+                                    suggested_quest_ans[original_quest] = {}
+                                    suggested_quest_ans[original_quest]["answer_text"] = answer_text
+                                    suggested_quest_ans[original_quest]["attributes"] = attributes
+                                    suggested_quest_ans[original_quest]["json_data"] = domain_data[domain_name]["json_data"]
+                                    suggested_quest_ans[original_quest]["replica_data"] = domain_data[domain_name]["replica_data"]
+                                    break
+                            
         if len(suggested_quest_ans)>2:
             suggested_quest_ans = dict(random.sample( suggested_quest_ans.items(), 3 ))
         else:
-            suggested_quest_ans = suggested_quest_ans.items()
+            suggested_quest_ans = dict(suggested_quest_ans.items())
         return suggested_quest_ans 
     
     

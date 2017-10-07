@@ -19,7 +19,7 @@
         "q16" : {"key":"Would you like to know the Key Opportunities of this company?", "key_var": ["Key Opportunities"]},
         "q17" : {"key":"Would you like to know the ICT spending?", "key_var": ["ICT spend"]},
         "q18" : {"key":"Litigations On Company", "key_var": ["Litigations On Company"]},
-        "q19" : {"key":"Would know like to know the information regarding Debts on company", "key_var": ["Debts on company"]},
+        "q19" : {"key":"Would you like to know the information regarding Debts on company", "key_var": ["Debts on company"]},
         "q21" : {"key":"Who are the Key Executives?", "key_var": ["Key Executives"]},
         "q22" : {"key":"What is the Total ICT spending?", "key_var": ["Total ICT spend"]},
         "q23" : {"key":"Would you like to know the Recent Developments the company has gone through?", "key_var": ["Recent Development"]},
@@ -29,7 +29,7 @@
         },
     "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development"],
     "all_questions": {
-                "overview" : ["q3","q4","q5", "q2"],
+                "overview" : ["q3","q4","q2"],
                 "geographic":["q1"],
                 "recent_development":["q7", "q9"],
                 "people" : ["q21", "q25", "q23"],

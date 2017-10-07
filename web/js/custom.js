@@ -1839,7 +1839,7 @@ tree = d3.layout.tree().size([height, newWidth]);
 }
 
 function createSvg(divId, height, width){
-  var svg_html = '<svg id="'+divId+'_svg" style="height:'+height+'; width:'+width+'" ></svg>';
+  var svg_html = '<svg id="'+divId+'_svg" style="height:'+height+'; width:'+width+'px" ></svg>';
   $("#"+divId).append(svg_html);
 }
 

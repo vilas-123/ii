@@ -163,27 +163,49 @@ $(document).ready(function() {
 
     // });
 
+
   $(document).on('click','#development_table a.down-btn',function(e){
     e.preventDefault();
     console.log('clickedDown',$(this).parents('td').attr('class'));
 
-      var row = $(this).parents('tr')
+      var row = $(this).parents('tr');
       var tdLength = row.children().length;
       var rowSpan = $(this).parents('tr').children().first().attr('rowspan');
       console.log('tr childrens', tdLength);
       console.log('rowSpan', rowSpan);
 
       if(tdLength == 1){
-        $(this).parents('td').hide();
+        //$(this).parents('td').hide();
+        $(this).parents('td').addClass('HideIt');
       }else if(tdLength > 1) {
         // row.hide();
         if(rowSpan == 1){
-          row.hide();
+
+          //row.hide();
+          $(this).parents('tr').addClass('HideIt');
         }else if (rowSpan > 1){
-          $(this).parents('tr').find('td').html('').css('padding' , '0px');
+          //$(this).parents('tr').find('td').html('').css('padding' , '0px');
+          $(this).parents('tr').find('td').addClass('emptyIt')
         }
       }
 
+  });
+
+
+  //hide disliked content from recent development
+  $(document).on('click','#feedback_submit',function(e){
+    e.preventDefault();
+
+    $('.HideIt').hide();
+    $('.emptyIt').html('').css('padding' , '0px');
+  });
+
+
+  $(document).on('click','#feedback_modal .close',function(e){
+    e.preventDefault();
+
+    $('.HideIt').removeClass("HideIt");
+    $('.emptyIt').removeClass("emptyIt");
   });
 
 
@@ -227,6 +249,11 @@ $(document).on('slid.bs.carousel', function(){
 
     });
 
+$(document).on('mouseover',".slideSec-inner",function() {
+        //$(".slideSec-inner").getNiceScroll().resize();
+         $(".slideSec-inner").niceScroll().resize();
+    });
+
 $(document).on('click' , '#closeRightSection', function(){
         clearHtml();
         $('.right_sec').hide();
@@ -237,10 +264,7 @@ $(document).on('click' , '#closeRightSection', function(){
 
 
 
- $(document).on('mouseover',".slideSec-inner",function() {
-        //$(".slideSec-inner").getNiceScroll().resize();
-         $(".slideSec-inner").niceScroll().resize();
-    });
+
 
 
  $(document).on('click',".right_sec .close",function() {

@@ -118,7 +118,6 @@ class TataChatProcessor(object):
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
             print "SHAREPOINT ===>", sharepoint_query
             self.checkLoginObj()
-            
             if comp_search_flag:
                 # all_options = json.loads(self.redis_obj_comp_list.get(json_data["uId"]))
                 all_options = json_data.get("searched_results")
@@ -127,9 +126,11 @@ class TataChatProcessor(object):
                 # all_options.extend(company_options)
                 if all_options and len(all_options)>1:
                     redis_data["company_suggestion_asked"] = False
-                    redis_data["show_not_this_company"] = True
+                    # redis_data["show_not_this_company"] = True
                     redis_data["searched_company"] = all_options
                     redis_data = self.default_company_obj.setDefaultCompany([user_query], redis_data["resolved_company_names"], redis_data)
+                    if not previous_company_dict or (previous_company_dict and redis_data["company_dict"] and previous_company_dict[0].get("id") != redis_data["company_dict"][0].get("id") ):
+                        redis_data["show_not_this_company"] = True
                 elif all_options:
                     redis_data["company_dict"] = all_options
                     redis_data["company_name"] = all_options[0]["company_name"]
@@ -147,10 +148,10 @@ class TataChatProcessor(object):
                     redis_data["company_suggestion_asked"] = False
                     redis_data["show_not_this_company"] = False
                     redis_data["searched_company"] = {}
-                    if company_name != redis_data["company_name"]:
-                        redis_data["company_dict"] = {}
-                        # redis_data["company_name"] = company_name
-                        redis_data["company_name"] = ""
+                    # if company_name != redis_data["company_name"]:
+                    #     redis_data["company_dict"] = {}
+                    #     # redis_data["company_name"] = company_name
+                    #     redis_data["company_name"] = ""
                 
                 ############################## alice section ############################
                 alice_response = "0"
@@ -161,6 +162,7 @@ class TataChatProcessor(object):
                     if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
                     response["response_text"] = alice_response
                     redis_data["show_not_this_company"] = False
+                    redis_data["proactive_questions"] = {}
                     called_alice_flag = True
                     if comp_search_flag:
                         redis_data = self.common_scripts.resetCompanyContext(redis_data)
@@ -682,7 +684,8 @@ class TataChatProcessor(object):
             redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = ppl_dict
             redis_data["query_details"]["replica_data"] = platform_cache["replica"]
-            response_text, redis_data, catched_keywords = personQueries(ppl_dict, redis_data, user_query, session_id)
+            response_text, redis_data, catched_keywords, ppl_dict,redis_data["query_details"]["attributes"]  = personQueries(ppl_dict, redis_data, user_query, session_id)
+            redis_data["query_details"]["data_json"] = ppl_dict
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, redis_data["company_dict"], catched_keywords, session_id, redis_data)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:

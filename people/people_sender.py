@@ -406,19 +406,21 @@ class PeopleSender(object):
 						# is_diff = True
 						print "WARNING : no data received from :",source_name, " so using old data from DB"
 						crawled_dic[source_name] = source_std_data
-
 			for source,val in crawled_dic.iteritems():
-				new_data[source]["company_data"] = val
+				if source in new_data:
+					new_data[source]["company_data"] = val
+				else:
+					print "SOURCE NOT FOUND ",crawled_dic.keys(),"NEW",new_data.keys()
 			output = new_data
 		except Exception:
 			print "\nERROR in analyzer : \n",traceback.format_exc()
 		return output,is_diff
 
 	def peopleSender(self, gearman_job, job):
-		print "call received"
 		data_dict = json.loads(job.data)
 		unique_id = data_dict.get("unique_id", "")
 		crawled_data = data_dict.get(unique_id, {})
+		print "Call Received ----:::",crawled_data.keys()
 		fresh_data_flag = False
 		is_diff = False
 		crawled_timestamp_dict = {}
@@ -487,20 +489,34 @@ class PeopleSender(object):
 			else:
 				for source, val in data_dict[unique_id].iteritems():
 					crawled_timestamp_dict[source] = str(val['crawled_timestamp'])
-
+	
 				for source in crawled_data.iterkeys():
 					if crawled_data[source]["fresh_data"]:
 						fresh_data_flag = True
 						break
+				
 				if fresh_data_flag:
 					db_data = self.mongo_obj.getAllPeopleData({
 							"collection_name" : self.config["people_collection"],
 							"company_id" : company_id,
 							})
+					##### Handling new source in crawled data ########
+					new_source_data = {}
+					if len(db_data) < len(crawled_data.keys()):
+						mongo_sources = map(lambda source_dict: source_dict["source_name"],db_data)
+						crawled_sources = crawled_data.keys()
+						new_source =  (list(set(crawled_sources).difference(set(mongo_sources))))
+						new_source_data = dict(list(map(lambda source : (source,crawled_data[source]),new_source)))
+						crawled_data = dict(list(filter(lambda combo: combo[0] not in new_source,crawled_data.items())))
+					##### Handling new source in crawled data ########
 					if db_data:
 						crawled_data,is_diff = self.analyzer(db_data, crawled_data)
 					else:
 						new_company_flag = True
+					
+					if new_source_data:
+						crawled_data.update(new_source_data)
+						is_diff = True
 
 					if is_diff or new_company_flag:
 						for source,data in crawled_data.iteritems():

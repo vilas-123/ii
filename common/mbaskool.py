@@ -32,7 +32,7 @@ class MbaSkoolData(object):
             if not search_list:
                 for user_comp_name in company_name_list:
                     for company_name , company_url in self.company_json.items():
-                        if re.search("(?=(" +user_comp_name+ "))", company_name, re.IGNORECASE):
+                        if user_comp_name and re.search("(?=(" +user_comp_name+ "))", company_name, re.IGNORECASE):
                             company_name_url  = {"company_name": company_name, "site_link": company_url }
                             search_list.extend(self.searchResult(company_name_url, user_comp_name))
         except Exception as e:

@@ -332,7 +332,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   left: auto;
   float: right;*/}
 
-.logoTop img {width: 100px!important; height: 100px!important;}
+.logoTop img , ..logo_middle img{width: 100px!important; height: 100px!important;}
 
 .highcharts-background{
   background: transparent;
@@ -999,7 +999,7 @@ margin-right:8px;
 .btn{-webkit-transition:300ms ease;-moz-transition:300ms ease;transition:300ms ease;}
 
 /* Carousel */
-.carousel-control-sec{text-align:right;margin: 0px 0px 0px;position: absolute;top: 5px;right: 0px;background: #3D86C6;}
+.carousel-control-sec{text-align:right;margin: 0px 0px 0px;position: absolute;top: 5px;right: 0px;background: #3D86C6; z-index: 1;}
 .carousel-control-sec .carousel-control{position:relative;display:inline-block;width:auto;background:#3D86C6;color:#fff;text-shadow:none;opacity:1;font-size: 22px;padding: 0px 15px;font-weight: 300;-webkit-transition:300ms ease;-moz-transition:300ms ease;transition:300ms ease;}
 /*.carousel-control-sec .carousel-control:hover, .carousel-control-sec .carousel-control:focus{background: #3679B4;}*/
 .carousel-control-sec .carousel-control.left, .carousel-control.right {
@@ -1439,8 +1439,16 @@ z-index: 9999; display: none;}
 .keyPeopleContainer {
   width: 100%;
   margin: 10px 20px;
+
+  float: left;
 }
-.keyPeople {padding-bottom: 10px; width: 100%; border-bottom: 1px solid #ccc;}
-.keyPeople h3.keyperson {font-size: 16px; margin: 0px; padding: 0 0 5px 0;}
+.keyPeople {padding: 10px 2% 5px 2%; width: 94%; border-bottom: 1px solid #fff; clear: both; background-color: #D8E7F4;}
+.keyPeople h3.keyperson {font-size: 13px; margin: 0px; padding: 0 0 5px 0;}
 .keyPeople p.keyperson_title {font-size: 12px; margin: 0px; padding: 0 0 5px 0;}
 .usr {width: 20px; height: 20px; position: fixed; z-index: 9999; top:15px; right:90px; padding:0px;}
+.keyPeople .like-btn {float:left!important; margin-top: 5px;}
+
+.keyPeople ul {list-style-type: none; margin: 0px; padding:0px;}
+
+.keyPeople ul li {float: left; width: 80px; float: right;}
+.keyPeople ul li:first-child {width: 70%;float: left;}

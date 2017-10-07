@@ -20,27 +20,36 @@ from tatabot.extractor.nltk_fetch_name import Organisation
 from tatabot.extractor.company_regex import CompanyExtractor
 from tatabot.helper.cleaner import Cleaner
 from tatabot.extractor.search_company_name import check_company_name
+from textblob_aptagger import PerceptronTagger
+from nltk.stem import WordNetLemmatizer
+from collections import Counter
 
 
 class CompanyIdentifier(object):
     
     def __init__(self):
+        print "loading..."
         self.stm = PorterStemmer()
         self.org_nltk_obj = Organisation()
         self.org_regex_obj = CompanyExtractor()
         self.cleaner_obj = Cleaner()
+        self.perceptron_tagger = PerceptronTagger()
+        self.lemmatizer = WordNetLemmatizer()
         self.mongo_client = MongoClient("localhost", 27017)
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
         self.comp_resolution_collection = self.mongo_client["tata_company_data"]["tata_all_companies"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
+        self.freqent_words_thres = 5000
         self.black_list = self.blacklistFile()
         with open("helper/companies_dict.json") as check_company_file:
             self.check_company_dict = json.load(check_company_file)
         with open("helper/companylist.json") as check_company_file2:
             self.check_company_uk = json.load(check_company_file2)
+        self.exclude_nouns = list(set([ self.lemmatizer.lemmatize(i) for word in self.black_list for i in word.split()]))
         # self.abbreviation_dict = self.getAbbreviationDict()
         # self.abbreviation_values_list = list(set(itertools.chain.from_iterable(self.abbreviation_dict.values())))
+        
     
     def fillter_stop_words(self,value):
         # print value
@@ -119,7 +128,8 @@ class CompanyIdentifier(object):
         new_values = []
         for elem in total_values:
             new_values.extend(elem)
-        blacklist.extend(total_keys + new_values)
+        frequent_words = self.getFrequentWords()
+        blacklist.extend(total_keys + new_values + frequent_words)
         return blacklist
 
     def readFile(self, abbreviation_dict):
@@ -153,7 +163,7 @@ class CompanyIdentifier(object):
                     continue
                         
         except Exception as er:
-            pass
+            passperceptron_tagger
         
         abbreviation_dict.update(company_dict)
         return abbreviation_dict
@@ -165,35 +175,54 @@ class CompanyIdentifier(object):
         return flag
     
     def getCompany(self, query, channel):
-        tmp_sent= []
-        exclude_nouns = list(set([ self.stm.stem(singularize(i)) for word in self.black_list for i in word.split()]))
-        for i in word_tokenize(query):
-            if self.stm.stem(singularize(i)) not in exclude_nouns:
-                tmp_sent.append(i)
-        query = " ".join(tmp_sent)
+        query = re.sub('\s+',' ',query.lower().strip())
+        original_query = query
+        # tmp_sent= []
+        # exclude_nouns = list(set([ self.stm.stem(singularize(i)) for word in self.black_list for i in word.split()]))
+        # for i in word_tokenize(query):
+        #     if self.stm.stem(singularize(i)) not in exclude_nouns:
+        #         tmp_sent.append(i)
+        # query = " ".join(tmp_sent)
 
         print "Query for company identification: ", query
         company_name = ""
         person_name = ""
         company_mapped = ""
-
         if not self.allStopwordQuery(query):
             regex_focus_keywords = self.regexCompany(query)
             nltk_focus_keywords = self.nltkCompany(query)
+            print "REGEX: ", regex_focus_keywords
+            print "NLTK: ",nltk_focus_keywords
             if regex_focus_keywords:
                 company_mapped, company_name = self.checkDBComp(regex_focus_keywords)
             
             if not company_name and nltk_focus_keywords:
                 company_mapped, company_name = self.checkDBComp(nltk_focus_keywords)
+
+            if not company_name:
+                if len(query.split()) > 2:
+                    query_noun_chunks = self.getNouns(query)
+                    print "Noun chunks: ", query_noun_chunks
+                    for query in query_noun_chunks:
+                        company_mapped, company_name = self.checkDBComp(query)
+                        if company_name:
+                            break
+                else:
+                    cleaned_query = self.removeBlacklistWords(query)
+                    print "Less than 2 words: ", cleaned_query
+                    company_mapped, company_name = self.checkDBComp(cleaned_query)
             if not company_name:
                 if regex_focus_keywords:
                     company_name = self.checkSparql(regex_focus_keywords)
                     print "\nSparql check sql_company_name: ", company_name
                 elif nltk_focus_keywords:
-                    company_name = self.checkSparql(regex_focus_keywords)
+                    company_name = self.checkSparql(nltk_focus_keywords)
                     print "\nSparql check sql_company_name: ", company_name
-                else:
-                    company_mapped, company_name = self.checkDBComp(query)
+            
+            if not company_name:
+                if self.comp_resolution_collection.find({"company_name":original_query}).count():
+                    company_name = original_query
+                    print "Direct match Tata_all_companies: ", company_name
         
         if channel == "ui":
             return company_name
@@ -303,16 +332,16 @@ class CompanyIdentifier(object):
             
             if count > 1: best_matched_values.extend(matched_values)
     
-            if not best_matched_values:
-                query_key_grams = sentence.lower().split()
-                matched_values_keys = list(set(query_key_grams) & set(self.abbreviation_dict.keys()))
-                
-                for key in matched_values_keys:
-                    if key in self.abbreviation_dict:
-                        val = deepcopy(self.abbreviation_dict[key])
-                        val.sort(key=len, reverse=True)
-                        best_matched_values.append(val[0])
-                        if not mapped_gram : mapped_gram = key
+            # if not best_matched_values:
+            #     query_key_grams = sentence.lower().split()
+            #     matched_values_keys = list(set(query_key_grams) & set(self.abbreviation_dict.keys()))
+            #     
+            #     for key in matched_values_keys:
+            #         if key in self.abbreviation_dict:
+            #             val = deepcopy(self.abbreviation_dict[key])
+            #             val.sort(key=len, reverse=True)
+            #             best_matched_values.append(val[0])
+            #             if not mapped_gram : mapped_gram = key
             
             print "best_matched_values json", best_matched_values
             if best_matched_values:
@@ -381,7 +410,7 @@ class CompanyIdentifier(object):
                 chunk_list.append(chunk[0].title())
 
         # print "chunk_pos_tagged ", chunk_pos_tagged
-        print "chunk_list ", chunk_list
+        # print "chunk_list ", chunk_list
         person_name_pai, org_name_pai = extractPersonOrgFromPAI(" ".join(chunk_list).lower())
         print person_name_pai, org_name_pai
         main_classifier_list = ["recent developments","client relations","geographic presence","key people","swot","overview",
@@ -401,7 +430,7 @@ class CompanyIdentifier(object):
     
     def nltkCompany(self, query):
         res = self.org_nltk_obj.findOrg(query)
-        
+        res = self.removeBlacklistWords(res)
         return res
     
     """
@@ -410,7 +439,7 @@ class CompanyIdentifier(object):
     
     def regexCompany(self, query):
         res = self.org_regex_obj.run(query)
-        
+        res = self.removeBlacklistWords(res)
         return res
 
     """
@@ -487,9 +516,57 @@ class CompanyIdentifier(object):
             print "Error in getCompanyList:\n", traceback.format_exc()
         return company_list
 
+    def removeBlacklistWords(self,query):
+        query = re.sub(r'\s+', ' ', re.sub(r'[^A-Za-z ]', ' ',query))
+        query_list = query.lower().strip().split()
+        mofified_query = []
+        for word in query_list:
+            if self.lemmatizer.lemmatize(word) not in self.exclude_nouns:
+                mofified_query.append(word)
+            else:
+                break
+        return " ".join(mofified_query)
+
+    def getNouns(self, query):
+        print query
+        final_chunk = []
+        noun_chunks = []
+        tag_res = self.perceptron_tagger.tag(query)
+        noun_str = ""
+        print tag_res
+        for word, tag in tag_res:
+            if re.findall(r"[a-z]",word):
+                if tag in ["NN","NNS","NNP","NNPS   ","JJ"]:
+                    noun_str += word + " "
+                else:
+                    noun_chunks.append(noun_str)
+                    noun_str = ""
+        noun_chunks.append(noun_str)
+        noun_chunks = list(filter(None,noun_chunks))
+        
+        # noun_query = " ".join(noun_chunks)
+        for noun_query in noun_chunks:
+            tmp_sent= []
+            # exclude_nouns = list(set([ self.stm.stem(singularize(i)) for word in self.black_list for i in word.split()]))
+            
+            for i in word_tokenize(noun_query):
+                # if self.stm.stem(singularize(i)) not in exclude_nouns:
+                if self.lemmatizer.lemmatize(i) not in self.exclude_nouns:
+                    tmp_sent.append(i)
+            final_chunk.append(" ".join(tmp_sent))
+        final_chunk = filter(None, final_chunk)
+        final_chunk = sorted(final_chunk, key=(lambda x:len(x.split())), reverse=True)
+        return final_chunk
+
+    def getFrequentWords(self):
+        all_comp_obj = self.comp_resolution_collection.find({},{"company_name":1})
+        all_names = (each["company_name"].split() for each in all_comp_obj)
+        count_dict = dict(Counter(list(itertools.chain.from_iterable(all_names))))
+        freq_words = [word for word, count in count_dict.items() if count > self.freqent_words_thres]
+        return freq_words
 
 if __name__ == '__main__':
-    # ob = CompanyIdentifier()
+    obj = CompanyIdentifier()
     # ob.getAbbreviationDict()
     # while True:
     #     ob.checkJson(raw_input("Query: "))
@@ -863,7 +940,12 @@ if __name__ == '__main__':
             ]
     
     # for query in queries[::-1]:
+    # while True:
+    #     query = raw_input("Query: ")
+    #     print "==>", obj.getCompany(query, "ui")
+    #     raw_input("--------")
         
+    # print obj.getCompany(q, "ui")
     # print "\n query: >> ", query
     # while True:
         # query = raw_input("\n\nEnter Company-=-=-= ")

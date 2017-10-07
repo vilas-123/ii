@@ -118,7 +118,6 @@ class TataChatProcessor(object):
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
             print "SHAREPOINT ===>", sharepoint_query
             self.checkLoginObj()
-            
             if comp_search_flag:
                 # all_options = json.loads(self.redis_obj_comp_list.get(json_data["uId"]))
                 all_options = json_data.get("searched_results")
@@ -163,6 +162,7 @@ class TataChatProcessor(object):
                     if self.debug : print "\n-=-=-=-=-=-=-=-In Alice Response-=-=-=-=-=-=-=-", redis_data, "\n"
                     response["response_text"] = alice_response
                     redis_data["show_not_this_company"] = False
+                    redis_data["proactive_questions"] = {}
                     called_alice_flag = True
                     if comp_search_flag:
                         redis_data = self.common_scripts.resetCompanyContext(redis_data)

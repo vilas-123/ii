@@ -29,7 +29,7 @@
         },
     "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development"],
     "all_questions": {
-                "overview" : ["q3","q4","q5", "q2"],
+                "overview" : ["q3","q4","q2"],
                 "geographic":["q1"],
                 "recent_development":["q7", "q9"],
                 "people" : ["q21", "q25", "q23"],

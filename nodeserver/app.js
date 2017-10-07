@@ -48,7 +48,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
-var serverflag = false;
+var serverflag = true;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -120,10 +120,12 @@ function ( req, accessToken, refresh_token, params, profile, done) {
            users.push(waadprofile);
           //  return done(null, waadprofile);
          }
-         if (req.query.state && !(/mapping/.test(req.query.state)) ) {
-             waadprofile['uid'] = req.query.state;
-         } else {
-             waadprofile['mappingId'] = req.query.state;
+         if (req.query.state)  {
+	     if(/mapping/.test(req.query.state)) {
+		 waadprofile['mappingId'] = req.query.state;
+	     } else {
+		waadprofile['uid'] = req.query.state;
+	     }
          }
         return done(null, waadprofile);
 
@@ -400,7 +402,7 @@ app.post('/auth/openid/return',
           var oid = req.session.passport.user;
           // console.log("session", req.session);
           findByOid(oid,function(err, data){
-
+            //console.log("09999999999999999",data);
             if (err) {
                 console.log("err in oid",err);
             } else if(data){
@@ -458,7 +460,7 @@ app.post('/auth/openid/return',
               } else {
 
                 if (req.session.type && req.session.type == "normal") {
-                    if(data.uid && uid && uid[0] == "mobile"){
+                    if(req.session.deviceType && req.session.deviceType == "mobile"){
                         setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
                         res.redirect(tata_bot_url + "/mobile");
                     } else {
@@ -525,7 +527,9 @@ app.post('/auth/openid/return',
                         }
                         if (data.uid && uid[0] == "mobile") {
                             req.session.fcmId = uid[1];
+                            req.session.deviceType = "mobile";
                         } else if(data.uid && uid[0] == "web"){
+			    req.session.deviceType = "web";
                             req.session.deviceId = uid[1];
                         }
 
@@ -548,7 +552,7 @@ app.post('/auth/openid/return',
                 });
               } else {
                  if (req.session.type && req.session.type == "normal") {
-                    if(data.uid && uid && uid[0] == "mobile"){
+                    if(req.session.deviceType && req.session.deviceType == "mobile"){
                         setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
                         res.redirect(tata_bot_url + "/mobile");
                     } else {
@@ -2034,6 +2038,7 @@ socket.on("connected", function(data) {
         final_data['file_name'] = "test";// TODO: get it from user i.e. user
         final_data['data'] = [];
         if (!common.isEmpty(data)) {
+<<<<<<< HEAD
 
             for (var row in data) {
                 for (var sub_row in data[row]) {
@@ -2043,6 +2048,16 @@ socket.on("connected", function(data) {
                   final_data['data'].push(tmp_obj);
                 }
 
+=======
+            for (var row in data) {
+                for (var sub_row in data[row]) {
+ 		  var tmp_obj = {};
+                  tmp_obj["file_path"] = sub_row;
+                  tmp_obj["s_no"] = data[row][sub_row];
+		  final_data['data'].push(tmp_obj)
+                }
+
+>>>>>>> 3c348e6523feffdf20d5f79b73b9164e5f75fb1d
             }
             sendCallToPptMerger(final_data);
         }

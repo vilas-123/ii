@@ -466,20 +466,24 @@ function viewPdf(url, file_name, type){
         $('.pdfControls').hide();
 	      $('.canvas_container').hide();
 
+
       /**
       * Get page info from document, resize canvas accordingly, and render page.
       * @param num Page number.
       */
       function renderPage(num) {
-        $('.canvas_container').show();
+
+
+
       pageRendering = true;
       // Using promise to fetch the page
       pdfDoc.getPage(num).then(function(page) {
-	$('.pdf_loader').hide();
+	      $('.pdf_loader').hide();
         $('.pdfControls').show();
       	$('.canvas_container').show();
       	if(renderTask){
       	    renderTask.cancel();
+
 
         var viewport = page.getViewport(scale);
         canvas.height = viewport.height;

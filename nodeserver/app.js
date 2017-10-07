@@ -48,7 +48,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
-var serverflag = true;
+var serverflag = false;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -114,7 +114,7 @@ function ( req, accessToken, refresh_token, params, profile, done) {
            return done(err);
          }
          if (!user) {
-           console.log("user================", waadprofile);
+          //  console.log("user================", waadprofile);
 
            // "Auto-registration"
            users.push(waadprofile);
@@ -164,7 +164,7 @@ var findByOid = function(oid, fn) {
 
 // add session middleware to socket io
 io.use(function(socket, next) {
-  console.log("-----------", socket.request.headers);
+  // console.log("-----------", socket.request.headers);
   socket.request.originalUrl = socket.request.url;
   sessionMiddleware(socket.request, socket.request.res, next);
 });
@@ -273,7 +273,7 @@ function emitToAllSockets(sid, id, type, data, event_name){
 
 
 function sendCallToPptMerger(data){
-  console.log("data--------------",data);
+  // console.log("data--------------",data);
   data = JSON.stringify(data);
   var job = gearman_client.submitJob("ppt_merger", data, background = true);
       job.on("error", function(error){
@@ -355,7 +355,7 @@ app.get('/device',function(req, res){
   else if (req.query.guid) {
       status_value = "web@#@"+req.query.guid;
   }
-  console.log("device id in request",status_value);
+  // console.log("device id in request",status_value);
   passport.authenticate('azure_ad_oauth2',{
     state: status_value
   })(req,res)
@@ -396,7 +396,7 @@ app.post('/auth/openid/return',
 
         if (req.session.passport && req.session.passport.user) {
           var oid = req.session.passport.user;
-          console.log("session", req.session);
+          // console.log("session", req.session);
           findByOid(oid,function(err, data){
 
             if (err) {
@@ -406,11 +406,11 @@ app.post('/auth/openid/return',
             if ((!req.session.user_id && !common.isEmpty(data)) || (!common.isEmpty(data) && !req.session.uid)) {
               var u_data = {"user":data.oid,"email":data.upn};
 	      if(data.displayName){
-		u_data["displayName"] = data.displayName;
-               }
-		if(data.name){
-		u_data["displayName"] = data.name;
-               }
+		          u_data["displayName"] = data.displayName;
+        }
+		    if(data.name){
+		          u_data["displayName"] = data.name;
+        }
 
               if (data.uid) {
                   u_data["uid"] = data.uid;
@@ -420,13 +420,13 @@ app.post('/auth/openid/return',
                     if (err) {
                       console.log("error in auth",err);
                     } else {
-                      console.log("sdata",sdata);
+                      // console.log("sdata",sdata);
                         req.session.type = sdata.type;
                         req.session.username = sdata.name;
                         req.session.user_id = sdata.user_id;
                         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
-                        console.log("uid",uid);
+                        // console.log("uid",uid);
                         if (data.uid) {
                             var uid = data.uid.split("@#@");
                             req.session.uid = uid[1];
@@ -456,7 +456,7 @@ app.post('/auth/openid/return',
                 } else if (req.session.type && req.session.type == "analyst") {
                     res.redirect(tata_bot_url + "/platform");
                 } else if(req.session.type && req.session.type == "normal" && (req.session.fcmId || data.mappingId)){
-                    setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                    //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
                     res.redirect(tata_bot_url + "/mobile");
                 }
 
@@ -470,11 +470,11 @@ app.post('/auth/openid/return',
         });
 
         app.post('/userlogin',ensureAuthenticated, function(req, res) {
-            console.log("user",req.user);
+            // console.log("user",req.user);
 
             if (req.session.passport && req.session.passport.user) {
               var oid = req.session.passport.user;
-              console.log("session", req.session);
+              // console.log("session", req.session);
               findByOid(oid,function(err, data){
 
                 if (err) {
@@ -491,7 +491,7 @@ app.post('/auth/openid/return',
                         if (err) {
                           console.log("error in auth",err);
                         } else {
-                          console.log("sdata",sdata);
+                          // console.log("sdata",sdata);
                             req.session.type = sdata.type;
                             req.session.username = sdata.name;
                             req.session.user_id = sdata.user_id;
@@ -628,7 +628,7 @@ app.get('/admin', function(req, res) {
     if (req.session.admin_name) {
         res.render('admin', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
-      console.log("lognnnn",req.session);
+      // console.log("lognnnn",req.session);
       res.render('login', {message: ''});
     }
 });
@@ -832,7 +832,7 @@ socket.on("connected", function(data) {
 });
 
   socket.on("disconnect", function() {
-    console.log('socket.io disconnect', socket.request.session.user_id);
+    console.log('socket.io disconnect');
     if (socket.request.session.admin_name && socket.request.session.user_id) {
         common.setOnlineUsers('admin',socket.request.session.user_id,socket.id,0,1, redisclient, function(err,data){});
     } else {
@@ -924,7 +924,7 @@ socket.on("connected", function(data) {
 
 
   socket.on("platform_return_data", function(data){
-        console.log("\n data from chat worker = ", data);
+        // console.log("\n data from chat worker = ", data);
         var socket_id = data.sessionId;
         if (!data.select_req) {
             io.to(socket_id).emit('resp_company', data.returnvalue)
@@ -951,7 +951,7 @@ socket.on("connected", function(data) {
   });
   //Message Event
   socket.on('message', function(data){
-      console.log("data on message = ",data);
+      // console.log("data on message = ",data);
       var dataToSend = '';
 
       var date = new Date();
@@ -967,13 +967,13 @@ socket.on("connected", function(data) {
               // used for sending resolve company name after not this company
               query_obj['resolved_company_name'] = data.resolved_company_name;
           }
-          console.log("query_obj", query_obj)
+          // console.log("query_obj", query_obj)
           sendCallToPlatform(query_obj);
         }  else {
             common.getQueryIdForPlatform(data.query, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
             console.log("errr",err);
             var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
-            console.log("innnnn conditions",query_obj);
+            // console.log("innnnn conditions",query_obj);
                  if (data.resolved_company) { // to save selected company in mongo after selected from list
             query_obj['resolved_company_name'] = data.resolved_company;
           }
@@ -1059,7 +1059,7 @@ socket.on("connected", function(data) {
   });
   //get get_feedback Event new
   socket.on('get_feedback_new', function(data){
-      console.log('dattaaaa',data);
+      // console.log('dattaaaa',data);
       var dataToSend = {};
 
       var date = new Date();
@@ -1130,7 +1130,7 @@ socket.on("connected", function(data) {
 
       socket_id = ict_data.sId;
       delete ict_data.sId;
-       console.log("\n\t tata_ict", JSON.stringify(ict_data));
+      //  console.log("\n\t tata_ict", JSON.stringify(ict_data));
       io.to(socket_id).emit("tata_ict_to_ui", ict_data);
   });
 
@@ -1174,7 +1174,7 @@ socket.on("connected", function(data) {
       io.to(socket_id).emit("tata_client_relation_socket_to_ui", client_relation_data);
   });
   socket.on('tata_ppt', function(data){
-      console.log("\n\t path", data.path);
+      // console.log("\n\t path", data.path);
       socket_id = data.sId;
       io.to(socket_id).emit("tata_download_link_to_ui", {"link_str":data.path});
   });
@@ -1391,6 +1391,29 @@ socket.on("connected", function(data) {
                 if (!sdata) { // user is offline so no need to send msgs
                   emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
                     io.to(sid).emit('resp_message_bot', data);
+                } else {
+                    // send notification to bot
+                    getStore.userDb.getUserListById(ids,1, function(err, list){
+                        if (err) {
+                            console.log("error",err);
+                            cb(err,null);
+                        } else {
+                            if (!common.isEmpty(list)) {
+                                if (list.fcmId) {
+                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notificatio":data.response_text }
+                                }
+                                if (list.deviceId) {
+                                    var final_obj = {};
+                                    final_obj['nid'] = 0;//not inserted still, saved after database call
+                                    final_obj['time'] = "";
+                                    final_obj['notification'] = data.response_text;
+                                    final_obj['heading'] = "New message";
+                                    final_obj['flag'] = 'N';
+                                    emitToDevice(id, {"notification_data":[final_obj], "device_notifications");
+                                }
+                            }
+
+                        }
                 }
 
               }
@@ -1977,13 +2000,15 @@ socket.on("connected", function(data) {
         final_data['file_name'] = "test";// TODO: get it from user i.e. user
         final_data['data'] = [];
         if (!common.isEmpty(data)) {
-            var tmp_obj = {};
+
             for (var row in data) {
                 for (var sub_row in data[row]) {
+                  var tmp_obj = {};
                   tmp_obj["file_path"] = sub_row;
                   tmp_obj["s_no"] = data[row][sub_row];
+                  final_data['data'].push(tmp_obj);
                 }
-                final_data['data'].push(tmp_obj);
+
             }
             sendCallToPptMerger(final_data);
         }
@@ -2001,7 +2026,7 @@ socket.on("connected", function(data) {
   socket.on('get_sharepoint_feedbak_bot', function(data){
       console.log("in get ppt platform")
       // console.log("data on profile = ",data);
-      
+
       if(socket.request.session.user_id){
         var date = new Date();
       var input_timestamp = date.getTime();
@@ -2012,12 +2037,12 @@ socket.on("connected", function(data) {
        dataToSend = JSON.stringify(data);
 
       job = gearman_client.submitJob("bot_feedback_data_gearman", dataToSend, background = true);
-          
+
            job.on("error", function(error){
               console.log(error.message);
            });
       }
-      
+
   });
 
   /* ==================================== Device events started ===============*/
@@ -2031,7 +2056,7 @@ socket.on("connected", function(data) {
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-            setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+            // setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 

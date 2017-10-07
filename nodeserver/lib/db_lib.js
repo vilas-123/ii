@@ -231,7 +231,7 @@ module.exports = function(connection) {
                 // get userDeatils by id
                 getUserListById : function(Ids,flag, cb) {
 
-                      var sql = 'SELECT ??, CONCAT(userDb.firstName) as name, type FROM ?? WHERE ?? IN (?)';
+                      var sql = 'SELECT ??, CONCAT(userDb.firstName) as name, type, deviceId, fcmId FROM ?? WHERE ?? IN (?)';
                       var params = [
                             "id",
                             "userDb",

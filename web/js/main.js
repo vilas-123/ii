@@ -19,6 +19,7 @@ $.ajax({
 });
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+serverUrl = "https://thelightapp.com";
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0};
@@ -504,7 +505,9 @@ function enableTabs(tab,sec, flag)
 
     $('#'+tab).removeClass('disabled');
     $('#'+tab+' a').attr('data-toggle','tab');
-
+    $('#search_bar').removeClass('loading');
+    //$('#search_bar').prop('disabled',true);
+    $('#search_button').show();
 
 
     $('#'+tab+' a').attr('data-toggle','tab');
@@ -518,7 +521,7 @@ function enableTabs(tab,sec, flag)
 
 socket.on("tata_overview_to_ui", function(tata_overview){
     console.log(" overview ui", tata_overview);
-    var company_to_show = getCurrentCompany()
+    var company_to_show = getCurrentCompany();
     console.log("*************-------OVERVIEW----------**********************",company_to_show,tata_overview["company_id"],(!company_to_show || company_to_show == tata_overview["company_id"]));
     if(checkObject(tata_overview) && checkObject(tata_overview.company_data))
     {
@@ -533,7 +536,6 @@ socket.on("tata_overview_to_ui", function(tata_overview){
           },1000);
           enableTabs('overview','sec1', true);
       }
-
     }else{
         enableTabs('overview','sec1', false);
         tabFeedbackBtn("overview", false)
@@ -728,16 +730,27 @@ socket.on("tata_ict_to_ui", function(ict_data){
 
             localStorage.setItem('ict',JSON.stringify(ict_data.ict_data));
             ict_data.ict_data = ict_data.ict_data.company_data;
-
+            var all_flag = true;
+            if (checkObject(ict_data.ict_data) && !checkObject(ict_data.ict_data.byChannel) && !checkObject(ict_data.ict_data.byFunction) && !checkObject(ict_data.ict_data.bySegment) && checkObject(ict_data.ict_data.country_segment_list)) {
+                all_flag = false;
+            }
             if (checkObject(ict_data.ict_data.country_segment_list) ) {
-
-                createCountrySelector(ict_data.ict_data.country_segment_list);
+                createCountrySelector(ict_data.ict_data.country_segment_list, all_flag);
             }else {
               $('#ict_country').hide();
               $('#select_country').html("");
             }
             var ic_data = {};
-            ic_data['ict_data'] = ict_data.ict_data;
+
+            if (all_flag) {
+                ic_data['ict_data'] = ict_data.ict_data;
+            } else {
+              // set first company
+              if (checkObject(ict_data.ict_data.country_segment_list[0]) && checkObject(ict_data.ict_data.country_segment_list[0].company_data)) {
+                    ic_data['ict_data'] = ict_data.ict_data.country_segment_list[0].company_data;
+              }
+
+            }
             setICT(ic_data);
             if(ict_data.ict_data.source_link){
                 setSource('sec5',ict_data.ict_data.source_link);
@@ -1537,6 +1550,8 @@ jQuery( document ).ready(function() {
          $(".slideSec-inner").niceScroll().resize();
     });
     function sendChat() {
+        clearData();
+        $('.tt-menu').hide();
         var chatMsg = $("#search_bar").val();
 
         $('.alert').fadeOut();
@@ -1545,6 +1560,7 @@ jQuery( document ).ready(function() {
 
             if($("#search_bar").attr('data-com_id') != "" && $("#search_bar").attr('data-com_name')){
                 clearData();
+                console.log("sending from here-----");
                     sendClickData($('#search_bar').attr('data-com_id'),$("#search_bar").attr('data-com_name'), $('#search_bar').attr('data-resolve'));
 
                 return;
@@ -1553,7 +1569,7 @@ jQuery( document ).ready(function() {
             if (chatMsg.trim() !== '') {
                 $('#search_bar').addClass('loading');
                 //$('#search_bar').prop('disabled',true);
-                //$('#search_button').hide();
+                $('#search_button').hide();
                 $('.ui-autocomplete').addClass('ui-helper-hidden-accessible');
                 var date = new Date();
                 var timestamp = date.toString("dd MMM yyyy hh:mm:ss");

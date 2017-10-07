@@ -55,7 +55,7 @@ var Common = function () {};
               console.log("erro occured",err);
               cb(err,null);
             } else {
-              console.log("qdata",data);
+              // console.log("qdata",data);
               id = data;
               cb(null,data);
             }
@@ -80,7 +80,7 @@ var Common = function () {};
               console.log("erro occured",err);
               return cb(err, null);
             } else {
-              console.log("ids list", data);
+              // console.log("ids list", data);
               if (data) {
                   var ids = [];
                   for (var i = 0; i < data.length; i++) {
@@ -770,7 +770,7 @@ var Common = function () {};
                     cb(null,final_data);
 
                   } else {
-                    console.log("datttaa",data);
+                    // console.log("datttaa",data);
                     cb(null, {'count':data[0].count});
                   }
               } else {
@@ -792,7 +792,7 @@ var Common = function () {};
                     console.log("error",err);
                 } else {
                   if (!isEmpty(data)) {
-                      console.log("download link",data);
+                      // console.log("download link",data);
                       if (flag) {
                         var final_list = {};
                         for (var i = 0; i <data.length; i++) {
@@ -806,7 +806,7 @@ var Common = function () {};
 
                           final_data.push(final_list);
                         }
-                        console.log("datttaa=============",final_data);
+                        // console.log("datttaa=============",final_data);
                         cb(null,final_data);
 
                       } else {
@@ -860,7 +860,7 @@ var Common = function () {};
           */
           Common.prototype.getChatLog = function(type, getStore,user_id, limit, time_stamp, t_zone,cb){
              var params = {"type":type,  "limit":limit, "time_stamp":time_stamp, "user_id":user_id};
-             console.log("params", time_stamp);
+            //  console.log("params", time_stamp);
              var final_data = [];
              var last_timestamp = 0;
               getStore.logDb.getChatLog(params,function(err, data){
@@ -918,7 +918,7 @@ var Common = function () {};
                var final_data = [];
                var ofline_users = [];
                var online_users = [];
-               console.log("type",params);
+              //  console.log("type",params);
                redisclient.get(type, function(err, reply) {
                  if (err) {
                      console.log("error",err);
@@ -927,14 +927,14 @@ var Common = function () {};
                      if (!isEmpty(reply)) {
                        try {
                          reply = JSON.parse(reply);
-                        console.log("reply", params);
+                        // console.log("reply", params);
                            // created for sorting
                            var reply_array = [];
                            var ids = [];
                            for(var id in reply){
                              ids.push(parseInt(id));
                            }
-                           console.log("ids",ids);
+                          //  console.log("ids",ids);
                            for (var id in params.user_list) {
                              var indx = ids.indexOf(parseInt(params.user_list[id]));
                               // console.log("---",indx);
@@ -946,7 +946,7 @@ var Common = function () {};
                              }
 
                            }
-                           console.log("user--",online_users);
+                          //  console.log("user--",online_users);
                            // add notification from calandar for analyst
                            if (!isEmpty(online_users) && save_flag) {
                               var param = {user_list: online_users, id:params.id, comment:params.comment};
@@ -1095,7 +1095,7 @@ var Common = function () {};
                   return cb(null, null);
                 });
               } else if(param.flag == "set"){
-                  console.log("dataaaaa",param);
+                  // console.log("dataaaaa",param);
                   delete param.profile.name;
                   delete param.profile.emails;
                   redisclient.set(param.oid,JSON.stringify(param.profile), function(err, data){
@@ -1119,7 +1119,7 @@ var Common = function () {};
                }
                var final_data = [];
                var last_timestamp = 0;
-               console.log("____",params);
+              //  console.log("____",params);
                 getStore.logDb.getNotificationforUser(params ,function(err, data){
                     if (err) {
                         console.log("error",err);
@@ -1173,7 +1173,7 @@ var Common = function () {};
                        if (!isEmpty(reply)) {
                          try {
                            reply = JSON.parse(reply);
-                          console.log("reply", reply);
+                          // console.log("reply", reply);
                              // created for sorting
                              var reply_array = [];
                              var ids = [];
@@ -1222,7 +1222,7 @@ var Common = function () {};
               * return list of online users
               */
               Common.prototype.setOnlineDevices = function(id,socket_id,flag,redisclient,cb){
-                  console.log("get",id);
+                  // console.log("get",id);
                 redisclient.get(id, function(err, data) {
                   if (err) {
                       console.log("error",err);

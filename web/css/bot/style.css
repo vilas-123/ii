@@ -17,6 +17,12 @@ body {
     font-weight: 500;
 
 }
+#bySegment_svg {
+  margin: 0 auto;
+}
+.nvd3.nv-pie .nv-pie-title {
+  font-size: 10px;
+}
   body, html {height:100%}
 .title {
   color: #ffffff;
@@ -112,7 +118,7 @@ td {padding: 6px;}
 
 
 .accordian_container .panel-group {margin-bottom: 0px;}
-.accordian_container .panel-heading  a {padding: 10px 15px; display: block;}
+.accordian_container .panel-heading  a {padding: 10px 15px; /*display: block;*/}
 
 
 /***************Vendor accordian style**************/
@@ -318,12 +324,12 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   height: 150px;*/
 }
 .logoTop {
-  /*width: 75px; 
-  height: 75px; 
-  margin: 40px 0 20px 0; 
-  position: static; 
-  top: auto; 
-  left: auto; 
+  /*width: 75px;
+  height: 75px;
+  margin: 40px 0 20px 0;
+  position: static;
+  top: auto;
+  left: auto;
   float: right;*/}
 
 .logoTop img {width: 100px!important; height: 100px!important;}
@@ -582,10 +588,10 @@ width: 100%;
     line-height: 21px;
     float: left;}
 
-.btn-flat2 .close a{ 
+.btn-flat2 .close a{
   color: #08314A;
   font-size: 20px;
-  display: inline-block; 
+  display: inline-block;
   margin-left: 5px;
   text-decoration: none;}
   #comp_btn_inner {color: #fff; text-decoration: none;}
@@ -1100,7 +1106,7 @@ a.tataCommunicationLogo {
   background: url(../../images/bot/bell-icon.png) center center no-repeat; position: relative; border-radius: 10px;}
 .historyBtn {width: 20px; height: 20px;  float: right; margin: 0px; cursor: pointer;
   background:  url(../../images/bot/history-icon.png) center center no-repeat; position: relative; border-radius: 10px;}
-.historyBtn:hover {background: #CEDCE7 url(../../images/bot/history-icon.png) center center no-repeat;}  
+.historyBtn:hover {background: #CEDCE7 url(../../images/bot/history-icon.png) center center no-repeat;}
 .notification:hover {background: #CEDCE7 url(../../images/bot/bell-icon.png) center center no-repeat;}
 .notification_no {    background: #2EAB1A;
     border-radius: 10px;
@@ -1131,7 +1137,7 @@ a.tataCommunicationLogo {
     bottom: 30px;
     height: auto!important;
     /*border-top: 1px solid #999;*/
-    background-color: #CCD6DF; 
+    background-color: #CCD6DF;
     z-index: 999;
 }
 .well {background: none; margin: 0px; padding: 0px; border:0px; box-shadow: none;}
@@ -1150,11 +1156,11 @@ a.tataCommunicationLogo {
 /*.fa-thumbs-down:before , .fa-thumbs-up:before {
   content: "";
 }*/
-.bottom .send {    
+.bottom .send {
     position: absolute;
     position: absolute;
     bottom: 11px;
-    right: 11px!important;    
+    right: 11px!important;
     cursor: pointer;
     z-index: 999;
     height: 30px;
@@ -1173,7 +1179,7 @@ a.tataCommunicationLogo {
   height: 30px;
 }
 .modal-content .form-group {margin-bottom: 0px;}
-.right_sec { 
+.right_sec {
     padding: 40px 0px 40px 40px;
     position: relative;
     background-color: #eef2f6;
@@ -1181,7 +1187,7 @@ a.tataCommunicationLogo {
     margin:0px;
     display: none;
     /*overflow-y: scroll;*/
-    
+
 }
 .right_sec .close {margin: 0px 0px 0px 0px;
   position: absolute;
@@ -1201,8 +1207,8 @@ svg {margin 0 auto;}
 .chatHeader {height: 56px; background-color: #307cbe; margin: 0 -15px; position: relative;}
 .rightCol {
   position: relative;
-  background-color: #eef2f6; 
-  background: url(../../images/bot/bg1.png) 225px 30px, url(../../images/bot/bg2.png) -57px 0px, url(../../images/bot/bg3.png) bottom center, url(../../images/bot/bg4.png) 400px 0px, #eef2f6 url(../../images/bot/bg5.png) top right; 
+  background-color: #eef2f6;
+  background: url(../../images/bot/bg1.png) 225px 30px, url(../../images/bot/bg2.png) -57px 0px, url(../../images/bot/bg3.png) bottom center, url(../../images/bot/bg4.png) 400px 0px, #eef2f6 url(../../images/bot/bg5.png) top right;
   background-repeat: no-repeat;
 }
 .comp_logo {    font-weight: 700;
@@ -1214,7 +1220,7 @@ svg {margin 0 auto;}
     height: 20px;
     position: absolute;
     right: -15px;
-    bottom: -2px;}    
+    bottom: -2px;}
 
 .them .rightCorner {background: url(../../images/bot/corner-icon.png) left bottom no-repeat!important; background: url(../../images/bot/corner_right.png) left bottom no-repeat;
     width: 20px;
@@ -1222,7 +1228,7 @@ svg {margin 0 auto;}
     position: absolute;
     left: -9px;
     bottom: auto;
-    top: -9px;;}   
+    top: -9px;;}
 
 .mvoingItem {position: absolute;
 background-position: left top;
@@ -1278,7 +1284,7 @@ background-repeat: no-repeat!important;}
     position: relative;
     overflow: visible;
     margin-left: 22px;
-    float: left;} 
+    float: left;}
 
 .bubble {width: 2px;
     left: -20px;
@@ -1294,12 +1300,12 @@ background-repeat: no-repeat!important;}
     50%  {transform: translate(-20px, -40px) scale(10,10);  opacity: 0.4;}
     100% {transform: translate(-10px, -100px) scale(18,18); opacity: 0.05;}
 }
-.bubble1 {bottom: 0px; animation: bubbles 2s 2s linear infinite;}    
-.bubble2 {bottom: 0px; animation: bubbles 2s 1.5s linear infinite;}    
-.bubble3 {bottom: 0px; animation: bubbles 2s 1s linear infinite;}    
-.bubble4 {bottom: 0px; animation: bubbles 2s 0.5s linear infinite;}    
+.bubble1 {bottom: 0px; animation: bubbles 2s 2s linear infinite;}
+.bubble2 {bottom: 0px; animation: bubbles 2s 1.5s linear infinite;}
+.bubble3 {bottom: 0px; animation: bubbles 2s 1s linear infinite;}
+.bubble4 {bottom: 0px; animation: bubbles 2s 0.5s linear infinite;}
 
-.clear {clear:both;}    
+.clear {clear:both;}
 .rightHeader {border-bottom: 1px solid #DBE6F0; height: 56px;}
 .circleMic {
     width: 30px;
@@ -1326,7 +1332,7 @@ background-repeat: no-repeat!important;}
     background: #fefefe url(../../images/bot/icon1.png)  center 4px no-repeat!important;
 }
 .typingBot img {width: 33px; margin-top: 2px;}
-.typingBot .online {background: #0ae23d;} 
+.typingBot .online {background: #0ae23d;}
 /*********pdf style start *************/
 #pdf_show {width: 100%; float: left; position: relative;}
 .pdfControls {margin-bottom: 40px; padding-top: 10px;}
@@ -1379,7 +1385,7 @@ z-index: 9999; display: none;}
 .blue_color {color: #3D86C6;}
 .trngle_01{    border-color: transparent;
     border-style: dashed dashed solid;
-    border-width: 0 8.5px 8.5px;   
+    border-width: 0 8.5px 8.5px;
     position: absolute;
     right: 6.5px;
     z-index: 1;
@@ -1402,7 +1408,7 @@ z-index: 9999; display: none;}
     width: 0;
     -webkit-animation: gb__a .2s;
     animation: gb__a .2s;}
-.pdfContaier  ul {width: 100%; margin: 0px; padding: 0px; list-style-type: none; display: flex;}    
+.pdfContaier  ul {width: 100%; margin: 0px; padding: 0px; list-style-type: none; display: flex;}
 .pdfContaier  ul li {padding: 5px 10px; float: left; border-bottom: 1px solid #E5E9EC; font-size: 12px; color: #08314A;}
 .pdfContaier  ul:hover {background-color: #DAE3EB;}
 .pdfName {width: 60%; text-align: left;}
@@ -1416,11 +1422,11 @@ z-index: 9999; display: none;}
     cursor: pointer;
     display: inline-block;}
 
-.fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}    
+.fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}
 .pdf_loader {width: 72px;
-    margin: 40% auto;} 
-.canvas_container {width: 100%; overflow: auto; border: 2px solid #ccc;}    
-.download_current_Pdf {float: left; 
+    margin: 40% auto;}
+.canvas_container {width: 100%; overflow: auto; border: 2px solid #ccc;}
+.download_current_Pdf {float: left;
     margin-left: 20px;
     color: red!important;
     font-size: 12px;
@@ -1429,15 +1435,12 @@ z-index: 9999; display: none;}
     cursor: pointer;
     display: inline-block;}
 
-/*********key people************/    
+/*********key people************/
 .keyPeopleContainer {
   width: 100%;
   margin: 10px 20px;
-}    
+}
 .keyPeople {padding-bottom: 10px; width: 100%; border-bottom: 1px solid #ccc;}
 .keyPeople h3.keyperson {font-size: 16px; margin: 0px; padding: 0 0 5px 0;}
 .keyPeople p.keyperson_title {font-size: 12px; margin: 0px; padding: 0 0 5px 0;}
 .usr {width: 20px; height: 20px; position: fixed; z-index: 9999; top:15px; right:90px; padding:0px;}
-
-
-

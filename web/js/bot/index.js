@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-// serverUrl = "wss://thelightapp.com"
+serverUrl = "wss://thelightapp.com"
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -98,12 +98,15 @@ function clearHtml() {
     $('.opportunities').hide();
     $('.threats').hide();
     $('.strategy_sect').hide();
-    $('#stratergy_div').html("");
+    $('#stratergy_div').html('<div class="item active"></div> <!--/item-->');
 
     $(".keyfact-table").hide();
     $("#overview_table").html("");
     $('#the-canvas').html('');
     $('#pdf_show').hide();
+    $('.keyPeople_wrapper').html('');
+    $('.keyPeople_wrapper').hide();
+
 
   }
   function setSource(tab_data){
@@ -231,13 +234,13 @@ socket.on('connect', function(){
 function botFeedback(feedback_val){
     var choice = $('#feedback_text').attr('data-choice');
     var tab_name = $('#feedback_text').attr('data-sec');
-    var key_name = $('#feedback_text').attr('data-key');    
+    var key_name = $('#feedback_text').attr('data-key');
     var key_points = $('#key_points').val();
     var source = $('#source_url').val();
     if (choice && tab_name && key_name) {
       var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
                       "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
-                      "data_json": data_json, "replica_json": replica_json, "key_points":key_points, "source":source ,  hyper_link: pptx}
+                      "data_json": data_json, "replica_json": replica_json, "key_points":key_points, "source":source }
 
       // console.log("data", data)
       socket.emit('bot_feedback_data_from_ui',data);
@@ -254,23 +257,23 @@ function botFeedback(feedback_val){
 }
 
 function sharePointFeedback(feedback_val){
-    var choice = $('#feedback_text').attr('data-choice');        
-    var QId = $('#feedback_text').attr('data-qid');    
+    var choice = $('#feedback_text').attr('data-choice');
+    var QId = $('#feedback_text').attr('data-qid');
     var query = $('#feedback_text').attr('data-query');
     var hyper_link = $('#feedback_text').attr('data-link');
-    var pptx = $('#feedback_text').attr('data_file');    
+    var pptx = $('#feedback_text').attr('data_file');
 
     if (choice && QId && query && hyper_link && pptx) {
-      var data = {  "user_id":"",  
-                    "query_id": QId, 
+      var data = {  "user_id":"",
+                    "query_id": QId,
                     "query": query,
                     "hyper_link": hyper_link,
-                    "source_name": "sharepoint" , 
-                    "downvote": "0", 
-                    "id": pptx, 
-                    "sentiment":choice , 
-                    "upvote": "0", 
-                    "company_id": company_id,                    
+                    "source_name": "sharepoint" ,
+                    "downvote": "0",
+                    "id": pptx,
+                    "sentiment":choice ,
+                    "upvote": "0",
+                    "company_id": company_id,
                     "feedback_text": feedback_val,
                     "net_result" : "0"}
 
@@ -312,9 +315,11 @@ socket.on('disconnect', function(msg) { //disconnect event
     changeStats(stats);
 });
 
-// call for download merged ppt
-socket.on('send_ppt_download_bot', function(data) { //disconnect event
-    window.open(data.link, '_blank');
+
+socket.on('download_selected_ppt_bot', function(data) { //disconnect event
+    if(data && data.link)
+        window.open(data.link, '_blank');
+
 });
 
 function removeName(sid, context_name) {
@@ -410,7 +415,7 @@ var Messenger = function () {
  */
 
 
-function viewPdf(url){
+function viewPdf(url, file_name, type){
   if (url) {
 
     try {
@@ -420,11 +425,18 @@ function viewPdf(url){
       $("#pdf_show").show();
       // var url = '23Aug2016_Tata Steel_Stock Analysis Study.pdf';
       // set pageNum to select button
-      $('.sel-ppt-btn').attr('data-page',url);
+      $('.sel-ppt-btn').show();
+      $('.sel-ppt-btn').attr('data-page',file_name);
+      $('.sel-ppt-btn').attr('data-path',url);
+
+      if (type == "normal") {
+          $('.sel-ppt-btn').hide();
+      }
 
       // The workerSrc property shall be specified.
       PDFJS.workerSrc = 'js/pdf.worker.js';
-
+      $('#the-canvas').remove();
+        $('.canvas_container').append("<canvas id='the-canvas'></canvas>");
       var pdfDoc = null,
         pageNum = 1,
         pageRendering = false,
@@ -433,18 +445,27 @@ function viewPdf(url){
         canvas = document.getElementById('the-canvas');
         console.log(canvas);
         var ctx = canvas.getContext('2d');
+	var renderTask;
+	$('.pdf_loader').show();
 
+        $('.pdfControls').hide();
+	$('.canvas_container').hide();
       /**
       * Get page info from document, resize canvas accordingly, and render page.
       * @param num Page number.
       */
       function renderPage(num) {
-        $('.pdf_loader').hide();
-        $('.pdfControls').show();
-        $('.canvas_container').show();
+
+
       pageRendering = true;
       // Using promise to fetch the page
       pdfDoc.getPage(num).then(function(page) {
+	$('.pdf_loader').hide();
+        $('.pdfControls').show();
+	$('.canvas_container').show();
+	if(renderTask){
+	    renderTask.cancel();
+	}
         var viewport = page.getViewport(scale);
         canvas.height = viewport.height;
         canvas.width = viewport.width;
@@ -454,7 +475,7 @@ function viewPdf(url){
           canvasContext: ctx,
           viewport: viewport
         };
-        var renderTask = page.render(renderContext);
+        renderTask = page.render(renderContext);
 
         // Wait for rendering to finish
         renderTask.promise.then(function() {
@@ -514,14 +535,12 @@ function viewPdf(url){
       * Asynchronously downloads PDF.
       */
       var url2 = url.split('#')[0];
+      $('.download_current_Pdf').attr("file-name", url2);
       PDFJS.getDocument(url2).then(function(pdfDoc_) {
       pdfDoc = pdfDoc_;
       document.getElementById('page_count').textContent = pdfDoc.numPages;
 
-       $('.download_current_Pdf').on('click', function(e){
-           e.stopPropagation();
-           window.open(url2, '_blank');
-        });
+
 
       // Initial/first page rendering
       renderPage(pageNum);
@@ -577,7 +596,9 @@ var BuildHTML = function () {
     $('.right_sec').show();
     $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
-    viewPdf(data_file);
+    var data_type = $(this).attr("data_type");
+    var file_name = $(this).text();
+    viewPdf(data_file, file_name, data_type);
     // $("#pdf_show").html("");
     // $("#pdf_show").show();
     // setTimeout(function(){
@@ -594,8 +615,12 @@ var BuildHTML = function () {
     var key;
     for(var row in data){
         key = Object.keys(data[row]);
-        html +=  '<li class="pdfName">'+key+'</li>';
-        html +=  '<li class="selectedPageNo">'+data[row][key].join()+'</li>';
+        for(var sub_row in key) {
+             var file_name = key[sub_row].split("/");
+            html +=  '<li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
+            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li>';
+        }
+
     }
 
     html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';
@@ -608,6 +633,15 @@ var BuildHTML = function () {
 var count_f = 0;
 $(document).ready(function () {
 
+     $('.download_current_Pdf').on('click', function(e){
+           e.stopPropagation();
+           var url = $(this).attr("file-name");
+           if(url) {
+                window.open(url, '_blank');
+           }
+
+        });
+
   $(window).on('click', function(){
            $('#pdfContainer').hide();
            count_f=0;
@@ -618,12 +652,12 @@ $(document).ready(function () {
   });
 
 
- 
-
- 
 
 
-  
+
+
+
+
 
   // added for demo only
   $('#pdfContainer').on('click','.download_pdf',function(event){
@@ -674,7 +708,7 @@ $(document).ready(function () {
   // event for select ppt slide
   $(document).on("click", ".sel-ppt-btn", function(){
 
-    var selected_file = $(this).attr("data-page");
+    var selected_file = $(this).attr("data-path");
     var selected_page = parseInt($(this).attr("data-page-no"));
     var ppt_data = localStorage.getItem("ppt_data");
     try {
@@ -1086,7 +1120,7 @@ $(document).ready(function () {
     clearHtml();
 
     if (data.hasOwnProperty("data_json")) {
-        data_json = data.data_json;
+      data_json = data.data_json;
     }else{
         data_json = "";
     }
@@ -1149,7 +1183,7 @@ $(document).ready(function () {
         if (company_name) {
             console.log("comp context: ", logo_path);
             $(".logo_middle").html("")
-            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;'></img>") }
+            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:100px;'></img>") }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
@@ -1168,7 +1202,7 @@ $(document).ready(function () {
 
     console.log("\n contexts_name_to_ui part over ");
     }
-    
+
 
   });
 

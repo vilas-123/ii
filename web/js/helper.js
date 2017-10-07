@@ -1,21 +1,26 @@
-function countrySelector(data){
+  function countrySelector(data, all_flag){
       var html = "";
       if(checkObject(data)){
         // console.log(data);
-        html += '<option value="all" selected >All</option>';
+        if (all_flag) {
+            html += '<option value="all" selected >All</option>';
+        }
+
         for(var row in data){
-            html += '<option value="'+data[row].country_name+'">'+data[row].country_name+'</option>';
-
-
+            var select = '';
+            if (!all_flag && row == 0) {
+                select = "selected";
+            }
+            html += '<option value="'+data[row].country_name+'" '+select+'>'+data[row].country_name+'</option>';
         }
       }
       return html;
     }
 
-    function createCountrySelector(data){
+    function createCountrySelector(data, all_flag){
       var html ="";
       $('#ict_country').show();
-      html = countrySelector(data);
+      html = countrySelector(data, all_flag);
       $('#select_country').append(html);
 
       // $('.selectpicker').selectpicker('refresh');

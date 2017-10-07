@@ -101,7 +101,7 @@ $(document).ready(function() {
       $(".chat-window").height(Height - 30);
       $(".right_sec , .wrapper_graph").height(WindowHeight - 80);
       $('.rightCol').height(WindowHeight);
-      
+
 
     $(window).resize(function(){
       var WindowHeight = $(window).innerHeight();
@@ -159,7 +159,7 @@ $(document).ready(function() {
 
     //   //$('.fireworksContainer4 , .fireworksContainer3 , .fireworksContainer2 , .fireworksContainer1').html('');
 
-      
+
 
     // });
 
@@ -172,20 +172,20 @@ $(document).ready(function() {
       var rowSpan = $(this).parents('tr').children().first().attr('rowspan');
       console.log('tr childrens', tdLength);
       console.log('rowSpan', rowSpan);
-      
+
       if(tdLength == 1){
         $(this).parents('td').hide();
       }else if(tdLength > 1) {
         // row.hide();
         if(rowSpan == 1){
-          row.hide(); 
+          row.hide();
         }else if (rowSpan > 1){
           $(this).parents('tr').find('td').html('').css('padding' , '0px');
         }
       }
 
   });
-    
+
 
 
   // replace cloud images respective to time(on day/night)
@@ -323,7 +323,7 @@ $(document).on('click','.like-btn1 a',function(e){
             $('#feedback_text').attr('data-choice',1);
         } else {
             $('#feedback_text').attr('data-choice',-1);
-        }        
+        }
         if($(this).attr('data-key')){
             $('#feedback_text').attr('data-key',$(this).attr('data-key'));
         }
@@ -340,7 +340,7 @@ $(document).on('click','.like-btn1 a',function(e){
         var pptx = $(this).parent().prevAll('b').first().find('a').attr('data_file');
         var sec = $(this).attr('data-value');
         $('#feedback_text').attr('data-link',hyper_link);
-        $('#feedback_text').attr('data_file',pptx);                
+        $('#feedback_text').attr('data_file',pptx);
         $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
     });
 
@@ -945,9 +945,9 @@ function getStorageData(key){
 
 function createStratergy(data){
 
-    $('.right_sec').show();
-    $('.strategy_sect').show();
-    
+
+  $('.right_sec').show();
+  $('.strategy_sect').show();
 
     html = '';
     for(var row in data){
@@ -984,8 +984,9 @@ function createStratergy(data){
         html += '</div> <!--/item-->';
     }
 
-    $('#stratergy_div').html(html); 
-    $('#myCarousel').carousel();   
+    $('#stratergy_div').html(html);
+
+    // $('#myCarousel').carousel();
 }
 
 
@@ -1129,7 +1130,7 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
 }
 
 function createSvg(divId, height, width){
-  var svg_html = '<svg id="'+divId+'_svg" style="height:'+height+'; width:'+width+'" ></svg>';
+  var svg_html = '<svg id="'+divId+'_svg" style="height:'+height+'; width:'+width+'px" ></svg>';
   $("#"+divId).append(svg_html);
 }
 
@@ -1283,19 +1284,29 @@ function createICTchart(type, data, title)
     $('.right_sec').show();
     var browserData = [];
     var dataLen = data.length;
-    var total = 0.0;
+    var total = 0;
     var main_title = '';
+    var sub_total = 0;
     var act_width = $( '#'+type).actual( 'outerWidth' ) - 40;
     var gtitle = ''
-    if(type == 'byFunction'){
+    if (title) {
+        gtitle = "Expenditure By Segment";
+        main_title = title;
+    } else if(type == 'byFunction'){
         gtitle = "Expenditure By Function";
     } else {
         gtitle = "Expenditure By Channel";
     }
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '250px', act_width);
+    createSvg(type, '280px', act_width);
     for (i = 0; i < dataLen; i += 1) {
+      if (data[i].y) {
+          sub_total = sub_total + data[i].y;
+      } else if(data[i].value){
+          sub_total = sub_total + data[i].value;
+      }
+
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
         total =  data[i].y;
         main_title = data[i].name;
@@ -1305,14 +1316,17 @@ function createICTchart(type, data, title)
     {
         data[i].name = "Technology(product) vendors(direct)";
     }
-
+    var value = data[i].y ? data[i].y : data[i].value;
     // add browser data
     browserData.push({
         name: data[i].name,
-        y: parseFloat(data[i].y),
+        y: value,
         // color: colors[i]
     });
 
+  }
+  if (type == "bySegment") {
+      total = sub_total;
   }
 
 // Create the chart
@@ -1329,7 +1343,7 @@ nv.addGraph(function() {
       ;
 
       chart.showLegend(false);
-      chart.title("s");
+      chart.title("--");
       chart.titleOffset(-20);
 
 
@@ -1339,7 +1353,7 @@ nv.addGraph(function() {
         .call(chart);
 
     chart.pie.dispatch.on('renderEnd', function() {
-      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333");
+      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","10px").attr("fill","#333");
       d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;
     });
 

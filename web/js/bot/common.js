@@ -260,58 +260,65 @@ function setFinannce(outer_keys, inner_keys, tab_data, data){
   setSource(tab_data);
 }
 
-function countrySelector(data){
+function countrySelector(data, all_flag){
       var html = "";
       if(checkObject(data)){
         // console.log(data);
-        html += '<option value="all" selected >All</option>';
+        if (all_flag) {
+            html += '<option value="all" selected >All</option>';
+        }
+
         for(var row in data){
-            html += '<option value="'+data[row].country_name+'">'+data[row].country_name+'</option>';
-
-
+            var select = '';
+            if (!all_flag && row == 0) {
+                select = "selected";
+            }
+            html += '<option value="'+data[row].country_name+'" '+select+'>'+data[row].country_name+'</option>';
         }
       }
       return html;
     }
 
-    function createCountrySelector(data){
+    function createCountrySelector(data, all_flag){
       var html ="";
       $('#ict_country').show();
-      html = countrySelector(data);
+      html = countrySelector(data, all_flag);
       $('#select_country').append(html);
 
       // $('.selectpicker').selectpicker('refresh');
     }
 
-function checkCountry(data){
+function checkCountry(data, all_flag){
   if (checkObject(data) && checkObject(data.data_json) && data.data_json.country_segment_list) {
     localStorage.setItem('ict',JSON.stringify(data));
-    createCountrySelector(data.data_json.country_segment_list);
+    createCountrySelector(data.data_json.country_segment_list, all_flag);
   } else {
     $('#ict_country').hide();
     $('#select_country').html("");
   }
 }
 
-function setIct(outer_keys, inner_keys, tab_data){
+function setIct(outer_keys, inner_keys, tab_data, all_flag){
 
   if (outer_keys.length > 0) {
       if (outer_keys.indexOf("bySegment") != -1) {
           var chart_created = false;
+          if (checkObject(tab_data.bySegment)) {
+            for (var k in tab_data.bySegment){
 
-          for (var k in tab_data.bySegment){
+                if (inner_keys.indexOf(k) != -1) {
 
-              if (inner_keys.indexOf(k) != -1) {
+                    if (checkObject(tab_data.bySegment[k].subSegment)){
+                        console.log("===>>", tab_data.bySegment[k].subSegment);
+                        //var returned_data = converPercentageFormat(tab_data.bySegment[k].subSegment)
+                        createICTchart('bySegment', tab_data.bySegment[k].subSegment, k);
+                        chart_created = true;
+                    }
 
-                  if (checkObject(tab_data.bySegment[k].subSegment)){
-                      console.log("===>>", tab_data.bySegment[k].subSegment);
-                      var returned_data = converPercentageFormat(tab_data.bySegment[k].subSegment)
-                      createICTchart('bySegment', returned_data, '');
-                      chart_created = true;
-                  }
-
-              }
+                }
+            }
           }
+
           if (!chart_created) {
               if (checkObject(tab_data.byFunction)){
                   createICTchart('byFunction', tab_data.byFunction, '');
@@ -469,7 +476,7 @@ function createRecentDevelopmentTable(data){
       $('.development-table-div').show();
       $('#development_table').html(html_div);
     }
-    
+
 
 }
 
@@ -478,7 +485,7 @@ function setContacts(outer_keys, inner_keys, data){
 
 		if(checkObject(data) && checkObject(data.contacts)){
 			var html_div = '';
-      $('#right_sec').show();
+      $('.right_sec').show();
 
       console.log('contacts+++', data);
 
@@ -517,7 +524,7 @@ function setContacts(outer_keys, inner_keys, data){
 function setRecentDevelopment(outer_keys, inner_keys, data){
     if (checkObject(data)) {
       console.log("developmentData" , data);
-      
+
       if (inner_keys.indexOf("intent_data") === -1 && inner_keys.indexOf("recent_development") !== -1) {
             if (data.hasOwnProperty("intent_data_graph")){
               delete data.intent_data_graph;
@@ -549,7 +556,7 @@ function create_inner_accordian3(data3 , k , vendername , category, c_key, v_key
               var bn_key = c_key+'vendorList__'+v_key+'product_list__'+key;
               var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
 							html += "<div class='panel panel-default'>"
-							html += "<div class='panel-heading'><h4 class='panel-title'><a data-toggle='collapse' data-parent='#product_list_"+vendername+category+k+"' href='#"+cleanId(data3[key])+"'>"+data3[key]+" "+btn+"</a></h4></div>"
+							html += "<div class='panel-heading'><h4 class='panel-title'><a data-toggle='collapse' data-parent='#product_list_"+vendername+category+k+"' href='#"+cleanId(data3[key])+"'>"+data3[key]+" </a>"+btn+"</h4></div>"
 							html += "<div id='"+cleanId(data3[key])+"' class='panel-collapse collapse'>";
 
 							html += "</div></div>";
@@ -707,22 +714,22 @@ function createDescription(table_json){
           for(var key in table_json.overview){
               if (table_json.overview[key] && table_json.overview[key] !== ''){
 
-                  
+
                   btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
-                  
+
                     if(key == "description"){
-                        
+
                       table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] + btn_html +'</td></tr>';
-                        
+
                     }
-                  
+
 
 
               }
           }
            final_html = '<table><tbody>' + table_html + '</tbody></table>';
               $("#overview_table").html(final_html);
-              
+
 
         }
 }
@@ -739,7 +746,7 @@ function getSelectedIct(name){
 
             $("#pieChartInfoText_byFunction").remove();
             $("#pieChartInfoText_byChannel").remove();
-            setIct(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json);
+            setIct(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json, true);
 
           }
       } else {
@@ -750,7 +757,7 @@ function getSelectedIct(name){
                   ict_data = data.data_json.country_segment_list[row].company_data;
                   $("#pieChartInfoText_byFunction").remove();
                   $("#pieChartInfoText_byChannel").remove();
-                  setIct(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, ict_data);
+                  setIct(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, ict_data, false);
                 }
             }
 
@@ -761,14 +768,30 @@ function getSelectedIct(name){
 
 }
 
+function setIctData(outer_keys, inner_keys, tab_data, all_flag){
+    if (all_flag) {
+          setIct(outer_keys, inner_keys, tab_data, all_flag);
+    } else {
+        if (checkObject(tab_data.country_segment_list) && checkObject(tab_data.country_segment_list[0])) {
+            setIct(outer_keys, inner_keys, tab_data.country_segment_list[0], all_flag);
+        }
+
+    }
+}
+
 function dataParser(data){
   switch (data.attributes.json_type) {
     case "finance":
           setFinannce(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json, data)
       break;
       case "ict":
-            setIct(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json);
-            checkCountry(data);
+            var all_flag = true;
+            if (checkObject(data.data_json) && !checkObject(data.data_json.byChannel) && !checkObject(data.data_json.byFunction) && !checkObject(data.data_json.bySegment) && checkObject(data.data_json.country_segment_list)) {
+                all_flag = false;
+            }
+            setIctData(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json, all_flag);
+
+            checkCountry(data, all_flag);
         break;
         case "recent_development":
               setRecentDevelopment(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)

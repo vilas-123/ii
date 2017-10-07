@@ -1321,7 +1321,7 @@ nv.addGraph(function() {
       ;
 
       chart.showLegend(false);
-      chart.title("s");
+      chart.title("--");
       chart.titleOffset(-20);
 
 

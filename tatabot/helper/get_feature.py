@@ -1200,7 +1200,8 @@ def recentDevFeatures(recent_json, user_query, comp_data):
             "inner_keys": attr_inner_key
         }
     }
-
+    if attr_inner_key == ["recent_development"] and response_text:
+        response_text = "These are the recent developments"
     return response_text,attributes, returnvalue
 
 def handleSourceLink(data):
@@ -1611,7 +1612,13 @@ def vendorFeature(vendor_data, user_query, comp_data):
             "inner_keys": []
         }
     }
-
+    if sequence:
+        if asked_attributes == "product_list":
+            sequence = "These are the vendor's product list"
+        elif asked_attributes == "vendors_name_list":
+            sequence = "These are the vendors details"
+        elif asked_attributes == "all":
+            sequence = "These are the vendors and products"
     return sequence, attributes, [asked_attributes]
 
 

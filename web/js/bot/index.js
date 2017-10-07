@@ -1401,6 +1401,7 @@ $(document).ready(function () {
         var comp_data = $(this).attr('comp-data');
         var comp_name = $(this).attr('comp-name');
         var selection_type = $(this).attr('selection-type');
+        var value = $(this).attr('data-value');
 
         console.log(comp_data, comp_name,selection_type);
         var header_text = "";
@@ -1411,6 +1412,9 @@ $(document).ready(function () {
         time_stamp = time_stamp /1000;
         clearHtml()
         var dataTosSend = {'query': comp_name,'btn_data':comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
+        if (value){
+            dataTosSend['mapping_value'] = value
+        }
         socket.emit('message_bot', dataTosSend);
 
         var company_header_text = ["I'm really glad to know that you are looking for ","I'd be glad to help you for collecting information about "];
@@ -1423,7 +1427,13 @@ $(document).ready(function () {
             header_text = classifier_header_text[Math.floor(Math.random()*classifier_header_text.length)];
             }
 
-        messenger.send(comp_name);
+        //send required value of selected proactive question
+        if (selection_type == "proactive_question" && value) {
+            messenger.send(value);
+        }
+        else{
+            messenger.send(comp_name);
+        }
         $("input.company_list").attr("disabled", true);
         //$(".typing").remove();
         //$content.append(typingHtml);

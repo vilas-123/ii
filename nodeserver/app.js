@@ -1340,13 +1340,18 @@ socket.on("connected", function(data) {
           }
 
             var send_data = {"answer_text":data.query, "type":"user", user_id:socket.request.session.user_id }
+            
+            //to send mapping text selected proactive question
+            if (data.selection_type == "proactive_question" && data.mapping_value){
+                send_data['answer_text'] = data.mapping_value
+            }
             emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
             emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
             //  if btn is clicked
           if (data.btn_data) {
                 data['query'] = data.btn_data;
           }
-
+            
 
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
 

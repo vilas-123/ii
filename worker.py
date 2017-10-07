@@ -107,7 +107,7 @@ class Runner(object):
                         company_name = [self.comp_extractor_obj.getCompany(json_data["query"], "ui")]
                     elif json_data["channel"] == "SFB":
                         company_name = json_data["company_name"]
-    
+                    company_name = list(filter(None,company_name))
                     json_data["company_name"] = company_name
                     self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
 

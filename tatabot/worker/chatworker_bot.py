@@ -83,6 +83,7 @@ class TataChatClass(object):
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
             print "====>", redis_data["company_name"]
+            
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
@@ -236,10 +237,10 @@ class TataChatClass(object):
                 company_name = company_name_list[0]
             
             get_comp_search_flag = True
-            if redis_data["company_dict"] and company_name:
-                get_comp_search_flag = False
-                if not any(map(lambda x: x in redis_data["company_name"].split(), company_name.split())):
-                    get_comp_search_flag = True
+            # if redis_data["company_dict"] and company_name:
+            #     get_comp_search_flag = False
+                # if not any(map(lambda x: x in redis_data["company_name"].split(), company_name.split())):
+                #     get_comp_search_flag = True
 
             if get_comp_search_flag:
                 data_for_processor = {

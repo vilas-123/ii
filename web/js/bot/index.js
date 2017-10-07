@@ -53,6 +53,15 @@ if (headers.split("\n").length > 4) {
     console.log(remote_ip)
 }
 
+var inverter = 1;
+var start = 0;
+
+try{
+    window.speechRecognizer = new webkitSpeechRecognition();
+}catch(err){
+        console.log(err);
+}
+
 function clearHtml() {
     $('.right_sec').hide();
     $('#anual_financial').html('');
@@ -644,6 +653,31 @@ $(document).ready(function () {
            
         });
 
+     $('.mic').click(function() {
+        
+        if (inverter === 0){
+            inverter = 1;
+            // $("#mic_off").show();
+            // $("#mic_on").hide();
+            $('.circleMic').hide();
+            $('.circleMic').removeClass('zoomIn');
+            startConverting(start = 0); 
+            console.log("stopped recognition");
+            
+        }else{
+            inverter = 0;
+            // $("#mic_off").hide();
+            // $("#mic_on").show();
+            $('.circleMic').show();
+            $('.circleMic').addClass('zoomIn');
+            console.log("mic on");  
+            //startConverting(start = 1);
+            startConverting1(start = 1); 
+        }
+        
+    });
+
+
   $(window).on('click', function(){
            $('#pdfContainer').hide();
            count_f=0;
@@ -1002,39 +1036,97 @@ $(document).ready(function () {
         }
     }
 
+
+
     //var micCircle = 0;
      //for voice conversion to text
-    function startConverting () {
-        if('webkitSpeechRecognition' in window){
-            var speechRecognizer = new webkitSpeechRecognition();
-            //speechRecognizer.continuous = true;
-            speechRecognizer.continuous = false;
-            speechRecognizer.interimResults = true;
-            speechRecognizer.lang = 'en-IN';
-            speechRecognizer.start();
+  //   function startConverting () {
+  //       if('webkitSpeechRecognition' in window){
+  //           var speechRecognizer = new webkitSpeechRecognition();
+  //           //speechRecognizer.continuous = true;
+  //           speechRecognizer.continuous = false;
+  //           speechRecognizer.interimResults = true;
+  //           speechRecognizer.lang = 'en-IN';
+  //           speechRecognizer.start();
 
-            //mic animation start
-              $('.circleMic').show();
-              $('.circleMic').addClass('zoomIn');
+  //           //mic animation start
+  //             $('.circleMic').show();
+  //             $('.circleMic').addClass('zoomIn');
 
 
+  //           var finalTranscripts = '';
+
+  //           speechRecognizer.onresult = function(event){
+  //               var interimTranscripts = '';
+  //               if (typeof (event.results) == 'undefined') {
+	 //            speechRecognizer.onend = null;
+	 //            speechRecognizer.stop();
+	 //            //upgrade();
+
+  //             //mic animation ends
+  //               $('.circleMic').hide();
+  //               $('.circleMic').removeClass('zoomIn');
+	 //            return;
+
+
+
+	 //        }
+  //               for(var i = event.resultIndex; i < event.results.length; i++){
+  //                   var transcript = event.results[i][0].transcript;
+  //                   transcript.replace("\n", "<br>");
+  //                   if(event.results[i].isFinal){
+  //                       finalTranscripts += transcript;
+  //                   }else{
+  //                       interimTranscripts += transcript;
+  //                   }
+  //               }
+  //               //r.innerHTML = finalTranscripts + '<span style="color:#999">' + interimTranscripts + '</span>';
+  //               console.log("====="+finalTranscripts);
+  //               //document.getElementById("input_text").value = finalTranscripts;
+  //               if(finalTranscripts.length !== 0){
+  //               sendChatVoice(finalTranscripts);
+  //               console.log(finalTranscripts);
+  //               finalTranscripts = '';
+  //               }
+  //           };
+  //           speechRecognizer.onspeechend = function() {
+  //               console.log('Speech has stopped being detected');
+  //               //mic animation ends
+  //               $('.circleMic').hide();
+  //               $('.circleMic').removeClass('zoomIn');
+
+  //           };
+  //           speechRecognizer.onerror = function (event) {
+  //               console.log("error: ",event.error);
+  //               speechRecognizer.stop();
+  //               $('.circleMic').hide();
+  //               $('.circleMic').removeClass('zoomIn');
+  //           };
+
+	 //    speechRecognizer.onend = function (event) {
+		// speechRecognizer.start();
+	 //    };
+
+
+  //       }else{
+  //           //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
+  //           console.log("Your browser is not supported. If google chrome, please upgrade!");
+  //       }
+
+  //   }
+
+
+  function startConverting (start = 0) {
+        window.speechRecognizer.continuous = true;
+        window.speechRecognizer.interimResults = true;
+        console.log("previous message >>>>>>>>>>>");
+        window.speechRecognizer.lang = 'hi'; 
+        console.log("starting speech");
+        if('webkitSpeechRecognition' in window && start === 1){
             var finalTranscripts = '';
 
-            speechRecognizer.onresult = function(event){
+            window.speechRecognizer.onresult = function(event){
                 var interimTranscripts = '';
-                if (typeof (event.results) == 'undefined') {
-	            speechRecognizer.onend = null;
-	            speechRecognizer.stop();
-	            //upgrade();
-
-              //mic animation ends
-                $('.circleMic').hide();
-                $('.circleMic').removeClass('zoomIn');
-	            return;
-
-
-
-	        }
                 for(var i = event.resultIndex; i < event.results.length; i++){
                     var transcript = event.results[i][0].transcript;
                     transcript.replace("\n", "<br>");
@@ -1044,38 +1136,98 @@ $(document).ready(function () {
                         interimTranscripts += transcript;
                     }
                 }
-                //r.innerHTML = finalTranscripts + '<span style="color:#999">' + interimTranscripts + '</span>';
                 console.log("====="+finalTranscripts);
-                //document.getElementById("input_text").value = finalTranscripts;
                 if(finalTranscripts.length !== 0){
-                sendChatVoice(finalTranscripts);
-                console.log(finalTranscripts);
-                finalTranscripts = '';
+                    sendChatVoice(finalTranscripts);
+                    console.log(finalTranscripts);
+                    finalTranscripts = '';
                 }
             };
-            speechRecognizer.onspeechend = function() {
+            window.speechRecognizer.onspeechend = function() {
+                window.speechRecognizer.stop();
+                // $("#mic_off").show();
+                // $("#mic_on").hide();
+
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
+                inverter = 1;
                 console.log('Speech has stopped being detected');
-                //mic animation ends
+                
+            };
+            window.speechRecognizer.onerror = function (event) {
+                window.speechRecognizer.stop();
+                // $("#mic_off").show();
+                // $("#mic_on").hide();
+
                 $('.circleMic').hide();
                 $('.circleMic').removeClass('zoomIn');
+                inverter = 1;
 
-            };
-            speechRecognizer.onerror = function (event) {
                 console.log("error: ",event.error);
+            };
+            window.speechRecognizer.start();
+            
+        }else{
+            window.speechRecognizer.stop();
+            //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
+            console.log("Either you have stopped recognition or Your browser is not supported. If google chrome, please upgrade!");
+        }   
+    }
+    
+    function startConverting1 (start = 0) {
+        //window.speechRecognizer.continuous = true;
+        window.speechRecognizer.interimResults = true;
+        console.log("previous message >>>>>>>>>>>");
+        window.speechRecognizer.lang = 'en-IN';
+        console.log("starting speech");
+        if('webkitSpeechRecognition' in window && start === 1){
+            var finalTranscripts = '';
+
+            window.speechRecognizer.onresult = function(event){
+                var interimTranscripts = '';
+                for(var i = event.resultIndex; i < event.results.length; i++){
+                    var transcript = event.results[i][0].transcript;
+                    transcript.replace("\n", "<br>");
+                    if(event.results[i].isFinal){
+                        finalTranscripts += transcript;
+                    }else{
+                        interimTranscripts += transcript;
+                    }
+                }
+                console.log("=====from english"+finalTranscripts);
+                if(finalTranscripts.length !== 0){
+                    sendChatVoice(finalTranscripts);
+                    console.log(finalTranscripts);
+                    finalTranscripts = '';
+                }
+            };
+            window.speechRecognizer.onspeechend = function() {
+                window.speechRecognizer.stop();
+                // $("#mic_off").show();
+                // $("#mic_on").hide();
                 $('.circleMic').hide();
                 $('.circleMic').removeClass('zoomIn');
+                inverter = 1;
+                console.log('Speech has stopped being detected');
+                
             };
+            window.speechRecognizer.onerror = function (event) {
+                window.speechRecognizer.stop();
+                // $("#mic_off").show();
+                // $("#mic_on").hide();
 
-	    speechRecognizer.onend = function (event) {
-		speechRecognizer.start();
-	    };
-
-
+                $('.circleMic').hide();
+                $('.circleMic').removeClass('zoomIn');
+                inverter = 1;
+                console.log("error: ",event.error);
+            };
+            window.speechRecognizer.start();
+            
         }else{
+            window.speechRecognizer.stop();
             //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
-            console.log("Your browser is not supported. If google chrome, please upgrade!");
-        }
-
+            console.log("Either you have stopped recognition or Your browser is not supported. If google chrome, please upgrade!");
+        }   
     }
 
 
@@ -1095,9 +1247,9 @@ $(document).ready(function () {
   });
 
 
-  $('.mic').on('click', function (e) {
-    startConverting();
-  });
+  // $('.mic').on('click', function (e) {
+  //   startConverting();
+  // });
 
   $input.on('keyup', function (e) {
     var key = e.which || e.keyCode;

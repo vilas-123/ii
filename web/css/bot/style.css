@@ -993,7 +993,7 @@ margin-right:8px;
 .btn{-webkit-transition:300ms ease;-moz-transition:300ms ease;transition:300ms ease;}
 
 /* Carousel */
-.carousel-control-sec{text-align:right;margin: 0px 0px 0px;position: absolute;top: 5px;right: 0px;background: #3D86C6;}
+.carousel-control-sec{text-align:right;margin: 0px 0px 0px;position: absolute;top: 5px;right: 0px;background: #3D86C6; z-index: 1;}
 .carousel-control-sec .carousel-control{position:relative;display:inline-block;width:auto;background:#3D86C6;color:#fff;text-shadow:none;opacity:1;font-size: 22px;padding: 0px 15px;font-weight: 300;-webkit-transition:300ms ease;-moz-transition:300ms ease;transition:300ms ease;}
 /*.carousel-control-sec .carousel-control:hover, .carousel-control-sec .carousel-control:focus{background: #3679B4;}*/
 .carousel-control-sec .carousel-control.left, .carousel-control.right {

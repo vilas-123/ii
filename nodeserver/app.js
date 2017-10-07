@@ -48,7 +48,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
-var serverflag = true;
+var serverflag = false;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -1438,7 +1438,7 @@ socket.on("connected", function(data) {
                         } else {
                             if (!common.isEmpty(list)) {
                                 if (list.fcmId) {
-                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notificatio":data.response_text }
+                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notificatio":data.response_text })
                                 }
                                 if (list.deviceId) {
                                     var final_obj = {};
@@ -1447,11 +1447,12 @@ socket.on("connected", function(data) {
                                     final_obj['notification'] = data.response_text;
                                     final_obj['heading'] = "New message";
                                     final_obj['flag'] = 'N';
-                                    emitToDevice(id, {"notification_data":[final_obj], "device_notifications");
+                                    emitToDevice(id, {"notification_data":[final_obj]}, "device_notifications");
                                 }
                             }
 
                         }
+                    });
                 }
 
               }
@@ -2038,7 +2039,6 @@ socket.on("connected", function(data) {
         final_data['file_name'] = "test";// TODO: get it from user i.e. user
         final_data['data'] = [];
         if (!common.isEmpty(data)) {
-<<<<<<< HEAD
 
             for (var row in data) {
                 for (var sub_row in data[row]) {
@@ -2048,16 +2048,7 @@ socket.on("connected", function(data) {
                   final_data['data'].push(tmp_obj);
                 }
 
-=======
-            for (var row in data) {
-                for (var sub_row in data[row]) {
- 		  var tmp_obj = {};
-                  tmp_obj["file_path"] = sub_row;
-                  tmp_obj["s_no"] = data[row][sub_row];
-		  final_data['data'].push(tmp_obj)
-                }
 
->>>>>>> 3c348e6523feffdf20d5f79b73b9164e5f75fb1d
             }
             sendCallToPptMerger(final_data);
         }

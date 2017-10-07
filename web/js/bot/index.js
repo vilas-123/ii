@@ -483,7 +483,7 @@ function viewPdf(url, file_name, type){
       	$('.canvas_container').show();
       	if(renderTask){
       	    renderTask.cancel();
-
+        }    
 
         var viewport = page.getViewport(scale);
         canvas.height = viewport.height;

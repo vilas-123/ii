@@ -45,7 +45,7 @@ def callAlice(query, topic = "unknown"):
         result = job_request.result
     return result
 
-def geographyFeature(geography_json, query, comp_data):
+def geographyFeature(geography_json, query, comp_data, proactive_flag=False):
     company_name = comp_data[0]['company_name'].title()
     country_list = []
     count_dict = {}
@@ -74,7 +74,7 @@ def geographyFeature(geography_json, query, comp_data):
         print "Exception in geography feature", e, traceback.format_exc()
     return final_answer, {}, country_list
 
-def swotFeature(swot_json, user_query, comp_data):
+def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
     
     all_keys = []
     result = []
@@ -221,7 +221,7 @@ def getCurrentQuareter():
 
 
 
-def financeFeature(finance_json, user_query, comp_data):
+def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
 
     response_text = ""
     company_name = ""
@@ -254,6 +254,7 @@ def financeFeature(finance_json, user_query, comp_data):
                    found_outer_keys.append("country_pie_dict")
                    for cntry_dct in finance_json["country_pie_dict"]: country_wise_pattern += cntry_dct["country_name"] + " : " + str(crncy) + " " +str(cntry_dct["revenue"]) + "<br>"
                    ptrn_dct["country_pie_dict"] = country_wise_pattern
+                   attributes["attributes_data"]["outer_keys"].append("country_pie_dict")
             else:
                 all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""
                 all_keys.extend(outer_keys)
@@ -275,8 +276,8 @@ def financeFeature(finance_json, user_query, comp_data):
 
                 print found_inner_keys, found_outer_keys
 
-                if not found_outer_keys: found_outer_keys.append("yearly")
-                if not found_inner_keys: found_inner_keys.extend(["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"])
+                if not found_outer_keys and not proactive_flag: found_outer_keys.append("yearly")
+                if not found_inner_keys and not proactive_flag: found_inner_keys.extend(["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"])
                 if not year:
                     now = datetime.now()
                     year = str(now.year)
@@ -652,7 +653,7 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
 
 
 
-def ictExtractor(ict_json, query, comp_data, ctype):
+def ictExtractor(ict_json, query, comp_data, ctype, proactive_flag):
 
     response_text = ""
     company_name = ""
@@ -726,7 +727,7 @@ def ictExtractor(ict_json, query, comp_data, ctype):
                         if return_value:
                             channels.append("bySegment")
                             segments.append(selected_middle)
-            if  (not return_value):
+            if  (not return_value) and not proactive_flag:
                 selected_inner_keys = ["Total ICT Expenditure"]
                 for selected_main in filter(lambda x: x in ["byFunction","byChannel"], ict_json.keys()):
                     for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
@@ -774,7 +775,7 @@ def ictExtractor(ict_json, query, comp_data, ctype):
 
     return response_text, attributes, catched_keywords
 
-def ictFeature(ict_json, query, comp_data):
+def ictFeature(ict_json, query, comp_data, proactive_flag=False):
 
         if re.findall(r"(country wise|nation wise|region wise)", query):
                 catched_keywords = []
@@ -789,12 +790,11 @@ def ictFeature(ict_json, query, comp_data):
 
                 if "country_segment_list" in ict_json and isinstance(ict_json["country_segment_list"], list):
                         for contry_dct in ict_json["country_segment_list"]:
-                                temp_response_text, _, _ = ictExtractor(contry_dct["company_data"], "by segment total ict spending", comp_data, False)
+                                temp_response_text, _, _ = ictExtractor(contry_dct["company_data"], "by segment total ict spending", comp_data, False, proactive_flag)
                                 if temp_response_text and contry_dct["country_name"]:
                                         response_text+= "<b>"+contry_dct["country_name"] + "</b> : " +str(temp_response_text)+"<br>"
         else:
-
-                response_text, attributes, catched_keywords = ictExtractor(ict_json, query, comp_data, True)
+            response_text, attributes, catched_keywords = ictExtractor(ict_json, query, comp_data, True, proactive_flag)
 
         return response_text, attributes, catched_keywords
 
@@ -953,7 +953,7 @@ def subsidiaryfeature(subsidiary,sequence,steps,lenght):
     return sequence
 
 
-def overviewFeature(overview_json, user_query, comp_data):
+def overviewFeature(overview_json, user_query, comp_data, proactive_flag= False):
     
     inner_key  = []
 
@@ -994,7 +994,7 @@ def overviewFeature(overview_json, user_query, comp_data):
     except:
         print traceback.format_exc()
 
-    if not ptrn_dct:
+    if not ptrn_dct and not proactive_flag:
         data_string = overview_data.get("description","")
         if data_string:
             if isinstance(data_string, int):
@@ -1006,6 +1006,10 @@ def overviewFeature(overview_json, user_query, comp_data):
         del ptrn_dct["description"]
         inner_key.append("description")
         response_text = "Here is the description"
+    elif "subsidiary" in ptrn_dct:
+        del ptrn_dct["subsidiary"]
+        inner_key.append("subsidiary")
+        response_text = "These are the subsidiaries"
     
     for pkey, p in ptrn_dct.items():
         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
@@ -1068,7 +1072,7 @@ def strategyResp(word):
     return resp_prefix
 
 
-def strategyFeature(strategy_data, query , comp_data):
+def strategyFeature(strategy_data, query , comp_data, proactive_flag=False):
     
     response_text = ""
     catched_keywords = []
@@ -1115,7 +1119,7 @@ def modifyRecentDevKey(recent_dev_json):
     for to_be_change in filter(lambda x: not x.isdigit(), recent_dev_json.keys()):recent_dev_json[str(datetime.now().year)] = recent_dev_json.pop(to_be_change)
     return recent_dev_json
 
-def recentDevFeatures(recent_json, user_query, comp_data):
+def recentDevFeatures(recent_json, user_query, comp_data, proactive_flag=False):
 
     original_json = deepcopy(recent_json)
     recent_dev_json = deepcopy(recent_json)
@@ -1575,7 +1579,7 @@ def vendorPattern(vendor, cat_index, asked_attributes):
         sequence = "<br>&nbsp;&nbsp;".join([ each["vendor_name"] + "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + " <br>&nbsp;&nbsp;&nbsp;&nbsp;".join(feedbackPattern(each["product_list"],cat_index,vendor_index)) for vendor_index,each in enumerate(vendor) if each["vendor_name"]])
         return sequence
 
-def vendorFeature(vendor_data, user_query, comp_data):
+def vendorFeature(vendor_data, user_query, comp_data, proactive_flag=False):
     user_query = re.sub(r" +", " ", user_query)
     vendor_json = []
     if "company_data" in vendor_data and vendor_data["company_data"]:

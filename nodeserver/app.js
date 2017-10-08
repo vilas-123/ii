@@ -1983,8 +1983,13 @@ socket.on("connected", function(data) {
                                 } else {
                                   var send_data = {"notification_data":{"data":ndata.data}, user_id:udata[row].id, flag:1 }
                                   emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
-                                  emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
+
                                 }
+                                if (udata[row].deviceId) {
+                                    emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
+                                }
+
+                                // common.sendAndroidNotification(list.fcmId, {"heading":"New message","notificatio":data.response_text })
                               }
                             }
 

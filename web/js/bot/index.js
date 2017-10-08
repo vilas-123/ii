@@ -483,7 +483,7 @@ function viewPdf(url, file_name, type){
       	$('.canvas_container').show();
       	if(renderTask){
       	    renderTask.cancel();
-        }    
+        }
 
         var viewport = page.getViewport(scale);
         canvas.height = viewport.height;
@@ -1334,8 +1334,12 @@ $(document).ready(function () {
   });
 
 
-  socket.on('contexts_name_to_ui', function(redis_obj, sid){
-
+  socket.on('contexts_name_to_ui', function(data){
+    var redis_obj;
+    var session_id;
+    if (data) {
+      redis_obj = data.redis_obj;
+    }
     if(redis_obj){
       var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name

@@ -187,11 +187,11 @@ module.exports = function(connection) {
 
                   end_time = moment().utc().unix();
                   var sql = 'UPDATE ?? SET ?? = ? WHERE ?? = ? LIMIT 1';
-                  if (data.type == "normal") {
+                  if (data.uid[0] == "mobile") {
                     var params = [
                       "userDb",
                       "fcmId",
-                      data.uid,
+                      data.uid[1],
                       "id",
                       data.id
 
@@ -200,7 +200,7 @@ module.exports = function(connection) {
                     var params = [
                       "userDb",
                       "deviceId",
-                      data.uid,
+                      data.uid[1],
                       "id",
                       data.id
 

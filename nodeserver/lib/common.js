@@ -1029,7 +1029,8 @@ var Common = function () {};
                               var name = data.firstName;
                               if ((!data.deviceId || !data.fcmId) && param.uid) {
                                   var uid = param.uid.split("@#@");
-                                  getStore.userDb.updateUser({"type":data.type, "id":data.id, "uid":uid[1]}, function(err){});
+
+                                  getStore.userDb.updateUser({"type":data.type, "id":data.id, "uid":uid}, function(err){});
                               }
                               var response = {"user_id":user_id, "type": type, "name":name};
 

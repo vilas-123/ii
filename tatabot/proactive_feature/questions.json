@@ -38,7 +38,7 @@
     "all_questions": {
                 "overview" : ["q3","q4","q5","q2","q27","q28","q29"],
                 "geographic":["q1"],
-                "recent_development":["q7", "q9", "q30"],
+                "recent_development":["q7", "q9"],
                 "people" : ["q21", "q25", "q23"],
                 "ict": ["q17","q22","q31"],
                 "swot":["q13","q14","q15","q16"],

@@ -81,6 +81,8 @@ class ProfileFinder(object):
         self.profile_crawl_threshold = 1296000   #total seconds in 15 days
     
     def botPPTgen(self, ppl_data, data_dict):
+        link = ""
+        resp = ""
         session_id = data_dict["session_id"]
         ppl_name = data_dict["name"]
         ppl_data = json.loads(ppl_data)
@@ -91,21 +93,22 @@ class ProfileFinder(object):
 
         if "company_id" not in ppt_data or not ppt_data["company_id"]:
             ppt_data["company_id"] = data_dict.get("company_id", "")
-        if ppl_data:
+
+        ppt_flag, link = self.personPptExistenceVerifier(ppl_name, ppt_data["company_id"])
+        if ppl_data and not ppt_flag:
             if "company" in ppl_data and not ppl_data["company"]:
                 ppl_data["company"] = "direct_person"
             link = self.ppt_obj.run(ppt_data)
-            if link:
-                # resp = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/docs/"+"".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
-                url_link = "docs/" + "".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
-                ppt_name_show = url_link.split("/")[-1]
-                download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
-                resp = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
-                resp = resp + download_ppt
-            else:
-                resp = "Sorry, I couldn't find information for " + ppl_name  
-        else:
-            resp = "Sorry, I couldn't find information for " + ppl_name  
+        
+        if link and not ppt_flag:
+            # resp = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/docs/"+"".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
+            url_link = "docs/" + "".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
+            ppt_name_show = url_link.split("/")[-1]
+            download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
+            resp = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
+            resp = resp + download_ppt
+        # else:
+        #     resp = "Sorry, I couldn't find information for " + ppl_name  
         data_to_decider = data_dict["query"]
         data_to_decider["response_text"] = resp
         data_to_decider["send_to_ui"] = True
@@ -157,7 +160,34 @@ class ProfileFinder(object):
         # print companies_dict
 
         return companies_dict
-    
+
+    def personPptExistenceVerifier(self, name, company_id):
+        flag = False
+        ppt_link = ""
+        try:
+            mongo_obj = MongoClient()
+            coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
+            name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
+            return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
+            mongo_obj.close()
+            if return_value and "link" in return_value and os.path.exists(return_value["link"]):
+                flag = True
+                ppt_link = return_value["link"]
+                if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
+                    self.savePDF(ppt_link)
+        except Exception as e:
+            print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
+        return flag, ppt_link
+
+    def savePDF(self, ppt_path):
+        try:
+            if ppt_path.startswith("/doc"):
+                ppt_path = "web" + ppt_path
+            os.system('unoconv ' + ppt_path)
+            print "ppt converted into pdf and saved successfully"
+        except Exception, e:
+            print "Error in savePDF:\n", traceback.format_exc()
+
     # def seleniumLogin(self):
     #     try:
     #         display = Display(visible=0, size=(1366, 768))

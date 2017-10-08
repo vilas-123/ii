@@ -36,6 +36,7 @@ class CommonScripts(object):
             "ict":{}
         }
         redis_data["proactive_selected"] = []
+        redis_data["proactive_questions"] = {}
         return redis_data
 
 

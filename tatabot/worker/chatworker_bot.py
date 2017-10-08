@@ -239,8 +239,9 @@ class TataChatClass(object):
                     redis_data = self.common_scripts.resetCompanyContext(redis_data)
                     company_name = ""
 
-            if not company_name:
-                company_name_list.extend([i["company"] for i in results if "company" in i and i["company"]])
+            res_comp_names = [i["company"] for i in results if "company" in i and i["company"]]
+            if not company_name or company_name not in res_comp_names:
+                company_name_list.extend(res_comp_names)
 
         if company_name_list:
             if not company_name:

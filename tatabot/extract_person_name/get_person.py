@@ -64,8 +64,9 @@ class PersonFinder():
 					person_name = names_to_check[db_name]
 					break
 
+			query_without_stopwords = " ".join([word for word in cleaned_query.split() if word not in self.manyStopWords])
 			if not person_name and sorted_check_names_list:
-				query_grams = self.getGrams(cleaned_query, 2, len(sorted_check_names_list[0]))
+				query_grams = self.getGrams(query_without_stopwords, 2, len(sorted_check_names_list[0]))
 				for db_name in sorted_check_names_list: 
 					for gram in query_grams:
 						partial_token_sort_ratio = fuzz.partial_token_sort_ratio(gram, db_name)

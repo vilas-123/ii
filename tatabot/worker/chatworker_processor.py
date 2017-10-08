@@ -745,7 +745,7 @@ class TataChatProcessor(object):
             "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|for|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
             "(?:list|details?) ?(?:of|for|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|) ?(?:of|for|)",
             "(?:persons?|arrange|people|executives?|administrator|boss|chief|manager|heade|somebody) to (?:contact|approach)",
-            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|)",
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:any|some|all|few|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|)",
             "(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no|add|addresse?s?|) ?(?:details?|list|of|for|info|information)"
         ]
         for pattern in phrase_pat:

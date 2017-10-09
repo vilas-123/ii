@@ -1460,3 +1460,32 @@ z-index: 9999; display: none;}
 
 .keyPeople ul li {float: left; width: 80px; float: right;}
 .keyPeople ul li:first-child {width: 70%;float: left;}
+.readMoreBtn  {float: right;}
+.hiddenDiv {width: 35%; position: fixed; opacity:0;}
+
+
+/*==========  Mobile First Method  ==========*/
+
+    /* Custom, iPhone Retina */ 
+    @media only screen and (min-width : 320px) {
+      .hiddenDiv {width: 90%;}
+    }
+
+    /* Extra Small Devices, Phones */ 
+    @media only screen and (min-width : 480px) {
+      .hiddenDiv {width: 90%;}
+    }
+
+    /* Small Devices, Tablets */
+    @media only screen and (min-width : 768px) {
+      .hiddenDiv {width: 35%;}
+    }
+
+    /* Medium Devices, Desktops */
+    @media only screen and (min-width : 992px) {
+      .hiddenDiv {width: 35%;}
+    }
+
+    /* Large Devices, Wide Screens */
+    @media only screen and (min-width : 1200px) {
+    }

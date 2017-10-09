@@ -1485,3 +1485,5 @@ display: none;}
 
 .keyPeople ul li {float: left; width: 80px; float: right;}
 .keyPeople ul li:first-child {width: 70%;float: left;} 
+.readMoreBtn  {float: right;}
+.hiddenDiv {width: 80%; position: fixed; opacity:0;}

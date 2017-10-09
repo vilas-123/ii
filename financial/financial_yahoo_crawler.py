@@ -34,10 +34,13 @@ class FinancialDetailsYahoo(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["yahooCrawl"]), self.run )
 
-    def getYahooTableData(self, soup):
+    def getYahooTableData(self, soup, page_type):
         print "in getYahooTableData"
+        reactid = "25"
+        if page_type == "quaterly":
+            reactid = "28"
         try:
-            table = soup.find_all('table',{'data-reactid':'28'})
+            table = soup.find_all('table',{'data-reactid': reactid})
             table = BeautifulSoup(str(table), "lxml")
             table_data = [td for td in table.find_all('tr')]
             headers = []
@@ -97,7 +100,7 @@ class FinancialDetailsYahoo(object):
                     company_finance_data['currency'],company_finance_data['format'] = self.yahooCurrencyFormat(soup)
                     if company_finance_data['currency'] == "STATEMENT":
                         company_finance_data["currency"] = ""
-                    company_finance_data["yearly"] = self.getYahooTableData(soup)
+                    company_finance_data["yearly"] = self.getYahooTableData(soup, "yearly")
                     if company_finance_data["yearly"]:
                         try:
                             # job_request = self.gm_client.submit_job("SELENIUM_YAHOO", company_url)
@@ -120,7 +123,7 @@ class FinancialDetailsYahoo(object):
 
                             soup = BeautifulSoup(html, "lxml")
                             # soup = BeautifulSoup(result, "lxml")
-                            company_finance_data["quarterly"] = self.getYahooTableData(soup)
+                            company_finance_data["quarterly"] = self.getYahooTableData(soup, "quaterly")
                             if company_finance_data:
                                 company_finance_data["company_name"] = original_company_name
                                 company_finance_data["company_id"] = org_company_id

@@ -67,10 +67,10 @@ class SuggestQuest(object):
                                     suggested_quest_ans[original_quest]["replica_data"] = domain_data[domain_name]["replica_data"]
                                     break
                             
-        if len(suggested_quest_ans)>2:
-            suggested_quest_ans = dict(random.sample( suggested_quest_ans.items(), 3 ))
-        else:
-            suggested_quest_ans = dict(suggested_quest_ans.items())
+        # if len(suggested_quest_ans)>2:
+        #     suggested_quest_ans = dict(random.sample( suggested_quest_ans.items(), 3 ))
+        # else:
+        #     suggested_quest_ans = dict(suggested_quest_ans.items())
         return suggested_quest_ans 
     
     

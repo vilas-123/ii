@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://thelightapp.com"
+//serverUrl = "wss://thelightapp.com"
 
 var socket = io.connect(serverUrl);
 
@@ -857,14 +857,19 @@ $(window).on('click', function(){
 
   }
 
+  var HiddenDivHeight = 0;
   function buildRecieved(message) {
     $(".typing").remove();
     console.log('recieving: ', message.text.length);
 
+    $('.hiddenDiv').append(message.text);
+    HiddenDivHeight = $('.hiddenDiv').height();
+    console.log('hiddenHeight' , HiddenDivHeight);
+
     var msgHtml = ''
-    //if(message.text.length < 400) {
+    if(HiddenDivHeight > 200) {
         if (message.text.trim()) {
-            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
+            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="#" class="readMoreBtn">Read More..</a></div>';            
             // if(owner === 'Bot'){
             // msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
@@ -872,20 +877,23 @@ $(window).on('click', function(){
             //     msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="agent-name">'+owner+'</span><span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
         }
-    //}else{
-    //    msgHtml = '<div id="mydiv" class="smallChat"> <p>' + message.text + '</p></div><a id="myclick" class="morelink" href="#">read more</a>';
-        myclick = $('#myclick');
-    //}
-    message.text  = msgHtml
+    }else{        
+           msgHtml ='<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
+           myclick = $('#myclick');
+    }
+    message.text  = msgHtml;
+    $('.hiddenDiv').html('');
     var old_offset = $("#content").prop('scrollHeight');
     $content.append(buildHTML.them(message.text));
     safeText(message.text, getCurrentTime());
     animateText();
 
+
     setTimeout(function () {
          scrollBottom(old_offset);},50);
 
   }
+  
   inital();
  // resize textbox
   function resize_all(){
@@ -1178,7 +1186,8 @@ $(window).on('click', function(){
     console.log("\n person_name_val = ", person_name);
 
     if (!company_name){
-        $(".logo_middle").html("");
+        $(".logo_middle1").html("");
+        $(".logo_left").html("");
     }
     if (company_name !== show_comp_name ) {
         show_comp_name = company_name
@@ -1186,7 +1195,8 @@ $(window).on('click', function(){
         $("#comp_btn_out").remove();
         if (company_name) {
             console.log("comp context: ", logo_path);
-            $(".logo_middle").html("")
+            $(".logo_middle1").html("");
+            $(".logo_left").html("");
             if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;'></img>") }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
@@ -1231,7 +1241,8 @@ $(window).on('click', function(){
         var val = $(this).attr('data-value');
         $("#comp_btn_out").remove();
         logo_path = "";
-        clearHtml()
+        clearHtml();
+        $('.logo_middle1 , .logo_left').html('');
         removeName(val, "company_name");
 
   });
@@ -1239,6 +1250,7 @@ $(window).on('click', function(){
   $(document).on('click','#prsn_btn_inner', function(){
         var val = $(this).attr('data-value');
         $("#prsn_btn_out").remove();
+        $('.logo_middle1 , .logo_left').html('');
         removeName(val, "person_name");
   });
 

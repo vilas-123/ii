@@ -40,7 +40,7 @@
                 "geographic":["q1"],
                 "recent_development":["q7","q9","q30"],
                 "people" : ["q21", "q25", "q23"],
-                "ict": ["q17","q22","q31"],
+                "ict": ["q17","q22"],
                 "swot":["q13","q14","q15","q16"],
                 "strategy" : ["q12"],
                 "vendor" : ["q33"],

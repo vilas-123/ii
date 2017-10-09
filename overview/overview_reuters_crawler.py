@@ -48,10 +48,12 @@ class GetReutersData(object):
             company_id = company_dict[0]["id"]
             site_link = company_dict[0]["site_link"].get("reuters", "")
             ticker =  company_dict[0].get("ticker","")
-            ticker_list = ticker.split(",")
+            ticker_list = filter(None, ticker.split(",")) #change
 
         if crawl_status:
             data_dict["fresh_data"] = True
+            print ticker_list
+            reuter_link = ""
             try:
                 for ticker_name in ticker_list:
                     company_overview_data = ""
@@ -85,8 +87,8 @@ class GetReutersData(object):
 
                 overview_json = json.load(open("./overview/overview.json", "r"))
                 overview_json["overview"]["description"]  =  company_overview_data
-                overview_json["source_link"].append(reuter_link)
-                
+                if company_overview_data: #change
+                    overview_json["source_link"].append(reuter_link) #change
                 if "description" in overview_json["overview"] and overview_json["overview"]["description"]:
                     overview_json["overview"]["description"] = overview_json["overview"]["description"].replace('"', '&quot;')
                     overview_json["overview"]["summarized_description"] = self.summarize_obj.run(overview_json["overview"]["description"])

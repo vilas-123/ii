@@ -1474,8 +1474,8 @@ socket.on("connected", function(data) {
       });
 
     socket.on("contexts_name_to_ui_processor", function(redis_data, session_id){
-        // console.log("contexts=======>",redis_data)
-        emitToAllSockets(session_id, data.user_id, 'normal', {redis_data:redis_data, session_id:session_id}, "contexts_name_to_ui");
+         //console.log("contexts=======>",redis_data.query_details.user_id, session_id)
+        emitToAllSockets(session_id, redis_data.query_details.user_id, 'normal', {redis_data:redis_data, session_id:session_id}, "contexts_name_to_ui");
         io.to(session_id).emit("contexts_name_to_ui", {redis_data:redis_data, session_id:session_id});
     });
 
@@ -1491,7 +1491,7 @@ socket.on("connected", function(data) {
                   redis_obj.company_name = [];
               }
               redisclient.set(sId, JSON.stringify(redis_obj));
-              emitToAllSockets(sId, redis_obj.user_id, 'normal', {redis_data:redis_data}, "contexts_name_to_ui");
+              emitToAllSockets(sId, redis_obj.query_details.user_id, 'normal', {redis_data:redis_obj, session_id:sId}, "contexts_name_to_ui");
           });
       });
 

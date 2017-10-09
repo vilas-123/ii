@@ -51,6 +51,7 @@ class SuggestQuest(object):
                     original_quest = self.domain_quest["questions"][quest]["key"]
                     quest_var = self.domain_quest["questions"][quest]["key_var"]
                     for variation in quest_var:
+                        variation = variation.lower().strip()
                         if domain_name in ["people"]:
                             answer_text, _, catched_keywords2, domain_data[domain_name]["json_data"], attributes = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], redis_data_bot, variation, session_id)
                         else:

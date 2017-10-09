@@ -29,7 +29,7 @@
         "q27" : {"key":"How many employees are working in this company?", "key_var": ["Total number of employees"]},
         "q28" : {"key":"What is the foundation date of this company?", "key_var": ["Foundation date"]},
         "q29" : {"key":"Give me sister concern of this company", "key_var": ["sister concern of this company"]},
-        "q30" : {"key":"Would you like to know focus area of this company", "key_var": ["Focus area"]},
+        "q30" : {"key":"Would you like to know focus area of this company?", "key_var": ["Focus area"]},
         "q31" : {"key":"What is country wise ict spendings?", "key_var": ["Country wise ict spendings"]},
         "q32" : {"key":"What is country wise revenue?", "key_var": ["Country wise revenue"]},
         "q33" : {"key":"Show me all vendors of this company", "key_var": ["All vendors"]}
@@ -38,7 +38,7 @@
     "all_questions": {
                 "overview" : ["q3","q4","q5","q2","q27","q28","q29"],
                 "geographic":["q1"],
-                "recent_development":["q7", "q9"],
+                "recent_development":["q7","q9","q30"],
                 "people" : ["q21", "q25", "q23"],
                 "ict": ["q17","q22","q31"],
                 "swot":["q13","q14","q15","q16"],

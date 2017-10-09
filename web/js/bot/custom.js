@@ -115,6 +115,26 @@ $(document).ready(function() {
 
     });
 
+    //sharepoint container height managed
+    // var sharpointHeight = $('.sharepoint_readMore').height();
+    // if(sharpointHeight > 200){
+    //   $('.sharepoint_readMore').show();
+    // }
+    
+    var readMore = 0;
+    $(document).on('click', '.sharepoint_readMore' , function(){
+      if(readMore == 0){
+        $(this).text('Read less');
+        $('.sharepoint_container').css({'max-height':'auto'});
+        readMore = 1;
+      }else if(readMore == 1){
+        $(this).text('Read more');
+        $('.sharepoint_container').css({'max-height':'200px'});
+        readMore = 0;
+      }
+      
+    });
+
     //fireworksgif animation on like button
     // function generateRandom() {
     //   var num = Math.floor(Math.random() * 400);

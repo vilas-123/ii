@@ -332,7 +332,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   left: auto;
   float: right;*/}
 
-.logoTop img , ..logo_middle img{width: 100px!important; height: 100px!important;}
+.logoTop img , .logo_middle img{width: 100px!important; height: 100px!important;}
 
 .highcharts-background{
   background: transparent;
@@ -344,7 +344,9 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .wrapper .inner::-webkit-scrollbar {
   width: 0 !important;
 }
-
+.wrapper .inner {
+  position: relative;
+}
 .wrapper .inner .content {
   /*padding: 10px 10px 0px 10px;
   position: relative;
@@ -356,9 +358,9 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   height: calc(100% - 135px);*/
 width: 100%;
    overflow: auto;
-   height: 100%;
+   max-height: 100%;
    padding: 10px 10px 0px 0px;
-   /*position: absolute;*/
+   position: absolute;
    bottom: 10px;
    }
 .nav {
@@ -1260,30 +1262,35 @@ background-repeat: no-repeat!important;}
     /*background: url(../../images/bot/left-cloud.png);*/
     left: -47px;
     bottom: -1px;
+    -webkit-backface-visibility: hidden;
     animation: floating01 3s linear 1s infinite alternate;}
 #cloud2 {width: 57px;
     height: 34px;
     /*background: url(../../images/bot/right-cloud.png);*/
     right: 75px;
     bottom: 21px;
+    -webkit-backface-visibility: hidden;
     animation: floating 3s linear 1s infinite alternate;}
 #cloud3 {width: 116px;
     height: 74px;
     /*background: url(../../images/bot/right-big-cloud.png);*/
     right: -41px;
     bottom: -29px;
+    -webkit-backface-visibility: hidden;
     animation: floating01 3s linear 1s infinite alternate;}
 #sun_moon {width: 70px;
     height: 70px;
     /*background: url(../../images/bot/sun.png);*/
     right: 31px;
     bottom: -27px;
+    -webkit-backface-visibility: hidden;
     animation: rotate 3s 1s linear infinite alternate;}
 
 .bubbles {padding: 10px;
     position: relative;
     overflow: visible;
     margin-left: 22px;
+    -webkit-backface-visibility: hidden;
     float: left;}
 
 .bubble {width: 2px;
@@ -1292,6 +1299,7 @@ background-repeat: no-repeat!important;}
     background-color: #FEFEFE;
     border-radius: 50px;
     margin-bottom: 10px;
+    -webkit-backface-visibility: hidden;
     position: absolute;}
 
 @keyframes bubbles {

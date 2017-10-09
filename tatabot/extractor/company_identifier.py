@@ -177,6 +177,12 @@ class CompanyIdentifier(object):
     def getCompany(self, query, channel):
         query = re.sub('\s+',' ',query.lower().strip())
         original_query = query
+        
+        lemmatize_query = [ self.lemmatizer.lemmatize(i) for i in query.split() ]
+
+        if set(lemmatize_query) <= set(self.exclude_nouns):
+            query = ""
+        
         # tmp_sent= []
         # exclude_nouns = list(set([ self.stm.stem(singularize(i)) for word in self.black_list for i in word.split()]))
         # for i in word_tokenize(query):
@@ -188,7 +194,7 @@ class CompanyIdentifier(object):
         company_name = ""
         person_name = ""
         company_mapped = ""
-        if not self.allStopwordQuery(query):
+        if query and not self.allStopwordQuery(query):
             regex_focus_keywords = self.regexCompany(query)
             nltk_focus_keywords = self.nltkCompany(query)
             print "REGEX: ", regex_focus_keywords

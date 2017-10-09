@@ -127,7 +127,7 @@ $(document).ready(function() {
         $(this).text('Read less');
         $('.sharepoint_container').css({'max-height':'auto'});
         readMore = 1;
-      }else if(){
+      }else if(readMore == 1){
         $(this).text('Read more');
         $('.sharepoint_container').css({'max-height':'200px'});
         readMore = 0;

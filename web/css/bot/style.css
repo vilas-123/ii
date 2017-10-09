@@ -317,22 +317,8 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
     float: left;
 }
 
-.logo_middle{
-  /*margin: auto;
-  margin-top: 180px;
-  width:150px;
-  height: 150px;*/
-}
-.logoTop {
-  /*width: 75px;
-  height: 75px;
-  margin: 40px 0 20px 0;
-  position: static;
-  top: auto;
-  left: auto;
-  float: right;*/}
 
-.logoTop img , ..logo_middle img{width: 100px!important; height: 100px!important;}
+.logoTop img , .logo_left img{width: 100px!important; height: 100px!important;}
 
 .highcharts-background{
   background: transparent;
@@ -344,7 +330,9 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .wrapper .inner::-webkit-scrollbar {
   width: 0 !important;
 }
-
+.wrapper .inner {
+  position: relative;
+}
 .wrapper .inner .content {
   /*padding: 10px 10px 0px 10px;
   position: relative;
@@ -356,9 +344,9 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   height: calc(100% - 135px);*/
 width: 100%;
    overflow: auto;
-   height: 100%;
+   max-height: 100%;
    padding: 10px 10px 0px 0px;
-   /*position: absolute;*/
+   position: absolute;
    bottom: 10px;
    }
 .nav {
@@ -1132,7 +1120,7 @@ a.tataCommunicationLogo {
      height: 72%;
 }
 .bottom {
-  width: 100%;
+  width: 100%!important;
     position: absolute;
     bottom: 30px;
     height: auto!important;
@@ -1260,30 +1248,35 @@ background-repeat: no-repeat!important;}
     /*background: url(../../images/bot/left-cloud.png);*/
     left: -47px;
     bottom: -1px;
+    -webkit-backface-visibility: hidden;
     animation: floating01 3s linear 1s infinite alternate;}
 #cloud2 {width: 57px;
     height: 34px;
     /*background: url(../../images/bot/right-cloud.png);*/
     right: 75px;
     bottom: 21px;
+    -webkit-backface-visibility: hidden;
     animation: floating 3s linear 1s infinite alternate;}
 #cloud3 {width: 116px;
     height: 74px;
     /*background: url(../../images/bot/right-big-cloud.png);*/
     right: -41px;
     bottom: -29px;
+    -webkit-backface-visibility: hidden;
     animation: floating01 3s linear 1s infinite alternate;}
 #sun_moon {width: 70px;
     height: 70px;
     /*background: url(../../images/bot/sun.png);*/
     right: 31px;
     bottom: -27px;
+    -webkit-backface-visibility: hidden;
     animation: rotate 3s 1s linear infinite alternate;}
 
 .bubbles {padding: 10px;
     position: relative;
     overflow: visible;
     margin-left: 22px;
+    -webkit-backface-visibility: hidden;
     float: left;}
 
 .bubble {width: 2px;
@@ -1292,6 +1285,7 @@ background-repeat: no-repeat!important;}
     background-color: #FEFEFE;
     border-radius: 50px;
     margin-bottom: 10px;
+    -webkit-backface-visibility: hidden;
     position: absolute;}
 
 @keyframes bubbles {
@@ -1452,3 +1446,33 @@ z-index: 9999; display: none;}
 
 .keyPeople ul li {float: left; width: 80px; float: right;}
 .keyPeople ul li:first-child {width: 70%;float: left;}
+.readMoreBtn  {float: right;}
+.hiddenDiv {width: 35%; position: fixed; opacity:0;}
+.logo_middle1 {width: 100px; height: 100px; margin: 35% 0 0 45%; position: absolute;}
+
+
+/*==========  Mobile First Method  ==========*/
+
+    /* Custom, iPhone Retina */ 
+    @media only screen and (min-width : 320px) {
+      .hiddenDiv {width: 90%;}
+    }
+
+    /* Extra Small Devices, Phones */ 
+    @media only screen and (min-width : 480px) {
+      .hiddenDiv {width: 90%;}
+    }
+
+    /* Small Devices, Tablets */
+    @media only screen and (min-width : 768px) {
+      .hiddenDiv {width: 35%;}
+    }
+
+    /* Medium Devices, Desktops */
+    @media only screen and (min-width : 992px) {
+      .hiddenDiv {width: 35%;}
+    }
+
+    /* Large Devices, Wide Screens */
+    @media only screen and (min-width : 1200px) {
+    }

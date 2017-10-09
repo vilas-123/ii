@@ -115,6 +115,21 @@ $(document).ready(function() {
 
     });
 
+    //sharepoint container height managed    
+    var readMore = 0;
+    $(document).on('click', '.readMoreBtn' , function(){
+      if(readMore == 0){
+        $(this).text('Read less..');
+        $(this).parents('.bot-chat').find('.well').css({'height':'auto'});
+        readMore = 1;
+      }else if(readMore == 1){
+        $(this).text('Read more..');
+        $(this).parents('.bot-chat').find('.well').css({'height':'200px'});
+        readMore = 0;
+      }
+      
+    });
+
     //fireworksgif animation on like button
     // function generateRandom() {
     //   var num = Math.floor(Math.random() * 400);

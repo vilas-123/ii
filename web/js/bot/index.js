@@ -124,7 +124,7 @@ function clearHtml() {
         console.log("tab_data", tab_data);
         var source_links = "Source Link(s): ";
         for (var link_index in tab_data.source_link){
-            var source_number = parseInt(link_index)+1;
+            
             var slink = (tab_data.source_link)[link_index];
 
             if (!(slink.indexOf("http://") !==-1 || slink.indexOf("https://") !==-1)) {
@@ -132,9 +132,15 @@ function clearHtml() {
                 if (slink.indexOf("www.") ==-1) {
                     prefix+= "www."
                 }
-                slink = prefix+slink;
+                if (slink) {
+                    slink = prefix+slink;
+                }
+
             }
-            source_links += `<a href="` +slink+ `" target="_blank"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+            if (slink) {
+                var source_number = parseInt(link_index)+1;
+                source_links += `<a href="` +slink+ `" target="_blank"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+            }
         }
 
         $(".source_links").html(source_links);

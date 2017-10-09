@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://thelightapp.com"
+//serverUrl = "wss://thelightapp.com"
 
 var socket = io.connect(serverUrl);
 
@@ -1186,7 +1186,8 @@ $(window).on('click', function(){
     console.log("\n person_name_val = ", person_name);
 
     if (!company_name){
-        $(".logo_middle").html("");
+        $(".logo_middle1").html("");
+        $(".logo_left").html("");
     }
     if (company_name !== show_comp_name ) {
         show_comp_name = company_name
@@ -1194,7 +1195,8 @@ $(window).on('click', function(){
         $("#comp_btn_out").remove();
         if (company_name) {
             console.log("comp context: ", logo_path);
-            $(".logo_middle").html("")
+            $(".logo_middle1").html("");
+            $(".logo_left").html("");
             if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;'></img>") }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
@@ -1239,7 +1241,8 @@ $(window).on('click', function(){
         var val = $(this).attr('data-value');
         $("#comp_btn_out").remove();
         logo_path = "";
-        clearHtml()
+        clearHtml();
+        $('.logo_middle1 , .logo_left').html('');
         removeName(val, "company_name");
 
   });
@@ -1247,6 +1250,7 @@ $(window).on('click', function(){
   $(document).on('click','#prsn_btn_inner', function(){
         var val = $(this).attr('data-value');
         $("#prsn_btn_out").remove();
+        $('.logo_middle1 , .logo_left').html('');
         removeName(val, "person_name");
   });
 

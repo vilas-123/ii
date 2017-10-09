@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://thelightapp.com"
+//serverUrl = "wss://thelightapp.com"
 
 var socket = io.connect(serverUrl);
 
@@ -1356,7 +1356,7 @@ $(document).ready(function () {
       redis_obj = data.redis_data;
       sid = data.session_id;
     }
-    //console.log("====>", redis_obj)
+    console.log("====>", redis_obj)
     if(redis_obj){
       var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
@@ -1364,9 +1364,11 @@ $(document).ready(function () {
 
     console.log("\n company_name = ", show_person_name);
     console.log("\n person_name_val = ", person_name);
+    console.log("\n logoPath = ", logo_path);
 
     if (!company_name){
-        $(".logo_middle").html("");
+        $(".logo_middle1").html("");
+        $(".logo_left").html("");
     }
     if (company_name !== show_comp_name ) {
         show_comp_name = company_name
@@ -1374,9 +1376,13 @@ $(document).ready(function () {
         $("#comp_btn_out").remove();
         if (company_name) {
             console.log("comp context: ", logo_path);
-            $(".logo_middle").html("")
+            $(".logo_middle1").html("");
+            $(".logo_left").html("");
 
-            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>") }
+            if (logo_path){  
+              $(".logo_middle1").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>");
+              $(".logo_left").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>");
+            }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
@@ -1421,15 +1427,19 @@ $(document).ready(function () {
         var val = $(this).attr('data-value');
         $("#comp_btn_out").remove();
         logo_path = "";
-        clearHtml()
+        clearHtml();
+        show_comp_name = "";
         removeName(val, "company_name");
+        $('.logo_middle1 , .logo_left').html('');
 
   });
 
   $(document).on('click','#prsn_btn_inner', function(){
         var val = $(this).attr('data-value');
         $("#prsn_btn_out").remove();
+        show_person_name = "";
         removeName(val, "person_name");
+        $('.logo_middle1 , .logo_left').html('');
   });
 
   $('.dwnld-btn').on('click',function(e){

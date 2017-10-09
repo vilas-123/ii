@@ -317,22 +317,8 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
     float: left;
 }
 
-.logo_middle{
-  /*margin: auto;
-  margin-top: 180px;
-  width:150px;
-  height: 150px;*/
-}
-.logoTop {
-  /*width: 75px;
-  height: 75px;
-  margin: 40px 0 20px 0;
-  position: static;
-  top: auto;
-  left: auto;
-  float: right;*/}
 
-.logoTop img , .logo_middle img{width: 100px!important; height: 100px!important;}
+.logoTop img , .logo_left img{width: 100px!important; height: 100px!important;}
 
 .highcharts-background{
   background: transparent;
@@ -1134,7 +1120,7 @@ a.tataCommunicationLogo {
      height: 72%;
 }
 .bottom {
-  width: 100%;
+  width: 100%!important;
     position: absolute;
     bottom: 30px;
     height: auto!important;
@@ -1462,6 +1448,7 @@ z-index: 9999; display: none;}
 .keyPeople ul li:first-child {width: 70%;float: left;}
 .readMoreBtn  {float: right;}
 .hiddenDiv {width: 35%; position: fixed; opacity:0;}
+.logo_middle1 {width: 100px; height: 100px; margin: 35% 0 0 45%; position: absolute;}
 
 
 /*==========  Mobile First Method  ==========*/

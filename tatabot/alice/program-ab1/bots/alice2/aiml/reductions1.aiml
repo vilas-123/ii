@@ -1990,7 +1990,7 @@
 <template><srai>LANGUAGE</srai></template>
 </category>
 <category><pattern>DESCRIBE YOURSELF</pattern>
-<template>I am TATA MI Bot. I'm here to help you with marketing insights. You can ask me information on any company that comes to mind.</template>
+<template>I am TATA ASMI Bot. I'm here to help you with marketing insights. You can ask me information on any company that comes to mind.</template>
 </category>
 <category>
     <pattern>^ TELL ^ JOKE ^</pattern>

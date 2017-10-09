@@ -1336,10 +1336,12 @@ $(document).ready(function () {
 
   socket.on('contexts_name_to_ui', function(data){
     var redis_obj;
-    var session_id;
-    if (data) {
-      redis_obj = data.redis_obj;
+    var sid;
+    if (data && data.redis_data && data.session_id) {
+      redis_obj = data.redis_data;
+      sid = data.session_id;
     }
+    //console.log("====>", redis_obj)
     if(redis_obj){
       var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name

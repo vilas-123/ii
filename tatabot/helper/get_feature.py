@@ -1129,7 +1129,6 @@ def recentDevFeatures(recent_json, user_query, comp_data, proactive_flag=False):
     pre_fix = ""
     attr_inner_key = []
     try:
-
         if re.findall(r"(trending|popular|mostly|intents?|interests?|trend|searching|focus)" , user_query):
             if "intent_data" in recent_dev_json:
                 pre_fix = "Popular interest for " + company_name + " are as follows :"
@@ -1206,6 +1205,9 @@ def recentDevFeatures(recent_json, user_query, comp_data, proactive_flag=False):
     }
     if attr_inner_key == ["recent_development"] and response_text:
         response_text = "These are the recent developments"
+    elif attr_inner_key == ["intent_data"] and response_text:
+        response_text = "These are the focus areas of the company"
+        
     return response_text,attributes, returnvalue
 
 def handleSourceLink(data):

@@ -106,16 +106,19 @@ class SourceLogins():
                 failed_counter = json.load(f)
                 failed_counter = failed_counter["counter"]
         try:
-            if failed_counter < 3:
+            if failed_counter < 3 and False: #hardcoding to stop hitting discover change later
                 print "hitting url"
-                req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
-                print "Logged in discover"
+                res = req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
+                if res.status_code != 200:
+                    failed_counter += 1
+                    with open("common/session_files/discover_failed_counter.json", "w") as f:
+                        json.dump({"counter" : failed_counter},f)
+                else:
+                    print "Logged in discover"
             else:
                 print "WARNING : Failed attempts limit exceeded for Discover. Please reset password."
         except Exception as e:
-            failed_counter += 1
-            with open("common/session_files/discover_failed_counter.json", "w") as f:
-                json.dump({"counter" : failed_counter},f)
+            
             print "Error in Discover Login:\n", traceback.format_exc()
         return req_obj
     

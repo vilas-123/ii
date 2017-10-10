@@ -92,6 +92,8 @@ class TataChatProcessor(object):
             self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
             self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
             self.req_obj_agent3 = pickle.loads(self.getPickleDumpsVal(login_obj.get("agent3","")))
+        self.gm_client.submit_job(str(self.config["login_request"]), json.dumps({}), background= True)
+
 
     def getPickleDumpsVal(self, value):
         if not value:

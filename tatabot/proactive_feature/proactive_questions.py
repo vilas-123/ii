@@ -1,7 +1,7 @@
 import json
 import re
 import random
-from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, personQueries
+from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, personQueries, vendorFeature
 from common.platform_redis import PlatfromCacheDb
 
 class SuggestQuest(object):
@@ -19,7 +19,8 @@ class SuggestQuest(object):
             "finance" : financeFeature,
             "strategy" : strategyFeature,
             "recent_development" : recentDevFeatures,
-            "people": personQueries
+            "people": personQueries,
+            "vendor": vendorFeature
         }
     
     def proactiveFeatures(self, classifier_label, company_id,comp_data, catched_keywords, session_id= "", redis_data_bot={}):
@@ -41,6 +42,7 @@ class SuggestQuest(object):
 
     def domainTipOff(self, domain_data, comp_data, domain, catched_keywords1, session_id, redis_data_bot): #pass domain_data as dict and key will be like swot , recent development
         suggested_quest_ans = {}
+        
         attributes = ""
         for domain_name , domain_quests in self.domain_quest["all_questions"].items():
             if domain_name in domain_data:
@@ -49,10 +51,11 @@ class SuggestQuest(object):
                     original_quest = self.domain_quest["questions"][quest]["key"]
                     quest_var = self.domain_quest["questions"][quest]["key_var"]
                     for variation in quest_var:
+                        variation = variation.lower().strip()
                         if domain_name in ["people"]:
                             answer_text, _, catched_keywords2, domain_data[domain_name]["json_data"], attributes = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], redis_data_bot, variation, session_id)
                         else:
-                            answer_text, attributes, catched_keywords2 = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], variation, comp_data)
+                            answer_text, attributes, catched_keywords2 = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], variation, comp_data, proactive_flag = True)
                         
                         if answer_text:
                             if list(set(catched_keywords1)-set(catched_keywords2)) or not catched_keywords1:
@@ -64,10 +67,10 @@ class SuggestQuest(object):
                                     suggested_quest_ans[original_quest]["replica_data"] = domain_data[domain_name]["replica_data"]
                                     break
                             
-        if len(suggested_quest_ans)>2:
-            suggested_quest_ans = dict(random.sample( suggested_quest_ans.items(), 3 ))
-        else:
-            suggested_quest_ans = dict(suggested_quest_ans.items())
+        # if len(suggested_quest_ans)>2:
+        #     suggested_quest_ans = dict(random.sample( suggested_quest_ans.items(), 3 ))
+        # else:
+        #     suggested_quest_ans = dict(suggested_quest_ans.items())
         return suggested_quest_ans 
     
     

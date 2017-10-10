@@ -3,9 +3,16 @@
 		"finance",
     "income",
     "revenue",
-    "profit"
+    "profit",
+		"financial insight",
+		"financial insights",
+		"financial outcomes",
+		"financial outcome"
   ],
   "ict": [
+		"ict spendings",
+		"ict spending",
+		"ict spend",
     "spending",
     "expenditure",
     "expense",
@@ -95,7 +102,9 @@
   ],
   "recent_development": [
     "merger",
-    "acquisition"
+    "acquisition",
+		"focus area",
+		"intent data"
   ],
   "vendor":[
 	"vendor"

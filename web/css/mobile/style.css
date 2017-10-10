@@ -317,7 +317,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   left: auto; 
   float: right;*/}
 
-.logoTop img {width: 40px!important; height: 40px!important;}
+.logoTop img , .logo_left img {width: 40px!important; height: 40px!important;}
 
 .highcharts-background{
   background: transparent;
@@ -1148,7 +1148,7 @@ a.tataCommunicationLogo {
      height: 72%;
 }
 .bottom {
-  width: 100%;
+    width: 100%!important;
     position: absolute;
     bottom: 10px;
     height: auto!important;
@@ -1269,24 +1269,28 @@ background-repeat: no-repeat!important;}
     /*background: url(../../images/bot/left-cloud.png);*/
     left: -47px;
     bottom: -1px;
+    -webkit-backface-visibility: hidden;
     animation: floating01 3s linear 1s infinite alternate;}
 #cloud2 {width: 57px;
     height: 34px;
     /*background: url(../../images/bot/right-cloud.png);*/
     right: 75px;
     bottom: 21px;
+    -webkit-backface-visibility: hidden;
     animation: floating 3s linear 1s infinite alternate;}
 #cloud3 {width: 116px;
     height: 74px;
     /*background: url(../../images/bot/right-big-cloud.png);*/
     right: -41px;
     bottom: -29px;
+    -webkit-backface-visibility: hidden;
     animation: floating01 3s linear 1s infinite alternate;}
 #sun_moon {width: 70px;
     height: 70px;
     /*background: url(../../images/bot/sun.png);*/
     right: 31px;
     bottom: -27px;
+    -webkit-backface-visibility: hidden;
     /*animation: rotate 3s 1s linear infinite alternate;*/
     /*animation: rotate2 17s 1s linear infinite;*/
   }
@@ -1295,7 +1299,8 @@ background-repeat: no-repeat!important;}
     position: relative;
     overflow: visible;
     margin-left: 22px;
-    float: left;} 
+    float: left;
+  -webkit-backface-visibility: hidden;} 
 
 .bubble {width: 2px;
     left: -20px;
@@ -1303,7 +1308,8 @@ background-repeat: no-repeat!important;}
     background-color: #FEFEFE;
     border-radius: 50px;
     margin-bottom: 10px;
-    position: absolute;}
+    position: absolute;
+  -webkit-backface-visibility: hidden;}
 
 @keyframes bubbles {
     0%   {transform: translate(-5px, 0px) scale(1,1);  opacity: 1;}
@@ -1479,3 +1485,5 @@ display: none;}
 
 .keyPeople ul li {float: left; width: 80px; float: right;}
 .keyPeople ul li:first-child {width: 70%;float: left;} 
+.readMoreBtn  {float: right;}
+.hiddenDiv {width: 80%; position: fixed; opacity:0;}

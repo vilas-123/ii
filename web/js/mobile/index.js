@@ -35,7 +35,8 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-// serverUrl = "wss://thelightapp.com"
+//serverUrl = "wss://thelightapp.com"
+
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -99,10 +100,16 @@ function clearHtml() {
     $('.opportunities').hide();
     $('.threats').hide();
     $('.strategy_sect').hide();
-    $('#stratergy_div').html("");
+    $('#stratergy_div').html('<div class="item active"></div> <!--/item-->');
+
+    $(".keyfact-table").hide();
+    $("#overview_table").html("");
     $('#the-canvas').html('');
     $('#pdf_show').hide();
-    
+    $('.keyPeople_wrapper').html('');
+    $('.keyPeople_wrapper').hide();
+
+
   }
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
@@ -228,25 +235,25 @@ function botFeedback(feedback_val){
     var choice = $('#feedback_text').attr('data-choice');
     var tab_name = $('#feedback_text').attr('data-sec');
     var key_name = $('#feedback_text').attr('data-key');
+    var key_points = $('#key_points').val();
+    var source = $('#source_url').val();
+    if (choice && tab_name && key_name) {
+      var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
+                      "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
+                      "data_json": data_json, "replica_json": replica_json, "key_points":key_points, "source":source }
 
-    console.log("feedback_val", feedback_val, "choice", choice, "key_name", key_name, "tab_name", tab_name);
+      // console.log("data", data)
+      socket.emit('bot_feedback_data_from_ui',data);
 
-    var data = { "operation_value":choice,  "tab_name": tab_name, "key_name": key_name,
-                    "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
-                    "data_json": data_json, "replica_json": replica_json}
-
-    console.log("data", data)
-    socket.emit('bot_feedback_data_from_ui',data);
-
-    $('.alert-success').fadeIn("slow");
-    $(this).prop("disabled",true);
-    setTimeout(function(){
-        $('.alert-success').fadeOut();
-        $('#feedback_submit').prop("disabled",false);
-        //$('#feedback_modal').modal('hide');
-        resetAttributes();
-    },200);
-
+      $('.alert-success').fadeIn("slow");
+      $(this).prop("disabled",true);
+      setTimeout(function(){
+          $('.alert-success').fadeOut();
+          $('#feedback_submit').prop("disabled",false);
+          //$('#feedback_modal').modal('hide');
+          resetAttributes();
+      },200);
+    }
 }
 
 
@@ -309,6 +316,15 @@ socket.on('disconnect', function(msg) { //disconnect event
     stats = {status: false};
     changeStats(stats);
 });
+
+
+socket.on('download_selected_ppt_bot', function(data) { //disconnect event
+    if(data && data.link)
+        window.open(data.link, '_blank');
+
+});
+
+
 
 function removeName(sid, context_name) {
     console.log("socket id removal  happens: ", sid,context_name);
@@ -403,7 +419,7 @@ var Messenger = function () {
  */
 
 
-function viewPdf(url){
+function viewPdf(url, file_name, type){
   if (url) {
 
     try {
@@ -414,10 +430,19 @@ function viewPdf(url){
       $("#pdf_show").show();
       // var url = '23Aug2016_Tata Steel_Stock Analysis Study.pdf';
       // set pageNum to select button
-      $('.sel-ppt-btn').attr('data-page',url);
+      $('.sel-ppt-btn').show();
+      $('.sel-ppt-btn').attr('data-page',file_name);
+      $('.sel-ppt-btn').attr('data-path',url);
+
+      if (type == "normal") {
+          $('.sel-ppt-btn').hide();
+      }
 
       // The workerSrc property shall be specified.
       PDFJS.workerSrc = 'js/pdf.worker.js';
+      $('#the-canvas').remove();
+
+        $('.canvas_container').append("<canvas id='the-canvas'></canvas>");
 
       var pdfDoc = null,
         pageNum = 1,
@@ -427,18 +452,32 @@ function viewPdf(url){
         canvas = document.getElementById('the-canvas');
         console.log(canvas);
         var ctx = canvas.getContext('2d');
+      	var renderTask;
+      	$('.pdf_loader').show();
+
+
+        $('.pdfControls').hide();
+	      $('.canvas_container').hide();
+
 
       /**
       * Get page info from document, resize canvas accordingly, and render page.
       * @param num Page number.
       */
       function renderPage(num) {
-        $('.pdf_loader').hide();
-        $('.pdfControls').show();
-        $('.canvas_container').show();
+
+
+
       pageRendering = true;
       // Using promise to fetch the page
       pdfDoc.getPage(num).then(function(page) {
+	      $('.pdf_loader').hide();
+        $('.pdfControls').show();
+      	$('.canvas_container').show();
+      	if(renderTask){
+      	    renderTask.cancel();
+        }
+
         var viewport = page.getViewport(scale);
         canvas.height = viewport.height;
         canvas.width = viewport.width;
@@ -448,7 +487,7 @@ function viewPdf(url){
           canvasContext: ctx,
           viewport: viewport
         };
-        var renderTask = page.render(renderContext);
+        renderTask = page.render(renderContext);
 
         // Wait for rendering to finish
         renderTask.promise.then(function() {
@@ -508,14 +547,11 @@ function viewPdf(url){
       * Asynchronously downloads PDF.
       */
       var url2 = url.split('#')[0];
+      $('.download_current_Pdf').attr("file-name", url2);
       PDFJS.getDocument(url2).then(function(pdfDoc_) {
       pdfDoc = pdfDoc_;
       document.getElementById('page_count').textContent = pdfDoc.numPages;
 
-       $('.download_current_Pdf').on('click', function(e){
-           e.stopPropagation();
-           window.open(url2, '_blank');
-        });
 
       // Initial/first page rendering
       renderPage(pageNum);
@@ -571,7 +607,9 @@ clearHtml();
     $('.popOverlay').show();
     $(".logo_middle").addClass("logoTop")
     var data_file = $(this).attr("data_file");
-    viewPdf(data_file);
+    var data_type = $(this).attr("data_type");
+    var file_name = $(this).text();
+    viewPdf(data_file, file_name, data_type);
     // $("#pdf_show").html("");
     // $("#pdf_show").show();
     // setTimeout(function(){
@@ -587,8 +625,13 @@ clearHtml();
     var key;
     for(var row in data){      
         key = Object.keys(data[row]);
-        html +=  '<li class="pdfName">'+key+'</li>';
-        html +=  '<li class="selectedPageNo">'+data[row][key].join()+'</li>';
+        for(var sub_row in key) {
+             var file_name = key[sub_row].split("/");
+            html +=  '<li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
+            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li>';
+        }
+
+
     }
                                                            
     html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';
@@ -604,6 +647,15 @@ $(window).on('click', function(){
            $('#pdfContainer').hide();
            count_f=0;
   });
+ $('.download_current_Pdf').on('click', function(e){
+           e.stopPropagation();
+           var url = $(this).attr("file-name");
+           if(url) {
+                window.open(url, '_blank');
+           }
+
+        });
+
 
   $('#pdfContainer').on('click', function(e){
            e.stopPropagation();
@@ -653,7 +705,7 @@ $(window).on('click', function(){
     // event for select ppt slide
   $(document).on("click", ".sel-ppt-btn", function(){
 
-    var selected_file = $(this).attr("data-page");
+    var selected_file = $(this).attr("data-path");
     var selected_page = parseInt($(this).attr("data-page-no"));
     var ppt_data = localStorage.getItem("ppt_data");
     try {
@@ -729,14 +781,14 @@ $(window).on('click', function(){
   }
 
   function animateText() {
-    setTimeout(function () {
-     $content.find('.message-wrapper').last().find('.text-wrapper').addClass('animated fadeIn');
-    }, 350);
+    //setTimeout(function () {
+    //  $content.find('.message-wrapper').last().find('.text-wrapper').addClass('animated fadeIn');
+    //}, 350);
   }
 
   function urlify(text) {
 
-    console.log("\n urlify text = ",text);
+    //console.log("\n urlify text = ",text);
     var urlRegex = /(https?:\/\/[^\s]+)/g;
     if ( text.includes("<img src=")){
         return text;
@@ -805,14 +857,19 @@ $(window).on('click', function(){
 
   }
 
+  var HiddenDivHeight = 0;
   function buildRecieved(message) {
     $(".typing").remove();
     console.log('recieving: ', message.text.length);
 
+    $('.hiddenDiv').append(message.text);
+    HiddenDivHeight = $('.hiddenDiv').height();
+    console.log('hiddenHeight' , HiddenDivHeight);
+
     var msgHtml = ''
-    //if(message.text.length < 400) {
+    if(HiddenDivHeight > 200) {
         if (message.text.trim()) {
-            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
+            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="#" class="readMoreBtn">Read More..</a></div>';            
             // if(owner === 'Bot'){
             // msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
@@ -820,20 +877,23 @@ $(window).on('click', function(){
             //     msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="agent-name">'+owner+'</span><span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
         }
-    //}else{
-    //    msgHtml = '<div id="mydiv" class="smallChat"> <p>' + message.text + '</p></div><a id="myclick" class="morelink" href="#">read more</a>';
-        myclick = $('#myclick');
-    //}
-    message.text  = msgHtml
+    }else{        
+           msgHtml ='<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
+           myclick = $('#myclick');
+    }
+    message.text  = msgHtml;
+    $('.hiddenDiv').html('');
     var old_offset = $("#content").prop('scrollHeight');
     $content.append(buildHTML.them(message.text));
     safeText(message.text, getCurrentTime());
     animateText();
 
+
     setTimeout(function () {
          scrollBottom(old_offset);},50);
 
   }
+  
   inital();
  // resize textbox
   function resize_all(){
@@ -898,8 +958,18 @@ $(window).on('click', function(){
         if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
             messenger.recieve(received_obj.response_text);
         }else{
-          console.log(received_obj.response_text);
-            messenger.recieve(urlify(received_obj.response_text));
+            if (received_obj.answer_text) {
+                if (received_obj.type && received_obj.type == "user") {
+                    messenger.send(received_obj.answer_text);
+                } else {
+                    messenger.recieve(received_obj.answer_text);
+                }
+
+            } else {
+                messenger.recieve(urlify(received_obj.response_text));
+            }
+
+
         }
       }
     }
@@ -1101,7 +1171,12 @@ $(window).on('click', function(){
   });
 
 
-  socket.on('contexts_name_to_ui', function(redis_obj, sid){
+  socket.on('contexts_name_to_ui', function(data){
+    var redis_obj;
+    var session_id;
+    if (data) {
+      redis_obj = data.redis_obj;
+    }
     if(redis_obj){
       var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
@@ -1111,7 +1186,8 @@ $(window).on('click', function(){
     console.log("\n person_name_val = ", person_name);
 
     if (!company_name){
-        $(".logo_middle").html("");
+        $(".logo_middle1").html("");
+        $(".logo_left").html("");
     }
     if (company_name !== show_comp_name ) {
         show_comp_name = company_name
@@ -1119,7 +1195,8 @@ $(window).on('click', function(){
         $("#comp_btn_out").remove();
         if (company_name) {
             console.log("comp context: ", logo_path);
-            $(".logo_middle").html("")
+            $(".logo_middle1").html("");
+            $(".logo_left").html("");
             if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;'></img>") }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
@@ -1164,7 +1241,8 @@ $(window).on('click', function(){
         var val = $(this).attr('data-value');
         $("#comp_btn_out").remove();
         logo_path = "";
-        clearHtml()
+        clearHtml();
+        $('.logo_middle1 , .logo_left').html('');
         removeName(val, "company_name");
 
   });
@@ -1172,6 +1250,7 @@ $(window).on('click', function(){
   $(document).on('click','#prsn_btn_inner', function(){
         var val = $(this).attr('data-value');
         $("#prsn_btn_out").remove();
+        $('.logo_middle1 , .logo_left').html('');
         removeName(val, "person_name");
   });
 
@@ -1187,6 +1266,7 @@ $(window).on('click', function(){
         var comp_data = $(this).attr('comp-data');
         var comp_name = $(this).attr('comp-name');
         var selection_type = $(this).attr('selection-type');
+        var value = $(this).attr('data-value');
 
         console.log(comp_data, comp_name,selection_type);
         var header_text = "";
@@ -1196,11 +1276,14 @@ $(window).on('click', function(){
         var time_stamp = date.getTime();
         time_stamp = time_stamp /1000;
         clearHtml()
-        var dataTosSend = {'query': comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
+        var dataTosSend = {'query': comp_name,'btn_data':comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
+        if (value){
+            dataTosSend['mapping_value'] = value
+        }
         socket.emit('message_bot', dataTosSend);
 
         var company_header_text = ["I'm really glad to know that you are looking for ","I'd be glad to help you for collecting information about "];
-        var classifier_header_text = ["I would be glad to answer your query related to ","Tata MI Bot will be glad to answer your question regarding the ","I will be glad to assist your query related to ","I'm really glad to know that you are looking for "];
+        var classifier_header_text = ["I would be glad to answer your query related to ","Tata ASMI Bot will be glad to answer your question regarding the ","I will be glad to assist your query related to ","I'm really glad to know that you are looking for "];
 
         if (selection_type == "company") {
             header_text = company_header_text[Math.floor(Math.random()*company_header_text.length)];
@@ -1209,7 +1292,13 @@ $(window).on('click', function(){
             header_text = classifier_header_text[Math.floor(Math.random()*classifier_header_text.length)];
             }
 
-        messenger.send(comp_name);
+        //send required value of selected proactive question
+        if (selection_type == "proactive_question" && value) {
+            messenger.send(value);
+        }
+        else{
+            messenger.send(comp_name);
+        }
         $("input.company_list").attr("disabled", true);
         //$(".typing").remove();
         //$content.append(typingHtml);

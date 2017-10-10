@@ -23,21 +23,21 @@ function heading_processor(key){
     for1_html = '';
     var org_data = {};
     var swot_data = {};
-  
+
     if (checkObject(swot_json) && checkObject(swot_json.swot)) {
         swot_data = swot_json;
         //for (var key in swot_json.swot) {
             if (checkObject(swot_json.swot[key]))  {
                  $('.right_sec').show();
                  $('.popOverlay').show();
-                 $('.swot-sec').show();                 
+                 $('.swot-sec').show();
                  $('.swot-sec-overlay').hide();
 
                  console.log("swot_section");
 
                 if (key.indexOf("summarize") === -1) {
                     org_data[key] = swot_json.swot[key];
-                    
+
                 }
                 for1_html = swotHtml(swot_json.swot[key]);
                 var div_key = key.split("_")[0];
@@ -90,7 +90,7 @@ $(document).ready(function() {
     var chatHeader = $(".chatHeader").height();
     var Height =  (WindowHeight - chatHeader);
 
-      
+
       $(".chat-window").height(Height - 30);
       $(".right_sec , .wrapper_graph").height(WindowHeight - 40);
       $('.rightCol').height(WindowHeight);
@@ -136,7 +136,20 @@ $(document).ready(function() {
   $('#sun_moon').css('right' , '-200px').animate({'right':'31px'} , 3500);
 
 
-
+//sharepoint container height managed    
+    var readMore = 0;
+    $(document).on('click', '.readMoreBtn' , function(){
+      if(readMore == 0){
+        $(this).text('Read less..');
+        $(this).parents('.bot-chat').find('.well').css({'height':'auto'});
+        readMore = 1;
+      }else if(readMore == 1){
+        $(this).text('Read more..');
+        $(this).parents('.bot-chat').find('.well').css({'height':'200px'});
+        readMore = 0;
+      }
+      
+    });
 
 
 
@@ -163,13 +176,13 @@ $(document).on('click','#development_table a.down-btn',function(e){
       var rowSpan = $(this).parents('tr').children().first().attr('rowspan');
       console.log('tr childrens', tdLength);
       console.log('rowSpan', rowSpan);
-      
+
       if(tdLength == 1){
         $(this).parents('td').hide();
       }else if(tdLength > 1) {
         // row.hide();
         if(rowSpan == 1){
-          row.hide(); 
+          row.hide();
         }else if (rowSpan > 1){
           $(this).parents('tr').find('td').html('').css('padding' , '0px');
         }
@@ -186,7 +199,7 @@ $(document).on('click','#development_table a.down-btn',function(e){
  $(document).on('click',".right_sec .close",function() {
       $('.right_sec').hide();
       $('.popOverlay').hide();
-         
+
     });
 
 
@@ -262,7 +275,7 @@ $(document).on('click','.like-btn1 a',function(e){
             $('#feedback_text').attr('data-choice',1);
         } else {
             $('#feedback_text').attr('data-choice',-1);
-        }        
+        }
         if($(this).attr('data-key')){
             $('#feedback_text').attr('data-key',$(this).attr('data-key'));
         }
@@ -279,7 +292,7 @@ $(document).on('click','.like-btn1 a',function(e){
         var pptx = $(this).parent().prevAll('b').first().find('a').attr('data_file');
         var sec = $(this).attr('data-value');
         $('#feedback_text').attr('data-link',hyper_link);
-        $('#feedback_text').attr('data_file',pptx);                
+        $('#feedback_text').attr('data_file',pptx);
         $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
     });
 
@@ -294,6 +307,7 @@ $(document).on('click','.like-btn1 a',function(e){
         e.preventDefault();
         var feedback_val="";
         feedback_val = $('#feedback_text').val();
+        var key_points = $('#key_points').val();
         var source = $('#source_url').val();
         var fdbk_type = $('.modal-title').attr('modal-type');
         $('#feedback_text').val("");
@@ -332,6 +346,8 @@ $(document).on('click','.like-btn1 a',function(e){
                           "company_id" : company_id,
                           "tab_name" : tab_name+"_tab",
                           "feedback_text": feedback_val,
+                          "source_link": source_link,
+                          "key_points": key_points,
                           "flag" : "tab_feedback",
                           "socket_id" : sid}
             }
@@ -379,6 +395,8 @@ $(document).on('click','.like-btn1 a',function(e){
                               get_data[sec_con][key].downvote = get_data[sec_con][key].downvote + 1;
                           }
                           get_data["feedback_text"] = feedback_val;
+                          get_data["source_link"] = source;
+                          get_data["key_points"] = key_points;
                           data["data"] = get_data;
                       } else {
 
@@ -835,7 +853,7 @@ function createStratergy(data){
   $('.right_sec').show();
   $('.popOverlay').show();
   $('.strategy_sect').show();
-  
+
     html = '';
     for(var row in data){
         if(row == 0){
@@ -846,20 +864,21 @@ function createStratergy(data){
 
                 html += '<div class="slideSec">';
                         html += '<div class="slideSec-title">'+data[row].text;
-                        html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy" data-key="'+data[row].text+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy" data-key="'+data[row].text+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                        html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                         html += '</div> <!--/slideSec-title-->';
-                        html +=	'<div class="slideSec-inner">';
-                        //html += '<p>'+data[row].subtext.sub_heading+'</p>';
+                        html += '<div class="slideSec-inner">';
+                        var hd = data[row].subtext.sub_heading ? data[row].subtext.sub_heading : '';
+                        html += '<p>'+hd+'</p>';
                         html += '<ul class="swot-parent slideSec-parent">';
                     for(var sub_row in data[row].subtext.subtext){
-
-                            html += '<li>'+data[row].subtext.subtext[sub_row].heading;
+                        var sub_hd = data[row].subtext.subtext[sub_row].heading ? data[row].subtext.subtext[sub_row].heading : '';
+                            html += '<li>'+sub_hd;
                                     var list = data[row].subtext.subtext[sub_row].subtext;
                                     html += '<ul class="swot-child">';
                                     for(var line in list){
                                         html += '<li>'+list[line]+'</li>';
                                     }
-                                    html +=	'</ul>';
+                                    html += '</ul>';
                                 html += '</li>';
                     }
                         html += '</ul>';
@@ -871,7 +890,7 @@ function createStratergy(data){
     }
 
     $('#stratergy_div').html(html);
-    $('#myCarousel').carousel();
+
 
 }
 
@@ -1167,24 +1186,34 @@ function createICTchart(type, data, title)
 
 //     });
 
-    
+
     $('.right_sec').show();
     $('.popOverlay').show();
     var browserData = [];
     var dataLen = data.length;
     var total = 0.0;
     var main_title = '';
+    var sub_total = 0;
     var act_width = $( '#'+type).actual( 'outerWidth' ) - 40;
     var gtitle = ''
-    if(type == 'byFunction'){
+    if (title) {
+        gtitle = "Expenditure By Segment";
+        main_title = title;
+    } else if(type == 'byFunction'){
         gtitle = "Expenditure By Function";
     } else {
         gtitle = "Expenditure By Channel";
     }
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '250px', act_width);
+    createSvg(type, '280px', act_width);
     for (i = 0; i < dataLen; i += 1) {
+      if (data[i].y) {
+          sub_total = sub_total + data[i].y;
+      } else if(data[i].value){
+          sub_total = sub_total + data[i].value;
+      }
+
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
         total =  data[i].y;
         main_title = data[i].name;
@@ -1194,14 +1223,17 @@ function createICTchart(type, data, title)
     {
         data[i].name = "Technology(product) vendors(direct)";
     }
-
+    var value = data[i].y ? data[i].y : data[i].value;
     // add browser data
     browserData.push({
         name: data[i].name,
-        y: parseFloat(data[i].y),
+        y: value,
         // color: colors[i]
     });
 
+  }
+  if (type == "bySegment") {
+      total = sub_total;
   }
 
 // Create the chart
@@ -1218,7 +1250,7 @@ nv.addGraph(function() {
       ;
 
       chart.showLegend(false);
-      chart.title("s");
+      chart.title("--");
       chart.titleOffset(-20);
 
 
@@ -1228,14 +1260,14 @@ nv.addGraph(function() {
         .call(chart);
 
     chart.pie.dispatch.on('renderEnd', function() {
-      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333");
-      d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","11px").attr("fill","#333")  ;
+      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","10px").attr("fill","#333");
+      d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;
     });
 
 
 
      nv.utils.windowResize(function(){chart.update; d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
-     d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","10px").attr("fill","#333")  ;});
+     d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;});
   return chart;
 });
 

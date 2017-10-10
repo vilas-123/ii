@@ -48,7 +48,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
-var serverflag = false;
+var serverflag = true;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -121,11 +121,11 @@ function ( req, accessToken, refresh_token, params, profile, done) {
           //  return done(null, waadprofile);
          }
          if (req.query.state)  {
-	     if(/mapping/.test(req.query.state)) {
-		 waadprofile['mappingId'] = req.query.state;
-	     } else {
-		waadprofile['uid'] = req.query.state;
-	     }
+      	     if(/mapping/.test(req.query.state)) {
+      		        waadprofile['mappingId'] = req.query.state;
+      	     } else {
+      		        waadprofile['uid'] = req.query.state;
+      	     }
          }
         return done(null, waadprofile);
 
@@ -352,11 +352,14 @@ app.get('/device',function(req, res){
   if (req.query.mappingId && !req.query.fcmId) {
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
+      req.session.deviceType = "mobile";
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
+      req.session.deviceType = "mobile";
   }
 
   else if (req.query.guid) {
+      req.session.deviceType = "web";
       status_value = "web@#@"+req.query.guid;
   }
   // console.log("device id in request",status_value);
@@ -396,7 +399,7 @@ app.post('/auth/openid/return',
 
 
     app.get('/userlogin',ensureAuthenticated, function(req, res) {
-        // console.log("user",req.user);
+        console.log("user get",req.session.deviceType);
 
         if (req.session.passport && req.session.passport.user) {
           var oid = req.session.passport.user;
@@ -409,14 +412,15 @@ app.post('/auth/openid/return',
 
             if ((!req.session.user_id && !common.isEmpty(data)) || (!common.isEmpty(data) && !req.session.uid)) {
               var u_data = {"user":data.oid,"email":data.upn};
-	      if(data.displayName){
-		          u_data["displayName"] = data.displayName;
-        }
-		    if(data.name){
-		          u_data["displayName"] = data.name;
-        }
+        	      if(data.displayName){
+        		          u_data["displayName"] = data.displayName;
+                }
+        		    if(data.name){
+        		          u_data["displayName"] = data.name;
+                }
 
               if (data.uid) {
+                  console.log("uiiiid",data.uid);
                   u_data["uid"] = data.uid;
               }
 
@@ -445,7 +449,7 @@ app.post('/auth/openid/return',
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
 
                         if (req.session.type && req.session.type == "normal") {
-                            if(data.uid && uid && uid[0] == "mobile"){
+                            if(req.session.deviceType && req.session.deviceType == "mobile"){
                                 res.redirect(tata_bot_url + "/mobile");
                             } else {
                                 res.redirect(tata_bot_url + "/bot");
@@ -458,10 +462,12 @@ app.post('/auth/openid/return',
 
                 });
               } else {
+                if (!req.session.deviceType) {
 
+                }
                 if (req.session.type && req.session.type == "normal") {
                     if(req.session.deviceType && req.session.deviceType == "mobile"){
-                        setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                        // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
                         res.redirect(tata_bot_url + "/mobile");
                     } else {
                         res.redirect(tata_bot_url + "/bot");
@@ -484,7 +490,7 @@ app.post('/auth/openid/return',
         });
 
         app.post('/userlogin',ensureAuthenticated, function(req, res) {
-            // console.log("user",req.user);
+            console.log("user",req.session.deviceType);
 
             if (req.session.passport && req.session.passport.user) {
               var oid = req.session.passport.user;
@@ -507,6 +513,7 @@ app.post('/auth/openid/return',
 
 
               if (data.uid) {
+                console.log("uiiiid",data.uid);
                   u_data["uid"] = data.uid;
               }
 
@@ -527,9 +534,7 @@ app.post('/auth/openid/return',
                         }
                         if (data.uid && uid[0] == "mobile") {
                             req.session.fcmId = uid[1];
-                            req.session.deviceType = "mobile";
                         } else if(data.uid && uid[0] == "web"){
-			    req.session.deviceType = "web";
                             req.session.deviceId = uid[1];
                         }
 
@@ -537,8 +542,8 @@ app.post('/auth/openid/return',
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
 
                          if (req.session.type && req.session.type == "normal") {
-                            if(data.uid && uid && uid[0] == "mobile"){
-                                setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                            if(req.session.deviceType && req.session.deviceType == "mobile"){
+                                // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
                                 res.redirect(tata_bot_url + "/mobile");
                             } else {
                                 res.redirect(tata_bot_url + "/bot");
@@ -553,7 +558,7 @@ app.post('/auth/openid/return',
               } else {
                  if (req.session.type && req.session.type == "normal") {
                     if(req.session.deviceType && req.session.deviceType == "mobile"){
-                        setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                        // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
                         res.redirect(tata_bot_url + "/mobile");
                     } else {
                         res.redirect(tata_bot_url + "/bot");
@@ -612,7 +617,7 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
 /*
 * added for bot page
 */
-app.get('/mobile',  function(req,res){
+app.get('/mobile', ensureAuthenticated, function(req,res){
       // TODO: add auth code here
 
       // var min = Math.ceil(1);
@@ -1469,8 +1474,9 @@ socket.on("connected", function(data) {
       });
 
     socket.on("contexts_name_to_ui_processor", function(redis_data, session_id){
-        // console.log("contexts=======>",redis_data)
-        io.to(session_id).emit("contexts_name_to_ui", redis_data, session_id);
+         //console.log("contexts=======>",redis_data.query_details.user_id, session_id)
+        emitToAllSockets(session_id, redis_data.query_details.user_id, 'normal', {redis_data:redis_data, session_id:session_id}, "contexts_name_to_ui");
+        io.to(session_id).emit("contexts_name_to_ui", {redis_data:redis_data, session_id:session_id});
     });
 
       socket.on('remove_context_name', function(sId, context_name){
@@ -1485,7 +1491,7 @@ socket.on("connected", function(data) {
                   redis_obj.company_name = [];
               }
               redisclient.set(sId, JSON.stringify(redis_obj));
-
+              emitToAllSockets(sId, redis_obj.query_details.user_id, 'normal', {redis_data:redis_obj, session_id:sId}, "contexts_name_to_ui");
           });
       });
 
@@ -1977,8 +1983,13 @@ socket.on("connected", function(data) {
                                 } else {
                                   var send_data = {"notification_data":{"data":ndata.data}, user_id:udata[row].id, flag:1 }
                                   emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
-                                  emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
+
                                 }
+                                if (udata[row].deviceId) {
+                                    emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
+                                }
+
+                                // common.sendAndroidNotification(list.fcmId, {"heading":"New message","notificatio":data.response_text })
                               }
                             }
 

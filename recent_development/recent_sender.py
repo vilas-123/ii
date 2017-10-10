@@ -27,7 +27,7 @@ class RecentDevSender(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.extract_source_obj = GetSource()
-        self.threshold = -5
+        self.threshold = -1
         self.cache_obj = PlatfromCacheDb()
         self.mongo_obj = MongoGetStore()
         self.data_analyzer_obj = DataAnalyzer()
@@ -377,13 +377,12 @@ class RecentDevSender(object):
     def replicaJson(self, recent_data):
         # print "before replica", recent_data
         replica_json = {}
-
-        i = 0
+        ref_dict = {}
         for year, news_list in recent_data.items():
-
+            if year not in ref_dict : ref_dict[year] = 0
             for each in news_list:
-                i+=1
-                recent_id = year + "_" + str(i)
+                ref_dict[year]+=1
+                recent_id = year + "_" + str(ref_dict[year])
                 id_val = ""
                 down_vote = ""
                 net_result = ""
@@ -395,7 +394,8 @@ class RecentDevSender(object):
                     down_vote = int(splitted_val[2].split(":")[-1])
                     net_result = int(splitted_val[3].split(":")[-1])
                     upvote = int(splitted_val[1].split(":")[-1])
-                except:
+                except Exception:
+                    print "ERROR IN REPLICA JSON ::: ",traceback.format_exc()
                     continue
 
                 dct = {
@@ -416,7 +416,6 @@ class RecentDevSender(object):
         new_data = {}
         i = 0
         for year, info_list in recent_development.items():
-
             for each in info_list:
                 i+=1
                 if "@#@net_result" not in each:

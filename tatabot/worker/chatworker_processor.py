@@ -92,6 +92,8 @@ class TataChatProcessor(object):
             self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
             self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
             self.req_obj_agent3 = pickle.loads(self.getPickleDumpsVal(login_obj.get("agent3","")))
+        self.gm_client.submit_job(str(self.config["login_request"]), json.dumps({}), background= True)
+
 
     def getPickleDumpsVal(self, value):
         if not value:
@@ -226,6 +228,7 @@ class TataChatProcessor(object):
                             # redis_data = self.resetPersonContext(redis_data)
                             response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
                             person_name = redis_data["person_name"]
+
             if redis_data["asked_company"] and redis_data["company_suggestion_asked"]:
                 user_query = redis_data["query_context"]
                 query_id = redis_data["query_context_id"]
@@ -236,10 +239,11 @@ class TataChatProcessor(object):
             if company_name: redis_data["company_name"] = company_name
             if user_query: redis_data["query_context"] = user_query
             if query_id : redis_data["query_context_id"] = query_id
-            
+
             response["response_text"] = self.patternCleaner(response)
             response["query"] = redis_data["query_details"].get("query","")
-            response["query_id"] = redis_data["query_details"].get("query_id","")
+            # response["query_id"] = redis_data["query_details"].get("query_id","")
+            response["query_id"] = query_id
             if not response.get("attributes",{}):
                 response["attributes"] = redis_data["query_details"].get("attributes",{})
             if not response.get("data_json",{}):
@@ -251,9 +255,9 @@ class TataChatProcessor(object):
             response["person_name"] = person_name
             response["company_name"] = company_name
             response["user_id"] = redis_data["query_details"].get("user_id",0)
-
+            
             if redis_data["show_not_this_company"] and channel != "sharepointbot":
-                not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Show more'/>'''
+                not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
                 not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
                 response["not_this_comp_btn_resp"] = not_this_comp_btn_resp
                 if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and not response["response_text"].startswith("DONT_SEND_TO_DECIDER"):
@@ -270,8 +274,8 @@ class TataChatProcessor(object):
 
             print redis_data["logo_path"]
             # print "Response ==>", response["response_text"]
-            redis_data = self.getRecentRedisData(session_id, redis_data)
-
+            if response["response_text"] == self.no_response:
+                redis_data = self.getRecentRedisData(session_id, redis_data)
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
             # self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
             if not response["response_text"] == "DONT_SEND_TO_DECIDER":
@@ -289,10 +293,13 @@ class TataChatProcessor(object):
         updated_redis = self.common_scripts.getRedisData(session_id)
         updated_company_name = updated_redis["company_name"]
         updated_person_name = updated_redis["person_name"]
+        updated_proactive = redis_data["proactive_questions"]
         if updated_company_name.strip():
             redis_data["company_name"] = updated_company_name
         if updated_person_name.strip():
             redis_data["person_name"] = updated_person_name
+        if updated_proactive:
+            redis_data["proactive_questions"] = updated_proactive
         modified_fetched_data = updated_redis["fetched_data"]
         for key,data in modified_fetched_data.items():
             if data:
@@ -745,7 +752,7 @@ class TataChatProcessor(object):
             "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:list|details?|) ?(?:of|for|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|) ?(?:of|for|) ?(?:persons?|people|executives?)",
             "(?:list|details?) ?(?:of|for|) ?(?:persons?|people|executives?) ?(?:to) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|) ?(?:of|for|)",
             "(?:persons?|arrange|people|executives?|administrator|boss|chief|manager|heade|somebody) to (?:contact|approach)",
-            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|)",
+            "(?:provide|give|show|fetch|get|tell) ?(?:me|) ?(?:any|some|all|few|) ?(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no.|add|addresse?s?|)",
             "(?:contacts?|arrange|phone|telephone|mobile|mob|cell|e?mails?) ?(?:numbers?|no|num|nos|no|add|addresse?s?|) ?(?:details?|list|of|for|info|information)"
         ]
         for pattern in phrase_pat:

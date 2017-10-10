@@ -420,7 +420,7 @@ $(document).ready(function () {
         socket.emit('message_bot', dataTosSend);
         
         //var company_header_text = ["I'm really glad to know that you are looking for ","I'd be glad to help you for collecting information about "];
-        //var classifier_header_text = ["I would be glad to answer your query related to ","Tata MI Bot will be glad to answer your question regarding the ","I will be glad to assist your query related to ","I'm really glad to know that you are looking for "];
+        //var classifier_header_text = ["I would be glad to answer your query related to ","Tata ASMI Bot will be glad to answer your question regarding the ","I will be glad to assist your query related to ","I'm really glad to know that you are looking for "];
         //
         // if (selection_type == "company") {
         //    header_text = company_header_text[Math.floor(Math.random()*company_header_text.length)];

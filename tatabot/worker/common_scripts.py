@@ -36,6 +36,7 @@ class CommonScripts(object):
             "ict":{}
         }
         redis_data["proactive_selected"] = []
+        redis_data["proactive_questions"] = {}
         return redis_data
 
 
@@ -50,11 +51,14 @@ class CommonScripts(object):
 
     def getRedisData(self, session_id):
         redis_data = self.readRedisJson()
-        redis_keys = self.redis_obj.keys(pattern = session_id)
-        if session_id not in redis_keys:
-            self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
-        else:
-            redis_data = json.loads(self.redis_obj.get(session_id))
+        try:
+            redis_keys = self.redis_obj.keys(pattern = session_id)
+            if session_id not in redis_keys:
+                self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
+            else:
+                redis_data = json.loads(self.redis_obj.get(session_id))
+        except Exception, e:
+            print "Error in getRedisData:\n", traceback.format_exc()
         return redis_data
 
     def readRedisJson(self):
@@ -194,3 +198,7 @@ class CommonScripts(object):
         stop_on = set(stopwords.words('english'))
         if filter(lambda word: word not in stop_on,word_tokenize(query.lower())):flag = False
         return flag
+
+if __name__ == '__main__':
+    obj = CommonScripts()
+    obj.getRedisData("OPT9AL6MLNPJ_tgdAABm")

@@ -59,11 +59,13 @@ class SourceLogins():
             self.req_obj_kable = self.login_cable()
     
     def login_cable(self):
-        # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        #         "Connection":"keep-alive",
-        #         "Content-Type":	"application/x-www-form-urlencoded",
-        #         "User-Agent":"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:53.0) Gecko/20100101 Firefox/53.0"
-        #     }
+        
+        headers =  {
+                    "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    # "Connection":"keep-alive",
+                    "Content-Type":	"application/x-www-form-urlencoded",
+                    "User-Agent":"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:53.0) Gecko/20100101 Firefox/53.0"
+                    }
         auth = {
             "pwd":"evs@1234",
             "rme":"true",

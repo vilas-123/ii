@@ -49,7 +49,12 @@ def geographyFeature(geography_json, query, comp_data, proactive_flag=False):
     company_name = comp_data[0]['company_name'].title()
     country_list = []
     count_dict = {}
-
+    attributes = {
+        "json_type": "",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
     final_answer = ""
     try:
         for continent in geography_json:
@@ -70,9 +75,12 @@ def geographyFeature(geography_json, query, comp_data, proactive_flag=False):
                     cc = count_dict[c]
                     btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
                 final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
+        if final_answer:
+            attributes["attributes_data"]["inner_keys"].append("geography")
+            attributes["json_type"] = "geography"
     except Exception as e:
         print "Exception in geography feature", e, traceback.format_exc()
-    return final_answer, {}, country_list
+    return final_answer, attributes, country_list
 
 def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
     
@@ -1129,7 +1137,6 @@ def recentDevFeatures(recent_json, user_query, comp_data, proactive_flag=False):
     pre_fix = ""
     attr_inner_key = []
     try:
-
         if re.findall(r"(trending|popular|mostly|intents?|interests?|trend|searching|focus)" , user_query):
             if "intent_data" in recent_dev_json:
                 pre_fix = "Popular interest for " + company_name + " are as follows :"
@@ -1206,6 +1213,9 @@ def recentDevFeatures(recent_json, user_query, comp_data, proactive_flag=False):
     }
     if attr_inner_key == ["recent_development"] and response_text:
         response_text = "These are the recent developments"
+    elif attr_inner_key == ["intent_data"] and response_text:
+        response_text = "These are the focus areas of the company"
+        
     return response_text,attributes, returnvalue
 
 def handleSourceLink(data):

@@ -390,7 +390,8 @@ class RecentDevSender(object):
                     down_vote = int(splitted_val[2].split(":")[-1])
                     net_result = int(splitted_val[3].split(":")[-1])
                     upvote = int(splitted_val[1].split(":")[-1])
-                except:
+                except Exception:
+                    print "ERROR IN REPLICA JSON ::: ",traceback.format_exc()
                     continue
 
                 dct = {

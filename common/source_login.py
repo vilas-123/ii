@@ -59,11 +59,13 @@ class SourceLogins():
             self.req_obj_kable = self.login_cable()
     
     def login_cable(self):
-        # headers = {"Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        #         "Connection":"keep-alive",
-        #         "Content-Type":	"application/x-www-form-urlencoded",
-        #         "User-Agent":"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:53.0) Gecko/20100101 Firefox/53.0"
-        #     }
+        
+        headers =  {
+                    "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    # "Connection":"keep-alive",
+                    "Content-Type":	"application/x-www-form-urlencoded",
+                    "User-Agent":"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:53.0) Gecko/20100101 Firefox/53.0"
+                    }
         auth = {
             "pwd":"evs@1234",
             "rme":"true",
@@ -104,16 +106,19 @@ class SourceLogins():
                 failed_counter = json.load(f)
                 failed_counter = failed_counter["counter"]
         try:
-            if failed_counter < 3:
+            if failed_counter < 3 and False: #hardcoding to stop hitting discover change later
                 print "hitting url"
-                req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
-                print "Logged in discover"
+                res = req_obj.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
+                if res.status_code != 200:
+                    failed_counter += 1
+                    with open("common/session_files/discover_failed_counter.json", "w") as f:
+                        json.dump({"counter" : failed_counter},f)
+                else:
+                    print "Logged in discover"
             else:
                 print "WARNING : Failed attempts limit exceeded for Discover. Please reset password."
         except Exception as e:
-            failed_counter += 1
-            with open("common/session_files/discover_failed_counter.json", "w") as f:
-                json.dump({"counter" : failed_counter},f)
+            
             print "Error in Discover Login:\n", traceback.format_exc()
         return req_obj
     

@@ -126,9 +126,13 @@ class RecentDevSender(object):
 
 
             if not ppt_found_flag and not "ppt_flag" in data_dict :
-
+                recent_dev_ppt = deepcopy(recent_development)
+                if "intent_data_graph" in recent_dev_ppt:
+                    del recent_dev_ppt["intent_data_graph"]
+                if "intent_data" in recent_dev_ppt:
+                    del recent_dev_ppt["intent_data"]
                 data_for_ppt = {
-                    "data" : recent_development,
+                    "data" : recent_dev_ppt,
                     "company_data": company_dict,
                     "ppt_name" : data_dict["timestamp"],
                     "tab_label" : "recent_development",
@@ -390,7 +394,8 @@ class RecentDevSender(object):
                     down_vote = int(splitted_val[2].split(":")[-1])
                     net_result = int(splitted_val[3].split(":")[-1])
                     upvote = int(splitted_val[1].split(":")[-1])
-                except:
+                except Exception:
+                    print "ERROR IN REPLICA JSON ::: ",traceback.format_exc()
                     continue
 
                 dct = {

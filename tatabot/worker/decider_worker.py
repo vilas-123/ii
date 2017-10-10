@@ -186,7 +186,7 @@ class Decider():
             self.db.commit()
             if sql_results and sql_results[0] and sql_results[0][0]:
                 sql_query_id = int(sql_results[0][0])
-
+            
             if channel == "SFB" and redis_data['data_to_ui'] and sql_query_id and sql_query_id == unique_id:
                 #for sending updated data from workers to ui when user is in same context
                 db_answer = ""
@@ -196,7 +196,7 @@ class Decider():
                 self.db.commit()
                 if sql_answer and sql_answer[0] and sql_answer[0][0]:
                     db_answer = sql_answer[0][0]
-                if db_answer != channel_response:
+                if db_answer.stip().lower() != channel_response.stip().lower():
                     send_to_ui = True
 
             if channel == "SFB" and channel_response == self.no_response:
@@ -349,7 +349,12 @@ class Decider():
         response_text = ""
         all_ques_map = self.proactive_json['questions'].values()
         if "SFB" in redis_data and redis_data["SFB"] and "proactive_questions" in redis_data["SFB"] and redis_data["SFB"]["proactive_questions"]:
-            for question, answer in redis_data["SFB"]["proactive_questions"].items():
+            proactive_data = redis_data["SFB"]["proactive_questions"]
+            if len(proactive_data)>2:
+                proactive_data = dict(random.sample( proactive_data.items(), 3 ))
+            else:
+                proactive_data = dict(proactive_data.items())
+            for question, answer in proactive_data.items():
                 if answer:
                     mapping_text = ""
                     for each_ques in all_ques_map:

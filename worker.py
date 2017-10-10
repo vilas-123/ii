@@ -82,6 +82,7 @@ class Runner(object):
 
 
     def run(self, gearman_job, job):
+        self.checkLoginObj()
         print "in chat_worker run"
         
         json_data =  json.loads(job.data)

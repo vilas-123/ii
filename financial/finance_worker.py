@@ -1,5 +1,5 @@
 import json, os, time
-import gearman
+import gearman,pickle
 import traceback
 from socketIO_client import SocketIO
 from copy import deepcopy
@@ -59,7 +59,7 @@ class PriorityCallandCheck(object):
         data_dict['duns'] = duns_id
         data_dict["company_json"] = company_json
         data_dict["mongo_company_name" ] =  mongo_company_name
-        data_dict["req_obj_kable_pkl" ] = req_obj_kable_pkl           
+        data_dict["req_obj_kable_pkl" ] = pickle.dumps(req_obj_kable_pkl)           
         data_dict["timestamp" ] =  time_stamp
         data_dict["ppt_found_flag"] =  ppt_found_flag
         data_dict["channel"] =  channel
@@ -100,7 +100,7 @@ class PriorityCallandCheck(object):
             data_dict =  json.loads(gearman_data.data)
             time_stamp = data_dict['timestamp']
             req_obj_iv_pkl = data_dict["req_obj_iv"]
-            req_obj_kable_pkl = data_dict["req_obj_kable"]
+            req_obj_kable_pkl = pickle.loads(data_dict["req_obj_kable"])
             company_dict = data_dict["company_data"]
             ppt_found_flag = data_dict.get("ppt_found", False)
             channel = data_dict["channel"]

@@ -84,15 +84,13 @@ class TataChatClass(object):
                 redis_data["proactive_selected"] = []
             call_crore_extraction = False
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
-
+            print "Session id: ", session_id
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
-            print "====>", redis_data["company_name"]
-            
+
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
-                
                 if user_query in redis_data["proactive_questions"]:
                     if user_query not in redis_data["proactive_selected"]:
                         redis_data["proactive_selected"].append(user_query)
@@ -120,7 +118,7 @@ class TataChatClass(object):
                     redis_data["company_suggestion_asked"] = True
                     redis_data = self.common_scripts.resetCompanyContext(redis_data)
                     redis_data["fetched_data"]["person_profile"] = {}
-                    redis_data = self.common_scripts.callLightAPI(user_query, redis_data, query_id, user_id)
+                    # redis_data = self.common_scripts.callLightAPI(user_query, redis_data, query_id, user_id)
                 else:
                     call_crore_extraction = True
                     redis_data["classifier_user_query"] = user_query

@@ -108,7 +108,7 @@ class CompanyIdentifier(object):
         return abbreviation_dict
 
     def blacklistFile(self):
-        blacklist = ["analysis","financial insights", "total","contact","details","tell","company","companies", "subsidiary", "subsidiaries","strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch", "total"]
+        blacklist = ["analysis","financial insights", "news", "total","contact","details","tell","company","companies", "subsidiary", "subsidiaries","strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch", "total"]
         swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
         finance_keys = json.load(open("tatabot/helper/finance_spell_keys.json",'r'))
         ict_keys = json.load(open("tatabot/helper/ict_spell_keys.json",'r'))
@@ -242,11 +242,11 @@ class CompanyIdentifier(object):
         company_name = " ".join(mapper.values())
         print "\nResolution DB company_name: ", mapper
         
-        if not company_name:
-            mapper = self.checkDb(query_keywords)
-            company_mapped = " ".join(mapper.keys())
-            company_name = " ".join(mapper.values())
-            print "\nMongo DB company_name: ", mapper
+        # if not company_name:
+        #     mapper = self.checkDb(query_keywords)
+        #     company_mapped = " ".join(mapper.keys())
+        #     company_name = " ".join(mapper.values())
+        #     print "\nMongo DB company_name: ", mapper
         if not company_name:
             company_name = self.inSpecialCase(query_keywords)
         return company_mapped, company_name

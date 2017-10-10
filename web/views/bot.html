@@ -30,6 +30,7 @@
   <script src="js/d3.v3.min.js"></script>
   <script src="js/pdf.js"></script>
   <script src="js/nv.d3.min.js"></script>
+  <script src="js/topojson.v0.min.js"></script>
   <script src="js/jquery.actual.min.js"></script>
   <script src="js/responsivevoice.js"></script>
 
@@ -59,7 +60,7 @@
 
 <!-- ppt cat -->
 
-        <a href="#" class="fixed_cartIcon" id="pdfIcon">
+        <a href="" class="fixed_cartIcon" id="pdfIcon">
           <img src="images/bot/ppt-icon.png"></img>
         </a>
 
@@ -428,10 +429,16 @@
          </div><!-- financial-sec-outer ends -->
 
 			<div class="table-responsive keyfact-table">
-			<table class="table table-bordered table-hover" id="overview_table">
-			</table>
+			   <table class="table table-bordered table-hover" id="overview_table"></table>
+		  </div> <!--/table-responsive-->
 
-		</div> <!--/table-responsive-->
+      <div class="clearfix"></div>
+
+      <div class="table-responsive keyfact-table">
+        <table class="table table-bordered table-hover" id="geo_table"></table>
+      </div>
+
+
           <div class="financial-sec-outer" >
                      <div class="col-xs-12" id="anual_financial">
 
@@ -461,7 +468,7 @@
             <a id="prev"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
             <a id="next"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
             <span class="pdf_top_row"><span id="page_num"></span> / <span id="page_count"></span></span>
-            <a href="#" class="download_current_Pdf">download pdf <img src="images/bot/ppt-icon.png" title="download pdf"/></a>
+            <a href="" class="download_current_Pdf">download pdf <img src="images/bot/ppt-icon.png" title="download pdf"/></a>
             <a class="sel-ppt-btn">Select</a>
           </div>
 

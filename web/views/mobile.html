@@ -30,10 +30,10 @@
   <script src="js/jquery.actual.min.js"></script>
   <script src="js/responsivevoice.js"></script>
 
-  <script type="text/javascript" src="node_modules/highcharts/highcharts.js"></script>
+  <!--<script type="text/javascript" src="node_modules/highcharts/highcharts.js"></script>
   <script type="text/javascript" src="node_modules/highcharts/highcharts-3d.js"></script>
   <script type="text/javascript" src="node_modules/highcharts/modules/map.js"></script>
-  <script src="node_modules/highcharts/modules/data.js"></script>
+  <script src="node_modules/highcharts/modules/data.js"></script>-->
 
   <script src="js/socket.js"></script>
   <script src="js/jstz.min.js"></script>
@@ -50,39 +50,56 @@
 <div class="hiddenDiv"></div>
 <div class="page-wrapper">
 <!-- /modal- for get feed back -->
-	<div class="modal fade" id="feedback_modal" tabindex="-1" role="dialog">
-		<div class="modal-dialog" role="document">
-		  <div class="modal-content">
-			<div class="modal-header">
-			  <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-			  <h4 class="modal-title" modal-type= "">Modal title</h4>
+	<!-- /modal- for get feed back -->
+  <div class="modal fade" id="feedback_modal" tabindex="-1" role="dialog">
+            <div class="fireworksContainer1"></div>
+            <div class="fireworksContainer2"></div>
+            <div class="fireworksContainer3"></div>
+            <div class="fireworksContainer4"></div>
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" modal-type= "">Modal title</h4>
 
-			</div>
-			<div class="modal-body">
-				<form class="form-horizontal" id="feedback_form">
-					<div class="form-group">
-						<label for="inputEmail3" class="col-sm-2 control-label">Feedback</label>
-						<div class="col-sm-10 textareaContainer">
-							<textarea class="form-control"  id="feedback_text" aria-describedby="helpBlock2" data-sec="" data-choice="" rows="5"></textarea>
-							 <span id="helpBlock2" style="display: none;" class="help-block">Feedback value is required.</span>
-						</div>
-            <div style="clear: both;"></div>
-					</div>
+      </div>
+      <div class="modal-body">
+        <form class="form-horizontal" id="feedback_form">
+          <div class="form-group">
+            <label for="inputEmail3" class="col-sm-2 control-label">Feedback</label>
+            <div class="col-sm-10 textareaContainer">
+              <textarea class="form-control"  id="feedback_text" aria-describedby="helpBlock2" data-sec="" data-choice="" rows="5"></textarea>
+               <span id="helpBlock2" style="display: none;" class="help-block">Feedback value is required.</span>
+            </div>
+
+          </div>
+          <div class="form-group">
+            <label for="source_url" class="col-sm-2 control-label">Source</label>
+            <div class="col-sm-10 textareaContainer ">
+              <input type="url"  class="form-control" id="source_url" placeholder="Source">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="key_points" class="col-sm-2 control-label">Key points from source</label>
+            <div class="col-sm-10 textareaContainer">
+              <input type="text"  class="form-control" id="key_points" placeholder="key Points">
+            </div>
+          </div>
 
 
-					<div class="alert alert-success alert-dismissible" role="alert" style="display: none;">
-						<span id="msg_modal">Feedback sent successfully.</span>
-					</div>
-					<input type="submit" style="opacity:0;"></input>
-				</form>
-			</div>
-			<div class="modal-footer">
-			  <!--<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>-->
-			  <button type="button" class="btn btn-primary" data-dismiss="modal" id="feedback_submit">Save changes</button>
-			</div>
-		  </div><!-- /.modal-content -->
-		</div><!-- /.modal-dialog -->
-	</div><!-- /.modal -->
+          <div class="alert alert-success alert-dismissible" role="alert" style="display: none;">
+            <span id="msg_modal">Feedback sent successfully.</span>
+          </div>
+          <input type="submit" style="opacity: 0;"></input>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <!--<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>-->
+        <button type="button" class="btn btn-primary" data-dismiss="modal" id="feedback_submit">Save changes</button>
+      </div>
+      </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+  </div><!-- /.modal -->
 
 
 
@@ -140,7 +157,7 @@
         </div>
      </div><!--left col ends -->
 
-    <div class="col-xs-12 popOverlay" style="padding: 0 40px;">
+    <div class="col-xs-12 popOverlay" style="padding: 0 15px;">
       <!-- <div class="rightHeader">
         <div class="usr">
             <span>Communication Status</span>
@@ -156,7 +173,7 @@
 
       <!-- ppt cat -->
 
-        <a href="#" class="fixed_cartIcon" id="pdfIcon">
+        <a href="" class="fixed_cartIcon" id="pdfIcon">
           <img src="images/bot/ppt-icon.png"></img>
         </a>
 
@@ -210,9 +227,9 @@
               </div> <!--/swot-sec-overlay-->
 
 
-              <div class="">
+              <div style="width:100%;">
 
-                <div class="col-xs-12 strengths" style="display:none;">
+                <div class="strengths" style="display:none;">
                   <div class="swot-sec-inner grey-bg">
                     <div class="tab-title">
                       <h4>Strengths</h4>
@@ -238,7 +255,7 @@
                 </div> <!--/col-md-6-->
 
 
-                <div class="col-xs-12 weaknesses" style="display:none;">
+                <div class="weaknesses" style="display:none;">
                   <div class="swot-sec-inner blue-bg" >
                     <div class="tab-title">
                       <h4>Weaknesses</h4>
@@ -258,8 +275,8 @@
 
               </div> <!--/row-->
 
-              <div class="">
-                <div class="col-xs-12  opportunities" style="display:none;">
+              <div style="width:100%;">
+                <div class="opportunities" style="display:none;">
                   <div class="swot-sec-inner orange-bg" >
                     <div class="tab-title">
                       <h4>Opportunities</h4>
@@ -276,7 +293,8 @@
                     </div> <!--/readmoreSec-->
                   </div> <!--/swot-sec-inner-->
                 </div> <!--/col-md-6-->
-                <div class="col-xs-12  threats" style="display:none;">
+
+                <div class="threats" style="display:none;">
                   <div class="swot-sec-inner green-bg" >
                     <div class="tab-title">
                       <h4>Threats</h4>
@@ -365,8 +383,8 @@
               </div>
               <div id="addText_bySegment" style="position:absolute; left:0px; top:0px;"></div>
 
-              <div class="col-xs-12" id="intent_chart"></div> <!--/col-md-6-->
-                <div class="table-responsive development-table development-table-div" style="display:none; float:left; width:96%;">
+              <div id="intent_chart"></div> <!--/col-md-6-->
+                <div class="development-table development-table-div" style="display:none; float:left; width:100%;">
                   <table class="table table-bordered" style="width:100%;">
                     <thead>
                       <tr>
@@ -379,7 +397,7 @@
                     </tbody>
                   </table>
                 </div> <!--/table-responsive-->
-              <div class="table-responsive development-table contact-table-div " style="display:none; float:left; width:96%;">
+              <div class="table-responsive development-table contact-table-div " style="display:none; float:left; width:100%;">
                   <table class="table table-bordered" style="width:100%;" >
                     <thead>
                       <tr>
@@ -412,10 +430,16 @@
          </div><!-- financial-sec-outer ends -->
 
 
-         <div class="table-responsive keyfact-table">
-            <table class="table table-bordered table-hover" id="overview_table">
-          </table>
+         <div class="overview_table" style="display:none;">
+            <h4>Overview</h4>
+            <ul class="overviewDescription" id="overview_table"></ul>
           </div> <!--/table-responsive-->
+
+          <div class="clearfix"></div>
+
+          <div class="table-responsive keyfact-table geo_table">
+            <table class="table table-bordered table-hover" id="geo_table"></table>
+          </div>
 
           <div class="financial-sec-outer" >
                      <div class="col-xs-12" id="anual_financial">
@@ -439,7 +463,7 @@
             <a id="prev"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
             <a id="next"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
             <span class="pdf_top_row"><span id="page_num"></span> / <span id="page_count"></span></span>
-            <a href="#" class="download_current_Pdf">download pdf <img src="images/bot/ppt-icon.png" title="download pdf"/></a>
+            <a href="" class="download_current_Pdf">download pdf <img src="images/bot/ppt-icon.png" title="download pdf"/></a>
             <a class="sel-ppt-btn">Select</a>
           </div>
 

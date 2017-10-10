@@ -869,7 +869,7 @@ $(window).on('click', function(){
     var msgHtml = ''
     if(HiddenDivHeight > 200) {
         if (message.text.trim()) {
-            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="#" class="readMoreBtn">Read More..</a></div>';            
+            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';            
             // if(owner === 'Bot'){
             // msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
@@ -1172,11 +1172,14 @@ $(window).on('click', function(){
 
 
   socket.on('contexts_name_to_ui', function(data){
+    console.log("contex start");
     var redis_obj;
-    var session_id;
-    if (data) {
-      redis_obj = data.redis_obj;
+    var sid;
+    if (data && data.redis_data && data.session_id) {
+      redis_obj = data.redis_data;
+      sid = data.session_id;
     }
+    console.log("====>", redis_obj)
     if(redis_obj){
       var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
@@ -1184,6 +1187,7 @@ $(window).on('click', function(){
 
     console.log("\n company_name = ", show_person_name);
     console.log("\n person_name_val = ", person_name);
+    console.log("\n logoPath = ", logo_path);
 
     if (!company_name){
         $(".logo_middle1").html("");
@@ -1197,7 +1201,11 @@ $(window).on('click', function(){
             console.log("comp context: ", logo_path);
             $(".logo_middle1").html("");
             $(".logo_left").html("");
-            if (logo_path){  $(".logo_middle").append("<img src='"+logo_path+"' style='margin;auto;width:150px;height:150px;'></img>") }
+
+            if (logo_path){  
+              $(".logo_middle1").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>");
+              $(".logo_left").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>");
+            }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
         }
@@ -1216,7 +1224,7 @@ $(window).on('click', function(){
 
     console.log("\n contexts_name_to_ui part over ");
     }
-  
+
   });
 
   $(document).on('click','#myclick', function(){
@@ -1237,21 +1245,23 @@ $(window).on('click', function(){
       }
   });
 
-  $(document).on('click','#comp_btn_inner', function(){
+    $(document).on('click','#comp_btn_inner', function(){
         var val = $(this).attr('data-value');
         $("#comp_btn_out").remove();
         logo_path = "";
         clearHtml();
-        $('.logo_middle1 , .logo_left').html('');
+        show_comp_name = "";
         removeName(val, "company_name");
+        $('.logo_middle1 , .logo_left').html('');
 
   });
 
   $(document).on('click','#prsn_btn_inner', function(){
         var val = $(this).attr('data-value');
         $("#prsn_btn_out").remove();
-        $('.logo_middle1 , .logo_left').html('');
+        show_person_name = "";
         removeName(val, "person_name");
+        $('.logo_middle1 , .logo_left').html('');
   });
 
   $('.dwnld-btn').on('click',function(e){

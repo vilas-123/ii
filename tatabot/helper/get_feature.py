@@ -238,6 +238,13 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
     found_inner_keys = []
     ptrn_dct = {}
     catched_keywords = []
+    attributes = {
+        "json_type": "",
+        "attributes_data": {
+            "inner_keys": [],
+            "outer_keys": []
+        }
+    }
     pre_fix = False
     if finance_json:
         try:
@@ -259,10 +266,8 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
                if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
                    found_outer_keys.append("country_pie_dict")
                    country_wise_pattern = ""
-                   found_outer_keys.append("country_pie_dict")
                    for cntry_dct in finance_json["country_pie_dict"]: country_wise_pattern += cntry_dct["country_name"] + " : " + str(crncy) + " " +str(cntry_dct["revenue"]) + "<br>"
                    ptrn_dct["country_pie_dict"] = country_wise_pattern
-                   attributes["attributes_data"]["outer_keys"].append("country_pie_dict")
             else:
                 all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""
                 all_keys.extend(outer_keys)
@@ -282,7 +287,7 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
                 found_outer_keys = list(set(outer_keys)&set(found_keys))
                 found_inner_keys = list(set(found_keys)-set(outer_keys))
 
-                print found_inner_keys, found_outer_keys
+                # print found_inner_keys, found_outer_keys
 
                 if not found_outer_keys and not proactive_flag: found_outer_keys.append("yearly")
                 if not found_inner_keys and not proactive_flag: found_inner_keys.extend(["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"])

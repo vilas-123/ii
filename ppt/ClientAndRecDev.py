@@ -247,7 +247,7 @@ class CrAndRdPpt(object):
             
             # chunk_list = self.chunks_by_rows(v)
             chunk_list = self.chunklist_by_wordlimit(v)                
-            for val in chunk_list:                                
+            for val in chunk_list[:5]:                                
                 slides, shapes = self.slide_shapes(11, source = data_link)
                 text_frame = shapes.title.text_frame
                 self.title_style(text_frame,"Recent Developments")            

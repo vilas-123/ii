@@ -349,7 +349,7 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
     catched_keywords.extend(list(set(found_outer_keys))+ list(set(found_inner_keys)) )
 
 
-    print response_text
+    # print response_text
     return response_text, attributes, catched_keywords
 
 
@@ -508,9 +508,9 @@ def financeFeature11(finance_json, user_query, comp_data):
             print "Exception in finace get feature: ", e
             print traceback.format_exc()
 
-        print ptrn_dct
+        # print ptrn_dct
 
-        print "\n",return_val
+        # print "\n",return_val
         for pkey, p in ptrn_dct.items():
             alice_res = callAlice(p, topic = "FINANCE")
             button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""

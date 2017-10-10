@@ -28,10 +28,10 @@ function getTimeZone(){
 function safeTextAppend(text, time, flag) {
   var $content = $("#content");
   if (flag) {
-    $content.find('.message-wrapper').first().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
+    $content.find('.message-wrapper').first().find('.text-wrapper').html(urlify(text) + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
     $content.find('.message-wrapper'). first().find('.time-div').html(time);
   } else {
-    $content.find('.message-wrapper').last().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
+    $content.find('.message-wrapper').last().find('.text-wrapper').html(urlify(text) + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
     $content.find('.message-wrapper').last().find('.time-div').html(time);
   }
 
@@ -716,8 +716,8 @@ function createDescription(table_json){
 
 
 
-function createKeyPeople(keypeople){   
-    console.log("++++keyPeoplDate" , keypeople); 
+function createKeyPeople(keypeople){
+    console.log("++++keyPeoplDate" , keypeople);
     $('.right_sec').show();
     $('.keyPeople_wrapper').show();
     $('.keyPeople_wrapper').html(keypeople);
@@ -804,7 +804,7 @@ function dataParser(data){
               setStrategy(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
         break;
       case "key_people":
-          setKeyPeople(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)        
+          setKeyPeople(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
           console.log("key_people_case");
       break;
 
@@ -816,15 +816,15 @@ function dataParser(data){
 
 
 function setStrategy(outer_keys, inner_keys, data){
-    if (checkObject(data)) {      
+    if (checkObject(data)) {
         createStratergy(data.data);
     }
 }
 
 
 function setKeyPeople(outer_keys, inner_keys, data){
-  //console.log("++++keyPeoplDate" , data); 
-    
+  //console.log("++++keyPeoplDate" , data);
+
     if (checkObject(data) && data.key_people_html_response){
       console.log("keyyyyyyyyyy");
         createKeyPeople(data.key_people_html_response);
@@ -1145,6 +1145,8 @@ function createTwitterchart(title, data, divId){
     for (var i = 0; i < data.length; i++) {
       make_data.push({"name": data[i].country_name, "y": data[i].revenue});
     }
+    $('.right_sec').show();
+    $('#finance_chart').show();
   //   console.log("graaaaa", make_data);
   //   $('#finance_chart').show();
   //   Highcharts.chart(divId, {

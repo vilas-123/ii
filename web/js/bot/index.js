@@ -596,6 +596,7 @@ function viewPdf(url, file_name, type){
 
       // Initial/first page rendering
       if (highlight_pgno) {
+          pageNum = highlight_pgno;
           renderPage(highlight_pgno);
       } else {
           renderPage(pageNum);
@@ -734,14 +735,7 @@ $(document).ready(function () {
     });
 
 
-     $('.download_current_Pdf').on('click', function(e){
-           e.stopPropagation();
-           var url = $(this).attr("file-name");
-           if(url) {
-                window.open(url, '_blank');
-           }
 
-        });
 
   $(window).on('click', function(){
            $('#pdfContainer').hide();

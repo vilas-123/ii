@@ -16,6 +16,7 @@ from tatabot.helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
 from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, getFlattenDict, vendorFeature
 from tatabot.extract_person_name.get_person import PersonFinder
+from tatabot.extractor.company_identifier import CompanyIdentifier
 from tatabot.helper.get_feature import personQueries
 from tatabot.helper.contact_lists_reader import write_contacts
 from tatabot.worker.common_scripts import CommonScripts
@@ -40,12 +41,13 @@ class TataChatClass(object):
             self.pre_classifier_keys = json.load(fr1)
         with open("tatabot/helper/syn2.json", "r") as fr2:
             self.designation_keys = json.load(fr2)
+        self.comp_identifier = CompanyIdentifier()
         self.lemmatizer = WordNetLemmatizer()
         self.debug = 0
         self.default_company_obj = SetDefaultCompany()
-        self.org_obj = Organisation()
+        self.org_obj = Organisation(self.comp_identifier)
         self.proactive_obj = SuggestQuest()
-        self.person_finder_obj = PersonFinder()
+        self.person_finder_obj = PersonFinder(self.comp_identifier)
         self.common_scripts = CommonScripts()
         self.callFeatureFunc = {"strategy" : strategyFeature, "finance": financeFeature, "overview": overviewFeature, "people": peopleFeature,
                                 "ict":ictFeature, "geographic" : geographyFeature, "swot":swotFeature,"recent_development":recentDevFeatures,
@@ -84,7 +86,8 @@ class TataChatClass(object):
                 redis_data["proactive_selected"] = []
             call_crore_extraction = False
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
-            print "Session id: ", session_id
+            print "Session id: ", session_id,
+            print "Query: ", user_query
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
 
@@ -204,6 +207,7 @@ class TataChatClass(object):
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         redis_data["resolved_company_names"] = []
+        current_query_person = ""
         person_name_list, company_name_list, redis_data = self.orgPersonIdentifier(json_data['query'], redis_data)
 
         print "Name extraction completed"
@@ -220,6 +224,7 @@ class TataChatClass(object):
             results = self.person_finder_obj.getCompany( person_name_list[0] )
         if results:
             if "name" in results[0] and results[0]["name"]:
+                current_query_person = results[0]["name"]
                 redis_data['person_name'] = results[0]["name"]
                 redis_data["fetched_data"]["person_profile"] = {}
                 # person_name = redis_data['person_name']
@@ -261,6 +266,7 @@ class TataChatClass(object):
                     "user_id": user_id,
                     "response": response,
                     "company_name": company_name,
+                    "current_person_name": current_query_person,
                     "comp_search_flag": get_comp_search_flag
                 }
                 redis_data = self.getCompaniesList(redis_data, json_data, company_name_list, data_for_processor)

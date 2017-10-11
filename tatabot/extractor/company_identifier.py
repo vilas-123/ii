@@ -108,7 +108,9 @@ class CompanyIdentifier(object):
         return abbreviation_dict
 
     def blacklistFile(self):
-        blacklist = ["analysis","financial insights", "news", "total","contact","details","tell","company","companies", "subsidiary", "subsidiaries","strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch", "total"]
+        blacklist_keywords = json.load(open("tatabot/helper/blacklist_keywords.json",'r'))
+        blacklist = list(itertools.chain.from_iterable(blacklist_keywords.values()))
+        # blacklist = ["analysis","outcomes","insights", "news", "total","contact","details","tell","company","companies", "subsidiary", "subsidiaries","strategy", "research", "plan", "competition", "develop", "market", "distributor", "risk","branch", "total"]
         swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
         finance_keys = json.load(open("tatabot/helper/finance_spell_keys.json",'r'))
         ict_keys = json.load(open("tatabot/helper/ict_spell_keys.json",'r'))
@@ -128,7 +130,8 @@ class CompanyIdentifier(object):
         new_values = []
         for elem in total_values:
             new_values.extend(elem)
-        frequent_words = self.getFrequentWords()
+        # frequent_words = self.getFrequentWords()
+        frequent_words = []
         blacklist.extend(total_keys + new_values + frequent_words)
         return blacklist
 
@@ -319,6 +322,7 @@ class CompanyIdentifier(object):
             
             query_value_grams = self.getGrams(sentence, 1, len(max(self.abbreviation_values_list, key=len).split())) if self.abbreviation_values_list else []
             print "query_value_grams", query_value_grams
+            
             query_value_grams.append(new_sent)
             query_value_grams.sort(key=len, reverse=True)
             for each_gram in query_value_grams:

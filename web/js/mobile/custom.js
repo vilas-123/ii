@@ -291,6 +291,12 @@ $(document).on('click','.like-btn1 a',function(e){
         if($(this).attr('data-query')){
               $('#feedback_text').attr('data-query',$(this).attr('data-query'));
         }
+        if($(this).attr('data-companyid')){
+              $('#feedback_text').attr('data-companyid',$(this).attr('data-companyid'));
+        }
+        if($(this).attr('data-company')){
+              $('#feedback_text').attr('data-company',$(this).attr('data-company'));
+        }
         var hyper_link = $(this).parent().prev('a').attr('href');
         var pptx = $(this).parent().prevAll('b').first().find('a').attr('data_file');
         var sec = $(this).attr('data-value');

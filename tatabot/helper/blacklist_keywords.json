@@ -1,0 +1,13 @@
+{
+	"overview":["overview","subsidiary","branch","summary","basic","details","head office"],
+	"recent_development":["news","recent","development","latest","focus area","intent"],
+	"ict":["ict"],
+	"swot":["swot","analysis","risk"],
+	"finance":["finance","outcomes","financials","insights","country wise","country","region","nation","countrywise","revenue","net","cost","profit","quarterly"],
+	"client_relation":["client relation"],
+	"people":["people","contact","details","executives", "professionals"],
+	"strategy":["strategy","action","planning","plan","tactics","policy"],
+	"geography":["geographical","geography","location","presence", "existence"],
+	"vendor":["vendors", "clients", "products", "product", "brand", "utility", "items"],
+	"other":["hi","hello","tell","companies","research","total","competition","market","distributor"]
+}

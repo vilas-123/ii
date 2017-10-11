@@ -22,6 +22,7 @@ import gearman
 import traceback
 import dill
 import random
+import base64
 from sklearn.feature_extraction.text import CountVectorizer
 from bigram import Grams
 
@@ -183,7 +184,7 @@ class LsiWmd(Helper, Model):
         # print("leng-", self.len_tfidf_corpus)
         lsi = models.LsiModel(corpus_tfidf, id2word=dictionary, num_topics = self.num_topics_lsi)
         lsi_index = similarities.MatrixSimilarity(lsi[lsi_corpus])
-        print "lsi_index..", lsi_index
+        # print "lsi_index..", lsi_index
         if query_tokens:
             return (dictionary, lsi, lsi_index, dataset, corpus_lsi)
         else:
@@ -215,7 +216,6 @@ class LsiWmd(Helper, Model):
                 print "-", self.all_trained_data[data_flag]["dataset_wmd"][ind]
                 if len(self.all_trained_data[data_flag]["dataset_wmd"][ind][1].split()) > self.min_sent_size:
                     print (s, self.all_trained_data[data_flag]["dataset_wmd"][ind])
-                    # raw_input("----")
         return similar_docs_new
 
     def run_lsi(self, data_flag, query):
@@ -346,8 +346,13 @@ class LsiWmd(Helper, Model):
         query = dependencies["query"]
         result = dependencies["result"]
         query_tokens = self.query_token(dependencies["query"])
-        organizeResult = sorted(result, key=lambda x: self.db_query.generateScore(query_tokens,x),reverse=True)
-        organizeResult = filter(lambda each: self.db_query.generateScore(query_tokens,each) > self.db_query.threshold,organizeResult)
+        try:
+            organizeResult = sorted(result, key=lambda x: self.db_query.generateScore(query_tokens,x),reverse=True)
+            print "SORTING DONE"
+            organizeResult = filter(lambda each: self.db_query.generateScore(query_tokens,each) > self.db_query.threshold,organizeResult)
+            print "FILTERATION DONE"
+        except Exception:
+            print traceback.format_exc()
         return organizeResult
     
     def query_token(self,tokens):
@@ -420,9 +425,6 @@ class LsiWmd(Helper, Model):
                     final_res = [final_res[0]]
         except Exception:
             print traceback.format_exc()
-        # if not final_res:
-        #     no_resp_text = random.choice(self.randomResp)
-        #     final_res = [[0, (0, ""), "", ""]]
         dependencies = {
             "query" : query,
             "result" : deepcopy(final_res)
@@ -440,12 +442,8 @@ class LsiWmd(Helper, Model):
         data["channel"] = "sharepoint"
         query =  data["query"]
         query_id =  str(data["query_id"])
-        # append_text = ""
-        # if len(sharepoint_result_list) == 1:
-        #     if sharepoint_result_list[0][0] != 0:
-        #         append_text = random.choice(["Please have a look at below document", "I found the following document in my knowledge base", "I think below document might be useful", "Have a look at this", "You may like this", "I have this document for you to check", "Have a quick glance at this"])
-        # elif sharepoint_result_list:
-        #     append_text = random.choice([ "Have a look at these docs", "It may be helpful", "I am not sure but this is what I found", "May be these might help you", "May be these are something you are looking for"])
+        company_name = data.get("company","")
+        company_id = data.get("_id","")
         limit = 10
         for result in sharepoint_result_list:
             prop_file = result[2].replace("sharepoint/test_propensity/", "")
@@ -457,28 +455,14 @@ class LsiWmd(Helper, Model):
             limit -= 1
             if result[0] != 0:
                 hyper_link = 'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="'+data_type+'"data_file="' + wo_extension + '">'+prop_file+'</a>'
-                # data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ''' &nbsp;&nbsp;<div class="like-btn1"><a href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'''
-                data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
+                data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
             else:
                 data["response_text"] += result[1][1] + " <br><br>"
             if not limit:
                 break
-        # if data["response_text"]:
-        #     data["response_text"] = append_text + "<br>" + data["response_text"]
-        #print "\n\n\n\n\ncalling decider", data["response_text"], "\n\n\n\n\n"
         self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data), background = True)
 
 if __name__ == '__main__':
     lsi_wmd_obj = LsiWmd()
     lsi_wmd_obj.gm_worker.work()
-    # while True:
-    #     # query = raw_input("\n\nQuestion:- ")
-    #     query = raw_input("\n\nQuestion:- ")
-    #     ans_sents = lsi_wmd_obj.process_answer(query)
-    #     # ans_list = lsi_wmd_obj.run_only_wmd(query)
-    #     print "ans_sents: ", "\n".join([a for s, a in ans_sents["answer"]])
-    #     # for ans, ans_sent in zip(ans_list, ans_sents):
-    #     #     # print("="*60)
-    #     #     # print(json.dumps(ans, indent=4))
-    #     #     print(ans_sent)
-    #     #     print("------------------")
+

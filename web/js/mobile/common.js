@@ -1170,6 +1170,8 @@ function convertDataForIntentChart(data){
 
    function createNormalPie(data, title, divId){
     var make_data = [];
+    $('.right_sec').show();
+    $('#finance_chart').show();
     for (var i = 0; i < data.length; i++) {
       make_data.push({"name": data[i].country_name, "y": data[i].revenue});
     }

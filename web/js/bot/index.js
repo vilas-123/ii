@@ -35,7 +35,8 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-//serverUrl = "wss://thelightapp.com"
+serverUrl = "wss://asmiuat.com"
+
 
 var socket = io.connect(serverUrl);
 
@@ -124,7 +125,7 @@ function clearHtml() {
         console.log("tab_data", tab_data);
         var source_links = "Source Link(s): ";
         for (var link_index in tab_data.source_link){
-            
+
             var slink = (tab_data.source_link)[link_index];
 
             if (!(slink.indexOf("http://") !==-1 || slink.indexOf("https://") !==-1)) {
@@ -272,6 +273,26 @@ function botFeedback(feedback_val){
     }
 }
 
+function urlify(text) {
+
+  //console.log("\n urlify text = ",text);
+  var urlRegex = /(https?:\/\/[^\s]+)/g;
+  if ( text.includes("<img src=")){
+      return text;
+  }else{
+      return text.replace(urlRegex, function(url) {
+          if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
+              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
+          }else if (url.indexOf("get the Report") !== -1) {
+              return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
+          }
+          else {
+              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+          }
+
+      });
+  }
+}
 function sharePointFeedback(feedback_val){
     var choice = $('#feedback_text').attr('data-choice');
     var QId = $('#feedback_text').attr('data-qid');
@@ -559,15 +580,28 @@ function viewPdf(url, file_name, type){
       /**
       * Asynchronously downloads PDF.
       */
-      var url2 = url.split('#')[0];
+      var main_url = url.split('#');
+      var url2 = main_url[0];
       $('.download_current_Pdf').attr("file-name", url2);
       PDFJS.getDocument(url2).then(function(pdfDoc_) {
       pdfDoc = pdfDoc_;
       document.getElementById('page_count').textContent = pdfDoc.numPages;
-
+      var highlight_pgno ;
+      if (main_url && main_url[1]) {
+          var pg_no = main_url[1].split("=");
+          if (pg_no && pg_no[1]) {
+              highlight_pgno = parseInt(pg_no[1]);
+          }
+      }
 
       // Initial/first page rendering
-      renderPage(pageNum);
+      if (highlight_pgno) {
+          pageNum = highlight_pgno;
+          renderPage(highlight_pgno);
+      } else {
+          renderPage(pageNum);
+      }
+
       });
     } catch (e) {
         $('.pdf_loader').hide();
@@ -609,9 +643,9 @@ var BuildHTML = function () {
 
   clearHtml();
 
-   // setTimeout(function(){
-   //    viewPdf('23Aug2016_Tata Steel_Stock Analysis Study.pdf');
-   // }, 2000);
+  //  setTimeout(function(){
+  //     viewPdf('23Aug2016_Tata Steel_Stock Analysis Study.pdf#page=2', 'test', 'test');
+  //  }, 2000);
 
   // $("#pdf_show").html("");
 
@@ -670,7 +704,8 @@ $(document).ready(function () {
            e.stopPropagation();
            var url = $(this).attr("file-name");
            if(url) {
-                window.open(url, '_blank');
+                var popup = window.open(url, '_blank');
+                setTimeout(function(){popup.close()},10000);
            }
 
         });
@@ -700,14 +735,7 @@ $(document).ready(function () {
     });
 
 
-     $('.download_current_Pdf').on('click', function(e){
-           e.stopPropagation();
-           var url = $(this).attr("file-name");
-           if(url) {
-                window.open(url, '_blank');
-           }
 
-        });
 
   $(window).on('click', function(){
            $('#pdfContainer').hide();
@@ -846,26 +874,7 @@ $(document).ready(function () {
     //}, 350);
   }
 
-  function urlify(text) {
 
-    //console.log("\n urlify text = ",text);
-    var urlRegex = /(https?:\/\/[^\s]+)/g;
-    if ( text.includes("<img src=")){
-        return text;
-    }else{
-        return text.replace(urlRegex, function(url) {
-            if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
-                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
-            }else if (url.indexOf("get the Report") !== -1) {
-                return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
-            }
-            else {
-                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
-            }
-
-        });
-    }
-  }
 
 
 
@@ -901,7 +910,7 @@ $(document).ready(function () {
     }, 500);
 
   });
-  
+
   function buildSent(message) {
     console.log('sending: ', message.text);
     var old_offset = $("#content").prop('scrollHeight');
@@ -918,7 +927,7 @@ $(document).ready(function () {
 
   }
 
-  
+
   var HiddenDivHeight = 0;
   function buildRecieved(message) {
     $(".typing").remove();
@@ -931,7 +940,7 @@ $(document).ready(function () {
     var msgHtml = ''
     if(HiddenDivHeight > 200) {
         if (message.text.trim()) {
-            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';            
+            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';
             // if(owner === 'Bot'){
             // msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
@@ -939,7 +948,7 @@ $(document).ready(function () {
             //     msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="agent-name">'+owner+'</span><span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
         }
-    }else{        
+    }else{
            msgHtml ='<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
            myclick = $('#myclick');
     }
@@ -1023,7 +1032,7 @@ $(document).ready(function () {
                 if (received_obj.type && received_obj.type == "user") {
                     messenger.send(received_obj.answer_text);
                 } else {
-                    messenger.recieve(received_obj.answer_text);
+                    messenger.recieve(urlify(received_obj.answer_text));
                 }
 
             } else {
@@ -1381,7 +1390,7 @@ $(document).ready(function () {
             $(".logo_middle1").html("");
             $(".logo_left").html("");
 
-            if (logo_path){  
+            if (logo_path){
               $(".logo_middle1").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>");
               $(".logo_left").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>");
             }

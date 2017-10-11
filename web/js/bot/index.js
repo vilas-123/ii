@@ -236,7 +236,8 @@ socket.on('connect', function(){
     var timestmp = new Date().getHours();
     socket.emit("connected",{});
     if (initial_flag != 1) {
-        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag});
+        var timezone = getTimeZone();
+        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone});
     }
 
     initial_flag = 1;
@@ -354,8 +355,10 @@ socket.on('disconnect', function(msg) { //disconnect event
 
 
 socket.on('download_selected_ppt_bot', function(data) { //disconnect event
-    if(data && data.link)
-        window.open(data.link, '_blank');
+    if(data && data.link) {
+      var popup = window.open(data.link, '_blank');
+      setTimeout(function(){ popup.close()},1000);
+    }
 
 });
 

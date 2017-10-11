@@ -117,7 +117,8 @@ $(document).ready(function() {
 
     //sharepoint container height managed    
     var readMore = 0;
-    $(document).on('click', '.readMoreBtn' , function(){
+    $(document).on('click', '.readMoreBtn' , function(e){
+      e.preventDefault();
       if(readMore == 0){
         $(this).text('Read less..');
         $(this).parents('.bot-chat').find('.well').css({'height':'auto'});
@@ -132,7 +133,7 @@ $(document).ready(function() {
 
     //fireworksgif animation on like button
     // function generateRandom() {
-    //   var num = Math.floor(Math.random() * 400);
+    //   var num = Math.floor(Math.random() * 800);
     //   return num;
     // }
 
@@ -141,40 +142,50 @@ $(document).ready(function() {
 
     //     setTimeout(function(){
     //     var left = generateRandom();
-    //     var top = generateRandom();
-    //     $(".fireworksContainer1").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "150px"});
+    //     // var top = generateRandom();
+    //     var top = 200;
+    //     console.log(left , top);
+    //     $(".fireworksContainer1").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "170px"});
     //     $('.fireworksContainer1').show();
     //     $('.fireworksContainer1').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
     //   }, 100);
 
     //   setTimeout(function(){
     //     var left = generateRandom();
-    //     var top = generateRandom();
-    //     $(".fireworksContainer2").css({"position":"absolute","top": top + "px", "left": left + "px", "z-index": 999999 , "width": "120px"});
+    //     //var top = generateRandom();
+    //     var top = 250;
+    //     console.log(left , top);
+    //     $(".fireworksContainer2").css({"position":"absolute","top": top + "px", "left": left + "px", "z-index": 999999 , "width": "250px"});
     //     $('.fireworksContainer2').show();
     //     $('.fireworksContainer2').append('<img src="images/bot/upvote-blast.gif" title="fireworks"/>');
     //   }, 50);
 
     //   setTimeout(function(){
     //     var left = generateRandom();
-    //     var top = generateRandom();
-    //     $(".fireworksContainer3").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "80px"});
+    //     //var top = generateRandom();
+    //     var top = 100;
+    //     console.log(left , top);
+    //     $(".fireworksContainer3").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "360px"});
     //     $('.fireworksContainer3').show();
     //     $('.fireworksContainer3').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
     //   }, 70);
 
     //   setTimeout(function(){
     //     var left = generateRandom();
-    //     var top = generateRandom();
-    //     $(".fireworksContainer4").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "200px"});
+    //     //var top = generateRandom();
+    //     var top = 150;
+    //     console.log(left , top);
+    //     $(".fireworksContainer4").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "220px"});
     //     $('.fireworksContainer4').show();
     //     $('.fireworksContainer4').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
     //   }, 150);
 
 
-    //   //$('.fireworksContainer4 , .fireworksContainer3 , .fireworksContainer2 , .fireworksContainer1').html('');
 
 
+    //   setTimeout(function(){
+    //     $('.fireworksContainer4 , .fireworksContainer3 , .fireworksContainer2 , .fireworksContainer1').html('');
+    //   }, 2000);      
 
     // });
 

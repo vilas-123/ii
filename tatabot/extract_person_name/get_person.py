@@ -1,20 +1,29 @@
 import json, re,time
 import pymongo
 import traceback
+import Levenshtein
 import many_stop_words
 from itertools import chain
 from fuzzywuzzy import fuzz
+from fuzzywuzzy.fuzz import ratio as similarity_ratio
 from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
+from nltk import word_tokenize
+# from tatabot.extractor.company_identifier import CompanyIdentifier
 
 class PersonFinder():
 	
-	def __init__(self):
+	def __init__(self, comp_identifier_obj):
 		with open("tatabot/helper/key_ppl_comp.json", "r") as fr:
 			self.celebrities = json.load(fr)
 		with open("tatabot/helper/key_people_list.txt", "r") as fr:
 			self.key_people_list = fr.readlines()
+		self.lemmatizer = WordNetLemmatizer()
 		self.manyStopWords = many_stop_words.get_stop_words()
-		list(self.manyStopWords).extend(stopwords.words('english'))
+		self.nltk_stopwords = stopwords.words('english')
+		list(self.manyStopWords).extend(self.nltk_stopwords)
+		# self.exclude_nouns = CompanyIdentifier().exclude_nouns
+		self.exclude_nouns = comp_identifier_obj.exclude_nouns
 		self.mongo_client = pymongo.MongoClient("localhost", 27017)
 		self.mongo_db = self.mongo_client["tata_comm"]
 		self.billionaires_db = self.mongo_client["tata_company_data"]
@@ -35,12 +44,12 @@ class PersonFinder():
 		return result
 
 	def getPersonName(self, query):
-		query = query.lower().strip()
+		query = re.sub(r'\s+',' ',query.lower().strip())
 		person_name = ""
 		try:
 			cleaned_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',query.strip().lower()))
 			splitted_query = [re.escape(i.lower()) for i in query.split()]
-	
+			
 			billionaires_cursor = self.billionaires_collection.find({"name":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
 			people_cursor = self.people_collection.find({"name":{"$regex":"\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
 			names_to_check = {}
@@ -50,19 +59,32 @@ class PersonFinder():
 					db_name = db_name.strip().lower()
 					cleaned_db_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',db_name))
 					names_to_check[db_name] = db_name
-					if db_name != cleaned_db_name:
+					short_clean_name = " ".join([i for i in cleaned_db_name.split() if len(i)>1])
+					if cleaned_db_name and db_name != cleaned_db_name:
 						names_to_check[cleaned_db_name] = db_name
+					if short_clean_name and db_name != short_clean_name:
+						names_to_check[short_clean_name] = db_name
 
 			sorted_check_names_list = names_to_check.keys()
 			sorted_check_names_list.sort(key=lambda x:len(x.split()), reverse= True)
-
+			query_tokens = [i.strip() for i in re.split(r'\b(' + "|".join(self.nltk_stopwords)+r')\b',query) if len(i.split())>1 and i.strip() not in self.nltk_stopwords]
+			query_grams = list(chain.from_iterable([self.getQueryGrams(substring,2,len(substring.split())) for substring in query_tokens]))
+			print "person query grams: ", query_grams
 			for db_name in sorted_check_names_list:
-				if db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',query):
-					person_name = names_to_check[db_name]
+				for each_gram in query_grams:
+					if set(each_gram.split()) <= set(db_name.split()):
+						person_name = names_to_check[db_name]
+						break
+				if person_name:
 					break
-				elif db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',cleaned_query):
-					person_name = names_to_check[db_name]
-					break
+						
+			# for db_name in sorted_check_names_list:
+			# 	if db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',query):
+			# 		person_name = names_to_check[db_name]
+			# 		break
+			# 	elif db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',cleaned_query):
+			# 		person_name = names_to_check[db_name]
+			# 		break
 
 			query_without_stopwords = " ".join([word for word in cleaned_query.split() if word not in self.manyStopWords])
 			if not person_name and sorted_check_names_list:
@@ -70,17 +92,20 @@ class PersonFinder():
 				for db_name in sorted_check_names_list: 
 					for gram in query_grams:
 						# "a" is added because it doesn't match by word boundry
-						partial_token_sort_ratio = fuzz.partial_token_sort_ratio("a "+ gram+ " a", "a "+db_name+" a")
-						token_set_ratio = fuzz.token_set_ratio("a "+ gram+ " a", "a "+db_name+" a")
+						partial_token_sort_ratio = similarity_ratio(gram, db_name)
+						# token_set_ratio = fuzz.token_set_ratio("a "+ gram+ " a", "a "+db_name+" a")
 						if partial_token_sort_ratio > 90:
-							person_name = names_to_check[db_name]
-							break
-						elif token_set_ratio == 100:
-							person_name = names_to_check[db_name]
-							break
+							str_distance = Levenshtein.distance(str(gram), str(db_name))
+							if str_distance<=2 and db_name.startswith(gram[:2]):
+								person_name = names_to_check[db_name]
+								print "Matched in Levenshtein distance"
+								break
+						# elif token_set_ratio == 100:
+						# 	person_name = names_to_check[db_name]
+						# 	break
 					if person_name:
 						break
-
+			
 			if not person_name:
 				key_peoples = [ each.lower().strip() for each in self.key_people_list if each.strip()]
 				celebrities = [ each["name"].lower().strip() for each in self.celebrities if "name" in each and each["name"].strip() ]
@@ -172,7 +197,7 @@ class PersonFinder():
 
 	def find_ngrams(self, input_list, n):
 		return zip(*[input_list[i:] for i in range(n)])
-	
+
 	def getGrams(self, query, min_g, max_g):
 		query = str(query).lower()
 		filter_gram_list = []
@@ -185,10 +210,22 @@ class PersonFinder():
 		filter_gram_list.sort(key=lambda x:len(x.split()), reverse= True)
 		return filter_gram_list
 
+	def getQueryGrams(self, query, min_g, max_g):
+		query = str(query).lower()
+		filter_gram_list = []
+		for i in range(min_g, (max_g+ 1)):
+			ngrams_list = self.find_ngrams(query.split(), i)
+			for _tuple in ngrams_list:
+				# if _tuple and _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:               
+				filter_gram_list.append(" ".join(_tuple))
+		filter_gram_list = list(set(sorted(filter_gram_list)))
+		filter_gram_list.sort(key=lambda x:len(x.split()), reverse= True)
+		return filter_gram_list
+
 if __name__ == '__main__':
-	obj = PersonFinder()
+	obj = PersonFinder("a")
 	while True:
 		name = raw_input("Enter query: ")
-		res = obj.getCompany(name)
+		res = obj.getPersonName(name)
 		print json.dumps(res, indent=4)
 		print "-----"*10

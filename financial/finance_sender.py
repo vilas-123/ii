@@ -280,7 +280,7 @@ class PriorityCallandCheck(object):
                                      value["source_name"][0] : value
                                 }
                                 stored_data =   filter(lambda data_dic : "source_name" in data_dic and not (list(set(data_dic["source_name"]).difference(set(value["source_name"])))) , mongo_data)
-                                if not(not value["yearly"] and not yearly["quarterly"]):
+                                if not(not value["yearly"] and not value["quarterly"]):
                                     target_dic, is_diff = self.finance_analyser_obj.financial_analyzer(stored_data, target_dic)
                                     value = target_dic[value["source_name"][0]]
                                     temp_send_data_flag.append(is_diff)

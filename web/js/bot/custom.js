@@ -1888,36 +1888,6 @@ $('.right_sec').show();
 
 }
 
-function createGeographData(data){
-
-
-    //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
-    var graph = []
-    for(key in data){
-       var graph_data = {};
-
-        if(key != "Other" & key.trim() != "source_link"){
-            if (data[key] && data[key] !== "") {
-              for(sub_key in data[key]){
-
-                  graph.push({'code':data[key][sub_key],'z':30});
-              }
-            }
-
-
-        } else {
-            if(key == "source_link") {
-                 if(data[key]){
-                    console.log(data[key]);
-                    setSource('sec8',data[key]);
-                }
-            }
-        }
-    }
-   geograph(graph);
-
-}
-
 function geograph(data){
     console.log("datta",data);
     //var data = [{code: "AF", z: 30},

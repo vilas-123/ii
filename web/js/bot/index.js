@@ -631,6 +631,11 @@ var BuildHTML = function () {
   });
 
 
+
+
+
+
+
   function create_PDF_cart(data){
    var html = '';
   if (checkObject(data)) {
@@ -653,6 +658,9 @@ var BuildHTML = function () {
 
   $('#PDF_container').html(html);
 }
+
+
+
 
 
 var count_f = 0;
@@ -709,13 +717,6 @@ $(document).ready(function () {
   $('#pdfContainer').on('click', function(e){
            e.stopPropagation();
   });
-
-
-
-
-
-
-
 
 
   // added for demo only
@@ -930,7 +931,7 @@ $(document).ready(function () {
     var msgHtml = ''
     if(HiddenDivHeight > 200) {
         if (message.text.trim()) {
-            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="#" class="readMoreBtn">Read More..</a></div>';            
+            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';            
             // if(owner === 'Bot'){
             // msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
@@ -1350,6 +1351,7 @@ $(document).ready(function () {
 
 
   socket.on('contexts_name_to_ui', function(data){
+    console.log("contex start");
     var redis_obj;
     var sid;
     if (data && data.redis_data && data.session_id) {
@@ -1401,7 +1403,6 @@ $(document).ready(function () {
 
     console.log("\n contexts_name_to_ui part over ");
     }
-
 
   });
 

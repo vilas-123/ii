@@ -792,10 +792,10 @@ margin-right:8px;
     float: left;
     font-size: 16px;
 }
-.like-btn {
+.like-btn , .like-btn1 {
     float: right;
 }
-.text-wrapper .like-btn {
+.text-wrapper .like-btn , .text-wrapper .like-btn1 {
     float: none;
     text-align: right;
 }
@@ -816,7 +816,7 @@ margin-right:8px;
     font-size: 12px;
 }
 .right_sec .like-btn a i {margin-top: 5px;}
-.like-btn a img {display: inline-block; float: none; margin-top: 2px;}
+.like-btn a img , .like-btn1 a img {display: inline-block; float: none; margin-top: 2px;}
 .tab-title {
     border-bottom: 1px solid #eee;
     margin: 0px 0px 25px;

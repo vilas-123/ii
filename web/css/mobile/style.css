@@ -927,16 +927,16 @@ margin-right:8px;
     float: left;
     font-size: 16px;
 }
-.like-btn {
+.like-btn , .like-btn1 {
     float: right;
 }
-.text-wrapper .like-btn {
-    float: none;
+.text-wrapper .like-btn , .text-wrapper .like-btn1 {
+    float: right;
     text-align: right;
 }
 
-.text-wrapper .like-btn a {overflow: hidden;}
-.like-btn a {
+.text-wrapper .like-btn a , .text-wrapper .like-btn1 a {overflow: hidden;}
+.like-btn a , .like-btn1 a {
     margin-left: 5px;
     display: inline-block;
     overflow: hidden;
@@ -951,8 +951,8 @@ margin-right:8px;
     font-size: 12px;
     float: left;
 }
-.right_sec .like-btn a i {margin-top: 5px;}
-.like-btn a img {display: inline-block; float: none; margin-top: 2px;}
+.right_sec .like-btn a i , .right_sec .like-btn1 a i {margin-top: 5px;}
+.like-btn a img , .like-btn1 a img {display: inline-block; float: none; margin-top: 2px;}
 .tab-title {
     border-bottom: 1px solid #eee;
     margin: 0px 0px 25px;

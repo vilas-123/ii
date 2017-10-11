@@ -1413,7 +1413,10 @@ socket.on("connected", function(data) {
 
 
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
-
+            if (err) {
+              console.log("===========error in qid gen bot",err)
+              return;
+            }
 
 
             if(data.channel === "ui"){
@@ -1442,6 +1445,7 @@ socket.on("connected", function(data) {
             // console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 
              dataToSend = JSON.stringify(query_obj);
+             console.log("===call for query :",qid);
              var job = gearman_client.submitJob(bot_chat_worker, dataToSend, background = true);
 
 

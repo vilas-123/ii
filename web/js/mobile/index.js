@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://asmiuat.com"
+//serverUrl = "wss://asmiuat.com"
 
 var socket = io.connect(serverUrl);
 
@@ -452,12 +452,12 @@ function viewPdf(url, file_name, type){
         canvas = document.getElementById('the-canvas');
         console.log(canvas);
         var ctx = canvas.getContext('2d');
-      	var renderTask;
-      	$('.pdf_loader').show();
+        var renderTask;
+        $('.pdf_loader').show();
 
 
         $('.pdfControls').hide();
-	      $('.canvas_container').hide();
+        $('.canvas_container').hide();
 
 
       /**
@@ -471,11 +471,11 @@ function viewPdf(url, file_name, type){
       pageRendering = true;
       // Using promise to fetch the page
       pdfDoc.getPage(num).then(function(page) {
-	      $('.pdf_loader').hide();
+        $('.pdf_loader').hide();
         $('.pdfControls').show();
-      	$('.canvas_container').show();
-      	if(renderTask){
-      	    renderTask.cancel();
+        $('.canvas_container').show();
+        if(renderTask){
+            renderTask.cancel();
         }
 
         var viewport = page.getViewport(scale);
@@ -546,15 +546,28 @@ function viewPdf(url, file_name, type){
       /**
       * Asynchronously downloads PDF.
       */
-      var url2 = url.split('#')[0];
+      var main_url = url.split('#');
+      var url2 = main_url[0];
       $('.download_current_Pdf').attr("file-name", url2);
       PDFJS.getDocument(url2).then(function(pdfDoc_) {
       pdfDoc = pdfDoc_;
       document.getElementById('page_count').textContent = pdfDoc.numPages;
-
+      var highlight_pgno ;
+      if (main_url && main_url[1]) {
+          var pg_no = main_url[1].split("=");
+          if (pg_no && pg_no[1]) {
+              highlight_pgno = parseInt(pg_no[1]);
+          }
+      }
 
       // Initial/first page rendering
-      renderPage(pageNum);
+      if (highlight_pgno) {
+          pageNum = highlight_pgno;
+          renderPage(highlight_pgno);
+      } else {
+          renderPage(pageNum);
+      }
+
       });
     } catch (e) {
         $('.pdf_loader').hide();
@@ -621,20 +634,20 @@ clearHtml();
    var html = '';
   if (checkObject(data)) {
     $('#pdfIcon').show();
-    html += '<div class="pdfContaier"><ul>';
+    html += '<div class="pdfContaier">';
     var key;
     for(var row in data){
         key = Object.keys(data[row]);
         for(var sub_row in key) {
              var file_name = key[sub_row].split("/");
-            html +=  '<li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
-            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li>';
+            html +=  '<ul><li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
+            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li></ul>';
         }
 
 
     }
 
-    html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';
+    html +=  '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
   }
 
   $('#PDF_container').html(html);
@@ -649,6 +662,7 @@ $(window).on('click', function(){
   });
  $('.download_current_Pdf').on('click', function(e){
            e.stopPropagation();
+           e.preventDefault();
            var url = $(this).attr("file-name");
            if(url) {
                 window.open(url, '_blank');
@@ -659,6 +673,7 @@ $(window).on('click', function(){
 
   $('#pdfContainer').on('click', function(e){
            e.stopPropagation();
+           e.preventDefault();
   });
 
   // added for demo only
@@ -686,6 +701,7 @@ $(window).on('click', function(){
 
     $('#pdfIcon').on('click', function(event){
       event.stopPropagation();
+      event.preventDefault();
             if(count_f==0){
                   $('#pdfContainer').show();
                   count_f=1;

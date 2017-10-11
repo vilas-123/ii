@@ -140,7 +140,8 @@ $(document).ready(function() {
 
 //sharepoint container height managed
     var readMore = 0;
-    $(document).on('click', '.readMoreBtn' , function(){
+    $(document).on('click', '.readMoreBtn' , function(e){
+      e.preventDefault();
       if(readMore == 0){
         $(this).text('Read less..');
         $(this).parents('.bot-chat').find('.well').css({'height':'auto'});

@@ -691,7 +691,7 @@ $('#subsidiary').html(html);
 function createDescription(table_json){
     if(checkObject(table_json.overview)) {
           $('.right_sec').show();
-          $(".keyfact-table").show();
+          $(".overview_table").show();
           var table_html = '';
           for(var key in table_json.overview){
               if (table_json.overview[key] && table_json.overview[key] !== ''){
@@ -831,9 +831,9 @@ function setGeograph(outer_keys, inner_keys, data){
 
 
 //geographic presence
-  function createGeographData(data){
+  function createGeograph(data){
     $('.right_sec').show();
-    $('.keyfact-table').show();
+    $('.geo_table').show();
     console.log("geoData" , data);
   if (checkObject(data)) {
     //console.log("geoData" , data);
@@ -858,6 +858,38 @@ function setGeograph(outer_keys, inner_keys, data){
    var final_html = '<table><tbody>' + table_html + '</tbody></table>';
    $("#geo_table").html(final_html);
  }
+
+}
+
+
+function createGeographData(data){
+
+console.log('geo_data++++++++++++++++', data);
+
+   //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
+   var graph = []
+   for(key in data){
+      var graph_data = {};
+
+       if(key != "Other" & key.trim() != "source_link"){
+           if (data[key] && data[key] !== "") {
+             for(sub_key in data[key]){
+
+                 graph.push({'name':data[key][sub_key].name, 'code':data[key][sub_key].code, 'latitude':data[key][sub_key].latitude, 'longitude':data[key][sub_key].longitude});
+             }
+           }
+
+
+       } else {
+           // if(key == "source_link") {
+           //      if(data[key]){
+           //         //console.log(data[key]);
+           //         setSource('sec8',data[key]);
+           //     }
+           // }
+       }
+   }
+  createGeograph(graph);
 
 }
 

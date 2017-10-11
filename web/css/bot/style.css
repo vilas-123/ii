@@ -1037,7 +1037,7 @@ a.tataCommunicationLogo {
   width: 30px;
   height: 30px;
 }
-.modal-content .form-group {margin-bottom: 0px;}
+.modal-content .form-group {margin: 0px;}
 .right_sec {
     padding: 40px 0px 40px 40px;
     position: relative;
@@ -1048,6 +1048,8 @@ a.tataCommunicationLogo {
     /*overflow-y: scroll;*/
 
 }
+.modal-title h4 {color: #0073bb;}
+
 .right_sec .close {margin: 0px 0px 0px 0px;
   position: absolute;
   right: 7px;

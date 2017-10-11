@@ -1413,7 +1413,10 @@ socket.on("connected", function(data) {
 
 
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
-
+            if (err) {
+              console.log("===========error in qid gen bot",err)
+              return;
+            }
 
 
             if(data.channel === "ui"){
@@ -1442,6 +1445,7 @@ socket.on("connected", function(data) {
             // console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 
              dataToSend = JSON.stringify(query_obj);
+             console.log("===call for query :",qid);
              var job = gearman_client.submitJob(bot_chat_worker, dataToSend, background = true);
 
 
@@ -2122,24 +2126,19 @@ socket.on("connected", function(data) {
   socket.on('get_sharepoint_feedbak_bot', function(data){
       console.log("in get ppt platform")
       // console.log("data on profile = ",data);
-
       if(socket.request.session.user_id){
         var date = new Date();
         var input_timestamp = date.getTime();
         var user_id = socket.request.session.user_id;
         data['user_id'] = user_id;
-
         var job;
-         dataToSend = JSON.stringify(data);
-
-        job = gearman_client.submitJob("bot_feedback_data_gearman", dataToSend, background = true);
-
-
+        dataToSend = JSON.stringify(data);
+        console.log("Gearman Call to Bot feebback at ",bot_feedback_data, " with data ",dataToSend);
+        job = gearman_client.submitJob(bot_feedback_data, dataToSend, background = true);
              job.on("error", function(error){
                 console.log(error.message);
              });
       }
-
   });
 
   /* ==================================== Device events started ===============*/

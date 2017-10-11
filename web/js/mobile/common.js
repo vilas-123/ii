@@ -1067,7 +1067,7 @@ function convertDataForIntentChart(data){
   var categories_data =  [];
   var series_data = [];
   var c20 = d3.scale.category20();
-  var margin = {"top":10, "bottom":50, "left":80, "right":120};
+  var margin = {"top":20, "bottom":50, "left":10, "right":10};
   $('#intent_chart').show();
   var act_width = $( '#intent_chart').actual( 'outerWidth' );
   console.log("================",data);

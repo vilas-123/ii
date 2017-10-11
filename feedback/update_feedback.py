@@ -363,7 +363,6 @@ class UpdateFeedback(object):
         if sharepoint_dict:
             for token in query_tokens:
                 if token in sharepoint_dict["1_gram"]: sharepoint_dict["1_gram"][token] += int(str(sentiment))
-                # else: sharepoint_dict["1_gram"][token] = self.db_query.base_score
         else:
             print "DATA NOT FOUND IN DATABASE"
             sharepoint_dict = deepcopy(feedback_dict)
@@ -381,12 +380,31 @@ class UpdateFeedback(object):
         tokens = tokens.lower()
         return filter(lambda token: len(token) > 1 and token not in self.stop_words and token.isalpha() ,tokens.split(" "))
         # return [token for token in tokens.split(" ") if len(token) > 1 and token not in stop_words and token.isalpha()]
-
+    
+    def genTokens(self,sharepoint_feedback):
+        comp_name_tokens = []
+        sel_query_token = []
+        try:
+            query_tokens = self.word_token(sharepoint_feedback["query"])
+            company_name = sharepoint_feedback.get("company_name","")
+            company_id = sharepoint_feedback.get("company_id","")
+            print "COMPANY NAME :::",company_name
+            comp_name_from_id = base64.b64decode(company_id) if company_id else ""
+            if comp_name_from_id:
+                comp_name_tokens = comp_name_from_id.split("_")[0].split()
+                comp_name_tokens.extend(company_name.split())
+            elif company_name:
+                comp_name_tokens = company_name.split()
+            sel_query_token = filter(lambda word: word not in comp_name_tokens,query_tokens)
+        except Exception:
+            print "ERROR IN GENERATE TOKENS FROM COMPANY NAME",traceback.format_exc()
+        return sel_query_token
+        
     def sharepointFeedback(self, gearman_job , gearman_data):
         feedback_dict = {}
         sharepoint_feedback = json.loads(gearman_data.data)
         self.updateSharpointFdkColl(sharepoint_feedback)
-        query_tokens = self.word_token(sharepoint_feedback["query"])
+        query_tokens = self.genTokens(sharepoint_feedback)
         print "QUERY TOKENS ::",query_tokens
         feedback_dict["link"] = sharepoint_feedback["hyper_link"]
         feedback_dict["id"] = sharepoint_feedback["id"]

@@ -86,7 +86,7 @@ margin: 0 auto;
   padding:90px 50px 50px;
 }*/
 .right-logo-section{
-  background: url(../../images/bot/tata-logo-right.png) no-repeat;
+  background: #eef2f6;
   width: 100px;
   height:100px;
   background-size: 100%;
@@ -1060,7 +1060,7 @@ a.tataCommunicationLogo {
 .right_sec .close:hover {opacity: 1;}
 #byFunction_svg , #byChannel_svg {margin: 0 auto;}
 .graph-sec {clear: both;}
-.graph-sec svg {margin 0 auto; clear:both; clear:both;}
+.graph-sec svg {margin: 0 auto; clear:both; clear:both;}
 svg {margin 0 auto;}
 .panel-heading h4.panel-title {padding-top: 0px;}
 .accordian_container .panel-heading  a.up-btn , .accordian_container .panel-heading  a.down-btn {padding: 0px;}

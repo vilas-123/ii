@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://asmiuat.com"
+//serverUrl = "wss://asmiuat.com"
 
 
 var socket = io.connect(serverUrl);
@@ -702,6 +702,7 @@ $(document).ready(function () {
 
      $('.download_current_Pdf').on('click', function(e){
            e.stopPropagation();
+           e.preventDefault();
            var url = $(this).attr("file-name");
            if(url) {
                 var popup = window.open(url, '_blank');
@@ -744,6 +745,7 @@ $(document).ready(function () {
 
   $('#pdfContainer').on('click', function(e){
            e.stopPropagation();
+           e.preventDefault();
   });
 
 
@@ -772,6 +774,7 @@ $(document).ready(function () {
 
     $('#pdfIcon').on('click', function(event){
       event.stopPropagation();
+      event.preventDefault();
             if(count_f==0){
                   $('#pdfContainer').show();
                   count_f=1;

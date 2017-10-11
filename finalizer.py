@@ -95,13 +95,14 @@ class Finalizer(object):
                 if not company_suggestions:
                     if not results:
                         for company_name in company_name_list:
-                            results.extend(self.searchResults(company_name, json_data))
-                        results = [res for res in results if "city" in res]
-                        for comp_data in results:
-                            generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
-                            company_id = base64.b64encode(generate_id_string)
-                            comp_data["id"] = company_id
-                        self.mongo_obj.storeCompanyList(company_name, results)
+                            current_result = self.searchResults(company_name, json_data)
+                            current_result = [res for res in current_result if "city" in res]
+                            for comp_data in current_result:
+                                generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
+                                company_id = base64.b64encode(generate_id_string)
+                                comp_data["id"] = company_id
+                            self.mongo_obj.storeCompanyList(company_name, current_result)
+                            results.extend(current_result)
     
                     self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                     
@@ -193,7 +194,6 @@ class Finalizer(object):
                 "iv":  json_data["search_resources"].get("iv", {}),
                 "discover": json_data["search_resources"].get("discover", {})  
         }
-        
         
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
         kable_iv = vascodafrog(kable_iv, input_list, type_value = "discover")
@@ -357,7 +357,7 @@ class Finalizer(object):
             valz = self.cln_obj.synonymsMatch(valz.lower(), True)
             filtered_match_list = map(lambda x: (func1(x.lower(),valz), x), comp_name_list.keys())
             highest_val = max(filtered_match_list,key = lambda x:x[0])
-            print "highest possible match in ticker json", highest_val
+            # print "highest possible match in ticker json", highest_val
             if highest_val[0] > 85:
                 try:
                     ticker = ",".join(comp_name_list[highest_val[1]][0])
@@ -467,8 +467,8 @@ class Finalizer(object):
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
         req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
-        found_flag, ppt_name = self.checkPptInFolder(comp_data)
-        print "ppt found in folder", found_flag, ppt_name
+        # found_flag, ppt_name = self.checkPptInFolder(comp_data)
+        # print "ppt found in folder", found_flag, ppt_name
         # if comp_data:
         #     generate_id_string = comp_data[0]["company_name"] + "_" + comp_data[0]["city"] + "_" + comp_data[0]["country"]
         #     company_id = base64.b64encode(generate_id_string)
@@ -504,64 +504,6 @@ class Finalizer(object):
         # if found_flag:
         #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)
-        
-        
-    def sendSelectedCompany(self, comp_data, socket_ID):
-        selected_comp = { k:v for k,v in comp_data.items() if k in ["city","country","id","company_name","resolved_company_name"] }
-        selected_comp["socket_id"] = socket_ID
-        socketIO.emit("set_default_company", selected_comp)
-    
-    def loadrunner(self, json_data):
-        print "*****"*10
-        # print json_data
-        print "*****===="*10
-        if "url_id" in json_data:
-            redis_data = json.loads(self.redis_obj.get(json_data["url_id"]))
-        else:
-            redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
-        comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
-        req_obj_kable = pickle.dumps(self.req_obj_kable )
-        req_obj_iv = pickle.dumps(self.req_obj_iv)
-        req_obj_discover = pickle.dumps(self.req_obj_discover)
-        req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
-        found_flag, ppt_name = self.checkPptInFolder(comp_data)
-        print "ppt found in folder", found_flag, ppt_name
-        # if comp_data:
-        #     generate_id_string = comp_data[0]["company_name"] + "_" + comp_data[0]["city"] + "_" + comp_data[0]["country"]
-        #     company_id = base64.b64encode(generate_id_string)
-        #     comp_data[0]["id"] = company_id
-        data_to_send = {
-                        "company_data" : comp_data,
-                        "req_obj_kable" : req_obj_kable,
-                        "req_obj_iv" : req_obj_iv,
-                        "req_obj_discover" : req_obj_discover,
-                        "req_obj_agent3": req_obj_agent3,
-                        "socket_id" : json_data["uId"],
-                        "channel":json_data["channel"],
-                        "timestamp" : str(json_data["timestamp"]),
-                        "ppt_found" : False,
-                        "feedback_flag" : json_data.get("feedback_flag", False),
-                        "query" : ""
-                        }
-        comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
-        # mongo_obj = MongoClient()
-        # db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-        # if not db.find_one(dict(company_name = comp_name_gen)):
-        #     db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
-        # mongo_obj.close()
-        channel = json_data.get("channel","")
-        if channel != "SFB":
-            self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
-            self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
-            self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
-            self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
-            self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
-            self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
-            self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
-        # if found_flag:
-        #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
-        print json.dumps(comp_data, indent = 4)
-
 
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)

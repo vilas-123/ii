@@ -28,10 +28,10 @@ function getTimeZone(){
 function safeTextAppend(text, time, flag) {
   var $content = $("#content");
   if (flag) {
-    $content.find('.message-wrapper').first().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
+    $content.find('.message-wrapper').first().find('.text-wrapper').html(urlify(text) + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
     $content.find('.message-wrapper'). first().find('.time-div').html(time);
   } else {
-    $content.find('.message-wrapper').last().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
+    $content.find('.message-wrapper').last().find('.text-wrapper').html(urlify(text) + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
     $content.find('.message-wrapper').last().find('.time-div').html(time);
   }
 
@@ -87,6 +87,9 @@ function createChats(data){
   }
 
 }
+
+
+
 
 function scrollToDiv(){
    scroll_flag = true;
@@ -716,8 +719,8 @@ function createDescription(table_json){
 
 
 
-function createKeyPeople(keypeople){   
-    console.log("++++keyPeoplDate" , keypeople); 
+function createKeyPeople(keypeople){
+    console.log("++++keyPeoplDate" , keypeople);
     $('.right_sec').show();
     $('.keyPeople_wrapper').show();
     $('.keyPeople_wrapper').html(keypeople);
@@ -804,8 +807,12 @@ function dataParser(data){
               setStrategy(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
         break;
       case "key_people":
-          setKeyPeople(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)        
+          setKeyPeople(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
           console.log("key_people_case");
+      break;
+
+      case "geography":
+          setGeograph(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
       break;
 
     default:
@@ -816,15 +823,53 @@ function dataParser(data){
 
 
 function setStrategy(outer_keys, inner_keys, data){
-    if (checkObject(data)) {      
+    if (checkObject(data)) {
         createStratergy(data.data);
+    }
+}        
+function setGeograph(outer_keys, inner_keys, data){
+    if (checkObject(data)) {
+        createGeographData(data);
+        console.log("geographData" , data);
     }
 }
 
 
+//geographic presence
+  function createGeographData(data){
+    $('.right_sec').show();
+    $('.keyfact-table').show();
+    console.log("geoData" , data);
+  if (checkObject(data)) {
+    //console.log("geoData" , data);
+   var table_html = '';
+   var i = 1;
+   for(var key in data){
+       if(i==1){
+
+          table_html += '<tr class="geo-row">';
+       }
+       if (data[key]){
+
+          table_html += '<td class="geo-hd" >'+ data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></td>';
+       }
+       i++;
+       if (i==2) {
+           table_html+='</tr>';
+           i=1;
+       }
+
+   }
+   var final_html = '<table><tbody>' + table_html + '</tbody></table>';
+   $("#geo_table").html(final_html);
+ }
+
+}
+
+
 function setKeyPeople(outer_keys, inner_keys, data){
-  //console.log("++++keyPeoplDate" , data); 
-    
+  //console.log("++++keyPeoplDate" , data);
+
     if (checkObject(data) && data.key_people_html_response){
       console.log("keyyyyyyyyyy");
         createKeyPeople(data.key_people_html_response);
@@ -905,6 +950,9 @@ function setTwitter(outer_keys, inner_keys, data){
 
     }
 }
+
+
+
 
 function createTwitterchart(title, data, divId){
 
@@ -1145,6 +1193,8 @@ function createTwitterchart(title, data, divId){
     for (var i = 0; i < data.length; i++) {
       make_data.push({"name": data[i].country_name, "y": data[i].revenue});
     }
+    $('.right_sec').show();
+    $('#finance_chart').show();
   //   console.log("graaaaa", make_data);
   //   $('#finance_chart').show();
   //   Highcharts.chart(divId, {

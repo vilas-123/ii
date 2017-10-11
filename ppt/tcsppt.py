@@ -187,15 +187,17 @@ class GenPPT(object):
                             if not ppt_exist_flag or generate_ppt:
                                 response = self.fullPptCreator(company_name, json_data, ppt_name, company_id)
                             socket = json_data["socket_id"]
-
-                            if channel == "ui": # emit ppt to the location - tata
+                            ppt_path = self.path + mod_company_id + "/" + str(ppt_name) + ".pptx"
+                            if channel == "ui" and os.path.exists("web" + ppt_path): # emit ppt to the location - tata
                                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
-                                socketIO.emit("tata_ppt",dict(path = "http://52.163.95.175:7054"+self.path + mod_company_id + "/" + str(ppt_name) + ".pptx", sId = socket_id))
+                                socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_path, sId = socket_id))
                                 socketIO.disconnect()
                                 del socketIO
-                            elif channel == "SFB": # emit ppt to the location - tatabot
+                            elif channel == "SFB" : # emit ppt to the location - tatabot
                                 print "emitting", response
                                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+                                if not os.path.exists("web" + ppt_path):
+                                    response['response_text'] = "Unable to generate powerpoint because no data found for the company" 
                                 socketIO.emit("ppt_created",json.dumps(response))
                                 socketIO.disconnect()
                                 del socketIO
@@ -253,13 +255,23 @@ class GenPPT(object):
             )
 
             # removing 'all' from directory list will give ordered labels
+            
             ordered_labels = [ data for data in self.dir_list[ : -1] if data in label]
             # creating the first slide with company name
             # print self.all_dir + ppt_name + ".pptx" , "Ordered labels", ordered_labels
-            self.util_func["topic"](self.prs_default, company_name, prs)
-
+            #------patch for startegy-----
+            if "strategy" in existing_labels and not existing_labels["strategy"]["data"]["data"]:
+                existing_labels["strategy"]["data"] = {}
+            if any(map(lambda x: bool(existing_labels[x]["data"]), existing_labels.keys())):
+                self.util_func["topic"](self.prs_default, company_name, prs)
+            link = ""
+            
             for label in ordered_labels:
+                print "current label : ",label
+                
+                     
                 if existing_labels[label]["data"]:
+                    print "call sent for :>>>>>>",label
                     final_ppt_data = {"data":existing_labels[label]["data"],
                                       "company_name": existing_labels[label]["company_name"],
                                       "data_link" : existing_labels[label]["data_link"]}
@@ -269,7 +281,8 @@ class GenPPT(object):
                     except Exception:
                         print "ERROR in  >>>>>>>>>>>",label
             self.savePDF(self.path + mod_company_id + "/" + str(ppt_name) + ".pptx")
-            self.util_func["delete"](link, 0)
+            if link:
+                self.util_func["delete"](link, 0)
             # self.redis_obj.delete(company_id)
             print "Final ppt :: ", link
             print "-----"*10

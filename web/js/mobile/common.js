@@ -394,7 +394,7 @@ function createRecentDevelopmentTable(data){
                   } else{
                       str = data[year][i];
                   }
-                  var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                   html_div += '<td class="v-align " >'+str+str1+'</td>';
                   html_div += "</tr>";
                   cnt = cnt +1;
@@ -721,12 +721,58 @@ function dataParser(data){
           setKeyPeople(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
           console.log("key_people_case");
       break;
+      case "geography":
+          setGeograph(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)                  
+      break;
 
     default:
 
   }
 
 }
+
+
+function setGeograph(outer_keys, inner_keys, data){
+    if (checkObject(data)) {      
+        createGeographData(data);
+        console.log("geographData" , data);
+    }
+}
+
+
+//geographic presence
+  function createGeographData(data){
+    $('.right_sec').show();
+    $('.popOverlay').show();
+    $('.geo_table').show();
+    console.log("geoData" , data);
+    
+  if (checkObject(data)) {
+    //console.log("geoData" , data);
+   var table_html = '';
+   var i = 1;   
+   for(var key in data){
+       if(i==1){
+
+          table_html += '<tr class="geo-row">';
+       }
+       if (data[key]){
+
+          table_html += '<td class="geo-hd" >'+ data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></td>';
+       }
+       i++;
+       if (i==2) {
+           table_html+='</tr>';
+           i=1;
+       }
+
+   }
+   var final_html = '<table><tbody>' + table_html + '</tbody></table>';
+   $("#geo_table").html(final_html);
+ }
+
+}
+
 
 function setOverview(outer_keys, inner_keys, data){
   if (checkObject(data) && checkObject(data.overview)) {
@@ -753,18 +799,19 @@ function createDescription(table_json){
     if(checkObject(table_json.overview)) {
           $('.popOverlay').show();
           $('.right_sec').show();
-          $(".keyfact-table").show();
+          $(".overview_table").show();
           console.log("overviewDaa");
+
           var table_html = '';
           for(var key in table_json.overview){
               if (table_json.overview[key] && table_json.overview[key] !== ''){
 
 
-                  btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div><div class="clear"></div>';
 
                     if(key == "description"){
 
-                      table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] + btn_html +'</td></tr>';
+                      table_html += '<li><strong>'+ heading_processor(key.toString()) +'</strong></li><li>'+ table_json.overview[key] + btn_html +'</li>';
 
                     }
 
@@ -991,7 +1038,7 @@ function convertDataForIntentChart(data){
   var c20 = d3.scale.category20();
   var margin = {"top":10, "bottom":50, "left":80, "right":120};
   $('#intent_chart').show();
-  var act_width = $( '#intent_chart').actual( 'outerWidth' ) -40;
+  var act_width = $( '#intent_chart').actual( 'outerWidth' );
   console.log("================",data);
   var cnt = 0;
   for (var row in data) {
@@ -1092,6 +1139,8 @@ function convertDataForIntentChart(data){
 
    function createNormalPie(data, title, divId){
     var make_data = [];
+    $('.right_sec').show();
+    $('#finance_chart').show();
     for (var i = 0; i < data.length; i++) {
       make_data.push({"name": data[i].country_name, "y": data[i].revenue});
     }

@@ -634,20 +634,20 @@ clearHtml();
    var html = '';
   if (checkObject(data)) {
     $('#pdfIcon').show();
-    html += '<div class="pdfContaier"><ul>';
+    html += '<div class="pdfContaier">';
     var key;
     for(var row in data){
         key = Object.keys(data[row]);
         for(var sub_row in key) {
              var file_name = key[sub_row].split("/");
-            html +=  '<li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
-            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li>';
+            html +=  '<ul><li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
+            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li></ul>';
         }
 
 
     }
 
-    html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';
+    html +=  '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
   }
 
   $('#PDF_container').html(html);

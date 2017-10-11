@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-//serverUrl = "wss://thelightapp.com"
+serverUrl = "wss://asmiuat.com"
 
 var socket = io.connect(serverUrl);
 
@@ -258,23 +258,23 @@ function botFeedback(feedback_val){
 
 
 function sharePointFeedback(feedback_val){
-    var choice = $('#feedback_text').attr('data-choice');        
-    var QId = $('#feedback_text').attr('data-qid');    
+    var choice = $('#feedback_text').attr('data-choice');
+    var QId = $('#feedback_text').attr('data-qid');
     var query = $('#feedback_text').attr('data-query');
     var hyper_link = $('#feedback_text').attr('data-link');
-    var pptx = $('#feedback_text').attr('data_file');    
+    var pptx = $('#feedback_text').attr('data_file');
 
     if (choice && QId && query && hyper_link && pptx) {
-      var data = {  "user_id":"",  
-                    "query_id": QId, 
+      var data = {  "user_id":"",
+                    "query_id": QId,
                     "query": query,
                     "hyper_link": hyper_link,
-                    "source_name": "sharepoint" , 
-                    "downvote": "0", 
-                    "id": pptx, 
-                    "sentiment":choice , 
-                    "upvote": "0", 
-                    "company_id": company_id,                    
+                    "source_name": "sharepoint" ,
+                    "downvote": "0",
+                    "id": pptx,
+                    "sentiment":choice ,
+                    "upvote": "0",
+                    "company_id": company_id,
                     "feedback_text": feedback_val,
                     "net_result" : "0"}
 
@@ -623,7 +623,7 @@ clearHtml();
     $('#pdfIcon').show();
     html += '<div class="pdfContaier"><ul>';
     var key;
-    for(var row in data){      
+    for(var row in data){
         key = Object.keys(data[row]);
         for(var sub_row in key) {
              var file_name = key[sub_row].split("/");
@@ -633,7 +633,7 @@ clearHtml();
 
 
     }
-                                                           
+
     html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';
   }
 
@@ -662,15 +662,15 @@ $(window).on('click', function(){
   });
 
   // added for demo only
-  $('#pdfContainer').on('click','.download_pdf',function(event){            
-      var ppt = JSON.parse(localStorage.getItem("ppt_data"));          
+  $('#pdfContainer').on('click','.download_pdf',function(event){
+      var ppt = JSON.parse(localStorage.getItem("ppt_data"));
       console.log('download');
 
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
           localStorage.removeItem("ppt_data");
 
-      
+
       }
 
       $('#pdfIcon').hide();
@@ -683,21 +683,21 @@ $(window).on('click', function(){
 
 
   //pdf data integration and transactions
-    
+
     $('#pdfIcon').on('click', function(event){
       event.stopPropagation();
             if(count_f==0){
-                  $('#pdfContainer').show();                  
+                  $('#pdfContainer').show();
                   count_f=1;
             }else if(count_f==1){
-                  $('#pdfContainer').hide();                  
+                  $('#pdfContainer').hide();
                   count_f=0;
             }
 
     });
 
     $('#closePdfContainer').on('click' , function(){
-                  $('#pdfContainer').hide();                  
+                  $('#pdfContainer').hide();
                   count_f=0;
       });
 
@@ -742,8 +742,8 @@ $(window).on('click', function(){
   }
   if (checkObject(ppt_data)) {
     // TODO: add to menu
-    console.log("data of ppt",ppt_data); 
-    create_PDF_cart(ppt_data);   
+    console.log("data of ppt",ppt_data);
+    create_PDF_cart(ppt_data);
     localStorage.setItem("ppt_data",JSON.stringify(ppt_data));
 
   }
@@ -769,8 +769,8 @@ $(window).on('click', function(){
   var $content = $('#content');
   var $inner = $('#inner');
   var myclick = $('#myclick');
-  
-  
+
+
 
   function safeText(text, time) {
     $content.find('.message-wrapper').last().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
@@ -869,7 +869,7 @@ $(window).on('click', function(){
     var msgHtml = ''
     if(HiddenDivHeight > 200) {
         if (message.text.trim()) {
-            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';            
+            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';
             // if(owner === 'Bot'){
             // msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
@@ -877,7 +877,7 @@ $(window).on('click', function(){
             //     msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="agent-name">'+owner+'</span><span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
         }
-    }else{        
+    }else{
            msgHtml ='<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
            myclick = $('#myclick');
     }
@@ -893,7 +893,7 @@ $(window).on('click', function(){
          scrollBottom(old_offset);},50);
 
   }
-  
+
   inital();
  // resize textbox
   function resize_all(){
@@ -1019,10 +1019,10 @@ $(window).on('click', function(){
             speechRecognizer.lang = 'en-IN';
             speechRecognizer.start();
 
-            //mic animation start            
+            //mic animation start
               $('.circleMic').show();
               $('.circleMic').addClass('zoomIn');
-             
+
 
             var finalTranscripts = '';
 
@@ -1038,8 +1038,8 @@ $(window).on('click', function(){
                 $('.circleMic').removeClass('zoomIn');
 	            return;
 
-              
-               
+
+
 	        }
                 for(var i = event.resultIndex; i < event.results.length; i++){
                     var transcript = event.results[i][0].transcript;
@@ -1099,10 +1099,10 @@ $(window).on('click', function(){
   $send.on('click', function (e) {
     sendMessage();
   });
-  
+
 
   $('.mic').on('click', function (e) {
-    startConverting();    
+    startConverting();
   });
 
   $input.on('keyup', function (e) {
@@ -1123,7 +1123,7 @@ $(window).on('click', function(){
     $("#pdf_show").hide();
      console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
-   
+
 
     clearHtml();
 
@@ -1202,7 +1202,7 @@ $(window).on('click', function(){
             $(".logo_middle1").html("");
             $(".logo_left").html("");
 
-            if (logo_path){  
+            if (logo_path){
               $(".logo_middle1").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>");
               $(".logo_left").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>");
             }

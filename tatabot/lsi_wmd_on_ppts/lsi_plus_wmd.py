@@ -345,7 +345,7 @@ class LsiWmd(Helper, Model):
     def organizeOnScore(self,dependencies):
         query = dependencies["query"]
         result = dependencies["result"]
-        query_tokens = self.query_token(dependencies["query"])
+        query_tokens = self.gm.create_list_str(dependencies["query"])
         try:
             organizeResult = sorted(result, key=lambda x: self.db_query.generateScore(query_tokens,x),reverse=True)
             print "SORTING DONE"
@@ -355,12 +355,14 @@ class LsiWmd(Helper, Model):
             print traceback.format_exc()
         return organizeResult
     
-    def query_token(self,tokens):
-        tokens = tokens.decode("utf-8")
-        tokens = re.sub(r"([\w].)([\~\!\@\#\$\%\^\&\*\(\)\-\+\[\]\{\}\/\"\'\:\;])([\s\w].)", "\\1 \\2 \\3", tokens)
-        tokens = re.sub(r"\s+", " ", tokens)
-        tokens = tokens.lower()
-        return filter(lambda token: len(token) > 1 and token not in self.stop_words and token.isalpha() ,tokens.split(" "))
+    
+    
+    # def query_token(self,tokens):
+    #     tokens = tokens.decode("utf-8")
+    #     tokens = re.sub(r"([\w].)([\~\!\@\#\$\%\^\&\*\(\)\-\+\[\]\{\}\/\"\'\:\;])([\s\w].)", "\\1 \\2 \\3", tokens)
+    #     tokens = re.sub(r"\s+", " ", tokens)
+    #     tokens = tokens.lower()
+    #     return filter(lambda token: len(token) > 1 and token not in self.stop_words and token.isalpha() ,tokens.split(" "))
 
     def getAnswer(self, gearman_job, query):
         final_res = []

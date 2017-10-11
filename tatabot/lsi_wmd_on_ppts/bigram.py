@@ -17,7 +17,10 @@ class Grams():
         bigrams = list(map(self.lemmatizewn, bigrams))
         # print "Bigrams - {}".format(bigrams)
         return bigrams
-
+    def create_list_str(self,query):
+        query_bigram = self.create_bigrams(query)
+        query_tokens = map(lambda x : " ".join(x),query_bigram)
+        return query_tokens
 if __name__ == '__main__':
     gm = Grams()
     while True:

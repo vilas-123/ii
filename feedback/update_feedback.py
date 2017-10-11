@@ -14,6 +14,7 @@ import base64
 import re
 from nltk.corpus import stopwords
 from tatabot.lsi_wmd_on_ppts.dump_ngrams import DBQuery
+from tatabot.lsi_wmd_on_ppts.bigram import Grams
 
 
 
@@ -39,6 +40,7 @@ class UpdateFeedback(object):
         self.sharepoint_fdk_coll = self.company_db["sharepoint_feedback_statistic"]
         self.sharepoint_fdk_score = self.company_db["sharepoint_feedback"]
         self.db_query = DBQuery()
+        self.bi_grams_obj = Grams()
         self.stop_words = stopwords.words("english")
         self.mapping_dict = {"ict" : "tata_ict_collection", "swot" : "tata_swot_collection", "overview" : "tata_overview_collection",
         "strategy" : "tata_strategy_collection", "people" : "tata_people_collection", "geographic" : "tata_geographic_collection", "recent_development" : "tata_recent_development_collection",
@@ -362,40 +364,26 @@ class UpdateFeedback(object):
             print "ERROR IN SHARE POINT SCORE RETEIVAL"
         if sharepoint_dict:
             for token in query_tokens:
-                if token in sharepoint_dict["1_gram"]: sharepoint_dict["1_gram"][token] += int(str(sentiment))
+                if token in sharepoint_dict["2_gram"]: sharepoint_dict["2_gram"][token] += int(str(sentiment))
+            self.sharepoint_fdk_score.update({"link": feedback_dict["link"]}, sharepoint_dict, upsert = True)
         else:
             print "DATA NOT FOUND IN DATABASE"
-            sharepoint_dict = deepcopy(feedback_dict)
-            sharepoint_dict["1_gram"] = {}
-            print "------BASE SCORE-------",self.db_query.base_score
-            for token in query_tokens:
-                if token not in sharepoint_dict["1_gram"]: sharepoint_dict["1_gram"][token] = self.db_query.base_score
-        self.sharepoint_fdk_score.update({"link": feedback_dict["link"]}, sharepoint_dict, upsert = True)
-            
 
-    def word_token(self,tokens):
-        tokens = tokens.decode("utf-8")
-        tokens = re.sub(r"([\w].)([\~\!\@\#\$\%\^\&\*\(\)\-\+\[\]\{\}\/\"\'\:\;])([\s\w].)", "\\1 \\2 \\3", tokens)
-        tokens = re.sub(r"\s+", " ", tokens)
-        tokens = tokens.lower()
-        return filter(lambda token: len(token) > 1 and token not in self.stop_words and token.isalpha() ,tokens.split(" "))
-        # return [token for token in tokens.split(" ") if len(token) > 1 and token not in stop_words and token.isalpha()]
     
     def genTokens(self,sharepoint_feedback):
         comp_name_tokens = []
         sel_query_token = []
         try:
-            query_tokens = self.word_token(sharepoint_feedback["query"])
-            company_name = sharepoint_feedback.get("company_name","")
-            company_id = sharepoint_feedback.get("company_id","")
-            print "COMPANY NAME :::",company_name
-            comp_name_from_id = base64.b64decode(company_id) if company_id else ""
-            if comp_name_from_id:
-                comp_name_tokens = comp_name_from_id.split("_")[0].split()
-                comp_name_tokens.extend(company_name.split())
-            elif company_name:
-                comp_name_tokens = company_name.split()
-            sel_query_token = filter(lambda word: word not in comp_name_tokens,query_tokens)
+            query_tokens = self.bi_grams_obj.create_list_str(sharepoint_feedback["query"])
+            if query_tokens:
+                company_name = sharepoint_feedback.get("company_name","")
+                company_id = sharepoint_feedback.get("company_id","")
+                print "COMPANY NAME :::",company_name
+                comp_name_from_id = base64.b64decode(company_id) if company_id else ""
+                if comp_name_from_id :
+                    comp_name_tokens = self.bi_grams_obj.create_list_str(comp_name_from_id.split("_")[0])
+                    comp_name_tokens.extend(self.bi_grams_obj.create_list_str(company_name))
+                sel_query_token = filter(lambda word: word not in comp_name_tokens,query_tokens)
         except Exception:
             print "ERROR IN GENERATE TOKENS FROM COMPANY NAME",traceback.format_exc()
         return sel_query_token

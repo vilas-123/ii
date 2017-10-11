@@ -17,7 +17,6 @@ from gearman import GearmanClient, GearmanWorker
 from tatabot.helper.log_reg_clf_multilab import LogisticClassifier
 from tatabot.light_api.call_light_api import CallLightAPI
 from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, getFlattenDict, vendorFeature
-from tatabot.extract_person_name.get_person import PersonFinder
 from tatabot.helper.get_feature import personQueries
 from tatabot.helper.contact_lists_reader import write_contacts
 from tatabot.get_proxy import GetProxyClass
@@ -32,6 +31,7 @@ from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.common_scripts import CommonScripts
 from socketIO_client import SocketIO
+from helper.getCountryLatLong import addCountryLatLong
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class TataChatProcessor(object):
@@ -51,7 +51,6 @@ class TataChatProcessor(object):
         self.default_company_obj = SetDefaultCompany()
         self.proactive_obj = SuggestQuest()
         self.classifier_obj = LogisticClassifier()
-        self.person_finder_obj = PersonFinder()
         self.light_api_obj = CallLightAPI()
         self.logo_crawler = LogoCrawler()
         self.proxy_dict = GetProxyClass().getProxy()
@@ -115,6 +114,7 @@ class TataChatProcessor(object):
             company_name = json_data["processor_data"]["company_name"]
             previous_company_name = json_data["processor_data"].get("previous_company_name","")
             previous_company_dict = json_data["processor_data"].get("previous_company_dict",[])
+            current_person_name = json_data["processor_data"].get("current_person_name","")
             sharepoint_query, user_query = self.checkSharepoint(user_query)
             called_alice_flag = False
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
@@ -139,8 +139,7 @@ class TataChatProcessor(object):
                     redis_data["company_suggestion_asked"] = False
                 else:
                     redis_data["company_suggestion_asked"] = False
-
-                if previous_company_name and company_name and company_name != previous_company_name:
+                if not current_person_name and previous_company_name and company_name and company_name != previous_company_name:
                     redis_data = self.resetPersonContext(redis_data)
                     person_name = redis_data["person_name"]
             
@@ -409,6 +408,9 @@ class TataChatProcessor(object):
             redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = data
             redis_data["query_details"]["replica_data"] = replica_data
+            
+            if classifier_label == "geographic":
+                redis_data["query_details"]["data_json"] = addCountryLatLong(data)
 
             response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, "", redis_data)

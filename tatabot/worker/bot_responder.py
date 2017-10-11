@@ -19,6 +19,7 @@ from tatabot.get_proxy import GetProxyClass
 from socketIO_client import SocketIO
 from tatabot.light_api.call_light_api import CallLightAPI
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
+from helper.getCountryLatLong import addCountryLatLong
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class BotResponder(object):
@@ -99,13 +100,15 @@ class BotResponder(object):
 						redis_data["fetched_data"][tab_name] = data
 						response_text, query_details["attributes"], catched_keywords = self.callFeatureFunc[tab_name](data, user_query, comp_data)
 						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data)
+				
+				if tab_name == "geographic":
+					query_details["data_json"] = addCountryLatLong( query_details["data_json"] )
 
 				query_details["proactive_questions"] = redis_data["proactive_questions"]
 				query_details["person_name"] = redis_data["person_name"]
 				query_details["company_name"] = redis_data["company_name"]
 				query_details["send_to_ui"] = send_to_ui
 				redis_data["query_details"] = query_details
-
 
 				if redis_data["show_not_this_company"]:
 					not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''

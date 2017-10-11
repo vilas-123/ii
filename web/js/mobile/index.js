@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-//serverUrl = "wss://thelightapp.com"
+//serverUrl = "wss://asmiuat.com"
 
 var socket = io.connect(serverUrl);
 
@@ -178,7 +178,7 @@ function checkObject(object){
             var div_class = "col-xs-12";
         }
         createHtmlForFinancial('Annual Reports', tab_data.yearly, 'anual_financial', 'annual', div_class);
-        createFinancialData(tab_data.yearly, "annual");
+        createFinancialData(tab_data.yearly, "annual", tab_data.currency, tab_data.format);
   }
 
   function callQuarterly(data, tab_data) {
@@ -188,7 +188,7 @@ function checkObject(object){
             var div_class = "col-xs-12";
         }
         createHtmlForFinancial('Quarterly Reports', tab_data.yearly, 'quarterly', 'quarterly', div_class);
-        createFinancialData(tab_data.quarterly, "quarterly");
+        createFinancialData(tab_data.quarterly, "quarterly", tab_data.currency, tab_data.format);
   }
 
 
@@ -258,17 +258,16 @@ function botFeedback(feedback_val){
 
 
 function sharePointFeedback(feedback_val){
-    var choice = $('#feedback_text').attr('data-choice');        
-    var QId = $('#feedback_text').attr('data-qid');    
+    var choice = $('#feedback_text').attr('data-choice');
+    var QId = $('#feedback_text').attr('data-qid');
     var query = $('#feedback_text').attr('data-query');
     var hyper_link = $('#feedback_text').attr('data-link');
     var pptx = $('#feedback_text').attr('data_file');
     var company_name = $('#feedback_text').attr('data-company');
     var company_id = $('#feedback_text').attr('data-companyid');
-
     if (choice && QId && query && hyper_link && pptx) {
-      var data = {  "user_id":"",  
-                    "query_id": QId, 
+      var data = {  "user_id":"",
+                    "query_id": QId,
                     "query": query,
                     "hyper_link": hyper_link,
                     "source_name": "sharepoint" , 
@@ -455,12 +454,12 @@ function viewPdf(url, file_name, type){
         canvas = document.getElementById('the-canvas');
         console.log(canvas);
         var ctx = canvas.getContext('2d');
-      	var renderTask;
-      	$('.pdf_loader').show();
+        var renderTask;
+        $('.pdf_loader').show();
 
 
         $('.pdfControls').hide();
-	      $('.canvas_container').hide();
+        $('.canvas_container').hide();
 
 
       /**
@@ -474,11 +473,11 @@ function viewPdf(url, file_name, type){
       pageRendering = true;
       // Using promise to fetch the page
       pdfDoc.getPage(num).then(function(page) {
-	      $('.pdf_loader').hide();
+        $('.pdf_loader').hide();
         $('.pdfControls').show();
-      	$('.canvas_container').show();
-      	if(renderTask){
-      	    renderTask.cancel();
+        $('.canvas_container').show();
+        if(renderTask){
+            renderTask.cancel();
         }
 
         var viewport = page.getViewport(scale);
@@ -549,15 +548,28 @@ function viewPdf(url, file_name, type){
       /**
       * Asynchronously downloads PDF.
       */
-      var url2 = url.split('#')[0];
+      var main_url = url.split('#');
+      var url2 = main_url[0];
       $('.download_current_Pdf').attr("file-name", url2);
       PDFJS.getDocument(url2).then(function(pdfDoc_) {
       pdfDoc = pdfDoc_;
       document.getElementById('page_count').textContent = pdfDoc.numPages;
-
+      var highlight_pgno ;
+      if (main_url && main_url[1]) {
+          var pg_no = main_url[1].split("=");
+          if (pg_no && pg_no[1]) {
+              highlight_pgno = parseInt(pg_no[1]);
+          }
+      }
 
       // Initial/first page rendering
-      renderPage(pageNum);
+      if (highlight_pgno) {
+          pageNum = highlight_pgno;
+          renderPage(highlight_pgno);
+      } else {
+          renderPage(pageNum);
+      }
+
       });
     } catch (e) {
         $('.pdf_loader').hide();
@@ -624,20 +636,20 @@ clearHtml();
    var html = '';
   if (checkObject(data)) {
     $('#pdfIcon').show();
-    html += '<div class="pdfContaier"><ul>';
+    html += '<div class="pdfContaier">';
     var key;
-    for(var row in data){      
+    for(var row in data){
         key = Object.keys(data[row]);
         for(var sub_row in key) {
              var file_name = key[sub_row].split("/");
-            html +=  '<li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
-            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li>';
+            html +=  '<ul><li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
+            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li></ul>';
         }
 
 
     }
-                                                           
-    html +=  '</ul></div><div class="trngle_01"></div><div class="trngle_02"></div>';
+
+    html +=  '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
   }
 
   $('#PDF_container').html(html);
@@ -652,6 +664,7 @@ $(window).on('click', function(){
   });
  $('.download_current_Pdf').on('click', function(e){
            e.stopPropagation();
+           e.preventDefault();
            var url = $(this).attr("file-name");
            if(url) {
                 window.open(url, '_blank');
@@ -662,18 +675,19 @@ $(window).on('click', function(){
 
   $('#pdfContainer').on('click', function(e){
            e.stopPropagation();
+           e.preventDefault();
   });
 
   // added for demo only
-  $('#pdfContainer').on('click','.download_pdf',function(event){            
-      var ppt = JSON.parse(localStorage.getItem("ppt_data"));          
+  $('#pdfContainer').on('click','.download_pdf',function(event){
+      var ppt = JSON.parse(localStorage.getItem("ppt_data"));
       console.log('download');
 
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
           localStorage.removeItem("ppt_data");
 
-      
+
       }
 
       $('#pdfIcon').hide();
@@ -686,21 +700,22 @@ $(window).on('click', function(){
 
 
   //pdf data integration and transactions
-    
+
     $('#pdfIcon').on('click', function(event){
       event.stopPropagation();
+      event.preventDefault();
             if(count_f==0){
-                  $('#pdfContainer').show();                  
+                  $('#pdfContainer').show();
                   count_f=1;
             }else if(count_f==1){
-                  $('#pdfContainer').hide();                  
+                  $('#pdfContainer').hide();
                   count_f=0;
             }
 
     });
 
     $('#closePdfContainer').on('click' , function(){
-                  $('#pdfContainer').hide();                  
+                  $('#pdfContainer').hide();
                   count_f=0;
       });
 
@@ -745,8 +760,8 @@ $(window).on('click', function(){
   }
   if (checkObject(ppt_data)) {
     // TODO: add to menu
-    console.log("data of ppt",ppt_data); 
-    create_PDF_cart(ppt_data);   
+    console.log("data of ppt",ppt_data);
+    create_PDF_cart(ppt_data);
     localStorage.setItem("ppt_data",JSON.stringify(ppt_data));
 
   }
@@ -772,8 +787,8 @@ $(window).on('click', function(){
   var $content = $('#content');
   var $inner = $('#inner');
   var myclick = $('#myclick');
-  
-  
+
+
 
   function safeText(text, time) {
     $content.find('.message-wrapper').last().find('.text-wrapper').html(text + '<div style="" class="time-div"></div><div class="rightCorner"></div>');
@@ -872,7 +887,7 @@ $(window).on('click', function(){
     var msgHtml = ''
     if(HiddenDivHeight > 200) {
         if (message.text.trim()) {
-            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';            
+            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';
             // if(owner === 'Bot'){
             // msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
@@ -880,7 +895,7 @@ $(window).on('click', function(){
             //     msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="agent-name">'+owner+'</span><span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
         }
-    }else{        
+    }else{
            msgHtml ='<div class="bot-chat"><div class="well inner-bot-chat">' + message.text + '</div></div>';
            myclick = $('#myclick');
     }
@@ -896,7 +911,7 @@ $(window).on('click', function(){
          scrollBottom(old_offset);},50);
 
   }
-  
+
   inital();
  // resize textbox
   function resize_all(){
@@ -1022,10 +1037,10 @@ $(window).on('click', function(){
             speechRecognizer.lang = 'en-IN';
             speechRecognizer.start();
 
-            //mic animation start            
+            //mic animation start
               $('.circleMic').show();
               $('.circleMic').addClass('zoomIn');
-             
+
 
             var finalTranscripts = '';
 
@@ -1041,8 +1056,8 @@ $(window).on('click', function(){
                 $('.circleMic').removeClass('zoomIn');
 	            return;
 
-              
-               
+
+
 	        }
                 for(var i = event.resultIndex; i < event.results.length; i++){
                     var transcript = event.results[i][0].transcript;
@@ -1102,10 +1117,10 @@ $(window).on('click', function(){
   $send.on('click', function (e) {
     sendMessage();
   });
-  
+
 
   $('.mic').on('click', function (e) {
-    startConverting();    
+    startConverting();
   });
 
   $input.on('keyup', function (e) {
@@ -1126,7 +1141,7 @@ $(window).on('click', function(){
     $("#pdf_show").hide();
      console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
-   
+
 
     clearHtml();
 
@@ -1205,7 +1220,7 @@ $(window).on('click', function(){
             $(".logo_middle1").html("");
             $(".logo_left").html("");
 
-            if (logo_path){  
+            if (logo_path){
               $(".logo_middle1").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>");
               $(".logo_left").append("<img src='"+logo_path+"' style='margin;auto;width:105px;'></img>");
             }

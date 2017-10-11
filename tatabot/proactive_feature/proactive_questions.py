@@ -3,6 +3,7 @@ import re
 import random
 from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, personQueries, vendorFeature
 from common.platform_redis import PlatfromCacheDb
+from helper.getCountryLatLong import addCountryLatLong
 
 class SuggestQuest(object):
     
@@ -65,6 +66,8 @@ class SuggestQuest(object):
                                     suggested_quest_ans[original_quest]["attributes"] = attributes
                                     suggested_quest_ans[original_quest]["json_data"] = domain_data[domain_name]["json_data"]
                                     suggested_quest_ans[original_quest]["replica_data"] = domain_data[domain_name]["replica_data"]
+                                    if domain_name == "geographic":
+                                        suggested_quest_ans[original_quest]["json_data"] = addCountryLatLong(domain_data[domain_name]["json_data"])
                                     break
                             
         # if len(suggested_quest_ans)>2:

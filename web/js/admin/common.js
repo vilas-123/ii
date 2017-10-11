@@ -95,7 +95,7 @@ $(document).ready(function(){
     // TODO: add error msg here
   }
   try {
-      socket = io.connect(host + ":" + port);
+      socket = io.connect(host);
   } catch (e) {
     // TODO: handle error;
   }
@@ -143,7 +143,7 @@ $(document).ready(function(){
                         var WindowHeight = $(window).innerHeight();
                         var windowWidth = $(window).innerWidth();
                         var headerHeight = $(".subHeader").height() + $(".navbar").height();
-                        var Height =  (WindowHeight - headerHeight) - 80;                        
+                        var Height =  (WindowHeight - headerHeight) - 80;
                         var headerHeight = $(".subHeader").height() + $(".navbar").height();
                         var Height =  (WindowHeight - headerHeight) - 80;
                         console.log("on Load Height:", Height);
@@ -188,7 +188,7 @@ $(document).ready(function(){
                         var WindowHeight = $(window).innerHeight();
                         var windowWidth = $(window).innerWidth();
                         var headerHeight = $(".subHeader").height() + $(".navbar").height();
-                        var Height =  (WindowHeight - headerHeight) - 80;                        
+                        var Height =  (WindowHeight - headerHeight) - 80;
                         var headerHeight = $(".subHeader").height() + $(".navbar").height();
                         var Height =  (WindowHeight - headerHeight) - 80;
                         console.log("On resize Height:", Height);

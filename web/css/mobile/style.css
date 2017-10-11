@@ -80,7 +80,7 @@ margin: 0 auto;
   padding:90px 50px 50px;
 }*/
 .right-logo-section{
-  background: #eef2f6 url(../../images/mobile/tata-logo-right.png) no-repeat;
+  background: #eef2f6;
   width: 40px;
   height:40px;
   background-size: 100%;
@@ -927,16 +927,16 @@ margin-right:8px;
     float: left;
     font-size: 16px;
 }
-.like-btn {
+.like-btn , .like-btn1 {
     float: right;
 }
-.text-wrapper .like-btn {
-    float: none;
+.text-wrapper .like-btn , .text-wrapper .like-btn1 {
+    float: right;
     text-align: right;
 }
 
-.text-wrapper .like-btn a {overflow: hidden;}
-.like-btn a {
+.text-wrapper .like-btn a , .text-wrapper .like-btn1 a {overflow: hidden;}
+.like-btn a , .like-btn1 a {
     margin-left: 5px;
     display: inline-block;
     overflow: hidden;
@@ -951,8 +951,8 @@ margin-right:8px;
     font-size: 12px;
     float: left;
 }
-.right_sec .like-btn a i {margin-top: 5px;}
-.like-btn a img {display: inline-block; float: none; margin-top: 2px;}
+.right_sec .like-btn a i , .right_sec .like-btn1 a i {margin-top: 5px;}
+.like-btn a img , .like-btn1 a img {display: inline-block; float: none; margin-top: 2px;}
 .tab-title {
     border-bottom: 1px solid #eee;
     margin: 0px 0px 25px;
@@ -1214,7 +1214,7 @@ a.tataCommunicationLogo {
 .right_sec .close:hover {opacity: 1;}
 #byFunction_svg , #byChannel_svg {margin: 0 auto;}
 .graph-sec {clear: both;}
-.graph-sec svg {margin 0 auto; clear:both; clear:both;}
+.graph-sec svg {margin:0 auto; clear:both; clear:both;}
 svg {margin 0 auto;}
 .panel-heading h4.panel-title {padding-top: 0px;}
 .accordian_container .panel-heading  a.up-btn , .accordian_container .panel-heading  a.down-btn {padding: 0px;}

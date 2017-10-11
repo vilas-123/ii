@@ -20,6 +20,7 @@ var config = JSON.parse(fs.readFileSync('../web/config.json', 'utf8'));
 var ui_config = JSON.parse(fs.readFileSync('../web/ui_config.json', 'utf8'));
 var worker_config = JSON.parse(fs.readFileSync('../common/worker_name.config', 'utf8'));
 var jwt = require('jsonwebtoken');
+var allowedUsers = require("./allowedusers.json");
 //var redis_config = JSON.parse(fs.readFileSync('../db/redis_config.json', 'utf8'));
 var person_linkedin_ip = config.person_linkedin_ip;
 var bot_feedback_data = config.bot_feedback_data_gearman;
@@ -185,8 +186,17 @@ app.use('/js',express.static('../web/js'));
 
 
 function ensureAuthenticated(req, res, next) {
-  if (req.isAuthenticated()) { return next(); }
-    res.redirect('/');
+  if (req.isAuthenticated()) {
+
+    var invalid_user = checkUserValidation(req.session.passport.user);
+    if (!invalid_user) {
+        return res.redirect('/notaccess');
+    } else {
+        return next();
+    }
+
+   }
+  res.redirect('/');
 }
 
 //used for send call to platform worker
@@ -312,6 +322,17 @@ function emitToDevice(id, data, event_name){
 
 }
 
+/*
+* check allow users
+ return boolean
+*/
+function checkUserValidation(oid){
+    if (allowedUsers.email.indexOf(oid.toLowerCase())!== -1) {
+        return true;
+    }
+    return true;
+}
+
 
 
 
@@ -389,7 +410,7 @@ app.post('/auth/openid/return',
 
   passport.authenticate('azure_ad_oauth2', { failureRedirect: url_path + '/userlogin' }),
   function (req, res) {
-      console.log("return form login and called 11111");
+
     // Successful authentication, redirect home.
     res.redirect(url_path + '/userlogin');
   }
@@ -399,10 +420,17 @@ app.post('/auth/openid/return',
 
 
     app.get('/userlogin',ensureAuthenticated, function(req, res) {
-        console.log("user get",req.session.deviceType);
+        // console.log("user get",req.session.deviceType);
 
         if (req.session.passport && req.session.passport.user) {
           var oid = req.session.passport.user;
+          if (oid) {
+                var invalid_user = checkUserValidation(oid);
+                if (!invalid_user) {
+                    res.redirect("/notaccess");
+                }
+          }
+
           // console.log("session", req.session);
           findByOid(oid,function(err, data){
             //console.log("09999999999999999",data);
@@ -490,10 +518,16 @@ app.post('/auth/openid/return',
         });
 
         app.post('/userlogin',ensureAuthenticated, function(req, res) {
-            console.log("user",req.session.deviceType);
+            // console.log("user",req.session.deviceType);
 
             if (req.session.passport && req.session.passport.user) {
               var oid = req.session.passport.user;
+              if (oid) {
+                    var invalid_user = checkUserValidation(oid);
+                    if (!invalid_user) {
+                        res.redirect("/notaccess");
+                    }
+              }
               // console.log("session", req.session);
               findByOid(oid,function(err, data){
 
@@ -513,7 +547,7 @@ app.post('/auth/openid/return',
 
 
               if (data.uid) {
-                console.log("uiiiid",data.uid);
+                // console.log("uiiiid",data.uid);
                   u_data["uid"] = data.uid;
               }
 
@@ -576,6 +610,17 @@ app.post('/auth/openid/return',
         }
 
         });
+
+        /*
+        * redirect user to error page
+        */
+        app.get('/notaccess',  function(req,res){
+
+            res.render('dontAccess', {message: ''});
+
+
+        });
+
 /*
 * added for redirect to platform page with auth
 */
@@ -1368,7 +1413,10 @@ socket.on("connected", function(data) {
 
 
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
-
+            if (err) {
+              console.log("===========error in qid gen bot",err)
+              return;
+            }
 
 
             if(data.channel === "ui"){
@@ -1397,6 +1445,7 @@ socket.on("connected", function(data) {
             // console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 
              dataToSend = JSON.stringify(query_obj);
+             console.log("===call for query :",qid);
              var job = gearman_client.submitJob(bot_chat_worker, dataToSend, background = true);
 
 

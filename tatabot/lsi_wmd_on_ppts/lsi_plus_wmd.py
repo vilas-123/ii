@@ -23,6 +23,7 @@ import traceback
 import dill
 import random
 from sklearn.feature_extraction.text import CountVectorizer
+from bigram import Grams
 
 class Model(object):
     def __init__(self):
@@ -42,6 +43,7 @@ class Model(object):
         self.gm_worker.register_task("lsi_wmd_worker_sharepoint", self.getAnswer)
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
         self.db_query = DBQuery()
+        self.gm = Grams()
         print("Model init")
 
 class Helper(object):
@@ -213,7 +215,7 @@ class LsiWmd(Helper, Model):
                 print "-", self.all_trained_data[data_flag]["dataset_wmd"][ind]
                 if len(self.all_trained_data[data_flag]["dataset_wmd"][ind][1].split()) > self.min_sent_size:
                     print (s, self.all_trained_data[data_flag]["dataset_wmd"][ind])
-                    raw_input("----")
+                    # raw_input("----")
         return similar_docs_new
 
     def run_lsi(self, data_flag, query):
@@ -255,7 +257,7 @@ class LsiWmd(Helper, Model):
         self.lsi_results = []
         self.wmd_results = []
         if flag_wmd: ## call lsi + wmd
-            print "\nLSI + WMD :::"
+            # print "\nLSI + WMD :::"
             # final_ans = self.run_both(query)
             docs_lsi = self.run_lsi(data_flag, query)
             if docs_lsi:
@@ -270,7 +272,7 @@ class LsiWmd(Helper, Model):
 
         else: ## call lsi only
             lsi_result = self.run_lsi(data_flag, query)
-            print "\nLSI only :::"
+            # print "\nLSI only :::"
             final_ans = lsi_result[0: self.max_ans_list]
             self.lsi_results = lsi_result[0: self.max_ans_list]
             lsi_final_ans = lsi_result[0: self.max_ans_list]
@@ -287,7 +289,7 @@ class LsiWmd(Helper, Model):
         if not ltr_best_res:
             for data_flag, pptx, content_tag, link in matched_companies:
                 # data_flag = 'variations'
-                print "\n\n>>>", data_flag
+                # print "\n\n>>>", data_flag
                 # ## check if each word in query is in word2vec_data
                 query_ele = [wrd for wrd in query.split() if wrd not in self.stop_words]
                 flag_wmd = True
@@ -313,7 +315,7 @@ class LsiWmd(Helper, Model):
                 lsi_wmd_res_var.extend(lsi_res_var)
                 lsi_wmd_res_var = sorted(lsi_wmd_res_var, key=lambda x: x[0], reverse=True)
                 ltr_lsi_wmd_ans.extend(lsi_wmd_res_var)
-                print "\n---lsi_wmd_res_var = ",lsi_wmd_res_var
+                # print "\n---lsi_wmd_res_var = ",lsi_wmd_res_var
 
         return ltr_lsi_wmd_ans
 
@@ -385,7 +387,10 @@ class LsiWmd(Helper, Model):
 
                 if not matched_companies:
                     print "company not in query"
-                    matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in q_company]), enumerate([comp_data["tokenz"] for comp_data in self.companies_list]))
+                    bigrams = self.gm.create_bigrams(query)
+                    qr_bigrams = list(map(lambda x: " ".join(x).lower(), bigrams))
+                    # matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in q_company]), enumerate([comp_data["tokenz"] for comp_data in self.companies_list]))
+                    matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in qr_bigrams]), enumerate([comp_data["tokenz"] for comp_data in self.companies_list]))
                     matched_comp_flg = 1
             if len(matched_companies) > 3:
                 matched_comp_flg = 2

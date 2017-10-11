@@ -48,7 +48,7 @@ var io = require('socket.io').listen(ui_config.serverport);
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
-var serverflag = true;
+var serverflag = false;
 if (serverflag){
     var url_path = "https://thelightapp.com/tata_bot"
     var tata_bot_url = "/tata_bot"
@@ -2077,24 +2077,19 @@ socket.on("connected", function(data) {
   socket.on('get_sharepoint_feedbak_bot', function(data){
       console.log("in get ppt platform")
       // console.log("data on profile = ",data);
-
       if(socket.request.session.user_id){
         var date = new Date();
         var input_timestamp = date.getTime();
         var user_id = socket.request.session.user_id;
         data['user_id'] = user_id;
-
         var job;
-         dataToSend = JSON.stringify(data);
-
-        job = gearman_client.submitJob("bot_feedback_data_gearman", dataToSend, background = true);
-
-
+        dataToSend = JSON.stringify(data);
+        console.log("Gearman Call to Bot feebback at ",bot_feedback_data, " with data ",dataToSend);
+        job = gearman_client.submitJob(bot_feedback_data, dataToSend, background = true);
              job.on("error", function(error){
                 console.log(error.message);
              });
       }
-
   });
 
   /* ==================================== Device events started ===============*/

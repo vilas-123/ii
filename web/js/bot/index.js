@@ -278,8 +278,10 @@ function sharePointFeedback(feedback_val){
     var query = $('#feedback_text').attr('data-query');
     var hyper_link = $('#feedback_text').attr('data-link');
     var pptx = $('#feedback_text').attr('data_file');
-
-    if (choice && QId && query && hyper_link && pptx) {
+    var company_name = $('#feedback_text').attr('data-company');
+    var company_id = $('#feedback_text').attr('data-companyid');
+    console.log("---------------",feedback_text)
+    if (choice && QId && query && hyper_link && pptx){
       var data = {  "user_id":"",
                     "query_id": QId,
                     "query": query,
@@ -289,11 +291,12 @@ function sharePointFeedback(feedback_val){
                     "id": pptx,
                     "sentiment":choice ,
                     "upvote": "0",
-                    "company_id": company_id,
                     "feedback_text": feedback_val,
-                    "net_result" : "0"}
+                    "net_result" : "0",
+                    "company_name" : company_name,
+                    "company_id" : company_id}
 
-      console.log("share", data);
+      console.log("share ------", data);
       socket.emit('get_sharepoint_feedbak_bot',data);
 
       $('.alert-success').fadeIn("slow");

@@ -5,8 +5,6 @@
     "revenue",
     "profit",
 		"financial insight",
-		"financial insights",
-		"financial outcomes",
 		"financial outcome"
   ],
   "ict": [
@@ -81,7 +79,10 @@
     "risk"
   ],
   "geographic": [
-    
+    "all location",
+		"geographical presence",
+		"global presence",
+		"operating location"
   ],
   "overview": [
     "overview",
@@ -92,7 +93,9 @@
     "head office",
     "how many employee",
 		"subsidiary",
-		"subordinate company"
+		"subordinate company",
+		"business line",
+		"business division"
   ],
   "strategy": [
     "strategy"
@@ -104,7 +107,8 @@
     "merger",
     "acquisition",
 		"focus area",
-		"intent data"
+		"intent data",
+		"recent news"
   ],
   "vendor":[
 	"vendor"

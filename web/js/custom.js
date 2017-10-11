@@ -1969,6 +1969,7 @@ function finacialChart(row, ydata, xdata, cnt, type, text, alldata){
 
 function createGeographData(data){
 
+console.log('geo_data++++++++++++++++', data);
 
    //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
    var graph = []
@@ -1999,81 +2000,7 @@ function createGeographData(data){
 
 function geograph(data){
    console.log("++++++",data);
-   //var data = [{code: "AF", z: 30},
-   //            {code: "IN", z: 30},
-   //            ];
-
-   //Highcharts.mapChart('geographical_presence_graph', {
-   //    chart: {
-   //        borderWidth: 1,
-   //        map: 'custom/world',
-   //        height: 400
-   //    },
-   //
-   //    title: {
-   //        text: ''
-   //    },
-   //
-   //    subtitle: {
-   //        text: ''
-   //    },
-   //
-   //    legend: {
-   //        // enabled: false
-   //    },
-   //
-   //    mapNavigation: {
-   //        enabled: true,
-   //        buttonOptions: {
-   //            verticalAlign: 'bottom'
-   //        }
-   //    },
-   //    credits: {
-   //    enabled: false
-   //},
-   //    series: [{
-   //        name: 'Countries',
-   //        color: '#E0E0E0',
-   //        enableMouseTracking: false
-   //    }, {
-   //        type: 'mapbubble',
-   //        name: 'Presence',
-   //        joinBy: ['iso-a2', 'code'],
-   //        data: data,
-   //
-   //        minSize: 3,
-   //        maxSize: '8%',
-   //        tooltip: {
-   //
-   //            pointFormat: '{point.name}'
-   //        }
-   //    }]
-   //},function(chart) {
-   //  if (checkObject(chart.series[1].data)) {
-   //    var table_html = '';
-   //    var i = 1;
-   //    // table_html += '<tr class="geo-row"><td class="geo-td"><strong>Presence</strong></td><td class="text-center geo-td">Feedback</td></tr>';
-   //    for(var key in chart.series[1].data){
-   //        if(i==1){
-   //
-   //           table_html += '<tr class="geo-row">';
-   //        }
-   //        if (chart.series[1].data[key]){
-   //
-   //           table_html += '<td class="geo-hd" >'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></td>';
-   //        }
-   //        i++;
-   //        if (i==4) {
-   //            table_html+='</tr>';
-   //            i=1;
-   //        }
-   //
-   //    }
-   //    var final_html = '<table><tbody>' + table_html + '</tbody></table>';
-   //    $("#geo_table").html(final_html);
-   //  }
-   //
-   //});
+   
 
    var width = 1100,
     height = 400;

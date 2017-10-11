@@ -59,8 +59,8 @@ class RandomMessage(object):
                 # text_str_list = ["Do you want to know more about "+ last_context_person]
                 text_str_list = ["Hi, As per our last conversation, you asked for "+ last_context_person+". You can continue to ask me information on any company that comes to mind."]
         else:    
-            text_str_list = ["Hi, I am TATA MI Bot. I'm here to help you with marketing insights. <br>You can ask me information on any company that comes to mind.",
-                        "Hi there, I'm TATA MI Bot. Welcome to Marketing Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
+            text_str_list = ["Hi, I am ASMI Bot. I'm here to help you with marketing insights. <br>You can ask me information on any company that comes to mind.",
+                        "Hi there, I'm ASMI Bot. Welcome to Marketing Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
         
         # text_str_list_sharepoint = ["Hi, I am TATA Sharepoint Bot. I'm here to help you search documents on sharepoint. <br>You can ask me information on any company that comes to mind.",
         #                 "Hi there, I'm TATA Sharepoint Bot. Welcome to Sharepoint Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]

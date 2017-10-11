@@ -115,6 +115,21 @@ $(document).ready(function() {
 
     });
 
+    //sharepoint container height managed    
+    var readMore = 0;
+    $(document).on('click', '.readMoreBtn' , function(){
+      if(readMore == 0){
+        $(this).text('Read less..');
+        $(this).parents('.bot-chat').find('.well').css({'height':'auto'});
+        readMore = 1;
+      }else if(readMore == 1){
+        $(this).text('Read more..');
+        $(this).parents('.bot-chat').find('.well').css({'height':'200px'});
+        readMore = 0;
+      }
+      
+    });
+
     //fireworksgif animation on like button
     // function generateRandom() {
     //   var num = Math.floor(Math.random() * 400);
@@ -1870,36 +1885,6 @@ $('.right_sec').show();
 .text(text).each(function(d){
   insertLinebreaks(this, text, width);
 });
-
-}
-
-function createGeographData(data){
-
-
-    //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
-    var graph = []
-    for(key in data){
-       var graph_data = {};
-
-        if(key != "Other" & key.trim() != "source_link"){
-            if (data[key] && data[key] !== "") {
-              for(sub_key in data[key]){
-
-                  graph.push({'code':data[key][sub_key],'z':30});
-              }
-            }
-
-
-        } else {
-            if(key == "source_link") {
-                 if(data[key]){
-                    console.log(data[key]);
-                    setSource('sec8',data[key]);
-                }
-            }
-        }
-    }
-   geograph(graph);
 
 }
 

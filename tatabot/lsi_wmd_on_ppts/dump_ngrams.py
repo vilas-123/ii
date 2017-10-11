@@ -62,7 +62,7 @@ class DBQuery(object):
                     match_count += 1
                     token_scores += mongo_response["1_gram"][each]
             else: calculated_score = token_scores/match_count
-        print calculated_score," :::----SCORE FOR----:: ",each_result[3]
+        print "(",match_count,token_scores,calculated_score,") :::----SCORE FOR----:: ",each_result[3]
         return calculated_score
     
 
@@ -74,51 +74,13 @@ class DBQuery(object):
             if "tokenz" in item:
                 print "------YES--------",item["pptx"]
                 all_tokenz = item["tokenz"]
-                # answer = self.cleanText(answer)
-                # for n in range(1, self.max_ngram+1):
-                #     gram_val = str(n)+"_gram"
-                #     # print gram_val
-                #     curr_grams = []
-                #     curr_dict[gram_val] = {}
-                #     ngram_result = self.findNgrams(answer, n)
-                #     curr_grams.extend(ngram_result)
-                #     curr_grams = [gram for gram in curr_grams if self.cleanGrams(gram)]
-
                 gram_val = "1_gram"
                 curr_dict[gram_val] = {}
                 for gram in all_tokenz:
-                    # print self.snow_stemmer.stemWords(gram.split())
-                    # raw_input("-------")
-                    # gram = " ".join(self.snow_stemmer.stemWords(gram.split()))
                     curr_dict[gram_val][gram] = self.base_score
-                # print json.dumps(curr_dict,indent =4)
                 self.insert(curr_dict)
             else:
                 print "------NO---------",item["pptx"]
-    # def getNgramsOnFeedback(self, data):
-    #     curr_dict = {}
-    #     curr_dict["_id"] = item["id"]
-    #     # answer = self.cleanText(answer)
-    #     # for n in range(1, self.max_ngram+1):
-    #     #     gram_val = str(n)+"_gram"
-    #     #     # print gram_val
-    #     #     curr_grams = []
-    #     #     curr_dict[gram_val] = {}
-    #     #     ngram_result = self.findNgrams(answer, n)
-    #     #     curr_grams.extend(ngram_result)
-    #     #     curr_grams = [gram for gram in curr_grams if self.cleanGrams(gram)]
-    # 
-    #     gram_val = "1_gram"
-    #     curr_dict[gram_val] = {}
-    #     for gram in all_tokenz:
-    #         # print self.snow_stemmer.stemWords(gram.split())
-    #         # raw_input("-------")
-    #         # gram = " ".join(self.snow_stemmer.stemWords(gram.split()))
-    #         curr_dict[gram_val][gram] = self.base_score
-    #     # print json.dumps(curr_dict,indent =4)
-    #     self.insert(curr_dict)
-     
-            
             
     def insert(self, data):
         try:
@@ -130,7 +92,6 @@ class DBQuery(object):
         self.mongo_db[self.collection].update({"_id" : cur_id}, {'$set':{ngram_len+ '.' + ngram : count}})
 
     def fetchMongoData(self, curr_id):
-        # print "id to be searched : ",curr_id
         cursor = self.mongo_db[self.collection].find({"_id" : curr_id})
         for result in cursor:
             return result

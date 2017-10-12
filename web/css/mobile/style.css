@@ -1459,7 +1459,8 @@ display: none;}
 
 .fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}    
 .pdf_loader {width: 72px;
-    margin: 40% auto;} 
+    margin: 40% auto;
+    z-index: 999999999;} 
 .canvas_container {width: 100%; overflow: auto; border: 2px solid #ccc;}    
 .download_current_Pdf {float: left; 
     margin-left: 20px;

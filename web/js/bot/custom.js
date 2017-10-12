@@ -115,7 +115,7 @@ $(document).ready(function() {
 
     });
 
-    //sharepoint container height managed    
+    //sharepoint container height managed
     var readMore = 0;
     $(document).on('click', '.readMoreBtn' , function(e){
       e.preventDefault();
@@ -128,7 +128,7 @@ $(document).ready(function() {
         $(this).parents('.bot-chat').find('.well').css({'height':'200px'});
         readMore = 0;
       }
-      
+
     });
 
     //fireworksgif animation on like button
@@ -385,6 +385,12 @@ $(document).on('click','.like-btn1 a',function(e){
         }
         if($(this).attr('data-query')){
               $('#feedback_text').attr('data-query',$(this).attr('data-query'));
+        }
+        if($(this).attr('data-companyid')){
+              $('#feedback_text').attr('data-companyid',$(this).attr('data-companyid'));
+        }
+        if($(this).attr('data-company')){
+              $('#feedback_text').attr('data-company',$(this).attr('data-company'));
         }
         var hyper_link = $(this).parent().prev('a').attr('href');
         var pptx = $(this).parent().prevAll('b').first().find('a').attr('data_file');
@@ -1105,7 +1111,7 @@ function createICTtable(data)
 
 
 
-function createFinancialData(yearly, type)
+function createFinancialData(yearly, type, currency, format)
 {
     var cnt = 0;
     for(var row in yearly){
@@ -1126,7 +1132,7 @@ function createFinancialData(yearly, type)
            }
         }
         console.log("ydata, xdata", row, ydata, xdata, cnt, type, text)
-        finacialChart(row, ydata, xdata, cnt, type, text, alldata);
+        finacialChart(row, ydata, xdata, cnt, type, text, alldata, currency, format);
         cnt = cnt + 1;
     }
 }
@@ -1771,7 +1777,7 @@ tree = d3.layout.tree().size([height, newWidth]);
 
 
 
-function finacialChart(row, ydata, xdata, cnt, type, text, alldata){
+function finacialChart(row, ydata, xdata, cnt, type, text, alldata, currency, format){
 //     var color = '';
 //     if(type == 'annual'){
 //         color = '';
@@ -1865,7 +1871,7 @@ $('.right_sec').show();
          .ticks(5)
          .tickFormat(d3.format('.2s'));
          chart.margin(margin);
-          chart.tooltip.valueFormatter(function(d){return d + " million US$"});
+          chart.tooltip.valueFormatter(function(d){var str = currency ? " "+currency : ''; var str1 = format ? " "+format : '';  return d+str1+str});
          chart.rotateLabels(rotate_angle);
          chart.color( function(d){ return color; } )
 

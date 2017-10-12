@@ -179,7 +179,7 @@ function checkObject(object){
             var div_class = "col-xs-12";
         }
         createHtmlForFinancial('Annual Reports', tab_data.yearly, 'anual_financial', 'annual', div_class);
-        createFinancialData(tab_data.yearly, "annual");
+        createFinancialData(tab_data.yearly, "annual", tab_data.currency, tab_data.format);
   }
 
   function callQuarterly(data, tab_data) {
@@ -189,7 +189,7 @@ function checkObject(object){
             var div_class = "col-xs-12";
         }
         createHtmlForFinancial('Quarterly Reports', tab_data.yearly, 'quarterly', 'quarterly', div_class);
-        createFinancialData(tab_data.quarterly, "quarterly");
+        createFinancialData(tab_data.quarterly, "quarterly", tab_data.currency, tab_data.format);
   }
 
 
@@ -264,20 +264,22 @@ function sharePointFeedback(feedback_val){
     var query = $('#feedback_text').attr('data-query');
     var hyper_link = $('#feedback_text').attr('data-link');
     var pptx = $('#feedback_text').attr('data_file');
-
+    var company_name = $('#feedback_text').attr('data-company');
+    var company_id = $('#feedback_text').attr('data-companyid');
     if (choice && QId && query && hyper_link && pptx) {
       var data = {  "user_id":"",
                     "query_id": QId,
                     "query": query,
                     "hyper_link": hyper_link,
-                    "source_name": "sharepoint" ,
-                    "downvote": "0",
-                    "id": pptx,
-                    "sentiment":choice ,
-                    "upvote": "0",
-                    "company_id": company_id,
+                    "source_name": "sharepoint" , 
+                    "downvote": "0", 
+                    "id": pptx, 
+                    "sentiment":choice , 
+                    "upvote": "0",                                 
                     "feedback_text": feedback_val,
-                    "net_result" : "0"}
+                    "net_result" : "0",
+                    "company_name" : company_name,
+                    "company_id" : company_id}
 
       console.log("share", data);
       socket.emit('get_sharepoint_feedbak_bot',data);

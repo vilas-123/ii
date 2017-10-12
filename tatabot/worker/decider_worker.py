@@ -196,7 +196,7 @@ class Decider():
                 self.db.commit()
                 if sql_answer and sql_answer[0] and sql_answer[0][0]:
                     db_answer = sql_answer[0][0]
-                if db_answer.stip().lower() != channel_response.stip().lower():
+                if db_answer.strip().lower() != channel_response.strip().lower():
                     send_to_ui = True
 
             if channel == "SFB" and channel_response == self.no_response:

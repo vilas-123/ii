@@ -1194,7 +1194,7 @@ function createRecentDevelopmentTable(data){
 }
 
 
-function createFinancialData(yearly, type)
+function createFinancialData(yearly, type, currency, format)
 {
     var cnt = 0;
     for(var row in yearly){
@@ -1214,7 +1214,7 @@ function createFinancialData(yearly, type)
 
            }
         }
-        finacialChart(row, ydata, xdata, cnt, type, text, alldata);
+        finacialChart(row, ydata, xdata, cnt, type, text, alldata, currency, format);
 
         cnt = cnt + 1;
     }
@@ -1844,7 +1844,7 @@ function createSvg(divId, height, width){
 }
 
 
-function finacialChart(row, ydata, xdata, cnt, type, text, alldata){
+function finacialChart(row, ydata, xdata, cnt, type, text, alldata, currency, format){
     var color = '';
     var rotate_angle = 0;
     if(type == 'annual'){
@@ -1878,7 +1878,7 @@ function finacialChart(row, ydata, xdata, cnt, type, text, alldata){
          .ticks(5)
          .tickFormat(d3.format('.2s'));
          chart.margin(margin);
-          chart.tooltip.valueFormatter(function(d){return d + " million US$"});
+          chart.tooltip.valueFormatter(function(d){var str = currency ? " "+currency : ''; var str1 = format ? " "+format : '';  return d+str1+str});
          chart.rotateLabels(rotate_angle);
          chart.color( function(d){ return color; } )
 
@@ -2000,7 +2000,7 @@ console.log('geo_data++++++++++++++++', data);
 
 function geograph(data){
    console.log("++++++",data);
-   
+
 
    var width = 1100,
     height = 400;

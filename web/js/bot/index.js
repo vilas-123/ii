@@ -196,7 +196,7 @@ function checkObject(object){
             var div_class = "col-xs-12";
         }
         createHtmlForFinancial('Annual Reports', tab_data.yearly, 'anual_financial', 'annual', div_class);
-        createFinancialData(tab_data.yearly, "annual");
+        createFinancialData(tab_data.yearly, "annual", tab_data.currency,  tab_data.format);
   }
 
   function callQuarterly(data, tab_data) {
@@ -206,7 +206,7 @@ function checkObject(object){
             var div_class = "col-xs-12";
         }
         createHtmlForFinancial('Quarterly Reports', tab_data.yearly, 'quarterly', 'quarterly', div_class);
-        createFinancialData(tab_data.quarterly, "quarterly");
+        createFinancialData(tab_data.quarterly, "quarterly", tab_data.currency, tab_data.format);
   }
 
 
@@ -237,7 +237,8 @@ socket.on('connect', function(){
     var timestmp = new Date().getHours();
     socket.emit("connected",{});
     if (initial_flag != 1) {
-        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag});
+        var timezone = getTimeZone();
+        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone});
     }
 
     initial_flag = 1;
@@ -300,8 +301,10 @@ function sharePointFeedback(feedback_val){
     var query = $('#feedback_text').attr('data-query');
     var hyper_link = $('#feedback_text').attr('data-link');
     var pptx = $('#feedback_text').attr('data_file');
-
-    if (choice && QId && query && hyper_link && pptx) {
+    var company_name = $('#feedback_text').attr('data-company');
+    var company_id = $('#feedback_text').attr('data-companyid');
+    console.log("---------------",feedback_text)
+    if (choice && QId && query && hyper_link && pptx){
       var data = {  "user_id":"",
                     "query_id": QId,
                     "query": query,
@@ -311,11 +314,12 @@ function sharePointFeedback(feedback_val){
                     "id": pptx,
                     "sentiment":choice ,
                     "upvote": "0",
-                    "company_id": company_id,
                     "feedback_text": feedback_val,
-                    "net_result" : "0"}
+                    "net_result" : "0",
+                    "company_name" : company_name,
+                    "company_id" : company_id}
 
-      console.log("share", data);
+      console.log("share ------", data);
       socket.emit('get_sharepoint_feedbak_bot',data);
 
       $('.alert-success').fadeIn("slow");
@@ -355,8 +359,10 @@ socket.on('disconnect', function(msg) { //disconnect event
 
 
 socket.on('download_selected_ppt_bot', function(data) { //disconnect event
-    if(data && data.link)
-        window.open(data.link, '_blank');
+    if(data && data.link) {
+      var popup = window.open(data.link, '_blank');
+      setTimeout(function(){ popup.close()},1000);
+    }
 
 });
 

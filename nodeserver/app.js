@@ -1413,7 +1413,10 @@ socket.on("connected", function(data) {
 
 
           common.getQueryIdForBot(data.query,socket.request.session.user_id, socket.request.session.id, "bot", is_query ,getStore,function(err, qid){
-
+            if (err) {
+              console.log("===========error in qid gen bot",err)
+              return;
+            }
 
 
             if(data.channel === "ui"){
@@ -1442,6 +1445,7 @@ socket.on("connected", function(data) {
             // console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 
              dataToSend = JSON.stringify(query_obj);
+             console.log("===call for query :",qid);
              var job = gearman_client.submitJob(bot_chat_worker, dataToSend, background = true);
 
 
@@ -1528,12 +1532,23 @@ socket.on("connected", function(data) {
           // console.log("remove_context_name: ", sId);
           redisclient.get(sId, function(err, reply) {
               redis_data = reply;
+              //console.log("====contexts: ", context_name)
               var redis_obj = JSON.parse(redis_data);
               if (redis_obj.hasOwnProperty(context_name)) {
                   redis_obj[context_name] = "";
               }err
-              if ( redis_obj.hasOwnProperty("company_name") && context_name == "company_name_value") {
-                  redis_obj.company_name = [];
+              if ( redis_obj.hasOwnProperty("company_name") && context_name == "company_name") {
+                  redis_obj.company_name = "";
+                  redis_obj.company_dict = [];
+                  redis_obj.fetched_data.person_profile = {};
+                  redis_obj.fetched_data.key_people_dict = {};
+                  redis_obj.person_name = "";
+                  redis_obj.proactive_selected = [];
+                  redis_obj.proactive_questions = {};
+              }
+              if ( redis_obj.hasOwnProperty("person_name") && context_name == "person_name") {
+                  redis_obj.fetched_data.person_profile = {};
+                  redis_obj.person_name = "";
               }
               redisclient.set(sId, JSON.stringify(redis_obj));
               emitToAllSockets(sId, redis_obj.query_details.user_id, 'normal', {redis_data:redis_obj, session_id:sId}, "contexts_name_to_ui");
@@ -2122,24 +2137,19 @@ socket.on("connected", function(data) {
   socket.on('get_sharepoint_feedbak_bot', function(data){
       console.log("in get ppt platform")
       // console.log("data on profile = ",data);
-
       if(socket.request.session.user_id){
         var date = new Date();
         var input_timestamp = date.getTime();
         var user_id = socket.request.session.user_id;
         data['user_id'] = user_id;
-
         var job;
-         dataToSend = JSON.stringify(data);
-
-        job = gearman_client.submitJob("bot_feedback_data_gearman", dataToSend, background = true);
-
-
+        dataToSend = JSON.stringify(data);
+        console.log("Gearman Call to Bot feebback at ",bot_feedback_data, " with data ",dataToSend);
+        job = gearman_client.submitJob(bot_feedback_data, dataToSend, background = true);
              job.on("error", function(error){
                 console.log(error.message);
              });
       }
-
   });
 
   /* ==================================== Device events started ===============*/

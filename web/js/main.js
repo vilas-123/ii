@@ -1088,6 +1088,8 @@ function finance(data){
     }
     localStorage.setItem('financial_overview',JSON.stringify(data));
     data = data.company_data;
+    var currency = data.currency;
+    var format = data.format;
     if(data.insights && checkObject(data.insights) && checkObject(data.insights.insights)) {
         createInsightTable(data.insights.insights);
     } else {
@@ -1102,7 +1104,7 @@ function finance(data){
         }
         createHtmlForFinancial('Annual Reports', data.yearly, 'anual_financial', 'annual', div_class);
        setTimeout(function(){
-           createFinancialData(data.yearly, 'annual');
+           createFinancialData(data.yearly, 'annual', currency, format);
        },1000);
     }
    if(data.quarterly && !$.isEmptyObject(data.quarterly)){
@@ -1113,7 +1115,7 @@ function finance(data){
         }
         createHtmlForFinancial('Quarterly Reports', data.quarterly, 'quarterly_financial', 'quarterly', div_class);
         setTimeout(function(){
-            createFinancialData(data.quarterly, 'quarterly');
+            createFinancialData(data.quarterly, 'quarterly', currency, format);
         },1000);
    }
    if (checkObject(data.country_pie_dict)) {

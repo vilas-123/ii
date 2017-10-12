@@ -56,12 +56,12 @@ class DBQuery(object):
             if each_result : mongo_response = self.mongo_db[self.collection].find_one({"link":each_result[3]})
         except Exception:
             print "EXCEPTION IN GENERATE SCORE"
-        if mongo_response and "1_gram" in mongo_response:
+        if mongo_response and "2_gram" in mongo_response:
             for each in query_token:
-                if each in mongo_response["1_gram"]:
+                if each in mongo_response["2_gram"]:
                     match_count += 1
-                    token_scores += mongo_response["1_gram"][each]
-            else: calculated_score = token_scores/match_count
+                    token_scores += mongo_response["2_gram"][each]
+            calculated_score = token_scores/match_count if match_count else token_scores
         print "(",match_count,token_scores,calculated_score,") :::----SCORE FOR----:: ",each_result[3]
         return calculated_score
     
@@ -69,12 +69,12 @@ class DBQuery(object):
     def getNgrams(self, data):
         for item in data:
             curr_dict = {}
-            curr_dict["_id"] = item["pptx"]
+            curr_dict["pptx"] = item["pptx"]
             curr_dict["link"] = item["link"]
             if "tokenz" in item:
                 print "------YES--------",item["pptx"]
                 all_tokenz = item["tokenz"]
-                gram_val = "1_gram"
+                gram_val = "2_gram"
                 curr_dict[gram_val] = {}
                 for gram in all_tokenz:
                     curr_dict[gram_val][gram] = self.base_score
@@ -109,7 +109,7 @@ class DBQuery(object):
         self.getNgrams(data)
 
     def fetchDataJson(self):
-        companies_list = json.load(open("companies_list.json"))
+        companies_list = json.load(open("companies_list_11_oct_2017.json"))
         return companies_list
 
 if __name__ == '__main__':

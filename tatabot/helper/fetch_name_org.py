@@ -3,18 +3,17 @@ from nltk.stem import PorterStemmer
 from nltk import word_tokenize, pos_tag, ne_chunk
 from tatabot.extract_person_name.person_name_classifier_query import ClassifierQueryPerson
 # from tatabot.extract_company_name.company_org_regex import CompanyExtractor
-from tatabot.extractor.company_identifier import CompanyIdentifier
 import sys
 # import spacy
 import json, re
 # sentence = "Exl Pvt Ltd this Year Analysis"
 class Organisation(object):
-    def __init__(self):
+    def __init__(self, comp_identifier):
         self.stm = PorterStemmer()
         self.debug = 1
-        self.person_class_obj = ClassifierQueryPerson()
         # self.prsn_org_regex_obj = CompanyExtractor()
-        self.comp_identifier = CompanyIdentifier()
+        self.comp_identifier = comp_identifier
+        self.person_class_obj = ClassifierQueryPerson(comp_identifier)
         # with open("extract_company_name/blacklist_file.json") as blacklistedfile:
         #     self.black_list = json.load(blacklistedfile)
         self.exclude_words = [ "key peoples","key people", "key executives", "reports", "analysis", "financial","information", "results", "strategy", "year", "data", "analytic", "analyse", "details", "ict", "spendings", "merger","acquisition", "expenditure", "expense", "budget", "income", "revenue", "profit", "swot", "strength", "weakness", "opportunity", "threat", "risk", "overview", "headquarter"]

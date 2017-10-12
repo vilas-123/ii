@@ -6,6 +6,8 @@ import json
 import gearman
 from pymongo import MongoClient
 from pprint import pprint
+from datetime import datetime
+from pytz import timezone
 
 class RandomMessage(object):
     #code
@@ -37,14 +39,26 @@ class RandomMessage(object):
         except Exception as e:
             print "Exception in generateMessage ", e
         return last_context_company, last_context_person
+    
+    
+
+    def localTime(self, zone='Asia/Kolkata'):
+        hour = ""
+        try:
+            other_zone = timezone(zone)
+            other_zone_time = datetime.now(other_zone)
+            hour = other_zone_time.strftime('%T').split(":")[0]
+        except Exception:
+            print "UNEXPECTED TIME ZONE RECEIVED",zone
+        return hour
 
     def getString(self, gearman, user_data):
-        
-
         data = json.loads(user_data.data)
         last_context_company, last_context_person = self.generateMessage(data)
         print "\n data inside initial msg => ",data
-        localtime = data['timestamp']
+        zone = data['timezone']
+        
+       
         text_str = ""
         text_str_list = []
         
@@ -66,14 +80,20 @@ class RandomMessage(object):
         #                 "Hi there, I'm TATA Sharepoint Bot. Welcome to Sharepoint Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
         # if data["token"] == "sharepointbot":
         #     text_str_list = text_str_list_sharepoint
-        
-        hour = int(localtime)
-        if hour >= 4 and hour < 12:
+        hour = ""
+        local_hour = self.localTime(zone)
+        print "TIME ZONE ::",zone,"HOUR ::",local_hour
+        if local_hour:
+            hour = int(local_hour)
+        if not hour:
+            text_str = random.choice(text_str_list)
+        elif hour >= 4 and hour < 12:
             text_str = "<span>Good Morning.</span><br>" + random.choice(text_str_list)
         elif hour >= 12 and hour < 20:
             text_str = "<span>Good Afternoon. </span><br>" + random.choice(text_str_list)
         elif (hour >= 20 and hour < 24) or (hour >= 0 and hour < 4) :
             text_str = "<span>Good Evening. </span><br>" + random.choice(text_str_list)
+        
         data["response_text"] = text_str
 
         return json.dumps(data)

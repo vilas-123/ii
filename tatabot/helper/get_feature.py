@@ -76,6 +76,7 @@ def geographyFeature(geography_json, query, comp_data, proactive_flag=False):
                     btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
                 final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
         if final_answer:
+            final_answer = "Here is the geographical presence"
             attributes["attributes_data"]["inner_keys"].append("geography")
             attributes["json_type"] = "geography"
     except Exception as e:
@@ -540,7 +541,7 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
 
     if each_dic["name"] not in all_names:
         all_names.append(each_dic["name"])
-        value = "<b>" + each_dic["name"] + "</b> is "+ str(each_dic[key]) + " million dollars"
+        value = "<b>" + each_dic["name"] + "</b> is "+ str(each_dic[key]) + " dollars"
         if value not in return_value: return_value.append(value)
         # print all_names,"-----------------------------------------"
     return return_value
@@ -1382,6 +1383,8 @@ def getFlattenDict(result_json):
 
 
 def personQueries(result_json, redis_data, user_query, session_id):
+    with open("tatabot/helper/key_people_variations.json", "r") as fr:
+        key_people_queries = json.load(fr)
     response_text = ""
     html_resp_right = ""
     attributes = {
@@ -1407,7 +1410,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
         #     new_people_json.extend(each_dept_res)
         #     dept_wise_people_json[dept] = each_dept_res
         redis_data["fetched_data"]["key_people_dict"] = dept_wise_people_json
-        key_people_queries = ["key people","key peoples","key executive","key executives","main people","main peoples","main person", "main persons","important persons","important people","imp people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
+        # key_people_queries = ["key people","key peoples","key executive","key executives","main people","main peoples","main person", "main persons","important persons","important people","imp people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
         contact_list_wise = ["contact list", "mobile number", "phone number", "phone no", "phone no.", "contacts"]
         region_list_wise = ["region wise", "location wise", "regional", "location", "geography"]
 

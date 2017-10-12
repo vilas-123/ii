@@ -6,21 +6,21 @@ import nltk
 from nltk.corpus import stopwords
 from collections import Counter
 from tatabot.extract_person_name.get_person import PersonFinder
-from tatabot.extractor.company_identifier import CompanyIdentifier
+# from tatabot.extractor.company_identifier import CompanyIdentifier
 import many_stop_words
 import time
 import re
 
 class ClassifierQueryPerson(object):
 
-    def __init__(self):
+    def __init__(self, comp_identifier_obj):
         self.client = MongoClient()
         self.source_db = self.client["tata_company_data"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
         self.company_dict = self.getCompanyData()
-        self.get_person_obj = PersonFinder()
-        self.comp_identifier = CompanyIdentifier()
+        self.get_person_obj = PersonFinder(comp_identifier_obj)
+        self.comp_identifier = comp_identifier_obj
 
     def getCompanyData(self):
         company_data = {}

@@ -4,9 +4,9 @@
 
   /* For the "inset" look only */ html { overflow: auto; }
 
-    /* Let's get this party started */ ::-webkit-scrollbar { width: 8px; }
-     /* Track */ ::-webkit-scrollbar-track { -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3); -webkit-border-radius: 10px; border-radius: 10px; }
-     /* Handle */ ::-webkit-scrollbar-thumb { -webkit-border-radius: 10px; border-radius: 10px; background: rgba(146,151,167,0.8); -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5); } ::-webkit-scrollbar-thumb:window-inactive { background: rgba(255,0,0,0.4); }
+/*::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3); -webkit-border-radius: 10px; border-radius: 10px; }
+::-webkit-scrollbar-thumb { -webkit-border-radius: 10px; border-radius: 10px; background: rgba(146,151,167,0.8); -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5); } ::-webkit-scrollbar-thumb:window-inactive { background: rgba(255,0,0,0.4); }*/
 
 body {
   margin: 0;
@@ -334,20 +334,12 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   position: relative;
 }
 .wrapper .inner .content {
-  /*padding: 10px 10px 0px 10px;
-  position: relative;
-  margin-bottom: 20px;
-  width: 100%; */
-  /*height:auto;*/
-  /*height: 335px!important;*/
-  /*overflow: auto;
-  height: calc(100% - 135px);*/
-width: 100%;
+   width: 100%;
    overflow: auto;
    max-height: 100%;
-   padding: 10px 10px 0px 0px;
+   padding: 0px 10px 0px 0px;
    position: absolute;
-   bottom: 10px;
+   bottom: 0px;
    }
 .nav {
   position: fixed;
@@ -489,7 +481,7 @@ width: 100%;
 }
 .message-wrapper {
   position: relative;
-  overflow: hidden;
+  /*overflow: hidden;*/
   width: 100%;
   margin: 5.66667px 0;
   padding: 5.66667px 0;
@@ -707,7 +699,7 @@ margin-right:8px;
 .swot-sec > .row {margin-bottom:4px;}
 .swot-sec > .row > .col-md-6:first-child{padding-right:2px;}
 .swot-sec > .row > .col-md-6:last-child{padding-left:2px;}
-.swot-sec-inner{width:100%;position:relative;overflow:hidden;}
+.swot-sec-inner{width:100%;position:relative;overflow:auto;}
 .swot-sec-inner .corner-sec{position:absolute;bottom:-30px;right:-30px;display:none;}
 .swot-sec-inner .corner-sec .corner-sec-inner{
   font-size: 60px;
@@ -855,6 +847,7 @@ margin-right:8px;
 .slideSec-parent > li{/*color:#868686*/font-weight:400;}
 .slideSec-parent > li > strong{font-weight:500;}
 .slideSec-parent > li > ul > li{/*color: #999;*/font-weight: 300;}
+.slideSec .slideSec-inner {overflow: auto;}
 .btn{-webkit-transition:300ms ease;-moz-transition:300ms ease;transition:300ms ease;}
 
 /* Carousel */
@@ -873,7 +866,7 @@ margin-right:8px;
     display: none;
 }
 .strategy_sect {
-    height: 100%;
+    /*height: 100%;*/
     width: 100%;
     float: left;
     padding: 0px 10px 20px 10px;
@@ -960,7 +953,7 @@ a.tataCommunicationLogo {
 .usr {color: #333; font-size: 14px; padding: 17px 0;}
 .usr .status { width: 10px; height: 10px;  border-radius: 10px; display: inline-block; margin-left: 5px;}
 .them .status.online {background: #0ae23d;}
-.status.offline {background: #666;}
+.them .status.offline {background: #666;}
 .notification {width: 20px; height: 20px;  float: right; margin: 0px 20px 0 0; cursor: pointer;
   background: url(../../images/bot/bell-icon.png) center center no-repeat; position: relative; border-radius: 10px;}
 .historyBtn {width: 20px; height: 20px;  float: right; margin: 0px; cursor: pointer;
@@ -1156,7 +1149,9 @@ background-repeat: no-repeat!important;}
     left: -20px;
     height: 2px;
     background-color: #FEFEFE;
-    border-radius: 50px;
+    -webkit-border-radius: 100%; 
+    -moz-border-radius: 100%;   
+    border-radius: 100%; 
     margin-bottom: 10px;
     -webkit-backface-visibility: hidden;
     position: absolute;}
@@ -1343,6 +1338,65 @@ z-index: 9999; display: none;}
   width:20%;
 }
 .keyfact-table #geo_table .like-btn {float: none; margin: 0 auto; display: inline-block;}
+
+/*************enscroller style*********/
+
+#scrollbox3 {
+    overflow: auto;
+    /*width: 400px;
+    height: 360px;
+    padding: 0 5px;*/
+    border: 1px solid #b7b7b7;
+}
+
+/*#scrollbox3 p {
+    width: 600px;
+}
+*/
+.track3 {
+    width: 10px;
+    background: rgba(0, 0, 0, 0);
+    margin-right: 2px;
+    border-radius: 10px;
+    -webkit-transition: background 250ms linear;
+    transition: background 250ms linear;
+}
+
+.handle3 {
+     width: 7px;
+    right: 0;
+    background: #999;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 7px;
+    -webkit-transition: width 250ms;
+    transition: width 250ms;
+}
+
+
+.horizontal-track2 {
+    width: 100%;
+    height: 7px;
+    background: #e4e6e3;
+   /* border: 1px solid #dfdfdd;*/
+}
+
+.horizontal-handle2 {
+    height: 10px;
+    background: #999;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 7px;
+    -webkit-transition: width 250ms;
+    transition: width 250ms;
+}
+
+/*.corner2 {
+    width: 17px;
+    height: 17px;
+    background: #e4e6e3;
+    border: 1px solid #dfdfdd; 
+}*/
+
+/*************enscroller style ends *********/
 
 
 /*==========  Mobile First Method  ==========*/

@@ -51,7 +51,7 @@ function heading_processor(key){
 
     }
 
-    $(".readmore-limit").niceScroll();
+    // $(".readmore-limit").niceScroll();
 
     }
         function swotHtml(swot){
@@ -157,7 +157,7 @@ $(document).ready(function() {
 
 
 $(document).on('slid.bs.carousel', function(){
-        $(".slideSec-inner").niceScroll().resize();
+        //$(".slideSec-inner").niceScroll().resize();
 
     });
 
@@ -194,8 +194,8 @@ $(document).on('click','#development_table a.down-btn',function(e){
   });
 
  $(document).on('mouseover',".slideSec-inner",function() {
-        $(".slideSec-inner").getNiceScroll().resize();
-         $(".slideSec-inner").niceScroll().resize();
+        //$(".slideSec-inner").getNiceScroll().resize();
+         //$(".slideSec-inner").niceScroll().resize();
     });
 
 
@@ -519,11 +519,11 @@ $(document).on('click','.like-btn1 a',function(e){
                     });
 
                 if(!flag){
-                    $("#overlay_html").niceScroll();
+                    //$("#overlay_html").niceScroll();
                 flag = true;
                 } else {
 
-                    $("#overlay_html").niceScroll().resize();
+                    //$("#overlay_html").niceScroll().resize();
                 }
 
                 var html = swotHtml(swot_data[div_id]);

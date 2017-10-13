@@ -49,6 +49,7 @@ class StrategySender():
             company_name = ""
             channel = data_dict["channel"]
             unique_id = data_dict["unique_id"]
+            acmlr_endmost_call = data_dict.get("endmost", True)
             fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
             data_dict = cleanData(data_dict, unique_id)
             ppt_found_flag = data_dict.get("ppt_found", False)
@@ -103,7 +104,7 @@ class StrategySender():
             if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
                 data_changed = [ True ]
 
-            if not ppt_found_flag and not "ppt_flag" in data_dict:
+            if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
                 data_for_ppt = {
                             "data" : clean_data,
                             "company_data": data_dict.get("company_data",[]),

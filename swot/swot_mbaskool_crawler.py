@@ -29,7 +29,7 @@ class SWOTMBACrawler(object):
         data_dict = json.loads(gdata.data)
         data_dict["data"] = {}
         data_dict["crawler_type"] = "swot"
-        data_dict["crawler_name"] = "kable"
+        data_dict["crawler_name"] = "mbaskool"
         data_dict["fresh_data"] = False
         company_name = ""
         company_dict = data_dict["company_data"]

@@ -13,8 +13,10 @@ from common.platform_redis import PlatfromCacheDb
 import base64
 import re
 from nltk.corpus import stopwords
+import many_stop_words
 from tatabot.lsi_wmd_on_ppts.dump_ngrams import DBQuery
 from tatabot.lsi_wmd_on_ppts.bigram import Grams
+import numpy as np
 
 
 
@@ -42,6 +44,8 @@ class UpdateFeedback(object):
         self.db_query = DBQuery()
         self.bi_grams_obj = Grams()
         self.stop_words = stopwords.words("english")
+        self.many_stop_words_list = list(set(many_stop_words.get_stop_words("en")))
+        self.stop_words = list(set(self.stop_words).union(set(self.many_stop_words_list)))
         self.mapping_dict = {"ict" : "tata_ict_collection", "swot" : "tata_swot_collection", "overview" : "tata_overview_collection",
         "strategy" : "tata_strategy_collection", "people" : "tata_people_collection", "geographic" : "tata_geographic_collection", "recent_development" : "tata_recent_development_collection",
         "finance" : "tata_finance_collection",
@@ -372,47 +376,69 @@ class UpdateFeedback(object):
         except:
             print "Exception in updateSharpointFdkColl: ", traceback.format_exc()
 
-    def updateSharepointScore(self,query_tokens,feedback_dict,sentiment):
+    def updateSharepointScore(self,query_tokens_dict,feedback_dict,sentiment,company_name_tokens):
         sharepoint_dict = {}
         try:
             sharepoint_dict = self.sharepoint_fdk_score.find_one({"link": feedback_dict["link"]})
         except Exception:
             print "ERROR IN SHARE POINT SCORE RETEIVAL"
         if sharepoint_dict:
-            for token in query_tokens:
-                if token in sharepoint_dict["2_gram"]: sharepoint_dict["2_gram"][token] += int(str(sentiment))
+            for key_value in query_tokens_dict.items():
+                if key_value[0] in sharepoint_dict["2_gram"]: sharepoint_dict["2_gram"][key_value[0]] += int(str(sentiment))
+                elif key_value[1]:
+                    alternative_approach_go_ahead = filter(lambda each_token : list(set(key_value[1]).intersection(set(each_token.split())).difference(set(company_name_tokens))), sharepoint_dict["2_gram"])
+                    for each_token in alternative_approach_go_ahead: sharepoint_dict["2_gram"][each_token] += int(str(sentiment))
             self.sharepoint_fdk_score.update({"link": feedback_dict["link"]}, sharepoint_dict, upsert = True)
+            print "DATABASE UPDATE"
         else:
             print "DATA NOT FOUND IN DATABASE"
-
+    
+    def genQueryUniGramTokens(self,tokens):
+        tokens = tokens.decode("utf-8")
+        tokens = re.sub(r"([\w].)([\~\!\@\#\$\%\^\&\*\(\)\-\+\[\]\{\}\/\"\'\:\;])([\s\w].)", "\\1 \\2 \\3", tokens)
+        tokens = re.sub(r"\s+", " ", tokens)
+        tokens = tokens.lower()
+        return filter(lambda token: len(token) > 1 and token not in self.stop_words and token.isalpha() ,tokens.split(" "))
     
     def genTokens(self,sharepoint_feedback):
-        comp_name_tokens = []
-        sel_query_token = []
+        comp_name_tokens = {"bi_gram":[],"uni_gram":[]}
+        sel_query_token = {}
+        query_tokens_dict = {}
+        company_name_tokens = []
         try:
-            query_tokens = self.bi_grams_obj.create_list_str(sharepoint_feedback["query"])
-            if query_tokens:
-                company_name = sharepoint_feedback.get("company_name","")
+            query_tokens_dict["bi_gram"] = self.bi_grams_obj.create_list_str(sharepoint_feedback["query"])
+            query_tokens_dict["uni_gram"] =  self.genQueryUniGramTokens(sharepoint_feedback["query"])
+            if query_tokens_dict:
+                # company_name = sharepoint_feedback.get("company_name","")
                 company_id = sharepoint_feedback.get("company_id","")
-                print "COMPANY NAME :::",company_name
                 comp_name_from_id = base64.b64decode(company_id) if company_id else ""
+                print "COMPANY NAME :::",comp_name_from_id
                 if comp_name_from_id :
-                    comp_name_tokens = self.bi_grams_obj.create_list_str(comp_name_from_id.split("_")[0])
-                    comp_name_tokens.extend(self.bi_grams_obj.create_list_str(company_name))
-                sel_query_token = filter(lambda word: word not in comp_name_tokens,query_tokens)
+                    comp_name_tokens["bi_gram"] = self.bi_grams_obj.create_list_str(self.cln_obj.synonymsMatch(comp_name_from_id.split("_")[0]))
+                    # comp_name_tokens["bi_gram"].extend(self.bi_grams_obj.create_list_str(company_name))
+                    comp_name_tokens["uni_gram"] = self.genQueryUniGramTokens(self.cln_obj.synonymsMatch(comp_name_from_id.split("_")[0]))
+                    company_name_tokens = list(set(np.concatenate(comp_name_tokens.values()))) if comp_name_tokens.values() else []
+                    # comp_name_tokens["uni_gram"].extend(self.genQueryUniGramTokens(company_name))
+                inter_step = dict(map(lambda key_val: (key_val[0] , filter(lambda word : word not in comp_name_tokens[key_val[0]],key_val[1])),query_tokens_dict.items()))
+                sel_query_token = dict(map(lambda key : (key , filter(lambda value: value in key,inter_step["uni_gram"])),inter_step["bi_gram"]))
+                already_sel = list(set(np.concatenate(sel_query_token.values()))) if sel_query_token.values() else []
+                # sel_query_token.update(dict([ (val,[]) for val in inter_step["uni_gram"] if val and val not in already_sel]))
+                sel_query_token.update(dict(filter(None,list(map(lambda val : (val,[val]) if val and val not in already_sel else "",inter_step["uni_gram"])))))
         except Exception:
             print "ERROR IN GENERATE TOKENS FROM COMPANY NAME",traceback.format_exc()
-        return sel_query_token
+        return sel_query_token,company_name_tokens
         
     def sharepointFeedback(self, gearman_job , gearman_data):
         feedback_dict = {}
         sharepoint_feedback = json.loads(gearman_data.data)
         self.updateSharpointFdkColl(sharepoint_feedback)
-        query_tokens = self.genTokens(sharepoint_feedback)
-        print "QUERY TOKENS ::",query_tokens
+        query_tokens_dict,company_name_tokens = self.genTokens(sharepoint_feedback)
+        print "QUERY TOKENS ::",query_tokens_dict
         feedback_dict["link"] = sharepoint_feedback["hyper_link"]
         feedback_dict["id"] = sharepoint_feedback["id"]
-        self.updateSharepointScore(query_tokens,feedback_dict,sharepoint_feedback["sentiment"])
+        if query_tokens_dict:    
+            self.updateSharepointScore(query_tokens_dict,feedback_dict,sharepoint_feedback["sentiment"],company_name_tokens)
+        else: print "NOTHING TO PROCEED"
         return json.dumps({})
 
 

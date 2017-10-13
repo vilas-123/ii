@@ -430,6 +430,7 @@ class PeopleSender(object):
 		data_from_redis = data_dict.get("db_data_source",False)
 		ppt_flag = data_dict.get("ppt_found", False)
 		ppt_flag_bot = data_dict.get("ppt_flag", False)
+		acmlr_endmost_call = data_dict.get("endmost", True)
 		new_company_flag = False
 		dept_people = {}
 		replica = {}
@@ -568,7 +569,7 @@ class PeopleSender(object):
 					if "people_data" in data_to_node:
 						data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
 
-					if (call_from == "receiver" and not ppt_flag) or (call_from == "accumulator" and is_diff) or new_company_flag:
+					if ((call_from == "receiver" and not ppt_flag) or (call_from == "accumulator" and is_diff) or new_company_flag) and acmlr_endmost_call:
 						self.pptCall(data_for_ppt)
 	
 

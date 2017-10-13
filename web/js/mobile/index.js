@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-//serverUrl = "wss://asmiuat.com"
+serverUrl = "wss://asmiuat.com"
 
 var socket = io.connect(serverUrl);
 
@@ -104,6 +104,7 @@ function clearHtml() {
 
     $(".keyfact-table").hide();
     $("#overview_table").html("");
+    $(".overview_table").hide();
     $('#the-canvas').html('');
     $('#pdf_show').hide();
     $('.keyPeople_wrapper').html('');
@@ -1137,8 +1138,8 @@ $(window).on('click', function(){
 
   socket.on('resp_message_bot', function(data) {
 
-    $("#pdf_show").attr("src", "").html("");
-    $("#pdf_show").hide();
+    // $("#pdf_show").attr("src", "").html("");
+    // $("#pdf_show").hide();
      console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
 

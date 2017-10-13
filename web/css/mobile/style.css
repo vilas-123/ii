@@ -2,12 +2,7 @@
   box-sizing: border-box;
 }
 
-  /* For the "inset" look only */ html { overflow: auto; }
-
-    /* Let's get this party started */ ::-webkit-scrollbar { width: 8px; }
-     /* Track */ ::-webkit-scrollbar-track { -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3); -webkit-border-radius: 10px; border-radius: 10px; }
-     /* Handle */ ::-webkit-scrollbar-thumb { -webkit-border-radius: 10px; border-radius: 10px; background: rgba(146,151,167,0.8); -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5); } ::-webkit-scrollbar-thumb:window-inactive { background: rgba(255,0,0,0.4); }
-
+html { overflow: auto; }
 body {
   margin: 0;
   padding: 0;
@@ -332,20 +327,12 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 }
 
 .wrapper .inner .content {
-  /*padding: 10px 10px 0px 10px;
-  position: relative;
-  margin-bottom: 20px;
-  width: 100%; */
-  /*height:auto;*/
-  /*height: 335px!important;*/
-  /*overflow: auto;
-  height: calc(100% - 135px);*/
-width: 100%;
+   width: 100%;
    overflow: auto;
-   height: 100%;
-   padding: 10px 10px 0px 0px;
-   /*position: absolute;*/
-   bottom: 10px;
+   max-height: 100%;
+   padding: 0px 0px 0px 0px;
+   position: absolute;
+   bottom: 0px;
    }
 .nav {
   position: fixed;
@@ -487,7 +474,7 @@ width: 100%;
 .bottom .send:active {background-color: #1979e6;}
 .message-wrapper {
   position: relative;
-  overflow: hidden;
+  /*overflow: hidden;*/
   width: 100%;
   margin: 5.66667px 0;
   padding: 5.66667px 0;
@@ -986,7 +973,7 @@ margin-right:8px;
 
 .slideSec {border-width:0px 0px 0px 0px;border-style:solid;border-color:#ccc;}
 .slideSec .slideSec-title{background:#3D86C6;color:#fff;padding:8px 15px;font-size: 16px;font-weight: 500;text-shadow: 1px 1px 0px rgba(0,0,0,0.2);letter-spacing: 1px;}
-.slideSec-inner{background:#efefef;padding:25px 15px 15px;height:335px;  width:100%;}
+.slideSec-inner{background:#efefef;padding:25px 15px 15px;height:335px;  width:100%; overflow: auto;}
 .slideSec-inner p{color:#3D86C6;margin:0px 0px 25px;}
 .slideSec-parent > li{/*color:#868686*/font-weight:400;}
 .slideSec-parent > li > strong{font-weight:500;}
@@ -1105,7 +1092,7 @@ a.tataCommunicationLogo {
 
 .usr .status { width: 10px; height: 10px;  border-radius: 10px; display: inline-block; margin-left: 5px;}
 .them .status.online {background: #0ae23d;}
-.status.offline {background: #666;}
+.them .status.offline {background: #666;}
 .notification {width: 20px; height: 20px;  float: right; margin: 0px 20px 0 0; cursor: pointer;
   background: #CEDCE7 url(../../images/mobile/bell-icon.png) center center no-repeat; position: relative; border-radius: 10px;}
 .historyBtn {width: 20px; height: 20px;  float: right; margin: 0px; cursor: pointer;
@@ -1147,6 +1134,7 @@ a.tataCommunicationLogo {
  }
 .wrapper .inner {
      height: 72%;
+     position: relative;
 }
 .bottom {
     width: 100%!important;
@@ -1459,7 +1447,8 @@ display: none;}
 
 .fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}    
 .pdf_loader {width: 72px;
-    margin: 40% auto;} 
+    margin: 40% auto;
+    z-index: 999999999;} 
 .canvas_container {width: 100%; overflow: auto; border: 2px solid #ccc;}    
 .download_current_Pdf {float: left; 
     margin-left: 20px;

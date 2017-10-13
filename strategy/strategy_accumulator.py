@@ -56,11 +56,15 @@ class StrategyAccumulator(object):
         # if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
         data_dict[unique_id] = deepcopy(self.all_calls_data[unique_id])
         data_dict["unique_id"] = unique_id
-        self.gm_client.submit_job(str(self.worker_names["strategy_sender"]), json.dumps(data_dict), background= True)
+        
         if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
             print "::::--------ALL--------->>"
+            data_dict["endmost"] = True
+            self.gm_client.submit_job(str(self.worker_names["strategy_sender"]), json.dumps(data_dict), background= True)
             del self.all_calls_data[unique_id]
         else:
+            data_dict["endmost"] = False
+            self.gm_client.submit_job(str(self.worker_names["strategy_sender"]), json.dumps(data_dict), background= True)
             print "::::-------------------->>"
 
         

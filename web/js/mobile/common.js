@@ -838,7 +838,7 @@ function createDescription(table_json){
               if (table_json.overview[key] && table_json.overview[key] !== ''){
 
 
-                  btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div><div class="clear"></div>';
+                  btn_html = '<div class="clear"></div><div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="'+key+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview" data-key="'+key+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div><div class="clear"></div>';
 
                     if(key == "description"){
 

@@ -95,7 +95,7 @@ $(document).ready(function(){
     // TODO: add error msg here
   }
   try {
-      socket = io.connect(host);
+      socket = io.connect(host + ':' + port);
   } catch (e) {
     // TODO: handle error;
   }

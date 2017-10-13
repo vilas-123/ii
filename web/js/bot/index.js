@@ -113,13 +113,14 @@ function clearHtml() {
 
     $(".keyfact-table").hide();
     $("#overview_table").html("");
+    $(".overview_table").hide();
     $('#the-canvas').html('');
     $('#pdf_show').hide();
     $('.keyPeople_wrapper').html('');
     $('.keyPeople_wrapper').hide();
-
-
   }
+
+  
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
         console.log("tab_data", tab_data);

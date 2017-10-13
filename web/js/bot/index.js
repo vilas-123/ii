@@ -1452,6 +1452,9 @@ $(document).ready(function () {
         clearHtml();
         show_comp_name = "";
         removeName(val, "company_name");
+        if ($("#prsn_btn_out").length){
+            $("#prsn_btn_out").remove();
+        }
         $('.logo_middle1 , .logo_left').html('');
 
   });

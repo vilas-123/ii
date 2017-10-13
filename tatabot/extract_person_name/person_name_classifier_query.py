@@ -73,10 +73,10 @@ class ClassifierQueryPerson(object):
                 return_val.append(abbreviation_dict[value])
         return return_val
 
-    def run(self, query):
+    def run(self, query, redis_data):
         person_name = []
         name_dict = self.getPeopleData()
-        person_from_ppl_db = self.get_person_obj.getPersonName(query)
+        person_from_ppl_db = self.get_person_obj.getPersonName(query, redis_data)
         if person_from_ppl_db.strip():
             person_name.append(person_from_ppl_db)
         if not person_name and name_dict:

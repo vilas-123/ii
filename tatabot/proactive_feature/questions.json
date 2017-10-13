@@ -28,7 +28,7 @@
         "q26" : {"key":"Would you like to know the Gross Profit of this company?", "key_var": ["gross profit in this year"]},
         "q27" : {"key":"How many employees are working in this company?", "key_var": ["Total number of employees"]},
         "q28" : {"key":"What is the foundation date of this company?", "key_var": ["Foundation date"]},
-        "q29" : {"key":"Give me subsidiary concern of this company", "key_var": ["subsidiary concern of this company"]},
+        "q29" : {"key":"Give me subsidiaries of this company", "key_var": ["subsidiaries of this company"]},
         "q30" : {"key":"Would you like to know focus area of this company?", "key_var": ["Focus area"]},
         "q31" : {"key":"What is country wise ict spendings?", "key_var": ["Country wise ict spendings"]},
         "q32" : {"key":"What is country wise revenue?", "key_var": ["Country wise revenue"]},

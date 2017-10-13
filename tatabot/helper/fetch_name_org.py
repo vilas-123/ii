@@ -18,7 +18,7 @@ class Organisation(object):
         #     self.black_list = json.load(blacklistedfile)
         self.exclude_words = [ "key peoples","key people", "key executives", "reports", "analysis", "financial","information", "results", "strategy", "year", "data", "analytic", "analyse", "details", "ict", "spendings", "merger","acquisition", "expenditure", "expense", "budget", "income", "revenue", "profit", "swot", "strength", "weakness", "opportunity", "threat", "risk", "overview", "headquarter"]
 
-    def findOrgPrsn(self, query):
+    def findOrgPrsn(self, query, redis_data):
         print "\n\n","*-"*20, "\n", query, "\n", "*-"*20
 
         # exclude_phrases = [singularize(i) for i in self.exclude_words]
@@ -39,7 +39,8 @@ class Organisation(object):
             intermediate_person.append(found_person)
 
         if not intermediate_person:
-            intermediate_person = self.person_class_obj.run(query)
+            redis_data["current_comp_found"] = intermediate_org
+            intermediate_person = self.person_class_obj.run(query, redis_data)
         if intermediate_org:
             org_mapping = {company_mapped:intermediate_org[0]}
 

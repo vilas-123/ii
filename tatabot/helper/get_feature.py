@@ -886,6 +886,10 @@ def handle_element(elem, output):
 
 def overviewResp( company, word, word_resp):
     resp_map = {
+        "founder": [
+            "Founder of " + company + " : " + word_resp,
+            company + " was founded by " + word_resp
+            ],
         "subsidiary" : ["These are few subsidiaries : <br>" + word_resp],
         "description": [
             "The "+company+" overview is as follows : "+ word_resp,
@@ -978,20 +982,20 @@ def overviewFeature(overview_json, user_query, comp_data, proactive_flag= False)
     ptrn_dct = {}
     overview_data = overview_json.get("overview", {})
     synonyms = {
-                     "founded" : ["founded", "created", "opened", "arrived", "foundation year", "foundation date"],
+                     "founded" : ["founded", "created", "opened", "arrived", "foundation year", "foundation date", "established", "establishment", "started", "start date"],
+                     "founder": ["founder"],
                      "headquarter" : ["head quarter", "headquarter", "head office", "headoffice", "base office", "main office", "root branch", "main branch", "head branch", "located", "location", "hq"],
                      "description" : ["description", "specification", "overview", "specs", "statement", "information", "info", "summary","tell me about","brief","about"],
                      "address" : ["address", "location", "physical address", "located", "situated"],
                      "website" : ["web portal", "site portal", "site address", "url", "net address", "website", "site", "internet site", "portal site"],
                      "employees" : ["employees", "employee", "no of employee", "no of employees", "total employees", "total employee", "all worker", "worker", "professionals"],
-                     "subsidiary" : ["subsidiary", "subsidiaries", "sister concern"]
+                     "subsidiary" : ["subsidiary", "subsidiaries", "sister concern","businness divisions","businness division"]
                 }
     try:
         for word, word_syn in synonyms.items():
             for synonym in word_syn:
                 if bool(re.search(r'\b' + str(synonym.lower()) + r'\b', user_query.lower())):
                     if word in overview_data:
-
                         if word == "subsidiary":
                             inner_key.append(word)
                             data_string = ""
@@ -1444,7 +1448,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
                         html_resp_right += name_html_right + title_html_right + btn_html_right
                 html_resp_right += "</div>"
                 if response_text:
-                    response_text = "These are region wise key peoples"
+                    response_text = "These are region wise key people"
                     result_json["key_people_html_response"] = html_resp_right
                     
             else:
@@ -1489,7 +1493,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
                                 html_resp_right += name_html_right + title_html_right + "</li>" + btn_html_right
                 html_resp_right += "</div>"
                 if response_text:
-                    response_text = "These are the key peoples"
+                    response_text = "These are the key people"
                     result_json["key_people_html_response"] = html_resp_right
 
         elif checkWho(user_query):

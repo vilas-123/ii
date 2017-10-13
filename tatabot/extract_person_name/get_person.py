@@ -1,6 +1,7 @@
 import json, re,time
 import pymongo
 import traceback
+import itertools
 import Levenshtein
 import many_stop_words
 from itertools import chain
@@ -37,74 +38,44 @@ class PersonFinder():
 		result = []
 		query = query.strip().lower()
 		# if self.identifyPersonQuery(query):
-		person_name = self.getPersonName(query)
+		person_name = self.getPersonName(query,{})
 		if person_name:
 			print "Person Name ==>", person_name
 			result = self.getCompany(person_name)
 		return result
 
-	def getPersonName(self, query):
+	def getPersonName(self, query, redis_data):
+		print "inside getPersonName"
 		query = re.sub(r'\s+',' ',query.lower().strip())
 		person_name = ""
+		company_name = ""
 		try:
+			if redis_data.get("current_comp_found",[]):
+				company_name = redis_data["current_comp_found"][0]
+			if not company_name and redis_data.get("company_dict",[]):
+				company_name = redis_data["company_dict"][0]["company_name"]
+			print "\tCompany Name: ", company_name
+				
 			cleaned_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',query.strip().lower()))
 			splitted_query = [re.escape(i.lower()) for i in query.split()]
 			
-			billionaires_cursor = self.billionaires_collection.find({"name":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
-			people_cursor = self.people_collection.find({"name":{"$regex":"\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
-			names_to_check = {}
-			for each in chain(billionaires_cursor, people_cursor):
-				if "name" in each and each["name"]:
-					db_name = each["name"]
-					db_name = db_name.strip().lower()
-					cleaned_db_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',db_name))
-					names_to_check[db_name] = db_name
-					short_clean_name = " ".join([i for i in cleaned_db_name.split() if len(i)>1])
-					if cleaned_db_name and db_name != cleaned_db_name:
-						names_to_check[cleaned_db_name] = db_name
-					if short_clean_name and db_name != short_clean_name:
-						names_to_check[short_clean_name] = db_name
-
-			sorted_check_names_list = names_to_check.keys()
-			sorted_check_names_list.sort(key=lambda x:len(x.split()), reverse= True)
 			query_tokens = [i.strip() for i in re.split(r'\b(' + "|".join(self.nltk_stopwords)+r')\b',query) if len(i.split())>1 and i.strip() not in self.nltk_stopwords]
 			query_grams = list(chain.from_iterable([self.getQueryGrams(substring,2,len(substring.split())) for substring in query_tokens]))
-			print "person query grams: ", query_grams
-			for db_name in sorted_check_names_list:
-				for each_gram in query_grams:
-					if set(each_gram.split()) <= set(db_name.split()):
-						person_name = names_to_check[db_name]
-						break
-				if person_name:
-					break
-						
-			# for db_name in sorted_check_names_list:
-			# 	if db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',query):
-			# 		person_name = names_to_check[db_name]
-			# 		break
-			# 	elif db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',cleaned_query):
-			# 		person_name = names_to_check[db_name]
-			# 		break
+			print "\tperson query grams: ", query_grams
 
-			query_without_stopwords = " ".join([word for word in cleaned_query.split() if word not in self.manyStopWords])
-			if not person_name and sorted_check_names_list:
-				query_grams = self.getGrams(query_without_stopwords, 2, len(sorted_check_names_list[0]))
-				for db_name in sorted_check_names_list: 
-					for gram in query_grams:
-						# "a" is added because it doesn't match by word boundry
-						partial_token_sort_ratio = similarity_ratio(gram, db_name)
-						# token_set_ratio = fuzz.token_set_ratio("a "+ gram+ " a", "a "+db_name+" a")
-						if partial_token_sort_ratio > 90:
-							str_distance = Levenshtein.distance(str(gram), str(db_name))
-							if str_distance<=2 and db_name.startswith(gram[:2]):
-								person_name = names_to_check[db_name]
-								print "Matched in Levenshtein distance"
-								break
-						# elif token_set_ratio == 100:
-						# 	person_name = names_to_check[db_name]
-						# 	break
-					if person_name:
-						break
+			if query_grams and redis_data.get("company_dict",[]) and redis_data.get("fetched_data",{}).get("key_people_dict",{}):
+				comp_key_peoples = list(itertools.chain.from_iterable(redis_data["fetched_data"]["key_people_dict"].values()))
+				key_ppl_names = [{"name":each["fullName"].strip().lower()} for each in comp_key_peoples if "fullName" in each and each["fullName"]]
+				person_name = self.matchPersonName(key_ppl_names, query_grams, cleaned_query)
+
+			if query_grams and not person_name and company_name:
+				current_comp_people = self.people_collection.find({"company":{"$regex": company_name, "$options":"i"}},{"name":1})
+				person_name = self.matchPersonName(current_comp_people, query_grams, cleaned_query)
+					
+			if query_grams and not person_name:
+				billionaires_cursor = self.billionaires_collection.find({"name":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
+				people_cursor = self.people_collection.find({"name":{"$regex":"\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
+				person_name = self.matchPersonName(chain(billionaires_cursor, people_cursor), query_grams, cleaned_query)
 			
 			if not person_name:
 				key_peoples = [ each.lower().strip() for each in self.key_people_list if each.strip()]
@@ -120,6 +91,61 @@ class PersonFinder():
 						break
 		except Exception, e:
 			print "Error in getPersonName:\n", traceback.format_exc()
+		return person_name
+
+	def matchPersonName(self, names_dict, query_grams, cleaned_query):
+		person_name = ""
+		names_to_check = {}
+		for each in names_dict:
+			if "name" in each and each["name"]:
+				db_name = each["name"]
+				db_name = db_name.strip().lower()
+				cleaned_db_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',db_name))
+				names_to_check[db_name] = db_name
+				short_clean_name = " ".join([i for i in cleaned_db_name.split() if len(i)>1])
+				if cleaned_db_name and db_name != cleaned_db_name:
+					names_to_check[cleaned_db_name] = db_name
+				if short_clean_name and db_name != short_clean_name:
+					names_to_check[short_clean_name] = db_name
+
+		sorted_check_names_list = names_to_check.keys()
+		sorted_check_names_list.sort(key=lambda x:len(x.split()), reverse= True)
+		
+		for db_name in sorted_check_names_list:
+			for each_gram in query_grams:
+				if set(each_gram.split()) <= set(db_name.split()):
+					person_name = names_to_check[db_name]
+					break
+			if person_name:
+				break
+					
+		# for db_name in sorted_check_names_list:
+		# 	if db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',query):
+		# 		person_name = names_to_check[db_name]
+		# 		break
+		# 	elif db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',cleaned_query):
+		# 		person_name = names_to_check[db_name]
+		# 		break
+
+		# query_without_stopwords = " ".join([word for word in cleaned_query.split() if word not in self.manyStopWords])
+		if not person_name and sorted_check_names_list:
+			# query_grams = self.getGrams(query_without_stopwords, 2, len(sorted_check_names_list[0]))
+			for db_name in sorted_check_names_list: 
+				for gram in query_grams:
+					# "a" is added because it doesn't match by word boundry
+					partial_token_sort_ratio = similarity_ratio(gram, db_name)
+					# token_set_ratio = fuzz.token_set_ratio("a "+ gram+ " a", "a "+db_name+" a")
+					if partial_token_sort_ratio > 90:
+						str_distance = Levenshtein.distance(str(gram), str(db_name))
+						if str_distance<=2 and db_name.startswith(gram[:2]):
+							person_name = names_to_check[db_name]
+							print "Matched in Levenshtein distance"
+							break
+					# elif token_set_ratio == 100:
+					# 	person_name = names_to_check[db_name]
+					# 	break
+				if person_name:
+					break
 		return person_name
 
 	def identifyPersonQuery(self, query):

@@ -276,7 +276,7 @@ class TataChatClass(object):
         redis_data["classifier_label"] = ""
         user_query = re.sub('@sharepoint','',query.lower())
         user_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', user_query))
-        # person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query)
+        # person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query, redis_data)
         to_check_query = " ".join([ self.lemmatizer.lemmatize(word) for word in user_query.split() ])
         matched_keyword = ""
         # if self.common_scripts.checkPersonTypeQuery( user_query, redis_data["person_name"]):
@@ -293,11 +293,11 @@ class TataChatClass(object):
                         redis_data["classifier_label"] = topic
                         break
         if redis_data["classifier_label"] != "people":
-            person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query)
+            person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query, redis_data)
         elif redis_data["classifier_label"] == "people":
             if matched_keyword:
                 user_query = user_query.replace(matched_keyword,"keyword")
-            person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query)
+            person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query, redis_data)
 
         classifier_user_query = user_query
         if person_name_list and person_name_list[0]:

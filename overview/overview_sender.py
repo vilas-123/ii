@@ -44,6 +44,7 @@ class OverviewSender(object):
         fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
         data_dict = cleanData(data_dict, unique_id)
         ppt_found_flag = data_dict.get("ppt_found", False)
+        acmlr_endmost_call = data_dict.get("endmost", True)
         company_dict = data_dict["company_data"]
         socket_id = data_dict["socket_id"]
         company_name , company_id = "" , ""
@@ -93,8 +94,7 @@ class OverviewSender(object):
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
 
-
-        if not ppt_found_flag and not "ppt_flag" in data_dict:
+        if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
             overviewToPpt = deepcopy(old_overview_json)
 
             if not ("overview" in old_overview_json and (old_overview_json["overview"] and any(value  for value in old_overview_json["overview"].values()))):

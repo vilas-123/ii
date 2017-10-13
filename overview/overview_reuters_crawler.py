@@ -56,34 +56,37 @@ class GetReutersData(object):
             reuter_link = ""
             try:
                 for ticker_name in ticker_list:
-                    company_overview_data = ""
-                    reuter_link = "http://in.reuters.com/finance/stocks/overview/{}".format(ticker_name)
-                    get_company_details_url = requests.get(reuter_link, proxies = self.proxy_dict)
-                    new_soup = BeautifulSoup(get_company_details_url.text, "lxml")
                     try:
-                        for div in new_soup.find("div", {"id": "companyProfile"}):
-                            for tag in div.findAll('a', href=True):
-                                    link_read_more = tag['href']
+                        company_overview_data = ""
+                        reuter_link = "http://in.reuters.com/finance/stocks/overview/{}".format(ticker_name)
+                        get_company_details_url = requests.get(reuter_link, proxies = self.proxy_dict)
+                        new_soup = BeautifulSoup(get_company_details_url.text, "lxml")
+                        try:
+                            for div in new_soup.find("div", {"id": "companyProfile"}):
+                                for tag in div.findAll('a', href=True):
+                                        link_read_more = tag['href']
+                                        break
+                                if link_read_more:
                                     break
-                            if link_read_more:
+                        except Exception as error:
+                            print error,traceback.format_exc()
+                        if link_read_more:
+                            overview_url = "http://www.reuters.com"+ str(link_read_more)
+                            company_overview = requests.get(overview_url, proxies = self.proxy_dict)
+                            company_overview_soup = BeautifulSoup(company_overview.text, "lxml")
+                            mydivs =  company_overview_soup.findAll('div',{'class':'column1 gridPanel grid8'})
+                            for div in mydivs:
+                                company_overview_data = div.find('div',{'class':'moduleBody'})
+                                company_overview_data = company_overview_data.text.strip()
+                                company_overview_data = company_overview_data.encode('ascii','ignore')
+                                company_overview_data = unicode(company_overview_data, "utf-8")
+                                company_overview_data = "".join(company_overview_data.split("Full Overview")[:-1])
+                                if company_overview_data:
+                                    break
+                            if company_overview_data:
                                 break
-                    except Exception as error:
-                        print error
-    
-                    overview_url = "http://www.reuters.com"+ str(link_read_more)
-                    company_overview = requests.get(overview_url, proxies = self.proxy_dict)
-                    company_overview_soup = BeautifulSoup(company_overview.text, "lxml")
-                    mydivs =  company_overview_soup.findAll('div',{'class':'column1 gridPanel grid8'})
-                    for div in mydivs:
-                        company_overview_data = div.find('div',{'class':'moduleBody'})
-                        company_overview_data = company_overview_data.text.strip()
-                        company_overview_data = company_overview_data.encode('ascii','ignore')
-                        company_overview_data = unicode(company_overview_data, "utf-8")
-                        company_overview_data = "".join(company_overview_data.split("Full Overview")[:-1])
-                        if company_overview_data:
-                            break
-                    if company_overview_data:
-                        break
+                    except Exception:
+                        print "HTTP ERROR",traceback.format_exc()
 
                 overview_json = json.load(open("./overview/overview.json", "r"))
                 overview_json["overview"]["description"]  =  company_overview_data

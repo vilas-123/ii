@@ -104,6 +104,7 @@ function clearHtml() {
 
     $(".keyfact-table").hide();
     $("#overview_table").html("");
+    $(".overview_table").hide();
     $('#the-canvas').html('');
     $('#pdf_show').hide();
     $('.keyPeople_wrapper').html('');

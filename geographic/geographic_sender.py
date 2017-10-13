@@ -50,6 +50,7 @@ class GeographicSender(object):
         ppt_found_flag = data_dict.get("ppt_found", False)
         company_dict = data_dict["company_data"]
         fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
+        acmlr_endmost_call = data_dict.get("endmost", True)
         data_dict = cleanData(data_dict, unique_id)
         kable_source = data_dict["kable_source"]
         summary_link = data_dict["summary_link"]
@@ -131,7 +132,7 @@ class GeographicSender(object):
 
 
 
-        if not ppt_found_flag and not "ppt_flag" in data_dict :
+        if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call :
             if not all(len(val)>0 for k, val in old_geo.iteritems()):
                 old_geo = {}
 

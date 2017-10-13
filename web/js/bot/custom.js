@@ -116,20 +116,38 @@ $(document).ready(function() {
     });
 
     //sharepoint container height managed
-    var readMore = 0;
+    // var readMore = 0;
+    // $(document).on('click', '.readMoreBtn' , function(e){
+    //   e.preventDefault();
+    //   if(readMore == 0){
+    //     $(this).text('Read less..');
+    //     $(this).parents('.bot-chat').find('.well').css({'height':'auto'});
+    //     readMore = 1;
+    //   }else if(readMore == 1){
+    //     $(this).text('Read more..');
+    //     $(this).parents('.bot-chat').find('.well').css({'height':'200px'});
+    //     readMore = 0;
+    //   }
+
+    // });
+
+
+    
     $(document).on('click', '.readMoreBtn' , function(e){
-      e.preventDefault();
-      if(readMore == 0){
-        $(this).text('Read less..');
+      e.preventDefault();      
+      if($(this).text() == "Read More.."){
+        $(this).text('Read Less..');
         $(this).parents('.bot-chat').find('.well').css({'height':'auto'});
-        readMore = 1;
-      }else if(readMore == 1){
-        $(this).text('Read more..');
+       
+      }else if($(this).text() == "Read Less.."){
+        $(this).text('Read More..');
         $(this).parents('.bot-chat').find('.well').css({'height':'200px'});
-        readMore = 0;
+       
       }
 
     });
+
+
 
     //fireworksgif animation on like button
     // function generateRandom() {
@@ -271,13 +289,13 @@ $(document).ready(function() {
 
 
 $(document).on('slid.bs.carousel', function(){
-        $(".slideSec-inner").niceScroll().resize();
+        //$(".slideSec-inner").niceScroll().resize();
 
     });
 
 $(document).on('mouseover',".slideSec-inner",function() {
         //$(".slideSec-inner").getNiceScroll().resize();
-         $(".slideSec-inner").niceScroll().resize();
+         //$(".slideSec-inner").niceScroll().resize();
     });
 
 $(document).on('click' , '#closeRightSection', function(){
@@ -619,7 +637,7 @@ $(document).on('click','.like-btn1 a',function(e){
                 flag = true;
                 } else {
 
-                    $("#overlay_html").niceScroll().resize();
+                    //$("#overlay_html").niceScroll().resize();
                 }
 
                 var html = swotHtml(swot_data[div_id]);
@@ -1000,8 +1018,6 @@ function getStorageData(key){
 
 
 function createStratergy(data){
-
-
   $('.right_sec').show();
   $('.strategy_sect').show();
 
@@ -1017,7 +1033,7 @@ function createStratergy(data){
                         html += '<div class="slideSec-title">'+data[row].text;
                         html += '<div class="like-btn" style="margin-right:10%;" ><a href="" class="up-btn"  style="color: azure;" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" style="color: azure;" class="down-btn" data-value="strategy" data-key="'+data[row].text+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                         html += '</div> <!--/slideSec-title-->';
-                        html += '<div class="slideSec-inner">';
+                        html += '<div class="slideSec-inner scrollbox3">';
                         var hd = data[row].subtext.sub_heading ? data[row].subtext.sub_heading : '';
                         html += '<p>'+hd+'</p>';
                         html += '<ul class="swot-parent slideSec-parent">';
@@ -1041,6 +1057,11 @@ function createStratergy(data){
     }
 
     $('#stratergy_div').html(html);
+    $('.scrollbox3').enscroll({
+                      showOnHover: true,
+                      verticalTrackClass: 'track3',
+                      verticalHandleClass: 'handle3'
+              });
 
     // $('#myCarousel').carousel();
 }

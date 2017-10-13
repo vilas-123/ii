@@ -207,10 +207,10 @@ var Common = function () {};
 
                   for (var j = 0; j < data.data.length; j++) {
                         var final_data = {};
-                        final_data['feedback'] = data.data[j].feedback_text[0];
+                        final_data['feedback'] = data.data[j].feedback_text;
                         final_data['analyst'] = getName(list, data.data[j].user_id);
                         final_data['company_name'] = data.data[j].company_name + ', ' +heading_processor(data.data[j].tab_name);
-                        var time_login = moment.unix(Math.round(data.data[j].created_at)).tz(time_zone).format('D-M-YYYY HH:mm A');
+                        var time_login = moment.unix(Math.round(data.data[j].created_at)).tz(time_zone).format('D-M-YYYY hh:mm A');
                         var timestr = time_login.split(' ');
                         final_data['date'] = timestr[0];;
                         final_data['time'] = timestr[1]+' '+timestr[2];

@@ -230,22 +230,38 @@ class UpdateFeedback(object):
 
     def botFormatChanger(self, data_dict):
         try:
+            mapping_dict = {
+                "company_overview": "overview",
+                "finance": "finance",
+                "strategy":"strategy",
+                "ict":"ict",
+                "people":"people",
+                "recent_development":"recent_development",
+                "geographical_presence":"geographic",
+                "vendor":"vendor",
+                "swot":"swot"
+            }
             dump_doc = {
                             "company_name" : "",
                             "tab_name" : "",
                             "id" : "",
+                            "user_id":"",
                             "feedback_text" : "",
                             "upvote" : 0,
                             "downvote" : 0,
                             "net_result" : 0,
                             "source_name" : "",
                             "company_id" : "",
-                            "sentiment" : 0
+                            "sentiment" : 0,
+                            "created_at" : time.time()
                         }
             outer_keys = ["tab_name", "company_id", "feedback_text", "sentiment"]
             for key in data_dict:
                 if key in outer_keys and key in dump_doc:
                     dump_doc[key] = data_dict[key]
+                    if key == "tab_name":
+                        dump_doc[key] = mapping_dict[data_dict[key]]
+            dump_doc["user_id"] = data_dict["user_id"]
             flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
             if dump_doc["company_id"]:
                 dump_doc["company_name"] = base64.b64decode(dump_doc["company_id"]).split("_")[0]

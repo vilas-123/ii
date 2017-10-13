@@ -541,7 +541,7 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
 
     if each_dic["name"] not in all_names:
         all_names.append(each_dic["name"])
-        value = "<b>" + each_dic["name"] + "</b> is "+ str(each_dic[key]) + " million dollars"
+        value = "<b>" + each_dic["name"] + "</b> is "+ str(each_dic[key]) + " dollars"
         if value not in return_value: return_value.append(value)
         # print all_names,"-----------------------------------------"
     return return_value

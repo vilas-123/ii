@@ -1485,7 +1485,7 @@ socket.on("connected", function(data) {
                     io.to(sid).emit('resp_message_bot', data);
                 } else {
                     // send notification to bot
-                    getStore.userDb.getUserListById(ids,1, function(err, list){
+                    getStore.userDb.getUserListById([data.user_id],1, function(err, list){
                         if (err) {
                             console.log("error",err);
                             cb(err,null);
@@ -1535,7 +1535,7 @@ socket.on("connected", function(data) {
               var redis_obj = JSON.parse(redis_data);
               if (redis_obj.hasOwnProperty(context_name)) {
                   redis_obj[context_name] = "";
-              }err
+              }
               if ( redis_obj.hasOwnProperty("company_name") && context_name == "company_name_value") {
                   redis_obj.company_name = [];
               }

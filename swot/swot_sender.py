@@ -48,6 +48,7 @@ class SWOTSender(object):
         ppt_found_flag = data_dict.get("ppt_found", False)
         if feedback_flag: ppt_found_flag = False
         company_dict = data_dict["company_data"]
+        acmlr_endmost_call = data_dict.get("endmost", True)
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]
         update_flag = False
@@ -97,9 +98,8 @@ class SWOTSender(object):
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
+        if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call :
 
-
-        if not ppt_found_flag and not "ppt_flag" in data_dict :
             if all(len(value)==0 for value in old_swot["swot"].values()):
                 old_swot = {}
 

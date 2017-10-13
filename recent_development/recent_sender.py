@@ -49,6 +49,7 @@ class RecentDevSender(object):
             recent_json = data_dict[unique_id]
             ppt_found_flag = data_dict.get("ppt_found", False)
             company_dict = data_dict["company_data"]
+            acmlr_endmost_call = data_dict.get("endmost", True)
             kable_source = data_dict["kable_source"]
             summary_link = data_dict["summary_link"]
             timestamp = data_dict["timestamp"]
@@ -125,7 +126,7 @@ class RecentDevSender(object):
                 data_changed = [ True ]
 
 
-            if not ppt_found_flag and not "ppt_flag" in data_dict :
+            if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
                 recent_dev_ppt = deepcopy(recent_development)
                 if "intent_data_graph" in recent_dev_ppt:
                     del recent_dev_ppt["intent_data_graph"]

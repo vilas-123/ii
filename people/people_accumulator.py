@@ -63,11 +63,14 @@ class PeopleAccumulator():
 			if "data" in data_dict: 	#removing redundent key before sending to sender
 				del data_dict["data"]
 			# print "call sent to ",str(self.worker_name["people_sender"]),"\n"
-			self.gm_client.submit_job(str(self.worker_name["people_sender"]), json.dumps(data_dict), background= True)
 			if len(self.all_calls_data[unique_id].keys()) == self.total_sources:
+				data_dict["endmost"] = True
+				self.gm_client.submit_job(str(self.worker_name["people_sender"]), json.dumps(data_dict), background= True)
 				print "::----ALL---->>"
 				self.clearRedisData(unique_id)
 			else:
+				data_dict["endmost"] = False
+				self.gm_client.submit_job(str(self.worker_name["people_sender"]), json.dumps(data_dict), background= True)
 				print "::----------->>"
 		except Exception:
 			print "ERROR in peopleAccumulator\n",traceback.format_exc()

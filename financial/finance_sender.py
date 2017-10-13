@@ -156,6 +156,7 @@ class PriorityCallandCheck(object):
         crawled_data = []
         mongo_data = []
         data_dict =  json.loads(gearman_data.data)
+        final_crawler_call = data_dict.get("endmost", True)
         if "redis_flag" in data_dict and data_dict["redis_flag"]:
             print "redis data received"
             company_name = ""
@@ -399,9 +400,8 @@ class PriorityCallandCheck(object):
                                         # "req_obj_discover" : data_dict["req_obj_discover"]
                                         }
                     # print "dataToSend  ::  ", dataToSend_ppt
-                    if not "ppt_flag" in data_dict or send_data_flag:
+                    if (not "ppt_flag" in data_dict or send_data_flag) and final_crawler_call:
                         self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-
                 
                 if merged_with_changed_keys_text and send_data_flag:
                     print "if merged_with_changed_keys_text data"

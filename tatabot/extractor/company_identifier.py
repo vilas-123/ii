@@ -35,7 +35,7 @@ class CompanyIdentifier(object):
         self.cleaner_obj = Cleaner()
         self.perceptron_tagger = PerceptronTagger()
         self.lemmatizer = WordNetLemmatizer()
-        self.mongo_client = MongoClient("localhost", 27017)
+        self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
         self.comp_resolution_collection = self.mongo_client["tata_company_data"]["tata_all_companies"]
         self.manyStopWords = many_stop_words.get_stop_words()

@@ -348,7 +348,7 @@ class ProfileFinder(object):
             if name and company:
                 twitter_link = ""
                 link = ""
-                obj = MongoClient()
+                obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
                 collection_person_info = obj["tata_company_data"]["bloomberg_person_data"]
                 person_info_dict = collection_person_info.find_one(dict(company_name = comp_strip_name, name = name))
                 obj.close()

@@ -67,7 +67,7 @@ class SetDefaultCompany(object):
         resolved_company_name = company_names[0]
         suggested_company = ""
         try:
-            mongo_obj = MongoClient()
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             db = mongo_obj["tata_company_data"]
             suggestion_collection = db["tata_company_suggestion_collection"]
             cursor = suggestion_collection.find({"company": resolved_company_name})
@@ -81,7 +81,7 @@ class SetDefaultCompany(object):
     
     def saveCompanySuggestions(self, company_names, company_suggestion, update = False):
         try:
-            mongo_obj = MongoClient()
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             if len(company_names)>1:
                 company_names = [{"company_name": each} for each in company_names]
                 resolved_company_name = ""

@@ -604,7 +604,7 @@ class TataChatProcessor(object):
     def pptExistenceVerifier(self, company_id):
         found_ppt = False
         ppt_name = ""
-        mongo_obj = MongoClient()
+        mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
         mongo_doc = db.find_one({"company_id":company_id})
         mongo_obj.close()
@@ -625,7 +625,7 @@ class TataChatProcessor(object):
         flag = False
         ppt_link = ""
         try:
-            mongo_obj = MongoClient()
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
             name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
             return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
@@ -778,7 +778,7 @@ class TataChatProcessor(object):
                 }
             }
         try:
-            mongo_obj = MongoClient()
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             people_db = mongo_obj["tata_comm"]
             people_collection = people_db["tata_people_profile"]
             check_keys = ["email", "mobile","phone","fax","address"]

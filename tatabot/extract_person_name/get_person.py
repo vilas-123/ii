@@ -25,7 +25,7 @@ class PersonFinder():
 		list(self.manyStopWords).extend(self.nltk_stopwords)
 		# self.exclude_nouns = CompanyIdentifier().exclude_nouns
 		self.exclude_nouns = comp_identifier_obj.exclude_nouns
-		self.mongo_client = pymongo.MongoClient("localhost", 27017)
+		self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 		self.mongo_db = self.mongo_client["tata_comm"]
 		self.billionaires_db = self.mongo_client["tata_company_data"]
 		self.people_collection = self.mongo_db["tata_people_profile"]

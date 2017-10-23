@@ -135,7 +135,7 @@ def changeKeys(dictionary):
                 i = i + 1
         return new_dict
 
-client = MongoClient()
+client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 source_db = client["tata_company_data"]
 # "tata_finance_collection":financial,
 # "tata_ict_collection":ict,

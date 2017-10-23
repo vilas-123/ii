@@ -18,7 +18,7 @@ class RandomMessage(object):
         self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]) , "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
-        client = MongoClient()
+        client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
     
     def generateMessage(self, data):
         last_context_company = ""

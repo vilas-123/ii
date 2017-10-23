@@ -14,7 +14,7 @@ import re
 class ClassifierQueryPerson(object):
 
     def __init__(self, comp_identifier_obj):
-        self.client = MongoClient()
+        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.source_db = self.client["tata_company_data"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))

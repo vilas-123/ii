@@ -10,12 +10,14 @@ import time
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
+from common.get_proxy import GetProxyClass
 
 class twit(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         self.login_time = 0
+        self.proxy_dict = GetProxyClass().getProxy()
         self.login()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task('twitter_analysis',self.extract)

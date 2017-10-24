@@ -171,17 +171,24 @@ class Swot_Ppt(object):
                 tf.word_wrap = True
                 #if n==1 or n==3 : tf.margin_left = shift
                 #print dir(shapes.add_shape)
+                if font_size1==9 and font_size2==7: content_flag =True
+                else: content_flag = False                
+                content_length = 0
+
                 k = 0
                 l = 0
                 top1 = top
                 for element in s:
-                   # top1 += Inches(1*k)
-                   # txt_box = shapes.add_textbox( left, top1, width-Inches(0.5), Inches(0.7))              
-                   # tf = txt_box.text_frame
-                   self.swot_bullet_style1(tf,element[0],font_size1,l)
-                   self.swot_bullet_style2(tf,element[1].rstrip('\n'),font_size2,l+1)
-                   k += 1
-                   l += 2
+                    if content_flag:
+                        content_length += len(element[0])+ len(element[1])
+                        if content_length > 1800 :break
+                    # top1 += Inches(1*k)
+                    # txt_box = shapes.add_textbox( left, top1, width-Inches(0.5), Inches(0.7))              
+                    # tf = txt_box.text_frame
+                    self.swot_bullet_style1(tf,element[0],font_size1,l)
+                    self.swot_bullet_style2(tf,element[1].rstrip('\n'),font_size2,l+1)
+                    k += 1
+                    l += 2
                 #txt_box.fill.background()
                    
                    

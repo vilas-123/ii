@@ -586,6 +586,7 @@ class PriorityCallandCheck(object):
                         final_dict["insights"] = self.chooseInsights(final_dict,val3)
                     final_dict['format'] = val1['format']
                     final_dict['currency'] = val1['currency']
+                    final_dict['country_pie_dict'] = val1['country_pie_dict'] if ('country_pie_dict' in val1) and val1['country_pie_dict'] else []
                     final_dict['company_name'] = mongo_company_name
                     final_dict['company_id'] = company_id
                     final_dict['source_name'] = list(set(yearly_source_dict.values() + quarterly_source_dict.values()))
